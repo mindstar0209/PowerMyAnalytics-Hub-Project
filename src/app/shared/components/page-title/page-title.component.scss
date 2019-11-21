@@ -1,0 +1,14 @@
+@import "variables";
+
+:host {
+  background-color: mat-color($app-primary, 500);
+  display: block;
+  padding: 0 16px 32px;
+}
+
+#page-title {
+  color: white;
+  font-family: 'Product Sans Medium', Roboto sans-serif;
+  font-size: 32px;
+  padding-top: 128px;
+}

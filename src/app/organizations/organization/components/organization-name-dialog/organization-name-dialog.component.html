@@ -1,0 +1,23 @@
+<form [formGroup]="form" [hidden]="isLoading" (ngSubmit)="submit()">
+  <ng-container *transloco="let t; read: 'organizations.organization.dialogs.setName'">
+    <h2 mat-dialog-title>{{ t('title') }}</h2>
+
+    <div mat-dialog-content>
+      <p>{{ t('p') }}</p>
+      <mat-form-field>
+        <input matInput [placeholder]="t('form.placeholder')" formControlName="name">
+        <mat-error *ngIf="form.controls['name'].invalid">{{ 'forms.errors.required' | transloco }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <mat-dialog-actions align="end">
+      <button [disabled]="!this.form.valid" mat-flat-button color="primary" type="submit">
+        {{ t('button.value') }}
+      </button>
+    </mat-dialog-actions>
+  </ng-container>
+</form>
+
+<div [hidden]="!isLoading" class="padding-128">
+  <mat-spinner diameter="32"></mat-spinner>
+</div>

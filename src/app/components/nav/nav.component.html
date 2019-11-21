@@ -1,0 +1,45 @@
+<mat-toolbar>
+  <div class="container">
+    <div class="edge">
+      <img src="assets/images/logo.svg" alt="logo" />
+    </div>
+    <div class="edge">
+      <ul *transloco="let t; read: 'app.nav'">
+        <ng-container *ngFor="let item of menu">
+          <li *ngIf="item.children" [matMenuTriggerFor]="menu">
+            <span>{{ t('menu.' + item.title + '.title') }}</span>
+            <fa-icon *ngIf="item.children" [icon]="['fal', 'chevron-down']"></fa-icon>
+            <mat-menu #menu="matMenu">
+              <button *ngFor="let child of item.children" mat-menu-item>
+                {{ t('menu.' + item.title + '.children.' + child.title) }}
+              </button>
+            </mat-menu>
+          </li>
+
+          <li *ngIf="!item.children">
+            <a [href]="item.href">{{ t('menu.' + item.title + '.title') }}</a>
+          </li>
+        </ng-container>
+        <li *ngIf="authState$ | async as authState" class="auth-menu">
+          <ng-container *ngIf="authState.isLoggedIn === undefined">
+            <mat-spinner diameter="32"></mat-spinner>
+          </ng-container>
+
+          <ng-container *ngIf="authState.isLoggedIn === false">
+            <button mat-raised-button color="primary" class="auth-button" [matMenuTriggerFor]="guestMenu">
+              {{ t('actions.signIn') }}
+            </button>
+            <mat-menu #guestMenu="matMenu" xPosition="before" class="guest-menu">
+              <app-picture (click)="signInWithGoogle()" srcset="assets/images/sign-in-with-google" class="sign-in-google"></app-picture>
+            </mat-menu>
+          </ng-container>
+
+          <ng-container *ngIf="authState.isLoggedIn">
+            <app-picture [srcset]="authState.user.photoURL" [sources]="null" alt="avatar" class="auth-avatar"></app-picture>
+            <button (click)="signOut()" mat-button class="auth-button">{{ t('actions.signOut') }}</button>
+          </ng-container>
+        </li>
+      </ul>
+    </div>
+  </div>
+</mat-toolbar>

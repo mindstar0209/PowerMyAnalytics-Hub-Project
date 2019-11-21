@@ -1,0 +1,53 @@
+import { CommonModule } from '@angular/common';
+import { HttpClientModule } from '@angular/common/http';
+import { NgModule } from '@angular/core';
+import { AngularFireModule } from '@angular/fire';
+import { AngularFireAnalyticsModule } from '@angular/fire/analytics';
+import { AngularFireAuthModule } from '@angular/fire/auth';
+import { AngularFirestoreModule } from '@angular/fire/firestore';
+import { AngularFirePerformanceModule } from '@angular/fire/performance';
+import { BrowserModule } from '@angular/platform-browser';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { ngxsConfig } from '@core/ngxs.config';
+import { NgxsInterceptorPluginModule } from '@core/plugins/ngxs-interceptor/ngxs-interceptor.plugin';
+import { environment } from '@environments/environment';
+import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
+import { NgxsReduxDevtoolsPluginModule } from '@ngxs/devtools-plugin';
+import { NgxsRouterPluginModule } from '@ngxs/router-plugin';
+import { NgxsModule } from '@ngxs/store';
+import { AuthState } from '@store/auth/auth.state';
+import { translocoLoader } from '../transloco.loader';
+
+@NgModule({
+  declarations: [],
+  imports: [
+    CommonModule,
+    BrowserAnimationsModule,
+    HttpClientModule,
+    AngularFireModule.initializeApp(environment.firebase),
+    AngularFireAuthModule,
+    AngularFirestoreModule,
+    AngularFirePerformanceModule,
+    AngularFireAnalyticsModule,
+    NgxsModule.forRoot([AuthState], ngxsConfig),
+    NgxsRouterPluginModule.forRoot(),
+    NgxsInterceptorPluginModule.forRoot(),
+    NgxsReduxDevtoolsPluginModule.forRoot()
+  ],
+  exports: [
+    BrowserModule,
+    TranslocoModule,
+  ],
+  providers: [{
+    provide: TRANSLOCO_CONFIG,
+    useValue: {
+      availableLangs: ['en', 'es'],
+      defaultLang: 'en',
+      prodMode: environment.production,
+    } as TranslocoConfig
+  },
+    translocoLoader
+  ],
+})
+export class CoreModule {
+}

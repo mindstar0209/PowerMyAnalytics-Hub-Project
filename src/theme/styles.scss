@@ -1,0 +1,63 @@
+
+// Custom Theming for Angular Material
+// For more information: https://material.angular.io/guide/theming
+@import '~@angular/material/theming';
+// Plus imports for other components in your app.
+
+// Include the common styles for Angular Material. We include this here so that you only
+// have to load a single css file for Angular Material in your app.
+// Be sure that you only ever include this mixin once!
+@include mat-core();
+
+
+/* You can add global styles to this file, and also import other style files */
+@import "../assets/fonts/product-sans/style.css";
+@import "overrides/buttons";
+@import "overrides/menus";
+@import "overrides/input";
+@import "overrides/table";
+@import "variables";
+
+// Include theme styles for core and each component used in your app.
+// Alternatively, you can import and @include the theme mixins for each component
+// that you are using.
+@include angular-material-theme($pma-theme);
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+app-root { height: 100% }
+
+
+h6 {
+  color: mat-color($mat-blue-gray, 900, 0.87);
+  font-family: 'Product Sans', Roboto, sans-serif;
+  font-weight: 500;
+  font-size: 24px;
+  margin: 0 0 32px;
+}
+
+
+.container {
+  display: flex;
+  box-sizing: border-box;
+  max-width: 1200px;
+  margin: auto;
+  width: 100%;
+}
+
+.space-between {
+  display: flex;
+  justify-content: space-between;
+}
+
+.padding-32 {
+  padding: 32px;
+}
+
+.padding-64 {
+  padding: 32px;
+}
+
+.padding-128 {
+  padding: 32px;
+}

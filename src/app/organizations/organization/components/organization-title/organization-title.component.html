@@ -1,0 +1,16 @@
+<ng-container *ngIf="organization.name">
+  <span>{{ organization.name }}</span>
+  <button mat-icon-button [matMenuTriggerFor]="menu">
+    <fa-icon [icon]="['fal', 'chevron-down']"></fa-icon>
+  </button>
+
+  <mat-menu #menu="matMenu" xPosition="before">
+    <ng-container *ngFor="let organization of organizations$ | async">
+      <button  mat-menu-item [routerLink]="'/organizations/' + organization.id">{{ organization.name}}</button>
+    </ng-container>
+  </mat-menu>
+</ng-container>
+
+<ng-container *ngIf="!organization.name">
+  {{ 'organizations.organization.title' | transloco }}
+</ng-container>

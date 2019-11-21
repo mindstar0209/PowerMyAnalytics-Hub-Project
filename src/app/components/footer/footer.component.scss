@@ -1,0 +1,78 @@
+@import "variables";
+
+footer {
+  background-color: mat-color($mat-blue-gray, 50);
+  padding: 32px 16px 128px;
+}
+
+#copyrights {
+  font-size: 16px;
+  font-weight: 300;
+}
+
+#links {
+  display: flex;
+}
+
+#links a {
+  text-decoration: none;
+  color: rgba(0, 0, 0, 0.54);
+
+  & + a {
+    margin-inline-start: 16px;
+  }
+
+  &:hover {
+    color: rgba(0, 0, 0, 0.87);
+  }
+}
+
+.container + .container {
+  margin-block-start: 32px;
+}
+
+#call {
+  font-size: 18px;
+  display: flex;
+  align-items: flex-start;
+
+  > * + * {
+    margin-inline-start: 8px;
+  }
+}
+
+#socials {
+  display: flex;
+
+  > * + * {
+    margin-inline-start: 8px;
+  }
+}
+
+.social {
+  background-color: white;
+  border-radius: 100%;
+  line-height: 44px;
+  width: 44px;
+  text-align: center;
+  font-size: 18px;
+  transition: all 50ms ease;
+
+  &.linkedin-in {
+    color: #0E76A8;
+  }
+
+  &.twitter {
+    color: #00ACEE;
+  }
+
+  &.facebook-f {
+    color: #3B5998;
+  }
+
+  &:hover {
+    border-radius: 10%;
+    background-color: mat-color($app-primary, 500);
+    color: #FFF;
+  }
+}

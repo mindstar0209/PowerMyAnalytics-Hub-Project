@@ -1,0 +1,23 @@
+import { Pipe, PipeTransform } from '@angular/core';
+import { User as FirebaseUser } from 'firebase/app';
+import { UserDocument } from '../../../../../shared/documents/user.document';
+import { UserModel } from '../../../../../shared/models/user.model';
+
+@Pipe({
+  name: 'user'
+})
+export class UserPipe implements PipeTransform {
+
+  transform(value: { firebaseUser: FirebaseUser, doc: UserDocument }, ...args: any[]): UserModel {
+    const {firebaseUser, doc} = value;
+
+    return {
+      uid: firebaseUser.uid,
+      displayName: firebaseUser.displayName,
+      photoURL: firebaseUser.photoURL,
+      createdAt: doc ? doc.createdAt.toDate() : new Date(),
+      updatedAt: doc ? doc.updatedAt.toDate() : new Date(),
+    };
+  }
+
+}

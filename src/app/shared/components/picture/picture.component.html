@@ -1,0 +1,4 @@
+<picture class="loading">
+  <source *ngFor="let source of sources" [type]="'image/' + source" [srcset]="srcset + getFormat(source)">
+  <img [src]="srcset + getFormat()" [alt]="alt" (load)="presentImage($event)" />
+</picture>

@@ -1,0 +1,94 @@
+{
+  "app.footer.copyrights": "Missing value for 'app.footer.copyrights'",
+  "app.footer.call.text": "Missing value for 'app.footer.call.text'",
+  "app.footer.call.phone": "Missing value for 'app.footer.call.phone'",
+  "app.nav.actions.signIn": "Missing value for 'app.nav.actions.signIn'",
+  "app.nav.actions.signOut": "Missing value for 'app.nav.actions.signOut'",
+  "organizations.organization.dialogs.setName.title": "Missing value for 'organizations.organization.dialogs.setName.title'",
+  "organizations.organization.dialogs.setName.p": "Missing value for 'organizations.organization.dialogs.setName.p'",
+  "organizations.organization.dialogs.setName.form.placeholder": "Missing value for 'organizations.organization.dialogs.setName.form.placeholder'",
+  "organizations.organization.dialogs.setName.button.value": "Continue",
+  "forms.errors.required": "Missing value for 'forms.errors.required'",
+  "organizations.organization.title": "Missing value for 'organizations.organization.title'",
+  "organizations.organization.members-and-billing.search.placeholder": "Missing value for 'organizations.organization.members-and-billing.search.placeholder'",
+  "organizations.organization.members-and-billing.actions.addMember": "Missing value for 'organizations.organization.members-and-billing.actions.addMember'",
+  "organizations.organization.members-and-billing.members.title": "Missing value for 'organizations.organization.members-and-billing.members.title'",
+  "organizations.organization.tabs.connectors.title": "Connectors",
+  "organizations.organization.tabs.integrations.title": "Integrations",
+  "organizations.organization.tabs.members-and-billing.title": "Members & Billings",
+  "organizations.organization.dialogs.setName.form.value": "Missing value for 'organizations.organization.dialogs.setName.form.value'",
+  "app.nav.menu.products.title": "Products",
+  "app.nav.menu.products.children.product_1": "Product 1",
+  "app.nav.menu.products.children.product_2": "Product 2",
+  "app.nav.menu.pricing.title": "Pricing",
+  "app.nav.menu.contact.title": "Contact",
+  "app.nav.menu.support.title": "Support",
+  "app.footer.links.about": "About us",
+  "app.footer.links.affiliates": "Affiliates",
+  "app.footer.links.contact": "Contact",
+  "app.footer.links.support": "Support",
+  "app.footer.links.privacy": "Privacy",
+  "app.footer.links.terms": "Terms",
+  "app.footer.links.updates": "Updates",
+  "organizations.organization.tab.connectors": "Missing value for 'organizations.organization.tab.connectors'",
+  "organizations.organization.tab.integrations": "Missing value for 'organizations.organization.tab.integrations'",
+  "organizations.organization.tab.membersAndBillings": "Missing value for 'organizations.organization.tab.membersAndBillings'",
+  "organizations.organization.dialogs.setName.input.placeholder": "Organization Name...",
+  "organizations.organization.dialogs.setName.inpulaceholder": "Missing value for 'organizations.organization.dialogs.setName.inpulaceholder'",
+  "organizations.organization.dialogs.setName.inputTexplaceholder": "Missing value for 'organizations.organization.dialogs.setName.inputTexplaceholder'",
+  "organizations.organization.dialogs.setName.inpuplaceholder": "Missing value for 'organizations.organization.dialogs.setName.inpuplaceholder'",
+  "organizations.organization.dialogs.setName.button.save": "Missing value for 'organizations.organization.dialogs.setName.button.save'",
+  "organizations.organization.actions.enterName": "Missing value for 'organizations.organization.actions.enterName'",
+  "organizations.organization.actions.save": "Missing value for 'organizations.organization.actions.save'",
+  "app": {
+    "nav": {
+      "menu": {
+        "products": {
+          "title": "Products",
+          "children": {
+            "product_1": "Product 1",
+            "product_2": "Product 2"
+          }
+        },
+        "pricing": {
+          "title": "Pricing"
+        },
+        "contact": {
+          "title": "Contact"
+        },
+        "support": {
+          "title": "Support"
+        }
+      },
+      "actions": {
+        "signIn": "Sign In",
+        "signOut": "Sign Out"
+      }
+    },
+    "footer": {
+      "copyrights": "Copyright © 2019. PowerMyAnalytics.com - All Rights Reserved.",
+      "links2": [],
+      "links": {
+        "about": "About Us",
+        "affiliates": "Affiliates",
+        "contact": "Contact",
+        "support": "Support",
+        "privacy": "Privacy",
+        "terms": "Terms",
+        "updates": "Updates"
+      },
+      "call": {
+        "text": "Questions? Call us at",
+        "phone": "(888) 457-5355"
+      }
+    }
+  },
+  "organizations": {
+    "organization": {
+      "actions": {
+        "enterName": "Enter Organization Name...",
+        "save": "Save"
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+<ng-container *ngIf="organization$ | async as organization">
+  <app-page-title>
+    <app-organization-title [organization]="organization"></app-organization-title>
+  </app-page-title>
+
+  <nav mat-tab-nav-bar *transloco="let t; read: 'organizations.organization'">
+    <div class="container">
+      <a mat-tab-link
+         *ngFor="let link of ['connectors', 'integrations', 'members-and-billing']"
+         [routerLink]="link"
+         routerLinkActive #rla="routerLinkActive"
+         [active]="rla.isActive">
+        {{t('tabs.' + link + '.title') }}
+      </a>
+    </div>
+  </nav>
+
+  <div id="organization-outlet">
+    <router-outlet></router-outlet>
+  </div>
+</ng-container>

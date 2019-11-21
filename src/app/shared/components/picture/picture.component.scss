@@ -1,0 +1,15 @@
+@import "variables";
+
+picture {
+  transition: all 200ms ease;
+}
+
+picture.loading {
+  background-color: mat-color($mat-blue-gray, 50);
+  opacity: 0;
+}
+
+img {
+  width: 100%;
+  display: block;
+}

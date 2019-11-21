@@ -1,0 +1,15 @@
+@import "variables";
+
+#table-columns {
+  background-color: mat-color($app-primary, 500);
+
+  button.mat-sort-header-button {
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .mat-sort-header-arrow {
+    color: white;
+  }
+}

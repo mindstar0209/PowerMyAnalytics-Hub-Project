@@ -44,7 +44,6 @@ export class OrganizationMembersComponent extends BaseComponent implements OnIni
     this.organization$.pipe(
       tap(organization => {
         this.dataSource = new MatTableDataSource(this.keyValue.transform(organization.usersData));
-        console.log(this.dataSource);
         this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.sort;
         this.dataSource.filterPredicate = FilterPredicate.byKeyValue

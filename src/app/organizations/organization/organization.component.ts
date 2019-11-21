@@ -47,7 +47,6 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
   }
 
   private openOrganizationNameDialog() {
-    console.log('openOrganizationNameDialog');
     this.dialog.open(OrganizationNameDialogComponent, {
       disableClose: true
     })

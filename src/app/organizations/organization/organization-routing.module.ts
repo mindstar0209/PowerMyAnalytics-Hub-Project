@@ -1,7 +1,5 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { ConnectorsComponent } from './connectors/connectors.component';
-import { IntegrationsComponent } from './integrations/integrations.component';
 import { OrganizationComponent } from './organization.component';
 
 
@@ -16,11 +14,11 @@ const routes: Routes = [
       },
       {
         path: 'connectors',
-        component: ConnectorsComponent,
+        loadChildren: () => import('./connectors/connectors.module').then(mod => mod.ConnectorsModule),
       },
       {
         path: 'integrations',
-        component: IntegrationsComponent,
+        loadChildren: () => import('./integrations/integrations.module').then(mod => mod.IntegrationsModule),
       },
       {
         path: 'members-and-billing',

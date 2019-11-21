@@ -10,8 +10,6 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TranslocoModule } from '@ngneat/transloco';
 import { SharedModule } from '@shared/shared.module';
-import { ConnectorsComponent } from './connectors/connectors.component';
-import { IntegrationsComponent } from './integrations/integrations.component';
 import { OrganizationNameDialogComponent } from './components/organization-name-dialog/organization-name-dialog.component';
 import { OrganizationTitleComponent } from './components/organization-title/organization-title.component';
 import { OrganizationRoutingModule } from './organization-routing.module';
@@ -23,8 +21,6 @@ import { OrganizationComponent } from './organization.component';
     OrganizationComponent,
     OrganizationTitleComponent, // TODO Change to OrganizationNameComponent
     OrganizationNameDialogComponent,
-    ConnectorsComponent,
-    IntegrationsComponent
   ],
   imports: [
     CommonModule,

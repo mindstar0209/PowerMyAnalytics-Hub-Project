@@ -5,7 +5,7 @@ import { AngularFirestore } from '@angular/fire/firestore';
 import { UserPipe } from '@shared/pipes/auth/user.pipe';
 import { auth, User as FirebaseUser } from 'firebase/app';
 import { Observable, of } from 'rxjs';
-import { map, switchMap, tap } from 'rxjs/operators';
+import { filter, map, switchMap, tap } from 'rxjs/operators';
 import { UserDocument } from '../../../../../shared/documents/user.document';
 import { UserModel } from '../../../../../shared/models/user.model';
 
@@ -29,6 +29,7 @@ export class AuthService {
         return !firebaseUser
           ? of(null)
           : this.getDoc$(firebaseUser).pipe(
+            filter(doc => Boolean(doc)),
             map(doc => this.mapToModel(doc, firebaseUser)),
             tap(user => this.trackUserAnalytics(user))
           );

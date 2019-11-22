@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from '@angular/fire/auth';
 import { AngularFirestore, QueryFn } from '@angular/fire/firestore';
+import { AuthService } from '@core/services/auth/auth.service';
 import { BaseService } from '@core/services/base.service';
 import { OrganizationPipe } from '@shared/pipes/organization/organization.pipe';
 import { User } from 'firebase';
@@ -15,7 +16,7 @@ import { OrganizationModel } from '../../../../../shared/models/organization.mod
 export class OrganizationsService extends BaseService {
 
   constructor(private afs: AngularFirestore,
-              private afAuth: AngularFireAuth,
+              private auth: AuthService,
               private organizationPipe: OrganizationPipe) {
     super();
   }
@@ -24,7 +25,7 @@ export class OrganizationsService extends BaseService {
    * Listen to a stream of user's organizations
    */
   get organizations$(): Observable<OrganizationModel[]> {
-    return this.afAuth.authState.pipe(
+    return this.auth.user$.pipe(
       filter(user => Boolean(user)),
       switchMap(this.getByUser.bind(this)),
       map(this.transformAll.bind(this))

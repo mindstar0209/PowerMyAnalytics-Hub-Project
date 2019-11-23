@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { IntegrationsRoutingModule } from './integrations-routing.module';
 import { IntegrationsComponent } from './integrations.component';
+import {MatTabsModule} from '@angular/material';
+import {TranslocoModule} from '@ngneat/transloco';
 
 
 @NgModule({
@@ -10,7 +12,9 @@ import { IntegrationsComponent } from './integrations.component';
   ],
   imports: [
     CommonModule,
-    IntegrationsRoutingModule
+    IntegrationsRoutingModule,
+    MatTabsModule,
+    TranslocoModule
   ]
 })
 export class IntegrationsModule {

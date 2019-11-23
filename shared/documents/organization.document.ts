@@ -1,20 +1,21 @@
 import * as firebase from 'firebase/app';
-import { OrganizationUsers, OrganizationUsersData } from '../interfaces/organization.interface';
-import { BaseDocument } from './base.document';
+import {
+  Organization,
+  OrganizationBilling,
+  OrganizationBillingEvent,
+  OrganizationConnection
+} from '../interfaces/organization.interface';
+import {BaseDocument} from './base.document';
 
-export interface OrganizationDocumentBilling {
-  amount: number;
-  date: firebase.firestore.Timestamp;
+
+export interface OrganizationDocumentBillingEvent extends OrganizationBillingEvent<firebase.firestore.Timestamp> {
 }
 
-export interface OrganizationDocument extends BaseDocument {
-  name: string;
-  zoho: {
-    customerId: string;
-    subscriptionId: string;
-    lastBilling: OrganizationDocumentBilling;
-    nextBilling: OrganizationDocumentBilling;
-  };
-  users: OrganizationUsers;
-  usersData?: OrganizationUsersData;
+export interface OrganizationDocumentBilling extends OrganizationBilling<firebase.firestore.Timestamp> {
+}
+
+export interface OrganizationDocumentConnection extends OrganizationConnection<firebase.firestore.Timestamp> {
+}
+
+export interface OrganizationDocument extends BaseDocument, Organization<firebase.firestore.Timestamp> {
 }

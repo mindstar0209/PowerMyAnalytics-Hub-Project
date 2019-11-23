@@ -1,20 +1,17 @@
-import { OrganizationUsers, OrganizationUsersData } from '../interfaces/organization.interface';
-import { BaseModel } from './base.model';
+import {
+  Organization, OrganizationBilling,
+  OrganizationBillingEvent, OrganizationConnection,
+} from '../interfaces/organization.interface';
+import {BaseModel} from './base.model';
 
-export interface OrganizationModelBilling {
-  amount: number;
-  date: Date;
+export interface OrganizationModelBillingEvent extends OrganizationBillingEvent<Date> {
 }
 
-export interface OrganizationModel extends BaseModel {
-  id: string;
-  name: string;
-  zoho: {
-    customerId: string;
-    subscriptionId: string;
-    lastBilling: OrganizationModelBilling;
-    nextBilling: OrganizationModelBilling;
-  };
-  users: OrganizationUsers;
-  usersData?: OrganizationUsersData;
+export interface OrganizationModelBilling extends OrganizationBilling<Date> {
+}
+
+export interface OrganizationModelConnection extends OrganizationConnection<Date> {
+}
+
+export interface OrganizationModel extends BaseModel, Organization<Date> {
 }

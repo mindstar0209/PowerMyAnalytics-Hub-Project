@@ -1,6 +1,7 @@
-import { admin } from '../../firebase';
-import { generateOrganizationByUser, pluckUsersData } from './oragnization.service.utils';
-import { UsersService } from './users.service';
+import {admin} from '../../firebase';
+import {generateOrganizationByUser, pluckUsersData} from './oragnization.service.utils';
+import {UsersService} from './users.service';
+import {subscriptionService} from './subscriptions/zoho.service';
 
 export class OrganizationsService {
 
@@ -8,8 +9,12 @@ export class OrganizationsService {
    * Create a new organization on behalf `user`
    * @param user
    */
-  static createForUser(user: admin.auth.UserRecord) {
-    return admin.firestore().collection('organizations').add(generateOrganizationByUser(user));
+  static async createForUser(user: admin.auth.UserRecord) {
+    const billing = await subscriptionService.createForUser(user);
+    return admin.firestore().collection('organizations').add({
+      ...generateOrganizationByUser(user),
+      billing
+    });
   }
 
   /**
@@ -20,7 +25,8 @@ export class OrganizationsService {
     const usersIds = Object.keys(snapshot.get('users'));
 
     return snapshot.ref.update({
-      usersData: pluckUsersData(await UsersService.getByIds(usersIds))
+      usersData: pluckUsersData(await UsersService.getByIds(usersIds)),
+      updatedAt: new Date()
     });
   }
 

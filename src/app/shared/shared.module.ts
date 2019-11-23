@@ -13,9 +13,11 @@ import { PageTitleComponent } from './components/page-title/page-title.component
 import { PictureComponent } from './components/picture/picture.component';
 import { PromptComponent } from './components/prompt/prompt.component';
 import { UserPipe } from './pipes/auth/user.pipe';
+import {DocumentPipe} from '@shared/pipes/document/document.pipe';
 
 const sharedPipes = [
   UserPipe,
+  DocumentPipe,
   OrganizationPipe,
   KeyValuePipe,
 ];

@@ -1,9 +1,15 @@
-<div class="container">
-  <div>
-    <p>integrations works!</p>
-    <p>Don't forget to add your integrations routes in <em>integrations-routing.module.ts</em></p>
-    <a routerLink="integration-1">Page 1</a>
-    <a routerLink="integration-2">Page 2</a>
-    <router-outlet></router-outlet>
+<nav mat-tab-nav-bar *transloco="let t; read: 'organizations.organization.tabs.integrations'">
+  <div class="container">
+    <a mat-tab-link
+       *ngFor="let link of ['google-data-studio', 'google-analytics', 'google-sheets']"
+       [routerLink]="link"
+       routerLinkActive #rla="routerLinkActive"
+       [active]="rla.isActive">
+      {{ t('tabs.' + link + '.title') }}
+    </a>
   </div>
+</nav>
+
+<div id="integrations-outlet">
+  <router-outlet></router-outlet>
 </div>

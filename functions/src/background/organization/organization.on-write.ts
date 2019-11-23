@@ -2,7 +2,6 @@ import * as functions from 'firebase-functions';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {OrganizationsService} from '../../services/organizations.service';
 import {OnWriteDocument} from '../on-write.documennt';
-import {subscriptionService} from '../../services/subscriptions/zoho.service';
 
 class OnWriteOrganization extends OnWriteDocument {
   protected entity = 'Organization';

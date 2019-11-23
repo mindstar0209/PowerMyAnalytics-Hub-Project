@@ -13,12 +13,6 @@ export const functionsConfig = {
     'PJLOo04mViDFAiBRMZvyQJCwH9MzUwCaN6RVcyqUzBZy6l8ywO05zkkHEQIgFtLQ\n' +
     '+hjitIsBhYeTKZ9X4WGmzqtKIgd+Fuh7OoXnvA0=\n' +
     '-----END RSA PRIVATE KEY-----',
-  'database': {
-    'host': '35.225.121.215',
-    'database': 'pma',
-    'user': 'firebase',
-    'password': 'zp329j6lyztcdcqq'
-  },
   'functions': {
     'base': 'https://us-central1-pma-auth.cloudfunctions.net/'
   },

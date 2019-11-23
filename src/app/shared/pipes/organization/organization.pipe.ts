@@ -7,7 +7,7 @@ import {DocumentPipe} from '@shared/pipes/document/document.pipe';
 @Pipe({
   name: 'organization'
 })
-export class OrganizationPipe extends DocumentPipe implements PipeTransform {
+export class OrganizationPipe extends DocumentPipe<OrganizationDocument, OrganizationModel> implements PipeTransform {
   transform(doc: WithId<OrganizationDocument>, ...args: any[]): OrganizationModel {
     return super.transform(doc);
   }

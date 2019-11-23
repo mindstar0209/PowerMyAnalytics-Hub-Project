@@ -1,7 +1,7 @@
 import fetch from 'node-fetch';
 import {admin} from '../../../firebase';
 import {ZohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfigModel} from '../../config/zoho';
-import {SubscriptionsService} from './base.service';
+import {SubscriptionsService} from './subscriptions.service';
 import {
   ZohoCustomersResponse,
   ZohoResponse,

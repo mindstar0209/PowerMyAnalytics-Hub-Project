@@ -1,4 +1,4 @@
-export interface ZohoSubscriptionsServiceConfigModel{
+export interface ZohoSubscriptionsServiceConfigModel {
   api: string;
   authToken: string;
   organizationId: string;

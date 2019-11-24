@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
-import { AngularFireAuth } from '@angular/fire/auth';
 import { AngularFirestore, QueryFn } from '@angular/fire/firestore';
 import { AuthService } from '@core/services/auth/auth.service';
 import { BaseService } from '@core/services/base.service';
 import { OrganizationPipe } from '@shared/pipes/organization/organization.pipe';
-import { User } from 'firebase';
-import { Observable, of } from 'rxjs';
+import { User } from 'firebase/app';
+import { Observable } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
 import { OrganizationDocument } from '../../../../../shared/documents/organization.document';
 import { OrganizationModel } from '../../../../../shared/models/organization.model';
@@ -38,7 +37,7 @@ export class OrganizationsService extends BaseService {
    * @param name
    */
   setName(organizationId: string, name: string): Promise<void> {
-    return this.afs.collection('organizations').doc(organizationId).update({ name });
+    return this.afs.collection('organizations').doc(organizationId).update({name});
   }
 
   /**

@@ -1,6 +1,6 @@
 import fetch from 'node-fetch';
 import {admin} from '../../../firebase';
-import {ZohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfigModel} from '../../config/zoho';
+import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
 import {
   ZohoCustomersResponse,
@@ -20,7 +20,7 @@ class CodedError extends Error {
 
 export class ZohoSubscriptionsService extends SubscriptionsService {
 
-  constructor(private config: ZohoSubscriptionsServiceConfigModel) {
+  constructor(private config: ZohoSubscriptionsServiceConfig) {
     super('zoho');
   }
 
@@ -137,4 +137,4 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 }
 
-export const subscriptionService: SubscriptionsService = new ZohoSubscriptionsService(ZohoSubscriptionsServiceConfig);
+export const subscriptionService: SubscriptionsService = new ZohoSubscriptionsService(zohoSubscriptionsServiceConfig);

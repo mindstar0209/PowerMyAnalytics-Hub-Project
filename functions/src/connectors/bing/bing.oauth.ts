@@ -4,7 +4,7 @@ import {Token} from 'simple-oauth2';
 import {bingAuthenticationConfig} from './bing.config';
 
 export interface BingAccount extends Account {
-  activeAccounts: any[];
+  activeAccounts?: any[];
 }
 
 

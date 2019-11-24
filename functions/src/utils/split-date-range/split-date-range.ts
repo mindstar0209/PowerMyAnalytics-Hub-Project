@@ -1,8 +1,8 @@
 import * as moment from 'moment-timezone';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 
-export function splitDateRange(start, end, dateSensitive = null, type: string = null, isDateRangeExclusive = false): DateRange[] {
-  const daysGap = !dateSensitive ? 60 : (isNaN(dateSensitive) ? dateSensitive[type] || 60 : dateSensitive);
+export function splitDateRange(start: Date, end: Date, dateSensitive?: any, type?: string, isDateRangeExclusive = false): DateRange[] {
+  const daysGap = !dateSensitive ? 60 : (isNaN(dateSensitive) ? dateSensitive[type || ''] || 60 : dateSensitive);
 
   const startDate = moment(start).add(-1,'day').toDate();
 
@@ -31,7 +31,7 @@ export function equallySplitDateRange(start_: string | Date, end_: string | Date
 
   const gap = moment(end).diff(moment(start), 'days') + 1;
 
-  return splitDateRange(start, end, Math.round(gap / 2), null, isDateRangeExclusive);
+  return splitDateRange(start, end, Math.round(gap / 2), undefined, isDateRangeExclusive);
 }
 
 export function canSplitDateRange(start: string | Date, end: string | Date, isDateRangeExclusive = false) {

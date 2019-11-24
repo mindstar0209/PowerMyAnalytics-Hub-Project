@@ -2,6 +2,7 @@
   "compilerOptions": {
     "module": "commonjs",
     "noImplicitReturns": true,
+    "skipLibCheck": true,
     "noUnusedLocals": true,
     "outDir": "lib",
     "sourceMap": true,
@@ -12,5 +13,11 @@
   "include": [
     "src"
   ],
-  "files": ["src/http/type.d.ts"]
+  "exclude": [
+    "node_modules",
+    "**/*.spec.ts"
+  ],
+  "files": [
+    "src/http/type.d.ts"
+  ]
 }

@@ -29,7 +29,8 @@
     "oauth": "^0.9.15",
     "simple-oauth2": "^3.1.0",
     "soap": "^0.30.0",
-    "universal-analytics": "^0.4.20"
+    "universal-analytics": "^0.4.20",
+    "yauzl": "^2.10.0"
   },
   "devDependencies": {
     "@types/cors": "^2.8.6",
@@ -43,6 +44,7 @@
     "@types/simple-oauth2": "^2.5.1",
     "@types/soap": "^0.21.0",
     "@types/universal-analytics": "^0.4.3",
+    "@types/yauzl": "^2.9.1",
     "expect": "^24.9.0",
     "firebase-functions-test": "^0.1.6",
     "mocha": "^6.2.2",

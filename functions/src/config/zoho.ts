@@ -1,4 +1,4 @@
-export interface ZohoSubscriptionsServiceConfigModel {
+export interface ZohoSubscriptionsServiceConfig {
   api: string;
   authToken: string;
   organizationId: string;
@@ -11,7 +11,7 @@ export interface ZohoSubscriptionsServiceConfigModel {
 }
 
 
-export const ZohoSubscriptionsServiceConfig: ZohoSubscriptionsServiceConfigModel = {
+export const zohoSubscriptionsServiceConfig: ZohoSubscriptionsServiceConfig = {
   api: 'https://subscriptions.zoho.com/api/v1/',
   authToken: 'cc2b2af4b8d78bc600367c3c88dd54b7',
   organizationId: '58318612',

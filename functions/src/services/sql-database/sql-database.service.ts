@@ -48,7 +48,7 @@ export class SQLDatabaseService {
     return this.query('INSERT INTO `' + table + '` (' + keys + ') VALUES ? ', [values]);
   }
 
-  static buildWhere(obj) {
+  static buildWhere(obj: any) { // TODO types
     return Object.keys(obj)
       .map(k => {
         if (Array.isArray(obj[k])) {
@@ -65,7 +65,7 @@ export class SQLDatabaseService {
       }).join(' AND ');
   }
 
-  static buildWhereFromKeys(keys) {
+  static buildWhereFromKeys(keys: any) {  // TODO types
     return '(' + Array.from(new Set(keys.map(SQLDatabaseService.buildWhere))).join(') OR (') + ')'
   }
 
@@ -95,7 +95,7 @@ export class SQLDatabaseService {
     return this.query(SQLGenerator.addColumn(table, column, values));
   }
 
-  async getTableSchema(table: string, sampleData: object[]): Promise<{ [key: string]: string }> {
+  async getTableSchema(table: string, sampleData: any[]): Promise<{ [key: string]: string }> {
     let columns = await this.getTableColumns(table);
     if (columns.length === 0) { // If no such table exists, create it
       this.createTable(table, sampleData);

@@ -1,0 +1,330 @@
+import * as admin from 'firebase-admin';
+import {wait} from '../../../../shared/utils/wait/wait';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {toShortISO} from '../../utils/date/date';
+import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
+import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import * as functions from 'firebase-functions';
+import * as md5 from 'js-md5';
+
+
+export class TaskerLock {
+  ref: admin.database.Reference = admin.database().ref().child('tasks').child('lock');
+
+  async isLocked() {
+    const lockSnapshot = await this.ref.once('value');
+    return lockSnapshot.exists()
+  }
+
+  lock() {
+    return this.ref.set(new Date().toISOString());
+  }
+
+  unlock() {
+    return this.ref.remove();
+  }
+}
+
+interface Task {
+  type: string;
+  subType: string;
+  dates: DateRange;
+  priority: boolean;
+  query: any;
+  auxiliary: any;
+  failed: number;
+  time: number;
+  errors: string[];
+}
+
+abstract class TaskManager {
+  abstract type: string;
+
+  abstract getTasks(timeOffset: number | null): Task[];
+}
+
+export class Tasker {
+  lock: TaskerLock = new TaskerLock();
+
+  private readonly splitTaskErrors = new Set(['Timeout', 'Maximum call stack size exceeded']);
+
+  private readonly tasksRef: admin.database.Reference = admin.database().ref().child('tasks');
+
+  private readonly counterRef: admin.database.Reference = this.tasksRef.child('counter');
+  private readonly failedRef: admin.database.Reference = this.tasksRef.child('queue');
+  private readonly unrecoverableRef: admin.database.Reference = this.tasksRef.child('unrecoverable');
+  private readonly queueRef: admin.database.Reference = this.tasksRef.child('queue');
+  private readonly runRef: admin.database.Reference = this.tasksRef.child('run');
+
+  constructor(private runners: TaskManager[]) {
+  }
+
+  private async addRunsFromQueue(limit = 200) {
+    // Make sure lock is open
+    if (await this.lock.isLocked()) {
+      return;
+    }
+    // Lock this function from happening before unlock
+    await this.lock.lock();
+
+    // Check how many are currently running
+    const runSnapshot = await this.runRef.once('value');
+    const runCurrentAmount = limit - (runSnapshot.exists() ? Object.keys(runSnapshot.val()).length : 0);
+    if (runCurrentAmount <= 0) {
+      return this.lock.unlock();
+    }
+
+    // Make sure queue isn't empty
+    const queueSnapshot = await this.queueRef.limitToFirst(runCurrentAmount).once('value'); // Get up to `limit` tasks
+    if (!queueSnapshot.exists()) {
+      await this.lock.unlock();
+      return this.addRunsFromFailed();
+    }
+
+    const queue = queueSnapshot.val();
+
+    const counterSnapshot = await this.counterRef.once('value');
+    const counter = counterSnapshot.exists() ? counterSnapshot.val() : {};
+
+    const tasks: { [key: string]: any } = {};
+    const promises = [];
+    Object.keys(queue).forEach(tId => {
+      const task = queue[tId];
+      if (!(task.type in counter)) {
+        counter[task.type] = {}
+      }
+      if (!(task.subType in counter[task.type])) {
+        counter[task.type][task.subType] = 0
+      }
+      counter[task.type][task.subType] += 1;
+
+      tasks[tId] = task;
+      tasks[tId].time = Date.now(); // Update time to now, so we can track how long it was sitting in run (timeouts)
+
+      // If task is asynchronous, wait before polling
+      const waitTime = 'async' in task ? task.waitTime : 0;
+
+      promises.push(wait(waitTime).then(() => Promise.all([
+        this.queueRef.child(tId).remove(),
+        this.runRef.child(tId).set(task)
+      ])));
+    });
+    promises.push(this.counterRef.set(counter));
+    await Promise.all(promises);
+
+    return this.lock.unlock();
+  }
+
+  async addRunsFromFailed(resetFailed = false) {
+    const failedSnapshot = await this.failedRef.once('value');
+    if (!failedSnapshot.exists()) {
+      return Promise.resolve();
+    }
+
+    const failed = failedSnapshot.val();
+    const tasks: Task[] = [];
+    const promises: Promise<any>[] = [];
+    Object.keys(failed)
+      .map((k): { k: string, v: Task } => ({k, v: {...failed[k], failed: resetFailed ? 0 : failed[k].failed}}))
+      .filter(({k, v}) => v.failed < 3)
+      .forEach(({k, v}) => {
+        promises.push(this.failedRef.child(k).remove());
+
+        // Reset auxiliary data
+        if ('auxiliary' in v) {
+          delete v.auxiliary;
+        }
+
+        const {start, end, exclusive} = v.dates;
+        const [lastError] = v.errors;
+
+        // If failure is of time-limit nature, split into 2 tasks
+        if (this.splitTaskErrors.has(lastError) && canSplitDateRange(start, end, exclusive)) {
+          const dateRanges = equallySplitDateRange(start, end, exclusive);
+          console.log('Failed because of timeout. Trying to split into two tasks', dateRanges);
+
+          dateRanges.forEach((dates: DateRange, index: number) => {
+            tasks.push({...v, dates});
+          });
+        } else {
+          tasks.push(v);
+        }
+      });
+
+    return Promise.all(promises).then(() => this.create(tasks));
+  }
+
+  taskID(task: Task): string {
+    const queryString = md5(JSON.stringify(task.query));
+    const dateString = md5(JSON.stringify(task.dates));
+    const prefix = task.priority ? '-new' : Math.random().toString(36).substring(2, 6);
+
+    return [prefix, task.type, task.subType, queryString, dateString].join('-');
+  }
+
+  // Do not update all tasks at once: Error: trigger_payload_too_large
+  create(tasks: Task[]) {
+    // Convert all date objects to a short ISO format
+    tasks.forEach(({dates}) => {
+      Object.keys(dates).forEach(t => {
+        // @ts-ignore
+        if (typeof dates[t] !== 'string') {
+          // @ts-ignore
+          dates[t] = toShortISO(dates[t])
+        }
+      });
+    });
+
+    let promiseChain = Promise.resolve(); // Do the update in chunks
+
+    chunkArray(tasks, 100).forEach(chunk => {
+      const tasksChunk: { [key: string]: any } = {};
+      chunk.forEach(task => tasksChunk[this.taskID(task)] = Object.assign({time: Date.now()}, task));
+      promiseChain = promiseChain.then(() => this.queueRef.update(tasksChunk));
+    });
+
+    return promiseChain;
+  }
+
+  async removeTimedoutRuns() {
+    // First validate that there are indeed running tasks
+    const runSnapshot = await this.runRef.once('value');
+    if (!runSnapshot.exists()) {
+      return Promise.resolve();
+    }
+    const run: { [key: string]: Task } = runSnapshot.val();
+
+    const promises: Promise<any>[] = Object.keys(run).map(k => {
+      const task = run[k];
+      if (Date.now() - task.time > 10 * 60 * 1000) { // 10 Minutes is the maximum for cloud functions
+        task.failed = (task.failed ? task.failed : 0) + 1;
+        if (!task.errors) {
+          task.errors = [];
+        }
+        task.errors.unshift('Timeout');
+
+        return Promise.all([
+          this.failedRef.child(k).set(task),
+          this.failedRef.child(k).remove()
+        ]);
+      }
+
+      return Promise.resolve();
+    });
+
+    return Promise.all(promises);
+  }
+
+
+  async resetFailedTasks(req: any, res: any) { // TODO add types
+    await this.addRunsFromFailed(true);
+    res.json({message: 'Successfully reset failed tasks'} as unknown);
+  }
+
+  async resetTasker(req: any, res: any) { // TODO add types
+    await Promise.all([
+      this.unrecoverableRef.remove(),
+      this.failedRef.remove(),
+      this.queueRef.remove(),
+    ]);
+
+    res.json({message: 'Successfully removed all tasks'} as unknown);
+  }
+
+
+  // createTasksDate(tasks: any, dateSensitive = {}, dateInvariant = {}, dateRangeExclusive = {}, overrideQueryDays = {}, days = 30, toDate = null) {
+  //   const end = toDate ? new Date(toDate) : new Date();
+  //   end.setHours(0, 0, 0, 0);
+  //   const start = new Date(end.getTime() - days * 24 * 60 * 60 * 1000);
+  //
+  //   const newTasks = {};
+  //   Object.keys(tasks).forEach(taskId => {
+  //     const taskStart = new Date(start);
+  //     const taskEnd = new Date(end);
+  //
+  //     // TODO remove after 2020-01-01
+  //     if (tasks[taskId].type === 'amazonmws' && tasks[taskId].subType === 'orders' && days === 31) {
+  //       taskStart.setFullYear(taskStart.getFullYear() - 2);
+  //     }
+  //
+  //     const isExclusive = dateRangeExclusive[tasks[taskId].type].has(tasks[taskId].subType);
+  //     let dateRanges;
+  //     if (dateInvariant[tasks[taskId].type].has(tasks[taskId].subType)) { // No need for splits
+  //       dateRanges = [{
+  //         start: taskEnd,
+  //         end: taskEnd
+  //       }];
+  //     } else {
+  //       if (isExclusive) {
+  //         taskEnd.setDate(taskEnd.getDate() + 1); // date range is exclusive
+  //       }
+  //       dateRanges = splitDateRange(start, taskEnd, dateSensitive[tasks[taskId].type], tasks[taskId].subType, isExclusive);
+  //     }
+  //     if (tasks[taskId].subType in overrideQueryDays[tasks[taskId].type]) {
+  //       const newStart = new Date(taskEnd.getTime() - overrideQueryDays[tasks[taskId].type][tasks[taskId].subType] * 24 * 60 * 60 * 1000);
+  //
+  //       dateRanges = [{
+  //         start: newStart,
+  //         end: taskEnd
+  //       }];
+  //     }
+  //
+  //     dateRanges.forEach(dateRange => {
+  //       newTasks[taskId + '-' + dateRange.start.getTime()] = Object.assign({
+  //         dates: {
+  //           start: dateRange.start.toISOString().substr(0, 10),
+  //           end: dateRange.end.toISOString().substr(0, 10)
+  //         },
+  //         isExclusive
+  //       }, tasks[taskId]);
+  //     });
+  //   });
+  //
+  //   return this.create(newTasks);
+  // }
+
+  static taskDaysByDate() {
+    const date = new Date();
+    return date.getDate() === 1 ? 31 : (date.getDay() === 1 ? 7 : 1);
+  }
+
+  async cronCreateTasks(overrideOffset = false, type = null, subType = null) {
+    const timeOffset = overrideOffset ? null : new Date().getHours() * 60;
+
+    const groupedTasks = await Promise.all(this.runners.map(r => r.getTasks(timeOffset)));
+    const tasks = groupedTasks.reduce((a, b) => a.concat(b), [])
+      .filter(task => !type || task.type === type)
+      .filter(task => !subType || task.subType === subType);
+
+    return this.create(tasks);
+  }
+
+  async manualCronCreateTasks(req: any, res: any) { // TODO add types
+    const type = req.query.type || null;
+    const subType = req.query.subType || null;
+
+    await this.cronCreateTasks(true, type, subType);
+    res.json({message: 'Successfully created tasks'} as unknown);
+  }
+
+  exports() {
+    const opts: functions.RuntimeOptions = {
+      timeoutSeconds: 540,
+      memory: '2GB'
+    };
+
+    return {
+      resetFailedTasks: functions.https.onRequest(this.resetFailedTasks.bind(this)),
+      reset: functions.https.onRequest(this.resetTasker.bind(this)),
+      cronRemoveTimedoutRuns: functions.pubsub.schedule('every 5 minutes').timeZone('Europe/London').onRun(this.removeTimedoutRuns.bind(this)),
+
+      onQueueCreate: functions.database.ref('tasks/queue').onCreate(() => this.addRunsFromQueue()),
+      onRunsFinish: functions.database.ref('tasks/run').onDelete(() => this.addRunsFromQueue()),
+
+      cron: functions.runWith(opts).pubsub.schedule('0 0 * * *').timeZone('Europe/London').onRun(() => this.cronCreateTasks(true)),
+      manualCreate: functions.runWith(opts).https.onRequest(this.manualCronCreateTasks.bind(this)),
+
+      // onRun: functions.runWith(opts).database.ref('tasks/run/{taskId}').onCreate(this.onRun.bind(this)),
+    }
+  }
+}

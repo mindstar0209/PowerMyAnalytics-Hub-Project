@@ -1,0 +1,56 @@
+import {AuthenticationConfig} from '../base/base.oauth';
+
+export interface BingAuthenticationConfig extends AuthenticationConfig {
+  devToken: string;
+  api: {
+    customer: string;
+    report: string;
+  }
+}
+
+export const bingAuthenticationConfig: BingAuthenticationConfig = {
+  clientId: 'c081c11e-c2c9-450e-bad4-fea150a64623',
+  clientSecret: 'fjHORAX008@[gyvqbFZ22*#',
+  tokenHost: 'https://login.live.com/',
+  tokenPath: 'oauth20_token.srf',
+  authorizationPath: 'oauth20_authorize.srf',
+  authScope: 'bingads.manage',
+  devToken: 'HWB8TMP331',
+  api: {
+    customer: 'https://clientcenter.api.bingads.microsoft.com/Api/CustomerManagement/v12/CustomerManagementService.svc?singleWsdl',
+    report: 'https://api.bingads.microsoft.com/Api/Advertiser/Reporting/v12/ReportingService.svc?singleWsdl'
+  }
+};
+
+export const bingReportTypeName: { [key: string]: string } = {
+  search: 'SearchQueryPerformanceReport',
+  keywords: 'KeywordPerformanceReport',
+  adgroups: 'AdGroupPerformanceReport',
+  ads: 'AdPerformanceReport',
+  goals: 'GoalsAndFunnelsReport',
+  products: 'ProductDimensionPerformanceReport',
+  adextension: 'AdExtensionDetailReport',
+  dsa: 'DSAAutoTargetPerformanceReport',
+};
+
+export const bingReportTypes: { [key: string]: string[] } = {
+  SearchQueryPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'AdGroupName', 'AdGroupId', 'AdId', 'AdType', 'DestinationUrl', 'BidMatchType', 'DeliveredMatchType', 'CampaignStatus', 'AdStatus', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'SearchQuery', 'Keyword', 'Conversions', 'ConversionRate', 'Language', 'Network', 'TopVsOther', 'DeviceType', 'DeviceOS', 'Assists', 'Revenue', 'ReturnOnAdSpend', 'CostPerAssist', 'RevenuePerConversion', 'RevenuePerAssist', 'AccountStatus', 'AdGroupStatus', 'KeywordStatus', 'CampaignType', 'CustomerId', 'CustomerName',],
+  KeywordPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'AdGroupName', 'AdGroupId', 'Keyword', 'AdId', 'AdType', 'DestinationUrl', 'CurrentMaxCpc', 'CurrencyCode', 'DeliveredMatchType', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'ConversionRate', 'BidMatchType', 'DeviceType', 'QualityScore', 'ExpectedCtr', 'AdRelevance', 'LandingPageExperience', 'Language', 'HistoricalQualityScore', 'HistoricalExpectedCtr', 'HistoricalAdRelevance', 'HistoricalLandingPageExperience', 'QualityImpact', 'CampaignStatus', 'AccountStatus', 'AdGroupStatus', 'KeywordStatus', 'Network', 'TopVsOther', 'DeviceOS', 'Assists', 'Revenue', 'ReturnOnAdSpend', 'CostPerAssist', 'RevenuePerConversion', 'RevenuePerAssist', 'FinalUrl', 'BidStrategyType', 'MainlineBid', 'FirstPageBid'],
+  AdGroupPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignType', 'AdGroupName', 'AdGroupId', 'CurrencyCode', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'ConversionRate', 'DeviceType', 'Language', 'DeviceOS', 'QualityScore', 'ExpectedCtr', 'AdRelevance', 'LandingPageExperience', 'HistoricalQualityScore', 'HistoricalExpectedCtr', 'HistoricalAdRelevance', 'HistoricalLandingPageExperience', 'PhoneCalls', 'PhoneImpressions', 'ManualCalls', 'ClickCalls', 'AverageCpp', 'Network', 'TopVsOther', 'BidMatchType', 'DeliveredMatchType', 'Assists', 'Revenue', 'ReturnOnAdSpend', 'CostPerAssist', 'RevenuePerConversion', 'RevenuePerAssist', 'AccountStatus', 'CampaignStatus', 'CustomerId', 'CustomerName'],
+  AdPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignType', 'AdGroupName', 'AdGroupId', 'AdId', 'AdTitle', 'AdDescription', 'AdDescription2', 'AdType', 'DestinationUrl', 'CurrencyCode', 'DeliveredMatchType', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'ConversionRate', 'BidMatchType', 'DeviceType', 'Language', 'CampaignStatus', 'AccountStatus', 'AdGroupStatus', 'Network', 'TopVsOther', 'DeviceOS', 'Assists', 'Revenue', 'ReturnOnAdSpend', 'CostPerAssist', 'RevenuePerConversion', 'RevenuePerAssist', 'FinalUrl', 'DisplayUrl', 'AdStatus', 'Headline'],
+  GoalsAndFunnelsReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignStatus', 'AdGroupName', 'AdGroupId', 'Keyword', 'Goal', 'GoalId', 'GoalType', 'Assists', 'DeviceType', 'DeviceOS', 'Conversions', 'Revenue'],
+  ProductDimensionPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignStatus', 'AdGroupName', 'AdGroupId', 'AdId', 'CurrencyCode', 'DeviceType', 'Language', 'MerchantProductId', 'Title', 'Condition', 'Brand', 'Price', 'ProductType1', 'ProductType2', 'ProductType3', 'ProductType4', 'ProductType5', 'ProductCategory1', 'ProductCategory2', 'ProductCategory3', 'ProductCategory4', 'ProductCategory5', 'Impressions', 'Clicks', 'Spend', 'Conversions', 'Revenue', 'CountryOfSale', 'TopVsOther', 'BidStrategyType', 'ReturnOnAdSpend'],
+  AdExtensionDetailReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignStatus', 'AdGroupName', 'AdGroupId', 'AdId', 'AdTitle', 'AdExtensionType', 'AdExtensionTypeId', 'AdExtensionId', 'AdExtensionVersion', 'AdExtensionPropertyValue', 'Impressions', 'DeviceType', 'DeviceOS', 'Clicks', 'Conversions', 'Spend', 'BidMatchType', 'DeliveredMatchType', 'Network', 'TopVsOther', 'Assists', 'Revenue', 'ReturnOnAdSpend', 'AdStatus'],
+  DSAAutoTargetPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignStatus', 'AdGroupName', 'AdGroupId', 'AdGroupStatus', 'AdDistribution', 'Language', 'Network', 'TopVsOther', 'DeviceType', 'DeviceOS', 'BidStrategyType', 'DynamicAdTargetId', 'DynamicAdTarget', 'DynamicAdTargetStatus', 'Impressions', 'Clicks', 'ReturnOnAdSpend', 'Spend', 'AveragePosition', 'Conversions', 'Assists', 'Revenue'],
+};
+
+export const bingReportTypesRequiredFields: { [key: string]: string[] } = {
+  SearchQueryPerformanceReport: ['SearchQuery'],
+  KeywordPerformanceReport: ['CampaignStatus'], // Minimal dimension to drill down
+  AdGroupPerformanceReport: ['CampaignStatus'], // Minimal dimension to drill down
+  AdPerformanceReport: ['CampaignStatus'], // Minimal dimension to drill down
+  GoalsAndFunnelsReport: ['Goal', 'Conversions'],
+  ProductDimensionPerformanceReport: ['MerchantProductId', 'Conversions'],
+  AdExtensionDetailReport: ['AdExtensionId', 'Conversions'],
+  DSAAutoTargetPerformanceReport: ['DynamicAdTarget', 'Conversions'],
+};

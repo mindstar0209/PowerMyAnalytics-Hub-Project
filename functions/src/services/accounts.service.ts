@@ -1,5 +1,4 @@
 import {admin} from '../../firebase';
-import {Account} from '../connectors/base/base.oauth';
 import * as firebase from 'firebase';
 import {OrganizationsService} from './organizations.service';
 
@@ -10,7 +9,7 @@ export class AccountsService {
   /**
    * Update an account by its id
    */
-  static async update(id: string, account: Account): Promise<any>{
+  static async update(id: string, account: any): Promise<any>{
     return AccountsService.collection.doc(id).set(account, {merge: true});
   }
 

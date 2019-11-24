@@ -1,12 +1,11 @@
-import {Pipe, PipeTransform} from '@angular/core';
+import { Pipe, PipeTransform } from '@angular/core';
 import * as firebase from 'firebase/app';
-import {WithId} from '../../../../../shared/interfaces/with-id';
 
 @Pipe({
   name: 'document'
 })
 export class DocumentPipe<T=any, R=any> implements PipeTransform {
-  static deepTransform(doc: any): any {
+  static deepTransform(doc: any, cache: Set<unknown>): any {
       if (!doc) {
         return doc;
       }
@@ -16,13 +15,15 @@ export class DocumentPipe<T=any, R=any> implements PipeTransform {
       }
 
       if (Array.isArray(doc)) {
-        return doc.map(av => DocumentPipe.deepTransform(av));
+        return doc.map(av => DocumentPipe.deepTransform(av, cache));
       }
 
-      if (typeof doc === 'object') {
+      if (typeof doc === 'object' && !doc.firestore && !cache.has(doc)) {
+        cache.add(doc);
+
         const newDoc = {...doc};
         Object.keys(newDoc).forEach(k => {
-          newDoc[k] = DocumentPipe.deepTransform(newDoc[k]);
+          newDoc[k] = DocumentPipe.deepTransform(newDoc[k], cache);
         });
 
         return newDoc;
@@ -32,6 +33,6 @@ export class DocumentPipe<T=any, R=any> implements PipeTransform {
   }
 
   transform(doc: T): R {
-    return DocumentPipe.deepTransform(doc);
+    return DocumentPipe.deepTransform(doc, new Set<unknown>());
   }
 }

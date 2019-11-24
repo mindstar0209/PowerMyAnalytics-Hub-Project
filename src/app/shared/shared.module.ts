@@ -7,6 +7,7 @@ import { faTwitter } from '@fortawesome/free-brands-svg-icons/faTwitter';
 import { faCheckCircle } from '@fortawesome/pro-light-svg-icons/faCheckCircle';
 import { faChevronDown as falChevronDown } from '@fortawesome/pro-light-svg-icons/faChevronDown';
 import { faSearch } from '@fortawesome/pro-regular-svg-icons/faSearch';
+import { faInbox } from '@fortawesome/pro-solid-svg-icons/faInbox';
 import { OrganizationPipe } from '@shared/pipes/organization/organization.pipe';
 import { BaseComponent } from './components/base/base.component';
 import { PageTitleComponent } from './components/page-title/page-title.component';
@@ -14,12 +15,14 @@ import { PictureComponent } from './components/picture/picture.component';
 import { PromptComponent } from './components/prompt/prompt.component';
 import { UserPipe } from './pipes/auth/user.pipe';
 import {DocumentPipe} from '@shared/pipes/document/document.pipe';
+import { NotificationPipe } from './pipes/notification/notification.pipe';
 
 const sharedPipes = [
   UserPipe,
   DocumentPipe,
   OrganizationPipe,
   KeyValuePipe,
+  NotificationPipe,
 ];
 
 const sharedComponents = [
@@ -49,6 +52,6 @@ const sharedComponents = [
 })
 export class SharedModule {
   constructor(library: FaIconLibrary) {
-    library.addIcons(faLinkedinIn, faTwitter, faFacebookF, falChevronDown, faCheckCircle, faSearch);
+    library.addIcons(faLinkedinIn, faTwitter, faFacebookF, falChevronDown, faCheckCircle, faSearch, faInbox);
   }
 }

@@ -13,7 +13,8 @@ export class AuthNavItemsComponent implements OnInit {
 
   @Select(state => state.auth) authState$: Observable<AuthStateModel>;
 
-  constructor(private store: Store) { }
+  constructor(private store: Store) {
+  }
 
   ngOnInit() {
   }

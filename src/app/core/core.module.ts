@@ -12,10 +12,12 @@ import { ngxsConfig } from '@core/ngxs.config';
 import { NgxsInterceptorPluginModule } from '@core/plugins/ngxs-interceptor/ngxs-interceptor.plugin';
 import { environment } from '@environments/environment';
 import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
+import { TranslocoMessageFormatModule } from '@ngneat/transloco-messageformat';
 import { NgxsReduxDevtoolsPluginModule } from '@ngxs/devtools-plugin';
 import { NgxsRouterPluginModule } from '@ngxs/router-plugin';
 import { NgxsModule } from '@ngxs/store';
 import { AuthState } from '@store/auth/auth.state';
+import { NotificationsState } from '@store/notifications/notifications.state';
 import { translocoLoader } from '../transloco.loader';
 
 @NgModule({
@@ -29,10 +31,11 @@ import { translocoLoader } from '../transloco.loader';
     AngularFirestoreModule,
     AngularFirePerformanceModule,
     AngularFireAnalyticsModule,
-    NgxsModule.forRoot([AuthState], ngxsConfig),
+    NgxsModule.forRoot([AuthState, NotificationsState], ngxsConfig),
     NgxsRouterPluginModule.forRoot(),
     NgxsInterceptorPluginModule.forRoot(),
-    NgxsReduxDevtoolsPluginModule.forRoot()
+    NgxsReduxDevtoolsPluginModule.forRoot(),
+    TranslocoMessageFormatModule.init(),
   ],
   exports: [
     BrowserModule,

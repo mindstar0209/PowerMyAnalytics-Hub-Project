@@ -1,21 +1,15 @@
 import * as firebase from 'firebase/app';
+import { InvitationNotification, RemovalNotification } from '../interfaces/notification.interface';
 import { BaseDocument } from './base.document';
 
-export interface InvitationNotificationDocument extends NotificationDocument {
-  type: 'invitation';
+export type NotificationDocument = InvitationNotificationDocument | RemovalNotificationDocument;
+
+export interface InvitationNotificationDocument extends BaseDocument, InvitationNotification {
   user: firebase.firestore.DocumentReference;
   organization: firebase.firestore.DocumentReference;
-  organizationDismiss?: boolean | undefined;
 }
 
-export interface RemovalNotificationDocument extends NotificationDocument {
-  type: 'removal';
+export interface RemovalNotificationDocument extends BaseDocument, RemovalNotification {
   user: firebase.firestore.DocumentReference;
   organization: firebase.firestore.DocumentReference;
-  userDismiss?: boolean | undefined;
-}
-
-export interface NotificationDocument extends BaseDocument {
-  to: firebase.firestore.DocumentReference;
-  status: undefined | boolean;
 }

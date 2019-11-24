@@ -1,4 +1,5 @@
 import { NgModule } from '@angular/core';
+import { MatBadgeModule } from '@angular/material/badge';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -11,6 +12,7 @@ import { FooterComponent } from './components/footer/footer.component';
 import { NavComponent } from './components/nav/nav.component';
 import { AuthNavItemsComponent } from './components/nav/auth-nav-items/auth-nav-items.component';
 import { StaticNavItemsComponent } from './components/nav/static-nav-items/static-nav-items.component';
+import { NotificationsComponent } from './components/nav/notifications/notifications.component';
 
 @NgModule({
   declarations: [
@@ -18,7 +20,8 @@ import { StaticNavItemsComponent } from './components/nav/static-nav-items/stati
     NavComponent,
     FooterComponent,
     AuthNavItemsComponent,
-    StaticNavItemsComponent
+    StaticNavItemsComponent,
+    NotificationsComponent
   ],
   imports: [
     AppRoutingModule,
@@ -28,6 +31,7 @@ import { StaticNavItemsComponent } from './components/nav/static-nav-items/stati
     MatMenuModule,
     SharedModule,
     CoreModule,
+    MatBadgeModule,
   ],
 
   bootstrap: [AppComponent]

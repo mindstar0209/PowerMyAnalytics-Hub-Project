@@ -1,3 +1,5 @@
+import { pick } from 'lodash';
+import { PublicUserData } from '../../../shared/interfaces/user.interface';
 import { admin } from '../../firebase';
 
 export class UsersService {
@@ -10,6 +12,23 @@ export class UsersService {
     return Promise.all(
       ids.map(id => admin.firestore().collection('users').doc(id).get())
     )
+  }
+
+  /**
+   * TODO docs
+   */
+  static async getByEmail(email: string) {
+    const query = await admin.firestore()
+      .collection('users')
+      .where('email', '==', email)
+      .limit(1)
+      .get();
+
+    return query.docs[0];
+  }
+
+  static async getPublicData(snapshot: admin.firestore.DocumentSnapshot) {
+    return pick(snapshot.data(), ['displayName', 'email', 'photoURL']) as PublicUserData;
   }
 
   /**

@@ -3,7 +3,7 @@ import {OrganizationBillingStatus} from './organization.interface';
 export interface ZohoCustomer {
   customer_id?: string;
   display_name: string;
-  email: string
+  email: string;
 }
 
 export interface ZohoSubscriptionAddon {
@@ -22,12 +22,12 @@ export interface ZohoSubscription {
   next_billing_at: string;
   plan: {
     plan_code: string;
-  },
-  addons: ZohoSubscriptionAddon[],
+  };
+  addons: ZohoSubscriptionAddon[];
   custom_fields: Array<{
     label: string;
     value: string;
-  }>
+  }>;
 }
 
 export interface ZohoResponse {
@@ -36,15 +36,15 @@ export interface ZohoResponse {
 }
 
 export interface ZohoCustomersResponse extends ZohoResponse {
-  customers: ZohoCustomer[]
+  customers: ZohoCustomer[];
 }
 
 export interface ZohoSubscriptionResponse extends ZohoResponse {
-  subscription: ZohoSubscription
+  subscription: ZohoSubscription;
 }
 
 export interface ZohoUpdateCardResponse extends ZohoResponse {
   hostedpage: {
     url: string;
-  }
+  };
 }

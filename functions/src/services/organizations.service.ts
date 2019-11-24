@@ -1,10 +1,19 @@
-import {admin} from '../../firebase';
-import {generateOrganizationByUser, pluckUsersData} from './oragnization.service.utils';
-import {UsersService} from './users.service';
-import {subscriptionService} from './subscriptions/zoho.service';
+import { admin } from '../../firebase';
+import { generateOrganizationByUser } from './oragnization.service.utils';
+import { subscriptionService } from './subscriptions/zoho.service';
+import { UsersService } from './users.service';
+import { pick } from 'lodash';
 
 export class OrganizationsService {
   static collection = admin.firestore().collection('organizations');
+
+  /**
+   * TODO docs
+   * @param snapshot
+   */
+  static getPublicData(snapshot: FirebaseFirestore.DocumentSnapshot) {
+    return pick(snapshot.data(), ['name']);
+  }
 
   /**
    * Create a new organization on behalf `user`
@@ -24,13 +33,13 @@ export class OrganizationsService {
    */
   static async patchUsersData(snapshot: admin.firestore.DocumentSnapshot) {
     const usersIds = Object.keys(snapshot.get('users'));
+    const users = await UsersService.getByIds(usersIds);
 
     return snapshot.ref.update({
-      usersData: pluckUsersData(await UsersService.getByIds(usersIds)),
+      usersData: users.map(user => UsersService.getPublicData(user)),
       updatedAt: new Date()
     });
   }
-
 
   /**
    * Get organization reference by id
@@ -39,6 +48,19 @@ export class OrganizationsService {
     return OrganizationsService.collection.doc(id);
   }
 
+  /**
+   * TODO docs
+   * @param user
+   * @param organization
+   */
+  static async invite(user: FirebaseFirestore.QueryDocumentSnapshot, organization: FirebaseFirestore.DocumentSnapshot) {
+    return admin.firestore().collection('notifications').add({
+      organization: organization.ref,
+      organizationData: OrganizationsService.getPublicData(organization),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+  }
 
 
 }

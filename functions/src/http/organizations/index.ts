@@ -2,6 +2,9 @@ import * as functions from 'firebase-functions';
 import * as express from 'express';
 import * as cors from 'cors';
 import { authMiddleware } from '../middlewares/auth.middleware';
+import { organizationMiddleware } from '../middlewares/organization.middleware';
+import { OrganizationsController } from './organizations.controller';
+import { RequestValidator } from '../request.validator';
 
 const app = express();
 
@@ -10,9 +13,10 @@ app.use(cors({ origin: true }));
 
 // Add middleware to authenticate requests
 app.use(authMiddleware);
+app.use(organizationMiddleware);
 
 // build multiple CRUD interfaces:
-app.get('/organizations/:organizationId/invites/:userId', (req, res) => res.send({hello: 'world'}));
+app.post('/organizations/:organizationId/invite', RequestValidator.invite, OrganizationsController.invite);
 
 // Expose Express API as a single Cloud Function:
-export const http = functions.https.onRequest(app);
+export const organizationsHttp = functions.https.onRequest(app);

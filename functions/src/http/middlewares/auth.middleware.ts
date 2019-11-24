@@ -1,12 +1,12 @@
 import {RequestHandler} from 'express';
 import {admin} from '../../../firebase';
-import {firestore} from 'firebase';
 
 const getAuthToken: RequestHandler = (req, res, next) => {
   const authHeader = req.headers.authorization;
-  req.authToken = authHeader && authHeader.startsWith('Bearer ')
-    ? authHeader.split(' ')[1]
-    : null;
+
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    req.authToken = authHeader.split(' ')[1]
+  }
 
   next();
 };
@@ -34,7 +34,7 @@ export const authMiddleware: RequestHandler = (req, res, next) => {
  */
 export const jwtAuthMiddleware: RequestHandler = (req, res, next) => {
   getAuthToken(req, res, async () => {
-    const collection = await firestore()
+    const collection = await admin.firestore()
       .collection('users')
       .where('apiToken', '==', req.authToken)
       .limit(1)
@@ -45,7 +45,7 @@ export const jwtAuthMiddleware: RequestHandler = (req, res, next) => {
       return res.status(401).send({message: 'Couldn\'t verify id token'});
     }
 
-    req.user = collection.docs[0];
+    req.userSnapshot = collection.docs[0];
 
     return next();
   });

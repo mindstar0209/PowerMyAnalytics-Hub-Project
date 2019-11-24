@@ -1,9 +1,19 @@
 import { Request, Response } from 'express';
+import { OrganizationsService } from '../../services/organizations.service';
+import { UsersService } from '../../services/users.service';
 
 export class OrganizationsController {
 
-  static invite(req: Request, res: Response) {
-    //
+  /**
+   * TODO docs
+   * @param req
+   * @param res
+   */
+  static async invite(req: Request, res: Response) {
+    const user = await UsersService.getByEmail(req.body.email);
+    await OrganizationsService.invite(user, req.organizationSnapshot);
+
+    return res.sendStatus(200);
   }
 
 }

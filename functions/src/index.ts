@@ -1,6 +1,6 @@
 import { onCreateAuth } from './background/auth/auth.on-create';
 import { onWriteOrganization } from './background/organization/organization.on-write';
-import { http } from './http';
+import { organizationsHttp } from './http/organizations';
 
 // // Start writing Firebase Functions
 // // https://firebase.google.com/docs/functions/typescript
@@ -16,5 +16,7 @@ module.exports = {
   organization: {
     onWrite: onWriteOrganization
   },
-  http,
+  http: {
+    organizations: organizationsHttp
+  },
 };

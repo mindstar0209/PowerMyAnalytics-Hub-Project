@@ -38,7 +38,7 @@ export interface OrganizationConnection<Time = Date> {
     displayName: string;
     email: string;
     photoURL: string;
-  },
+  };
   usage: { [key: string]: { [key: string]: Time } };
 }
 

@@ -32,7 +32,7 @@ export interface Account {
   name: string;
   email: string | null;
   photoURL: string | null;
-  token: Token;
+  token: oauth2.Token;
 }
 
 export abstract class ConnectorOAuthHandler<T extends Account = Account> {
@@ -157,7 +157,7 @@ export abstract class ConnectorOAuthHandler<T extends Account = Account> {
     }
   }
 
-  abstract async account(tokenObj: Token): Promise<Omit<T, 'token'>>;
+  abstract async account(tokenObj: oauth2.Token): Promise<Omit<T, 'token'>>;
 
   id(account: T): string {
     return String(account.id);

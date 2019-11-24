@@ -1,15 +1,13 @@
-import * as oauth2 from 'simple-oauth2';
-import {OAuth2} from 'oauth';
 import * as crypto from 'crypto';
-import {OAuthClient as SimpleOAuthClient} from 'simple-oauth2';
-import {AccessToken, Token} from 'simple-oauth2';
-import {Request, Response} from 'express';
-import {AccountsService} from '../../services/accounts.service';
+import { Request, Response } from 'express';
 import * as functions from 'firebase-functions';
-import {wait} from '../../../../shared/utils/wait/wait';
-import {OAUTH_REDIRECT_URI} from '../../config/config';
-import {AuthorizationError} from '../../utils/errors/errors';
-import {Analytics} from '../../utils/ga/ga';
+import { OAuth2 } from 'oauth';
+import * as oauth2 from 'simple-oauth2';
+import { wait } from '../../../../shared/utils/wait/wait';
+import { OAUTH_REDIRECT_URI } from '../../config/config';
+import { AccountsService } from '../../services/accounts.service';
+import { AuthorizationError } from '../../utils/errors/errors';
+import { Analytics } from '../../utils/ga/ga';
 
 export enum OAUTH_TYPES {
   USER_GRANT = 'USER_GRANT',
@@ -38,31 +36,26 @@ export interface Account {
 }
 
 export abstract class ConnectorOAuthHandler<T extends Account = Account> {
-  // Define the authorization type this connector has
-  protected readonly oAuthType: OAUTH_TYPES = OAUTH_TYPES.USER_GRANT;
-
-  // We need two clients because both have something different missing
-  protected simpleOAuth2Client: SimpleOAuthClient = ConnectorOAuthHandler.createSimpleOAuth2Client(this.config);
-  protected OAuth2Client: OAuth2 = ConnectorOAuthHandler.createOAuth2Client(this.config); // TODO add type
-
-  protected readonly oAuthScope: string | null = this.config.authScope || null;
   public readonly redirectUri: string = this.config.redirectUri || OAUTH_REDIRECT_URI + this.serviceName;
-
-  // Some connectors need a delay between getting access token and profile
-  protected tokenProfileDelay: number = 0;
-
-  // Some connectors need additional fields for redirect
-  protected additionalRedirectAuthFields: { [key: string]: string } = {};
-
   // Base service name, for identifying the provider
   public readonly baseServiceName: string;
+  // Define the authorization type this connector has
+  protected readonly oAuthType: OAUTH_TYPES = OAUTH_TYPES.USER_GRANT;
+  // We need two clients because both have something different missing
+  protected simpleOAuth2Client: oauth2.OAuthClient = ConnectorOAuthHandler.createSimpleOAuth2Client(this.config);
+  protected OAuth2Client: OAuth2 = ConnectorOAuthHandler.createOAuth2Client(this.config); // TODO add type
+  protected readonly oAuthScope: string | null = this.config.authScope || null;
+  // Some connectors need a delay between getting access token and profile
+  protected tokenProfileDelay: number = 0;
+  // Some connectors need additional fields for redirect
+  protected additionalRedirectAuthFields: { [key: string]: string } = {};
 
   protected constructor(protected serviceName: string, protected config: AuthenticationConfig) {
     this.oAuthScope = this.config.authScope || null;
     this.baseServiceName = serviceName.split('_')[0];
   }
 
-  static createSimpleOAuth2Client(config: AuthenticationConfig): SimpleOAuthClient {
+  static createSimpleOAuth2Client(config: AuthenticationConfig): oauth2.OAuthClient {
     return oauth2.create({
       client: {
         id: config.clientId,
@@ -105,7 +98,87 @@ export abstract class ConnectorOAuthHandler<T extends Account = Account> {
     res.redirect(redirectUri);
   }
 
-  protected async getAccessToken(code: any, grant_type = 'authorization_code', extra: any = null): Promise<AccessToken> {
+  /**
+   * Exchanges a given auth code passed in the 'code' URL query parameter for a Firebase auth token.
+   * The request also needs to specify a 'state' query parameter which will be checked against the 'state' cookie.
+   * The Firebase custom auth token, display name, photo URL and access token are sent back in a JSONP callback
+   * function with function name defined by the 'callback' query parameter.
+   */
+  async oAuthTokenRequest(req: Request, res: Response): Promise<void> {
+    console.info('User', req.authId);
+
+    const organizationId = req.query.organizationId;
+    await Analytics.pageView(req.uid, organizationId, {
+      path: this.serviceName + '/token',
+      title: 'Token ' + this.serviceName
+    });
+
+    try {
+      if (!organizationId) {
+        throw new Error('Must assign the token request to a specific organization.');
+      }
+      // TODO check user has access to this organization
+
+      if (req.query.code && !req.cookies.state) {
+        throw new Error('State cookie not set or expired. Maybe you took too long to authorize. Please try again. If you are using Safari, try a different browser.');
+      }
+
+      // Get access token
+      const {token}: oauth2.AccessToken = req.query.type === 'client_credentials' ?
+        await this.getAccessToken(req.query, 'client_credentials', req) :
+        await this.getAccessToken(req.query.code, 'authorization_code', req);
+      console.info('Token', token);
+
+      // Some connectors require a wait time before first token and profile request
+      await wait(this.tokenProfileDelay);
+
+      // Get profile
+      const account = (await this.account(token)) as T;
+      await Analytics.event(req.uid, organizationId, {category: this.serviceName, action: `Got account account`});
+      account.token = {...token, refresh_token: token.refresh_token || null}; // To prevent undefined insertion to the database
+      console.info('Got account', account);
+
+      if (!('id' in account)) {
+        throw new Error("Account ID undefined")
+      }
+
+      await AccountsService.update(account.id, account); // Add document to firestore
+      await AccountsService.addOrganization(account.id, organizationId);
+
+      res.json({success: true});
+    } catch (error) {
+      await Analytics.error(req.uid, organizationId, this.serviceName, error.message);
+      console.error(error);
+      res.status(500);
+      res.json({
+        success: false,
+        message: error.message
+      });
+    }
+  }
+
+  abstract async account(tokenObj: Token): Promise<Omit<T, 'token'>>;
+
+  id(account: T): string {
+    return String(account.id);
+  }
+
+  exports() {
+    const ex: any = {
+      // TODO needs `authMiddleware` middleware
+      // TODO needs `cookieParser` middleware
+      token: functions.https.onRequest(this.oAuthTokenRequest.bind(this))
+    };
+
+    if (this.oAuthType === OAUTH_TYPES.USER_GRANT) {
+      // TODO needs `cookieParser` middleware
+      ex.redirect = functions.https.onRequest(this.redirect.bind(this))
+    }
+
+    return ex;
+  }
+
+  protected async getAccessToken(code: any, grant_type = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
     let client: OAuth2 = this.OAuth2Client;
 
     const details: any = {grant_type};
@@ -165,85 +238,5 @@ export abstract class ConnectorOAuthHandler<T extends Account = Account> {
         }
       });
     });
-  }
-
-  /**
-   * Exchanges a given auth code passed in the 'code' URL query parameter for a Firebase auth token.
-   * The request also needs to specify a 'state' query parameter which will be checked against the 'state' cookie.
-   * The Firebase custom auth token, display name, photo URL and access token are sent back in a JSONP callback
-   * function with function name defined by the 'callback' query parameter.
-   */
-  async oAuthTokenRequest(req: Request, res: Response): Promise<void> {
-    console.info('User', req.authId);
-
-    const organizationId = req.query.organizationId;
-    await Analytics.pageView(req.authId, organizationId, {
-      path: this.serviceName + '/token',
-      title: 'Token ' + this.serviceName
-    });
-
-    try {
-      if (!organizationId) {
-        throw new Error('Must assign the token request to a specific organization.');
-      }
-      // TODO check user has access to this organization
-
-      if (req.query.code && !req.cookies.state) {
-        throw new Error('State cookie not set or expired. Maybe you took too long to authorize. Please try again. If you are using Safari, try a different browser.');
-      }
-
-      // Get access token
-      const {token}: AccessToken = req.query.type === 'client_credentials' ?
-        await this.getAccessToken(req.query, 'client_credentials', req) :
-        await this.getAccessToken(req.query.code, 'authorization_code', req);
-      console.info('Token', token);
-
-      // Some connectors require a wait time before first token and profile request
-      await wait(this.tokenProfileDelay);
-
-      // Get profile
-      const account = (await this.account(token)) as T;
-      await Analytics.event(req.authId, organizationId, {category: this.serviceName, action: `Got account account`});
-      account.token = {...token, refresh_token: token.refresh_token || null}; // To prevent undefined insertion to the database
-      console.info('Got account', account);
-
-      if(!('id' in account)) {
-        throw new Error("Account ID undefined")
-      }
-
-      await AccountsService.update(account.id, account); // Add document to firestore
-      await AccountsService.addOrganization(account.id, organizationId);
-
-      res.json({success: true});
-    } catch (error) {
-      await Analytics.error(req.authId, organizationId, this.serviceName, error.message);
-      console.error(error);
-      res.status(500);
-      res.json({
-        success: false,
-        message: error.message
-      });
-    }
-  }
-
-  abstract async account(tokenObj: Token): Promise<Omit<T, 'token'>>;
-
-  id(account: T): string {
-    return String(account.id);
-  }
-
-  exports() {
-    const ex: any = {
-      // TODO needs `authMiddleware` middleware
-      // TODO needs `cookieParser` middleware
-      token: functions.https.onRequest(this.oAuthTokenRequest.bind(this))
-    };
-
-    if (this.oAuthType === OAUTH_TYPES.USER_GRANT) {
-      // TODO needs `cookieParser` middleware
-      ex.redirect = functions.https.onRequest(this.redirect.bind(this))
-    }
-
-    return ex;
   }
 }

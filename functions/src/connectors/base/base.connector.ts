@@ -96,7 +96,7 @@ export abstract class DataConnector<T extends Account = Account> {
     }
 
     // In the case where data is asynchronous
-    const responses = await Promise.all((reportData as AsyncDataResponse).data.map(async (reportInfo: any) => {
+    const responses = await Promise.all(reportData.data.map(async (reportInfo: any) => {
       let reportStatus;
       do {
         await wait(this.asyncPollingWait);

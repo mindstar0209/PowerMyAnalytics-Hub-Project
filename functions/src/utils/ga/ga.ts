@@ -1,8 +1,7 @@
 import * as ua from 'universal-analytics'
-import {Visitor} from 'universal-analytics';
 
 export class Analytics {
-  static visitor(userId: string, organizationId: string): Visitor {
+  static visitor(userId: string, organizationId: string): ua.Visitor {
     const visitor = ua('UA-18249409-1', userId, { // TODO use the same ga id as the client
       https: true,
       uid: userId

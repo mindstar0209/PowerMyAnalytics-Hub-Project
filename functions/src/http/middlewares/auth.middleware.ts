@@ -18,7 +18,9 @@ export const authMiddleware: RequestHandler = (req, res, next) => {
   getAuthToken(req, res, async () => {
     try {
       req.authId = await admin.auth().verifyIdToken(req.authToken);
-      return next();
+      req.uid = req.authId.uid;
+      next();
+      return;
     } catch (e) {
       console.error('No Firebase ID token was passed as a Bearer token in the Authorization header.',
         'Make sure you authorize your request by providing the following HTTP header:',
@@ -46,7 +48,9 @@ export const jwtAuthMiddleware: RequestHandler = (req, res, next) => {
     }
 
     req.userSnapshot = collection.docs[0];
+    req.uid = req.userSnapshot.ref.id;
 
-    return next();
+    next();
+    return;
   });
 };

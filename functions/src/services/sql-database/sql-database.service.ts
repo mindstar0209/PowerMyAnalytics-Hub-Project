@@ -1,6 +1,4 @@
-import * as mysql from 'mysql';
-import {Pool} from 'mysql';
-import {MysqlError} from 'mysql';
+import {createPool as mysqlCreatePool, Pool, MysqlError} from 'mysql';
 import {SQLGenerator} from './sql-database.service.utils';
 import {DatabaseServiceConfig, DatabaseServiceConfigModel} from '../../config/sql-database';
 
@@ -8,14 +6,14 @@ export class SQLDatabaseService {
   db: Pool;
 
   constructor(private config: DatabaseServiceConfigModel) {
-    this.db = mysql.createPool(this.config);
+    this.db = mysqlCreatePool(this.config);
   }
 
-  query(sql: string, values: any[][] = []): Promise<any[]> {
+  query(rawSql: string, values: any[][] = []): Promise<any[]> {
     const that = this;
     return new Promise((resolve, reject) => {
       const now = Date.now();
-      this.db.query(sql, values, function (err: MysqlError | null, res?: any) {
+      this.db.query(rawSql, values, function (err: MysqlError | null, res?: any) {
         // @ts-ignore - yes, `this` refers to the `function`, not the class.
         console.info('SQL Executed', this.sql);
         console.info('SQL Took', (Date.now() - now) / 1000, 'seconds');
@@ -25,7 +23,7 @@ export class SQLDatabaseService {
           if (err.code === 'ER_LOCK_DEADLOCK' || err.code === 'ER_LOCK_WAIT_TIMEOUT' || err.code === 'PROTOCOL_CONNECTION_LOST') {
             // Retry query, hope that lock has lifted
             console.warn('Query', err.code);
-            setTimeout(() => that.query(sql, values).then(resolve).catch(reject), 500);
+            setTimeout(() => that.query(rawSql, values).then(resolve).catch(reject), 500);
           } else {
             reject(err);
           }
@@ -98,7 +96,7 @@ export class SQLDatabaseService {
   async getTableSchema(table: string, sampleData: any[]): Promise<{ [key: string]: string }> {
     let columns = await this.getTableColumns(table);
     if (columns.length === 0) { // If no such table exists, create it
-      this.createTable(table, sampleData);
+      await this.createTable(table, sampleData);
       columns = await this.getTableColumns(table);
     }
 
@@ -109,7 +107,7 @@ export class SQLDatabaseService {
     await Promise.all(Object.keys(sampleData[0]).map(async key => {
       if (!(key in s) && key.length <= 63) {
         console.warn('Table', table, 'Does not include', key, 'but data does');
-
+        newColumns = true;
         try {
           await this.addColumn(table, key, sampleData.map(r => r[key]))
         } catch (e) {

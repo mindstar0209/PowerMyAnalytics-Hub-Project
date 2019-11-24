@@ -1,11 +1,8 @@
-import fetch from 'node-fetch';
 import * as fs from 'fs';
+import fetch from 'node-fetch';
+import * as uuid from 'uuid/v4';
+import * as yauzl from 'yauzl-promise';
 import * as zlib from 'zlib';
-import * as yauzl from 'yauzl';
-import * as util from 'util'
-
-
-const uuid = require('uuid/v4');
 
 export class RemoteUnZipper {
   path: string;
@@ -46,11 +43,11 @@ export class RemoteUnZipper {
       return this.loadGunzip();
     }
 
-    // @ts-ignore
-    const zipFile = await util.promisify(yauzl.open)(this.path, {lazyEntries: true});
-    zipFile.readEntry();
 
-    const openReadStream = util.promisify(zipFile.openReadStream.bind(zipFile));
+    const zipFile = await yauzl.open(this.path, {lazyEntries: true});
+    await zipFile.readEntry();
+
+    const openReadStream = await zipFile.openReadStream.bind(zipFile);
 
     return await new Promise((resolve, reject) => {
       zipFile.on('entry', async (entry: any) => {

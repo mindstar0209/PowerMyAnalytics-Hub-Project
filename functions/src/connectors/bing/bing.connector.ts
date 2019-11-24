@@ -2,7 +2,6 @@ import * as soap from 'soap';
 import {bingAuthenticationConfig, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields} from './bing.config';
 import {AsyncDataResponse, ConfigItem, DataConnector} from '../base/base.connector';
 import {BingAccount, BingOAuthHandler} from './bing.oauth';
-import {Client} from 'soap';
 import {AccountsService} from '../../services/accounts.service';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DateRange} from '../../../../shared/interfaces/date-range';
@@ -48,7 +47,7 @@ export class BingConnector extends DataConnector<BingAccount> {
   async getAccounts(token: string): Promise<any[]> {
     console.info('getAccounts', token);
 
-    const client: Client = await soap.createClientAsync(bingAuthenticationConfig.api.customer);
+    const client: soap.Client = await soap.createClientAsync(bingAuthenticationConfig.api.customer);
     client.addSoapHeader({
       'tns:AuthenticationToken': token,
       'tns:DeveloperToken': bingAuthenticationConfig.devToken

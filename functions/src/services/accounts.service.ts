@@ -1,5 +1,4 @@
 import {admin} from '../../firebase';
-import * as firebase from 'firebase';
 import {OrganizationsService} from './organizations.service';
 
 export class AccountsService {
@@ -21,7 +20,7 @@ export class AccountsService {
     // TODO check if first time also needs to set `organizations` to be `[]`
 
     return AccountsService.collection.doc(id).update({
-      organizations: firebase.firestore.FieldValue.arrayUnion(organizationRef)
+      organizations: admin.firestore.FieldValue.arrayUnion(organizationRef)
     });
   }
 }

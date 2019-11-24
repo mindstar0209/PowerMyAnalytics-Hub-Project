@@ -4,6 +4,7 @@ import {UsersService} from './users.service';
 import {subscriptionService} from './subscriptions/zoho.service';
 
 export class OrganizationsService {
+  static collection = admin.firestore().collection('organizations');
 
   /**
    * Create a new organization on behalf `user`
@@ -11,7 +12,7 @@ export class OrganizationsService {
    */
   static async createForUser(user: admin.auth.UserRecord) {
     const billing = await subscriptionService.createForUser(user);
-    return admin.firestore().collection('organizations').add({
+    return OrganizationsService.collection.add({
       ...generateOrganizationByUser(user),
       billing
     });
@@ -29,5 +30,15 @@ export class OrganizationsService {
       updatedAt: new Date()
     });
   }
+
+
+  /**
+   * Get organization reference by id
+   */
+  static async organizationRef(id: string) {
+    return OrganizationsService.collection.doc(id);
+  }
+
+
 
 }

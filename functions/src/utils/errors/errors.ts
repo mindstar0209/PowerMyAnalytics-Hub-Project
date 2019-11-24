@@ -1,0 +1,41 @@
+import {OAUTH_REDIRECT_URI} from '../../config/config';
+
+export class UnrecoverableError extends Error {
+  permanent = true;
+}
+
+export class BadRequestError extends UnrecoverableError {
+  code = 400;
+}
+
+export class InvalidConfigRequestError extends Error {
+  code = 400;
+
+  constructor() {
+    super('You must select a valid config when connecting to the data-source');
+  }
+}
+
+export class AuthorizationError extends UnrecoverableError {
+  code = 401;
+
+  constructor(message?: string) {
+    super(message ? `Authorization Error - ${message}` : 'Authorization Error');
+  }
+}
+
+export class ForbiddenError extends Error {
+  code = 403;
+}
+
+export class ServerError extends Error {
+  code = 500;
+}
+
+export class NoAccountError extends UnrecoverableError {
+  code = 400;
+
+  constructor(service: string) {
+    super(`Please re-authenticate to ${service} at ${OAUTH_REDIRECT_URI}${service}`)
+  }
+}

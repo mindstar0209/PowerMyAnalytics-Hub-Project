@@ -1,8 +1,8 @@
 import * as mysql from 'mysql';
 import {Pool} from 'mysql';
-import {DatabaseServiceConfig, DatabaseServiceConfigModel} from '../config/database';
 import {MysqlError} from 'mysql';
 import {SQLGenerator} from './sql-database.service.utils';
+import {DatabaseServiceConfig, DatabaseServiceConfigModel} from '../../config/sql-database';
 
 export class SQLDatabaseService {
   db: Pool;
@@ -16,6 +16,7 @@ export class SQLDatabaseService {
     return new Promise((resolve, reject) => {
       const now = Date.now();
       this.db.query(sql, values, function (err: MysqlError | null, res?: any) {
+        // @ts-ignore - yes, `this` refers to the `function`, not the class.
         console.info('SQL Executed', this.sql);
         console.info('SQL Took', (Date.now() - now) / 1000, 'seconds');
 
@@ -64,6 +65,10 @@ export class SQLDatabaseService {
       }).join(' AND ');
   }
 
+  static buildWhereFromKeys(keys) {
+    return '(' + Array.from(new Set(keys.map(SQLDatabaseService.buildWhere))).join(') OR (') + ')'
+  }
+
   remove(table: string, obj: any, additionalWhere = null) {
     let where = SQLDatabaseService.buildWhere(obj);
 
@@ -75,10 +80,6 @@ export class SQLDatabaseService {
     }
 
     return this.query('DELETE FROM `' + table + '` WHERE ' + where);
-  }
-
-  static buildWhereFromKeys(keys) {
-    return '(' + Array.from(new Set(keys.map(SQLDatabaseService.buildWhere))).join(') OR (') + ')'
   }
 
   async getTableColumns(table: string) {

@@ -1,22 +1,47 @@
-import { RequestHandler } from 'express';
-import { admin } from '../../../firebase';
+import {RequestHandler} from 'express';
+import {admin} from '../../../firebase';
+import {firestore} from 'firebase';
 
 const getAuthToken: RequestHandler = (req, res, next) => {
-  req.authToken = req.headers.authorization && req.headers.authorization.split(' ')[0] === 'Bearer'
-    ? req.headers.authorization.split(' ')[1]
+  const authHeader = req.headers.authorization;
+  req.authToken = authHeader && authHeader.startsWith('Bearer ')
+    ? authHeader.split(' ')[1]
     : null;
 
   next();
 };
 
-
+/**
+ * Authentication middleware when using firebase id tokens
+ */
 export const authMiddleware: RequestHandler = (req, res, next) => {
   getAuthToken(req, res, async () => {
     try {
       req.authId = await admin.auth().verifyIdToken(req.authToken);
       return next();
     } catch (e) {
-      return res.sendStatus(401);
+      console.error('No Firebase ID token was passed as a Bearer token in the Authorization header.',
+        'Make sure you authorize your request by providing the following HTTP header:',
+        'Authorization: Bearer <Firebase ID Token>',
+        'or by passing a "__session" cookie.');
+      return res.sendStatus(401).send({message: 'No Firebase ID token was passed'});
+    }
+  });
+};
+
+/**
+ * Authentication middleware when using our own jwt tokens
+ */
+export const jwtAuthMiddleware: RequestHandler = (req, res, next) => {
+  getAuthToken(req, res, async () => {
+    try {
+      // @ts-ignore
+      req.user = firestore().collection('users').where('apiToken', '==', req.authToken).limit(1);
+      // TODO Eliya make sure user exists
+      return next();
+    } catch (e) {
+      console.error('Error while verifying Non-Firebase ID token:', req.authToken, e);
+      return res.status(401).send({message: 'Couldn\'t verify id token'});
     }
   });
 };

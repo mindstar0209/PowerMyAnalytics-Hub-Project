@@ -21,7 +21,6 @@ export namespace Auth {
   export class PatchState {
     static readonly type = '[Auth] Patch State';
     constructor(public payload: Partial<AuthStateModel>) {}
-
   }
 
 }

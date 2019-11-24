@@ -8,7 +8,7 @@ import { BaseComponent } from '@shared/components/base/base.component';
 import { OrganizationsState } from '@store/organizations/organizations.state';
 import { Observable } from 'rxjs';
 import { takeUntil, tap } from 'rxjs/operators';
-import { OrganizationUserData } from '../../../../../../../shared/interfaces/organization.interface';
+import { PublicUserData } from '../../../../../../../shared/interfaces/user.interface';
 import { OrganizationModel } from '../../../../../../../shared/models/organization.model';
 import { FilterPredicate } from '../../../../../../../shared/utils/filter-predicate';
 
@@ -21,7 +21,7 @@ import { FilterPredicate } from '../../../../../../../shared/utils/filter-predic
 export class OrganizationMembersComponent extends BaseComponent implements OnInit {
 
   displayedColumns: string[] = ['members', 'role'];
-  dataSource: MatTableDataSource<KeyValue<string, OrganizationUserData>>;
+  dataSource: MatTableDataSource<KeyValue<string, PublicUserData>>;
 
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator;

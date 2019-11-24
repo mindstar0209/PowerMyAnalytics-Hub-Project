@@ -34,14 +34,19 @@ export const authMiddleware: RequestHandler = (req, res, next) => {
  */
 export const jwtAuthMiddleware: RequestHandler = (req, res, next) => {
   getAuthToken(req, res, async () => {
-    try {
-      // @ts-ignore
-      req.user = firestore().collection('users').where('apiToken', '==', req.authToken).limit(1);
-      // TODO Eliya make sure user exists
-      return next();
-    } catch (e) {
-      console.error('Error while verifying Non-Firebase ID token:', req.authToken, e);
+    const collection = await firestore()
+      .collection('users')
+      .where('apiToken', '==', req.authToken)
+      .limit(1)
+      .get();
+
+    if (!collection.docs.length) {
+      console.error('Error while verifying Non-Firebase ID token:', req.authToken);
       return res.status(401).send({message: 'Couldn\'t verify id token'});
     }
+
+    req.user = collection.docs[0];
+
+    return next();
   });
 };

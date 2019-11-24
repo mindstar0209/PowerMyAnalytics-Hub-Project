@@ -1,24 +1,20 @@
-import {UserPermission} from '../models/user.model';
 import * as firebase from 'firebase';
-import {BaseDocument} from '../documents/base.document';
+import { PublicUserData, UserPermission } from './user.interface';
 
 export type OrganizationBillingStatus = 'live' | 'trial' | 'cancelled' | 'trial_expired';
 export type OrganizationBillingPlanType = 'monthly' | 'yearly' | 'agency';
+
+export interface PublicOrganizationData {
+  name: string;
+}
 
 export interface OrganizationUsers {
   [userId: string]: UserPermission;
 }
 
 export interface OrganizationUsersData {
-  [userId: string]: OrganizationUserData;
+  [userId: string]: PublicUserData;
 }
-
-export interface OrganizationUserData {
-  displayName: string;
-  email: string;
-  photoURL: string;
-}
-
 
 export interface OrganizationBillingEvent<Time = Date> {
   amount: number;

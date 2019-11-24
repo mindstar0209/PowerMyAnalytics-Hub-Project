@@ -1,5 +1,8 @@
 declare namespace Express {
+  import QueryDocumentSnapshot = firebase.firestore.QueryDocumentSnapshot;
+
   export interface Request {
+    user: QueryDocumentSnapshot;
     authToken: any
     authId: any;
   }
@@ -7,13 +10,3 @@ declare namespace Express {
     authToken: any
   }
 }
-
-
-// import { Request, Response, NextFunction } from 'express';
-//
-// interface CustomRequest extends Request {
-//   user: any
-//   authToken: any
-// }
-//
-// export type RequestParamHandler = (req: CustomRequest, res: Response, next: NextFunction, value: any, name: string) => any;

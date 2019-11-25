@@ -1,7 +1,7 @@
 import * as functions from 'firebase-functions';
 import {UserRecord} from 'firebase-functions/lib/providers/auth';
 import {admin} from '../../../firebase';
-import {OrganizationsService} from '../../services/organizations.service';
+import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {UsersService} from '../../services/users.service';
 
 export class OnCreateAuth {

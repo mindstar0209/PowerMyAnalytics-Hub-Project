@@ -6,7 +6,7 @@
 
   <mat-menu #menu="matMenu" xPosition="before">
     <ng-container *ngFor="let organization of organizations$ | async">
-      <button  mat-menu-item [routerLink]="'/organizations/' + organization.id">{{ organization.name}}</button>
+      <button  mat-menu-item (click)="switchOrganization(organization)">{{ organization.name}}</button>
     </ng-container>
   </mat-menu>
 </ng-container>

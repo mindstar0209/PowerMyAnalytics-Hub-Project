@@ -12,10 +12,6 @@ export interface OrganizationUsers {
   [userId: string]: UserRole;
 }
 
-export interface OrganizationUsersData {
-  [userId: string]: PublicUserData;
-}
-
 export interface OrganizationBillingEvent<Time = Date> {
   amount: number;
   date: Time;
@@ -46,6 +42,6 @@ export interface Organization<Time = Date> {
   name: string;
   billing: OrganizationBilling<Time>;
   users: OrganizationUsers;
-  usersData?: OrganizationUsersData;
+  usersData?: PublicUserData[];
   connections: OrganizationConnection<Time>[];
 }

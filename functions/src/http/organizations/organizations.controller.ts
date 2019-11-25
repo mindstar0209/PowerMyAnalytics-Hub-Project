@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import {OrganizationsService} from '../../services/organizations.service';
+import {OrganizationsService} from '../../services/organizations/organizations.service';
 import { UsersService } from '../../services/users.service';
 
 export class OrganizationsController {
@@ -22,7 +22,7 @@ export class OrganizationsController {
       return res.status(400).send({message: 'user_already_exists'});
     }
 
-    await OrganizationsService.invite(organization, user, role);
+    await OrganizationsService.inviteMember(organization, user, role);
 
     return res.sendStatus(204);
   }

@@ -1,0 +1,86 @@
+import { pick } from 'lodash';
+import { UserRole } from '../../../../shared/interfaces/user.interface';
+import { admin } from '../../../firebase';
+import { NotificationsService } from '../notifications/notifications.service';
+import { subscriptionService } from '../subscriptions/zoho.service';
+import { UsersService } from '../users.service';
+import { generateOrganizationByUser } from './oragnizations.service.utils';
+
+export class OrganizationsService {
+  static collection = admin.firestore().collection('organizations');
+
+  /**
+   * TODO docs
+   * @param snapshot
+   */
+  static getPublicData(snapshot: FirebaseFirestore.DocumentSnapshot) {
+    return pick(snapshot.data(), ['name']);
+  }
+
+  /**
+   * Create a new organization on behalf `user`
+   * @param user
+   */
+  static async createForUser(user: admin.auth.UserRecord) {
+    const billing = await subscriptionService.createForUser(user);
+    return OrganizationsService.collection.add({
+      ...generateOrganizationByUser(user),
+      billing
+    });
+  }
+
+  /**
+   * Refresh organization's "cached" users data
+   * @param snapshot admin.firestore.DocumentSnapshot
+   */
+  static async patchUsersData(snapshot: admin.firestore.DocumentSnapshot) {
+    const usersIds = Object.keys(snapshot.get('users'));
+    const users = await UsersService.getByIds(usersIds);
+    const usersData = users.map(user => ({
+      uid: user.id,
+      ...UsersService.getPublicData(user),
+    }));
+
+    return snapshot.ref.update({
+      usersData: usersData,
+      updatedAt: new Date()
+    });
+  }
+
+  /**
+   * Get organization reference by id
+   */
+  static async organizationRef(id: string) {
+    return OrganizationsService.collection.doc(id);
+  }
+
+  /**
+   * TODO docs
+   * @param user FirebaseFirestore.DocumentSnapshot
+   * @param organization FirebaseFirestore.DocumentSnapshot
+   * @param role UserRole
+   */
+  static async inviteMember(organization: FirebaseFirestore.DocumentSnapshot,
+                            user: FirebaseFirestore.DocumentSnapshot,
+                            role: UserRole) {
+
+    return NotificationsService.sendInvitation(organization, user, role);
+  }
+
+  /**
+   * TODO docs
+   * @param organization FirebaseFirestore.DocumentReference
+   * @param user FirebaseFirestore.DocumentReference
+   * @param role UserRole
+   */
+  static async addMember(organization: FirebaseFirestore.DocumentReference,
+                         user: FirebaseFirestore.DocumentReference,
+                         role: UserRole) {
+
+    return organization.update({
+      [`users.${user.id}`]: role
+    });
+  }
+
+
+}

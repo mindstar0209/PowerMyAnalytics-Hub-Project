@@ -5,6 +5,7 @@ export enum UserRole {
 }
 
 export interface PublicUserData {
+  uid?: string;
   displayName: string;
   email: string;
   photoURL: string;

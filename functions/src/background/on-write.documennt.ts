@@ -55,7 +55,7 @@ export abstract class OnWriteDocument {
       const actions = [this.onUpdate()];
 
       this.updateFieldsTriggers.forEach(({fields, handler}) => {
-        if (!isEqual(pick(beforeData, this.ignoreTriggerFields), pick(afterData, this.ignoreTriggerFields))) {
+        if (!isEqual(pick(beforeData, fields), pick(afterData, fields))) {
           actions.push(handler());
         }
       });

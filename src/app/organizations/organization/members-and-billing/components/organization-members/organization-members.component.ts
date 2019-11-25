@@ -23,7 +23,7 @@ import { InviteMemberDialogComponent } from '../invite-member-dialog/invite-memb
 export class OrganizationMembersComponent extends BaseComponent implements OnInit {
 
   displayedColumns: string[] = ['members', 'role'];
-  dataSource: MatTableDataSource<KeyValue<string, PublicUserData>>;
+  dataSource: MatTableDataSource<PublicUserData>;
 
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator;
@@ -64,10 +64,9 @@ export class OrganizationMembersComponent extends BaseComponent implements OnIni
   private updateDataOnChange() {
     this.organization$.pipe(
       tap(organization => {
-        this.dataSource = new MatTableDataSource(this.keyValue.transform(organization.usersData));
+        this.dataSource = new MatTableDataSource(organization.usersData);
         this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.sort;
-        this.dataSource.filterPredicate = FilterPredicate.byKeyValue;
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();

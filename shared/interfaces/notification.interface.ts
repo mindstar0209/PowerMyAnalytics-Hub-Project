@@ -4,7 +4,9 @@ import { PublicUserData, UserRole } from './user.interface';
 
 export enum NotificationType {
   Invitation = 'invitation',
-  Removal = 'removal'
+  InvitationAcceptance = 'invitationAcceptance',
+  InvitationDismissal = 'invitationDismissal',
+  Removal = 'removal',
 }
 
 export enum NotificationAction {
@@ -16,7 +18,7 @@ export enum NotificationAction {
 export interface InvitationNotification extends Notification {
   type: NotificationType.Invitation;
   userData?: PublicUserData;
-  permission: UserRole,
+  permission: UserRole;
   organizationData?: PublicOrganizationData;
 }
 

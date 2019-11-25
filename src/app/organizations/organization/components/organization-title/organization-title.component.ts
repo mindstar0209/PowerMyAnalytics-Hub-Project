@@ -1,5 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { Select } from '@ngxs/store';
+import { Navigate } from '@ngxs/router-plugin';
+import { Select, Store } from '@ngxs/store';
+import { SelectOrganization } from '@store/organizations/organizations.actions';
 import { OrganizationsState } from '@store/organizations/organizations.state';
 import { Observable } from 'rxjs';
 import { OrganizationModel } from '../../../../../../shared/models/organization.model';
@@ -15,9 +17,20 @@ export class OrganizationTitleComponent implements OnInit {
 
   @Select(OrganizationsState.list) organizations$: Observable<OrganizationModel[]>;
 
-  constructor() { }
+  constructor(private store: Store) {
+  }
 
   ngOnInit() {
+  }
+
+  switchOrganization(organization: OrganizationModel) {
+    const lastId = this.store.selectSnapshot<string>(state => state.organizations.selectedId);
+    const redirectTo = location.pathname.replace(lastId, organization.id);
+
+    return this.store.dispatch([
+      new Navigate([redirectTo]),
+      new SelectOrganization(organization.id)
+    ]);
   }
 
 }

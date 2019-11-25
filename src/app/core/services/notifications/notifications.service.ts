@@ -1,3 +1,4 @@
+import * as firebase from 'firebase/app';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from '@angular/fire/firestore';
 import { CollectionReference } from '@angular/fire/firestore/interfaces';
@@ -41,18 +42,19 @@ export class NotificationsService {
 
   /**
    * TODO docs
-   * @param notification
-   * @param action
+   * @param notification NotificationModel
+   * @param action NotificationAction
    */
   patchStatus(notification: NotificationModel, action: NotificationAction) {
     return this.afs.collection('notifications').doc(notification.id).update({
-      status: action
+      status: action,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
     });
   }
 
   /**
    * TODO docs
-   * @param user
+   * @param user UserModel
    */
   private queryByUser(user: UserModel) {
     return (ref: CollectionReference) => ref
@@ -62,7 +64,7 @@ export class NotificationsService {
 
   /**
    * TODO docs
-   * @param collection
+   * @param collection WithId<NotificationDocument>[]
    */
   private transformCollection(collection: WithId<NotificationDocument>[]) {
     return collection.map(doc => this.notificationPipe.transform(doc));

@@ -1,6 +1,6 @@
 import * as functions from 'firebase-functions';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {OrganizationsService} from '../../services/organizations.service';
+import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {OnWriteDocument} from '../on-write.documennt';
 
 class OnWriteOrganization extends OnWriteDocument {

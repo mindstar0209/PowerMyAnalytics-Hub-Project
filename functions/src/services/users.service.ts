@@ -28,7 +28,6 @@ export class UsersService {
   }
 
   static getPublicData(snapshot: admin.firestore.DocumentSnapshot) {
-    console.log(1, snapshot.data());
     return pick(snapshot.data(), ['displayName', 'email', 'photoURL']) as PublicUserData;
   }
 

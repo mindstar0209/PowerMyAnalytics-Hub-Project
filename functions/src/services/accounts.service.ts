@@ -1,5 +1,5 @@
 import {admin} from '../../firebase';
-import {OrganizationsService} from './organizations.service';
+import {OrganizationsService} from './organizations/organizations.service';
 
 export class AccountsService {
 

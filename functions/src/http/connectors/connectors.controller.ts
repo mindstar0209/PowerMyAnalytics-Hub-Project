@@ -1,14 +1,14 @@
 import {Request, Response} from 'express';
-import {ConnectorsList, ProvidersList} from '../../connectors';
+import {ConnectorsList} from '../../connectors';
 
 export class ConnectorsController {
 
   /**
    * List all available connectors
    */
-  static async listConnectors(req: Request, res: Response) {
+  static async list(req: Request, res: Response) {
     res.json(ConnectorsList.map(c => ({
-      id: c.id,
+      id: c.type,
       title: c.title,
       color: c.color,
       integrations: {
@@ -18,19 +18,4 @@ export class ConnectorsController {
       }
     })));
   }
-
-  /**
-   * List all available providers
-   */
-  static async listProviders(req: Request, res: Response) {
-    res.json(ProvidersList.map(p => ({
-      id: p.id,
-      title: p.title,
-      color: p.color,
-      connectors: ConnectorsList.filter(c => p.id === c.provider.id).map(c => c.id)
-    })));
-  }
-
 }
-
-// TODO     const cors = corsModule({origin: true});

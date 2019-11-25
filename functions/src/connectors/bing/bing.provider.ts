@@ -3,7 +3,7 @@ import {BaseProvider} from '../base/base.provider';
 
 export class MicrosoftProvider extends BaseProvider {
   oAuthHandler = new BingOAuthHandler();
-  id = 'bing';
+  type = 'bing';
   title = 'Microsoft';
   color = {base: '#008373', contrast: 'white'};
 }

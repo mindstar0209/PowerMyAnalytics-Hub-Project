@@ -71,7 +71,7 @@ export abstract class DataConnector<T extends Account = Account> {
   abstract readonly appsScriptIds: string[]; // Apps-script IDs for the project files for this connector
 
 
-  protected constructor(public id: string, public provider: BaseProvider, protected tasker?: Tasker) {
+  protected constructor(public type: string, public provider: BaseProvider, protected tasker?: Tasker) {
   }
 
 

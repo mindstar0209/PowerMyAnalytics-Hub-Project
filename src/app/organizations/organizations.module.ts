@@ -5,6 +5,7 @@ import { OrganizationsState } from '@store/organizations/organizations.state';
 
 import { OrganizationsRoutingModule } from './organizations-routing.module';
 import { OrganizationsComponent } from './organizations.component';
+import {ProvidersState} from '@store/providers/providers.state';
 
 
 @NgModule({
@@ -12,7 +13,7 @@ import { OrganizationsComponent } from './organizations.component';
   imports: [
     CommonModule,
     OrganizationsRoutingModule,
-    NgxsModule.forFeature([OrganizationsState])
+    NgxsModule.forFeature([OrganizationsState, ProvidersState])
   ]
 })
 export class OrganizationsModule { }

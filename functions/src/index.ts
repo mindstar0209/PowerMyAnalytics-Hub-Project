@@ -2,6 +2,7 @@ import {onCreateAuth} from './background/auth/auth.on-create';
 import {onWriteOrganization} from './background/organization/organization.on-write';
 import {organizationsHttp} from './http/organizations';
 import {connectorsHttp} from './http/connectors';
+import {providersHttp} from './http/providers';
 
 
 module.exports = {
@@ -13,6 +14,7 @@ module.exports = {
   },
   http: {
     organizations: organizationsHttp,
-    connectors: connectorsHttp
+    connectors: connectorsHttp,
+    providers: providersHttp,
   },
 };

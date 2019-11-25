@@ -9,8 +9,7 @@ const app = express();
 app.use(cors({origin: true}));
 
 // build multiple CRUD interfaces:
-app.get('/list/connectors', ConnectorsController.listConnectors);
-app.get('/list/providers', ConnectorsController.listProviders);
+app.get('/', ConnectorsController.list);
 
 // Expose Express API as a single Cloud Function:
 export const connectorsHttp = functions.https.onRequest(app);

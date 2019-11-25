@@ -25,7 +25,7 @@
   "organizations.organization.tabs.integrations.tabs.google-data-studio.title": "Data Studio",
   "organizations.organization.tabs.integrations.tabs.google-analytics.title": "Google Analytics",
   "organizations.organization.tabs.integrations.tabs.google-sheets.title": "Google Sheets",
-  "organizations.organization.tabs.connectors.title": "Connectors",
+  "organizations.organization.tabs.connectors.title": "Data Connectors",
   "organizations.organization.tabs.integrations.title": "Integrations",
   "organizations.organization.tabs.members-and-billing.title": "Members & Billing",
   "organizations.organization.dialogs.setName.form.value": "My Organization",

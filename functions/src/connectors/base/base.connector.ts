@@ -804,20 +804,20 @@ export abstract class DataConnector<T extends Account = Account> {
   //
   //   return this.privateTasker.createTasks(tasks, this.conf.first_cron_days);
   // }
-  //
-  //
-  // exports(): { [key: string]: any } {
-  //   const opts: functions.RuntimeOptions = {
-  //     timeoutSeconds: 300,
-  //     memory: '512MB'
-  //   };
-  //
-  //   return {
-  //     config: functions.https.onRequest(this.configRequest.bind(this)),
-  //     schema: functions.https.onRequest(this.schemaRequest.bind(this)),
-  //     report: functions.runWith(opts).https.onRequest(this.reportRequest.bind(this)),
-  //
-  //     profileChange: functions.database.ref('users/{userKey}/accounts/' + this.baseServiceName + '/{accountId}/').onWrite(this.profileChange.bind(this))
-  //   };
-  // }
+
+
+  exports(): { [key: string]: any } {
+    // const opts: functions.RuntimeOptions = {
+    //   timeoutSeconds: 300,
+    //   memory: '512MB'
+    // };
+
+    return {
+      // config: functions.https.onRequest(this.configRequest.bind(this)),
+      // schema: functions.https.onRequest(this.schemaRequest.bind(this)),
+      // report: functions.runWith(opts).https.onRequest(this.reportRequest.bind(this)),
+      //
+      // profileChange: functions.database.ref('users/{userKey}/accounts/' + this.baseServiceName + '/{accountId}/').onWrite(this.profileChange.bind(this))
+    };
+  }
 }

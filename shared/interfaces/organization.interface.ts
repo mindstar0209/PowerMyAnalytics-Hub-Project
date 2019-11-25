@@ -33,7 +33,7 @@ export interface OrganizationBilling<Time = Date> {
 
 export interface OrganizationConnection<Time = Date> {
   ref: firebase.firestore.DocumentReference;
-  provider: string;
+  type: string;
   data: {
     name: string;
     email: string;

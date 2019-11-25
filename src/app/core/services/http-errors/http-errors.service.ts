@@ -1,0 +1,32 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { TranslocoService } from '@ngneat/transloco';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class HttpErrorsService {
+
+  constructor(private transloco: TranslocoService) {
+    //
+  }
+
+  translateError({error}: HttpErrorResponse): string {
+    let message: string;
+
+    try {
+      if (error.message) {
+        message = this.transloco.translate(`api.errors.${error.message}`);
+      }
+
+      if (error.entity) {
+        message = this.transloco.translate(`api.errors.notFound.${error.entity}`);
+      }
+
+    } catch {
+      message = this.transloco.translate('api.errors.internal');
+    }
+
+    return message || this.transloco.translate('api.errors.unknown');
+  }
+}

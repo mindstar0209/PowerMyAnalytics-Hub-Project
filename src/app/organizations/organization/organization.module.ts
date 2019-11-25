@@ -7,6 +7,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TranslocoModule } from '@ngneat/transloco';
 import { SharedModule } from '@shared/shared.module';
@@ -29,13 +31,15 @@ import { OrganizationComponent } from './organization.component';
     TranslocoModule,
     MatButtonModule,
     MatDialogModule,
-    FormsModule,
     MatFormFieldModule,
     MatInputModule,
-    ReactiveFormsModule,
     MatProgressSpinnerModule,
     MatMenuModule,
-    MatTabsModule
+    MatTabsModule,
+    MatSnackBarModule,
+    MatSelectModule,
+    FormsModule,
+    ReactiveFormsModule,
   ],
 })
 export class OrganizationModule {

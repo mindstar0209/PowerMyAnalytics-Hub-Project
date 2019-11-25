@@ -27,7 +27,8 @@ export class UsersService {
     return query.docs[0];
   }
 
-  static async getPublicData(snapshot: admin.firestore.DocumentSnapshot) {
+  static getPublicData(snapshot: admin.firestore.DocumentSnapshot) {
+    console.log(1, snapshot.data());
     return pick(snapshot.data(), ['displayName', 'email', 'photoURL']) as PublicUserData;
   }
 

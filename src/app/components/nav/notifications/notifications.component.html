@@ -1,18 +1,18 @@
 <ng-container *ngIf="notificationsState$ | async as notificationsState">
-  <button [matBadge]="notificationsState.collection?.length.toString()"
-          [matMenuTriggerFor]="notificationsMenu" mat-icon-button class="notifications-icon">
+  <button mat-icon-button class="notifications-icon"
+          [matBadge]="notificationsState.collection?.length.toString()"
+          [matBadgeHidden]="!notificationsState.collection?.length"
+          [matMenuTriggerFor]="notificationsMenu">
     <fa-icon [icon]="['fas', 'inbox']"></fa-icon>
   </button>
 
   <mat-menu #notificationsMenu="matMenu" xPosition="before" class="notifications-panel">
     <ng-container *ngIf="notificationsState.isInitialized">
       <ng-container *transloco="let t; read: 'app.nav.auth.notifications'">
-        <div *ngIf="!notificationsState.collection.length">
-          {{ t('noResults') }}
-        </div>
 
         <div id="wrapper" (click)="$event.stopPropagation()">
           <div class="title">{{ t('title', {count: notificationsState.collection.length}) }}</div>
+          <div *ngIf="!notificationsState.collection.length" class="padding-16">{{ t('noResults') }}</div>
           <div id="notifications-list">
             <div *ngFor="let notification of notificationsState.collection" class="notification-item">
               <div class="type">{{ notification.type | titlecase }}</div>

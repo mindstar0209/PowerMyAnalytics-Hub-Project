@@ -2,13 +2,17 @@ import { Injectable } from '@angular/core';
 import { NotificationsService } from '@core/services/notifications/notifications.service';
 import { Action, Selector, State, StateContext } from '@ngxs/store';
 import { NgxsOnInit } from '@ngxs/store/src/symbols';
-import { Notifications } from '@store/notifications/notifications.actions';
+import {
+  PatchNotificationStatus,
+  PatchStreamedNotifications,
+  StreamNotifications
+} from '@store/notifications/notifications.actions';
 import { tap } from 'rxjs/operators';
 import { NotificationModel } from '../../../../../shared/models/notification.model';
 
 export interface NotificationsStateModel {
   isInitialized: boolean;
-  collection: NotificationModel[]
+  collection: NotificationModel[];
 }
 
 const initialState: NotificationsStateModel = {
@@ -28,43 +32,43 @@ export class NotificationsState implements NgxsOnInit {
   }
 
   @Selector()
-  static count(state: NotificationsStateModel) {
+  static count(state: NotificationsStateModel): number {
     return state.collection ? state.collection.length : undefined;
   }
 
   /**
    * TODO docs
-   * @param dispatch
+   * @param dispatch new action
    */
   ngxsOnInit({dispatch}: StateContext<NotificationsStateModel>): void {
-    dispatch(Notifications.Stream)
+    dispatch(StreamNotifications);
   }
 
   /**
    * TODO docs
    */
-  @Action(Notifications.Stream)
+  @Action(StreamNotifications)
   stream({dispatch}: StateContext<NotificationsStateModel>) {
     return this.service.notifications$.pipe(
-      tap(notifications => dispatch(new Notifications.PatchStreamed(notifications)))
-    )
+      tap(notifications => dispatch(new PatchStreamedNotifications(notifications)))
+    );
   }
 
   /**
    * TODO docs
    */
-  @Action(Notifications.PatchStatus)
-  patchStatus({dispatch}: StateContext<NotificationsStateModel>, {notification, action}: Notifications.PatchStatus) {
+  @Action(PatchNotificationStatus)
+  patchStatus({dispatch}: StateContext<NotificationsStateModel>, {notification, action}: PatchNotificationStatus) {
     return this.service.patchStatus(notification, action);
   }
 
   /**
    * TODO docs
-   * @param patchState
-   * @param notifications
+   * @param patchState of the current state
+   * @param notifications from the stream
    */
-  @Action(Notifications.PatchStreamed)
-  patchStreamed({patchState}: StateContext<NotificationsStateModel>, {notifications}: Notifications.PatchStreamed) {
+  @Action(PatchStreamedNotifications)
+  patchStreamed({patchState}: StateContext<NotificationsStateModel>, {notifications}: PatchStreamedNotifications) {
     patchState({
       isInitialized: true,
       collection: notifications,

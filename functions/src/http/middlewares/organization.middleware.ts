@@ -1,32 +1,26 @@
 import {RequestHandler} from 'express';
-import {UserPermission} from '../../../../shared/interfaces/user.interface';
+import {UserRole} from '../../../../shared/interfaces/user.interface';
 import {admin} from '../../../firebase';
-import {Permission, PermissionAction} from '../../utils/permission/permission';
+import {Role, RoleAction} from '../../utils/permission/role';
 
 /**
  * Organization middleware when passing organization ID
  */
 export const organizationMiddleware: RequestHandler = async (req, res, next) => {
-  if (!req.query.organizationId) {
-    next();
-  }
-
-  if (typeof req.query.organizationId !== 'string') {
-    res.sendStatus(400).send({message: 'Invalid Organization ID'});
-  }
+  const organizationId: string = req.params.organizationId.toString();
 
   const snapshot = await admin.firestore()
     .collection('organizations')
-    .doc(req.query.organizationId)
+    .doc(organizationId)
     .get();
 
   if (!snapshot.exists) {
-    res.sendStatus(404).send({entity: 'organization'});
+    res.status(404).send({entity: 'organization'});
   }
 
-  const userPermission: UserPermission = snapshot.get('users')[req.authId.uid];
+  const userRole: UserRole = snapshot.get('users')[req.authId.uid];
 
-  if (!Permission.can(PermissionAction.Invite, userPermission)) {
+  if (!Role.can(RoleAction.Invite, userRole)) {
     res.sendStatus(403);
   }
 

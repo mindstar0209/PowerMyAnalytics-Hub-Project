@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Select, Store } from '@ngxs/store';
-import { Auth } from '@store/auth/auth.actions';
+import { SignInWithGoogle, SignOut } from '@store/auth/auth.actions';
 import { AuthStateModel } from '@store/auth/auth.state';
 import { Observable } from 'rxjs';
 
@@ -20,10 +20,10 @@ export class AuthNavItemsComponent implements OnInit {
   }
 
   signInWithGoogle() {
-    this.store.dispatch(Auth.SignInWithGoogle);
+    this.store.dispatch(SignInWithGoogle);
   }
 
   signOut() {
-    this.store.dispatch(Auth.SignOut);
+    this.store.dispatch(SignOut);
   }
 }

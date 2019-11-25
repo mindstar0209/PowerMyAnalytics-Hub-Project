@@ -42,12 +42,17 @@ h6 {
   box-sizing: border-box;
   max-width: 1200px;
   margin: auto;
+  padding: 0 32px;
   width: 100%;
 }
 
 .space-between {
   display: flex;
   justify-content: space-between;
+}
+
+.padding-16 {
+  padding: 16px;
 }
 
 .padding-32 {
@@ -65,4 +70,8 @@ h6 {
 .align-center {
   display: flex;
   justify-content: center;
+}
+
+.danger-background {
+  background-color: mat-color($app-warn, 800);
 }

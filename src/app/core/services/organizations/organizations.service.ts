@@ -1,12 +1,15 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, QueryFn } from '@angular/fire/firestore';
 import { AuthService } from '@core/services/auth/auth.service';
 import { BaseService } from '@core/services/base.service';
+import { environment } from '@environments/environment';
 import { OrganizationPipe } from '@shared/pipes/organization/organization.pipe';
 import { User } from 'firebase/app';
 import { Observable } from 'rxjs';
-import { filter, map, switchMap } from 'rxjs/operators';
+import { filter, first, map, switchMap } from 'rxjs/operators';
 import { OrganizationDocument } from '../../../../../shared/documents/organization.document';
+import { UserRole } from '../../../../../shared/interfaces/user.interface';
 import { OrganizationModel } from '../../../../../shared/models/organization.model';
 
 @Injectable({
@@ -14,9 +17,12 @@ import { OrganizationModel } from '../../../../../shared/models/organization.mod
 })
 export class OrganizationsService extends BaseService {
 
+  readonly endpoint = environment.apiEndpoint + '/http-organizations';
+
   constructor(private afs: AngularFirestore,
               private auth: AuthService,
-              private organizationPipe: OrganizationPipe) {
+              private organizationPipe: OrganizationPipe,
+              private http: HttpClient) {
     super();
   }
 
@@ -33,16 +39,26 @@ export class OrganizationsService extends BaseService {
 
   /**
    * Set the name of the current selected organization.
-   * @param organizationId
-   * @param name
+   * @param organizationId the id of the organization
+   * @param name the desired name of the organization
    */
   setName(organizationId: string, name: string): Promise<void> {
     return this.afs.collection('organizations').doc(organizationId).update({name});
   }
 
   /**
+   * Invite a new member to an existing organization
+   * @param organizationId the id of the organization
+   * @param email the email of the invitee
+   * @param role the desired role of the invitee
+   */
+  inviteMember(organizationId: string, email: string, role: UserRole) {
+    return this.http.post(`${this.endpoint}/${organizationId}/invite`, {email, role}).pipe(first());
+  }
+
+  /**
    * Get a stream of documents of user's organizations
-   * @param user
+   * @param user the user to be queried for
    */
   private getByUser(user: User) {
     return this.afs
@@ -52,7 +68,7 @@ export class OrganizationsService extends BaseService {
 
   /**
    * Transform an array of organizations documents to models
-   * @param organizations
+   * @param organizations a collection of organizations documents
    */
   private transformAll(organizations: OrganizationDocument[]): OrganizationModel[] {
     return organizations.map(this.organizationPipe.transform);
@@ -60,9 +76,9 @@ export class OrganizationsService extends BaseService {
 
   /**
    * Build a query to get only the organizations that the user is participated in
-   * @param user
+   * @param user the user to be queried for
    */
   private queryByUser(user): QueryFn {
-    return ref => ref.where(`users.${user.uid}`, '>', '')
+    return ref => ref.where(`users.${user.uid}`, '>', '');
   }
 }

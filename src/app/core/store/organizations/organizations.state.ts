@@ -1,11 +1,17 @@
 import { Injectable } from '@angular/core';
 import { OrganizationsService } from '@core/services/organizations/organizations.service';
 import { Action, NgxsOnInit, Selector, State, StateContext } from '@ngxs/store';
-import { Organizations } from '@store/organizations/organizations.actions';
+import {
+  InviteOrganizationMember,
+  PatchStreamedOrganizations,
+  SelectOrganization,
+  SetOrganizationName,
+  StreamOrganizations
+} from '@store/organizations/organizations.actions';
+import { keyBy } from 'lodash';
 import { map, tap } from 'rxjs/operators';
 import { Dictionary } from '../../../../../shared/interfaces/dictionary.interface';
 import { OrganizationModel } from '../../../../../shared/models/organization.model';
-import { keyBy } from 'lodash';
 
 export interface OrganizationsStateModel {
   isInitialized: boolean;
@@ -31,16 +37,7 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   /**
-   * On initializing OrganizationsState
-   * @param dispatch
-   */
-  ngxsOnInit({dispatch}: StateContext<OrganizationsStateModel>) {
-    dispatch(Organizations.Sync);
-  }
-
-  /**
    * Get the selected organization entity
-   * @param state
    */
   @Selector()
   static selected(state: OrganizationsStateModel) {
@@ -49,7 +46,6 @@ export class OrganizationsState implements NgxsOnInit {
 
   /**
    * Get organizations as an array
-   * @param state
    */
   @Selector()
   static list(state: OrganizationsStateModel) {
@@ -57,47 +53,65 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   /**
-   * Listen to authentication state and updates AuthState accordingly.
-   * @param dispatch
+   * On initializing OrganizationsState
+   * @param dispatch - dispatch action
    */
-  @Action(Organizations.Sync)
-  sync({dispatch}: StateContext<OrganizationsStateModel>) {
+  ngxsOnInit({dispatch}: StateContext<OrganizationsStateModel>) {
+    dispatch(StreamOrganizations);
+  }
+
+  /**
+   * Listen to authentication state and updates AuthState accordingly.
+   */
+  @Action(StreamOrganizations)
+  stream({dispatch}: StateContext<OrganizationsStateModel>) {
     return this.service.organizations$.pipe(
       map(organizations => keyBy(organizations, OrganizationsService.primaryKey)),
-      tap(entities => dispatch(new Organizations.PatchState({
+      tap(entities => dispatch(new PatchStreamedOrganizations({
         isInitialized: true,
         entities,
       })))
-    )
+    );
   }
 
   /**
    * Select the current working organization
-   * @param patchState
-   * @param selectedId
+   * @param patchState - patch state
+   * @param selectedId - selected organization id
    */
-  @Action(Organizations.Select)
-  select({patchState}: StateContext<OrganizationsStateModel>, {selectedId}: Organizations.Select) {
-    return patchState({ selectedId })
+  @Action(SelectOrganization)
+  select({patchState}: StateContext<OrganizationsStateModel>, {selectedId}: SelectOrganization) {
+    return patchState({selectedId});
   }
 
   /**
    * Add / Change the name of the current working organization.
-   * @param getState
-   * @param name
+   * @param getState - get current state
+   * @param name - the desired organization name
    */
-  @Action(Organizations.SetName)
-  setName({getState}: StateContext<OrganizationsStateModel>, {name}: Organizations.SetName) {
+  @Action(SetOrganizationName)
+  setName({getState}: StateContext<OrganizationsStateModel>, {name}: SetOrganizationName) {
     return this.service.setName(getState().selectedId, name);
   }
 
   /**
-   * Patch the current state
-   * @param patchState
-   * @param payload
+   * TODO docs
+   * @param getState OrganizationsStateModel
+   * @param email string
+   * @param role UserRole
    */
-  @Action(Organizations.PatchState)
-  patch({patchState}: StateContext<OrganizationsStateModel>, {payload}: Organizations.PatchState) {
+  @Action(InviteOrganizationMember)
+  inviteMember({getState}: StateContext<OrganizationsStateModel>, { email, role }: InviteOrganizationMember) {
+    return this.service.inviteMember(getState().selectedId, email, role);
+  }
+
+  /**
+   * Patch the current state
+   * @param patchState of the current state
+   * @param payload of the streamed state
+   */
+  @Action(PatchStreamedOrganizations)
+  patch({patchState}: StateContext<OrganizationsStateModel>, {payload}: PatchStreamedOrganizations) {
     return patchState(payload);
   }
 }

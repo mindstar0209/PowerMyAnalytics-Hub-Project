@@ -7,7 +7,7 @@
       <input (keyup)="applyFilter($event.target.value)" [placeholder]="t('search.placeholder')">
     </div>
     <div>
-      <button class="add-member" mat-raised-button>{{ t('actions.addMember') }}</button>
+      <button (click)="addMemberDialog()" class="add-member" mat-raised-button>{{ t('actions.invite') }}</button>
     </div>
   </div>
 

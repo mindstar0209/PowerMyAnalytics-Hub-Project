@@ -1,4 +1,4 @@
-export enum UserPermission {
+export enum UserRole {
   Owner = 'owner',
   Editor = 'editor',
   Viewer = 'viewer'

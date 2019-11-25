@@ -57,7 +57,6 @@ export class NotificationsService {
   private queryByUser(user: UserModel) {
     return (ref: CollectionReference) => ref
       .where('to', '==', this.afs.doc(`users/${user.uid}`).ref)
-      .where('hasDispatched', '==', true)
       .limit(NotificationsService.MAX_LIMIT);
   }
 

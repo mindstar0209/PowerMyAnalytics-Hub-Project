@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { HttpClientModule } from '@angular/common/http';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { NgModule } from '@angular/core';
 import { AngularFireModule } from '@angular/fire';
 import { AngularFireAnalyticsModule } from '@angular/fire/analytics';
@@ -8,6 +8,7 @@ import { AngularFirestoreModule } from '@angular/fire/firestore';
 import { AngularFirePerformanceModule } from '@angular/fire/performance';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { TokenInterceptor } from '@core/interceptors/token.interceptor';
 import { ngxsConfig } from '@core/ngxs.config';
 import { NgxsInterceptorPluginModule } from '@core/plugins/ngxs-interceptor/ngxs-interceptor.plugin';
 import { environment } from '@environments/environment';
@@ -41,7 +42,13 @@ import { translocoLoader } from '../transloco.loader';
     BrowserModule,
     TranslocoModule,
   ],
-  providers: [{
+  providers: [
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: TokenInterceptor,
+      multi: true
+    },
+    {
     provide: TRANSLOCO_CONFIG,
     useValue: {
       availableLangs: ['en', 'es'],

@@ -1,0 +1,23 @@
+<ng-container *transloco="let t; read: 'organizations.organization.members-and-billing.dialogs.invite'">
+  <form [formGroup]="form" [hidden]="isLoading" (ngSubmit)="submit()">
+    <mat-form-field>
+      <input matInput formControlName="email" [placeholder]="t('form.email')">
+      <mat-error *ngIf="form.controls['email'].errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
+      <mat-error *ngIf="form.controls['email'].errors?.email">{{ 'forms.errors.email' | transloco }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-select formControlName="role" [placeholder]="t('form.role')">
+        <mat-option *ngFor="let role of availableRoles" [value]="role">{{ role | titlecase }}</mat-option>
+      </mat-select>
+      <mat-error *ngIf="form.controls['role'].errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
+      <mat-error *ngIf="form.controls['role'].errors?.in">{{ 'forms.errors.in' | transloco }}</mat-error>
+    </mat-form-field>
+
+    <button mat-flat-button color="primary" [disabled]="!form.valid">{{ t('form.submit') }}</button>
+  </form>
+
+  <div [hidden]="!isLoading">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  </div>
+</ng-container>

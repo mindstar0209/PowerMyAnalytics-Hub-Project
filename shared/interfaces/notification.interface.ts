@@ -1,6 +1,6 @@
 import * as firebase from 'firebase/app';
 import { PublicOrganizationData } from './organization.interface';
-import { PublicUserData, UserPermission } from './user.interface';
+import { PublicUserData, UserRole } from './user.interface';
 
 export enum NotificationType {
   Invitation = 'invitation',
@@ -16,7 +16,7 @@ export enum NotificationAction {
 export interface InvitationNotification extends Notification {
   type: NotificationType.Invitation;
   userData?: PublicUserData;
-  permission: UserPermission,
+  permission: UserRole,
   organizationData?: PublicOrganizationData;
 }
 

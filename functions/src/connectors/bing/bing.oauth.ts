@@ -1,5 +1,5 @@
 import * as soap from 'soap';
-import {Account, ConnectorOAuthHandler} from '../base/base.oauth';
+import {Account, ConnectorOAuthProvider} from '../base/base.oauth';
 import {Token} from 'simple-oauth2';
 import {bingAuthenticationConfig} from './bing.config';
 
@@ -8,7 +8,11 @@ export interface BingAccount extends Account {
 }
 
 
-export class BingOAuthHandler extends ConnectorOAuthHandler<BingAccount> {
+export class MicrosoftOAuthProvider extends ConnectorOAuthProvider<BingAccount> {
+  type = 'bing';
+  title = 'Microsoft';
+  color = {base: '#008373', contrast: 'white'};
+
   constructor() {
     super('bing', bingAuthenticationConfig);
   }

@@ -1,8 +1,8 @@
 import {BingConnector} from './bing/bing.connector';
-import {MicrosoftProvider} from './bing/bing.provider';
+import {MicrosoftOAuthProvider} from './bing/bing.oauth';
 
 export const ProvidersList = [
-  new MicrosoftProvider()
+  new MicrosoftOAuthProvider()
 ];
 
 export const ConnectorsList = [

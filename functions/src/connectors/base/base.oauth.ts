@@ -35,15 +35,21 @@ export interface Account {
   token: oauth2.Token;
 }
 
-export abstract class ConnectorOAuthHandler<T extends Account = Account> {
+export abstract class ConnectorOAuthProvider<T extends Account = Account> {
+  // Provider meta-data
+  abstract readonly type: string;
+  abstract readonly title: string;
+  abstract readonly color: { base: string, contrast: string };
+
+
   public readonly redirectUri: string = this.config.redirectUri || OAUTH_REDIRECT_URI + this.serviceName;
   // Base service name, for identifying the provider
   public readonly baseServiceName: string;
   // Define the authorization type this connector has
   protected readonly oAuthType: OAUTH_TYPES = OAUTH_TYPES.USER_GRANT;
   // We need two clients because both have something different missing
-  protected simpleOAuth2Client: oauth2.OAuthClient = ConnectorOAuthHandler.createSimpleOAuth2Client(this.config);
-  protected OAuth2Client: OAuth2 = ConnectorOAuthHandler.createOAuth2Client(this.config); // TODO add type
+  protected simpleOAuth2Client: oauth2.OAuthClient = ConnectorOAuthProvider.createSimpleOAuth2Client(this.config);
+  protected OAuth2Client: OAuth2 = ConnectorOAuthProvider.createOAuth2Client(this.config); // TODO add type
   protected readonly oAuthScope: string | null = this.config.authScope || null;
   // Some connectors need a delay between getting access token and profile
   protected tokenProfileDelay: number = 0;
@@ -202,7 +208,7 @@ export abstract class ConnectorOAuthHandler<T extends Account = Account> {
           clientSecret: code.clientSecret,
           authorizationPath: null
         });
-        client = ConnectorOAuthHandler.createOAuth2Client(config);
+        client = ConnectorOAuthProvider.createOAuth2Client(config);
         break;
       case 'refresh_token':
         break;

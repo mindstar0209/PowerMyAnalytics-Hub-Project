@@ -50,7 +50,8 @@ export abstract class DataConnector<T extends Account = Account> {
   abstract readonly title: string; // Title of the connector (e.g. Facebook Ads)
   abstract color: { base: string, contrast: string };
 
-  abstract readonly configMainKey: string; // What is the main field in the config
+  readonly configMainKey: string|undefined; // What is the main field in the config
+  readonly dateColumn: string = 'date';
 
   readonly lifetimeReporting: { [key: string]: [string, string[]] } = {}; // What table, what is the travel key, and what are the table's unique keys
   readonly noOverride: Set<string> = new Set(); // Do not delete from DB if nothing was found

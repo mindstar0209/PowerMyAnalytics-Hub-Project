@@ -21,27 +21,6 @@ export const functionsConfig = {
     importIdField: 'ga:referralPath'
   },
   'auth': {
-    'bing': {
-      'client_id': 'c081c11e-c2c9-450e-bad4-fea150a64623',
-      'client_secret': 'fjHORAX008@[gyvqbFZ22*#',
-      'token_host': 'https://login.live.com/',
-      'token_path': 'oauth20_token.srf',
-      'authorize_path': 'oauth20_authorize.srf',
-      'auth_scope': 'bingads.manage',
-      'dev_token': 'HWB8TMP331',
-      'api': {
-        'customer': 'https://clientcenter.api.bingads.microsoft.com/Api/CustomerManagement/v12/CustomerManagementService.svc?singleWsdl',
-        'report': 'https://api.bingads.microsoft.com/Api/Advertiser/Reporting/v12/ReportingService.svc?singleWsdl'
-      }
-    },
-    'mailchimp': {
-      'client_id': '979699425725',
-      'client_secret': '570886b5d5929187e895bff091156ca1ea3959e100a35a75a7',
-      'token_host': 'https://login.mailchimp.com/oauth2/',
-      'token_path': 'token',
-      'authorize_path': 'authorize',
-      'metadata_path': 'metadata'
-    },
     'facebook': {
       'client_id': '1459933777609153',
       'client_secret': 'a6be4a19730bdf78285f0bebc0a8298a',

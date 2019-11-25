@@ -1,7 +1,7 @@
 <ng-container *transloco="let t; read: 'organizations.organization.members-and-billing.dialogs.invite'">
   <form [formGroup]="form" [hidden]="isLoading" (ngSubmit)="submit()">
     <mat-form-field>
-      <input matInput formControlName="email" [placeholder]="t('form.email')">
+      <input matInput type="email" name="email" formControlName="email" [placeholder]="t('form.email')">
       <mat-error *ngIf="form.controls['email'].errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
       <mat-error *ngIf="form.controls['email'].errors?.email">{{ 'forms.errors.email' | transloco }}</mat-error>
     </mat-form-field>

@@ -1,5 +1,5 @@
 import * as crypto from 'crypto';
-import {Request, Response} from 'express';
+import * as express from 'express';
 import * as functions from 'firebase-functions';
 import {OAuth2} from 'oauth';
 import * as oauth2 from 'simple-oauth2';
@@ -8,6 +8,8 @@ import {OAUTH_REDIRECT_URI} from '../../config/config';
 import {AccountsService} from '../../services/accounts.service';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {Analytics} from '../../utils/ga/ga';
+import * as cors from 'cors';
+import * as cookieParser from 'cookie-parser';
 
 export enum OAUTH_TYPES {
   USER_GRANT = 'USER_GRANT',
@@ -79,7 +81,7 @@ export abstract class ConnectorOAuthProvider<T extends Account = Account> {
     return new OAuth2(config.clientId, config.clientSecret, config.tokenHost, config.authorizationPath, config.tokenPath);
   }
 
-  redirect(req: Request, res: Response) {
+  redirect(req: express.Request, res: express.Response) {
     // Get state or create if doesn't exists
     const state = req.cookies.state || crypto.randomBytes(20).toString('hex');
     console.info('Setting verification state:', state);
@@ -110,7 +112,7 @@ export abstract class ConnectorOAuthProvider<T extends Account = Account> {
    * The Firebase custom auth token, display name, photo URL and access token are sent back in a JSONP callback
    * function with function name defined by the 'callback' query parameter.
    */
-  async oAuthTokenRequest(req: Request, res: Response): Promise<void> {
+  async oAuthTokenRequest(req: express.Request, res: express.Response): Promise<void> {
     console.info('User', req.authId);
 
     const organizationId = req.query.organizationId;
@@ -169,20 +171,6 @@ export abstract class ConnectorOAuthProvider<T extends Account = Account> {
     return String(account.id);
   }
 
-  exports() {
-    const ex: any = {
-      // TODO needs `authMiddleware` middleware
-      // TODO needs `cookieParser` middleware
-      token: functions.https.onRequest(this.oAuthTokenRequest.bind(this))
-    };
-
-    if (this.oAuthType === OAUTH_TYPES.USER_GRANT) {
-      // TODO needs `cookieParser` middleware
-      ex.redirect = functions.https.onRequest(this.redirect.bind(this))
-    }
-
-    return ex;
-  }
 
   protected async getAccessToken(code: any, grant_type = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
     let client: OAuth2 = this.OAuth2Client;
@@ -244,5 +232,26 @@ export abstract class ConnectorOAuthProvider<T extends Account = Account> {
         }
       });
     });
+  }
+
+
+  exports() {
+    const tokenApp = express();
+    tokenApp.use(cors({origin: true})); // Allow cross-origin requests
+    tokenApp.use(cookieParser); // Add cookies
+    tokenApp.get('/', this.oAuthTokenRequest.bind(this));
+
+    const ex: any = {
+      token: functions.https.onRequest(tokenApp)
+    };
+
+    if (this.oAuthType === OAUTH_TYPES.USER_GRANT) {
+      const redirectApp = express();
+      redirectApp.use(cookieParser); // Add cookies
+      redirectApp.get('/', this.redirect.bind(this));
+      ex.redirect = functions.https.onRequest(redirectApp)
+    }
+
+    return ex;
   }
 }

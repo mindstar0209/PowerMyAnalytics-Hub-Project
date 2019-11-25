@@ -14,6 +14,7 @@ import {Provider} from '../../../../../shared/interfaces/provider.interface';
 export class ConnectorsComponent implements OnInit {
 
   @Select(state => state.providers.entities) providers$: Observable<Provider[]>;
+  @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
 
   constructor() { }

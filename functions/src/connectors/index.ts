@@ -2,13 +2,34 @@ import {BingConnector} from './bing/bing.connector';
 import {MicrosoftOAuthProvider} from './bing/bing.oauth';
 import {MailChimpConnector} from './mailchimp/mailchimp.connector';
 import {MailChimpOAuthProvider} from './mailchimp/mailchimp.oauth';
+import {ConnectorOAuthProvider} from './base/base.oauth';
+import {DataConnector} from './base/base.connector';
 
-export const ProvidersList = [
+export const ProvidersList: ConnectorOAuthProvider[] = [
   new MicrosoftOAuthProvider(),
   new MailChimpOAuthProvider(),
 ];
 
-export const ConnectorsList = [
+export const ConnectorsList: DataConnector[] = [
   new BingConnector(),
   new MailChimpConnector()
 ];
+
+export const connectorsFunctions: any = {};
+
+// Add providers authentication functions
+ProvidersList.forEach(provider => {
+  connectorsFunctions[provider.type] = provider.exports();
+});
+
+// Add connectors interface functions
+ConnectorsList.forEach(connector => {
+  const functions = connector.exports();
+
+  const remainingType = connector.type.split('_').slice(1).join('_');
+  if (remainingType === '') {
+    connectorsFunctions[connector.provider.type] = Object.assign(connectorsFunctions[connector.provider.type], functions);
+  } else {
+    connectorsFunctions[remainingType][name] = functions;
+  }
+});

@@ -21,7 +21,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next) => 
     .get();
 
   if (!snapshot.exists) {
-    res.sendStatus(404);
+    res.sendStatus(404).send({entity: 'organization'});
   }
 
   const userPermission: UserPermission = snapshot.get('users')[req.authId.uid];

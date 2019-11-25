@@ -98,28 +98,28 @@ describe('Date Array', () => {
   });
 
   it(`Split Exclusive date range with 3 elements should return 2 objects in the array with daylight saving time`, () => {
-    const start = new Date(2019,9,1);
-    const end = new Date(2019,9,31);
+    const start = new Date(2019, 9, 1);
+    const end = new Date(2019, 9, 31);
 
     const arr = equallySplitDateRange(start, end, true);
 
     expect(arr.length).toEqual(2);
     expect(arr[1].start).toEqual(start);
-    expect(arr[1].end).toEqual(new Date(2019,9,16));
-    expect(arr[0].start).toEqual(new Date(2019,9,16));
+    expect(arr[1].end).toEqual(new Date(2019, 9, 16));
+    expect(arr[0].start).toEqual(new Date(2019, 9, 16));
     expect(arr[0].end).toEqual(end);
   });
 
   it(`Split Exclusive date range with 3 elements should return 2 objects in the array with daylight saving time`, () => {
-    const start = new Date(2019,9,24);
-    const end = new Date(2019,9,31);
+    const start = new Date(2019, 9, 24);
+    const end = new Date(2019, 9, 31);
 
     const arr = equallySplitDateRange(start, end);
 
     expect(arr.length).toEqual(2);
     expect(arr[1].start).toEqual(start);
-    expect(arr[1].end).toEqual(new Date(2019,9,27));
-    expect(arr[0].start).toEqual(new Date(2019,9,28));
+    expect(arr[1].end).toEqual(new Date(2019, 9, 27));
+    expect(arr[0].start).toEqual(new Date(2019, 9, 28));
     expect(arr[0].end).toEqual(end);
   });
 });

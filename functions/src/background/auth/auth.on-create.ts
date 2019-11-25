@@ -1,12 +1,13 @@
 import * as functions from 'firebase-functions';
-import { UserRecord } from 'firebase-functions/lib/providers/auth';
-import { admin } from '../../../firebase';
-import { OrganizationsService } from '../../services/organizations.service';
-import { UsersService } from '../../services/users.service';
+import {UserRecord} from 'firebase-functions/lib/providers/auth';
+import {admin} from '../../../firebase';
+import {OrganizationsService} from '../../services/organizations.service';
+import {UsersService} from '../../services/users.service';
 
 export class OnCreateAuth {
 
-  constructor(private user: UserRecord) {}
+  constructor(private user: UserRecord) {
+  }
 
   /**
    * Initialize event

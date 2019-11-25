@@ -15,9 +15,9 @@ export function CSVToArray(strData: string, strDelimiter = ',') {
   let arrMatches: RegExpExecArray | null;
   // Keep looping over the regular expression matches
   // until we can no longer find a match.
-  while(true) {
+  while (true) {
     arrMatches = objPattern.exec(strData);
-    if(!arrMatches) {
+    if (!arrMatches) {
       break;
     }
 
@@ -53,7 +53,7 @@ export function CSVToArray(strData: string, strDelimiter = ',') {
   return (arrData);
 }
 
-export function CSV2JSON(csv:string) {
+export function CSV2JSON(csv: string) {
   const array = CSVToArray(csv);
   const objArray: any[] = [];
   for (let i = 1; i < array.length; i++) {

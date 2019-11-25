@@ -201,7 +201,7 @@ export const functionsConfig = {
       'token_path': '-',
       'authorize_path': '-',
       'req_path': 'request_token',
-      'auth_scope':  ['ACCESS_BASIC_PERSONAL_DATA', 'ACCESS_ADVANCED_PERSONAL_DATA', 'TRANSACTION_SEARCH', 'TRANSACTION_DETAILS', 'ACCOUNT_BALANCE', 'REFUND', 'INVOICING', 'SETTLEMENT_REPORTING']
+      'auth_scope': ['ACCESS_BASIC_PERSONAL_DATA', 'ACCESS_ADVANCED_PERSONAL_DATA', 'TRANSACTION_SEARCH', 'TRANSACTION_DETAILS', 'ACCOUNT_BALANCE', 'REFUND', 'INVOICING', 'SETTLEMENT_REPORTING']
     },
     'shareasale': {
       'client_id': '',

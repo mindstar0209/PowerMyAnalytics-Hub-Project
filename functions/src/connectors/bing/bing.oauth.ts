@@ -13,8 +13,8 @@ export class BingOAuthHandler extends ConnectorOAuthHandler<BingAccount> {
     super('bing', bingAuthenticationConfig);
   }
 
-  async profileRequest(token: string) {
-    console.info('profileRequest', token);
+  async accountRequest(token: string) {
+    console.info('accountRequest', token);
     const client = await soap.createClientAsync(bingAuthenticationConfig.api.customer);
     client.addSoapHeader({
       'tns:AuthenticationToken': token,
@@ -26,13 +26,13 @@ export class BingOAuthHandler extends ConnectorOAuthHandler<BingAccount> {
   }
 
   async account(token: Token) {
-    const profile = await this.profileRequest(token.access_token);
-    console.log('Bing profile', profile);
+    const account = await this.accountRequest(token.access_token);
+    console.log('Bing account', account);
 
     return {
-      id: profile.Id,
-      name: profile.Name ? (profile.Name.FirstName + ' ' + profile.Name.LastName) : profile.UserName,
-      email: profile.ContactInfo && profile.ContactInfo.Email ? profile.ContactInfo.Email : profile.UserName,
+      id: account.Id,
+      name: account.Name ? (account.Name.FirstName + ' ' + account.Name.LastName) : account.UserName,
+      email: account.ContactInfo && account.ContactInfo.Email ? account.ContactInfo.Email : account.UserName,
       photoURL: null
     };
   }

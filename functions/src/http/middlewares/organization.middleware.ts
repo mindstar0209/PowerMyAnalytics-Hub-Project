@@ -1,7 +1,7 @@
-import { RequestHandler } from 'express';
-import { UserPermission } from '../../../../shared/interfaces/user.interface';
-import { admin } from '../../../firebase';
-import { Permission, PermissionAction } from '../../utils/permission/permission';
+import {RequestHandler} from 'express';
+import {UserPermission} from '../../../../shared/interfaces/user.interface';
+import {admin} from '../../../firebase';
+import {Permission, PermissionAction} from '../../utils/permission/permission';
 
 /**
  * Organization middleware when passing organization ID

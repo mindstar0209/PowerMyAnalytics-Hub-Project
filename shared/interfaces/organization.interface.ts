@@ -1,5 +1,5 @@
 import * as firebase from 'firebase';
-import { PublicUserData, UserPermission } from './user.interface';
+import { PublicUserData, UserRole } from './user.interface';
 
 export type OrganizationBillingStatus = 'live' | 'trial' | 'cancelled' | 'trial_expired';
 export type OrganizationBillingPlanType = 'monthly' | 'yearly' | 'agency';
@@ -9,7 +9,7 @@ export interface PublicOrganizationData {
 }
 
 export interface OrganizationUsers {
-  [userId: string]: UserPermission;
+  [userId: string]: UserRole;
 }
 
 export interface OrganizationUsersData {

@@ -1,6 +1,6 @@
-import {Request, Response} from 'express';
+import { Request, Response } from 'express';
 import {OrganizationsService} from '../../services/organizations.service';
-import {UsersService} from '../../services/users.service';
+import { UsersService } from '../../services/users.service';
 
 export class OrganizationsController {
 
@@ -11,9 +11,20 @@ export class OrganizationsController {
    */
   static async invite(req: Request, res: Response) {
     const user = await UsersService.getByEmail(req.body.email);
-    await OrganizationsService.invite(user, req.organizationSnapshot);
+    const organization = req.organizationSnapshot;
+    const role = req.body.role;
 
-    return res.sendStatus(200);
+    if (!user) {
+      return res.status(404).send({entity: 'user'})
+    }
+
+    if (req.organizationSnapshot.get('users')[user.id]) {
+      return res.status(400).send({message: 'user_already_exists'});
+    }
+
+    await OrganizationsService.invite(organization, user, role);
+
+    return res.sendStatus(204);
   }
 
 }

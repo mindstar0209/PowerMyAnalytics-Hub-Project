@@ -7,7 +7,7 @@ $app-primary: mat-palette($mat-blue);
 $app-accent: mat-palette($mat-blue-gray, A200, A100, A400);
 
 // The warn palette is optional (defaults to red).
-$pma-warn: mat-palette($mat-red);
+$app-warn: mat-palette($mat-red);
 
 // Create the theme object (a Sass map containing all of the palettes).
-$pma-theme: mat-light-theme($app-primary, $app-accent, $pma-warn);
+$pma-theme: mat-light-theme($app-primary, $app-accent, $app-warn);

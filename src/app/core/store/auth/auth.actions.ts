@@ -1,26 +1,22 @@
 import { AuthStateModel } from '@store/auth/auth.state';
 
-export namespace Auth {
+export class StreamAuth {
+  static readonly type = '[Auth] Stream Auth Data';
+}
 
-  export class Sync {
-    static readonly type = '[Auth] Sync Auth Data';
-  }
+export class SignInWithGoogle {
+  static readonly type = '[Auth] Sign In With Google';
+}
 
-  export class SignInWithGoogle {
-    static readonly type = '[Auth] Sign In With Google';
-  }
+export class UpdateAuthProfile {
+  static readonly type = '[Auth] Update Profile';
+}
 
-  export class UpdateProfile {
-    static readonly type = '[Auth] Update Profile';
-  }
+export class SignOut {
+  static readonly type = '[Auth] Sign Out';
+}
 
-  export class SignOut {
-    static readonly type = '[Auth] Sign Out'
-  }
-
-  export class PatchState {
-    static readonly type = '[Auth] Patch State';
-    constructor(public payload: Partial<AuthStateModel>) {}
-  }
-
+export class PatchStreamedAuth {
+  static readonly type = '[Auth] Patch State';
+  constructor(public payload: Partial<AuthStateModel>) {}
 }

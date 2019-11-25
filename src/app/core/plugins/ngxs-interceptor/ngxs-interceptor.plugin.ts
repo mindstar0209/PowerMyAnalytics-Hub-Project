@@ -40,7 +40,7 @@ export class InterceptorPlugin implements NgxsPlugin {
    */
   private getEventParams(action, type) {
     if (type.includes('[Router]')) {
-      return pick(action.event, ['id', 'url', 'urlAfterRedirects'])
+      return pick(action.event, ['id', 'url', 'urlAfterRedirects']);
     }
 
     if (action.constructor.eventParams) {

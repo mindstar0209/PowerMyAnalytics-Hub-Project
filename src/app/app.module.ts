@@ -9,10 +9,10 @@ import { SharedModule } from '@shared/shared.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { FooterComponent } from './components/footer/footer.component';
-import { NavComponent } from './components/nav/nav.component';
 import { AuthNavItemsComponent } from './components/nav/auth-nav-items/auth-nav-items.component';
-import { StaticNavItemsComponent } from './components/nav/static-nav-items/static-nav-items.component';
+import { NavComponent } from './components/nav/nav.component';
 import { NotificationsComponent } from './components/nav/notifications/notifications.component';
+import { StaticNavItemsComponent } from './components/nav/static-nav-items/static-nav-items.component';
 
 @NgModule({
   declarations: [
@@ -21,7 +21,7 @@ import { NotificationsComponent } from './components/nav/notifications/notificat
     FooterComponent,
     AuthNavItemsComponent,
     StaticNavItemsComponent,
-    NotificationsComponent
+    NotificationsComponent,
   ],
   imports: [
     AppRoutingModule,

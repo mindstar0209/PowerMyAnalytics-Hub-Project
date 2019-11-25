@@ -26,7 +26,7 @@ export const authMiddleware: RequestHandler = (req, res, next) => {
         'Make sure you authorize your request by providing the following HTTP header:',
         'Authorization: Bearer <Firebase ID Token>',
         'or by passing a "__session" cookie.');
-      return res.sendStatus(401).send({message: 'No Firebase ID token was passed'});
+      return res.status(401).send({message: 'No Firebase ID token was passed'});
     }
   });
 };

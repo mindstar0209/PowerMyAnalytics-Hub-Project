@@ -2,14 +2,14 @@ import { Injectable } from '@angular/core';
 import { AuthService } from '@core/services/auth/auth.service';
 import { Navigate } from '@ngxs/router-plugin';
 import { Action, NgxsOnInit, State, StateContext } from '@ngxs/store';
-import { Auth } from '@store/auth/auth.actions';
+import { PatchStreamedAuth, SignInWithGoogle, SignOut, StreamAuth } from '@store/auth/auth.actions';
 import { tap } from 'rxjs/operators';
 import { UserModel } from '../../../../../shared/models/user.model';
 
 export interface AuthStateModel {
   isInitialized: boolean;
   isLoggedIn: boolean;
-  user: UserModel
+  user: UserModel;
 }
 
 const initialState: AuthStateModel = {
@@ -29,29 +29,29 @@ export class AuthState implements NgxsOnInit {
 
   /**
    * On initializing AuthState
-   * @param dispatch
+   * @param dispatch new action
    */
   ngxsOnInit({dispatch}: StateContext<AuthStateModel>) {
-    dispatch(Auth.Sync);
+    dispatch(StreamAuth);
   }
 
   /**
    * Listen to authentication state and updates AuthState accordingly.
-   * @param dispatch
+   * @param dispatch new action
    */
-  @Action(Auth.Sync)
-  sync({dispatch}: StateContext<AuthStateModel>) {
+  @Action(StreamAuth)
+  stream({dispatch}: StateContext<AuthStateModel>) {
     return this.auth.user$.pipe(
       tap((user: UserModel) => dispatch(
-        new Auth.PatchState({isInitialized: true, isLoggedIn: Boolean(user), user})
+        new PatchStreamedAuth({isInitialized: true, isLoggedIn: Boolean(user), user})
       )),
-    )
+    );
   }
 
   /**
    * Open a popup to sign in with Google Provider.
    */
-  @Action(Auth.SignInWithGoogle)
+  @Action(SignInWithGoogle)
   signInWithGoogle({dispatch}: StateContext<AuthStateModel>) {
     return this.auth.signInWithGoogle()
       .then(() => dispatch(new Navigate(['/organizations'])));
@@ -60,20 +60,20 @@ export class AuthState implements NgxsOnInit {
   /**
    * Sign out the current authenticated user.
    */
-  @Action(Auth.SignOut)
+  @Action(SignOut)
   signOut() {
     return this.auth.signOut();
   }
 
   /**
    * Patch the current state.
-   * Note - Since Auth.Sync never completes, then Redux DevTools won't be able to report when it changes the state.
+   * Note - Since StreamAuth never completes, then Redux DevTools won't be able to report when it changes the state.
    * Therefore, instead of directly changing its state, it will call this action.
-   * @param patchState
-   * @param payload
+   * @param patchState of the current state
+   * @param payload of the current state
    */
-  @Action(Auth.PatchState)
-  patch({patchState}: StateContext<AuthStateModel>, {payload}: Auth.PatchState) {
+  @Action(PatchStreamedAuth)
+  patch({patchState}: StateContext<AuthStateModel>, {payload}: PatchStreamedAuth) {
     return patchState(payload);
   }
 }

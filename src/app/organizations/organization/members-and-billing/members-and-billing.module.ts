@@ -1,14 +1,18 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { TranslocoModule } from '@ngneat/transloco';
 import { SharedModule } from '@shared/shared.module';
+import { InviteMemberDialogComponent } from './components/invite-member-dialog/invite-member-dialog.component';
 import { OrganizationBillingComponent } from './components/organization-billing/organization-billing.component';
 import { OrganizationMembersComponent } from './components/organization-members/organization-members.component';
 import { MembersAndBillingRoutingModule } from './members-and-billing-routing.module';
@@ -20,6 +24,7 @@ import { MembersAndBillingComponent } from './members-and-billing.component';
     MembersAndBillingComponent,
     OrganizationMembersComponent,
     OrganizationBillingComponent,
+    InviteMemberDialogComponent,
   ],
   imports: [
     CommonModule,
@@ -30,9 +35,12 @@ import { MembersAndBillingComponent } from './members-and-billing.component';
     MatInputModule,
     MatPaginatorModule,
     MatProgressSpinnerModule,
-    TranslocoModule,
     MatButtonModule,
-    SharedModule
+    TranslocoModule,
+    SharedModule,
+    ReactiveFormsModule,
+    MatProgressBarModule,
+    MatSelectModule,
   ]
 })
 export class MembersAndBillingModule {

@@ -1,9 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { Store } from '@ngxs/store';
 import { BaseComponent } from '@shared/components/base/base.component';
-import { Organizations } from '@store/organizations/organizations.actions';
+import { SetOrganizationName } from '@store/organizations/organizations.actions';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
@@ -28,7 +28,7 @@ export class OrganizationNameDialogComponent extends BaseComponent {
   submit() {
     const name = this.form.get('name').value;
     this.isLoading = true;
-    this.store.dispatch(new Organizations.SetName(name)).pipe(takeUntil(this.ngUnsubscribe)).subscribe({
+    this.store.dispatch(new SetOrganizationName(name)).pipe(takeUntil(this.ngUnsubscribe)).subscribe({
       error: (err: any) => this.isLoading = false,
       complete: () => this.dialogRef.close()
     });

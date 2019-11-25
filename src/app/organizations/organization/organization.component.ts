@@ -3,7 +3,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { Select, Store } from '@ngxs/store';
 import { BaseComponent } from '@shared/components/base/base.component';
-import { Organizations } from '@store/organizations/organizations.actions';
+import { SelectOrganization } from '@store/organizations/organizations.actions';
 import { OrganizationsState } from '@store/organizations/organizations.state';
 import { Observable } from 'rxjs';
 import { first, takeUntil, tap } from 'rxjs/operators';
@@ -42,14 +42,14 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
    */
   private setOrganizationByParams() {
     this.store.dispatch(
-      new Organizations.Select(this.route.snapshot.paramMap.get('id'))
-    )
+      new SelectOrganization(this.route.snapshot.paramMap.get('id'))
+    );
   }
 
   private openOrganizationNameDialog() {
     this.dialog.open(OrganizationNameDialogComponent, {
       disableClose: true
-    })
+    });
   }
 
 }

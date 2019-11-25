@@ -1,8 +1,10 @@
-import {admin} from '../../firebase';
-import {generateOrganizationByUser} from './oragnization.service.utils';
-import {subscriptionService} from './subscriptions/zoho.service';
-import {UsersService} from './users.service';
-import {pick} from 'lodash';
+import { pick } from 'lodash';
+import { NotificationType } from '../../../shared/interfaces/notification.interface';
+import { UserRole } from '../../../shared/interfaces/user.interface';
+import { admin } from '../../firebase';
+import { generateOrganizationByUser } from './oragnization.service.utils';
+import { subscriptionService } from './subscriptions/zoho.service';
+import { UsersService } from './users.service';
 
 export class OrganizationsService {
   static collection = admin.firestore().collection('organizations');
@@ -50,13 +52,21 @@ export class OrganizationsService {
 
   /**
    * TODO docs
-   * @param user
-   * @param organization
+   * @param user DocumentSnapshot
+   * @param organization DocumentSnapshot
+   * @param role UserRole
    */
-  static async invite(user: FirebaseFirestore.QueryDocumentSnapshot, organization: FirebaseFirestore.DocumentSnapshot) {
+  static async invite(organization: FirebaseFirestore.DocumentSnapshot,
+                      user: FirebaseFirestore.DocumentSnapshot,
+                      role: UserRole) {
     return admin.firestore().collection('notifications').add({
+      type: NotificationType.Invitation,
+      to: user.ref,
       organization: organization.ref,
       organizationData: OrganizationsService.getPublicData(organization),
+      user: user.ref,
+      role: role,
+      userData: UsersService.getPublicData(user),
       createdAt: new Date(),
       updatedAt: new Date(),
     });

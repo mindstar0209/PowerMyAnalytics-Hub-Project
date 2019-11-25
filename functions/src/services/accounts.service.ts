@@ -8,14 +8,14 @@ export class AccountsService {
   /**
    * Update an account by its id
    */
-  static async update(id: string, account: any): Promise<any>{
+  static async update(id: string, account: any): Promise<any> {
     return AccountsService.collection.doc(id).set(account, {merge: true});
   }
 
   /**
    * Add organization to be able to access account
    */
-  static async addOrganization(id: string, organizationId: string): Promise<any>{
+  static async addOrganization(id: string, organizationId: string): Promise<any> {
     const organizationRef = OrganizationsService.organizationRef(organizationId);
     // TODO check if first time also needs to set `organizations` to be `[]`
 

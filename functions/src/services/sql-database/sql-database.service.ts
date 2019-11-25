@@ -1,4 +1,4 @@
-import {createPool as mysqlCreatePool, Pool, MysqlError} from 'mysql';
+import {createPool as mysqlCreatePool, MysqlError, Pool} from 'mysql';
 import {SQLGenerator} from './sql-database.service.utils';
 import {DatabaseServiceConfig, DatabaseServiceConfigModel} from '../../config/sql-database';
 

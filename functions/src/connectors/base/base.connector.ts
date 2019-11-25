@@ -1,8 +1,9 @@
 import {Tasker} from '../../background/tasker/tasker';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {wait} from '../../../../shared/utils/wait/wait';
-import {Account, ConnectorOAuthHandler} from './base.oauth';
+import {Account} from './base.oauth';
 import {OrganizationConnection} from '../../../../shared/interfaces/organization.interface';
+import {BaseProvider} from './base.provider';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -48,7 +49,6 @@ export class AsyncDataResponse {
 export abstract class DataConnector<T extends Account = Account> {
   // Connector Metadata
   abstract readonly title: string; // Title of the connector (e.g. Facebook Ads)
-  abstract readonly baseTitle: string; // Title of the provider (e.g. Facebook)(
   abstract color: { base: string, contrast: string };
 
   abstract readonly configMainKey: string; // What is the main field in the config
@@ -71,7 +71,7 @@ export abstract class DataConnector<T extends Account = Account> {
   abstract readonly appsScriptIds: string[]; // Apps-script IDs for the project files for this connector
 
 
-  protected constructor(public serviceName: string, protected oAuthHandler: ConnectorOAuthHandler, protected tasker?: Tasker) {
+  protected constructor(public id: string, public provider: BaseProvider, protected tasker?: Tasker) {
   }
 
 
@@ -119,7 +119,7 @@ export abstract class DataConnector<T extends Account = Account> {
     const paragraphs = [
       `Data Studio connectors can currently only handle queries that take less than 6 minutes to run, so we cache your latest data daily! If you specify a date range not covered by the data we cache, we trigger a live data request that relies on the 3rd-party APIs availability.`,
       `Logged into ${this.title} with ${connections.length} user accounts: ${connections.map(c => c.data.name + ` (${c.data.email})`).join(', ')}.`,
-      `To add more/manage ${this.title} user accounts, visit ${this.oAuthHandler.redirectUri}.`
+      `To add more/manage ${this.title} user accounts, visit ${this.provider.oAuthHandler.redirectUri}.`
     ];
 
     return paragraphs.map(p => ({type: 'INFO', name: 'info', text: p}));

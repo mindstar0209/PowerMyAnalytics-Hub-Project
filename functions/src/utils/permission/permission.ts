@@ -1,4 +1,4 @@
-import { UserPermission } from '../../../../shared/interfaces/user.interface';
+import {UserPermission} from '../../../../shared/interfaces/user.interface';
 
 export enum PermissionAction {
   Invite = 'invite'

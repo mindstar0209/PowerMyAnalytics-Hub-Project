@@ -1,15 +1,15 @@
 import * as functions from 'firebase-functions';
 import * as express from 'express';
 import * as cors from 'cors';
-import { authMiddleware } from '../middlewares/auth.middleware';
-import { organizationMiddleware } from '../middlewares/organization.middleware';
-import { OrganizationsController } from './organizations.controller';
-import { RequestValidator } from '../request.validator';
+import {authMiddleware} from '../middlewares/auth.middleware';
+import {organizationMiddleware} from '../middlewares/organization.middleware';
+import {OrganizationsController} from './organizations.controller';
+import {RequestValidator} from '../request.validator';
 
 const app = express();
 
 // Automatically allow cross-origin requests
-app.use(cors({ origin: true }));
+app.use(cors({origin: true}));
 
 // Add middleware to authenticate requests
 app.use(authMiddleware);

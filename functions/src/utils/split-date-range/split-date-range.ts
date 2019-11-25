@@ -4,7 +4,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 export function splitDateRange(start: Date, end: Date, dateSensitive?: any, type?: string, isDateRangeExclusive = false): DateRange[] {
   const daysGap = !dateSensitive ? 60 : (isNaN(dateSensitive) ? dateSensitive[type || ''] || 60 : dateSensitive);
 
-  const startDate = moment(start).add(-1,'day').toDate();
+  const startDate = moment(start).add(-1, 'day').toDate();
 
   const dates = [];
   for (let date = end; moment(date).diff(moment(startDate), 'days') > 0; date = moment(date).add(-daysGap, 'day').toDate()) {
@@ -16,11 +16,11 @@ export function splitDateRange(start: Date, end: Date, dateSensitive?: any, type
   const dateRanges = [];
   for (let i = 0; i < dates.length - 1; i++) {
     dateRanges.push({
-      start: moment(dates[i + 1]).add(1,'day').toDate(),
+      start: moment(dates[i + 1]).add(1, 'day').toDate(),
       end: moment(dates[i]).add(endOffset, 'day').toDate()
     })
   }
-  dateRanges[0].end = moment(dateRanges[0].end).add(-endOffset,'day').toDate(); // for exclusive date range in **recursive** split call
+  dateRanges[0].end = moment(dateRanges[0].end).add(-endOffset, 'day').toDate(); // for exclusive date range in **recursive** split call
 
   return dateRanges;
 }

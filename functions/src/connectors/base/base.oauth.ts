@@ -1,13 +1,13 @@
 import * as crypto from 'crypto';
-import { Request, Response } from 'express';
+import {Request, Response} from 'express';
 import * as functions from 'firebase-functions';
-import { OAuth2 } from 'oauth';
+import {OAuth2} from 'oauth';
 import * as oauth2 from 'simple-oauth2';
-import { wait } from '../../../../shared/utils/wait/wait';
-import { OAUTH_REDIRECT_URI } from '../../config/config';
-import { AccountsService } from '../../services/accounts.service';
-import { AuthorizationError } from '../../utils/errors/errors';
-import { Analytics } from '../../utils/ga/ga';
+import {wait} from '../../../../shared/utils/wait/wait';
+import {OAUTH_REDIRECT_URI} from '../../config/config';
+import {AccountsService} from '../../services/accounts.service';
+import {AuthorizationError} from '../../utils/errors/errors';
+import {Analytics} from '../../utils/ga/ga';
 
 export enum OAUTH_TYPES {
   USER_GRANT = 'USER_GRANT',
@@ -139,7 +139,7 @@ export abstract class ConnectorOAuthHandler<T extends Account = Account> {
       console.info('Got account', account);
 
       if (!('id' in account)) {
-        throw new Error("Account ID undefined")
+        throw new Error('Account ID undefined')
       }
 
       await AccountsService.update(account.id, account); // Add document to firestore

@@ -1,7 +1,7 @@
 import {diff} from 'deep-object-diff';
 import {Change, EventContext} from 'firebase-functions';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {isEqual, pick, omit} from 'lodash';
+import {isEqual, omit, pick} from 'lodash';
 
 interface UpdateTrigger {
   fields: string[];

@@ -1,7 +1,7 @@
 import * as soap from 'soap';
 import {bingAuthenticationConfig, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields} from './bing.config';
 import {AsyncDataResponse, ConfigItem, DataConnector} from '../base/base.connector';
-import {BingAccount, BingOAuthHandler} from './bing.oauth';
+import {BingAccount} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DateRange} from '../../../../shared/interfaces/date-range';
@@ -9,15 +9,12 @@ import {Token} from 'simple-oauth2';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
 import * as url from 'url';
+import {MicrosoftProvider} from './bing.provider';
 
 
 export class BingConnector extends DataConnector<BingAccount> {
-  title = 'Bing Ads';
-  baseTitle = 'Bing Ads';
-  color = {
-    base: '#008373',
-    contrast: 'white'
-  };
+  title = 'Microsoft Ads';
+  color = {base: '#008373', contrast: 'white'};
 
   configMainKey = 'account';
   dateColumn = 'TimePeriod';
@@ -41,7 +38,7 @@ export class BingConnector extends DataConnector<BingAccount> {
   appsScriptIds = ['1fYqo6gOzy8Vi6ukB0i-fDivxnxtUMG9c-NrOHRMvNcP2JVkLSyctcjXI'];
 
   constructor() {
-    super('bing', new BingOAuthHandler());
+    super('bing', new MicrosoftProvider());
   }
 
   async getAccounts(token: string): Promise<any[]> {
@@ -169,7 +166,6 @@ export class BingConnector extends DataConnector<BingAccount> {
       return [];
     }
   }
-
 
   queries(account: BingAccount) {
     const accounts = account.activeAccounts || [];

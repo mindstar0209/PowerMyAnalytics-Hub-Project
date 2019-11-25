@@ -1,8 +1,8 @@
-import { admin } from '../../firebase';
-import { generateOrganizationByUser } from './oragnization.service.utils';
-import { subscriptionService } from './subscriptions/zoho.service';
-import { UsersService } from './users.service';
-import { pick } from 'lodash';
+import {admin} from '../../firebase';
+import {generateOrganizationByUser} from './oragnization.service.utils';
+import {subscriptionService} from './subscriptions/zoho.service';
+import {UsersService} from './users.service';
+import {pick} from 'lodash';
 
 export class OrganizationsService {
   static collection = admin.firestore().collection('organizations');

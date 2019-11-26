@@ -50,7 +50,7 @@ export class OrganizationsService {
   /**
    * Get organization reference by id
    */
-  static async organizationRef(id: string) {
+  static organizationRef(id: string) {
     return OrganizationsService.collection.doc(id);
   }
 

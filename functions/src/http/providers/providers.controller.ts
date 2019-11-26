@@ -10,6 +10,7 @@ export class ProvidersController {
       type: p.type,
       title: p.title,
       color: p.color,
+      oAuthType: p.oAuthType,
       connectors: ConnectorsList.filter(c => p.type === c.provider.type).map(c => c.type)
     })));
   }

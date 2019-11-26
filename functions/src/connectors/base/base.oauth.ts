@@ -4,17 +4,17 @@ import * as functions from 'firebase-functions';
 import {OAuth2} from 'oauth';
 import * as oauth2 from 'simple-oauth2';
 import {wait} from '../../../../shared/utils/wait/wait';
-import {OAUTH_REDIRECT_URI} from '../../config/config';
 import {AccountsService} from '../../services/accounts.service';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {Analytics} from '../../utils/ga/ga';
 import * as cors from 'cors';
 import * as cookieParser from 'cookie-parser';
-
-export enum OAUTH_TYPES {
-  USER_GRANT = 'USER_GRANT',
-  CLIENT_CREDENTIALS = 'CLIENT_CREDENTIALS'
-}
+import {OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
+import {firebaseConfiguration} from '../../config/firebase';
+import {authMiddleware} from '../../http/middlewares/auth.middleware';
+import {organizationMiddleware} from '../../http/middlewares/organization.middleware';
+import {decrypt, encrypt} from '../../utils/encryption/encryption';
+import {OrganizationsService} from '../../services/organizations/organizations.service';
 
 export interface AuthenticationConfig {
   clientId: string;
@@ -39,28 +39,26 @@ export interface Account {
 
 export abstract class ConnectorOAuthProvider<T extends Account = Account> {
   // Provider meta-data
-  abstract readonly type: string;
   abstract readonly title: string;
   abstract readonly color: { base: string, contrast: string };
 
-
-  public readonly redirectUri: string = this.config.redirectUri || OAUTH_REDIRECT_URI + this.serviceName;
-  // Base service name, for identifying the provider
-  public readonly baseServiceName: string;
   // Define the authorization type this connector has
-  protected readonly oAuthType: OAUTH_TYPES = OAUTH_TYPES.USER_GRANT;
+  public readonly oAuthType: OAUTH_TYPES = OAUTH_TYPES.USER_GRANT;
+
+  // Redirect URI for authentication
+  public readonly redirectUri: string = this.config.redirectUri || firebaseConfiguration.cloudFunctions + `connectors-${this.type}-redirect`;
+
   // We need two clients because both have something different missing
   protected simpleOAuth2Client: oauth2.OAuthClient = ConnectorOAuthProvider.createSimpleOAuth2Client(this.config);
-  protected OAuth2Client: OAuth2 = ConnectorOAuthProvider.createOAuth2Client(this.config); // TODO add type
+  protected OAuth2Client: OAuth2 = ConnectorOAuthProvider.createOAuth2Client(this.config);
   protected readonly oAuthScope: string | null = this.config.authScope || null;
   // Some connectors need a delay between getting access token and profile
   protected tokenProfileDelay: number = 0;
   // Some connectors need additional fields for redirect
   protected additionalRedirectAuthFields: { [key: string]: string } = {};
 
-  protected constructor(protected serviceName: string, protected config: AuthenticationConfig) {
+  protected constructor(public type: string, protected config: AuthenticationConfig) {
     this.oAuthScope = this.config.authScope || null;
-    this.baseServiceName = serviceName.split('_')[0];
   }
 
   static createSimpleOAuth2Client(config: AuthenticationConfig): oauth2.OAuthClient {
@@ -83,7 +81,7 @@ export abstract class ConnectorOAuthProvider<T extends Account = Account> {
 
   redirect(req: express.Request, res: express.Response) {
     // Get state or create if doesn't exists
-    const state = req.cookies.state || crypto.randomBytes(20).toString('hex');
+    const state = encrypt(req.query.organizationId) + ':' + crypto.randomBytes(4).toString('hex');
     console.info('Setting verification state:', state);
 
     res.cookie('state', state.toString(), {
@@ -102,66 +100,85 @@ export abstract class ConnectorOAuthProvider<T extends Account = Account> {
     // The simple-oauth2 Library has a bug, might add three slashes which fails on safari
     redirectUri = redirectUri.replace('http:///', 'http://').replace('https:///', 'https://');
 
-    console.info('Redirecting to:', redirectUri);
-    res.redirect(redirectUri);
+    console.info('redirectUri', redirectUri);
+
+    res.json({uri: redirectUri});
   }
 
-  /**
-   * Exchanges a given auth code passed in the 'code' URL query parameter for a Firebase auth token.
-   * The request also needs to specify a 'state' query parameter which will be checked against the 'state' cookie.
-   * The Firebase custom auth token, display name, photo URL and access token are sent back in a JSONP callback
-   * function with function name defined by the 'callback' query parameter.
-   */
-  async oAuthTokenRequest(req: express.Request, res: express.Response): Promise<void> {
-    console.info('User', req.authId);
+  async createAccount(organizationId: string, token: oauth2.Token) {
+    // Some connectors require a wait time before first token and profile request
+    await wait(this.tokenProfileDelay);
 
-    const organizationId = req.query.organizationId;
-    await Analytics.pageView(req.uid, organizationId, {
-      path: this.serviceName + '/token',
-      title: 'Token ' + this.serviceName
+    // Get profile
+    const account = (await this.account(token)) as T;
+    await Analytics.event(null, organizationId, {category: this.type, action: `Got account account`});
+    account.token = {...token, refresh_token: token.refresh_token || null}; // To prevent undefined insertion to the database
+    console.info('Got account', account);
+
+    if (!('id' in account)) {
+      throw new Error('Account ID undefined')
+    }
+
+    await AccountsService.update(account.id, account); // Add document to firestore
+    return AccountsService.addOrganization(account.id, organizationId);
+  }
+
+  async userGrantTokenRequest(req: express.Request, res: express.Response): Promise<void> {
+    if (req.query.code && !req.cookies.state) {
+      console.error('Code or state expired');
+      res.status(500).send({message: 'State cookie not set or expired. Maybe you took too long to authorize. Please try again. If you are using Safari, try a different browser.'});
+      return;
+    }
+
+    // Try to decrypt the organization ID from the state cookie
+    let organizationId;
+    try {
+      organizationId = decrypt(req.cookies.state.split(':')[0])
+    } catch (e) {
+      res.status(500).send({message: 'State cookie defective'});
+      return;
+    }
+
+    // Track page view
+    await Analytics.pageView(null, organizationId, {
+      path: this.type + '/token',
+      title: 'Token ' + this.type
     });
 
+    const snapshot = await OrganizationsService.organizationRef(organizationId).get();
+    if (!snapshot.exists) {
+      res.status(404).send({entity: 'organization'});
+      return;
+    }
+
+    const {token}: oauth2.AccessToken = await this.getAccessToken(req.query.code, 'authorization_code', req);
+
     try {
-      if (!organizationId) {
-        throw new Error('Must assign the token request to a specific organization.');
-      }
-      // TODO check user has access to this organization
+      await this.createAccount(organizationId, token)
+    } catch (e) {
+      await Analytics.error(req.uid, organizationId, this.type, e.message);
+      console.error(e);
+      res.status(500).json({message: e.message});
+    }
+  }
 
-      if (req.query.code && !req.cookies.state) {
-        throw new Error('State cookie not set or expired. Maybe you took too long to authorize. Please try again. If you are using Safari, try a different browser.');
-      }
+  async clientCredentialsTokenRequest(req: express.Request, res: express.Response): Promise<void> {
+    console.info('User', req.uid, 'Organization', req.query.organizationId);
 
-      // Get access token
-      const {token}: oauth2.AccessToken = req.query.type === 'client_credentials' ?
-        await this.getAccessToken(req.query, 'client_credentials', req) :
-        await this.getAccessToken(req.query.code, 'authorization_code', req);
-      console.info('Token', token);
+    await Analytics.pageView(req.uid, req.query.organizationId, {
+      path: this.type + '/token',
+      title: 'Token ' + this.type
+    });
 
-      // Some connectors require a wait time before first token and profile request
-      await wait(this.tokenProfileDelay);
+    // Get access token
+    const {token}: oauth2.AccessToken = await this.getAccessToken(req.query, 'client_credentials', req);
 
-      // Get profile
-      const account = (await this.account(token)) as T;
-      await Analytics.event(req.uid, organizationId, {category: this.serviceName, action: `Got account account`});
-      account.token = {...token, refresh_token: token.refresh_token || null}; // To prevent undefined insertion to the database
-      console.info('Got account', account);
-
-      if (!('id' in account)) {
-        throw new Error('Account ID undefined')
-      }
-
-      await AccountsService.update(account.id, account); // Add document to firestore
-      await AccountsService.addOrganization(account.id, organizationId);
-
-      res.json({success: true});
-    } catch (error) {
-      await Analytics.error(req.uid, organizationId, this.serviceName, error.message);
-      console.error(error);
-      res.status(500);
-      res.json({
-        success: false,
-        message: error.message
-      });
+    try {
+      await this.createAccount(req.query.organizationId, token)
+    } catch (e) {
+      await Analytics.error(req.uid, req.query.organizationId, this.type, e.message);
+      console.error(e);
+      res.status(500).json({message: e.message});
     }
   }
 
@@ -236,17 +253,26 @@ export abstract class ConnectorOAuthProvider<T extends Account = Account> {
 
 
   exports() {
+    // Export token request method
     const tokenApp = express();
     tokenApp.use(cors({origin: true})); // Allow cross-origin requests
+    if (this.oAuthType === OAUTH_TYPES.CLIENT_CREDENTIALS) {
+      tokenApp.use(authMiddleware); // Add authorization
+      tokenApp.use(organizationMiddleware); // Validate organization
+    }
     tokenApp.use(cookieParser); // Add cookies
-    tokenApp.get('/', this.oAuthTokenRequest.bind(this));
+    const handler = this.oAuthType === OAUTH_TYPES.CLIENT_CREDENTIALS ? this.clientCredentialsTokenRequest : this.userGrantTokenRequest;
+    tokenApp.get('/', handler.bind(this));
 
     const ex: any = {
       token: functions.https.onRequest(tokenApp)
     };
 
+    // If needed, export redirect method
     if (this.oAuthType === OAUTH_TYPES.USER_GRANT) {
       const redirectApp = express();
+      redirectApp.use(authMiddleware); // Add authorization
+      redirectApp.use(organizationMiddleware); // Validate organization
       redirectApp.use(cookieParser); // Add cookies
       redirectApp.get('/', this.redirect.bind(this));
       ex.redirect = functions.https.onRequest(redirectApp)

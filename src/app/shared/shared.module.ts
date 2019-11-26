@@ -16,6 +16,7 @@ import { PromptComponent } from './components/prompt/prompt.component';
 import { UserPipe } from './pipes/auth/user.pipe';
 import {DocumentPipe} from '@shared/pipes/document/document.pipe';
 import { NotificationPipe } from './pipes/notification/notification.pipe';
+import { ProviderPipe } from './pipes/provider/provider.pipe';
 
 const sharedPipes = [
   UserPipe,
@@ -36,6 +37,7 @@ const sharedComponents = [
     PromptComponent,
     BaseComponent,
     PageTitleComponent,
+    ProviderPipe,
   ],
   exports: [
     ...sharedPipes,

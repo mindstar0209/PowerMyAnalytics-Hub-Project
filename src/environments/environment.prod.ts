@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  apiEndpoint: 'http://localhost:5000/pma-auth-dev/us-central1',
+  apiEndpoint: 'https://us-central1-pma-auth-dev.cloudfunctions.net',
   firebase: {
     apiKey: 'AIzaSyAMrnuF6_KDajafYhVgTkaspXbjwraSClg',
     authDomain: 'pma-auth.firebaseapp.com',

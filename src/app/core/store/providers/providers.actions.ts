@@ -1,6 +1,3 @@
-
-export namespace Providers {
-  export class Sync {
-    static readonly type = '[Providers] Sync Providers Data';
-  }
+export class FetchProviders {
+  static readonly type = '[Providers] Fetch Providers Data';
 }

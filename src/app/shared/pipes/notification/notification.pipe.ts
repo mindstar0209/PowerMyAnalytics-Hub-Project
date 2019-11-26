@@ -1,8 +1,11 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { DocumentPipe } from '@shared/pipes/document/document.pipe';
-import { NotificationDocument } from '../../../../../shared/documents/notification.document';
-import { NotificationAction, NotificationType } from '../../../../../shared/interfaces/notification.interface';
-import { NotificationModel } from '../../../../../shared/models/notification.model';
+import {
+  NotificationAction,
+  NotificationDocument,
+  NotificationModel,
+  NotificationType
+} from '../../../../../shared/types/notification';
 
 @Pipe({
   name: 'notification'

@@ -7,8 +7,8 @@ import { OrganizationsState } from '@store/organizations/organizations.state';
 import { ProvidersStateModel } from '@store/providers/connectors-providers-state.service';
 import { Observable } from 'rxjs';
 import { filter, takeUntil, tap } from 'rxjs/operators';
-import { Provider, ProviderType } from '../../../../../shared/interfaces/provider.interface';
-import { OrganizationModel } from '../../../../../shared/models/organization.model';
+import { OrganizationModel } from '../../../../../shared/types/organization';
+import { ProviderType } from '../../../../../shared/types/provider';
 import { ProviderDialogComponent } from './components/provider-dialog/provider-dialog.component';
 
 @Component({

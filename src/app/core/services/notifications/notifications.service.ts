@@ -6,11 +6,9 @@ import { AuthService } from '@core/services/auth/auth.service';
 import { NotificationPipe } from '@shared/pipes/notification/notification.pipe';
 import { Observable } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
-import { NotificationDocument } from '../../../../../shared/documents/notification.document';
-import { NotificationAction } from '../../../../../shared/interfaces/notification.interface';
+import { NotificationDocument, NotificationAction, NotificationModel } from '../../../../../shared/types/notification';
 import { WithId } from '../../../../../shared/interfaces/with-id';
-import { NotificationModel } from '../../../../../shared/models/notification.model';
-import { UserModel } from '../../../../../shared/models/user.model';
+import { UserModel } from '../../../../../shared/types/user';
 
 @Injectable({
   providedIn: 'root'

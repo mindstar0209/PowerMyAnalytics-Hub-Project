@@ -1,7 +1,7 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { User as FirebaseUser } from 'firebase/app';
-import { UserDocument } from '../../../../../shared/documents/user.document';
-import { UserModel } from '../../../../../shared/models/user.model';
+import { UserDocument } from '../../../../../shared/types/user';
+import { UserModel } from '../../../../../shared/types/user';
 
 @Pipe({
   name: 'user'

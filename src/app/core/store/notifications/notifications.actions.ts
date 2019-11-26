@@ -1,5 +1,4 @@
-import { NotificationModel } from '../../../../../shared/models/notification.model';
-import { NotificationAction } from '../../../../../shared/interfaces/notification.interface';
+import { NotificationModel, NotificationAction } from '../../../../../shared/types/notification';
 
 export class StreamNotifications {
   static readonly type = '[Notifications] Stream';

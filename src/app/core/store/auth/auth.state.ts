@@ -4,7 +4,7 @@ import { Navigate } from '@ngxs/router-plugin';
 import { Action, NgxsOnInit, State, StateContext } from '@ngxs/store';
 import { PatchStreamedAuth, SignInWithGoogle, SignOut, StreamAuth } from '@store/auth/auth.actions';
 import { tap } from 'rxjs/operators';
-import { UserModel } from '../../../../../shared/models/user.model';
+import { UserModel } from '../../../../../shared/types/user';
 
 export interface AuthStateModel {
   isInitialized: boolean;

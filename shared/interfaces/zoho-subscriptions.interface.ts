@@ -1,4 +1,4 @@
-import {OrganizationBillingStatus} from './organization.interface';
+import {OrganizationBillingStatus} from '../types/organization/organization.interface';
 
 export interface ZohoCustomer {
   customer_id?: string;

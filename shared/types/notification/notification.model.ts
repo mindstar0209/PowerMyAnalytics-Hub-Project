@@ -1,5 +1,5 @@
-import { InvitationNotification, RemovalNotification } from '../interfaces/notification.interface';
-import { BaseModel } from './base.model';
+import { InvitationNotification, RemovalNotification } from './notification.interface';
+import { BaseModel } from '../base/base.model';
 
 export type NotificationModel = InvitationNotificationModel | RemovalNotificationModel;
 

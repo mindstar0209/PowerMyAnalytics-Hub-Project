@@ -1,7 +1,7 @@
 import * as firebase from 'firebase/app';
-import { InvitationNotification, RemovalNotification } from '../interfaces/notification.interface';
-import { UserRole } from '../interfaces/user.interface';
-import { BaseDocument } from './base.document';
+import { InvitationNotification, RemovalNotification } from './notification.interface';
+import { UserRole } from '../user/user.interface';
+import { BaseDocument } from '../base/base.document';
 
 export type NotificationDocument = InvitationNotificationDocument | RemovalNotificationDocument;
 

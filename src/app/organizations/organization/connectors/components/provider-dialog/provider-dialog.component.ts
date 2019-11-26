@@ -1,6 +1,6 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA } from '@angular/material/dialog';
-import { ProviderType } from '../../../../../../../shared/interfaces/provider.interface';
+import { ProviderType } from '../../../../../../../shared/types/provider';
 
 interface DialogData {
   type: ProviderType;

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ProvidersService } from '@core/services/providers/providers.service';
 import { Action, NgxsOnInit, State, StateContext } from '@ngxs/store';
 import { FetchProviders } from '@store/providers/providers.actions';
-import { Provider } from '../../../../../shared/interfaces/provider.interface';
+import { Provider } from '../../../../../shared/types/provider';
 
 export interface ProvidersStateModel {
   isInitialized: boolean;

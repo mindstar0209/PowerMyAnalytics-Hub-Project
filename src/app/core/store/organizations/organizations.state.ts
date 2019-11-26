@@ -11,7 +11,7 @@ import {
 import { keyBy } from 'lodash';
 import { map, tap } from 'rxjs/operators';
 import { Dictionary } from '../../../../../shared/interfaces/dictionary.interface';
-import { OrganizationModel } from '../../../../../shared/models/organization.model';
+import { OrganizationModel } from '../../../../../shared/types/organization';
 
 export interface OrganizationsStateModel {
   isInitialized: boolean;

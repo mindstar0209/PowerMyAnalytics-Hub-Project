@@ -1,8 +1,7 @@
-import {Pipe, PipeTransform} from '@angular/core';
-import {OrganizationDocument} from '../../../../../shared/documents/organization.document';
-import {WithId} from '../../../../../shared/interfaces/with-id';
-import {OrganizationModel} from '../../../../../shared/models/organization.model';
-import {DocumentPipe} from '@shared/pipes/document/document.pipe';
+import { Pipe, PipeTransform } from '@angular/core';
+import { DocumentPipe } from '@shared/pipes/document/document.pipe';
+import { WithId } from '../../../../../shared/interfaces/with-id';
+import { OrganizationDocument, OrganizationModel } from '../../../../../shared/types/organization';
 
 @Pipe({
   name: 'organization'

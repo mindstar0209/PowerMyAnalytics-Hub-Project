@@ -1,5 +1,5 @@
 import { OrganizationsStateModel } from '@store/organizations/organizations.state';
-import { UserRole } from '../../../../../shared/interfaces/user.interface';
+import { UserRole } from '../../../../../shared/types/user';
 
 export class StreamOrganizations {
   static readonly type = '[Organizations] Stream Organizations Data';

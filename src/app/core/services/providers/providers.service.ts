@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { BaseService } from '@core/services/base.service';
 import { environment } from '@environments/environment';
 import { first } from 'rxjs/operators';
-import { Provider } from '../../../../../shared/interfaces/provider.interface';
+import { Provider } from '../../../../../shared/types/provider';
 
 @Injectable({
   providedIn: 'root'

@@ -8,7 +8,7 @@ import {
   StreamNotifications
 } from '@store/notifications/notifications.actions';
 import { tap } from 'rxjs/operators';
-import { NotificationModel } from '../../../../../shared/models/notification.model';
+import { NotificationModel } from '../../../../../shared/types/notification';
 
 export interface NotificationsStateModel {
   isInitialized: boolean;

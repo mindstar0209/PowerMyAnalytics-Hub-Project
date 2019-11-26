@@ -8,9 +8,9 @@ import { OrganizationPipe } from '@shared/pipes/organization/organization.pipe';
 import { User } from 'firebase/app';
 import { Observable } from 'rxjs';
 import { filter, first, map, switchMap } from 'rxjs/operators';
-import { OrganizationDocument } from '../../../../../shared/documents/organization.document';
-import { UserRole } from '../../../../../shared/interfaces/user.interface';
-import { OrganizationModel } from '../../../../../shared/models/organization.model';
+import { OrganizationDocument } from '../../../../../shared/types/organization';
+import { UserRole } from '../../../../../shared/types/user';
+import { OrganizationModel } from '../../../../../shared/types/organization';
 
 @Injectable({
   providedIn: 'root'

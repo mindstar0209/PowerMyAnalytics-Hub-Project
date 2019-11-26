@@ -6,8 +6,7 @@ import { UserPipe } from '@shared/pipes/auth/user.pipe';
 import { auth, User as FirebaseUser } from 'firebase/app';
 import { Observable, of } from 'rxjs';
 import { filter, map, switchMap, tap } from 'rxjs/operators';
-import { UserDocument } from '../../../../../shared/documents/user.document';
-import { UserModel } from '../../../../../shared/models/user.model';
+import { UserDocument, UserModel } from '../../../../../shared/types/user';
 
 @Injectable({
   providedIn: 'root'

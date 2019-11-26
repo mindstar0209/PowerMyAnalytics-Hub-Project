@@ -2,9 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { BaseService } from '@core/services/base.service';
 import { environment } from '@environments/environment.prod';
-import { Observable } from 'rxjs';
 import { first } from 'rxjs/operators';
-import { Connector } from '../../../../../shared/interfaces/connector.interface';
+import { Connector } from '../../../../../shared/types/connector';
 
 @Injectable({
   providedIn: 'root'

@@ -11,7 +11,7 @@ import { CustomValidators } from '@shared/utils/custom-validators';
 import { InviteOrganizationMember } from '@store/organizations/organizations.actions';
 import { of } from 'rxjs';
 import { catchError, takeUntil, tap } from 'rxjs/operators';
-import { UserRole } from '../../../../../../../shared/interfaces/user.interface';
+import { UserRole } from '../../../../../../../shared/types/user';
 
 @Component({
   selector: 'app-invite-member-dialog',

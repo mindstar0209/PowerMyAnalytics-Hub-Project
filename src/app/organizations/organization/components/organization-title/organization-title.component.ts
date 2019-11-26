@@ -4,7 +4,7 @@ import { Select, Store } from '@ngxs/store';
 import { SelectOrganization } from '@store/organizations/organizations.actions';
 import { OrganizationsState } from '@store/organizations/organizations.state';
 import { Observable } from 'rxjs';
-import { OrganizationModel } from '../../../../../../shared/models/organization.model';
+import { OrganizationModel } from '../../../../../../shared/types/organization';
 
 @Component({
   selector: 'app-organization-title',

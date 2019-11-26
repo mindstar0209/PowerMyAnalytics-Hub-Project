@@ -1,9 +1,9 @@
 import {
   Organization, OrganizationBilling,
   OrganizationBillingEvent, OrganizationConnection,
-} from '../interfaces/organization.interface';
-import { WithId } from '../interfaces/with-id';
-import {BaseModel} from './base.model';
+} from './organization.interface';
+import { WithId } from '../../interfaces/with-id';
+import {BaseModel} from '../base/base.model';
 
 export interface OrganizationModelBillingEvent extends OrganizationBillingEvent<Date> {
 }

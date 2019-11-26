@@ -4,8 +4,8 @@ import {
   OrganizationBilling,
   OrganizationBillingEvent,
   OrganizationConnection
-} from '../interfaces/organization.interface';
-import {BaseDocument} from './base.document';
+} from './organization.interface';
+import {BaseDocument} from '../base/base.document';
 
 
 export interface OrganizationDocumentBillingEvent extends OrganizationBillingEvent<firebase.firestore.Timestamp> {

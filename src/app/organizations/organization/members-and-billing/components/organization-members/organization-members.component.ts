@@ -1,4 +1,4 @@
-import { KeyValue, KeyValuePipe } from '@angular/common';
+import { KeyValuePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
@@ -9,9 +9,8 @@ import { BaseComponent } from '@shared/components/base/base.component';
 import { OrganizationsState } from '@store/organizations/organizations.state';
 import { Observable } from 'rxjs';
 import { takeUntil, tap } from 'rxjs/operators';
-import { PublicUserData } from '../../../../../../../shared/interfaces/user.interface';
-import { OrganizationModel } from '../../../../../../../shared/models/organization.model';
-import { FilterPredicate } from '../../../../../../../shared/utils/filter-predicate';
+import { OrganizationModel } from '../../../../../../../shared/types/organization';
+import { PublicUserData } from '../../../../../../../shared/types/user';
 import { InviteMemberDialogComponent } from '../invite-member-dialog/invite-member-dialog.component';
 
 @Component({

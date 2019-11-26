@@ -1,6 +1,6 @@
 import * as firebase from 'firebase/app';
-import { PublicOrganizationData } from './organization.interface';
-import { PublicUserData, UserRole } from './user.interface';
+import { PublicOrganizationData } from '../organization/organization.interface';
+import { PublicUserData, UserRole } from '../user/user.interface';
 
 export enum NotificationType {
   Invitation = 'invitation',

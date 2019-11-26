@@ -2,10 +2,8 @@ import { Component } from '@angular/core';
 import { Select, Store } from '@ngxs/store';
 import { PatchNotificationStatus } from '@store/notifications/notifications.actions';
 import { NotificationsState, NotificationsStateModel } from '@store/notifications/notifications.state';
-import { OrganizationsState } from '@store/organizations/organizations.state';
 import { Observable } from 'rxjs';
-import { NotificationAction } from '../../../../../shared/interfaces/notification.interface';
-import { NotificationModel } from '../../../../../shared/models/notification.model';
+import { NotificationAction, NotificationModel } from '../../../../../shared/types/notification';
 
 @Component({
   selector: 'app-notifications',

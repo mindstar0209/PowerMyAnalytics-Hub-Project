@@ -1,7 +1,7 @@
 import {RequestHandler} from 'express';
-import {UserRole} from '../../../../shared/interfaces/user.interface';
 import {Role, RoleAction} from '../../utils/permission/role';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
+import {UserRole} from '../../../../shared/types/user';
 
 /**
  * Organization middleware when passing organization ID

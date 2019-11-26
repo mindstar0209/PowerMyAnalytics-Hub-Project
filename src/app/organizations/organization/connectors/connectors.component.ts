@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Select } from '@ngxs/store';
 import { BaseComponent } from '@shared/components/base/base.component';
 import { OrganizationsState } from '@store/organizations/organizations.state';
-import { ProvidersStateModel } from '@store/providers/providers-state.service';
+import { ProvidersStateModel } from '@store/providers/providers.state';
 import { Observable } from 'rxjs';
 import { filter, takeUntil, tap } from 'rxjs/operators';
 import { OrganizationModel } from '../../../../../shared/types/organization';

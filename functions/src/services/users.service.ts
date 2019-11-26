@@ -1,6 +1,6 @@
 import {pick} from 'lodash';
-import {PublicUserData} from '../../../shared/interfaces/user.interface';
 import {admin} from '../../firebase';
+import {PublicUserData} from '../../../shared/types/user';
 
 export class UsersService {
 

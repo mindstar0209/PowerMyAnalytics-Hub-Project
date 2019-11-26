@@ -2,7 +2,7 @@ import {Tasker} from '../../background/tasker/tasker';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {Account, ConnectorOAuthProvider} from './base.oauth';
-import {OrganizationConnection} from '../../../../shared/interfaces/organization.interface';
+import {OrganizationConnection} from '../../../../shared/types/organization';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];

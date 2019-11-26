@@ -2,7 +2,7 @@ import { HttpEvent, HttpHandler, HttpInterceptor, HttpRequest } from '@angular/c
 import { Injectable } from '@angular/core';
 import { AngularFireAuth } from '@angular/fire/auth';
 import { Observable } from 'rxjs';
-import { switchMap, tap } from 'rxjs/operators';
+import {first, switchMap, tap} from 'rxjs/operators';
 
 @Injectable()
 export class TokenInterceptor implements HttpInterceptor {
@@ -19,6 +19,7 @@ export class TokenInterceptor implements HttpInterceptor {
           }
         });
       }),
+      tap(console.log),
       switchMap(() => next.handle(request))
     );
   }

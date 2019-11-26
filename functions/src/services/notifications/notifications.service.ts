@@ -1,9 +1,8 @@
-import { InvitationNotificationDocument } from '../../../../shared/documents/notification.document';
-import { NotificationType } from '../../../../shared/interfaces/notification.interface';
-import { UserRole } from '../../../../shared/interfaces/user.interface';
 import { admin } from '../../../firebase';
 import { OrganizationsService } from '../organizations/organizations.service';
 import { UsersService } from '../users.service';
+import {UserRole} from '../../../../shared/types/user';
+import {InvitationNotificationDocument, NotificationType} from '../../../../shared/types/notification';
 
 export class NotificationsService {
 

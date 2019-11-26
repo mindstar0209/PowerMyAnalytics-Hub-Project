@@ -1,9 +1,10 @@
-import { Component, Inject, OnInit } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { Navigate } from '@ngxs/router-plugin';
-import { Store } from '@ngxs/store';
-import { Observable } from 'rxjs';
-import { Provider, ProviderType } from '../../../../../../../shared/types/provider';
+import {Component, Inject, OnInit} from '@angular/core';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
+import {Store} from '@ngxs/store';
+import {Observable} from 'rxjs';
+import {Provider, ProviderType} from '../../../../../../../shared/types/provider';
+import {AddProviderAccount} from '@store/providers/providers.actions';
+import {OrganizationsState} from '@store/organizations/organizations.state';
 
 interface DialogData {
   type: ProviderType;
@@ -33,8 +34,12 @@ export class ProviderDialogComponent implements OnInit {
     setTimeout(() => this.isInitialized = true, 1000);
   }
 
+  async addAccount() {
+    const organizationId = this.store.snapshot().organizations.selectedId;
+    this.store.dispatch(new AddProviderAccount(this.data.type, organizationId))
+  }
+
   close() {
     return this.dialogRef.close();
   }
-
 }

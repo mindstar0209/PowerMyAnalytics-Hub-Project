@@ -16,7 +16,7 @@
     <mat-progress-bar *ngIf="!isInitialized" mode="indeterminate"></mat-progress-bar>
 
     <ng-container *ngIf="isInitialized">
-      <button mat-flat-button class="add-account">{{ t('new') }}</button>
+      <button mat-flat-button class="add-account" (click)="addAccount()">{{ t('new') }}</button>
       <app-provider-accounts [provider]="provider"></app-provider-accounts>
     </ng-container>
 

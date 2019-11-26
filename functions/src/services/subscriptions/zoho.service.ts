@@ -3,8 +3,7 @@ import {admin} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
 import {ZohoCustomersResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionAddon, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
-import {OrganizationModelBilling} from '../../../../shared/models/organization.model';
-import {OrganizationDocumentBilling} from '../../../../shared/documents/organization.document';
+import {OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
 
 
 class CodedError extends Error {

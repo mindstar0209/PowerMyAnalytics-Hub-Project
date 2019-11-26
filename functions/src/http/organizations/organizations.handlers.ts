@@ -1,6 +1,6 @@
 import { check } from 'express-validator';
-import { UserRole } from '../../../../shared/interfaces/user.interface';
 import { organizationMiddleware } from '../middlewares/organization.middleware';
+import {UserRole} from '../../../../shared/types/user';
 
 export class OrganizationsHandlers {
 

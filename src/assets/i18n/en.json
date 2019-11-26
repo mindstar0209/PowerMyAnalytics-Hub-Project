@@ -22,6 +22,7 @@
   "organizations.organization.members-and-billing.search.placeholder": "Search Members...",
   "organizations.organization.members-and-billing.actions.invite": "Invite Member",
   "organizations.organization.members-and-billing.members.title": "Members",
+  "organizations.organization.members-and-billing.members.roles": "Role(s)",
   "api.errors.internal": "Something went wrong. Please try again later.",
   "api.errors.unknown": "Unknown Error",
   "email": "Missing value for 'email'",

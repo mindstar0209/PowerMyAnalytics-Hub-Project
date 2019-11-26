@@ -17,6 +17,7 @@ import { OrganizationBillingComponent } from './components/organization-billing/
 import { OrganizationMembersComponent } from './components/organization-members/organization-members.component';
 import { MembersAndBillingRoutingModule } from './members-and-billing-routing.module';
 import { MembersAndBillingComponent } from './members-and-billing.component';
+import { BillingComponent } from './components/billing/billing.component';
 
 
 @NgModule({
@@ -25,6 +26,7 @@ import { MembersAndBillingComponent } from './members-and-billing.component';
     OrganizationMembersComponent,
     OrganizationBillingComponent,
     InviteMemberDialogComponent,
+    BillingComponent,
   ],
   imports: [
     CommonModule,

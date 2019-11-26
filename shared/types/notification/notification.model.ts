@@ -1,5 +1,5 @@
-import { InvitationNotification, RemovalNotification } from './notification.interface';
-import { BaseModel } from '../base/base.model';
+import {InvitationNotification, RemovalNotification} from './notification.interface';
+import {BaseModel} from '../base';
 
 export type NotificationModel = InvitationNotificationModel | RemovalNotificationModel;
 
@@ -13,5 +13,5 @@ export interface RemovalNotificationModel extends BaseNotificationModel, Removal
 
 export interface BaseNotificationModel extends BaseModel {
   id: string;
-  actions: Array<{ value: NotificationAction, primary?: boolean }>
+  actions: Array<{ value: NotificationAction, primary?: boolean }>;
 }

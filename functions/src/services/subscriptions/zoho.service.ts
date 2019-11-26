@@ -39,7 +39,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     if (json.code !== 0) {
       throw new CodedError(json.code, method + ' ' + endPoint + ' - ' + json.message);
     }
-    return res as unknown as T;
+    return json as unknown as T;
   }
 
   async createForUser(user: admin.auth.UserRecord): Promise<OrganizationModelBilling> {
@@ -74,6 +74,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     // Create the subscription
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions', 'POST', body);
+    console.log('Created subscription', subscription);
     return {
       provider: this.provider,
       customerId: <string>subscription.customer.customer_id,
@@ -82,7 +83,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       planType: 'monthly',
       lastBilling: {
         amount: 0,
-        date: new Date(subscription.last_billing_at)
+        date: new Date()
       },
       nextBilling: {
         amount: subscription.amount,

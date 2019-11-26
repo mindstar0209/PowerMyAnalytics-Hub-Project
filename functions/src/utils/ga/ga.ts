@@ -1,17 +1,18 @@
 import * as ua from 'universal-analytics'
 
 export class Analytics {
-  static visitor(userId: string, organizationId: string): ua.Visitor {
-    const visitor = ua('UA-18249409-1', userId, { // TODO use the same ga id as the client
+  static visitor(userId: string|null, organizationId: string): ua.Visitor {
+    const uid = userId||'';
+    const visitor = ua('UA-18249409-1', uid, { // TODO use the same ga id as the client
       https: true,
-      uid: userId
+      uid
     });
     visitor.set('cd9', userId);
     // TODO track organizationId
     return visitor;
   }
 
-  static event(userId: string, organizationId: string, event: { action: string, category: string, label?: string, value?: number }) {
+  static event(userId: string|null, organizationId: string, event: { action: string, category: string, label?: string, value?: number }) {
     console.info('Tracking GA event', userId, organizationId, event);
 
     const visitor = Analytics.visitor(userId, organizationId);
@@ -33,7 +34,7 @@ export class Analytics {
   }
 
 
-  static pageView(userId: string, organizationId: string, page: { path: string, title: string }) {
+  static pageView(userId: string|null, organizationId: string, page: { path: string, title: string }) {
     console.info('Tracking GA page', userId, organizationId, page);
 
     const visitor = Analytics.visitor(userId, organizationId);

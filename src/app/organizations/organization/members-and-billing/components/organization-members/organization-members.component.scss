@@ -58,34 +58,3 @@ mat-paginator {
 tr.mat-header-row {
   height: 48px;
 }
-
-.member-cell {
-  display: flex;
-  align-items: center;
-  height: 80px;
-  > * + * {
-    margin-inline-start: 12px;
-  }
-}
-
-.member-data {
-  display: flex;
-  flex-direction: column;
-}
-
-.member-name {
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.member-email {
-  font-size: 12px;
-  color: mat-color($mat-gray, 500)
-}
-
-.member-photo {
-  display: block;
-  width: 48px;
-  border-radius: 100%;
-  overflow: hidden;
-}

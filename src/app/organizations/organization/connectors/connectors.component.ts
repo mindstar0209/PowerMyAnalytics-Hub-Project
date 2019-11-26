@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Select } from '@ngxs/store';
 import { BaseComponent } from '@shared/components/base/base.component';
 import { OrganizationsState } from '@store/organizations/organizations.state';
-import { ProvidersStateModel } from '@store/providers/connectors-providers-state.service';
+import { ProvidersStateModel } from '@store/providers/providers-state.service';
 import { Observable } from 'rxjs';
 import { filter, takeUntil, tap } from 'rxjs/operators';
 import { OrganizationModel } from '../../../../../shared/types/organization';
@@ -29,6 +29,9 @@ export class ConnectorsComponent extends BaseComponent implements OnInit {
     this.onQueryParams();
   }
 
+  /**
+   * TODO docs
+   */
   private onQueryParams() {
     this.route.queryParams.pipe(
       filter(params => Boolean(params.provider)),
@@ -37,10 +40,20 @@ export class ConnectorsComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
+  /**
+   * TODO docs
+   * @param providerType ProviderType
+   */
   private openProviderDialog(providerType: ProviderType) {
-    return this.dialog.open(ProviderDialogComponent, {
-      data: {type: providerType}
+    const dialogRef = this.dialog.open(ProviderDialogComponent, {
+      data: {type: providerType},
+      panelClass: 'provider-dialog'
     });
+
+    dialogRef.afterClosed().pipe(
+      tap(() => this.router.navigate([])),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
 }

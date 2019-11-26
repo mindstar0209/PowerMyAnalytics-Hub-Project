@@ -1,0 +1,5 @@
+<app-picture [srcset]="userData['photoURL']" [sources]="null" alt="avatar" class="user-photo"></app-picture>
+<div class="user-data">
+  <strong class="user-name">{{userData.displayName }}</strong>
+  <span class="user-email">{{userData['email'] }}</span>
+</div>

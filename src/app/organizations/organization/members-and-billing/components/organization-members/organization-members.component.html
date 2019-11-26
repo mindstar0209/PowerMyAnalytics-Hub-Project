@@ -18,11 +18,12 @@
         <ng-container matColumnDef="members">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>Members</th>
           <td mat-cell *matCellDef="let row" class="member-cell">
-            <app-picture [srcset]="row['photoURL']" [sources]="null" alt="avatar" class="member-photo"></app-picture>
-            <div class="member-data">
-              <strong class="member-name">{{row['displayName'] }}</strong>
-              <span class="member-email">{{row['email'] }}</span>
-            </div>
+            <app-table-user-cell [userData]="row"></app-table-user-cell>
+<!--            <app-picture [srcset]="row['photoURL']" [sources]="null" alt="avatar" class="member-photo"></app-picture>-->
+<!--            <div class="member-data">-->
+<!--              <strong class="member-name">{{row['displayName'] }}</strong>-->
+<!--              <span class="member-email">{{row['email'] }}</span>-->
+<!--            </div>-->
           </td>
         </ng-container>
 

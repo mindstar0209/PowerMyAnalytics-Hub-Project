@@ -1,5 +1,10 @@
 @import "variables";
 
+table[mat-table] {
+  border-radius: 8px;
+  width: 100%;
+}
+
 #table-columns {
   background-color: mat-color($app-primary, 500);
 

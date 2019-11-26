@@ -10,6 +10,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTabsModule } from '@angular/material/tabs';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule } from '@ngneat/transloco';
 import { SharedModule } from '@shared/shared.module';
 import { OrganizationNameDialogComponent } from './components/organization-name-dialog/organization-name-dialog.component';
@@ -38,6 +39,7 @@ import { OrganizationComponent } from './organization.component';
     MatTabsModule,
     MatSnackBarModule,
     MatSelectModule,
+    MatTooltipModule,
     FormsModule,
     ReactiveFormsModule,
   ],

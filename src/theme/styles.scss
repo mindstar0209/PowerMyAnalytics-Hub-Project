@@ -16,6 +16,7 @@
 @import "overrides/menus";
 @import "overrides/input";
 @import "overrides/table";
+@import "overrides/dialog";
 @import "variables";
 
 // Include theme styles for core and each component used in your app.
@@ -70,6 +71,18 @@ h6 {
 .align-center {
   display: flex;
   justify-content: center;
+}
+
+.text-start {
+  text-align: start;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-end {
+  text-align: end;
 }
 
 .danger-background {

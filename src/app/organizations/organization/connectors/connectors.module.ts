@@ -1,25 +1,39 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSortModule } from '@angular/material/sort';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslocoModule } from '@ngneat/transloco';
 import { NgxsModule } from '@ngxs/store';
-import { ConnectorsProvidersState } from '@store/providers/connectors-providers-state.service';
+import { SharedModule } from '@shared/shared.module';
+import { ConnectorsProvidersState } from '@store/providers/providers-state.service';
 import { ProviderDialogComponent } from './components/provider-dialog/provider-dialog.component';
 import { ConnectorsRoutingModule } from './connectors-routing.module';
 import { ConnectorsComponent } from './connectors.component';
+import { ProviderAccountsComponent } from './components/provider-accounts/provider-accounts.component';
 
 
 @NgModule({
   declarations: [
     ConnectorsComponent,
     ProviderDialogComponent,
+    ProviderAccountsComponent,
   ],
   imports: [
     CommonModule,
     ConnectorsRoutingModule,
     NgxsModule.forFeature([ConnectorsProvidersState]),
     MatButtonModule,
-    MatProgressBarModule
+    MatProgressBarModule,
+    SharedModule,
+    TranslocoModule,
+    MatTableModule,
+    MatSortModule,
+    MatPaginatorModule,
+    MatTooltipModule
   ]
 })
 export class ConnectorsModule {

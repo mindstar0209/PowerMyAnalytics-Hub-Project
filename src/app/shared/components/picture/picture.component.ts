@@ -9,7 +9,7 @@ export class PictureComponent implements OnInit {
 
   @Input() srcset: string;
   @Input() sources: string[] = ['webp', 'png'];
-  @Input() alt: string = 'picture';
+  @Input() alt = 'picture';
 
   constructor() { }
 

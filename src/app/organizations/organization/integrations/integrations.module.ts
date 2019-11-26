@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { NgxsModule } from '@ngxs/store';
-import { ConnectorsProvidersState } from '@store/providers/connectors-providers-state.service';
+import { ConnectorsProvidersState } from '@store/providers/providers-state.service';
 import { IntegrationsRoutingModule } from './integrations-routing.module';
 import { IntegrationsComponent } from './integrations.component';
 import {MatTabsModule} from '@angular/material';

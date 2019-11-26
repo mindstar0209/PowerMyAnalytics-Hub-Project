@@ -1,10 +1,10 @@
 import * as functions from 'firebase-functions';
 import { DocumentSnapshot } from 'firebase-functions/lib/providers/firestore';
-import { NotificationAction, NotificationType } from '../../../../shared/interfaces/notification.interface';
-import { UserRole } from '../../../../shared/interfaces/user.interface';
 import { NotificationsService } from '../../services/notifications/notifications.service';
 import { OrganizationsService } from '../../services/organizations/organizations.service';
 import { OnWriteDocument } from '../on-write.documennt';
+import {NotificationAction, NotificationType} from '../../../../shared/types/notification';
+import {UserRole} from '../../../../shared/types/user';
 
 class OnWriteNotification extends OnWriteDocument {
   protected entity = 'Notification';

@@ -1,4 +1,4 @@
-import {UserRole} from '../../../../shared/interfaces/user.interface';
+import {UserRole} from '../../../../shared/types/user';
 
 export enum RoleAction {
   Invite = 'invite'

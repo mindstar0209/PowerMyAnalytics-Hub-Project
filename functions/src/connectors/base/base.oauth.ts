@@ -8,7 +8,7 @@ import {AccountsService} from '../../services/accounts.service';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {Analytics} from '../../utils/ga/ga';
 import * as cors from 'cors';
-import * as cookieParser from 'cookie-parser';
+const cookieParser = require('cookie-parser')
 import {OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
 import {firebaseConfiguration} from '../../config/firebase';
 import {authMiddleware} from '../../http/middlewares/auth.middleware';
@@ -102,7 +102,7 @@ export abstract class ConnectorOAuthProvider<T extends Account = Account> {
 
     console.info('redirectUri', redirectUri);
 
-    res.json({uri: redirectUri});
+    return res.json({uri: redirectUri});
   }
 
   async createAccount(organizationId: string, token: oauth2.Token) {
@@ -260,7 +260,7 @@ export abstract class ConnectorOAuthProvider<T extends Account = Account> {
       tokenApp.use(authMiddleware); // Add authorization
       tokenApp.use(organizationMiddleware); // Validate organization
     }
-    tokenApp.use(cookieParser); // Add cookies
+    tokenApp.use(cookieParser()); // Add cookies
     const handler = this.oAuthType === OAUTH_TYPES.CLIENT_CREDENTIALS ? this.clientCredentialsTokenRequest : this.userGrantTokenRequest;
     tokenApp.get('/', handler.bind(this));
 
@@ -271,10 +271,11 @@ export abstract class ConnectorOAuthProvider<T extends Account = Account> {
     // If needed, export redirect method
     if (this.oAuthType === OAUTH_TYPES.USER_GRANT) {
       const redirectApp = express();
+      redirectApp.use(cors({origin: true})); // Allow cross-origin requests
       redirectApp.use(authMiddleware); // Add authorization
       redirectApp.use(organizationMiddleware); // Validate organization
-      redirectApp.use(cookieParser); // Add cookies
-      redirectApp.get('/', this.redirect.bind(this));
+      redirectApp.use(cookieParser()); // Add cookies
+      redirectApp.get('', this.redirect.bind(this));
       ex.redirect = functions.https.onRequest(redirectApp)
     }
 

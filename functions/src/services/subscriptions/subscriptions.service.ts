@@ -1,7 +1,5 @@
 import {admin} from '../../../firebase';
-
-import {OrganizationDocumentConnection} from '../../../../shared/documents/organization.document';
-import {OrganizationModelBilling} from '../../../../shared/models/organization.model';
+import {OrganizationDocumentConnection, OrganizationModelBilling} from '../../../../shared/types/organization';
 
 export abstract class SubscriptionsService {
   constructor(protected provider: string) {
@@ -24,7 +22,7 @@ export abstract class SubscriptionsService {
 
     // How much do we need to charge for each used connection?
     const addons: { [key: string]: number } = {};
-    connections.forEach(({provider, usage}) => {
+    connections.forEach(({type, usage}) => {
       Object.keys(usage).forEach(connectorKey => {
         const upperKey = connectorKey.toUpperCase();
         if (!(upperKey in addons)) {

@@ -9,7 +9,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoModule } from '@ngneat/transloco';
 import { NgxsModule } from '@ngxs/store';
 import { SharedModule } from '@shared/shared.module';
-import { ConnectorsProvidersState } from '@store/providers/providers-state.service';
+import { ConnectorsProvidersState } from '@store/providers/providers.state';
 import { ProviderDialogComponent } from './components/provider-dialog/provider-dialog.component';
 import { ConnectorsRoutingModule } from './connectors-routing.module';
 import { ConnectorsComponent } from './connectors.component';

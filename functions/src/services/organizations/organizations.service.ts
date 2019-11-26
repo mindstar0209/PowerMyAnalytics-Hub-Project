@@ -1,10 +1,10 @@
 import { pick } from 'lodash';
-import { UserRole } from '../../../../shared/interfaces/user.interface';
 import { admin } from '../../../firebase';
 import { NotificationsService } from '../notifications/notifications.service';
 import { subscriptionService } from '../subscriptions/zoho.service';
 import { UsersService } from '../users.service';
 import { generateOrganizationByUser } from './oragnizations.service.utils';
+import {UserRole} from '../../../../shared/types/user';
 
 export class OrganizationsService {
   static collection = admin.firestore().collection('organizations');

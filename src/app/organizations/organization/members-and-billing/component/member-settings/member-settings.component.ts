@@ -40,7 +40,7 @@ export class MemberSettingsComponent extends BaseComponent implements OnInit {
     const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new RemoveOrganizationMember(this.member.uid)).pipe(first()).toPromise()),
+      switchMap(() => this.store.dispatch(new RemoveOrganizationMember(this.member.uid))),
       tap(this.notifyMemberRemoved.bind(this)),
       tap(() => dialogRef.close()),
       catchError(err => this.handleRemovalError(err, dialogRef)),

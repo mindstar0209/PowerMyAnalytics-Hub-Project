@@ -1,7 +1,7 @@
 import {Tasker} from '../../background/tasker/tasker';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {wait} from '../../../../shared/utils/wait/wait';
-import {Account, ConnectorOAuthProvider} from './base.oauth';
+import {ProviderAccount, ConnectorOAuthProvider} from './base.oauth';
 import {OrganizationConnection} from '../../../../shared/types/organization';
 
 export interface GoogleAnalyticsConnectorConfig {
@@ -45,7 +45,7 @@ export class AsyncDataResponse {
 }
 
 
-export abstract class DataConnector<T extends Account = Account> {
+export abstract class DataConnector<T extends ProviderAccount = ProviderAccount> {
   // Connector Metadata
   abstract readonly title: string; // Title of the connector (e.g. Facebook Ads)
   abstract color: { base: string, contrast: string };

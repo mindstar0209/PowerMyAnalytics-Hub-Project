@@ -15,7 +15,7 @@ import {authMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddleware} from '../../http/middlewares/organization.middleware';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
-
+import {admin} from '../../../firebase'
 
 export interface AuthenticationConfig {
   clientId: string;
@@ -30,15 +30,17 @@ export interface AuthenticationConfig {
   redirectUri?: string;
 }
 
-export interface Account {
+export interface ProviderAccount {
   id: string;
+  type: string;
   name: string;
   email: string | null;
   photoURL: string | null;
   token: oauth2.Token;
+  organizations?: admin.firestore.DocumentReference[];
 }
 
-export abstract class ConnectorOAuthProvider<T extends Account = Account> {
+export abstract class ConnectorOAuthProvider<T extends ProviderAccount = ProviderAccount> {
   // Provider meta-data
   abstract readonly title: string;
   abstract readonly color: { base: string, contrast: string };
@@ -108,6 +110,7 @@ export abstract class ConnectorOAuthProvider<T extends Account = Account> {
 
     // Get profile
     const account = (await this.account(token)) as T;
+    account.type = this.type; // Add provider type
     await Analytics.event(null, organizationId, {category: this.type, action: `Got account account`});
     account.token = {...token, refresh_token: token.refresh_token || null}; // To prevent undefined insertion to the database
     console.info('Got account', account);
@@ -155,7 +158,7 @@ export abstract class ConnectorOAuthProvider<T extends Account = Account> {
 
     try {
       await this.createAccount(organizationId, token);
-      const autoClose = "<script>if (window.top) { window.top.close() }</script>";
+      const autoClose = '<script>if (window.top) { window.top.close() }</script>';
       res.send('Success! You can close this tab.' + autoClose)
     } catch (e) {
       await Analytics.error(req.uid, organizationId, this.type, e.message);
@@ -184,7 +187,7 @@ export abstract class ConnectorOAuthProvider<T extends Account = Account> {
     }
   }
 
-  abstract async account(tokenObj: oauth2.Token): Promise<Omit<T, 'token'>>;
+  abstract async account(tokenObj: oauth2.Token): Promise<Omit<T, 'token'|'type'|'organizations'>>;
 
   id(account: T): string {
     return this.type + '-' + String(account.id);

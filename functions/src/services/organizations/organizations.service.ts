@@ -5,6 +5,7 @@ import { subscriptionService } from '../subscriptions/zoho.service';
 import { UsersService } from '../users.service';
 import { generateOrganizationByUser } from './oragnizations.service.utils';
 import {UserRole} from '../../../../shared/types/user';
+import {OrganizationConnection} from '../../../../shared/types/organization';
 
 export class OrganizationsService {
   static collection = admin.firestore().collection('organizations');
@@ -45,6 +46,15 @@ export class OrganizationsService {
     return snapshot.ref.update({
       usersData: usersData,
       updatedAt: new Date()
+    });
+  }
+
+  /**
+   * Add connection to organization
+   */
+  static async addConnection(organizationId: string, connection: OrganizationConnection) {
+    return OrganizationsService.organizationRef(organizationId).update({
+      connections: admin.firestore.FieldValue.arrayUnion(connection)
     });
   }
 

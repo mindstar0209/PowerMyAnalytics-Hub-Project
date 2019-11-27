@@ -5,6 +5,7 @@ import {organizationsHttp} from './http/organizations';
 import {connectorsHttp} from './http/connectors';
 import {providersHttp} from './http/providers';
 import {connectorsFunctions} from './connectors';
+import {onWriteAccount} from './background/account/account.on-write';
 
 
 module.exports = {
@@ -13,6 +14,9 @@ module.exports = {
   },
   organization: {
     onWrite: onWriteOrganization
+  },
+  account: {
+    onWrite: onWriteAccount
   },
   notification: {
     onWrite: onWriteNotification

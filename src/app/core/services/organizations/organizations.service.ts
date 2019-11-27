@@ -1,16 +1,15 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { AngularFirestore, QueryFn } from '@angular/fire/firestore';
-import { AuthService } from '@core/services/auth/auth.service';
-import { BaseService } from '@core/services/base.service';
-import { environment } from '@environments/environment';
-import { OrganizationPipe } from '@shared/pipes/organization/organization.pipe';
-import { User } from 'firebase/app';
-import { Observable } from 'rxjs';
-import { filter, first, map, switchMap } from 'rxjs/operators';
-import { OrganizationDocument } from '../../../../../shared/types/organization';
-import { UserRole } from '../../../../../shared/types/user';
-import { OrganizationModel } from '../../../../../shared/types/organization';
+import {HttpClient} from '@angular/common/http';
+import {Injectable} from '@angular/core';
+import {AngularFirestore, QueryFn} from '@angular/fire/firestore';
+import {AuthService} from '@core/services/auth/auth.service';
+import {BaseService} from '@core/services/base.service';
+import {environment} from '@environments/environment';
+import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
+import {User} from 'firebase/app';
+import {Observable} from 'rxjs';
+import {filter, first, map, switchMap} from 'rxjs/operators';
+import {OrganizationDocument, OrganizationModel} from '../../../../../shared/types/organization';
+import {UserRole} from '../../../../../shared/types/user';
 
 @Injectable({
   providedIn: 'root'
@@ -63,7 +62,9 @@ export class OrganizationsService extends BaseService {
   private getByUser(user: User) {
     return this.afs
       .collection<OrganizationDocument>('organizations', this.queryByUser(user))
-      .valueChanges({idField: OrganizationsService.primaryKey});
+      .valueChanges({idField: OrganizationsService.primaryKey}).pipe(
+        map(organizations => organizations.map(this.organizationPipe.transform.bind(this)))
+      );
   }
 
   /**

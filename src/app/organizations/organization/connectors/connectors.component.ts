@@ -1,15 +1,15 @@
-import { Component, OnInit } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Select } from '@ngxs/store';
-import { BaseComponent } from '@shared/components/base/base.component';
-import { OrganizationsState } from '@store/organizations/organizations.state';
-import { ProvidersStateModel } from '@store/providers/providers.state';
-import { Observable } from 'rxjs';
-import { filter, takeUntil, tap } from 'rxjs/operators';
-import { OrganizationModel } from '../../../../../shared/types/organization';
-import { ProviderType } from '../../../../../shared/types/provider';
-import { ProviderDialogComponent } from './components/provider-dialog/provider-dialog.component';
+import {Component, OnInit} from '@angular/core';
+import {MatDialog} from '@angular/material/dialog';
+import {ActivatedRoute, Router} from '@angular/router';
+import {Select} from '@ngxs/store';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {OrganizationsState} from '@store/organizations/organizations.state';
+import {ProvidersStateModel} from '@store/providers/providers.state';
+import {Observable} from 'rxjs';
+import {filter, takeUntil, tap} from 'rxjs/operators';
+import {OrganizationModel} from '../../../../../shared/types/organization';
+import {ProviderType} from '../../../../../shared/types/provider';
+import {ProviderDialogComponent} from './components/provider-dialog/provider-dialog.component';
 
 @Component({
   selector: 'app-connectors',
@@ -21,12 +21,28 @@ export class ConnectorsComponent extends BaseComponent implements OnInit {
   @Select(state => state.providers) providersState$: Observable<ProvidersStateModel[]>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
+  accountsCounter = {};
+
   constructor(private router: Router, private route: ActivatedRoute, private dialog: MatDialog) {
     super();
   }
 
   ngOnInit() {
     this.onQueryParams();
+
+    // Initialize counter
+    this.organization$.pipe(
+      tap(organization => {
+        this.accountsCounter = {};
+        organization.connections.forEach(connection => {
+          if (!(connection.type in this.accountsCounter)) {
+            this.accountsCounter[connection.type] = 0;
+          }
+          this.accountsCounter[connection.type]++;
+        });
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   /**

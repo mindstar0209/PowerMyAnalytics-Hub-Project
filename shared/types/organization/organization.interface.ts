@@ -1,5 +1,5 @@
-import * as firebase from 'firebase';
-import { PublicUserData, UserRole } from '../user/user.interface';
+import {PublicUserData, UserRole} from '../user/user.interface';
+import {admin} from '../../../functions/firebase';
 
 export type OrganizationBillingStatus = 'live' | 'trial' | 'cancelled' | 'trial_expired';
 export type OrganizationBillingPlanType = 'monthly' | 'yearly' | 'agency';
@@ -28,14 +28,15 @@ export interface OrganizationBilling<Time = Date> {
 }
 
 export interface OrganizationConnection<Time = Date> {
-  ref: firebase.firestore.DocumentReference;
+  ref: admin.firestore.DocumentReference;
   type: string;
   data: {
     name: string;
-    email: string;
-    photoURL: string;
+    email: string | null;
+    photoURL: string | null;
   };
   usage: { [key: string]: { [key: string]: Time } };
+  createdAt: Time;
 }
 
 export interface Organization<Time = Date> {

@@ -19,7 +19,6 @@ export class TokenInterceptor implements HttpInterceptor {
           }
         });
       }),
-      tap(console.log),
       switchMap(() => next.handle(request))
     );
   }

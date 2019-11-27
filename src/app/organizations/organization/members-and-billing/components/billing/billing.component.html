@@ -1,0 +1,22 @@
+<ng-container *transloco="let t; read: 'organizations.organization.members-and-billing.billing'">
+  <ng-container *ngIf="(organization$ | async)?.billing as billing">
+    <h6>{{ t('title', {planType: t('planType.' + billing.planType)}) }}</h6>
+
+    <mat-card>
+      <mat-card-content>
+        <div *ngFor="let period of ['lastBilling', 'nextBilling']" class="period {{period}}">
+          <strong class="headline">{{ t(period) }}</strong>
+          <span class="date">{{ billing[period].date | date }}</span>
+          <span class="balance">
+          <span class="amount">{{ billing[period].amount }}</span>
+          <sup class="currency">$</sup>
+        </span>
+        </div>
+
+        <div class="padding-16 align-center">
+          <button mat-stroked-button>{{ t('manage') }}</button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </ng-container>
+</ng-container>

@@ -14,7 +14,9 @@
       <mat-error *ngIf="form.controls['role'].errors?.in">{{ 'forms.errors.in' | transloco }}</mat-error>
     </mat-form-field>
 
-    <button mat-flat-button color="primary" [disabled]="!form.valid">{{ t('form.submit') }}</button>
+    <mat-dialog-actions align="end">
+      <button mat-flat-button color="primary" [disabled]="!form.valid">{{ t('form.submit') }}</button>
+    </mat-dialog-actions>
   </form>
 
   <div [hidden]="!isLoading">

@@ -2,6 +2,8 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule } from '@angular/material/paginator';
@@ -17,6 +19,7 @@ import { OrganizationBillingComponent } from './components/organization-billing/
 import { OrganizationMembersComponent } from './components/organization-members/organization-members.component';
 import { MembersAndBillingRoutingModule } from './members-and-billing-routing.module';
 import { MembersAndBillingComponent } from './members-and-billing.component';
+import { BillingComponent } from './components/billing/billing.component';
 
 
 @NgModule({
@@ -25,6 +28,7 @@ import { MembersAndBillingComponent } from './members-and-billing.component';
     OrganizationMembersComponent,
     OrganizationBillingComponent,
     InviteMemberDialogComponent,
+    BillingComponent,
   ],
   imports: [
     CommonModule,
@@ -41,6 +45,8 @@ import { MembersAndBillingComponent } from './members-and-billing.component';
     ReactiveFormsModule,
     MatProgressBarModule,
     MatSelectModule,
+    MatCardModule,
+    MatDialogModule,
   ]
 })
 export class MembersAndBillingModule {

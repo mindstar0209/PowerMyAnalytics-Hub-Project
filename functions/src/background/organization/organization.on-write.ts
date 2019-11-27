@@ -10,6 +10,13 @@ class OnWriteOrganization extends OnWriteDocument {
     {fields: ['users'], handler: this.onUpdateUsers.bind(this)}
   ];
 
+  async onCreate(): Promise<any> {
+    return Promise.all([
+      super.onCreate(),
+      this.onUpdateUsers()
+    ]);
+  }
+
   /**
    * Whenever the users property is changed, refresh `usersData`.
    */

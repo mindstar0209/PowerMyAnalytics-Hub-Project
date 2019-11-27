@@ -1,5 +1,5 @@
 import { KeyValuePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
@@ -19,13 +19,13 @@ import { InviteMemberDialogComponent } from '../invite-member-dialog/invite-memb
   styleUrls: ['./organization-members.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class OrganizationMembersComponent extends BaseComponent implements OnInit {
+export class OrganizationMembersComponent extends BaseComponent implements AfterViewInit {
 
-  displayedColumns: string[] = ['members', 'role'];
+  displayedColumns: string[] = ['members', 'roles'];
   dataSource: MatTableDataSource<PublicUserData>;
 
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
-  @ViewChild(MatPaginator, {static: true}) paginator: MatPaginator;
+  @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
   constructor(private store: Store, private keyValue: KeyValuePipe, private dialog: MatDialog) {
@@ -35,7 +35,7 @@ export class OrganizationMembersComponent extends BaseComponent implements OnIni
   /**
    * TODO docs
    */
-  ngOnInit() {
+  ngAfterViewInit() {
     this.updateDataOnChange();
   }
 

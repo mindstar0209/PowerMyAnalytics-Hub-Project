@@ -17,12 +17,12 @@
               <div class="timestamp">{{ notification.createdAt | date }}</div>
               <div
                 class="content">{{ t('contents.' + notification.type, {organizationName: notification.organizationData.name}) }}</div>
-              <div class="actions">
+              <div  *ngIf="notification.actions" class="actions">
                 <span *ngIf="notification.status !== undefined" class="final-state">
                   {{ t('states.' + notification.type + '.' + notification.status) }}
                 </span>
 
-                <ng-container *ngIf="notification.actions && !notification.status">
+                <ng-container *ngIf="!notification.status">
                   <ng-container *ngFor="let action of notification.actions">
                     <ng-template #buttonTemplate>{{ t('actions.' + action.value) }}</ng-template>
 

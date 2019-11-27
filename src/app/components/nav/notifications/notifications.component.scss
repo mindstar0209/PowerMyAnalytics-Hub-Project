@@ -60,12 +60,14 @@ button.notifications-icon {
 
   .content {
     grid-area: content;
+    font-size: 14px;
   }
 
   .actions {
     grid-area: actions;
     display: flex;
     justify-content: flex-end;
+    margin-top: 12px;
 
     > button + button {
       margin-inline-start: 8px;

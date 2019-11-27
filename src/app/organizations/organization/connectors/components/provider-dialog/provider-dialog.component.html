@@ -15,7 +15,7 @@
       <ng-container>
         <button mat-flat-button class="add-account" (click)="addAccount()">{{ t('new') }}</button>
         <app-provider-accounts *ngIf="connections.length > 0" [provider]="provider"
-                               [dataSource]="connectionsTable"></app-provider-accounts>
+                               [connections]="connections"></app-provider-accounts>
       </ng-container>
     </ng-container>
 

@@ -1,27 +1,37 @@
 <div *transloco="let t; read: 'organizations.organization.providers.accounts'">
   <table mat-table [dataSource]="dataSource" matSort>
-    <!-- Progress Column -->
-    <ng-container *ngFor="let col of displayedColumns" [matColumnDef]="col">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.' + col) }}</th>
+
+    <!-- Connections column -->
+    <ng-container matColumnDef="connections">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.connections') }}</th>
       <td mat-cell *matCellDef="let account">
-        <ng-container [ngSwitch]="col">
-          <ng-container *ngSwitchCase="'accounts'">
-            <app-table-user-cell [userData]="account.data"></app-table-user-cell>
-          </ng-container>
+        <app-table-user-cell [userData]="account.data"></app-table-user-cell>
+      </td>
+    </ng-container>
 
-          <ng-container *ngSwitchCase="'createdAt'">{{ account.createdAt | date: 'longDate' }}</ng-container>
-          <ng-container *ngSwitchCase="'actions'">
-            <button mat-icon-button [matTooltip]="t('actions.viewLogs')">
-              <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
-            </button>
+    <!-- Creation Date column -->
+    <ng-container matColumnDef="createdAt">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.createdAt') }}</th>
+      <td mat-cell *matCellDef="let account">
+        {{ account.createdAt | date: 'longDate' }}
+      </td>
+    </ng-container>
 
-            <button mat-icon-button color="warn" [matTooltip]="t('actions.disconnect')">
-              <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>
-            </button>
-          </ng-container>
+    <!-- Actions column -->
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>{{ t('columns.actions') }}</th>
+      <td mat-cell *matCellDef="let account">
 
-          <ng-container *ngSwitchDefault>{{ account[col] }}</ng-container>
-        </ng-container>
+        <!-- View Logs Button -->
+        <button mat-icon-button [matTooltip]="t('actions.viewLogs')">
+          <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
+        </button>
+
+        <!-- Disconnect Button -->
+        <button mat-icon-button color="warn" [matTooltip]="t('actions.disconnect')">
+          <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>
+        </button>
+
       </td>
     </ng-container>
 

@@ -15,17 +15,17 @@
     <ng-container *ngIf="organization$ | async as organization">
       <table mat-table [dataSource]="dataSource" matSort>
         <!-- ID Column -->
-        <ng-container matColumnDef="members">
+        <ng-container matColumnDef="displayName">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('members.title') }}</th>
-          <td mat-cell *matCellDef="let row" class="member-cell">
-            <app-table-user-cell [userData]="row"></app-table-user-cell>
+          <td mat-cell *matCellDef="let user" class="member-cell">
+            <app-table-user-cell [userData]="user"></app-table-user-cell>
           </td>
         </ng-container>
 
         <!-- Progress Column -->
-        <ng-container matColumnDef="roles">
+        <ng-container matColumnDef="role">
           <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('members.roles') }}</th>
-          <td mat-cell *matCellDef="let user"> {{organization.users[user.uid] | titlecase }}</td>
+          <td mat-cell *matCellDef="let user">{{organization.users[user.uid] | titlecase }}</td>
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="displayedColumns" id="table-columns"></tr>

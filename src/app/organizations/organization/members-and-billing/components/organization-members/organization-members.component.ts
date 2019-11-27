@@ -21,7 +21,7 @@ import { InviteMemberDialogComponent } from '../invite-member-dialog/invite-memb
 })
 export class OrganizationMembersComponent extends BaseComponent implements AfterViewInit {
 
-  displayedColumns: string[] = ['members', 'roles'];
+  displayedColumns: string[] = ['displayName', 'role'];
   dataSource: MatTableDataSource<PublicUserData>;
 
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
@@ -66,8 +66,17 @@ export class OrganizationMembersComponent extends BaseComponent implements After
         this.dataSource = new MatTableDataSource(organization.usersData);
         this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.sort;
+        this.dataSource.sortingDataAccessor = this.getSortingDataAccessor(organization);
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
+
+  private getSortingDataAccessor(organization: OrganizationModel) {
+    return (data: PublicUserData, sortHeaderId: string) => {
+      return sortHeaderId === 'role'
+        ? organization.users[data.uid]
+        : data[sortHeaderId];
+    };
   }
 }

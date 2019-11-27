@@ -13,7 +13,6 @@ export class ConnectorsProviderPipe extends DocumentPipe<ConnectorProviderDocume
 
     transformed.logoPath = `assets/images/providers/${doc.type}/${doc.type}`;
 
-    console.log(transformed);
     return transformed;
   }
 

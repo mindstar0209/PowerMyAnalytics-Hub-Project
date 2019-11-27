@@ -5,8 +5,8 @@ export interface MailChimpAuthenticationConfig extends AuthenticationConfig {
 }
 
 export const mailChimpAuthenticationConfig: MailChimpAuthenticationConfig = {
-  clientId: '979699425725',
-  clientSecret: '570886b5d5929187e895bff091156ca1ea3959e100a35a75a7',
+  clientId: '172196012118',
+  clientSecret: '60404ace2ebe272a0258ecfb55643c6a2b2fff079ac20b242c',
   tokenHost: 'https://login.mailchimp.com/oauth2/',
   tokenPath: 'token',
   authorizationPath: 'authorize',

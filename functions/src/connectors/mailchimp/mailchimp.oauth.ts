@@ -4,12 +4,14 @@ import {mailChimpAuthenticationConfig} from './mailchimp.config';
 import fetch from 'node-fetch';
 
 export interface MailChimpAccount extends Account {
-  dc: string;
-  role: string;
+  metadata: {
+    dc: string;
+    role: string;
+  };
 
-  lists: any[];
-  campaigns: any[];
-  automations: any[];
+  lists?: any[];
+  campaigns?: any[];
+  automations?: any[];
 }
 
 
@@ -26,11 +28,15 @@ export class MailChimpOAuthProvider extends ConnectorOAuthProvider<MailChimpAcco
     const res = await fetch(mailChimpAuthenticationConfig.tokenHost + mailChimpAuthenticationConfig.metadataPath, {
       headers: {'Authorization': 'OAuth ' + token.access_token}
     });
-    const account = await res.json();
+    const metadata = await res.json();
+    const account: Partial<MailChimpAccount> = {
+      id: metadata.user_id,
+      name: metadata.accountname,
+      email: metadata.login && metadata.login.email ? metadata.login.email : null,
+      photoURL: metadata.login && metadata.login.avatar ? metadata.login.avatar : null,
+      metadata
+    };
 
-    account.id = account.user_id;
-    account.name = account.accountname;
-    account.email = account.login && account.login.email ? account.login.email : null;
-    return account;
+    return account as MailChimpAccount;
   }
 }

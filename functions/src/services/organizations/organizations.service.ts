@@ -23,6 +23,7 @@ export class OrganizationsService {
    */
   static async createForUser(user: admin.auth.UserRecord) {
     const billing = await subscriptionService.createForUser(user);
+    console.log("Created billing", billing);
     return OrganizationsService.collection.add({
       ...generateOrganizationByUser(user),
       billing

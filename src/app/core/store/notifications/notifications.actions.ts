@@ -9,9 +9,8 @@ export class PatchStreamedNotifications {
   constructor(public notifications: NotificationModel[]) {}
 }
 
-export class MarkNotificationAsRead {
-  static readonly type = '[Notifications] Mark as Read';
-  constructor(public notification: NotificationModel) {}
+export class MarkNotificationsAsRead {
+  static readonly type = '[Notifications] Mark Notifications a read';
 }
 
 export class PatchNotificationStatus {

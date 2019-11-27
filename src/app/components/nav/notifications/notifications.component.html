@@ -1,9 +1,7 @@
 <ng-container *ngIf="notificationsState$ | async as notificationsState">
-  <button mat-icon-button class="notifications-icon"
-          [matBadge]="notificationsState.collection?.length.toString()"
-          [matBadgeHidden]="!notificationsState.collection?.length"
-          [matMenuTriggerFor]="notificationsMenu">
+  <button mat-icon-button class="notifications-icon" (click)="markAllAsRead()" [matMenuTriggerFor]="notificationsMenu">
     <fa-icon [icon]="['fas', 'inbox']"></fa-icon>
+    <span *ngIf="unreadCount$ | async as count" [hidden]="!count" class="badge">{{ count }}</span>
   </button>
 
   <mat-menu #notificationsMenu="matMenu" xPosition="before" class="notifications-panel">

@@ -31,7 +31,7 @@ export interface RemovalNotification extends Notification {
 export interface Notification {
   type: string;
   to: firebase.firestore.DocumentReference;
-  hasDispatched?: boolean;
+  hasRead?: boolean;
   status: undefined | NotificationAction;
 }
 

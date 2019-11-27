@@ -1,13 +1,13 @@
-import * as firebase from 'firebase/app';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from '@angular/fire/firestore';
 import { CollectionReference } from '@angular/fire/firestore/interfaces';
 import { AuthService } from '@core/services/auth/auth.service';
 import { NotificationPipe } from '@shared/pipes/notification/notification.pipe';
+import * as firebase from 'firebase/app';
 import { Observable } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
-import { NotificationDocument, NotificationAction, NotificationModel } from '../../../../../shared/types/notification';
 import { WithId } from '../../../../../shared/interfaces/with-id';
+import { NotificationAction, NotificationDocument, NotificationModel } from '../../../../../shared/types/notification';
 import { UserModel } from '../../../../../shared/types/user';
 
 @Injectable({
@@ -48,6 +48,20 @@ export class NotificationsService {
       status: action,
       createdAt: firebase.firestore.FieldValue.serverTimestamp(),
     });
+  }
+
+  /**
+   * TODO docs
+   */
+  markAsRead(notifications: NotificationModel[]) {
+    const promises = notifications
+      .filter(notification => !notification.hasRead)
+      .map(notification => this.afs
+        .collection<NotificationDocument>('notifications')
+        .doc(notification.id)
+        .update({hasRead: true}));
+
+    return Promise.all(promises);
   }
 
   /**

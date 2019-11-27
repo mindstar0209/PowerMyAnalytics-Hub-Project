@@ -3,6 +3,7 @@ import { NotificationsService } from '@core/services/notifications/notifications
 import { Action, Selector, State, StateContext } from '@ngxs/store';
 import { NgxsOnInit } from '@ngxs/store/src/symbols';
 import {
+  MarkNotificationsAsRead,
   PatchNotificationStatus,
   PatchStreamedNotifications,
   StreamNotifications
@@ -27,13 +28,26 @@ const initialState: NotificationsStateModel = {
 })
 export class NotificationsState implements NgxsOnInit {
 
-  constructor(private service: NotificationsService) {
-    //
-  }
-
+  /**
+   * TODO docs
+   * @param state
+   */
   @Selector()
   static count(state: NotificationsStateModel): number {
     return state.collection ? state.collection.length : undefined;
+  }
+
+  /**
+   * Count the total unread messages
+   * @param state
+   */
+  @Selector()
+  static countUnread(state: NotificationsStateModel): number {
+    return state.collection ? state.collection.filter(notification => !notification.hasRead).length : 0;
+  }
+
+  constructor(private service: NotificationsService) {
+    //
   }
 
   /**
@@ -53,6 +67,14 @@ export class NotificationsState implements NgxsOnInit {
       tap(notifications => dispatch(new PatchStreamedNotifications(notifications)))
     );
   }
+
+  /**
+   * TODO docs
+   */
+  @Action(MarkNotificationsAsRead)
+  markAllAsRead({getState}: StateContext<NotificationsStateModel>) {
+    return this.service.markAsRead(getState().collection);
+  };
 
   /**
    * TODO docs

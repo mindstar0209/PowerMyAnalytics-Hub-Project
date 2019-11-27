@@ -5,11 +5,17 @@ button.notifications-icon {
   background-color: rgba(255,255,255,0.12);
   height: $size;
   width: $size;
+  position: relative;
 
-  &.mat-badge-medium.mat-badge-overlap.mat-badge-after ::ng-deep span.mat-badge-content {
-    $offset: -25%;
-    right: $offset;
+  .badge {
+    $offset: -4px;
+    width: 20px;
+    position: absolute;
     top: $offset;
+    right: $offset;
+    background-color: mat-color($app-primary, 500);
+    line-height: 20px;
+    border-radius: 100%;
   }
 }
 

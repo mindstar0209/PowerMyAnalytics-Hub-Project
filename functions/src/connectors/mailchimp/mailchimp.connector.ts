@@ -31,7 +31,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
 
   private static getClient(account: MailChimpAccount): Mailchimp {
     console.info('Mailchimp Client Created', account);
-    return new Mailchimp(account.token.access_token + '-' + account.dc);
+    return new Mailchimp(account.token.access_token + '-' + account.metadata.dc);
   }
 
   private async request(client: any, path: string, count: number | null = null, objectName?: string, offset = 0): Promise<any> {
@@ -181,7 +181,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
       automation_emails: automations.map(a => ({automation_id: a.id})),
     };
 
-    if (['admin', 'owner'].indexOf(account.role) === -1) {
+    if (['admin', 'owner'].indexOf(account.metadata.role) === -1) {
       delete queries.unsubscribes;
     }
 

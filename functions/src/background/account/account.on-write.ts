@@ -29,7 +29,7 @@ class OnWriteAccount extends OnWriteDocument {
       ref: this.snapshot.after.ref,
       type: after.type,
       data: {
-        name: after.name,
+        displayName: after.name,
         email: after.email,
         photoURL: after.photoURL,
       },

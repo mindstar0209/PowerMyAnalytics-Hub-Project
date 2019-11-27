@@ -18,7 +18,7 @@ export class DocumentPipe<T = any, R = any> implements PipeTransform {
         return doc.map(av => DocumentPipe.deepTransform(av, cache));
       }
 
-      if (typeof doc === 'object' && !doc.firestore && !cache.has(doc)) {
+      if (typeof doc === 'object' && !doc.firestore && !cache.has(doc) && !(doc instanceof Date)) {
         cache.add(doc);
 
         const newDoc = {...doc};

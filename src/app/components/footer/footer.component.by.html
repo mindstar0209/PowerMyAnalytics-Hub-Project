@@ -1,0 +1,25 @@
+<footer *transloco="let t; read: 'app.footer'">
+  <div class="container space-between">
+    <div>
+      <span id="copyrights">{{ t('copyrights') }}</span>
+    </div>
+    <div id="links">
+      <a *ngFor="let link of links" [href]="link.href">{{ t('links.' + link.text) }}</a>
+    </div>
+  </div>
+
+  <div class="container space-between">
+    <div id="call">
+      <span>{{ t('call.text') }}</span>
+      <app-picture srcset="assets/images/us-flag" alt="us-flag"></app-picture>
+      <span>{{ t('call.phone') }}</span>
+    </div>
+
+    <div id="socials">
+      <a *ngFor="let link of socials" [href]="link.href" class="social {{ link.icon }}">
+        <fa-icon [icon]="['fab', link.icon]"></fa-icon>
+      </a>
+    </div>
+  </div>
+
+</footer>

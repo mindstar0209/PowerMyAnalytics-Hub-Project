@@ -5,10 +5,19 @@
     <mat-card>
       <mat-card-content>
         <div *ngFor="let period of ['lastBilling', 'nextBilling']" class="period {{period}}">
-          <strong class="headline">{{ t(period) }}</strong>
+
+          <!-- Headline -->
+          <strong class="headline">
+            <span *ngIf="billing[period].amount">{{ t(period) }}</span>
+            <span *ngIf="!billing[period].amount" class="trial">{{ t('trial') }}</span>
+          </strong>
+
+          <!-- Date -->
           <span class="date">{{ billing[period].date | date }}</span>
+
+          <!-- Balance (if has amount) -->
           <span class="balance">
-            <span class="amount">{{ billing[period].amount }}</span>
+            <span class="amount">{{ billing[period].amount.toFixed(2) }}</span>
             <sup class="currency">$</sup>
           </span>
         </div>

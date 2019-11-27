@@ -1,40 +1,103 @@
+@import "breakpoints";
 @import "variables";
 
 footer {
   background-color: mat-color($mat-blue-gray, 50);
-  padding: 32px 16px 128px;
+  margin-top: 32px;
+
+  > .container {
+    display: grid;
+    padding: 32px 32px 128px;
+    //padding: 32px 16px 128px;
+
+    @include media-breakpoint-only(xs) {;
+      grid-template-areas: 'copyrights' 'socials' 'call';
+    }
+
+    @include media-breakpoint-between(sm, md) {
+      grid-template-areas: 'copyrights' 'socials' 'call' 'links';
+    }
+
+    @include media-breakpoint-up(lg) {
+      grid-template-areas: 'copyrights links' 'call socials';
+    }
 }
 
 #copyrights {
-  font-size: 16px;
-  font-weight: 300;
+  grid-area: copyrights;
+  font-size: 14px;
+  line-height: 24px;
+
+  @include media-breakpoint-only(xs) {
+    text-align: center
+  }
+
+  @include media-breakpoint-up(sm) {
+    font-size: 16px;
+  }
+
+  @include media-breakpoint-between(sm, md) {
+    text-align: center;
+  }
 }
 
 #links {
-  display: flex;
-}
+  grid-area: links;
+  display: inline-flex;
+  font-size: 14px;
+  line-height: 24px;
 
-#links a {
-  text-decoration: none;
-  color: rgba(0, 0, 0, 0.54);
-
-  & + a {
+  > * + * {
     margin-inline-start: 16px;
   }
 
-  &:hover {
+  > a {
+    color: rgba(0, 0, 0, 0.54);
+    text-decoration: none;;
+  }
+
+  > a:hover {
     color: rgba(0, 0, 0, 0.87);
   }
-}
 
-.container + .container {
-  margin-block-start: 32px;
+  @include media-breakpoint-only(xs) {
+    display: none;
+  }
+
+  @include media-breakpoint-between(sm, md) {
+    margin-top: 48px;
+    justify-content: center;
+  }
+
+  @include media-breakpoint-up(lg) {
+    font-size: 16px;
+    justify-content: flex-end;
+  }
+}
 }
 
 #call {
-  font-size: 18px;
+  grid-area: call;
+  margin-top: 32px;
+  text-align: center;
+  line-height: 29px;
+  font-size: 16px;
   display: flex;
-  align-items: flex-start;
+
+  @include media-breakpoint-between(xs, md) {
+    justify-content: center;
+    flex-direction: column;
+  }
+
+  @include media-breakpoint-up(lg) {
+    align-items: flex-start;
+  }
+
+  app-picture {
+    display: inline-block;
+    vertical-align: -6px;
+    margin-inline-end: 8px;
+  }
 
   > * + * {
     margin-inline-start: 8px;
@@ -42,7 +105,15 @@ footer {
 }
 
 #socials {
+  grid-area: socials;
+  margin-top: 32px;
   display: flex;
+  justify-content: center;
+
+  @include media-breakpoint-up(lg) {
+    justify-content: flex-end;
+  }
+
 
   > * + * {
     margin-inline-start: 8px;

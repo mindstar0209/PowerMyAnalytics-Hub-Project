@@ -2,11 +2,9 @@
   <fa-icon [icon]="['fal', 'times']"></fa-icon>
 </button>
 
-
 <ng-container *ngIf="provider$ | async as provider">
   <ng-container *transloco="let t; read: 'organizations.organization.providers.dialogs.provider'">
-    <app-picture id="logo" [srcset]="'assets/images/providers/' + provider.type + '/' + provider.type"
-                 [formats]="['png']"></app-picture>
+    <app-picture id="logo" [srcset]="provider.logoPath" [formats]="['png']"></app-picture>
 
     <ng-container *ngIf="connections$ | async as connections">
       <div id="title">

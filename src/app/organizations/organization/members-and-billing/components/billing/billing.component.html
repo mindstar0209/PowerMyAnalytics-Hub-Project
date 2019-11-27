@@ -6,11 +6,11 @@
       <mat-card-content>
         <div *ngFor="let period of ['lastBilling', 'nextBilling']" class="period {{period}}">
           <strong class="headline">{{ t(period) }}</strong>
-          <span class="date">{{ billing[period].date | json }}</span>
+          <span class="date">{{ billing[period].date | date }}</span>
           <span class="balance">
-          <span class="amount">{{ billing[period].amount }}</span>
-          <sup class="currency">$</sup>
-        </span>
+            <span class="amount">{{ billing[period].amount }}</span>
+            <sup class="currency">$</sup>
+          </span>
         </div>
 
         <div class="padding-16 align-center">

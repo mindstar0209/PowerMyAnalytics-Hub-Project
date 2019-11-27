@@ -1,11 +1,57 @@
-/**
- * TODO remove when connectors are redesigned
- */
+@import "breakpoints";
+
+#providers-grid {
+  display: grid;
+  grid-gap: 16px;
+  grid-template-columns: repeat(4, 1fr);
+
+  @include media-breakpoint-up(xl) {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
 
 .provider {
-  //color: attr(data-color);
+  cursor: pointer;
+  padding: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+
+.logo-wrapper {
+  $size: 96px;
+  background-color: white;
+  border-radius: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: $size;
+  height: $size;
+  margin-bottom: 32px;
+  position: relative;
+
+  .badge {
+    line-height: 32px;
+    width: 32px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 16px;
+    border-radius: 100%;
+    background-color: #333;
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+  app-picture {
+    width: 32px;
+  }
 }
 
 button + button {
   margin-inline-start: 8px;
+}
+
+.provider-name {
+  font-weight: 500;
 }

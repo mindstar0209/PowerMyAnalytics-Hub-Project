@@ -8,7 +8,11 @@ import { AddProviderAccount } from '@store/providers/providers.actions';
 import { Observable } from 'rxjs';
 import { map, takeUntil, tap } from 'rxjs/operators';
 import { OrganizationModel, OrganizationModelConnection } from '../../../../../../../shared/types/organization';
-import { ConnectorProvider, ProviderType } from '../../../../../../../shared/types/connector-provider';
+import {
+  ConnectorProvider,
+  ConnectorProviderModel,
+  ProviderType
+} from '../../../../../../../shared/types/connector-provider';
 
 interface DialogData {
   type: ProviderType;
@@ -21,7 +25,7 @@ interface DialogData {
 })
 export class ProviderDialogComponent extends BaseComponent implements OnInit {
 
-  provider$: Observable<ConnectorProvider>;
+  provider$: Observable<ConnectorProviderModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   connections$: Observable<OrganizationModelConnection[]>;
 
@@ -34,7 +38,7 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.provider$ = this.store.select<ConnectorProvider>(state => state.connectorsProviders.entities[this.data.type]);
+    this.provider$ = this.store.select<ConnectorProviderModel>(state => state.connectorsProviders.entities[this.data.type]);
 
     this.connections$ = this.organization$.pipe(
       map(organization => organization.connections.filter(c => c.type === this.data.type))

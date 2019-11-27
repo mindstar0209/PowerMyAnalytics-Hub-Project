@@ -4,7 +4,7 @@
   "app.footer.call.phone": "(888) 457-5355",
   "app.nav.actions.signIn": "Sign In",
   "app.nav.actions.signOut": "Sign Out",
-  "app.nav.auth.notifications.title": "You've got {count, plural, =0 {none} one {1 notification} other {# notifications}}",
+  "app.nav.auth.notifications.title": " {count, plural, =0 {Notifications} one {You've got 1 new notification} other {You've got # new notifications}}",
   "app.nav.auth.notifications.noResults": "Nothing special for now",
   "organizations.organization.dialogs.setName.title": "What's your organization name?",
   "organizations.organization.dialogs.setName.p": "Please fill the name of your organization",

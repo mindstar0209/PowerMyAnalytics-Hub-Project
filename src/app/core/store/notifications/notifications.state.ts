@@ -14,11 +14,13 @@ import { NotificationModel } from '../../../../../shared/types/notification';
 export interface NotificationsStateModel {
   isInitialized: boolean;
   collection: NotificationModel[];
+  unreadCount: number;
 }
 
 const initialState: NotificationsStateModel = {
   isInitialized: false,
-  collection: undefined
+  collection: undefined,
+  unreadCount: 0,
 };
 
 @Injectable()
@@ -43,7 +45,7 @@ export class NotificationsState implements NgxsOnInit {
    */
   @Selector()
   static countUnread(state: NotificationsStateModel): number {
-    return state.collection ? state.collection.filter(notification => !notification.hasRead).length : 0;
+    return state.unreadCount;
   }
 
   constructor(private service: NotificationsService) {
@@ -94,6 +96,7 @@ export class NotificationsState implements NgxsOnInit {
     patchState({
       isInitialized: true,
       collection: notifications,
+      unreadCount: notifications.filter(notification => !notification.hasRead).length
     });
   }
 

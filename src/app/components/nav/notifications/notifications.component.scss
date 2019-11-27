@@ -21,16 +21,42 @@ button.notifications-icon {
 
 #wrapper {
   .title {
-    background-color: mat-color($app-primary, 500, 0.12);
-    color: mat-color($app-primary);
+    background-color: mat-color($app-accent, 500, 0.12);
+    border-bottom: 1px solid mat-color($app-accent, 500, 0.24);
+    color: mat-color($app-accent, 800);
     font-weight: 500;
     padding: 16px;
+
+    &.new {
+      background-color: mat-color($app-primary, 500, 0.12);
+      border-color: mat-color($app-primary, 500, 0.24);
+      color: mat-color($app-primary);
+    }
   }
 }
 
 #notifications-list {
   max-height: 400px;
   overflow: auto;
+
+  &::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  /* Track */
+  &::-webkit-scrollbar-track {
+    background: mat-color($app-accent, 50);
+  }
+
+  /* Handle */
+  &::-webkit-scrollbar-thumb {
+    background: mat-color($app-accent, 600);
+  }
+
+  /* Handle on hover */
+  &::-webkit-scrollbar-thumb:hover {
+    background: mat-color($app-accent, 700);
+  }
 }
 
 .notification-item {
@@ -42,6 +68,10 @@ button.notifications-icon {
     'type . timestamp'
     'content content content'
     'actions actions actions';
+
+  &.new {
+    background-color: mat-color($app-primary, 500, 0.04);
+  }
 
   .type, .timestamp, .final-state {
     font-weight: 500;
@@ -77,9 +107,9 @@ button.notifications-icon {
   .final-state {
     width: 100%;
     text-align: center;
-    color: mat-color($app-primary, 500, 0.87);
-    padding: 8px;
-    background-color: mat-color($app-primary, 500, 0.12);
+    color: mat-color($app-accent, 900, 0.87);
+    padding: 12px;
+    background-color: mat-color($app-accent, 500, 0.12);
     border-radius: 8px;
   }
 }

@@ -1,5 +1,5 @@
 <ng-container *ngIf="notificationsState$ | async as notificationsState">
-  <button mat-icon-button class="notifications-icon" (click)="markAllAsRead()" [matMenuTriggerFor]="notificationsMenu">
+  <button mat-icon-button class="notifications-icon" [matMenuTriggerFor]="notificationsMenu">
     <fa-icon [icon]="['fas', 'inbox']"></fa-icon>
     <span *ngIf="unreadCount$ | async as count" [hidden]="!count" class="badge">{{ count }}</span>
   </button>
@@ -9,39 +9,67 @@
       <ng-container *transloco="let t; read: 'app.nav.auth.notifications'">
 
         <div id="wrapper" (click)="$event.stopPropagation()">
-          <div class="title">{{ t('title', {count: notificationsState.collection.length}) }}</div>
-          <div *ngIf="!notificationsState.collection.length" class="padding-16">{{ t('noResults') }}</div>
+          <!-- Notifications title -->
+          <div class="title" [class.new]="notificationsState.unreadCount">
+            {{ t('title', {count: notificationsState.unreadCount}) }}
+          </div>
+
+          <!-- No Results -->
+          <div *ngIf="!notificationsState.collection.length" class="padding-16">
+            {{ t('noResults') }}
+          </div>
+
+          <!-- Notifications List -->
           <div id="notifications-list">
-            <div *ngFor="let notification of notificationsState.collection" class="notification-item">
+
+            <!-- Notification Item -->
+            <div *ngFor="let notification of notificationsState.collection" class="notification-item" [class.new]="!notification.hasRead">
+
+              <!-- Notification type -->
               <div class="type">{{ notification.type | titlecase }}</div>
+
+              <!-- Notification timestamp -->
               <div class="timestamp">{{ notification.createdAt | date }}</div>
-              <div
-                class="content">{{ t('contents.' + notification.type, {organizationName: notification.organizationData.name}) }}</div>
-              <div  *ngIf="notification.actions" class="actions">
+
+              <!-- Notification content-->
+              <div class="content">
+                {{ t('contents.' + notification.type, {organizationName: notification.organizationData.name}) }}
+              </div>
+
+              <!-- Notification actions -->
+              <div *ngIf="notification.actions" class="actions">
+
+                <!-- Notification status (when notification has already actioned) -->
                 <span *ngIf="notification.status !== undefined" class="final-state">
                   {{ t('states.' + notification.type + '.' + notification.status) }}
                 </span>
 
                 <ng-container *ngIf="!notification.status">
                   <ng-container *ngFor="let action of notification.actions">
+
+                    <!-- Button value -->
                     <ng-template #buttonTemplate>{{ t('actions.' + action.value) }}</ng-template>
 
-                    <button *ngIf="action.primary" (click)="dispatch(notification, action.value)" mat-flat-button
-                            color="primary">
+                    <!-- Primary action button -->
+                    <button *ngIf="action.primary" (click)="dispatch(notification, action.value)" mat-flat-button color="primary">
                       <ng-container *ngTemplateOutlet="buttonTemplate"></ng-container>
                     </button>
 
+                    <!-- Secondary action button -->
                     <button *ngIf="!action.primary" (click)="dispatch(notification, action.value)" mat-stroked-button>
                       <ng-container *ngTemplateOutlet="buttonTemplate"></ng-container>
                     </button>
+
                   </ng-container>
                 </ng-container>
               </div>
             </div>
+
           </div>
         </div>
       </ng-container>
 
+      <!-- Loading indicator -->
       <div *ngIf="!notificationsState.isInitialized" class="padding-64 align-center">
         <mat-spinner diameter="32"></mat-spinner>
       </div>

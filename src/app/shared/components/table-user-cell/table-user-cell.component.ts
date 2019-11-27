@@ -6,15 +6,10 @@ import { PublicUserData } from '../../../../../shared/types/user';
   templateUrl: './table-user-cell.component.html',
   styleUrls: ['./table-user-cell.component.scss']
 })
-export class TableUserCellComponent implements OnInit {
+export class TableUserCellComponent {
 
   @Input() userData: PublicUserData;
 
-  constructor() {
-    //
-  }
-
-  ngOnInit() {
-  }
+  defaultPhotoURL: string = '';
 
 }

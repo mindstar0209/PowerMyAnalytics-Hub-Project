@@ -7,7 +7,8 @@ class OnWriteOrganization extends OnWriteDocument {
   protected entity = 'Organization';
 
   protected updateFieldsTriggers = [
-    {fields: ['users'], handler: this.onUpdateUsers.bind(this)}
+    {description: 'On Update Users', fields: ['users'], handler: this.onUpdateUsers.bind(this)},
+    {description: 'Handle Removed Users', fields: ['users'], handler: this.handleRemovedUsers.bind(this)},
   ];
 
   async onCreate(): Promise<any> {
@@ -22,10 +23,7 @@ class OnWriteOrganization extends OnWriteDocument {
    * 2. If some users has been removed, notify them
    */
   async onUpdateUsers() {
-    return Promise.all([
-      OrganizationsService.patchUsersData(this.snapshot.after),
-      this.handleRemovedUsers(),
-    ]);
+    return OrganizationsService.patchUsersData(this.snapshot.after);
   }
 
   /**
@@ -34,11 +32,13 @@ class OnWriteOrganization extends OnWriteDocument {
   async handleRemovedUsers() {
     const beforeUsersIds = Object.keys(this.snapshot.before.get('users'));
     const afterUsersIds = Object.keys(this.snapshot.after.get('users'));
-    const removedUsersIds = afterUsersIds.filter(userId => !beforeUsersIds.includes(userId));
+    const removedUsersIds = beforeUsersIds.filter(userId => !afterUsersIds.includes(userId));
 
-    return removedUsersIds.length
-      ? OrganizationsService.notifyRemovedUsers(this.snapshot.after, removedUsersIds)
-      : null;
+    if (removedUsersIds.length) {
+      return OrganizationsService.notifyRemovedUsers(this.snapshot.after, removedUsersIds);
+    }
+
+    return;
   }
 }
 

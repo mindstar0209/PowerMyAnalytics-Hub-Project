@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import {Component, Input, OnInit} from '@angular/core';
 
 @Component({
   selector: 'app-picture',
@@ -7,11 +7,12 @@ import { Component, Input, OnInit } from '@angular/core';
 })
 export class PictureComponent implements OnInit {
 
-  @Input() srcset: string;
+  @Input() srcset: string; // TODO default image if null
   @Input() sources: string[] = ['webp', 'png'];
   @Input() alt = 'picture';
 
-  constructor() { }
+  constructor() {
+  }
 
   ngOnInit() {
   }

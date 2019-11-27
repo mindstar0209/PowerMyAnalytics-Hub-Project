@@ -6,11 +6,10 @@
       <td mat-cell *matCellDef="let account">
         <ng-container [ngSwitch]="col">
           <ng-container *ngSwitchCase="'accounts'">
-            <app-table-user-cell [userData]="account.userData"></app-table-user-cell>
+            <app-table-user-cell [userData]="account.data"></app-table-user-cell>
           </ng-container>
 
-          <ng-container *ngSwitchCase="'connectedAt'">{{ account.connectedAt | date }}</ng-container>
-          <ng-container *ngSwitchCase="'expiresAt'">{{ account.expiresAt | date }}</ng-container>
+          <ng-container *ngSwitchCase="'createdAt'">{{ account.createdAt | date: 'longDate' }}</ng-container>
           <ng-container *ngSwitchCase="'actions'">
             <button mat-icon-button [matTooltip]="t('actions.viewLogs')">
               <fa-icon [icon]="['fas', 'print-search']"></fa-icon>

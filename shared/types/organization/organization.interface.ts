@@ -31,7 +31,7 @@ export interface OrganizationConnection<Time = Date> {
   ref: admin.firestore.DocumentReference;
   type: string;
   data: {
-    name: string;
+    displayName: string;
     email: string | null;
     photoURL: string | null;
   };

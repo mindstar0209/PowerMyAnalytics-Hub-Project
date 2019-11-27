@@ -11,7 +11,7 @@ export interface OrganizationModelBillingEvent extends OrganizationBillingEvent<
 export interface OrganizationModelBilling extends OrganizationBilling<Date> {
 }
 
-export interface OrganizationModelConnection extends OrganizationConnection<Date> {
+export interface OrganizationModelConnection extends Omit<OrganizationConnection<Date>, 'ref'> {
 }
 
 export interface OrganizationModel extends BaseModel, WithId<Organization<Date>> {

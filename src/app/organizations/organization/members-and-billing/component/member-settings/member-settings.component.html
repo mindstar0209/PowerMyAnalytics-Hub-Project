@@ -1,0 +1,10 @@
+<button mat-icon-button color="accent">
+  <fa-icon [icon]="['fas', 'cog']" [matMenuTriggerFor]="menu"></fa-icon>
+</button>
+
+<mat-menu #menu>
+  <ng-container *transloco="let t; read: 'organizations.organization.members-and-billing.members.settings'">
+    <button mat-menu-item (click)="changeRole()">{{ t('changeRole') }}</button>
+    <button mat-menu-item (click)="remove()">{{ t('remove') }}</button>
+  </ng-container>
+</mat-menu>

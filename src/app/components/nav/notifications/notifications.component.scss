@@ -28,14 +28,20 @@ button.notifications-icon {
   }
 }
 
+#notifications-list {
+  max-height: 400px;
+  overflow: auto;
+}
+
 .notification-item {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.12);
+  padding: 16px;
   display: grid;
+  grid-gap: 8px;
   grid-template-areas:
     'type . timestamp'
     'content content content'
     'actions actions actions';
-  grid-gap: 8px;
-  padding: 16px;
 
   .type, .timestamp, .final-state {
     font-weight: 500;
@@ -67,7 +73,12 @@ button.notifications-icon {
   }
 
   .final-state {
-
+    width: 100%;
+    text-align: center;
+    color: mat-color($app-primary, 500, 0.87);
+    padding: 8px;
+    background-color: mat-color($app-primary, 500, 0.12);
+    border-radius: 8px;
   }
 }
 

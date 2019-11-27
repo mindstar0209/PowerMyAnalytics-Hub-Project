@@ -13,15 +13,32 @@ class OnWriteOrganization extends OnWriteDocument {
   async onCreate(): Promise<any> {
     return Promise.all([
       super.onCreate(),
-      this.onUpdateUsers()
+      OrganizationsService.patchUsersData(this.snapshot.after),
     ]);
   }
 
   /**
-   * Whenever the users property is changed, refresh `usersData`.
+   * 1. Whenever the users property is changed, refresh `usersData`.
+   * 2. If some users has been removed, notify them
    */
   async onUpdateUsers() {
-    return OrganizationsService.patchUsersData(this.snapshot.after);
+    return Promise.all([
+      OrganizationsService.patchUsersData(this.snapshot.after),
+      this.handleRemovedUsers(),
+    ]);
+  }
+
+  /**
+   * TODO docs
+   */
+  async handleRemovedUsers() {
+    const beforeUsersIds = Object.keys(this.snapshot.before.get('users'));
+    const afterUsersIds = Object.keys(this.snapshot.after.get('users'));
+    const removedUsersIds = afterUsersIds.filter(userId => !beforeUsersIds.includes(userId));
+
+    return removedUsersIds.length
+      ? OrganizationsService.notifyRemovedUsers(this.snapshot.after, removedUsersIds)
+      : null;
   }
 }
 

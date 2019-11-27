@@ -1,15 +1,15 @@
-import {Component, OnInit} from '@angular/core';
-import {MatDialog} from '@angular/material/dialog';
-import {ActivatedRoute, Router} from '@angular/router';
-import {Select} from '@ngxs/store';
-import {BaseComponent} from '@shared/components/base/base.component';
-import {OrganizationsState} from '@store/organizations/organizations.state';
-import {ProvidersStateModel} from '@store/providers/providers.state';
-import {Observable} from 'rxjs';
-import {filter, takeUntil, tap} from 'rxjs/operators';
-import {OrganizationModel} from '../../../../../shared/types/organization';
-import {ProviderType} from '../../../../../shared/types/connector-provider';
-import {ProviderDialogComponent} from './components/provider-dialog/provider-dialog.component';
+import { Component, OnInit } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Select } from '@ngxs/store';
+import { BaseComponent } from '@shared/components/base/base.component';
+import { OrganizationsState } from '@store/organizations/organizations.state';
+import { ProvidersStateModel } from '@store/providers/providers.state';
+import { Observable } from 'rxjs';
+import { filter, takeUntil, tap } from 'rxjs/operators';
+import { ProviderType } from '../../../../../shared/types/connector-provider';
+import { OrganizationModel } from '../../../../../shared/types/organization';
+import { ProviderDialogComponent } from './components/provider-dialog/provider-dialog.component';
 
 @Component({
   selector: 'app-connectors',

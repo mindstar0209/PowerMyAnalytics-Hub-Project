@@ -9,6 +9,7 @@ import { filter, map, switchMap } from 'rxjs/operators';
 import { WithId } from '../../../../../shared/interfaces/with-id';
 import { NotificationAction, NotificationDocument, NotificationModel } from '../../../../../shared/types/notification';
 import { UserModel } from '../../../../../shared/types/user';
+import { orderBy } from 'lodash';
 
 @Injectable({
   providedIn: 'root'
@@ -28,7 +29,10 @@ export class NotificationsService {
     switchMap(user => this.afs
       .collection<NotificationDocument>('notifications', this.queryByUser(user))
       .valueChanges({idField: 'id'})
-      .pipe(map(collection => this.transformCollection(collection)))
+      .pipe(
+        map(collection => this.transformCollection(collection)),
+        map(models => orderBy(models, ['updatedAt'], ['desc']))
+      )
     ),
   );
 
@@ -79,6 +83,6 @@ export class NotificationsService {
    * @param collection WithId<NotificationDocument>[]
    */
   private transformCollection(collection: WithId<NotificationDocument>[]) {
-    return collection.map(doc => this.notificationPipe.transform(doc));
+    return collection.map(doc => this.notificationPipe.transform(doc))
   }
 }

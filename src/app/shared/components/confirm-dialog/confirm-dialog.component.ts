@@ -1,0 +1,52 @@
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { MatDialogRef } from '@angular/material/dialog';
+import { BaseComponent } from '@shared/components/base/base.component';
+import { Subject } from 'rxjs';
+import { filter, takeUntil, takeWhile, tap } from 'rxjs/operators';
+
+interface ConfirmDialogActions {
+  primary: boolean;
+  value: string;
+  callback: () => any;
+}
+
+@Component({
+  selector: 'app-confirm-dialog',
+  templateUrl: './confirm-dialog.component.html',
+  styleUrls: ['./confirm-dialog.component.scss']
+})
+export class ConfirmDialogComponent extends BaseComponent implements OnInit {
+
+  @Input() isLoading = false;
+  @Input() closeOnFalseyAction = true;
+  @Input() title?: string;
+  @Input() content?: string;
+  @Input() actions?: ConfirmDialogActions[] = [
+    {
+      primary: true,
+      value: 'confirm',
+      callback: () => this.action.next(true)
+    },
+    {
+      primary: false,
+      value: 'cancel',
+      callback: () => this.action.next(false)
+    }
+  ];
+
+  @Output() action: Subject<boolean> = new Subject();
+
+  constructor(private dialogRef: MatDialogRef<ConfirmDialogComponent>) {
+    super();
+  }
+
+  ngOnInit() {
+    this.action.pipe(
+      takeWhile(() => this.closeOnFalseyAction),
+      filter(value => !value),
+      tap(() => this.dialogRef.close()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+}

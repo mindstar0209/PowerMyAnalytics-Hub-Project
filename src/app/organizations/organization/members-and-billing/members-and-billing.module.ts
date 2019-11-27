@@ -6,6 +6,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -20,6 +21,7 @@ import { OrganizationMembersComponent } from './components/organization-members/
 import { MembersAndBillingRoutingModule } from './members-and-billing-routing.module';
 import { MembersAndBillingComponent } from './members-and-billing.component';
 import { BillingComponent } from './components/billing/billing.component';
+import { MemberSettingsComponent } from './component/member-settings/member-settings.component';
 
 
 @NgModule({
@@ -29,6 +31,7 @@ import { BillingComponent } from './components/billing/billing.component';
     OrganizationBillingComponent,
     InviteMemberDialogComponent,
     BillingComponent,
+    MemberSettingsComponent,
   ],
   imports: [
     CommonModule,
@@ -47,6 +50,7 @@ import { BillingComponent } from './components/billing/billing.component';
     MatSelectModule,
     MatCardModule,
     MatDialogModule,
+    MatMenuModule,
   ]
 })
 export class MembersAndBillingModule {

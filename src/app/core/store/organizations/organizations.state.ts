@@ -2,13 +2,15 @@ import { Injectable } from '@angular/core';
 import { OrganizationsService } from '@core/services/organizations/organizations.service';
 import { Action, NgxsOnInit, Selector, State, StateContext } from '@ngxs/store';
 import {
+  ChangeOrganizationMemberRole,
   InviteOrganizationMember,
-  PatchStreamedOrganizations,
+  PatchStreamedOrganizations, RemoveOrganizationMember,
   SelectOrganization,
   SetOrganizationName,
   StreamOrganizations
 } from '@store/organizations/organizations.actions';
 import { keyBy } from 'lodash';
+import { of } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { Dictionary } from '../../../../../shared/interfaces/dictionary.interface';
 import { OrganizationModel } from '../../../../../shared/types/organization';
@@ -103,6 +105,27 @@ export class OrganizationsState implements NgxsOnInit {
   @Action(InviteOrganizationMember)
   inviteMember({getState}: StateContext<OrganizationsStateModel>, { email, role }: InviteOrganizationMember) {
     return this.service.inviteMember(getState().selectedId, email, role);
+  }
+
+  /**
+   * TODO docs
+   * @param getState OrganizationsStateModel
+   * @param uid string
+   */
+  @Action(RemoveOrganizationMember)
+  removeMember({getState}: StateContext<OrganizationsStateModel>, {uid}: RemoveOrganizationMember) {
+    return of(this.service.removeMember(getState().selectedId, uid));
+  }
+
+  /**
+   * TODO docs
+   * @param getState OrganizationsStateModel
+   * @param uid string
+   * @param role UserRole
+   */
+  @Action(ChangeOrganizationMemberRole)
+  changeMemberRole({getState}: StateContext<OrganizationsStateModel>, {uid, role}: ChangeOrganizationMemberRole) {
+    return this.service.changeRole(getState().selectedId, uid, role);
   }
 
   /**

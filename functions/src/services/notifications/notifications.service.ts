@@ -15,10 +15,6 @@ export class NotificationsService {
   static sendInvitation(organization: FirebaseFirestore.DocumentSnapshot,
                         user: FirebaseFirestore.DocumentSnapshot,
                         role: UserRole) {
-
-    /**
-     * TODO docs
-     */
     return admin.firestore().collection('notifications').add({
       type: NotificationType.Invitation,
       to: user.ref,
@@ -52,6 +48,25 @@ export class NotificationsService {
       to: data.organization,
       createdAt: new Date(),
       updatedAt: new Date()
+    });
+  }
+
+  /**
+   * TODO docs
+   * @param organization FirebaseFirestore.DocumentSnapshot
+   * @param user FirebaseFirestore.DocumentSnapshot
+   */
+  static notifyRemoval(organization: FirebaseFirestore.DocumentSnapshot,
+                       user: FirebaseFirestore.DocumentSnapshot) {
+    return admin.firestore().collection('notifications').add({
+      type: NotificationType.Removal,
+      to: user.ref,
+      organization: organization.ref,
+      organizationData: OrganizationsService.getPublicData(organization),
+      user: user.ref,
+      userData: UsersService.getPublicData(user),
+      createdAt: new Date(),
+      updatedAt: new Date(),
     });
   }
 

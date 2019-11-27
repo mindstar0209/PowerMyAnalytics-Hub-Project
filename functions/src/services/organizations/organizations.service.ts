@@ -1,11 +1,11 @@
 import { pick } from 'lodash';
+import { OrganizationConnection } from '../../../../shared/types/organization';
+import { UserRole } from '../../../../shared/types/user';
 import { admin } from '../../../firebase';
 import { NotificationsService } from '../notifications/notifications.service';
 import { subscriptionService } from '../subscriptions/zoho.service';
 import { UsersService } from '../users.service';
 import { generateOrganizationByUser } from './oragnizations.service.utils';
-import {UserRole} from '../../../../shared/types/user';
-import {OrganizationConnection} from '../../../../shared/types/organization';
 
 export class OrganizationsService {
   static collection = admin.firestore().collection('organizations');
@@ -74,7 +74,6 @@ export class OrganizationsService {
   static async inviteMember(organization: FirebaseFirestore.DocumentSnapshot,
                             user: FirebaseFirestore.DocumentSnapshot,
                             role: UserRole) {
-
     return NotificationsService.sendInvitation(organization, user, role);
   }
 
@@ -87,10 +86,21 @@ export class OrganizationsService {
   static async addMember(organization: FirebaseFirestore.DocumentReference,
                          user: FirebaseFirestore.DocumentReference,
                          role: UserRole) {
-
     return organization.update({
       [`users.${user.id}`]: role
     });
+  }
+
+  /**
+   * TODO docs
+   * @param organization FirebaseFirestore.DocumentSnapshot
+   * @param usersIds string[]
+   */
+  static async notifyRemovedUsers(organization: FirebaseFirestore.DocumentSnapshot, usersIds: string[]) {
+    const users = await UsersService.getByIds(usersIds);
+    const notifiers = users.map(user => NotificationsService.notifyRemoval(organization, user));
+
+    return Promise.all(notifiers);
   }
 
 

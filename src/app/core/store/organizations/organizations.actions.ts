@@ -31,7 +31,12 @@ export class InviteOrganizationMember {
 export class RemoveOrganizationMember {
   static readonly type = '[Organizations] Remove Member';
   static readonly eventParams = ['emailAddress'];
-  constructor(public emailAddress: string) {}
+  constructor(public uid: string) {}
+}
+
+export class ChangeOrganizationMemberRole {
+  static readonly type = '[Organizations] Change Role';
+  constructor(public uid: string, public role: UserRole) {}
 }
 
 export class SearchOrganizationMember {

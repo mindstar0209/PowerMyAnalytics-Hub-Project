@@ -21,7 +21,7 @@ import { InviteMemberDialogComponent } from '../invite-member-dialog/invite-memb
 })
 export class OrganizationMembersComponent extends BaseComponent implements AfterViewInit {
 
-  displayedColumns: string[] = ['displayName', 'role'];
+  displayedColumns: string[] = ['displayName', 'role', 'actions'];
   dataSource: MatTableDataSource<PublicUserData>;
 
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;

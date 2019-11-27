@@ -4,6 +4,7 @@ import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {isEqual, omit, pick} from 'lodash';
 
 interface UpdateTrigger {
+  description: string;
   fields: string[];
   handler: Function
 }
@@ -53,8 +54,9 @@ export abstract class OnWriteDocument {
       console.log(`[${this.entity} Updated]`, {difference: diff(beforeData!, afterData!), context});
       const actions = [this.onUpdate()];
 
-      this.updateFieldsTriggers.forEach(({fields, handler}) => {
+      this.updateFieldsTriggers.forEach(({description, fields, handler}) => {
         if (!isEqual(pick(beforeData, fields), pick(afterData, fields))) {
+          console.log(`[${this.entity} Updated]: ${description}`)
           actions.push(handler());
         }
       });

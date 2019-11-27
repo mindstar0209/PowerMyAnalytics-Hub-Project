@@ -11,7 +11,7 @@ export interface BingAccount extends ProviderAccount {
 export class MicrosoftOAuthProvider extends ConnectorOAuthProvider<BingAccount> {
   type = 'bing';
   title = 'Microsoft';
-  color = {base: '#008373', contrast: '#008373'};
+  color = {base: '#00ADEF', contrast: 'white'};
 
   constructor() {
     super('bing', bingAuthenticationConfig);

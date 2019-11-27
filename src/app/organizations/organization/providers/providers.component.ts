@@ -13,10 +13,10 @@ import { ProviderDialogComponent } from './components/provider-dialog/provider-d
 
 @Component({
   selector: 'app-connectors',
-  templateUrl: './connectors.component.html',
-  styleUrls: ['./connectors.component.scss']
+  templateUrl: './providers.component.html',
+  styleUrls: ['./providers.component.scss']
 })
-export class ConnectorsComponent extends BaseComponent implements OnInit {
+export class ProvidersComponent extends BaseComponent implements OnInit {
 
   @Select(state => state.connectorsProviders) providersState$: Observable<ProvidersStateModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;

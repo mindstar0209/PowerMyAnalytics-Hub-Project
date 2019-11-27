@@ -18,7 +18,7 @@ export interface MailChimpAccount extends ProviderAccount {
 export class MailChimpOAuthProvider extends ConnectorOAuthProvider<MailChimpAccount> {
   type = 'mailchimp';
   title = 'Mailchimp';
-  color = {base: '#ffd14f', contrast: 'black'};
+  color = {base: '#000000', contrast: 'white'};
 
   constructor() {
     super('mailchimp', mailChimpAuthenticationConfig);

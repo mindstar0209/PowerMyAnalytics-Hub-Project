@@ -13,20 +13,20 @@ import { NgxsModule } from '@ngxs/store';
 import { SharedModule } from '@shared/shared.module';
 import { ConnectorsProvidersState } from '@store/providers/providers.state';
 import { ProviderDialogComponent } from './components/provider-dialog/provider-dialog.component';
-import { ConnectorsRoutingModule } from './connectors-routing.module';
-import { ConnectorsComponent } from './connectors.component';
+import { ProvidersRoutingModule } from './providers-routing.module';
+import { ProvidersComponent } from './providers.component';
 import { ProviderAccountsComponent } from './components/provider-accounts/provider-accounts.component';
 
 
 @NgModule({
   declarations: [
-    ConnectorsComponent,
+    ProvidersComponent,
     ProviderDialogComponent,
     ProviderAccountsComponent,
   ],
   imports: [
     CommonModule,
-    ConnectorsRoutingModule,
+    ProvidersRoutingModule,
     NgxsModule.forFeature([ConnectorsProvidersState]),
     MatButtonModule,
     MatProgressBarModule,
@@ -40,5 +40,5 @@ import { ProviderAccountsComponent } from './components/provider-accounts/provid
     MatBadgeModule
   ]
 })
-export class ConnectorsModule {
+export class ProvidersModule {
 }

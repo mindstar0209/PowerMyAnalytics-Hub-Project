@@ -15,15 +15,15 @@ const routes: Routes = [
       },
       {
         path: 'google-data-studio',
-        loadChildren: () => import('../connectors/connectors.module').then(mod => mod.ConnectorsModule),
+        loadChildren: () => import('../providers/providers.module').then(mod => mod.ProvidersModule),
       },
       {
         path: 'google-analytics',
-        loadChildren: () => import('../connectors/connectors.module').then(mod => mod.ConnectorsModule),
+        loadChildren: () => import('../providers/providers.module').then(mod => mod.ProvidersModule),
       },
       {
         path: 'google-sheets',
-        loadChildren: () => import('../connectors/connectors.module').then(mod => mod.ConnectorsModule),
+        loadChildren: () => import('../providers/providers.module').then(mod => mod.ProvidersModule),
       }
     ]
   },

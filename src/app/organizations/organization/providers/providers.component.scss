@@ -1,5 +1,9 @@
 @import "breakpoints";
 
+*:focus {
+  outline: none;
+}
+
 #providers-grid {
   display: grid;
   grid-gap: 16px;
@@ -12,8 +16,12 @@
 
 .provider {
   cursor: pointer;
-  padding: 32px;
   border-radius: 8px;
+  overflow: hidden;
+}
+
+.provider-container {
+  padding: 32px;
   display: flex;
   align-items: center;
   flex-direction: column;
@@ -30,6 +38,7 @@
   height: $size;
   margin-bottom: 32px;
   position: relative;
+  z-index: 1;
 
   .badge {
     line-height: 32px;

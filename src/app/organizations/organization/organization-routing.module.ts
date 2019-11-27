@@ -10,11 +10,11 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'connectors'
+        redirectTo: 'providers'
       },
       {
-        path: 'connectors',
-        loadChildren: () => import('./connectors/connectors.module').then(mod => mod.ConnectorsModule),
+        path: 'providers',
+        loadChildren: () => import('./providers/providers.module').then(mod => mod.ProvidersModule),
       },
       {
         path: 'integrations',

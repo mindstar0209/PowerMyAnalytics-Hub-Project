@@ -20,9 +20,11 @@ import {admin} from '../../../firebase'
 export interface AuthenticationConfig {
   clientId: string;
   clientSecret: string;
-  tokenHost: string;
 
+  tokenHost: string;
   tokenPath: string;
+
+  authorizationHost?: string;
   authorizationPath: string;
 
   authScope?: string;
@@ -73,6 +75,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccount = Provide
       auth: {
         tokenHost: config.tokenHost,
         tokenPath: config.tokenPath,
+        authorizeHost: config.authorizationHost,
         authorizePath: config.authorizationPath
       }
     });
@@ -187,7 +190,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccount = Provide
     }
   }
 
-  abstract async account(tokenObj: oauth2.Token): Promise<Omit<T, 'token'|'type'|'organizations'>>;
+  abstract async account(tokenObj: oauth2.Token): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
 
   id(account: T): string {
     return this.type + '-' + String(account.id);

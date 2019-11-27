@@ -5,7 +5,7 @@ import {MailChimpOAuthProvider} from './mailchimp/mailchimp.oauth';
 import {ConnectorOAuthProvider} from './base/base.oauth';
 import {DataConnector} from './base/base.connector';
 import {GoogleOAuthProvider} from './google/google.oauth';
-import {GoogleMyBusinessConnector} from './google/google-myBusiness.connector';
+import {GoogleMyBusinessConnector} from './google/google.my-business.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new MicrosoftOAuthProvider(),
@@ -34,6 +34,6 @@ ConnectorsList.forEach(connector => {
   if (remainingType === '') {
     connectorsFunctions[connector.provider.type] = Object.assign(connectorsFunctions[connector.provider.type], functions);
   } else {
-    connectorsFunctions[remainingType][name] = functions;
+    connectorsFunctions[connector.provider.type][remainingType] = functions;
   }
 });

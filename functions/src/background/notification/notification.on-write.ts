@@ -10,7 +10,7 @@ class OnWriteNotification extends OnWriteDocument {
   protected entity = 'Notification';
 
   protected updateFieldsTriggers = [
-    {fields: ['status'], handler: this.onUpdateStatus.bind(this)}
+    {description: 'Notification Status Changed', fields: ['status'], handler: this.onUpdateStatus.bind(this)}
   ];
 
   /**

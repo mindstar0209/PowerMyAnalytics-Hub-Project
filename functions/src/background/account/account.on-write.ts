@@ -9,7 +9,7 @@ class OnWriteAccount extends OnWriteDocument {
   protected entity = 'Account';
 
   protected updateFieldsTriggers = [
-    {fields: ['organizations'], handler: this.onUpdateOrganizations.bind(this)}
+    {description: 'Account Organizations Changed', fields: ['organizations'], handler: this.onUpdateOrganizations.bind(this)}
   ];
 
   /**

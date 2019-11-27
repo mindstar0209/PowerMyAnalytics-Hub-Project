@@ -18,6 +18,7 @@ export abstract class OnWriteDocument {
   protected updateFieldsTriggers: Array<UpdateTrigger> = [];
 
   init(snapshot: Change<DocumentSnapshot>, context: EventContext) {
+    // TODO make sure this event is unique
     this.snapshot = snapshot;
     this.context = context;
 

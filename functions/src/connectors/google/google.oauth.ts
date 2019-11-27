@@ -16,7 +16,7 @@ export interface GoogleAccount extends ProviderAccount {
 export class GoogleOAuthProvider extends ConnectorOAuthProvider<GoogleAccount> {
   type = 'google';
   title = 'Google';
-  color = {base: 'white', contrast: '#808082'};
+  color = {base: 'white', contrast: 'black'};
 
   additionalRedirectAuthFields = {
     prompt: 'consent',

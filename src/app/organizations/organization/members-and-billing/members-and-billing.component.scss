@@ -1,6 +1,6 @@
 #members-and-billing {
   display: grid;
-  grid-template-columns: 65% 35%;
+  grid-template-columns: calc(65% - 32px) 35%;
   grid-gap: 32px;
 }
 

@@ -1,4 +1,3 @@
-
 // Custom Theming for Angular Material
 // For more information: https://material.angular.io/guide/theming
 @import '~@angular/material/theming';
@@ -13,10 +12,11 @@
 /* You can add global styles to this file, and also import other style files */
 @import "../assets/fonts/product-sans/style.css";
 @import "overrides/buttons";
+@import "overrides/cards";
 @import "overrides/menus";
-@import "overrides/input";
-@import "overrides/table";
-@import "overrides/dialog";
+@import "overrides/inputs";
+@import "overrides/tables";
+@import "overrides/dialogs";
 @import "variables";
 
 // Include theme styles for core and each component used in your app.
@@ -24,9 +24,19 @@
 // that you are using.
 @include angular-material-theme($pma-theme);
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
-app-root { height: 100% }
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background-color: mat-color($mat-gray, 50);
+}
+
+app-root {
+  height: 100%
+}
 
 
 h6 {
@@ -52,8 +62,16 @@ h6 {
   justify-content: space-between;
 }
 
+.padding-8 {
+  padding: 16px;
+}
+
 .padding-16 {
   padding: 16px;
+}
+
+.padding-24 {
+  padding: 32px;
 }
 
 .padding-32 {

@@ -17,8 +17,6 @@ export abstract class OnWriteDocument {
   protected ignoreTriggerFields = ['createdAt', 'updatedAt'];
   protected updateFieldsTriggers: Array<UpdateTrigger> = [];
 
-  protected boundedInit = this.init.bind(this);
-
   init(snapshot: Change<DocumentSnapshot>, context: EventContext) {
     this.snapshot = snapshot;
     this.context = context;

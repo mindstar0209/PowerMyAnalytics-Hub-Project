@@ -5590,3 +5590,1413 @@ Require stack:
    - You may be able to run "npm run build" in your functions directory to resolve this.
 [debug] [2019-11-26T15:50:51.229Z] [worker-http-providers-f7750628-942a-44f1-bdf5-961e71af86c1]: exited
 [debug] [2019-11-26T15:50:51.229Z] [worker-http-providers-f7750628-942a-44f1-bdf5-961e71af86c1]: FINISHED
+[debug] [2019-11-27T10:38:32.847Z] ----------------------------------------------------------------------
+[debug] [2019-11-27T10:38:32.849Z] Command:       C:\Program Files\nodejs\node.exe C:\Users\Eliya\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js serve --only functions
+[debug] [2019-11-27T10:38:32.849Z] CLI Version:   7.7.0
+[debug] [2019-11-27T10:38:32.849Z] Platform:      win32
+[debug] [2019-11-27T10:38:32.849Z] Node Version:  v12.13.0
+[debug] [2019-11-27T10:38:32.850Z] Time:          Wed Nov 27 2019 12:38:32 GMT+0200 (Israel Standard Time)
+[debug] [2019-11-27T10:38:32.850Z] ----------------------------------------------------------------------
+[debug] [2019-11-27T10:38:32.850Z] 
+[debug] [2019-11-27T10:38:32.864Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2019-11-27T10:38:32.865Z] > authorizing via signed-in user
+[debug] [2019-11-27T10:38:32.865Z] [iam] checking project pma-auth-dev for permissions ["firebase.projects.get"]
+[debug] [2019-11-27T10:38:32.866Z] > refreshing access token with scopes: ["email","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","openid"]
+[debug] [2019-11-27T10:38:32.866Z] >>> HTTP REQUEST POST https://www.googleapis.com/oauth2/v3/token  
+ <request body omitted>
+[debug] [2019-11-27T10:38:33.150Z] <<< HTTP RESPONSE 200
+[debug] [2019-11-27T10:38:33.168Z] >>> HTTP REQUEST POST https://cloudresourcemanager.googleapis.com/v1/projects/pma-auth-dev:testIamPermissions  
+
+[debug] [2019-11-27T10:38:33.583Z] <<< HTTP RESPONSE 200
+[debug] [2019-11-27T10:38:33.583Z] >>> HTTP REQUEST GET https://firebase.googleapis.com/v1beta1/projects/pma-auth-dev  
+ 
+[debug] [2019-11-27T10:38:34.023Z] <<< HTTP RESPONSE 200
+[warn] !  Your requested "node" version "8" doesn't match your global version "12"
+[info] +  functions: Emulator started at http://localhost:5000
+[info] i  functions: Watching "C:\Users\Eliya\Desktop\Apps\pma-website\functions" for Cloud Functions...
+[debug] [2019-11-27T10:38:36.549Z] [worker-~diagnostic~-408d7e64-d330-42a5-bb4e-6ed2545f9c15]: BUSY
+[debug] [2019-11-27T10:38:36.917Z] [runtime-status] Functions runtime initialized. {"cwd":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions","node_version":"12.13.0"}
+[debug] [2019-11-27T10:38:36.918Z] [runtime-status] Disabled runtime features: {"functions_config_helper":true,"network_filtering":true,"timeout":true,"memory_limiting":true,"admin_stubs":true} {}
+[debug] [2019-11-27T10:38:36.921Z] [runtime-status] Resolved module firebase-admin {"declared":true,"installed":true,"version":"8.7.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-admin\\lib\\index.js"}
+[debug] [2019-11-27T10:38:36.923Z] [runtime-status] Resolved module firebase-functions {"declared":true,"installed":true,"version":"3.3.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-functions\\lib\\index.js"}
+[debug] [2019-11-27T10:38:36.924Z] [runtime-status] Resolved module firebase-functions {"declared":true,"installed":true,"version":"3.3.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-functions\\lib\\index.js"}
+[debug] [2019-11-27T10:38:37.879Z] Unsupported trigger: {"eventTrigger":{"resource":"projects/pma-auth-dev","eventType":"providers/firebase.auth/eventTypes/user.create","service":"firebaseauth.googleapis.com"},"name":"auth-onCreate","entryPoint":"auth.onCreate"}
+[info] +  functions[http-organizations]: http function initialized (http://localhost:5000/pma-auth-dev/us-central1/http-organizations).
+[info] +  functions[http-connectors]: http function initialized (http://localhost:5000/pma-auth-dev/us-central1/http-connectors).
+[info] +  functions[http-providers]: http function initialized (http://localhost:5000/pma-auth-dev/us-central1/http-providers).
+[info] +  functions[connectors-bing-token]: http function initialized (http://localhost:5000/pma-auth-dev/us-central1/connectors-bing-token).
+[info] +  functions[connectors-bing-redirect]: http function initialized (http://localhost:5000/pma-auth-dev/us-central1/connectors-bing-redirect).
+[info] +  functions[connectors-mailchimp-token]: http function initialized (http://localhost:5000/pma-auth-dev/us-central1/connectors-mailchimp-token).
+[info] +  functions[connectors-mailchimp-redirect]: http function initialized (http://localhost:5000/pma-auth-dev/us-central1/connectors-mailchimp-redirect).
+[info] i  functions[auth-onCreate]: function ignored because the firebaseauth.googleapis.com emulator does not exist or is not running.
+[info] i  functions[organization-onWrite]: function ignored because the firestore emulator does not exist or is not running.
+[info] i  functions[notification-onWrite]: function ignored because the firestore emulator does not exist or is not running.
+[debug] [2019-11-27T10:38:37.900Z] [worker-~diagnostic~-408d7e64-d330-42a5-bb4e-6ed2545f9c15]: exited
+[debug] [2019-11-27T10:38:37.900Z] [worker-~diagnostic~-408d7e64-d330-42a5-bb4e-6ed2545f9c15]: FINISHED
+[debug] [2019-11-27T10:38:46.607Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:38:46.614Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: BUSY
+[debug] [2019-11-27T10:38:47.124Z] [runtime-status] Functions runtime initialized. {"cwd":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions","node_version":"12.13.0"}
+[debug] [2019-11-27T10:38:47.125Z] [runtime-status] Disabled runtime features: {"functions_config_helper":true,"network_filtering":true,"timeout":true,"memory_limiting":true,"admin_stubs":true} {}
+[debug] [2019-11-27T10:38:47.129Z] [runtime-status] Resolved module firebase-admin {"declared":true,"installed":true,"version":"8.7.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-admin\\lib\\index.js"}
+[debug] [2019-11-27T10:38:47.131Z] [runtime-status] Resolved module firebase-functions {"declared":true,"installed":true,"version":"3.3.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-functions\\lib\\index.js"}
+[debug] [2019-11-27T10:38:47.132Z] [runtime-status] Resolved module firebase-functions {"declared":true,"installed":true,"version":"3.3.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-functions\\lib\\index.js"}
+[debug] [2019-11-27T10:38:48.208Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:38:48.208Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:38:48.208Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:38:48.212Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:38:48.214Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:38:48.220Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:38:48.224Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:38:48.227Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: IDLE
+[debug] [2019-11-27T10:38:48.230Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:38:48.230Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: BUSY
+[debug] [2019-11-27T10:38:48.238Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:38:48.239Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:38:48.239Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:38:48.239Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:38:48.240Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:38:48.242Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:38:48.248Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:38:48.249Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: IDLE
+[debug] [2019-11-27T10:39:36.270Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:39:36.270Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: BUSY
+[debug] [2019-11-27T10:39:36.270Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:39:36.272Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:39:36.272Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:39:36.272Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:39:36.274Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:39:36.277Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:39:36.278Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:39:36.279Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: IDLE
+[debug] [2019-11-27T10:39:36.393Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:39:36.393Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: BUSY
+[debug] [2019-11-27T10:39:36.394Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:39:36.395Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:39:36.395Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:39:36.395Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:39:36.397Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:39:36.402Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:39:36.404Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:39:36.405Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: IDLE
+[debug] [2019-11-27T10:40:45.789Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:40:45.790Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: BUSY
+[debug] [2019-11-27T10:40:45.791Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:40:45.793Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:40:45.793Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:40:45.794Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:40:45.796Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:40:45.799Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:40:45.801Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:40:45.802Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: IDLE
+[debug] [2019-11-27T10:40:45.919Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:40:45.920Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: BUSY
+[debug] [2019-11-27T10:40:45.920Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:40:45.923Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:40:45.923Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:40:45.924Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:40:45.926Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:40:45.928Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:40:45.929Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:40:45.931Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: IDLE
+[debug] [2019-11-27T10:41:23.365Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:41:23.365Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: BUSY
+[debug] [2019-11-27T10:41:23.366Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:41:23.367Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:41:23.368Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:41:23.368Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:41:23.370Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:41:23.372Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:41:23.373Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:41:23.375Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: IDLE
+[debug] [2019-11-27T10:41:23.568Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:41:23.568Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: BUSY
+[debug] [2019-11-27T10:41:23.569Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:41:23.576Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:41:23.576Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:41:23.577Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:41:23.584Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:41:23.588Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:41:23.590Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:41:23.591Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: IDLE
+[debug] [2019-11-27T10:44:26.400Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:44:26.401Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: BUSY
+[debug] [2019-11-27T10:44:26.401Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:44:26.402Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:44:26.402Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:44:26.403Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:44:26.404Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:44:26.407Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:44:26.408Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:44:26.409Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: IDLE
+[debug] [2019-11-27T10:44:26.526Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:44:26.526Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: BUSY
+[debug] [2019-11-27T10:44:26.527Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:44:26.529Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:44:26.529Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:44:26.530Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:44:26.536Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\14028"}
+[debug] [2019-11-27T10:44:26.540Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:44:26.540Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:44:26.541Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: IDLE
+[debug] [2019-11-27T10:49:59.605Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\src\background\on-write.documennt.ts changed, reloading triggers
+[debug] [2019-11-27T10:50:00.607Z] [worker-pool]: Shutting down IDLE worker (http-providers)
+[debug] [2019-11-27T10:50:00.615Z] [worker-~diagnostic~-5ee2dfea-e6e5-4de4-b453-f4f918252cfd]: BUSY
+[debug] [2019-11-27T10:50:00.619Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: exited
+[debug] [2019-11-27T10:50:00.620Z] [worker-http-providers-53124a81-fd8b-46ff-984a-e679ff7001bc]: FINISHED
+[debug] [2019-11-27T10:50:01.199Z] [runtime-status] Functions runtime initialized. {"cwd":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions","node_version":"12.13.0"}
+[debug] [2019-11-27T10:50:01.200Z] [runtime-status] Disabled runtime features: {"functions_config_helper":true,"network_filtering":true,"timeout":true,"memory_limiting":true,"admin_stubs":true} {}
+[debug] [2019-11-27T10:50:01.203Z] [runtime-status] Resolved module firebase-admin {"declared":true,"installed":true,"version":"8.7.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-admin\\lib\\index.js"}
+[debug] [2019-11-27T10:50:01.205Z] [runtime-status] Resolved module firebase-functions {"declared":true,"installed":true,"version":"3.3.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-functions\\lib\\index.js"}
+[debug] [2019-11-27T10:50:01.206Z] [runtime-status] Resolved module firebase-functions {"declared":true,"installed":true,"version":"3.3.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-functions\\lib\\index.js"}
+[debug] [2019-11-27T10:50:02.168Z] [worker-~diagnostic~-5ee2dfea-e6e5-4de4-b453-f4f918252cfd]: exited
+[debug] [2019-11-27T10:50:02.169Z] [worker-~diagnostic~-5ee2dfea-e6e5-4de4-b453-f4f918252cfd]: FINISHED
+[debug] [2019-11-27T10:52:43.293Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\src\background\organization\organization.on-write.ts changed, reloading triggers
+[debug] [2019-11-27T10:52:44.297Z] [worker-~diagnostic~-85b18185-b920-425e-9e23-f50934ca6de4]: BUSY
+[debug] [2019-11-27T10:52:44.664Z] [runtime-status] Functions runtime initialized. {"cwd":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions","node_version":"12.13.0"}
+[debug] [2019-11-27T10:52:44.664Z] [runtime-status] Disabled runtime features: {"functions_config_helper":true,"network_filtering":true,"timeout":true,"memory_limiting":true,"admin_stubs":true} {}
+[debug] [2019-11-27T10:52:44.669Z] [runtime-status] Resolved module firebase-admin {"declared":true,"installed":true,"version":"8.7.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-admin\\lib\\index.js"}
+[debug] [2019-11-27T10:52:44.672Z] [runtime-status] Resolved module firebase-functions {"declared":true,"installed":true,"version":"3.3.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-functions\\lib\\index.js"}
+[debug] [2019-11-27T10:52:44.674Z] [runtime-status] Resolved module firebase-functions {"declared":true,"installed":true,"version":"3.3.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-functions\\lib\\index.js"}
+[debug] [2019-11-27T10:52:46.166Z] [worker-~diagnostic~-85b18185-b920-425e-9e23-f50934ca6de4]: exited
+[debug] [2019-11-27T10:52:46.166Z] [worker-~diagnostic~-85b18185-b920-425e-9e23-f50934ca6de4]: FINISHED
+[debug] [2019-11-27T10:53:09.078Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\firebase.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.079Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\firebase.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.088Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\user\user.interface.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.088Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\user\user.interface.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.090Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\base\base.document.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.093Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\base\base.document.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.098Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\base\base.model.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.098Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\base\base.model.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.100Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\user\user.document.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.111Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\user\user.document.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.111Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\user\user.model.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.112Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\user\user.model.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.112Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\user\index.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.112Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\user\index.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.115Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\users.service.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.121Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\organization\organization.interface.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.122Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\users.service.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.127Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\organization\organization.interface.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.127Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\organization\organization.document.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.127Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\organization\organization.document.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.127Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\interfaces\with-id.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.138Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\organization\organization.model.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.138Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\organization\organization.model.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.138Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\organization\index.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.138Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\organization\index.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.138Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\notification\notification.interface.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.138Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\interfaces\with-id.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.152Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\notification\notification.interface.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.152Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\notification\notification.document.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.152Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\notification\notification.document.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.152Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\notification\notification.model.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.152Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\notification\notification.model.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.153Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\notification\index.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.153Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\types\notification\index.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.156Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\notifications\notifications.service.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.156Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\config\zoho.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.164Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\notifications\notifications.service.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.164Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\config\zoho.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.166Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\subscriptions\subscriptions.service.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.166Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\interfaces\zoho-subscriptions.interface.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.171Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\subscriptions\subscriptions.service.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.171Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\interfaces\zoho-subscriptions.interface.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.183Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\subscriptions\zoho.service.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.184Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\subscriptions\zoho.service.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.187Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\organizations\oragnizations.service.utils.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.189Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\organizations\oragnizations.service.utils.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.195Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\organizations\organizations.service.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.197Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\organizations\organizations.service.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.201Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\background\auth\auth.on-create.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.201Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\background\auth\auth.on-create.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.209Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\background\on-write.documennt.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.211Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\background\on-write.documennt.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.221Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\background\notification\notification.on-write.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.221Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\background\notification\notification.on-write.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.223Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\background\organization\organization.on-write.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.225Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\background\organization\organization.on-write.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.229Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\middlewares\auth.middleware.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.230Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\middlewares\auth.middleware.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.234Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\organizations\organizations.controller.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.235Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\organizations\organizations.controller.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.237Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\permission\role.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.242Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\permission\role.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.248Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\middlewares\organization.middleware.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.249Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\middlewares\organization.middleware.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.254Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\organizations\organizations.handlers.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.255Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\organizations\organizations.handlers.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.257Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\organizations\index.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.260Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\organizations\index.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.261Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\utils\wait\wait.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.264Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\utils\wait\wait.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.265Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\accounts.service.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.268Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\accounts.service.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.274Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\config\config.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.274Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\config\config.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.277Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\errors\errors.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.280Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\errors\errors.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.287Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\ga\ga.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.288Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\ga\ga.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.289Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\interfaces\oauth.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.294Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\interfaces\oauth.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.296Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\config\firebase.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.302Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\config\firebase.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.302Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\config\encryption.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.302Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\config\encryption.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.304Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\encryption\encryption.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.306Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\encryption\encryption.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.324Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\base\base.oauth.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.325Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\base\base.oauth.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.329Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\bing\bing.config.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.330Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\bing\bing.config.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.331Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\interfaces\date-range.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.334Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\shared\interfaces\date-range.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.334Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\date\date.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.338Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\date\date.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.339Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\split-date-range\split-date-range.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.343Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\chunk-array\chunk-array.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.343Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\split-date-range\split-date-range.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.346Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\chunk-array\chunk-array.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.371Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\background\tasker\tasker.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.371Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\background\tasker\tasker.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.387Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\base\base.connector.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.388Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\base\base.connector.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.391Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\bing\bing.oauth.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.392Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\bing\bing.oauth.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.394Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\subset-fields\subset-fields.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.396Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\subset-fields\subset-fields.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.403Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\remote-zip\remote-zip.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.403Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\remote-zip\remote-zip.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.407Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\csv\csv-parser.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.407Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\csv\csv-parser.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.420Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\bing\bing.connector.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.422Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\bing\bing.connector.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.423Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\mailchimp\mailchimp.config.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.425Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\mailchimp\mailchimp.config.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.426Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\mailchimp\mailchimp.oauth.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.428Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\mailchimp\mailchimp.oauth.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.438Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\mailchimp\mailchimp.connector.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.439Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\mailchimp\mailchimp.connector.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.445Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\index.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.445Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\connectors\index.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.447Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\connectors\connectors.controller.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.451Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\connectors\connectors.controller.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.454Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\connectors\index.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.456Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\connectors\index.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.459Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\providers\providers.controller.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.460Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\providers\providers.controller.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.461Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\providers\index.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.463Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\http\providers\index.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.465Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\index.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.465Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\config\sql-database.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.469Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\index.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.469Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\config\sql-database.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.471Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\sql-database\sql-database.service.utils.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.473Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\sql-database\sql-database.service.utils.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.485Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\sql-database\sql-database.service.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.487Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\services\sql-database\sql-database.service.js changed, reloading triggers
+[debug] [2019-11-27T10:53:09.493Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\base64\base64.js.map changed, reloading triggers
+[debug] [2019-11-27T10:53:09.494Z] File C:\Users\Eliya\Desktop\Apps\pma-website\functions\lib\functions\src\utils\base64\base64.js changed, reloading triggers
+[debug] [2019-11-27T10:53:10.501Z] [worker-~diagnostic~-66e5b4e0-256f-4a12-9fc7-670c36e4f0e4]: BUSY
+[debug] [2019-11-27T10:53:10.924Z] [runtime-status] Functions runtime initialized. {"cwd":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions","node_version":"12.13.0"}
+[debug] [2019-11-27T10:53:10.925Z] [runtime-status] Disabled runtime features: {"functions_config_helper":true,"network_filtering":true,"timeout":true,"memory_limiting":true,"admin_stubs":true} {}
+[debug] [2019-11-27T10:53:10.928Z] [runtime-status] Resolved module firebase-admin {"declared":true,"installed":true,"version":"8.7.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-admin\\lib\\index.js"}
+[debug] [2019-11-27T10:53:10.930Z] [runtime-status] Resolved module firebase-functions {"declared":true,"installed":true,"version":"3.3.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-functions\\lib\\index.js"}
+[debug] [2019-11-27T10:53:10.931Z] [runtime-status] Resolved module firebase-functions {"declared":true,"installed":true,"version":"3.3.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-functions\\lib\\index.js"}
+[debug] [2019-11-27T10:53:11.881Z] [worker-~diagnostic~-66e5b4e0-256f-4a12-9fc7-670c36e4f0e4]: exited
+[debug] [2019-11-27T10:53:11.881Z] [worker-~diagnostic~-66e5b4e0-256f-4a12-9fc7-670c36e4f0e4]: FINISHED
+[debug] [2019-11-27T10:54:37.793Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:54:37.799Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T10:54:38.199Z] [runtime-status] Functions runtime initialized. {"cwd":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions","node_version":"12.13.0"}
+[debug] [2019-11-27T10:54:38.200Z] [runtime-status] Disabled runtime features: {"functions_config_helper":true,"network_filtering":true,"timeout":true,"memory_limiting":true,"admin_stubs":true} {}
+[debug] [2019-11-27T10:54:38.204Z] [runtime-status] Resolved module firebase-admin {"declared":true,"installed":true,"version":"8.7.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-admin\\lib\\index.js"}
+[debug] [2019-11-27T10:54:38.207Z] [runtime-status] Resolved module firebase-functions {"declared":true,"installed":true,"version":"3.3.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-functions\\lib\\index.js"}
+[debug] [2019-11-27T10:54:38.208Z] [runtime-status] Resolved module firebase-functions {"declared":true,"installed":true,"version":"3.3.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-functions\\lib\\index.js"}
+[debug] [2019-11-27T10:54:39.411Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:54:39.412Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:54:39.412Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:54:39.417Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:54:39.418Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:54:39.423Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:54:39.428Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:54:39.435Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T10:54:39.436Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:54:39.437Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T10:54:39.443Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:54:39.444Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:54:39.444Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:54:39.444Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:54:39.445Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:54:39.446Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:54:39.450Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:54:39.452Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T10:54:49.899Z] Accepted request OPTIONS /pma-auth-dev/us-central1/connectors-bing-redirect/?organizationId=YIzOfNuerhTn2CRQkqLS --> connectors-bing-redirect
+[debug] [2019-11-27T10:54:49.901Z] [worker-connectors-bing-redirect-38c274db-c491-452b-a6d6-db11583b5963]: BUSY
+[debug] [2019-11-27T10:54:50.271Z] [runtime-status] Functions runtime initialized. {"cwd":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions","node_version":"12.13.0"}
+[debug] [2019-11-27T10:54:50.272Z] [runtime-status] Disabled runtime features: {"functions_config_helper":true,"network_filtering":true,"timeout":true,"memory_limiting":true,"admin_stubs":true} {}
+[debug] [2019-11-27T10:54:50.275Z] [runtime-status] Resolved module firebase-admin {"declared":true,"installed":true,"version":"8.7.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-admin\\lib\\index.js"}
+[debug] [2019-11-27T10:54:50.277Z] [runtime-status] Resolved module firebase-functions {"declared":true,"installed":true,"version":"3.3.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-functions\\lib\\index.js"}
+[debug] [2019-11-27T10:54:50.278Z] [runtime-status] Resolved module firebase-functions {"declared":true,"installed":true,"version":"3.3.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-functions\\lib\\index.js"}
+[debug] [2019-11-27T10:54:51.244Z] [runtime-status] Trigger "connectors-bing-redirect" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "connectors-bing-redirect"
+[debug] [2019-11-27T10:54:51.245Z] [runtime-status]  {"httpsTrigger":{},"name":"connectors-bing-redirect","entryPoint":"connectors.bing.redirect"}
+[debug] [2019-11-27T10:54:51.245Z] [runtime-status] Running connectors-bing-redirect in mode HTTPS {}
+[debug] [2019-11-27T10:54:51.249Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\27052"}
+[debug] [2019-11-27T10:54:51.250Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\27052"}
+[debug] [2019-11-27T10:54:51.254Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:54:51.258Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "connectors-bing-redirect" in ~1s
+[debug] [2019-11-27T10:54:51.261Z] [worker-connectors-bing-redirect-38c274db-c491-452b-a6d6-db11583b5963]: IDLE
+[debug] [2019-11-27T10:54:51.262Z] Accepted request GET /pma-auth-dev/us-central1/connectors-bing-redirect/?organizationId=YIzOfNuerhTn2CRQkqLS --> connectors-bing-redirect
+[debug] [2019-11-27T10:54:51.262Z] [worker-connectors-bing-redirect-38c274db-c491-452b-a6d6-db11583b5963]: BUSY
+[debug] [2019-11-27T10:54:51.271Z] [runtime-status] Trigger "connectors-bing-redirect" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "connectors-bing-redirect"
+[debug] [2019-11-27T10:54:51.272Z] [runtime-status]  {"httpsTrigger":{},"name":"connectors-bing-redirect","entryPoint":"connectors.bing.redirect"}
+[debug] [2019-11-27T10:54:51.272Z] [runtime-status] Running connectors-bing-redirect in mode HTTPS {}
+[debug] [2019-11-27T10:54:51.272Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\27052"}
+[debug] [2019-11-27T10:54:51.273Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\27052"}
+[debug] [2019-11-27T10:54:51.275Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:54:51.343Z] [runtime-status] Ephemeral server survived. {}
+[info] >  Setting verification state: Fd7/Zcwb9l2vLb5ubotLFPr6Tz2EQH0ATHv8LbLmLreJG1KUT1ueP12Q/WiQ2iVrnFj0BvPOowMDHrK1ByleQw==:1b6d5b28
+[info] >  redirectUri https://login.live.com/oauth20_authorize.srf?response_type=code&client_id=c081c11e-c2c9-450e-bad4-fea150a64623&redirect_uri=http%3A%2F%2F127.0.0.1%3A5000%2Fpma-auth-dev%2Fus-central1%2Fconnectors-bing-token&scope=bingads.manage&state=Fd7%2FZcwb9l2vLb5ubotLFPr6Tz2EQH0ATHv8LbLmLreJG1KUT1ueP12Q%2FWiQ2iVrnFj0BvPOowMDHrK1ByleQw%3D%3D%3A1b6d5b28
+[info] i  functions: Finished "connectors-bing-redirect" in ~1s
+[debug] [2019-11-27T10:54:52.822Z] [worker-connectors-bing-redirect-38c274db-c491-452b-a6d6-db11583b5963]: IDLE
+[debug] [2019-11-27T10:54:58.592Z] Accepted request OPTIONS /pma-auth-dev/us-central1/connectors-mailchimp-redirect/?organizationId=YIzOfNuerhTn2CRQkqLS --> connectors-mailchimp-redirect
+[debug] [2019-11-27T10:54:58.595Z] [worker-connectors-mailchimp-redirect-cbd7fe4e-e883-4924-be5f-6730e5aa455e]: BUSY
+[debug] [2019-11-27T10:54:58.952Z] [runtime-status] Functions runtime initialized. {"cwd":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions","node_version":"12.13.0"}
+[debug] [2019-11-27T10:54:58.954Z] [runtime-status] Disabled runtime features: {"functions_config_helper":true,"network_filtering":true,"timeout":true,"memory_limiting":true,"admin_stubs":true} {}
+[debug] [2019-11-27T10:54:58.958Z] [runtime-status] Resolved module firebase-admin {"declared":true,"installed":true,"version":"8.7.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-admin\\lib\\index.js"}
+[debug] [2019-11-27T10:54:58.959Z] [runtime-status] Resolved module firebase-functions {"declared":true,"installed":true,"version":"3.3.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-functions\\lib\\index.js"}
+[debug] [2019-11-27T10:54:58.960Z] [runtime-status] Resolved module firebase-functions {"declared":true,"installed":true,"version":"3.3.0","resolution":"C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\node_modules\\firebase-functions\\lib\\index.js"}
+[debug] [2019-11-27T10:54:59.882Z] [runtime-status] Trigger "connectors-mailchimp-redirect" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "connectors-mailchimp-redirect"
+[debug] [2019-11-27T10:54:59.883Z] [runtime-status]  {"httpsTrigger":{},"name":"connectors-mailchimp-redirect","entryPoint":"connectors.mailchimp.redirect"}
+[debug] [2019-11-27T10:54:59.883Z] [runtime-status] Running connectors-mailchimp-redirect in mode HTTPS {}
+[debug] [2019-11-27T10:54:59.886Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\26248"}
+[debug] [2019-11-27T10:54:59.887Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\26248"}
+[debug] [2019-11-27T10:54:59.893Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:54:59.897Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "connectors-mailchimp-redirect" in ~1s
+[debug] [2019-11-27T10:54:59.900Z] [worker-connectors-mailchimp-redirect-cbd7fe4e-e883-4924-be5f-6730e5aa455e]: IDLE
+[debug] [2019-11-27T10:54:59.902Z] Accepted request GET /pma-auth-dev/us-central1/connectors-mailchimp-redirect/?organizationId=YIzOfNuerhTn2CRQkqLS --> connectors-mailchimp-redirect
+[debug] [2019-11-27T10:54:59.902Z] [worker-connectors-mailchimp-redirect-cbd7fe4e-e883-4924-be5f-6730e5aa455e]: BUSY
+[debug] [2019-11-27T10:54:59.911Z] [runtime-status] Trigger "connectors-mailchimp-redirect" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "connectors-mailchimp-redirect"
+[debug] [2019-11-27T10:54:59.912Z] [runtime-status]  {"httpsTrigger":{},"name":"connectors-mailchimp-redirect","entryPoint":"connectors.mailchimp.redirect"}
+[debug] [2019-11-27T10:54:59.913Z] [runtime-status] Running connectors-mailchimp-redirect in mode HTTPS {}
+[debug] [2019-11-27T10:54:59.913Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\26248"}
+[debug] [2019-11-27T10:54:59.914Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\26248"}
+[debug] [2019-11-27T10:54:59.915Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:54:59.969Z] [runtime-status] Ephemeral server survived. {}
+[info] >  Setting verification state: Fd7/Zcwb9l2vLb5ubotLFPr6Tz2EQH0ATHv8LbLmLreJG1KUT1ueP12Q/WiQ2iVrnFj0BvPOowMDHrK1ByleQw==:6ab4bdef
+[info] >  redirectUri https://login.mailchimp.com/oauth2/authorize?response_type=code&client_id=172196012118&redirect_uri=http%3A%2F%2F127.0.0.1%3A5000%2Fpma-auth-dev%2Fus-central1%2Fconnectors-mailchimp-token&scope=&state=Fd7%2FZcwb9l2vLb5ubotLFPr6Tz2EQH0ATHv8LbLmLreJG1KUT1ueP12Q%2FWiQ2iVrnFj0BvPOowMDHrK1ByleQw%3D%3D%3A6ab4bdef
+[info] i  functions: Finished "connectors-mailchimp-redirect" in ~1s
+[debug] [2019-11-27T10:55:01.260Z] [worker-connectors-mailchimp-redirect-cbd7fe4e-e883-4924-be5f-6730e5aa455e]: IDLE
+[debug] [2019-11-27T10:56:46.426Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:56:46.427Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T10:56:46.429Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:56:46.434Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:56:46.434Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:56:46.434Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:56:46.438Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:56:46.442Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:56:46.443Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:56:46.445Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T10:56:46.616Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:56:46.616Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T10:56:46.617Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:56:46.619Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:56:46.619Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:56:46.619Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:56:46.620Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:56:46.623Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:56:46.625Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:56:46.628Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T10:56:56.952Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:56:56.952Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T10:56:56.953Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:56:56.954Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:56:56.954Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:56:56.955Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:56:56.956Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:56:56.958Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:56:56.962Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:56:56.968Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T10:56:57.127Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:56:57.127Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T10:56:57.128Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:56:57.135Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:56:57.135Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:56:57.135Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:56:57.139Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:56:57.142Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:56:57.144Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:56:57.146Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T10:58:29.047Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:58:29.047Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T10:58:29.048Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:58:29.050Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:58:29.050Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:58:29.050Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:58:29.056Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:58:29.058Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:58:29.059Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:58:29.062Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T10:58:29.268Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:58:29.268Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T10:58:29.269Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:58:29.272Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:58:29.273Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:58:29.273Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:58:29.276Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:58:29.279Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:58:29.281Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:58:29.283Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T10:58:33.106Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:58:33.106Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T10:58:33.106Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:58:33.107Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:58:33.107Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:58:33.107Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:58:33.110Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:58:33.114Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:58:33.115Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:58:33.117Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T10:58:33.265Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:58:33.267Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T10:58:33.268Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:58:33.275Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:58:33.275Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:58:33.275Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:58:33.283Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:58:33.285Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:58:33.286Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:58:33.287Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T10:58:58.558Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:58:58.558Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T10:58:58.558Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:58:58.559Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:58:58.559Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:58:58.559Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:58:58.562Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:58:58.565Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:58:58.566Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:58:58.568Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T10:58:58.835Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T10:58:58.835Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T10:58:58.836Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T10:58:58.843Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T10:58:58.843Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T10:58:58.843Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:58:58.846Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T10:58:58.850Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T10:58:58.852Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T10:58:58.854Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:00:53.427Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:00:53.427Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:00:53.428Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:00:53.429Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:00:53.429Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:00:53.429Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:00:53.431Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:00:53.433Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:00:53.434Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:00:53.435Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:00:53.594Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:00:53.594Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:00:53.595Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:00:53.596Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:00:53.596Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:00:53.596Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:00:53.598Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:00:53.601Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:00:53.602Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:00:53.603Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:04:12.510Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:04:12.510Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:04:12.511Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:04:12.513Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:04:12.513Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:04:12.514Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:04:12.515Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:04:12.517Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:04:12.518Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:04:12.520Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:04:12.626Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:04:12.626Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:04:12.626Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:04:12.628Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:04:12.628Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:04:12.628Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:04:12.630Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:04:12.631Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:04:12.632Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:04:12.633Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:05:44.485Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:05:44.485Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:05:44.486Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:05:44.489Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:05:44.489Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:05:44.489Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:05:44.492Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:05:44.495Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:05:44.496Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:05:44.498Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:05:44.681Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:05:44.681Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:05:44.682Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:05:44.685Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:05:44.685Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:05:44.685Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:05:44.689Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:05:44.691Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:05:44.692Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:05:44.692Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:06:23.282Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:06:23.282Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:06:23.283Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:06:23.285Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:06:23.285Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:06:23.286Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:06:23.292Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:06:23.296Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:06:23.297Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:06:23.299Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:06:23.390Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:06:23.390Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:06:23.391Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:06:23.392Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:06:23.392Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:06:23.394Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:06:23.397Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:06:23.399Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:06:23.400Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:06:23.401Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:09:04.994Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:09:04.994Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:09:04.995Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:09:04.996Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:09:04.996Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:09:04.996Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:09:04.997Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:09:04.999Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:09:05.000Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:09:05.001Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:09:05.120Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:09:05.120Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:09:05.121Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:09:05.123Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:09:05.123Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:09:05.123Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:09:05.125Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:09:05.128Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:09:05.130Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:09:05.131Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:11:16.237Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:11:16.237Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:11:16.238Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:11:16.242Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:11:16.243Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:11:16.243Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:11:16.245Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:11:16.249Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:11:16.250Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:11:16.254Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:11:16.661Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:11:16.661Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:11:16.662Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:11:16.717Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:11:16.717Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:11:16.717Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:11:16.740Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:11:16.744Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:11:16.745Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:11:16.751Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:12:10.217Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:12:10.217Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:12:10.218Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:12:10.220Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:12:10.220Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:12:10.220Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:12:10.221Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:12:10.223Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:12:10.225Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:12:10.226Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:12:10.424Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:12:10.424Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:12:10.424Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:12:10.426Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:12:10.426Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:12:10.426Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:12:10.428Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:12:10.431Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:12:10.433Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:12:10.437Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:12:23.932Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:12:23.932Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:12:23.933Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:12:23.934Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:12:23.934Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:12:23.934Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:12:23.935Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:12:23.937Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:12:23.937Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:12:23.938Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:12:24.049Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:12:24.049Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:12:24.050Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:12:24.051Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:12:24.051Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:12:24.051Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:12:24.055Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:12:24.056Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:12:24.057Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:12:24.059Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:12:40.124Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:12:40.124Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:12:40.125Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:12:40.127Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:12:40.128Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:12:40.128Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:12:40.132Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:12:40.134Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:12:40.134Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:12:40.135Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:12:40.244Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:12:40.244Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:12:40.245Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:12:40.248Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:12:40.248Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:12:40.248Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:12:40.250Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:12:40.252Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:12:40.253Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:12:40.253Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:13:45.194Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:13:45.194Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:13:45.194Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:13:45.196Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:13:45.196Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:13:45.197Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:13:45.199Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:13:45.201Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:13:45.202Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:13:45.203Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:13:45.325Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:13:45.325Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:13:45.325Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:13:45.326Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:13:45.326Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:13:45.326Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:13:45.327Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:13:45.329Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:13:45.332Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:13:45.333Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:14:31.800Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:14:31.800Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:14:31.801Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:14:31.803Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:14:31.803Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:14:31.803Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:14:31.805Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:14:31.807Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:14:31.809Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:14:31.810Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:14:31.925Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:14:31.925Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:14:31.926Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:14:31.928Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:14:31.928Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:14:31.928Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:14:31.929Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:14:31.931Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:14:31.934Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:14:31.938Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:16:28.074Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:16:28.074Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:16:28.075Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:16:28.079Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:16:28.079Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:16:28.080Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:16:28.082Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:16:28.083Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:16:28.084Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:16:28.085Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:16:28.284Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:16:28.284Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:16:28.284Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:16:28.287Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:16:28.287Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:16:28.287Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:16:28.289Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:16:28.290Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:16:28.292Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:16:28.297Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:16:59.768Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:16:59.769Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:16:59.769Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:16:59.771Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:16:59.771Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:16:59.771Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:16:59.776Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:16:59.781Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:16:59.781Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:16:59.783Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:16:59.902Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:16:59.902Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:16:59.902Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:16:59.906Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:16:59.906Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:16:59.907Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:16:59.910Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:16:59.914Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:16:59.917Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:16:59.919Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:17:24.015Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:17:24.015Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:17:24.015Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:17:24.017Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:17:24.017Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:17:24.017Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:17:24.022Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:17:24.025Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:17:24.028Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:17:24.030Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:17:24.163Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:17:24.163Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:17:24.164Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:17:24.166Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:17:24.166Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:17:24.168Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:17:24.171Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:17:24.173Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:17:24.174Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:17:24.175Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:18:09.758Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:18:09.758Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:18:09.759Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:18:09.762Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:18:09.762Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:18:09.762Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:18:09.763Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:18:09.765Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:18:09.765Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:18:09.766Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:18:09.894Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:18:09.895Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:18:09.896Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:18:09.903Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:18:09.904Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:18:09.904Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:18:09.906Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:18:09.909Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:18:09.910Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:18:09.913Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:18:41.623Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:18:41.623Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:18:41.624Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:18:41.626Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:18:41.626Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:18:41.626Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:18:41.627Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:18:41.632Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:18:41.634Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:18:41.637Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:18:41.785Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:18:41.785Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:18:41.786Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:18:41.788Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:18:41.788Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:18:41.789Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:18:41.793Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:18:41.795Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:18:41.796Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:18:41.798Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:18:59.793Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:18:59.793Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:18:59.793Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:18:59.794Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:18:59.795Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:18:59.795Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:18:59.796Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:18:59.797Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:18:59.797Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:18:59.798Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:18:59.990Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:18:59.990Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:18:59.991Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:18:59.992Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:18:59.992Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:18:59.993Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:18:59.994Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:18:59.997Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:18:59.999Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:19:00.000Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:20:23.243Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:20:23.243Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:20:23.244Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:20:23.245Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:20:23.245Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:20:23.245Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:20:23.249Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:20:23.250Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:20:23.253Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:20:23.254Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:20:23.392Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:20:23.392Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:20:23.392Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:20:23.394Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:20:23.394Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:20:23.394Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:20:23.395Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:20:23.396Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:20:23.397Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:20:23.397Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:22:48.867Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:22:48.867Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:22:48.868Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:22:48.875Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:22:48.875Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:22:48.876Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:22:48.880Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:22:48.886Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:22:48.888Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:22:48.890Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:22:49.082Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:22:49.083Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:22:49.084Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:22:49.090Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:22:49.090Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:22:49.090Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:22:49.093Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:22:49.095Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:22:49.096Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:22:49.097Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:23:23.016Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:23:23.016Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:23:23.017Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:23:23.019Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:23:23.019Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:23:23.019Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:23:23.020Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:23:23.022Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:23:23.023Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:23:23.023Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:23:23.220Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:23:23.221Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:23:23.222Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:23:23.223Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:23:23.223Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:23:23.223Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:23:23.225Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:23:23.227Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:23:23.228Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:23:23.231Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:23:50.942Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:23:50.943Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:23:50.943Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:23:50.945Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:23:50.945Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:23:50.945Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:23:50.946Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:23:50.948Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:23:50.948Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:23:50.949Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:23:51.083Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:23:51.083Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:23:51.084Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:23:51.086Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:23:51.086Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:23:51.086Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:23:51.088Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:23:51.089Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:23:51.089Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:23:51.090Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:24:27.745Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:24:27.746Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:24:27.746Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:24:27.751Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:24:27.752Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:24:27.752Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:24:27.755Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:24:27.757Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:24:27.758Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:24:27.759Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:24:27.903Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:24:27.903Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:24:27.904Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:24:27.906Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:24:27.906Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:24:27.908Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:24:27.911Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:24:27.914Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:24:27.916Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:24:27.919Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:24:55.590Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:24:55.590Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:24:55.590Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:24:55.592Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:24:55.592Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:24:55.592Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:24:55.593Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:24:55.594Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:24:55.594Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:24:55.595Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:24:55.713Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:24:55.713Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:24:55.714Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:24:55.717Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:24:55.717Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:24:55.717Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:24:55.722Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:24:55.725Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:24:55.730Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:24:55.730Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:25:07.933Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:25:07.933Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:25:07.934Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:25:07.935Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:25:07.935Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:25:07.935Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:25:07.936Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:25:07.937Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:25:07.938Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:25:07.939Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:25:08.094Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:25:08.094Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:25:08.095Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:25:08.096Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:25:08.096Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:25:08.096Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:25:08.097Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:25:08.098Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:25:08.100Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:25:08.102Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:25:51.037Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:25:51.038Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:25:51.039Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:25:51.043Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:25:51.043Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:25:51.044Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:25:51.053Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:25:51.056Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:25:51.057Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:25:51.059Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:25:51.377Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:25:51.377Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:25:51.378Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:25:51.383Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:25:51.383Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:25:51.383Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:25:51.390Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:25:51.392Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:25:51.393Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:25:51.395Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:26:45.055Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:26:45.055Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:26:45.056Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:26:45.066Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:26:45.066Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:26:45.066Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:26:45.088Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:26:45.091Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:26:45.092Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:26:45.095Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:26:45.312Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:26:45.313Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:26:45.314Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:26:45.316Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:26:45.317Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:26:45.317Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:26:45.321Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:26:45.326Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:26:45.328Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:26:45.331Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:28:21.768Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:28:21.768Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:28:21.769Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:28:21.785Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:28:21.786Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:28:21.786Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:28:21.791Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:28:21.793Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:28:21.794Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:28:21.795Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:28:21.962Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:28:21.962Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:28:21.963Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:28:21.963Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:28:21.963Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:28:21.964Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:28:21.965Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:28:21.966Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:28:21.966Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:28:21.967Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:28:38.425Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:28:38.425Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:28:38.426Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:28:38.426Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:28:38.427Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:28:38.427Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:28:38.428Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:28:38.430Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:28:38.430Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:28:38.433Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:28:38.561Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:28:38.561Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:28:38.561Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:28:38.563Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:28:38.563Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:28:38.563Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:28:38.564Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:28:38.566Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:28:38.567Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:28:38.568Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:31:27.255Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:31:27.255Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:31:27.256Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:31:27.259Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:31:27.259Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:31:27.259Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:31:27.262Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:31:27.266Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:31:27.267Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:31:27.269Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:31:27.386Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:31:27.386Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:31:27.390Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:31:27.393Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:31:27.393Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:31:27.393Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:31:27.396Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:31:27.402Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:31:27.403Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:31:27.405Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:31:47.384Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:31:47.385Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:31:47.385Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:31:47.388Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:31:47.388Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:31:47.389Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:31:47.391Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:31:47.393Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:31:47.394Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:31:47.394Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:31:47.550Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:31:47.550Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:31:47.550Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:31:47.551Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:31:47.551Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:31:47.551Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:31:47.553Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:31:47.555Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:31:47.556Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:31:47.557Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:32:28.034Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:32:28.034Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:32:28.034Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:32:28.036Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:32:28.036Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:32:28.036Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:32:28.038Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:32:28.039Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:32:28.041Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:32:28.041Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:32:28.192Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:32:28.193Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:32:28.194Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:32:28.198Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:32:28.198Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:32:28.198Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:32:28.201Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:32:28.203Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:32:28.205Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:32:28.206Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:33:27.221Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:33:27.221Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:33:27.222Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:33:27.224Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:33:27.224Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:33:27.227Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:33:27.231Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:33:27.235Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:33:27.236Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:33:27.239Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:33:27.380Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:33:27.380Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:33:27.380Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:33:27.385Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:33:27.385Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:33:27.385Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:33:27.389Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:33:27.392Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:33:27.394Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:33:27.397Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:33:56.358Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:33:56.359Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:33:56.360Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:33:56.364Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:33:56.364Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:33:56.364Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:33:56.367Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:33:56.371Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:33:56.374Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:33:56.376Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:33:56.522Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:33:56.523Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:33:56.524Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:33:56.528Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:33:56.528Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:33:56.528Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:33:56.532Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:33:56.537Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:33:56.538Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:33:56.540Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:34:37.629Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:34:37.629Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:34:37.629Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:34:37.631Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:34:37.631Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:34:37.631Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:34:37.632Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:34:37.634Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:34:37.636Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:34:37.638Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:34:37.794Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:34:37.794Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:34:37.795Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:34:37.797Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:34:37.797Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:34:37.798Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:34:37.801Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:34:37.802Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:34:37.804Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:34:37.806Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:35:10.965Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:35:10.965Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:35:10.966Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:35:10.967Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:35:10.968Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:35:10.969Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:35:10.973Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:35:10.976Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:35:10.977Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:35:10.982Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:35:11.137Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:35:11.138Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:35:11.138Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:35:11.144Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:35:11.144Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:35:11.144Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:35:11.147Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:35:11.151Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:35:11.152Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:35:11.156Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:37:00.907Z] Accepted request OPTIONS /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:37:00.907Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:37:00.908Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:37:00.909Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:37:00.909Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:37:00.910Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:37:00.911Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:37:00.913Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:37:00.914Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:37:00.916Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE
+[debug] [2019-11-27T11:37:01.065Z] Accepted request GET /pma-auth-dev/us-central1/http-providers --> http-providers
+[debug] [2019-11-27T11:37:01.065Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: BUSY
+[debug] [2019-11-27T11:37:01.066Z] [runtime-status] Trigger "http-providers" has been found, beginning invocation! {}
+[info] i  functions: Beginning execution of "http-providers"
+[debug] [2019-11-27T11:37:01.069Z] [runtime-status]  {"httpsTrigger":{},"name":"http-providers","entryPoint":"http.providers"}
+[debug] [2019-11-27T11:37:01.069Z] [runtime-status] Running http-providers in mode HTTPS {}
+[debug] [2019-11-27T11:37:01.070Z] {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:37:01.073Z] [functions] Runtime ready! Sending request! {"socketPath":"\\\\?\\pipe\\C:\\Users\\Eliya\\Desktop\\Apps\\pma-website\\functions\\25168"}
+[debug] [2019-11-27T11:37:01.078Z] [runtime-status] Ephemeral server used! {}
+[debug] [2019-11-27T11:37:01.079Z] [runtime-status] Ephemeral server survived. {}
+[info] i  functions: Finished "http-providers" in ~1s
+[debug] [2019-11-27T11:37:01.081Z] [worker-http-providers-b6761793-1889-464b-90fa-d623623d355b]: IDLE

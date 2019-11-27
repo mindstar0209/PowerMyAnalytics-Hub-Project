@@ -8,7 +8,6 @@ import {toShortISO} from '../../utils/date/date';
 export class MailChimpConnector extends DataConnector<MailChimpAccount> {
   type = 'mailchimp';
   title = 'Mailchimp';
-  color = {base: '#ffd14f', contrast: 'black'};
 
   dateColumn = 'day';
 
@@ -94,8 +93,6 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
 
   async reportData(account: MailChimpAccount, dateRange: DateRange,
                    config: { type: 'lists' | 'campaigns' | 'unsubscribes' | 'automations' | 'automation_emails', fields?: string[], campaign_id?: string, automation_id?: string }) {
-    console.info('reportData', account, dateRange, config);
-
     if ('fields' in config) {
       return [];
     }

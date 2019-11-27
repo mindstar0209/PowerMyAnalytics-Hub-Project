@@ -48,7 +48,7 @@ export class AsyncDataResponse {
 export abstract class DataConnector<T extends ProviderAccount = ProviderAccount> {
   // Connector Metadata
   abstract readonly title: string; // Title of the connector (e.g. Facebook Ads)
-  abstract color: { base: string, contrast: string };
+  color: { base: string, contrast: string } = this.provider.color;
 
   readonly configMainKey: string|undefined; // What is the main field in the config
   readonly dateColumn: string = 'date';
@@ -118,7 +118,7 @@ export abstract class DataConnector<T extends ProviderAccount = ProviderAccount>
   info(connections: OrganizationConnection[]) {
     const paragraphs = [
       `Data Studio connectors can currently only handle queries that take less than 6 minutes to run, so we cache your latest data daily! If you specify a date range not covered by the data we cache, we trigger a live data request that relies on the 3rd-party APIs availability.`,
-      `Logged into ${this.title} with ${connections.length} user accounts: ${connections.map(c => c.data.name + ` (${c.data.email})`).join(', ')}.`,
+      `Logged into ${this.title} with ${connections.length} user accounts: ${connections.map(c => c.data.displayName + ` (${c.data.email})`).join(', ')}.`,
       `To add more/manage ${this.title} user accounts, visit ${this.provider.redirectUri}.`
     ];
 

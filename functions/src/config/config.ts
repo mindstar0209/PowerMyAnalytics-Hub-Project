@@ -66,14 +66,6 @@ export const functionsConfig = {
       'authorize_path': 'oauth/',
       'auth_scope': ['read_public', 'read_relationships']
     },
-    'google': {
-      'client_id': '606653648723-k566fvtsbo079dgdtctekhuih0eiccnn.apps.googleusercontent.com',
-      'client_secret': 'BYleRlyFiiEMC2NDzFfLZma5',
-      'token_host': 'https://',
-      'token_path': 'www.googleapis.com/oauth2/v4/token',
-      'authorize_path': 'accounts.google.com/o/oauth2/v2/auth',
-      'auth_scope': 'profile openid email https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit'
-    },
     'ebay': {
       'client_id': 'PMAIndus-Analytic-PRD-f246ab013-d26ccdf5',
       'client_secret': 'PRD-246ab01390f0-b29a-46da-9589-28a6',

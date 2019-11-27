@@ -4,15 +4,19 @@ import {MailChimpConnector} from './mailchimp/mailchimp.connector';
 import {MailChimpOAuthProvider} from './mailchimp/mailchimp.oauth';
 import {ConnectorOAuthProvider} from './base/base.oauth';
 import {DataConnector} from './base/base.connector';
+import {GoogleOAuthProvider} from './google/google.oauth';
+import {GoogleMyBusinessConnector} from './google/google-myBusiness.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new MicrosoftOAuthProvider(),
   new MailChimpOAuthProvider(),
+  new GoogleOAuthProvider()
 ];
 
 export const ConnectorsList: DataConnector[] = [
   new BingConnector(),
-  new MailChimpConnector()
+  new MailChimpConnector(),
+  new GoogleMyBusinessConnector()
 ];
 
 export const connectorsFunctions: any = {};

@@ -13,7 +13,6 @@ import * as url from 'url';
 
 export class BingConnector extends DataConnector<BingAccount> {
   title = 'Microsoft Ads';
-  color = {base: '#008373', contrast: 'white'};
 
   configMainKey = 'account';
   dateColumn = 'TimePeriod';
@@ -57,7 +56,7 @@ export class BingConnector extends DataConnector<BingAccount> {
     const accounts = await this.getAccounts(account.token.access_token);
     const activeAccounts = accounts.filter(a => a.AccountLifeCycleStatus === 'Active');
 
-    await AccountsService.update(account.id, {activeAccounts: activeAccounts});
+    await AccountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});
 
     return [{
       type: 'SELECT_SINGLE',
@@ -98,8 +97,6 @@ export class BingConnector extends DataConnector<BingAccount> {
   }
 
   async reportData(account: BingAccount, dateRange: DateRange, config: { type: string, account: number, fields?: string[] }): Promise<any[] | AsyncDataResponse> {
-    console.info('reportData', account, dateRange, config);
-
     const {start, end} = dateRange;
 
     if (!(config.type in bingReportTypeName)) {

@@ -1,16 +1,16 @@
-import {Injectable} from '@angular/core';
-import {ProvidersService} from '@core/services/providers/providers.service';
-import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
-import {AddProviderAccount, FetchProviders} from '@store/providers/providers.actions';
-import {keyBy} from 'lodash';
-import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
-import {Provider} from '../../../../../shared/types/provider';
-import {OAUTH_TYPES} from '../../../../../shared/interfaces/oauth';
+import { Injectable } from '@angular/core';
+import { ConnectorsProvidersService } from '@core/services/conntectors-providers/connectors-providers.service';
+import { Action, NgxsOnInit, State, StateContext } from '@ngxs/store';
+import { AddProviderAccount, FetchProviders } from '@store/providers/providers.actions';
+import { keyBy } from 'lodash';
+import { Dictionary } from '../../../../../shared/interfaces/dictionary.interface';
+import { OAUTH_TYPES } from '../../../../../shared/interfaces/oauth';
+import { ConnectorProviderModel } from '../../../../../shared/types/connector-provider';
 
 export interface ProvidersStateModel {
   isInitialized: boolean;
-  collection: Provider[];
-  entities: Dictionary<Provider>;
+  collection: ConnectorProviderModel[];
+  entities: Dictionary<ConnectorProviderModel>;
 }
 
 const initialState: ProvidersStateModel = {
@@ -21,12 +21,12 @@ const initialState: ProvidersStateModel = {
 
 @Injectable()
 @State<ProvidersStateModel>({
-  name: 'providers',
+  name: 'connectorsProviders',
   defaults: initialState
 })
 export class ConnectorsProvidersState implements NgxsOnInit {
 
-  constructor(private service: ProvidersService) {
+  constructor(private service: ConnectorsProvidersService) {
     //
   }
 
@@ -47,7 +47,7 @@ export class ConnectorsProvidersState implements NgxsOnInit {
 
     return patchState({
       isInitialized: true,
-      entities: keyBy<Provider>(collection, 'type'),
+      entities: keyBy<ConnectorProviderModel>(collection, 'type'),
       collection,
     });
   }
@@ -63,7 +63,7 @@ export class ConnectorsProvidersState implements NgxsOnInit {
     switch (provider.oAuthType) {
       case OAUTH_TYPES.USER_GRANT:
         const redirectUri = await this.service.getRedirectUri(provider.type, organizationId);
-        window.open(redirectUri, "oauth", "menubar=1,resizable=1,width=500,height=500");
+        window.open(redirectUri, 'oauth', 'menubar=1,resizable=1,width=500,height=500');
         break;
 
       case OAUTH_TYPES.CLIENT_CREDENTIALS:

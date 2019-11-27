@@ -8,7 +8,7 @@ import {ProvidersStateModel} from '@store/providers/providers.state';
 import {Observable} from 'rxjs';
 import {filter, takeUntil, tap} from 'rxjs/operators';
 import {OrganizationModel} from '../../../../../shared/types/organization';
-import {ProviderType} from '../../../../../shared/types/provider';
+import {ProviderType} from '../../../../../shared/types/connector-provider';
 import {ProviderDialogComponent} from './components/provider-dialog/provider-dialog.component';
 
 @Component({
@@ -18,7 +18,7 @@ import {ProviderDialogComponent} from './components/provider-dialog/provider-dia
 })
 export class ConnectorsComponent extends BaseComponent implements OnInit {
 
-  @Select(state => state.providers) providersState$: Observable<ProvidersStateModel[]>;
+  @Select(state => state.connectorsProviders) providersState$: Observable<ProvidersStateModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
   accountsCounter = {};

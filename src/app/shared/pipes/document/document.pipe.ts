@@ -4,7 +4,7 @@ import * as firebase from 'firebase/app';
 @Pipe({
   name: 'document'
 })
-export class DocumentPipe<T=any, R=any> implements PipeTransform {
+export class DocumentPipe<T = any, R = any> implements PipeTransform {
   static deepTransform(doc: any, cache: Set<unknown>): any {
       if (!doc) {
         return doc;

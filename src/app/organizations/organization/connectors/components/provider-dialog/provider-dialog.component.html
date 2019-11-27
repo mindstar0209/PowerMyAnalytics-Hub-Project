@@ -6,7 +6,7 @@
 <ng-container *ngIf="provider$ | async as provider">
   <ng-container *transloco="let t; read: 'organizations.organization.providers.dialogs.provider'">
     <app-picture id="logo" [srcset]="'assets/images/providers/' + provider.type + '/' + provider.type"
-                 [sources]="['png']"></app-picture>
+                 [formats]="['png']"></app-picture>
 
     <div id="title">
       <strong>{{ provider.title }}</strong>

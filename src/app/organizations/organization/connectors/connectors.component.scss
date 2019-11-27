@@ -1,6 +1,11 @@
 /**
  * TODO remove when connectors are redesigned
  */
+
+.provider {
+  //color: attr(data-color);
+}
+
 button + button {
   margin-inline-start: 8px;
 }

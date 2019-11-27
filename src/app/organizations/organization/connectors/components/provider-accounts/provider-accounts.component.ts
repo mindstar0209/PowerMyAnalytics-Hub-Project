@@ -1,6 +1,6 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { MatTableDataSource } from '@angular/material/table';
-import { Provider } from '../../../../../../../shared/types/provider';
+import { ConnectorProvider } from '../../../../../../../shared/types/connector-provider';
 
 @Component({
   selector: 'app-provider-accounts',
@@ -9,7 +9,7 @@ import { Provider } from '../../../../../../../shared/types/provider';
 })
 export class ProviderAccountsComponent implements OnInit {
 
-  @Input() provider: Provider;
+  @Input() provider: ConnectorProvider;
 
   displayedColumns: string[] = ['accounts', 'connectedAt', 'expiresAt', 'actions'];
   dataSource: MatTableDataSource<any>; // TODO Amit - Create an Account interface

@@ -27,7 +27,7 @@ export class ProvidersService extends BaseService {
    */
   async getRedirectUri(type: string, organizationId: string): Promise<string> {
     const requestUrl = environment.apiEndpoint + `/connectors-${type}-redirect/?organizationId=${organizationId}`;
-    const {uri} = await (this.http.get(requestUrl).pipe(first()).toPromise() as Promise<{ uri: string }>);
+    const {uri} = await (this.http.get(requestUrl, {withCredentials: true}).pipe(first()).toPromise() as Promise<{ uri: string }>);
     return uri;
   }
 }

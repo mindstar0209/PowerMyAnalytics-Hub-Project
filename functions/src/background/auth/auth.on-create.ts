@@ -13,6 +13,7 @@ export class OnCreateAuth {
    * Initialize event
    */
   async init() {
+    // TODO make sure this event is unique
     return this.registerUserWithOrganization(
       await OrganizationsService.createForUser(this.user)
     );

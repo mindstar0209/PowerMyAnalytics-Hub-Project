@@ -1,8 +1,9 @@
-import {PublicUserData, UserRole} from '../user/user.interface';
-import {admin} from '../../../functions/firebase';
+import { admin } from '../../../functions/firebase';
+import { PublicUserData, UserRole } from '../user';
 
 export type OrganizationBillingStatus = 'live' | 'trial' | 'cancelled' | 'trial_expired';
 export type OrganizationBillingPlanType = 'monthly' | 'yearly' | 'agency';
+export type PublicOrganizationConnectionData = PublicUserData;
 
 export interface PublicOrganizationData {
   name: string;
@@ -27,14 +28,11 @@ export interface OrganizationBilling<Time = Date> {
   nextBilling: OrganizationBillingEvent<Time>;
 }
 
+
 export interface OrganizationConnection<Time = Date> {
   ref: admin.firestore.DocumentReference;
   type: string;
-  data: {
-    displayName: string;
-    email: string | null;
-    photoURL: string | null;
-  };
+  data: PublicOrganizationConnectionData;
   usage: { [key: string]: { [key: string]: Time } };
   createdAt: Time;
 }

@@ -8,7 +8,8 @@ import {Component, Input, OnInit} from '@angular/core';
 export class PictureComponent implements OnInit {
 
   @Input() srcset: string; // TODO default image if null
-  @Input() sources: string[] = ['webp', 'png'];
+  @Input() formats: string[] = ['png', 'webp'];
+  @Input() external = false;
   @Input() alt = 'picture';
 
   constructor() {
@@ -20,9 +21,4 @@ export class PictureComponent implements OnInit {
   presentImage(event) {
     event.path[1].classList.remove('loading');
   }
-
-  getFormat(source?: string) {
-    return source ? `.${source}` : Array.isArray(this.sources) ? this.sources[this.sources.length - 1] : '';
-  }
-
 }

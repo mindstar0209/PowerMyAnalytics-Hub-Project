@@ -8,13 +8,13 @@ table[mat-table] {
 #table-columns {
   background-color: mat-color($app-primary, 500);
 
-  button.mat-sort-header-button {
+  .mat-sort-header-arrow {
+    color: white;
+  }
+
+  th.mat-header-cell {
     color: white;
     font-size: 14px;
     font-weight: 500;
-  }
-
-  .mat-sort-header-arrow {
-    color: white;
   }
 }

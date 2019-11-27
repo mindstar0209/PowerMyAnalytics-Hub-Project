@@ -1,16 +1,21 @@
-<!--<div class="container">-->
-<!--  <pre>-->
-<!--    {{ providersState$ | async | json}}-->
-<!--    {{ (organization$ | async).connections | json}}-->
-<!--  </pre>-->
-<!--</div>-->
-
 <div *ngIf="providersState$ | async as providers" class="container">
   <mat-progress-bar *ngIf="!providers.isInitialized" mode="indeterminate"></mat-progress-bar>
 
-  <ng-container *ngFor="let provider of providers.collection">
-    <button mat-flat-button color="primary" [style.backgroundColor]="provider.color.base" [routerLink]="" [queryParams]="{provider: provider.type}">
-      {{ provider.title }} {{accountsCounter[provider.type] }}
-    </button>
-  </ng-container>
+  <section id="providers-grid">
+    <div *ngFor="let provider of providers.collection" [routerLink]="" [queryParams]="{provider: provider.type}" matRipple [matRippleColor]="provider.color.base + '8a'">
+      <div class="provider {{provider.type}}" [style.backgroundColor]="provider.color.base + '1f'">
+        <div class="logo-wrapper">
+          <div class="badge"
+               [style.backgroundColor]="provider.color.base"
+               [style.color]="provider.color.contrast"
+               [hidden]="!accountsCounter[provider.type]">
+            {{ accountsCounter[provider.type] }}
+          </div>
+          <app-picture [srcset]="provider.logoPath"></app-picture>
+        </div>
+
+        <strong class="provider-name" [style.color]="provider.color.base">{{ provider.title }}</strong>
+      </div>
+    </div>
+  </section>
 </div>

@@ -2,11 +2,10 @@ import {OAUTH_TYPES} from '../../interfaces/oauth';
 
 export type ProviderType = string;
 
-export interface Provider {
+export interface ConnectorProvider {
   type: ProviderType;
   title: string;
   color: { base: string, contrast: string };
   oAuthType: OAUTH_TYPES;
   connectors: string[];
 }
-

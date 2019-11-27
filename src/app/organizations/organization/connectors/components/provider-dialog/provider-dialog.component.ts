@@ -1,14 +1,18 @@
-import {Component, Inject, OnInit} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {Select, Store} from '@ngxs/store';
-import {Observable} from 'rxjs';
-import {Provider, ProviderType} from '../../../../../../../shared/types/provider';
-import {AddProviderAccount} from '@store/providers/providers.actions';
-import {OrganizationsState} from '@store/organizations/organizations.state';
-import {OrganizationModel, OrganizationModelConnection} from '../../../../../../../shared/types/organization';
-import {map, takeUntil, tap} from 'rxjs/operators';
-import {MatTableDataSource} from '@angular/material/table';
-import {BaseComponent} from '@shared/components/base/base.component';
+import { Component, Inject, OnInit } from '@angular/core';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatTableDataSource } from '@angular/material/table';
+import { Select, Store } from '@ngxs/store';
+import { BaseComponent } from '@shared/components/base/base.component';
+import { OrganizationsState } from '@store/organizations/organizations.state';
+import { AddProviderAccount } from '@store/providers/providers.actions';
+import { Observable } from 'rxjs';
+import { map, takeUntil, tap } from 'rxjs/operators';
+import { OrganizationModel, OrganizationModelConnection } from '../../../../../../../shared/types/organization';
+import {
+  ConnectorProvider,
+  ConnectorProviderModel,
+  ProviderType
+} from '../../../../../../../shared/types/connector-provider';
 
 interface DialogData {
   type: ProviderType;
@@ -21,11 +25,9 @@ interface DialogData {
 })
 export class ProviderDialogComponent extends BaseComponent implements OnInit {
 
-  @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
-  provider$: Observable<Provider>;
+  provider$: Observable<ConnectorProviderModel>;
   connections$: Observable<OrganizationModelConnection[]>;
-
-  connectionsTable: MatTableDataSource<OrganizationModelConnection>;
+  @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
   constructor(@Inject(MAT_DIALOG_DATA) private data: DialogData,
               private dialogRef: MatDialogRef<ProviderDialogComponent>,
@@ -34,23 +36,16 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.provider$ = this.store.select<Provider>(state => state.providers.entities[this.data.type]);
+    this.provider$ = this.store.select<ConnectorProviderModel>(state => state.connectorsProviders.entities[this.data.type]);
 
     this.connections$ = this.organization$.pipe(
       map(organization => organization.connections.filter(c => c.type === this.data.type))
     );
-
-    // Set up connections table
-    this.connections$.pipe(
-      tap(connections => this.connectionsTable = new MatTableDataSource<OrganizationModelConnection>(connections)),
-      tap(connections => console.log(connections)),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
   }
 
   async addAccount() {
     const organizationId = this.store.snapshot().organizations.selectedId;
-    this.store.dispatch(new AddProviderAccount(this.data.type, organizationId))
+    this.store.dispatch(new AddProviderAccount(this.data.type, organizationId));
   }
 
   close() {

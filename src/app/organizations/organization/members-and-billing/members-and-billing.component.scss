@@ -1,3 +1,9 @@
+#members-and-billing {
+  display: grid;
+  grid-template-columns: 65% 35%;
+  grid-gap: 32px;
+}
+
 app-organization-members {
   min-width: calc(100% / 5 * 3);
 }

@@ -34,7 +34,10 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
     this.organization$.pipe(
       tap(organization => {
         this.accountsCounter = {};
+        console.log(organization.connections);
+
         organization.connections.forEach(connection => {
+          console.log(connection);
           if (!(connection.type in this.accountsCounter)) {
             this.accountsCounter[connection.type] = 0;
           }

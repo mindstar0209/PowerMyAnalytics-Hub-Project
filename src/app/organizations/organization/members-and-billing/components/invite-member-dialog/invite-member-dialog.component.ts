@@ -58,7 +58,6 @@ export class InviteMemberDialogComponent extends BaseComponent {
     this.store.dispatch(new InviteOrganizationMember(email, role)).pipe(
       tap(this.handleInvitationSuccess.bind(this)),
       catchError(this.handleInvitationError.bind(this)),
-      tap(() => console.log(2)),
       tap(() => this.isLoading = false),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();

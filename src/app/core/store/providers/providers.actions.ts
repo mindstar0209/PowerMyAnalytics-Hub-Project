@@ -8,3 +8,10 @@ export class AddProviderAccount {
 
   constructor(public type: string, public organizationId: string) {}
 }
+
+
+export class RemoveProviderAccount {
+  static readonly type = '[Providers] Remove Account from Provider';
+
+  constructor(public accountId: string) {}
+}

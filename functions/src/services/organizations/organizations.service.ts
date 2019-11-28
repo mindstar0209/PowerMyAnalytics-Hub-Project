@@ -54,7 +54,7 @@ export class OrganizationsService {
    */
   static async addConnection(organizationId: string, connection: OrganizationConnection) {
     return OrganizationsService.organizationRef(organizationId).update({
-      connections: admin.firestore.FieldValue.arrayUnion(connection)
+      ['connections.' + connection.ref.id]: connection
     });
   }
 

@@ -1,15 +1,15 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { AngularFirestore, QueryFn } from '@angular/fire/firestore';
-import { AuthService } from '@core/services/auth/auth.service';
-import { BaseService } from '@core/services/base.service';
-import { environment } from '@environments/environment';
-import { OrganizationPipe } from '@shared/pipes/organization/organization.pipe';
+import {HttpClient} from '@angular/common/http';
+import {Injectable} from '@angular/core';
+import {AngularFirestore, QueryFn} from '@angular/fire/firestore';
+import {AuthService} from '@core/services/auth/auth.service';
+import {BaseService} from '@core/services/base.service';
+import {environment} from '@environments/environment';
+import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
 import * as firebase from 'firebase/app';
-import { Observable } from 'rxjs';
-import { filter, first, map, switchMap } from 'rxjs/operators';
-import { OrganizationDocument, OrganizationModel } from '../../../../../shared/types/organization';
-import { UserRole } from '../../../../../shared/types/user';
+import {Observable} from 'rxjs';
+import {filter, first, map, switchMap} from 'rxjs/operators';
+import {OrganizationDocument, OrganizationModel} from '../../../../../shared/types/organization';
+import {UserRole} from '../../../../../shared/types/user';
 
 @Injectable({
   providedIn: 'root'
@@ -31,8 +31,7 @@ export class OrganizationsService extends BaseService {
   get organizations$(): Observable<OrganizationModel[]> {
     return this.auth.user$.pipe(
       filter(user => Boolean(user)),
-      switchMap(this.getByUser.bind(this)),
-      map(this.transformAll.bind(this))
+      switchMap(this.getByUser.bind(this))
     );
   }
 
@@ -67,6 +66,15 @@ export class OrganizationsService extends BaseService {
   }
 
   /**
+   * Update organization connections
+   */
+  async removeConnection(organizationId: string, connectionId: string) {
+    return this.afs.collection('organizations').doc(organizationId).update({
+      [`connections.${connectionId}`]: firebase.firestore.FieldValue.delete()
+    });
+  }
+
+  /**
    * Change member role
    * @param organizationId string
    * @param uid string
@@ -86,7 +94,7 @@ export class OrganizationsService extends BaseService {
     return this.afs
       .collection<OrganizationDocument>('organizations', this.queryByUser(user))
       .valueChanges({idField: OrganizationsService.primaryKey}).pipe(
-        map(organizations => organizations.map(this.organizationPipe.transform.bind(this)))
+        map(this.transformAll.bind(this))
       );
   }
 
@@ -95,7 +103,7 @@ export class OrganizationsService extends BaseService {
    * @param organizations a collection of organizations documents
    */
   private transformAll(organizations: OrganizationDocument[]): OrganizationModel[] {
-    return organizations.map(this.organizationPipe.transform);
+    return organizations.map(this.organizationPipe.transform.bind(this.organizationPipe));
   }
 
   /**

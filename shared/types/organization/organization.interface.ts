@@ -42,5 +42,5 @@ export interface Organization<Time = Date> {
   billing: OrganizationBilling<Time>;
   users: OrganizationUsers;
   usersData?: PublicUserData[];
-  connections: OrganizationConnection<Time>[];
+  connections: Map<string, OrganizationConnection<Time>>;
 }

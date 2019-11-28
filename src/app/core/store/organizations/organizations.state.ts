@@ -1,19 +1,14 @@
-import { Injectable } from '@angular/core';
-import { OrganizationsService } from '@core/services/organizations/organizations.service';
-import { Action, NgxsOnInit, Selector, State, StateContext } from '@ngxs/store';
-import {
-  ChangeOrganizationMemberRole,
-  InviteOrganizationMember,
-  PatchStreamedOrganizations, RemoveOrganizationMember,
-  SelectOrganization,
-  SetOrganizationName,
-  StreamOrganizations
-} from '@store/organizations/organizations.actions';
-import { keyBy } from 'lodash';
-import { of } from 'rxjs';
-import { map, tap } from 'rxjs/operators';
-import { Dictionary } from '../../../../../shared/interfaces/dictionary.interface';
-import { OrganizationModel } from '../../../../../shared/types/organization';
+import {Injectable} from '@angular/core';
+import {OrganizationsService} from '@core/services/organizations/organizations.service';
+import {Action, NgxsOnInit, Selector, State, StateContext} from '@ngxs/store';
+import {ChangeOrganizationMemberRole, InviteOrganizationMember, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations} from '@store/organizations/organizations.actions';
+import {cloneDeep, keyBy} from 'lodash';
+import {of} from 'rxjs';
+import {map, tap} from 'rxjs/operators';
+import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
+import {OrganizationModel} from '../../../../../shared/types/organization';
+import {RemoveProviderAccount} from '@store/providers/providers.actions';
+import {AccountsService} from '@core/services/accounts/accounts.service';
 
 export interface OrganizationsStateModel {
   isInitialized: boolean;
@@ -103,7 +98,7 @@ export class OrganizationsState implements NgxsOnInit {
    * @param role UserRole
    */
   @Action(InviteOrganizationMember)
-  inviteMember({getState}: StateContext<OrganizationsStateModel>, { email, role }: InviteOrganizationMember) {
+  inviteMember({getState}: StateContext<OrganizationsStateModel>, {email, role}: InviteOrganizationMember) {
     return this.service.inviteMember(getState().selectedId, email, role);
   }
 
@@ -136,5 +131,15 @@ export class OrganizationsState implements NgxsOnInit {
   @Action(PatchStreamedOrganizations)
   patch({patchState}: StateContext<OrganizationsStateModel>, {payload}: PatchStreamedOrganizations) {
     return patchState(payload);
+  }
+
+  /**
+   * Remove account from provider
+   */
+  @Action(RemoveProviderAccount)
+  async removeConnection({getState}: StateContext<OrganizationsStateModel>, {accountId}: RemoveProviderAccount) {
+    const organization = OrganizationsState.selected(getState());
+
+    return this.service.removeConnection(organization.id, accountId)
   }
 }

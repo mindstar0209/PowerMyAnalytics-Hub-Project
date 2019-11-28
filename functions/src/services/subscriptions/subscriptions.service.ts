@@ -18,7 +18,7 @@ export abstract class SubscriptionsService {
   }
 
   updateForOrganization(organization: admin.firestore.DocumentSnapshot) {
-    const connections: OrganizationDocumentConnection[] = organization.get('connections');
+    const connections: Map<string, OrganizationDocumentConnection> = organization.get('connections');
 
     // How much do we need to charge for each used connection?
     const addons: { [key: string]: number } = {};

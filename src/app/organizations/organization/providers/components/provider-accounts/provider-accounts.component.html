@@ -28,7 +28,7 @@
         </button>
 
         <!-- Disconnect Button -->
-        <button mat-icon-button color="warn" [matTooltip]="t('actions.disconnect')">
+        <button mat-icon-button color="warn" [matTooltip]="t('actions.disconnect')" (click)="removeAccount(account)">
           <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>
         </button>
 

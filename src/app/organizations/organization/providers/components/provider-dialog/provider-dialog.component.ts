@@ -1,18 +1,16 @@
-import { Component, Inject, OnInit } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
-import { MatTableDataSource } from '@angular/material/table';
-import { Select, Store } from '@ngxs/store';
-import { BaseComponent } from '@shared/components/base/base.component';
-import { OrganizationsState } from '@store/organizations/organizations.state';
-import { AddProviderAccount } from '@store/providers/providers.actions';
-import { Observable } from 'rxjs';
-import { map, takeUntil, tap } from 'rxjs/operators';
-import { OrganizationModel, OrganizationModelConnection } from '../../../../../../../shared/types/organization';
-import {
-  ConnectorProvider,
-  ConnectorProviderModel,
-  ProviderType
-} from '../../../../../../../shared/types/connector-provider';
+import {Component, Inject, OnInit} from '@angular/core';
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {Select, Store} from '@ngxs/store';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {OrganizationsState} from '@store/organizations/organizations.state';
+import {AddProviderAccount, RemoveProviderAccount} from '@store/providers/providers.actions';
+import {Observable} from 'rxjs';
+import {filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {OrganizationModel, OrganizationModelConnection} from '../../../../../../../shared/types/organization';
+import {ConnectorProviderModel, ProviderType} from '../../../../../../../shared/types/connector-provider';
+import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {TranslocoService} from '@ngneat/transloco';
 
 interface DialogData {
   type: ProviderType;
@@ -39,7 +37,8 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
     this.provider$ = this.store.select<ConnectorProviderModel>(state => state.connectorsProviders.entities[this.data.type]);
 
     this.connections$ = this.organization$.pipe(
-      map(organization => organization.connections.filter(c => c.type === this.data.type))
+      map(organization => Array.from(organization.connections.values())),
+      map(connections => connections.filter(c => c.type === this.data.type))
     );
   }
 
@@ -47,6 +46,7 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
     const organizationId = this.store.snapshot().organizations.selectedId;
     this.store.dispatch(new AddProviderAccount(this.data.type, organizationId));
   }
+
 
   close() {
     return this.dialogRef.close();

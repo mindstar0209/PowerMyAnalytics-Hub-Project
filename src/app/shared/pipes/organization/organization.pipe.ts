@@ -8,7 +8,9 @@ import {OrganizationDocument, OrganizationModel} from '../../../../../shared/typ
 })
 export class OrganizationPipe extends DocumentPipe<OrganizationDocument, OrganizationModel> implements PipeTransform {
   transform(doc: WithId<OrganizationDocument>, ...args: any[]): OrganizationModel {
-    doc.connections.forEach(connection => {
+    doc.connections = new Map(Object.entries(doc.connections));
+    doc.connections.forEach((connection: any) => {
+      connection.id = connection.ref.id;
       delete connection.ref;
     });
     return super.transform(doc);

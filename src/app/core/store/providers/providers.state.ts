@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ConnectorsProvidersService } from '@core/services/conntectors-providers/connectors-providers.service';
 import { Action, NgxsOnInit, State, StateContext } from '@ngxs/store';
-import { AddProviderAccount, FetchProviders } from '@store/providers/providers.actions';
+import {AddProviderAccount, FetchProviders, RemoveProviderAccount} from '@store/providers/providers.actions';
 import { keyBy } from 'lodash';
 import { Dictionary } from '../../../../../shared/interfaces/dictionary.interface';
 import { OAUTH_TYPES } from '../../../../../shared/interfaces/oauth';
@@ -53,7 +53,7 @@ export class ConnectorsProvidersState implements NgxsOnInit {
   }
 
   /**
-   * Get a list of available connectors
+   * Add an account to a provider
    */
   @Action(AddProviderAccount)
   async addAccount({getState}: StateContext<ProvidersStateModel>, {type, organizationId}: AddProviderAccount) {

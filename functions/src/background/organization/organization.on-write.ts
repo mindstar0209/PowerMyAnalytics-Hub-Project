@@ -2,13 +2,15 @@ import * as functions from 'firebase-functions';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {OnWriteDocument} from '../on-write.documennt';
+import {AccountsService} from '../../services/accounts.service';
 
 class OnWriteOrganization extends OnWriteDocument {
   protected entity = 'Organization';
 
   protected updateFieldsTriggers = [
     {description: 'On Update Users', fields: ['users'], handler: this.onUpdateUsers.bind(this)},
-    {description: 'Handle Removed Users', fields: ['users'], handler: this.handleRemovedUsers.bind(this)},
+    {description: 'On Removed Users', fields: ['users'], handler: this.handleRemovedUsers.bind(this)},
+    {description: 'On Removed Connection', fields: ['connections'], handler: this.handleRemovedConnections.bind(this)},
   ];
 
   async onCreate(): Promise<any> {
@@ -36,6 +38,21 @@ class OnWriteOrganization extends OnWriteDocument {
 
     if (removedUsersIds.length) {
       return OrganizationsService.notifyRemovedUsers(this.snapshot.after, removedUsersIds);
+    }
+
+    return;
+  }
+
+  /**
+   * TODO docs
+   */
+  async handleRemovedConnections() {
+    const beforeConnectionIds = Object.keys(this.snapshot.before.get('connections'));
+    const afterConnectionIds = Object.keys(this.snapshot.after.get('connections'));
+    const removedConnectionsIds = beforeConnectionIds.filter(connectionId => !afterConnectionIds.includes(connectionId));
+
+    if (removedConnectionsIds.length) {
+      return Promise.all(removedConnectionsIds.map(id => AccountsService.removeOrganization(id, this.context.params.id)))
     }
 
     return;

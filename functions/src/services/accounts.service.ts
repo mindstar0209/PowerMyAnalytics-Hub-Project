@@ -17,10 +17,22 @@ export class AccountsService {
    */
   static async addOrganization(id: string, organizationId: string): Promise<any> {
     const organizationRef = OrganizationsService.organizationRef(organizationId);
-    // TODO check if first time also needs to set `organizations` to be `[]`
 
-    return AccountsService.collection.doc(id).update({
+    return AccountsService.update(id, {
       organizations: admin.firestore.FieldValue.arrayUnion(organizationRef)
+    });
+  }
+
+  /**
+   * Remove organization from accounts
+   */
+  static async removeOrganization(id: string, organizationId: string): Promise<any> {
+    const accountDoc = AccountsService.collection.doc(id);
+
+    const organizations = (await accountDoc.get()).get('organizations') as admin.firestore.DocumentReference[];
+
+    return AccountsService.update(id, {
+      organizations: organizations.filter(org => org.id !== organizationId)
     });
   }
 }

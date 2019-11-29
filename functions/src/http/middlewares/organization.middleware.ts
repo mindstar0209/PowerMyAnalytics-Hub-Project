@@ -22,14 +22,25 @@ export const organizationMiddleware: RequestHandler = async (req, res, next) => 
     return;
   }
 
-  const userRole: UserRole = snapshot.get('users')[req.authId.uid];
-
-  if (!Role.can(RoleAction.Invite, userRole)) {
-    res.sendStatus(403);
-    return;
-  }
-
   req.organizationSnapshot = snapshot;
 
   next();
+};
+
+
+
+/**
+ * Organization middleware when passing organization ID
+ */
+export const permissionMiddleware = (action: RoleAction): RequestHandler => {
+  return (req, res, next) => {
+    const userRole: UserRole = req.organizationSnapshot.get('users')[req.uid];
+
+    if (!Role.can(action, userRole)) {
+      res.sendStatus(403);
+      return;
+    }
+
+    next();
+  };
 };

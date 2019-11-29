@@ -64,9 +64,7 @@ export class MemberSettingsComponent extends BaseComponent implements OnInit {
 
     dialogRef.componentInstance.isLoading = false;
 
-    this.snackBar.open(translation, null, {
-      duration: 3000
-    });
+    this.snackBar.open(translation, null, {duration: 3000});
 
     return of(error);
   }

@@ -1,6 +1,7 @@
 import { check } from 'express-validator';
-import { organizationMiddleware } from '../middlewares/organization.middleware';
+import {organizationMiddleware, permissionMiddleware} from '../middlewares/organization.middleware';
 import {UserRole} from '../../../../shared/types/user';
+import {RoleAction} from '../../utils/permission/role';
 
 export class OrganizationsHandlers {
 
@@ -8,5 +9,6 @@ export class OrganizationsHandlers {
     check('email').exists().isEmail(),
     check('role').exists().isIn([UserRole.Editor, UserRole.Viewer]),
     organizationMiddleware,
+    permissionMiddleware(RoleAction.Invite)
   ]
 }

@@ -12,10 +12,11 @@ import * as cors from 'cors';
 import {OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
 import {firebaseConfiguration} from '../../config/firebase';
 import {authMiddleware} from '../../http/middlewares/auth.middleware';
-import {organizationMiddleware} from '../../http/middlewares/organization.middleware';
+import {organizationMiddleware, permissionMiddleware} from '../../http/middlewares/organization.middleware';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {admin} from '../../../firebase'
+import {RoleAction} from '../../utils/permission/role';
 
 export interface AuthenticationConfig {
   clientId: string;
@@ -267,6 +268,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccount = Provide
     if (this.oAuthType === OAUTH_TYPES.CLIENT_CREDENTIALS) {
       tokenApp.use(authMiddleware); // Add authorization
       tokenApp.use(organizationMiddleware); // Validate organization
+      tokenApp.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
     }
     tokenApp.use(cookieParser()); // Add cookies
     const handler = this.oAuthType === OAUTH_TYPES.CLIENT_CREDENTIALS ? this.clientCredentialsTokenRequest : this.userGrantTokenRequest;
@@ -282,8 +284,9 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccount = Provide
       redirectApp.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
       redirectApp.use(authMiddleware); // Add authorization
       redirectApp.use(organizationMiddleware); // Validate organization
+      redirectApp.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
       redirectApp.use(cookieParser()); // Add cookies
-      redirectApp.get('/', this.redirect.bind(this));
+      redirectApp.get('/', permissionMiddleware(RoleAction.AddAccount), this.redirect.bind(this));
       ex.redirect = functions.https.onRequest(redirectApp)
     }
 

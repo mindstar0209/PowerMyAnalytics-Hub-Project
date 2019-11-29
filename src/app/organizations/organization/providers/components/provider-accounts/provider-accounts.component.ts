@@ -58,7 +58,6 @@ export class ProviderAccountsComponent extends BaseComponent implements AfterVie
 
 
   async removeAccount(account: OrganizationModelConnection) {
-    const organizationId = this.store.snapshot().organizations.selectedId;
     const dialogRef = this.dialog.open(ConfirmDialogComponent);
 
     const sub = dialogRef.componentInstance.action.pipe(

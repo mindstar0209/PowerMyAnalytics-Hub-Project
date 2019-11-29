@@ -1,7 +1,8 @@
 import {UserRole} from '../../../../shared/types/user';
 
 export enum RoleAction {
-  Invite = 'invite'
+  Invite = 'Invite Members',
+  AddAccount = 'Add Account'
 }
 
 export class Role {
@@ -10,7 +11,8 @@ export class Role {
    * TODO docs
    */
   private static actions = {
-    [RoleAction.Invite]: [UserRole.Owner, UserRole.Editor]
+    [RoleAction.Invite]: [UserRole.Owner, UserRole.Editor],
+    [RoleAction.AddAccount]: [UserRole.Owner, UserRole.Editor],
   };
 
   /**

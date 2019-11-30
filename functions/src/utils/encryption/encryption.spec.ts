@@ -1,5 +1,5 @@
 import * as expect from 'expect';
-import {encrypt, decrypt} from './encryption';
+import {decrypt, encrypt} from './encryption';
 
 describe('Encryption', () => {
   const src = 'test';

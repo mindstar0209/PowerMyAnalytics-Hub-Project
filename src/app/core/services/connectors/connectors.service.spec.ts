@@ -1,6 +1,6 @@
-import { TestBed } from '@angular/core/testing';
+import {TestBed} from '@angular/core/testing';
 
-import { ConnectorsService } from './connectors.service';
+import {ConnectorsService} from './connectors.service';
 
 describe('ConnectorsService', () => {
   let service: ConnectorsService;

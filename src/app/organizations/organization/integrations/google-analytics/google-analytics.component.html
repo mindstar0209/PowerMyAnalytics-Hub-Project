@@ -1,0 +1,39 @@
+<!--<div *ngIf="providersState$ | async as providers" class="container">-->
+<!--  <mat-progress-bar *ngIf="!providers.isInitialized" mode="indeterminate"></mat-progress-bar>-->
+
+<!--  <section id="providers-grid">-->
+<!--    <div *ngFor="let provider of providers.collection" [routerLink]="" [queryParams]="{provider: provider.type}">-->
+<!--      <div class="provider {{provider.type}}" [style.backgroundColor]="provider.color.base + '1f'">-->
+<!--        <div class="provider-container" matRipple [matRippleColor]="provider.color.base + '8a'">-->
+<!--          <div class="logo-wrapper">-->
+<!--            <div class="badge"-->
+<!--                 [style.backgroundColor]="provider.color.base"-->
+<!--                 [style.color]="provider.color.contrast"-->
+<!--                 [hidden]="!accountsCounter[provider.type]">-->
+<!--              {{ accountsCounter[provider.type] }}-->
+<!--            </div>-->
+<!--            <app-picture [srcset]="provider.logoPath"></app-picture>-->
+<!--          </div>-->
+
+<!--          <strong class="provider-name" [style.color]="provider.color.base">{{ provider.title }}</strong>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--    </div>-->
+<!--  </section>-->
+<!--</div>-->
+
+
+<div *ngIf="googleAnalytics$ | async as analytics" class="container">
+  <mat-progress-bar *ngIf="!analytics.isInitialized; else initialized" mode="indeterminate"></mat-progress-bar>
+
+  <ng-template #initialized>
+    <div *ngIf="analytics.accounts.length === 0; else addImport">
+      You have no Google accounts connected.
+      <button mat-raised-button (click)="addGoogleAccount()">Add Google Account</button>
+    </div>
+
+    <ng-template #addImport>
+      <button mat-raised-button [routerLink]="" [queryParams]="{'new-import': ''}">Add Import</button>
+    </ng-template>
+  </ng-template>
+</div>

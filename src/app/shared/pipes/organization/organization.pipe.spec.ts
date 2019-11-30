@@ -1,4 +1,4 @@
-import { OrganizationPipe } from './organization.pipe';
+import {OrganizationPipe} from './organization.pipe';
 
 describe('OrganizationPipe', () => {
   it('create an instance', () => {

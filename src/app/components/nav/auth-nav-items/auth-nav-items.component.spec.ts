@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { AuthNavItemsComponent } from './auth-nav-items.component';
+import {AuthNavItemsComponent} from './auth-nav-items.component';
 
 describe('AuthNavItemsComponent', () => {
   let component: AuthNavItemsComponent;
@@ -8,9 +8,9 @@ describe('AuthNavItemsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ AuthNavItemsComponent ]
+      declarations: [AuthNavItemsComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

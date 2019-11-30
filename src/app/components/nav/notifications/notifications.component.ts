@@ -1,12 +1,12 @@
-import { AfterViewInit, Component, ViewChild } from '@angular/core';
-import { MatMenu } from '@angular/material/menu';
-import { Select, Store } from '@ngxs/store';
-import { BaseComponent } from '@shared/components/base/base.component';
-import { MarkNotificationsAsRead, PatchNotificationStatus } from '@store/notifications/notifications.actions';
-import { NotificationsState, NotificationsStateModel } from '@store/notifications/notifications.state';
-import { Observable } from 'rxjs';
-import { takeUntil, tap } from 'rxjs/operators';
-import { NotificationAction, NotificationModel } from '../../../../../shared/types/notification';
+import {AfterViewInit, Component, ViewChild} from '@angular/core';
+import {MatMenu} from '@angular/material/menu';
+import {Select, Store} from '@ngxs/store';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {MarkNotificationsAsRead, PatchNotificationStatus} from '@store/notifications/notifications.actions';
+import {NotificationsState, NotificationsStateModel} from '@store/notifications/notifications.state';
+import {Observable} from 'rxjs';
+import {takeUntil, tap} from 'rxjs/operators';
+import {NotificationAction, NotificationModel} from '../../../../../shared/types/notification';
 
 @Component({
   selector: 'app-notifications',

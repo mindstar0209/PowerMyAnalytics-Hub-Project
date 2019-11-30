@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { StaticNavItemsComponent } from './static-nav-items.component';
+import {StaticNavItemsComponent} from './static-nav-items.component';
 
 describe('StaticNavItemsComponent', () => {
   let component: StaticNavItemsComponent;
@@ -8,9 +8,9 @@ describe('StaticNavItemsComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ StaticNavItemsComponent ]
+      declarations: [StaticNavItemsComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

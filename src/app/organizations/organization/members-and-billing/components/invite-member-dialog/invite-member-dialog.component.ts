@@ -1,17 +1,17 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Component } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { MatDialogRef } from '@angular/material/dialog';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { HttpErrorsService } from '@core/services/http-errors/http-errors.service';
-import { TranslocoService } from '@ngneat/transloco';
-import { Store } from '@ngxs/store';
-import { BaseComponent } from '@shared/components/base/base.component';
-import { CustomValidators } from '@shared/utils/custom-validators';
-import { InviteOrganizationMember } from '@store/organizations/organizations.actions';
-import { of } from 'rxjs';
-import { catchError, takeUntil, tap } from 'rxjs/operators';
-import { UserRole } from '../../../../../../../shared/types/user';
+import {HttpErrorResponse} from '@angular/common/http';
+import {Component} from '@angular/core';
+import {FormControl, FormGroup, Validators} from '@angular/forms';
+import {MatDialogRef} from '@angular/material/dialog';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
+import {TranslocoService} from '@ngneat/transloco';
+import {Store} from '@ngxs/store';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {CustomValidators} from '@shared/utils/custom-validators';
+import {InviteOrganizationMember} from '@store/organizations/organizations.actions';
+import {of} from 'rxjs';
+import {catchError, takeUntil, tap} from 'rxjs/operators';
+import {UserRole} from '../../../../../../../shared/types/user';
 
 @Component({
   selector: 'app-invite-member-dialog',

@@ -1,10 +1,10 @@
-import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { Store } from '@ngxs/store';
-import { BaseComponent } from '@shared/components/base/base.component';
-import { OrganizationsStateModel } from '@store/organizations/organizations.state';
-import { first, takeUntil, tap } from 'rxjs/operators';
-import { getFirstKey } from '../../../shared/utils';
+import {Component, OnInit} from '@angular/core';
+import {Router} from '@angular/router';
+import {Store} from '@ngxs/store';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {OrganizationsStateModel} from '@store/organizations/organizations.state';
+import {first, takeUntil, tap} from 'rxjs/operators';
+import {getFirstKey} from '../../../shared/utils';
 
 @Component({
   selector: 'app-organizations',

@@ -1,11 +1,11 @@
-import { pick } from 'lodash';
-import { OrganizationConnection } from '../../../../shared/types/organization';
-import { UserRole } from '../../../../shared/types/user';
-import { admin } from '../../../firebase';
-import { NotificationsService } from '../notifications/notifications.service';
-import { subscriptionService } from '../subscriptions/zoho.service';
-import { UsersService } from '../users.service';
-import { generateOrganizationByUser } from './oragnizations.service.utils';
+import {pick} from 'lodash';
+import {OrganizationDocumentConnection} from '../../../../shared/types/organization';
+import {UserRole} from '../../../../shared/types/user';
+import {admin} from '../../../firebase';
+import {NotificationsService} from '../notifications/notifications.service';
+import {subscriptionService} from '../subscriptions/zoho.service';
+import {UsersService} from '../users.service';
+import {generateOrganizationByUser} from './oragnizations.service.utils';
 
 export class OrganizationsService {
   static collection = admin.firestore().collection('organizations');
@@ -24,7 +24,7 @@ export class OrganizationsService {
    */
   static async createForUser(user: admin.auth.UserRecord) {
     const billing = await subscriptionService.createForUser(user);
-    console.log("Created billing", billing);
+    console.log('Created billing', billing);
     return OrganizationsService.collection.add({
       ...generateOrganizationByUser(user),
       billing
@@ -52,7 +52,7 @@ export class OrganizationsService {
   /**
    * Add connection to organization
    */
-  static async addConnection(organizationId: string, connection: OrganizationConnection) {
+  static async addConnection(organizationId: string, connection: OrganizationDocumentConnection) {
     return OrganizationsService.organizationRef(organizationId).update({
       ['connections.' + connection.ref.id]: connection
     });

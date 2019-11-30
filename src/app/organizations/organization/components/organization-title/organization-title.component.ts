@@ -1,10 +1,10 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { Navigate } from '@ngxs/router-plugin';
-import { Select, Store } from '@ngxs/store';
-import { SelectOrganization } from '@store/organizations/organizations.actions';
-import { OrganizationsState } from '@store/organizations/organizations.state';
-import { Observable } from 'rxjs';
-import { OrganizationModel } from '../../../../../../shared/types/organization';
+import {Component, Input, OnInit} from '@angular/core';
+import {Navigate} from '@ngxs/router-plugin';
+import {Select, Store} from '@ngxs/store';
+import {SelectOrganization} from '@store/organizations/organizations.actions';
+import {OrganizationsState} from '@store/organizations/organizations.state';
+import {Observable} from 'rxjs';
+import {OrganizationModel} from '../../../../../../shared/types/organization';
 
 @Component({
   selector: 'app-organization-title',

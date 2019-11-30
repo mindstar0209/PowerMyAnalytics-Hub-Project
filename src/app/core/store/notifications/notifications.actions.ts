@@ -1,4 +1,4 @@
-import { NotificationModel, NotificationAction } from '../../../../../shared/types/notification';
+import {NotificationAction, NotificationModel} from '../../../../../shared/types/notification';
 
 export class StreamNotifications {
   static readonly type = '[Notifications] Stream';
@@ -6,7 +6,9 @@ export class StreamNotifications {
 
 export class PatchStreamedNotifications {
   static readonly type = '[Notifications] Patch Synced Data';
-  constructor(public notifications: NotificationModel[]) {}
+
+  constructor(public notifications: NotificationModel[]) {
+  }
 }
 
 export class MarkNotificationsAsRead {
@@ -15,5 +17,7 @@ export class MarkNotificationsAsRead {
 
 export class PatchNotificationStatus {
   static readonly type = '[Notifications] Patch Status';
-  constructor(public notification: NotificationModel, public action: NotificationAction) {}
+
+  constructor(public notification: NotificationModel, public action: NotificationAction) {
+  }
 }

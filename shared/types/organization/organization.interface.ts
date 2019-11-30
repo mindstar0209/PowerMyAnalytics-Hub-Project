@@ -1,4 +1,3 @@
-import { admin } from '../../../functions/firebase';
 import { PublicUserData, UserRole } from '../user';
 
 export type OrganizationBillingStatus = 'live' | 'trial' | 'cancelled' | 'trial_expired';
@@ -28,13 +27,27 @@ export interface OrganizationBilling<Time = Date> {
   nextBilling: OrganizationBillingEvent<Time>;
 }
 
-
 export interface OrganizationConnection<Time = Date> {
-  ref: admin.firestore.DocumentReference;
   type: string;
   data: PublicOrganizationConnectionData;
   usage: { [key: string]: { [key: string]: Time } };
   createdAt: Time;
+}
+
+export interface OrganizationGoogleAnalyticsImport {
+  connectorType: string;
+  connectorQuery: any;
+  timeOffset: number;
+  ga: {
+    accountId: string;
+    propertyId: string;
+    dataSourceId: string;
+    profileId: string;
+  },
+  defaultValues: {
+    source: string,
+    medium: string
+  }
 }
 
 export interface Organization<Time = Date> {
@@ -43,4 +56,5 @@ export interface Organization<Time = Date> {
   users: OrganizationUsers;
   usersData?: PublicUserData[];
   connections: Map<string, OrganizationConnection<Time>>;
+  gaImports: Map<string, OrganizationGoogleAnalyticsImport>;
 }

@@ -1,4 +1,4 @@
-import { NotificationPipe } from './notification.pipe';
+import {NotificationPipe} from './notification.pipe';
 
 describe('NotificationPipe', () => {
   it('create an instance', () => {

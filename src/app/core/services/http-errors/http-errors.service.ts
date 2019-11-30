@@ -1,6 +1,6 @@
-import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import {HttpErrorResponse} from '@angular/common/http';
+import {Injectable} from '@angular/core';
+import {TranslocoService} from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root'

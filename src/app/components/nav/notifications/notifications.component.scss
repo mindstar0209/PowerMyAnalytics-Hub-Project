@@ -2,7 +2,7 @@
 
 button.notifications-icon {
   $size: 36px;
-  background-color: rgba(255,255,255,0.12);
+  background-color: rgba(255, 255, 255, 0.12);
   height: $size;
   width: $size;
   position: relative;
@@ -64,10 +64,7 @@ button.notifications-icon {
   padding: 16px;
   display: grid;
   grid-gap: 8px;
-  grid-template-areas:
-    'type . timestamp'
-    'content content content'
-    'actions actions actions';
+  grid-template-areas: 'type . timestamp' 'content content content' 'actions actions actions';
 
   &.new {
     background-color: mat-color($app-primary, 500, 0.04);
@@ -118,6 +115,7 @@ button.notifications-icon {
   .notifications-panel {
     border-radius: 8px;
     max-width: 320px;
+
     .mat-menu-content {
       padding: 0;
     }

@@ -1,16 +1,35 @@
 import {Injectable} from '@angular/core';
 import {BaseService} from '@core/services/base.service';
-import * as firebase from 'firebase/app';
+import {filter, map} from 'rxjs/operators';
+import {AngularFirestore} from '@angular/fire/firestore';
+import {ProviderAccountClientDocument} from '../../../../../shared/types/account';
+import {combineLatest, of} from 'rxjs';
+import {AccountPipe} from '@shared/pipes/account/account.pipe';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AccountsService extends BaseService {
 
-  private static collection = firebase.firestore().collection('accounts');
+  constructor(private afs: AngularFirestore,
+              private accountPipe: AccountPipe) {
+    super();
+  }
 
-  static ref(accountId: string) {
-    return AccountsService.collection.doc(accountId);
+  ref(accountId: string) {
+    return this.afs.collection<ProviderAccountClientDocument>('accounts').doc(accountId);
+  }
+
+  list(accountIds: string[]) {
+    if (accountIds.length === 0) {
+      return of([]);
+    }
+
+    const accounts = accountIds.map(accountId => this.ref(accountId).valueChanges().pipe(
+      filter(Boolean),
+      map((account: ProviderAccountClientDocument) => this.accountPipe.transform(account))
+    ));
+    return combineLatest(accounts);
   }
 
 }

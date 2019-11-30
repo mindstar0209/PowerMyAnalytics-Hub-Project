@@ -1,4 +1,4 @@
-import { ConnectorsProviderPipe } from './connectors-provider.pipe';
+import {ConnectorsProviderPipe} from './connectors-provider.pipe';
 
 describe('ConnectorsProviderPipe', () => {
   it('create an instance', () => {

@@ -1,15 +1,15 @@
-import { Injectable } from '@angular/core';
-import { AngularFirestore } from '@angular/fire/firestore';
-import { CollectionReference } from '@angular/fire/firestore/interfaces';
-import { AuthService } from '@core/services/auth/auth.service';
-import { NotificationPipe } from '@shared/pipes/notification/notification.pipe';
+import {Injectable} from '@angular/core';
+import {AngularFirestore} from '@angular/fire/firestore';
+import {CollectionReference} from '@angular/fire/firestore/interfaces';
+import {AuthService} from '@core/services/auth/auth.service';
+import {NotificationPipe} from '@shared/pipes/notification/notification.pipe';
 import * as firebase from 'firebase/app';
-import { Observable } from 'rxjs';
-import { filter, map, switchMap } from 'rxjs/operators';
-import { WithId } from '../../../../../shared/interfaces/with-id';
-import { NotificationAction, NotificationDocument, NotificationModel } from '../../../../../shared/types/notification';
-import { UserModel } from '../../../../../shared/types/user';
-import { orderBy } from 'lodash';
+import {Observable} from 'rxjs';
+import {filter, map, switchMap} from 'rxjs/operators';
+import {WithId} from '../../../../../shared/interfaces/with-id';
+import {NotificationAction, NotificationDocument, NotificationModel} from '../../../../../shared/types/notification';
+import {UserModel} from '../../../../../shared/types/user';
+import {orderBy} from 'lodash';
 
 @Injectable({
   providedIn: 'root'

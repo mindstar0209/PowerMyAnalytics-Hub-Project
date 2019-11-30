@@ -1,6 +1,6 @@
-import { admin } from '../../../firebase';
-import { OrganizationsService } from '../organizations/organizations.service';
-import { UsersService } from '../users.service';
+import {admin} from '../../../firebase';
+import {OrganizationsService} from '../organizations/organizations.service';
+import {UsersService} from '../users.service';
 import {UserRole} from '../../../../shared/types/user';
 import {InvitationNotificationDocument, NotificationType} from '../../../../shared/types/notification';
 

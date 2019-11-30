@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { TableUserCellComponent } from './table-user-cell.component';
+import {TableUserCellComponent} from './table-user-cell.component';
 
 describe('TableUserCellComponent', () => {
   let component: TableUserCellComponent;
@@ -8,9 +8,9 @@ describe('TableUserCellComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ TableUserCellComponent ]
+      declarations: [TableUserCellComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

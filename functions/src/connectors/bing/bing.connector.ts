@@ -34,6 +34,7 @@ export class BingConnector extends DataConnector<BingAccount> {
   };
 
   appsScriptIds = ['1fYqo6gOzy8Vi6ukB0i-fDivxnxtUMG9c-NrOHRMvNcP2JVkLSyctcjXI'];
+  dataStudioDeployment = 'AKfycbxyQIOsJTY3AmVg2dsDjcg7l0X68d18s_c3_eiB6otK9lHY6136aVYgreFRigSM1ZE';
 
   constructor() {
     super('bing', new MicrosoftOAuthProvider());

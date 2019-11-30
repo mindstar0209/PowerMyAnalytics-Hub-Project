@@ -1,9 +1,10 @@
 import * as soap from 'soap';
-import {ProviderAccount, ConnectorOAuthProvider} from '../base/base.oauth';
+import {ConnectorOAuthProvider} from '../base/base.oauth';
 import {Token} from 'simple-oauth2';
 import {bingAuthenticationConfig} from './bing.config';
+import {ProviderAccountDocument} from '../base/account.document';
 
-export interface BingAccount extends ProviderAccount {
+export interface BingAccount extends ProviderAccountDocument {
   activeAccounts?: any[];
 }
 

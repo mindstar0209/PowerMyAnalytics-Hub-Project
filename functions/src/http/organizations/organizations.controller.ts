@@ -1,6 +1,6 @@
-import { Request, Response } from 'express';
+import {Request, Response} from 'express';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
-import { UsersService } from '../../services/users.service';
+import {UsersService} from '../../services/users.service';
 
 export class OrganizationsController {
 

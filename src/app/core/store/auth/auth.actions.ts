@@ -1,4 +1,4 @@
-import { AuthStateModel } from '@store/auth/auth.state';
+import {AuthStateModel} from '@store/auth/auth.state';
 
 export class StreamAuth {
   static readonly type = '[Auth] Stream Auth Data';
@@ -18,5 +18,7 @@ export class SignOut {
 
 export class PatchStreamedAuth {
   static readonly type = '[Auth] Patch State';
-  constructor(public payload: Partial<AuthStateModel>) {}
+
+  constructor(public payload: Partial<AuthStateModel>) {
+  }
 }

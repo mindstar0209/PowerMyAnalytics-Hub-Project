@@ -1,9 +1,10 @@
-import {ProviderAccount, ConnectorOAuthProvider} from '../base/base.oauth';
+import {ConnectorOAuthProvider} from '../base/base.oauth';
 import {Token} from 'simple-oauth2';
 import {googleAuthenticationConfig} from './google.config';
 import {GoogleAPIClient} from './google.helper';
+import {ProviderAccountDocument} from '../base/account.document';
 
-export interface GoogleAccount extends ProviderAccount {
+export interface GoogleAccount extends ProviderAccountDocument {
   metadata: any;
 
   myBusinessAccounts?: {

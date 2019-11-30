@@ -1,8 +1,8 @@
 import * as functions from 'firebase-functions';
-import { DocumentSnapshot } from 'firebase-functions/lib/providers/firestore';
-import { NotificationsService } from '../../services/notifications/notifications.service';
-import { OrganizationsService } from '../../services/organizations/organizations.service';
-import { OnWriteDocument } from '../on-write.documennt';
+import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
+import {NotificationsService} from '../../services/notifications/notifications.service';
+import {OrganizationsService} from '../../services/organizations/organizations.service';
+import {OnWriteDocument} from '../on-write.documennt';
 import {NotificationAction, NotificationType} from '../../../../shared/types/notification';
 import {UserRole} from '../../../../shared/types/user';
 

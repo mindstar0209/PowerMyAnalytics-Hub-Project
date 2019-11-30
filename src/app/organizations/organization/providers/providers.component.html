@@ -3,21 +3,7 @@
 
   <section id="providers-grid">
     <div *ngFor="let provider of providers.collection" [routerLink]="" [queryParams]="{provider: provider.type}">
-      <div class="provider {{provider.type}}" [style.backgroundColor]="provider.color.base + '1f'">
-        <div class="provider-container" matRipple [matRippleColor]="provider.color.base + '8a'">
-          <div class="logo-wrapper">
-            <div class="badge"
-                 [style.backgroundColor]="provider.color.base"
-                 [style.color]="provider.color.contrast"
-                 [hidden]="!accountsCounter[provider.type]">
-              {{ accountsCounter[provider.type] }}
-            </div>
-            <app-picture [srcset]="provider.logoPath"></app-picture>
-          </div>
-
-          <strong class="provider-name" [style.color]="provider.color.base">{{ provider.title }}</strong>
-        </div>
-      </div>
+      <app-provider-card [provider]="provider" [counter]="accountsCounter"></app-provider-card>
     </div>
   </section>
 </div>

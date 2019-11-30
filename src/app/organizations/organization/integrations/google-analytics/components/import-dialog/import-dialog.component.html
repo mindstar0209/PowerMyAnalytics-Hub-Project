@@ -1,0 +1,26 @@
+<button mat-icon-button class="close-dialog" (click)="close()">
+  <fa-icon [icon]="['fal', 'times']"></fa-icon>
+</button>
+
+<ng-container *ngIf="organization$ | async as organization; else loadingOrganization">
+  <ng-container *transloco="let t; read: 'organizations.organization.integrations.ga.dialogs.import'">
+
+    <ng-container *ngIf="connectors$ | async as connectors">
+      c {{connectors | json}}
+      <ng-container *ngIf="connectors.isInitialized; else loadingConnectors">
+        <button *ngFor="let connector of connectors.collection">{{connector.title}}</button>
+      </ng-container>
+
+      <ng-template #loadingConnectors>
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      </ng-template>
+    </ng-container>
+
+
+  </ng-container>
+
+</ng-container>
+
+<ng-template #loadingOrganization>
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</ng-template>

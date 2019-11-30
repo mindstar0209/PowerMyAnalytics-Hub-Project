@@ -1,10 +1,10 @@
-import { Injectable } from '@angular/core';
-import { AuthService } from '@core/services/auth/auth.service';
-import { Navigate } from '@ngxs/router-plugin';
-import { Action, NgxsOnInit, State, StateContext } from '@ngxs/store';
-import { PatchStreamedAuth, SignInWithGoogle, SignOut, StreamAuth } from '@store/auth/auth.actions';
-import { tap } from 'rxjs/operators';
-import { UserModel } from '../../../../../shared/types/user';
+import {Injectable} from '@angular/core';
+import {AuthService} from '@core/services/auth/auth.service';
+import {Navigate} from '@ngxs/router-plugin';
+import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
+import {PatchStreamedAuth, SignInWithGoogle, SignOut, StreamAuth} from '@store/auth/auth.actions';
+import {tap} from 'rxjs/operators';
+import {UserModel} from '../../../../../shared/types/user';
 
 export interface AuthStateModel {
   isInitialized: boolean;
@@ -25,7 +25,8 @@ const initialState: AuthStateModel = {
 })
 export class AuthState implements NgxsOnInit {
 
-  constructor(private auth: AuthService) {}
+  constructor(private auth: AuthService) {
+  }
 
   /**
    * On initializing AuthState

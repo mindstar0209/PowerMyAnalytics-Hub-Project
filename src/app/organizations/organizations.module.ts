@@ -1,10 +1,10 @@
-import { CommonModule } from '@angular/common';
-import { NgModule } from '@angular/core';
-import { NgxsModule } from '@ngxs/store';
-import { OrganizationsState } from '@store/organizations/organizations.state';
+import {CommonModule} from '@angular/common';
+import {NgModule} from '@angular/core';
+import {NgxsModule} from '@ngxs/store';
+import {OrganizationsState} from '@store/organizations/organizations.state';
 
-import { OrganizationsRoutingModule } from './organizations-routing.module';
-import { OrganizationsComponent } from './organizations.component';
+import {OrganizationsRoutingModule} from './organizations-routing.module';
+import {OrganizationsComponent} from './organizations.component';
 
 
 @NgModule({

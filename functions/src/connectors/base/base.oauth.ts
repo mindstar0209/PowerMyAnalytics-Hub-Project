@@ -15,8 +15,8 @@ import {authMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddleware, permissionMiddleware} from '../../http/middlewares/organization.middleware';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
-import {admin} from '../../../firebase'
 import {RoleAction} from '../../utils/permission/role';
+import {ProviderAccountDocument} from './account.document';
 
 export interface AuthenticationConfig {
   clientId: string;
@@ -33,20 +33,12 @@ export interface AuthenticationConfig {
   redirectUri?: string;
 }
 
-export interface ProviderAccount {
-  id: string;
-  type: string;
-  name: string;
-  email: string | null;
-  photoURL: string | null;
-  token: oauth2.Token;
-  organizations?: admin.firestore.DocumentReference[];
-}
 
-export abstract class ConnectorOAuthProvider<T extends ProviderAccount = ProviderAccount> {
+export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument = ProviderAccountDocument> {
   // Provider meta-data
   abstract readonly title: string;
   abstract readonly color: { base: string, contrast: string };
+  readonly logoName: string = this.type + '/' + this.type;
 
   // Define the authorization type this connector has
   public readonly oAuthType: OAUTH_TYPES = OAUTH_TYPES.USER_GRANT;

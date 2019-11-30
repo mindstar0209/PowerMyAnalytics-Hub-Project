@@ -1,9 +1,9 @@
 import * as cors from 'cors';
 import * as express from 'express';
 import * as functions from 'firebase-functions';
-import { authMiddleware } from '../middlewares/auth.middleware';
-import { OrganizationsController } from './organizations.controller';
-import { OrganizationsHandlers } from './organizations.handlers';
+import {authMiddleware} from '../middlewares/auth.middleware';
+import {OrganizationsController} from './organizations.controller';
+import {OrganizationsHandlers} from './organizations.handlers';
 
 const app = express();
 

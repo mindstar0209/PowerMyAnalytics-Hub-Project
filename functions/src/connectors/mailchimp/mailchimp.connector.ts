@@ -23,6 +23,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
   dateSensitive = false;
 
   appsScriptIds = ['1J-pSSV5KDmKBqdUPRTMTdT-iVBNyhsBh4mOnvld59CCould not refresh access token with7RTYwwCQyZzLEk'];
+  dataStudioDeployment = 'AKfycbzNdjcte_TDZkyB0nD-GvdGHRQprtPLVQlS294a6XgTFGYNbL8ZySurNqojE5IPWHI';
 
   constructor() {
     super('mailchimp', new MailChimpOAuthProvider());

@@ -2,13 +2,12 @@ import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Selector, State, StateContext} from '@ngxs/store';
 import {ChangeOrganizationMemberRole, InviteOrganizationMember, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations} from '@store/organizations/organizations.actions';
-import {cloneDeep, keyBy} from 'lodash';
+import {keyBy} from 'lodash';
 import {of} from 'rxjs';
 import {map, tap} from 'rxjs/operators';
 import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
 import {OrganizationModel} from '../../../../../shared/types/organization';
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
-import {AccountsService} from '@core/services/accounts/accounts.service';
 
 export interface OrganizationsStateModel {
   isInitialized: boolean;

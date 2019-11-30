@@ -11,8 +11,9 @@ export class ConnectorsController {
       id: c.type,
       title: c.title,
       color: c.color,
+      logoName: c.logoName,
       integrations: {
-        dataStudio: true,
+        dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=' + c.dataStudioDeployment,
         googleAnalytics: Boolean(c.googleAnalyticsConfig),
         googleSheets: true
       }

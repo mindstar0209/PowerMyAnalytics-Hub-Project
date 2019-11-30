@@ -11,7 +11,6 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {Store} from '@ngxs/store';
-import {HttpErrorResponse} from '@angular/common/http';
 import {of} from 'rxjs';
 
 @Component({

@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { ProviderDialogComponent } from './provider-dialog.component';
+import {ProviderDialogComponent} from './provider-dialog.component';
 
 describe('ProviderDialogComponent', () => {
   let component: ProviderDialogComponent;
@@ -8,9 +8,9 @@ describe('ProviderDialogComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ProviderDialogComponent ]
+      declarations: [ProviderDialogComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

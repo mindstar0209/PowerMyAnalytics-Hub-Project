@@ -1,8 +1,8 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { MatDialogRef } from '@angular/material/dialog';
-import { BaseComponent } from '@shared/components/base/base.component';
-import { Subject } from 'rxjs';
-import { filter, takeUntil, takeWhile, tap } from 'rxjs/operators';
+import {Component, Input, OnInit, Output} from '@angular/core';
+import {MatDialogRef} from '@angular/material/dialog';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {Subject} from 'rxjs';
+import {filter, takeUntil, takeWhile, tap} from 'rxjs/operators';
 
 interface ConfirmDialogActions {
   primary: boolean;

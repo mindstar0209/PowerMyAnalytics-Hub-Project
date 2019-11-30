@@ -2,5 +2,5 @@
   <ng-container *ngIf="!external">
     <source *ngFor="let format of formats" [type]="'image/' + format" [srcset]="srcset + '.' + format">
   </ng-container>
-  <img [src]="srcset + '.' + formats[formats.length - 1]" [alt]="alt" (load)="presentImage($event)" />
+  <img [src]="srcset + '.' + formats[formats.length - 1]" [alt]="alt" (load)="presentImage($event)"/>
 </picture>

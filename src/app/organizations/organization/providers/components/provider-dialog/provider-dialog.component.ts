@@ -1,16 +1,13 @@
 import {Component, Inject, OnInit} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsState} from '@store/organizations/organizations.state';
-import {AddProviderAccount, RemoveProviderAccount} from '@store/providers/providers.actions';
+import {AddProviderAccount} from '@store/providers/providers.actions';
 import {Observable} from 'rxjs';
-import {filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {map} from 'rxjs/operators';
 import {OrganizationModel, OrganizationModelConnection} from '../../../../../../../shared/types/organization';
 import {ConnectorProviderModel, ProviderType} from '../../../../../../../shared/types/connector-provider';
-import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
-import {MatSnackBar} from '@angular/material/snack-bar';
-import {TranslocoService} from '@ngneat/transloco';
 
 interface DialogData {
   type: ProviderType;

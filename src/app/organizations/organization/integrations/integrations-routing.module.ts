@@ -1,7 +1,6 @@
-import { NgModule } from '@angular/core';
-import { Routes, RouterModule } from '@angular/router';
-import { IntegrationsComponent } from './integrations.component';
-import {OrganizationComponent} from '../organization.component';
+import {NgModule} from '@angular/core';
+import {RouterModule, Routes} from '@angular/router';
+import {IntegrationsComponent} from './integrations.component';
 
 
 const routes: Routes = [
@@ -19,7 +18,7 @@ const routes: Routes = [
       },
       {
         path: 'google-analytics',
-        loadChildren: () => import('../providers/providers.module').then(mod => mod.ProvidersModule),
+        loadChildren: () => import('./google-analytics/google-analytics.module').then(mod => mod.GoogleAnalyticsModule),
       },
       {
         path: 'google-sheets',
@@ -33,4 +32,5 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule]
 })
-export class IntegrationsRoutingModule { }
+export class IntegrationsRoutingModule {
+}

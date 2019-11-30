@@ -1,5 +1,5 @@
-import { Component, Input, OnInit } from '@angular/core';
-import { PublicUserData } from '../../../../../shared/types/user';
+import {Component, Input} from '@angular/core';
+import {PublicUserData} from '../../../../../shared/types/user';
 
 @Component({
   selector: 'app-table-user-cell',

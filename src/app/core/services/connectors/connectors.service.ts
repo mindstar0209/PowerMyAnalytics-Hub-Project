@@ -1,9 +1,13 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { BaseService } from '@core/services/base.service';
-import { environment } from '@environments/environment.prod';
-import { first } from 'rxjs/operators';
-import { Connector } from '../../../../../shared/types/connector';
+import {HttpClient} from '@angular/common/http';
+import {Injectable} from '@angular/core';
+import {BaseService} from '@core/services/base.service';
+import {environment} from '@environments/environment.prod';
+import {first, map} from 'rxjs/operators';
+import {Connector} from '../../../../../shared/types/connector';
+import {ConnectorProvider} from '../../../../../shared/types/connector-provider';
+import {ConnectorModel} from '../../../../../shared/types/connector/connector-provider.model';
+import {ConnectorsProviderPipe} from '@shared/pipes/connectors-provider/connectors-provider.pipe';
+import {ConnectorsPipe} from '@shared/pipes/connectors/connectors.pipe';
 
 @Injectable({
   providedIn: 'root'
@@ -11,14 +15,17 @@ import { Connector } from '../../../../../shared/types/connector';
 export class ConnectorsService extends BaseService {
   endpoint = environment.apiEndpoint + '/http-connectors';
 
-  constructor(private http: HttpClient) {
+  constructor(private http: HttpClient, private transformer: ConnectorsPipe) {
     super();
   }
 
   /**
    * TODO docs
    */
-  list(): Promise<Connector[]> {
-    return this.http.get(this.endpoint).pipe(first()).toPromise() as Promise<Connector[]>;
+  list(): Promise<ConnectorModel[]> {
+    return this.http.get(environment.apiEndpoint + '/http-connectors').pipe(
+      first(),
+      map((providers: Connector[]) => providers.map(this.transformer.transform))
+    ).toPromise();
   }
 }

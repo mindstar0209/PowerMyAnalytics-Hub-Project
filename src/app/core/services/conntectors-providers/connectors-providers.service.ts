@@ -1,10 +1,10 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable } from '@angular/core';
-import { BaseService } from '@core/services/base.service';
-import { environment } from '@environments/environment';
-import { ConnectorsProviderPipe } from '@shared/pipes/connectors-provider/connectors-provider.pipe';
-import { first, map } from 'rxjs/operators';
-import { ConnectorProvider, ConnectorProviderModel } from '../../../../../shared/types/connector-provider';
+import {HttpClient} from '@angular/common/http';
+import {Injectable} from '@angular/core';
+import {BaseService} from '@core/services/base.service';
+import {environment} from '@environments/environment';
+import {ConnectorsProviderPipe} from '@shared/pipes/connectors-provider/connectors-provider.pipe';
+import {first, map} from 'rxjs/operators';
+import {ConnectorProvider, ConnectorProviderModel} from '../../../../../shared/types/connector-provider';
 
 @Injectable({
   providedIn: 'root'

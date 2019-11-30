@@ -1,17 +1,17 @@
-import { KeyValuePipe } from '@angular/common';
-import { AfterViewInit, ChangeDetectionStrategy, Component, ViewChild } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
-import { MatTableDataSource } from '@angular/material/table';
-import { Select, Store } from '@ngxs/store';
-import { BaseComponent } from '@shared/components/base/base.component';
-import { OrganizationsState } from '@store/organizations/organizations.state';
-import { Observable } from 'rxjs';
-import { takeUntil, tap } from 'rxjs/operators';
-import { OrganizationModel } from '../../../../../../../shared/types/organization';
-import { PublicUserData } from '../../../../../../../shared/types/user';
-import { InviteMemberDialogComponent } from '../invite-member-dialog/invite-member-dialog.component';
+import {KeyValuePipe} from '@angular/common';
+import {AfterViewInit, ChangeDetectionStrategy, Component, ViewChild} from '@angular/core';
+import {MatDialog} from '@angular/material/dialog';
+import {MatPaginator} from '@angular/material/paginator';
+import {MatSort} from '@angular/material/sort';
+import {MatTableDataSource} from '@angular/material/table';
+import {Select, Store} from '@ngxs/store';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {OrganizationsState} from '@store/organizations/organizations.state';
+import {Observable} from 'rxjs';
+import {takeUntil, tap} from 'rxjs/operators';
+import {OrganizationModel} from '../../../../../../../shared/types/organization';
+import {PublicUserData} from '../../../../../../../shared/types/user';
+import {InviteMemberDialogComponent} from '../invite-member-dialog/invite-member-dialog.component';
 
 @Component({
   selector: 'app-organization-members',

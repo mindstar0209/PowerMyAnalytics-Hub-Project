@@ -1,6 +1,6 @@
-import { NgModule } from '@angular/core';
-import { Routes, RouterModule } from '@angular/router';
-import { MembersAndBillingComponent } from './members-and-billing.component';
+import {NgModule} from '@angular/core';
+import {RouterModule, Routes} from '@angular/router';
+import {MembersAndBillingComponent} from './members-and-billing.component';
 
 
 const routes: Routes = [
@@ -14,4 +14,5 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule]
 })
-export class MembersAndBillingRoutingModule { }
+export class MembersAndBillingRoutingModule {
+}

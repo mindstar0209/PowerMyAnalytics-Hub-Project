@@ -1,4 +1,4 @@
-import { UserPipe } from './user.pipe';
+import {UserPipe} from './user.pipe';
 
 describe('AuthPipe', () => {
   it('create an instance', () => {

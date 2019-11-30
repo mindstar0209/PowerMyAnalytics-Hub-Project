@@ -1,4 +1,4 @@
-import { check } from 'express-validator';
+import {check} from 'express-validator';
 import {organizationMiddleware, permissionMiddleware} from '../middlewares/organization.middleware';
 import {UserRole} from '../../../../shared/types/user';
 import {RoleAction} from '../../utils/permission/role';

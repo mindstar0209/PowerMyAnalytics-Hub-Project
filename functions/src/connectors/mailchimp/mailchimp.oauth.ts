@@ -1,9 +1,10 @@
-import {ProviderAccount, ConnectorOAuthProvider} from '../base/base.oauth';
+import {ConnectorOAuthProvider} from '../base/base.oauth';
 import {Token} from 'simple-oauth2';
 import {mailChimpAuthenticationConfig} from './mailchimp.config';
 import fetch from 'node-fetch';
+import {ProviderAccountDocument} from '../base/account.document';
 
-export interface MailChimpAccount extends ProviderAccount {
+export interface MailChimpAccount extends ProviderAccountDocument {
   metadata: {
     dc: string;
     role: string;

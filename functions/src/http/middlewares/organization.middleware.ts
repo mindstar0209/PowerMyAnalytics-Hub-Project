@@ -28,7 +28,6 @@ export const organizationMiddleware: RequestHandler = async (req, res, next) => 
 };
 
 
-
 /**
  * Organization middleware when passing organization ID
  */

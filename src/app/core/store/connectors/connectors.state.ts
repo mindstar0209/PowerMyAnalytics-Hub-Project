@@ -1,8 +1,8 @@
-import { Injectable } from '@angular/core';
-import { ConnectorsService } from '@core/services/connectors/connectors.service';
-import { Action, NgxsOnInit, State, StateContext } from '@ngxs/store';
-import { FetchConnectors } from '@store/connectors/connectors.actions';
-import { Connector } from '../../../../../shared/types/connector';
+import {Injectable} from '@angular/core';
+import {ConnectorsService} from '@core/services/connectors/connectors.service';
+import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
+import {FetchConnectors} from '@store/connectors/connectors.actions';
+import {Connector} from '../../../../../shared/types/connector';
 
 export interface ConnectorsStateModel {
   isInitialized: boolean;

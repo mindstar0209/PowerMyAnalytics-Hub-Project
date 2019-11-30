@@ -23,7 +23,8 @@
           <div id="notifications-list">
 
             <!-- Notification Item -->
-            <div *ngFor="let notification of notificationsState.collection" class="notification-item" [class.new]="!notification.hasRead">
+            <div *ngFor="let notification of notificationsState.collection" class="notification-item"
+                 [class.new]="!notification.hasRead">
 
               <!-- Notification type -->
               <div class="type">{{ notification.type | titlecase }}</div>
@@ -51,7 +52,8 @@
                     <ng-template #buttonTemplate>{{ t('actions.' + action.value) }}</ng-template>
 
                     <!-- Primary action button -->
-                    <button *ngIf="action.primary" (click)="dispatch(notification, action.value)" mat-flat-button color="primary">
+                    <button *ngIf="action.primary" (click)="dispatch(notification, action.value)" mat-flat-button
+                            color="primary">
                       <ng-container *ngTemplateOutlet="buttonTemplate"></ng-container>
                     </button>
 

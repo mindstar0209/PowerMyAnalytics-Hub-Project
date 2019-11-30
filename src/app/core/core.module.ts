@@ -1,25 +1,25 @@
-import { CommonModule } from '@angular/common';
-import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgModule } from '@angular/core';
-import { AngularFireModule } from '@angular/fire';
-import { AngularFireAnalyticsModule } from '@angular/fire/analytics';
-import { AngularFireAuthModule } from '@angular/fire/auth';
-import { AngularFirestoreModule } from '@angular/fire/firestore';
-import { AngularFirePerformanceModule } from '@angular/fire/performance';
-import { BrowserModule } from '@angular/platform-browser';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { TokenInterceptor } from '@core/interceptors/token.interceptor';
-import { ngxsConfig } from '@core/ngxs.config';
-import { NgxsInterceptorPluginModule } from '@core/plugins/ngxs-interceptor/ngxs-interceptor.plugin';
-import { environment } from '@environments/environment';
-import { TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoMessageFormatModule } from '@ngneat/transloco-messageformat';
-import { NgxsReduxDevtoolsPluginModule } from '@ngxs/devtools-plugin';
-import { NgxsRouterPluginModule } from '@ngxs/router-plugin';
-import { NgxsModule } from '@ngxs/store';
-import { AuthState } from '@store/auth/auth.state';
-import { NotificationsState } from '@store/notifications/notifications.state';
-import { translocoLoader } from '../transloco.loader';
+import {CommonModule} from '@angular/common';
+import {HTTP_INTERCEPTORS, HttpClientModule} from '@angular/common/http';
+import {NgModule} from '@angular/core';
+import {AngularFireModule} from '@angular/fire';
+import {AngularFireAnalyticsModule} from '@angular/fire/analytics';
+import {AngularFireAuthModule} from '@angular/fire/auth';
+import {AngularFirestoreModule} from '@angular/fire/firestore';
+import {AngularFirePerformanceModule} from '@angular/fire/performance';
+import {BrowserModule} from '@angular/platform-browser';
+import {BrowserAnimationsModule} from '@angular/platform-browser/animations';
+import {TokenInterceptor} from '@core/interceptors/token.interceptor';
+import {ngxsConfig} from '@core/ngxs.config';
+import {NgxsInterceptorPluginModule} from '@core/plugins/ngxs-interceptor/ngxs-interceptor.plugin';
+import {environment} from '@environments/environment';
+import {TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule} from '@ngneat/transloco';
+import {TranslocoMessageFormatModule} from '@ngneat/transloco-messageformat';
+import {NgxsReduxDevtoolsPluginModule} from '@ngxs/devtools-plugin';
+import {NgxsRouterPluginModule} from '@ngxs/router-plugin';
+import {NgxsModule} from '@ngxs/store';
+import {AuthState} from '@store/auth/auth.state';
+import {NotificationsState} from '@store/notifications/notifications.state';
+import {translocoLoader} from '../transloco.loader';
 
 @NgModule({
   declarations: [],
@@ -49,13 +49,13 @@ import { translocoLoader } from '../transloco.loader';
       multi: true
     },
     {
-    provide: TRANSLOCO_CONFIG,
-    useValue: {
-      availableLangs: ['en', 'es'],
-      defaultLang: 'en',
-      prodMode: environment.production,
-    } as TranslocoConfig
-  },
+      provide: TRANSLOCO_CONFIG,
+      useValue: {
+        availableLangs: ['en', 'es'],
+        defaultLang: 'en',
+        prodMode: environment.production,
+      } as TranslocoConfig
+    },
     translocoLoader
   ],
 })

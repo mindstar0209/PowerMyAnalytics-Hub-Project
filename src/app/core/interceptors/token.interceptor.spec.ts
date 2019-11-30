@@ -1,6 +1,6 @@
-import { TestBed } from '@angular/core/testing';
+import {TestBed} from '@angular/core/testing';
 
-import { TokenInterceptor } from './token.interceptor';
+import {TokenInterceptor} from './token.interceptor';
 
 describe('TokenInterceptor', () => {
   let service: TokenInterceptor;

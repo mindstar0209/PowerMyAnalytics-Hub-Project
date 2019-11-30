@@ -1,6 +1,6 @@
-import { TestBed } from '@angular/core/testing';
+import {TestBed} from '@angular/core/testing';
 
-import { HttpErrorsService } from './http-errors.service';
+import {HttpErrorsService} from './http-errors.service';
 
 describe('HttpErrorsService', () => {
   let service: HttpErrorsService;

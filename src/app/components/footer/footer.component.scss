@@ -21,59 +21,59 @@ footer {
     @include media-breakpoint-up(lg) {
       grid-template-areas: 'copyrights links' 'call socials';
     }
-}
-
-#copyrights {
-  grid-area: copyrights;
-  font-size: 14px;
-  line-height: 24px;
-
-  @include media-breakpoint-only(xs) {
-    text-align: center
   }
 
-  @include media-breakpoint-up(sm) {
-    font-size: 16px;
+  #copyrights {
+    grid-area: copyrights;
+    font-size: 14px;
+    line-height: 24px;
+
+    @include media-breakpoint-only(xs) {
+      text-align: center
+    }
+
+    @include media-breakpoint-up(sm) {
+      font-size: 16px;
+    }
+
+    @include media-breakpoint-between(sm, md) {
+      text-align: center;
+    }
   }
 
-  @include media-breakpoint-between(sm, md) {
-    text-align: center;
-  }
-}
+  #links {
+    grid-area: links;
+    display: inline-flex;
+    font-size: 14px;
+    line-height: 24px;
 
-#links {
-  grid-area: links;
-  display: inline-flex;
-  font-size: 14px;
-  line-height: 24px;
+    > * + * {
+      margin-inline-start: 16px;
+    }
 
-  > * + * {
-    margin-inline-start: 16px;
-  }
+    > a {
+      color: rgba(0, 0, 0, 0.54);
+      text-decoration: none;;
+    }
 
-  > a {
-    color: rgba(0, 0, 0, 0.54);
-    text-decoration: none;;
-  }
+    > a:hover {
+      color: rgba(0, 0, 0, 0.87);
+    }
 
-  > a:hover {
-    color: rgba(0, 0, 0, 0.87);
-  }
+    @include media-breakpoint-only(xs) {
+      display: none;
+    }
 
-  @include media-breakpoint-only(xs) {
-    display: none;
-  }
+    @include media-breakpoint-between(sm, md) {
+      margin-top: 48px;
+      justify-content: center;
+    }
 
-  @include media-breakpoint-between(sm, md) {
-    margin-top: 48px;
-    justify-content: center;
+    @include media-breakpoint-up(lg) {
+      font-size: 16px;
+      justify-content: flex-end;
+    }
   }
-
-  @include media-breakpoint-up(lg) {
-    font-size: 16px;
-    justify-content: flex-end;
-  }
-}
 }
 
 #call {

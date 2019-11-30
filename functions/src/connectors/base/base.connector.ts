@@ -1,8 +1,9 @@
 import {Tasker} from '../../background/tasker/tasker';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {wait} from '../../../../shared/utils/wait/wait';
-import {ProviderAccount, ConnectorOAuthProvider} from './base.oauth';
+import {ConnectorOAuthProvider} from './base.oauth';
 import {OrganizationConnection} from '../../../../shared/types/organization';
+import {ProviderAccountDocument} from './account.document';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -45,12 +46,13 @@ export class AsyncDataResponse {
 }
 
 
-export abstract class DataConnector<T extends ProviderAccount = ProviderAccount> {
+export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   // Connector Metadata
   abstract readonly title: string; // Title of the connector (e.g. Facebook Ads)
   color: { base: string, contrast: string } = this.provider.color;
+  logoName: string = this.provider.logoName;
 
-  readonly configMainKey: string|undefined; // What is the main field in the config
+  readonly configMainKey: string | undefined; // What is the main field in the config
   readonly dateColumn: string = 'date';
 
   readonly lifetimeReporting: { [key: string]: [string, string[]] } = {}; // What table, what is the travel key, and what are the table's unique keys
@@ -69,6 +71,7 @@ export abstract class DataConnector<T extends ProviderAccount = ProviderAccount>
   readonly googleAnalyticsConfig?: GoogleAnalyticsConnectorConfig; // Mapping of fields for Google Analytics Imports
 
   abstract readonly appsScriptIds: string[]; // Apps-script IDs for the project files for this connector
+  abstract readonly dataStudioDeployment: string; // Link to the public deployment on data studio
 
 
   protected constructor(public type: string, public provider: ConnectorOAuthProvider, protected tasker?: Tasker) {

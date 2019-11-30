@@ -1,8 +1,8 @@
-import { Component, OnInit } from '@angular/core';
-import { Select, Store } from '@ngxs/store';
-import { SignInWithGoogle, SignOut } from '@store/auth/auth.actions';
-import { AuthStateModel } from '@store/auth/auth.state';
-import { Observable } from 'rxjs';
+import {Component, OnInit} from '@angular/core';
+import {Select, Store} from '@ngxs/store';
+import {SignInWithGoogle, SignOut} from '@store/auth/auth.actions';
+import {AuthStateModel} from '@store/auth/auth.state';
+import {Observable} from 'rxjs';
 
 @Component({
   selector: 'app-auth-nav-items',

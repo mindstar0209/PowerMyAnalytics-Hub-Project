@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { InviteMemberDialogComponent } from './invite-member-dialog.component';
+import {InviteMemberDialogComponent} from './invite-member-dialog.component';
 
 describe('AddMemberDialogComponent', () => {
   let component: InviteMemberDialogComponent;
@@ -8,9 +8,9 @@ describe('AddMemberDialogComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ InviteMemberDialogComponent ]
+      declarations: [InviteMemberDialogComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

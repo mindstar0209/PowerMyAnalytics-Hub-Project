@@ -1,11 +1,11 @@
-import { Injectable } from '@angular/core';
-import { ConnectorsProvidersService } from '@core/services/conntectors-providers/connectors-providers.service';
-import { Action, NgxsOnInit, State, StateContext } from '@ngxs/store';
-import {AddProviderAccount, FetchProviders, RemoveProviderAccount} from '@store/providers/providers.actions';
-import { keyBy } from 'lodash';
-import { Dictionary } from '../../../../../shared/interfaces/dictionary.interface';
-import { OAUTH_TYPES } from '../../../../../shared/interfaces/oauth';
-import { ConnectorProviderModel } from '../../../../../shared/types/connector-provider';
+import {Injectable} from '@angular/core';
+import {ConnectorsProvidersService} from '@core/services/conntectors-providers/connectors-providers.service';
+import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
+import {AddProviderAccount, FetchProviders} from '@store/providers/providers.actions';
+import {keyBy} from 'lodash';
+import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
+import {OAUTH_TYPES} from '../../../../../shared/interfaces/oauth';
+import {ConnectorProviderModel} from '../../../../../shared/types/connector-provider';
 
 export interface ProvidersStateModel {
   isInitialized: boolean;

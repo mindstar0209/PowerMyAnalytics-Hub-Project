@@ -1,10 +1,10 @@
-import { Component } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { MatDialogRef } from '@angular/material/dialog';
-import { Store } from '@ngxs/store';
-import { BaseComponent } from '@shared/components/base/base.component';
-import { SetOrganizationName } from '@store/organizations/organizations.actions';
-import { takeUntil } from 'rxjs/operators';
+import {Component} from '@angular/core';
+import {FormControl, FormGroup, Validators} from '@angular/forms';
+import {MatDialogRef} from '@angular/material/dialog';
+import {Store} from '@ngxs/store';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {SetOrganizationName} from '@store/organizations/organizations.actions';
+import {takeUntil} from 'rxjs/operators';
 
 @Component({
   selector: 'app-organization-name-dialog',

@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { OrganizationMembersComponent } from './organization-members.component';
+import {OrganizationMembersComponent} from './organization-members.component';
 
 describe('OrganizationMembersComponent', () => {
   let component: OrganizationMembersComponent;
@@ -8,9 +8,9 @@ describe('OrganizationMembersComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ OrganizationMembersComponent ]
+      declarations: [OrganizationMembersComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

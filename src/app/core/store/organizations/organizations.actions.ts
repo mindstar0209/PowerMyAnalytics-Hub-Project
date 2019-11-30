@@ -1,5 +1,5 @@
-import { OrganizationsStateModel } from '@store/organizations/organizations.state';
-import { UserRole } from '../../../../../shared/types/user';
+import {OrganizationsStateModel} from '@store/organizations/organizations.state';
+import {UserRole} from '../../../../../shared/types/user';
 
 export class StreamOrganizations {
   static readonly type = '[Organizations] Stream Organizations Data';
@@ -7,40 +7,54 @@ export class StreamOrganizations {
 
 export class PatchStreamedOrganizations {
   static readonly type = '[Organizations] Patch Streamed';
-  constructor(public payload: Partial<OrganizationsStateModel>) {}
+
+  constructor(public payload: Partial<OrganizationsStateModel>) {
+  }
 }
 
 export class SelectOrganization {
   static readonly type = '[Organizations] Select Organization';
   static readonly eventParams = ['selectedId'];
-  constructor(public selectedId: string) {}
+
+  constructor(public selectedId: string) {
+  }
 }
 
 export class SetOrganizationName {
   static readonly type = '[Organizations] Set Name';
   static readonly eventParams = ['name'];
-  constructor(public name: string) {}
+
+  constructor(public name: string) {
+  }
 }
 
 export class InviteOrganizationMember {
   static readonly type = '[Organizations] Invite Member';
   static readonly eventParams = ['email'];
-  constructor(public email: string, public role: UserRole) {}
+
+  constructor(public email: string, public role: UserRole) {
+  }
 }
 
 export class RemoveOrganizationMember {
   static readonly type = '[Organizations] Remove Member';
   static readonly eventParams = ['emailAddress'];
-  constructor(public uid: string) {}
+
+  constructor(public uid: string) {
+  }
 }
 
 export class ChangeOrganizationMemberRole {
   static readonly type = '[Organizations] Change Role';
-  constructor(public uid: string, public role: UserRole) {}
+
+  constructor(public uid: string, public role: UserRole) {
+  }
 }
 
 export class SearchOrganizationMember {
   static readonly type = '[Organizations] Search Member';
   static readonly eventParams = ['query'];
-  constructor(public query: string) {}
+
+  constructor(public query: string) {
+  }
 }

@@ -1,8 +1,8 @@
-import { Component, OnInit } from '@angular/core';
-import { Select } from '@ngxs/store';
-import { OrganizationsState } from '@store/organizations/organizations.state';
-import { Observable } from 'rxjs';
-import { OrganizationModel } from '../../../../../../../shared/types/organization';
+import {Component, OnInit} from '@angular/core';
+import {Select} from '@ngxs/store';
+import {OrganizationsState} from '@store/organizations/organizations.state';
+import {Observable} from 'rxjs';
+import {OrganizationModel} from '../../../../../../../shared/types/organization';
 
 @Component({
   selector: 'app-billing',

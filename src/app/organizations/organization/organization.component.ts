@@ -1,14 +1,14 @@
-import { Component, OnInit } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
-import { ActivatedRoute } from '@angular/router';
-import { Select, Store } from '@ngxs/store';
-import { BaseComponent } from '@shared/components/base/base.component';
-import { SelectOrganization } from '@store/organizations/organizations.actions';
-import { OrganizationsState } from '@store/organizations/organizations.state';
-import { Observable } from 'rxjs';
-import { first, takeUntil, tap } from 'rxjs/operators';
-import { OrganizationModel } from '../../../../shared/types/organization';
-import { OrganizationNameDialogComponent } from './components/organization-name-dialog/organization-name-dialog.component';
+import {Component, OnInit} from '@angular/core';
+import {MatDialog} from '@angular/material/dialog';
+import {ActivatedRoute} from '@angular/router';
+import {Select, Store} from '@ngxs/store';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {SelectOrganization} from '@store/organizations/organizations.actions';
+import {OrganizationsState} from '@store/organizations/organizations.state';
+import {Observable} from 'rxjs';
+import {first, takeUntil, tap} from 'rxjs/operators';
+import {OrganizationModel} from '../../../../shared/types/organization';
+import {OrganizationNameDialogComponent} from './components/organization-name-dialog/organization-name-dialog.component';
 
 @Component({
   selector: 'app-organization',

@@ -1,15 +1,10 @@
-import { Injectable } from '@angular/core';
-import { NotificationsService } from '@core/services/notifications/notifications.service';
-import { Action, Selector, State, StateContext } from '@ngxs/store';
-import { NgxsOnInit } from '@ngxs/store/src/symbols';
-import {
-  MarkNotificationsAsRead,
-  PatchNotificationStatus,
-  PatchStreamedNotifications,
-  StreamNotifications
-} from '@store/notifications/notifications.actions';
-import { tap } from 'rxjs/operators';
-import { NotificationModel } from '../../../../../shared/types/notification';
+import {Injectable} from '@angular/core';
+import {NotificationsService} from '@core/services/notifications/notifications.service';
+import {Action, Selector, State, StateContext} from '@ngxs/store';
+import {NgxsOnInit} from '@ngxs/store/src/symbols';
+import {MarkNotificationsAsRead, PatchNotificationStatus, PatchStreamedNotifications, StreamNotifications} from '@store/notifications/notifications.actions';
+import {tap} from 'rxjs/operators';
+import {NotificationModel} from '../../../../../shared/types/notification';
 
 export interface NotificationsStateModel {
   isInitialized: boolean;

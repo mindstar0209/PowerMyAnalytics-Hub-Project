@@ -7,9 +7,7 @@ mat-card {
 .period {
   padding: 24px;
   display: grid;
-  grid-template-areas:
-    'headline balance'
-    'date     balance';
+  grid-template-areas: 'headline balance' 'date     balance';
 
   .headline {
     grid-area: headline;
@@ -17,6 +15,7 @@ mat-card {
     font-weight: 600;
     text-transform: uppercase;
   }
+
   .date {
     grid-area: date;
     opacity: 0.54;

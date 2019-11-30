@@ -52,6 +52,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount> {
   };
 
   appsScriptIds = ['1Piin8Q1P-nS5hzIf3hlt_BxkaS15WGerM73H8tK_LZmeOd8pYqeuYZ-g'];
+  dataStudioDeployment = 'AKfycbzIHINVV9n225Eep9or9gUuZqtC978IL8e4ugckK56hcMyVR8YRjqqcpbkPgKyEW_UM';
 
   client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness);
 

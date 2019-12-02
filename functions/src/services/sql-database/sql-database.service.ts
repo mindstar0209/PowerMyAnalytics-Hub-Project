@@ -2,6 +2,8 @@ import {createPool as mysqlCreatePool, MysqlError, Pool} from 'mysql';
 import {SQLGenerator} from './sql-database.service.utils';
 import {DatabaseServiceConfig, DatabaseServiceConfigModel} from '../../config/sql-database';
 
+const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED']);
+
 export class SQLDatabaseService {
   db: Pool;
 
@@ -20,10 +22,10 @@ export class SQLDatabaseService {
 
 
         if (err) {
-          if (err.code === 'ER_LOCK_DEADLOCK' || err.code === 'ER_LOCK_WAIT_TIMEOUT' || err.code === 'PROTOCOL_CONNECTION_LOST') {
+          if (retryErrors.has(err.code)) {
             // Retry query, hope that lock has lifted
             console.warn('Query', err.code);
-            setTimeout(() => that.query(rawSql, values).then(resolve).catch(reject), 500);
+            setTimeout(() => that.query(rawSql, values).then(resolve).catch(reject), 2000);
           } else {
             reject(err);
           }

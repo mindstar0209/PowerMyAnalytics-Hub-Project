@@ -70,8 +70,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   readonly googleAnalyticsConfig?: GoogleAnalyticsConnectorConfig; // Mapping of fields for Google Analytics Imports
 
-  abstract readonly appsScriptIds: string[]; // Apps-script IDs for the project files for this connector
-  abstract readonly dataStudioDeployment: string; // Link to the public deployment on data studio
+  readonly appsScriptIds?: string[]; // Apps-script IDs for the project files for this connector
+  readonly dataStudioDeployment?: string; // Link to the public deployment on data studio
 
 
   protected constructor(public type: string, public provider: ConnectorOAuthProvider, protected tasker?: Tasker) {

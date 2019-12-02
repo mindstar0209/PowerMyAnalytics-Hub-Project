@@ -1,78 +1,7 @@
-// import {Google} from './google';
-// import {DateRange} from '../../helpers/cache-live-range/cache-live-range';
-// import {gaEvent} from '../../helpers/ga/ga';
-// import {ZohoSubscriptionManager} from '../../services/zohoSubscriptionManager';
-// import {ProfileObj} from '../../services/oAuthConnector';
-// import {UnrecoverableError} from '../../helpers/errors';
-// import {Parser as JSONParser} from 'json2csv';
-// import {AsyncDataResponse} from '../../helpers/async';
-// import {sumObjectsMetrics} from '../../helpers/sub-objects/sum-objects';
-// import * as functions from 'firebase-functions';
-// import {functionsConfig} from '../../config';
-// import {queryString} from '../../helpers/query-string';
-// import {shallowEquals} from '../../helpers/equals-object';
 //
-// const METRICS = ['adCost', 'adClicks', 'impressions'];
 //
 // export class GoogleAnalytics extends Google {
-//   title = 'Google Analytics';
-//   configMainKey = 'account_id';
 //
-//   noOverride = new Set(['imports']); // Don't delete jobs from the database
-//   dateSensitive = 30; // Create tasks 30 days max at a time
-//   includeQuery = false;
-//
-//   apiURL: string = 'https://www.googleapis.com/analytics/v3/';
-//   apiURLUploads: string = this.apiURL.replace('analytics', 'upload/analytics');
-//
-//   constructor(ref, zoho: ZohoSubscriptionManager) {
-//     super(ref, zoho, 'analytics');
-//   }
-//
-//   async accounts(req, res) {
-//     let accounts: any[];
-//     try {
-//       accounts = await this.getServiceToken(req, res, {saturate: true});
-//     } catch (e) {
-//       res.json([]);
-//       return Promise.resolve();
-//     }
-//     await gaEvent(req.userKey, {category: this.serviceName, action: `User is asking for GA accounts`});
-//
-//     const structure = (await Promise.all(accounts.map(async ([accountId, profile, token]) => {
-//       const gaAccounts = (await this.request('management/accountSummaries', token.token.access_token)).items
-//         .map(a => ({
-//           id: a.id,
-//           name: a.name,
-//           properties: a.webProperties ? a.webProperties.map(p => ({id: p.id, name: p.name})) : []
-//         }));
-//
-//       await this.accountRef(req.userKey, accountId).child('gaAccounts')
-//         .set(gaAccounts.map(({id, name}) => ({id, name})));
-//
-//       await Promise.all(gaAccounts.map(async acc => Promise.all(acc.properties.map(async wp => {
-//         const profilesArr = (await this.request('management/accounts/' + acc.id + '/webproperties/' + wp.id + '/profiles', token.token.access_token)).items;
-//         const profiles = {};
-//         profilesArr.forEach(p => profiles[p.id] = ({id: p.id, name: p.name}));
-//
-//         try {
-//           const sources = (await this.request('management/accounts/' + acc.id + '/webproperties/' + wp.id + '/customDataSources', token.token.access_token)).items;
-//           wp.dataSources = sources.map(i => ({
-//             id: i.id,
-//             name: i.name,
-//             profiles: i.profilesLinked ? i.profilesLinked.map(id => profiles[id]) : []
-//           }));
-//         } catch (e) {
-//           console.warn(e);
-//           wp.dataSources = [];
-//         }
-//       }))));
-//
-//       return gaAccounts;
-//     }))).reduce((a, b) => a.concat(b), []);
-//
-//     res.json(structure);
-//   }
 //
 //   async uploadData(importId: string, config: any, dateRange: DateRange, data, token) {
 //     const json2csvParser = new JSONParser({fields: Object.keys(data[0])});

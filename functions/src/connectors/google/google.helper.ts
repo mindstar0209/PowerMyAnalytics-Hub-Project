@@ -5,7 +5,7 @@ export class GoogleAPIClient {
   constructor(private apiUrl: string) {
   }
 
-  async request(path: string, token: Token, body = null, method = 'GET') {
+  async request(path: string, token: Token, body = null, method = 'GET'): Promise<any> {
     const url = path.startsWith('http') ? path : this.apiUrl + path;
 
     console.info('Requesting Google', url, token.access_token, JSON.stringify(body), method);

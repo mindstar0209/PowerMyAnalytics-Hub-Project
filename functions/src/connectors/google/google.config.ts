@@ -4,6 +4,10 @@ export interface GoogleAuthenticationConfig extends AuthenticationConfig {
   api: {
     authentication: string;
     myBusiness: string;
+    analytics: {
+      main: string;
+      uploads: string;
+    };
   };
 }
 
@@ -17,6 +21,10 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
   authScope: 'profile openid email https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit',
   api: {
     authentication: 'https://www.googleapis.com/',
-    myBusiness: 'https://mybusiness.googleapis.com/v4/'
+    myBusiness: 'https://mybusiness.googleapis.com/v4/',
+    analytics: {
+      main: 'https://www.googleapis.com/analytics/v3/',
+      uploads: 'https://www.googleapis.com/upload/analytics/v3/',
+    }
   }
 };

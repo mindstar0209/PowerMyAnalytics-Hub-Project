@@ -43,11 +43,11 @@ export interface OrganizationGoogleAnalyticsImport {
     propertyId: string;
     dataSourceId: string;
     profileId: string;
-  },
+  };
   defaultValues: {
-    source: string,
-    medium: string
-  }
+    source: string;
+    medium: string;
+  };
 }
 
 export interface Organization<Time = Date> {

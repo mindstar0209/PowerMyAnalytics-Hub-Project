@@ -20,7 +20,7 @@ export interface OrganizationDocumentConnection extends OrganizationConnection<f
 }
 
 export interface OrganizationDocumentGoogleAnalyticsImport extends OrganizationGoogleAnalyticsImport {
-  accountRef: admin.firestore.DocumentReference,
+  accountRef: admin.firestore.DocumentReference;
 }
 
 export interface OrganizationDocument extends BaseDocument, Organization<firebase.firestore.Timestamp> {

@@ -1,4 +1,4 @@
-import Mailchimp = require('mailchimp-api-v3');
+const Mailchimp = require('mailchimp-api-v3');
 import {DataConnector} from '../base/base.connector';
 import {MailChimpAccount, MailChimpOAuthProvider} from './mailchimp.oauth';
 import {AuthorizationError} from '../../utils/errors/errors';
@@ -29,7 +29,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
     super('mailchimp', new MailChimpOAuthProvider());
   }
 
-  private static getClient(account: MailChimpAccount): Mailchimp {
+  private static getClient(account: MailChimpAccount) {
     console.info('Mailchimp Client Created', account);
     return new Mailchimp(account.token.access_token + '-' + account.metadata.dc);
   }

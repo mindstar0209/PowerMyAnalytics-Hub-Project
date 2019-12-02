@@ -1,20 +1,19 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ProviderCardComponent } from './provider-card.component';
 
-import { OrganizationProviderCardComponent } from './organization-provider-card.component';
-
-describe('OrganizationProviderCardComponent', () => {
-  let component: OrganizationProviderCardComponent;
-  let fixture: ComponentFixture<OrganizationProviderCardComponent>;
+describe('ProviderCardComponent', () => {
+  let component: ProviderCardComponent;
+  let fixture: ComponentFixture<ProviderCardComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ OrganizationProviderCardComponent ]
+      declarations: [ ProviderCardComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(OrganizationProviderCardComponent);
+    fixture = TestBed.createComponent(ProviderCardComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

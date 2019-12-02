@@ -1,6 +1,6 @@
-import {AccountPipe} from './organization.pipe';
+import {AccountPipe} from './account.pipe';
 
-describe('OrganizationPipe', () => {
+describe('AccountPipe', () => {
   it('create an instance', () => {
     const pipe = new AccountPipe();
     expect(pipe).toBeTruthy();

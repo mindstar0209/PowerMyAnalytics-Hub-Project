@@ -1,0 +1,52 @@
+
+.provider {
+  cursor: pointer;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.provider-container {
+  padding: 32px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+
+.logo-wrapper {
+  $size: 96px;
+  background-color: white;
+  border-radius: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: $size;
+  height: $size;
+  margin-bottom: 32px;
+  position: relative;
+  z-index: 1;
+
+  .badge {
+    line-height: 32px;
+    width: 32px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 16px;
+    border-radius: 100%;
+    background-color: #333;
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  app-picture {
+    width: 32px;
+  }
+}
+
+button + button {
+  margin-inline-start: 8px;
+}
+
+.provider-name {
+  font-weight: 500;
+}

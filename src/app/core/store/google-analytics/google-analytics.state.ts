@@ -1,27 +1,44 @@
-import {Injectable} from '@angular/core';
-import {Action, NgxsOnInit, Select, State, StateContext} from '@ngxs/store';
-import {ProviderAccountModel} from '../../../../../shared/types/account';
-import {InitializeGAImport, InitializeGAImportConnector, StreamGoogleAccounts} from '@store/google-analytics/google-analytics.actions';
-import {OrganizationsState} from '@store/organizations/organizations.state';
-import {Observable} from 'rxjs';
-import {OrganizationModel, OrganizationModelGoogleAnalyticsImport} from '../../../../../shared/types/organization';
-import {filter, first, map, switchMap, tap} from 'rxjs/operators';
-import {AccountsService} from '@core/services/accounts/accounts.service';
-import {dayMinutes, timeZoneOffset} from '../../../../../functions/src/utils/date/date';
+import { Injectable } from '@angular/core';
+import { AccountsService } from '@core/services/accounts/accounts.service';
+import { Action, NgxsOnInit, Select, State, StateContext } from '@ngxs/store';
+import {
+  InitializeGAImport,
+  InitializeGAImportConnector,
+  StreamGoogleAccounts
+} from '@store/google-analytics/google-analytics.actions';
+import { OrganizationsState } from '@store/organizations/organizations.state';
+import { Observable } from 'rxjs';
+import { filter, map, switchMap, tap } from 'rxjs/operators';
+import { dayMinutes, timeZoneOffset } from '../../../../../functions/src/utils/date/date';
+import { ProviderAccountModel } from '../../../../../shared/types/account';
+import { OrganizationModel, OrganizationModelGoogleAnalyticsImport } from '../../../../../shared/types/organization';
 
 export interface GoogleAnalyticsStateModel {
   isInitialized: boolean;
   accounts: ProviderAccountModel[];
   import: {
-    settings: Partial<OrganizationModelGoogleAnalyticsImport>,
+    settingsForm: {
+      model: Partial<OrganizationModelGoogleAnalyticsImport>;
+      dirty: boolean;
+      status: string;
+      errors: {}
+    },
     connectorConfig: any;
-  }
+  };
 }
 
 const initialState: GoogleAnalyticsStateModel = {
   isInitialized: false,
   accounts: [],
-  import: undefined
+  import: {
+    settingsForm: {
+      model: undefined,
+      dirty: false,
+      status: '',
+      errors: {}
+    },
+    connectorConfig: undefined
+  }
 };
 
 let sixAMLocal = 6 * 60 - timeZoneOffset;
@@ -65,42 +82,44 @@ export class GoogleAnalyticsState implements NgxsOnInit {
 
   @Action(InitializeGAImport)
   initImport({dispatch, patchState}: StateContext<GoogleAnalyticsStateModel>, {importId}: InitializeGAImport) {
-    patchState({
-      import: undefined
-    });
+    // patchState({
+    //   import: undefined
+    // });
 
     if (importId) {
-      this.organization$.pipe(
-        first(),
+      return this.organization$.pipe(
         tap(organization => {
-          const settings = organization.gaImports[importId];
-          patchState({import: {settings, connectorConfig: undefined}});
-          if (settings) {
-            dispatch(new InitializeGAImportConnector(settings.connectorType));
+          const settingsForm = organization.gaImports[importId];
+          patchState({import: {settingsForm, connectorConfig: undefined}});
+          if (settingsForm) {
+            dispatch(new InitializeGAImportConnector(settingsForm.connectorType));
           }
         }),
-      ).subscribe();
+      );
     } else {
-      patchState({
-        import: {
-          settings: {
-            connectorType: undefined,
-            connectorQuery: {},
-            timeOffset: sixAMLocal,
-            ga: {
-              accountId: undefined,
-              propertyId: undefined,
-              dataSourceId: undefined,
-              profileId: undefined
-            },
-            defaultValues: {
-              source: '',
-              medium: 'cpc'
-            }
-          },
-          connectorConfig: undefined
-        }
-      })
+      // patchState({
+      //   import: {
+      //     settingsForm: {
+      //       model: {
+      //         connectorType: undefined,
+      //         connectorQuery: {},
+      //         timeOffset: sixAMLocal,
+      //         ga: {
+      //           accountId: undefined,
+      //           propertyId: undefined,
+      //           dataSourceId: undefined,
+      //           profileId: undefined
+      //         },
+      //         defaultValues: {
+      //           source: '',
+      //           medium: 'cpc'
+      //         }
+      //       },
+      //       status
+      //     },
+      //     connectorConfig: undefined
+      //   }
+      // });
     }
   }
 

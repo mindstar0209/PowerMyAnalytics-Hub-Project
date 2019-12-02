@@ -1,8 +1,11 @@
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
+import { MatInputModule } from '@angular/material/input';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {TranslocoModule} from '@ngneat/transloco';
+import { NgxsFormPluginModule } from '@ngxs/form-plugin';
 import {NgxsModule} from '@ngxs/store';
 import {SharedModule} from '@shared/shared.module';
 import {GoogleAnalyticsComponent} from './google-analytics.component';
@@ -20,10 +23,13 @@ import {ImportDialogComponent} from './components/import-dialog/import-dialog.co
     CommonModule,
     GoogleAnalyticsRoutingModule,
     NgxsModule.forFeature([GoogleAnalyticsState]),
+    NgxsFormPluginModule,
     MatButtonModule,
     MatProgressBarModule,
     SharedModule,
     TranslocoModule,
+    ReactiveFormsModule,
+    MatInputModule,
   ]
 })
 export class GoogleAnalyticsModule {

@@ -2,6 +2,10 @@
   <fa-icon [icon]="['fal', 'times']"></fa-icon>
 </button>
 
+<form [formGroup]="form" ngxsForm="googleAnalytics.import.settingsForm">
+  <input matInput formControlName="name" name="name" />
+</form>
+
 <ng-container *ngIf="organization$ | async as organization; else loadingOrganization">
   <ng-container *transloco="let t; read: 'organizations.organization.integrations.ga.dialogs.import'">
 

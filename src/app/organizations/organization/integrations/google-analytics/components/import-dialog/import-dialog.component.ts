@@ -1,4 +1,5 @@
-import {Component, Inject, OnInit} from '@angular/core';
+import { AfterViewInit, Component, Inject, OnInit } from '@angular/core';
+import { FormControl, FormGroup } from '@angular/forms';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
@@ -19,16 +20,22 @@ interface DialogData {
   templateUrl: './import-dialog.component.html',
   styleUrls: ['./import-dialog.component.scss']
 })
-export class ImportDialogComponent extends BaseComponent implements OnInit {
+export class ImportDialogComponent extends BaseComponent implements AfterViewInit {
 
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
 
-  // Array of times of day in local time compared to UTC
-  timesOfDay = new Array(24)
+  /**
+   * Array of times of day in local time compared to UTC
+   */
+  timesOfDay: number[] = new Array(24)
     .fill(undefined)
     .map((_, i) => (i * 60 - timeZoneOffset) % (dayMinutes))
     .map(t => t > 0 ? t : t + dayMinutes); // Force it to be positive
+
+  form: FormGroup = new FormGroup({
+    name: new FormControl(null),
+  });
 
   constructor(@Inject(MAT_DIALOG_DATA) private data: DialogData,
               private dialogRef: MatDialogRef<ImportDialogComponent>,
@@ -36,8 +43,8 @@ export class ImportDialogComponent extends BaseComponent implements OnInit {
     super();
   }
 
-  ngOnInit() {
-    this.store.dispatch(new InitializeGAImport(this.data.importId))
+  ngAfterViewInit() {
+      this.store.dispatch(new InitializeGAImport(this.data.importId));
   }
 
 

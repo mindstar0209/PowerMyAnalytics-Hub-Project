@@ -12,6 +12,7 @@ import {GoogleAnalyticsComponent} from './google-analytics.component';
 import {GoogleAnalyticsRoutingModule} from './google-analytics-routing.module';
 import {GoogleAnalyticsState,} from '@store/google-analytics/google-analytics.state';
 import {ImportDialogComponent} from './components/import-dialog/import-dialog.component';
+import {MatSelectModule} from '@angular/material/select';
 
 
 @NgModule({
@@ -19,18 +20,19 @@ import {ImportDialogComponent} from './components/import-dialog/import-dialog.co
     GoogleAnalyticsComponent,
     ImportDialogComponent
   ],
-  imports: [
-    CommonModule,
-    GoogleAnalyticsRoutingModule,
-    NgxsModule.forFeature([GoogleAnalyticsState]),
-    NgxsFormPluginModule,
-    MatButtonModule,
-    MatProgressBarModule,
-    SharedModule,
-    TranslocoModule,
-    ReactiveFormsModule,
-    MatInputModule,
-  ]
+    imports: [
+        CommonModule,
+        GoogleAnalyticsRoutingModule,
+        NgxsModule.forFeature([GoogleAnalyticsState]),
+        NgxsFormPluginModule,
+        MatButtonModule,
+        MatProgressBarModule,
+        SharedModule,
+        TranslocoModule,
+        ReactiveFormsModule,
+        MatInputModule,
+        MatSelectModule,
+    ]
 })
 export class GoogleAnalyticsModule {
 }

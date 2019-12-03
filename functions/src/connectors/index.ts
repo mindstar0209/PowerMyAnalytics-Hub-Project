@@ -6,6 +6,7 @@ import {ConnectorOAuthProvider} from './base/base.oauth';
 import {DataConnector} from './base/base.connector';
 import {GoogleOAuthProvider} from './google/google.oauth';
 import {GoogleMyBusinessConnector} from './google/google.my-business.connector';
+import {GoogleAnalyticsImporter} from './google/google.analytics.imports';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new MicrosoftOAuthProvider(),
@@ -37,3 +38,6 @@ ConnectorsList.forEach(connector => {
     connectorsFunctions[connector.provider.type][remainingType] = functions;
   }
 });
+
+export const importer = new GoogleAnalyticsImporter();
+export const importerFunctions: any = importer.exports();

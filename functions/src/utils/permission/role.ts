@@ -2,7 +2,8 @@ import {UserRole} from '../../../../shared/types/user';
 
 export enum RoleAction {
   Invite = 'Invite Members',
-  AddAccount = 'Add Account'
+  AddAccount = 'Add Account',
+  ViewGAAccounts = 'View GA Accounts',
 }
 
 export class Role {
@@ -13,6 +14,7 @@ export class Role {
   private static actions = {
     [RoleAction.Invite]: [UserRole.Owner, UserRole.Editor],
     [RoleAction.AddAccount]: [UserRole.Owner, UserRole.Editor],
+    [RoleAction.ViewGAAccounts]: [UserRole.Owner, UserRole.Editor, UserRole.Viewer],
   };
 
   /**

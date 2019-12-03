@@ -4,7 +4,7 @@ import {onWriteOrganization} from './background/organization/organization.on-wri
 import {organizationsHttp} from './http/organizations';
 import {connectorsHttp} from './http/connectors';
 import {providersHttp} from './http/providers';
-import {connectorsFunctions} from './connectors';
+import {connectorsFunctions, importerFunctions} from './connectors';
 import {onWriteAccount} from './background/account/account.on-write';
 
 
@@ -26,5 +26,6 @@ module.exports = {
     connectors: connectorsHttp,
     providers: providersHttp,
   },
-  connectors: connectorsFunctions
+  connectors: connectorsFunctions,
+  importer: importerFunctions,
 };

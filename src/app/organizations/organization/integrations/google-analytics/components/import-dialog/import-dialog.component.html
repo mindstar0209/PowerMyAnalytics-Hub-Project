@@ -2,12 +2,23 @@
   <fa-icon [icon]="['fal', 'times']"></fa-icon>
 </button>
 
-<form [formGroup]="form" ngxsForm="googleAnalytics.import.settingsForm">
-  <input matInput formControlName="name" name="name" />
-</form>
 
 <ng-container *ngIf="organization$ | async as organization; else loadingOrganization">
   <ng-container *transloco="let t; read: 'organizations.organization.integrations.ga.dialogs.import'">
+
+    <form [formGroup]="form" ngxsForm="googleAnalytics.import.settingsForm">
+      <!-- Select Google Account -->
+      <mat-form-field>
+        <mat-label>{{t('form.googleAccount')}}</mat-label>
+        <mat-select formControlName="accountId">
+          <mat-option *ngFor="let account of (googleAnalytics$ | async).accounts" [value]="account.id">{{account.name}}</mat-option>
+        </mat-select>
+        <mat-error *ngIf="form.controls['accountId'].errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
+      </mat-form-field>
+
+    </form>
+
+
 
     <ng-container *ngIf="connectors$ | async as connectors">
       c {{connectors | json}}

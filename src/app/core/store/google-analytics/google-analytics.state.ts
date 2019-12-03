@@ -1,48 +1,67 @@
-import { Injectable } from '@angular/core';
-import { AccountsService } from '@core/services/accounts/accounts.service';
-import { Action, NgxsOnInit, Select, State, StateContext } from '@ngxs/store';
-import {
-  InitializeGAImport,
-  InitializeGAImportConnector,
-  StreamGoogleAccounts
-} from '@store/google-analytics/google-analytics.actions';
-import { OrganizationsState } from '@store/organizations/organizations.state';
-import { Observable } from 'rxjs';
-import { filter, map, switchMap, tap } from 'rxjs/operators';
-import { dayMinutes, timeZoneOffset } from '../../../../../functions/src/utils/date/date';
-import { ProviderAccountModel } from '../../../../../shared/types/account';
-import { OrganizationModel, OrganizationModelGoogleAnalyticsImport } from '../../../../../shared/types/organization';
+import {Injectable} from '@angular/core';
+import {AccountsService} from '@core/services/accounts/accounts.service';
+import {Action, NgxsOnInit, Select, State, StateContext} from '@ngxs/store';
+import {FetchGAAccounts, InitializeGAImport, InitializeGAImportConnectorConfig, StreamGoogleAccounts} from '@store/google-analytics/google-analytics.actions';
+import {OrganizationsState} from '@store/organizations/organizations.state';
+import {Observable} from 'rxjs';
+import {filter, map, switchMap, tap} from 'rxjs/operators';
+import {dayMinutes, timeZoneOffset} from '../../../../../functions/src/utils/date/date';
+import {ProviderAccountModel} from '../../../../../shared/types/account';
+import {OrganizationModel, OrganizationModelGoogleAnalyticsImport} from '../../../../../shared/types/organization';
+
+export interface GoogleAnalyticsImportStateModel {
+  settingsForm: {
+    model: Partial<OrganizationModelGoogleAnalyticsImport>;
+    dirty: boolean;
+    status: string;
+    errors: {}
+  },
+  gaAccounts: any; // TODO type
+  connectorConfig: any;
+}
 
 export interface GoogleAnalyticsStateModel {
   isInitialized: boolean;
   accounts: ProviderAccountModel[];
-  import: {
-    settingsForm: {
-      model: Partial<OrganizationModelGoogleAnalyticsImport>;
-      dirty: boolean;
-      status: string;
-      errors: {}
-    },
-    connectorConfig: any;
-  };
+
+  isImportInitialized: boolean;
+  import: GoogleAnalyticsImportStateModel
 }
+
+let sixAMLocal = 6 * 60 - timeZoneOffset;
+sixAMLocal = sixAMLocal > 0 ? sixAMLocal : sixAMLocal + dayMinutes;
+
+const initialImport: GoogleAnalyticsImportStateModel = {
+  settingsForm: {
+    model: {
+      connectorType: undefined,
+      connectorQuery: {},
+      timeOffset: sixAMLocal,
+      ga: {
+        accountId: undefined,
+        propertyId: undefined,
+        dataSourceId: undefined,
+        profileId: undefined
+      },
+      defaultValues: {
+        source: '',
+        medium: 'cpc'
+      }
+    },
+    dirty: false,
+    status: '',
+    errors: {}
+  },
+  gaAccounts: undefined,
+  connectorConfig: undefined
+};
 
 const initialState: GoogleAnalyticsStateModel = {
   isInitialized: false,
   accounts: [],
-  import: {
-    settingsForm: {
-      model: undefined,
-      dirty: false,
-      status: '',
-      errors: {}
-    },
-    connectorConfig: undefined
-  }
+  isImportInitialized: false,
+  import: initialImport
 };
-
-let sixAMLocal = 6 * 60 - timeZoneOffset;
-sixAMLocal = sixAMLocal > 0 ? sixAMLocal : sixAMLocal + dayMinutes;
 
 @Injectable()
 @State<GoogleAnalyticsStateModel>({
@@ -82,49 +101,34 @@ export class GoogleAnalyticsState implements NgxsOnInit {
 
   @Action(InitializeGAImport)
   initImport({dispatch, patchState}: StateContext<GoogleAnalyticsStateModel>, {importId}: InitializeGAImport) {
-    // patchState({
-    //   import: undefined
-    // });
+    patchState({isImportInitialized: false});
 
     if (importId) {
-      return this.organization$.pipe(
-        tap(organization => {
-          const settingsForm = organization.gaImports[importId];
-          patchState({import: {settingsForm, connectorConfig: undefined}});
-          if (settingsForm) {
-            dispatch(new InitializeGAImportConnector(settingsForm.connectorType));
-          }
-        }),
-      );
+      // TODO edit
+      // return this.organization$.pipe(
+      //   tap(organization => {
+      //     const settingsForm = organization.gaImports[importId];
+      //     patchState({import: {settingsForm, connectorConfig: undefined}});
+      //     if (settingsForm) {
+      //       dispatch(new InitializeGAImportConnectorConfig(settingsForm.connectorType));
+      //     }
+      //   }),
+      // );
     } else {
-      // patchState({
-      //   import: {
-      //     settingsForm: {
-      //       model: {
-      //         connectorType: undefined,
-      //         connectorQuery: {},
-      //         timeOffset: sixAMLocal,
-      //         ga: {
-      //           accountId: undefined,
-      //           propertyId: undefined,
-      //           dataSourceId: undefined,
-      //           profileId: undefined
-      //         },
-      //         defaultValues: {
-      //           source: '',
-      //           medium: 'cpc'
-      //         }
-      //       },
-      //       status
-      //     },
-      //     connectorConfig: undefined
-      //   }
-      // });
+      patchState({
+        isImportInitialized: true,
+        import: initialImport
+      });
     }
   }
 
-  @Action(InitializeGAImportConnector)
-  initImportConnector({dispatch, patchState}: StateContext<GoogleAnalyticsStateModel>, {type}: InitializeGAImportConnector) {
+  @Action(FetchGAAccounts)
+  fetchGAAccounts({dispatch, patchState}: StateContext<GoogleAnalyticsStateModel>, {accountId}: FetchGAAccounts) {
+
+  }
+
+  @Action(InitializeGAImportConnectorConfig)
+  initImportConnector({dispatch, patchState}: StateContext<GoogleAnalyticsStateModel>, {type}: InitializeGAImportConnectorConfig) {
 
   }
 }

@@ -4,7 +4,7 @@ import {OrganizationsService} from '../../services/organizations/organizations.s
 import {OnWriteDocument} from '../on-write.documennt';
 import {OrganizationDocumentConnection} from '../../../../shared/types/organization';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
-import * as firebase from 'firebase';
+import {admin} from '../../../firebase';
 
 class OnWriteAccount extends OnWriteDocument {
   protected entity = 'Account';
@@ -39,7 +39,7 @@ class OnWriteAccount extends OnWriteDocument {
         photoURL: after.photoURL,
       },
       usage: {},
-      createdAt: firebase.firestore.Timestamp.fromDate(new Date())
+      createdAt: admin.firestore.Timestamp.fromDate(new Date())
     };
 
     console.log(connection);

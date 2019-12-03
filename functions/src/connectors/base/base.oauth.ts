@@ -3,6 +3,7 @@ import * as express from 'express';
 import * as functions from 'firebase-functions';
 import {OAuth2} from 'oauth';
 import * as oauth2 from 'simple-oauth2';
+import {Token} from 'simple-oauth2';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {AccountsService} from '../../services/accounts.service';
 import {AuthorizationError} from '../../utils/errors/errors';
@@ -183,6 +184,62 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     }
   }
 
+  async getToken(accountRef: FirebaseFirestore.DocumentSnapshot) {
+    let account = accountRef.data() as T;
+    console.log(account.token.expires_at)
+    account.token.expires_at = account.token.expires_at.toDate();
+    console.log(account.token.expires_at)
+    let token = this.simpleOAuth2Client.accessToken.create(account.token);
+
+
+    const expired = (aToken: Token) => aToken.expired() && aToken.token.expires_in > 0; // Expired and not a long-lived token
+
+    if (expired(token)) {
+      if (!token.token.refresh_token && !token.token.credentials) {
+        throw new AuthorizationError('Could not refresh access token without refresh_token or credentials');
+      }
+
+      console.info('Token expired, refreshing', token.token);
+      // const tokenRef = accountRef.child('token');
+
+      try {
+        try {
+          if (token.token.credentials) {
+            token = await this.getAccessToken(token.token.credentials, 'client_credentials');
+          } else {
+            token = await this.getAccessToken(token.token.refresh_token, 'refresh_token');
+          }
+
+          // await gaEvent(userKey, {category: this.serviceName, action: `Refreshed access token`}); TODO
+
+          console.info('Refresh Token Result', token.token);
+          console.info('Expires At', token.token.expires_at);
+
+          console.info('Setting token', token.token);
+          await AccountsService.setToken(this.id(account), token.token);
+        } catch (e) {
+          console.warn('Failed to refresh token', e);
+          // Wait 5 seconds to check if a parallel process refreshed token successfully
+          await wait(5000);
+
+          const newAccountRef = await AccountsService.accountRef(accountRef.id).get();
+          account = newAccountRef.data() as T;
+
+          token = this.simpleOAuth2Client.accessToken.create(account.token);
+          if (expired(token)) {
+            // TODO notify user that token expired
+            throw new Error('Access Token Expired, removing account from database');
+          }
+        }
+      } catch (e) {
+        // await gaError(userKey, this.serviceName, e.message); // TODO
+        throw e;
+      }
+    }
+
+    return token.token;
+  }
+
   abstract async account(tokenObj: oauth2.Token): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
 
   id(account: T): string {
@@ -252,9 +309,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     });
   }
 
-
-  exports() {
-    // Export token request method
+  exportToken() {
     const tokenApp = express();
     tokenApp.use(cors({origin: true})); // Allow cross-origin requests
     if (this.oAuthType === OAUTH_TYPES.CLIENT_CREDENTIALS) {
@@ -266,20 +321,29 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     const handler = this.oAuthType === OAUTH_TYPES.CLIENT_CREDENTIALS ? this.clientCredentialsTokenRequest : this.userGrantTokenRequest;
     tokenApp.get('/', handler.bind(this));
 
+    return functions.https.onRequest(tokenApp);
+  }
+
+  exportRedirect() {
+    const redirectApp = express();
+    redirectApp.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    redirectApp.use(authMiddleware); // Add authorization
+    redirectApp.use(organizationMiddleware); // Validate organization
+    redirectApp.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
+    redirectApp.use(cookieParser()); // Add cookies
+    redirectApp.get('/', this.redirect.bind(this));
+    return functions.https.onRequest(redirectApp)
+  }
+
+
+  exports() {
     const ex: any = {
-      token: functions.https.onRequest(tokenApp)
+      token: this.exportToken()
     };
 
     // If needed, export redirect method
     if (this.oAuthType === OAUTH_TYPES.USER_GRANT) {
-      const redirectApp = express();
-      redirectApp.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
-      redirectApp.use(authMiddleware); // Add authorization
-      redirectApp.use(organizationMiddleware); // Validate organization
-      redirectApp.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
-      redirectApp.use(cookieParser()); // Add cookies
-      redirectApp.get('/', permissionMiddleware(RoleAction.AddAccount), this.redirect.bind(this));
-      ex.redirect = functions.https.onRequest(redirectApp)
+      ex.redirect = this.exportRedirect()
     }
 
     return ex;

@@ -36,7 +36,7 @@ export class DocumentPipe<T = any, R = any> implements PipeTransform {
     return doc;
   }
 
-  transform(doc: T): R {
+  transform(doc: T, ...args: any[]): R {
     return DocumentPipe.deepTransform(doc, new Set<unknown>());
   }
 }

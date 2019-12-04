@@ -10,9 +10,9 @@ import * as cors from 'cors';
 import {authMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddleware, permissionMiddleware} from '../../http/middlewares/organization.middleware';
 import {RoleAction} from '../../utils/permission/role';
-import * as cookieParser from 'cookie-parser';
 import * as functions from 'firebase-functions';
 import {accountMiddleware} from '../../http/middlewares/account.middleware';
+import {GAAccount} from '../../../../shared/interfaces/google-analytics.interface';
 
 
 export interface GoogleAnalyticsAccounts {
@@ -53,13 +53,14 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount> {
   async gaAccounts(req: express.Request, res: express.Response) {
     try {
       const token = await this.provider.getToken(req.account);
-      const accounts: { items: GoogleAnalyticsAccounts[] } = await this.client.request('management/accountSummaries', token);
+      const data: { items: GoogleAnalyticsAccounts[] } = await this.client.request('management/accountSummaries', token);
 
-      res.json(accounts.items.map(a => ({
+      const accounts: GAAccount[] = data.items.map(a => ({
         id: a.id,
         name: a.name,
         properties: a.webProperties ? a.webProperties.map(p => ({id: p.id, name: p.name})) : []
-      })));
+      }));
+      res.json(accounts);
     } catch (e) {
       console.error(e);
       res.status(500).json({message: e.message});
@@ -112,7 +113,6 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount> {
     waterfallApp.use(organizationMiddleware); // Validate organization
     waterfallApp.use(accountMiddleware); // Validate Account
     waterfallApp.use(permissionMiddleware(RoleAction.ViewGAAccounts)); // Validate permission
-    waterfallApp.use(cookieParser()); // Add cookies
     waterfallApp.get('/', this.gaAccounts.bind(this));
     waterfallApp.get('/data-sources', this.gaDataSources.bind(this));
     waterfallApp.get('/profiles', this.gaProfiles.bind(this));

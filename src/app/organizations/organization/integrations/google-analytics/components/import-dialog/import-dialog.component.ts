@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, Inject, OnInit} from '@angular/core';
+import {Component, Inject, OnInit} from '@angular/core';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {Select, Store} from '@ngxs/store';
@@ -8,9 +8,9 @@ import {Observable} from 'rxjs';
 import {OrganizationModel} from '../../../../../../../../shared/types/organization';
 import {dayMinutes, timeZoneOffset} from '../../../../../../../../functions/src/utils/date/date';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
-import {FetchGAAccounts, InitializeGAImport} from '@store/google-analytics/google-analytics.actions';
+import {FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport} from '@store/google-analytics/google-analytics.actions';
 import {GoogleAnalyticsStateModel} from '@store/google-analytics/google-analytics.state';
-import {takeUntil, tap} from 'rxjs/operators';
+import {filter, takeUntil, tap} from 'rxjs/operators';
 
 
 interface DialogData {
@@ -41,7 +41,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit {
     timeOffset: new FormControl(null, [Validators.required]),
     ga: new FormGroup({
       accountId: new FormControl(null, [Validators.required]),
-      propertyId: new FormControl(null, [Validators.required]),
+      webPropertyId: new FormControl(null, [Validators.required]),
       dataSourceId: new FormControl(null, [Validators.required]),
       profileId: new FormControl(null, [Validators.required])
     }),
@@ -56,8 +56,35 @@ export class ImportDialogComponent extends BaseComponent implements OnInit {
   ngOnInit() {
     this.store.dispatch(new InitializeGAImport(this.data.importId));
 
-    this.form.controls['accountId'].valueChanges.pipe(
-      tap(val => this.store.dispatch(new FetchGAAccounts(val))),
+    // Listen to Google Account change
+    this.form.get('accountId').valueChanges.pipe(
+      filter(Boolean),
+      tap((accountId: string) => this.store.dispatch(new FetchGAAccounts(accountId))),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Listen to Google Analytics Account change
+    this.form.get('ga.accountId').valueChanges.pipe(
+      filter(Boolean),
+      tap((gaAccountId: string) => this.store.dispatch(new FetchGAProperties(gaAccountId))),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Listen to Google Analytics Web Property change
+    this.form.get('ga.webPropertyId').valueChanges.pipe(
+      filter(Boolean),
+      tap((gaWebPropertyId: string) => {
+        const gaAccountId = this.form.get('ga.accountId').value;
+        this.store.dispatch(new FetchGADataSources(gaAccountId, gaWebPropertyId));
+        this.store.dispatch(new FetchGAProfiles(gaAccountId, gaWebPropertyId));
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Listen to Google Analytics Data Source change
+    this.form.get('ga.dataSourceId').valueChanges.pipe(
+      filter(Boolean),
+      tap((gaDataSourceId: string) => this.store.dispatch(new FilterGAProfiles(gaDataSourceId))),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }

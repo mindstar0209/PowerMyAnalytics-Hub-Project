@@ -13,6 +13,7 @@ import {GoogleAnalyticsRoutingModule} from './google-analytics-routing.module';
 import {GoogleAnalyticsState,} from '@store/google-analytics/google-analytics.state';
 import {ImportDialogComponent} from './components/import-dialog/import-dialog.component';
 import {MatSelectModule} from '@angular/material/select';
+import {ConnectorsState} from '@store/connectors/connectors.state';
 
 
 @NgModule({

@@ -40,7 +40,7 @@ export interface OrganizationGoogleAnalyticsImport {
   timeOffset: number;
   ga: {
     accountId: string;
-    propertyId: string;
+    webPropertyId: string;
     dataSourceId: string;
     profileId: string;
   };

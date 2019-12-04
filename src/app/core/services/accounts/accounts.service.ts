@@ -27,7 +27,7 @@ export class AccountsService extends BaseService {
 
     const accounts = accountIds.map(accountId => this.ref(accountId).valueChanges().pipe(
       filter(Boolean),
-      map((account: ProviderAccountClientDocument) => this.accountPipe.transform(account))
+      map((account: ProviderAccountClientDocument) => this.accountPipe.transform(account, accountId))
     ));
     return combineLatest(accounts);
   }

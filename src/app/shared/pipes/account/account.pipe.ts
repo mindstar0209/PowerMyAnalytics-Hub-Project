@@ -6,9 +6,9 @@ import {ProviderAccountClientDocument, ProviderAccountModel} from '../../../../.
   name: 'account'
 })
 export class AccountPipe extends DocumentPipe<ProviderAccountClientDocument, ProviderAccountModel> implements PipeTransform {
-  transform(doc: ProviderAccountClientDocument, ...args: any[]): ProviderAccountModel {
+  transform(doc: ProviderAccountClientDocument, accountId: string): ProviderAccountModel {
     delete doc.token;
     delete doc.organizations;
-    return super.transform(doc);
+    return {...super.transform(doc), id: accountId};
   }
 }

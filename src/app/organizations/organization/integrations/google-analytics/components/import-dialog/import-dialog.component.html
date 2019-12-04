@@ -6,18 +6,82 @@
 <ng-container *ngIf="organization$ | async as organization; else loadingOrganization">
   <ng-container *transloco="let t; read: 'organizations.organization.integrations.ga.dialogs.import'">
 
-    <form [formGroup]="form" ngxsForm="googleAnalytics.import.settingsForm">
-      <!-- Select Google Account -->
-      <mat-form-field>
-        <mat-label>{{t('form.googleAccount')}}</mat-label>
-        <mat-select formControlName="accountId">
-          <mat-option *ngFor="let account of (googleAnalytics$ | async).accounts" [value]="account.id">{{account.name}}</mat-option>
-        </mat-select>
-        <mat-error *ngIf="form.controls['accountId'].errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
-      </mat-form-field>
+    <ng-container *ngIf="googleAnalytics$ | async as googleAnalytics">
+      {{googleAnalytics.import.settingsForm.model | json}}
 
-    </form>
+      <form [formGroup]="form" ngxsForm="googleAnalytics.import.settingsForm">
+        <!-- Select Google Account -->
+        <mat-form-field>
+          <mat-label>{{t('form.googleAccount')}}</mat-label>
+          <mat-select formControlName="accountId">
+            <mat-option *ngFor="let account of googleAnalytics.accounts"
+                        [value]="account.id">{{account.name}}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="form.get('accountId').errors?.required">
+            {{ 'forms.errors.required' | transloco }}
+          </mat-error>
+        </mat-form-field>
 
+        <br/>
+
+        <ng-container formGroupName="ga">
+          <!-- Select Google Analytics Account -->
+          <mat-form-field>
+            <mat-label>{{t('form.gaAccount')}}</mat-label>
+            <mat-select formControlName="accountId" [disabled]="!googleAnalytics.import.gaAccounts">
+              <mat-option *ngFor="let account of googleAnalytics.import.gaAccounts"
+                          [value]="account.id">{{account.name}}</mat-option>
+            </mat-select>
+            <mat-error *ngIf="form.get('ga.accountId').errors?.required">
+              {{ 'forms.errors.required' | transloco }}
+            </mat-error>
+          </mat-form-field>
+
+          <br/>
+
+          <!-- Select Google Analytics Property -->
+          <mat-form-field>
+            <mat-label>{{t('form.gaWebProperty')}}</mat-label>
+            <mat-select formControlName="webPropertyId" [disabled]="!googleAnalytics.import.gaProperties">
+              <mat-option *ngFor="let account of googleAnalytics.import.gaProperties"
+                          [value]="account.id">{{account.name}}</mat-option>
+            </mat-select>
+            <mat-error *ngIf="form.get('ga.webPropertyId').errors?.required">
+              {{ 'forms.errors.required' | transloco }}
+            </mat-error>
+          </mat-form-field>
+
+          <br/>
+
+          <!-- Select Google Analytics Data Source -->
+          <mat-form-field>
+            <mat-label>{{t('form.gaDataSource')}}</mat-label>
+            <mat-select formControlName="dataSourceId"
+                        [disabled]="!googleAnalytics.import.gaDataSources || !googleAnalytics.import.gaProfiles">
+              <mat-option *ngFor="let account of googleAnalytics.import.gaDataSources"
+                          [value]="account.id">{{account.name}}</mat-option>
+            </mat-select>
+            <mat-error *ngIf="form.get('ga.dataSourceId').errors?.required">
+              {{ 'forms.errors.required' | transloco }}
+            </mat-error>
+          </mat-form-field>
+
+          <br/>
+
+          <!-- Select Google Analytics Profile -->
+          <mat-form-field>
+            <mat-label>{{t('form.gaProfile')}}</mat-label>
+            <mat-select formControlName="profileId" [disabled]="!googleAnalytics.import.gaFilteredProfiles">
+              <mat-option *ngFor="let account of googleAnalytics.import.gaFilteredProfiles"
+                          [value]="account.id">{{account.name}}</mat-option>
+            </mat-select>
+            <mat-error *ngIf="form.get('ga.profileId').errors?.required">
+              {{ 'forms.errors.required' | transloco }}
+            </mat-error>
+          </mat-form-field>
+        </ng-container>
+      </form>
+    </ng-container>
 
 
     <ng-container *ngIf="connectors$ | async as connectors">

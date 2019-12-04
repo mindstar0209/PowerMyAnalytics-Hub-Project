@@ -22,3 +22,32 @@ export class FetchGAAccounts {
   constructor(public accountId: string) {
   }
 }
+
+export class FetchGAProperties {
+  static readonly type = '[Google Analytics] Fetch Google Analytics Account Web Properties';
+
+  constructor(public gaAccountId: string) {
+  }
+}
+
+export class FetchGADataSources {
+  static readonly type = '[Google Analytics] Fetch Google Analytics Data Sources';
+
+  constructor(public gaAccountId: string, public gaWebPropertyId: string) {
+  }
+}
+
+export class FetchGAProfiles {
+  static readonly type = '[Google Analytics] Fetch Google Analytics';
+
+  constructor(public gaAccountId: string, public gaWebPropertyId: string) {
+  }
+}
+
+
+export class FilterGAProfiles {
+  static readonly type = '[Google Analytics] Filter Google Analytics Profiles by Data Source';
+
+  constructor(public gaDataSourceId: string) {
+  }
+}

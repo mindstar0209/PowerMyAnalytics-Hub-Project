@@ -14,7 +14,7 @@ const routes: Routes = [
       },
       {
         path: 'google-data-studio',
-        loadChildren: () => import('../providers/providers.module').then(mod => mod.ProvidersModule),
+        loadChildren: () => import('./google-data-studio/google-data-studio.module').then(mod => mod.GoogleDataStudioModule),
       },
       {
         path: 'google-analytics',
@@ -22,7 +22,7 @@ const routes: Routes = [
       },
       {
         path: 'google-sheets',
-        loadChildren: () => import('../providers/providers.module').then(mod => mod.ProvidersModule),
+        loadChildren: () => import('./google-sheets/google-sheets.module').then(mod => mod.GoogleSheetsModule),
       }
     ]
   },

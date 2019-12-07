@@ -1,9 +1,12 @@
-<div *ngIf="providersState$ | async as providers" class="container">
-  <mat-progress-bar *ngIf="!providers.isInitialized" mode="indeterminate"></mat-progress-bar>
+<div class="container-vertical">
+  <p class="page-description">{{ 'organizations.organization.providers.description' | transloco }}</p>
+  <div *ngIf="providersState$ | async as providers">
+    <mat-progress-bar *ngIf="!providers.isInitialized" mode="indeterminate"></mat-progress-bar>
 
-  <section id="providers-grid">
-    <div *ngFor="let provider of providers.collection" [routerLink]="" [queryParams]="{provider: provider.type}">
-      <app-provider-card [provider]="provider" [counter]="accountsCounter"></app-provider-card>
-    </div>
-  </section>
+    <section id="providers-grid">
+      <div *ngFor="let provider of providers.collection" [routerLink]="" [queryParams]="{provider: provider.type}">
+        <app-provider-card [provider]="provider" [counter]="accountsCounter"></app-provider-card>
+      </div>
+    </section>
+  </div>
 </div>

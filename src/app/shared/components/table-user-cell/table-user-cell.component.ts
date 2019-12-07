@@ -11,5 +11,4 @@ export class TableUserCellComponent {
   @Input() userData: PublicUserData;
 
   defaultPhotoURL: string = '';
-
 }

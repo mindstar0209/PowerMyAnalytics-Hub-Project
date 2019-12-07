@@ -2,7 +2,7 @@ import {Pipe, PipeTransform} from '@angular/core';
 import {DocumentPipe} from '@shared/pipes/document/document.pipe';
 import {WithId} from '../../../../../shared/interfaces/with-id';
 import {ConnectorProviderDocument, ConnectorProviderModel} from '../../../../../shared/types/connector-provider';
-import {ConnectorModel} from '../../../../../shared/types/connector/connector-provider.model';
+import {ConnectorModel} from '../../../../../shared/types/connector/connector.model';
 import {Connector} from '../../../../../shared/types/connector';
 
 @Pipe({

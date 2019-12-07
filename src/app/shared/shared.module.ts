@@ -31,6 +31,7 @@ import {NotificationPipe} from './pipes/notification/notification.pipe';
 import {AccountPipe} from '@shared/pipes/account/account.pipe';
 import {MatRippleModule} from '@angular/material';
 import {ProviderCardComponent} from '@shared/components/provider-card/provider-card.component';
+import {ConnectorsPipe} from '@shared/pipes/connectors/connectors.pipe';
 
 const sharedPipes = [
   UserPipe,
@@ -39,6 +40,7 @@ const sharedPipes = [
   AccountPipe,
   KeyValuePipe,
   NotificationPipe,
+  ConnectorsPipe,
   ConnectorsProviderPipe,
   ConfirmDialogComponent,
 ];

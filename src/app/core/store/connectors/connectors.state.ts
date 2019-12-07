@@ -3,10 +3,11 @@ import {ConnectorsService} from '@core/services/connectors/connectors.service';
 import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
 import {FetchConnectors} from '@store/connectors/connectors.actions';
 import {Connector} from '../../../../../shared/types/connector';
+import {ConnectorModel} from '../../../../../shared/types/connector/connector.model';
 
 export interface ConnectorsStateModel {
   isInitialized: boolean;
-  collection: Connector[];
+  collection: ConnectorModel[];
 }
 
 const initialState: ConnectorsStateModel = {

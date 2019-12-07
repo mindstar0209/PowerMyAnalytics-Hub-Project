@@ -3,7 +3,6 @@ import * as express from 'express';
 import * as functions from 'firebase-functions';
 import {OAuth2} from 'oauth';
 import * as oauth2 from 'simple-oauth2';
-import {Token} from 'simple-oauth2';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {AccountsService} from '../../services/accounts.service';
 import {AuthorizationError} from '../../utils/errors/errors';
@@ -18,6 +17,7 @@ import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {RoleAction} from '../../utils/permission/role';
 import {ProviderAccountDocument} from './account.document';
+import * as md5 from 'js-md5';
 
 export interface AuthenticationConfig {
   clientId: string;
@@ -116,6 +116,11 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
       throw new Error('Account ID undefined')
     }
 
+    // Set default image if doesn't exist
+    if (!account.photoURL && account.email) {
+      account.photoURL = 'https://www.gravatar.com/avatar/' + md5(account.email)
+    }
+
     const accountId = this.id(account);
     await AccountsService.update(accountId, account); // Add document to firestore
     return AccountsService.addOrganization(accountId, organizationId);
@@ -192,7 +197,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     let token = this.simpleOAuth2Client.accessToken.create(account.token);
 
 
-    const expired = (aToken: Token) => aToken.expired() && aToken.token.expires_in > 0; // Expired and not a long-lived token
+    const expired = (aToken: oauth2.Token) => aToken.expired() && aToken.token.expires_in > 0; // Expired and not a long-lived token
 
     if (expired(token)) {
       if (!token.token.refresh_token && !token.token.credentials) {

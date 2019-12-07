@@ -1,0 +1,12 @@
+<div class="container-vertical">
+  <p class="page-description">{{ 'organizations.organization.integrations.google-data-studio.description' | transloco }}</p>
+  <div *ngIf="connectorsState$ | async as connectors">
+    <mat-progress-bar *ngIf="!connectors.isInitialized" mode="indeterminate"></mat-progress-bar>
+
+    <section id="providers-grid">
+      <div *ngFor="let connector of connectors.collection" (click)="openDataStudio(connector)">
+        <app-provider-card [provider]="connector" [counter]="{}"></app-provider-card>
+      </div>
+    </section>
+  </div>
+</div>

@@ -3,17 +3,13 @@ export interface GAObjectBase {
   name: string;
 }
 
-
 export interface GADataSource extends GAObjectBase {
   profiles: string[];
 }
 
-export interface GAProfile extends GAObjectBase {
-}
-
-export interface GAAccountProperty extends GAObjectBase {
-}
+export type GAProfile = GAObjectBase;
+export type GAAccountProperty = GAObjectBase;
 
 export interface GAAccount extends GAObjectBase {
-  properties: GAAccountProperty[]
+  properties: GAAccountProperty[];
 }

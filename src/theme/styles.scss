@@ -57,6 +57,12 @@ h6 {
   width: 100%;
 }
 
+.container-vertical {
+  @extend .container;
+  flex-direction: column;
+}
+
+
 .space-between {
   display: flex;
   justify-content: space-between;

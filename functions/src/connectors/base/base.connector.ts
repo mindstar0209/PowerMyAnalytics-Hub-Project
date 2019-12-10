@@ -58,6 +58,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly lifetimeReporting: { [key: string]: [string, string[]] } = {}; // What table, what is the travel key, and what are the table's unique keys
   readonly noOverride: Set<string> = new Set(); // Do not delete from DB if nothing was found
 
+  readonly useRequestedConfig = true; // Do we use the requested config, or queries?
+
   readonly dontFetch: Set<string> = new Set(); // Is there anything we don't want to cache?
   readonly dateRangeInvariant: Set<string> = new Set(); // Doesn't matter what date range is given
   readonly dateRangeExclusive: Set<string> = new Set(); // Reports that use exclusive date range (doesn't include last day)

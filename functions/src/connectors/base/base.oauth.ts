@@ -122,7 +122,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     }
 
     const accountId = this.id(account);
-    await AccountsService.update(accountId, account); // Add document to firestore
+    await AccountsService.create(accountId, account); // Add document to firestore
     return AccountsService.addOrganization(accountId, organizationId);
   }
 

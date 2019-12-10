@@ -23,6 +23,10 @@ const routes: Routes = [
       {
         path: 'google-sheets',
         loadChildren: () => import('./google-sheets/google-sheets.module').then(mod => mod.GoogleSheetsModule),
+      },
+      {
+        path: 'api',
+        loadChildren: () => import('./api/api.module').then(mod => mod.ApiModule),
       }
     ]
   },

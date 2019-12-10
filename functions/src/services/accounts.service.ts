@@ -1,6 +1,7 @@
 import {admin} from '../../firebase';
 import {OrganizationsService} from './organizations/organizations.service';
 import {Token} from 'simple-oauth2';
+import {LogsService} from './logs/logs.service';
 
 export class AccountsService {
 
@@ -21,33 +22,52 @@ export class AccountsService {
   }
 
   /**
+   * Create an account by its id
+   */
+  static async create(id: string, account: any): Promise<any> {
+    const accountRef = AccountsService.accountRef(id);
+
+    return Promise.all([
+      AccountsService.update(id, account),
+      LogsService.log(accountRef, 'account.accountConnected')
+    ]);
+  }
+
+  /**
    * Update an account's token by its id
    */
-  static async setToken(id: string, token: Token): Promise<any> {
-    return AccountsService.update(id, {token});
+  static async setToken(id: string, token: Token): Promise<any[]> {
+    const accountRef = AccountsService.accountRef(id);
+
+    return Promise.all([
+      accountRef.update({token}),
+      LogsService.log(accountRef, 'account.tokenRefreshed')
+    ]);
   }
 
   /**
    * Add organization to be able to access account
    */
-  static async addOrganization(id: string, organizationId: string): Promise<any> {
+  static async addOrganization(id: string, organizationId: string): Promise<any[]> {
     const organizationRef = OrganizationsService.organizationRef(organizationId);
+    const accountRef = AccountsService.accountRef(id);
 
-    return AccountsService.update(id, {
-      organizations: admin.firestore.FieldValue.arrayUnion(organizationRef)
-    });
+    return Promise.all([
+      accountRef.update({organizations: admin.firestore.FieldValue.arrayUnion(organizationRef)}),
+      LogsService.log(accountRef, 'account.organizationAdded')
+    ]);
   }
 
   /**
    * Remove organization from accounts
    */
   static async removeOrganization(id: string, organizationId: string): Promise<any> {
-    const accountDoc = AccountsService.collection.doc(id);
+    const organizationRef = OrganizationsService.organizationRef(organizationId);
+    const accountRef = AccountsService.accountRef(id);
 
-    const organizations = (await accountDoc.get()).get('organizations') as admin.firestore.DocumentReference[];
-
-    return AccountsService.update(id, {
-      organizations: organizations.filter(org => org.id !== organizationId)
-    });
+    return Promise.all([
+      accountRef.update({organizations: admin.firestore.FieldValue.arrayRemove(organizationRef)}),
+      LogsService.log(accountRef, 'account.organizationRemoved')
+    ]);
   }
 }

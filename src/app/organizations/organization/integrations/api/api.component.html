@@ -1,0 +1,24 @@
+<div class="container-vertical" *transloco="let t; read: 'organizations.organization.integrations.api'">
+  <p class="page-description">{{ t('description') }}</p>
+
+  <div *ngIf="userState$ | async as user">
+    <h2>{{ t('yourKey') }}</h2>
+    <h1>{{user.apiToken}}</h1>
+    <div>TODO Refresh token button?</div>
+    <div>
+      <h1>Documentation</h1>
+      <h3>General Notes</h3>
+      <div>
+        Every request needs to include a header:
+        <br/>
+        <code>Authorization: Bearer {{user.apiToken}}</code>
+      </div>
+
+      <div *ngFor="let endpoint of endpoints">
+        <h4>{{endpoint.title}}</h4>
+        <code>{{endpoint.type}} {{endpoint.url}}</code>
+
+      </div>
+    </div>
+  </div>
+</div>

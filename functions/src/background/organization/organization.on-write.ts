@@ -3,6 +3,7 @@ import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {OnWriteDocument} from '../on-write.documennt';
 import {AccountsService} from '../../services/accounts.service';
+import {LogsService} from '../../services/logs/logs.service';
 
 class OnWriteOrganization extends OnWriteDocument {
   protected entity = 'Organization';
@@ -37,7 +38,10 @@ class OnWriteOrganization extends OnWriteDocument {
     const removedUsersIds = beforeUsersIds.filter(userId => !afterUsersIds.includes(userId));
 
     if (removedUsersIds.length) {
-      return OrganizationsService.notifyRemovedUsers(this.snapshot.after, removedUsersIds);
+      return Promise.all([
+        OrganizationsService.notifyRemovedUsers(this.snapshot.after, removedUsersIds),
+        LogsService.log(this.snapshot.after.ref, 'organization.memberRemoved')
+      ]);
     }
 
     return;

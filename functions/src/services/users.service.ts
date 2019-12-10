@@ -1,6 +1,7 @@
 import {pick} from 'lodash';
 import {admin} from '../../firebase';
 import {PublicUserData} from '../../../shared/types/user';
+import * as uuid from 'uuid/v4';
 
 export class UsersService {
 
@@ -42,6 +43,7 @@ export class UsersService {
       displayName: user.displayName,
       photoURL: user.photoURL,
       email: user.email,
+      apiToken: uuid(),
       createdAt: new Date(),
       updatedAt: new Date(),
     })

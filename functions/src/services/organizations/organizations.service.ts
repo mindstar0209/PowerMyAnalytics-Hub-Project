@@ -1,11 +1,12 @@
 import {pick} from 'lodash';
 import {OrganizationDocumentConnection} from '../../../../shared/types/organization';
-import {UserRole} from '../../../../shared/types/user';
+import {UserDocument, UserRole} from '../../../../shared/types/user';
 import {admin} from '../../../firebase';
 import {NotificationsService} from '../notifications/notifications.service';
 import {subscriptionService} from '../subscriptions/zoho.service';
 import {UsersService} from '../users.service';
 import {generateOrganizationByUser} from './oragnizations.service.utils';
+import {LogsService} from '../logs/logs.service';
 
 export class OrganizationsService {
   static collection = admin.firestore().collection('organizations');
@@ -25,10 +26,14 @@ export class OrganizationsService {
   static async createForUser(user: admin.auth.UserRecord) {
     const billing = await subscriptionService.createForUser(user);
     console.log('Created billing', billing);
-    return OrganizationsService.collection.add({
+    const organizationRef = await OrganizationsService.collection.add({
       ...generateOrganizationByUser(user),
       billing
     });
+
+    await LogsService.log(organizationRef, 'organization.created');
+
+    return organizationRef
   }
 
   /**
@@ -52,10 +57,17 @@ export class OrganizationsService {
   /**
    * Add connection to organization
    */
-  static async addConnection(organizationId: string, connection: OrganizationDocumentConnection) {
-    return OrganizationsService.organizationRef(organizationId).update({
-      ['connections.' + connection.ref.id]: connection
-    });
+  static async addConnection(organizationId: string, connection: OrganizationDocumentConnection): Promise<any[]> {
+    const organizationRef = OrganizationsService.organizationRef(organizationId);
+    return Promise.all([
+      organizationRef.update({
+        ['connections.' + connection.ref.id]: connection
+      }),
+      LogsService.log(organizationRef, 'organization.connectionAdded', {
+        type: connection.type,
+        data: connection.data
+      })
+    ]);
   }
 
   /**
@@ -73,8 +85,16 @@ export class OrganizationsService {
    */
   static async inviteMember(organization: FirebaseFirestore.DocumentSnapshot,
                             user: FirebaseFirestore.DocumentSnapshot,
-                            role: UserRole) {
-    return NotificationsService.sendInvitation(organization, user, role);
+                            role: UserRole): Promise<any[]> {
+    const userData = user.data();
+
+    return Promise.all([
+      NotificationsService.sendInvitation(organization, user, role),
+      LogsService.log(organization.ref, 'organization.userInvited', {
+        email: userData ? userData.email : null,
+        role
+      })
+    ]);
   }
 
   /**
@@ -86,9 +106,18 @@ export class OrganizationsService {
   static async addMember(organization: FirebaseFirestore.DocumentReference,
                          user: FirebaseFirestore.DocumentReference,
                          role: UserRole) {
-    return organization.update({
-      [`users.${user.id}`]: role
-    });
+
+    // Get the user data
+    const userSnapshot = await user.get();
+    const userData: UserDocument = userSnapshot.data() as UserDocument;
+
+    return Promise.all([
+      organization.update({        [`users.${user.id}`]: role      }),
+      LogsService.log(organization, 'organization.memberAdded', {
+        email: userData ? userData.email : null,
+        role
+      })
+    ]);
   }
 
   /**
@@ -102,6 +131,4 @@ export class OrganizationsService {
 
     return Promise.all(notifiers);
   }
-
-
 }

@@ -8,7 +8,7 @@ import {Observable} from 'rxjs';
 import {OrganizationModel} from '../../../../../../shared/types/organization';
 import {GoogleAnalyticsStateModel} from '@store/google-analytics/google-analytics.state';
 import {AddProviderAccount} from '@store/providers/providers.actions';
-import {filter, takeUntil, tap} from 'rxjs/operators';
+import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
 import {ImportDialogComponent} from './components/import-dialog/import-dialog.component';
 
 @Component({
@@ -42,9 +42,10 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
    */
   private onQueryParams() {
     this.route.queryParams.pipe(
-      tap(p => console.log(p)),
       filter(params => Boolean(params.importId) || 'new-import' in params),
-      tap(({importId}) => this.openImportDialog(importId)),
+      map(params => params.importId || null),
+      distinctUntilChanged(),
+      tap((importId) => this.openImportDialog(importId)),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }

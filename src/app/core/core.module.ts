@@ -21,6 +21,7 @@ import {NgxsModule} from '@ngxs/store';
 import {AuthState} from '@store/auth/auth.state';
 import {NotificationsState} from '@store/notifications/notifications.state';
 import {translocoLoader} from '../transloco.loader';
+import {LogsState} from '@store/logs/logs.state';
 
 @NgModule({
   declarations: [],
@@ -33,7 +34,7 @@ import {translocoLoader} from '../transloco.loader';
     AngularFirestoreModule,
     AngularFirePerformanceModule,
     AngularFireAnalyticsModule,
-    NgxsModule.forRoot([AuthState, NotificationsState], ngxsConfig),
+    NgxsModule.forRoot([AuthState, NotificationsState, LogsState], ngxsConfig),
     NgxsRouterPluginModule.forRoot(),
     NgxsInterceptorPluginModule.forRoot(),
     NgxsReduxDevtoolsPluginModule.forRoot(),

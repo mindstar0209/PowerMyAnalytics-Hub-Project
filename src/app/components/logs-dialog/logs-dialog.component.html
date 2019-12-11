@@ -1,0 +1,17 @@
+<button mat-icon-button class="close-dialog" (click)="close()">
+  <fa-icon [icon]="['fal', 'times']"></fa-icon>
+</button>
+
+
+<ng-container *ngIf="logs$ | async as logs; else loadingLogs">
+  <ng-container *ngIf="logs.isInitialized else loadingLogs">
+    <ng-container *transloco="let t; read: 'shared.logsDialog'">
+
+
+    </ng-container>
+  </ng-container>
+</ng-container>
+
+<ng-template #loadingLogs>
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+</ng-template>

@@ -32,6 +32,8 @@ import {AccountPipe} from '@shared/pipes/account/account.pipe';
 import {MatRippleModule} from '@angular/material';
 import {ProviderCardComponent} from '@shared/components/provider-card/provider-card.component';
 import {ConnectorsPipe} from '@shared/pipes/connectors/connectors.pipe';
+import {NgxsModule} from '@ngxs/store';
+import {LogsState} from '@store/logs/logs.state';
 
 const sharedPipes = [
   UserPipe,
@@ -48,17 +50,17 @@ const sharedPipes = [
 const sharedComponents = [
   PictureComponent,
   TableUserCellComponent,
-  ProviderCardComponent
+  ProviderCardComponent,
+  PromptComponent,
+  BaseComponent,
+  PageTitleComponent,
+  ConfirmDialogComponent
 ];
 
 @NgModule({
   declarations: [
     ...sharedPipes,
-    ...sharedComponents,
-    PromptComponent,
-    BaseComponent,
-    PageTitleComponent,
-    ConfirmDialogComponent
+    ...sharedComponents
   ],
   exports: [
     ...sharedPipes,
@@ -72,7 +74,9 @@ const sharedComponents = [
     MatDialogModule,
     MatButtonModule,
     MatProgressBarModule,
-    MatRippleModule
+    MatRippleModule,
+    FontAwesomeModule,
+    NgxsModule.forFeature([LogsState])
   ],
   providers: [
     ...sharedPipes,

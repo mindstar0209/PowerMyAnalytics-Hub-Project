@@ -6,7 +6,7 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {ProvidersStateModel} from '@store/providers/providers.state';
 import {Observable} from 'rxjs';
-import {filter, takeUntil, tap} from 'rxjs/operators';
+import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
 import {ProviderType} from '../../../../../shared/types/connector-provider';
 import {OrganizationModel} from '../../../../../shared/types/organization';
 import {ProviderDialogComponent} from './components/provider-dialog/provider-dialog.component';
@@ -51,8 +51,10 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
    */
   private onQueryParams() {
     this.route.queryParams.pipe(
-      filter(params => Boolean(params.provider)),
-      tap(({provider: providerType}) => this.openProviderDialog(providerType)),
+      map(params => params.provider),
+      distinctUntilChanged(),
+      filter(Boolean),
+      tap((provider: ProviderType) => this.openProviderDialog(provider)),
       takeUntil((this.ngUnsubscribe))
     ).subscribe();
   }

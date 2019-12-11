@@ -23,7 +23,8 @@
       <td mat-cell *matCellDef="let account">
 
         <!-- View Logs Button -->
-        <button mat-icon-button [matTooltip]="t('actions.viewLogs')">
+        <button mat-icon-button [matTooltip]="t('actions.viewLogs')"
+                [routerLink]="" [queryParams]="{'logs': 'test'}" [queryParamsHandling]="'merge'">
           <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
         </button>
 

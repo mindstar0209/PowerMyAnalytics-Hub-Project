@@ -22,6 +22,7 @@ import {AuthState} from '@store/auth/auth.state';
 import {NotificationsState} from '@store/notifications/notifications.state';
 import {translocoLoader} from '../transloco.loader';
 import {LogsState} from '@store/logs/logs.state';
+import {LogsService} from '@core/services/logs/logs.service';
 
 @NgModule({
   declarations: [],
@@ -59,7 +60,8 @@ import {LogsState} from '@store/logs/logs.state';
         prodMode: environment.production,
       } as TranslocoConfig
     },
-    translocoLoader
+    translocoLoader,
+    LogsService
   ],
 })
 export class CoreModule {

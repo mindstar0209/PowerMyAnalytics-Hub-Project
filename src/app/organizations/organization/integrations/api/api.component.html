@@ -4,9 +4,8 @@
   <div *ngIf="userState$ | async as user">
     <h2>{{ t('yourKey') }}</h2>
     <h1>{{user.apiToken}}</h1>
-    <div>TODO Refresh token button?</div>
     <div>
-      <h1>Documentation</h1>
+      <h2>Documentation</h2>
       <h3>General Notes</h3>
       <div>
         Every request needs to include a header:

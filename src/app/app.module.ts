@@ -15,6 +15,10 @@ import {NotificationsComponent} from './components/nav/notifications/notificatio
 import {StaticNavItemsComponent} from './components/nav/static-nav-items/static-nav-items.component';
 import {LogsDialogComponent} from './components/logs-dialog/logs-dialog.component';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
+import {MatTableModule} from '@angular/material/table';
+import {MatPaginatorModule} from '@angular/material/paginator';
+import { LogsTableComponent } from './components/logs-dialog/logs-table/logs-table.component';
+import {MatSortModule} from '@angular/material/sort';
 
 @NgModule({
   declarations: [
@@ -24,7 +28,8 @@ import {MatProgressBarModule} from '@angular/material/progress-bar';
     AuthNavItemsComponent,
     StaticNavItemsComponent,
     NotificationsComponent,
-    LogsDialogComponent
+    LogsDialogComponent,
+    LogsTableComponent
   ],
   imports: [
     AppRoutingModule,
@@ -36,6 +41,9 @@ import {MatProgressBarModule} from '@angular/material/progress-bar';
     SharedModule,
     CoreModule,
     MatBadgeModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatSortModule
   ],
 
   bootstrap: [AppComponent]

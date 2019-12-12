@@ -4,7 +4,7 @@ import {BaseService} from '@core/services/base.service';
 import {first, map} from 'rxjs/operators';
 import {Connector} from '../../../../../shared/types/connector';
 import {ConnectorModel} from '../../../../../shared/types/connector/connector.model';
-import {ConnectorsPipe} from '@shared/pipes/connectors/connectors.pipe';
+import {ConnectorPipe} from '@shared/pipes/connector/connector.pipe';
 import {environment} from '@environments/environment';
 
 @Injectable({
@@ -13,7 +13,7 @@ import {environment} from '@environments/environment';
 export class ConnectorsService extends BaseService {
   endpoint = environment.apiEndpoint + '/http-connectors';
 
-  constructor(private http: HttpClient, private transformer: ConnectorsPipe) {
+  constructor(private http: HttpClient, private transformer: ConnectorPipe) {
     super();
   }
 

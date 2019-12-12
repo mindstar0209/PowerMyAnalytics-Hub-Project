@@ -66,7 +66,7 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
   private openProviderDialog(providerType: ProviderType) {
     const dialogRef = this.dialog.open(ProviderDialogComponent, {
       data: {type: providerType},
-      panelClass: 'provider-dialog'
+      panelClass: ['provider-dialog', 'main-dialog']
     });
 
     dialogRef.afterClosed().pipe(

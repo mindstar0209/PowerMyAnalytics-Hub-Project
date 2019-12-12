@@ -8,7 +8,7 @@ import {Connector} from '../../../../../shared/types/connector';
 @Pipe({
   name: 'connectorsProvider'
 })
-export class ConnectorsPipe extends DocumentPipe<Connector, ConnectorModel> implements PipeTransform {
+export class ConnectorPipe extends DocumentPipe<Connector, ConnectorModel> implements PipeTransform {
 
   transform(doc: Connector, ...args: any[]): ConnectorModel {
     const transformed = super.transform(doc);

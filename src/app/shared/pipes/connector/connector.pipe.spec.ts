@@ -1,8 +1,8 @@
-import {ConnectorsPipe} from '@shared/pipes/connectors/connectors.pipe';
+import {ConnectorPipe} from '@shared/pipes/connector/connector.pipe';
 
 describe('ConnectorsPipe', () => {
   it('create an instance', () => {
-    const pipe = new ConnectorsPipe();
+    const pipe = new ConnectorPipe();
     expect(pipe).toBeTruthy();
   });
 });

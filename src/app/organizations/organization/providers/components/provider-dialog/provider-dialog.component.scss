@@ -1,12 +1,5 @@
 @import "variables";
 
-:host {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  max-width: 100%;
-  width: 720px;
-}
 
 ::ng-deep .provider-dialog mat-dialog-container {
   overflow: initial;
@@ -55,10 +48,4 @@ app-provider-accounts {
 .add-account {
   margin-bottom: 8px;
   align-self: flex-end;
-}
-
-.close-dialog {
-  align-self: flex-end;
-  font-size: 24px;
-  color: mat-color($mat-blue-gray, 500);
 }

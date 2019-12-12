@@ -42,9 +42,9 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
    */
   private onQueryParams() {
     this.route.queryParams.pipe(
-      filter(params => Boolean(params.importId) || 'new-import' in params),
-      map(params => params.importId || null),
+      map(params => params.importId || ('new-import' in params ? null : false)),
       distinctUntilChanged(),
+      filter(importId => importId !== false),
       tap((importId) => this.openImportDialog(importId)),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -53,7 +53,7 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
   private openImportDialog(importId?: string) {
     const dialogRef = this.dialog.open(ImportDialogComponent, {
       data: {importId},
-      panelClass: 'import-dialog'
+      panelClass: ['import-dialog', 'main-dialog']
     });
 
     dialogRef.afterClosed().pipe(

@@ -33,6 +33,10 @@ export class DocumentPipe<T = any, R = any> implements PipeTransform {
       return newDoc;
     }
 
+    if(doc.firestore) {
+      return null;
+    }
+
     return doc;
   }
 

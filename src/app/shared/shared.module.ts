@@ -31,9 +31,11 @@ import {NotificationPipe} from './pipes/notification/notification.pipe';
 import {AccountPipe} from '@shared/pipes/account/account.pipe';
 import {MatRippleModule} from '@angular/material';
 import {ProviderCardComponent} from '@shared/components/provider-card/provider-card.component';
-import {ConnectorsPipe} from '@shared/pipes/connectors/connectors.pipe';
+import {ConnectorPipe} from '@shared/pipes/connector/connector.pipe';
 import {NgxsModule} from '@ngxs/store';
 import {LogsState} from '@store/logs/logs.state';
+import {LogPipe} from '@shared/pipes/logs/log.pipe';
+import { LogsTableComponent } from './components/logs-dialog/logs-table/logs-table.component';
 
 const sharedPipes = [
   UserPipe,
@@ -42,9 +44,9 @@ const sharedPipes = [
   AccountPipe,
   KeyValuePipe,
   NotificationPipe,
-  ConnectorsPipe,
+  ConnectorPipe,
   ConnectorsProviderPipe,
-  ConfirmDialogComponent,
+  LogPipe
 ];
 
 const sharedComponents = [

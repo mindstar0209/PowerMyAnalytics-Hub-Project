@@ -1,6 +1,6 @@
-import {AuthenticationConfig} from '../base/base.oauth';
+import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 
-export interface MailChimpAuthenticationConfig extends AuthenticationConfig {
+export interface MailChimpAuthenticationConfig extends GrantAuthenticationConfig {
   metadataPath: string;
 }
 

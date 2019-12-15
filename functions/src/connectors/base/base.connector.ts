@@ -20,7 +20,7 @@ export interface GoogleAnalyticsConnectorConfig {
 }
 
 export interface ConfigItem {
-  type: string,
+  type: 'TEXTINPUT' | 'TEXTAREA' | 'SELECT_SINGLE' | 'SELECT_MULTIPLE' | 'CHECKBOX' | 'INFO',
   name: string,
   displayName: string,
   helpText: string,
@@ -46,9 +46,9 @@ export class AsyncDataResponse {
 }
 
 
-export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument> {
+export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider = ConnectorOAuthProvider> {
   // Connector Metadata
-  abstract readonly title: string; // Title of the connector (e.g. Facebook Ads)
+  readonly title: string = this.provider.title; // Title of the connector (e.g. Facebook Ads)
   color: { base: string, contrast: string } = this.provider.color;
   logoName: string = this.provider.logoName;
 
@@ -76,7 +76,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly dataStudioDeployment?: string; // Link to the public deployment on data studio
 
 
-  protected constructor(public type: string, public provider: ConnectorOAuthProvider, protected tasker?: Tasker) {
+  protected constructor(public type: string, public provider: R, protected tasker?: Tasker) {
   }
 
 

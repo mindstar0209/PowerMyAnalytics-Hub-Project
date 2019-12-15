@@ -1,6 +1,6 @@
-import {AuthenticationConfig} from '../base/base.oauth';
+import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 
-export interface BingAuthenticationConfig extends AuthenticationConfig {
+export interface BingAuthenticationConfig extends GrantAuthenticationConfig {
   devToken: string;
   api: {
     customer: string;

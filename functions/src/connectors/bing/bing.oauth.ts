@@ -1,16 +1,15 @@
 import * as soap from 'soap';
-import {ConnectorOAuthProvider} from '../base/base.oauth';
 import {Token} from 'simple-oauth2';
-import {bingAuthenticationConfig} from './bing.config';
+import {BingAuthenticationConfig, bingAuthenticationConfig} from './bing.config';
 import {ProviderAccountDocument} from '../base/account.document';
+import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 
 export interface BingAccount extends ProviderAccountDocument {
   activeAccounts?: any[];
 }
 
 
-export class MicrosoftOAuthProvider extends ConnectorOAuthProvider<BingAccount> {
-  type = 'bing';
+export class MicrosoftOAuthProvider extends ConnectorGrantOAuthProvider<BingAccount, BingAuthenticationConfig> {
   title = 'Microsoft';
   color = {base: '#00ADEF', contrast: 'white'};
 

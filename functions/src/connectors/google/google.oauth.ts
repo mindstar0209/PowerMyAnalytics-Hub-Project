@@ -1,8 +1,8 @@
-import {ConnectorOAuthProvider} from '../base/base.oauth';
 import {Token} from 'simple-oauth2';
-import {googleAuthenticationConfig} from './google.config';
+import {GoogleAuthenticationConfig, googleAuthenticationConfig} from './google.config';
 import {GoogleAPIClient} from './google.helper';
 import {ProviderAccountDocument} from '../base/account.document';
+import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 
 export interface GoogleAccount extends ProviderAccountDocument {
   metadata: any;
@@ -14,8 +14,7 @@ export interface GoogleAccount extends ProviderAccountDocument {
   }[];
 }
 
-export class GoogleOAuthProvider extends ConnectorOAuthProvider<GoogleAccount> {
-  type = 'google';
+export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccount, GoogleAuthenticationConfig> {
   title = 'Google';
   color = {base: '#4285F4', contrast: 'white'};
 
@@ -24,7 +23,7 @@ export class GoogleOAuthProvider extends ConnectorOAuthProvider<GoogleAccount> {
     access_type: 'offline'
   };
 
-  client = new GoogleAPIClient(googleAuthenticationConfig.api.authentication);
+  client = new GoogleAPIClient(this.config.api.authentication);
 
   constructor() {
     super('google', googleAuthenticationConfig);

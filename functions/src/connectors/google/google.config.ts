@@ -1,6 +1,6 @@
-import {AuthenticationConfig} from '../base/base.oauth';
+import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 
-export interface GoogleAuthenticationConfig extends AuthenticationConfig {
+export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
   api: {
     authentication: string;
     myBusiness: string;

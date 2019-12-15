@@ -1,0 +1,152 @@
+import {AsyncDataResponse, ConfigItem, DataConnector} from '../base/base.connector';
+import {AccountsService} from '../../services/accounts.service';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {Token} from 'simple-oauth2';
+import {CriteoAccount, CriteoOAuthProvider} from './criteo.oauth';
+import {toShortISO} from '../../utils/date/date';
+import {criteoDimensions, criteoMetrics, criteoRequiredFields, CriteoType, criteoTypes, fieldsToCriteoMetrics} from './criteo.config';
+import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
+
+
+export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthProvider> {
+  configMainKey = 'account_id';
+
+  googleAnalyticsConfig = {
+    date: [this.dateColumn],
+    source: [],
+    medium: [],
+    campaign: ['Campaign_Name'],
+    adCost: ['Cost'],
+    adClicks: ['Clicks'],
+    impressions: ['Impressions']
+  };
+
+  appsScriptIds = ['1UaFyHZy0oPnz8S6eKXEk-mRk58lY5VF7h9gWPX8RD2PbOocHwv3KqvN1'];
+  dataStudioDeployment = 'AKfycbyHF6mUr1B4KKy1s51xAhrZJ7Gr5SAUieQrU6J8Y5q85D8oU3PA4ls';
+
+  constructor() {
+    super('criteo', new CriteoOAuthProvider());
+  }
+
+  async advertisers(token: Token) {
+    const advertisers: any[] = await this.provider.request('v1/portfolio', token, 'advertisers');
+    return advertisers.map(a => ({
+      id: a.advertiserId,
+      name: a.advertiserName
+    }));
+  }
+
+  async accountConfig(account: CriteoAccount): Promise<ConfigItem[]> {
+    const advertisers: any[] = await this.advertisers(account.token);
+    await AccountsService.update(this.provider.id(account), {advertisers});
+
+    return [{
+      type: 'SELECT_SINGLE',
+      name: this.configMainKey,
+      displayName: 'Advertiser',
+      helpText: 'Select the Advertiser you want to report on',
+      options: advertisers.map(a => ({label: a.name + ' (' + a.id + ')', value: a.id}))
+    }]
+  }
+
+  dimensionsByFields(criteoFields?: string[]) {
+    if (!criteoFields) {
+      return ['AdvertiserId', 'CampaignId', 'Day'];
+    }
+
+    let dimensions = [];
+
+    // map actual fields to criteo metric name
+    const fieldsSet: Set<string> = new Set(criteoFields);
+
+    // build dimensions array by asked fields
+    if (fieldsSet.has('date')) {
+      dimensions.push('Day');
+    }
+    if (fieldsSet.has('Month')) {
+      if (fieldsSet.has('date')) {
+        throw new Error('Combination of the fields month and date is not allowed');
+      }
+      dimensions.push('Month');
+    }
+    if (fieldsSet.has('Campaign_Name') || fieldsSet.has('Campaign_ID')) {
+      dimensions.push('CampaignId');
+    }
+    dimensions.push('AdvertiserId');
+
+    return dimensions;
+  }
+
+  // HH:mm:ss... MM/DD/YYYY
+  buildCriteoDay(date: string) {
+    const elements = date.split(' ')[1].split('/').map(e => e.length === 1 ? `0${e}` : e);
+    return `${elements[2]}-${elements[0]}-${elements[1]}`;
+  }
+
+  buildData(row: any) {
+    if (row.Day) {
+      row.date = this.buildCriteoDay(row.Day);
+      delete row.Day;
+    }
+
+    if (row.Month) { // Month granularity by name
+      // TODO this returns the month in the current year. Figure out which year is this in
+      row.Month = new Date(`15 ${row.Month}`).toISOString().substr(0, 7).replace('-', '');
+    } else if (row.date) { // Day granularity
+      row.Month = row.date.substr(0, 7).replace('-', '');
+    }
+
+    const data = fixKeysName(row);
+
+    // Cast all metrics as numbers
+    Object.keys(data).forEach(key => {
+      if (!(criteoDimensions.has(key))) {
+        data[key] = Number(data[key]);
+      }
+    });
+
+    return data;
+  }
+
+  async reportData(account: CriteoAccount, dateRange: DateRange, config: { type: CriteoType, account_id: string, fields?: string[] }): Promise<any[] | AsyncDataResponse> {
+    const {start, end} = dateRange;
+
+    const reportTypeName = {
+      campaigns: 'CampaignPerformance',
+    };
+
+    if (!(config.type in reportTypeName)) {
+      throw new Error('Report type: ' + config.type + ' is unknown');
+    }
+
+    const fields = config.fields ? config.fields.map(f => fieldsToCriteoMetrics[f] ? fieldsToCriteoMetrics[f] : f) : undefined;
+    const dimensions = this.dimensionsByFields(fields);
+    const metrics = subsetFields(criteoMetrics, fields, criteoRequiredFields);
+
+
+    const res = await this.provider.request('v1/statistics', account.token, 'report', 'POST', {
+      reportType: reportTypeName[config.type],
+      ignoreXDevice: false,
+      advertiserIds: config.account_id,
+      startDate: toShortISO(start),
+      endDate: toShortISO(end),
+      dimensions,
+      metrics,
+      format: 'Json'
+    });
+
+    return res.Rows.map(this.buildData.bind(this));
+  }
+
+  queries(account: CriteoAccount) {
+    const advertisers = account.advertisers || [];
+
+    const configs = advertisers.map(a => ({[this.configMainKey]: a.id}));
+
+    const tasks: {[key: string]: any[]} = {};
+    criteoTypes.forEach(t => tasks[t] = configs);
+
+    return tasks;
+  }
+}

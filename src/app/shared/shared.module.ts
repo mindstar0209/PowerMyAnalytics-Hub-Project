@@ -35,7 +35,6 @@ import {ConnectorPipe} from '@shared/pipes/connector/connector.pipe';
 import {NgxsModule} from '@ngxs/store';
 import {LogsState} from '@store/logs/logs.state';
 import {LogPipe} from '@shared/pipes/logs/log.pipe';
-import { LogsTableComponent } from './components/logs-dialog/logs-table/logs-table.component';
 
 const sharedPipes = [
   UserPipe,

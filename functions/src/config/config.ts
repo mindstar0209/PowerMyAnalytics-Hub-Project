@@ -99,14 +99,6 @@ export const functionsConfig = {
       'authorize_path': 'request_auth',
       'auth_scope': 'admg-w sdps-r'
     },
-    'criteo': {
-      'client_id': '',
-      'client_secret': '',
-      'token_host': 'https://api.criteo.com/marketing/',
-      'token_path': 'oauth2/token',
-      'authorize_path': '-',
-      'auth_scope': null
-    },
     'cartstack': {
       'client_id': '',
       'client_secret': '',

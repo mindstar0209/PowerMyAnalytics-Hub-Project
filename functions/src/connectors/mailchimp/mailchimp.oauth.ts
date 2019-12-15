@@ -1,8 +1,8 @@
-import {ConnectorOAuthProvider} from '../base/base.oauth';
 import {Token} from 'simple-oauth2';
-import {mailChimpAuthenticationConfig} from './mailchimp.config';
+import {MailChimpAuthenticationConfig, mailChimpAuthenticationConfig} from './mailchimp.config';
 import fetch from 'node-fetch';
 import {ProviderAccountDocument} from '../base/account.document';
+import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 
 export interface MailChimpAccount extends ProviderAccountDocument {
   metadata: {
@@ -16,8 +16,7 @@ export interface MailChimpAccount extends ProviderAccountDocument {
 }
 
 
-export class MailChimpOAuthProvider extends ConnectorOAuthProvider<MailChimpAccount> {
-  type = 'mailchimp';
+export class MailChimpOAuthProvider extends ConnectorGrantOAuthProvider<MailChimpAccount, MailChimpAuthenticationConfig> {
   title = 'Mailchimp';
   color = {base: '#000000', contrast: 'white'};
 
@@ -26,7 +25,7 @@ export class MailChimpOAuthProvider extends ConnectorOAuthProvider<MailChimpAcco
   }
 
   async account(token: Token) {
-    const res = await fetch(mailChimpAuthenticationConfig.tokenHost + mailChimpAuthenticationConfig.metadataPath, {
+    const res = await fetch(this.config.tokenHost + this.config.metadataPath, {
       headers: {'Authorization': 'OAuth ' + token.access_token}
     });
     const metadata = await res.json();

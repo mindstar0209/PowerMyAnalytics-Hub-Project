@@ -5,11 +5,11 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {AddProviderAccount} from '@store/providers/providers.actions';
 import {Observable} from 'rxjs';
-import {map} from 'rxjs/operators';
+import {distinctUntilChanged, map, takeUntil, tap} from 'rxjs/operators';
 import {OrganizationModel, OrganizationModelConnection} from '../../../../../../../shared/types/organization';
 import {ConnectorProviderModel, ProviderType} from '../../../../../../../shared/types/connector-provider';
 
-interface DialogData {
+export interface ProviderDialogData {
   type: ProviderType;
 }
 
@@ -24,7 +24,7 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
   connections$: Observable<OrganizationModelConnection[]>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
-  constructor(@Inject(MAT_DIALOG_DATA) private data: DialogData,
+  constructor(@Inject(MAT_DIALOG_DATA) private data: ProviderDialogData,
               private dialogRef: MatDialogRef<ProviderDialogComponent>,
               private store: Store) {
     super();
@@ -37,6 +37,20 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
       map(organization => Array.from(organization.connections.values())),
       map(connections => connections.filter(c => c.type === this.data.type))
     );
+
+    // Listen to connections changed, if no connections, add account
+    // TODO ask rabi Eliya
+    // this.connections$.pipe(
+    //   map(connections => connections.length),
+    //   distinctUntilChanged(),
+    //   tap(connections => {
+    //     if (connections === 0) {
+    //       console.log('test', connections);
+    //       return this.addAccount();
+    //     }
+    //   }),
+    //   takeUntil(this.ngUnsubscribe)
+    // ).subscribe();
   }
 
   async addAccount() {

@@ -1,5 +1,5 @@
 import {ProviderAccountDocument} from './account.document';
-import {OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
+import {GRANT_TYPE, OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
 import {firebaseConfiguration} from '../../config/firebase';
 import * as express from 'express';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
@@ -37,6 +37,20 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
   // We need two clients because both have something different missing
   protected simpleOAuth2Client: oauth2.OAuthClient = this.createSimpleOAuth2Client(this.config);
   protected OAuth2Client: OAuth2 = this.createOAuth2Client(this.config);
+
+  protected getAccessToken(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
+    const details: any = {grant_type: grantType};
+
+    if(grantType === 'authorization_code') {
+      if (extra.cookies.state !== extra.query.state) {
+        console.error('State validation failed', extra.query);
+        throw new Error('State validation failed');
+      }
+      details.redirect_uri = this.redirectUri;
+    }
+
+    return this.requestToken(this.OAuth2Client, code, details, grantType);
+  }
 
   async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
     console.log(JSON.stringify(req.cookies));

@@ -63,7 +63,7 @@
 //       dimensions: dimensions.map(f => 'ga:' + f).join(','),
 //       filters: filters.join(';'),
 //     };
-//     const result = await this.request('data/ga?' + queryString(query), token.token.access_token);
+//     const result = await this.request('data/ga?' + new URLSearchParams(query), token.token.access_token);
 //
 //     if (!result.rows) {
 //       return [];

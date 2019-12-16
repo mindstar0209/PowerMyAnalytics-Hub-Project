@@ -1,4 +1,4 @@
-import {AsyncDataResponse, ConfigItem, DataConnector} from '../base/base.connector';
+import {AsyncDataResponse, DataConnector} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DateRange} from '../../../../shared/interfaces/date-range';
@@ -7,6 +7,7 @@ import {CriteoAccount, CriteoOAuthProvider} from './criteo.oauth';
 import {toShortISO} from '../../utils/date/date';
 import {criteoDimensions, criteoMetrics, criteoRequiredFields, CriteoType, criteoTypes, fieldsToCriteoMetrics} from './criteo.config';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
+import {ConfigItem} from '../../../../shared/types/connector';
 
 
 export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthProvider> {

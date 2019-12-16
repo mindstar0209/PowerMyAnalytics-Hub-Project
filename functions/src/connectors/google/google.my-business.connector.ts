@@ -1,4 +1,4 @@
-import {AsyncDataResponse, ConfigItem, DataConnector} from '../base/base.connector';
+import {AsyncDataResponse, DataConnector} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {GoogleAPIClient} from './google.helper';
@@ -8,6 +8,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {BadRequestError} from '../../utils/errors/errors';
 import {dayTime} from '../../utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {ConfigItem} from '../../../../shared/types/connector';
 
 
 export interface GoogleMyBusinessAccounts {

@@ -4,6 +4,7 @@ import {wait} from '../../../../shared/utils/wait/wait';
 import {ConnectorOAuthProvider} from './base.oauth';
 import {OrganizationConnection} from '../../../../shared/types/organization';
 import {ProviderAccountDocument} from './account.document';
+import {ConfigItem} from '../../../../shared/types/connector';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -17,16 +18,6 @@ export interface GoogleAnalyticsConnectorConfig {
   adCost?: string[];
   adClicks?: string[];
   impressions?: string[];
-}
-
-export interface ConfigItem {
-  type: 'TEXTINPUT' | 'TEXTAREA' | 'SELECT_SINGLE' | 'SELECT_MULTIPLE' | 'CHECKBOX' | 'INFO',
-  name: string,
-  displayName: string,
-  helpText: string,
-  options?: { label: string, value: string }[],
-  integrations?: { [key: string]: boolean }
-  parameterControl?: { allowOverride: boolean }
 }
 
 export interface ExtraTablesJoin {
@@ -124,7 +115,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const paragraphs = [
       `Data Studio connectors can currently only handle queries that take less than 6 minutes to run, so we cache your latest data daily! If you specify a date range not covered by the data we cache, we trigger a live data request that relies on the 3rd-party APIs availability.`,
       `Logged into ${this.title} with ${connections.length} user accounts: ${connections.map(c => c.data.displayName + ` (${c.data.email})`).join(', ')}.`,
-      `To add more/manage ${this.title} user accounts, visit ${this.provider.redirectUri}.`
+      // `To add more/manage ${this.title} user accounts, visit ${this.provider.redirectUri}.`
     ];
 
     return paragraphs.map(p => ({type: 'INFO', name: 'info', text: p}));
@@ -732,7 +723,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   //
   // async reportRequest(req, res) {
   //   console.info('Request', req.query);
-  //   console.info('Reproduce', 'connectors-' + this.serviceName.replace('_', '-') + '-report?' + queryString(req.query), req.headers);
+  //   console.info('Reproduce', 'connectors-' + this.serviceName.replace('_', '-') + '-report?' + new URLSearchParams(req.query), req.headers);
   //
   //   try {
   //     const data = await this.report(req, res);

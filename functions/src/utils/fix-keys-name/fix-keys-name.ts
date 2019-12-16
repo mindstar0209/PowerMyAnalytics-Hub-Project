@@ -1,4 +1,4 @@
-export function fixKeysName(data) { // fix key name to valid one - allowed . or _
+export function fixKeysName(data: {[key: string]: any}) { // fix key name to valid one - allowed . or _
   const fixed: any = {};
 
   Object.keys(data).forEach(key => {

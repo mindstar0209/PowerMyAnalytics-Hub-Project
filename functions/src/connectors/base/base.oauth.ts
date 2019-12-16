@@ -1,4 +1,3 @@
-import * as crypto from 'crypto';
 import * as express from 'express';
 import * as functions from 'firebase-functions';
 import {OAuth2} from 'oauth';
@@ -9,7 +8,7 @@ import {AuthorizationError} from '../../utils/errors/errors';
 import {Analytics} from '../../utils/ga/ga';
 import * as cookieParser from 'cookie-parser';
 import * as cors from 'cors';
-import {OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
+import {GRANT_TYPE, OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
 import {authMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddleware, permissionMiddleware} from '../../http/middlewares/organization.middleware';
 import {RoleAction} from '../../utils/permission/role';
@@ -43,6 +42,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
 
   // Define the authorization type this connector has
   public readonly oAuthType: OAUTH_TYPES = OAUTH_TYPES.USER_GRANT;
+  protected simpleOAuth2Client: oauth2.OAuthClient = this.createSimpleOAuth2Client();
 
   protected readonly oAuthScope: string | null = this.config.authScope || null;
   // Some connectors need a delay between getting access token and profile
@@ -54,17 +54,25 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     this.oAuthScope = this.config.authScope || null;
   }
 
-  createSimpleOAuth2Client(config: oAuth2Config): oauth2.OAuthClient {
+  createSimpleOAuth2Client(config?: oAuth2Config): oauth2.OAuthClient {
+    let newConfig: oAuth2Config = config || {
+      clientId: '',
+      clientSecret: '',
+      tokenHost: 'http://null.com', // Can't be empty, must be valid host
+      tokenPath: '/', // Can't be empty
+      authorizationPath: '/' // Can't be empty
+    };
+
     return oauth2.create({
       client: {
-        id: config.clientId,
-        secret: config.clientSecret,
+        id: newConfig.clientId,
+        secret: newConfig.clientSecret,
       },
       auth: {
-        tokenHost: config.tokenHost,
-        tokenPath: config.tokenPath,
-        authorizeHost: config.authorizationHost,
-        authorizePath: config.authorizationPath
+        tokenHost: newConfig.tokenHost,
+        tokenPath: newConfig.tokenPath,
+        authorizeHost: newConfig.authorizationHost,
+        authorizePath: newConfig.authorizationPath
       }
     });
   }
@@ -159,40 +167,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   }
 
 
-  protected async getAccessToken(code: any, grant_type = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
-    let client: OAuth2 = this.OAuth2Client;
-
-    const details: any = {grant_type};
-
-    switch (grant_type) {
-      case 'authorization_code':
-        if (extra.cookies.state !== extra.query.state) {
-          console.error('State validation failed', extra.query);
-          throw new Error('State validation failed');
-        }
-        details.redirect_uri = this.redirectUri;
-        break;
-      case 'client_credentials':
-        if (this.oAuthScope) {
-          details.scope = this.oAuthScope;
-        }
-
-        // Create a new client for these clientId and clientSecret
-        const config: AuthenticationConfig = Object.assign({}, this.config, {
-          clientId: code.clientId,
-          clientSecret: code.clientSecret,
-          authorizationPath: null
-        });
-        client = this.createOAuth2Client(config);
-        break;
-      case 'refresh_token':
-        break;
-      default:
-        throw new Error('Unknown grant type: ' + grant_type);
-    }
-
-    console.info('Request details', details);
-
+  protected async requestToken(client: OAuth2, code: any, details: any, grantType: GRANT_TYPE): Promise<oauth2.AccessToken> {
     return new Promise((resolve, reject) => {
       client.getOAuthAccessToken(code, details, (e, access, refresh, oauth_result) => {
         console.info('getOAuthAccessToken', {access, refresh, oauth_result});
@@ -201,31 +176,34 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
           if (e.data.error === 'invalid_grant') {
             reject(new AuthorizationError('Disconnecting user from account'));
           } else {
-            console.error('Error getting access token:', grant_type, 'code', code, 'error', e);
+            console.error('Error getting access token:', grantType, 'code', code, 'error', e);
             reject(e);
           }
         } else if (oauth_result.error) {
           reject(oauth_result);
         } else {
           oauth_result.refresh_token = refresh;
-          if (!oauth_result.refresh_token && grant_type === 'refresh_token') {
+          if (!oauth_result.refresh_token && grantType === 'refresh_token') {
             oauth_result.refresh_token = code;
           }
-          if (grant_type === 'client_credentials') {
+          if (grantType === 'client_credentials') {
             oauth_result.credentials = code;
             oauth_result.refresh_token = null; // system not allowed undefined refresh token
           }
+
           resolve(this.simpleOAuth2Client.accessToken.create(oauth_result));
         }
       });
     });
   }
 
+  protected abstract getAccessToken(code: any, grantType: GRANT_TYPE): Promise<oauth2.AccessToken>;
+
   abstract tokenRequest(req: express.Request, res: express.Response): Promise<void>;
 
   exportToken() {
     const tokenApp = express();
-    tokenApp.use(cors({origin: true})); // Allow cross-origin requests
+    tokenApp.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     if (this.oAuthType === OAUTH_TYPES.CLIENT_CREDENTIALS) {
       tokenApp.use(authMiddleware); // Add authorization
       tokenApp.use(organizationMiddleware); // Validate organization

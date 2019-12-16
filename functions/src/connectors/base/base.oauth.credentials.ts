@@ -1,12 +1,12 @@
 import {ProviderAccountDocument} from './account.document';
-import {OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
-import {ConfigItem} from './base.connector';
+import {GRANT_TYPE, OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
 import * as express from 'express';
 import {Analytics} from '../../utils/ga/ga';
 import * as oauth2 from 'simple-oauth2';
 import * as cors from 'cors';
 import * as functions from 'firebase-functions';
-import {AuthenticationConfig, ConnectorOAuthProvider} from './base.oauth';
+import {AuthenticationConfig, ConnectorOAuthProvider, oAuth2Config} from './base.oauth';
+import {ConfigItem} from '../../../../shared/types/connector';
 
 
 export interface CredentialsAuthenticationConfig extends AuthenticationConfig {
@@ -34,6 +34,24 @@ export abstract class ConnectorCredentialsOAuthProvider<T extends ProviderAccoun
     res.json(this.credentialsFields);
   }
 
+  protected getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
+    const details: any = {grant_type: grantType};
+
+    if (this.oAuthScope) {
+      details.scope = this.oAuthScope;
+    }
+
+    // Create a new client for these clientId and clientSecret
+    const config: oAuth2Config = Object.assign({}, this.config, {
+      clientId: code.clientId,
+      clientSecret: code.clientSecret,
+      authorizationPath: ''
+    });
+    const client = this.createOAuth2Client(config);
+
+    return this.requestToken(client, code, details, grantType);
+  }
+
   async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
     console.info('User', req.uid, 'Organization', req.query.organizationId);
 
@@ -43,10 +61,11 @@ export abstract class ConnectorCredentialsOAuthProvider<T extends ProviderAccoun
     });
 
     // Get access token
-    const {token}: oauth2.AccessToken = await this.getAccessToken(req.query, 'client_credentials', req);
+    const {token}: oauth2.AccessToken = await this.getAccessToken(req.query);
 
     try {
-      await this.createAccount(req.query.organizationId, token)
+      await this.createAccount(req.query.organizationId, token);
+      res.status(201);
     } catch (e) {
       await Analytics.error(req.uid, req.query.organizationId, this.type, e.message);
       console.error(e);

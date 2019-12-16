@@ -1,6 +1,6 @@
 import * as soap from 'soap';
 import {bingAuthenticationConfig, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields} from './bing.config';
-import {AsyncDataResponse, ConfigItem, DataConnector} from '../base/base.connector';
+import {AsyncDataResponse, DataConnector} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
@@ -9,6 +9,7 @@ import {Token} from 'simple-oauth2';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
 import * as url from 'url';
+import {ConfigItem} from '../../../../shared/types/connector';
 
 
 export class BingConnector extends DataConnector<BingAccount> {

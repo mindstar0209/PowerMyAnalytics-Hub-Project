@@ -7,17 +7,21 @@ import {DataConnector} from './base/base.connector';
 import {GoogleOAuthProvider} from './google/google.oauth';
 import {GoogleMyBusinessConnector} from './google/google.my-business.connector';
 import {GoogleAnalyticsImporter} from './google/google.analytics.imports';
+import {CriteoOAuthProvider} from './criteo/criteo.oauth';
+import {CriteoConnector} from './criteo/criteo.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new MicrosoftOAuthProvider(),
   new MailChimpOAuthProvider(),
-  new GoogleOAuthProvider()
+  new GoogleOAuthProvider(),
+  new CriteoOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
   new BingConnector(),
   new MailChimpConnector(),
-  new GoogleMyBusinessConnector()
+  new GoogleMyBusinessConnector(),
+  new CriteoConnector()
 ];
 
 export const connectorsFunctions: any = {};

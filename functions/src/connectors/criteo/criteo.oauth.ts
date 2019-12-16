@@ -2,7 +2,6 @@ import {Token} from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {CriteoAuthenticationConfig, criteoAuthenticationConfig} from './criteo.config';
 import fetch from 'node-fetch';
-import {queryString} from '../../utils/query-string/query-string';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
 
@@ -21,7 +20,7 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
   }
 
   async request(path: string, token: Token, type: string, method?: string, body?: any, other_params: any = {}) {
-    const url = this.config.apiUrl + path + '?' + queryString(other_params);
+    const url = this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
 
     console.info('requesting Criteo', url, token.access_token, type, method, body, other_params);
 

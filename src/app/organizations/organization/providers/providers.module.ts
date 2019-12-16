@@ -15,28 +15,38 @@ import {ProviderDialogComponent} from './components/provider-dialog/provider-dia
 import {ProvidersRoutingModule} from './providers-routing.module';
 import {ProvidersComponent} from './providers.component';
 import {ProviderAccountsComponent} from './components/provider-accounts/provider-accounts.component';
+import { ProviderCredentialsDialogComponent } from './components/provider-credentials-dialog/provider-credentials-dialog.component';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
+import {ReactiveFormsModule} from '@angular/forms';
+import {MatSelectModule} from '@angular/material/select';
 
 
 @NgModule({
   declarations: [
     ProvidersComponent,
     ProviderDialogComponent,
-    ProviderAccountsComponent
+    ProviderAccountsComponent,
+    ProviderCredentialsDialogComponent
   ],
-  imports: [
-    CommonModule,
-    ProvidersRoutingModule,
-    NgxsModule.forFeature([ConnectorsProvidersState]),
-    MatButtonModule,
-    MatProgressBarModule,
-    SharedModule,
-    TranslocoModule,
-    MatTableModule,
-    MatSortModule,
-    MatPaginatorModule,
-    MatTooltipModule,
-    MatBadgeModule
-  ]
+    imports: [
+        CommonModule,
+        ProvidersRoutingModule,
+        NgxsModule.forFeature([ConnectorsProvidersState]),
+        MatButtonModule,
+        MatProgressBarModule,
+        SharedModule,
+        TranslocoModule,
+        MatTableModule,
+        MatSortModule,
+        MatPaginatorModule,
+        MatTooltipModule,
+        MatBadgeModule,
+        MatFormFieldModule,
+        MatInputModule,
+        ReactiveFormsModule,
+        MatSelectModule
+    ]
 })
 export class ProvidersModule {
 }

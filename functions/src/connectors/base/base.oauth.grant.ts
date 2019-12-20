@@ -3,7 +3,6 @@ import {GRANT_TYPE, OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
 import {firebaseConfiguration} from '../../config/firebase';
 import * as express from 'express';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
-import {Analytics} from '../../utils/ga/ga';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import * as oauth2 from 'simple-oauth2';
 import * as crypto from "crypto";
@@ -15,6 +14,9 @@ import * as cookieParser from 'cookie-parser';
 import * as functions from 'firebase-functions';
 import {AuthenticationConfig, ConnectorOAuthProvider} from './base.oauth';
 import {OAuth2} from 'oauth';
+import {NotFoundError, ServerError} from '../../utils/errors/errors';
+import {errorMiddleware} from '../../http/middlewares/error.middleware';
+import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 
 
 export interface GrantAuthenticationConfig extends AuthenticationConfig {
@@ -53,46 +55,23 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
   }
 
   async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
-    console.log(JSON.stringify(req.cookies));
-
     if (req.query.code && !req.cookies.state) {
-      console.error('Code or state expired');
-      res.status(500).send({message: 'State cookie not set or expired. Maybe you took too long to authorize. Please try again. If you are using Safari, try a different browser.'});
-      return;
+      throw new ServerError('State cookie not set or expired. Maybe you took too long to authorize. Please try again. If you are using Safari, try a different browser.');
     }
 
     // Try to decrypt the organization ID from the state cookie
-    let organizationId;
-    try {
-      organizationId = decrypt(req.cookies.state.split(':')[0])
-    } catch (e) {
-      res.status(500).send({message: 'State cookie defective'});
-      return;
-    }
-
-    // Track page view
-    await Analytics.pageView(null, organizationId, {
-      path: this.type + '/token',
-      title: 'Token ' + this.type
-    });
+    let organizationId = decrypt(req.cookies.state.split(':')[0]);
 
     const snapshot = await OrganizationsService.organizationRef(organizationId).get();
     if (!snapshot.exists) {
-      res.status(404).send({entity: 'organization'});
-      return;
+      throw new NotFoundError('organization');
     }
 
     const {token}: oauth2.AccessToken = await this.getAccessToken(req.query.code, 'authorization_code', req);
 
-    try {
-      await this.createAccount(organizationId, token);
-      const autoClose = '<script>if (window.top) { window.top.close() }</script>';
-      res.send('Success! You can close this tab.' + autoClose)
-    } catch (e) {
-      await Analytics.error(req.uid, organizationId, this.type, e.message);
-      console.error(e);
-      res.status(500).json({message: e.message});
-    }
+    await this.createAccount(organizationId, token);
+    const autoClose = '<script>if (window.top) { window.top.close() }</script>';
+    res.send('Success! You can close this tab.' + autoClose);
   }
 
   redirect(req: express.Request, res: express.Response) {
@@ -118,14 +97,16 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
   }
 
   exportRedirect() {
-    const redirectApp = express();
-    redirectApp.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
-    redirectApp.use(authMiddleware); // Add authorization
-    redirectApp.use(organizationMiddleware); // Validate organization
-    redirectApp.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
-    redirectApp.use(cookieParser()); // Add cookies
-    redirectApp.get('/', this.redirect.bind(this));
-    return functions.https.onRequest(redirectApp)
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(authMiddleware); // Add authorization
+    app.use(organizationMiddleware); // Validate organization
+    app.use(pageViewMiddleware(this.type + '/redirect', 'Redirect ' + this.title)); // Track Page View
+    app.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
+    app.use(cookieParser()); // Add cookies
+    app.get('/', this.redirect.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app)
   }
 
   exports() {

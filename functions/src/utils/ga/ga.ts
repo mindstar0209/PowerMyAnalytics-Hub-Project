@@ -1,7 +1,7 @@
 import * as ua from 'universal-analytics'
 
 export class Analytics {
-  static visitor(userId: string | null, organizationId: string): ua.Visitor {
+  static visitor(userId: string | null, organizationId: string | null): ua.Visitor {
     const uid = userId || '';
     const visitor = ua('UA-18249409-1', uid, { // TODO use the same ga id as the client
       https: true,
@@ -34,7 +34,7 @@ export class Analytics {
   }
 
 
-  static pageView(userId: string | null, organizationId: string, page: { path: string, title: string }) {
+  static pageView(userId: string | null, organizationId: string | null, page: { path: string, title: string }) {
     console.info('Tracking GA page', userId, organizationId, page);
 
     const visitor = Analytics.visitor(userId, organizationId);

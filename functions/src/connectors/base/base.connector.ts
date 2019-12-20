@@ -5,6 +5,15 @@ import {ConnectorOAuthProvider} from './base.oauth';
 import {OrganizationConnection} from '../../../../shared/types/organization';
 import {ProviderAccountDocument} from './account.document';
 import {ConfigItem} from '../../../../shared/types/connector';
+import * as express from 'express';
+import 'express-async-errors';
+import * as cors from 'cors';
+import {anyAuthMiddleware} from '../../http/middlewares/auth.middleware';
+import {organizationMiddleware} from '../../http/middlewares/organization.middleware';
+import * as functions from 'firebase-functions';
+import {accountMiddleware} from '../../http/middlewares/account.middleware';
+import {errorMiddleware} from '../../http/middlewares/error.middleware';
+import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -37,7 +46,7 @@ export class AsyncDataResponse {
 }
 
 
-export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider = ConnectorOAuthProvider> {
+export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>> {
   // Connector Metadata
   readonly title: string = this.provider.title; // Title of the connector (e.g. Facebook Ads)
   color: { base: string, contrast: string } = this.provider.color;
@@ -125,6 +134,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   async accountConfig(account: T): Promise<ConfigItem[]> {
     // By default, there is no config per account
     return [];
+  }
+
+  async accountConfigRequest(req: express.Request, res: express.Response) {
+    const account: T = await this.provider.getAccount(req.account);
+    res.json(await this.accountConfig(account));
   }
 
   // // Get parameters for interface config for an organization
@@ -802,6 +816,18 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   // }
 
 
+  exportConfig() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(anyAuthMiddleware); // Add authorization
+    app.use(organizationMiddleware); // Validate organization
+    app.use(pageViewMiddleware(this.type + '/config', 'Config ' + this.title)); // Track Page View
+    app.use(accountMiddleware); // Validate account
+    app.get('/', this.accountConfigRequest.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app)
+  }
+
   exports(): { [key: string]: any } {
     // const opts: functions.RuntimeOptions = {
     //   timeoutSeconds: 300,
@@ -809,7 +835,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     // };
 
     return {
-      // config: functions.https.onRequest(this.configRequest.bind(this)),
+      config: this.exportConfig(),
       // schema: functions.https.onRequest(this.schemaRequest.bind(this)),
       // report: functions.runWith(opts).https.onRequest(this.reportRequest.bind(this)),
       //

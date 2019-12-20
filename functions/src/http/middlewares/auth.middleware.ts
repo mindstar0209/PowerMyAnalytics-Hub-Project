@@ -1,56 +1,62 @@
-import {RequestHandler} from 'express';
+import {Request, RequestHandler} from 'express';
 import {admin} from '../../../firebase';
+import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 
-const getAuthToken: RequestHandler = (req, res, next) => {
+const getAuthToken = (req: Request) => {
   const authHeader = req.headers.authorization;
 
   if (authHeader && authHeader.startsWith('Bearer ')) {
-    req.authToken = authHeader.split(' ')[1]
+    return authHeader.split(' ')[1]
+  }
+
+  throw new BadRequestError('No valid authorization header');
+};
+
+/**
+ * Authentication middleware when using firebase id tokens
+ */
+export const authMiddleware: RequestHandler = async (req, res, next) => {
+  const token = getAuthToken(req);
+
+  try {
+    req.authId = await admin.auth().verifyIdToken(token);
+    req.uid = req.authId.uid;
+  } catch (e) {
+    throw new AuthorizationError('Firebase ID token is invalid');
   }
 
   next();
 };
 
 /**
- * Authentication middleware when using firebase id tokens
+ * Authentication middleware when using our own jwt tokens
  */
-export const authMiddleware: RequestHandler = (req, res, next) => {
-  getAuthToken(req, res, async () => {
-    try {
-      req.authId = await admin.auth().verifyIdToken(req.authToken);
-      req.uid = req.authId.uid;
-      next();
-      return;
-    } catch (e) {
-      console.error('No Firebase ID token was passed as a Bearer token in the Authorization header.',
-        'Make sure you authorize your request by providing the following HTTP header:',
-        'Authorization: Bearer <Firebase ID Token>',
-        'or by passing a "__session" cookie.');
-      return res.status(401).send({message: 'No Firebase ID token was passed'});
-    }
-  });
+export const jwtAuthMiddleware: RequestHandler = async (req, res, next) => {
+  const token = getAuthToken(req);
+
+  const collection = await admin.firestore()
+    .collection('users')
+    .where('apiToken', '==', token)
+    .limit(1)
+    .get();
+
+  if (!collection.docs.length) {
+    throw new AuthorizationError('Failed while verifying Non-Firebase ID token:');
+  }
+
+  req.userSnapshot = collection.docs[0];
+  req.uid = req.userSnapshot.ref.id;
+
+  next();
 };
 
 /**
- * Authentication middleware when using our own jwt tokens
+ * Authentication middleware that tries both jwt and firebase
  */
-export const jwtAuthMiddleware: RequestHandler = (req, res, next) => {
-  getAuthToken(req, res, async () => {
-    const collection = await admin.firestore()
-      .collection('users')
-      .where('apiToken', '==', req.authToken)
-      .limit(1)
-      .get();
-
-    if (!collection.docs.length) {
-      console.error('Error while verifying Non-Firebase ID token:', req.authToken);
-      return res.status(401).send({message: 'Couldn\'t verify id token'});
-    }
-
-    req.userSnapshot = collection.docs[0];
-    req.uid = req.userSnapshot.ref.id;
-
-    next();
-    return;
-  });
+export const anyAuthMiddleware: RequestHandler = async (req, res, next) => {
+  try {
+    await jwtAuthMiddleware(req, res, next);
+  } catch (e) {
+    await authMiddleware(req, res, next);
+  }
 };

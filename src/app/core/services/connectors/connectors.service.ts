@@ -26,4 +26,13 @@ export class ConnectorsService extends BaseService {
       map((providers: Connector[]) => providers.map(this.transformer.transform))
     ).toPromise();
   }
+
+  private connectorEndpoint(type: string) {
+    return `connectors-${type.replace('_', '-')}`;
+  }
+
+  getConfig(type: string, organizationId: string, accountId: string) {
+    const path = `/${this.connectorEndpoint(type)}-config/?organizationId=${organizationId}&accountId=${accountId}`;
+    return this.http.get(environment.apiEndpoint + path).pipe(first()).toPromise();
+  }
 }

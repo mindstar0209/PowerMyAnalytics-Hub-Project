@@ -1,12 +1,13 @@
 import {ProviderAccountDocument} from './account.document';
 import {GRANT_TYPE, OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
 import * as express from 'express';
-import {Analytics} from '../../utils/ga/ga';
 import * as oauth2 from 'simple-oauth2';
 import * as cors from 'cors';
 import * as functions from 'firebase-functions';
 import {AuthenticationConfig, ConnectorOAuthProvider, oAuth2Config} from './base.oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
+import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
+import {errorMiddleware} from '../../http/middlewares/error.middleware';
 
 
 export interface CredentialsAuthenticationConfig extends AuthenticationConfig {
@@ -53,31 +54,20 @@ export abstract class ConnectorCredentialsOAuthProvider<T extends ProviderAccoun
   }
 
   async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
-    console.info('User', req.uid, 'Organization', req.query.organizationId);
-
-    await Analytics.pageView(req.uid, req.query.organizationId, {
-      path: this.type + '/token',
-      title: 'Token ' + this.type
-    });
-
     // Get access token
     const {token}: oauth2.AccessToken = await this.getAccessToken(req.query);
 
-    try {
-      await this.createAccount(req.query.organizationId, token);
-      res.status(201);
-    } catch (e) {
-      await Analytics.error(req.uid, req.query.organizationId, this.type, e.message);
-      console.error(e);
-      res.status(500).json({message: e.message});
-    }
+    await this.createAccount(req.query.organizationId, token);
+    res.status(201);
   }
 
   exportFields() {
-    const fieldsApp = express();
-    fieldsApp.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
-    fieldsApp.get('/', this.credentialsFieldsRequest.bind(this));
-    return functions.https.onRequest(fieldsApp)
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(pageViewMiddleware(this.type + '/fields', 'Fields ' + this.title)); // Track Page View
+    app.get('/', this.credentialsFieldsRequest.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app)
   }
 
 

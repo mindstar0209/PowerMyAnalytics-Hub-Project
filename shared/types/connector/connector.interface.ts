@@ -1,5 +1,6 @@
 export interface Connector {
   type: string;
+  provider: string;
   title: string;
   color: { base: string, contrast: string };
   logoName: string;

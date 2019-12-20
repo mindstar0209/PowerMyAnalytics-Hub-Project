@@ -1,15 +1,12 @@
 import {Injectable} from '@angular/core';
 import {ConnectorsProvidersService} from '@core/services/conntectors-providers/connectors-providers.service';
 import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
-import {AddProviderAccount, AddProviderCredentialsAccount, FetchProviderCredentialsFields, FetchProviders} from '@store/providers/providers.actions';
+import {AddProviderCredentialsAccount, FetchProviderCredentialsFields, FetchProviders, OpenOAuthWindow} from '@store/providers/providers.actions';
 import {keyBy} from 'lodash';
 import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
-import {OAUTH_TYPES} from '../../../../../shared/interfaces/oauth';
 import {ConnectorProviderModel} from '../../../../../shared/types/connector-provider';
 import {ConfigItem} from '../../../../../shared/types/connector';
-import {MatDialog} from '@angular/material/dialog';
-import {ProviderDialogComponent} from '../../../organizations/organization/providers/components/provider-dialog/provider-dialog.component';
-import {ProviderCredentialsDialogComponent} from '../../../organizations/organization/providers/components/provider-credentials-dialog/provider-credentials-dialog.component';
+import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 
 export interface ProvidersStateModel {
   isInitialized: boolean;
@@ -32,7 +29,7 @@ const initialState: ProvidersStateModel = {
 })
 export class ConnectorsProvidersState implements NgxsOnInit {
 
-  constructor(private service: ConnectorsProvidersService, private dialog: MatDialog) {
+  constructor(private service: ConnectorsProvidersService) {
     //
   }
 
@@ -48,8 +45,13 @@ export class ConnectorsProvidersState implements NgxsOnInit {
    * Get a list of available connectors
    */
   @Action(FetchProviders)
-  async fetch({patchState}: StateContext<ProvidersStateModel>) {
-    const collection = await this.service.list();
+  async fetch({patchState, dispatch}: StateContext<ProvidersStateModel>) {
+    let collection;
+    try {
+      collection = await this.service.list();
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
 
     return patchState({
       isInitialized: true,
@@ -61,53 +63,60 @@ export class ConnectorsProvidersState implements NgxsOnInit {
   /**
    * Add an account to a provider
    */
-  @Action(AddProviderAccount)
-  async addAccount({getState, patchState, dispatch}: StateContext<ProvidersStateModel>, {type, organizationId}: AddProviderAccount) {
-    const {entities} = getState();
-    const provider = entities[type];
+  @Action(OpenOAuthWindow)
+  async openOAuthWindow({getState, patchState, dispatch}: StateContext<ProvidersStateModel>, {type, organizationId}: OpenOAuthWindow) {
+    dispatch(new StartLoading());
 
-    switch (provider.oAuthType) {
-      case OAUTH_TYPES.USER_GRANT:
-        const redirectUri = await this.service.getRedirectUri(provider.type, organizationId);
-
-        // Open popup window
-        const height = 500;
-        const width = 500;
-        const left = (window.innerWidth / 2) - (width / 2);
-        const top = (window.innerHeight / 2) - (height / 2);
-        window.open(redirectUri, 'oauth', 'toolbar=no, location=no, directories=no, status=no, copyhistory=no, width=' + width + ', height=' + height + ', top=' + top + ', left=' + left);
-        break;
-
-      case OAUTH_TYPES.CLIENT_CREDENTIALS:
-        patchState({credentialsFields: initialState.credentialsFields});
-
-        dispatch(new FetchProviderCredentialsFields(type));
-
-        this.dialog.open(ProviderCredentialsDialogComponent, {
-          data: {type},
-          panelClass: ['main-dialog']
-        });
-        break;
-
-      default:
-        throw new Error('Unknown oAuthType');
+    let redirectUri;
+    try {
+      redirectUri = await this.service.getRedirectUri(type, organizationId);
+    } catch (e) {
+      dispatch(new DisplayError(e));
     }
+
+    // Open popup window
+    const height = 500;
+    const width = 500;
+    const left = (window.innerWidth / 2) - (width / 2);
+    const top = (window.innerHeight / 2) - (height / 2);
+    const w = window.open(redirectUri, 'oauth', 'width=' + width + ', height=' + height + ', top=' + top + ', left=' + left);
+    // TODO cross domain listen?
+    w.addEventListener('beforeunload', (event) => {
+      alert();
+      console.error('done');
+      dispatch(new StopLoading());
+    });
   }
 
   /**
    * Add an account to a provider
    */
   @Action(AddProviderCredentialsAccount)
-  async addAccountByCredentials({getState, patchState, dispatch}: StateContext<ProvidersStateModel>, {type, organizationId, formValue}: AddProviderCredentialsAccount) {
-    await this.service.connectAccount(type, organizationId, formValue);
+  async addAccountByCredentials({patchState, dispatch}: StateContext<ProvidersStateModel>, {type, organizationId, formValue}: AddProviderCredentialsAccount) {
+    dispatch(new StartLoading());
+
+    try {
+      await this.service.connectAccount(type, organizationId, formValue);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    } finally {
+      dispatch(new StopLoading());
+    }
   }
 
   /**
    * Get a list of available connectors
    */
   @Action(FetchProviderCredentialsFields)
-  async fetchFields({patchState}: StateContext<ProvidersStateModel>, {type}: FetchProviderCredentialsFields) {
-    const fields = await this.service.getFields(type);
+  async fetchFields({patchState, dispatch}: StateContext<ProvidersStateModel>, {type}: FetchProviderCredentialsFields) {
+    patchState({credentialsFields: initialState.credentialsFields});
+
+    let fields;
+    try {
+      fields = await this.service.getFields(type);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
 
     return patchState({credentialsFields: fields});
   }

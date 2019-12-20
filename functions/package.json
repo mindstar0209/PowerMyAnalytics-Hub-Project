@@ -18,6 +18,7 @@
     "cors": "^2.8.5",
     "deep-object-diff": "^1.1.0",
     "express": "^4.17.1",
+    "express-async-errors": "^3.1.1",
     "express-firebase-middleware": "^3.0.0",
     "express-validator": "^6.3.0",
     "firebase-admin": "^8.6.0",

@@ -8,6 +8,12 @@ export class BadRequestError extends UnrecoverableError {
   code = 400;
 }
 
+export class CodedError extends Error {
+  constructor(public code: number, message?: string) {
+    super(message);
+  }
+}
+
 export class InvalidConfigRequestError extends Error {
   code = 400;
 
@@ -26,6 +32,10 @@ export class AuthorizationError extends UnrecoverableError {
 
 export class ForbiddenError extends Error {
   code = 403;
+}
+
+export class NotFoundError extends Error {
+  code = 404;
 }
 
 export class ServerError extends Error {

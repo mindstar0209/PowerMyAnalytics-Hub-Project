@@ -4,15 +4,22 @@ import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
 import {FetchConnectors} from '@store/connectors/connectors.actions';
 import {Connector} from '../../../../../shared/types/connector';
 import {ConnectorModel} from '../../../../../shared/types/connector/connector.model';
+import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
+import {ConnectorProviderModel} from '../../../../../shared/types/connector-provider';
+import {keyBy} from 'lodash';
+import {DisplayError} from '@store/app/app.actions';
 
 export interface ConnectorsStateModel {
   isInitialized: boolean;
   collection: ConnectorModel[];
+  entities: Dictionary<ConnectorModel>;
+
 }
 
 const initialState: ConnectorsStateModel = {
   isInitialized: false,
   collection: [],
+  entities: {}
 };
 
 @Injectable()
@@ -38,10 +45,18 @@ export class ConnectorsState implements NgxsOnInit {
    * Get a list of available connectors
    */
   @Action(FetchConnectors)
-  async fetch({patchState}: StateContext<ConnectorsStateModel>) {
+  async fetch({patchState,dispatch}: StateContext<ConnectorsStateModel>) {
+    let collection;
+    try {
+      collection = await this.service.list();
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+
     return patchState({
       isInitialized: true,
-      collection: await this.service.list()
+      entities: keyBy<ConnectorModel>(collection, 'type'),
+      collection
     });
   }
 }

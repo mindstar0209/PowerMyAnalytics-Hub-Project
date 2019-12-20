@@ -35,12 +35,16 @@ export class ApiComponent implements OnInit {
       title: 'List Organizations',
     }, {
       type: 'GET',
-      url: this.apiUrl + '/http-organizations/:organizationId/accounts/:providerType',
+      url: this.apiUrl + '/http-organizations/{organizationId}/accounts/{providerType}',
       title: 'List Organization\'s Accounts of a Provider'
     }, {
       type: 'GET',
-      url: this.apiUrl + '/connectors-{:providerType}-fields',
+      url: this.apiUrl + '/connectors-{providerType}-fields',
       title: 'List Client Credentials Fields for a Provider'
+    }, {
+      type: 'GET',
+      url: this.apiUrl + '/connectors-{providerType}-config/?organizationId={organizationId}&accountId={accountId}',
+      title: 'List of config fields for a given account in an organization'
     }
   ];
 

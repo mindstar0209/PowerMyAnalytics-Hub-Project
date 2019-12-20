@@ -27,7 +27,7 @@ export class InterceptorPlugin implements NgxsPlugin {
 
     if (!this.ignoredActions.includes(type)) {
       this.analytics.logEvent(type, params)
-        .then(() => console.debug('logEvent', {type, params}))
+        // .then(() => console.debug('logEvent', {type, params}))
         .catch(err => console.error(err));
     }
     return next(before, action);

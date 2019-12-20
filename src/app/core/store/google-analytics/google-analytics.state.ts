@@ -10,6 +10,8 @@ import {ProviderAccountModel} from '../../../../../shared/types/account';
 import {OrganizationModel, OrganizationModelGoogleAnalyticsImport} from '../../../../../shared/types/organization';
 import {GAAccount, GAAccountProperty, GADataSource, GAProfile} from '../../../../../shared/interfaces/google-analytics.interface';
 import {GoogleAnalyticsService} from '@core/services/google-analytics/google-analytics.service';
+import {ConnectorsService} from '@core/services/connectors/connectors.service';
+import {DisplayError} from '@store/app/app.actions';
 
 export interface GoogleAnalyticsImportStateModel {
   settingsForm: {
@@ -49,6 +51,9 @@ const initialImport: GoogleAnalyticsImportStateModel = {
         dataSourceId: undefined,
         profileId: undefined
       },
+      connector: {
+        type: undefined
+      },
       defaultValues: {
         source: '',
         medium: 'cpc'
@@ -82,7 +87,9 @@ export class GoogleAnalyticsState implements NgxsOnInit {
 
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
-  constructor(private accountsService: AccountsService, private gaService: GoogleAnalyticsService) {
+  constructor(private accountsService: AccountsService,
+              private gaService: GoogleAnalyticsService,
+              private connectorsService: ConnectorsService) {
     //
   }
 
@@ -98,7 +105,6 @@ export class GoogleAnalyticsState implements NgxsOnInit {
     return this.organization$.pipe(
       filter(Boolean),
       map((organization: OrganizationModel) => Array.from(organization.connections.values())),
-      tap(connections => console.log(connections)),
       map(connections => connections.filter(c => c.type === 'google').map(c => c.id)),
       tap(connectionIds => patchState({isInitialized: false, accounts: []})),
       switchMap(connectionIds => this.accountsService.list(connectionIds)),
@@ -210,7 +216,22 @@ export class GoogleAnalyticsState implements NgxsOnInit {
   }
 
   @Action(InitializeGAImportConnectorConfig)
-  initImportConnector({dispatch, patchState}: StateContext<GoogleAnalyticsStateModel>, {type}: InitializeGAImportConnectorConfig) {
+  async initImportConnector({dispatch, patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {type, accountId, organizationId}: InitializeGAImportConnectorConfig) {
+    console.error({type, accountId, organizationId});
 
+    let connectorConfig;
+    try {
+      connectorConfig = await this.connectorsService.getConfig(type, organizationId, accountId);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+    const gaImport = getState().import;
+
+    return patchState({
+      import: {
+        ...gaImport,
+        connectorConfig
+      }
+    });
   }
 }

@@ -4,7 +4,7 @@ import {OAuth2} from 'oauth';
 import * as oauth2 from 'simple-oauth2';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {AccountsService} from '../../services/accounts.service';
-import {AuthorizationError} from '../../utils/errors/errors';
+import {AuthorizationError, CodedError, ServerError} from '../../utils/errors/errors';
 import {Analytics} from '../../utils/ga/ga';
 import * as cookieParser from 'cookie-parser';
 import * as cors from 'cors';
@@ -14,6 +14,8 @@ import {organizationMiddleware, permissionMiddleware} from '../../http/middlewar
 import {RoleAction} from '../../utils/permission/role';
 import {ProviderAccountDocument} from './account.document';
 import * as md5 from 'js-md5';
+import {errorMiddleware} from '../../http/middlewares/error.middleware';
+import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 
 export interface oAuth2Config {
   clientId: string;
@@ -93,7 +95,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     console.info('Got account', account);
 
     if (!('id' in account)) {
-      throw new Error('Account ID undefined')
+      throw new ServerError('Account ID undefined')
     }
 
     // Set default image if doesn't exist
@@ -106,8 +108,14 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     return AccountsService.addOrganization(accountId, organizationId);
   }
 
-  async getToken(accountRef: FirebaseFirestore.DocumentSnapshot) {
-    let account = accountRef.data() as T;
+  async getAccount(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<T> {
+    const token = await this.getToken(accountSnapshot);
+    const account: T = accountSnapshot.data() as T;
+    return {...account, token};
+  }
+
+  async getToken(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {
+    let account = accountSnapshot.data() as T;
     account.token.expires_at = account.token.expires_at.toDate();
     let token = this.simpleOAuth2Client.accessToken.create(account.token);
 
@@ -142,7 +150,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
           // Wait 5 seconds to check if a parallel process refreshed token successfully
           await wait(5000);
 
-          const newAccountRef = await AccountsService.accountRef(accountRef.id).get();
+          const newAccountRef = await AccountsService.accountRef(accountSnapshot.id).get();
           account = newAccountRef.data() as T;
 
           token = this.simpleOAuth2Client.accessToken.create(account.token);
@@ -173,9 +181,15 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
         console.info('getOAuthAccessToken', {access, refresh, oauth_result});
 
         if (e) {
-          if (e.data.error === 'invalid_grant') {
-            reject(new AuthorizationError('Disconnecting user from account'));
-          } else {
+          if (typeof e.data === 'string') {
+            e.data = JSON.parse(e.data);
+          }
+
+          if (e.statusCode && e.data.error_description) {
+            reject(new CodedError(e.statusCode, e.data.error_description));
+          } else if (e.data.error === 'invalid_grant') {
+            reject(new AuthorizationError('Failed to get token for given credentials'));
+          }  else {
             console.error('Error getting access token:', grantType, 'code', code, 'error', e);
             reject(e);
           }
@@ -202,20 +216,21 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   abstract tokenRequest(req: express.Request, res: express.Response): Promise<void>;
 
   exportToken() {
-    const tokenApp = express();
-    tokenApp.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     if (this.oAuthType === OAUTH_TYPES.CLIENT_CREDENTIALS) {
-      tokenApp.use(authMiddleware); // Add authorization
-      tokenApp.use(organizationMiddleware); // Validate organization
-      tokenApp.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
+      app.use(authMiddleware); // Add authorization
+      app.use(organizationMiddleware); // Validate organization
+      app.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
     }
-    tokenApp.use(cookieParser()); // Add cookies
+    app.use(pageViewMiddleware(this.type + '/token', 'Token ' + this.title)); // Track Page View
+    app.use(cookieParser()); // Add cookies
     const handler = this.tokenRequest.bind(this);
-    tokenApp.get('/', handler.bind(this));
+    app.get('/', handler.bind(this));
+    app.use(errorMiddleware); // Handle errors
 
-    return functions.https.onRequest(tokenApp);
+    return functions.https.onRequest(app);
   }
-
 
   exports() {
     return {

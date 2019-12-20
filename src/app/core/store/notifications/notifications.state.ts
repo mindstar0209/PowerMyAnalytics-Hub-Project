@@ -5,6 +5,7 @@ import {NgxsOnInit} from '@ngxs/store/src/symbols';
 import {MarkNotificationsAsRead, PatchNotificationStatus, PatchStreamedNotifications, StreamNotifications} from '@store/notifications/notifications.actions';
 import {tap} from 'rxjs/operators';
 import {NotificationModel} from '../../../../../shared/types/notification';
+import {DisplayError} from '@store/app/app.actions';
 
 export interface NotificationsStateModel {
   isInitialized: boolean;
@@ -69,16 +70,24 @@ export class NotificationsState implements NgxsOnInit {
    * TODO docs
    */
   @Action(MarkNotificationsAsRead)
-  markAllAsRead({getState}: StateContext<NotificationsStateModel>) {
-    return this.service.markAsRead(getState().collection);
+  async markAllAsRead({getState, dispatch}: StateContext<NotificationsStateModel>) {
+    try {
+      return await this.service.markAsRead(getState().collection);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
   };
 
   /**
    * TODO docs
    */
   @Action(PatchNotificationStatus)
-  patchStatus({dispatch}: StateContext<NotificationsStateModel>, {notification, action}: PatchNotificationStatus) {
-    return this.service.patchStatus(notification, action);
+  async patchStatus({dispatch}: StateContext<NotificationsStateModel>, {notification, action}: PatchNotificationStatus) {
+    try {
+      return await this.service.patchStatus(notification, action);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
   }
 
   /**

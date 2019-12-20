@@ -14,6 +14,7 @@ import {GoogleAnalyticsState,} from '@store/google-analytics/google-analytics.st
 import {ImportDialogComponent} from './components/import-dialog/import-dialog.component';
 import {MatSelectModule} from '@angular/material/select';
 import {ConnectorsState} from '@store/connectors/connectors.state';
+import {MatStepperModule} from '@angular/material/stepper';
 
 
 @NgModule({
@@ -33,6 +34,7 @@ import {ConnectorsState} from '@store/connectors/connectors.state';
         ReactiveFormsModule,
         MatInputModule,
         MatSelectModule,
+        MatStepperModule,
     ]
 })
 export class GoogleAnalyticsModule {

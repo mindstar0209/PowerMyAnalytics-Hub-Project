@@ -3,101 +3,124 @@
 </button>
 
 
-<ng-container *ngIf="organization$ | async as organization; else loadingOrganization">
-  <ng-container *transloco="let t; read: 'organizations.organization.integrations.ga.dialogs.import'">
-
-    <ng-container *ngIf="googleAnalytics$ | async as googleAnalytics">
-      {{googleAnalytics.import.settingsForm.model | json}}
-
+<ng-container *ngIf="googleAnalytics$ | async as googleAnalytics">
+  <ng-container *ngIf="organization$ | async as organization; else loadingOrganization">
+    <ng-container *transloco="let t; read: 'organizations.organization.integrations.ga.dialogs.import'">
       <form [formGroup]="form" ngxsForm="googleAnalytics.import.settingsForm">
-        <!-- Select Google Account -->
-        <mat-form-field>
-          <mat-label>{{t('form.googleAccount')}}</mat-label>
-          <mat-select formControlName="accountId">
-            <mat-option *ngFor="let account of googleAnalytics.accounts"
-                        [value]="account.id">{{account.name}}</mat-option>
-          </mat-select>
-          <mat-error *ngIf="form.get('accountId').errors?.required">
-            {{ 'forms.errors.required' | transloco }}
-          </mat-error>
-        </mat-form-field>
+        <mat-vertical-stepper><!--linear-->
+          <mat-step [label]="t('form.googleAccount')" [stepControl]="form.get('accountId')">
+            <!-- Select Google Account -->
+            <mat-form-field>
+              <mat-label>{{t('form.googleAccount')}}</mat-label>
+              <mat-select formControlName="accountId">
+                <mat-option *ngFor="let account of googleAnalytics.accounts"
+                            [value]="account.id">{{account.name}}</mat-option>
+              </mat-select>
+              <mat-error *ngIf="form.get('accountId').errors?.required">
+                {{ 'forms.errors.required' | transloco }}
+              </mat-error>
+            </mat-form-field>
 
-        <br/>
+            <br />
+            <button mat-raised-button (click)="addGoogleAccount()">Add Another Google Account</button>
+          </mat-step>
 
-        <ng-container formGroupName="ga">
-          <!-- Select Google Analytics Account -->
-          <mat-form-field>
-            <mat-label>{{t('form.gaAccount')}}</mat-label>
-            <mat-select formControlName="accountId" [disabled]="!googleAnalytics.import.gaAccounts">
-              <mat-option *ngFor="let account of googleAnalytics.import.gaAccounts"
-                          [value]="account.id">{{account.name}}</mat-option>
-            </mat-select>
-            <mat-error *ngIf="form.get('ga.accountId').errors?.required">
-              {{ 'forms.errors.required' | transloco }}
-            </mat-error>
-          </mat-form-field>
+          <mat-step [label]="t('form.gaAccount')" formGroupName="ga" [stepControl]="form.get('ga')">
+            <!-- Select Google Analytics Account -->
+            <mat-form-field>
+              <mat-label>{{t('form.gaAccount')}}</mat-label>
+              <mat-select formControlName="accountId">
+                <mat-option *ngFor="let account of googleAnalytics.import.gaAccounts"
+                            [value]="account.id">{{account.name}}</mat-option>
+              </mat-select>
+              <mat-error *ngIf="form.get('ga.accountId').errors?.required">
+                {{ 'forms.errors.required' | transloco }}
+              </mat-error>
+            </mat-form-field>
 
-          <br/>
+            <br/>
 
-          <!-- Select Google Analytics Property -->
-          <mat-form-field>
-            <mat-label>{{t('form.gaWebProperty')}}</mat-label>
-            <mat-select formControlName="webPropertyId" [disabled]="!googleAnalytics.import.gaProperties">
-              <mat-option *ngFor="let account of googleAnalytics.import.gaProperties"
-                          [value]="account.id">{{account.name}}</mat-option>
-            </mat-select>
-            <mat-error *ngIf="form.get('ga.webPropertyId').errors?.required">
-              {{ 'forms.errors.required' | transloco }}
-            </mat-error>
-          </mat-form-field>
+            <!-- Select Google Analytics Property -->
+            <mat-form-field>
+              <mat-label>{{t('form.gaWebProperty')}}</mat-label>
+              <mat-select formControlName="webPropertyId">
+                <mat-option *ngFor="let account of googleAnalytics.import.gaProperties"
+                            [value]="account.id">{{account.name}}</mat-option>
+              </mat-select>
+              <mat-error *ngIf="form.get('ga.webPropertyId').errors?.required">
+                {{ 'forms.errors.required' | transloco }}
+              </mat-error>
+            </mat-form-field>
 
-          <br/>
+            <br/>
 
-          <!-- Select Google Analytics Data Source -->
-          <mat-form-field>
-            <mat-label>{{t('form.gaDataSource')}}</mat-label>
-            <mat-select formControlName="dataSourceId"
-                        [disabled]="!googleAnalytics.import.gaDataSources || !googleAnalytics.import.gaProfiles">
-              <mat-option *ngFor="let account of googleAnalytics.import.gaDataSources"
-                          [value]="account.id">{{account.name}}</mat-option>
-            </mat-select>
-            <mat-error *ngIf="form.get('ga.dataSourceId').errors?.required">
-              {{ 'forms.errors.required' | transloco }}
-            </mat-error>
-          </mat-form-field>
+            <!-- Select Google Analytics Data Source -->
+            <mat-form-field>
+              <mat-label>{{t('form.gaDataSource')}}</mat-label>
+              <mat-select formControlName="dataSourceId">
+                <mat-option *ngFor="let account of googleAnalytics.import.gaDataSources"
+                            [value]="account.id">{{account.name}}</mat-option>
+              </mat-select>
+              <mat-error *ngIf="form.get('ga.dataSourceId').errors?.required">
+                {{ 'forms.errors.required' | transloco }}
+              </mat-error>
+            </mat-form-field>
 
-          <br/>
+            <br/>
 
-          <!-- Select Google Analytics Profile -->
-          <mat-form-field>
-            <mat-label>{{t('form.gaProfile')}}</mat-label>
-            <mat-select formControlName="profileId" [disabled]="!googleAnalytics.import.gaFilteredProfiles">
-              <mat-option *ngFor="let account of googleAnalytics.import.gaFilteredProfiles"
-                          [value]="account.id">{{account.name}}</mat-option>
-            </mat-select>
-            <mat-error *ngIf="form.get('ga.profileId').errors?.required">
-              {{ 'forms.errors.required' | transloco }}
-            </mat-error>
-          </mat-form-field>
-        </ng-container>
+            <!-- Select Google Analytics Profile -->
+            <mat-form-field>
+              <mat-label>{{t('form.gaProfile')}}</mat-label>
+              <mat-select formControlName="profileId">
+                <mat-option *ngFor="let account of googleAnalytics.import.gaFilteredProfiles"
+                            [value]="account.id">{{account.name}}</mat-option>
+              </mat-select>
+              <mat-error *ngIf="form.get('ga.profileId').errors?.required">
+                {{ 'forms.errors.required' | transloco }}
+              </mat-error>
+            </mat-form-field>
+          </mat-step>
+
+          <mat-step [label]="t('form.connector')" formGroupName="connector" [stepControl]="form.get('connector')">
+            <ng-container *ngIf="connectors$ | async as connectors">
+              <ng-container *ngIf="connectors.isInitialized; else loadingConnectors">
+                <!-- Choose connector -->
+                <mat-form-field>
+                  <mat-label>{{t('form.connector.type')}}</mat-label>
+                  <mat-select formControlName="type">
+                    <mat-option *ngFor="let connector of connectors.collection"
+                                [value]="connector.type">{{connector.title}}</mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="form.get('connector.type').errors?.required">
+                    {{ 'forms.errors.required' | transloco }}
+                  </mat-error>
+                </mat-form-field>
+
+                <br />
+
+                <!-- Choose account -->
+                <mat-form-field *ngIf="connections$ | async as connections">
+                  <mat-label>{{t('form.connector.accountId')}}</mat-label>
+                  <mat-select formControlName="accountId">
+                    <mat-option *ngFor="let connection of connections"
+                                [value]="connection.id">{{connection.data.displayName}}</mat-option>
+                  </mat-select>
+                  <mat-error *ngIf="form.get('connector.accountId').errors?.required">
+                    {{ 'forms.errors.required' | transloco }}
+                  </mat-error>
+                </mat-form-field>
+
+              </ng-container>
+
+              <ng-template #loadingConnectors>
+                <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+              </ng-template>
+            </ng-container>
+          </mat-step>
+        </mat-vertical-stepper>
       </form>
     </ng-container>
-
-
-    <ng-container *ngIf="connectors$ | async as connectors">
-      c {{connectors | json}}
-      <ng-container *ngIf="connectors.isInitialized; else loadingConnectors">
-        <button *ngFor="let connector of connectors.collection">{{connector.title}}</button>
-      </ng-container>
-
-      <ng-template #loadingConnectors>
-        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-      </ng-template>
-    </ng-container>
-
-
   </ng-container>
-
 </ng-container>
 
 <ng-template #loadingOrganization>

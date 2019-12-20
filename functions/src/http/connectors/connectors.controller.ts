@@ -8,7 +8,8 @@ export class ConnectorsController {
    */
   static async list(req: Request, res: Response) {
     res.json(ConnectorsList.map(c => ({
-      id: c.type,
+      type: c.type,
+      provider: c.provider.type,
       title: c.title,
       color: c.color,
       logoName: c.logoName,

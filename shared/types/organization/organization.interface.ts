@@ -44,6 +44,9 @@ export interface OrganizationGoogleAnalyticsImport {
     dataSourceId: string;
     profileId: string;
   };
+  connector: {
+    type: string;
+  };
   defaultValues: {
     source: string;
     medium: string;

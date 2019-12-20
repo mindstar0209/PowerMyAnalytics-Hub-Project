@@ -1,13 +1,15 @@
 import {Component, Inject, OnInit} from '@angular/core';
-import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {Select, Store} from '@ngxs/store';
+import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {Action, Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsState} from '@store/organizations/organizations.state';
-import {AddProviderAccount} from '@store/providers/providers.actions';
+import {FetchProviderCredentialsFields, OpenOAuthWindow} from '@store/providers/providers.actions';
 import {Observable} from 'rxjs';
-import {distinctUntilChanged, map, takeUntil, tap} from 'rxjs/operators';
+import {distinctUntilChanged, filter, map, takeUntil, tap, withLatestFrom} from 'rxjs/operators';
 import {OrganizationModel, OrganizationModelConnection} from '../../../../../../../shared/types/organization';
 import {ConnectorProviderModel, ProviderType} from '../../../../../../../shared/types/connector-provider';
+import {OAUTH_TYPES} from '../../../../../../../shared/interfaces/oauth';
+import {ProviderCredentialsDialogComponent} from '../provider-credentials-dialog/provider-credentials-dialog.component';
 
 export interface ProviderDialogData {
   type: ProviderType;
@@ -26,6 +28,7 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
 
   constructor(@Inject(MAT_DIALOG_DATA) private data: ProviderDialogData,
               private dialogRef: MatDialogRef<ProviderDialogComponent>,
+              private dialog: MatDialog,
               private store: Store) {
     super();
   }
@@ -39,25 +42,40 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
     );
 
     // Listen to connections changed, if no connections, add account
-    // TODO ask rabi Eliya
-    // this.connections$.pipe(
-    //   map(connections => connections.length),
-    //   distinctUntilChanged(),
-    //   tap(connections => {
-    //     if (connections === 0) {
-    //       console.log('test', connections);
-    //       return this.addAccount();
-    //     }
-    //   }),
-    //   takeUntil(this.ngUnsubscribe)
-    // ).subscribe();
+    this.connections$.pipe(
+      map(connections => connections.length),
+      distinctUntilChanged(),
+      tap(connections => {
+        if (connections === 0) {
+          return this.addAccount();
+        }
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   async addAccount() {
     const organizationId = this.store.snapshot().organizations.selectedId;
-    this.store.dispatch(new AddProviderAccount(this.data.type, organizationId));
-  }
+    const provider = this.store.snapshot().connectorsProviders.entities[this.data.type];
 
+    switch (provider.oAuthType) {
+      case OAUTH_TYPES.USER_GRANT:
+        this.store.dispatch(new OpenOAuthWindow(this.data.type, organizationId));
+        break;
+
+      case OAUTH_TYPES.CLIENT_CREDENTIALS:
+        this.store.dispatch(new FetchProviderCredentialsFields(this.data.type));
+
+        this.dialog.open(ProviderCredentialsDialogComponent, {
+          data: {type: this.data.type},
+          panelClass: ['main-dialog']
+        });
+        break;
+
+      default:
+        throw new Error('Unknown oAuthType');
+    }
+  }
 
   close() {
     return this.dialogRef.close();

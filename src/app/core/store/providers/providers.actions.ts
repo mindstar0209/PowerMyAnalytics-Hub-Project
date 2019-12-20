@@ -3,8 +3,8 @@ export class FetchProviders {
 }
 
 
-export class AddProviderAccount {
-  static readonly type = '[Providers] Add Account to Provider';
+export class OpenOAuthWindow {
+  static readonly type = '[Providers] Open OAuth Window';
 
   constructor(public type: string, public organizationId: string) {
   }

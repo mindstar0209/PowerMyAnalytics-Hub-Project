@@ -1,5 +1,6 @@
 import fetch from 'node-fetch';
 import {Token} from 'simple-oauth2';
+import {CodedError} from '../../utils/errors/errors';
 
 export class GoogleAPIClient {
   constructor(private apiUrl: string) {
@@ -8,7 +9,7 @@ export class GoogleAPIClient {
   async request(path: string, token: Token, body = null, method = 'GET'): Promise<any> {
     const url = path.startsWith('http') ? path : this.apiUrl + path;
 
-    console.info('Requesting Google', url, token.access_token, JSON.stringify(body), method);
+    console.log('Requesting Google', url, token.access_token, JSON.stringify(body), method);
 
     let res;
     switch (method) {
@@ -45,8 +46,7 @@ export class GoogleAPIClient {
 
     if ('error' in json) {
       console.log('Errored in', url);
-      console.error('console error', JSON.stringify(json));
-      throw new Error(json.error.message);
+      throw new CodedError(json.error.code, json.error.message);
     }
 
     return json;

@@ -8,6 +8,7 @@ import {map, tap} from 'rxjs/operators';
 import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
 import {OrganizationModel} from '../../../../../shared/types/organization';
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
+import {DisplayError} from '@store/app/app.actions';
 
 export interface OrganizationsStateModel {
   isInitialized: boolean;
@@ -86,8 +87,12 @@ export class OrganizationsState implements NgxsOnInit {
    * @param name - the desired organization name
    */
   @Action(SetOrganizationName)
-  setName({getState}: StateContext<OrganizationsStateModel>, {name}: SetOrganizationName) {
-    return this.service.setName(getState().selectedId, name);
+  async setName({getState, dispatch}: StateContext<OrganizationsStateModel>, {name}: SetOrganizationName) {
+    try {
+      return await this.service.setName(getState().selectedId, name);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
   }
 
   /**
@@ -97,8 +102,12 @@ export class OrganizationsState implements NgxsOnInit {
    * @param role UserRole
    */
   @Action(InviteOrganizationMember)
-  inviteMember({getState}: StateContext<OrganizationsStateModel>, {email, role}: InviteOrganizationMember) {
-    return this.service.inviteMember(getState().selectedId, email, role);
+  async inviteMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {email, role}: InviteOrganizationMember) {
+    try {
+      return await this.service.inviteMember(getState().selectedId, email, role);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
   }
 
   /**
@@ -107,8 +116,12 @@ export class OrganizationsState implements NgxsOnInit {
    * @param uid string
    */
   @Action(RemoveOrganizationMember)
-  removeMember({getState}: StateContext<OrganizationsStateModel>, {uid}: RemoveOrganizationMember) {
-    return of(this.service.removeMember(getState().selectedId, uid));
+  async removeMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid}: RemoveOrganizationMember) {
+    try {
+      return of(await this.service.removeMember(getState().selectedId, uid));
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
   }
 
   /**
@@ -118,8 +131,12 @@ export class OrganizationsState implements NgxsOnInit {
    * @param role UserRole
    */
   @Action(ChangeOrganizationMemberRole)
-  changeMemberRole({getState}: StateContext<OrganizationsStateModel>, {uid, role}: ChangeOrganizationMemberRole) {
-    return this.service.changeRole(getState().selectedId, uid, role);
+  async changeMemberRole({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid, role}: ChangeOrganizationMemberRole) {
+    try {
+      return await this.service.changeRole(getState().selectedId, uid, role);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
   }
 
   /**
@@ -136,9 +153,13 @@ export class OrganizationsState implements NgxsOnInit {
    * Remove account from provider
    */
   @Action(RemoveProviderAccount)
-  async removeConnection({getState}: StateContext<OrganizationsStateModel>, {accountId}: RemoveProviderAccount) {
+  async removeConnection({getState, dispatch}: StateContext<OrganizationsStateModel>, {accountId}: RemoveProviderAccount) {
     const organization = OrganizationsState.selected(getState());
 
-    return of(this.service.removeConnection(organization.id, accountId))
+    try {
+      return of(await this.service.removeConnection(organization.id, accountId));
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
   }
 }

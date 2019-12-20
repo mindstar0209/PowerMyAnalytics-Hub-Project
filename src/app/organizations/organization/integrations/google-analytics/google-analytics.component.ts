@@ -7,9 +7,9 @@ import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable} from 'rxjs';
 import {OrganizationModel} from '../../../../../../shared/types/organization';
 import {GoogleAnalyticsStateModel} from '@store/google-analytics/google-analytics.state';
-import {AddProviderAccount} from '@store/providers/providers.actions';
 import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
 import {ImportDialogComponent} from './components/import-dialog/import-dialog.component';
+import {OpenOAuthWindow} from '@store/providers/providers.actions';
 
 @Component({
   selector: 'app-google-analytics',
@@ -34,7 +34,7 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
 
   addGoogleAccount() {
     const organizationId = this.store.snapshot().organizations.selectedId;
-    this.store.dispatch(new AddProviderAccount('google', organizationId));
+    this.store.dispatch(new OpenOAuthWindow('google', organizationId));
   }
 
   /**

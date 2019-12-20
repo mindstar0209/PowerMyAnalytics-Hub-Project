@@ -1,5 +1,6 @@
 import * as NodeRSA from 'node-rsa';
 import {EncryptionKey} from '../../config/encryption';
+import {ServerError} from '../errors/errors';
 
 const rsa = new NodeRSA(EncryptionKey);
 
@@ -8,5 +9,9 @@ export function encrypt(src: string) {
 }
 
 export function decrypt(key: string) {
-  return rsa.decryptPublic(key).toString();
+  try {
+    return rsa.decryptPublic(key).toString();
+  } catch(e) {
+    throw new ServerError('Decryption failed')
+  }
 }

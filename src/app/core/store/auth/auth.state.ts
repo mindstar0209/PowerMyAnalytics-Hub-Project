@@ -5,6 +5,7 @@ import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
 import {PatchStreamedAuth, SignInWithGoogle, SignOut, StreamAuth} from '@store/auth/auth.actions';
 import {tap} from 'rxjs/operators';
 import {UserModel} from '../../../../../shared/types/user';
+import {DisplayError} from '@store/app/app.actions';
 
 export interface AuthStateModel {
   isInitialized: boolean;
@@ -55,7 +56,8 @@ export class AuthState implements NgxsOnInit {
   @Action(SignInWithGoogle)
   signInWithGoogle({dispatch}: StateContext<AuthStateModel>) {
     return this.auth.signInWithGoogle()
-      .then(() => dispatch(new Navigate(['/organizations'])));
+      .then(() => dispatch(new Navigate(['/organizations'])))
+      .catch((e) => dispatch(new DisplayError(e)));
   }
 
   /**

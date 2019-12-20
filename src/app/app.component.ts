@@ -4,7 +4,12 @@ import {distinctUntilChanged, filter, first, map, tap} from 'rxjs/operators';
 import {ActivatedRoute, Router} from '@angular/router';
 import {ResetLogs, StreamLogs} from '@store/logs/logs.actions';
 import {LogsDialogComponent} from './components/logs-dialog/logs-dialog.component';
-import {Store} from '@ngxs/store';
+import {Select, Store} from '@ngxs/store';
+import {Observable} from 'rxjs';
+import {MatDialogRef} from '@angular/material/dialog/typings/dialog-ref';
+import {MatProgressSpinner, MatSpinner} from '@angular/material/progress-spinner';
+import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
+import {ResetError} from '@store/app/app.actions';
 
 @Component({
   selector: 'app-root',
@@ -14,15 +19,52 @@ import {Store} from '@ngxs/store';
 export class AppComponent implements OnInit {
   title = 'pma';
 
+  @Select(state => state.app.isLoading) isLoading$: Observable<boolean>;
+  @Select(state => state.app.error) error$: Observable<string>;
+
+  loaderDialog: MatDialogRef<MatProgressSpinner>;
+
   constructor(private router: Router, private route: ActivatedRoute, private dialog: MatDialog, private store: Store) {
   }
 
   ngOnInit() {
+    // Manage logs dialog
     this.route.queryParams.pipe(
       map(params => params.logs),
       distinctUntilChanged(),
       filter(Boolean),
       tap((logs: string) => this.openLogsDialog(logs)),
+    ).subscribe();
+
+    // Manage full app loading
+    this.isLoading$.pipe(
+      filter(isLoading => isLoading || Boolean(this.loaderDialog)),
+      tap(isLoading => {
+        if (isLoading) {
+          this.loaderDialog = this.dialog.open(MatSpinner, {panelClass: 'app-loader-dialog'});
+        } else {
+          this.loaderDialog.close();
+        }
+      })
+    ).subscribe();
+
+    // Manage full app errors
+    this.error$.pipe(
+      filter(Boolean),
+      tap(error => {
+        const dialogRef = this.dialog.open(PromptDialogComponent, {
+          panelClass: 'app-error-dialog',
+          data: {
+            title: 'error',
+            content: error
+          }
+        });
+
+        dialogRef.afterClosed().pipe(
+          first(),
+          tap(() => this.store.dispatch(new ResetError())),
+        ).subscribe();
+      })
     ).subscribe();
   }
 

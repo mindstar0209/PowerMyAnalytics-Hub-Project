@@ -20,9 +20,10 @@ import {NgxsRouterPluginModule} from '@ngxs/router-plugin';
 import {NgxsModule} from '@ngxs/store';
 import {AuthState} from '@store/auth/auth.state';
 import {NotificationsState} from '@store/notifications/notifications.state';
-import {translocoLoader} from '../transloco.loader';
+import {customTranslocoMissingHandler, translocoLoader} from '../transloco.loader';
 import {LogsState} from '@store/logs/logs.state';
 import {LogsService} from '@core/services/logs/logs.service';
+import {AppState} from '@store/app/app.state';
 
 @NgModule({
   declarations: [],
@@ -35,7 +36,7 @@ import {LogsService} from '@core/services/logs/logs.service';
     AngularFirestoreModule,
     AngularFirePerformanceModule,
     AngularFireAnalyticsModule,
-    NgxsModule.forRoot([AuthState, NotificationsState, LogsState], ngxsConfig),
+    NgxsModule.forRoot([AppState, AuthState, NotificationsState, LogsState], ngxsConfig),
     NgxsRouterPluginModule.forRoot(),
     NgxsInterceptorPluginModule.forRoot(),
     NgxsReduxDevtoolsPluginModule.forRoot(),
@@ -60,6 +61,7 @@ import {LogsService} from '@core/services/logs/logs.service';
         prodMode: environment.production,
       } as TranslocoConfig
     },
+    customTranslocoMissingHandler,
     translocoLoader,
     LogsService
   ],

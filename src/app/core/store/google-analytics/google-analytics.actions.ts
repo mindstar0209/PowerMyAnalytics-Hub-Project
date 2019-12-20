@@ -12,7 +12,7 @@ export class InitializeGAImport {
 export class InitializeGAImportConnectorConfig {
   static readonly type = '[Google Analytics] Initialize Import Connector';
 
-  constructor(public type: string) {
+  constructor(public type: string, public accountId: string, public organizationId: string) {
   }
 }
 

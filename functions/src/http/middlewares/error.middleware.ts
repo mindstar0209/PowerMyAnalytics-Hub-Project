@@ -1,0 +1,18 @@
+import {ErrorRequestHandler} from 'express';
+
+/**
+ * General HTTP error middleware
+ */
+export const errorMiddleware: ErrorRequestHandler = async (e, req, res, next) => {
+  if (e.code && e.code > 0) {
+    console.warn('errorMiddleware', 'Error to client', e.message, e.code);
+  } else {
+    console.error('errorMiddleware', e);
+  }
+
+  let message = 'message' in e ? e.message : e;
+
+  res.status(e.code || 500).json({message});
+
+  next();
+};

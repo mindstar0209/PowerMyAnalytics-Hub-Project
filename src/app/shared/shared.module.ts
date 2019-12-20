@@ -23,7 +23,6 @@ import {BaseComponent} from './components/base/base.component';
 import {ConfirmDialogComponent} from './components/confirm-dialog/confirm-dialog.component';
 import {PageTitleComponent} from './components/page-title/page-title.component';
 import {PictureComponent} from './components/picture/picture.component';
-import {PromptComponent} from './components/prompt/prompt.component';
 import {TableUserCellComponent} from './components/table-user-cell/table-user-cell.component';
 import {UserPipe} from './pipes/auth/user.pipe';
 import {ConnectorsProviderPipe} from './pipes/connectors-provider/connectors-provider.pipe';
@@ -35,6 +34,12 @@ import {ConnectorPipe} from '@shared/pipes/connector/connector.pipe';
 import {NgxsModule} from '@ngxs/store';
 import {LogsState} from '@store/logs/logs.state';
 import {LogPipe} from '@shared/pipes/logs/log.pipe';
+import { ConfigFormComponent } from './components/config-form/config-form.component';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
+import {MatSelectModule} from '@angular/material/select';
+import {ReactiveFormsModule} from '@angular/forms';
+import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
 
 const sharedPipes = [
   UserPipe,
@@ -52,22 +57,24 @@ const sharedComponents = [
   PictureComponent,
   TableUserCellComponent,
   ProviderCardComponent,
-  PromptComponent,
   BaseComponent,
   PageTitleComponent,
-  ConfirmDialogComponent
+  ConfirmDialogComponent,
+  PromptDialogComponent
 ];
 
 @NgModule({
   declarations: [
     ...sharedPipes,
-    ...sharedComponents
+    ...sharedComponents,
+    ConfigFormComponent
   ],
   exports: [
     ...sharedPipes,
     ...sharedComponents,
     FontAwesomeModule,
-    PageTitleComponent
+    PageTitleComponent,
+    ConfigFormComponent
   ],
   imports: [
     CommonModule,
@@ -77,7 +84,11 @@ const sharedComponents = [
     MatProgressBarModule,
     MatRippleModule,
     FontAwesomeModule,
-    NgxsModule.forFeature([LogsState])
+    NgxsModule.forFeature([LogsState]),
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    ReactiveFormsModule
   ],
   providers: [
     ...sharedPipes,

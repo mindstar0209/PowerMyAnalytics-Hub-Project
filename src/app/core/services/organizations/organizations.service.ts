@@ -10,6 +10,7 @@ import {Observable} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
 import {OrganizationDocument, OrganizationModel} from '../../../../../shared/types/organization';
 import {UserRole} from '../../../../../shared/types/user';
+import {ProviderAccountClientDocument} from '../../../../../shared/types/account';
 
 @Injectable({
   providedIn: 'root'
@@ -23,6 +24,10 @@ export class OrganizationsService extends BaseService {
               private organizationPipe: OrganizationPipe,
               private http: HttpClient) {
     super();
+  }
+
+  ref(organizationId: string) {
+    return this.afs.collection<OrganizationDocument>('organizations').doc(organizationId);
   }
 
   /**
@@ -41,7 +46,7 @@ export class OrganizationsService extends BaseService {
    * @param name the desired name of the organization
    */
   setName(organizationId: string, name: string): Promise<void> {
-    return this.afs.collection('organizations').doc(organizationId).update({name});
+    return this.ref(organizationId).update({name});
   }
 
   /**
@@ -51,7 +56,7 @@ export class OrganizationsService extends BaseService {
    * @param role the desired role of the invitee
    */
   inviteMember(organizationId: string, email: string, role: UserRole) {
-    return this.http.post(`${this.endpoint}/${organizationId}/invite`, {email, role}).pipe(first());
+    return this.http.post(`${this.endpoint}/${organizationId}/invite`, {email, role}).pipe(first()).toPromise() as Promise<unknown>
   }
 
   /**
@@ -60,7 +65,7 @@ export class OrganizationsService extends BaseService {
    * @param uid string
    */
   async removeMember(organizationId: string, uid: string) {
-    return this.afs.collection('organizations').doc(organizationId).update({
+    return this.ref(organizationId).update({
       [`users.${uid}`]: firebase.firestore.FieldValue.delete()
     });
   }
@@ -69,7 +74,7 @@ export class OrganizationsService extends BaseService {
    * Update organization connections
    */
   async removeConnection(organizationId: string, connectionId: string) {
-    return this.afs.collection('organizations').doc(organizationId).update({
+    return this.ref(organizationId).update({
       [`connections.${connectionId}`]: firebase.firestore.FieldValue.delete()
     });
   }
@@ -81,7 +86,7 @@ export class OrganizationsService extends BaseService {
    * @param role UserRole
    */
   changeRole(organizationId: string, uid: string, role: UserRole) {
-    return this.afs.collection('organizations').doc(organizationId).update({
+    return this.ref(organizationId).update({
       [`users.${uid}`]: role
     });
   }

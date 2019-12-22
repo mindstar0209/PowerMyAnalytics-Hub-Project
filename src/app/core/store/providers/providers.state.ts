@@ -7,6 +7,10 @@ import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface'
 import {ConnectorProviderModel} from '../../../../../shared/types/connector-provider';
 import {ConfigItem} from '../../../../../shared/types/connector';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
+import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
+import {interval, Observable} from 'rxjs';
+import {catchError, delay, filter, first, map, skipWhile, switchMap, takeUntil, takeWhile, tap} from 'rxjs/operators';
+import {HttpErrorResponse} from '@angular/common/http';
 
 export interface ProvidersStateModel {
   isInitialized: boolean;
@@ -29,7 +33,7 @@ const initialState: ProvidersStateModel = {
 })
 export class ConnectorsProvidersState implements NgxsOnInit {
 
-  constructor(private service: ConnectorsProvidersService) {
+  constructor(private service: ConnectorsProvidersService, private httpErrorsService: HttpErrorsService) {
     //
   }
 
@@ -45,47 +49,41 @@ export class ConnectorsProvidersState implements NgxsOnInit {
    * Get a list of available connectors
    */
   @Action(FetchProviders)
-  async fetch({patchState, dispatch}: StateContext<ProvidersStateModel>) {
-    let collection;
-    try {
-      collection = await this.service.list();
-    } catch (e) {
-      dispatch(new DisplayError(e));
-    }
-
-    return patchState({
-      isInitialized: true,
-      entities: keyBy<ConnectorProviderModel>(collection, 'type'),
-      collection,
-    });
+  fetch({patchState, dispatch}: StateContext<ProvidersStateModel>): Observable<ConnectorProviderModel[] | void> {
+    return this.service.list().pipe(
+      tap(collection => patchState({
+        isInitialized: true,
+        entities: keyBy<ConnectorProviderModel>(collection, 'type'),
+        collection,
+      })),
+      catchError((e: HttpErrorResponse) => dispatch(new DisplayError(this.httpErrorsService.translateError(e))))
+    );
   }
 
   /**
    * Add an account to a provider
    */
   @Action(OpenOAuthWindow)
-  async openOAuthWindow({getState, patchState, dispatch}: StateContext<ProvidersStateModel>, {type, organizationId}: OpenOAuthWindow) {
-    dispatch(new StartLoading());
+  openOAuthWindow({getState, patchState, dispatch}: StateContext<ProvidersStateModel>, {type, organizationId}: OpenOAuthWindow) {
+    dispatch(StartLoading);
 
-    let redirectUri;
-    try {
-      redirectUri = await this.service.getRedirectUri(type, organizationId);
-    } catch (e) {
-      dispatch(new DisplayError(e));
-    }
-
-    // Open popup window
-    const height = 500;
-    const width = 500;
-    const left = (window.innerWidth / 2) - (width / 2);
-    const top = (window.innerHeight / 2) - (height / 2);
-    const w = window.open(redirectUri, 'oauth', 'width=' + width + ', height=' + height + ', top=' + top + ', left=' + left);
-    // TODO cross domain listen?
-    w.addEventListener('beforeunload', (event) => {
-      alert();
-      console.error('done');
-      dispatch(new StopLoading());
-    });
+    return this.service.getRedirectUri(type, organizationId).pipe(
+      switchMap(({uri}) => {
+        // Open popup window
+        const height = 500;
+        const width = 500;
+        const left = (window.innerWidth / 2) - (width / 2);
+        const top = (window.innerHeight / 2) - (height / 2);
+        const w = window.open(uri, 'oauth', 'width=' + width + ', height=' + height + ', top=' + top + ', left=' + left);
+        
+        return interval(100).pipe(
+          filter(() => w.closed),
+          first(),
+          tap(() => dispatch(StopLoading))
+        )
+      }),
+      catchError((error) => dispatch(new DisplayError(error)))
+    );
   }
 
   /**
@@ -115,7 +113,7 @@ export class ConnectorsProvidersState implements NgxsOnInit {
     try {
       fields = await this.service.getFields(type);
     } catch (e) {
-      dispatch(new DisplayError(e));
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
 
     return patchState({credentialsFields: fields});

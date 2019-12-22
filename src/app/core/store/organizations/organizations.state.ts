@@ -9,6 +9,8 @@ import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface'
 import {OrganizationModel} from '../../../../../shared/types/organization';
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
 import {DisplayError} from '@store/app/app.actions';
+import {HttpErrorResponse} from '@angular/common/http';
+import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 
 export interface OrganizationsStateModel {
   isInitialized: boolean;
@@ -29,7 +31,7 @@ const initialState: OrganizationsStateModel = {
 })
 export class OrganizationsState implements NgxsOnInit {
 
-  constructor(private service: OrganizationsService) {
+  constructor(private service: OrganizationsService, private httpErrorsService: HttpErrorsService) {
     //
   }
 
@@ -97,23 +99,21 @@ export class OrganizationsState implements NgxsOnInit {
 
   /**
    * TODO docs
-   * @param getState OrganizationsStateModel
-   * @param email string
-   * @param role UserRole
    */
   @Action(InviteOrganizationMember)
   async inviteMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {email, role}: InviteOrganizationMember) {
+    let invite;
     try {
-      return await this.service.inviteMember(getState().selectedId, email, role);
+      invite =  await this.service.inviteMember(getState().selectedId, email, role);
     } catch (e) {
-      dispatch(new DisplayError(e));
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
+
+    return of(invite);
   }
 
   /**
    * TODO docs
-   * @param getState OrganizationsStateModel
-   * @param uid string
    */
   @Action(RemoveOrganizationMember)
   async removeMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid}: RemoveOrganizationMember) {

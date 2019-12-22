@@ -6,6 +6,7 @@ import {ConnectorsProviderPipe} from '@shared/pipes/connectors-provider/connecto
 import {first, map} from 'rxjs/operators';
 import {ConnectorProvider, ConnectorProviderModel} from '../../../../../shared/types/connector-provider';
 import {ConfigItem} from '../../../../../shared/types/connector';
+import {Observable} from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -20,20 +21,18 @@ export class ConnectorsProvidersService extends BaseService {
   /**
    * TODO docs
    */
-  list(): Promise<ConnectorProviderModel[]> {
+  list(): Observable<ConnectorProviderModel[]> {
     return this.http.get(environment.apiEndpoint + '/http-providers').pipe(
-      first(),
       map((providers: ConnectorProvider[]) => providers.map(this.transformer.transform))
-    ).toPromise();
+    );
   }
 
   /**
    * TODO docs
    */
-  async getRedirectUri(type: string, organizationId: string): Promise<string> {
+  getRedirectUri(type: string, organizationId: string): Observable<{ uri: string }> {
     const requestUrl = environment.apiEndpoint + `/connectors-${type}-redirect/?organizationId=${organizationId}`;
-    const {uri} = await (this.http.get(requestUrl, {withCredentials: true}).pipe(first()).toPromise() as Promise<{ uri: string }>);
-    return uri;
+    return this.http.get(requestUrl, {withCredentials: true}) as Observable<{ uri: string }>;
   }
 
   /**

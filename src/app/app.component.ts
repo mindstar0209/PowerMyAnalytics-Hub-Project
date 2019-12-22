@@ -5,11 +5,12 @@ import {ActivatedRoute, Router} from '@angular/router';
 import {ResetLogs, StreamLogs} from '@store/logs/logs.actions';
 import {LogsDialogComponent} from './components/logs-dialog/logs-dialog.component';
 import {Select, Store} from '@ngxs/store';
-import {Observable} from 'rxjs';
+import {Observable, of} from 'rxjs';
 import {MatDialogRef} from '@angular/material/dialog/typings/dialog-ref';
 import {MatProgressSpinner, MatSpinner} from '@angular/material/progress-spinner';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
 import {ResetError} from '@store/app/app.actions';
+import {MatSnackBar} from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-root',
@@ -24,7 +25,11 @@ export class AppComponent implements OnInit {
 
   loaderDialog: MatDialogRef<MatProgressSpinner>;
 
-  constructor(private router: Router, private route: ActivatedRoute, private dialog: MatDialog, private store: Store) {
+  constructor(private router: Router,
+              private route: ActivatedRoute,
+              private snackBar: MatSnackBar,
+              private dialog: MatDialog,
+              private store: Store) {
   }
 
   ngOnInit() {
@@ -51,8 +56,10 @@ export class AppComponent implements OnInit {
     // Manage full app errors
     this.error$.pipe(
       filter(Boolean),
-      tap(error => {
-        const dialogRef = this.dialog.open(PromptDialogComponent, {
+      tap((error: string) => {
+        this.store.dispatch(new ResetError());
+
+        this.dialog.open(PromptDialogComponent, {
           panelClass: 'app-error-dialog',
           data: {
             title: 'error',
@@ -60,10 +67,12 @@ export class AppComponent implements OnInit {
           }
         });
 
-        dialogRef.afterClosed().pipe(
-          first(),
-          tap(() => this.store.dispatch(new ResetError())),
-        ).subscribe();
+        this.snackBar.open(error, null, {
+          panelClass: 'danger-background',
+          duration: 5000
+        });
+
+        return of(error);
       })
     ).subscribe();
   }

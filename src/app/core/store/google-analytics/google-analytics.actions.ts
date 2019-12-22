@@ -2,6 +2,10 @@ export class StreamGoogleAccounts {
   static readonly type = '[Google Analytics] Stream Google Accounts Data';
 }
 
+export class StreamGoogleAnalyticsImports {
+  static readonly type = '[Google Analytics] Stream Google Analytics Imports';
+}
+
 export class InitializeGAImport {
   static readonly type = '[Google Analytics] Initialize Import';
 
@@ -49,5 +53,27 @@ export class FilterGAProfiles {
   static readonly type = '[Google Analytics] Filter Google Analytics Profiles by Data Source';
 
   constructor(public gaDataSourceId: string) {
+  }
+}
+
+export class CreateGoogleAnalyticsImport {
+  static readonly type = '[Google Analytics] Create new Import';
+
+  constructor(public organizationId: string) {
+  }
+}
+
+export class UpdateGoogleAnalyticsImport {
+  static readonly type = '[Google Analytics] Update Import';
+
+  constructor(public importId: string) {
+  }
+}
+
+
+export class DeleteGoogleAnalyticsImport {
+  static readonly type = '[Google Analytics] Delete Import';
+
+  constructor(public importId: string) {
   }
 }

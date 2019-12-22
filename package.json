@@ -8,7 +8,8 @@
     "test": "ng test",
     "lint": "ng lint",
     "e2e": "ng e2e",
-    "serve:functions": "tsc --project functions/tsconfig.json && firebase serve --only functions",
+    "watch:functions": "tsc --project functions/tsconfig.json -w",
+    "serve:functions": "firebase serve --only functions",
     "i18n:extract": "transloco-keys-manager extract",
     "i18n:find": "transloco-keys-manager find"
   },

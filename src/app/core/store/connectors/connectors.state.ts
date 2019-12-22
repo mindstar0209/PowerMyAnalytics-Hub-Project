@@ -8,6 +8,7 @@ import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface'
 import {ConnectorProviderModel} from '../../../../../shared/types/connector-provider';
 import {keyBy} from 'lodash';
 import {DisplayError} from '@store/app/app.actions';
+import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 
 export interface ConnectorsStateModel {
   isInitialized: boolean;
@@ -29,7 +30,7 @@ const initialState: ConnectorsStateModel = {
 })
 export class ConnectorsState implements NgxsOnInit {
 
-  constructor(private service: ConnectorsService) {
+  constructor(private service: ConnectorsService, private httpErrorsService: HttpErrorsService) {
     //
   }
 
@@ -50,7 +51,7 @@ export class ConnectorsState implements NgxsOnInit {
     try {
       collection = await this.service.list();
     } catch (e) {
-      dispatch(new DisplayError(e));
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
 
     return patchState({

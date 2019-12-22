@@ -57,7 +57,6 @@ export class InviteMemberDialogComponent extends BaseComponent {
 
     this.store.dispatch(new InviteOrganizationMember(email, role)).pipe(
       tap(this.handleInvitationSuccess.bind(this)),
-      catchError(this.handleInvitationError.bind(this)),
       tap(() => this.isLoading = false),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -77,20 +76,5 @@ export class InviteMemberDialogComponent extends BaseComponent {
     });
 
     this.dialogRef.close();
-  }
-
-  /**
-   * TODO docs
-   * @param error HttpErrorResponse
-   */
-  private handleInvitationError(error: HttpErrorResponse) {
-    const message = this.httpErrorsService.translateError(error);
-
-    this.snackBar.open(message, null, {
-      panelClass: 'danger-background',
-      duration: 5000
-    });
-
-    return of(error);
   }
 }

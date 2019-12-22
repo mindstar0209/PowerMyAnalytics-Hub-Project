@@ -22,7 +22,6 @@ export class HttpErrorsService {
       if (error.entity) {
         message = this.transloco.translate(`api.errors.notFound.${error.entity}`);
       }
-
     } catch {
       message = this.transloco.translate('api.errors.internal');
     }

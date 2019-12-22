@@ -1,11 +1,11 @@
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
-import { ReactiveFormsModule } from '@angular/forms';
+import {ReactiveFormsModule} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
-import { MatInputModule } from '@angular/material/input';
+import {MatInputModule} from '@angular/material/input';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {TranslocoModule} from '@ngneat/transloco';
-import { NgxsFormPluginModule } from '@ngxs/form-plugin';
+import {NgxsFormPluginModule} from '@ngxs/form-plugin';
 import {NgxsModule} from '@ngxs/store';
 import {SharedModule} from '@shared/shared.module';
 import {GoogleAnalyticsComponent} from './google-analytics.component';
@@ -13,29 +13,45 @@ import {GoogleAnalyticsRoutingModule} from './google-analytics-routing.module';
 import {GoogleAnalyticsState,} from '@store/google-analytics/google-analytics.state';
 import {ImportDialogComponent} from './components/import-dialog/import-dialog.component';
 import {MatSelectModule} from '@angular/material/select';
-import {ConnectorsState} from '@store/connectors/connectors.state';
 import {MatStepperModule} from '@angular/material/stepper';
+import {GAImportPipe} from '@shared/pipes/ga-import/ga-import.pipe';
+import {GoogleAnalyticsService} from '@core/services/google-analytics/google-analytics.service';
+import {ImportsTableComponent} from './components/imports-table/imports-table.component';
+import {MatSortModule} from '@angular/material/sort';
+import {MatTableModule} from '@angular/material/table';
+import {MatPaginatorModule} from '@angular/material/paginator';
+import {MatTooltipModule} from '@angular/material/tooltip';
 
 
 @NgModule({
   declarations: [
     GoogleAnalyticsComponent,
-    ImportDialogComponent
+    ImportDialogComponent,
+    GAImportPipe,
+    ImportsTableComponent
   ],
-    imports: [
-        CommonModule,
-        GoogleAnalyticsRoutingModule,
-        NgxsModule.forFeature([GoogleAnalyticsState]),
-        NgxsFormPluginModule,
-        MatButtonModule,
-        MatProgressBarModule,
-        SharedModule,
-        TranslocoModule,
-        ReactiveFormsModule,
-        MatInputModule,
-        MatSelectModule,
-        MatStepperModule,
-    ]
+  imports: [
+    CommonModule,
+    GoogleAnalyticsRoutingModule,
+    NgxsModule.forFeature([GoogleAnalyticsState]),
+    NgxsFormPluginModule,
+    MatButtonModule,
+    MatProgressBarModule,
+    SharedModule,
+    TranslocoModule,
+    ReactiveFormsModule,
+    MatInputModule,
+    MatSelectModule,
+    MatStepperModule,
+    MatSortModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatTooltipModule,
+  ],
+  providers: [
+    GoogleAnalyticsService,
+    GAImportPipe
+  ]
 })
 export class GoogleAnalyticsModule {
 }

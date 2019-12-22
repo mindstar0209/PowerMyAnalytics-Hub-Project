@@ -23,10 +23,11 @@
 <!--</div>-->
 
 
-<div *ngIf="googleAnalytics$ | async as analytics" class="container">
-  <mat-progress-bar *ngIf="!analytics.isInitialized; else initialized" mode="indeterminate"></mat-progress-bar>
+<div *ngIf="googleAnalytics$ | async as analytics" class="container-vertical">
+  <mat-progress-bar *ngIf="!analytics.isAccountsInitialized; else accountsInitialized"
+                    mode="indeterminate"></mat-progress-bar>
 
-  <ng-template #initialized>
+  <ng-template #accountsInitialized>
     <div *ngIf="analytics.accounts.length === 0; else addImport">
       You have no Google accounts connected.
       <button mat-raised-button (click)="addGoogleAccount()">Add Google Account</button>
@@ -36,4 +37,10 @@
       <button mat-raised-button [routerLink]="" [queryParams]="{'new-import': ''}">Add Import</button>
     </ng-template>
   </ng-template>
+
+  <mat-progress-bar *ngIf="!analytics.isImportsInitialized" mode="indeterminate"></mat-progress-bar>
+
+  <ng-container *ngIf="analytics.isImportsInitialized;">
+    <app-imports-table [imports]="analytics.imports"></app-imports-table>
+  </ng-container>
 </div>

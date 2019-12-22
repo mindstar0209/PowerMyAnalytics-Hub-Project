@@ -3,15 +3,16 @@ import {AbstractControl, FormControl, FormGroup, Validators} from '@angular/form
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {OrganizationsState} from '@store/organizations/organizations.state';
+import {OrganizationsState, OrganizationsStateModel} from '@store/organizations/organizations.state';
 import {combineLatest, Observable} from 'rxjs';
 import {OrganizationModel, OrganizationModelConnection} from '../../../../../../../../shared/types/organization';
 import {dayMinutes, timeZoneOffset} from '../../../../../../../../functions/src/utils/date/date';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
-import {FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig} from '@store/google-analytics/google-analytics.actions';
+import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, UpdateGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
 import {GoogleAnalyticsStateModel} from '@store/google-analytics/google-analytics.state';
-import {filter, map, startWith, takeUntil, tap, withLatestFrom} from 'rxjs/operators';
+import {filter, first, map, startWith, takeUntil, tap, withLatestFrom} from 'rxjs/operators';
 import {OpenOAuthWindow} from '@store/providers/providers.actions';
+import {DocumentReference} from '@angular/fire/firestore';
 
 
 interface DialogData {
@@ -24,6 +25,8 @@ interface DialogData {
   styleUrls: ['./import-dialog.component.scss']
 })
 export class ImportDialogComponent extends BaseComponent implements OnInit {
+
+  private importId: string;
 
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
@@ -39,9 +42,10 @@ export class ImportDialogComponent extends BaseComponent implements OnInit {
     .map((_, i) => (i * 60 - timeZoneOffset) % (dayMinutes))
     .map(t => t > 0 ? t : t + dayMinutes); // Force it to be positive
 
+  configGroup: FormGroup = new FormGroup({});
+
   form: FormGroup = new FormGroup({
-    accountId: new FormControl(null, [Validators.required]),
-    timeOffset: new FormControl(null, [Validators.required]),
+    account: new FormControl(undefined, [Validators.required]),
     ga: new FormGroup({
       accountId: new FormControl(null, [Validators.required]),
       webPropertyId: new FormControl(null, [Validators.required]),
@@ -51,13 +55,22 @@ export class ImportDialogComponent extends BaseComponent implements OnInit {
     connector: new FormGroup({
       type: new FormControl(null, [Validators.required]),
       accountId: new FormControl(null, [Validators.required]),
-    })
+      config: this.configGroup
+    }),
+    settings: new FormGroup({
+      timeOffset: new FormControl(null, [Validators.required]),
+      defaultSource: new FormControl(null, [Validators.required]),
+      defaultMedium: new FormControl(null, [Validators.required])
+    }),
   });
+
 
   constructor(@Inject(MAT_DIALOG_DATA) private data: DialogData,
               private dialogRef: MatDialogRef<ImportDialogComponent>,
               private store: Store) {
     super();
+
+    this.importId = this.data.importId;
   }
 
   enableDisable(ctrl: AbstractControl, disabled) {
@@ -75,13 +88,23 @@ export class ImportDialogComponent extends BaseComponent implements OnInit {
   ngOnInit() {
     this.store.dispatch(new InitializeGAImport(this.data.importId));
 
+    // Initialize Form
+    this.googleAnalytics$.pipe(
+      filter(state => state.isImportInitialized),
+      first(),
+      map(state => state.import.settingsForm.model),
+      tap(model => this.form.patchValue(model)),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+
     this.googleAnalytics$.pipe(
       tap((analytics) => {
-        const accountId = this.form.get('accountId');
-        if (analytics.accounts.length === 1 && accountId.value !== analytics.accounts[0].id) {
-          accountId.setValue(analytics.accounts[0].id);
+        const account = this.form.get('account');
+        if (analytics.accounts.length === 1 && account.value !== analytics.accounts[0].id) {
+          account.setValue(analytics.accounts[0].id);
         }
-        this.enableDisable(accountId, analytics.accounts.length === 1);
+        this.enableDisable(account, analytics.accounts.length === 1);
 
         this.enableDisable(this.form.get('ga.accountId'), !analytics.import.gaAccounts);
         this.enableDisable(this.form.get('ga.webPropertyId'), !analytics.import.gaProperties);
@@ -92,9 +115,9 @@ export class ImportDialogComponent extends BaseComponent implements OnInit {
     ).subscribe();
 
     // Listen to Google Account change
-    this.form.get('accountId').valueChanges.pipe(
+    this.form.get('account').valueChanges.pipe(
       filter(Boolean),
-      tap((accountId: string) => this.store.dispatch(new FetchGAAccounts(accountId))),
+      tap((account: string) => this.store.dispatch(new FetchGAAccounts(account))),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
@@ -139,10 +162,10 @@ export class ImportDialogComponent extends BaseComponent implements OnInit {
 
     // Listen to Connector type changed
     connectorType.valueChanges.pipe(
+      tap(() =>         Object.keys(this.configGroup.controls).forEach(c => this.configGroup.removeControl(c))),
       tap(() => connectorAccount.reset()), // Reset connector account ID
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
-
 
     // Listen to Connector account changed
     connectorAccount.valueChanges.pipe(
@@ -154,9 +177,29 @@ export class ImportDialogComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
+  offsetLabel(hour: number) {
+    const h = (hour % 12) || 12;
+    const a = hour >= 12 ? 'pm' : 'am';
+
+    return h + ':00 ' + a;
+  }
+
   addGoogleAccount() {
     const organizationId = this.store.snapshot().organizations.selectedId;
     this.store.dispatch(new OpenOAuthWindow('google', organizationId));
+  }
+
+  submit() {
+    if(!this.importId) {
+      const organizationId = this.store.snapshot().organizations.selectedId;
+      this.store.dispatch(new CreateGoogleAnalyticsImport(organizationId)).pipe(
+        tap(console.log),
+        filter(Boolean),
+        tap((importRef: DocumentReference) => alert(importRef.id))
+      );
+    } else {
+      this.store.dispatch(new UpdateGoogleAnalyticsImport(this.importId));
+    }
   }
 
   close() {

@@ -34,30 +34,10 @@ export interface OrganizationConnection<Time = Date> {
   createdAt: Time;
 }
 
-export interface OrganizationGoogleAnalyticsImport {
-  connectorType: string;
-  connectorQuery: any;
-  timeOffset: number;
-  ga: {
-    accountId: string;
-    webPropertyId: string;
-    dataSourceId: string;
-    profileId: string;
-  };
-  connector: {
-    type: string;
-  };
-  defaultValues: {
-    source: string;
-    medium: string;
-  };
-}
-
 export interface Organization<Time = Date> {
   name: string;
   billing: OrganizationBilling<Time>;
   users: OrganizationUsers;
   usersData?: PublicUserData[];
   connections: Map<string, OrganizationConnection<Time>>;
-  gaImports: Map<string, OrganizationGoogleAnalyticsImport>;
 }

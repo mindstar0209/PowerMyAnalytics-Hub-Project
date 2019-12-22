@@ -24,7 +24,9 @@ export class OrganizationsComponent extends BaseComponent implements OnInit {
   private navigateToOrganization() {
     this.store.select<OrganizationsStateModel>(state => state.organizations).pipe(
       first(state => state.isInitialized),
-      tap(state => this.router.navigate([`organizations/${getFirstKey(state.entities)}`])),
+      tap(state => this.router.navigate([`organizations/${getFirstKey(state.entities)}`], {
+        queryParamsHandling: 'merge'
+      })),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }

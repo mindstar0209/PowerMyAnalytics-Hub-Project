@@ -40,6 +40,7 @@ import {MatInputModule} from '@angular/material/input';
 import {MatSelectModule} from '@angular/material/select';
 import {ReactiveFormsModule} from '@angular/forms';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
+import {MatSnackBarModule} from '@angular/material/snack-bar';
 
 const sharedPipes = [
   UserPipe,
@@ -88,7 +89,8 @@ const sharedComponents = [
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    MatSnackBarModule
   ],
   providers: [
     ...sharedPipes,

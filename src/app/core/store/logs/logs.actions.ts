@@ -1,4 +1,4 @@
-import * as firebase from 'firebase';
+import * as firebase from 'firebase/app';
 
 export class ShowLogsDialog {
   static readonly type = '[Logs] Show Logs Dialog';

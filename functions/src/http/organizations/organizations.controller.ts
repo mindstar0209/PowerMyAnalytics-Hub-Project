@@ -55,7 +55,7 @@ export class OrganizationsController {
 
     const accounts: OrganizationDocumentConnection[] = Array.from(new Map(Object.entries(organization.connections)).values());
 
-    const relevantAccounts = accounts.filter(a => a.type == req.params.provider).map(a => ({
+    const relevantAccounts = accounts.filter(a => a.type === req.params.provider).map(a => ({
       ...a.data,
       id: a.ref.id
     }));

@@ -1,0 +1,70 @@
+import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
+import {OnWriteDocument} from '../on-write.documennt';
+import {GoogleAnalyticsImportDocument} from '../../../../shared/types/import';
+import {GoogleAnalyticsImporter} from '../../connectors/google/google.analytics.imports';
+import {ImportsService} from '../../services/imports.service';
+
+export class OnWriteGAImport extends OnWriteDocument {
+  protected entity = 'Google Analytics Import';
+
+  protected updateFieldsTriggers = [
+    {
+      description: 'Import Google Analytics Settings Changed',
+      fields: ['ga'],
+      handler: this.onUpdateGAFields.bind(this)
+    }
+  ];
+
+
+  constructor(private gaImporter: GoogleAnalyticsImporter) {
+    super();
+  }
+
+  async onCreate(): Promise<any> {
+    return this.onUpdateGAFields();
+  }
+
+  /**
+   * When Import Google Analytics Settings Changed
+   */
+  async onUpdateGAFields() {
+    const after = this.snapshot.after.data() as GoogleAnalyticsImportDocument;
+    const account: DocumentSnapshot = await after.account.get();
+    const {accountId, webPropertyId, dataSourceId, profileId} = after.ga;
+    let accountName = null, webPropertyName = null, dataSourceName = null, profileName = null;
+
+    const gaAccounts = await this.gaImporter.gaAccounts(account).catch(e => []);
+    const gaAccount = gaAccounts.find(({id}) => id === accountId);
+    if (gaAccount) {
+      accountName = gaAccount.name;
+      const gaWebProperty = gaAccount.properties.find(({id}) => id === webPropertyId);
+      if (gaWebProperty) {
+        webPropertyName = gaWebProperty.name;
+      }
+    }
+
+    // If account and property do exist
+    if (accountName && webPropertyName) {
+      const gaDataSources = await this.gaImporter.gaDataSources(account, accountId, webPropertyId).catch(e => []);
+      const gaDataSource = gaDataSources.find(({id}) => id === dataSourceId);
+      if (gaDataSource) {
+        dataSourceName = gaDataSource.name;
+      }
+
+      const gaProfiles = await this.gaImporter.gaProfiles(account, accountId, webPropertyId).catch(e => []);
+      const gaProfile = gaProfiles.find(({id}) => id === profileId);
+      if (gaProfile) {
+        profileName = gaProfile.name;
+      }
+    }
+
+    return ImportsService.update(this.snapshot.after.ref.id, {
+      gaData: {
+        accountName,
+        webPropertyName,
+        dataSourceName,
+        profileName
+      }
+    });
+  }
+}

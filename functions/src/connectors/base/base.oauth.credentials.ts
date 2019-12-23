@@ -10,8 +10,7 @@ import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 
 
-export interface CredentialsAuthenticationConfig extends AuthenticationConfig {
-}
+export type CredentialsAuthenticationConfig = AuthenticationConfig;
 
 
 export abstract class ConnectorCredentialsOAuthProvider<T extends ProviderAccountDocument = ProviderAccountDocument, R extends CredentialsAuthenticationConfig = CredentialsAuthenticationConfig> extends ConnectorOAuthProvider<T, R> {

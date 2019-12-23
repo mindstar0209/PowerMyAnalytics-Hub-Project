@@ -13,6 +13,9 @@ import {RoleAction} from '../../utils/permission/role';
 import * as functions from 'firebase-functions';
 import {accountMiddleware} from '../../http/middlewares/account.middleware';
 import {GAAccount} from '../../../../shared/interfaces/google-analytics.interface';
+import {errorMiddleware} from '../../http/middlewares/error.middleware';
+import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
+import {OnWriteGAImport} from '../../background/ga-import/ga-import.on-write';
 
 
 export interface GoogleAnalyticsAccounts {
@@ -50,53 +53,52 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount> {
   /***
    * Get GA Accounts and Web Properties for Google Account
    */
-  async gaAccounts(req: express.Request, res: express.Response) {
-    try {
-      const token = await this.provider.getToken(req.account);
-      const data: { items: GoogleAnalyticsAccounts[] } = await this.client.request('management/accountSummaries', token);
+  async gaAccounts(account: FirebaseFirestore.DocumentSnapshot): Promise<GAAccount[]> {
+    const token = await this.provider.getToken(account);
+    const data: { items: GoogleAnalyticsAccounts[] } = await this.client.request('management/accountSummaries', token);
 
-      const accounts: GAAccount[] = data.items.map(a => ({
-        id: a.id,
-        name: a.name,
-        properties: a.webProperties ? a.webProperties.map(p => ({id: p.id, name: p.name})) : []
-      }));
-      res.json(accounts);
-    } catch (e) {
-      console.error(e);
-      res.status(500).json({message: e.message});
-    }
+    return data.items.map(a => ({
+      id: a.id,
+      name: a.name,
+      properties: a.webProperties ? a.webProperties.map(p => ({id: p.id, name: p.name})) : []
+    }));
+  }
+
+
+  async gaAccountsReq(req: express.Request, res: express.Response) {
+    const accounts = await this.gaAccounts(req.account);
+    res.json(accounts);
   }
 
   /***
    * Get GA Data Sources given Account (gaAccountId) and Web Property (gaWebPropertyId) for Google Account
    */
-  async gaDataSources(req: express.Request, res: express.Response) {
-    try {
-      const token = await this.provider.getToken(req.account);
-      const profiles: { items: GoogleAnalyticsDataSources[] } = await this.client.request('management/accounts/' + req.query.gaAccountId + '/webproperties/' + req.query.gaWebPropertyId + '/customDataSources', token);
+  async gaDataSources(account: FirebaseFirestore.DocumentSnapshot, gaAccountId: string, gaWebPropertyId: string) {
+    const token = await this.provider.getToken(account);
+    const profiles: { items: GoogleAnalyticsDataSources[] } = await this.client.request('management/accounts/' + gaAccountId + '/webproperties/' + gaWebPropertyId + '/customDataSources', token);
 
-      res.json(profiles.items.map(({id, name, profilesLinked}) => ({id, name, profiles: profilesLinked})));
-    } catch (e) {
-      console.error(e);
-      res.status(500).json({message: e.message});
-    }
+    return profiles.items.map(({id, name, profilesLinked}) => ({id, name, profiles: profilesLinked}));
+  }
+
+  async gaDataSourcesReq(req: express.Request, res: express.Response) {
+    const dataSources = await this.gaDataSources(req.account, req.query.gaAccountId, req.query.gaWebPropertyId);
+    res.json(dataSources);
   }
 
   /***
    * Get GA Profiles given Account (gaAccountId) and Web Property (gaWebPropertyId) for Google Account
    */
-  async gaProfiles(req: express.Request, res: express.Response) {
-    try {
-      const token = await this.provider.getToken(req.account);
-      const profiles: { items: GoogleAnalyticsAccounts[] } = await this.client.request('management/accounts/' + req.query.gaAccountId + '/webproperties/' + req.query.gaWebPropertyId + '/profiles', token);
+  async gaProfiles(account: FirebaseFirestore.DocumentSnapshot, gaAccountId: string, gaWebPropertyId: string) {
+    const token = await this.provider.getToken(account);
+    const profiles: { items: GoogleAnalyticsAccounts[] } = await this.client.request('management/accounts/' + gaAccountId + '/webproperties/' + gaWebPropertyId + '/profiles', token);
 
-      res.json(profiles.items.map(({id, name}) => ({id, name})));
-    } catch (e) {
-      console.error(e);
-      res.status(500).json({message: e.message});
-    }
+    return profiles.items.map(({id, name}) => ({id, name}));
   }
 
+  async gaProfilesReq(req: express.Request, res: express.Response) {
+    const profiles = await this.gaProfiles(req.account, req.query.gaAccountId, req.query.gaWebPropertyId);
+    res.json(profiles);
+  }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: { type: 'insights' | 'reviews' | 'locations', account_id: string, fields?: string[] }): Promise<any[] | AsyncDataResponse> {
     return [];
@@ -107,21 +109,29 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount> {
   }
 
   exportWaterfall() {
-    const waterfallApp = express();
-    waterfallApp.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
-    waterfallApp.use(authMiddleware); // Add authorization
-    waterfallApp.use(organizationMiddleware); // Validate organization
-    waterfallApp.use(accountMiddleware); // Validate Account
-    waterfallApp.use(permissionMiddleware(RoleAction.ViewGAAccounts)); // Validate permission
-    waterfallApp.get('/', this.gaAccounts.bind(this));
-    waterfallApp.get('/data-sources', this.gaDataSources.bind(this));
-    waterfallApp.get('/profiles', this.gaProfiles.bind(this));
-    return functions.https.onRequest(waterfallApp)
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(authMiddleware); // Add authorization
+    app.use(organizationMiddleware); // Validate organization
+    app.use(accountMiddleware); // Validate Account
+    app.use(permissionMiddleware(RoleAction.ViewGAAccounts)); // Validate permission
+    app.get('/', this.gaAccountsReq.bind(this));
+    app.get('/data-sources', this.gaDataSourcesReq.bind(this));
+    app.get('/profiles', this.gaProfilesReq.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app)
+  }
+
+  exportOnWrite() {
+    return functions.firestore
+      .document('gaImports/{id}')
+      .onWrite((snap: functions.Change<DocumentSnapshot>, context: functions.EventContext) => new OnWriteGAImport(this).init(snap, context));
   }
 
   exports(): { [p: string]: any } {
     return {
-      accounts: this.exportWaterfall()
+      accounts: this.exportWaterfall(),
+      onWrite: this.exportOnWrite()
     };
   }
 }

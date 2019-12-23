@@ -11,6 +11,7 @@ import {OrganizationsService} from '@core/services/organizations/organizations.s
 import {Observable} from 'rxjs';
 import {GAImportPipe} from '@shared/pipes/ga-import/ga-import.pipe';
 import {DocumentChangeAction} from '@angular/fire/firestore/interfaces';
+import {firestore} from 'firebase/app';
 
 @Injectable({
   providedIn: 'root'
@@ -57,7 +58,9 @@ export class GoogleAnalyticsService extends BaseService {
     return this.afs.collection('gaImports').add({
       ...gaImport,
       account: this.accountsService.ref(gaImport.account).ref,
-      organization: this.organizationsService.ref(organizationId).ref
+      organization: this.organizationsService.ref(organizationId).ref,
+      createdAt: firestore.FieldValue.serverTimestamp(),
+      updatedAt: firestore.FieldValue.serverTimestamp(),
     });
   }
 

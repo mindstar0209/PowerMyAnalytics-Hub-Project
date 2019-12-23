@@ -57,7 +57,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   }
 
   createSimpleOAuth2Client(config?: oAuth2Config): oauth2.OAuthClient {
-    let newConfig: oAuth2Config = config || {
+    const newConfig: oAuth2Config = config || {
       clientId: '',
       clientSecret: '',
       tokenHost: 'http://null.com', // Can't be empty, must be valid host
@@ -120,7 +120,8 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     let token = this.simpleOAuth2Client.accessToken.create(account.token);
 
 
-    const expired = (aToken: oauth2.Token) => aToken.expired() && aToken.token.expires_in > 0; // Expired and not a long-lived token
+    // Expired and not a long-lived token
+    const expired = (aToken: oauth2.Token) => aToken.expired() && aToken.token.expires_in > 0;
 
     if (expired(token)) {
       if (!token.token.refresh_token && !token.token.credentials) {
@@ -128,40 +129,34 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
       }
 
       console.info('Token expired, refreshing', token.token);
-      // const tokenRef = accountRef.child('token');
 
       try {
-        try {
-          if (token.token.credentials) {
-            token = await this.getAccessToken(token.token.credentials, 'client_credentials');
-          } else {
-            token = await this.getAccessToken(token.token.refresh_token, 'refresh_token');
-          }
-
-          // await gaEvent(userKey, {category: this.serviceName, action: `Refreshed access token`}); TODO
-
-          console.info('Refresh Token Result', token.token);
-          console.info('Expires At', token.token.expires_at);
-
-          console.info('Setting token', token.token);
-          await AccountsService.setToken(this.id(account), token.token);
-        } catch (e) {
-          console.warn('Failed to refresh token', e);
-          // Wait 5 seconds to check if a parallel process refreshed token successfully
-          await wait(5000);
-
-          const newAccountRef = await AccountsService.accountRef(accountSnapshot.id).get();
-          account = newAccountRef.data() as T;
-
-          token = this.simpleOAuth2Client.accessToken.create(account.token);
-          if (expired(token)) {
-            // TODO notify user that token expired
-            throw new Error('Access Token Expired, removing account from database');
-          }
+        if (token.token.credentials) {
+          token = await this.getAccessToken(token.token.credentials, 'client_credentials');
+        } else {
+          token = await this.getAccessToken(token.token.refresh_token, 'refresh_token');
         }
+
+        // await gaEvent(userKey, {category: this.serviceName, action: `Refreshed access token`}); TODO
+
+        console.info('Refresh Token Result', token.token);
+        console.info('Expires At', token.token.expires_at);
+
+        console.info('Setting token', token.token);
+        await AccountsService.setToken(this.id(account), token.token);
       } catch (e) {
-        // await gaError(userKey, this.serviceName, e.message); // TODO
-        throw e;
+        console.warn('Failed to refresh token', e);
+        // Wait 5 seconds to check if a parallel process refreshed token successfully
+        await wait(5000);
+
+        const newAccountRef = await AccountsService.accountRef(accountSnapshot.id).get();
+        account = newAccountRef.data() as T;
+
+        token = this.simpleOAuth2Client.accessToken.create(account.token);
+        if (expired(token)) {
+          // TODO notify user that token expired
+          throw new AuthorizationError('Access Token Expired, could not refresh');
+        }
       }
     }
 
@@ -189,7 +184,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
             reject(new CodedError(e.statusCode, e.data.error_description));
           } else if (e.data.error === 'invalid_grant') {
             reject(new AuthorizationError('Failed to get token for given credentials'));
-          }  else {
+          } else {
             console.error('Error getting access token:', grantType, 'code', code, 'error', e);
             reject(e);
           }

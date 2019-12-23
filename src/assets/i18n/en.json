@@ -13,6 +13,7 @@
   "app.logsDialog.logsTable.account.organizationAdded": "Organization was added",
   "app.logsDialog.logsTable.account.accountConnected": "Account was connected",
   "app.logsDialog.logsTable.account.organizationRemoved": "Organization was removed",
+  "app.logsDialog.logsTable.account.tokenRefreshed": "Access token was successfully refreshed",
   "organizations.organization.dialogs.setName.title": "What's your organization name?",
   "organizations.organization.dialogs.setName.p": "Please fill the name of your organization",
   "organizations.organization.dialogs.setName.form.placeholder": "Organization Name",

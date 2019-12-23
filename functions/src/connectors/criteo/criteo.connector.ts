@@ -56,7 +56,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
       return ['AdvertiserId', 'CampaignId', 'Day'];
     }
 
-    let dimensions = [];
+    const dimensions = [];
 
     // map actual fields to criteo metric name
     const fieldsSet: Set<string> = new Set(criteoFields);

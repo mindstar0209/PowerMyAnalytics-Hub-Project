@@ -111,8 +111,10 @@ export class GoogleAnalyticsState implements NgxsOnInit {
    * On initializing ConnectorsProvidersState
    */
   ngxsOnInit({dispatch}: StateContext<GoogleAnalyticsStateModel>) {
-    // dispatch(new StreamGoogleAccounts());
-    dispatch(new StreamGoogleAnalyticsImports());
+    // dispatch([
+    //   StreamGoogleAccounts,
+    //   StreamGoogleAnalyticsImports
+    // ]);
   }
 
   @Action(StreamGoogleAnalyticsImports)
@@ -147,7 +149,8 @@ export class GoogleAnalyticsState implements NgxsOnInit {
   }
 
   @Action(InitializeGAImport)
-  initImport({dispatch, patchState}: StateContext<GoogleAnalyticsStateModel>, {importId}: InitializeGAImport) {
+  initImport({dispatch, getState, patchState}: StateContext<GoogleAnalyticsStateModel>, {importId}: InitializeGAImport) {
+    console.log(getState());
     patchState({isImportInitialized: false});
 
     if (importId) {
@@ -162,10 +165,10 @@ export class GoogleAnalyticsState implements NgxsOnInit {
       //   }),
       // );
     } else {
-      patchState({
-        isImportInitialized: true,
-        import: initialImport
-      });
+      // patchState({
+      //   isImportInitialized: true,
+      //   import: initialImport
+      // });
     }
   }
 

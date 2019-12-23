@@ -60,7 +60,7 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     }
 
     // Try to decrypt the organization ID from the state cookie
-    let organizationId = decrypt(req.cookies.state.split(':')[0]);
+    const organizationId = decrypt(req.cookies.state.split(':')[0]);
 
     const snapshot = await OrganizationsService.organizationRef(organizationId).get();
     if (!snapshot.exists) {

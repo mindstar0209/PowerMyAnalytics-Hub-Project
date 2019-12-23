@@ -10,7 +10,7 @@ export const errorMiddleware: ErrorRequestHandler = async (e, req, res, next) =>
     console.error('errorMiddleware', e);
   }
 
-  let message = 'message' in e ? e.message : e;
+  const message = 'message' in e ? e.message : e;
 
   res.status(e.code || 500).json({message});
 

@@ -1,18 +1,24 @@
 export interface GoogleAnalyticsImport {
   ga: {
-    accountId: string,
-    webPropertyId: string,
-    dataSourceId: string,
-    profileId: string
-  },
+    accountId: string;
+    webPropertyId: string;
+    dataSourceId: string;
+    profileId: string;
+  };
+  gaData?: {
+    accountName: string | null,
+    webPropertyName: string | null,
+    dataSourceName: string | null,
+    profileName: string | null
+  };
   connector: {
-    type: string,
-    accountId: string,
-    config: any
-  },
+    type: string;
+    accountId: string;
+    config: any;
+  };
   settings: {
-    timeOffset: number,
-    defaultSource: string,
-    defaultMedium: string
-  }
+    timeOffset: number;
+    defaultSource: string;
+    defaultMedium: string;
+  };
 }

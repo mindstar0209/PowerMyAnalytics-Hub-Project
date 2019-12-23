@@ -33,7 +33,6 @@ import {MatTooltipModule} from '@angular/material/tooltip';
   imports: [
     CommonModule,
     GoogleAnalyticsRoutingModule,
-    NgxsModule.forFeature([GoogleAnalyticsState]),
     NgxsFormPluginModule,
     MatButtonModule,
     MatProgressBarModule,
@@ -47,6 +46,7 @@ import {MatTooltipModule} from '@angular/material/tooltip';
     MatTableModule,
     MatPaginatorModule,
     MatTooltipModule,
+    NgxsModule.forFeature([GoogleAnalyticsState]),
   ],
   providers: [
     GoogleAnalyticsService,

@@ -41,6 +41,8 @@ import {MatSelectModule} from '@angular/material/select';
 import {ReactiveFormsModule} from '@angular/forms';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
 import {MatSnackBarModule} from '@angular/material/snack-bar';
+import {faEdit} from '@fortawesome/pro-solid-svg-icons/faEdit';
+import {faTrash} from '@fortawesome/pro-solid-svg-icons/faTrash';
 
 const sharedPipes = [
   UserPipe,
@@ -101,7 +103,7 @@ export class SharedModule {
     const brandIcons = [faLinkedinIn, faTwitter, faFacebookF];
     const lightIcons = [falChevronDown, faCheckCircle, faTimes];
     const regularIcons = [faSearch];
-    const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog];
+    const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

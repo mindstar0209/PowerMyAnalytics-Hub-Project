@@ -28,7 +28,7 @@ import {UserPipe} from './pipes/auth/user.pipe';
 import {ConnectorsProviderPipe} from './pipes/connectors-provider/connectors-provider.pipe';
 import {NotificationPipe} from './pipes/notification/notification.pipe';
 import {AccountPipe} from '@shared/pipes/account/account.pipe';
-import {MatRippleModule} from '@angular/material';
+import { MatRippleModule } from '@angular/material/core';
 import {ProviderCardComponent} from '@shared/components/provider-card/provider-card.component';
 import {ConnectorPipe} from '@shared/pipes/connector/connector.pipe';
 import {NgxsModule} from '@ngxs/store';
@@ -49,7 +49,6 @@ const sharedPipes = [
   DocumentPipe,
   OrganizationPipe,
   AccountPipe,
-  KeyValuePipe,
   NotificationPipe,
   ConnectorPipe,
   ConnectorsProviderPipe,

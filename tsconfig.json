@@ -2,7 +2,7 @@
   "compileOnSave": false,
   "compilerOptions": {
     "baseUrl": "./",
-    "outDir": "./dist/out-tsc",
+    "outDir": "./dist",
     "sourceMap": true,
     "declaration": false,
     "downlevelIteration": true,
@@ -23,11 +23,10 @@
       "@core/*": ["src/app/core/*"],
       "@store/*": ["src/app/core/store/*"],
       "@models/*": ["src/app/shared/models/*"],
-      "@environments/*": ["src/environments/*"],
+      "@environments/*": ["src/environments/*"]
     }
   },
   "angularCompilerOptions": {
-//    "enableIvy": false,
     "fullTemplateTypeCheck": true,
     "strictInjectionParameters": true
   }

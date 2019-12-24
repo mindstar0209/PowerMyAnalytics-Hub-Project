@@ -1,12 +1,11 @@
 import {Component, OnInit} from '@angular/core';
-import {MatDialog} from '@angular/material/dialog';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {distinctUntilChanged, filter, first, map, tap} from 'rxjs/operators';
 import {ActivatedRoute, Router} from '@angular/router';
 import {ResetLogs, StreamLogs} from '@store/logs/logs.actions';
 import {LogsDialogComponent} from './components/logs-dialog/logs-dialog.component';
 import {Select, Store} from '@ngxs/store';
 import {Observable, of} from 'rxjs';
-import {MatDialogRef} from '@angular/material/dialog/typings/dialog-ref';
 import {MatProgressSpinner, MatSpinner} from '@angular/material/progress-spinner';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
 import {ResetError} from '@store/app/app.actions';

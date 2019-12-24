@@ -3,6 +3,9 @@ import {MatTableDataSource} from '@angular/material/table';
 import {MatPaginator} from '@angular/material/paginator';
 import {MatSort} from '@angular/material/sort';
 import {GoogleAnalyticsImportModel} from '../../../../../../../../shared/types/import';
+import {Select} from '@ngxs/store';
+import {Observable} from 'rxjs';
+import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 
 @Component({
   selector: 'app-imports-table',
@@ -10,6 +13,8 @@ import {GoogleAnalyticsImportModel} from '../../../../../../../../shared/types/i
   styleUrls: ['./imports-table.component.scss']
 })
 export class ImportsTableComponent implements AfterViewInit {
+
+  @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
 
   displayedColumns: string[] = ['connector', 'dataSource', 'profile', 'time', 'createdAt', 'actions'];
   dataSource: MatTableDataSource<GoogleAnalyticsImportModel>;

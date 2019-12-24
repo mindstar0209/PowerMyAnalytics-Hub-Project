@@ -89,93 +89,93 @@ export class ImportDialogComponent extends BaseComponent implements OnInit {
     console.log(this.data.importId);
     this.store.dispatch(new InitializeGAImport(this.data.importId));
 
-    // // Initialize Form
-    // this.googleAnalytics$.pipe(
-    //   filter(state => state.isImportInitialized),
-    //   first(),
-    //   map(state => state.import.settingsForm.model),
-    //   tap(model => this.form.patchValue(model)),
-    //   takeUntil(this.ngUnsubscribe)
-    // ).subscribe();
-    //
-    //
-    // this.googleAnalytics$.pipe(
-    //   tap((analytics) => {
-    //     const account = this.form.get('account');
-    //     if (analytics.accounts.length === 1 && account.value !== analytics.accounts[0].id) {
-    //       account.setValue(analytics.accounts[0].id);
-    //     }
-    //     this.enableDisable(account, analytics.accounts.length === 1);
-    //
-    //     this.enableDisable(this.form.get('ga.accountId'), !analytics.import.gaAccounts);
-    //     this.enableDisable(this.form.get('ga.webPropertyId'), !analytics.import.gaProperties);
-    //     this.enableDisable(this.form.get('ga.dataSourceId'), !analytics.import.gaDataSources || !analytics.import.gaProfiles);
-    //     this.enableDisable(this.form.get('ga.profileId'), !analytics.import.gaFilteredProfiles);
-    //   }),
-    //   takeUntil(this.ngUnsubscribe)
-    // ).subscribe();
-    //
-    // // Listen to Google Account change
-    // this.form.get('account').valueChanges.pipe(
-    //   filter(Boolean),
-    //   tap((account: string) => this.store.dispatch(new FetchGAAccounts(account))),
-    //   takeUntil(this.ngUnsubscribe)
-    // ).subscribe();
-    //
-    // // Listen to Google Analytics Account change
-    // this.form.get('ga.accountId').valueChanges.pipe(
-    //   filter(Boolean),
-    //   tap((gaAccountId: string) => this.store.dispatch(new FetchGAProperties(gaAccountId))),
-    //   takeUntil(this.ngUnsubscribe)
-    // ).subscribe();
-    //
-    // // Listen to Google Analytics Web Property change
-    // this.form.get('ga.webPropertyId').valueChanges.pipe(
-    //   filter(Boolean),
-    //   tap((gaWebPropertyId: string) => {
-    //     const gaAccountId = this.form.get('ga.accountId').value;
-    //     this.store.dispatch(new FetchGADataSources(gaAccountId, gaWebPropertyId));
-    //     this.store.dispatch(new FetchGAProfiles(gaAccountId, gaWebPropertyId));
-    //   }),
-    //   takeUntil(this.ngUnsubscribe)
-    // ).subscribe();
-    //
-    // // Listen to Google Analytics Data Source change
-    // this.form.get('ga.dataSourceId').valueChanges.pipe(
-    //   filter(Boolean),
-    //   tap((gaDataSourceId: string) => this.store.dispatch(new FilterGAProfiles(gaDataSourceId))),
-    //   takeUntil(this.ngUnsubscribe)
-    // ).subscribe();
-    //
-    //
-    // const connectorType = this.form.get('connector.type');
-    // const connectorAccount = this.form.get('connector.accountId');
-    //
-    // // Listen to connector type changed to filter accounts
-    //
-    // this.connections$ = combineLatest([this.organization$, connectorType.valueChanges, this.connectors$]).pipe(
-    //   // Get provider type form connector type
-    //   map(([organization, type, connectorsState]): [OrganizationModel, string] => [organization, connectorsState.entities[type].provider]),
-    //   // Filter connections by provider type
-    //   map(([organization, type]) => Array.from(organization.connections.values()).filter(c => c.type === type)),
-    //   startWith([])
-    // );
-    //
-    // // Listen to Connector type changed
-    // connectorType.valueChanges.pipe(
-    //   tap(() =>         Object.keys(this.configGroup.controls).forEach(c => this.configGroup.removeControl(c))),
-    //   tap(() => connectorAccount.reset()), // Reset connector account ID
-    //   takeUntil(this.ngUnsubscribe)
-    // ).subscribe();
-    //
-    // // Listen to Connector account changed
-    // connectorAccount.valueChanges.pipe(
-    //   filter(Boolean),
-    //   withLatestFrom(this.organization$),
-    //   tap(([accountId, organization]: [string, OrganizationModel]) =>
-    //     this.store.dispatch(new InitializeGAImportConnectorConfig(connectorType.value, accountId, organization.id))),
-    //   takeUntil(this.ngUnsubscribe)
-    // ).subscribe();
+    // Initialize Form
+    this.googleAnalytics$.pipe(
+      filter(state => state.isImportInitialized),
+      first(),
+      map(state => state.import.settingsForm.model),
+      tap(model => this.form.patchValue(model)),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+
+    this.googleAnalytics$.pipe(
+      tap((analytics) => {
+        const account = this.form.get('account');
+        if (analytics.accounts.length === 1 && account.value !== analytics.accounts[0].id) {
+          account.setValue(analytics.accounts[0].id);
+        }
+        this.enableDisable(account, analytics.accounts.length === 1);
+
+        this.enableDisable(this.form.get('ga.accountId'), !analytics.import.gaAccounts);
+        this.enableDisable(this.form.get('ga.webPropertyId'), !analytics.import.gaProperties);
+        this.enableDisable(this.form.get('ga.dataSourceId'), !analytics.import.gaDataSources || !analytics.import.gaProfiles);
+        this.enableDisable(this.form.get('ga.profileId'), !analytics.import.gaFilteredProfiles);
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Listen to Google Account change
+    this.form.get('account').valueChanges.pipe(
+      filter(Boolean),
+      tap((account: string) => this.store.dispatch(new FetchGAAccounts(account))),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Listen to Google Analytics Account change
+    this.form.get('ga.accountId').valueChanges.pipe(
+      filter(Boolean),
+      tap((gaAccountId: string) => this.store.dispatch(new FetchGAProperties(gaAccountId))),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Listen to Google Analytics Web Property change
+    this.form.get('ga.webPropertyId').valueChanges.pipe(
+      filter(Boolean),
+      tap((gaWebPropertyId: string) => {
+        const gaAccountId = this.form.get('ga.accountId').value;
+        this.store.dispatch(new FetchGADataSources(gaAccountId, gaWebPropertyId));
+        this.store.dispatch(new FetchGAProfiles(gaAccountId, gaWebPropertyId));
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Listen to Google Analytics Data Source change
+    this.form.get('ga.dataSourceId').valueChanges.pipe(
+      filter(Boolean),
+      tap((gaDataSourceId: string) => this.store.dispatch(new FilterGAProfiles(gaDataSourceId))),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+
+    const connectorType = this.form.get('connector.type');
+    const connectorAccount = this.form.get('connector.accountId');
+
+    // Listen to connector type changed to filter accounts
+
+    this.connections$ = combineLatest([this.organization$, connectorType.valueChanges, this.connectors$]).pipe(
+      // Get provider type form connector type
+      map(([organization, type, connectorsState]): [OrganizationModel, string] => [organization, connectorsState.entities[type].provider]),
+      // Filter connections by provider type
+      map(([organization, type]) => Array.from(organization.connections.values()).filter(c => c.type === type)),
+      startWith([])
+    );
+
+    // Listen to Connector type changed
+    connectorType.valueChanges.pipe(
+      tap(() =>         Object.keys(this.configGroup.controls).forEach(c => this.configGroup.removeControl(c))),
+      tap(() => connectorAccount.reset()), // Reset connector account ID
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Listen to Connector account changed
+    connectorAccount.valueChanges.pipe(
+      filter(Boolean),
+      withLatestFrom(this.organization$),
+      tap(([accountId, organization]: [string, OrganizationModel]) =>
+        this.store.dispatch(new InitializeGAImportConnectorConfig(connectorType.value, accountId, organization.id))),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   offsetLabel(hour: number) {

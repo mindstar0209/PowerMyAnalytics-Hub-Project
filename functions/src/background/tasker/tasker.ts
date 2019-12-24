@@ -1,7 +1,7 @@
 import * as admin from 'firebase-admin';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {toShortISO} from '../../utils/date/date';
+import {toShortISO} from '../../../../shared/utils/date/date';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import * as functions from 'firebase-functions';

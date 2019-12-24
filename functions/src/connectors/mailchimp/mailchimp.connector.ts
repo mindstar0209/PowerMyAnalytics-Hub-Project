@@ -3,7 +3,7 @@ import {DataConnector} from '../base/base.connector';
 import {MailChimpAccount, MailChimpOAuthProvider} from './mailchimp.oauth';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {toShortISO} from '../../utils/date/date';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 export class MailChimpConnector extends DataConnector<MailChimpAccount> {
   type = 'mailchimp';

@@ -5,7 +5,7 @@ import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchG
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable, of} from 'rxjs';
 import {catchError, filter, first, map, switchMap, tap} from 'rxjs/operators';
-import {dayMinutes, timeZoneOffset} from '../../../../../functions/src/utils/date/date';
+import {dayMinutes, timeZoneOffset} from '../../../../../shared/utils/date/date';
 import {ProviderAccountModel} from '../../../../../shared/types/account';
 import {OrganizationModel} from '../../../../../shared/types/organization';
 import {GAAccount, GAAccountProperty, GADataSource, GAProfile} from '../../../../../shared/interfaces/google-analytics.interface';
@@ -111,10 +111,10 @@ export class GoogleAnalyticsState implements NgxsOnInit {
    * On initializing ConnectorsProvidersState
    */
   ngxsOnInit({dispatch}: StateContext<GoogleAnalyticsStateModel>) {
-    // dispatch([
-    //   StreamGoogleAccounts,
-    //   StreamGoogleAnalyticsImports
-    // ]);
+    dispatch([
+      StreamGoogleAccounts,
+      StreamGoogleAnalyticsImports
+    ]);
   }
 
   @Action(StreamGoogleAnalyticsImports)

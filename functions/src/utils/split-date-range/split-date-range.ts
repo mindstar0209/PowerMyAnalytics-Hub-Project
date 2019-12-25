@@ -1,23 +1,25 @@
 import * as moment from 'moment-timezone';
 import {DateRange} from '../../../../shared/interfaces/date-range';
+import {dayTime} from '../../../../shared/utils/date/date';
 
-export function splitDateRange(start: Date, end: Date, dateSensitive?: any, type?: string, isDateRangeExclusive = false): DateRange[] {
+export function splitDateRange(dateRange: DateRange, dateSensitive?: any, type?: string): DateRange[] {
   const daysGap = !dateSensitive ? 60 : (isNaN(dateSensitive) ? dateSensitive[type || ''] || 60 : dateSensitive);
 
-  const startDate = moment(start).add(-1, 'day').toDate();
+  const startDate = moment(dateRange.start).add(-1, 'day').toDate();
 
-  const dates = [];
-  for (let date = end; moment(date).diff(moment(startDate), 'days') > 0; date = moment(date).add(-daysGap, 'day').toDate()) {
+  const dates: Date[] = [];
+  for (let date = dateRange.end; moment(date).diff(moment(startDate), 'days') > 0; date = moment(date).add(-daysGap, 'day').toDate()) {
     dates.push(date);
   }
   dates.push(startDate);
 
-  const endOffset = isDateRangeExclusive ? 1 : 0;
-  const dateRanges = [];
+  const endOffset = dateRange.exclusive ? 1 : 0;
+  const dateRanges: DateRange[] = [];
   for (let i = 0; i < dates.length - 1; i++) {
     dateRanges.push({
       start: moment(dates[i + 1]).add(1, 'day').toDate(),
-      end: moment(dates[i]).add(endOffset, 'day').toDate()
+      end: moment(dates[i]).add(endOffset, 'day').toDate(),
+      exclusive: dateRange.exclusive
     })
   }
   dateRanges[0].end = moment(dateRanges[0].end).add(-endOffset, 'day').toDate(); // for exclusive date range in **recursive** split call
@@ -25,19 +27,21 @@ export function splitDateRange(start: Date, end: Date, dateSensitive?: any, type
   return dateRanges;
 }
 
-export function equallySplitDateRange(start_: string | Date, end_: string | Date, isDateRangeExclusive = false) {
-  const start = new Date(start_);
-  const end = new Date(end_);
+export function equallySplitDateRange(dateRange_: DateRange<string|Date>) {
+  const newDateRange = {
+    start: new Date(dateRange_.start),
+    end: new Date(dateRange_.end),
+    exclusive: dateRange_.exclusive
+  };
 
-  const gap = moment(end).diff(moment(start), 'days') + 1;
+  const gap = moment(newDateRange.end).diff(moment(newDateRange.start), 'days') + 1;
 
-  return splitDateRange(start, end, Math.round(gap / 2), undefined, isDateRangeExclusive);
+  return splitDateRange(newDateRange, Math.round(gap / 2));
 }
 
-export function canSplitDateRange(start: string | Date, end: string | Date, isDateRangeExclusive = false) {
-  const dayTime = 1000 * 60 * 60 * 24;
-  const additionalBuffer = isDateRangeExclusive ? dayTime * 1.5 : 0; // for daylight savings time
+export function canSplitDateRange(dateRange: DateRange<string|Date>) {
+  const additionalBuffer = dateRange.exclusive ? dayTime * 1.5 : 0; // for daylight savings time
 
-  return (new Date(start).getTime() + additionalBuffer) < new Date(end).getTime();
+  return (new Date(dateRange.start).getTime() + additionalBuffer) < new Date(dateRange.end).getTime();
 }
 

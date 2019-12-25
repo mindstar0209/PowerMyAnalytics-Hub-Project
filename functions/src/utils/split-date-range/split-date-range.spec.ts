@@ -6,7 +6,7 @@ describe('Date Array', () => {
     const start = new Date('2019-04-04');
     const end = new Date('2019-04-05');
 
-    const arr = splitDateRange(start, end, 1);
+    const arr = splitDateRange({start, end}, 1);
 
     expect(arr[1].start).toEqual(new Date('2019-04-04'));
     expect(arr[1].end).toEqual(new Date('2019-04-04'));
@@ -18,7 +18,7 @@ describe('Date Array', () => {
     const start = new Date('2019-04-04');
     const end = new Date('2019-04-15');
 
-    const arr = splitDateRange(start, end, 5);
+    const arr = splitDateRange({start, end}, 5);
 
     expect(arr[2].start).toEqual(new Date('2019-04-04'));
     expect(arr[2].end).toEqual(new Date('2019-04-05'));
@@ -32,7 +32,7 @@ describe('Date Array', () => {
     const start = new Date('2019-04-04');
     const end = new Date('2019-06-06');
 
-    const arr = splitDateRange(start, end, false);
+    const arr = splitDateRange({start, end}, false);
 
     expect(arr.length).toEqual(2);
     expect(arr[1].start).toEqual(new Date('2019-04-04'));
@@ -45,7 +45,7 @@ describe('Date Array', () => {
     const start = new Date('2019-06-01');
     const end = new Date('2019-06-08');
 
-    const arr = splitDateRange(start, end, 3, null, true);
+    const arr = splitDateRange({start, end, exclusive: true}, 3);
 
     expect(arr.length).toEqual(3);
     expect(arr[2].start).toEqual(new Date('2019-06-01'));
@@ -62,7 +62,7 @@ describe('Date Array', () => {
     const start = new Date('2019-06-01');
     const end = new Date('2019-06-06');
 
-    const arr = equallySplitDateRange(start, end, false);
+    const arr = equallySplitDateRange({start, end, exclusive: false});
 
     expect(arr.length).toEqual(2);
     expect(arr[1].start).toEqual(new Date('2019-06-01'));
@@ -75,7 +75,7 @@ describe('Date Array', () => {
     const start = new Date('2019-06-01');
     const end = new Date('2019-06-04');
 
-    const arr = equallySplitDateRange(start, end, true);
+    const arr = equallySplitDateRange({start, end, exclusive: true});
 
     expect(arr.length).toEqual(2);
     expect(arr[1].start).toEqual(new Date('2019-06-01'));
@@ -88,7 +88,7 @@ describe('Date Array', () => {
     const start = new Date('2019-06-01');
     const end = new Date('2019-06-03');
 
-    const arr = equallySplitDateRange(start, end, true);
+    const arr = equallySplitDateRange({start, end, exclusive: true});
 
     expect(arr.length).toEqual(2);
     expect(arr[1].start).toEqual(new Date('2019-06-01'));
@@ -101,7 +101,7 @@ describe('Date Array', () => {
     const start = new Date(2019, 9, 1);
     const end = new Date(2019, 9, 31);
 
-    const arr = equallySplitDateRange(start, end, true);
+    const arr = equallySplitDateRange({start, end, exclusive: true});
 
     expect(arr.length).toEqual(2);
     expect(arr[1].start).toEqual(start);
@@ -114,7 +114,7 @@ describe('Date Array', () => {
     const start = new Date(2019, 9, 24);
     const end = new Date(2019, 9, 31);
 
-    const arr = equallySplitDateRange(start, end);
+    const arr = equallySplitDateRange({start, end});
 
     expect(arr.length).toEqual(2);
     expect(arr[1].start).toEqual(start);

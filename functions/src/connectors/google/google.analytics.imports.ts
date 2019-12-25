@@ -1,10 +1,8 @@
-import {AsyncDataResponse, DataConnector} from '../base/base.connector';
-
+import {AsyncDataResponse} from '../base/base.connector';
 import {GoogleAPIClient} from './google.helper';
 import {googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {ProviderAccountDocument} from '../base/account.document';
 import * as express from 'express';
 import * as cors from 'cors';
 import {authMiddleware} from '../../http/middlewares/auth.middleware';
@@ -16,6 +14,10 @@ import {GAAccount} from '../../../../shared/interfaces/google-analytics.interfac
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {OnWriteGAImport} from '../../background/ga-import/ga-import.on-write';
+import {InitialTask, Tasker} from '../../background/tasker/tasker';
+import {GaImportsService} from '../../services/ga-imports.service';
+import {GoogleAnalyticsImportDocument} from '../../../../shared/types/import';
+import {DataImporter} from '../base/base.importer';
 
 
 export interface GoogleAnalyticsAccounts {
@@ -33,11 +35,7 @@ export interface GoogleAnalyticsDataSources {
 // const METRICS = ['adCost', 'adClicks', 'impressions'];
 
 
-export abstract class DataImporter<T extends ProviderAccountDocument = ProviderAccountDocument> extends DataConnector<T> {
-
-}
-
-export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount> {
+export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleOAuthProvider> {
   title = 'Google Analytics Importer';
 
   noOverride = new Set(['imports']); // Don't delete jobs from the database
@@ -104,8 +102,19 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount> {
     return [];
   }
 
-  queries(account: GoogleAccount): { [key: string]: { account_id: string }[] } {
-    return {}
+  /**
+   * What tasks should run at a given time offset?
+   */
+  async getTasks(timeOffset: number | null, days?: number): Promise<InitialTask[]> {
+    const imports: GoogleAnalyticsImportDocument[] = await GaImportsService.listByOffset(timeOffset);
+
+    const dateRange = Tasker.taskDateRange(days);
+
+    const fakeAccounts: GoogleAccount[] = imports.map(imp => ({id: imp.id}) as unknown as GoogleAccount);
+
+    const allTasks: InitialTask[][] = await Promise.all(fakeAccounts.map(account => this.getAccountTasks(account, dateRange)));
+
+    return allTasks.reduce((a, b) => a.concat(b), []);
   }
 
   exportWaterfall() {

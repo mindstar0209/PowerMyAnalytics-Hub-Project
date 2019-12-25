@@ -1,11 +1,12 @@
-import * as admin from 'firebase-admin';
+import {admin} from '../../../firebase';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import * as functions from 'firebase-functions';
 import * as md5 from 'js-md5';
+import * as express from 'express';
 
 
 export class TaskerLock {
@@ -25,22 +26,32 @@ export class TaskerLock {
   }
 }
 
-interface Task {
+export interface InitialTask {
+  refId: string;
   type: string;
   subType: string;
   dates: DateRange;
   priority: boolean;
   query: any;
+}
+
+export interface Task extends InitialTask {
   auxiliary: any;
   failed: number;
   time: number;
   errors: string[];
 }
 
-abstract class TaskManager {
-  abstract type: string;
+export interface TaskManager {
+  type: string;
 
-  abstract getTasks(timeOffset: number | null): Task[];
+  canRun(task: Task, managerRef: admin.database.Reference): Promise<boolean>;
+
+  preRun(task: Task, managerRef: admin.database.Reference): Promise<void>;
+
+  postRun(task: Task, managerRef: admin.database.Reference): Promise<void>;
+
+  getTasks(timeOffset: number | null, days?: number): Promise<InitialTask[]>;
 }
 
 export class Tasker {
@@ -135,12 +146,11 @@ export class Tasker {
           delete v.auxiliary;
         }
 
-        const {start, end, exclusive} = v.dates;
         const [lastError] = v.errors;
 
         // If failure is of time-limit nature, split into 2 tasks
-        if (this.splitTaskErrors.has(lastError) && canSplitDateRange(start, end, exclusive)) {
-          const dateRanges = equallySplitDateRange(start, end, exclusive);
+        if (this.splitTaskErrors.has(lastError) && canSplitDateRange(v.dates)) {
+          const dateRanges = equallySplitDateRange(v.dates);
           console.log('Failed because of timeout. Trying to split into two tasks', dateRanges);
 
           dateRanges.forEach((dates: DateRange, index: number) => {
@@ -151,7 +161,8 @@ export class Tasker {
         }
       });
 
-    return Promise.all(promises).then(() => this.create(tasks));
+    await Promise.all(promises);
+    return this.create(tasks);
   }
 
   taskID(task: Task): string {
@@ -163,7 +174,9 @@ export class Tasker {
   }
 
   // Do not update all tasks at once: Error: trigger_payload_too_large
-  create(tasks: Task[]) {
+  create(tasks: InitialTask[]) {
+    console.log('Creating', tasks.length, 'tasks');
+
     // Convert all date objects to a short ISO format
     tasks.forEach(({dates}) => {
       Object.keys(dates).forEach(t => {
@@ -216,19 +229,19 @@ export class Tasker {
   }
 
 
-  async resetFailedTasks(req: any, res: any) { // TODO add types
+  async resetFailedTasks(req: express.Request, res: express.Response) {
     await this.addRunsFromFailed(true);
-    res.json({message: 'Successfully reset failed tasks'} as unknown);
+    res.json({message: 'Successfully reset failed tasks'});
   }
 
-  async resetTasker(req: any, res: any) { // TODO add types
+  async resetTasker(req: express.Request, res: express.Response) {
     await Promise.all([
       this.unrecoverableRef.remove(),
       this.failedRef.remove(),
       this.queueRef.remove(),
     ]);
 
-    res.json({message: 'Successfully removed all tasks'} as unknown);
+    res.json({message: 'Successfully removed all tasks'});
   }
 
 
@@ -283,15 +296,26 @@ export class Tasker {
   //   return this.create(newTasks);
   // }
 
-  static taskDaysByDate() {
+  static taskDaysByDate(): number {
     const date = new Date();
-    return date.getDate() === 1 ? 31 : (date.getDay() === 1 ? 7 : 1);
+    return 2 * (date.getDate() === 1 ? 31 : (date.getDay() === 1 ? 7 : 1));
+  }
+
+  static taskDateRange(days_?: number): DateRange {
+    const days = days_ || Tasker.taskDaysByDate();
+    const end = new Date();
+    end.setHours(0, 0, 0, 0);
+
+    return {
+      start: new Date(end.getTime() - days * dayTime),
+      end
+    };
   }
 
   async cronCreateTasks(overrideOffset = false, type = null, subType = null) {
     const timeOffset = overrideOffset ? null : new Date().getHours() * 60;
 
-    const groupedTasks = await Promise.all(this.runners.map(r => r.getTasks(timeOffset)));
+    const groupedTasks: InitialTask[][] = await Promise.all(this.runners.map(r => r.getTasks(timeOffset)));
     const tasks = groupedTasks.reduce((a, b) => a.concat(b), [])
       .filter(task => !type || task.type === type)
       .filter(task => !subType || task.subType === subType);
@@ -299,7 +323,7 @@ export class Tasker {
     return this.create(tasks);
   }
 
-  async manualCronCreateTasks(req: any, res: any) { // TODO add types
+  async manualCronCreateTasks(req: express.Request, res: express.Response) {
     const type = req.query.type || null;
     const subType = req.query.subType || null;
 
@@ -314,14 +338,14 @@ export class Tasker {
     };
 
     return {
-      resetFailedTasks: functions.https.onRequest(this.resetFailedTasks.bind(this)),
+      resetFailed: functions.https.onRequest(this.resetFailedTasks.bind(this)),
       reset: functions.https.onRequest(this.resetTasker.bind(this)),
       cronRemoveTimedoutRuns: functions.pubsub.schedule('every 5 minutes').timeZone('Europe/London').onRun(this.removeTimedoutRuns.bind(this)),
 
       onQueueCreate: functions.database.ref('tasks/queue').onCreate(() => this.addRunsFromQueue()),
       onRunsFinish: functions.database.ref('tasks/run').onDelete(() => this.addRunsFromQueue()),
 
-      cron: functions.runWith(opts).pubsub.schedule('0 0 * * *').timeZone('Europe/London').onRun(() => this.cronCreateTasks(true)),
+      cron: functions.runWith(opts).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.cronCreateTasks()),
       manualCreate: functions.runWith(opts).https.onRequest(this.manualCronCreateTasks.bind(this)),
 
       // onRun: functions.runWith(opts).database.ref('tasks/run/{taskId}').onCreate(this.onRun.bind(this)),

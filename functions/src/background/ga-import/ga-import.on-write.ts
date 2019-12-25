@@ -2,7 +2,7 @@ import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {OnWriteDocument} from '../on-write.documennt';
 import {GoogleAnalyticsImportDocument} from '../../../../shared/types/import';
 import {GoogleAnalyticsImporter} from '../../connectors/google/google.analytics.imports';
-import {ImportsService} from '../../services/imports.service';
+import {GaImportsService} from '../../services/ga-imports.service';
 
 export class OnWriteGAImport extends OnWriteDocument {
   protected entity = 'Google Analytics Import';
@@ -58,7 +58,7 @@ export class OnWriteGAImport extends OnWriteDocument {
       }
     }
 
-    return ImportsService.update(this.snapshot.after.ref.id, {
+    return GaImportsService.update(this.snapshot.after.ref.id, {
       gaData: {
         accountName,
         webPropertyName,

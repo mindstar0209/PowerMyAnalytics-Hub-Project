@@ -2,6 +2,7 @@ import {admin} from '../../firebase';
 import {OrganizationsService} from './organizations/organizations.service';
 import {Token} from 'simple-oauth2';
 import {LogsService} from './logs/logs.service';
+import {ProviderAccount} from '../../../shared/types/account';
 
 export class AccountsService {
 
@@ -69,5 +70,18 @@ export class AccountsService {
       accountRef.update({organizations: admin.firestore.FieldValue.arrayRemove(organizationRef)}),
       LogsService.log(accountRef, 'account.organizationRemoved')
     ]);
+  }
+
+  /**
+   * List all accounts of a specific provider
+   */
+  static async listByProvider(type: string): Promise<ProviderAccount[]> {
+    const accountsSnapshot = await AccountsService.collection.where('type', '==', type).get();
+
+    if (accountsSnapshot.empty) {
+      return [];
+    }
+
+    return accountsSnapshot.docs.map(doc => Object.assign(doc.data(), {id: doc.id})) as ProviderAccount[];
   }
 }

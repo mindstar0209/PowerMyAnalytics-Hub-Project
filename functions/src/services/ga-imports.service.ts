@@ -1,0 +1,39 @@
+import {admin} from '../../firebase';
+import {GoogleAnalyticsImportDocument} from '../../../shared/types/import';
+
+export class GaImportsService {
+
+  private static collection = admin.firestore().collection('gaImports');
+
+  /**
+   * Get account reference by id
+   */
+  static accountRef(id: string) {
+    return GaImportsService.collection.doc(id);
+  }
+
+  /**
+   * Update an account by its id
+   */
+  static async update(id: string, account: any): Promise<any> {
+    return GaImportsService.accountRef(id).update(account);
+  }
+
+  /**
+   * List all imports by time offset
+   */
+  static async listByOffset(timeOffset: number | null): Promise<GoogleAnalyticsImportDocument[]> {
+    let query: admin.firestore.Query = GaImportsService.collection;
+    if (timeOffset !== null) {
+      query = query.where('settings.settings', '==', timeOffset);
+    }
+
+    const importsSnapshot = await query.get();
+
+    if (importsSnapshot.empty) {
+      return [];
+    }
+
+    return importsSnapshot.docs.map(doc => Object.assign(doc.data(), {id: doc.id})) as GoogleAnalyticsImportDocument[];
+  }
+}

@@ -231,7 +231,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount> {
     }
   }
 
-  queries(account: GoogleAccount): { [key: string]: { accountId: string }[] } {
+  async queries(account: GoogleAccount): Promise<{ [key: string]: { accountId: string }[] }> {
     const accounts = account.myBusinessAccounts;
     if (!accounts) {
       return {};

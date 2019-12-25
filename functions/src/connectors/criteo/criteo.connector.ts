@@ -140,7 +140,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     return res.Rows.map(this.buildData.bind(this));
   }
 
-  queries(account: CriteoAccount) {
+  async queries(account: CriteoAccount) {
     const advertisers = account.advertisers || [];
 
     const configs = advertisers.map(a => ({[this.configMainKey]: a.id}));

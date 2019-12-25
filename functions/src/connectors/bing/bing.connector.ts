@@ -165,7 +165,7 @@ export class BingConnector extends DataConnector<BingAccount> {
     }
   }
 
-  queries(account: BingAccount) {
+  async queries(account: BingAccount) {
     const accounts = account.activeAccounts || [];
     const accountQueries: any[] = accounts.map((a: any) => ({account: a.Id}));
 

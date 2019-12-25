@@ -1,4 +1,4 @@
-import {Tasker} from '../../background/tasker/tasker';
+import {InitialTask, Task, Tasker, TaskManager} from '../../background/tasker/tasker';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {ConnectorOAuthProvider} from './base.oauth';
@@ -14,6 +14,10 @@ import * as functions from 'firebase-functions';
 import {accountMiddleware} from '../../http/middlewares/account.middleware';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
+import * as admin from 'firebase-admin';
+import {AccountsService} from '../../services/accounts.service';
+import {dayTime} from '../../../../shared/utils/date/date';
+import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -46,7 +50,7 @@ export class AsyncDataResponse {
 }
 
 
-export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>> {
+export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>> implements TaskManager {
   // Connector Metadata
   readonly title: string = this.provider.title; // Title of the connector (e.g. Facebook Ads)
   color: { base: string, contrast: string } = this.provider.color;
@@ -61,6 +65,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly useRequestedConfig = true; // Do we use the requested config, or queries?
 
   readonly dontFetch: Set<string> = new Set(); // Is there anything we don't want to cache?
+  readonly dateRangeSensitive: boolean | number | object = 60; // Maximum gap in a single task
   readonly dateRangeInvariant: Set<string> = new Set(); // Doesn't matter what date range is given
   readonly dateRangeExclusive: Set<string> = new Set(); // Reports that use exclusive date range (doesn't include last day)
   readonly overrideQueryDays: { [key: string]: number } = {}; // In days, what is the default we want to query a specific type
@@ -116,9 +121,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return (responses as any[]).reduce((a, b) => a.concat(b), []);
   }
 
-  // What tasks exist for this connector
-  abstract queries(account: T): { [key: string]: any[] };
-
   // Some information regarding the accounts the user has connected with a given organization
   info(connections: OrganizationConnection[]) {
     const paragraphs = [
@@ -140,6 +142,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const account: T = await this.provider.getAccount(req.account);
     res.json(await this.accountConfig(account));
   }
+
 
   // // Get parameters for interface config for an organization
   // async organizationConfig(organization: OrganizationDocument): Promise<ConfigItem[]> {
@@ -814,6 +817,101 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   //
   //   return this.privateTasker.createTasks(tasks, this.conf.first_cron_days);
   // }
+
+  /**
+   * Can we run a given task currently?
+   */
+  async canRun(task: Task, managerRef: admin.database.Reference): Promise<boolean> {
+    return true;
+  }
+
+  /**
+   * What should happen before a task is executed, to lock other tasks from getting in
+   */
+  async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
+    return;
+  }
+
+  /**
+   * What should happen before a task is executed, to free the tasks lock
+   */
+  async postRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
+    return;
+  }
+
+  // What tasks exist for this connector
+  abstract async queries(account: T): Promise<{ [key: string]: any[] }>;
+
+  async getSingleTask(account: T, dateRange: DateRange, subType: string, query: any): Promise<InitialTask> {
+    const dates = {...dateRange};
+
+    if (this.dateRangeExclusive.has(subType)) {
+      dates.exclusive = true;
+      dates.end.setDate(dates.end.getDate() + 1);
+    }
+
+    // If the date range doesn't matter, set it to today
+    if (this.dateRangeInvariant.has(subType)) {
+      dates.start = dates.end;
+    }
+
+    // If every day we have the same number of days, override
+    if (subType in this.overrideQueryDays) {
+      dates.start = new Date(dates.end.getTime() - this.overrideQueryDays[subType] * dayTime);
+    }
+
+    return {
+      refId: account.id,
+      type: this.type,
+      priority: false,
+      subType,
+      query,
+      dates
+    }
+  }
+
+  /**
+   * What are the tasks for a given account
+   */
+  async getAccountTasks(account: T, dateRange: DateRange) {
+    const queries = await this.queries(account);
+    const getTasks: Promise<InitialTask>[] = Object.entries(queries)
+      .map(([key, values]) => values.map(value => this.getSingleTask(account, dateRange, key, value)))
+      .reduce((a, b) => a.concat(b), []);
+
+    const tasks = await Promise.all(getTasks);
+
+    if (!this.dateRangeSensitive) {
+      return tasks;
+    }
+
+    // Split tasks by their maximum date sensitivity
+    const splitTasks: InitialTask[] = [];
+    tasks.forEach(task => {
+      splitDateRange(task.dates, this.dateRangeSensitive, task.subType)
+        .forEach(dates => splitTasks.push({...task, dates}))
+    });
+
+    return splitTasks;
+  }
+
+  /**
+   * What tasks should run at a given time offset?
+   */
+  async getTasks(timeOffset: number | null, days?: number): Promise<InitialTask[]> {
+    // Run connectors tasks at midnight
+    if (timeOffset !== 0) {
+      return [];
+    }
+
+    const accounts: T[] = await AccountsService.listByProvider(this.provider.type) as T[];
+
+    const dateRange = Tasker.taskDateRange(days);
+
+    const allTasks: InitialTask[][] = await Promise.all(accounts.map(account => this.getAccountTasks(account, dateRange)));
+
+    return allTasks.reduce((a, b) => a.concat(b), []);
+  }
 
 
   exportConfig() {

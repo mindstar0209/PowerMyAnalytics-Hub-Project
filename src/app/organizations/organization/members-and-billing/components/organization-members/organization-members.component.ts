@@ -1,4 +1,3 @@
-import {KeyValuePipe} from '@angular/common';
 import {AfterViewInit, ChangeDetectionStrategy, Component, ViewChild} from '@angular/core';
 import {MatDialog} from '@angular/material/dialog';
 import {MatPaginator} from '@angular/material/paginator';
@@ -28,7 +27,7 @@ export class OrganizationMembersComponent extends BaseComponent implements After
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
-  constructor(private store: Store, private keyValue: KeyValuePipe, private dialog: MatDialog) {
+  constructor(private store: Store, private dialog: MatDialog) {
     super();
   }
 

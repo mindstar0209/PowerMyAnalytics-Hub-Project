@@ -1,5 +1,5 @@
-export interface DateRange {
-  start: Date;
-  end: Date;
+export interface DateRange<T = Date> {
+  start: T;
+  end: T;
   exclusive?: boolean;
 }

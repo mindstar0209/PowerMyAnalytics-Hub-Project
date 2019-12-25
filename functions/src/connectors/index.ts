@@ -9,6 +9,7 @@ import {GoogleMyBusinessConnector} from './google/google.my-business.connector';
 import {GoogleAnalyticsImporter} from './google/google.analytics.imports';
 import {CriteoOAuthProvider} from './criteo/criteo.oauth';
 import {CriteoConnector} from './criteo/criteo.connector';
+import {Tasker, TaskManager} from '../background/tasker/tasker';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new MicrosoftOAuthProvider(),
@@ -45,3 +46,7 @@ ConnectorsList.forEach(connector => {
 
 export const importer = new GoogleAnalyticsImporter();
 export const importerFunctions: any = importer.exports();
+
+const taskRunners: TaskManager[] = [...ConnectorsList, importer];
+const tasker = new Tasker(taskRunners);
+export const taskerFunctions = tasker.exports();

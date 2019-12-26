@@ -116,7 +116,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
 
   // Returns the same account, but validates that the token didn't expire
   async getAccountByData(account: T): Promise<T> {
-    const token = await this.getToken(account);
+    const token = await this.getTokenByData(account);
     return {...account, token};
   }
 
@@ -125,8 +125,12 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     return token.expired() && token.token.expires_in > 0;
   }
 
+  async getToken(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {
+    const account: T = accountSnapshot.data() as T;
+    return this.getTokenByData(account);
+  }
 
-  async getToken(account: T) {
+  async getTokenByData(account: T) {
     account.token.expires_at = account.token.expires_at.toDate();
     let token = this.simpleOAuth2Client.accessToken.create(account.token);
 

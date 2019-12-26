@@ -24,25 +24,13 @@ export interface FacebookAdAccount {
   business_name?: string;
 }
 
-type FacebookAdsTypes =
-  'insights'
-  | 'insights_age_gender'
-  | 'insights_country'
-  | 'insights_dma'
-  | 'insights_placement'
-  |
-  'insights_impression_device'
-  | 'insights_region'
-  | 'pixels_list'
-  | 'pixels_data'
-  | 'creatives'
-  | 'ads';
+type FacebookAdsTypes = 'insights' | 'insights_age_gender' | 'insights_country' | 'insights_dma' | 'insights_placement'
+  | 'insights_impression_device' | 'insights_region' | 'pixels_list' | 'pixels_data' | 'creatives' | 'ads';
 
 interface FacebookAdsReportDataConfig extends ReportDataConfig {
   type: FacebookAdsTypes;
   account: string;
   action_attribution_windows?: string;
-  fields?: string[];
 }
 
 export class FacebookAdsConnector extends DataConnector<FacebookAccount, FacebookOAuthProvider, FacebookAdsReportDataConfig> {

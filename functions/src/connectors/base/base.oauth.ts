@@ -16,6 +16,7 @@ import {ProviderAccountDocument} from './account.document';
 import * as md5 from 'js-md5';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
+import {DateRange} from '../../../../shared/interfaces/date-range';
 
 export interface oAuth2Config {
   clientId: string;
@@ -32,7 +33,7 @@ export interface AuthenticationConfig {
   tokenHost: string;
   tokenPath: string;
 
-  authScope?: string;
+  authScope?: string | string[];
 }
 
 
@@ -46,7 +47,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   public readonly oAuthType: OAUTH_TYPES = OAUTH_TYPES.USER_GRANT;
   protected simpleOAuth2Client: oauth2.OAuthClient = this.createSimpleOAuth2Client();
 
-  protected readonly oAuthScope: string | null = this.config.authScope || null;
+  protected readonly oAuthScope: string | string[] | null = this.config.authScope || null;
   // Some connectors need a delay between getting access token and profile
   protected tokenProfileDelay: number = 0;
   // Some connectors need additional fields for redirect
@@ -109,21 +110,28 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   }
 
   async getAccount(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<T> {
-    const token = await this.getToken(accountSnapshot);
     const account: T = accountSnapshot.data() as T;
+    return this.getAccountByData(account);
+  }
+
+  // Returns the same account, but validates that the token didn't expire
+  async getAccountByData(account: T): Promise<T> {
+    const token = await this.getToken(account);
     return {...account, token};
   }
 
-  async getToken(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {
-    let account = accountSnapshot.data() as T;
+  isTokenExpired(token: oauth2.Token) {
+    // Expired and not a long-lived token
+    return token.expired() && token.token.expires_in > 0;
+  }
+
+
+  async getToken(account: T) {
     account.token.expires_at = account.token.expires_at.toDate();
     let token = this.simpleOAuth2Client.accessToken.create(account.token);
 
 
-    // Expired and not a long-lived token
-    const expired = (aToken: oauth2.Token) => aToken.expired() && aToken.token.expires_in > 0;
-
-    if (expired(token)) {
+    if (this.isTokenExpired(token)) {
       if (!token.token.refresh_token && !token.token.credentials) {
         throw new AuthorizationError('Could not refresh access token without refresh_token or credentials');
       }
@@ -149,11 +157,11 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
         // Wait 5 seconds to check if a parallel process refreshed token successfully
         await wait(5000);
 
-        const newAccountRef = await AccountsService.accountRef(accountSnapshot.id).get();
+        const newAccountRef = await AccountsService.accountRef(this.id(account)).get();
         account = newAccountRef.data() as T;
 
         token = this.simpleOAuth2Client.accessToken.create(account.token);
-        if (expired(token)) {
+        if (this.isTokenExpired(token)) {
           // TODO notify user that token expired
           throw new AuthorizationError('Access Token Expired, could not refresh');
         }
@@ -209,6 +217,16 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   protected abstract getAccessToken(code: any, grantType: GRANT_TYPE): Promise<oauth2.AccessToken>;
 
   abstract tokenRequest(req: express.Request, res: express.Response): Promise<void>;
+
+  // Check if asynchronous report detailed in `reportInfo` is ready
+  async asyncReportStatus(account: T, dateRange: DateRange, config: any, reportInfo: any): Promise<any> {
+    throw new Error('asyncReportStatus is not implemented in the provider');
+  }
+
+  // Download the asynchronous report detailed in `reportInfo` and `reportStatus`
+  async asyncReportData(account: T, dateRange: DateRange, config: any, reportInfo: any, reportStatus: any): Promise<any[]> {
+    throw new Error('asyncReportData is not implemented  in the provider');
+  }
 
   exportToken() {
     const app = express();

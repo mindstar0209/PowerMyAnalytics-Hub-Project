@@ -11,8 +11,14 @@ import {CSV2JSON} from '../../utils/csv/csv-parser';
 import * as url from 'url';
 import {ConfigItem} from '../../../../shared/types/connector';
 
+export interface BingSubAccount {
+  Id: string;
+  Name: string;
+  Number: string;
+  AccountLifeCycleStatus: 'Active'|string
+}
 
-export class BingConnector extends DataConnector<BingAccount> {
+export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProvider> {
   title = 'Microsoft Ads';
 
   configMainKey = 'account';
@@ -41,12 +47,12 @@ export class BingConnector extends DataConnector<BingAccount> {
     super('bing', new MicrosoftOAuthProvider());
   }
 
-  async getAccounts(token: string): Promise<any[]> {
-    console.info('getAccounts', token);
+  async getAccounts(token: Token): Promise<BingSubAccount[]> {
+    console.info('getAccounts', token.access_token);
 
     const client: soap.Client = await soap.createClientAsync(bingAuthenticationConfig.api.customer);
     client.addSoapHeader({
-      'tns:AuthenticationToken': token,
+      'tns:AuthenticationToken': token.access_token,
       'tns:DeveloperToken': bingAuthenticationConfig.devToken
     });
 
@@ -55,7 +61,7 @@ export class BingConnector extends DataConnector<BingAccount> {
   }
 
   async accountConfig(account: BingAccount): Promise<ConfigItem[]> {
-    const accounts = await this.getAccounts(account.token.access_token);
+    const accounts = await this.getAccounts(account.token);
     const activeAccounts = accounts.filter(a => a.AccountLifeCycleStatus === 'Active');
 
     await AccountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});

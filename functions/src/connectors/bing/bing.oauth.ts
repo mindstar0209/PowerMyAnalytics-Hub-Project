@@ -3,9 +3,10 @@ import {Token} from 'simple-oauth2';
 import {BingAuthenticationConfig, bingAuthenticationConfig} from './bing.config';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
+import {BingSubAccount} from './bing.connector';
 
 export interface BingAccount extends ProviderAccountDocument {
-  activeAccounts?: any[];
+  activeAccounts?: BingSubAccount[];
 }
 
 

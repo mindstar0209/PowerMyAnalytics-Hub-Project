@@ -1,0 +1,219 @@
+import {AsyncDataResponse, DataConnector} from '../base/base.connector';
+import {AccountsService} from '../../services/accounts.service';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {Token} from 'simple-oauth2';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
+import {UnrecoverableError} from '../../utils/errors/errors';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {pageMetrics, postFields, postMetrics, videoFields} from './facebook.config';
+import {toShortISO} from '../../../../shared/utils/date/date';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+
+
+export interface FacebookPage {
+  id: string;
+  name: string;
+  username?: string;
+  access_token: string;
+  instagram_business_account?: {
+    id: string;
+  };
+}
+
+export class FacebookPagesConnector extends DataConnector<FacebookAccount, FacebookOAuthProvider> {
+  title = 'Facebook Insights';
+
+  configMainKey = 'page_id';
+
+  dateRangeExclusive = new Set(['posts', 'videos']);
+
+  overrideQueryDays: Dictionary<number> = {posts: 365};
+
+  appsScriptIds = ['1sqtIPqQlgKbc41VrQ5g7r7LJjg9tfjLnJXWSEfjP21YrJIO71MovYslF'];
+  dataStudioDeployment = 'AKfycbz9nO9WcFo2ARNg8aU0M6p6ABn-TT86c5ucSJy-a3r02SE6V2jA_y7E';
+
+  constructor(type = 'facebook_pages') {
+    super(type, new FacebookOAuthProvider());
+  }
+
+  async getPages(token: Token): Promise<FacebookPage[]> {
+    const pagesFields = ['page_id', 'username', 'name', 'access_token', 'instagram_business_account'];
+    const res = await this.provider.request('me/accounts', token, pagesFields, {limit: 1000});
+    return res.data;
+  }
+
+  async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
+    const pages = await this.getPages(account.token);
+
+    await AccountsService.update(this.provider.id(account), {pages});
+
+    return [{
+      type: 'SELECT_SINGLE',
+      name: this.configMainKey,
+      displayName: 'Page',
+      helpText: 'Select the page account you want to report on',
+      options: pages.map(p => ({label: p.name, value: p.id}))
+    }];
+  }
+
+  protected buildMetricsResponse(metricsResponse: any[], page_id: string, period: string, offsetTimezone = true) {
+    const dates: Dictionary<Dictionary<any>> = {};
+    metricsResponse.forEach(metric => {
+      metric.values.forEach(({value, end_time}: any) => {
+        const date = end_time.substr(0, 10);
+        if (!(date in dates)) {
+          const dateObj = new Date(date);
+          if (offsetTimezone) {
+            dateObj.setDate(dateObj.getDate() - 1); // Timezone issues
+          }
+          dates[date] = {page_id, date: dateObj}
+        }
+
+        if (['page_positive_feedback_by_type', 'page_positive_feedback_by_type_unique'].indexOf(metric.name) > -1) {
+          dates[date][metric.name.replace('_by_type', '') + '_' + period] = Object.keys(value).map(k => value[k]).reduce((a, b) => a + b, 0);
+        }
+
+        dates[date][metric.name + '_' + period] = typeof value === 'object' ? JSON.stringify(value) : value;
+      });
+    });
+
+    return Object.keys(dates).map(d => dates[d]);
+  }
+
+  protected buildLifetimeInsights(insights?: any[]): Dictionary<any> {
+    if (!insights) {
+      return {};
+    }
+    const out: Dictionary<any> = {};
+    insights.forEach(({name, values}) => {
+      const value = values[0].value;
+      out[name + '_lifetime'] = typeof value === 'object' ? JSON.stringify(value) : value
+    });
+    return out;
+  }
+
+  getPageToken(account: FacebookAccount, pageId: string): FacebookPage {
+    const relevantPage = (account.pages || []).find(p => p.id === pageId);
+    if (!relevantPage) {
+      throw new UnrecoverableError('Couldn\'t find relevant page to query');
+    }
+    return  relevantPage; // We must use the page's token
+  }
+
+  async reportData(account: FacebookAccount, dateRange: DateRange, config: { type: string, page_id: string, fields?: string[] }): Promise<any[] | AsyncDataResponse> {
+    const {start, end} = dateRange;
+    const token = this.getPageToken(account, config.page_id);
+
+    let metrics, fields: string[], insights;
+    switch (config.type) {
+      case 'pages':
+        // Because of timezone issues, we have to do the following:
+        const fakeEnd = new Date(end);
+        fakeEnd.setDate(fakeEnd.getDate() + 2);
+
+        metrics = subsetFields(pageMetrics, config.fields);
+        if (metrics.length === 0) {
+          return [{page_id: config.page_id, date: toShortISO(end)}];
+        }
+        insights = await this.provider.request(config.page_id + '/insights', token, [], {
+          metric: metrics.join(','),
+          period: 'day',
+          limit: 1000,
+          since: toShortISO(start),
+          until: toShortISO(fakeEnd)
+        });
+        return this.buildMetricsResponse(insights.data, config.page_id, 'day');
+
+      case 'posts':
+        metrics = subsetFields(postMetrics, config.fields);
+        fields = subsetFields(postFields, config.fields, ['created_time']);
+        if (metrics.length > 0) {
+          fields.push('insights.metric(' + metrics.join(',') + ').period(lifetime)');
+        }
+        if (!config.fields || config.fields.indexOf('comments') > -1) {
+          fields.push('comments.limit(0).summary(true)');
+        }
+
+        const params = {
+          limit: 100, // Must not exceed 100!
+          since: toShortISO(start),
+          until: toShortISO(end)
+        };
+
+        const getInsights = async () => await this.provider.request(config.page_id + '/posts', token, fields, params);
+
+        // For some reason, posts can fail on a single day, sometimes. Try again with another day.
+        try {
+          insights = await getInsights();
+        } catch (e) {
+          if (e.message === 'An unknown error has occurred.') {
+            if (params.since === params.until) {
+              const newStart = new Date(start);
+              newStart.setDate(newStart.getDate() - 1);
+              params.since = toShortISO(newStart);
+              insights = await getInsights();
+            } else {
+              throw e;
+            }
+          } else {
+            throw e;
+          }
+        }
+
+        return insights.data.map((d: any) => {
+          const comments = d.comments ? d.comments.summary.total_count : null;
+          let obj = {
+            page_id: config.page_id,
+            post_id: d.id,
+            date: d.created_time.substr(0, 10),
+            ...d,
+            comments
+          };
+          if (obj.insights) {
+            obj = {...obj, ...this.buildLifetimeInsights(d.insights.data)};
+            delete obj.insights;
+          }
+          delete obj.id;
+          return obj;
+        });
+
+      case 'videos':
+        fields = subsetFields(videoFields, config.fields, ['created_time', 'video_insights']);
+
+        insights = await this.provider.request(config.page_id + '/videos', token, fields, {
+          limit: 100, // Must not exceed 100!
+          since: toShortISO(start),
+          until: toShortISO(end)
+        });
+        return insights.data.map((d: any) => {
+          let obj = {
+            page_id: config.page_id,
+            video_id: d.id,
+            date: d.created_time.substr(0, 10),
+            ...d,
+          };
+          if (obj.video_insights) {
+            obj = {...obj, ...this.buildLifetimeInsights(d.video_insights.data)};
+            delete obj.video_insights;
+          }
+          delete obj.id;
+          return obj;
+        });
+      default:
+        throw new Error('Must supply valid report type');
+    }
+  }
+
+  async queries(account: FacebookAccount): Promise<Dictionary<any[]>> {
+    const pages = account.pages || [];
+
+    const pagesData = pages.map(a => ({page_id: a.id}));
+
+    return {
+      pages: pagesData,
+      posts: pagesData,
+      videos: pagesData
+    };
+  }
+}

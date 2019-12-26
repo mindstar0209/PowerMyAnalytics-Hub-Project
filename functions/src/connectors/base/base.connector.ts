@@ -18,6 +18,7 @@ import * as admin from 'firebase-admin';
 import {AccountsService} from '../../services/accounts.service';
 import {dayTime} from '../../../../shared/utils/date/date';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -40,6 +41,11 @@ export interface ExtraTablesJoin {
   }
 }
 
+export interface ReportDataConfig {
+  type: string;
+  fields?: string[];
+}
+
 export class AsyncDataResponse {
   constructor(public data: any) {
     if (!Array.isArray(this.data)) {
@@ -50,7 +56,7 @@ export class AsyncDataResponse {
 }
 
 
-export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>> implements TaskManager {
+export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>, S extends ReportDataConfig = ReportDataConfig> implements TaskManager {
   // Connector Metadata
   readonly title: string = this.provider.title; // Title of the connector (e.g. Facebook Ads)
   color: { base: string, contrast: string } = this.provider.color;
@@ -59,7 +65,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly configMainKey: string | undefined; // What is the main field in the config
   readonly dateColumn: string = 'date';
 
-  readonly lifetimeReporting: { [key: string]: [string, string[]] } = {}; // What table, what is the travel key, and what are the table's unique keys
+  readonly lifetimeReporting: Dictionary<[string, string[]]> = {}; // What table, what is the travel key, and what are the table's unique keys
   readonly noOverride: Set<string> = new Set(); // Do not delete from DB if nothing was found
 
   readonly useRequestedConfig = true; // Do we use the requested config, or queries?
@@ -68,7 +74,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly dateRangeSensitive: boolean | number | object = 60; // Maximum gap in a single task
   readonly dateRangeInvariant: Set<string> = new Set(); // Doesn't matter what date range is given
   readonly dateRangeExclusive: Set<string> = new Set(); // Reports that use exclusive date range (doesn't include last day)
-  readonly overrideQueryDays: { [key: string]: number } = {}; // In days, what is the default we want to query a specific type
+  readonly overrideQueryDays: Dictionary<number> = {}; // In days, what is the default we want to query a specific type
 
   tablesPriority: string[] = []; // Left-to-right priority of table to fetch from, given fields exist in multiple tables
   tablesJoin: { [key: string]: ExtraTablesJoin } = {}; // An object, keyed with the MAIN report table, valued with another object keyed with the OTHER tables, valued with an array of join keys
@@ -86,21 +92,23 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
 
   // Get data live from the connector for a given account
-  abstract async reportData(account: T, dateRange: DateRange, config: any): Promise<any[] | AsyncDataResponse>;
+  abstract async reportData(account: T, dateRange: DateRange, config: S): Promise<any[] | AsyncDataResponse>;
 
   // Check if asynchronous report detailed in `reportInfo` is ready
-  async asyncReportStatus(account: T, dateRange: DateRange, config: any, reportInfo: any): Promise<any> {
-    throw new Error('asyncReportStatus is not implemented');
+  async asyncReportStatus(account: T, dateRange: DateRange, config: S, reportInfo: any): Promise<any> {
+    return this.provider.asyncReportStatus(account, dateRange, config, reportInfo);
   }
 
   // Download the asynchronous report detailed in `reportInfo` and `reportStatus`
-  async asyncReportData(account: T, dateRange: DateRange, config: any, reportInfo: any, reportStatus: any): Promise<any[]> {
-    throw new Error('asyncReportData is not implemented');
+  async asyncReportData(account: T, dateRange: DateRange, config: S, reportInfo: any, reportStatus: any): Promise<any[]> {
+    return this.provider.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
   }
 
   // Synchronize the process of asynchronous report by creating the report, polling its status, and finally downloading it
-  async syncData(account: T, dateRange: DateRange, config: any): Promise<any[]> {
+  async syncData(account_: T, dateRange: DateRange, config: S): Promise<any[]> {
+    let account = account_;
     const reportData: any[] | AsyncDataResponse = await this.reportData(account, dateRange, config);
+
     if (Array.isArray(reportData)) {
       return reportData;
     }
@@ -111,10 +119,13 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       do {
         await wait(this.asyncPollingWait);
         console.info('Polling report', reportInfo);
+
+        account = await this.provider.getAccountByData(account); // Refresh token if needed
         reportStatus = await this.asyncReportStatus(account, dateRange, config, reportInfo);
       } while (!reportStatus);
 
       console.info('Getting Report Data', reportStatus);
+      account = await this.provider.getAccountByData(account); // Refresh token if needed
       return this.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
     }));
 
@@ -840,7 +851,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   // What tasks exist for this connector
-  abstract async queries(account: T): Promise<{ [key: string]: any[] }>;
+  abstract async queries(account: T): Promise<Dictionary<any[]>>;
 
   async getSingleTask(account: T, dateRange: DateRange, subType: string, query: any): Promise<InitialTask> {
     const dates = {...dateRange};
@@ -900,7 +911,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
    */
   async getTasks(timeOffset: number | null, days?: number): Promise<InitialTask[]> {
     // Run connectors tasks at midnight
-    if (timeOffset !== 0) {
+    if (timeOffset !== 0 && timeOffset !== null) {
       return [];
     }
 

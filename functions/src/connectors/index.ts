@@ -10,8 +10,13 @@ import {GoogleAnalyticsImporter} from './google/google.analytics.imports';
 import {CriteoOAuthProvider} from './criteo/criteo.oauth';
 import {CriteoConnector} from './criteo/criteo.connector';
 import {Tasker, TaskManager} from '../background/tasker/tasker';
+import {FacebookOAuthProvider} from './facebook/facebook.oauth';
+import {FacebookPagesConnector} from './facebook/facebook_pages.connector';
+import {FacebookInstagramConnector} from './facebook/facebook_instagram.connector';
+import {FacebookAdsConnector} from './facebook/facebook_ads.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
+  new FacebookOAuthProvider(),
   new MicrosoftOAuthProvider(),
   new MailChimpOAuthProvider(),
   new GoogleOAuthProvider(),
@@ -19,6 +24,9 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
 ];
 
 export const ConnectorsList: DataConnector[] = [
+  new FacebookAdsConnector(),
+  new FacebookPagesConnector(),
+  new FacebookInstagramConnector(),
   new BingConnector(),
   new MailChimpConnector(),
   new GoogleMyBusinessConnector(),

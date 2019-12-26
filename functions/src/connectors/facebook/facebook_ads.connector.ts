@@ -1,0 +1,484 @@
+import {AsyncDataResponse, DataConnector, ReportDataConfig} from '../base/base.connector';
+import {AccountsService} from '../../services/accounts.service';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {Token} from 'simple-oauth2';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {adsFields, adsInsightsBreakdowns, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents} from './facebook.config';
+import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import * as url from 'url';
+
+export interface FacebookAdAccount {
+  id: string;
+  name: string;
+
+  customconversions?: {
+    data: { id: string, name: string }[]
+  };
+  custom: Dictionary<string>;
+  business?: {
+    name: string
+  },
+  business_name?: string;
+}
+
+type FacebookAdsTypes =
+  'insights'
+  | 'insights_age_gender'
+  | 'insights_country'
+  | 'insights_dma'
+  | 'insights_placement'
+  |
+  'insights_impression_device'
+  | 'insights_region'
+  | 'pixels_list'
+  | 'pixels_data'
+  | 'creatives'
+  | 'ads';
+
+interface FacebookAdsReportDataConfig extends ReportDataConfig {
+  type: FacebookAdsTypes;
+  account: string;
+  action_attribution_windows?: string;
+  fields?: string[];
+}
+
+export class FacebookAdsConnector extends DataConnector<FacebookAccount, FacebookOAuthProvider, FacebookAdsReportDataConfig> {
+  title = 'Facebook Ads';
+
+  configMainKey = 'account';
+
+  dontFetch = new Set(['insights_age_gender', 'insights_country', 'insights_dma', 'insights_impression_device', 'insights_region']);
+  dateRangeInvariant = new Set(['creatives', 'ads']);
+  tablesPriority = ['insights', 'insights_placement'];
+
+  tablesJoin = {
+    insights: {
+      ads: {
+        keys: ['ad_id'],
+        extra: {
+          creatives: {
+            keys: ['creative_id']
+          }
+        }
+      }
+    },
+    ads: {
+      creatives: {
+        keys: ['creative_id']
+      }
+    }
+  };
+
+  googleAnalyticsConfig = {
+    date: [this.dateColumn],
+    source: ['utm_source'],
+    medium: ['utm_medium'],
+    campaign: ['utm_campaign', 'campaign_name'],
+    adContent: ['utm_content', 'adset_name'],
+    keyword: ['utm_term'],
+    adDestinationUrl: ['link_url'],
+    adCost: ['spend'],
+    adClicks: ['clicks'],
+    impressions: ['impressions']
+  };
+
+  appsScriptIds = ['1H9nNd4uOXd_nRm42vDjx_v6dwrNRyBTqcZzew0UqMeW8wenviNRT6Wwf', '1r5ok5vl4ETNLgiUNycxwHQkCA9DiwtgxlgKv0i3NYd6ITdbyqFWIr7Rs'];
+  dataStudioDeployment = 'AKfycbxGg02Gvr4mgqIEGf1sa2eyflhgVSZ_yBvfTqJ0udF7C_oKsrrxBUc';
+
+  constructor() {
+    super('facebook_ads', new FacebookOAuthProvider());
+  }
+
+
+  async getAdAccounts(token: Token): Promise<FacebookAdAccount[]> {
+    const accountsFields = ['name', 'account_id', 'business', 'business_name', 'customconversions.fields(id,name)'];
+    const res = await this.provider.request('me/adaccounts', token.token.access_token, accountsFields, {limit: 1000});
+
+    const adAccounts: FacebookAdAccount[] = res.data;
+    // Build custom conversions for account
+    adAccounts.forEach(d => {
+      d.custom = {};
+      if (d.customconversions) {
+        d.customconversions.data.forEach(({id, name}) => d.custom[id] = name);
+      }
+    });
+
+    return adAccounts;
+  }
+
+  buildAttributionWindows() {
+    const click = {
+      '1d_click': '1 Day Click',
+      '7d_click': '7 Days Click',
+      '28d_click': '28 Days Click',
+    };
+    const view = {
+      '1d_view': '1 Days View',
+      '7d_view': '7 Days View',
+      '28d_view': '28 Days View',
+    };
+
+    const windows: Dictionary<string> = {'': 'Default - None (Fastest)', ...click, ...view};
+    Object.entries(click).forEach(([cId, cName]) =>
+      Object.entries(view).forEach(([vId, vName]) =>
+        windows[[cId, vId].join(',')] = [cName, vName].join(' + ')));
+
+    return windows;
+  }
+
+  async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
+    const adAccounts = await this.getAdAccounts(account.token);
+    const windows = this.buildAttributionWindows();
+
+    await AccountsService.update(this.provider.id(account), {accounts: adAccounts});
+
+    return [
+      {
+        type: 'SELECT_SINGLE',
+        name: this.configMainKey,
+        displayName: 'Account',
+        helpText: 'Select the account you want to report on',
+        options: adAccounts.map(a => ({
+          label: (a.business ? a.business.name : a.business_name) + ' - ' + a.name,
+          value: a.id
+        }))
+      }, {
+        type: 'SELECT_SINGLE',
+        name: 'action_attribution_windows',
+        displayName: 'Action Attribution Windows',
+        helpText: 'Select the attribution to report on',
+        integrations: {
+          ga: false
+        },
+        options: Object.entries(windows).map(([value, label]) => ({label: label, value}))
+      }
+    ];
+  }
+
+  // TODO when schema is done in parent class
+  // async schema(req, res) {
+  //   const schema = await super.schema(req, res);
+  //
+  //   const costName = 'cost_per_action_type_';
+  //   schema.forEach(f => {
+  //     if (f.name.startsWith(costName)) {
+  //       f.formula = 'SUM(spend)/SUM(actions_' + f.name.replace(costName, '') + ')'
+  //     }
+  //   });
+  //
+  //   if (req && req.headers.authorization) {
+  //     const config = JSON.parse(req.query.config);
+  //
+  //     const relevantAccountId = config[this.configMainKey];
+  //
+  //     console.log('relevantAccountId', relevantAccountId);
+  //
+  //     const accounts = await this.getServiceToken(req, res);
+  //
+  //     let customConversions = {};
+  //     accounts
+  //       .map(([accountId, profile, token]) => profile.accounts)
+  //       .filter(Boolean)
+  //       .forEach(fbAccounts => {
+  //         fbAccounts.forEach(({id, customconversions}) => {
+  //           if (id === relevantAccountId && customconversions) {
+  //             customConversions = customconversions;
+  //           }
+  //         })
+  //       });
+  //
+  //     console.log('customConversions', customConversions);
+  //
+  //     const customTables = ['insights', 'insights_age_gender', 'insights_country', 'insights_dma', 'insights_impression_device', 'insights_region'];
+  //     const customSchema = [
+  //       ['actions', 'Action'],
+  //       ['cost_per_action_type', 'Cost-per-Action']
+  //     ];
+  //     Object.keys(customConversions).forEach(convId => {
+  //       customSchema.forEach(([field, name]) => {
+  //         schema.push({
+  //           'name': field + '_' + convId,
+  //           'tables': customTables,
+  //           'label': name + ' - ' + customConversions[convId] + ' (' + customTables.join(', ') + ')',
+  //           'description': '',
+  //           'dataType': 'NUMBER',
+  //           'formula': `CAST(REGEXP_EXTRACT(custom, '${field}_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER)`,
+  //           'semantics': {
+  //             'conceptType': 'METRIC',
+  //             'semanticGroup': 'NUMERIC',
+  //             'isReaggregatable': true
+  //           }
+  //         });
+  //       });
+  //     });
+  //   }
+  //
+  //   return schema;
+  // }
+
+
+  async asyncReportData(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig, reportInfo: any, reportStatus: any) {
+    const data = await this.provider.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
+
+    config.action_attribution_windows = config.action_attribution_windows || '';
+
+    switch (config.type) {
+      case 'insights':
+      case 'insights_age_gender':
+      case 'insights_country':
+      case 'insights_dma':
+      case 'insights_impression_device':
+      case 'insights_region':
+      case 'insights_placement':
+        const windows = config.action_attribution_windows.split(',');
+
+        return data
+          .map((d: any) => this.buildAdsData(d, 'action_type', windows, 'value', noneCustomInsights, true))
+          .map((datum: any) => {
+            const d = new Date(datum.date_start);
+            return {
+              date: d,
+              month: toShortISO(d, 'month').replace('-', ''),
+              action_attribution_windows: config.action_attribution_windows,
+              ...datum
+            }
+          });
+      default:
+        throw new Error('Must supply valid report type');
+    }
+  }
+
+  insightsLevel(fields: string[]): string {
+    const fieldsPrefixSet = new Set(fields.map(f => f.split('_')[0]));
+    for (const level of ['ad', 'adset', 'campaign']) {
+      if (fieldsPrefixSet.has(level)) {
+        return level;
+      }
+    }
+    if (fieldsPrefixSet.has('objective')) {
+      return 'campaign';
+    }
+    return 'account'
+  }
+
+  timeIncrement(fields: string[]): number | string {
+    if (fields.indexOf(this.dateColumn) > -1) {
+      return 1;
+    }
+
+    if (fields.indexOf('month') > -1) {
+      return 'monthly';
+    }
+
+    return '';
+  }
+
+  creativeUTMParams(d: any): void {
+    // Do UTM Params
+    const allParams = [];
+
+    // For sponsored posts
+    if (d.asset_feed_spec) {
+      if (d.asset_feed_spec.link_urls) {
+        d.asset_feed_spec.link_urls.forEach(({website_url}: any) => {
+          d.website_url = website_url;
+          allParams.push(new url.URLSearchParams(url.parse(website_url).query as string));
+        });
+      }
+      delete d.asset_feed_spec;
+    }
+
+    // For Instagram stories
+    if (d.object_story_spec) {
+      if (d.object_story_spec.link_data && d.object_story_spec.link_data.link) {
+        allParams.push(new url.URLSearchParams(url.parse(d.object_story_spec.link_data.link).query as string));
+      }
+      if (d.object_story_spec.video_data && d.object_story_spec.video_data.call_to_action && d.object_story_spec.video_data.call_to_action.value) {
+        const link = d.object_story_spec.video_data.call_to_action.value.link;
+        if (link) {
+          allParams.push(new url.URLSearchParams(url.parse(link).query as string));
+        }
+      }
+      delete d.object_story_spec;
+    }
+
+    // For URL Tags
+    if (d.url_tags) {
+      allParams.push(new url.URLSearchParams(d.url_tags))
+    }
+
+    d.utm = {};
+    allParams.forEach(params => {
+      d.utm.source = params.get('utm_source') || d.utm.source || null;
+      d.utm.medium = params.get('utm_medium') || d.utm.medium || null;
+      d.utm.campaign = params.get('utm_campaign') || d.utm.campaign || null;
+      d.utm.content = params.get('utm_content') || d.utm.content || null;
+      d.utm.term = params.get('utm_term') || d.utm.term || null;
+    });
+  }
+
+  async getPixels(account: string, token: Token, fields: string[] = []) {
+    const res = await this.provider.request(account + '/adspixels', token, fields);
+    return res.data;
+  }
+
+  private buildAdsData(datum: any, key: string, valKeys: string[], fallbackVal: any, allowedChildren?: Set<string>, allowNoneCustom = false) {
+    const custom: Dictionary<string> = {};
+
+    Object.keys(datum).forEach(k => {
+      const v = datum[k];
+      if (Array.isArray(v)) {
+        v.forEach(o => {
+          let value = o[fallbackVal];
+
+          const relevantVals = valKeys.filter(val => val in o);
+
+          if (relevantVals.length > 0) {
+            value = relevantVals.map(val => o[val]).map(Number).reduce((a, b) => a + b, 0);
+          }
+
+          if ((allowNoneCustom && o[key].indexOf('custom') === -1) || (allowedChildren && allowedChildren.has(o[key]))) {
+            datum[k + '_' + o[key]] = value;
+          } else {
+            custom[k + '_' + o[key]] = String(value)
+          }
+        });
+        delete datum[k];
+      }
+    });
+    datum.custom = JSON.stringify(custom);
+    return datum;
+  }
+
+  async reportData(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig): Promise<any[] | AsyncDataResponse> {
+    const {start, end} = dateRange;
+
+    config.action_attribution_windows = config.action_attribution_windows || '';
+
+    let pixels, fields;
+    switch (config.type) {
+      case 'insights':
+      case 'insights_age_gender':
+      case 'insights_country':
+      case 'insights_dma':
+      case 'insights_impression_device':
+      case 'insights_region':
+      case 'insights_placement':
+        if (config.fields && config.fields.indexOf('custom') > -1) {
+          config.fields.push('actions');
+          config.fields.push('action_values');
+          config.fields.push('cost_per_action_type');
+          config.fields.push('cost_per_unique_action_type');
+          config.fields.push('unique_actions');
+        }
+
+        if (config.fields && config.fields.indexOf('results') > -1) {
+          config.fields.push('actions');
+          config.fields.push('action_values');
+          config.fields.push('cost_per_action_type');
+          config.fields.push('cost_per_unique_action_type');
+          config.fields.push('unique_actions');
+        }
+
+        const windows = config.action_attribution_windows.split(',');
+
+        fields = subsetFields(insightsFields, config.fields);
+
+        return new AsyncDataResponse(await this.provider.asyncRequest(config.account + '/insights', account.token, fields, {
+          action_attribution_windows: windows,
+          level: this.insightsLevel(fields),
+          time_increment: this.timeIncrement(fields),
+          limit: 1000,
+          time_range: {
+            since: toShortISO(start),
+            until: toShortISO(end)
+          },
+          breakdowns: adsInsightsBreakdowns[config.type]
+        }));
+
+      case 'creatives':
+        fields = subsetFields(creativesFields, config.fields);
+        const creatives = await this.provider.request(config.account + '/adcreatives', account.token, fields, {limit: 1000});
+        return creatives.data.map((d: any) => {
+          if (d.id) {
+            d.creative_id = d.id;
+            delete d.id;
+          }
+
+          this.creativeUTMParams(d);
+
+          return d;
+        });
+
+      case 'ads':
+        fields = subsetFields(adsFields, config.fields);
+        const ads = (await this.provider.request(config.account + '/ads', account.token, fields, {limit: 1000})).data;
+        return ads.map((d: any) => {
+          if (d.id) {
+            d.ad_id = d.id;
+            delete d.id;
+          }
+          return d;
+        });
+
+      case 'pixels_list':
+        fields = subsetFields(pixelsFields, config.fields, ['creation_time']);
+        pixels = await this.getPixels(config.account, account.token, fields);
+        return pixels
+          .map((p: any) => {
+            const id = p.id;
+            delete p.id;
+            return {pixel_id: id, date: toShortISO(new Date(p.creation_time)), ...p};
+          });
+
+      case 'pixels_data':
+        const today = new Date();
+
+        const earliest = new Date(today.getTime() - weekTime);
+        if (dateRange.start < earliest) {
+          dateRange.start = earliest;
+        }
+        if (dateRange.start > dateRange.end) {
+          return []
+        }
+
+        pixels = await this.getPixels(config.account, account.token);
+
+        const pixelsData: Promise<any>[] = pixels.map(async ({id, name}: any) => {
+          const res = await this.provider.request(id + '/stats', account.token, [], {
+            aggregation: 'event',
+            start_time: Math.floor(start.getTime() / 1000),
+            end_time: Math.floor(end.getTime() / 1000)
+          });
+
+          return res.data.map((datum: any) => ({
+            pixel_id: id,
+            name: name,
+            date: toShortISO(new Date(datum.start_time)),
+            ...this.buildAdsData(datum, 'value', ['count'], 'count', standardEvents),
+          }));
+        });
+
+        const data = await Promise.all(pixelsData);
+        return data.reduce((a, b) => a.concat(b), []);
+      default:
+        throw new Error('Must supply valid report type');
+    }
+  }
+
+
+  async queries(account: FacebookAccount): Promise<Dictionary<any[]>> {
+    const pages = account.pages || [];
+
+    const pagesData = pages.map(a => ({page_id: a.id}));
+
+    return {
+      pages: pagesData,
+      posts: pagesData,
+      videos: pagesData
+    };
+  }
+}

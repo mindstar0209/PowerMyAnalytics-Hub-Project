@@ -10,10 +10,6 @@ export const criteoAuthenticationConfig: CriteoAuthenticationConfig = {
   apiUrl: 'https://api.criteo.com/marketing/'
 };
 
-
-export type CriteoType = 'campaigns';
-export const criteoTypes: CriteoType[] = ['campaigns'];
-
 export const criteoMetrics = ['Clicks', 'Displays', 'AdvertiserCost', 'SalesPc', 'SameSalesPc', 'SalesPcNd', 'SalesPv', 'SalesPvNd', 'SalesPcPv', 'SalesAllPc', 'RevenueGeneratedPc', 'RevenueGeneratedPv', 'RevenueGeneratedPcPv', 'RevenueGeneratedPcNd', 'RevenueGeneratedPvNd', 'ExposedUsers', 'OverallCompetitionWin', 'Audience', 'Reach', 'AverageCart', 'ClickThroughRate', 'ConversionRate', 'ConversionRatePv', 'ECos', 'ECosPv', 'ECosPcPv', 'CostPerOrder', 'CostPerOrderPv', 'CostPerOrderPcPv', 'ECpc', 'ECpm', 'ReturnOnAdvertisingSpending', 'AdvertiserValue', 'CostOfAdvertiserValue'];
 export const criteoRequiredFields = ['Clicks'];
 export const criteoDimensions = new Set(['Advertiser_ID', 'Advertiser_Name', 'Campaign_ID', 'Campaign_Name', 'Currency', 'date', 'Month']);

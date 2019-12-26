@@ -1,4 +1,4 @@
-import {AsyncDataResponse, DataConnector} from '../base/base.connector';
+import {AsyncDataResponse, DataConnector, ReportDataConfig} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {GoogleAPIClient} from './google.helper';
@@ -9,7 +9,15 @@ import {BadRequestError} from '../../utils/errors/errors';
 import {dayTime} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {ConfigItem} from '../../../../shared/types/connector';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
+type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
+const googleMyBusinessTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews'];
+
+interface GoogleMyBusinessReportDataConfig extends ReportDataConfig {
+  type: GoogleMyBusinessType;
+  accountId: string;
+}
 
 export interface GoogleMyBusinessAccounts {
   accountName: string;
@@ -123,7 +131,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount> {
     return Object.keys(dates).map(d => dates[d]);
   }
 
-  async reportData(account: GoogleAccount, dateRange: DateRange, config: { type: 'insights' | 'reviews' | 'locations', accountId: string, fields?: string[] }): Promise<any[] | AsyncDataResponse> {
+  async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleMyBusinessReportDataConfig): Promise<any[] | AsyncDataResponse> {
     if (!account.myBusinessAccounts) {
       throw new BadRequestError('Account has no Google My Business accounts');
     }
@@ -239,10 +247,9 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount> {
 
     const configs = accounts.map(a => ({accountId: a.id}));
 
-    return {
-      locations: configs,
-      insights: configs,
-      reviews: configs,
-    };
+    const tasks: Dictionary<any[]> = {};
+    googleMyBusinessTypes.forEach(t => tasks[t] = configs);
+
+    return tasks;
   }
 }

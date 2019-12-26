@@ -24,11 +24,13 @@ export interface FacebookAdAccount {
   business_name?: string;
 }
 
-type FacebookAdsTypes = 'insights' | 'insights_age_gender' | 'insights_country' | 'insights_dma' | 'insights_placement'
+type FacebookAdsType = 'insights' | 'insights_age_gender' | 'insights_country' | 'insights_dma' | 'insights_placement'
   | 'insights_impression_device' | 'insights_region' | 'pixels_list' | 'pixels_data' | 'creatives' | 'ads';
+const attributionReportTypes: FacebookAdsType[] = ['insights', 'insights_placement', 'insights_age_gender', 'insights_country', 'insights_dma', 'insights_impression_device', 'insights_region'];
+const accountReportTypes: FacebookAdsType[] = ['pixels_list', 'pixels_data', 'creatives', 'ads'];
 
 interface FacebookAdsReportDataConfig extends ReportDataConfig {
-  type: FacebookAdsTypes;
+  type: FacebookAdsType;
   account: string;
   action_attribution_windows?: string;
 }
@@ -459,14 +461,19 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
 
   async queries(account: FacebookAccount): Promise<Dictionary<any[]>> {
-    const pages = account.pages || [];
+    const accounts = account.accounts || [];
 
-    const pagesData = pages.map(a => ({page_id: a.id}));
+    const attributionData = accounts.map(a => ({
+      account: a.id,
+      action_attribution_windows: ''
+    }));
 
-    return {
-      pages: pagesData,
-      posts: pagesData,
-      videos: pagesData
-    };
+    const accountData = accounts.map(a => ({account: a.id}));
+
+    const tasks: Dictionary<any[]> = {};
+    attributionReportTypes.forEach(t => tasks[t] = attributionData);
+    accountReportTypes.forEach(t => tasks[t] = accountData);
+
+    return tasks;
   }
 }

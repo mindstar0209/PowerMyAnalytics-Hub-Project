@@ -10,6 +10,11 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {FacebookPagesConnector} from './facebook_pages.connector';
 import {OrganizationConnection} from '../../../../shared/types/organization';
 
+type FacebookInstagramType = 'media' | 'stories' | 'account_lifetime' | 'account_daily' | 'hashtags';
+const facebookInstagramTypes: FacebookInstagramType[] = ['media', 'stories', 'account_lifetime', 'account_daily', 'hashtags'];
+
+// TODO FacebookInstagramReportDataConfig
+
 export class FacebookInstagramConnector extends FacebookPagesConnector {
   title = 'Instagram';
   logoName = 'instagram/instagram';
@@ -168,14 +173,11 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
   async queries(account: FacebookAccount): Promise<Dictionary<any[]>> {
     const pages = account.pages || [];
 
-    const pagesData = pages.filter(p => p.instagram_business_account).map(p => ({page_id: p.id}));
+    const configs = pages.filter(p => p.instagram_business_account).map(p => ({page_id: p.id}));
 
-    return {
-      media: pagesData,
-      stories: pagesData,
-      account_daily: pagesData,
-      account_lifetime: pagesData,
-      hashtags: pagesData
-    };
+    const tasks: Dictionary<any[]> = {};
+    facebookInstagramTypes.forEach(t => tasks[t] = configs);
+
+    return tasks;
   }
 }

@@ -1,14 +1,23 @@
-import {AsyncDataResponse, DataConnector} from '../base/base.connector';
+import {AsyncDataResponse, DataConnector, ReportDataConfig} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {CriteoAccount, CriteoOAuthProvider} from './criteo.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {criteoDimensions, criteoMetrics, criteoRequiredFields, CriteoType, criteoTypes, fieldsToCriteoMetrics} from './criteo.config';
+import {criteoDimensions, criteoMetrics, criteoRequiredFields, fieldsToCriteoMetrics} from './criteo.config';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {ConfigItem} from '../../../../shared/types/connector';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
+export type CriteoType = 'campaigns';
+export const criteoTypes: CriteoType[] = ['campaigns'];
+
+interface CriteoReportDataConfig extends ReportDataConfig {
+  type: CriteoType;
+  account_id: string;
+  action_attribution_windows?: string;
+}
 
 export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthProvider> {
   configMainKey = 'account_id';
@@ -110,7 +119,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     return data;
   }
 
-  async reportData(account: CriteoAccount, dateRange: DateRange, config: { type: CriteoType, account_id: string, fields?: string[] }): Promise<any[] | AsyncDataResponse> {
+  async reportData(account: CriteoAccount, dateRange: DateRange, config: CriteoReportDataConfig): Promise<any[] | AsyncDataResponse> {
     const {start, end} = dateRange;
 
     const reportTypeName = {
@@ -145,7 +154,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
 
     const configs = advertisers.map(a => ({[this.configMainKey]: a.id}));
 
-    const tasks: {[key: string]: any[]} = {};
+    const tasks: Dictionary<any[]>  = {};
     criteoTypes.forEach(t => tasks[t] = configs);
 
     return tasks;

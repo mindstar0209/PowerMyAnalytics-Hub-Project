@@ -1,6 +1,11 @@
 import * as soap from 'soap';
-import {bingAuthenticationConfig, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields} from './bing.config';
-import {AsyncDataResponse, DataConnector} from '../base/base.connector';
+import {
+  bingAuthenticationConfig,
+  bingReportTypeName,
+  bingReportTypes,
+  bingReportTypesRequiredFields
+} from './bing.config';
+import {AsyncDataResponse, DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
@@ -11,11 +16,18 @@ import {CSV2JSON} from '../../utils/csv/csv-parser';
 import * as url from 'url';
 import {ConfigItem} from '../../../../shared/types/connector';
 
+type BingType = 'pages' | 'posts' | 'videos';
+
+export interface BingReportDataConfig extends ReportDataConfig {
+  type: BingType;
+  account: number;
+}
+
 export interface BingSubAccount {
   Id: string;
   Name: string;
   Number: string;
-  AccountLifeCycleStatus: 'Active'|string
+  AccountLifeCycleStatus: 'Active' | string
 }
 
 export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProvider> {
@@ -104,7 +116,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return client.SubmitGenerateReportAsync(reportRequest);
   }
 
-  async reportData(account: BingAccount, dateRange: DateRange, config: { type: string, account: number, fields?: string[] }): Promise<any[] | AsyncDataResponse> {
+  async reportData(account: BingAccount, dateRange: DateRange, config: BingReportDataConfig): Promise<any[] | AsyncDataResponse> {
     const {start, end} = dateRange;
 
     if (!(config.type in bingReportTypeName)) {

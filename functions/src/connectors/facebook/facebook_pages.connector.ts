@@ -1,4 +1,4 @@
-import {AsyncDataResponse, DataConnector} from '../base/base.connector';
+import {AsyncDataResponse, DataConnector, ReportDataConfig} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
@@ -10,6 +10,14 @@ import {pageMetrics, postFields, postMetrics, videoFields} from './facebook.conf
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
+
+type FacebookPagesType = 'pages' | 'posts' | 'videos';
+const facebookPagesTypes: FacebookPagesType[] = ['pages', 'posts', 'videos'];
+
+export interface FacebookPagesReportDataConfig extends ReportDataConfig {
+  type: FacebookPagesType;
+  page_id: string;
+}
 
 export interface FacebookPage {
   id: string;
@@ -101,7 +109,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     return  relevantPage; // We must use the page's token
   }
 
-  async reportData(account: FacebookAccount, dateRange: DateRange, config: { type: string, page_id: string, fields?: string[] }): Promise<any[] | AsyncDataResponse> {
+  async reportData(account: FacebookAccount, dateRange: DateRange, config: FacebookPagesReportDataConfig): Promise<any[] | AsyncDataResponse> {
     const {start, end} = dateRange;
     const token = this.getPageToken(account, config.page_id);
 
@@ -208,12 +216,11 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   async queries(account: FacebookAccount): Promise<Dictionary<any[]>> {
     const pages = account.pages || [];
 
-    const pagesData = pages.map(a => ({page_id: a.id}));
+    const configs = pages.map(a => ({[this.configMainKey]: a.id}));
 
-    return {
-      pages: pagesData,
-      posts: pagesData,
-      videos: pagesData
-    };
+    const tasks: Dictionary<any[]> = {};
+    facebookPagesTypes.forEach(t => tasks[t] = configs);
+
+    return tasks;
   }
 }

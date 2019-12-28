@@ -5,7 +5,7 @@ import * as express from 'express';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import * as oauth2 from 'simple-oauth2';
-import * as crypto from "crypto";
+import * as crypto from 'crypto';
 import * as cors from 'cors';
 import {authMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddleware, permissionMiddleware} from '../../http/middlewares/organization.middleware';
@@ -43,7 +43,7 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
   protected getAccessToken(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
     const details: any = {grant_type: grantType};
 
-    if(grantType === 'authorization_code') {
+    if (grantType === 'authorization_code') {
       if (extra.cookies.state !== extra.query.state) {
         console.error('State validation failed', extra.query);
         throw new Error('State validation failed');

@@ -9,7 +9,7 @@ export const pageViewMiddleware = (path: string, title: string): RequestHandler 
     const userId = req.uid || null;
     const organizationId = req.organizationSnapshot ? req.organizationSnapshot.ref.id : null;
 
-    await Analytics.pageView(userId, organizationId,{path, title});
+    await Analytics.pageView(userId, organizationId, {path, title});
 
     next();
   }

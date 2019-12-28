@@ -162,9 +162,9 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
         await wait(5000);
 
         const newAccountRef = await AccountsService.accountRef(this.id(account)).get();
-        account = newAccountRef.data() as T;
+        const newAccount = newAccountRef.data() as T;
 
-        token = this.simpleOAuth2Client.accessToken.create(account.token);
+        token = this.simpleOAuth2Client.accessToken.create(newAccount.token);
         if (this.isTokenExpired(token)) {
           // TODO notify user that token expired
           throw new AuthorizationError('Access Token Expired, could not refresh');

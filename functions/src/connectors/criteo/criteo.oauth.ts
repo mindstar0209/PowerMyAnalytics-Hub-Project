@@ -6,7 +6,7 @@ import {AuthorizationError} from '../../utils/errors/errors';
 import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
 
 export interface CriteoAccount extends ProviderAccountDocument {
-  advertisers?: {id: string, name: string}[];
+  advertisers?: { id: string, name: string }[];
 }
 
 

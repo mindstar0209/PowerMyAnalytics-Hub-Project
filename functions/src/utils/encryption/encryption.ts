@@ -11,7 +11,7 @@ export function encrypt(src: string) {
 export function decrypt(key: string) {
   try {
     return rsa.decryptPublic(key).toString();
-  } catch(e) {
+  } catch (e) {
     throw new ServerError('Decryption failed')
   }
 }

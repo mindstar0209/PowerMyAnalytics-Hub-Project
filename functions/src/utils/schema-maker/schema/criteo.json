@@ -1,0 +1,198 @@
+[
+  {
+    "name": "Reach",
+    "tables": true,
+    "label": "Reach",
+    "description": "The Reach, determined by Exposed Users divided by Audience.",
+    "formula": "SUM(Exposed_Users)/SUM(Audience)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "Avg__Cart",
+    "tables": true,
+    "label": "Avg. Cart",
+    "description": "The Avg. Cart, determined by Revenue divided by All Sales.",
+    "formula": "SUM(Revenue)/SUM(All_Sales)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "CTR",
+    "tables": true,
+    "label": "CTR",
+    "description": "The CTR, determined by Clicks divided by Impressions.",
+    "formula": "SUM(Clicks)/SUM(Impressions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "CVR",
+    "tables": true,
+    "label": "CVR",
+    "description": "The CVR, determined by All Sales divided by Clicks.",
+    "formula": "SUM(All_Sales)/SUM(Clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "CVR_PV",
+    "tables": true,
+    "label": "CVR PV",
+    "description": "The CVR PV, determined by Sales PV divided by Clicks.",
+    "formula": "SUM(Sales_PV)/SUM(Clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "COS",
+    "tables": true,
+    "label": "COS",
+    "description": "The CPO, determined by Cost divided by Revenue.",
+    "formula": "SUM(Cost)/SUM(Revenue)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "COS_PV",
+    "tables": true,
+    "label": "COS PV",
+    "description": "The COS PV, determined by Cost divided by Revenue PV.",
+    "formula": "SUM(Cost)/SUM(Revenue_PV)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "COS_PC_PV",
+    "tables": true,
+    "label": "COS PC PV",
+    "description": "The COS PC PV, determined by Cost divided by Revenue PC PV.",
+    "formula": "SUM(Cost)/SUM(Revenue_PC_PV)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "CPO",
+    "tables": true,
+    "label": "CPO",
+    "description": "The CPO, determined by Cost divided by All Sales.",
+    "formula": "SUM(Cost)/SUM(All_Sales)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "CPO_PV",
+    "tables": true,
+    "label": "CPO PV",
+    "description": "The CPO PV, determined by Cost divided by Sales PV ND.",
+    "formula": "SUM(Cost)/SUM(Sales_PV_ND)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "CPO_PC_PV",
+    "tables": true,
+    "label": "CPO PC PV",
+    "description": "The CPO PC PV, determined by Cost divided by FACTS.NAMES.SalesPcPv .",
+    "formula": "SUM(Cost)/SUM(FACTS.NAMES.SalesPcPv)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "CPC",
+    "tables": true,
+    "label": "CPC",
+    "description": "The CPC, determined by Cost divided by Clicks.",
+    "formula": "SUM(Cost)/SUM(Clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "ECPM",
+    "tables": true,
+    "label": "ECPM",
+    "description": "The ECPM, determined by CTR * CPC * 1000 .",
+    "formula": "CTR * CPC * 1000",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "ROAS",
+    "tables": true,
+    "label": "ROAS",
+    "description": "The ROAS, determined by Revenue divided by Cost.",
+    "formula": "SUM(Revenue)/SUM(Cost)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD",
+      "isReaggregatable": true
+    }
+  }
+]

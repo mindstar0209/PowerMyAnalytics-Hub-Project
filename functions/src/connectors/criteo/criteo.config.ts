@@ -19,7 +19,7 @@ export const criteoRequiredFields = ['Clicks'];
 export const criteoDimensions = new Set(['Advertiser_ID', 'Advertiser_Name', 'Campaign_ID', 'Campaign_Name', 'Currency', 'date', 'Month']);
 
 // Criteo expects one name in the request, and returns a different name
-export const fieldsToCriteoMetrics: {[key: string]: string} = {
+export const fieldsToCriteoMetrics: { [key: string]: string } = {
   date: 'date',
   Clicks: 'Clicks',
   Impressions: 'Displays',

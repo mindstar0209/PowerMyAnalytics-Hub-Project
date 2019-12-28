@@ -15,7 +15,7 @@ export interface BingSubAccount {
   Id: string;
   Name: string;
   Number: string;
-  AccountLifeCycleStatus: 'Active'|string
+  AccountLifeCycleStatus: 'Active' | string
 }
 
 export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProvider> {

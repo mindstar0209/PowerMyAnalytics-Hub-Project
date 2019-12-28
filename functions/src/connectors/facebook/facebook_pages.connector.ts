@@ -98,7 +98,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     if (!relevantPage) {
       throw new UnrecoverableError('Couldn\'t find relevant page to query');
     }
-    return  relevantPage; // We must use the page's token
+    return relevantPage; // We must use the page's token
   }
 
   async reportData(account: FacebookAccount, dateRange: DateRange, config: { type: string, page_id: string, fields?: string[] }): Promise<any[] | AsyncDataResponse> {

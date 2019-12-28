@@ -145,7 +145,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
 
     const configs = advertisers.map(a => ({[this.configMainKey]: a.id}));
 
-    const tasks: {[key: string]: any[]} = {};
+    const tasks: { [key: string]: any[] } = {};
     criteoTypes.forEach(t => tasks[t] = configs);
 
     return tasks;

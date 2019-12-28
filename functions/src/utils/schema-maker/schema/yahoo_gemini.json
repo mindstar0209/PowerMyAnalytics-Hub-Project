@@ -1,0 +1,79 @@
+[
+  {
+    "name": "CTR",
+    "tables": [
+      "audience_segment",
+      "domain_performance",
+      "performance",
+      "search_performance",
+      "site_performance"
+    ],
+    "label": "CTR",
+    "description": "The click through rate, determined by clicks divided by impressions.",
+    "formula": "SUM(Clicks)/SUM(Impressions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "CPC",
+    "tables": [
+      "audience_segment",
+      "domain_performance",
+      "performance",
+      "search_performance",
+      "site_performance"
+    ],
+    "label": "Average CPC",
+    "description": "The average cost per click bid value.",
+    "formula": "SUM(Spend)/SUM(Clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "CPM",
+    "tables": [
+      "audience_segment",
+      "domain_performance",
+      "performance",
+      "search_performance",
+      "site_performance"
+    ],
+    "label": "Average CPM",
+    "description": "The average cost per thousand impressions.",
+    "formula": "1000 * SUM(Spend)/SUM(Impressions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "Max_Bid",
+    "tables": [
+      "performance",
+      "search_performance"
+    ],
+    "label": "Max Bid",
+    "description": "",
+    "formula": "MAX(Max_Bid)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER",
+      "isReaggregatable": true
+    }
+  }
+]

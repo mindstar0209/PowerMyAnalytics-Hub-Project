@@ -1,0 +1,45 @@
+[
+  {
+    "name": "date_actual",
+    "tables": true,
+    "label": "Date",
+    "description": "",
+    "formula": "TODATE(date, '%Y%m%d%H', '%Y%m%d') ",
+    "dataType": "STRING",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "YEAR_MONTH_DAY",
+      "semanticGroup": "DATETIME"
+    }
+  },
+  {
+    "name": "audience_gender_lifetime_key_formula",
+    "tables": [
+      "account_lifetime"
+    ],
+    "label": "Audience Gender Lifetime Key [collection]",
+    "formula": "REGEXP_EXTRACT(audience_gender_age_lifetime_key, '(.*)\\\\.')",
+    "description": "Gender Key",
+    "dataType": "STRING",
+    "collection": true,
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "TEXT"
+    }
+  },
+  {
+    "name": "audience_age_lifetime_key_formula",
+    "tables": [
+      "account_lifetime"
+    ],
+    "label": "Audience Age Lifetime Key [collection]",
+    "formula": "REGEXP_EXTRACT(audience_gender_age_lifetime_key, '\\\\.(.*)')",
+    "description": "Age Key",
+    "dataType": "STRING",
+    "collection": true,
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "TEXT"
+    }
+  }
+]

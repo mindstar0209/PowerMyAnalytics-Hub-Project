@@ -1,0 +1,434 @@
+[
+  {
+    "name": "clickratio",
+    "tables": [
+      "emails_stats"
+    ],
+    "label": "Click Rate",
+    "description": "The click rate, determined by email clicks divided by email sent.",
+    "formula": "SUM(click)/SUM(sent)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "clickthroughratio",
+    "tables": [
+      "emails_stats"
+    ],
+    "label": "CTR",
+    "description": "The click through rate, determined by email clicks divided by email open.",
+    "formula": "SUM(click)/SUM(open)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "deliveredratio",
+    "tables": [
+      "emails_stats"
+    ],
+    "label": "Delivered Rate",
+    "description": "The delivered rate, determined by email delivered divided by email sent.",
+    "formula": "SUM(delivered)/SUM(sent)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "openratio",
+    "tables": [
+      "emails_stats"
+    ],
+    "label": "Open Rate",
+    "description": "The opne rate, determined by email opens divided by email delivered.",
+    "formula": "SUM(open)/SUM(delivered)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "unsubscribedratio",
+    "tables": [
+      "emails_stats"
+    ],
+    "label": "Unsubscribed Rate",
+    "description": "The unsubscribed rate, determined by email unsubscribed divided by email delivered.",
+    "formula": "SUM(unsubscribed)/SUM(delivered)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "spamreportratio",
+    "tables": [
+      "emails_stats"
+    ],
+    "label": "Spam Report Rate",
+    "description": "The spam report rate, determined by email spamreport divided by email delivered.",
+    "formula": "SUM(spamreport)/SUM(delivered)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "bounceratio",
+    "tables": [
+      "emails_stats"
+    ],
+    "label": "Bounce Rate",
+    "description": "The bounce rate, determined by email bounce divided by email sent.",
+    "formula": "SUM(bounce)/SUM(sent)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "hardbounceratio",
+    "tables": [
+      "emails_stats"
+    ],
+    "label": "Hard Bounce Rate",
+    "description": "The hard bounce rate, determined by email hardbounced divided by email sent.",
+    "formula": "SUM(hardbounced)/SUM(sent)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "softbounceratio",
+    "tables": [
+      "emails_stats"
+    ],
+    "label": "Soft Bounce Rate",
+    "description": "The soft bounce rate, determined by email softbounced divided by email sent.",
+    "formula": "SUM(softbounced)/SUM(sent)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "contactslostratio",
+    "tables": [
+      "emails_stats"
+    ],
+    "label": "Contacts Lost Rate",
+    "description": "The contacts lost rate, determined by contactslost divided by email sent.",
+    "formula": "SUM(contactslost)/SUM(sent)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "pendingratio",
+    "tables": [
+      "emails_stats"
+    ],
+    "label": "Pending Rate",
+    "description": "The pending rate, determined by email pending divided by email sent.",
+    "formula": "SUM(pending)/SUM(sent)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "notsentratio",
+    "tables": [
+      "emails_stats"
+    ],
+    "label": "Not Sent Rate",
+    "description": "The not sent rate, determined by email notsent divided by email sent and notsent.",
+    "formula": "SUM(notsent)/(SUM(notsent)+SUM(sent))",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "contactToCustomerRate",
+    "tables": [
+      "sources"
+    ],
+    "label": "Contact To Customer Rate",
+    "description": "The contact to customer rate, determined by customers divided by contacts.",
+    "formula": "SUM(customers)/SUM(contacts)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "timePerSession",
+    "tables": [
+      "sources"
+    ],
+    "label": "Time Per Session",
+    "description": "The Time Per Session, determined by time divided by visits.",
+    "formula": "SUM(time)/SUM(visits)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "pageviewsPerSession",
+    "tables": [
+      "sources"
+    ],
+    "label": "Pageviews Per Session",
+    "description": "The pageviews per session, determined by rawViews divided by visits.",
+    "formula": "SUM(rawViews)/SUM(visits)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "bounceRate",
+    "tables": [
+      "sources"
+    ],
+    "label": "Bounce Rate",
+    "description": "The bounce rate, determined by bounces divided by visits.",
+    "formula": "SUM(bounces)/SUM(visits)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "newVisitorSessionRate",
+    "tables": [
+      "sources"
+    ],
+    "label": "New Visitor Session Rate",
+    "description": "The new visitor session rate, determined by visitors divided by visits.",
+    "formula": "SUM(visitors)/SUM(visits)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "geo_newVisitorSessionRate",
+    "tables": [
+      "geo"
+    ],
+    "label": "New Visitor Session Rate",
+    "description": "The new visitor session rate, determined by visitors divided by visits.",
+    "formula": "SUM(geo_visitors)/SUM(geo_visits)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "contactsPerPageview",
+    "tables": [
+      "sources"
+    ],
+    "label": "Contacts Per Pageview",
+    "description": "The contacts per pageview, determined by contacts divided by rawViews.",
+    "formula": "SUM(contacts)/SUM(rawViews)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "sessionToContactRate",
+    "tables": [
+      "sources"
+    ],
+    "label": "Session To Contact Rate",
+    "description": "The session to contact rate, determined by contacts divided by visits.",
+    "formula": "SUM(contacts)/SUM(visits)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "customersPerPageview",
+    "tables": [
+      "sources"
+    ],
+    "label": "Customers Per Pageview",
+    "description": "The customers per pageview, determined by customers divided by rawViews.",
+    "formula": "SUM(customers)/SUM(rawViews)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "leadsPerView",
+    "tables": [
+      "sources"
+    ],
+    "label": "Leads Per View",
+    "description": "The leads per view, determined by leads divided by rawViews.",
+    "formula": "SUM(leads)/SUM(rawViews)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "exitsPerPageview",
+    "tables": [
+      "landing_pages"
+    ],
+    "label": "Exits Per Pageview",
+    "description": "The exits per pageview, determined by exits divided by rawViews.",
+    "formula": "SUM(exits)/SUM(rawViews)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "timePerPageview",
+    "tables": [
+      "landing_pages"
+    ],
+    "label": "Time Per Pageview",
+    "description": "The time per pageview, determined by pageTime divided by pageviewsMinusExits.",
+    "formula": "SUM(pageTime)/SUM(pageviewsMinusExits)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "submissionsPerPageview",
+    "tables": [
+      "landing_pages"
+    ],
+    "label": "Submissions Per Pageview",
+    "description": "The submissions per pageview, determined by pageTime divided by pageviewsMinusExits.",
+    "formula": "SUM(submissions)/SUM(rawViews)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "pageBounceRate",
+    "tables": [
+      "landing_pages"
+    ],
+    "label": "Page Bounce Rate",
+    "description": "The page bounce rate, determined by pageBounces divided by entrances.",
+    "formula": "SUM(pageBounces)/SUM(entrances)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "ctaRate",
+    "tables": [
+      "landing_pages"
+    ],
+    "label": "CTA Rate",
+    "description": "The cta rate, determined by ctaClicks divided by ctaViews.",
+    "formula": "SUM(ctaClicks)/SUM(ctaViews)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER",
+      "isReaggregatable": true
+    }
+  }
+]

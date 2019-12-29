@@ -1,8 +1,11 @@
-const DMA_CODES = require('./codes.json');
+import * as DMA_CODES from './codes.json';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
-export function dmaName2Code(name: string) {
+
+export function dmaName2Code(name: string): number {
   const dmaName = name.toUpperCase();
   const dmaNameSpace = dmaName.split('-').join(' - ').split('&').join(' & ');
 
-  return DMA_CODES[dmaNameSpace] || DMA_CODES[dmaName] || 0;
+  const codes: Dictionary<number> = DMA_CODES as Dictionary<number>;
+  return codes[dmaNameSpace] || codes[dmaName] || 0;
 }

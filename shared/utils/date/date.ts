@@ -2,6 +2,7 @@ export const dayMinutes = 24 * 60;
 export const hourTime = 1000 * 60 * 60;
 export const dayTime = 1000 * 60 * dayMinutes;
 export const weekTime = 7 * dayTime;
+export const yearTime = 365 * dayTime;
 
 export const timeZoneOffset = new Date().getTimezoneOffset();
 

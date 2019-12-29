@@ -3,7 +3,14 @@ import {DataConnector} from '../base/base.connector';
 import {MailChimpAccount, MailChimpOAuthProvider} from './mailchimp.oauth';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO, yearTime} from '../../../../shared/utils/date/date';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {AccountsService} from '../../services/accounts.service';
+
+interface MailchimpEntity {
+  id: string;
+  name: string;
+}
 
 export class MailChimpConnector extends DataConnector<MailChimpAccount> {
   type = 'mailchimp';
@@ -11,7 +18,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
 
   dateColumn = 'day';
 
-  lifetimeReporting: any = { // TODO fix type
+  lifetimeReporting: any = {
     campaigns: ['send_time', ['campaign_id']],
     lists: [this.dateColumn, ['list_id']],
     unsubscribes: [this.dateColumn, [this.dateColumn]],
@@ -19,8 +26,8 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
     automation_emails: ['start_time', ['email_id']],
   };
 
-  includeQuery = false;
-  dateSensitive = false;
+  tasksIncludeQuery = false;
+  dateRangeSensitive = false;
 
   appsScriptIds = ['1J-pSSV5KDmKBqdUPRTMTdT-iVBNyhsBh4mOnvld59CCould not refresh access token with7RTYwwCQyZzLEk'];
   dataStudioDeployment = 'AKfycbzNdjcte_TDZkyB0nD-GvdGHRQprtPLVQlS294a6XgTFGYNbL8ZySurNqojE5IPWHI';
@@ -67,30 +74,38 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
     }
   }
 
-  // configData(userKey, accountId, profile, token): Promise<Array<ConfigItem>> {
-  //   const superConfig = super.configData(userKey, accountId, profile, token);
-  //
-  //   const yearAgo = new Date(Date.now() - 1000 * 60 * 60 * 24 * 365);
-  //   const client = MailChimpConnector.getClient(profile, token);
-  //   return Promise.all([
-  //     this.request(client, '/lists?fields=lists.id,lists.name', 1000, 'lists')
-  //       .then(r => r.lists.map(l => ({id: l.id, name: l.name}))),
-  //     this.request(client, '/campaigns?fields=campaigns.id,campaigns.settings.title&since_send_time=' + yearAgo.toISOString(), 1000, 'campaigns')
-  //       .then(r => r.campaigns.map(c => ({id: c.id, name: c.settings.title}))),
-  //     this.request(client, '/automations?fields=automations.id,automations.settings.title', 1000, 'automations')
-  //       .then(r => r.automations.map(c => ({id: c.id, name: c.settings.title}))),
-  //   ]).then(async ([lists, campaigns, automations]) => {
-  //     const accountRef = this.accountRef(userKey, accountId);
-  //
-  //     await Promise.all([
-  //       accountRef.child('lists').set(lists),
-  //       accountRef.child('campaigns').set(campaigns),
-  //       accountRef.child('automations').set(automations),
-  //     ]);
-  //
-  //     return superConfig;
-  //   });
-  // }
+  async getLists(client: any): Promise<MailchimpEntity[]> {
+    const res = await this.request(client, '/lists?fields=lists.id,lists.name', 1000, 'lists');
+    return res.lists.map((l: any) => ({id: l.id, name: l.name}));
+  }
+
+  async getCampaigns(client: any): Promise<MailchimpEntity[]> {
+    const yearAgo = new Date(Date.now() - yearTime);
+    const res = await this.request(client, '/campaigns?fields=campaigns.id,campaigns.settings.title&since_send_time=' + yearAgo.toISOString(), 1000, 'campaigns');
+    return res.campaigns.map((c: any) => ({id: c.id, name: c.settings.title}));
+  }
+
+  async getAutomations(client: any): Promise<MailchimpEntity[]> {
+    const res = await this.request(client, '/automations?fields=automations.id,automations.settings.title', 1000, 'automations');
+    return res.automations.map((c: any) => ({id: c.id, name: c.settings.title}));
+  }
+
+  async accountConfig(account: MailChimpAccount): Promise<ConfigItem[]> {
+    const config = super.accountConfig(account);
+
+    const client = MailChimpConnector.getClient(account);
+
+    const [lists, campaigns, automations] = await Promise.all([
+      this.getLists(client),
+      this.getCampaigns(client),
+      this.getAutomations(client),
+    ]);
+
+    await AccountsService.update(this.provider.id(account), {lists, campaigns, automations});
+
+    return config;
+  }
+
 
   async reportData(account: MailChimpAccount, dateRange: DateRange,
                    config: { type: 'lists' | 'campaigns' | 'unsubscribes' | 'automations' | 'automation_emails', fields?: string[], campaign_id?: string, automation_id?: string }) {

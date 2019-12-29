@@ -1,0 +1,31 @@
+[
+  {
+    "name": "date_actual",
+    "tables": true,
+    "label": "Date",
+    "description": "",
+    "formula": "TODATE(date, '%Y%m%d%H', '%Y%m%d') ",
+    "dataType": "STRING",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "YEAR_MONTH_DAY",
+      "semanticGroup": "DATETIME"
+    }
+  },
+  {
+    "name": "inventory_value",
+    "tables": [
+      "inventory"
+    ],
+    "label": "Inventory Value",
+    "description": "Inventory Value = Inventory count * Price",
+    "dataType": "NUMBER",
+    "formula": "INVENTORY_COUNT*PRICE",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD",
+      "isReaggregatable": true
+    }
+  }
+]

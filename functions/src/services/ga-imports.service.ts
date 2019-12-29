@@ -1,5 +1,6 @@
 import {admin} from '../../firebase';
 import {GoogleAnalyticsImportDocument} from '../../../shared/types/import';
+import {LogsService} from './logs/logs.service';
 
 export class GaImportsService {
 
@@ -35,5 +36,12 @@ export class GaImportsService {
     }
 
     return importsSnapshot.docs.map(doc => Object.assign(doc.data(), {id: doc.id})) as GoogleAnalyticsImportDocument[];
+  }
+
+  /**
+   * Log new import creation
+   */
+  static async logCreation(ref: FirebaseFirestore.DocumentReference) {
+    return LogsService.log(ref, 'gaImport.created');
   }
 }

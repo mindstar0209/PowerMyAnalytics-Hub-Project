@@ -1,0 +1,100 @@
+[
+  {
+    "name": "CLICK_THROUGH_RATE",
+    "tables": [
+      "traffic_day",
+      "traffic_listing"
+    ],
+    "label": "Click Through Rate",
+    "description": "The number of times an item displays on the search results page divided by the number of times buyers clicked through to its View Item page.",
+    "formula": "SUM(CLICKS)/SUM(LISTING_IMPRESSION_SEARCH_RESULTS_PAGE)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "SALES_CONVERSION_RATE",
+    "tables": [
+      "traffic_day",
+      "traffic_listing"
+    ],
+    "label": "Sales Conversion Rate",
+    "description": "The number of completed transactions divided by the number of View Item page views.",
+    "formula": "SUM(TRANSACTION)/SUM(LISTING_VIEWS_TOTAL)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "DEFECTIVE_TRANSACTION_RATE_value",
+    "tables": [
+      "profiles"
+    ],
+    "label": "Defective Transaction Rate Value (profiles)",
+    "description": "",
+    "formula": "SUM(DEFECTIVE_TRANSACTION_RATE_numerator)/SUM(DEFECTIVE_TRANSACTION_RATE_denominator)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "CLAIMS_SAF_RATE_value",
+    "tables": [
+      "profiles"
+    ],
+    "label": "Claims Saf Rate Value (profiles)",
+    "description": "",
+    "formula": "SUM(CLAIMS_SAF_RATE_numerator)/SUM(CLAIMS_SAF_RATE_denominator)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "SHIPPING_MISS_RATE_value",
+    "tables": [
+      "profiles"
+    ],
+    "label": "Shipping Miss Rate Value (profiles)",
+    "description": "",
+    "formula": "SUM(SHIPPING_MISS_RATE_numerator)/SUM(SHIPPING_MISS_RATE_denominator)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "VALID_TRACKING_UPLOADED_WITHIN_HANDLING_RATE_value",
+    "tables": [
+      "profiles"
+    ],
+    "label": "Valid Tracking Uploaded Within Handling Rate Value (profiles)",
+    "description": "",
+    "formula": "SUM(VALID_TRACKING_UPLOADED_WITHIN_HANDLING_RATE_numerator)/SUM(VALID_TRACKING_UPLOADED_WITHIN_HANDLING_RATE_denominator)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  }
+]

@@ -1,0 +1,43 @@
+[
+  {
+    "name": "date_actual",
+    "tables": true,
+    "label": "Date",
+    "description": "",
+    "formula": "TODATE(date, '%Y%m%d%H', '%Y%m%d') ",
+    "dataType": "STRING",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "YEAR_MONTH_DAY",
+      "semanticGroup": "DATETIME"
+    }
+  },
+  {
+    "name": "Affiliates_",
+    "tables": [
+      "progress"
+    ],
+    "label": "Affiliates",
+    "description": "",
+    "formula": "MAX(Affiliates)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "ActiveAffiliates_",
+    "tables": [
+      "progress"
+    ],
+    "label": "Active Affiliates",
+    "description": "",
+    "formula": "MAX(ActiveAffiliates)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "NUMBER"
+    }
+  }
+]

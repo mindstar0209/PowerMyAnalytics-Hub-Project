@@ -1,0 +1,114 @@
+[
+  {
+    "name": "bounce_rate",
+    "tables": [
+      "message_activity"
+    ],
+    "label": "Bounce Rate",
+    "description": "The number of bounces divided by the number of emails sent.",
+    "formula": "SUM(bounceCount)/SUM(sentCount)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "conversion_rate",
+    "tables": [
+      "message_activity"
+    ],
+    "label": "Conversion Rate",
+    "description": "The number of conversions divided by the number of clicks.",
+    "formula": "SUM(conversionCount)/SUM(clickCount)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "unsubscribe_rate",
+    "tables": [
+      "message_activity"
+    ],
+    "label": "Unsubscribe Rate",
+    "description": "The number of unsubscribed divided by the number of emails delivered.",
+    "formula": "SUM(unsubscribeCount)/SUM(deliveredCount)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "open_rate",
+    "tables": [
+      "message_activity"
+    ],
+    "label": "Open Rate",
+    "description": "The number of opens divided by the number of emails delivered.",
+    "formula": "SUM(openCount)/SUM(deliveredCount)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "read_rate",
+    "tables": [
+      "message_activity"
+    ],
+    "label": "Read Rate",
+    "description": "The number of reads divided by the number of emails delivered.",
+    "formula": "SUM(readCount)/SUM(deliveredCount)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "click_rate",
+    "tables": [
+      "message_activity"
+    ],
+    "label": "Click Rate",
+    "description": "The number of clicks divided by the number of emails delivered.",
+    "formula": "SUM(clickCount)/SUM(deliveredCount)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "CTOR",
+    "tables": [
+      "message_activity"
+    ],
+    "label": "CTOR",
+    "description": "The number of clicks divided by the number of opens.",
+    "formula": "SUM(clickCount)/SUM(openCount)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  }
+]

@@ -26,10 +26,11 @@ export class OrganizationsService {
   static async createForUser(user: admin.auth.UserRecord) {
     const billing = await subscriptionService.createForUser(user);
     console.log('Created billing', billing);
-    const organizationRef = await OrganizationsService.collection.add({
+    const organization = {
       ...generateOrganizationByUser(user),
       billing
-    });
+    };
+    const organizationRef = await OrganizationsService.collection.add(organization);
 
     await LogsService.log(organizationRef, 'organization.created');
 
@@ -112,7 +113,7 @@ export class OrganizationsService {
     const userData: UserDocument = userSnapshot.data() as UserDocument;
 
     return Promise.all([
-      organization.update({        [`users.${user.id}`]: role      }),
+      organization.update({[`users.${user.id}`]: role}),
       LogsService.log(organization, 'organization.memberAdded', {
         email: userData ? userData.email : null,
         role

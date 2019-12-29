@@ -21,7 +21,14 @@ export class OnWriteGAImport extends OnWriteDocument {
   }
 
   async onCreate(): Promise<any> {
-    return this.onUpdateGAFields();
+    return Promise.all([
+      this.logCreation(),
+      this.onUpdateGAFields()
+    ]);
+  }
+
+  async logCreation() {
+    return GaImportsService.logCreation(this.snapshot.after.ref);
   }
 
   /**

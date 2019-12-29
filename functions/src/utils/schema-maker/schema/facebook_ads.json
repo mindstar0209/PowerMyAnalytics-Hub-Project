@@ -1,0 +1,178 @@
+[
+  {
+    "name": "account",
+    "remove": true
+  },
+  {
+    "name": "cpc",
+    "tables": [
+      "insights",
+      "insights_age_gender",
+      "insights_country",
+      "insights_dma",
+      "insights_impression_device",
+      "insights_placement",
+      "insights_region"
+    ],
+    "label": "CPC (All)",
+    "description": "CPC=Cost/Clicks",
+    "dataType": "NUMBER",
+    "formula": "SUM(spend)/SUM(clicks)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "cpm",
+    "tables": [
+      "insights",
+      "insights_age_gender",
+      "insights_country",
+      "insights_dma",
+      "insights_impression_device",
+      "insights_placement",
+      "insights_region"
+    ],
+    "label": "CPM",
+    "description": "CPM=1000*Cost/Impressions",
+    "dataType": "NUMBER",
+    "formula": "1000 * SUM(spend)/SUM(impressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "ctr",
+    "tables": [
+      "insights",
+      "insights_age_gender",
+      "insights_country",
+      "insights_dma",
+      "insights_impression_device",
+      "insights_placement",
+      "insights_region"
+    ],
+    "label": "CTR (All)",
+    "description": "CTR=Clicks/Impressions",
+    "dataType": "NUMBER",
+    "formula": "SUM(clicks)/SUM(impressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "website_ctr_link_click",
+    "tables": [
+      "insights",
+      "insights_age_gender",
+      "insights_country",
+      "insights_dma",
+      "insights_impression_device",
+      "insights_placement",
+      "insights_region"
+    ],
+    "label": "CTR (Link Click-Through Rate)",
+    "description": "CTR=Clicks/Impressions",
+    "dataType": "NUMBER",
+    "formula": "SUM(inline_link_clicks)/SUM(impressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "frequency",
+    "tables": [
+      "insights",
+      "insights_age_gender",
+      "insights_country",
+      "insights_dma",
+      "insights_impression_device",
+      "insights_placement",
+      "insights_region"
+    ],
+    "label": "Frequency",
+    "description": "Frequency=Impressions/Reach",
+    "dataType": "NUMBER",
+    "formula": "SUM(impressions)/SUM(reach)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "conversions",
+    "tables": [
+      "insights",
+      "insights_age_gender",
+      "insights_country",
+      "insights_dma",
+      "insights_impression_device",
+      "insights_placement",
+      "insights_region"
+    ],
+    "label": "Conversions",
+    "description": "Conversions = Online Conversions + Offline Conversions",
+    "dataType": "NUMBER",
+    "formula": "actions_onsite_conversion__flow_complete + actions_offsite_conversion__fb_pixel_lead",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "results",
+    "tables": [
+      "insights",
+      "insights_age_gender",
+      "insights_country",
+      "insights_dma",
+      "insights_impression_device",
+      "insights_placement",
+      "insights_region"
+    ],
+    "label": "Results",
+    "description": "Results is calculated depending on the objective",
+    "dataType": "NUMBER",
+    "formula": "CASE  WHEN objective = \"REACH\" THEN reach WHEN objective = \"BRAND_AWARENESS\" THEN impressions WHEN objective = \"PAGE_LIKES\" THEN actions_like WHEN objective = \"LINK_CLICKS\" THEN actions_link_click WHEN objective = \"LEAD_GENERATION\" THEN actions_leadgen__other WHEN objective = \"PRODUCT_CATALOG_SALES\" THEN 0 WHEN objective = \"VIDEO_VIEWS\" THEN actions_video_view WHEN objective = \"OFFER_CLAIMS\" THEN actions_receive_offer WHEN objective = \"POST_ENGAGEMENT\" THEN inline_post_engagement WHEN objective = \"LOCAL_AWARENESS\" THEN 0 WHEN objective = \"CONVERSIONS\" THEN conversions WHEN objective = \"EVENT_RESPONSES\" THEN actions_rsvp WHEN objective = \"APP_INSTALLS\" THEN actions_mobile_app_install WHEN objective = \"MESSAGES\" THEN actions_onsite_conversion__messaging_conversation_started_7d WHEN objective = \"STORE_VISITS\" THEN 0 ELSE 0 END",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "cost_per_result",
+    "tables": [
+      "insights",
+      "insights_age_gender",
+      "insights_country",
+      "insights_dma",
+      "insights_impression_device",
+      "insights_placement",
+      "insights_region"
+    ],
+    "label": "Cost per Result",
+    "description": "Amount Spent / Results",
+    "dataType": "NUMBER",
+    "formula": "SUM(spend)/SUM(results)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "isReaggregatable": true
+    }
+  }
+]

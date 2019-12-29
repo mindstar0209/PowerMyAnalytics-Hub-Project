@@ -74,7 +74,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     // Create the subscription
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions', 'POST', body);
-    console.log('Created subscription', subscription);
     return {
       provider: this.provider,
       customerId: <string>subscription.customer.customer_id,

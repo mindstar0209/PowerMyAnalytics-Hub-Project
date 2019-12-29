@@ -27,7 +27,7 @@ export function splitDateRange(dateRange: DateRange, dateSensitive?: any, type?:
   return dateRanges;
 }
 
-export function equallySplitDateRange(dateRange_: DateRange<string|Date>) {
+export function equallySplitDateRange(dateRange_: DateRange<string | Date>) {
   const newDateRange = {
     start: new Date(dateRange_.start),
     end: new Date(dateRange_.end),
@@ -39,7 +39,7 @@ export function equallySplitDateRange(dateRange_: DateRange<string|Date>) {
   return splitDateRange(newDateRange, Math.round(gap / 2));
 }
 
-export function canSplitDateRange(dateRange: DateRange<string|Date>) {
+export function canSplitDateRange(dateRange: DateRange<string | Date>) {
   const additionalBuffer = dateRange.exclusive ? dayTime * 1.5 : 0; // for daylight savings time
 
   return (new Date(dateRange.start).getTime() + additionalBuffer) < new Date(dateRange.end).getTime();

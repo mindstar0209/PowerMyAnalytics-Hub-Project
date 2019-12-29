@@ -1,0 +1,115 @@
+[
+  {
+    "name": "billed_charge_local_micro_USD",
+    "tables": [
+      "analytics",
+      "analytics_age",
+      "analytics_gender",
+      "analytics_languages",
+      "analytics_locations",
+      "analytics_platforms",
+      "analytics_regions",
+      "funding_analytics",
+      "promoted_tweet_analytics"
+    ],
+    "label": "Billed Charge Local Micro USD",
+    "description": "convert from long to USD",
+    "dataType": "NUMBER",
+    "formula": "billed_charge_local_micro/1000000",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "total_budget_amount_local_micro_USD",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Total Budget Amount Local Micro USD",
+    "description": "convert from long to USD",
+    "dataType": "NUMBER",
+    "formula": "total_budget_amount_local_micro/1000000",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "TEXT"
+    }
+  },
+  {
+    "name": "daily_budget_amount_local_micro_USD",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Daily Budget Amount Local Micro USD",
+    "description": "convert from long to USD",
+    "dataType": "NUMBER",
+    "formula": "daily_budget_amount_local_micro/1000000",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "TEXT"
+    }
+  },
+  {
+    "name": "results",
+    "tables": [
+      "line_items"
+    ],
+    "label": "Key Results",
+    "description": "Results is calculated depending on the objective",
+    "dataType": "NUMBER",
+    "formula": "CASE  WHEN objective = \"FOLLOWERS\" THEN follows WHEN objective = \"WEBSITE_CLICKS\" THEN clicks  WHEN objective = \"WEBSITE_CONVERSIONS\" THEN clicks WHEN objective = \"TWEET_ENGAGEMENTS\" THEN engagements WHEN objective = \"APP_INSTALLS\" THEN 0 WHEN objective = \"APP_ENGAGEMENTS\" THEN 0 WHEN objective = \"LEAD_GENERATION\" THEN 0 WHEN objective = \"VIDEO_VIEWS\" THEN 0 WHEN objective = \"VIDEO_VIEWS_PREROLL\" THEN 0 ELSE 0 END",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "cost_per_result",
+    "tables": [
+      "analytics",
+      "analytics_age",
+      "analytics_gender",
+      "analytics_languages",
+      "analytics_locations",
+      "analytics_platforms",
+      "analytics_regions",
+      "funding_analytics",
+      "promoted_tweet_analytics"
+    ],
+    "label": "Cost per Result",
+    "description": "Amount Spent / Results",
+    "dataType": "NUMBER",
+    "formula": "SUM(billed_charge_local_micro_USD)/SUM(results)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "results_rate",
+    "tables": [
+      "analytics",
+      "analytics_age",
+      "analytics_gender",
+      "analytics_languages",
+      "analytics_locations",
+      "analytics_platforms",
+      "analytics_regions",
+      "funding_analytics",
+      "promoted_tweet_analytics"
+    ],
+    "label": "Results Rate",
+    "description": "The number of Results divided by the number Impressions.",
+    "formula": "SUM(results)/SUM(impressions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  }
+]

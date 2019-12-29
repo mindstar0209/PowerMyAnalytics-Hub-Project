@@ -1,0 +1,49 @@
+[
+  {
+    "name": "date_actual",
+    "tables": true,
+    "label": "Date",
+    "description": "",
+    "formula": "TODATE(date, '%Y%m%d%H', '%Y%m%d') ",
+    "dataType": "STRING",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "YEAR_MONTH_DAY",
+      "semanticGroup": "DATETIME"
+    }
+  },
+  {
+    "name": "engagement",
+    "tables": [
+      "daily_share",
+      "lifetime_share"
+    ],
+    "label": "Engagement Rate",
+    "description": "The number of organic clicks, likes, comments, and shares over impressions.",
+    "formula": "SUM(engagement_)/SUM(impressionCount)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "engagement_",
+    "tables": [
+      "daily_share",
+      "lifetime_share"
+    ],
+    "label": "Engagement",
+    "description": "The number of organic clicks, likes, comments, and shares.",
+    "formula": "SUM(shareCount+clickCount+likeCount+commentCount)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER",
+      "isReaggregatable": true
+    }
+  }
+]

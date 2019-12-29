@@ -1,0 +1,67 @@
+[
+  {
+    "name": "unsubscribes_count",
+    "tables": [
+      "unsubscribes"
+    ],
+    "label": "Count",
+    "description": "Count of unsubscribes",
+    "dataType": "NUMBER",
+    "formula": "COUNT(reason)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMBER",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "opens_open_rate",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Open Rate",
+    "description": "Open Rate = Total Unique Opens / Emails Sent",
+    "dataType": "NUMBER",
+    "formula": "SUM(opens_unique_opens) / SUM(recipients_recipient_count)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMBER",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "report_summary_open_rate",
+    "tables": [
+      "mailchimp_automations",
+      "mailchimp_automations_emails"
+    ],
+    "label": "Report Summary Open Rate",
+    "description": "Open Rate = Total Unique Opens / Emails Sent",
+    "dataType": "NUMBER",
+    "formula": "SUM(report_summary_unique_opens) / SUM(automation_emails_sent)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMBER",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  },
+  {
+    "name": "report_summary_click_rate",
+    "tables": [
+      "mailchimp_automations",
+      "mailchimp_automations_emails"
+    ],
+    "label": "Report Summary Click Rate",
+    "description": "Click Rate = Total Subscriber Clicks / Emails Sent",
+    "dataType": "NUMBER",
+    "formula": "SUM(report_summary_subscriber_clicks) / SUM(automation_emails_sent)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMBER",
+      "semanticType": "PERCENT",
+      "isReaggregatable": true
+    }
+  }
+]

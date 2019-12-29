@@ -23,6 +23,19 @@ export class AccountsService {
   }
 
   /**
+   * Update usage for account, connector and usage key
+   */
+  static async updateUsage(id: string, type: string, usageKey: string, date: string): Promise<any> {
+    const usagePath = `usage.${type}.${usageKey}`;
+    const accountRef = AccountsService.accountRef(id);
+
+    return Promise.all([
+      this.update(id, {[usagePath]: date}),
+      LogsService.log(accountRef, 'account.usageUpdated', {type, usageKey, date})
+    ]);
+  }
+
+  /**
    * Create an account by its id
    */
   static async create(id: string, account: any): Promise<any> {

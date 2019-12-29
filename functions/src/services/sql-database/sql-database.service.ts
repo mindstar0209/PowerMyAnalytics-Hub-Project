@@ -1,6 +1,7 @@
 import {createPool as mysqlCreatePool, MysqlError, Pool} from 'mysql';
 import {SQLGenerator} from './sql-database.service.utils';
 import {DatabaseServiceConfig, DatabaseServiceConfigModel} from '../../config/sql-database';
+import {DateRange} from '../../../../shared/interfaces/date-range';
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED']);
 
@@ -65,7 +66,7 @@ export class SQLDatabaseService {
       }).join(' AND ');
   }
 
-  static buildWhereFromKeys(keys: any) {  // TODO types
+  static buildWhereFromKeys(keys: any[]) {
     return '(' + Array.from(new Set(keys.map(SQLDatabaseService.buildWhere))).join(') OR (') + ')'
   }
 
@@ -93,6 +94,16 @@ export class SQLDatabaseService {
 
   async addColumn(table: string, column: string, values: any[]) {
     return this.query(SQLGenerator.addColumn(table, column, values));
+  }
+
+  async getCoverage(table: string, dateColumn: string, keys: any[]): Promise<DateRange> {
+    const where = SQLDatabaseService.buildWhereFromKeys(keys);
+    const sql = `SELECT MAX(${dateColumn}) end, MIN(${dateColumn}) start FROM ${table} WHERE ${where})`;
+    const coverage = (await this.query(sql))[0];
+    return {
+      start: new Date(coverage.start),
+      end: new Date(coverage.end)
+    }
   }
 
   async getTableSchema(table: string, sampleData: any[]): Promise<{ [key: string]: string }> {

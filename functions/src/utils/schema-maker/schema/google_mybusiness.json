@@ -1,0 +1,77 @@
+[
+  {
+    "name": "VIEWS_TOTAL",
+    "tables": [
+      "insights"
+    ],
+    "label": "Total Views",
+    "description": "Total Views = Search Views + Maps Views",
+    "dataType": "NUMBER",
+    "formula": "VIEWS_MAPS + VIEWS_SEARCH",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMBER",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "PHOTOS_VIEWS",
+    "tables": [
+      "insights"
+    ],
+    "label": "Photo Views",
+    "description": "Photo Views = Photo Views Merchant + Photo Views Customers",
+    "dataType": "NUMBER",
+    "formula": "PHOTOS_VIEWS_MERCHANT + PHOTOS_VIEWS_CUSTOMERS",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMBER",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "ACTIVITY",
+    "tables": [
+      "insights"
+    ],
+    "label": "Activity",
+    "description": "Activity = Website visits + Calls + Direction requests + Photo Views",
+    "dataType": "NUMBER",
+    "formula": "ACTIONS_WEBSITE + ACTIONS_PHONE + ACTIONS_DRIVING_DIRECTIONS + PHOTOS_VIEWS",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMBER",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "TOTAL_SEARCHES",
+    "tables": [
+      "insights"
+    ],
+    "label": "Total Searches",
+    "description": "Total Searches = Direct Searches + Discovery Searches + Branded Searches",
+    "dataType": "NUMBER",
+    "formula": "QUERIES_DIRECT + QUERIES_INDIRECT + QUERIES_CHAIN",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMBER",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "starRating_number",
+    "tables": [
+      "reviews"
+    ],
+    "label": "Star Rating Number",
+    "description": "Convert's Star-Rating from word to number",
+    "dataType": "NUMBER",
+    "formula": "CASE  WHEN starRating = \"FIVE\" THEN 5 WHEN starRating = \"FOUR\" THEN 4 WHEN starRating = \"THREE\" THEN 3 WHEN starRating = \"TWO\" THEN 2 WHEN starRating = \"ONE\" THEN 1 ELSE 0 END",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMBER",
+      "semanticType": "NUMBER"
+    }
+  }
+]

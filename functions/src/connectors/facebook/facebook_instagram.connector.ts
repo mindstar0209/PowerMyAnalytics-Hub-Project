@@ -1,4 +1,4 @@
-import {AsyncDataResponse} from '../base/base.connector';
+import {AsyncDataResponse, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {FacebookAccount} from './facebook.oauth';
@@ -7,13 +7,16 @@ import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {instagramFields, instagramMetrics} from './facebook.config';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {FacebookPagesConnector} from './facebook_pages.connector';
+import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_pages.connector';
 import {OrganizationConnection} from '../../../../shared/types/organization';
 
 type FacebookInstagramType = 'media' | 'stories' | 'account_lifetime' | 'account_daily' | 'hashtags';
 const facebookInstagramTypes: FacebookInstagramType[] = ['media', 'stories', 'account_lifetime', 'account_daily', 'hashtags'];
 
-// TODO FacebookInstagramReportDataConfig
+export interface FacebookInstagramReportDataConfig extends Omit<FacebookPagesReportDataConfig, 'type'> {
+  type: FacebookInstagramType;
+  hashtag?: string;
+}
 
 export class FacebookInstagramConnector extends FacebookPagesConnector {
   title = 'Instagram';
@@ -175,7 +178,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
     const configs = pages.filter(p => p.instagram_business_account).map(p => ({page_id: p.id}));
 
-    const tasks: Dictionary<any[]> = {};
+    const tasks: Dictionary<Omit<FacebookInstagramReportDataConfig, keyof ReportDataConfig>[]> = {};
     facebookInstagramTypes.forEach(t => tasks[t] = configs);
 
     return tasks;

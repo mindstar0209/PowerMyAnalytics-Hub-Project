@@ -5,7 +5,15 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {adsFields, adsInsightsBreakdowns, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents} from './facebook.config';
+import {
+  adsFields,
+  adsInsightsBreakdowns,
+  creativesFields,
+  insightsFields,
+  noneCustomInsights,
+  pixelsFields,
+  standardEvents
+} from './facebook.config';
 import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -470,7 +478,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     const accountData = accounts.map(a => ({account: a.id}));
 
-    const tasks: Dictionary<any[]> = {};
+    const tasks: Dictionary<Omit<FacebookAdsReportDataConfig, keyof ReportDataConfig>[]> = {};
     attributionReportTypes.forEach(t => tasks[t] = attributionData);
     accountReportTypes.forEach(t => tasks[t] = accountData);
 

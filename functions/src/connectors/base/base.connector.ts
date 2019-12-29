@@ -851,7 +851,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   // What tasks exist for this connector
-  abstract async queries(account: T): Promise<Dictionary<any[]>>;
+  abstract async queries(account: T): Promise<Dictionary<Omit<S, keyof ReportDataConfig>[]>>;
 
   async getSingleTask(account: T, dateRange: DateRange, subType: string, query: any): Promise<InitialTask> {
     const dates = {...dateRange};

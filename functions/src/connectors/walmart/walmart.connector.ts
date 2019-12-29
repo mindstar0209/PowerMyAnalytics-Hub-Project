@@ -10,10 +10,9 @@ const walmartTypes: WalmartType[] = ['inventory', 'orders', 'returns'];
 
 interface WalmartReportDataConfig extends ReportDataConfig {
   type: WalmartType;
-  account: string;
 }
 
-export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuthProvider> {
+export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuthProvider, WalmartReportDataConfig> {
 
   lifetimeReporting: any = {
     inventory: [this.dateColumn, ['sku']]
@@ -31,7 +30,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
   dataStudioDeployment = 'AKfycbysbK_RSLcWOtdHsMMJ-diAZg3noFgSOGqjHe0PeW59aNwjjRi19jUhB7joxkRH54wC';
 
   constructor() {
-    super('criteo', new WalmartOAuthProvider());
+    super('walmart', new WalmartOAuthProvider());
   }
 
   buildDataOrders(res: any): any[] {
@@ -174,10 +173,10 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
     }
   }
 
-  async queries(account: WalmartAccount): Promise<Dictionary<any[]>> {
-    const configs = [{account_id: this.provider.id(account)}];
+  async queries(account: WalmartAccount) {
+    const configs = [{}];
 
-    const tasks: Dictionary<any[]> = {};
+    const tasks: Dictionary<Omit<WalmartReportDataConfig, keyof ReportDataConfig>[]> = {};
     walmartTypes.forEach(t => tasks[t] = configs);
 
     return tasks;

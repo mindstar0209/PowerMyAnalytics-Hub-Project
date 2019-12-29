@@ -15,6 +15,7 @@ import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
 import * as url from 'url';
 import {ConfigItem} from '../../../../shared/types/connector';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 type BingType = 'pages' | 'posts' | 'videos';
 
@@ -185,9 +186,9 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
   async queries(account: BingAccount) {
     const accounts = account.activeAccounts || [];
-    const accountQueries: any[] = accounts.map((a: any) => ({account: a.Id}));
+    const accountQueries: any[] = accounts.map(a => ({account: a.Id}));
 
-    const tasks: { [key: string]: any[] } = {};
+    const tasks: Dictionary<Omit<BingReportDataConfig, keyof ReportDataConfig>[]> = {};
     Object.keys(bingReportTypeName).forEach(k => tasks[k] = accountQueries);
 
     return tasks;

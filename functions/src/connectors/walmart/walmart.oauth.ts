@@ -6,17 +6,25 @@ import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials'
 import {walmartAuthenticationConfig, WalmartAuthenticationConfig} from './walmart.config';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {base64encode} from '../../utils/base64/base64';
-import uuid = require('uuid');
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
+import {ConfigItem} from '../../../../shared/types/connector';
+import uuid = require('uuid');
 
-export interface WalmartAccount extends ProviderAccountDocument {
-}
+export type WalmartAccount = ProviderAccountDocument;
 
 export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<WalmartAccount, WalmartAuthenticationConfig> {
   title = 'Walmart';
   color = {base: '#DAA520', contrast: 'white'};
 
+  credentialsFields: ConfigItem[] = super.credentialsFields.concat([
+    {
+      type: 'TEXTINPUT',
+      name: 'name',
+      displayName: 'Name',
+      helpText: 'Give account a nickname'
+    }
+  ]);
 
   constructor() {
     super('walmart', walmartAuthenticationConfig);
@@ -46,24 +54,21 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       method: 'POST'
     });
 
-    const oauth_result = await res.json();
+    const token = await res.json();
 
-    if ('error' in oauth_result) {
-      throw new Error(oauth_result.error[0].code + ' - ' + oauth_result.error[0].description);
+    if ('error' in token) {
+      throw new Error(token.error[0].code + ' - ' + token.error[0].description);
     }
 
-    oauth_result.expires_at = new Date(Date.now() + oauth_result.expires_in * 1000);
-    oauth_result.credentials = code;
-    oauth_result.credentials.credentialsBase64 = authorization;
+    token.expires_at = new Date(Date.now() + token.expires_in * 1000);
+    token.credentials = code;
+    token.credentials.credentialsBase64 = authorization;
 
-    if (code.extra) {
-      oauth_result.credentials.name = (await JSON.parse(code.extra)).name;
-    }
-    if (!oauth_result.credentials.name) {
+    if (!token.credentials.name) {
       throw new Error('No name in the token credentials');
     }
 
-    return this.simpleOAuth2Client.accessToken.create(oauth_result);
+    return this.simpleOAuth2Client.accessToken.create(token);
   }
 
   async request(path: string, token: Token, type: string, method?: string, body?: any, other_params: any = {}, use_string_params: boolean = false) {

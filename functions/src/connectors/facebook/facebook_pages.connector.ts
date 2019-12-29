@@ -10,7 +10,6 @@ import {pageMetrics, postFields, postMetrics, videoFields} from './facebook.conf
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
-
 type FacebookPagesType = 'pages' | 'posts' | 'videos';
 const facebookPagesTypes: FacebookPagesType[] = ['pages', 'posts', 'videos'];
 
@@ -106,7 +105,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     if (!relevantPage) {
       throw new UnrecoverableError('Couldn\'t find relevant page to query');
     }
-    return  relevantPage; // We must use the page's token
+    return relevantPage; // We must use the page's token
   }
 
   async reportData(account: FacebookAccount, dateRange: DateRange, config: FacebookPagesReportDataConfig): Promise<any[] | AsyncDataResponse> {
@@ -216,9 +215,9 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   async queries(account: FacebookAccount): Promise<Dictionary<any[]>> {
     const pages = account.pages || [];
 
-    const configs = pages.map(a => ({[this.configMainKey]: a.id}));
+    const configs = pages.map(a => ({page_id: a.id}));
 
-    const tasks: Dictionary<any[]> = {};
+    const tasks: Dictionary<Omit<FacebookPagesReportDataConfig, keyof ReportDataConfig>[]> = {};
     facebookPagesTypes.forEach(t => tasks[t] = configs);
 
     return tasks;

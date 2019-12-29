@@ -16,10 +16,9 @@ export const criteoTypes: CriteoType[] = ['campaigns'];
 interface CriteoReportDataConfig extends ReportDataConfig {
   type: CriteoType;
   account_id: string;
-  action_attribution_windows?: string;
 }
 
-export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthProvider> {
+export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthProvider, CriteoReportDataConfig> {
   configMainKey = 'account_id';
 
   googleAnalyticsConfig = {
@@ -152,9 +151,9 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
   async queries(account: CriteoAccount) {
     const advertisers = account.advertisers || [];
 
-    const configs = advertisers.map(a => ({[this.configMainKey]: a.id}));
+    const configs = advertisers.map(a => ({account_id: a.id}));
 
-    const tasks: Dictionary<any[]>  = {};
+    const tasks: Dictionary<Omit<CriteoReportDataConfig, keyof ReportDataConfig>[]> = {};
     criteoTypes.forEach(t => tasks[t] = configs);
 
     return tasks;

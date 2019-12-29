@@ -2,7 +2,7 @@ import * as oauth2 from 'simple-oauth2';
 import {Token} from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields} from '../base/base.oauth.credentials';
 import {walmartAuthenticationConfig, WalmartAuthenticationConfig} from './walmart.config';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {base64encode} from '../../utils/base64/base64';
@@ -17,7 +17,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
   title = 'Walmart';
   color = {base: '#DAA520', contrast: 'white'};
 
-  credentialsFields: ConfigItem[] = super.credentialsFields.concat([
+  credentialsFields: ConfigItem[] = defaultCredentialsFields.concat([
     {
       type: 'TEXTINPUT',
       name: 'name',

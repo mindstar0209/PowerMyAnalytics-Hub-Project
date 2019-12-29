@@ -174,12 +174,12 @@ export class Tasker {
   }
 
   // Do not update all tasks at once: Error: trigger_payload_too_large
-  create(tasks: InitialTask[]) {
+  async create(tasks: InitialTask[]) {
     console.log('Creating', tasks.length, 'tasks');
 
     // Convert all date objects to a short ISO format
     tasks.forEach(({dates}) => {
-      Object.keys(dates).forEach(t => {
+      ['start', 'end'].forEach(t => {
         // @ts-ignore
         if (typeof dates[t] !== 'string') {
           // @ts-ignore
@@ -188,15 +188,13 @@ export class Tasker {
       });
     });
 
-    let promiseChain = Promise.resolve(); // Do the update in chunks
-
-    chunkArray(tasks, 100).forEach(chunk => {
+    for (let chunk of chunkArray(tasks, 100)) {
       const tasksChunk: { [key: string]: any } = {};
       chunk.forEach(task => tasksChunk[this.taskID(task)] = Object.assign({time: Date.now()}, task));
-      promiseChain = promiseChain.then(() => this.queueRef.update(tasksChunk));
-    });
+      await this.queueRef.update(tasksChunk);
+    }
 
-    return promiseChain;
+    return tasks.length;
   }
 
   async removeTimedoutRuns() {
@@ -315,9 +313,9 @@ export class Tasker {
   async cronCreateTasks(overrideOffset = false, type = null, subType = null) {
     const timeOffset = overrideOffset ? null : new Date().getHours() * 60;
 
-    const groupedTasks: InitialTask[][] = await Promise.all(this.runners.map(r => r.getTasks(timeOffset)));
+    const runners = this.runners.filter(task => !type || task.type === type);
+    const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r => r.getTasks(timeOffset)));
     const tasks = groupedTasks.reduce((a, b) => a.concat(b), [])
-      .filter(task => !type || task.type === type)
       .filter(task => !subType || task.subType === subType);
 
     return this.create(tasks);
@@ -327,8 +325,8 @@ export class Tasker {
     const type = req.query.type || null;
     const subType = req.query.subType || null;
 
-    await this.cronCreateTasks(true, type, subType);
-    res.json({message: 'Successfully created tasks'} as unknown);
+    const tasksNumber = await this.cronCreateTasks(true, type, subType);
+    res.json({message: 'Successfully created ' + tasksNumber + ' tasks'});
   }
 
   exports() {

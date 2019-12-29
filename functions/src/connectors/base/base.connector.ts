@@ -73,7 +73,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly lifetimeReporting: Dictionary<[string, string[]]> = {}; // What table, what is the travel key, and what are the table's unique keys
   readonly noOverride: Set<string> = new Set(); // Do not delete from DB if nothing was found
 
-  readonly useRequestedConfig = true; // Do we use the requested config, or queries?
+  readonly tasksIncludeQuery: boolean = true; // Do we include the query in the DB or not
 
   readonly dontFetch: Set<string> = new Set(); // Is there anything we don't want to cache?
   readonly dateRangeSensitive: boolean | number | object = 60; // Maximum gap in a single task
@@ -254,6 +254,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     if (this.dateRangeExclusive.has(subType)) {
       dates.exclusive = true;
       dates.end.setDate(dates.end.getDate() + 1);
+    } else {
+      dates.exclusive = false;
     }
 
     // If the date range doesn't matter, set it to today
@@ -330,10 +332,28 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   // }
 
   /**
+   * What is the config task for a given account
+   */
+  getConfigTask(account: T): InitialTask {
+    const now = new Date();
+
+    return {
+      refId: account.id,
+      type: this.type,
+      priority: false,
+      subType: 'config',
+      query: {},
+      dates: {start: now, end: now}
+    }
+  }
+
+  /**
    * What are the tasks for a given account
    */
   async getAccountTasks(account: T, dateRange: DateRange) {
     const queries = await this.queries(account);
+    console.log(queries);
+
     const getTasks: Promise<InitialTask>[] = Object.entries(queries)
       .map(([key, values]) => values.map(value => this.getSingleTask(account, dateRange, key, value)))
       .reduce((a, b) => a.concat(b), []);
@@ -358,12 +378,18 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
    * What tasks should run at a given time offset?
    */
   async getTasks(timeOffset: number | null, days?: number): Promise<InitialTask[]> {
-    // Run connectors tasks at midnight
-    if (timeOffset !== 0 && timeOffset !== null) {
+    const configOffset = 22 * 60;
+
+    if (timeOffset !== 0 && timeOffset !== configOffset && timeOffset !== null) {
       return [];
     }
 
     const accounts: T[] = await AccountsService.listByProvider(this.provider.type) as T[];
+
+    // Run config tasks 10pm
+    if (timeOffset === configOffset) {
+      return accounts.map(account => this.getConfigTask(account))
+    }
 
     const dateRange = Tasker.taskDateRange(days);
 

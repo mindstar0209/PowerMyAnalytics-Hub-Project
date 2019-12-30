@@ -12,23 +12,24 @@ import {errorMiddleware} from '../../http/middlewares/error.middleware';
 
 export type CredentialsAuthenticationConfig = AuthenticationConfig;
 
+export const defaultCredentialsFields: ConfigItem[] = [
+  {
+    type: 'TEXTINPUT',
+    name: 'clientId',
+    displayName: 'Client ID',
+    helpText: 'Your Client ID'
+  }, {
+    type: 'TEXTINPUT',
+    name: 'clientSecret',
+    displayName: 'Client Secret',
+    helpText: 'Your Client Secret'
+  }
+];
 
 export abstract class ConnectorCredentialsOAuthProvider<T extends ProviderAccountDocument = ProviderAccountDocument, R extends CredentialsAuthenticationConfig = CredentialsAuthenticationConfig> extends ConnectorOAuthProvider<T, R> {
   oAuthType = OAUTH_TYPES.CLIENT_CREDENTIALS;
 
-  credentialsFields: ConfigItem[] = [
-    {
-      type: 'TEXTINPUT',
-      name: 'clientId',
-      displayName: 'Client ID',
-      helpText: 'Your Client ID'
-    }, {
-      type: 'TEXTINPUT',
-      name: 'clientSecret',
-      displayName: 'Client Secret',
-      helpText: 'Your Client Secret'
-    }
-  ];
+  credentialsFields: ConfigItem[] = defaultCredentialsFields;
 
   credentialsFieldsRequest(req: express.Request, res: express.Response) {
     res.json(this.credentialsFields);

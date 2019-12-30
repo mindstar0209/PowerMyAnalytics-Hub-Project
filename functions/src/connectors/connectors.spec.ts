@@ -1,36 +1,32 @@
 import * as expect from 'expect';
-import {MailChimpConnector} from './mailchimp/mailchimp.connector';
-import {CriteoConnector} from './criteo/criteo.connector';
-import {GoogleMyBusinessConnector} from './google/google.my-business.connector';
 import {DataConnector} from './base/base.connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 import {AccountsService} from '../services/accounts.service';
 import {sql} from '../services/sql-database/sql-database.service';
+import {ProviderAccountDocument} from './base/account.document';
+import {SchemaItem} from '../utils/schema-maker/schema-maker';
+import {ConfigItem} from '../../../shared/types/connector';
+import {CriteoConnector} from './criteo/criteo.connector';
 
 
 const connectors: Dictionary<DataConnector> = {
   // 'mailchimp-33369841': new MailChimpConnector(),
-  // 'criteo-38696': new CriteoConnector(),
+  'criteo-38696': new CriteoConnector(),
   // 'google-106704500769375433954': new GoogleMyBusinessConnector(),
-  'google-113734722040752223237': new GoogleMyBusinessConnector(),
+  // 'google-113734722040752223237': new GoogleMyBusinessConnector(),
 };
 
 describe('Connectors', function () {
   this.timeout(20000);
 
-  const infoFunction = console.info;
   before(() => {
     console.info = () => {
-      //
     };
   });
-  // afterEach(() => {
-  //   console.info = infoFunction;
-  // });
 
   Object.entries(connectors).forEach(([accountId, connector]: [string, DataConnector]) => {
 
-    let account, schema;
+    let account: ProviderAccountDocument, schema: SchemaItem[];
     describe(connector.title, () => {
       it('Should get access token from account ID', async () => {
         const accountSnapshot = await AccountsService.accountRef(accountId).get();
@@ -38,7 +34,7 @@ describe('Connectors', function () {
       });
 
       describe('Account Profile', () => {
-        let profile;
+        let profile: Omit<ProviderAccountDocument, 'token' | 'type' | 'organizations'>;
         it('Should get profile from token', async () => {
           expect(account).toBeDefined();
           profile = await connector.provider.account(account.token);
@@ -72,7 +68,7 @@ describe('Connectors', function () {
           });
 
           it('ID method should return a none-empty string', () => {
-            const id = connector.provider.id(profile);
+            const id = connector.provider.id(profile as ProviderAccountDocument);
             expect(['string', 'number'].indexOf(typeof id) > -1).toBeTruthy();
             expect(id).toBeTruthy();
           });
@@ -80,27 +76,27 @@ describe('Connectors', function () {
       });
 
 
-      let config;
+      let config: ConfigItem[];
       describe('Config', () => {
         it('Should get config', async () => {
           config = await connector.accountConfig(account);
           expect(Array.isArray(config)).toBeTruthy();
         });
 
-        if(connector.configMainKey) {
+        const cmk = connector.configMainKey;
+        if (cmk) {
           it('Config should match configMainKey', () => {
             expect(config).toBeDefined();
 
-            const configKey = connector.configMainKey;
             const names = new Set(config.map(c => c.name));
-            expect(names.has(configKey)).toBeTruthy();
+            expect(names.has(cmk)).toBeTruthy();
           });
         }
       });
 
       describe('Schema', function () {
         it('Should get schema', async () => {
-          schema = await connector.schema(null, -1);
+          schema = await connector.schema(undefined, -1);
           expect(Array.isArray(schema)).toBeTruthy();
         });
 
@@ -160,7 +156,7 @@ describe('Connectors', function () {
         });
       });
 
-      let queries;
+      let queries: Dictionary<any[]>;
       describe('Queries', () => {
         it('Should get queries from account', async () => {
           expect(account).toBeDefined();
@@ -179,13 +175,14 @@ describe('Connectors', function () {
           });
         });
 
-        if (connector.configMainKey) {
+        const cmk = connector.configMainKey;
+        if (cmk) {
           it('Queries should use config main key', () => {
             expect(queries).toBeDefined();
 
             Object.values(queries).forEach((vals: any[]) => {
               vals.forEach(v => {
-                expect(v).toHaveProperty(connector.configMainKey);
+                expect(v).toHaveProperty(cmk);
               })
             });
           });
@@ -196,25 +193,22 @@ describe('Connectors', function () {
             return;
           }
           describe(connector.title, () => {
-            // describe('LiveData', function () {
-            //   this.timeout(600000);
-            //
-            //   expect(queries).toBeDefined();
-            //
-            //   const start = new Date();
-            //   start.setDate(start.getDate() - 2);
-            //   const dateRange = {start, end: new Date()};
-            //
-            //   Object.keys(queries).forEach(type => {
-            //     it(`Should '${type}' with all fields work`, async () => {
-            //       const data = await connector.syncData(account.userKey, account.accountKey, dateRange, {
-            //         type,
-            //         ...queries[type][0]
-            //       });
-            //       expect(Array.isArray(data)).toBeTruthy();
-            //     });
-            //   });
-            // });
+            describe('Get Data', function () {
+              this.timeout(600000);
+
+              expect(queries).toBeDefined();
+
+              const start = new Date();
+              start.setDate(start.getDate() - 2);
+              const dateRange = {start, end: new Date()};
+
+              Object.keys(queries).forEach(type => {
+                it(`Should '${type}' with all fields work`, async () => {
+                  const data = await connector.syncData(account, dateRange, {type, ...queries[type][0]});
+                  expect(Array.isArray(data)).toBeTruthy();
+                });
+              });
+            });
 
             describe('DB Indexes', function () {
               expect(queries).toBeDefined();
@@ -224,10 +218,10 @@ describe('Connectors', function () {
 
               TablesWithIndexes.forEach(type => {
                 describe(type, () => {
-                  let indexSets;
+                  let indexSets: Set<any>[];
 
                   // function - returns true if sets equal
-                  const indexExists = (f) => indexSets.some(s => {
+                  const indexExists = (f: any[]) => indexSets.some((s: Set<any>) => {
                     const union = new Set([...s, ...f]);
                     return union.size === s.size && union.size === f.length;
                   });
@@ -238,7 +232,7 @@ describe('Connectors', function () {
                     const indexes = await sql.query(`SHOW INDEX FROM ${table}`);
 
                     // grouping indexes
-                    const mapIndexes = {};
+                    const mapIndexes: Dictionary<Set<any>> = {};
                     indexes.forEach(element => {
                       if (element.Non_unique) {
                         if (!(element.Key_name in mapIndexes)) {
@@ -272,7 +266,7 @@ describe('Connectors', function () {
                     });
                   }
 
-                  const joinKey = (name, obj) => {
+                  const joinKey = (name: string, obj: any) => {
                     if (obj.extra) {
                       Object.keys(obj.extra).forEach(n => joinKey(n, obj.extra[n]));
                     }

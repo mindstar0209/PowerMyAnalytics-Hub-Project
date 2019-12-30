@@ -281,8 +281,18 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     // For Instagram stories
     if (d.object_story_spec) {
-      if (d.object_story_spec.link_data && d.object_story_spec.link_data.link) {
-        allParams.push(new url.URLSearchParams(url.parse(d.object_story_spec.link_data.link).query as string));
+      const linkData = d.object_story_spec.link_data;
+      if (linkData) {
+        if(linkData.child_attachments) {
+          linkData.child_attachments.forEach(({link}: any) => {
+            if(link) {
+              allParams.push(new url.URLSearchParams(url.parse(link).query as string));
+            }
+          });
+        }
+        if(linkData.link) {
+          allParams.push(new url.URLSearchParams(url.parse(linkData.link).query as string));
+        }
       }
       if (d.object_story_spec.video_data && d.object_story_spec.video_data.call_to_action && d.object_story_spec.video_data.call_to_action.value) {
         const link = d.object_story_spec.video_data.call_to_action.value.link;

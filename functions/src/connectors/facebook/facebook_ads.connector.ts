@@ -318,14 +318,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       allParams.push(new url.URLSearchParams(d.url_tags))
     }
 
-    d.utm = {};
-    allParams.forEach(params => {
-      d.utm.source = params.get('utm_source') || d.utm.source || null;
-      d.utm.medium = params.get('utm_medium') || d.utm.medium || null;
-      d.utm.campaign = params.get('utm_campaign') || d.utm.campaign || null;
-      d.utm.content = params.get('utm_content') || d.utm.content || null;
-      d.utm.term = params.get('utm_term') || d.utm.term || null;
-    });
+    d.utm = this.provider.urlParamsUTM(allParams);
   }
 
   async getPixels(account: string, token: Token, fields: string[] = []) {

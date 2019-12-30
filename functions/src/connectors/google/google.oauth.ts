@@ -31,7 +31,7 @@ export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccou
 
   async account(token: Token) {
     const account: any = await this.client.request('oauth2/v3/userinfo?alt=json', token);
-    console.log('Google account', account);
+    console.info('Google account', account);
 
     return {
       id: account.sub,

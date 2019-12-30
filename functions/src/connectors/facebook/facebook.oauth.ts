@@ -8,6 +8,7 @@ import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-r
 import {FacebookPage} from './facebook_pages.connector';
 import {FacebookAdAccount} from './facebook_ads.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface FacebookAccount extends ProviderAccountDocument {
   pages?: FacebookPage[];
@@ -178,6 +179,18 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
     }
 
     return json;
+  }
+
+  urlParamsUTM(params: any[]) {
+    const utm: Dictionary<string|null> = {};
+    params.forEach(urlParams => {
+      utm.source = urlParams.get('utm_source') || utm.source || null;
+      utm.medium = urlParams.get('utm_medium') || utm.medium || null;
+      utm.campaign = urlParams.get('utm_campaign') || utm.campaign || null;
+      utm.content = urlParams.get('utm_content') || utm.content || null;
+      utm.term = urlParams.get('utm_term') || utm.term || null;
+    });
+    return utm;
   }
 
   async account(token: Token) {

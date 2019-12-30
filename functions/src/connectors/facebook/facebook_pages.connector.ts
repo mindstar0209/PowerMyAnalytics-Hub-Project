@@ -9,6 +9,7 @@ import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {pageMetrics, postFields, postMetrics, videoFields} from './facebook.config';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import * as url from 'url';
 
 type FacebookPagesType = 'pages' | 'posts' | 'videos';
 const facebookPagesTypes: FacebookPagesType[] = ['pages', 'posts', 'videos'];
@@ -141,6 +142,9 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         if (!config.fields || config.fields.indexOf('comments') > -1) {
           fields.push('comments.limit(0).summary(true)');
         }
+        if (!config.fields || config.fields.some(s => s.startsWith("post_utm_"))) {
+          fields.push('attachments{unshimmed_url}');
+        }
 
         const params = {
           limit: 100, // Must not exceed 100!
@@ -170,6 +174,16 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
         return insights.data.map((d: any) => {
           const comments = d.comments ? d.comments.summary.total_count : null;
+          if(d.attachments) {
+            if(d.attachments.data && d.attachments.data.length > 0) {
+              const link: string|undefined = d.attachments.data[0].unshimmed_url;
+              if(link) {
+                d.post_utm = this.provider.urlParamsUTM([new url.URLSearchParams(url.parse(link).query as string)]);
+              }
+            }
+            delete d.attachments;
+          }
+
           let obj = {
             page_id: config.page_id,
             post_id: d.id,

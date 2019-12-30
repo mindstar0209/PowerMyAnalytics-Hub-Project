@@ -1,0 +1,302 @@
+import * as expect from 'expect';
+import {MailChimpConnector} from './mailchimp/mailchimp.connector';
+import {CriteoConnector} from './criteo/criteo.connector';
+import {GoogleMyBusinessConnector} from './google/google.my-business.connector';
+import {DataConnector} from './base/base.connector';
+import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
+import {AccountsService} from '../services/accounts.service';
+import {sql} from '../services/sql-database/sql-database.service';
+
+
+const connectors: Dictionary<DataConnector> = {
+  // 'mailchimp-33369841': new MailChimpConnector(),
+  // 'criteo-38696': new CriteoConnector(),
+  // 'google-106704500769375433954': new GoogleMyBusinessConnector(),
+  'google-113734722040752223237': new GoogleMyBusinessConnector(),
+};
+
+describe('Connectors', function () {
+  this.timeout(20000);
+
+  const infoFunction = console.info;
+  before(() => {
+    console.info = () => {
+      //
+    };
+  });
+  // afterEach(() => {
+  //   console.info = infoFunction;
+  // });
+
+  Object.entries(connectors).forEach(([accountId, connector]: [string, DataConnector]) => {
+
+    let account, schema;
+    describe(connector.title, () => {
+      it('Should get access token from account ID', async () => {
+        const accountSnapshot = await AccountsService.accountRef(accountId).get();
+        account = await connector.provider.getAccount(accountSnapshot);
+      });
+
+      describe('Account Profile', () => {
+        let profile;
+        it('Should get profile from token', async () => {
+          expect(account).toBeDefined();
+          profile = await connector.provider.account(account.token);
+        });
+
+        it('Profile should contain id', () => {
+          expect(profile).toBeDefined();
+          const id = profile.id;
+          expect(['string', 'number'].indexOf(typeof id) > -1).toBeTruthy();
+          expect(id).toBeTruthy();
+        });
+
+        it('Profile should contain none-empty name', () => {
+          expect(profile).toBeDefined();
+          expect(profile.name).toBeTruthy();
+        });
+
+        it('Profile should contain email', () => {
+          expect(profile).toBeDefined();
+          expect('email' in profile).toBeTruthy();
+        });
+
+        it('Profile should contain photoURL', () => {
+          expect(profile).toBeDefined();
+          expect('photoURL' in profile).toBeTruthy();
+        });
+
+        describe('ID', () => {
+          beforeEach(() => {
+            expect(profile).toBeDefined();
+          });
+
+          it('ID method should return a none-empty string', () => {
+            const id = connector.provider.id(profile);
+            expect(['string', 'number'].indexOf(typeof id) > -1).toBeTruthy();
+            expect(id).toBeTruthy();
+          });
+        });
+      });
+
+
+      let config;
+      describe('Config', () => {
+        it('Should get config', async () => {
+          config = await connector.accountConfig(account);
+          expect(Array.isArray(config)).toBeTruthy();
+        });
+
+        if(connector.configMainKey) {
+          it('Config should match configMainKey', () => {
+            expect(config).toBeDefined();
+
+            const configKey = connector.configMainKey;
+            const names = new Set(config.map(c => c.name));
+            expect(names.has(configKey)).toBeTruthy();
+          });
+        }
+      });
+
+      describe('Schema', function () {
+        it('Should get schema', async () => {
+          schema = await connector.schema(null, -1);
+          expect(Array.isArray(schema)).toBeTruthy();
+        });
+
+        it('Schema fields should have tables array', () => {
+          expect(schema).toBeDefined();
+
+          schema.forEach(c => {
+            expect(Array.isArray(c.tables)).toBeTruthy();
+          });
+        });
+
+        const schemaColumnPattern = /^[a-z|A-Z|0-9|_]*$/;
+
+        it('Schema column name shouldn\'t have special characters', () => {
+          expect(schema).toBeDefined();
+
+          schema.forEach(col => {
+            expect(col.name).toMatch(schemaColumnPattern);
+          });
+        });
+
+        it('Schema shouldn\'t have two columns with the same name', () => {
+          expect(schema).toBeDefined();
+
+          console.log(connector.title);
+
+          schema.forEach((col, i) => {
+            schema.forEach((col2, j) => {
+              if (j > i) {
+                if (col.name === col2.name) {
+                  console.error(col.name);
+                }
+                // expect(col.name).not.toEqual(col2.name);
+              }
+            });
+          });
+
+          schema.forEach((col, i) => {
+            schema.forEach((col2, j) => {
+              if (j > i) {
+                expect(col.name).not.toEqual(col2.name);
+              }
+            });
+          });
+        });
+
+        it('Schema shouldn\'t have two columns with the same label', () => {
+          expect(schema).toBeDefined();
+
+          schema.forEach((col, i) => {
+            schema.forEach((col2, j) => {
+              if (j > i) {
+                expect(col.label).not.toEqual(col2.label);
+              }
+            });
+          });
+        });
+      });
+
+      let queries;
+      describe('Queries', () => {
+        it('Should get queries from account', async () => {
+          expect(account).toBeDefined();
+          queries = await connector.queries(account);
+          expect(Object.keys(queries).length).toBeGreaterThan(0);
+        });
+
+        it('Queries should have a value', () => {
+          expect(queries).toBeDefined();
+
+          Object.values(queries).forEach((vals: any[]) => {
+            expect(vals.length).toBeGreaterThan(0);
+            vals.forEach(v => {
+              expect(Object.keys(v).length).toBeGreaterThan(0);
+            })
+          });
+        });
+
+        if (connector.configMainKey) {
+          it('Queries should use config main key', () => {
+            expect(queries).toBeDefined();
+
+            Object.values(queries).forEach((vals: any[]) => {
+              vals.forEach(v => {
+                expect(v).toHaveProperty(connector.configMainKey);
+              })
+            });
+          });
+        }
+
+        after(async () => {
+          if (!queries) {
+            return;
+          }
+          describe(connector.title, () => {
+            // describe('LiveData', function () {
+            //   this.timeout(600000);
+            //
+            //   expect(queries).toBeDefined();
+            //
+            //   const start = new Date();
+            //   start.setDate(start.getDate() - 2);
+            //   const dateRange = {start, end: new Date()};
+            //
+            //   Object.keys(queries).forEach(type => {
+            //     it(`Should '${type}' with all fields work`, async () => {
+            //       const data = await connector.syncData(account.userKey, account.accountKey, dateRange, {
+            //         type,
+            //         ...queries[type][0]
+            //       });
+            //       expect(Array.isArray(data)).toBeTruthy();
+            //     });
+            //   });
+            // });
+
+            describe('DB Indexes', function () {
+              expect(queries).toBeDefined();
+
+              const allTables = Object.keys(queries);
+              const TablesWithIndexes = allTables.filter(t => !connector.dontFetch.has(t));
+
+              TablesWithIndexes.forEach(type => {
+                describe(type, () => {
+                  let indexSets;
+
+                  // function - returns true if sets equal
+                  const indexExists = (f) => indexSets.some(s => {
+                    const union = new Set([...s, ...f]);
+                    return union.size === s.size && union.size === f.length;
+                  });
+
+                  const table = connector.type + '_' + type;
+
+                  before(async () => {
+                    const indexes = await sql.query(`SHOW INDEX FROM ${table}`);
+
+                    // grouping indexes
+                    const mapIndexes = {};
+                    indexes.forEach(element => {
+                      if (element.Non_unique) {
+                        if (!(element.Key_name in mapIndexes)) {
+                          mapIndexes[element.Key_name] = new Set();
+                        }
+                        mapIndexes[element.Key_name].add(element.Column_name)
+                      }
+                    });
+
+                    indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
+                  });
+
+                  const fields = Object.keys(queries[type][0]);
+
+                  it(`Should include index of fields: ${fields.join(', ')}`, async () => {
+                    const exists = indexExists(fields);
+                    if (!exists) {
+                      console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE`);
+                    }
+                    expect(exists).toBeTruthy();
+                  });
+
+                  if (!connector.dateRangeInvariant.has(type)) {
+                    it(`Should include index of fields: ${fields.join(', ')} + ${connector.dateColumn}`, async () => {
+                      const indexFields = [...fields, connector.dateColumn];
+                      const exists = indexExists(indexFields);
+                      if (!exists) {
+                        console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE`);
+                      }
+                      expect(exists).toBeTruthy();
+                    });
+                  }
+
+                  const joinKey = (name, obj) => {
+                    if (obj.extra) {
+                      Object.keys(obj.extra).forEach(n => joinKey(n, obj.extra[n]));
+                    }
+
+                    if (name === type) {
+                      it(`Should include index of fields: ${obj.keys.join(', ')} because of join`, async () => {
+                        const exists = indexExists(obj.keys);
+                        if (!exists) {
+                          console.warn(`CREATE INDEX ${obj.keys.join('__')} ON ${table}(${obj.keys.join(',')}) USING BTREE`);
+                        }
+                        expect(exists).toBeTruthy();
+                      });
+                    }
+                  };
+
+                  Object.keys(connector.tablesJoin).forEach(t => {
+                    Object.keys(connector.tablesJoin[t]).forEach(n => joinKey(n, connector.tablesJoin[t][n]));
+                  })
+                });
+              });
+            });
+          });
+        });
+      });
+    });
+  });
+});

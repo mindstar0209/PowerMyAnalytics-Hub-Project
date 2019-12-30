@@ -9,7 +9,7 @@ export class GoogleAPIClient {
   async request(path: string, token: Token, body = null, method = 'GET'): Promise<any> {
     const url = path.startsWith('http') ? path : this.apiUrl + path;
 
-    console.log('Requesting Google', url, token.access_token, JSON.stringify(body), method);
+    console.info('Requesting Google', url, token.access_token, JSON.stringify(body), method);
 
     let res;
     switch (method) {

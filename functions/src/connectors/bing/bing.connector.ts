@@ -1,6 +1,11 @@
 import * as soap from 'soap';
-import {bingAuthenticationConfig, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields} from './bing.config';
-import {AsyncDataResponse, DataConnector} from '../base/base.connector';
+import {
+  bingAuthenticationConfig,
+  bingReportTypeName,
+  bingReportTypes,
+  bingReportTypesRequiredFields
+} from './bing.config';
+import {AsyncDataResponse, DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
@@ -10,6 +15,14 @@ import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
 import * as url from 'url';
 import {ConfigItem} from '../../../../shared/types/connector';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+
+type BingType = 'pages' | 'posts' | 'videos';
+
+export interface BingReportDataConfig extends ReportDataConfig {
+  type: BingType;
+  account: number;
+}
 
 export interface BingSubAccount {
   Id: string;
@@ -104,7 +117,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return client.SubmitGenerateReportAsync(reportRequest);
   }
 
-  async reportData(account: BingAccount, dateRange: DateRange, config: { type: string, account: number, fields?: string[] }): Promise<any[] | AsyncDataResponse> {
+  async reportData(account: BingAccount, dateRange: DateRange, config: BingReportDataConfig): Promise<any[] | AsyncDataResponse> {
     const {start, end} = dateRange;
 
     if (!(config.type in bingReportTypeName)) {
@@ -173,9 +186,9 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
   async queries(account: BingAccount) {
     const accounts = account.activeAccounts || [];
-    const accountQueries: any[] = accounts.map((a: any) => ({account: a.Id}));
+    const accountQueries: any[] = accounts.map(a => ({account: a.Id}));
 
-    const tasks: { [key: string]: any[] } = {};
+    const tasks: Dictionary<Omit<BingReportDataConfig, keyof ReportDataConfig>[]> = {};
     Object.keys(bingReportTypeName).forEach(k => tasks[k] = accountQueries);
 
     return tasks;

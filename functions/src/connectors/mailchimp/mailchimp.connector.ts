@@ -1,5 +1,5 @@
 const Mailchimp = require('mailchimp-api-v3');
-import {DataConnector} from '../base/base.connector';
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {MailChimpAccount, MailChimpOAuthProvider} from './mailchimp.oauth';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {DateRange} from '../../../../shared/interfaces/date-range';
@@ -10,6 +10,14 @@ import {AccountsService} from '../../services/accounts.service';
 interface MailchimpEntity {
   id: string;
   name: string;
+}
+
+type MailChimpType = 'lists' | 'campaigns' | 'unsubscribes' | 'automations' | 'automation_emails';
+
+export interface MailChimpReportDataConfig extends ReportDataConfig {
+  type: MailChimpType;
+  campaign_id?: string;
+  automation_id?: string;
 }
 
 export class MailChimpConnector extends DataConnector<MailChimpAccount> {
@@ -107,8 +115,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
   }
 
 
-  async reportData(account: MailChimpAccount, dateRange: DateRange,
-                   config: { type: 'lists' | 'campaigns' | 'unsubscribes' | 'automations' | 'automation_emails', fields?: string[], campaign_id?: string, automation_id?: string }) {
+  async reportData(account: MailChimpAccount, dateRange: DateRange, config: MailChimpReportDataConfig) {
     if ('fields' in config) {
       return [];
     }

@@ -1,4 +1,4 @@
-import {AsyncDataResponse, DataConnector, ReportDataConfig} from '../base/base.connector';
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DateRange} from '../../../../shared/interfaces/date-range';
@@ -9,6 +9,7 @@ import {criteoDimensions, criteoMetrics, criteoRequiredFields, fieldsToCriteoMet
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {DataResponse} from '../base/data-response/data-response';
 
 export type CriteoType = 'campaigns';
 export const criteoTypes: CriteoType[] = ['campaigns'];
@@ -118,7 +119,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     return data;
   }
 
-  async reportData(account: CriteoAccount, dateRange: DateRange, config: CriteoReportDataConfig): Promise<any[] | AsyncDataResponse> {
+  async reportData(account: CriteoAccount, dateRange: DateRange, config: CriteoReportDataConfig): Promise<DataResponse> {
     const {start, end} = dateRange;
 
     const reportTypeName = {
@@ -145,7 +146,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
       format: 'Json'
     });
 
-    return res.Rows.map(this.buildData.bind(this));
+    return new DataResponse(res.Rows.map(this.buildData.bind(this)));
   }
 
   async queries(account: CriteoAccount) {

@@ -1,4 +1,3 @@
-import {AsyncDataResponse} from '../base/base.connector';
 import {GoogleAPIClient} from './google.helper';
 import {googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
@@ -18,6 +17,7 @@ import {InitialTask, Tasker} from '../../background/tasker/tasker';
 import {GaImportsService} from '../../services/ga-imports.service';
 import {GoogleAnalyticsImportDocument} from '../../../../shared/types/import';
 import {DataImporter} from '../base/base.importer';
+import {DataResponse} from '../base/data-response/data-response';
 
 
 export interface GoogleAnalyticsAccounts {
@@ -98,8 +98,8 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     res.json(profiles);
   }
 
-  async reportData(account: GoogleAccount, dateRange: DateRange, config: { type: 'insights' | 'reviews' | 'locations', account_id: string, fields?: string[] }): Promise<any[] | AsyncDataResponse> {
-    return [];
+  async reportData(account: GoogleAccount, dateRange: DateRange, config: { type: 'insights' | 'reviews' | 'locations', account_id: string, fields?: string[] }): Promise<DataResponse> {
+    return new DataResponse([]);
   }
 
   /**

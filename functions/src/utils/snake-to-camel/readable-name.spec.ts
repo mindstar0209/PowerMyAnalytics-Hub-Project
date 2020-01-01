@@ -1,8 +1,9 @@
 import * as expect from 'expect';
 import {readableName, SAVED_WORDS} from './readable-name';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 describe('Readable Name', () => {
-  const mappings = {
+  const mappings: Dictionary<string> = {
     'word': 'Word',
     'snake_word': 'Snake Word',
     'Capital_Snake_Word': 'Capital Snake Word',

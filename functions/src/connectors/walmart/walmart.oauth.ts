@@ -1,5 +1,4 @@
 import * as oauth2 from 'simple-oauth2';
-import {Token} from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
 import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields} from '../base/base.oauth.credentials';
@@ -71,7 +70,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async request(path: string, token: Token, type: string, method?: string, body?: any, other_params: any = {}, use_string_params: boolean = false) {
+  async request(path: string, token: oauth2.Token, type: string, method?: string, body?: any, other_params: any = {}, use_string_params: boolean = false) {
     const url = use_string_params ? this.config.apiUrl + path : this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
 
     console.info('requesting Walmart', url, token.access_token, type, method, body, other_params, use_string_params);
@@ -151,7 +150,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     }
   }
 
-  async account(token: Token) {
+  async account(token: oauth2.Token) {
     return {
       id: token.credentials.clientId,
       name: token.credentials.name,

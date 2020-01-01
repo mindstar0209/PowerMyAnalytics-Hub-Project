@@ -1,4 +1,4 @@
-const Mailchimp = require('mailchimp-api-v3');
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {MailChimpAccount, MailChimpOAuthProvider} from './mailchimp.oauth';
 import {AuthorizationError} from '../../utils/errors/errors';
@@ -6,6 +6,8 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {toShortISO, yearTime} from '../../../../shared/utils/date/date';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
+
+const Mailchimp = require('mailchimp-api-v3');
 
 interface MailchimpEntity {
   id: string;
@@ -49,7 +51,20 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
     return new Mailchimp(account.token.access_token + '-' + account.metadata.dc);
   }
 
-  private async request(client: any, path: string, count: number | null = null, objectName?: string, offset = 0): Promise<any> {
+  private async requestSync(client: any, path: string, count: number | null = null, objectName?: string): Promise<any[]> {
+    let pagination: PaginationComplexResponse|null = new PaginationComplexResponse(0);
+    let data: any[] = [];
+    while(pagination) {
+      let response: DataResponse = await this.request(client, path, count, objectName, pagination.page);
+      data = data.concat(response.data);
+
+      pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
+    }
+
+    return data;
+  }
+
+  private async request(client: any, path: string, count: number | null = null, objectName?: string, offset = 0): Promise<DataResponse> {
     let newPath = path;
     if (count) {
       newPath += newPath.includes('?') ? '&' : '?';
@@ -63,14 +78,12 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
 
     try {
       const data = await client.get({path: newPath});
-      if (objectName && count) {
-        if (data[objectName].length === count) {
-          const moreData = await this.request(client, path, count, objectName, offset + count);
-          data[objectName] = data[objectName].concat(moreData[objectName]);
-        }
-        console.info('Got', data[objectName].length, objectName);
+      const extras = [];
+
+      if (objectName && count && data[objectName].length === count) {
+        extras.push(new PaginationComplexResponse(offset + count));
       }
-      return data;
+      return new DataResponse(objectName ? data[objectName] : data, extras);
     } catch (e) {
       console.error(e);
       if (e.status === 401 ||
@@ -83,19 +96,19 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
   }
 
   async getLists(client: any): Promise<MailchimpEntity[]> {
-    const res = await this.request(client, '/lists?fields=lists.id,lists.name', 1000, 'lists');
-    return res.lists.map((l: any) => ({id: l.id, name: l.name}));
+    const res = await this.requestSync(client, '/lists?fields=lists.id,lists.name', 1000, 'lists');
+    return res.map((l: any) => ({id: l.id, name: l.name}));
   }
 
   async getCampaigns(client: any): Promise<MailchimpEntity[]> {
     const yearAgo = new Date(Date.now() - yearTime);
-    const res = await this.request(client, '/campaigns?fields=campaigns.id,campaigns.settings.title&since_send_time=' + yearAgo.toISOString(), 1000, 'campaigns');
-    return res.campaigns.map((c: any) => ({id: c.id, name: c.settings.title}));
+    const res = await this.requestSync(client, '/campaigns?fields=campaigns.id,campaigns.settings.title&since_send_time=' + yearAgo.toISOString(), 1000, 'campaigns');
+    return res.map((c: any) => ({id: c.id, name: c.settings.title}));
   }
 
   async getAutomations(client: any): Promise<MailchimpEntity[]> {
-    const res = await this.request(client, '/automations?fields=automations.id,automations.settings.title', 1000, 'automations');
-    return res.automations.map((c: any) => ({id: c.id, name: c.settings.title}));
+    const res = await this.requestSync(client, '/automations?fields=automations.id,automations.settings.title', 1000, 'automations');
+    return res.map((c: any) => ({id: c.id, name: c.settings.title}));
   }
 
   async accountConfig(account: MailChimpAccount): Promise<ConfigItem[]> {
@@ -117,7 +130,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
 
   async reportData(account: MailChimpAccount, dateRange: DateRange, config: MailChimpReportDataConfig) {
     if ('fields' in config) {
-      return [];
+      return new DataResponse([]);
     }
 
     const client = MailChimpConnector.getClient(account);
@@ -128,14 +141,15 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
     switch (config.type) {
       case 'lists':
         const lists = await this.request(client, '/lists?exclude_fields=lists._links,_links,total_items', 1000, 'lists');
-        return lists.lists.map((c: any) => {
+        const listsData = lists.data.map((c: any) => {
           const list_id = c.id;
           delete c.id;
           return {...c, day, list_id};
         });
+        return new DataResponse(listsData, lists.extras);
       case 'campaigns':
-        const report = await this.request(client, '/reports?exclude_fields=reports._links,reports.timeseries,_links,total_items', 1000, 'reports');
-        return report.reports.map((c: any) => {
+        const reports = await this.request(client, '/reports?exclude_fields=reports._links,reports.timeseries,_links,total_items', 1000, 'reports');
+        const reportsData = reports.data.map((c: any) => {
           const campaign_id = c.id;
           delete c.id;
           return {
@@ -148,27 +162,33 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
             send_time: new Date(c.send_time)
           }
         });
+        return new DataResponse(reportsData, reports.extras);
+
       case 'automations':
         const automations = await this.request(client, '/automations?exclude_fields=automations._links,_links,total_items', 1000, 'automations');
-        return automations.automations.map((c: any) => {
+        const automationsData = automations.data.map((c: any) => {
           const automation_id = c.id;
           delete c.id;
           const automation_emails_sent = c.emails_sent;
           delete c.emails_sent;
           return {automation_id, day, ...c, automation_emails_sent};
         });
+        return new DataResponse(automationsData, automations.extras);
+
       case 'unsubscribes':
         const uReport = await this.request(client, 'reports/' + config.campaign_id + '/unsubscribed', 1000, 'unsubscribes');
-        return uReport.unsubscribes.map((u: any) => ({
+        const uReportData = uReport.data.map((u: any) => ({
           campaign_id: u.campaign_id,
           day: u.timestamp.substr(0, 10),
           list_id: u.list_id,
           email: u.email_address,
           reason: u.reason
         }));
+        return new DataResponse(uReportData, uReport.extras);
+
       case 'automation_emails':
         const eReport = await this.request(client, 'automations/' + config.automation_id + '/emails', 1000, 'emails');
-        return eReport.emails.map((c: any) => {
+        const eReportData = eReport.data.map((c: any) => {
           const email_id = c.id;
           delete c.id;
           delete c.workflow_id; // Just another name for automation id
@@ -183,6 +203,8 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
             send_time: new Date(c.send_time)
           };
         });
+        return new DataResponse(eReportData, eReport.extras);
+
       default:
         throw new Error('Must supply valid report type');
     }

@@ -1,12 +1,16 @@
 import {admin} from '../../../firebase';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
+import {dateRangeToStringRange, dayTime} from '../../../../shared/utils/date/date';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import * as functions from 'firebase-functions';
 import * as md5 from 'js-md5';
 import * as express from 'express';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {TryAgainSoonResetAsyncError, UnrecoverableError} from '../../utils/errors/errors';
+import {EventContext} from 'firebase-functions/lib/cloud-functions';
+import {DataSnapshot} from 'firebase-functions/lib/providers/database';
 
 
 export class TaskerLock {
@@ -26,17 +30,23 @@ export class TaskerLock {
   }
 }
 
-export interface InitialTask {
+
+export interface InitialTask<D = Date> {
   refId: string;
   type: string;
   subType: string;
-  dates: DateRange;
+  dates: DateRange<D>;
   priority: boolean;
   query: any;
+  tracker?: string;
 }
 
-export interface Task extends InitialTask {
-  auxiliary: any;
+export interface Task extends InitialTask<string> {
+  auxiliary?: {
+    async?: any;
+    page?: any;
+  };
+  dates: DateRange<string>;
   failed: number;
   time: number;
   errors: string[];
@@ -48,6 +58,8 @@ export interface TaskManager {
   canRun(task: Task, managerRef: admin.database.Reference): Promise<boolean>;
 
   preRun(task: Task, managerRef: admin.database.Reference): Promise<void>;
+
+  run(task: Task): Promise<Task[]>;
 
   postRun(task: Task, managerRef: admin.database.Reference): Promise<void>;
 
@@ -62,12 +74,19 @@ export class Tasker {
   private readonly tasksRef: admin.database.Reference = admin.database().ref().child('tasks');
 
   private readonly counterRef: admin.database.Reference = this.tasksRef.child('counter');
-  private readonly failedRef: admin.database.Reference = this.tasksRef.child('queue');
+  private readonly trackerRef: admin.database.Reference = this.tasksRef.child('tracker');
+  private readonly manageRef: admin.database.Reference = this.tasksRef.child('management');
+  private readonly failedRef: admin.database.Reference = this.tasksRef.child('failed');
   private readonly unrecoverableRef: admin.database.Reference = this.tasksRef.child('unrecoverable');
   private readonly queueRef: admin.database.Reference = this.tasksRef.child('queue');
   private readonly runRef: admin.database.Reference = this.tasksRef.child('run');
 
+  private runnersByType: Dictionary<TaskManager> = {};
+
   constructor(private runners: TaskManager[]) {
+    this.runners.forEach(runner => {
+      this.runnersByType[runner.type] = runner
+    });
   }
 
   private async addRunsFromQueue(limit = 200) {
@@ -132,19 +151,21 @@ export class Tasker {
       return Promise.resolve();
     }
 
-    const failed = failedSnapshot.val();
+    const failed: Dictionary<Task> = failedSnapshot.val();
     const tasks: Task[] = [];
     const promises: Promise<any>[] = [];
     Object.keys(failed)
       .map((k): { k: string, v: Task } => ({k, v: {...failed[k], failed: resetFailed ? 0 : failed[k].failed}}))
-      .filter(({k, v}) => v.failed < 3)
+      .filter(({v}) => v.failed < 3)
       .forEach(({k, v}) => {
+        console.log('FailedCounter', v.failed);
         promises.push(this.failedRef.child(k).remove());
 
-        // Reset auxiliary data
-        if ('auxiliary' in v) {
-          delete v.auxiliary;
-        }
+        // TODO reconsider
+        // // Reset auxiliary data
+        // if ('auxiliary' in v) {
+        //   delete v.auxiliary;
+        // }
 
         const [lastError] = v.errors;
 
@@ -153,9 +174,7 @@ export class Tasker {
           const dateRanges = equallySplitDateRange(v.dates);
           console.log('Failed because of timeout. Trying to split into two tasks', dateRanges);
 
-          dateRanges.forEach((dates: DateRange, index: number) => {
-            tasks.push({...v, dates});
-          });
+          dateRanges.forEach((dates: DateRange) => tasks.push({...v, dates: dateRangeToStringRange(dates)}));
         } else {
           tasks.push(v);
         }
@@ -163,6 +182,74 @@ export class Tasker {
 
     await Promise.all(promises);
     return this.create(tasks);
+  }
+
+  async execTask(task: Task) {
+    if (!(task.type in this.runnersByType)) {
+      throw new UnrecoverableError('No connector for task - ' + task.type);
+    }
+
+    const runner: TaskManager = this.runnersByType[task.type];
+
+    // Pre task
+    await runner.preRun(task, this.manageRef.child(task.type));
+
+    const extraTasks: Task[] = await runner.run(task);
+    if (extraTasks.length > 0) {
+      // Creating additional tasks
+      await this.create(extraTasks);
+    }
+
+    if (task.tracker) {
+      const trackerRef = this.trackerRef.child(task.tracker);
+      const trackerSnapshot = await trackerRef.once('value');
+      await trackerRef.set(trackerSnapshot.exists() ? trackerSnapshot.val() - 1 : 0)
+    }
+  }
+
+  async onRun(snapshot: DataSnapshot, context: EventContext) {
+    console.log('taskId', context.params.taskId);
+
+    const task: Task = snapshot.val();
+    console.log('Found task', task);
+
+    try {
+      await this.execTask(task);
+    } catch (e) {
+      console.error(e);
+
+      // Log error
+      if (!task.errors) {
+        task.errors = [];
+      }
+      task.errors.unshift(e.message ? e.message : 'UNKNOWN');
+
+      if (e.temporary) { // Reset Temporary Errors
+        if (e instanceof TryAgainSoonResetAsyncError) {
+          if (task.auxiliary && task.auxiliary.async) {
+            delete task.auxiliary;
+          }
+        }
+
+        console.log('Temporary error, back to queue');
+        await this.queueRef.child(context.params.taskId).set(task);
+      } else { // Move task to failed
+        task.failed = e.permanent ? 100 : (task.failed || 0) + 1;
+
+        const failedRef = e.permanent ? this.unrecoverableRef : this.failedRef;
+        console.log('Error, send to ' + failedRef.path);
+        await failedRef.child(context.params.taskId).set(task);
+      }
+    }
+
+    return snapshot.ref.remove();
+  }
+
+  async onRunFinished(snapshot: DataSnapshot, context: EventContext) {
+    // TODO run
+    // Pre task
+    // await runner.preRun(task, this.manageRef.child(task.type));
+
   }
 
   taskID(task: Task): string {
@@ -174,21 +261,37 @@ export class Tasker {
   }
 
   // Do not update all tasks at once: Error: trigger_payload_too_large
-  async create(tasks: InitialTask[]) {
+  async create(tasks: InitialTask<any>[]) {
     console.log('Creating', tasks.length, 'tasks');
 
-    // Convert all date objects to a short ISO format
-    tasks.forEach(({dates}) => {
-      ['start', 'end'].forEach(t => {
-        // @ts-ignore
-        if (typeof dates[t] !== 'string') {
-          // @ts-ignore
-          dates[t] = toShortISO(dates[t])
-        }
-      });
+    // Convert all date objects to a string
+    tasks.forEach(task => {
+      task.dates = dateRangeToStringRange(task.dates);
     });
 
-    for (let chunk of chunkArray(tasks, 100)) {
+    // Create trackers
+    const trackerSnapshot = await this.trackerRef.once('value');
+    const tracker = trackerSnapshot.exists() ? trackerSnapshot.val() : {};
+    tasks.forEach((task: InitialTask) => {
+      if (task.tracker) {
+        const paths = task.tracker.split('/');
+        let path = tracker;
+        paths.forEach((p, i) => {
+          if (i === paths.length - 1) {
+            path[p] = (path[p] || 0) + 1;
+          } else {
+            if (!(p in path)) {
+              path[p] = {};
+            }
+            path = path[p];
+          }
+        });
+      }
+    });
+    await this.trackerRef.set(tracker);
+
+
+    for (const chunk of chunkArray(tasks, 100)) {
       const tasksChunk: { [key: string]: any } = {};
       chunk.forEach(task => tasksChunk[this.taskID(task)] = Object.assign({time: Date.now()}, task));
       await this.queueRef.update(tasksChunk);
@@ -346,7 +449,7 @@ export class Tasker {
       cron: functions.runWith(opts).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.cronCreateTasks()),
       manualCreate: functions.runWith(opts).https.onRequest(this.manualCronCreateTasks.bind(this)),
 
-      // onRun: functions.runWith(opts).database.ref('tasks/run/{taskId}').onCreate(this.onRun.bind(this)),
+      onRun: functions.runWith(opts).database.ref('tasks/run/{taskId}').onCreate(this.onRun.bind(this)),
     }
   }
 }

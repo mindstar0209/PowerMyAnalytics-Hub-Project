@@ -5,4 +5,6 @@ admin.initializeApp({
   databaseURL: 'https://pma-auth-dev.firebaseio.com'
 });
 
-export { admin };
+const tasksBucket = admin.storage().bucket('tasks-data');
+
+export { admin, tasksBucket };

@@ -1,4 +1,4 @@
-import {AsyncDataResponse, DataConnector, ReportDataConfig} from '../base/base.connector';
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
@@ -10,6 +10,7 @@ import {pageMetrics, postFields, postMetrics, videoFields} from './facebook.conf
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
+import {DataResponse} from '../base/data-response/data-response';
 
 type FacebookPagesType = 'pages' | 'posts' | 'videos';
 const facebookPagesTypes: FacebookPagesType[] = ['pages', 'posts', 'videos'];
@@ -109,7 +110,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     return relevantPage; // We must use the page's token
   }
 
-  async reportData(account: FacebookAccount, dateRange: DateRange, config: FacebookPagesReportDataConfig): Promise<any[] | AsyncDataResponse> {
+  async reportData(account: FacebookAccount, dateRange: DateRange, config: FacebookPagesReportDataConfig): Promise<DataResponse> {
     const {start, end} = dateRange;
     const token = this.getPageToken(account, config.page_id);
 
@@ -122,7 +123,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
         metrics = subsetFields(pageMetrics, config.fields);
         if (metrics.length === 0) {
-          return [{page_id: config.page_id, date: toShortISO(end)}];
+          return new DataResponse([{page_id: config.page_id, date: toShortISO(end)}]);
         }
         insights = await this.provider.request(config.page_id + '/insights', token, [], {
           metric: metrics.join(','),
@@ -131,7 +132,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           since: toShortISO(start),
           until: toShortISO(fakeEnd)
         });
-        return this.buildMetricsResponse(insights.data, config.page_id, 'day');
+        return new DataResponse(this.buildMetricsResponse(insights.data, config.page_id, 'day'));
 
       case 'posts':
         metrics = subsetFields(postMetrics, config.fields);

@@ -10,6 +10,7 @@ import uuid = require('uuid');
 import {perfectAudienceAuthenticationConfig, PerfectAudienceAuthenticationConfig} from './perfectaudience.config';
 import {PerfectAudienceSite} from './perfectaudience.connector';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
+import {AuthorizationError} from '../../utils/errors/errors';
 
 export interface PerfectAudienceAccount extends ProviderAccountDocument {
   sites?: PerfectAudienceSite[];
@@ -92,84 +93,28 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async request(path: string, token: oauth2.Token, type: string, method?: string, body?: any, other_params: any = {}, use_string_params: boolean = false) {
-    const url = use_string_params ? this.config.apiUrl + path : this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
+  async request(path: string, token: oauth2.Token, other_params: any = {}) {
+    const url = this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
 
-    console.info('requesting Walmart', url, token.access_token, type, method, body, other_params, use_string_params);
+    console.info('requesting PerfectAudience', url, token.access_token, other_params);
 
-    const headers = {
-      'authorization': 'Basic ' + token.credentials.credentialsBase64,
-      'WM_SVC.NAME': 'Walmart Marketplace',
-      'WM_SEC.ACCESS_TOKEN': token.access_token,
-      'WM_QOS.CORRELATION_ID': uuid(),
-      'content-type': 'application/json',
-      'accept': 'application/json',
-      'host': 'marketplace.walmartapis.com'
-    };
-
-    if (type === 'report') {
-      let fileContent: string = await new RemoteUnZipper(url, 'zip', headers).load();
-      fileContent = fileContent.replace(/\r\n/g, '\n');
-
-      return CSV2JSON(fileContent);
-    } else {
-
-      const res = await fetch(url, {
-        headers,
-        body: JSON.stringify(body),
-        method
-      });
-
-      const json = JSON.parse(((await res.text()).trim()));
-
-      if ('errors' in json) {
-        if (json.errors.error[0].code === 'CONTENT_NOT_FOUND.GMP_ORDER_API') {
-          console.error(json.errors);
-          return [];
-        }
-        console.error(json.errors);
-        throw new Error(json.errors.error[0].description);
+    const res = await fetch(url, {
+      headers: {
+        'authorization': token.access_token
       }
-      if ('error' in json) {
-        console.error(json.error);
-        throw new Error(json.error[0].description);
+    });
+
+    const json = await res.json();
+
+    if ('error_code' in json) {
+      console.error(json);
+      if (json.error_code === 'INVALID_CREDENTIALS') {
+        throw new AuthorizationError(`Invalid Credentials. Please reconnect in ${this.redirectUri}`); // TODO
       }
-
-      // pagination by type
-      switch (type) {
-        case 'items':
-          if (json.nextCursor) {
-            console.log('in pagination');
-
-            // pagination until fetching all items (nextCursor not null in the last request)
-            other_params.counter = other_params.counter ? other_params.counter + json.ItemResponse.length : json.ItemResponse.length;
-            if (other_params.counter !== json.totalItems) {
-              const next = await this.request('/v3/items', token, 'items', 'GET', undefined, {
-                ...other_params,
-                nextCursor: json.nextCursor
-              });
-              json.ItemResponse = json.ItemResponse.concat(next.ItemResponse);
-            }
-          }
-          break;
-        case 'orders':
-          if (json.list.meta.nextCursor) {
-            console.log('in pagination');
-            const next = await this.request('/v3/orders' + json.list.meta.nextCursor, token, 'orders', 'GET', undefined, undefined, true);
-            json.list.elements.order = json.list.elements.order.concat(next.list.elements.order);
-          }
-          break;
-        case 'returns':
-          if (json.meta.nextCursor) {
-            console.log('in pagination');
-            const next = await this.request('/v3/returns' + json.meta.nextCursor, token, 'returns', 'GET', undefined, undefined, true);
-            json.returnOrders = json.returnOrders.concat(next.returnOrders);
-          }
-          break;
-      }
-
-      return json;
+      throw new Error(json.error_code + ' - ' + json.error_message);
     }
+
+    return json;
   }
 
   async account(token: oauth2.Token) {

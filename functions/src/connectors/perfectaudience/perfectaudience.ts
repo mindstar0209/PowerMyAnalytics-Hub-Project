@@ -9,61 +9,6 @@ import * as url from 'url';
 import {ConfigItem} from '../helpers/group-configs';
 
 export class PerfectAudience extends OAuthConnector {
-  async getAccessToken(code, grant_type = 'authorization_code', req = null) {
-    console.info('clientId', code.clientId);
-    if (code.clientSecret) {  // is first login or refresh token
-      console.info('clientSecret', code.clientSecret);
-    } else {
-      console.info('encryptedClientSecret', code.encryptedClientSecret);
-      code.clientSecret = decrypt(code.encryptedClientSecret);
-    }
-
-    const reqUrl = this.conf.token_host + this.conf.token_path;
-
-    const headers = {
-      'content-type': 'application/x-www-form-urlencoded'
-    };
-
-    // body encoding
-    const details: any = {
-      email: code.clientId,
-      password: code.clientSecret
-    };
-
-    const formBody = [];
-    for (const property in details) {
-      const encodedKey = encodeURIComponent(property);
-      const encodedValue = encodeURIComponent(details[property]);
-      formBody.push(encodedKey + '=' + encodedValue);
-    }
-
-    console.info('get token', reqUrl, headers, formBody);
-
-    const res = await fetch(reqUrl, {
-      headers,
-      body: formBody.join('&').toString(),
-      method: 'POST'
-    });
-
-    const json = await res.json();
-    if ('error_code' in json) {
-      throw new Error(json.error_code + ' - ' + json.error_message);
-    }
-
-    const token: any = {
-      access_token: json.token
-    };
-
-    token.expires_in = 7200; // 2 hours
-    token.expires_at = new Date(Date.now() + token.expires_in * 1000);
-    token.credentials = {
-      clientId: code.clientId,
-      encryptedClientSecret: code.encryptedClientSecret ? code.encryptedClientSecret : encrypt(code.clientSecret)
-    };
-
-    return {token: token};
-  }
-
   async configData(userKey, accountId, profile, token): Promise<Array<ConfigItem>> {
     const sites = await this.sites(token.token.access_token);
     await this.accountRef(userKey, accountId).child('sites').set(sites);

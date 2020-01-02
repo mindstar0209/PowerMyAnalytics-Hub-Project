@@ -1,15 +1,15 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
-import {base64encode} from '../../utils/base64/base64';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
 import {ConfigItem} from '../../../../shared/types/connector';
 import uuid = require('uuid');
 import {perfectAudienceAuthenticationConfig, PerfectAudienceAuthenticationConfig} from './perfectaudience.config';
 import {PerfectAudienceSite} from './perfectaudience.connector';
+import {decrypt, encrypt} from '../../utils/encryption/encryption';
 
 export interface PerfectAudienceAccount extends ProviderAccountDocument {
   sites?: PerfectAudienceSite[];
@@ -19,14 +19,19 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
   title = 'Perfect Audience';
   color = {base: '#696969', contrast: 'white'};
 
-  credentialsFields: ConfigItem[] = defaultCredentialsFields.concat([
+  credentialsFields: ConfigItem[] = [
     {
       type: 'TEXTINPUT',
-      name: 'name',
-      displayName: 'Name',
-      helpText: 'Give account a nickname'
+      name: 'clientId',
+      displayName: 'Email',
+      helpText: 'Your Email'
+    }, {
+      type: 'TEXTINPUT',
+      name: 'clientSecret',
+      displayName: 'Password',
+      helpText: 'Your Password'
     }
-  ]);
+  ];
 
   constructor() {
     super('perfectaudience', perfectAudienceAuthenticationConfig);
@@ -34,41 +39,55 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
     console.info('clientId', code.clientId);
-    console.info('clientSecret', code.clientSecret);
+    if (code.clientSecret) {  // is first login or refresh token
+      console.info('clientSecret', code.clientSecret);
+    } else {
+      console.info('encryptedClientSecret', code.encryptedClientSecret);
+      code.clientSecret = decrypt(code.encryptedClientSecret);
+    }
 
-    const url = this.config.tokenHost + this.config.tokenHost;
+    const url = this.config.tokenHost + this.config.tokenPath;
 
-    const authorization = base64encode(code.clientId + ':' + code.clientSecret);
     const headers = {
-      'authorization': 'Basic ' + authorization,
-      'content-type': 'application/x-www-form-urlencoded',
-      'accept': 'application/json',
-      'WM_SVC.NAME': 'Walmart Marketplace',
-      'WM_QOS.CORRELATION_ID': uuid(),
-      'WM_SVC.VERSION': '1.0.0',
+      'content-type': 'application/x-www-form-urlencoded'
     };
 
-    console.log('get token', url, headers);
+    // body encoding
+    const details: any = {
+      email: code.clientId,
+      password: code.clientSecret
+    };
+
+    const formBody = [];
+    for (const property in details) {
+      const encodedKey = encodeURIComponent(property);
+      const encodedValue = encodeURIComponent(details[property]);
+      formBody.push(encodedKey + '=' + encodedValue);
+    }
+
+    console.info('get token', url, headers, formBody);
 
     const res = await fetch(url, {
       headers,
-      body: 'grant_type=client_credentials',
+      body: formBody.join('&').toString(),
       method: 'POST'
     });
 
-    const token = await res.json();
-
-    if ('error' in token) {
-      throw new Error(token.error[0].code + ' - ' + token.error[0].description);
+    const json = await res.json();
+    if ('error_code' in json) {
+      throw new Error(json.error_code + ' - ' + json.error_message);
     }
 
+    const token: any = {
+      access_token: json.token
+    };
+
+    token.expires_in = 7200; // 2 hours
     token.expires_at = new Date(Date.now() + token.expires_in * 1000);
-    token.credentials = code;
-    token.credentials.credentialsBase64 = authorization;
-
-    if (!token.credentials.name) {
-      throw new Error('No name in the token credentials');
-    }
+    token.credentials = {
+      clientId: code.clientId,
+      encryptedClientSecret: code.encryptedClientSecret ? code.encryptedClientSecret : encrypt(code.clientSecret)
+    };
 
     return this.simpleOAuth2Client.accessToken.create(token);
   }

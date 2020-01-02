@@ -1,4 +1,4 @@
-import {AsyncDataResponse, DataConnector, ReportDataConfig} from '../base/base.connector';
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {GoogleAPIClient} from './google.helper';
@@ -10,6 +10,7 @@ import {dayTime} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {DataResponse} from '../base/data-response/data-response';
 
 type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
 const googleMyBusinessTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews'];
@@ -131,7 +132,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
     return Object.keys(dates).map(d => dates[d]);
   }
 
-  async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleMyBusinessReportDataConfig): Promise<any[] | AsyncDataResponse> {
+  async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleMyBusinessReportDataConfig): Promise<DataResponse> {
     if (!account.myBusinessAccounts) {
       throw new BadRequestError('Account has no Google My Business accounts');
     }
@@ -149,7 +150,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
       case 'locations':
         report = await this.accountLocations(config.accountId, account.token);
 
-        return report.map(datum => ({
+        const reportsData = report.map(datum => ({
           location_id: datum.name,
           location_name: datum.locationName,
           storeCode: datum.storeCode || null,
@@ -161,6 +162,8 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
           description: datum.profile ? datum.profile.description : null
         }));
 
+        return new DataResponse(reportsData);
+
       case 'insights':
         // report Maximum start time is 18 months from today
         const earliest = new Date(Date.now() - 30 * 18 * dayTime);
@@ -168,7 +171,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
           dateRange.start = earliest;
         }
         if (dateRange.start > dateRange.end) {
-          return []
+          return new DataResponse([])
         }
 
         // 10 locations per request
@@ -218,7 +221,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
             })
           }));
 
-        return report;
+        return new DataResponse(report);
       case 'reviews':
         const promises = locations.map(location =>
           // request and add the location info to the response
@@ -233,7 +236,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
           return datum;
         })).reduce((a, b) => a.concat(b), []);
 
-        return report;
+        return new DataResponse(report);
       default:
         throw new Error('Must supply type');
     }

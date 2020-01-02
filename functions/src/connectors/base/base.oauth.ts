@@ -17,6 +17,7 @@ import * as md5 from 'js-md5';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {DateRange} from '../../../../shared/interfaces/date-range';
+import {DataResponse} from './data-response/data-response';
 
 export interface oAuth2Config {
   clientId: string;
@@ -228,7 +229,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   }
 
   // Download the asynchronous report detailed in `reportInfo` and `reportStatus`
-  async asyncReportData(account: T, dateRange: DateRange, config: any, reportInfo: any, reportStatus: any): Promise<any[]> {
+  async asyncReportData(account: T, dateRange: DateRange, config: any, reportInfo: any, reportStatus: any): Promise<DataResponse> {
     throw new Error('asyncReportData is not implemented  in the provider');
   }
 

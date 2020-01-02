@@ -1,5 +1,22 @@
 import {OAUTH_REDIRECT_URI} from '../../config/config';
 
+
+export class TemporaryError extends Error {
+  temporary = true;
+}
+
+export class TryAgainSoonError extends TemporaryError {
+  constructor(message?: string) {
+    super(message ? `TryAgainSoon Error - ${message}` : 'TryAgainSoon Error');
+  }
+}
+
+export class TryAgainSoonResetAsyncError extends TemporaryError {
+  constructor(message?: string) {
+    super(message ? `TryAgainSoonResetAsync Error - ${message}` : 'TryAgainSoon Error');
+  }
+}
+
 export class UnrecoverableError extends Error {
   permanent = true;
 }

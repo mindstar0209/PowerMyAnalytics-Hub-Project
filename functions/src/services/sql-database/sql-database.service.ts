@@ -98,8 +98,8 @@ export class SQLDatabaseService {
 
   async getCoverage(table: string, dateColumn: string, keys: any[]): Promise<DateRange> {
     const where = SQLDatabaseService.buildWhereFromKeys(keys);
-    const sql = `SELECT MAX(${dateColumn}) end, MIN(${dateColumn}) start FROM ${table} WHERE ${where})`;
-    const coverage = (await this.query(sql))[0];
+    const query = `SELECT MAX(${dateColumn}) end, MIN(${dateColumn}) start FROM ${table} WHERE ${where})`;
+    const coverage = (await this.query(query))[0];
     return {
       start: new Date(coverage.start),
       end: new Date(coverage.end)

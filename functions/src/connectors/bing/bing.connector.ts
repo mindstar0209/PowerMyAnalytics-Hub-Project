@@ -5,7 +5,7 @@ import {
   bingReportTypes,
   bingReportTypesRequiredFields
 } from './bing.config';
-import {AsyncDataResponse, DataConnector, ReportDataConfig} from '../base/base.connector';
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
@@ -16,6 +16,7 @@ import {CSV2JSON} from '../../utils/csv/csv-parser';
 import * as url from 'url';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 
 type BingType = 'pages' | 'posts' | 'videos';
 
@@ -117,7 +118,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return client.SubmitGenerateReportAsync(reportRequest);
   }
 
-  async reportData(account: BingAccount, dateRange: DateRange, config: BingReportDataConfig): Promise<any[] | AsyncDataResponse> {
+  async reportData(account: BingAccount, dateRange: DateRange, config: BingReportDataConfig): Promise<AsyncDataResponse> {
     const {start, end} = dateRange;
 
     if (!(config.type in bingReportTypeName)) {
@@ -162,7 +163,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     if (reportStatus.ReportDownloadUrl) {
       let fileContent: string = await new RemoteUnZipper(reportStatus.ReportDownloadUrl).load();
       fileContent = fileContent.replace(/\r\n/g, '\n').split('\n').slice(10, -3).join('\n');
-      return CSV2JSON(fileContent).map((datum: any) => {
+      const data: any[] = CSV2JSON(fileContent).map((datum: any) => {
         if (datum.DestinationUrl) {
           let dUrl = datum.DestinationUrl;
           if (!dUrl.startsWith('http')) {
@@ -178,9 +179,10 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
         }
         return datum;
       });
+      return new DataResponse(data);
     } else {
       console.info('Report has no data');
-      return [];
+      return new DataResponse([]);
     }
   }
 

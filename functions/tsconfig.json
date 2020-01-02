@@ -20,5 +20,8 @@
   ],
   "files": [
     "src/http/type.d.ts"
+  ],
+  "types": [
+    "src/http/type.d.ts"
   ]
 }

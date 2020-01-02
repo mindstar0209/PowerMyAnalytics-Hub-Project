@@ -66,7 +66,7 @@ export class DataConnectorReport {
 
     await this.updateUserUsage();
 
-    this.initCoverage();
+    await this.initCoverage();
   }
 
   async initCoverage() {

@@ -1,3 +1,6 @@
+import {ServerError} from '../../../functions/src/utils/errors/errors';
+import {DateRange} from '../../interfaces/date-range';
+
 export const dayMinutes = 24 * 60;
 export const hourTime = 1000 * 60 * 60;
 export const dayTime = 1000 * 60 * dayMinutes;
@@ -10,6 +13,18 @@ export const timeZoneOffset = new Date().getTimezoneOffset();
 type ShortISOFormat = 'day' | 'month';
 
 export function toShortISO(date: Date, format: ShortISOFormat = 'day'): string {
+  if (!(date instanceof Date)) {
+    throw new ServerError('toShortISO date is not a Date object');
+  }
+
   const limit = format === 'day' ? 10 : 7;
   return date.toISOString().substr(0, limit);
+}
+
+export function dateRangeToStringRange(dates: DateRange): DateRange<string> {
+  return {
+    exclusive: dates.exclusive,
+    start: toShortISO(dates.start),
+    end: toShortISO(dates.end),
+  };
 }

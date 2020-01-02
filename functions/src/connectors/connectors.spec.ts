@@ -1,3 +1,4 @@
+/// <reference path="../http/type.d.ts" />
 import * as expect from 'expect';
 import {DataConnector} from './base/base.connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
@@ -7,6 +8,8 @@ import {ProviderAccountDocument} from './base/account.document';
 import {SchemaItem} from '../utils/schema-maker/schema-maker';
 import {ConfigItem} from '../../../shared/types/connector';
 import {CriteoConnector} from './criteo/criteo.connector';
+import { before, after, it, describe, beforeEach } from 'mocha';
+// import {MailChimpConnector} from './mailchimp/mailchimp.connector';
 
 
 const connectors: Dictionary<DataConnector> = {
@@ -108,7 +111,7 @@ describe('Connectors', function () {
           });
         });
 
-        const schemaColumnPattern = /^[a-z|A-Z|0-9|_]*$/;
+        const schemaColumnPattern = /^[a-zA-Z0-9_]*$/;
 
         it('Schema column name shouldn\'t have special characters', () => {
           expect(schema).toBeDefined();
@@ -120,8 +123,6 @@ describe('Connectors', function () {
 
         it('Schema shouldn\'t have two columns with the same name', () => {
           expect(schema).toBeDefined();
-
-          console.log(connector.title);
 
           schema.forEach((col, i) => {
             schema.forEach((col2, j) => {
@@ -222,7 +223,7 @@ describe('Connectors', function () {
 
                   // function - returns true if sets equal
                   const indexExists = (f: any[]) => indexSets.some((s: Set<any>) => {
-                    const union = new Set([...s, ...f]);
+                    const union = new Set([...Array.from(s), ...f]);
                     return union.size === s.size && union.size === f.length;
                   });
 

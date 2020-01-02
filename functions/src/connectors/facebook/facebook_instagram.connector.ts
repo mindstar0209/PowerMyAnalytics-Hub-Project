@@ -1,4 +1,4 @@
-import {AsyncDataResponse, ReportDataConfig} from '../base/base.connector';
+import {ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {FacebookAccount} from './facebook.oauth';
@@ -9,6 +9,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_pages.connector';
 import {OrganizationConnection} from '../../../../shared/types/organization';
+import {DataResponse} from '../base/data-response/data-response';
 
 type FacebookInstagramType = 'media' | 'stories' | 'account_lifetime' | 'account_daily' | 'hashtags';
 const facebookInstagramTypes: FacebookInstagramType[] = ['media', 'stories', 'account_lifetime', 'account_daily', 'hashtags'];
@@ -62,7 +63,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
   }
 
 
-  async reportData(account: FacebookAccount, dateRange: DateRange, config: { type: string, page_id: string, hashtag?: string, fields?: string[] }): Promise<any[] | AsyncDataResponse> {
+  async reportData(account: FacebookAccount, dateRange: DateRange, config: { type: string, page_id: string, hashtag?: string, fields?: string[] }): Promise<DataResponse> {
     const {start, end} = dateRange;
     const token = this.getPageToken(account, config.page_id);
 
@@ -74,7 +75,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     // Hashtags
     if (config.type === 'hashtags') {
       if (!config.hashtag) {
-        return [];
+        return new DataResponse([]);
       }
 
       return await this.provider.request('ig_hashtag_search', token, [], {
@@ -137,7 +138,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     switch (config.type) {
       case 'media':
       case'stories':
-        return insights.data.map((d: any) => {
+        const insightsData = insights.data.map((d: any) => {
           let obj = {
             page_id: config.page_id,
             media_id: d.id,
@@ -152,6 +153,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
           delete obj.id;
           return obj;
         });
+        return new DataResponse(insightsData);
 
       case 'account_lifetime':
         const today = toShortISO(new Date());
@@ -161,15 +163,16 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
           insightMetrics = this.buildLifetimeInsights(insights.insights.data);
           delete insights.insights;
         }
-        return [{
+        return new DataResponse([{
           page_id: config.page_id,
           date: today,
           ...insights,
           ...insightMetrics
-        }];
+        }]);
 
       case 'account_daily':
-        return this.buildMetricsResponse(insights.data, config.page_id, 'day', false);
+        const dailyData = this.buildMetricsResponse(insights.data, config.page_id, 'day', false);
+        return new DataResponse(dailyData);
     }
   }
 

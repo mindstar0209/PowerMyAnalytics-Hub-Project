@@ -1,9 +1,10 @@
-import {AsyncDataResponse, DataConnector, ReportDataConfig} from '../base/base.connector';
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {WalmartAccount, WalmartOAuthProvider} from './walmart.oauth';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {DataResponse} from '../base/data-response/data-response';
 
 type WalmartType = 'inventory' | 'orders' | 'returns';
 const walmartTypes: WalmartType[] = ['inventory', 'orders', 'returns'];
@@ -129,7 +130,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
   }
 
 
-  async reportData(account: WalmartAccount, dateRange: DateRange, config: WalmartReportDataConfig): Promise<any[] | AsyncDataResponse> {
+  async reportData(account: WalmartAccount, dateRange: DateRange, config: WalmartReportDataConfig): Promise<DataResponse> {
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
     const today = new Date();
@@ -141,7 +142,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
           type: 'item'
         })).filter((item: any) => item['PARTNER ID']);
 
-        return res.map((item: any) => {
+        const builtData = res.map((item: any) => {
           const fixed = fixKeysName(item);
 
           fixed.date = today;
@@ -152,6 +153,8 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
 
           return fixed;
         });
+
+        return new DataResponse(builtData);
       case 'orders':
         res = await this.provider.request('/v3/orders', account.token, 'orders', 'GET', undefined, {
           createdStartDate: start,
@@ -159,14 +162,14 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
           limit: 200
         });
 
-        return this.buildDataOrders(res);
+        return new DataResponse(this.buildDataOrders(res));
       case 'returns':
         res = await this.provider.request('/v3/returns', account.token, 'returns', 'GET', undefined, {
           returnCreationStartDate: start,
           returnCreationEndDate: end,
           limit: 200
         });
-        return this.buildDataReturns(res);
+        return new DataResponse(this.buildDataReturns(res));
 
       default:
         throw new Error('Must supply type');

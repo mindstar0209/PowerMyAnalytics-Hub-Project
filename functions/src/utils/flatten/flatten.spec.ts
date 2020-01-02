@@ -1,8 +1,9 @@
 import * as expect from 'expect';
 import {flatten} from './flatten';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 describe('Flatten Objects', () => {
-  const mapping = {
+  const mapping: Dictionary<Dictionary[]> = {
     'Shallow Object': [
       {basic: 1, not_deep: true},
       {basic: 1, not_deep: true},
@@ -17,8 +18,7 @@ describe('Flatten Objects', () => {
     ]
   };
 
-  Object.keys(mapping).forEach(name => {
-    const [src, tgt] = mapping[name];
+  Object.entries(mapping).forEach(([name, [src,tgt]]) => {
     it(`Should correctly flatten a ${name}`, () => {
       expect(JSON.stringify(flatten(src))).toBe(JSON.stringify(tgt));
     });

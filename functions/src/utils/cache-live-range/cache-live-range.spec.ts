@@ -15,7 +15,8 @@ describe('Cache Live Ranges', () => {
   minuses.forEach(d => d.setDate(d.getDate() - 1));
 
   it('Cache undefined should return only live', () => {
-    const ranges = cacheLiveRange({start: undefined, end: null}, {start: D1, end: D2});
+    const noDate = new Date(0);
+    const ranges = cacheLiveRange({start: noDate, end: noDate}, {start: D1, end: D2});
     expect(ranges[0].length).toBe(0);
     expect(ranges[1].length).toBe(1);
 

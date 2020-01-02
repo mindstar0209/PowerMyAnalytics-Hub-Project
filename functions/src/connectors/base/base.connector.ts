@@ -18,12 +18,16 @@ import {AccountsService} from '../../services/accounts.service';
 import {dayTime, hourTime} from '../../../../shared/utils/date/date';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-// @ts-ignore
-import 'express-async-errors';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import {createSchema, DEFAULT_LANG, SchemaItem} from '../../utils/schema-maker/schema-maker';
-import {BadRequestError, InvalidConfigRequestError} from '../../utils/errors/errors';
-import {DataConnectorReport, ReportRequestParams} from './base.connector.report'; // This is not good practice, but its all we can do
+import {BadRequestError, InvalidConfigRequestError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
+import {DataConnectorReport, ReportRequestParams} from './base.connector.report';
+import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
+import {AsyncComplexResponse, complexDataResponse, DataResponse, PaginationComplexResponse} from './data-response/data-response';
+import * as uuid from 'uuid/v4';
+import 'express-async-errors';
+import {cloneDeep} from 'lodash';
+import {tasksBucket} from '../../../firebase';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -49,18 +53,8 @@ export interface ExtraTablesJoin {
 export interface ReportDataConfig {
   type: string;
   fields?: string[];
+  page?: any;
 }
-
-export class AsyncDataResponse {
-  constructor(public data: any) {
-    if (!Array.isArray(this.data)) {
-      this.data = [this.data];
-    }
-    console.info('Created', 'AsyncDataResponse', this.data);
-  }
-}
-
-export const defaultConfigAccountField = 'account_id';
 
 export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>, S extends ReportDataConfig = ReportDataConfig> implements TaskManager {
   // Connector Metadata
@@ -93,12 +87,12 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly dataStudioDeployment?: string; // Link to the public deployment on data studio
 
 
-  protected constructor(public type: string, public provider: R, protected tasker?: Tasker) {
+  protected constructor(public type: string, public provider: R) {
   }
 
 
   // Get data live from the connector for a given account
-  abstract async reportData(account: T, dateRange: DateRange, config: S): Promise<any[] | AsyncDataResponse>;
+  abstract async reportData(account: T, dateRange: DateRange, config: S): Promise<DataResponse>;
 
   // Check if asynchronous report detailed in `reportInfo` is ready
   async asyncReportStatus(account: T, dateRange: DateRange, config: S, reportInfo: any): Promise<any> {
@@ -106,36 +100,51 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   // Download the asynchronous report detailed in `reportInfo` and `reportStatus`
-  async asyncReportData(account: T, dateRange: DateRange, config: S, reportInfo: any, reportStatus: any): Promise<any[]> {
+  async asyncReportData(account: T, dateRange: DateRange, config: S, reportInfo: any, reportStatus: any): Promise<DataResponse> {
     return this.provider.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
   }
 
-  // Synchronize the process of asynchronous report by creating the report, polling its status, and finally downloading it
-  async syncData(account_: T, dateRange: DateRange, config: S): Promise<any[]> {
-    let account = account_;
-    const reportData: any[] | AsyncDataResponse = await this.reportData(account, dateRange, config);
+  // In the case where data is asynchronous
+  async syncAsyncReportData(account_: T, dateRange: DateRange, config: S, reportInfo: any): Promise<DataResponse> {
+    let reportStatus: any, account: T;
+    do {
+      await wait(this.asyncPollingWait);
+      console.info('Polling report', reportInfo);
 
-    if (Array.isArray(reportData)) {
-      return reportData;
+      account = await this.provider.getAccountByData(account_); // Refresh token if needed
+      reportStatus = await this.asyncReportStatus(account, dateRange, config, reportInfo);
+    } while (!reportStatus);
+
+    console.info('Getting Report Data', reportStatus);
+    account = await this.provider.getAccountByData(account); // Refresh token if needed
+    return this.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
+  }
+
+  // Synchronize the process of asynchronous report by creating the report, polling its status, and finally downloading it
+  async syncData(account: T, dateRange: DateRange, config: S): Promise<any[]> {
+    const report: DataResponse = await this.reportData(account, dateRange, config);
+
+    // For debugging help
+    if (Array.isArray(report)) {
+      throw new UnrecoverableError('reportData returned an array');
     }
 
-    // In the case where data is asynchronous
-    const responses = await Promise.all(reportData.data.map(async (reportInfo: any) => {
-      let reportStatus;
-      do {
-        await wait(this.asyncPollingWait);
-        console.info('Polling report', reportInfo);
+    if (report.extras.length === 0) {
+      return report.data;
+    }
 
-        account = await this.provider.getAccountByData(account); // Refresh token if needed
-        reportStatus = await this.asyncReportStatus(account, dateRange, config, reportInfo);
-      } while (!reportStatus);
+    let data = report.data;
 
-      console.info('Getting Report Data', reportStatus);
-      account = await this.provider.getAccountByData(account); // Refresh token if needed
-      return this.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
+    await Promise.all(report.extras.map(async extra => {
+      if (extra instanceof AsyncComplexResponse) {
+        data = data.concat(await this.syncAsyncReportData(account, dateRange, config, extra.data));
+      }
+      if (extra instanceof PaginationComplexResponse) {
+        data = data.concat(await this.syncData(account, dateRange, {...config, page: extra.page}));
+      }
     }));
 
-    return (responses as any[]).reduce((a, b) => a.concat(b), []);
+    return data;
   }
 
   // Some information regarding the accounts the user has connected with a given organization
@@ -239,8 +248,72 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return;
   }
 
+  async runDataTask(task: Task, account: T): Promise<DataResponse> {
+    const dataConfig: S = {...task.query, type: task.subType};
+    const dates: DateRange = {
+      start: new Date(task.dates.start),
+      end: new Date(task.dates.end),
+      exclusive: task.dates.exclusive,
+    };
+
+    if (task.auxiliary) {
+      if (task.auxiliary.async) {
+        const reportStatus = await this.asyncReportStatus(account, dates, dataConfig, task.auxiliary.async);
+        if (!reportStatus) {
+          throw new TryAgainSoonError('Report is not ready yet')
+        }
+
+        return await this.asyncReportData(account, dates, dataConfig, task.auxiliary.async, reportStatus);
+      }
+
+      if (task.auxiliary.page) {
+        dataConfig.page = task.auxiliary.page;
+      }
+    }
+
+    return await this.reportData(account, dates, dataConfig);
+  }
+
+  mutateTask(task: Task, extra: complexDataResponse) {
+    const newTask = cloneDeep(task);
+    newTask.auxiliary = newTask.auxiliary || {};
+    if (extra instanceof AsyncComplexResponse) {
+      newTask.auxiliary.async = extra.data;
+    }
+    if (extra instanceof PaginationComplexResponse) {
+      newTask.auxiliary.page = extra.page;
+    }
+
+    return newTask;
+  }
+
   /**
-   * What should happen before a task is executed, to free the tasks lock
+   * Run a single task
+   */
+  async run(task: Task): Promise<Task[]> {
+    const accountSnapshot: DocumentSnapshot = await AccountsService.accountRef(task.refId).get();
+    if (!accountSnapshot.exists) {
+      throw new UnrecoverableError('Account for task doesn\'t exist');
+    }
+
+    const account: T = await this.provider.getAccount(accountSnapshot);
+
+    if (task.subType === 'config') {
+      await this.accountConfig(account);
+      return [];
+    }
+
+    const report = await this.runDataTask(task, account);
+    if (report.data.length > 0) {
+      const file = tasksBucket.file(task.tracker + '/' + uuid() + '.json');
+      await file.save(JSON.stringify(report.data), {gzip: true});
+    }
+
+    return report.extras.map(e => this.mutateTask(task, e))
+  }
+
+  /**
+   * What should happen after a task is executed, to free the tasks lock, or insert to database
    */
   async postRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
     return;
@@ -275,7 +348,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       priority: false,
       subType,
       query,
-      dates
+      dates,
+      tracker: this.type + '/' + subType + '/' + uuid()
     }
   }
 

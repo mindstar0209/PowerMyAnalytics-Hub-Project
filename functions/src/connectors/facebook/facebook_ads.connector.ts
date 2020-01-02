@@ -1,22 +1,15 @@
-import {AsyncDataResponse, DataConnector, ReportDataConfig} from '../base/base.connector';
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {
-  adsFields,
-  adsInsightsBreakdowns,
-  creativesFields,
-  insightsFields,
-  noneCustomInsights,
-  pixelsFields,
-  standardEvents
-} from './facebook.config';
+import {adsFields, adsInsightsBreakdowns, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents} from './facebook.config';
 import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
+import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 
 export interface FacebookAdAccount {
   id: string;
@@ -293,14 +286,14 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     if (d.object_story_spec) {
       const linkData = d.object_story_spec.link_data;
       if (linkData) {
-        if(linkData.child_attachments) {
+        if (linkData.child_attachments) {
           linkData.child_attachments.forEach(({link}: any) => {
-            if(link) {
+            if (link) {
               allParams.push(new url.URLSearchParams(url.parse(link).query as string));
             }
           });
         }
-        if(linkData.link) {
+        if (linkData.link) {
           allParams.push(new url.URLSearchParams(url.parse(linkData.link).query as string));
         }
       }
@@ -354,7 +347,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     return datum;
   }
 
-  async reportData(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig): Promise<any[] | AsyncDataResponse> {
+  async reportData(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig): Promise<DataResponse> {
     const {start, end} = dateRange;
 
     config.action_attribution_windows = config.action_attribution_windows || '';
@@ -403,7 +396,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       case 'creatives':
         fields = subsetFields(creativesFields, config.fields);
         const creatives = await this.provider.request(config.account + '/adcreatives', account.token, fields, {limit: 1000});
-        return creatives.data.map((d: any) => {
+        const creativesData = creatives.data.map((d: any) => {
           if (d.id) {
             d.creative_id = d.id;
             delete d.id;
@@ -413,27 +406,30 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
           return d;
         });
+        return new DataResponse(creativesData);
 
       case 'ads':
         fields = subsetFields(adsFields, config.fields);
         const ads = (await this.provider.request(config.account + '/ads', account.token, fields, {limit: 1000})).data;
-        return ads.map((d: any) => {
+        const adsData = ads.map((d: any) => {
           if (d.id) {
             d.ad_id = d.id;
             delete d.id;
           }
           return d;
         });
+        return new DataResponse(adsData);
 
       case 'pixels_list':
         fields = subsetFields(pixelsFields, config.fields, ['creation_time']);
         pixels = await this.getPixels(config.account, account.token, fields);
-        return pixels
-          .map((p: any) => {
-            const id = p.id;
-            delete p.id;
-            return {pixel_id: id, date: toShortISO(new Date(p.creation_time)), ...p};
-          });
+        const pixelsListData = pixels.map((p: any) => {
+          const id = p.id;
+          delete p.id;
+          return {pixel_id: id, date: toShortISO(new Date(p.creation_time)), ...p};
+        });
+        return new DataResponse(pixelsListData);
+
 
       case 'pixels_data':
         const today = new Date();
@@ -443,7 +439,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           dateRange.start = earliest;
         }
         if (dateRange.start > dateRange.end) {
-          return []
+          return new DataResponse([])
         }
 
         pixels = await this.getPixels(config.account, account.token);
@@ -464,7 +460,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         });
 
         const data = await Promise.all(pixelsData);
-        return data.reduce((a, b) => a.concat(b), []);
+        return new DataResponse(data.reduce((a, b) => a.concat(b), []));
       default:
         throw new Error('Must supply valid report type');
     }

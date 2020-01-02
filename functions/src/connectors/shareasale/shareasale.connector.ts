@@ -51,10 +51,10 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
     const start = `${startArray[1]}/${startArray[2]}/${startArray[0]}`;
     const end = `${endArray[1]}/${endArray[2]}/${endArray[0]}`;
 
-    let res;
+    let req: DataResponse, res: any;
     switch (config.type) {
       case 'transactions':
-        res = await this.provider.request(account.token, {
+        req = await this.provider.request(account.token, {
           action: 'transactiondetail',
           version: 2.9,
           dateStart: start,
@@ -64,28 +64,31 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
           format: 'csv'
         });
 
-        return res.map((datum: any) => {
+        res = req.data.map((datum: any) => {
           datum.date = datum.dateoftrans;
           delete datum.dateoftrans;
           delete datum.transdate;
 
           return datum;
         });
+
+        return new DataResponse(res);
       case 'balance':
-        res = await this.provider.request(account.token, {
+        req = await this.provider.request(account.token, {
           action: 'balance',
           version: 2.9,
           merchantId: account.token.merchantId,
           token: account.token.token
         });
 
+        res = req.data;
         res[0].date = new Date();
-        return res;
 
+        return new DataResponse(res);
       case 'progress':
         const numOfDays = moment(new Date(end)).diff(moment(new Date(start)), 'days');
 
-        res = await this.provider.request(account.token, {
+        req = await this.provider.request(account.token, {
           action: 'weeklyprogress',
           version: 2.9,
           dateStart: end,
@@ -95,7 +98,7 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
           format: 'csv'
         });
 
-        return res.map((datum: any) => {
+        res = req.data.map((datum: any) => {
           const date = datum.RepDate.split('/');
           datum.date = `${date[2]}-${date[0]}-${date[1]}`;
           delete datum.RepDate;
@@ -110,6 +113,8 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
 
           return datum;
         });
+
+        return new DataResponse(res);
       default:
         throw new Error('Must supply type');
     }

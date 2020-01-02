@@ -16,6 +16,8 @@ import {FacebookInstagramConnector} from './facebook/facebook_instagram.connecto
 import {FacebookAdsConnector} from './facebook/facebook_ads.connector';
 import {WalmartConnector} from './walmart/walmart.connector';
 import {WalmartOAuthProvider} from './walmart/walmart.oauth';
+import {ShareASaleOAuthProvider} from './shareasale/shareasale.oauth';
+import {ShareASaleConnector} from './shareasale/shareasale.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -23,7 +25,8 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new MailChimpOAuthProvider(),
   new GoogleOAuthProvider(),
   new CriteoOAuthProvider(),
-  new WalmartOAuthProvider()
+  new WalmartOAuthProvider(),
+  new ShareASaleOAuthProvider()
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -34,7 +37,8 @@ export const ConnectorsList: DataConnector[] = [
   new MailChimpConnector(),
   new GoogleMyBusinessConnector(),
   new CriteoConnector(),
-  new WalmartConnector()
+  new WalmartConnector(),
+  new ShareASaleConnector()
 ];
 
 export const connectorsFunctions: any = {};

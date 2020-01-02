@@ -4,6 +4,7 @@ import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {pinterestAuthenticationConfig, PinterestAuthenticationConfig} from './pinterest.config';
 import fetch from 'node-fetch';
 import {AuthorizationError} from '../../utils/errors/errors';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 
 export interface PinterestAccount extends ProviderAccountDocument {
 }
@@ -16,8 +17,9 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
     super('pinterest', pinterestAuthenticationConfig);
   }
 
-  async request(path: string, token: Token, type: string, other_params: any = {}) {
-    const url = type === 'pagination' ? path : this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
+  async request(path: string, token: Token, other_params: any = {}): Promise<DataResponse> {
+    // in pagination 'path' is the full url
+    const url = path.indexOf(this.config.apiUrl) > -1 ? path : this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
 
     console.info('requesting Pinterest', url, token, other_params);
 
@@ -39,17 +41,18 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
     }
 
     // if need pagination
+    const extras = [];
     if (json.page && json.page.cursor) {
       console.log('in pagination');
-      const next = await this.request(json.page.next, token, 'pagination');
-      json.data = json.data.concat(next);
+      extras.push(new PaginationComplexResponse(json.page.next));
     }
 
-    return json.data;
+    return new DataResponse(json.data, extras);
   }
 
   async account(token: Token) {
-    const profile = await this.request('me/', token, 'profile');
+    const profileReq = await this.request('me/', token, 'profile');
+    const profile = profileReq.data as any;
     profile.name = profile.first_name + ' ' + profile.last_name;
     profile.email = null;
     return profile;

@@ -1,9 +1,10 @@
-import {AsyncDataResponse, DataConnector, defaultConfigAccountField, ReportDataConfig} from '../base/base.connector';
+import {DataConnector, defaultConfigAccountField, ReportDataConfig} from '../base/base.connector';
 import {PinterestAccount, PinterestOAuthProvider} from './pinterest.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {WalmartAccount} from '../walmart/walmart.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {DataResponse} from '../base/data-response/data-response';
 
 type PinterestType = 'users' | 'pins' | 'boards';
 const pinterestTypes: PinterestType[] = ['users', 'pins', 'boards'];
@@ -16,12 +17,11 @@ const pinterestFields = {
 
 interface PinterestReportDataConfig extends ReportDataConfig {
   type: PinterestType;
+  page?: string;
 }
 
 export class PinterestConnector extends DataConnector<PinterestAccount, PinterestOAuthProvider, PinterestReportDataConfig> {
   title = 'Pinterest';
-
-  configMainKey = 'user_id';
 
   lifetimeReporting: any = {
     boards: ['date', ['board_id']],
@@ -32,22 +32,23 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
   dateRangeSensitive = false;
 
   appsScriptIds = ['1ebTic9SRIblNdjRnjjoK-ViWZu-qiH6pFmpDYgieUNjHlXR1-oySdZlS'];
-  dataStudioDeployment = 'AKfycbzIHINVV9n225Eep9or9gUuZqtC978IL8e4ugckK56hcMyVR8YRjqqcpbkPgKyEW_UM'; // TODO
+  dataStudioDeployment = 'AKfycbxiXKruNDXjm6zseIFlJ-hnqbpY-LjGufHCyl1ThFzqAslQTwfRJ8k';
 
   constructor() {
     super('pinterest', new PinterestOAuthProvider());
   }
 
-  async reportData(account: PinterestAccount, dateRange: DateRange, config: PinterestReportDataConfig): Promise<any[] | AsyncDataResponse> {
-    let res;
+  async reportData(account: PinterestAccount, dateRange: DateRange, config: PinterestReportDataConfig) {
+    let req: DataResponse, res: any[] | any;
     const fields = subsetFields(pinterestFields[config.type], config.fields).join(',');
 
     switch (config.type) {
       case 'users':
-        res = await this.provider.request(`me/`, account.token, 'user', {
+        req = await this.provider.request(config.page || `me/`, account.token, {
           fields
         });
 
+        res = req.data as any;
         delete res.id;
 
         if (res.image) {
@@ -59,20 +60,18 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
           }
         }
 
-        return [{
-          date: new Date(),
-          ...res
-        }];
+        res.date = new Date();
+        return new DataResponse([res], req.extras);
       case 'pins':
       case 'boards':
         const singular = config.type.substr(0, config.type.length - 1); // type is plural.
 
-        res = await this.provider.request(`me/${config.type}/`, account.token, 'entities', {
+        req = await this.provider.request(config.page || `me/${config.type}/`, account.token, {
           fields,
           limit: 100
         });
 
-        return res.map((datum: any) => {
+        res = req.data.map((datum: any) => {
           const id = datum.id;
           delete datum.id;
 
@@ -87,6 +86,8 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
 
           return {[singular + '_id']: id, ...datum, date: new Date()};
         });
+
+        return new DataResponse(res, req.extras);
       default:
         throw new Error('Must supply type');
     }

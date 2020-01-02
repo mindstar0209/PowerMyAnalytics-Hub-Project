@@ -55,6 +55,7 @@ export interface ReportDataConfig {
   fields?: string[];
   page?: any;
 }
+export const defaultConfigAccountField = 'account_id';
 
 export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>, S extends ReportDataConfig = ReportDataConfig> implements TaskManager {
   // Connector Metadata

@@ -107,7 +107,7 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
     if ('error_code' in json) {
       console.error(json);
       if (json.error_code === 'INVALID_CREDENTIALS') {
-        throw new AuthorizationError(`Invalid Credentials. Please reconnect in ${this.redirectUri}`); // TODO
+        throw new AuthorizationError(`Invalid Credentials. Please reconnect in ${this.redirectUri}`); // TODO getRedirectUri(
       }
       throw new Error(json.error_code + ' - ' + json.error_message);
     }

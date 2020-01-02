@@ -7,7 +7,7 @@ import {Token} from 'simple-oauth2';
 import {CriteoAccount} from '../criteo/criteo.oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
-import * as url from "url";
+import * as url from 'url';
 
 type PerfectaudienceType = 'campaigns' | 'ads' | 'ad_data';
 const perfectaudienceTypes: PerfectaudienceType[] = ['campaigns', 'ads', 'ad_data'];
@@ -92,43 +92,38 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
   async reportData(account: PerfectAudienceAccount, dateRange: DateRange, config: PerfectAudienceReportDataConfig): Promise<DataResponse> {
     const today = new Date();
 
-    let req: DataResponse;
+    let req: DataResponse, res: any, report: any[];
     switch (config.type) {
       case 'campaigns': // lifetime
-        req = (await this.provider.request('reports/campaign_report', account.token, {
-          interval: 'lifetime',
-          site_id: config.site_id
-        })).report;
-
-        return req.map((datum: any) => {
-          datum.date = today;
-          return datum;
-        });
-
       case 'ads': // lifetime
-        req = (await this.provider.request('reports/ad_report', account.token, {
+        const singular = config.type.substr(0, config.type.length - 1); // type is plural.
+
+        req = await this.provider.request(`reports/${singular}_report`, account.token, {
           interval: 'lifetime',
           site_id: config.site_id
-        })).report;
+        });
 
-        return req.map((datum: any) => {
+        res = req.data as any;
+        report = res.report.map((datum: any) => {
           datum.date = today;
           return datum;
         });
 
+        return new DataResponse(report);
       case 'ad_data':
-        req = (await this.provider.request('ads', account.token, {
+        req = await this.provider.request('ads', account.token, {
           site_id: config.site_id
-        })).ads;
+        });
 
-        return req.map((ad: any) => {
+        res = req.data as any;
+        report = res.ads.map((ad: any) => {
           ad.ad_id = ad._id;
           delete ad._id;
 
           const utm: any = {};
           // destination_url not always contains utm data. utm_source is required
           if (ad.click_url.indexOf('utm_source') > -1) {
-            const params = new url.URLSearchParams(url.parse(ad.click_url).query);
+            const params = new url.URLSearchParams(url.parse(ad.click_url).query || undefined);
             utm.source = params.get('utm_source');
             utm.medium = params.get('utm_medium');
             utm.campaign = params.get('utm_campaign');
@@ -140,6 +135,8 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
             utm
           };
         });
+
+        return new DataResponse(report);
       default:
         throw new Error('Must supply type');
     }

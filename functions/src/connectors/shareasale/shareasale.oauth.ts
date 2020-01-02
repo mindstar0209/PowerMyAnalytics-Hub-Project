@@ -8,6 +8,7 @@ import {ShareASaleAuthenticationConfig, shareASaleAuthenticationConfig} from './
 import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
 import * as crypto from "crypto";
 import {AuthorizationError} from '../../utils/errors/errors';
+import {DataResponse} from '../base/data-response/data-response';
 
 export type ShareASaleAccount = ProviderAccountDocument;
 
@@ -70,7 +71,7 @@ export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<S
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async request(token: oauth2.Token, other_params: any = {}) {
+  async request(token: oauth2.Token, other_params: any = {}): Promise<DataResponse> {
     const url = this.config.apiUrl + '?' + new URLSearchParams(other_params);
 
     console.info('requesting ShareASale', url, token, other_params);
@@ -96,7 +97,7 @@ export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<S
       throw new Error(csv);
     }
 
-    return CSV2JSON(csv);
+    return new DataResponse(CSV2JSON(csv));
   }
 
   async account(token: oauth2.Token) {

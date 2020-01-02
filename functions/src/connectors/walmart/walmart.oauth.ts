@@ -33,7 +33,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     console.info('clientId', code.clientId);
     console.info('clientSecret', code.clientSecret);
 
-    const url = this.config.tokenHost + this.config.tokenHost;
+    const url = this.config.tokenHost + this.config.tokenPath;
 
     const authorization = base64encode(code.clientId + ':' + code.clientSecret);
     const headers = {

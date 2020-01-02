@@ -1,7 +1,5 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {toShortISO} from '../../../../shared/utils/date/date';
-import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {PerfectAudienceAccount, PerfectAudienceOAuthProvider} from './perfectaudience.oauth';
@@ -9,6 +7,7 @@ import {Token} from 'simple-oauth2';
 import {CriteoAccount} from '../criteo/criteo.oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
+import * as url from "url";
 
 type PerfectaudienceType = 'campaigns' | 'ads' | 'ad_data';
 const perfectaudienceTypes: PerfectaudienceType[] = ['campaigns', 'ads', 'ad_data'];
@@ -35,7 +34,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
   dateRangeInvariant = new Set(['ad_data']);
 
   tablesPriority: PerfectaudienceType[] = ['campaigns', 'ads', 'ad_data'];
-  tablesJoin =  {
+  tablesJoin = {
     ads: {
       ad_data: {
         keys: ['ad_id'],
@@ -64,7 +63,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
     super('perfectaudience', new PerfectAudienceOAuthProvider());
   }
 
-  async sites(token: Token) {
+  async sites(token: Token): Promise<PerfectAudienceSite[]> {
     const req = await this.provider.request('sites', token, 'report');
     const res = req.data as any;
 
@@ -90,56 +89,66 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
     }]
   }
 
-  async reportData(account: WalmartAccount, dateRange: DateRange, config: WalmartReportDataConfig): Promise<DataResponse> {
-    const start = toShortISO(dateRange.start);
-    const end = toShortISO(dateRange.end);
+  async reportData(account: PerfectAudienceAccount, dateRange: DateRange, config: PerfectAudienceReportDataConfig): Promise<DataResponse> {
     const today = new Date();
 
-    let res;
+    let req: DataResponse;
     switch (config.type) {
-      case 'inventory':
-        res = (await this.provider.request('/v3/getReport', account.token, 'report', 'GET', undefined, {
-          type: 'item'
-        })).filter((item: any) => item['PARTNER ID']);
+      case 'campaigns': // lifetime
+        req = (await this.provider.request('reports/campaign_report', account.token, {
+          interval: 'lifetime',
+          site_id: config.site_id
+        })).report;
 
-        const builtData = res.map((item: any) => {
-          const fixed = fixKeysName(item);
-
-          fixed.date = today;
-          fixed.OFFER_START_DATE = this.buildWalmartDay(fixed.OFFER_START_DATE);
-          fixed.OFFER_END_DATE = this.buildWalmartDay(fixed.OFFER_END_DATE);
-          fixed.ITEM_CREATION_DATE = this.buildWalmartDay(fixed.ITEM_CREATION_DATE);
-          fixed.ITEM_LAST_UPDATED = this.buildWalmartDay(fixed.ITEM_LAST_UPDATED);
-
-          return fixed;
+        return req.map((datum: any) => {
+          datum.date = today;
+          return datum;
         });
 
-        return new DataResponse(builtData);
-      case 'orders':
-        res = await this.provider.request('/v3/orders', account.token, 'orders', 'GET', undefined, {
-          createdStartDate: start,
-          createdEndDate: end,
-          limit: 200
+      case 'ads': // lifetime
+        req = (await this.provider.request('reports/ad_report', account.token, {
+          interval: 'lifetime',
+          site_id: config.site_id
+        })).report;
+
+        return req.map((datum: any) => {
+          datum.date = today;
+          return datum;
         });
 
-        return new DataResponse(this.buildDataOrders(res));
-      case 'returns':
-        res = await this.provider.request('/v3/returns', account.token, 'returns', 'GET', undefined, {
-          returnCreationStartDate: start,
-          returnCreationEndDate: end,
-          limit: 200
-        });
-        return new DataResponse(this.buildDataReturns(res));
+      case 'ad_data':
+        req = (await this.provider.request('ads', account.token, {
+          site_id: config.site_id
+        })).ads;
 
+        return req.map((ad: any) => {
+          ad.ad_id = ad._id;
+          delete ad._id;
+
+          const utm: any = {};
+          // destination_url not always contains utm data. utm_source is required
+          if (ad.click_url.indexOf('utm_source') > -1) {
+            const params = new url.URLSearchParams(url.parse(ad.click_url).query);
+            utm.source = params.get('utm_source');
+            utm.medium = params.get('utm_medium');
+            utm.campaign = params.get('utm_campaign');
+            utm.content = params.get('utm_content');
+          }
+
+          return {
+            ...ad,
+            utm
+          };
+        });
       default:
         throw new Error('Must supply type');
     }
   }
 
-  async queries(account: PerfectAudienceAccount): Promise<Dictionary<any[]>> {
+  async queries(account: PerfectAudienceAccount) {
     const sites = account.sites || [];
 
-    const configs = sites.map(a => ({sites_id: a.id}));
+    const configs = sites.map(a => ({site_id: a.id}));
 
     const tasks: Dictionary<Omit<PerfectAudienceReportDataConfig, keyof ReportDataConfig>[]> = {};
     perfectaudienceTypes.forEach(t => tasks[t] = configs);

@@ -1,0 +1,110 @@
+import * as oauth2 from 'simple-oauth2';
+import {ProviderAccountDocument} from '../base/account.document';
+import fetch from 'node-fetch';
+import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
+import {CSV2JSON} from '../../utils/csv/csv-parser';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {ShareASaleAuthenticationConfig, shareASaleAuthenticationConfig} from './shareasale.config';
+import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
+import * as crypto from "crypto";
+import {AuthorizationError} from '../../utils/errors/errors';
+
+export type ShareASaleAccount = ProviderAccountDocument;
+
+export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<ShareASaleAccount, ShareASaleAuthenticationConfig> {
+  title = 'ShareASale';
+  color = {base: '#DAA520', contrast: 'white'};
+
+  credentialsFields: ConfigItem[] = [
+    {
+      type: 'TEXTINPUT',
+      name: 'clientId',
+      displayName: 'Token',
+      helpText: 'Your Token'
+    }, {
+      type: 'TEXTINPUT',
+      name: 'clientSecret',
+      displayName: 'API Secret',
+      helpText: 'Your API Secret'
+    }, {
+      type: 'TEXTINPUT',
+      name: 'merchantId',
+      displayName: 'Merchant ID',
+      helpText: 'Your account a nickname'
+    }, {
+      type: 'TEXTINPUT',
+      name: 'name',
+      displayName: 'Name',
+      helpText: 'Give account a nickname'
+    }
+  ];
+
+  constructor() {
+    super('shareasale', shareASaleAuthenticationConfig);
+  }
+
+  async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
+    console.info('clientId', code.clientId);
+    console.info('clientSecret', code.clientSecret);
+    console.info('merchantId', code.merchantId);
+    console.info('name', code.name);
+
+    console.log('get token');
+
+    const token = {
+      token: code.clientId,
+      apiSecret: code.clientSecret,
+      merchantId: code.merchantId,
+      name: code.name,
+    };
+
+    // ask dummy request to check credentials (bannerList is not in the 200 report requests limit)
+    await this.request(token, {
+      action: 'bannerList',
+      version: 2.9,
+      modifiedSince: new Date(),
+      merchantId: token.merchantId,
+      token: token.token
+    });
+
+    return this.simpleOAuth2Client.accessToken.create(token);
+  }
+
+  async request(token: oauth2.Token, other_params: any = {}) {
+    const url = this.config.apiUrl + '?' + new URLSearchParams(other_params);
+
+    console.info('requesting ShareASale', url, token, other_params);
+
+    const timestamp = new Date().toUTCString();
+    const sig = token.token + ':' + timestamp + ':' + other_params.action + ':' + token.apiSecret;
+    const sig_hash = crypto.createHash('sha256').update(sig).digest('hex');
+
+    const res = await fetch(url, {
+      headers: {
+        'x-ShareASale-Date': timestamp,
+        'x-ShareASale-Authentication': sig_hash
+      }
+    });
+
+    const csv = await res.text();
+
+    if (csv.indexOf('Error Code') !== -1) {
+      console.error(csv);
+      if (csv.indexOf('Invalid Account') !== -1) {
+        throw new AuthorizationError(csv);
+      }
+      throw new Error(csv);
+    }
+
+    return CSV2JSON(csv);
+  }
+
+  async account(token: oauth2.Token) {
+    return {
+      id: token.merchantId,
+      name: token.name,
+      email: null,
+      photoURL: null
+    }
+  }
+}

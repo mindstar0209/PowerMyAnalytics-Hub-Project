@@ -5,6 +5,10 @@ import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {PerfectAudienceAccount, PerfectAudienceOAuthProvider} from './perfectaudience.oauth';
+import {Token} from 'simple-oauth2';
+import {CriteoAccount} from '../criteo/criteo.oauth';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {AccountsService} from '../../services/accounts.service';
 
 type PerfectaudienceType = 'campaigns' | 'ads' | 'ad_data';
 const perfectaudienceTypes: PerfectaudienceType[] = ['campaigns', 'ads', 'ad_data'];
@@ -60,101 +64,31 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
     super('perfectaudience', new PerfectAudienceOAuthProvider());
   }
 
-  buildDataOrders(res: any): any[] {
-    const report: any[] = [];
+  async sites(token: Token) {
+    const req = await this.provider.request('sites', token, 'report');
+    const res = req.data as any;
 
-    if (res.list) { // if got orders
-      const orders = res.list.elements.order;
-
-      orders.forEach((order: any) => {
-        order.orderLines.orderLine.forEach((orderLine: any) => {
-
-          const charges: Dictionary = {};
-          orderLine.charges.charge.forEach((charge: any) => {
-            charges[charge.chargeName] = {
-              chargeAmount: charge.chargeAmount,
-              tax: charge.tax
-            }
-          });
-
-          const status = orderLine.orderLineStatuses.orderLineStatus[0];
-          const trackingInfo: any = {};
-          if (status.trackingInfo) {
-            trackingInfo.shipDateTime = new Date(status.trackingInfo.shipDateTime);
-            trackingInfo.trackingNumber = status.trackingInfo.trackingNumber;
-            trackingInfo.trackingURL = status.trackingInfo.trackingURL;
-          }
-          const fulfillment: any = {};
-          if (orderLine.fulfillment.pickUpDateTime) {
-            fulfillment.pickUpDateTime = new Date(orderLine.fulfillment.pickUpDateTime);
-            fulfillment.pickUpBy = orderLine.fulfillment.pickUpBy;
-          }
-
-          report.push({
-            date: new Date(order.orderDate),
-            purchaseOrderId: order.purchaseOrderId,
-            customerOrderId: order.customerOrderId,
-            shipping_phone: order.shippingInfo.phone,
-            shipping_estimatedDeliveryDate: new Date(order.shippingInfo.estimatedDeliveryDate),
-            shipping_estimatedShipDate: new Date(order.shippingInfo.estimatedShipDate),
-            postal: order.shippingInfo.postalAddress,
-            lineNumber: orderLine.lineNumber,
-            item: orderLine.item,
-            quantity: orderLine.orderLineQuantity.amount,
-            charges,
-            status: status.status,
-            trackingInfo,
-            ...fulfillment
-          });
-        });
-      })
-    }
-
-    return report;
-  }
-
-  buildDataReturns(res: any): any[] {
-    const returns = res.returnOrders;
-    const report: any[] = [];
-
-    returns.forEach((ret: any) => {
-      ret.returnOrderLines.forEach((orderLine: any) => {
-        const chargeTotals = orderLine.chargeTotals.find((charge: any) => charge.name === 'lineTotal').value;
-        // find relevant return's label
-        const label = ret.returnLineGroups.find((group: any) => (group.returnLines.find((lineNum: any) => lineNum.returnOrderLineNumber === orderLine.returnOrderLineNumber))).labels[0].labelImageURL;
-
-        report.push({
-          date: ret.returnOrderDate,
-          returnOrderId: ret.returnOrderId,
-          customerOrderId: ret.customerOrderId,
-          returnByDate: ret.returnByDate,
-          refundMode: ret.refundMode,
-          returnReason: orderLine.returnReason,
-          purchaseOrderId: orderLine.purchaseOrderId,
-          lineNumber: orderLine.salesOrderLineNumber,
-          chargeTotals,
-          label,
-          cancellableQty: orderLine.cancellableQty,
-          returnExpectedFlag: orderLine.returnExpectedFlag,
-          isFastReplacement: orderLine.isFastReplacement,
-          isKeepIt: orderLine.isKeepIt,
-          refundedQty: orderLine.refundedQty,
-          rechargeableQty: orderLine.rechargeableQty,
-          refundChannel: orderLine.refundChannel,
-          status: orderLine.status,
-        });
-      });
+    return res.sites.map((site: any) => {
+      return {
+        id: site._id,
+        name: site.name,
+        url: site.url,
+      };
     });
-
-    return report;
   }
 
-  // MM/DD/YYYY
-  buildWalmartDay(date: string) {
-    const elements = date.split(' ')[1].split('/').map(e => e.length === 1 ? `0${e}` : e);
-    return `${elements[2]}-${elements[0]}-${elements[1]}`;
-  }
+  async accountConfig(account: CriteoAccount): Promise<ConfigItem[]> {
+    const sites: any[] = await this.sites(account.token);
+    await AccountsService.update(this.provider.id(account), {sites});
 
+    return [{
+      type: 'SELECT_SINGLE',
+      name: this.configMainKey,
+      displayName: 'Sites',
+      helpText: 'Select the site you want to report on',
+      options: sites.map(a => ({label: a.name + ' (' + a.url + ')', value: a.id}))
+    }]
+  }
 
   async reportData(account: WalmartAccount, dateRange: DateRange, config: WalmartReportDataConfig): Promise<DataResponse> {
     const start = toShortISO(dateRange.start);

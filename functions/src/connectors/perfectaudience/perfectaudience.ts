@@ -9,54 +9,7 @@ import * as url from 'url';
 import {ConfigItem} from '../helpers/group-configs';
 
 export class PerfectAudience extends OAuthConnector {
-  async configData(userKey, accountId, profile, token): Promise<Array<ConfigItem>> {
-    const sites = await this.sites(token.token.access_token);
-    await this.accountRef(userKey, accountId).child('sites').set(sites);
-    return [{
-      type: 'SELECT_SINGLE',
-      name: 'site_id',
-      displayName: 'Sites',
-      helpText: 'Select the site you want to report on',
-      options: sites.map(a => ({label: a.name + ' (' + a.url + ')', value: a.id}))
-    }]
-  }
 
-  async request(path: string, access_token: string, other_params: any = {}) {
-
-    const reqUrl = this.apiURL + path + '?' + queryString(other_params);
-
-    console.info('requesting PerfectAudience', reqUrl, access_token, other_params);
-
-    const res = await fetch(reqUrl, {
-      headers: {
-        'authorization': access_token
-      }
-    });
-
-    const json = await res.json();
-
-    if ('error_code' in json) {
-      console.error(json);
-      if (json.error_code === 'INVALID_CREDENTIALS') {
-        throw new AuthorizationError(`Invalid Credentials. Please reconnect in ${this.redirect_uri}`);
-      }
-      throw new Error(json.error_code + ' - ' + json.error_message);
-    }
-
-    return json;
-  }
-
-  async sites(access_token: string): Promise<Array<any>> {
-    const sites = (await this.request('sites', access_token, 'report')).sites;
-
-    return sites.map(site => {
-      return {
-        id: site._id,
-        name: site.name,
-        url: site.url,
-      };
-    });
-  }
 
   async liveData(userKey: string, accountId: string, dateRange: { start, end },
                  config: { type: 'campaigns' | 'ads' | 'ad_data', site_id: string, fields?: string[] }) {

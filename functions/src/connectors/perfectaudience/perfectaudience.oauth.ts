@@ -2,15 +2,13 @@ import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
 import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
-import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
-import {CSV2JSON} from '../../utils/csv/csv-parser';
 import {ConfigItem} from '../../../../shared/types/connector';
-import uuid = require('uuid');
 import {perfectAudienceAuthenticationConfig, PerfectAudienceAuthenticationConfig} from './perfectaudience.config';
 import {PerfectAudienceSite} from './perfectaudience.connector';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import {AuthorizationError} from '../../utils/errors/errors';
+import {DataResponse} from '../base/data-response/data-response';
 
 export interface PerfectAudienceAccount extends ProviderAccountDocument {
   sites?: PerfectAudienceSite[];
@@ -93,7 +91,7 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async request(path: string, token: oauth2.Token, other_params: any = {}) {
+  async request(path: string, token: oauth2.Token, other_params: any = {}): Promise<DataResponse> {
     const url = this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
 
     console.info('requesting PerfectAudience', url, token.access_token, other_params);
@@ -114,7 +112,7 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
       throw new Error(json.error_code + ' - ' + json.error_message);
     }
 
-    return json;
+    return new DataResponse(json);
   }
 
   async account(token: oauth2.Token) {

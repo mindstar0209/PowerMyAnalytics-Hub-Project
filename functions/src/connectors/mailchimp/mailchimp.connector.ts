@@ -142,7 +142,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
 
     switch (config.type) {
       case 'lists':
-        const lists = await this.request(client, '/lists?exclude_fields=lists._links,_links,total_items', 1000, 'lists');
+        const lists = await this.request(client, '/lists?exclude_fields=lists._links,_links,total_items', 1000, 'lists', config.page || 0);
         const listsData = lists.data.map((c: any) => {
           const list_id = c.id;
           delete c.id;
@@ -150,7 +150,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
         });
         return new DataResponse(listsData, lists.extras);
       case 'campaigns':
-        const reports = await this.request(client, '/reports?exclude_fields=reports._links,reports.timeseries,_links,total_items', 1000, 'reports');
+        const reports = await this.request(client, '/reports?exclude_fields=reports._links,reports.timeseries,_links,total_items', 1000, 'reports', config.page || 0);
         const reportsData = reports.data.map((c: any) => {
           const campaign_id = c.id;
           delete c.id;
@@ -167,7 +167,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
         return new DataResponse(reportsData, reports.extras);
 
       case 'automations':
-        const automations = await this.request(client, '/automations?exclude_fields=automations._links,_links,total_items', 1000, 'automations');
+        const automations = await this.request(client, '/automations?exclude_fields=automations._links,_links,total_items', 1000, 'automations', config.page || 0);
         const automationsData = automations.data.map((c: any) => {
           const automation_id = c.id;
           delete c.id;
@@ -178,7 +178,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
         return new DataResponse(automationsData, automations.extras);
 
       case 'unsubscribes':
-        const uReport = await this.request(client, 'reports/' + config.campaign_id + '/unsubscribed', 1000, 'unsubscribes');
+        const uReport = await this.request(client, 'reports/' + config.campaign_id + '/unsubscribed', 1000, 'unsubscribes', config.page || 0);
         const uReportData = uReport.data.map((u: any) => ({
           campaign_id: u.campaign_id,
           day: u.timestamp.substr(0, 10),
@@ -189,7 +189,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
         return new DataResponse(uReportData, uReport.extras);
 
       case 'automation_emails':
-        const eReport = await this.request(client, 'automations/' + config.automation_id + '/emails', 1000, 'emails');
+        const eReport = await this.request(client, 'automations/' + config.automation_id + '/emails', 1000, 'emails', config.page || 0);
         const eReportData = eReport.data.map((c: any) => {
           const email_id = c.id;
           delete c.id;

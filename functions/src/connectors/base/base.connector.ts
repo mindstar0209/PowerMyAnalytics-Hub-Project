@@ -315,8 +315,16 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What should happen after a task is executed, to free the tasks lock, or insert to database
    */
-  async postRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
-    return;
+  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
+    if (tracker === 0 && task.tracker) {
+      return [{
+        type: 'db',
+        dates: task.dates,
+        priority: true,
+        query: task,
+      }]
+    }
+    return [];
   }
 
   // What tasks exist for this connector

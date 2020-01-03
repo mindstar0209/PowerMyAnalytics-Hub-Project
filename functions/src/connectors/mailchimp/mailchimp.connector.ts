@@ -6,6 +6,8 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {toShortISO, yearTime} from '../../../../shared/utils/date/date';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
+import {Task} from '../../background/tasker/tasker';
+import * as admin from 'firebase-admin';
 
 const Mailchimp = require('mailchimp-api-v3');
 
@@ -52,10 +54,10 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
   }
 
   private async requestSync(client: any, path: string, count: number | null = null, objectName?: string): Promise<any[]> {
-    let pagination: PaginationComplexResponse|null = new PaginationComplexResponse(0);
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
     let data: any[] = [];
-    while(pagination) {
-      let response: DataResponse = await this.request(client, path, count, objectName, pagination.page);
+    while (pagination) {
+      const response: DataResponse = await this.request(client, path, count, objectName, pagination.page);
       data = data.concat(response.data);
 
       pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
@@ -208,6 +210,22 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
       default:
         throw new Error('Must supply valid report type');
     }
+  }
+
+  async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
+    const counterRef = managerRef.child(task.refId);
+    const counterSnapshot = await counterRef.once('value');
+    const count = counterSnapshot.exists() ? counterSnapshot.val() + 1 : 1;
+    await counterRef.set(count);
+    return super.preRun(task, managerRef);
+  }
+
+  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
+    const counterRef = managerRef.child(task.refId);
+    const counterSnapshot = await counterRef.once('value');
+    const count = counterSnapshot.exists() ? counterSnapshot.val() - 1 : 0;
+    await counterRef.set(count);
+    return super.postRun(task, managerRef, tracker);
   }
 
   async queries(account: MailChimpAccount) {

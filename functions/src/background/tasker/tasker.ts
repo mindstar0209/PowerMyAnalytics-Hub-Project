@@ -32,9 +32,9 @@ export class TaskerLock {
 
 
 export interface InitialTask<D = Date> {
-  refId: string;
+  refId?: string;
   type: string;
-  subType: string;
+  subType?: string;
   dates: DateRange<D>;
   priority: boolean;
   query: any;
@@ -42,6 +42,8 @@ export interface InitialTask<D = Date> {
 }
 
 export interface Task extends InitialTask<string> {
+  refId: string;
+  subType: string;
   auxiliary?: {
     async?: any;
     page?: any;
@@ -61,7 +63,7 @@ export interface TaskManager {
 
   run(task: Task): Promise<Task[]>;
 
-  postRun(task: Task, managerRef: admin.database.Reference): Promise<void>;
+  postRun(task: Task, managerRef: admin.database.Reference, tracker?: number): Promise<InitialTask<any>[]>;
 
   getTasks(timeOffset: number | null, days?: number): Promise<InitialTask[]>;
 }
@@ -184,12 +186,16 @@ export class Tasker {
     return this.create(tasks);
   }
 
-  async execTask(task: Task) {
-    if (!(task.type in this.runnersByType)) {
-      throw new UnrecoverableError('No connector for task - ' + task.type);
+  private getRunner(type: string): TaskManager {
+    if (!(type in this.runnersByType)) {
+      throw new UnrecoverableError('No connector for task type - ' + type);
     }
 
-    const runner: TaskManager = this.runnersByType[task.type];
+    return this.runnersByType[type];
+  }
+
+  async execTask(task: Task) {
+    const runner: TaskManager = this.getRunner(task.type);
 
     // Pre task
     await runner.preRun(task, this.manageRef.child(task.type));
@@ -246,16 +252,32 @@ export class Tasker {
   }
 
   async onRunFinished(snapshot: DataSnapshot, context: EventContext) {
-    // TODO run
-    // Pre task
-    // await runner.preRun(task, this.manageRef.child(task.type));
+    const task: Task = snapshot.val();
 
+    let tracker = undefined;
+
+    if (task.tracker) {
+      const trackerRef = this.trackerRef.child(task.tracker);
+      const trackerSnapshot = await trackerRef.once('value');
+      if (trackerSnapshot.exists()) {
+        tracker = trackerSnapshot.val();
+        if (tracker === 0) {
+          await trackerRef.remove();
+        }
+      }
+    }
+
+    const runner: TaskManager = this.getRunner(task.type);
+
+    const tasks = await runner.postRun(task, this.manageRef.child(task.type), tracker);
+
+    return this.create(tasks);
   }
 
   taskID(task: Task): string {
     const queryString = md5(JSON.stringify(task.query));
     const dateString = md5(JSON.stringify(task.dates));
-    const prefix = task.priority ? '-new' : Math.random().toString(36).substring(2, 6);
+    const prefix = task.priority ? '-priority' : Math.random().toString(36).substring(2, 6);
 
     return [prefix, task.type, task.subType, queryString, dateString].join('-');
   }
@@ -450,6 +472,7 @@ export class Tasker {
       manualCreate: functions.runWith(opts).https.onRequest(this.manualCronCreateTasks.bind(this)),
 
       onRun: functions.runWith(opts).database.ref('tasks/run/{taskId}').onCreate(this.onRun.bind(this)),
+      onRunFinish: functions.database.ref('tasks/run/{taskId}').onDelete(this.onRunFinished.bind(this)),
     }
   }
 }

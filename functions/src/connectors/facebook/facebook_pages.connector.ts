@@ -143,7 +143,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         if (!config.fields || config.fields.indexOf('comments') > -1) {
           fields.push('comments.limit(0).summary(true)');
         }
-        if (!config.fields || config.fields.some(s => s.startsWith("post_utm_"))) {
+        if (!config.fields || config.fields.some(s => s.startsWith('post_utm_'))) {
           fields.push('attachments{unshimmed_url}');
         }
 
@@ -175,10 +175,10 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
         return insights.data.map((d: any) => {
           const comments = d.comments ? d.comments.summary.total_count : null;
-          if(d.attachments) {
-            if(d.attachments.data && d.attachments.data.length > 0) {
-              const link: string|undefined = d.attachments.data[0].unshimmed_url;
-              if(link) {
+          if (d.attachments) {
+            if (d.attachments.data && d.attachments.data.length > 0) {
+              const link: string | undefined = d.attachments.data[0].unshimmed_url;
+              if (link) {
                 d.post_utm = this.provider.urlParamsUTM([new url.URLSearchParams(url.parse(link).query as string)]);
               }
             }

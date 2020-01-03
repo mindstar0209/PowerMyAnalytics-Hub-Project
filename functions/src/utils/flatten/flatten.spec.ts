@@ -18,7 +18,7 @@ describe('Flatten Objects', () => {
     ]
   };
 
-  Object.entries(mapping).forEach(([name, [src,tgt]]) => {
+  Object.entries(mapping).forEach(([name, [src, tgt]]) => {
     it(`Should correctly flatten a ${name}`, () => {
       expect(JSON.stringify(flatten(src))).toBe(JSON.stringify(tgt));
     });

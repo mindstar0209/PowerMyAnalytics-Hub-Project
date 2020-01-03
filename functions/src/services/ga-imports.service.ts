@@ -9,7 +9,7 @@ export class GaImportsService {
   /**
    * Get account reference by id
    */
-  static accountRef(id: string) {
+  static importRef(id: string) {
     return GaImportsService.collection.doc(id);
   }
 
@@ -17,7 +17,7 @@ export class GaImportsService {
    * Update an account by its id
    */
   static async update(id: string, account: any): Promise<any> {
-    return GaImportsService.accountRef(id).update(account);
+    return GaImportsService.importRef(id).update(account);
   }
 
   /**

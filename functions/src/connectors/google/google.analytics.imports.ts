@@ -13,11 +13,13 @@ import {GAAccount} from '../../../../shared/interfaces/google-analytics.interfac
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {OnWriteGAImport} from '../../background/ga-import/ga-import.on-write';
-import {InitialTask, Tasker} from '../../background/tasker/tasker';
+import {InitialTask, Task, Tasker} from '../../background/tasker/tasker';
 import {GaImportsService} from '../../services/ga-imports.service';
 import {GoogleAnalyticsImportDocument} from '../../../../shared/types/import';
 import {DataImporter} from '../base/base.importer';
 import {DataResponse} from '../base/data-response/data-response';
+import * as admin from 'firebase-admin';
+import {LogsService} from '../../services/logs/logs.service';
 
 
 export interface GoogleAnalyticsAccounts {
@@ -115,6 +117,13 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const allTasks: InitialTask[][] = await Promise.all(fakeAccounts.map(account => this.getAccountTasks(account, dateRange)));
 
     return allTasks.reduce((a, b) => a.concat(b), []);
+  }
+
+  async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
+    if (!task.auxiliary) {
+      await LogsService.log(GaImportsService.importRef(task.refId), 'gaImport.taskStarted');
+    }
+    return super.preRun(task, managerRef);
   }
 
   exportWaterfall() {

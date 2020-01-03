@@ -182,7 +182,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
   }
 
   urlParamsUTM(params: any[]) {
-    const utm: Dictionary<string|null> = {};
+    const utm: Dictionary<string | null> = {};
     params.forEach(urlParams => {
       utm.source = urlParams.get('utm_source') || utm.source || null;
       utm.medium = urlParams.get('utm_medium') || utm.medium || null;

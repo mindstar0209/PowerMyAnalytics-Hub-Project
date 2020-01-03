@@ -204,7 +204,7 @@ export class DataConnectorReport {
       return typeQueries;
     }
 
-    const cmk: string|undefined = this.connector.configMainKey;
+    const cmk: string | undefined = this.connector.configMainKey;
     if (cmk) {
       const qs = qType.filter(q => q[cmk] === config[cmk]);
       if (qs.length > 0) {

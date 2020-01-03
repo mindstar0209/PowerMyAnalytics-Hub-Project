@@ -78,7 +78,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
 
   async accountLocations(accountName: string, token: Token): Promise<GoogleMyBusinessAccountsLocations[]> {
     const res = await this.client.request(accountName + '/locations', token);
-    return res.locations;
+    return res.locations || [];
   }
 
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {

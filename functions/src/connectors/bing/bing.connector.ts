@@ -1,10 +1,5 @@
 import * as soap from 'soap';
-import {
-  bingAuthenticationConfig,
-  bingReportTypeName,
-  bingReportTypes,
-  bingReportTypesRequiredFields
-} from './bing.config';
+import {bingAuthenticationConfig, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields} from './bing.config';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';

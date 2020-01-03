@@ -21,10 +21,10 @@ export function toShortISO(date: Date, format: ShortISOFormat = 'day'): string {
   return date.toISOString().substr(0, limit);
 }
 
-export function dateRangeToStringRange(dates: DateRange): DateRange<string> {
+export function dateRangeToStringRange(dates: DateRange<any>): DateRange<string> {
   return {
     exclusive: dates.exclusive,
-    start: toShortISO(dates.start),
-    end: toShortISO(dates.end),
+    start: typeof dates.start === 'string' ? dates.start : toShortISO(dates.start),
+    end: typeof dates.end === 'string' ? dates.end : toShortISO(dates.end),
   };
 }

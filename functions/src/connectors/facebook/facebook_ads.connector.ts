@@ -79,6 +79,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   appsScriptIds = ['1H9nNd4uOXd_nRm42vDjx_v6dwrNRyBTqcZzew0UqMeW8wenviNRT6Wwf', '1r5ok5vl4ETNLgiUNycxwHQkCA9DiwtgxlgKv0i3NYd6ITdbyqFWIr7Rs'];
   dataStudioDeployment = 'AKfycbxGg02Gvr4mgqIEGf1sa2eyflhgVSZ_yBvfTqJ0udF7C_oKsrrxBUc';
 
+  reportTypes: FacebookAdsType[] = attributionReportTypes.concat(accountReportTypes);
+
   constructor() {
     super('facebook_ads', new FacebookOAuthProvider());
   }

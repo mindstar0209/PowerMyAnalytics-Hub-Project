@@ -12,7 +12,6 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 
 export type CriteoType = 'campaigns';
-export const criteoTypes: CriteoType[] = ['campaigns'];
 
 interface CriteoReportDataConfig extends ReportDataConfig {
   type: CriteoType;
@@ -34,6 +33,8 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
 
   appsScriptIds = ['1UaFyHZy0oPnz8S6eKXEk-mRk58lY5VF7h9gWPX8RD2PbOocHwv3KqvN1'];
   dataStudioDeployment = 'AKfycbyHF6mUr1B4KKy1s51xAhrZJ7Gr5SAUieQrU6J8Y5q85D8oU3PA4ls';
+
+  reportTypes: CriteoType[] = ['campaigns'];
 
   constructor() {
     super('criteo', new CriteoOAuthProvider());
@@ -155,7 +156,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     const configs = advertisers.map(a => ({account_id: a.id}));
 
     const tasks: Dictionary<Omit<CriteoReportDataConfig, keyof ReportDataConfig>[]> = {};
-    criteoTypes.forEach(t => tasks[t] = configs);
+    this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
   }

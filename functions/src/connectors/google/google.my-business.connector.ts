@@ -14,7 +14,6 @@ import {DataResponse} from '../base/data-response/data-response';
 import * as moment from 'moment';
 
 type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
-const googleMyBusinessTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews'];
 
 interface GoogleMyBusinessReportDataConfig extends ReportDataConfig {
   type: GoogleMyBusinessType;
@@ -65,8 +64,9 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
   appsScriptIds = ['1Piin8Q1P-nS5hzIf3hlt_BxkaS15WGerM73H8tK_LZmeOd8pYqeuYZ-g'];
   dataStudioDeployment = 'AKfycbzIHINVV9n225Eep9or9gUuZqtC978IL8e4ugckK56hcMyVR8YRjqqcpbkPgKyEW_UM';
 
-  client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness);
+  reportTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews'];
 
+  client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness);
 
   constructor() {
     super('google_mybusiness', new GoogleOAuthProvider());
@@ -259,7 +259,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
     const configs = accounts.map(a => ({accountId: a.id}));
 
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
-    googleMyBusinessTypes.forEach(t => tasks[t] = configs);
+    this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
   }

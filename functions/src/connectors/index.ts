@@ -16,6 +16,10 @@ import {FacebookInstagramConnector} from './facebook/facebook_instagram.connecto
 import {FacebookAdsConnector} from './facebook/facebook_ads.connector';
 import {WalmartConnector} from './walmart/walmart.connector';
 import {WalmartOAuthProvider} from './walmart/walmart.oauth';
+import {PinterestOAuthProvider} from './pinterest/pinterest.oauth';
+import {PinterestConnector} from './pinterest/pinterest.connector';
+import {ShareASaleOAuthProvider} from './shareasale/shareasale.oauth';
+import {ShareASaleConnector} from './shareasale/shareasale.connector';
 import {PerfectAudienceOAuthProvider} from './perfectaudience/perfectaudience.oauth';
 import {PerfectAudienceConnector} from './perfectaudience/perfectaudience.connector';
 
@@ -26,6 +30,8 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new GoogleOAuthProvider(),
   new CriteoOAuthProvider(),
   new WalmartOAuthProvider(),
+  new PinterestOAuthProvider(),
+  new ShareASaleOAuthProvider(),
   new PerfectAudienceOAuthProvider()
 ];
 
@@ -38,6 +44,8 @@ export const ConnectorsList: DataConnector[] = [
   new GoogleMyBusinessConnector(),
   new CriteoConnector(),
   new WalmartConnector(),
+  new PinterestConnector(),
+  new ShareASaleConnector(),
   new PerfectAudienceConnector()
 ];
 

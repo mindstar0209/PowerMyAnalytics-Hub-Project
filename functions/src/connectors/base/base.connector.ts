@@ -55,6 +55,7 @@ export interface ReportDataConfig {
   fields?: string[];
   page?: any;
 }
+export const defaultConfigAccountField = 'account_id';
 
 export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>, S extends ReportDataConfig = ReportDataConfig> implements TaskManager {
   // Connector Metadata
@@ -86,6 +87,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly appsScriptIds?: string[]; // Apps-script IDs for the project files for this connector
   readonly dataStudioDeployment?: string; // Link to the public deployment on data studio
 
+  readonly reportTypes: S['type'][] = [];
 
   protected constructor(public type: string, public provider: R) {
   }

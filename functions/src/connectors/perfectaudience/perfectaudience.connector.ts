@@ -10,7 +10,6 @@ import {AccountsService} from '../../services/accounts.service';
 import * as url from 'url';
 
 type PerfectaudienceType = 'campaigns' | 'ads' | 'ad_data';
-const perfectaudienceTypes: PerfectaudienceType[] = ['campaigns', 'ads', 'ad_data'];
 
 interface PerfectAudienceReportDataConfig extends ReportDataConfig {
   type: PerfectaudienceType;
@@ -47,8 +46,6 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
     source: ['utm_source'],
     medium: ['utm_medium'],
     campaign: ['utm_campaign', 'campaign_campaign_name'],
-    // adwordsCampaignID: ['campaign_campaign_id'],
-    // adwordsCriteriaID: ['ad_id'],
     adContent: ['utm_content'],
     adDestinationUrl: ['click_url'],
     adCost: ['costs'],
@@ -58,6 +55,8 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
 
   appsScriptIds = ['1GmrfAh_MDjbzqIiOS1Cttww1MNjiJ87md7yfgCVYPwroKpZz5NAhLPSP'];
   dataStudioDeployment = 'AKfycbyTbmUgMCEiMbj1LQ66tP6k8xcLjgefxLowATuQzMoSjWhv2f5gLmhEujyxbPU9AyPm';
+
+  reportTypes: PerfectaudienceType[] = ['campaigns', 'ads', 'ad_data'];
 
   constructor() {
     super('perfectaudience', new PerfectAudienceOAuthProvider());
@@ -148,7 +147,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
     const configs = sites.map(a => ({site_id: a.id}));
 
     const tasks: Dictionary<Omit<PerfectAudienceReportDataConfig, keyof ReportDataConfig>[]> = {};
-    perfectaudienceTypes.forEach(t => tasks[t] = configs);
+    this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
   }

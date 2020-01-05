@@ -6,8 +6,7 @@ import fetch from 'node-fetch';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 
-export interface PinterestAccount extends ProviderAccountDocument {
-}
+export type PinterestAccount = ProviderAccountDocument;
 
 export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<PinterestAccount, PinterestAuthenticationConfig> {
   title = 'Pinterest';

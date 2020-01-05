@@ -7,7 +7,6 @@ import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DataResponse} from '../base/data-response/data-response';
 
 type PinterestType = 'users' | 'pins' | 'boards';
-const pinterestTypes: PinterestType[] = ['users', 'pins', 'boards'];
 
 const pinterestFields = {
   users: ['first_name', 'counts', 'id', 'image', 'created_at', 'bio', 'account_type', 'last_name', 'url', 'username'],
@@ -33,6 +32,8 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
 
   appsScriptIds = ['1ebTic9SRIblNdjRnjjoK-ViWZu-qiH6pFmpDYgieUNjHlXR1-oySdZlS'];
   dataStudioDeployment = 'AKfycbxiXKruNDXjm6zseIFlJ-hnqbpY-LjGufHCyl1ThFzqAslQTwfRJ8k';
+
+  reportTypes: PinterestType[] = ['users', 'pins', 'boards'];
 
   constructor() {
     super('pinterest', new PinterestOAuthProvider());
@@ -97,7 +98,7 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
     const configs = [{}];
 
     const tasks: Dictionary<Omit<PinterestReportDataConfig, keyof ReportDataConfig>[]> = {};
-    pinterestTypes.forEach(t => tasks[t] = configs);
+    this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
   }

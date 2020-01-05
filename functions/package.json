@@ -25,6 +25,7 @@
     "express-validator": "^6.3.0",
     "firebase-admin": "^8.6.0",
     "firebase-functions": "^3.3.0",
+    "graphql-request": "^1.8.2",
     "js-md5": "^0.7.3",
     "lodash": "^4.17.15",
     "mailchimp-api-v3": "^1.13.1",

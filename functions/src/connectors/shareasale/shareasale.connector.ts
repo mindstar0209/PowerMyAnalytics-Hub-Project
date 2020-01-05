@@ -4,7 +4,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {ShareASaleAccount, ShareASaleOAuthProvider} from './shareasale.oauth';
-import moment = require('moment');
+import * as moment from 'moment';
 
 type ShareASaleType = 'transactions' | 'balance' | 'progress';
 const ShareASaleTypes: ShareASaleType[] = ['transactions', 'balance', 'progress'];
@@ -20,23 +20,15 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
   };
   googleAnalyticsConfig = {
     date: [this.dateColumn],
-    // source: ['utm_source'],
-    // medium: ['utm_medium'],
-    // campaign: ['utm_campaign', 'campaign_name'],
-    // adContent: ['utm_content', 'adgroup_name'],
-    // adwordsCampaignID: ['campaign_eid'],
-    // adwordsCriteriaID: ['ad_eid'],
-    // adDestinationUrl: ['destination_url'],
     adCost: ['ga_cost'],
     adClicks: ['Clicks'],
-    // impressions: ['impressions']
   };
 
   appsScriptIds = ['1XpTNLArdTiLY_qM7G5e2Sus7hFstJZRk6D0OUsFYPSRvdkRyGpbVF4A-'];
   dataStudioDeployment = 'AKfycbyLETMhRLQdtDBzIJGFs0iWcIUrrGvsoO3qWuqh653c7Wt0qFfNG7YIMVMPX8SEnLnX';
 
   constructor() {
-    super('walmart', new ShareASaleOAuthProvider());
+    super('shareasale', new ShareASaleOAuthProvider());
   }
 
   async reportData(account: ShareASaleAccount, dateRange: DateRange, config: ShareASaleReportDataConfig): Promise<DataResponse> {

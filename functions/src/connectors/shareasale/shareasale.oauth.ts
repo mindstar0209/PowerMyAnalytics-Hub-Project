@@ -14,7 +14,7 @@ export type ShareASaleAccount = ProviderAccountDocument;
 
 export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<ShareASaleAccount, ShareASaleAuthenticationConfig> {
   title = 'ShareASale';
-  color = {base: '#DAA520', contrast: 'white'};
+  color = {base: '#ffcc00', contrast: 'white'};
 
   credentialsFields: ConfigItem[] = [
     {
@@ -45,12 +45,7 @@ export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<S
   }
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
-    console.info('clientId', code.clientId);
-    console.info('clientSecret', code.clientSecret);
-    console.info('merchantId', code.merchantId);
-    console.info('name', code.name);
-
-    console.log('get token');
+    console.info('code', code);
 
     const token = {
       token: code.clientId,

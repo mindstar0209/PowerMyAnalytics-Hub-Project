@@ -11,8 +11,7 @@ import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_
 import {OrganizationConnection} from '../../../../shared/types/organization';
 import {DataResponse} from '../base/data-response/data-response';
 
-type FacebookInstagramType = 'media' | 'stories' | 'account_lifetime' | 'account_daily' | 'hashtags';
-const facebookInstagramTypes: FacebookInstagramType[] = ['media', 'stories', 'account_lifetime', 'account_daily', 'hashtags'];
+export type FacebookInstagramType = 'media' | 'stories' | 'account_lifetime' | 'account_daily' | 'hashtags';
 
 export interface FacebookInstagramReportDataConfig extends Omit<FacebookPagesReportDataConfig, 'type'> {
   type: FacebookInstagramType;
@@ -38,6 +37,8 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
   appsScriptIds = ['13U-PGM6CuGsl5ib6h-Fo7YwB1eW--wS-xWp9pjt56VN7JvTll-13-T67'];
   dataStudioDeployment = 'ydSIUIGX0O5gbU7Y0qbdG43B7F7XgRju8YVYz9_uNPHOjcmiSQ7uDH_76l3rY4gy';
+
+  reportTypes: FacebookInstagramType[] = ['media', 'stories', 'account_lifetime', 'account_daily', 'hashtags'];
 
   constructor() {
     super('facebook_instagram');
@@ -182,7 +183,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     const configs = pages.filter(p => p.instagram_business_account).map(p => ({page_id: p.id}));
 
     const tasks: Dictionary<Omit<FacebookInstagramReportDataConfig, keyof ReportDataConfig>[]> = {};
-    facebookInstagramTypes.forEach(t => tasks[t] = configs);
+    this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
   }

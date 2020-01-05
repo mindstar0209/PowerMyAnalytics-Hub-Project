@@ -18,6 +18,8 @@ import {WalmartConnector} from './walmart/walmart.connector';
 import {WalmartOAuthProvider} from './walmart/walmart.oauth';
 import {PinterestOAuthProvider} from './pinterest/pinterest.oauth';
 import {PinterestConnector} from './pinterest/pinterest.connector';
+import {ShareASaleOAuthProvider} from './shareasale/shareasale.oauth';
+import {ShareASaleConnector} from './shareasale/shareasale.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -26,7 +28,8 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new GoogleOAuthProvider(),
   new CriteoOAuthProvider(),
   new WalmartOAuthProvider(),
-  new PinterestOAuthProvider()
+  new PinterestOAuthProvider(),
+  new ShareASaleOAuthProvider()
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -38,7 +41,8 @@ export const ConnectorsList: DataConnector[] = [
   new GoogleMyBusinessConnector(),
   new CriteoConnector(),
   new WalmartConnector(),
-  new PinterestConnector()
+  new PinterestConnector(),
+  new ShareASaleConnector()
 ];
 
 export const connectorsFunctions: any = {};

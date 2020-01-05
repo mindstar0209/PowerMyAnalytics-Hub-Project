@@ -7,7 +7,6 @@ import {ShareASaleAccount, ShareASaleOAuthProvider} from './shareasale.oauth';
 import * as moment from 'moment';
 
 type ShareASaleType = 'transactions' | 'balance' | 'progress';
-const ShareASaleTypes: ShareASaleType[] = ['transactions', 'balance', 'progress'];
 
 interface ShareASaleReportDataConfig extends ReportDataConfig {
   type: ShareASaleType;
@@ -26,6 +25,8 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
 
   appsScriptIds = ['1XpTNLArdTiLY_qM7G5e2Sus7hFstJZRk6D0OUsFYPSRvdkRyGpbVF4A-'];
   dataStudioDeployment = 'AKfycbyLETMhRLQdtDBzIJGFs0iWcIUrrGvsoO3qWuqh653c7Wt0qFfNG7YIMVMPX8SEnLnX';
+
+  reportTypes: ShareASaleType[] = ['transactions', 'balance', 'progress'];
 
   constructor() {
     super('shareasale', new ShareASaleOAuthProvider());
@@ -116,7 +117,7 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
     const configs = [{}];
 
     const tasks: Dictionary<Omit<ShareASaleReportDataConfig, keyof ReportDataConfig>[]> = {};
-    ShareASaleTypes.forEach(t => tasks[t] = configs);
+    this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
   }

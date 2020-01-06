@@ -114,7 +114,7 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
   }
 
   async account(token: oauth2.Token) {
-    const email = token.credentials.clientId;
+    const email = token.credentials.email;
     return {
       id: email,
       name: email,

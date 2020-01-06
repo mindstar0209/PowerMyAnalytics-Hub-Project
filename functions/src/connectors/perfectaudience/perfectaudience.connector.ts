@@ -122,7 +122,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
 
           const utm: any = {};
           // destination_url not always contains utm data. utm_source is required
-          if (ad.click_url.indexOf('utm_source') > -1) {
+          if (ad.click_url.indexOf('utm') > -1) {
             const params = new url.URLSearchParams(url.parse(ad.click_url).query || undefined);
             utm.source = params.get('utm_source');
             utm.medium = params.get('utm_medium');

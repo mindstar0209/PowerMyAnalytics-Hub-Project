@@ -80,6 +80,39 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
     }]
   }
 
+  // TODO when schema is done in parent class
+  // async schema(req, res) {
+  //   const schema = await super.schema(req, res);
+  //
+  //   if (req && req.headers.authorization) {
+  //     const config = JSON.parse(req.query.config);
+  //
+  //     const relevantAccountId = config[this.configMainKey];
+  //
+  //     console.log('relevantAccountId', relevantAccountId);
+  //
+  //     const accounts = await this.getServiceToken(req, res);
+  //
+  //     const account = accounts
+  //       .map(([accountId, profile, token]) => profile.advertisables)
+  //       .reduce((a, b) => a.concat(b), [])
+  //       .find(advertisable => advertisable.eid === relevantAccountId);
+  //
+  //     if (account) {
+  //       const currency = account.currency;
+  //       console.log('Advertisable Currency', currency);
+  //
+  //       schema.forEach(f => {
+  //         if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
+  //           f.semantics.semanticType = `CURRENCY_${currency}`
+  //         }
+  //       });
+  //     }
+  //   }
+  //
+  //   return schema;
+  // }
+
   async reportData(account: AdRollAccount, dateRange: DateRange, config: AdRollReportDataConfig): Promise<DataResponse> {
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);

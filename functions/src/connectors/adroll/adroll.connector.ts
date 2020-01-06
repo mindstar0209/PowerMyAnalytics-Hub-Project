@@ -46,6 +46,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
     medium: ['utm_medium'],
     campaign: ['utm_campaign', 'campaign_name'],
     adContent: ['utm_content', 'adgroup_name'],
+    keyword: ['utm_term'],
     adDestinationUrl: ['destination_url'],
     adCost: ['cost'],
     adClicks: ['clicks'],
@@ -183,13 +184,14 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
             return adgroup.ads.map((ad: any) => {
               const destination_url = ad.destinationURL;
               const utm: any = {};
-              // destination_url not always contains utm data. utm_source is required
-              if (destination_url.indexOf('utm_source') > -1) {
+              // destination_url not always contains utm data.
+              if (destination_url.indexOf('utm') > -1) {
                 const params = new url.URLSearchParams(url.parse(destination_url).query || undefined);
                 utm.source = params.get('utm_source');
                 utm.medium = params.get('utm_medium');
                 utm.campaign = params.get('utm_campaign');
                 utm.content = params.get('utm_content');
+                utm.term = params.get('utm_term');
               }
               return ad.metrics.byDate.map((datum: any) => {
                 return {
@@ -210,8 +212,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
         }).reduce((a: any, b: any) => a.concat(b), []);
 
         return new DataResponse(report);
-      case
-      'advertisables':
+      case 'advertisables':
         query = `{
           advertisable {
             byEID(advertisable: "${config.eid}") {

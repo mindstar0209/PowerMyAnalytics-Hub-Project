@@ -8,7 +8,6 @@ import {DataResponse} from '../base/data-response/data-response';
 import {GraphQLClient} from 'graphql-request';
 
 export interface AdRollAccount extends ProviderAccountDocument {
-  eid: string;
   advertisables?: AdRollSubAccount[];
 }
 
@@ -51,12 +50,13 @@ export class AdRollOAuthProvider extends ConnectorGrantOAuthProvider<AdRollAccou
   }
 
   async account(token: Token) {
-    // Couldn't find a way to get email
-    const account = await this.request('organization/get', token);
-    return account.data as any;
-  }
-
-  id(account: AdRollAccount) {
-    return account.eid;
+    const req = await this.request('organization/get', token);
+    const res = req.data as any;
+    return {
+      id: res.eid,
+      name: res.name,
+      email: null, // Couldn't find a way to get email
+      photoURL: null
+    }
   }
 }

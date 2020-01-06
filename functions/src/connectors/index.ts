@@ -20,6 +20,8 @@ import {PinterestOAuthProvider} from './pinterest/pinterest.oauth';
 import {PinterestConnector} from './pinterest/pinterest.connector';
 import {ShareASaleOAuthProvider} from './shareasale/shareasale.oauth';
 import {ShareASaleConnector} from './shareasale/shareasale.connector';
+import {PerfectAudienceOAuthProvider} from './perfectaudience/perfectaudience.oauth';
+import {PerfectAudienceConnector} from './perfectaudience/perfectaudience.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -29,7 +31,8 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new CriteoOAuthProvider(),
   new WalmartOAuthProvider(),
   new PinterestOAuthProvider(),
-  new ShareASaleOAuthProvider()
+  new ShareASaleOAuthProvider(),
+  new PerfectAudienceOAuthProvider()
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -42,7 +45,8 @@ export const ConnectorsList: DataConnector[] = [
   new CriteoConnector(),
   new WalmartConnector(),
   new PinterestConnector(),
-  new ShareASaleConnector()
+  new ShareASaleConnector(),
+  new PerfectAudienceConnector()
 ];
 
 export const connectorsFunctions: any = {};

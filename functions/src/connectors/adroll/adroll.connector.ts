@@ -118,7 +118,9 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
     const end = toShortISO(dateRange.end);
 
     // find user advertisable currency
-    const currency = account.advertisables.find((a: AdRollSubAccount) => a.eid === config.eid).currency;
+    const advertisables = account.advertisables || [];
+    const advertisable = advertisables.find((a: any) => a.eid === config.eid);
+    const currency = advertisable ? advertisable.currency : 'USD';
 
     let req, res: any, query;
     switch (config.type) {

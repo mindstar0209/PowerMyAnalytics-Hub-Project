@@ -122,7 +122,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
     const advertisable = advertisables.find((a: any) => a.eid === config.eid);
     const currency = advertisable ? advertisable.currency : 'USD';
 
-    let req, res: any, query;
+    let req, res: any, report, query;
     switch (config.type) {
       case 'campaigns':
         query = `{
@@ -142,7 +142,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
         }`;
         req = await this.provider.requestReport(account.token, query);
         res = req.data as any;
-        return res.advertisable.byEID.campaigns.map((campaign: any) => {
+        report = res.advertisable.byEID.campaigns.map((campaign: any) => {
           return campaign.metrics.byDate.map((datum: any) => {
             return {
               eid: config.eid,
@@ -152,6 +152,8 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
             };
           });
         }).reduce((a: any, b: any) => a.concat(b), []);
+
+        return new DataResponse(report);
       case 'ads':
         query = `{
           advertisable {
@@ -176,7 +178,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
         }`;
         req = await this.provider.requestReport(account.token, query);
         res = req.data as any;
-        return res.advertisable.byEID.campaigns.map((campaign: any) => {
+        report = res.advertisable.byEID.campaigns.map((campaign: any) => {
           return campaign.adgroups.map((adgroup: any) => {
             return adgroup.ads.map((ad: any) => {
               const destination_url = ad.destinationURL;
@@ -206,6 +208,8 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
             }).reduce((a: any, b: any) => a.concat(b), []);
           }).reduce((a: any, b: any) => a.concat(b), []);
         }).reduce((a: any, b: any) => a.concat(b), []);
+
+        return new DataResponse(report);
       case
       'advertisables':
         query = `{
@@ -222,13 +226,15 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
         }`;
         req = await this.provider.requestReport(account.token, query);
         res = req.data as any;
-        return res.advertisable.byEID.metrics.byDate.map((datum: any) => {
+        report = res.advertisable.byEID.metrics.byDate.map((datum: any) => {
           return {
             eid: res.advertisable.byEID.eid,
             name: res.advertisable.byEID.name,
             ...datum
           };
         });
+
+        return new DataResponse(report);
       case 'domain':
         query = `{
           advertisable {
@@ -246,13 +252,15 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
         }`;
         req = await this.provider.requestReport(account.token, query);
         res = req.data as any;
-        return res.advertisable.byEID.metrics.byDomain.map((datum: any) => {
+        report = res.advertisable.byEID.metrics.byDomain.map((datum: any) => {
           return {
             eid: config.eid,
             domain: datum.domain,
             ...datum.summary
           };
         });
+
+        return new DataResponse(report);
       default:
         throw new Error('Must supply type');
     }

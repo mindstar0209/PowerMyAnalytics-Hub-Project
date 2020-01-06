@@ -20,10 +20,20 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import {createSchema, DEFAULT_LANG, SchemaItem} from '../../utils/schema-maker/schema-maker';
-import {BadRequestError, InvalidConfigRequestError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
+import {
+  BadRequestError,
+  InvalidConfigRequestError,
+  TryAgainSoonError,
+  UnrecoverableError
+} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './base.connector.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {AsyncComplexResponse, complexDataResponse, DataResponse, PaginationComplexResponse} from './data-response/data-response';
+import {
+  AsyncComplexResponse,
+  complexDataResponse,
+  DataResponse,
+  PaginationComplexResponse
+} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import 'express-async-errors';
 import {cloneDeep} from 'lodash';
@@ -324,7 +334,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   // What tasks exist for this connector
-  async queries(account: T): Promise<Dictionary<Omit<S, keyof ReportDataConfig>[]>>{
+  async queries(account: T): Promise<Dictionary<Omit<S, keyof ReportDataConfig>[]>> {
+    if (this.configMainKey) {
+      throw new Error('Queries must be overwritten when configMainKey is set')
+    }
+
     const configs = [{[this.mainKey]: this.provider.id(account)}];
 
     const tasks: Dictionary<any[]> = {};

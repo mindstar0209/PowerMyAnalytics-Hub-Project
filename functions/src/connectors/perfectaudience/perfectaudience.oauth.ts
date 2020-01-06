@@ -21,12 +21,12 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
   credentialsFields: ConfigItem[] = [
     {
       type: 'TEXTINPUT',
-      name: 'clientId',
+      name: 'email',
       displayName: 'Email',
       helpText: 'Your Email'
     }, {
       type: 'TEXTINPUT',
-      name: 'clientSecret',
+      name: 'password',
       displayName: 'Password',
       helpText: 'Your Password'
     }
@@ -37,12 +37,12 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
   }
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
-    console.info('clientId', code.clientId);
-    if (code.clientSecret) {  // is first login or refresh token
-      console.info('clientSecret', code.clientSecret);
+    console.info('email', code.email);
+    if (code.password) {  // is first login or refresh token
+      console.info('password', code.password);
     } else {
-      console.info('encryptedClientSecret', code.encryptedClientSecret);
-      code.clientSecret = decrypt(code.encryptedClientSecret);
+      console.info('encryptedPassword', code.encryptedPassword);
+      code.password = decrypt(code.encryptedPassword);
     }
 
     const url = this.config.tokenHost + this.config.tokenPath;
@@ -53,8 +53,8 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
 
     // body encoding
     const details: any = {
-      email: code.clientId,
-      password: code.clientSecret
+      email: code.email,
+      password: code.password
     };
 
     const formBody = [];
@@ -63,8 +63,6 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
       const encodedValue = encodeURIComponent(details[property]);
       formBody.push(encodedKey + '=' + encodedValue);
     }
-
-    console.info('get token', url, headers, formBody);
 
     const res = await fetch(url, {
       headers,
@@ -84,8 +82,8 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
     token.expires_in = 7200; // 2 hours
     token.expires_at = new Date(Date.now() + token.expires_in * 1000);
     token.credentials = {
-      clientId: code.clientId,
-      encryptedClientSecret: code.encryptedClientSecret ? code.encryptedClientSecret : encrypt(code.clientSecret)
+      email: code.email,
+      encryptedPassword: code.encryptedPassword ? code.encryptedPassword : encrypt(code.password)
     };
 
     return this.simpleOAuth2Client.accessToken.create(token);
@@ -107,7 +105,7 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
     if ('error_code' in json) {
       console.error(json);
       if (json.error_code === 'INVALID_CREDENTIALS') {
-        throw new AuthorizationError(`Invalid Credentials. Please reconnect in ${this.authenticationInterfaceUrl}`); // TODO
+        throw new AuthorizationError(`Invalid Credentials. Please reconnect in ${this.authenticationInterfaceUrl}`);
       }
       throw new Error(json.error_code + ' - ' + json.error_message);
     }

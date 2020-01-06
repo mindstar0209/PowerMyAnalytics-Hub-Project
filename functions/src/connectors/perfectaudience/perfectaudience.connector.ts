@@ -47,6 +47,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
     medium: ['utm_medium'],
     campaign: ['utm_campaign', 'campaign_campaign_name'],
     adContent: ['utm_content'],
+    keyword: ['utm_term'],
     adDestinationUrl: ['click_url'],
     adCost: ['costs'],
     adClicks: ['clicks'],
@@ -127,6 +128,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
             utm.medium = params.get('utm_medium');
             utm.campaign = params.get('utm_campaign');
             utm.content = params.get('utm_content');
+            utm.term = params.get('utm_term');
           }
 
           return {

@@ -6,8 +6,9 @@ export interface AdRollAuthenticationConfig extends GrantAuthenticationConfig {
 }
 
 export const adrollAuthenticationConfig: AdRollAuthenticationConfig = {
-  clientId: 'BvUDQfLdxq616uRyQX0xyIFY5ABC9T6A',
-  clientSecret: 'vHZDKANQ7D4fHTNO',
+  // TODO change redirectUri when going live (only 1 per app)
+  clientId: 'HdXmiY8Ata0JVF2YGAjuL731KqpHv6E0',
+  clientSecret: '542dE2isGUwRCd5b',
   tokenHost: 'https://services.adroll.com/auth/',
   tokenPath: 'token',
   authorizationPath: 'authorize',

@@ -54,6 +54,8 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   // Some connectors need additional fields for redirect
   protected additionalRedirectAuthFields: { [key: string]: string } = {};
 
+  protected readonly authenticationInterfaceUrl = 'TODO'; // TODO
+
   protected constructor(public type: string, protected config: R) {
     this.oAuthScope = this.config.authScope || null;
   }

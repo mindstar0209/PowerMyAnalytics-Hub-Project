@@ -7,16 +7,17 @@ import {sql} from '../services/sql-database/sql-database.service';
 import {ProviderAccountDocument} from './base/account.document';
 import {SchemaItem} from '../utils/schema-maker/schema-maker';
 import {ConfigItem} from '../../../shared/types/connector';
-import {CriteoConnector} from './criteo/criteo.connector';
-import { before, after, it, describe, beforeEach } from 'mocha';
+import {after, before, beforeEach, describe, it} from 'mocha';
+import {WalmartConnector} from './walmart/walmart.connector';
 // import {MailChimpConnector} from './mailchimp/mailchimp.connector';
 
 
 const connectors: Dictionary<DataConnector> = {
   // 'mailchimp-33369841': new MailChimpConnector(),
-  'criteo-38696': new CriteoConnector(),
+  // 'criteo-38696': new CriteoConnector(),
   // 'google-106704500769375433954': new GoogleMyBusinessConnector(),
   // 'google-113734722040752223237': new GoogleMyBusinessConnector(),
+  // 'walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af': new WalmartConnector(),
 };
 
 describe('Connectors', function () {

@@ -12,7 +12,7 @@ interface PayPalReportDataConfig extends ReportDataConfig {
 
 export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthProvider, PayPalReportDataConfig> {
   lifetimeReporting: any = {
-    balance: ['date', ['account_id']]
+    balance: ['date', [this.mainKey]]
   };
   dateRangeExclusive = new Set(['transactions']);
 

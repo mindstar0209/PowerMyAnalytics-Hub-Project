@@ -6,6 +6,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {paypalAuthenticationConfig, PayPalAuthenticationConfig} from './paypal.config';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {AuthorizationError} from '../../utils/errors/errors';
+// @ts-ignore
 import * as paypalClient from 'paypal-nvp-api';
 import {DataResponse} from '../base/data-response/data-response';
 import {DateRange} from '../../../../shared/interfaces/date-range';

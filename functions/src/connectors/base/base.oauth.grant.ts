@@ -74,17 +74,20 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     res.send('Success! You can close this tab.' + autoClose);
   }
 
-  redirect(req: express.Request, res: express.Response) {
+  getState(organizationId: string, res: express.Response){
     // Get state or create if doesn't exists
-    const state = encrypt(req.query.organizationId) + ':' + crypto.randomBytes(4).toString('hex');
+    const state = encrypt(organizationId) + ':' + crypto.randomBytes(4).toString('hex');
     console.info('Setting verification state:', state);
 
     res.cookie('state', state.toString(), {maxAge: 3600 * 1000});
+    return state;
+  }
 
+  async redirect(req: express.Request, res: express.Response): Promise<express.Response> {
     let redirectUri = this.simpleOAuth2Client.authorizationCode.authorizeURL({
       redirect_uri: this.redirectUri,
       scope: this.oAuthScope || '',
-      state: state,
+      state: this.getState(req.query.organizationId, res),
       ...this.additionalRedirectAuthFields
     });
 

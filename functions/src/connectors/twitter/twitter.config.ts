@@ -11,6 +11,6 @@ export const twitterAuthenticationConfig: TwitterAuthenticationConfig = {
   tokenHost: 'https://api.twitter.com/oauth/',
   tokenPath: 'access_token',
   authorizationPath: 'authorize',
-  apiUrl: 'https://api.pinterest.com/v1/',
+  apiUrl: 'https://twitter.com/',
   reqPath: 'request_token'
 };

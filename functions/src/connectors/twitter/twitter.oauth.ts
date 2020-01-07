@@ -1,19 +1,57 @@
-import {Token} from 'simple-oauth2';
+import {default as oauth2, Token} from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
-import {pinterestAuthenticationConfig, PinterestAuthenticationConfig} from './pinterest.config';
 import fetch from 'node-fetch';
-import {AuthorizationError} from '../../utils/errors/errors';
+import {AuthorizationError, ServerError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {TwitterAuthenticationConfig, twitterAuthenticationConfig} from './twitter.config';
+import {OAuth} from 'oauth';
+import * as express from 'express';
 
-export type PinterestAccount = ProviderAccountDocument;
+export type TwitterAccount = ProviderAccountDocument;
 
-export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<PinterestAccount, PinterestAuthenticationConfig> {
-  title = 'Pinterest';
-  color = {base: '#C92228', contrast: 'white'};
+export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAccount, TwitterAuthenticationConfig> {
+  title = 'Twitter';
+  color = {base: '#00aced', contrast: 'white'};
+
+  client: OAuth;
 
   constructor() {
-    super('pinterest', pinterestAuthenticationConfig);
+    super('twitter', twitterAuthenticationConfig);
+    this.client = new OAuth(
+      this.config.tokenHost + this.config.reqPath, this.config.tokenHost + this.config.tokenPath,
+      this.config.clientId, this.config.clientSecret, '1.0A', this.redirectUri, 'HMAC-SHA1');
+  }
+
+  getOAuthRequestToken(): Promise<string> {
+    return new Promise((resolve, reject) => {
+      this.client.getOAuthRequestToken((error, oauthToken, oauthTokenSecret, results) => {
+        if (error) {
+          reject(error);
+        } else {
+          resolve(oauthToken);
+        }
+      });
+    })
+  }
+
+  async redirect(req: express.Request, res: express.Response): Promise<express.Response> {
+    try {
+      const oauthToken = await this.getOAuthRequestToken();
+
+      this.getState(req.query.organizationId, res);
+      const redirectUri = this.config.tokenHost + this.config.authorizationPath + '?oauth_token=' + oauthToken;
+
+      console.info('redirectUri', redirectUri);
+      return res.json({uri: redirectUri});
+    } catch(e) {
+      throw new ServerError("Error getting oauth request token");
+    }
+  }
+
+  isTokenExpired(token: oauth2.Token) {
+    // Never expires, no need to refresh
+    return false;
   }
 
   async request(path: string, token: Token, other_params: any = {}): Promise<DataResponse> {

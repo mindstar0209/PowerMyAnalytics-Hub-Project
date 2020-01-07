@@ -4,43 +4,17 @@ import {OAuth} from 'oauth';
 import * as cookieParser from 'cookie-parser';
 import * as TwitterRequest from 'twitter-lite';
 import {AuthorizationError} from "../../helpers/errors";
+import * as oauth2 from 'simple-oauth2';
+
+
+
+
+
+
+
+
 
 export abstract class Twitter extends OAuthConnector {
-  baseTitle = 'Twitter';
-  color = {
-    base: '#00aced',
-    contrast: 'white'
-  };
-
-  apiURL: string = 'https://twitter.com/';
-
-  constructor(ref, zoho: ZohoSubscriptionManager, name: string) {
-    super(ref, zoho, 'twitter_' + name);
-    this.client = new OAuth(
-      this.conf.token_host + this.conf.req_path, this.conf.token_host + this.conf.token_path,
-      this.conf.client_id, this.conf.client_secret, "1.0A", this.redirect_uri, "HMAC-SHA1");
-  }
-
-  redirect(req, res) {
-    return cookieParser()(req, res, () => {
-      this.client.getOAuthRequestToken((error, oauthToken, oauthTokenSecret, results) => {
-        if (error) {
-          console.error('Error getting oauth request token');
-          res.status(500).json({message: 'Error getting oauth request token'})
-        } else {
-          res.cookie('state', oauthTokenSecret, {
-            maxAge: 3600000,
-            secure: true,
-            httpOnly: true,
-          });
-
-          const redirectUri = this.conf.token_host + this.conf.authorize_path + '?oauth_token=' + oauthToken;
-          console.log('Redirecting to:', redirectUri);
-          res.redirect(redirectUri);
-        }
-      });
-    });
-  }
 
   async getAccessToken(code, grant_type = 'authorization_code', req = null) {
 
@@ -62,13 +36,6 @@ export abstract class Twitter extends OAuthConnector {
         }
       });
     });
-  }
-
-  // Never expires, no need to refresh
-  protected async getAccountObjToken(userKey: string, account, accountRef) {
-    return {
-      token: account.token
-    };
   }
 
   async request(path: string, access_token: any, type = null, other_params: any = {}) {

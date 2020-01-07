@@ -24,6 +24,8 @@ import {PerfectAudienceOAuthProvider} from './perfectaudience/perfectaudience.oa
 import {PerfectAudienceConnector} from './perfectaudience/perfectaudience.connector';
 import {AdRollOAuthProvider} from './adroll/adroll.oauth';
 import {AdRollConnector} from './adroll/adroll.connector';
+import {CartStackOAuthProvider} from './cartstack/cartstack.oauth';
+import {CartStackConnector} from './cartstack/cartstack.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -35,7 +37,8 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new PinterestOAuthProvider(),
   new ShareASaleOAuthProvider(),
   new PerfectAudienceOAuthProvider(),
-  new AdRollOAuthProvider()
+  new AdRollOAuthProvider(),
+  new CartStackOAuthProvider()
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -50,7 +53,8 @@ export const ConnectorsList: DataConnector[] = [
   new PinterestConnector(),
   new ShareASaleConnector(),
   new PerfectAudienceConnector(),
-  new AdRollConnector()
+  new AdRollConnector(),
+  new CartStackConnector()
 ];
 
 export const connectorsFunctions: any = {};

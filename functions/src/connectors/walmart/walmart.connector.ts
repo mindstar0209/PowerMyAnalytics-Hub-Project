@@ -176,13 +176,4 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         throw new Error('Must supply type');
     }
   }
-
-  async queries(account: WalmartAccount) {
-    const configs = [{}];
-
-    const tasks: Dictionary<Omit<WalmartReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
-
-    return tasks;
-  }
 }

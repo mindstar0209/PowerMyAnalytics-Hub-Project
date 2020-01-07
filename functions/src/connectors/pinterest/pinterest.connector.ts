@@ -1,8 +1,6 @@
-import {DataConnector, defaultConfigAccountField, ReportDataConfig} from '../base/base.connector';
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {PinterestAccount, PinterestOAuthProvider} from './pinterest.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {WalmartAccount} from '../walmart/walmart.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DataResponse} from '../base/data-response/data-response';
 
@@ -25,7 +23,7 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
   lifetimeReporting: any = {
     boards: ['date', ['board_id']],
     pins: ['date', ['pin_id']],
-    users: ['date', [defaultConfigAccountField]]
+    users: ['date', [this.mainKey]]
   };
 
   dateRangeSensitive = false;
@@ -92,14 +90,5 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
       default:
         throw new Error('Must supply type');
     }
-  }
-
-  async queries(account: WalmartAccount) {
-    const configs = [{}];
-
-    const tasks: Dictionary<Omit<PinterestReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
-
-    return tasks;
   }
 }

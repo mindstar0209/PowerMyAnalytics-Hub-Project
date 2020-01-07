@@ -19,12 +19,12 @@ export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<S
   credentialsFields: ConfigItem[] = [
     {
       type: 'TEXTINPUT',
-      name: 'clientId',
+      name: 'token',
       displayName: 'Token',
       helpText: 'Your Token'
     }, {
       type: 'TEXTINPUT',
-      name: 'clientSecret',
+      name: 'apiSecret',
       displayName: 'API Secret',
       helpText: 'Your API Secret'
     }, {
@@ -48,8 +48,8 @@ export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<S
     console.info('code', code);
 
     const token = {
-      token: code.clientId,
-      apiSecret: code.clientSecret,
+      token: code.token,
+      apiSecret: code.apiSecret,
       merchantId: code.merchantId,
       name: code.name,
     };

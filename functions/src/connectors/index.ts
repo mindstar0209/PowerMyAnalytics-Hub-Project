@@ -28,6 +28,8 @@ import {CartStackOAuthProvider} from './cartstack/cartstack.oauth';
 import {CartStackConnector} from './cartstack/cartstack.connector';
 import {PayPalOAuthProvider} from './paypal/paypal.oauth';
 import {PayPalConnector} from './paypal/paypal.connector';
+import {TwitterOAuthProvider} from './twitter/twitter.oauth';
+import {TwitterConnector} from './twitter/twitter.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -41,7 +43,8 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new PerfectAudienceOAuthProvider(),
   new AdRollOAuthProvider(),
   new CartStackOAuthProvider(),
-  new PayPalOAuthProvider()
+  new PayPalOAuthProvider(),
+  new TwitterOAuthProvider()
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -58,7 +61,8 @@ export const ConnectorsList: DataConnector[] = [
   new PerfectAudienceConnector(),
   new AdRollConnector(),
   new CartStackConnector(),
-  new PayPalConnector()
+  new PayPalConnector(),
+  new TwitterConnector()
 ];
 
 export const connectorsFunctions: any = {};

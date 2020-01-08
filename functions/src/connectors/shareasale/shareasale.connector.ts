@@ -15,7 +15,7 @@ interface ShareASaleReportDataConfig extends ReportDataConfig {
 export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareASaleOAuthProvider, ShareASaleReportDataConfig> {
 
   lifetimeReporting: any = {
-    balance: ['date', ['account_id']]
+    balance: ['date', [this.mainKey]]
   };
   googleAnalyticsConfig = {
     date: [this.dateColumn],

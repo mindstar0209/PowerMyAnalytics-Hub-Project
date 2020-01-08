@@ -14,13 +14,13 @@ import * as TwitterRequest from 'twitter-lite';
 export type TwitterAccount = ProviderAccountDocument;
 
 export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAccount, TwitterAuthenticationConfig> {
-  title = 'Twitter Analytics';
+  title = 'Twitter';
   color = {base: '#00aced', contrast: 'white'};
 
   client: OAuth;
 
   constructor() {
-    super('twitter_analytics', twitterAuthenticationConfig);
+    super('twitter', twitterAuthenticationConfig);
     this.client = new OAuth(
       this.config.tokenHost + this.config.reqPath, this.config.tokenHost + this.config.tokenPath,
       this.config.clientId, this.config.clientSecret, '1.0A', this.redirectUri, 'HMAC-SHA1');

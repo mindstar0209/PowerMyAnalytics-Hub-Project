@@ -59,12 +59,12 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
 
         return new DataResponse(report);
       case 'tweets':
-        const max_id = config.page ? {max_id: config.page} : undefined; // pagination next tweet id
+        const next = config.page ? {max_id: config.page} : undefined; // pagination next tweet id
         const params: any = {
           trim_user: true,
           exclude_replies: true,
           count: 200,
-          ...max_id
+          ...next
         };
 
         // TODO check 3200 tweets condition. returns [] / error ?

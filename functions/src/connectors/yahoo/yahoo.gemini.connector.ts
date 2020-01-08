@@ -1,22 +1,18 @@
-import * as soap from 'soap';
-import {
-  bingAuthenticationConfig,
-  bingReportTypeName,
-  bingReportTypes,
-  bingReportTypesRequiredFields
-} from './bing.config';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
-import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
-import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
-import {CSV2JSON} from '../../utils/csv/csv-parser';
 import * as url from 'url';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
+import {YahooAccount, YahooOAuthProvider} from './yahoo.oauth';
+import {TryAgainSoonError} from '../../utils/errors/errors';
+import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {yahooReportTypeName, yahooReportTypes, yahooReportTypesRequiredFields} from './yahoo.config';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
+import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
 type YahooType =
   'performance'
@@ -30,7 +26,7 @@ type YahooType =
 
 export interface YahooReportDataConfig extends ReportDataConfig {
   type: YahooType;
-  account: number;
+  account_id: string | string[];
 }
 
 export interface YahooGeminiSubAccount {
@@ -48,165 +44,201 @@ export interface YahooGeminiSubAccount {
 }
 
 export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuthProvider, YahooReportDataConfig> {
-  title = 'Microsoft Ads';
+  title = 'Yahoo Gemini';
 
-  configMainKey = 'account';
-  dateColumn = 'TimePeriod';
+  configMainKey = 'account_id';
+  dateColumn = 'Day';
 
-  tablesPriority = ['performance', 'carousel_ad_engagement', 'site_performance', 'audience_segment', 'keyword_performance', 'search_performance', 'conversions', 'domain_performance']; // 'dynamic_product_ads', 'click_to_call';
+  tablesPriority = ['performance'];
 
   googleAnalyticsConfig = {
     date: [this.dateColumn],
-    source: ['DestinationUrl_utm_source'],
-    medium: ['DestinationUrl_utm_medium'],
-    campaign: ['DestinationUrl_utm_campaign', 'CampaignName'],
-    adContent: ['DestinationUrl_utm_content', 'AdGroupName'],
-    keyword: ['DestinationUrl_utm_term', 'Keyword'],
-    adMatchedQuery: ['SearchQuery'],
-    adDestinationUrl: ['DestinationUrl'],
+    source: ['utm_source'],
+    medium: ['utm_medium'],
+    campaign: ['Campaign_Name'],
+    adContent: ['Ad_Group_Name'],
+    keyword: ['Keyword_Value'],
+    adMatchedQuery: ['Search_Term'],
+    adDestinationUrl: ['Destination_URL'],
     adCost: ['Spend'],
     adClicks: ['Clicks'],
     impressions: ['Impressions']
   };
 
-  appsScriptIds = ['1fYqo6gOzy8Vi6ukB0i-fDivxnxtUMG9c-NrOHRMvNcP2JVkLSyctcjXI'];
-  dataStudioDeployment = 'AKfycbxyQIOsJTY3AmVg2dsDjcg7l0X68d18s_c3_eiB6otK9lHY6136aVYgreFRigSM1ZE';
+  appsScriptIds = ['1mb6p3lggFQJObrhEYlomdvH57_G-azdRgoA3asDhd6yVZ_juDKqtF3xw'];
+  dataStudioDeployment = 'AKfycbw_vzbI97mAIeV8IRFgndJu1nZzl3eka9fAKXM76IITX9sm5ma8VJs';
 
   constructor() {
-    super('bing', new MicrosoftOAuthProvider());
+    super('yahoo', new YahooOAuthProvider());
   }
 
-  async getAccounts(token: Token): Promise<YahooGeminiSubAccount[]> {
-    console.info('getAccounts', token.access_token);
-
-    const client: soap.Client = await soap.createClientAsync(bingAuthenticationConfig.api.customer);
-    client.addSoapHeader({
-      'tns:AuthenticationToken': token.access_token,
-      'tns:DeveloperToken': bingAuthenticationConfig.devToken
-    });
-
-    const result = client.GetAccountsInfoAsync();
-    return result[0].AccountsInfo.AccountInfo;
+  async advertisers(token: Token): Promise<YahooGeminiSubAccount[]> {
+    const advertisers = await this.provider.request('/v3/rest/advertiser/', token, 'advertisers', 'GET');
+    return advertisers.response;
   }
 
-  async accountConfig(account: BingAccount): Promise<ConfigItem[]> {
-    const accounts = await this.getAccounts(account.token);
-    const activeAccounts = accounts.filter(a => a.AccountLifeCycleStatus === 'Active');
+  async accountConfig(account: YahooAccount): Promise<ConfigItem[]> {
+    const accounts = await this.advertisers(account.token);
+    const activeAccounts = accounts.filter(a => a.status === 'ACTIVE');
 
-    await AccountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});
+    await AccountsService.update(this.provider.id(account), {advertisers: activeAccounts});
 
     return [{
       type: 'SELECT_SINGLE',
-      name: 'account',
-      displayName: 'Account',
-      helpText: 'Select the account you want to report on',
-      options: activeAccounts.map(a => ({label: a.Name + ' (' + a.Number + ')', value: a.Id}))
+      name: 'account_id',
+      displayName: 'Advertiser',
+      helpText: 'Select the advertiser you want to report on',
+      options: activeAccounts.map(a => ({label: a.advertiserName + ' (' + a.id + ')', value: String(a.id)}))
     }]
   }
 
-  // Create a report with bing
-  async requestReport(token: Token, accountId: number, start: Date, end: Date, reportType = 'SearchQueryPerformanceReport', fields?: string[]) {
-    console.info('requestReport', token, reportType, accountId, start, end);
-    const client = await soap.createClientAsync(bingAuthenticationConfig.api.report);
-    client.addSoapHeader({
-      'tns:AuthenticationToken': token.access_token,
-      'tns:DeveloperToken': bingAuthenticationConfig.devToken
+  buildData(content: any, dateRange: DateRange) {
+    const fields = content.fields.map((f: any) => f.fieldName);
+
+    const report = content.rows.map((row: any) => {
+      const data: any = {};
+      row.forEach((datum: any, index: string | number) => data[fields[index]] = datum);
+      return data;
     });
 
-    const requestFields = subsetFields(bingReportTypes[reportType], fields, bingReportTypesRequiredFields[reportType]);
-
-    const reportRequest = {
-      ReportRequest: {
-        attributes: {'xsi:type': reportType + 'Request'},
-        Format: 'Csv',
-        ReportName: 'KeywordPerfTestReport_0612',
-        Aggregation: requestFields.indexOf(this.dateColumn) > -1 ? 'Daily' : 'Summary',
-        Columns: {[reportType + 'Column']: requestFields},
-        Scope: {AccountIds: [{'q1:long': accountId}]},
-        Time: {
-          CustomDateRangeEnd: {Day: end.getDate(), Month: end.getMonth() + 1, Year: end.getFullYear()},
-          CustomDateRangeStart: {Day: start.getDate(), Month: start.getMonth() + 1, Year: start.getFullYear()}
+    // if need to calculate utm
+    const dUrlPath = fields.find((e: string) => e === 'Destination_URL' || e === 'Ad_Landing_URL' || e === 'Landing_URL');
+    if (dUrlPath) {
+      report.forEach((datum: any) => {
+        const destination_url = datum[dUrlPath];
+        const utm: any = {};
+        // destination_url not always contains utm data. utm_source is required
+        if (destination_url.indexOf('utm') > -1) {
+          const params = new url.URLSearchParams(url.parse(destination_url).query || undefined);
+          utm.source = params.get('utm_source');
+          utm.medium = params.get('utm_medium');
+          utm.campaign = params.get('utm_campaign');
+          utm.content = params.get('utm_content');
+          utm.term = params.get('utm_term');
         }
-      }
-    };
 
-    return client.SubmitGenerateReportAsync(reportRequest);
-  }
-
-  async reportData(account: BingAccount, dateRange: DateRange, config: YahooReportDataConfig): Promise<AsyncDataResponse> {
-    const {start, end} = dateRange;
-
-    if (!(config.type in bingReportTypeName)) {
-      throw new Error('Report type: ' + config.type + ' is unknown');
+        datum.utm = utm;
+      });
     }
 
-    try {
-      let reportId;
-      do { // For some reason need to retry a few times
-        const reportDetails = await this.requestReport(account.token, config.account, start, end, bingReportTypeName[config.type], config.fields);
-        reportId = reportDetails[0].ReportRequestId;
-      } while (!reportId);
+    // generate null rows for dates that not in the report
+    const dates = splitDateRange(dateRange, 1).map(d => d.start.toISOString().substr(0, 10));
+    const reportDates = new Set(report.map((datum: any) => datum.Day));
 
-      return new AsyncDataResponse(reportId);
-    } catch (e) {
-      console.error(e);
-      console.error(JSON.stringify(e));
-      if (e.cause) {
-        console.error('cause', e.cause.root.Envelope.Body.detail);
+    dates.forEach(date => {
+      if (!reportDates.has(date)) {
+        report.push({Day: date})
       }
-      throw new Error('Could not create report');
-    }
-  }
-
-  async asyncReportStatus(account: BingAccount, dateRange: DateRange, config: any, reportInfo: string) {
-    const client = await soap.createClientAsync(bingAuthenticationConfig.api.report);
-    client.addSoapHeader({
-      'tns:AuthenticationToken': account.token.access_token,
-      'tns:DeveloperToken': bingAuthenticationConfig.devToken
     });
 
-    const req = await client.PollGenerateReportAsync({ReportRequestId: reportInfo});
+    return report;
+  }
 
-    const reportStatus = req[0].ReportRequestStatus;
-    if (reportStatus && reportStatus.Status === 'Success') {
+  async asyncReportStatus(account: YahooAccount, dateRange: DateRange, config: any, reportInfo: { jobId: string, advertiserId: string }) {
+    const res = await this.provider.request(`/v2/rest/reports/custom/${reportInfo.jobId}`, account.token, 'reportStatus', 'GET', null, {
+      advertiserId: reportInfo.advertiserId
+    });
+    const reportStatus = res.response;
+
+    if (reportStatus.status === 'completed') {
       return reportStatus;
     }
+    if (reportStatus.status === 'submitted') {
+      throw new TryAgainSoonError(reportStatus.jobResponse);
+    }
+    if (reportStatus.status === 'failed') {
+      throw new Error(reportStatus.jobResponse);
+    }
+
+    console.log('job status', reportStatus.status);
     return false;
   }
 
-  async asyncReportData(account: BingAccount, dateRange: DateRange, config: any, reportInfo: string, reportStatus: any) {
-    if (reportStatus.ReportDownloadUrl) {
-      let fileContent: string = await new RemoteUnZipper(reportStatus.ReportDownloadUrl).load();
-      fileContent = fileContent.replace(/\r\n/g, '\n').split('\n').slice(10, -3).join('\n');
-      const data: any[] = CSV2JSON(fileContent).map((datum: any) => {
-        if (datum.DestinationUrl) {
-          let dUrl = datum.DestinationUrl;
-          if (!dUrl.startsWith('http')) {
-            dUrl = 'http://' + dUrl;
-          }
+  async asyncReportData(account: YahooAccount, dateRange: DateRange, config: any, reportInfo: any, reportStatus: any) {
+    const content = await fetch(reportInfo.jobResponse);
+    console.info('done downloading');
 
-          const params = new url.URLSearchParams(url.parse(dUrl).query as string);
-          datum.DestinationUrl_utm_source = params.get('utm_source');
-          datum.DestinationUrl_utm_medium = params.get('utm_medium');
-          datum.DestinationUrl_utm_campaign = params.get('utm_campaign');
-          datum.DestinationUrl_utm_content = params.get('utm_content');
-          datum.DestinationUrl_utm_term = params.get('utm_term');
-        }
-        return datum;
-      });
-      return new DataResponse(data);
-    } else {
-      console.info('Report has no data');
-      return new DataResponse([]);
-    }
+    const report = await content.json();
+
+    return this.buildData(report, dateRange);
   }
 
-  async queries(account: BingAccount) {
-    const accounts = account.activeAccounts || [];
-    const accountQueries: any[] = accounts.map(a => ({account: a.Id}));
+  async reportData(account: YahooAccount, dateRange: DateRange, config: YahooReportDataConfig): Promise<AsyncDataResponse> {
+    if (!(config.type in yahooReportTypeName)) {
+      throw new Error('Report type: ' + config.type + ' is unknown');
+    }
+
+    // support report of multiple advertisers_ids but queries sent only one
+    if (!Array.isArray(config.account_id)) {
+      config.account_id = [config.account_id];
+    }
+
+    // gemini fields replace '_' to space, for subsetFields
+    let fields: string[] = [];
+    if (config.fields) {
+      fields = config.fields.map(f => f.replace(/_/g, ' '));
+    }
+
+    // report Maximum start time is 400 days from today ("Retention is set to 400 days for all the daily data")
+    const earliest = new Date(Date.now() - 400 * dayTime);
+    if (dateRange.start < earliest) {
+      dateRange.start = earliest;
+    }
+    if (dateRange.start > dateRange.end) {
+      return new DataResponse([]);
+    }
+
+    const start = toShortISO(dateRange.start);
+    const end = toShortISO(dateRange.end);
+
+    const jobs: { jobId: string, advertiserId: string }[] = [];
+
+    // 1000 accounts per report
+    await Promise.all(chunkArray(config.account_id, 1000).map(async reportEntitiesChunk => {
+      const body = {
+        'cube': yahooReportTypeName[config.type],
+        'fields': subsetFields(yahooReportTypes[yahooReportTypeName[config.type]], fields, yahooReportTypesRequiredFields[yahooReportTypeName[config.type]]).map(f => {
+          if (f.indexOf(' ') !== -1) {
+            return {
+              field: f,
+              alias: f.replace(/ /g, '_')
+            }
+          } else {
+            return {field: f}
+          }
+        }),
+        'filters': [
+          {
+            'field': 'Advertiser ID',
+            'operator': 'IN',
+            'values': reportEntitiesChunk
+          },
+          {
+            'field': 'Day',
+            'operator': 'between',
+            'from': start,
+            'to': end
+          }
+        ]
+      };
+
+      const req = await this.provider.request('/v2/rest/reports/custom', account.token, 'report', 'POST', body, {reportFormat: 'json'});
+      const job = req.response;
+
+      // advertiserId must be the first in the chunk, for sending in asyncReportStatus
+      jobs.push({jobId: job.jobId, advertiserId: reportEntitiesChunk[0]});
+    }));
+
+    return new AsyncDataResponse(jobs);
+  }
+
+  async queries(account: YahooAccount) {
+    const advertisers = account.advertisers || [];
+
+    const configs: any[] = advertisers.map(a => ({account_id: a.id}));
 
     const tasks: Dictionary<Omit<YahooReportDataConfig, keyof ReportDataConfig>[]> = {};
-    Object.keys(bingReportTypeName).forEach(k => tasks[k] = accountQueries);
+    this.reportTypes.forEach(k => tasks[k] = configs);
 
     return tasks;
   }

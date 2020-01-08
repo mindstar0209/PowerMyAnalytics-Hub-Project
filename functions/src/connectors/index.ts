@@ -26,6 +26,8 @@ import {AdRollOAuthProvider} from './adroll/adroll.oauth';
 import {AdRollConnector} from './adroll/adroll.connector';
 import {CartStackOAuthProvider} from './cartstack/cartstack.oauth';
 import {CartStackConnector} from './cartstack/cartstack.connector';
+import {YahooOAuthProvider} from './yahoo/yahoo.oauth';
+import {YahooGeminiConnector} from './yahoo/yahoo.gemini.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -38,7 +40,8 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new ShareASaleOAuthProvider(),
   new PerfectAudienceOAuthProvider(),
   new AdRollOAuthProvider(),
-  new CartStackOAuthProvider()
+  new CartStackOAuthProvider(),
+  new YahooOAuthProvider()
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -54,7 +57,8 @@ export const ConnectorsList: DataConnector[] = [
   new ShareASaleConnector(),
   new PerfectAudienceConnector(),
   new AdRollConnector(),
-  new CartStackConnector()
+  new CartStackConnector(),
+  new YahooGeminiConnector()
 ];
 
 export const connectorsFunctions: any = {};

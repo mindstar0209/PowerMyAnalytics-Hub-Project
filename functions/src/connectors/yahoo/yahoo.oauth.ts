@@ -3,13 +3,11 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {YahooAuthenticationConfig, yahooAuthenticationConfig} from './yahoo.config';
 import fetch from 'node-fetch';
-import {DataResponse} from '../base/data-response/data-response';
 import {YahooGeminiSubAccount} from './yahoo.gemini.connector';
 
 export interface YahooAccount extends ProviderAccountDocument {
   advertisers?: YahooGeminiSubAccount[];
 }
-
 
 export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount, YahooAuthenticationConfig> {
   title = 'Yahoo';
@@ -19,7 +17,7 @@ export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount
     super('yahoo', yahooAuthenticationConfig);
   }
 
-  async request(path: string, token: Token, type: string, method?: string, body?: any, other_params: any = {}): Promise<DataResponse> {
+  async request(path: string, token: Token, type: string, method?: string, body?: any, other_params: any = {}) {
     const url = type === 'profile' ? path + '?' + new URLSearchParams(other_params) : this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
 
     console.info('Requesting Yahoo', url, token, type, method, JSON.stringify(body), other_params);
@@ -55,14 +53,14 @@ export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount
       throw new Error(e);
     }
 
-    return new DataResponse(json);
+    return json;
   }
 
   async account(token: Token) {
     const accountReq = await this.request(`https://social.yahooapis.com/v1/user/${token.xoauth_yahoo_guid}/profile`, token.access_token, 'profile', 'GET', null, {
       format: 'json'
     });
-    const account = (accountReq.data as any).profile;
+    const account = accountReq.profile;
     const image = account.image.imageUrl;
     return {
       id: account.guid,

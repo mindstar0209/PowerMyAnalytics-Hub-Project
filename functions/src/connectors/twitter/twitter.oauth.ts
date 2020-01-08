@@ -48,6 +48,7 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
       console.info('redirectUri', redirectUri);
       return res.json({uri: redirectUri});
     } catch (e) {
+      console.error(e);
       throw new ServerError('Error getting oauth request token');
     }
   }

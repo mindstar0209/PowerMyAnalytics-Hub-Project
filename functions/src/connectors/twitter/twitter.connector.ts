@@ -1,92 +1,98 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {PinterestAccount, PinterestOAuthProvider} from './pinterest.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DataResponse} from '../base/data-response/data-response';
+import {TwitterAccount, TwitterOAuthProvider} from './twitter.oauth';
 
-type PinterestType = 'users' | 'pins' | 'boards';
+type TwitterType = 'account' | 'tweets';
 
-const pinterestFields = {
-  users: ['first_name', 'counts', 'id', 'image', 'created_at', 'bio', 'account_type', 'last_name', 'url', 'username'],
-  pins: ['id', 'link', 'note', 'url', 'image', 'created_at', 'counts', 'original_link', 'color', 'board', 'metadata', 'media', 'attribution'],
-  boards: ['id', 'name', 'url', 'description', 'image', 'privacy', 'created_at', 'counts', 'reason']
-};
-
-interface PinterestReportDataConfig extends ReportDataConfig {
-  type: PinterestType;
+interface TwitterReportDataConfig extends ReportDataConfig {
+  type: TwitterType;
   page?: string;
 }
 
-export class TwitterConnector extends DataConnector<PinterestAccount, PinterestOAuthProvider, PinterestReportDataConfig> {
-  title = 'Pinterest';
+export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuthProvider, TwitterReportDataConfig> {
+  title = 'Twitter Analytics';
+
+  mainKey = 'accountId';
 
   lifetimeReporting: any = {
-    boards: ['date', ['board_id']],
-    pins: ['date', ['pin_id']],
-    users: ['date', [this.mainKey]]
+    account: ['date', [this.mainKey]]
   };
 
-  dateRangeSensitive = false;
+  appsScriptIds = ['1Q6Z7h9SVjIgPIQrbV5Csp8zZnl49goemfeQsTTF6oWzbWsli6ww7ftQC'];
+  dataStudioDeployment = 'AKfycbyuHGP0JwDlevtwlwY-jI_dHqEokgcyG3l_ejBC8_cSY78UrbB8i17c';
 
-  appsScriptIds = ['1ebTic9SRIblNdjRnjjoK-ViWZu-qiH6pFmpDYgieUNjHlXR1-oySdZlS'];
-  dataStudioDeployment = 'AKfycbxiXKruNDXjm6zseIFlJ-hnqbpY-LjGufHCyl1ThFzqAslQTwfRJ8k';
-
-  reportTypes: PinterestType[] = ['users', 'pins', 'boards'];
+  reportTypes: TwitterType[] = ['account', 'tweets'];
 
   constructor() {
-    super('pinterest', new PinterestOAuthProvider());
+    super('twitter_analytics', new TwitterOAuthProvider());
   }
 
-  async reportData(account: PinterestAccount, dateRange: DateRange, config: PinterestReportDataConfig) {
-    let req: DataResponse, res: any[] | any;
-    const fields = subsetFields(pinterestFields[config.type], config.fields).join(',');
+  async reportData(account: TwitterAccount, dateRange: DateRange, config: TwitterReportDataConfig) {
+    let req: DataResponse, res: any[] | any, report: any[];
+
+    const today = new Date();
 
     switch (config.type) {
-      case 'users':
-        req = await this.provider.request(config.page || `me/`, account.token, {
-          fields
-        });
-
+      case 'account':
+        req = await this.provider.request('account/verify_credentials', account.token, 'account');
         res = req.data as any;
-        delete res.id;
 
-        if (res.image) {
-          const imageSize = Object.keys(res.image);
-          if (imageSize.length > 0) {
-            res.image = res.image[imageSize[0]].url;
-          } else {
-            delete res.image;
+        const accountReport = {
+          date: today,
+          name: res.name,
+          screen_name: res.screen_name,
+          followers_count: res.followers_count,
+          friends_count: res.friends_count,
+          listed_count: res.listed_count,
+          favourites_count: res.favourites_count,
+          statuses_count: res.statuses_count
+        };
+
+        const statusReport = !('status' in res) ? {} : {
+          status_text: res.status.text,
+          status_retweet_count: res.status.retweet_count,
+          status_favorite_count: res.status.favorite_count
+        };
+
+        report = [{...accountReport, ...statusReport}];
+
+        return new DataResponse(report);
+      case 'tweets':
+        const max_id = config.page ? {max_id: config.page} : undefined; // pagination next tweet id
+        const params: any = {
+          trim_user: true,
+          exclude_replies: true,
+          count: 200,
+          ...max_id
+        };
+
+        // TODO check 3200 tweets condition. returns [] / error ?
+        req = await this.provider.request('statuses/user_timeline', account.token, 'tweets', params, dateRange.start);
+        res = req.data as any;
+
+        report = res.map((datum: any) => {
+          // tweet media
+          let main_media_url = null;
+          let all_media = null;
+          if ('extended_entities' in datum && 'media' in datum.extended_entities) {
+            main_media_url = datum.extended_entities.media[0].media_url_https;
+            all_media = datum.extended_entities.media.map((m: any) => m.media_url_https).join(', ');
           }
-        }
 
-        res.date = new Date();
-        return new DataResponse([res], req.extras);
-      case 'pins':
-      case 'boards':
-        const singular = config.type.substr(0, config.type.length - 1); // type is plural.
-
-        req = await this.provider.request(config.page || `me/${config.type}/`, account.token, {
-          fields,
-          limit: 100
+          return {
+            date: new Date(datum.created_at),
+            tweet_id: datum.id_str,
+            text: datum.text,
+            author_id: datum.user.id_str,
+            main_media_url,
+            all_media,
+            retweet_count: datum.retweet_count,
+            favorite_count: datum.favorite_count
+          }
         });
 
-        res = req.data.map((datum: any) => {
-          const id = datum.id;
-          delete datum.id;
-
-          if (datum.image) {
-            const imageSize = Object.keys(datum.image);
-            if (imageSize.length > 0) {
-              datum.image = datum.image[imageSize[0]].url;
-            } else {
-              delete datum.image;
-            }
-          }
-
-          return {[singular + '_id']: id, ...datum, date: new Date()};
-        });
-
-        return new DataResponse(res, req.extras);
+        return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply type');
     }

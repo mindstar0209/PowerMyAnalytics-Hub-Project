@@ -1,23 +1,26 @@
-import {default as oauth2, Token} from 'simple-oauth2';
+import * as oauth2 from 'simple-oauth2';
+import {Token} from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
-import fetch from 'node-fetch';
 import {AuthorizationError, ServerError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {TwitterAuthenticationConfig, twitterAuthenticationConfig} from './twitter.config';
 import {OAuth} from 'oauth';
 import * as express from 'express';
+import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
+// @ts-ignore
+import * as TwitterRequest from 'twitter-lite';
 
 export type TwitterAccount = ProviderAccountDocument;
 
 export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAccount, TwitterAuthenticationConfig> {
-  title = 'Twitter';
+  title = 'Twitter Analytics';
   color = {base: '#00aced', contrast: 'white'};
 
   client: OAuth;
 
   constructor() {
-    super('twitter', twitterAuthenticationConfig);
+    super('twitter_analytics', twitterAuthenticationConfig);
     this.client = new OAuth(
       this.config.tokenHost + this.config.reqPath, this.config.tokenHost + this.config.tokenPath,
       this.config.clientId, this.config.clientSecret, '1.0A', this.redirectUri, 'HMAC-SHA1');
@@ -44,8 +47,8 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
 
       console.info('redirectUri', redirectUri);
       return res.json({uri: redirectUri});
-    } catch(e) {
-      throw new ServerError("Error getting oauth request token");
+    } catch (e) {
+      throw new ServerError('Error getting oauth request token');
     }
   }
 
@@ -54,44 +57,93 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
     return false;
   }
 
-  async request(path: string, token: Token, other_params: any = {}): Promise<DataResponse> {
-    // in pagination 'path' is the full url
-    const url = path.indexOf(this.config.apiUrl) > -1 ? path : this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
+  async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials', extra: any = null): Promise<oauth2.AccessToken> {
+    console.log(extra.cookies.state);
+    console.log(extra.query.oauth_token, extra.cookies.state, extra.query.oauth_verifier);
 
-    console.info('requesting Pinterest', url, token, other_params);
-
-    const res = await fetch(url, {headers: {'authorization': 'Bearer ' + token.access_token}});
-    const json = await res.json();
-
-    if (!res.ok) {
-      if ('errors' in json) {
-        const error = json.errors[0];
-        throw new Error(error.code + ': ' + error.message);
-      } else {
-        if (json.code === 3) {
-          throw new AuthorizationError();
+    const token: Token = await new Promise((resolve) => {
+      this.client.getOAuthAccessToken(extra.query.oauth_token, extra.cookies.state, extra.query.oauth_verifier, (error, oauthAccessToken, oauthAccessTokenSecret, results) => {
+        if (error) {
+          throw new Error('Error getting access token');
+        } else {
+          console.log('getOAuthAccessToken', {oauthAccessToken, oauthAccessTokenSecret, results});
+          resolve({
+            access_token: oauthAccessToken,
+            access_token_secret: oauthAccessTokenSecret
+          })
         }
-        console.error('json', json);
-        console.error('res headers', res.headers);
-        throw new Error(json.code + ': ' + json.message);
+      });
+    });
+
+    return this.simpleOAuth2Client.accessToken.create(token);
+  }
+
+  // tweetId is a bigInt, so we have problem with doing tweetId -1.
+  // in function: tweetId as a String - returns tweetId -1
+  nextTweet(tweetId: String): string {
+    // tweetId without last digit
+    const number1 = tweetId.slice(0, tweetId.length - 1);
+    let number2;
+    // last digit check
+    const x = Number(tweetId.substr(tweetId.length - 1));
+    if (x === 0) {
+      return this.nextTweet(number1).concat('', '9');
+    } else {
+      number2 = (x - 1).toString();
+      // case zero ms-digit
+      if (number1.length === 0 && number2 === '0') {
+        return '';
+      }
+      return number1.concat('', number2);
+    }
+  }
+
+  async request(path: string, token: Token, type: string, other_params: any = {}, start?: Date): Promise<DataResponse> {
+    console.info('requesting Twitter', path, token, type, other_params, start);
+
+    const twitterRequest = new TwitterRequest({
+      subdomain: 'api',
+      consumer_key: this.config.clientId,
+      consumer_secret: this.config.clientSecret,
+      access_token_key: token.access_token,
+      access_token_secret: token.access_token_secret
+    });
+
+    try {
+      const extras = [];
+      const json = await twitterRequest.get(path, Object.keys(other_params).length > 0 ? other_params : undefined);
+      delete json._headers;
+
+      // tweets pagination by next tweet id, in this case 'json' is a tweets array
+      if (type === 'tweets' && json.length > 0) {
+        const lastTweetDate = new Date(json[json.length - 1].created_at);
+        const lastTweetId = json[json.length - 1].id_str;
+
+        if (start && lastTweetDate > start) { // if we have more dates of tweets to fetch
+          console.log('in pagination');
+          extras.push(new PaginationComplexResponse(this.nextTweet(lastTweetId)));
+        }
+      }
+
+      return new DataResponse(json, extras);
+    } catch (e) {
+      if (e.errors && e.errors.find((err: any) => err.code === 89)) {
+        throw new AuthorizationError();
+      } else {
+        console.error(e);
+        throw new Error(e.errors[0].message);
       }
     }
-
-    // if need pagination
-    const extras = [];
-    if (json.page && json.page.cursor) {
-      console.log('in pagination');
-      extras.push(new PaginationComplexResponse(json.page.next));
-    }
-
-    return new DataResponse(json.data, extras);
   }
 
   async account(token: Token) {
-    const accountReq = await this.request('me/', token, 'profile');
+    const accountReq = await this.request('account/verify_credentials', token, 'profile', {include_email: true});
     const account = accountReq.data as any;
-    account.name = account.first_name + ' ' + account.last_name;
-    account.email = null;
-    return account;
+    return {
+      id: account.id_str,
+      name: account.name,
+      email: account.email,
+      photoURL: account.profile_image_url_https,
+    }
   }
 }

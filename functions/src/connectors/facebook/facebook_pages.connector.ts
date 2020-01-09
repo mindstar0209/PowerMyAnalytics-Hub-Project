@@ -11,9 +11,9 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
 import {DataResponse} from '../base/data-response/data-response';
+import {FacebookInstagramType} from './facebook_instagram.connector';
 
 type FacebookPagesType = 'pages' | 'posts' | 'videos';
-const facebookPagesTypes: FacebookPagesType[] = ['pages', 'posts', 'videos'];
 
 export interface FacebookPagesReportDataConfig extends ReportDataConfig {
   type: FacebookPagesType;
@@ -41,6 +41,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
   appsScriptIds = ['1sqtIPqQlgKbc41VrQ5g7r7LJjg9tfjLnJXWSEfjP21YrJIO71MovYslF'];
   dataStudioDeployment = 'AKfycbz9nO9WcFo2ARNg8aU0M6p6ABn-TT86c5ucSJy-a3r02SE6V2jA_y7E';
+
+  reportTypes: FacebookPagesType[] | FacebookInstagramType[] = ['pages', 'posts', 'videos'];
 
   constructor(type = 'facebook_pages') {
     super(type, new FacebookOAuthProvider());
@@ -233,7 +235,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     const configs = pages.map(a => ({page_id: a.id}));
 
     const tasks: Dictionary<Omit<FacebookPagesReportDataConfig, keyof ReportDataConfig>[]> = {};
-    facebookPagesTypes.forEach(t => tasks[t] = configs);
+    this.reportTypes.forEach((t:any) => tasks[t as FacebookPagesType] = configs);
 
     return tasks;
   }

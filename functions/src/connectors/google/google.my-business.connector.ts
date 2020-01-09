@@ -11,9 +11,9 @@ import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
+import * as moment from 'moment';
 
 type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
-const googleMyBusinessTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews'];
 
 interface GoogleMyBusinessReportDataConfig extends ReportDataConfig {
   type: GoogleMyBusinessType;
@@ -64,8 +64,9 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
   appsScriptIds = ['1Piin8Q1P-nS5hzIf3hlt_BxkaS15WGerM73H8tK_LZmeOd8pYqeuYZ-g'];
   dataStudioDeployment = 'AKfycbzIHINVV9n225Eep9or9gUuZqtC978IL8e4ugckK56hcMyVR8YRjqqcpbkPgKyEW_UM';
 
-  client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness);
+  reportTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews'];
 
+  client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness);
 
   constructor() {
     super('google_mybusiness', new GoogleOAuthProvider());
@@ -165,6 +166,13 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
         return new DataResponse(reportsData);
 
       case 'insights':
+        // no data 4 days from today. enforced tasker to not ask for them
+        const latest = new Date(Date.now() - 4 * dayTime);
+        if (!config.fields && dateRange.end > latest) { // shift dates window
+          const diff = moment(new Date(dateRange.end)).diff(moment(new Date(latest)), 'days') + 1;
+          dateRange.start = new Date(dateRange.start.getTime() - diff * dayTime);
+          dateRange.end = latest;
+        }
         // report Maximum start time is 18 months from today
         const earliest = new Date(Date.now() - 30 * 18 * dayTime);
         if (dateRange.start < earliest) {
@@ -251,7 +259,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
     const configs = accounts.map(a => ({accountId: a.id}));
 
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
-    googleMyBusinessTypes.forEach(t => tasks[t] = configs);
+    this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
   }

@@ -16,6 +16,20 @@ import {FacebookInstagramConnector} from './facebook/facebook_instagram.connecto
 import {FacebookAdsConnector} from './facebook/facebook_ads.connector';
 import {WalmartConnector} from './walmart/walmart.connector';
 import {WalmartOAuthProvider} from './walmart/walmart.oauth';
+import {PinterestOAuthProvider} from './pinterest/pinterest.oauth';
+import {PinterestConnector} from './pinterest/pinterest.connector';
+import {ShareASaleOAuthProvider} from './shareasale/shareasale.oauth';
+import {ShareASaleConnector} from './shareasale/shareasale.connector';
+import {PerfectAudienceOAuthProvider} from './perfectaudience/perfectaudience.oauth';
+import {PerfectAudienceConnector} from './perfectaudience/perfectaudience.connector';
+import {AdRollOAuthProvider} from './adroll/adroll.oauth';
+import {AdRollConnector} from './adroll/adroll.connector';
+import {CartStackOAuthProvider} from './cartstack/cartstack.oauth';
+import {CartStackConnector} from './cartstack/cartstack.connector';
+import {PayPalOAuthProvider} from './paypal/paypal.oauth';
+import {PayPalConnector} from './paypal/paypal.connector';
+import {TwitterOAuthProvider} from './twitter/twitter.oauth';
+import {TwitterConnector} from './twitter/twitter.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -23,7 +37,14 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new MailChimpOAuthProvider(),
   new GoogleOAuthProvider(),
   new CriteoOAuthProvider(),
-  new WalmartOAuthProvider()
+  new WalmartOAuthProvider(),
+  new PinterestOAuthProvider(),
+  new ShareASaleOAuthProvider(),
+  new PerfectAudienceOAuthProvider(),
+  new AdRollOAuthProvider(),
+  new CartStackOAuthProvider(),
+  new PayPalOAuthProvider(),
+  new TwitterOAuthProvider()
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -34,7 +55,14 @@ export const ConnectorsList: DataConnector[] = [
   new MailChimpConnector(),
   new GoogleMyBusinessConnector(),
   new CriteoConnector(),
-  new WalmartConnector()
+  new WalmartConnector(),
+  new PinterestConnector(),
+  new ShareASaleConnector(),
+  new PerfectAudienceConnector(),
+  new AdRollConnector(),
+  new CartStackConnector(),
+  new PayPalConnector(),
+  new TwitterConnector()
 ];
 
 export const connectorsFunctions: any = {};

@@ -9,7 +9,6 @@ import {SchemaItem} from '../utils/schema-maker/schema-maker';
 import {ConfigItem} from '../../../shared/types/connector';
 import {after, before, beforeEach, describe, it} from 'mocha';
 import {GoogleMyBusinessConnector} from './google/google.my-business.connector';
-// import {MailChimpConnector} from './mailchimp/mailchimp.connector';
 
 
 const connectors: Dictionary<DataConnector> = {
@@ -17,6 +16,7 @@ const connectors: Dictionary<DataConnector> = {
   // 'criteo-38696': new CriteoConnector(),
   'google-106704500769375433954': new GoogleMyBusinessConnector(),
   'google-113734722040752223237': new GoogleMyBusinessConnector(),
+  // 'walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af': new WalmartConnector(),
 };
 
 describe('Connectors', function () {

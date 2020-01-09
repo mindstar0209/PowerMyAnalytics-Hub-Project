@@ -7,7 +7,6 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 
 type WalmartType = 'inventory' | 'orders' | 'returns';
-const walmartTypes: WalmartType[] = ['inventory', 'orders', 'returns'];
 
 interface WalmartReportDataConfig extends ReportDataConfig {
   type: WalmartType;
@@ -29,6 +28,8 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
 
   appsScriptIds = ['1ydk9VUDs2AeY6q7_k_Qh6TV5b4vwrTsZmG5tZsLJ2KwyrDIy81sR4Irn'];
   dataStudioDeployment = 'AKfycbysbK_RSLcWOtdHsMMJ-diAZg3noFgSOGqjHe0PeW59aNwjjRi19jUhB7joxkRH54wC';
+
+  reportTypes: WalmartType[] = ['inventory', 'orders', 'returns'];
 
   constructor() {
     super('walmart', new WalmartOAuthProvider());
@@ -174,14 +175,5 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
       default:
         throw new Error('Must supply type');
     }
-  }
-
-  async queries(account: WalmartAccount) {
-    const configs = [{}];
-
-    const tasks: Dictionary<Omit<WalmartReportDataConfig, keyof ReportDataConfig>[]> = {};
-    walmartTypes.forEach(t => tasks[t] = configs);
-
-    return tasks;
   }
 }

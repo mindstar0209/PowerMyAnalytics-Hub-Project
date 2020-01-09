@@ -54,6 +54,8 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   // Some connectors need additional fields for redirect
   protected additionalRedirectAuthFields: { [key: string]: string } = {};
 
+  protected readonly authenticationInterfaceUrl = 'TODO'; // TODO
+
   protected constructor(public type: string, protected config: R) {
     this.oAuthScope = this.config.authScope || null;
   }
@@ -99,6 +101,9 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     if (!('id' in account)) {
       throw new ServerError('Account ID undefined')
     }
+
+    // id cannot contain period for database reasons
+    account.id = account.id.replace(/\./g, '-');
 
     // Set default image if doesn't exist
     if (!account.photoURL && account.email) {

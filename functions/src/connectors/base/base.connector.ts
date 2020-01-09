@@ -20,10 +20,20 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import {createSchema, DEFAULT_LANG, SchemaItem} from '../../utils/schema-maker/schema-maker';
-import {BadRequestError, InvalidConfigRequestError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
+import {
+  BadRequestError,
+  InvalidConfigRequestError,
+  TryAgainSoonError,
+  UnrecoverableError
+} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './base.connector.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {AsyncComplexResponse, complexDataResponse, DataResponse, PaginationComplexResponse} from './data-response/data-response';
+import {
+  AsyncComplexResponse,
+  complexDataResponse,
+  DataResponse,
+  PaginationComplexResponse
+} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import 'express-async-errors';
 import {cloneDeep} from 'lodash';
@@ -63,6 +73,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   logoName: string = this.provider.logoName;
 
   readonly configMainKey?: string; // What is the main field in the config
+  readonly mainKey: string = 'account_id';
   readonly dateColumn: string = 'date';
 
   readonly lifetimeReporting: Dictionary<[string, string[]]> = {}; // What table, what is the travel key, and what are the table's unique keys
@@ -76,6 +87,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly dateRangeExclusive: Set<string> = new Set(); // Reports that use exclusive date range (doesn't include last day)
   readonly overrideQueryDays: Dictionary<number> = {}; // In days, what is the default we want to query a specific type
 
+  readonly firstCronDays: number = 31;
+
   tablesPriority: string[] = []; // Left-to-right priority of table to fetch from, given fields exist in multiple tables
   tablesJoin: Dictionary<ExtraTablesJoin> = {}; // An object, keyed with the MAIN report table, valued with another object keyed with the OTHER tables, valued with an array of join keys
 
@@ -86,6 +99,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly appsScriptIds?: string[]; // Apps-script IDs for the project files for this connector
   readonly dataStudioDeployment?: string; // Link to the public deployment on data studio
 
+  readonly reportTypes: S['type'][] = [];
 
   protected constructor(public type: string, public provider: R) {
   }
@@ -328,7 +342,18 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   // What tasks exist for this connector
-  abstract async queries(account: T): Promise<Dictionary<Omit<S, keyof ReportDataConfig>[]>>;
+  async queries(account: T): Promise<Dictionary<Omit<S, keyof ReportDataConfig>[]>> {
+    if (this.configMainKey) {
+      throw new Error('Queries must be overwritten when configMainKey is set')
+    }
+
+    const configs = [{[this.mainKey]: this.provider.id(account)}];
+
+    const tasks: Dictionary<any[]> = {};
+    this.reportTypes.forEach(t => tasks[t] = configs);
+
+    return tasks;
+  }
 
   async getSingleTask(account: T, dateRange: DateRange, subType: string, query: any): Promise<InitialTask> {
     const dates = {...dateRange};
@@ -411,7 +436,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   //     });
   //   });
   //
-  //   return this.privateTasker.createTasks(tasks, this.conf.first_cron_days);
+  //   return this.privateTasker.createTasks(tasks, this.first_cron_days);
   // }
 
   /**

@@ -3,6 +3,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {QuickBooksAccount, QuickBooksOAuthProvider} from './quickbooks.oauth';
 import * as md5 from 'md5';
 import {toShortISO} from '../../../../shared/utils/date/date';
+import * as moment from 'moment-timezone';
 
 type QuickBooksType =
   'account_list'
@@ -40,20 +41,20 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
     super('quickbooks', new QuickBooksOAuthProvider());
   }
 
-  buildDataTotalByDays(res, realmId, columns = null, level = {}, levelIndex = 0, prevName = null) {
-    let data = [];
+  buildDataTotalByDays(res: any, realmId: string, columns?: any, level: any = {}, levelIndex: number = 0, prevName?: string) {
+    let data: any[] = [];
     let resColumns = columns ? columns : null;
     const rows = res.Rows.Row;
     // use only date columns
     if (!columns) {
       res.Columns.Column.shift();
       res.Columns.Column.pop();
-      resColumns = res.Columns.Column.map(c => c.MetaData[0].Value);
+      resColumns = res.Columns.Column.map((c: any) => c.MetaData[0].Value);
     }
-    let dayIndex, name, levelName;
+    let dayIndex, name: string, levelName;
 
-    rows.forEach(row => {
-      const newLevel = {};
+    rows.forEach((row: any) => {
+      const newLevel: any = {};
       const levelKey = 'level_' + levelIndex;
 
       // if row is a table
@@ -63,7 +64,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         newLevel[levelKey] = levelName;
         name = prevName ? prevName + ' - ' + levelName : levelName;
 
-        resColumns.forEach((column, index) => {
+        resColumns.forEach((column: string, index: number) => {
           dayIndex = index + 1;
           data.push({
             date: column,
@@ -81,7 +82,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
 
       } else {
         if (!('Summary' in row)) {
-          resColumns.forEach((column, index) => {
+          resColumns.forEach((column: string, index: number) => {
             dayIndex = index + 1;
 
             // name
@@ -104,23 +105,23 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
     return data;
   }
 
-  buildDataSummary(res, type, columns = null, level = {}, levelIndex = 0) {
-    let data = [];
+  buildDataSummary(res: any, type: string, columns?: any, level: any = {}, levelIndex: number = 0) {
+    let data: any[] = [];
     let resColumns = columns ? columns : null;
     const rows = res.Rows.Row;
     if (!columns) {
       res.Columns.Column.shift();
       // bad colName in this table
       if (type === 'a_r_aging_summary') {
-        resColumns = res.Columns.Column.map(c => (c.ColTitle.replace(/ - /g, '_')).replace(/ /g, '_'));
+        resColumns = res.Columns.Column.map((c: any) => (c.ColTitle.replace(/ - /g, '_')).replace(/ /g, '_'));
       } else {
-        resColumns = res.Columns.Column.map(c => c.ColTitle);
+        resColumns = res.Columns.Column.map((c: any) => c.ColTitle);
       }
     }
 
-    rows.forEach(row => {
-      const newLevel = {};
-      const datum = {};
+    rows.forEach((row: any) => {
+      const newLevel: any = {};
+      const datum: any = {};
       const levelKey = 'level_' + levelIndex;
 
       // if row is a table
@@ -137,7 +138,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
           // name
           const name = row.ColData[0].value;
 
-          resColumns.forEach((column, index) => {
+          resColumns.forEach((column: string, index: number) => {
             const colIndex = index + 1;
             datum[column] = row.ColData[colIndex].value === '' ? null : row.ColData[colIndex].value;
           });
@@ -228,7 +229,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
       case 'a_r_aging_summary':
         // report one day OR enumm period that referenced for today, so we send request per day
         // 2 months only - because of Throttled at 100 requests per minute
-        if (Math.round((dateRange.end - dateRange.start) / (1000 * 60 * 60 * 24)) > 62) {
+        if ((moment(dateRange.end).diff(moment(dateRange.start), 'days') + 1) > 62) {
           throw new Error('report only two months period');
         }
 

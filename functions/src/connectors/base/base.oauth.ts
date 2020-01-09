@@ -105,6 +105,10 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     // id cannot contain period for database reasons
     account.id = String(account.id).replace(/\./g, '-');
 
+    // make sure properties are not undefined
+    account.email = account.email || null;
+    account.photoURL = account.photoURL || null;
+
     // Set default image if doesn't exist
     if (!account.photoURL && account.email) {
       account.photoURL = 'https://www.gravatar.com/avatar/' + md5(account.email)

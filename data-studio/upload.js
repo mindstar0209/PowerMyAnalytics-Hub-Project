@@ -22,14 +22,11 @@ if (!fs.existsSync(DIR)) {
   fs.mkdirSync(DIR);
 }
 
-function fixAppsScriptConfig(file, connector) {
+function fixAppsScriptConfig(file, connector, templateId) {
   let configContent = {
     dataStudio: {
       description: 'Connect your ' + connector.title + ' data. Check the use report template option to create an instant demo dashboard and see the most popular metrics and dimensions for this data source. We are the agency preferred connector and known for our US-based, readily available customer service and phone support.',
       shortDescription: 'Connect your ' + connector.title + ' data with a few clicks.  Agency preferred connector.  Phone support available.',
-      templates: {
-        default: ''
-      }
     }
   };
   if (fs.existsSync(file)) {
@@ -46,7 +43,10 @@ function fixAppsScriptConfig(file, connector) {
     termsOfServiceUrl: "https://www.powermyanalytics.com/terms/",
     authType: ["OAUTH2"],
     sources: ["FACEBOOK_INSIGHTS"],
-    feeType: ["FREE_TRIAL"]
+    feeType: ["FREE_TRIAL"],
+    templates: {
+      default: templateId
+    }
   });
   configContent.dependencies = {
     libraries: [{
@@ -66,13 +66,16 @@ function fixAppsScriptConfig(file, connector) {
 
 
 // 0. List all connectors and apps script ids
-const connectors = require('../functions/lib/functions/src/connectors/index.js').ConnectorsList.filter(c => c.type === "mailchimp");
+const connectors = require('../functions/lib/functions/src/connectors/index.js').ConnectorsList.filter(c => c.type === "facebook_pages");
 console.log(connectors.map(c => c.type));
 
 for (let connector of connectors) {
   const CDIR = DIR + connector.type + "/";
 
-  for (let scriptId of connector.appsScriptIds) {
+  for (let studioConfig of connector.dataStudioConfigs) {
+    const scriptId = studioConfig.appsScriptId;
+    const templateId = studioConfig.templateId;
+
     // 1. Open new directory
     if (fs.existsSync(CDIR)) {
       execSync("rmdir " + CDIR.replace(/\//g, "\\") + " /s /q");
@@ -87,7 +90,7 @@ for (let connector of connectors) {
 
     // 4. auto generate appsscript.json / modify
     const configFile = CDIR + "appsscript.json";
-    fixAppsScriptConfig(configFile, connector);
+    fixAppsScriptConfig(configFile, connector, templateId);
 
     // 5. copy all js files from code directory
     for (let file of jsFiles) {

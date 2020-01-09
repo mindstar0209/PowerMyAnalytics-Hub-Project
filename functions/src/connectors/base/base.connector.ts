@@ -25,7 +25,6 @@ import {DataConnectorReport, ReportRequestParams} from './base.connector.report'
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {AsyncComplexResponse, complexDataResponse, DataResponse, PaginationComplexResponse} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
-import 'express-async-errors';
 import {cloneDeep} from 'lodash';
 import {tasksBucket} from '../../../firebase';
 

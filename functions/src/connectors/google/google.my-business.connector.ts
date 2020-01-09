@@ -11,7 +11,7 @@ import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
-import * as moment from 'moment';
+import * as moment from 'moment-timezone';
 
 type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
 

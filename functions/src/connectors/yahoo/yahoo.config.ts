@@ -4,6 +4,7 @@ export interface YahooAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
 }
 
+// https://developer.yahoo.com/apps/n1P0zs7k/
 export const yahooAuthenticationConfig: YahooAuthenticationConfig = {
   clientId: 'dj0yJmk9dVczWk1pQ2lxYU5OJmQ9WVdrOWJqRlFNSHB6TjJzbWNHbzlNQS0tJnM9Y29uc3VtZXJzZWNyZXQmc3Y9MCZ4PWMw',
   clientSecret: '89a58688764d9e34fbf70a6ec2cf01d5b12cbe60',

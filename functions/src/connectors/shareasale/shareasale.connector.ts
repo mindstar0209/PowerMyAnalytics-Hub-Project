@@ -4,7 +4,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {ShareASaleAccount, ShareASaleOAuthProvider} from './shareasale.oauth';
-import * as moment from 'moment';
+import * as moment from 'moment-timezone';
 
 type ShareASaleType = 'transactions' | 'balance' | 'progress';
 

@@ -53,7 +53,6 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
     const accountReq = await this.request('me/', token, 'profile');
     const account = accountReq.data as any;
     account.name = account.first_name + ' ' + account.last_name;
-    account.email = null;
     return account;
   }
 }

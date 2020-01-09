@@ -4,7 +4,8 @@ export interface PinterestAuthenticationConfig extends GrantAuthenticationConfig
   apiUrl: string;
 }
 
-// TODO add redirect URI
+// https://developers.pinterest.com/apps/4899006592055258377/
+// no localhost
 export const pinterestAuthenticationConfig: PinterestAuthenticationConfig = {
   clientId: '4899006592055258377',
   clientSecret: 'bbfcd3dcb63a9a4056dfced436ff7a8a385317894a807dc2f2667e908b4e3442',

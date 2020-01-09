@@ -4,6 +4,7 @@ export interface FacebookAuthenticationConfig extends GrantAuthenticationConfig 
   apiUrl: string;
 }
 
+// https://developers.facebook.com/apps/1459933777609153/fb-login/settings/?business_id=230009764132409
 export const facebookAuthenticationConfig: FacebookAuthenticationConfig = {
   clientId: '1459933777609153',
   clientSecret: 'a6be4a19730bdf78285f0bebc0a8298a',

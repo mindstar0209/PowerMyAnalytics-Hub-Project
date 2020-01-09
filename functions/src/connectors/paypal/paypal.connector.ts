@@ -108,17 +108,17 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
           StartDate: start,
           EndDate: end
         });
-        res = req.data as any[];
-        report = (await Promise.all(res.map(async (t: any) => {
+        res = req.data;
+        report = await Promise.all(res.map(async (t: any) => {
           if (t.type === 'Payment' || t.type === 'Refund') {
             const details = await this.provider.request('GetTransactionDetails', account.token, 'transactionDetails', {
               TransactionID: t.transaction_ID
             });
             return this.buildDataTransactionDetails(t, details);
           } else return [t];
-        }))).reduce((a: any[], b: any[]) => a.concat(b), []);
+        }));
 
-        return new DataResponse(report);
+        return new DataResponse(report.reduce((a: any[], b: any[]) => a.concat(b), []));
       default:
         throw new Error('Must supply type');
     }

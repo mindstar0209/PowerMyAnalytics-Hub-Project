@@ -1,6 +1,5 @@
 import {ProviderAccountDocument} from './account.document';
 import {GRANT_TYPE, OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
-import {firebaseConfiguration} from '../../config/firebase';
 import * as express from 'express';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
@@ -17,6 +16,7 @@ import {OAuth2} from 'oauth';
 import {NotFoundError, ServerError} from '../../utils/errors/errors';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
+import {functionsURL} from '../../../firebase';
 
 
 export interface GrantAuthenticationConfig extends AuthenticationConfig {
@@ -29,12 +29,18 @@ export interface GrantAuthenticationConfig extends AuthenticationConfig {
   redirectUri?: string;
 }
 
+/**
+ * Redirect URLs:
+ * https://us-central1-power-my-analytics.cloudfunctions.net/connectors-{}-token
+ * https://us-central1-pma-auth-dev.cloudfunctions.net/connectors-{}-token
+ * http://127.0.0.1:5000/pma-auth-dev/us-central1/connectors-{}-token
+ */
 
 export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocument = ProviderAccountDocument, R extends GrantAuthenticationConfig = GrantAuthenticationConfig> extends ConnectorOAuthProvider<T, R> {
   oAuthType = OAUTH_TYPES.USER_GRANT;
 
   // Redirect URI for authentication
-  public readonly redirectUri: string = this.config.redirectUri || firebaseConfiguration.cloudFunctions + `connectors-${this.type}-token`;
+  public readonly redirectUri: string = this.config.redirectUri || functionsURL + `connectors-${this.type}-token`;
 
   // We need two clients because both have something different missing
   protected simpleOAuth2Client: oauth2.OAuthClient = this.createSimpleOAuth2Client(this.config);

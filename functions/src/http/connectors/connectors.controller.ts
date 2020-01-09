@@ -14,7 +14,7 @@ export class ConnectorsController {
       color: c.color,
       logoName: c.logoName,
       integrations: {
-        dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=' + c.dataStudioDeployment,
+        dataStudio: 'https://datastudio.google.com/u/0/datasources/create?connectorId=' + c.dataStudioConfigs[0].deploymentId, // TODO handle FacebookAds array (or not)
         googleAnalytics: Boolean(c.googleAnalyticsConfig),
         googleSheets: true
       }

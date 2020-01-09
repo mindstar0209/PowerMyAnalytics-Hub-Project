@@ -39,8 +39,11 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
   overrideQueryDays: Dictionary<number> = {posts: 365};
 
-  appsScriptIds = ['1sqtIPqQlgKbc41VrQ5g7r7LJjg9tfjLnJXWSEfjP21YrJIO71MovYslF'];
-  dataStudioDeployment = 'AKfycbz9nO9WcFo2ARNg8aU0M6p6ABn-TT86c5ucSJy-a3r02SE6V2jA_y7E';
+  dataStudioConfigs = [{
+    appsScriptId: '1sqtIPqQlgKbc41VrQ5g7r7LJjg9tfjLnJXWSEfjP21YrJIO71MovYslF',
+    deploymentId: 'AKfycbz9nO9WcFo2ARNg8aU0M6p6ABn-TT86c5ucSJy-a3r02SE6V2jA_y7E',
+    templateId: '17lVjCMGtgeo2nAHIr9UNQ224OzX5XPx_'
+  }];
 
   reportTypes: FacebookPagesType[] | FacebookInstagramType[] = ['pages', 'posts', 'videos'];
 

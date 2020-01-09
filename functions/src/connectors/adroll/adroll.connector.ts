@@ -53,8 +53,11 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
     impressions: ['impressions']
   };
 
-  appsScriptIds = ['1y1lZcM1Dg6WNYj4GpNRY-InT3X6gyqx8vCTAWxbDxrvWp2tYh4TrzsNn'];
-  dataStudioDeployment = 'AKfycbytWKWQzdmjgGipCu5iIiVAmsww5sNqdbKDT8km2HjduAzDL8RbhR8';
+  dataStudioConfigs = [{
+    appsScriptId: '1y1lZcM1Dg6WNYj4GpNRY-InT3X6gyqx8vCTAWxbDxrvWp2tYh4TrzsNn',
+    deploymentId: 'AKfycbytWKWQzdmjgGipCu5iIiVAmsww5sNqdbKDT8km2HjduAzDL8RbhR8',
+    templateId: '19eY63jUpPGRTWYtDXHu3cWdB8GPbruIJ'
+  }];
 
   reportTypes: AdRollType[] = ['advertisables', 'campaigns', 'ads', 'domain'];
 

@@ -56,6 +56,12 @@ export interface ReportDataConfig {
   page?: any;
 }
 
+export interface DataStudioConfig {
+  appsScriptId: string;
+  deploymentId: string;
+  templateId: string;
+}
+
 export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>, S extends ReportDataConfig = ReportDataConfig> implements TaskManager {
   // Connector Metadata
   readonly title: string = this.provider.title; // Title of the connector (e.g. Facebook Ads)
@@ -86,9 +92,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   readonly googleAnalyticsConfig?: GoogleAnalyticsConnectorConfig; // Mapping of fields for Google Analytics Imports
 
-  readonly appsScriptIds?: string[]; // Apps-script IDs for the project files for this connector
-  readonly dataStudioDeployment?: string; // ID of the public deployment on data studio
-  readonly dataStudioTemplateId?: string; // ID of the public template for this connector
+  abstract readonly dataStudioConfigs: DataStudioConfig[];
 
   readonly reportTypes: S['type'][] = [];
 

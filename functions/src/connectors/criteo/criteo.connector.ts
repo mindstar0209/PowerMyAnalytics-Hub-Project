@@ -31,8 +31,11 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     impressions: ['Impressions']
   };
 
-  appsScriptIds = ['1UaFyHZy0oPnz8S6eKXEk-mRk58lY5VF7h9gWPX8RD2PbOocHwv3KqvN1'];
-  dataStudioDeployment = 'AKfycbyHF6mUr1B4KKy1s51xAhrZJ7Gr5SAUieQrU6J8Y5q85D8oU3PA4ls';
+  dataStudioConfigs = [{
+    appsScriptId: '1UaFyHZy0oPnz8S6eKXEk-mRk58lY5VF7h9gWPX8RD2PbOocHwv3KqvN1',
+    deploymentId: 'AKfycbyHF6mUr1B4KKy1s51xAhrZJ7Gr5SAUieQrU6J8Y5q85D8oU3PA4ls',
+    templateId: '1PHLCA79vpbcyIRYWsirnyr-I2WnnCEve'
+  }];
 
   reportTypes: CriteoType[] = ['campaigns'];
 

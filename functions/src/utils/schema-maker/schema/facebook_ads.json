@@ -21,8 +21,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD",
-      "isReaggregatable": true
+      "semanticType": "CURRENCY_USD"
     }
   },
   {
@@ -43,8 +42,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD",
-      "isReaggregatable": true
+      "semanticType": "CURRENCY_USD"
     }
   },
   {
@@ -65,8 +63,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -87,8 +84,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -108,8 +104,7 @@
     "formula": "SUM(impressions)/SUM(reach)",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "isReaggregatable": true
+      "semanticGroup": "NUMERIC"
     }
   },
   {
@@ -129,8 +124,7 @@
     "formula": "actions_onsite_conversion__flow_complete + actions_offsite_conversion__fb_pixel_lead",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "isReaggregatable": true
+      "semanticGroup": "NUMERIC"
     }
   },
   {
@@ -150,8 +144,7 @@
     "formula": "CASE  WHEN objective = \"REACH\" THEN reach WHEN objective = \"BRAND_AWARENESS\" THEN impressions WHEN objective = \"PAGE_LIKES\" THEN actions_like WHEN objective = \"LINK_CLICKS\" THEN actions_link_click WHEN objective = \"LEAD_GENERATION\" THEN actions_leadgen__other WHEN objective = \"PRODUCT_CATALOG_SALES\" THEN 0 WHEN objective = \"VIDEO_VIEWS\" THEN actions_video_view WHEN objective = \"OFFER_CLAIMS\" THEN actions_receive_offer WHEN objective = \"POST_ENGAGEMENT\" THEN inline_post_engagement WHEN objective = \"LOCAL_AWARENESS\" THEN 0 WHEN objective = \"CONVERSIONS\" THEN conversions WHEN objective = \"EVENT_RESPONSES\" THEN actions_rsvp WHEN objective = \"APP_INSTALLS\" THEN actions_mobile_app_install WHEN objective = \"MESSAGES\" THEN actions_onsite_conversion__messaging_conversation_started_7d WHEN objective = \"STORE_VISITS\" THEN 0 ELSE 0 END",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "isReaggregatable": true
+      "semanticGroup": "NUMERIC"
     }
   },
   {
@@ -171,8 +164,7 @@
     "formula": "SUM(spend)/SUM(results)",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "isReaggregatable": true
+      "semanticGroup": "NUMERIC"
     }
   }
 ]

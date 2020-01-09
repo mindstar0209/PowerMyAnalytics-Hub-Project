@@ -208,8 +208,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   //           'formula': `CAST(REGEXP_EXTRACT(custom, '${field}_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER)`,
   //           'semantics': {
   //             'conceptType': 'METRIC',
-  //             'semanticGroup': 'NUMERIC',
-  //             'isReaggregatable': true
+  //             'semanticGroup': 'NUMERIC'
   //           }
   //         });
   //       });

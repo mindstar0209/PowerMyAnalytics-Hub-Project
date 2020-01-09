@@ -24,8 +24,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD",
-      "isReaggregatable": true
+      "semanticType": "CURRENCY_USD"
     }
   }
 ]

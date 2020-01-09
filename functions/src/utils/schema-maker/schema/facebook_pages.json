@@ -10,8 +10,7 @@
     "formula": "page_fan_adds_day - page_fan_removes_day",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "isReaggregatable": true
+      "semanticGroup": "NUMERIC"
     }
   }
 ]

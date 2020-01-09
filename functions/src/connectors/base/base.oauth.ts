@@ -137,7 +137,9 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   }
 
   async getTokenByData(account: T) {
-    account.token.expires_at = account.token.expires_at.toDate();
+    if (account.token.expires_at && !(account.token.expires_at instanceof Date)) {
+      account.token.expires_at = account.token.expires_at.toDate();
+    }
     let token = this.simpleOAuth2Client.accessToken.create(account.token);
 
 

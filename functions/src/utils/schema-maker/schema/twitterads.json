@@ -18,8 +18,7 @@
     "formula": "billed_charge_local_micro/1000000",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "isReaggregatable": true
+      "semanticGroup": "NUMERIC"
     }
   },
   {
@@ -61,8 +60,7 @@
     "formula": "CASE  WHEN objective = \"FOLLOWERS\" THEN follows WHEN objective = \"WEBSITE_CLICKS\" THEN clicks  WHEN objective = \"WEBSITE_CONVERSIONS\" THEN clicks WHEN objective = \"TWEET_ENGAGEMENTS\" THEN engagements WHEN objective = \"APP_INSTALLS\" THEN 0 WHEN objective = \"APP_ENGAGEMENTS\" THEN 0 WHEN objective = \"LEAD_GENERATION\" THEN 0 WHEN objective = \"VIDEO_VIEWS\" THEN 0 WHEN objective = \"VIDEO_VIEWS_PREROLL\" THEN 0 ELSE 0 END",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "isReaggregatable": true
+      "semanticGroup": "NUMERIC"
     }
   },
   {
@@ -84,8 +82,7 @@
     "formula": "SUM(billed_charge_local_micro_USD)/SUM(results)",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "isReaggregatable": true
+      "semanticGroup": "NUMERIC"
     }
   },
   {
@@ -108,8 +105,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   }
 ]

@@ -37,8 +37,7 @@ export class OrganizationsController {
    * @param res
    */
   static async list(req: Request, res: Response) {
-    let query: admin.firestore.Query = OrganizationsController.collection.where(`users.${req.uid}`, '>', '');
-
+    const query: admin.firestore.Query = OrganizationsController.collection.where(`users.${req.uid}`, '>', '');
     const importsSnapshot = await query.get();
 
     if (importsSnapshot.empty) {

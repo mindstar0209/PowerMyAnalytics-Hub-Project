@@ -11,8 +11,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -27,8 +26,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -43,8 +41,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -59,8 +56,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -75,8 +71,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -91,8 +86,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -107,8 +101,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -123,8 +116,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -139,8 +131,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -155,8 +146,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -171,8 +161,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -187,8 +176,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -203,8 +191,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -219,8 +206,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER",
-      "isReaggregatable": true
+      "semanticType": "NUMBER"
     }
   },
   {
@@ -235,8 +221,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER",
-      "isReaggregatable": true
+      "semanticType": "NUMBER"
     }
   },
   {
@@ -251,8 +236,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -267,8 +251,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -283,8 +266,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -299,8 +281,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER",
-      "isReaggregatable": true
+      "semanticType": "NUMBER"
     }
   },
   {
@@ -315,8 +296,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -331,8 +311,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER",
-      "isReaggregatable": true
+      "semanticType": "NUMBER"
     }
   },
   {
@@ -347,8 +326,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER",
-      "isReaggregatable": true
+      "semanticType": "NUMBER"
     }
   },
   {
@@ -363,8 +341,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER",
-      "isReaggregatable": true
+      "semanticType": "NUMBER"
     }
   },
   {
@@ -379,8 +356,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER",
-      "isReaggregatable": true
+      "semanticType": "NUMBER"
     }
   },
   {
@@ -395,8 +371,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER",
-      "isReaggregatable": true
+      "semanticType": "NUMBER"
     }
   },
   {
@@ -411,8 +386,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER",
-      "isReaggregatable": true
+      "semanticType": "NUMBER"
     }
   },
   {
@@ -427,8 +401,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER",
-      "isReaggregatable": true
+      "semanticType": "NUMBER"
     }
   }
 ]

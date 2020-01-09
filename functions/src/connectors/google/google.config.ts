@@ -11,6 +11,8 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
   };
 }
 
+// https://console.developers.google.com/apis/credentials/consent/edit?project=offline-transactions&duration=P1D
+// https://console.developers.google.com/apis/credentials/oauthclient/606653648723-k566fvtsbo079dgdtctekhuih0eiccnn.apps.googleusercontent.com?project=offline-transactions
 export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
   clientId: '606653648723-k566fvtsbo079dgdtctekhuih0eiccnn.apps.googleusercontent.com',
   clientSecret: 'BYleRlyFiiEMC2NDzFfLZma5',

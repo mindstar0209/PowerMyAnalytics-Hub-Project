@@ -3,14 +3,19 @@ import * as express from 'express';
 import * as functions from 'firebase-functions';
 import {OrganizationsController} from './organizations.controller';
 import {OrganizationsHandlers} from './organizations.handlers';
+import {errorMiddleware} from '../middlewares/error.middleware';
+import {anyAuthMiddleware} from '../middlewares/auth.middleware';
 
 const app = express();
 
 app.use(cors({origin: true})); // Automatically allow cross-origin requests
+app.use(anyAuthMiddleware); // Add authorization
 
 app.post('/:organizationId/invite', OrganizationsHandlers.invite, OrganizationsController.invite);
-app.get('/', OrganizationsHandlers.list, OrganizationsController.list);
+app.get('/', OrganizationsController.list);
 app.get('/:organizationId/accounts/:provider', OrganizationsHandlers.listAccounts, OrganizationsController.listAccounts);
+
+app.use(errorMiddleware); // Handle errors
 
 // Expose Express API as a single Cloud Function:
 export const organizationsHttp = functions.https.onRequest(app);

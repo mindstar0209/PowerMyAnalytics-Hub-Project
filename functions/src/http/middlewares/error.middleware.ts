@@ -1,4 +1,5 @@
 import {ErrorRequestHandler} from 'express';
+import 'express-async-errors';
 
 /**
  * General HTTP error middleware

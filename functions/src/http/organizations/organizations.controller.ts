@@ -1,10 +1,12 @@
 import {Request, Response} from 'express';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {UsersService} from '../../services/users.service';
-import {UserDocument} from '../../../../shared/types/user';
 import {OrganizationDocument, OrganizationDocumentConnection} from '../../../../shared/types/organization';
+import {admin} from '../../../firebase';
 
 export class OrganizationsController {
+
+  private static collection = admin.firestore().collection('organizations');
 
   /**
    * Invite a user to the organization using their email address
@@ -35,13 +37,16 @@ export class OrganizationsController {
    * @param res
    */
   static async list(req: Request, res: Response) {
-    const user: UserDocument = req.userSnapshot.data() as UserDocument;
-    const organizations = await Promise.all(user.organizations.map(o => o.get()));
+    let query: admin.firestore.Query = OrganizationsController.collection.where(`users.${req.uid}`, '>', '');
 
-    return res.json(organizations.map(snapshot => ({
-      ...OrganizationsService.getPublicData(snapshot as unknown as FirebaseFirestore.DocumentSnapshot),
-      id: snapshot.ref.id
-    })));
+    const importsSnapshot = await query.get();
+
+    if (importsSnapshot.empty) {
+      return [];
+    }
+
+    const docs = importsSnapshot.docs.map(doc => Object.assign(OrganizationsService.getPublicData(doc), {id: doc.id}));
+    return res.json(docs);
   }
 
 

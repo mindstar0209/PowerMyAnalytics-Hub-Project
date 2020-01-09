@@ -16,9 +16,8 @@
 
     <ng-container *ngIf="authState.isLoggedIn">
       <app-notifications></app-notifications>
-      <img [src]="authState.user.photoURL" alt="avatar" class="auth-avatar"/>
+      <img [src]="authState.user.photoURL" alt="avatar" class="auth-avatar" [routerLink]="'/organizations'"/>
       <button (click)="signOut()" mat-button class="auth-button">{{ t('actions.signOut') }}</button>
     </ng-container>
   </li>
-
 </ng-container>

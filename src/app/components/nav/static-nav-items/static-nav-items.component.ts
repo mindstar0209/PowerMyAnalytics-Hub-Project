@@ -14,13 +14,13 @@ interface NavMenu {
 export class StaticNavItemsComponent implements OnInit {
 
   menu: NavMenu[] = [
-    {
-      title: 'products',
-      children: [
-        {title: 'product_1', href: '#'},
-        {title: 'product_2', href: '#'}
-      ],
-    },
+    // {
+    //   title: 'products',
+    //   children: [
+    //     {title: 'product_1', href: '#'},
+    //     {title: 'product_2', href: '#'}
+    //   ],
+    // },
     {
       title: 'pricing',
       href: '#',

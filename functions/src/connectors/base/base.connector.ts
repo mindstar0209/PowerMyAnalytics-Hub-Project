@@ -20,20 +20,10 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import {createSchema, DEFAULT_LANG, SchemaItem} from '../../utils/schema-maker/schema-maker';
-import {
-  BadRequestError,
-  InvalidConfigRequestError,
-  TryAgainSoonError,
-  UnrecoverableError
-} from '../../utils/errors/errors';
+import {BadRequestError, InvalidConfigRequestError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './base.connector.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {
-  AsyncComplexResponse,
-  complexDataResponse,
-  DataResponse,
-  PaginationComplexResponse
-} from './data-response/data-response';
+import {AsyncComplexResponse, complexDataResponse, DataResponse, PaginationComplexResponse} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import 'express-async-errors';
 import {cloneDeep} from 'lodash';
@@ -97,7 +87,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly googleAnalyticsConfig?: GoogleAnalyticsConnectorConfig; // Mapping of fields for Google Analytics Imports
 
   readonly appsScriptIds?: string[]; // Apps-script IDs for the project files for this connector
-  readonly dataStudioDeployment?: string; // Link to the public deployment on data studio
+  readonly dataStudioDeployment?: string; // ID of the public deployment on data studio
+  readonly dataStudioTemplateId?: string; // ID of the public template for this connector
 
   readonly reportTypes: S['type'][] = [];
 

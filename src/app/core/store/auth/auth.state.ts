@@ -6,6 +6,7 @@ import {PatchStreamedAuth, RedirectThirdParty, SignInWithGoogle, SignOut, Stream
 import {tap} from 'rxjs/operators';
 import {UserModel} from '../../../../../shared/types/user';
 import {DisplayError, StartLoading} from '@store/app/app.actions';
+import {Router} from '@angular/router';
 
 export interface AuthStateModel {
   isInitialized: boolean;
@@ -26,7 +27,7 @@ const initialState: AuthStateModel = {
 })
 export class AuthState implements NgxsOnInit {
 
-  constructor(private auth: AuthService) {
+  constructor(private auth: AuthService, private router: Router) {
   }
 
   /**
@@ -64,8 +65,9 @@ export class AuthState implements NgxsOnInit {
    * Sign out the current authenticated user.
    */
   @Action(SignOut)
-  signOut() {
-    return this.auth.signOut();
+  async signOut() {
+    await this.auth.signOut();
+    return this.router.navigate(['/']);
   }
 
   /**

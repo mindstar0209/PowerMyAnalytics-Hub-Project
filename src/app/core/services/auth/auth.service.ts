@@ -40,6 +40,12 @@ export class AuthService {
     );
   }
 
+  isAuthenticated(): Observable<boolean> {
+    return this.afAuth.authState.pipe(
+      map(firebaseUser => Boolean(firebaseUser))
+    );
+  }
+
   /**
    * Signs in the user via Google Provider
    */

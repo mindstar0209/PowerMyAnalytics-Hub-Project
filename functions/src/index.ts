@@ -6,6 +6,7 @@ import {connectorsHttp} from './http/connectors';
 import {providersHttp} from './http/providers';
 import {connectorsFunctions, importerFunctions, taskerFunctions} from './connectors';
 import {onWriteAccount} from './background/account/account.on-write';
+import {thirdPartyHTTP} from './http/3rd-party/auth';
 
 
 module.exports = {
@@ -25,6 +26,7 @@ module.exports = {
     organizations: organizationsHttp,
     connectors: connectorsHttp,
     providers: providersHttp,
+    thirdParty: thirdPartyHTTP
   },
   connectors: connectorsFunctions,
   importer: importerFunctions,

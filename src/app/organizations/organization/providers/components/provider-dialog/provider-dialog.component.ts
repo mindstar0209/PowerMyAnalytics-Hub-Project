@@ -5,11 +5,13 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {FetchProviderCredentialsFields, OpenOAuthWindow} from '@store/providers/providers.actions';
 import {Observable} from 'rxjs';
-import {distinctUntilChanged, filter, first, map, takeUntil, tap, withLatestFrom} from 'rxjs/operators';
+import {distinctUntilChanged, filter, first, map, switchMap, switchMapTo, takeUntil, tap, withLatestFrom} from 'rxjs/operators';
 import {OrganizationModel, OrganizationModelConnection} from '../../../../../../../shared/types/organization';
 import {ConnectorProviderModel, ProviderType} from '../../../../../../../shared/types/connector-provider';
 import {OAUTH_TYPES} from '../../../../../../../shared/interfaces/oauth';
 import {ProviderCredentialsDialogComponent} from '../provider-credentials-dialog/provider-credentials-dialog.component';
+import {ActivatedRoute} from '@angular/router';
+import {RedirectThirdParty} from '@store/auth/auth.actions';
 
 export interface ProviderDialogData {
   type: ProviderType;
@@ -29,6 +31,7 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
   constructor(@Inject(MAT_DIALOG_DATA) private data: ProviderDialogData,
               private dialogRef: MatDialogRef<ProviderDialogComponent>,
               private dialog: MatDialog,
+              private route: ActivatedRoute,
               private store: Store) {
     super();
   }
@@ -49,6 +52,24 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
         if (connections === 0) {
           return this.addAccount();
         }
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    this.redirectThirdParty();
+  }
+
+  private redirectThirdParty() {
+    this.route.queryParams.pipe(
+      first(),
+      filter(params => params.redirect_uri && params.state),
+      switchMap(params => {
+        return this.connections$.pipe(
+          filter(connections => connections.length > 0),
+          tap(() => {
+            this.store.dispatch(new RedirectThirdParty(params.redirect_uri, params.state));
+          }),
+        )
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();

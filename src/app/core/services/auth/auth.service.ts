@@ -19,6 +19,10 @@ export class AuthService {
               private analytics: AngularFireAnalytics) {
   }
 
+  get uid(): string {
+    return this.afAuth.auth.currentUser.uid;
+  }
+
   /**
    * Get the current logged in authenticated user
    */

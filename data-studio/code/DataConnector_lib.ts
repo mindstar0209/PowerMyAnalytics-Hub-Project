@@ -1,0 +1,308 @@
+declare var importOAuthDataConnector;
+var OAuthDataConnectorIMP = OAuthDataConnectorIMP || importOAuthDataConnector();
+
+declare const DataStudioApp, Session, UrlFetchApp;
+
+interface ConfigField {
+  setId(id: string): ConfigField;
+
+  setName(name: string): ConfigField;
+
+  setHelpText(helpText: string): ConfigField;
+
+  setPlaceholder(placeholder: string): ConfigField;
+
+  setAllowOverride(b: boolean): ConfigField;
+
+  setIsDynamic(b: boolean): ConfigField;
+
+  addOption(option: ConfigFieldOption): ConfigField;
+
+}
+
+interface ConfigFieldOption {
+  setLabel(label: string): ConfigFieldOption;
+
+  setValue(value: string): ConfigFieldOption;
+}
+
+interface Config {
+  setDateRangeRequired(b: boolean): Config;
+
+  setIsSteppedConfig(b: boolean): Config;
+
+  newSelectSingle(): ConfigField;
+
+  newOptionBuilder(): ConfigFieldOption;
+
+  build(): unknown;
+}
+
+
+class DataConnector extends OAuthDataConnectorIMP {
+  readonly endpoint = this.name.replace('_', '-');
+  readonly instance = DataStudioApp.createCommunityConnector();
+
+  constructor(private readonly name: string, provider: string) {
+    super(provider);
+  }
+
+  isAdmin() {
+    try {
+      const email: string = Session.getEffectiveUser().getEmail();
+      return email.indexOf('@powermyanalytics.com') > -1 || email.indexOf('@ecomiq.com') > -1 || email === 'amitmoryossef@gmail.com';
+    } catch (e) {
+      // Might fail with unknown error if no access to effective user
+      console.error('isAdminUser', e);
+      return false;
+    }
+  }
+
+  throwError(userMessage, adminMessage?: string) {
+    Logger.log('User Error: ' + userMessage + '\n Admin Error: ' + adminMessage);
+    console.error(userMessage, adminMessage);
+    const e = new Error(userMessage);
+
+    this.instance
+      .newUserError()
+      .setDebugText(adminMessage || ('Exception stack: ' + e.stack))
+      .setText(userMessage)
+      .throwException();
+  }
+
+  makeRequest(endpoint, oldVersion = false) {
+    const token = this.getOAuthService().getAccessToken();
+    console.log('Requesting', endpoint, token);
+    const fullUrl = (oldVersion ? this.oldBackend : this.backend) + endpoint;
+    const response = UrlFetchApp.fetch(fullUrl, {
+      headers: {Authorization: 'Bearer ' + token},
+      muteHttpExceptions: true
+    });
+
+    const text = response.getContentText();
+    let json;
+    try {
+      json = JSON.parse(text);
+    } catch (e) {
+    }
+
+    const resCode = response.getResponseCode();
+
+    if (resCode === 401) {
+      this.resetAuth();
+    }
+
+    if (resCode !== 200 || !json) {
+      let err = json ? json.message : null;
+      if (resCode === 408) {
+        err = 'Timeout: The request has timed out. Please try again later.';
+      }
+      err = err || 'Request failed! Please contact PMA for support.';
+      this.throwError(err, 'Code: ' + resCode + ' - URL: ' + fullUrl + ' - Text: ' + text);
+    }
+
+    return json;
+  }
+
+  organizationConfig(config: Config) {
+    const field = config.newSelectSingle()
+      .setId('organizationId')
+      .setName('Organization')
+      .setIsDynamic(true);
+
+    const organizations = this.makeRequest('http-organizations/');
+    organizations.forEach(({id, name}: { id: string, name: string }) => {
+      field.addOption(config.newOptionBuilder().setLabel(name).setValue(id));
+    });
+  }
+
+  accountsConfig(config: Config, organizationId: string) {
+    const field = config.newSelectSingle()
+      .setId('accountId')
+      .setName('Account')
+      .setIsDynamic(true);
+
+    const accounts = this.makeRequest(`http-organizations/${organizationId}/accounts/${this.provider}`);
+    accounts.forEach(({id, displayName}: { id: string, displayName: string }) => {
+      field.addOption(config.newOptionBuilder().setLabel(displayName).setValue(id));
+    });
+  }
+
+  accountConfig(config: Config, organizationId: string, accountId: string) {
+    const definitions = this.makeRequest(`connectors-${this.endpoint}-config/?organizationId=${organizationId}&accountId=${accountId}`);
+
+    definitions.forEach(def => {
+      switch (def.type) {
+        case 'SELECT_SINGLE':
+          const field = config.newSelectSingle()
+            .setId(def.name)
+            .setName(def.displayName)
+            .setHelpText(def.helpText);
+          def.options.forEach(({label, value}: { label: string, value: string }) => {
+            field.addOption(config.newOptionBuilder().setLabel(label).setValue(value));
+          });
+          break;
+        default:
+          this.throwError('This connector is not ready', 'Config type is not supported');
+      }
+    });
+  }
+
+  getConfig(request) {
+    if (!this.isAuthValid()) {
+      this.resetAuth();
+      this.throwError('You must reconnect');
+    }
+
+    const params = request.configParams || {};
+    const config: Config = this.instance.getConfig();
+
+    this.organizationConfig(config);
+    if ('organizationId' in params) {
+      this.accountsConfig(config, params.organizationId);
+    }
+    if ('accountId' in params) {
+      this.accountConfig(config, params.organizationId, params.accountId)
+    } else {
+      config.setIsSteppedConfig(true);
+    }
+
+    config.setDateRangeRequired(true);
+
+    return config.build();
+  }
+
+
+  getSchema(request) {
+    const params = request.configParams || {};
+    const definitions = this.makeRequest(`connectors-${this.endpoint}-schema?config=${encodeURIComponent(JSON.stringify(params))}`);
+
+    const fields = this.instance.getFields();
+    const types = this.instance.FieldType;
+    const aggregations = this.instance.AggregationType;
+
+    definitions.forEach(def => {
+      let field;
+      if (def.semantics && def.semantics.conceptType === 'METRIC') {
+        field = fields.newMetric()
+          .setType(types.NUMBER)
+          .setAggregation(aggregations.SUM);
+
+        if (def.formula) {
+          field.setFormula(def.formula);
+        } else {
+          // field.setIsHidden(true);
+        }
+
+        if (def.defaultAggregationType) {
+          field.setAggregation(aggregations[def.defaultAggregationType])
+        }
+      } else {
+        field = fields.newDimension()
+          .setType(types.TEXT);
+      }
+
+      field.setId(def.name)
+        .setName(def.label)
+        .setDescription(def.description);
+
+      if (def.semantics && def.semantics.semanticType) {
+        field.setType(types[def.semantics.semanticType]);
+      }
+
+      if (def.tables.length === 1) {
+        field.setGroup(def.tables[0]);
+      }
+
+      // if (field.isHidden()) {
+      //   const aggregation = def.defaultAggregationType || 'SUM';
+      //   fields.newMetric()
+      //     .setId(field.getId() + '_agg')
+      //     .setName(field.getName())
+      //     .setDescription(field.getDescription())
+      //     .setType(field.getType())
+      //     .setFormula(aggregation + '(' + field.getId() + ')');
+      // }
+
+    });
+
+    return {schema: fields.build()};
+  }
+
+  getData(request) { // Returns the tabular data for the given request.
+    const config = request.configParams || {};
+    if ('organizationId' in config) {
+      return this.getVData(request);
+    } else {
+      return this.getVData(request, true);
+    }
+  }
+
+  buildDataURL(config: any, start: string, end: string, fields: string[]): string {
+    let url = 'connectors-' + this.endpoint + '-report';
+    url += '?config=' + encodeURIComponent(JSON.stringify(config));
+    url += '&start=' + encodeURIComponent(start) + '&end=' + encodeURIComponent(end);
+    url += '&fields=' + fields.join(',');
+    if ('organizationId' in config) {
+      url += '&organizationId=' + config.organizationId;
+    }
+    if ('accountId' in config) {
+      url += '&accountId=' + config.accountId;
+    }
+
+    return url;
+  }
+
+  buildTable(data: any[], schema: any[]) {
+    return data.map((datum) => ({
+      values: schema.map((field) => {
+        let val = datum[field.name];
+
+        switch (field.dataType) {
+          case 'NUMBER':
+            val = Number(val);
+            break;
+          case 'STRING':
+            // If it claims to be a code, but it is a string, it is a name.
+            if (field.semantics && field.semantics.semanticType == 'METRO_CODE') {
+              val = Number(val);
+              val = String(val > 0 ? 200000 + val : 0);
+            }
+
+            if (isNaN(val) && field.semantics && field.semantics.semanticGroup == 'DATETIME') {
+              if (field.semantics.semanticType == 'YEAR_MONTH_DAY') {
+                val = val.substr(0, 10).split('-').join('')
+              } else if (field.semantics.semanticType == 'YEAR_MONTH_DAY_HOUR') {
+                val = val.substr(0, 13).split('-').join('').replace('T', '').replace(/ /, '')
+              }
+            }
+        }
+
+        return val;
+      })
+    }));
+  }
+
+  getVData(request, oldVersion = false) { // Returns the tabular data for the given request.
+    const config = request.configParams || {};
+    if (!request.dateRange) {
+      connector.throwError('Request made with no date range.', JSON.stringify(request));
+    }
+
+    const start = request.dateRange.startDate;
+    const end = request.dateRange.endDate;
+    const fieldNames = request.fields.map((field) => field.name);
+
+    const response = this.makeRequest(this.buildDataURL(config, start, end, fieldNames), oldVersion);
+
+    const data = response.data;
+    const schema = response.schema;
+
+    console.log('Data', data.length);
+    console.log('Schema', schema.length);
+
+    const table = this.buildTable(data, schema);
+
+    return {schema: schema, rows: table};
+  }
+}

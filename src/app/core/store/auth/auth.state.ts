@@ -2,10 +2,10 @@ import {Injectable} from '@angular/core';
 import {AuthService} from '@core/services/auth/auth.service';
 import {Navigate} from '@ngxs/router-plugin';
 import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
-import {PatchStreamedAuth, SignInWithGoogle, SignOut, StreamAuth} from '@store/auth/auth.actions';
+import {PatchStreamedAuth, RedirectThirdParty, SignInWithGoogle, SignOut, StreamAuth} from '@store/auth/auth.actions';
 import {tap} from 'rxjs/operators';
 import {UserModel} from '../../../../../shared/types/user';
-import {DisplayError} from '@store/app/app.actions';
+import {DisplayError, StartLoading} from '@store/app/app.actions';
 
 export interface AuthStateModel {
   isInitialized: boolean;
@@ -78,5 +78,17 @@ export class AuthState implements NgxsOnInit {
   @Action(PatchStreamedAuth)
   patch({patchState}: StateContext<AuthStateModel>, {payload}: PatchStreamedAuth) {
     return patchState(payload);
+  }
+
+  /**
+   * Redirect user to third party they came from for token exchange
+   */
+  @Action(RedirectThirdParty)
+  redirectThirdParty({dispatch}: StateContext<AuthStateModel>, {redirectUri, state}: RedirectThirdParty) {
+    dispatch(new StartLoading());
+    const redirect = new URL(redirectUri);
+    redirect.searchParams.append('code', this.auth.uid);
+    redirect.searchParams.append('state', state);
+    location.href = redirect.href;
   }
 }

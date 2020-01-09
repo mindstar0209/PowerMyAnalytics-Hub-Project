@@ -22,3 +22,10 @@ export class PatchStreamedAuth {
   constructor(public payload: Partial<AuthStateModel>) {
   }
 }
+
+export class RedirectThirdParty {
+  static readonly type = '[Auth] Redirect to Third Party';
+
+  constructor(public redirectUri: string, public state: string) {
+  }
+}

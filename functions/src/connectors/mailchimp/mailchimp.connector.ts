@@ -26,7 +26,7 @@ export interface MailChimpReportDataConfig extends ReportDataConfig {
 
 export class MailChimpConnector extends DataConnector<MailChimpAccount> {
   type = 'mailchimp';
-  title = 'Mailchimp';
+  title = 'Mailchimp Analytics';
 
   dateColumn = 'day';
 
@@ -41,7 +41,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
   tasksIncludeQuery = false;
   dateRangeSensitive = false;
 
-  appsScriptIds = ['1J-pSSV5KDmKBqdUPRTMTdT-iVBNyhsBh4mOnvld59CCould not refresh access token with7RTYwwCQyZzLEk'];
+  appsScriptIds = ['1J-pSSV5KDmKBqdUPRTMTdT-iVBNyhsBh4mOnvld59C7RTYwwCQyZzLEk'];
   dataStudioDeployment = 'AKfycbzNdjcte_TDZkyB0nD-GvdGHRQprtPLVQlS294a6XgTFGYNbL8ZySurNqojE5IPWHI';
 
   constructor() {

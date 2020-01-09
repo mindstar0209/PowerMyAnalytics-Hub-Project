@@ -243,8 +243,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     }
     app.use(pageViewMiddleware(this.type + '/token', 'Token ' + this.title)); // Track Page View
     app.use(cookieParser()); // Add cookies
-    const handler = this.tokenRequest.bind(this);
-    app.get('/', handler.bind(this));
+    app.get('/', this.tokenRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
 
     return functions.https.onRequest(app);

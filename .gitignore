@@ -50,3 +50,7 @@ firebase-debug.log
 
 # NPM
 package-lock.json
+
+# Data Studio
+data-studio/upload
+data-studio/code/*.js

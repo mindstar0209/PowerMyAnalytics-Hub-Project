@@ -5,8 +5,9 @@ export interface AdRollAuthenticationConfig extends GrantAuthenticationConfig {
   graphQLUrl: string;
 }
 
+// TODO change redirectUri when going live (only 1 per app)
+// https://developers.nextroll.com/user/me/apps
 export const adrollAuthenticationConfig: AdRollAuthenticationConfig = {
-  // TODO change redirectUri when going live (only 1 per app)
   clientId: 'HdXmiY8Ata0JVF2YGAjuL731KqpHv6E0',
   clientSecret: '542dE2isGUwRCd5b',
   tokenHost: 'https://services.adroll.com/auth/',

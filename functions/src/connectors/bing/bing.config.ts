@@ -8,6 +8,7 @@ export interface BingAuthenticationConfig extends GrantAuthenticationConfig {
   }
 }
 
+// TODO change redirectUri when going live (only 1 per app)
 export const bingAuthenticationConfig: BingAuthenticationConfig = {
   clientId: 'c081c11e-c2c9-450e-bad4-fea150a64623',
   clientSecret: 'fjHORAX008@[gyvqbFZ22*#',

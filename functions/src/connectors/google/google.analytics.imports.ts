@@ -46,12 +46,6 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
 
   client = new GoogleAPIClient(googleAuthenticationConfig.api.analytics.main);
 
-  dataStudioConfigs = [{
-    appsScriptId: '',
-    deploymentId: '',
-    templateId: ''
-  }];
-
   constructor() {
     super('google_analytics', new GoogleOAuthProvider());
   }

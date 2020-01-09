@@ -14,6 +14,7 @@
     "watch:functions": "tsc --project functions/tsconfig.json -w",
     "serve:functions": "firebase serve --only functions",
     "deploy:functions": "firebase deploy --only functions",
+    "deploy:hosting": "ng build --prod && firebase deploy --only=hosting",
     "i18n:extract": "transloco-keys-manager extract",
     "i18n:find": "transloco-keys-manager find"
   },

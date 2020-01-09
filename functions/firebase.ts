@@ -1,4 +1,6 @@
 import * as admin from 'firebase-admin';
+import * as functions from 'firebase-functions';
+import {ServerError} from './src/utils/errors/errors';
 
 const serviceAccount = require('../../service-account.json');
 
@@ -10,4 +12,14 @@ admin.initializeApp({
 
 const tasksBucket = admin.storage().bucket('tasks-data');
 
-export { admin, tasksBucket };
+const config = functions.config();
+if (!config.functions || !config.functions.url) {
+  // firebase -P default functions:config:set functions.url=https://us-central1-pma-auth-dev.cloudfunctions.net/
+  throw new ServerError('functions.url must be defined in the firebase remote config');
+}
+
+const functionsURL = config.functions.url;
+
+
+export {admin, tasksBucket, functionsURL};
+

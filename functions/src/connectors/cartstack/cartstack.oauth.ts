@@ -1,5 +1,4 @@
 import * as oauth2 from 'simple-oauth2';
-import {Token} from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
 import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
@@ -45,7 +44,7 @@ export class CartStackOAuthProvider extends ConnectorCredentialsOAuthProvider<Ca
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async request(path: string, token: Token, other_params: any = {}) {
+  async request(path: string, token: oauth2.Token, other_params: any = {}) {
     const urlParams = {
       siteid: token.site_id,
       apikey: token.api_key,

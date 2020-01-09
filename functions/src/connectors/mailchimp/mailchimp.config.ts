@@ -4,6 +4,7 @@ export interface MailChimpAuthenticationConfig extends GrantAuthenticationConfig
   metadataPath: string;
 }
 
+// https://us9.admin.mailchimp.com/account/oauth2/client?id=172196012118
 export const mailChimpAuthenticationConfig: MailChimpAuthenticationConfig = {
   clientId: '172196012118',
   clientSecret: '60404ace2ebe272a0258ecfb55643c6a2b2fff079ac20b242c',

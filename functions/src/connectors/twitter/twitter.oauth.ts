@@ -1,5 +1,4 @@
 import * as oauth2 from 'simple-oauth2';
-import {Token} from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {AuthorizationError, ServerError} from '../../utils/errors/errors';
@@ -62,7 +61,7 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
     console.log(extra.cookies.state);
     console.log(extra.query.oauth_token, extra.cookies.state, extra.query.oauth_verifier);
 
-    const token: Token = await new Promise((resolve) => {
+    const token: oauth2.Token = await new Promise((resolve) => {
       this.client.getOAuthAccessToken(extra.query.oauth_token, extra.cookies.state, extra.query.oauth_verifier, (error, oauthAccessToken, oauthAccessTokenSecret, results) => {
         if (error) {
           throw new Error('Error getting access token');
@@ -99,7 +98,7 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
     }
   }
 
-  async request(path: string, token: Token, type: string, other_params: any = {}, start?: Date): Promise<DataResponse> {
+  async request(path: string, token: oauth2.Token, type: string, other_params: any = {}, start?: Date): Promise<DataResponse> {
     console.info('requesting Twitter', path, token, type, other_params, start);
 
     const twitterRequest = new TwitterRequest({
@@ -137,7 +136,7 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
     }
   }
 
-  async account(token: Token) {
+  async account(token: oauth2.Token) {
     const accountReq = await this.request('account/verify_credentials', token, 'profile', {include_email: true});
     const account = accountReq.data as any;
     return {

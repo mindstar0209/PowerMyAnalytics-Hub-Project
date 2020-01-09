@@ -44,12 +44,12 @@ export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount
     const json = await res.json();
 
     if ('errors' in json && json.errors) {
-      console.error(json);
+      console.error(JSON.stringify(json));
       throw new Error(json.errors[0].message);
     }
     if ('error' in json) {
+      console.error(JSON.stringify(json));
       const e = json.error.detail.content[0];
-      console.error(e);
       throw new Error(e);
     }
 
@@ -57,7 +57,7 @@ export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount
   }
 
   async account(token: Token) {
-    const accountReq = await this.request(`https://social.yahooapis.com/v1/user/${token.xoauth_yahoo_guid}/profile`, token.access_token, 'profile', 'GET', null, {
+    const accountReq = await this.request(`https://social.yahooapis.com/v1/user/${token.xoauth_yahoo_guid}/profile`, token, 'profile', 'GET', null, {
       format: 'json'
     });
     const account = accountReq.profile;

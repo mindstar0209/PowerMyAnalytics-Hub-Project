@@ -5,6 +5,7 @@ export interface TwitterAuthenticationConfig extends GrantAuthenticationConfig {
   reqPath: string;
 }
 
+// https://developer.twitter.com/en/apps/15885211
 export const twitterAuthenticationConfig: TwitterAuthenticationConfig = {
   clientId: 'mLK2tcIAlRN6KyFloqMdPxuhm',
   clientSecret: '6zyjqqhEiOvWpPRjI1xioSpFMkLZexBC7tl7uHOIqdU4oVcdsD',

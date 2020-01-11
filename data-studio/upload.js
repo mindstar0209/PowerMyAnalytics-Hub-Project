@@ -66,7 +66,7 @@ function fixAppsScriptConfig(file, connector, templateId) {
 
 
 // 0. List all connectors and apps script ids
-const connectors = require('../functions/lib/functions/src/connectors/index.js').ConnectorsList.filter(c => c.type === "facebook_pages");
+const connectors = require('../functions/lib/functions/src/connectors/index.js').ConnectorsList; //.filter(c => c.type === "facebook_pages");
 
 for (let connector of connectors) {
   const CDIR = DIR + connector.type + "/";

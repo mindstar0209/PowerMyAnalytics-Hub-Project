@@ -31,7 +31,7 @@ export class StaticNavItemsComponent implements OnInit {
     },
     {
       title: 'support',
-      href: '#',
+      href: 'https://support.powermyanalytics.com/portal/kb',
     }
   ];
 

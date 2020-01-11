@@ -58,3 +58,10 @@ export class SearchOrganizationMember {
   constructor(public query: string) {
   }
 }
+
+export class FetchOrganizationBillingUrl {
+  static readonly type = '[Organizations] Fetch billing URL';
+
+  constructor() {
+  }
+}

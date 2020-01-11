@@ -1,8 +1,9 @@
 import {Request, Response} from 'express';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {UsersService} from '../../services/users.service';
-import {OrganizationDocument, OrganizationDocumentConnection} from '../../../../shared/types/organization';
+import {OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection} from '../../../../shared/types/organization';
 import {admin} from '../../../firebase';
+import {subscriptionService} from '../../services/subscriptions/zoho.service';
 
 export class OrganizationsController {
 
@@ -65,6 +66,17 @@ export class OrganizationsController {
     }));
 
     return res.json(relevantAccounts);
+  }
+
+  /**
+   * Manage billing page
+   * @param req
+   * @param res
+   */
+  static async manageBilling(req: Request, res: Response) {
+    const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
+
+    return res.send({url: await subscriptionService.getManageUrl(billing, req.organizationSnapshot)});
   }
 
 }

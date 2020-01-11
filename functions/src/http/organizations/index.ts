@@ -8,11 +8,12 @@ import {anyAuthMiddleware} from '../middlewares/auth.middleware';
 
 const app = express();
 
-app.use(cors({origin: true})); // Automatically allow cross-origin requests
+app.use(cors({origin: true, credentials: true})); // Automatically allow cross-origin requests
 app.use(anyAuthMiddleware); // Add authorization
 
-app.post('/:organizationId/invite', OrganizationsHandlers.invite, OrganizationsController.invite);
 app.get('/', OrganizationsController.list);
+app.post('/:organizationId/invite', OrganizationsHandlers.invite, OrganizationsController.invite);
+app.get('/:organizationId/billing', OrganizationsHandlers.manageBilling, OrganizationsController.manageBilling);
 app.get('/:organizationId/accounts/:provider', OrganizationsHandlers.listAccounts, OrganizationsController.listAccounts);
 
 app.use(errorMiddleware); // Handle errors

@@ -43,7 +43,7 @@ export interface ZohoSubscriptionResponse extends ZohoResponse {
   subscription: ZohoSubscription;
 }
 
-export interface ZohoUpdateCardResponse extends ZohoResponse {
+export interface ZohoHostedPageResponse extends ZohoResponse {
   hostedpage: {
     url: string;
   };

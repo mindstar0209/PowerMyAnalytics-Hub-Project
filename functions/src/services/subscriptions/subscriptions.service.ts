@@ -1,5 +1,5 @@
 import {admin} from '../../../firebase';
-import {OrganizationDocumentConnection, OrganizationModelBilling} from '../../../../shared/types/organization';
+import {OrganizationDocumentBilling, OrganizationDocumentConnection, OrganizationModelBilling} from '../../../../shared/types/organization';
 
 export abstract class SubscriptionsService {
   constructor(protected provider: string) {
@@ -16,6 +16,8 @@ export abstract class SubscriptionsService {
   static paymentURL(organization: admin.firestore.DocumentSnapshot) {
     return 'TODO' + 'pay'
   }
+
+  abstract async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<string>;
 
   updateForOrganization(organization: admin.firestore.DocumentSnapshot) {
     const connections: Map<string, OrganizationDocumentConnection> = organization.get('connections');

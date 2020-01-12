@@ -5,9 +5,10 @@ import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {QuickBooksAuthenticationConfig, quickbooksAuthenticationConfig} from './quickbooks.config';
 import fetch from 'node-fetch';
-export type QuickBooksAccount = ProviderAccountDocument;
 // @ts-ignore
 import * as QuickBooksNode from 'node-quickbooks';
+
+export type QuickBooksAccount = ProviderAccountDocument;
 
 export class QuickBooksOAuthProvider extends ConnectorGrantOAuthProvider<QuickBooksAccount, QuickBooksAuthenticationConfig> {
   title = 'QuickBooks';
@@ -37,7 +38,7 @@ export class QuickBooksOAuthProvider extends ConnectorGrantOAuthProvider<QuickBo
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  newQuickBooksNode(account: QuickBooksAccount){
+  newQuickBooksNode(account: QuickBooksAccount) {
     return new QuickBooksNode(
       this.config.clientId, /* app key*/
       this.config.clientSecret, /* app secret*/
@@ -46,15 +47,19 @@ export class QuickBooksOAuthProvider extends ConnectorGrantOAuthProvider<QuickBo
       account.id, /* realmId*/
       false, /* use a sandbox account */
       false, /* turn debugging on */
-      38, /* minor version */
+      this.config.defaultMinorversion, /* minor version */
       '2.0', /* oauth version */
       account.token.refresh_token /* refresh token */);
   }
 
-  async request(path: string, token: Token, type: string, other_params: any = {}) {
-    const url = type === 'profile' ? this.config.profileUrl + path : this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
+  async request(path: string, token: Token, type: string, otherParams: any = {}) {
+    if (!('minorversion' in otherParams)) {
+      otherParams.minorversion = this.config.defaultMinorversion;
+    }
 
-    console.info('requesting QuickBooks', url, token.access_token, type, other_params);
+    const url = type === 'profile' ? this.config.profileUrl + path : this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
+
+    console.info('requesting QuickBooks', url, token.access_token, type, otherParams);
 
     const res = await fetch(url, {
       headers: {

@@ -1,7 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {QuickBooksAccount, QuickBooksOAuthProvider} from './quickbooks.oauth';
-import * as md5 from 'md5';
+import * as md5 from 'js-md5';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import * as moment from 'moment-timezone';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
@@ -21,8 +21,6 @@ interface QuickBooksReportDataConfig extends ReportDataConfig {
 }
 
 export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickBooksOAuthProvider, QuickBooksReportDataConfig> {
-  title = 'QuickBooks';
-
   mainKey = 'realmID';
 
   lifetimeReporting: any = {
@@ -178,9 +176,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
     switch (config.type) {
       // lifetime
       case 'account_list':
-        res = await this.provider.request(`v3/company/${realmId}/reports/AccountList`, account.token, 'AccountList', {
-          minorversion: 38
-        });
+        res = await this.provider.request(`v3/company/${realmId}/reports/AccountList`, account.token, 'AccountList');
 
         // empty report case
         if (this.isEmpty(res)) return new DataResponse([]);
@@ -201,8 +197,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         res = await this.provider.request(`v3/company/${realmId}/reports/ProfitAndLoss`, account.token, 'ProfitAndLoss', {
           start_date: start,
           end_date: end,
-          summarize_column_by: 'Days',
-          minorversion: 38
+          summarize_column_by: 'Days'
         });
 
         // empty report case
@@ -215,8 +210,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         res = await this.provider.request(`v3/company/${realmId}/reports/BalanceSheet`, account.token, 'BalanceSheet', {
           start_date: start,
           end_date: end,
-          summarize_column_by: 'Days',
-          minorversion: 38
+          summarize_column_by: 'Days'
         });
 
         // empty report case
@@ -241,8 +235,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         const dates = splitDateRange(dateRange, 1).map(d => d.start.toISOString().substr(0, 10));
         report = (await Promise.all(dates.map(async date => {
           res = await this.provider.request(`v3/company/${realmId}/reports/AgedReceivables`, account.token, 'ARAgingSummary', {
-            report_date: new Date(date).toISOString().substr(0, 10),
-            minorversion: 38
+            report_date: new Date(date).toISOString().substr(0, 10)
           });
 
           // empty report case
@@ -262,8 +255,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
       case 'profit_loss_detail':
         res = await this.provider.request(`v3/company/${realmId}/reports/ProfitAndLossDetail`, account.token, 'ProfitAndLossDetail', {
           start_date: start,
-          end_date: end,
-          minorversion: 38
+          end_date: end
         });
 
         // empty report case
@@ -300,8 +292,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         res = await this.provider.request(`v3/company/${realmId}/reports/CashFlow`, account.token, 'CashFlow', {
           start_date: start,
           end_date: end,
-          summarize_column_by: 'Days',
-          minorversion: 38
+          summarize_column_by: 'Days'
         });
 
         // empty report case

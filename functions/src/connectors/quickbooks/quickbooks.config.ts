@@ -3,6 +3,7 @@ import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 export interface QuickBooksAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
   profileUrl: string;
+  defaultMinorversion: number;
 }
 
 // TODO add app url and add redirect URIs (wait for Morgan)
@@ -14,5 +15,6 @@ export const quickbooksAuthenticationConfig: QuickBooksAuthenticationConfig = {
   authorizationPath: 'appcenter.intuit.com/connect/oauth2',
   authScope: 'com.intuit.quickbooks.accounting openid profile email phone address',
   apiUrl: 'https://quickbooks.api.intuit.com/',
-  profileUrl: 'https://accounts.platform.intuit.com/'
+  profileUrl: 'https://accounts.platform.intuit.com/',
+  defaultMinorversion: 38
 };

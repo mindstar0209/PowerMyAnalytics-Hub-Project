@@ -13,50 +13,7 @@ import {
 } from '../../helpers/split-date-range/equally-split-date-range';
 import {AuthorizationError} from '../../helpers/errors';
 
-const linkedInAdsTypes = ['company', 'account', 'share', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company'];
-const linkedInAdsByCampaignTypes = ['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns'];
-
-const campaignType = ['TEXT_AD', 'SPONSORED_UPDATES', 'SPONSORED_INMAILS', 'DYNAMIC'];
-const companySizeMap = {
-  SIZE_1: '1',
-  SIZE_2_TO_10: '2-10',
-  SIZE_11_TO_50: '11-50',
-  SIZE_51_TO_200: '51-200',
-  SIZE_201_TO_500: '201-500',
-  SIZE_501_TO_1000: '501-1,000',
-  SIZE_1001_TO_5000: '1,001-5,000',
-  SIZE_5001_TO_10000: '5,001-10,000',
-  SIZE_10001_OR_MORE: '10,001+'
-};
-
 export class LinkedInAds extends LinkedIn {
-  title = 'LinkedIn Ads';
-  configMainKey = 'account_urn';
-
-  tablesPriority = ['campaign', 'creative', 'account', 'company', 'share', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company']; // Non-Demographic tables first
-  dontFetch = new Set(['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns']);
-
-  googleAnalyticsConfig = {
-    date: [this.dateColumn],
-    source: ['utm_source'],
-    medium: ['utm_medium'],
-    campaign: ['utm_campaign', 'campaign_name'],
-    adContent: ['utm_content'],
-    keyword: ['utm_term'],
-    adDestinationUrl: ['destination_url'],
-    adCost: ['costInLocalCurrency'],
-    adClicks: ['clicks'],
-    impressions: ['impressions']
-  };
-
-  appsScriptIds = ['1FaLQVxKGHGR_PJPbH6CRGezOfSnbbBr0pkPmvbfpZrgcZk3Iskkub0jL'];
-
-  useRequestedConfig = false;
-
-  constructor(ref, zoho: ZohoSubscriptionManager, service = 'ads') {
-    super(ref, zoho, service);
-  }
-
 
   async configData(userKey, accountId, profile, token): Promise<Array<ConfigItem>> {
     const accounts = await this.accounts(token.token.access_token);

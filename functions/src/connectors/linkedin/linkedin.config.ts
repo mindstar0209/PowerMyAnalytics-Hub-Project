@@ -21,3 +21,38 @@ export const linkedinAuthenticationConfig: LinkedInAuthenticationConfig = {
   ],
   apiUrl: 'https://api.linkedin.com'
 };
+
+// LinkedIn Ads
+export const LinkedInAdsCampaignType = ['TEXT_AD', 'SPONSORED_UPDATES', 'SPONSORED_INMAILS', 'DYNAMIC'];
+export const LinkedInAdsCompanySizeMap = {
+  SIZE_1: '1',
+  SIZE_2_TO_10: '2-10',
+  SIZE_11_TO_50: '11-50',
+  SIZE_51_TO_200: '51-200',
+  SIZE_201_TO_500: '201-500',
+  SIZE_501_TO_1000: '501-1,000',
+  SIZE_1001_TO_5000: '1,001-5,000',
+  SIZE_5001_TO_10000: '5,001-10,000',
+  SIZE_10001_OR_MORE: '10,001+'
+};
+
+// LinkedIn Companies
+export const LinkedInCompaniesVideoMetrics = ['VIDEO_VIEW', 'VIEWER', 'TIME_WATCHED', 'TIME_WATCHED_FOR_VIDEO_VIEWS'];
+export const LinkedInCompaniesFollower = {
+  'followerCountsByAssociationType': {name: 'associationType', map: 'associationType'},
+  'followerCountsByRegion': {name: 'region', map: 'regions'},
+  'followerCountsBySeniority': {name: 'seniority', map: 'seniorities'},
+  'followerCountsByIndustry': {name: 'industry', map: 'industries'},
+  'followerCountsByStaffCountRange': {name: 'staffCountRange', map: 'staffCountRange'},
+  'followerCountsByFunction': {name: 'function', map: 'functions'},
+  'followerCountsByCountry': {name: 'country', map: 'countries'}
+};
+export const LinkedInCompaniesPage = {
+  'pageStatisticsByRegion': {name: 'region', map: 'regions'},
+  'pageStatisticsBySeniority': {name: 'seniority', map: 'seniorities'},
+  'pageStatisticsByIndustry': {name: 'industry', map: 'industries'},
+  'pageStatisticsByStaffCountRange': {name: 'staffCountRange', map: 'staffCountRange'},
+  'pageStatisticsByFunction': {name: 'function', map: 'functions'},
+  'pageStatisticsByCountry': {name: 'country', map: 'countries'},
+  'totalPageStatistics': {name: 'total', map: 'total'}
+};

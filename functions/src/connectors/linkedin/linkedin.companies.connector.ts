@@ -11,46 +11,45 @@ import {DataResponse} from '../base/data-response/data-response';
 import * as moment from 'moment-timezone';
 import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
 
-type LinkedInCompaniesType = 'locations' | 'insights' | 'reviews';
+type LinkedInCompaniesType = 'lifetime_follower' | 'lifetime_page' | 'lifetime_share' | 'daily_follower' | 'daily_page' | 'daily_share' | 'share' | 'video' | 'posts';
 
 interface LinkedInCompaniesReportDataConfig extends ReportDataConfig {
   type: LinkedInCompaniesType;
   company_urn: string;
 }
 
+export interface LinkedInCompaniesSubAccount {
+  id: number,
+  name: string,
+  urn: string
+}
+
 export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, LinkedInOAuthProvider, LinkedInCompaniesReportDataConfig> {
   title = 'LinkedIn Companies';
 
-  configMainKey = 'accountId';
+  configMainKey = 'company_urn';
 
-  dateRangeInvariant = new Set(['locations']);
-  dateRangeExclusive = new Set(['insights']);
-
-  tablesJoin = {
-    insights: {
-      locations: {
-        keys: ['location_id']
-      }
-    },
-    reviews: {
-      locations: {
-        keys: ['location_id']
-      }
-    }
+  lifetimeReporting: any = {
+    lifetime_follower: ['date', ['company_urn']],
+    lifetime_page: ['date', ['company_urn']],
+    lifetime_share: ['date', ['company_urn']],
+    posts: ['date', ['ugc_urn']],
+    video: ['date', ['ugc_urn']]
   };
 
+  tablesPriority = ['daily_share', 'daily_follower', 'daily_page'];
+  dateRangeExclusive = new Set(['daily_follower', 'daily_page', 'daily_share']);
+
   dataStudioConfigs = [{
-    appsScriptId: '1Piin8Q1P-nS5hzIf3hlt_BxkaS15WGerM73H8tK_LZmeOd8pYqeuYZ-g',
-    deploymentId: 'AKfycbzIHINVV9n225Eep9or9gUuZqtC978IL8e4ugckK56hcMyVR8YRjqqcpbkPgKyEW_UM',
-    templateId: '1dSJlGnDy-MQ4cgLe42wyQnqplhC_9dc4'
+    appsScriptId: '1IhSoKPGEUrpjCrKQqF_qN0mn5Gdpnz7sSd9D5Cn1yqupHE9FSGXVAQUm',
+    deploymentId: 'AKfycbzGZATqdVe5SYkiG4xuzujdfTXiuRHVxnF-p8TouWGM5ZH9x-aVR32u9m0DKTykBUww',
+    templateId: '1Ewno7ZHl-6lRpF3kzIPA_i41tDUQzYjM'
   }];
 
-  reportTypes: LinkedInCompaniesType[] = ['locations', 'insights', 'reviews'];
-
-  client = new GoogleAPIClient(googleAuthenticationConfig.api.myBusiness);
+  reportTypes: LinkedInCompaniesType[] = ['lifetime_follower', 'lifetime_page', 'lifetime_share', 'daily_follower', 'daily_page', 'daily_share', 'posts', 'video'];
 
   constructor() {
-    super('google_mybusiness', new GoogleOAuthProvider());
+    super('linkedin_companies', new LinkedInOAuthProvider());
   }
 
   async accounts(token: Token): Promise<GoogleMyBusinessAccounts[]> {

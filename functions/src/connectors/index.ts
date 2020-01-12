@@ -33,6 +33,8 @@ import {TwitterConnector} from './twitter/twitter.connector';
 import {YahooOAuthProvider} from './yahoo/yahoo.oauth';
 import {YahooGeminiConnector} from './yahoo/yahoo.gemini.connector';
 import {LinkedInOAuthProvider} from './linkedin/linkedin.oauth';
+import {LinkedInCompaniesConnector} from './linkedin/linkedin.companies.connector';
+import {LinkedInAdsConnector} from './linkedin/linkedin.ads.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -68,7 +70,9 @@ export const ConnectorsList: DataConnector[] = [
   new CartStackConnector(),
   new PayPalConnector(),
   new TwitterConnector(),
-  new YahooGeminiConnector()
+  new YahooGeminiConnector(),
+  new LinkedInCompaniesConnector(),
+  new LinkedInAdsConnector()
 ];
 
 export const connectorsFunctions: any = {};

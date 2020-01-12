@@ -4,18 +4,12 @@ import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {LinkedInAuthenticationConfig, linkedinAuthenticationConfig} from './linkedin.config';
 import fetch from 'node-fetch';
 import {DataResponse} from '../base/data-response/data-response';
+import {LinkedInCompaniesSubAccount} from './linkedin.companies.connector';
+import {LinkedInAdsSubAccount} from './linkedin.ads.connector';
 
 export interface LinkedInAccount extends ProviderAccountDocument {
-  companies?: {
-    id: number,
-    name: string,
-    urn: string
-  }[];
-  accounts?: {
-    id: number,
-    name: string,
-    urn: string
-  }[];
+  accounts?: LinkedInAdsSubAccount[];
+  companies?: LinkedInCompaniesSubAccount[];
 }
 
 export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInAccount, LinkedInAuthenticationConfig> {

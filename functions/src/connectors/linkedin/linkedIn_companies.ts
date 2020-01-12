@@ -8,50 +8,7 @@ import {queryString} from '../../helpers/query-string';
 import {chunkArray} from '../../helpers/chunk-array/chunk-array';
 import {AuthorizationError} from '../../helpers/errors';
 
-const follower = {
-  'followerCountsByAssociationType': {name: 'associationType', map: 'associationType'},
-  'followerCountsByRegion': {name: 'region', map: 'regions'},
-  'followerCountsBySeniority': {name: 'seniority', map: 'seniorities'},
-  'followerCountsByIndustry': {name: 'industry', map: 'industries'},
-  'followerCountsByStaffCountRange': {name: 'staffCountRange', map: 'staffCountRange'},
-  'followerCountsByFunction': {name: 'function', map: 'functions'},
-  'followerCountsByCountry': {name: 'country', map: 'countries'}
-};
-const page = {
-  'pageStatisticsByRegion': {name: 'region', map: 'regions'},
-  'pageStatisticsBySeniority': {name: 'seniority', map: 'seniorities'},
-  'pageStatisticsByIndustry': {name: 'industry', map: 'industries'},
-  'pageStatisticsByStaffCountRange': {name: 'staffCountRange', map: 'staffCountRange'},
-  'pageStatisticsByFunction': {name: 'function', map: 'functions'},
-  'pageStatisticsByCountry': {name: 'country', map: 'countries'},
-  'totalPageStatistics': {name: 'total', map: 'total'}
-};
-
-const videoMetrics = ['VIDEO_VIEW', 'VIEWER', 'TIME_WATCHED', 'TIME_WATCHED_FOR_VIDEO_VIEWS'];
-
-const linkedinCompaniesTypes = ['lifetime_follower', 'lifetime_page', 'lifetime_share', 'daily_follower', 'daily_page', 'daily_share', 'posts', 'video'];
-
 export class LinkedInCompanies extends LinkedIn {
-  title = 'LinkedIn Analytics';
-  configMainKey = 'company_urn';
-
-  timeTravel = {
-    lifetime_follower: ['date', ['company_urn']],
-    lifetime_page: ['date', ['company_urn']],
-    lifetime_share: ['date', ['company_urn']],
-    posts: ['date', ['ugc_urn']],
-    video: ['date', ['ugc_urn']]
-  };
-
-  tablesPriority = ['daily_share', 'daily_follower', 'daily_page'];
-  dateRangeExclusive = new Set(['daily_follower', 'daily_page', 'daily_share']);
-
-  appsScriptIds = ['1IhSoKPGEUrpjCrKQqF_qN0mn5Gdpnz7sSd9D5Cn1yqupHE9FSGXVAQUm'];
-
-
-  constructor(ref, zoho: ZohoSubscriptionManager, service = 'companies') {
-    super(ref, zoho, service);
-  }
 
   async configData(userKey, accountId, profile, token): Promise<Array<ConfigItem>> {
     const companies = await this.companies(token.token.access_token);

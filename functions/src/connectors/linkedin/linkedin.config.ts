@@ -4,6 +4,7 @@ export interface LinkedInAuthenticationConfig extends GrantAuthenticationConfig 
   apiUrl: string;
 }
 
+// https://www.linkedin.com/developers/apps/42048444/auth
 export const linkedinAuthenticationConfig: LinkedInAuthenticationConfig = {
   clientId: '78v2htnlvni36f',
   clientSecret: '8BiaUtfb6CEOCRlh',

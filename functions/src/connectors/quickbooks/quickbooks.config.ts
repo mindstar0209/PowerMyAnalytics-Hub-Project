@@ -5,6 +5,7 @@ export interface QuickBooksAuthenticationConfig extends GrantAuthenticationConfi
   profileUrl: string;
 }
 
+// TODO add app url and add redirect URIs (wait for Morgan)
 export const quickbooksAuthenticationConfig: QuickBooksAuthenticationConfig = {
   clientId: 'Q0yDXMuDFn0cxd0fwQhgHSGnBlFMci3TodVGvlThtsKpEB3MsC',
   clientSecret: 'fpDYwE3hGjHPBUvsFbr17uBYlExGsmYe7hhj5HuI',

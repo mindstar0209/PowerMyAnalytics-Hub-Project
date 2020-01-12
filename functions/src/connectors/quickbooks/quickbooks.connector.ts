@@ -4,6 +4,8 @@ import {QuickBooksAccount, QuickBooksOAuthProvider} from './quickbooks.oauth';
 import * as md5 from 'md5';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import * as moment from 'moment-timezone';
+import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {DataResponse} from '../base/data-response/data-response';
 
 type QuickBooksType =
   'account_list'
@@ -172,7 +174,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
-    let res;
+    let res: any, report: any[];
     switch (config.type) {
       // lifetime
       case 'account_list':
@@ -181,10 +183,10 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         });
 
         // empty report case
-        if (this.isEmpty(res)) return [];
+        if (this.isEmpty(res)) return new DataResponse([]);
 
         // no id - all row is the key...
-        return this.buildDataSummary(res, config.type).map(datum => {
+        report = this.buildDataSummary(res, config.type).map(datum => {
           datum.detail_type = datum['Detail type'];
           delete datum['Detail type'];
           return {
@@ -194,6 +196,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
           }
         });
 
+        return new DataResponse(report);
       case 'profit_loss':
         res = await this.provider.request(`v3/company/${realmId}/reports/ProfitAndLoss`, account.token, 'ProfitAndLoss', {
           start_date: start,
@@ -203,10 +206,11 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         });
 
         // empty report case
-        if (this.isEmpty(res)) return [];
+        if (this.isEmpty(res)) return new DataResponse([]);
 
-        return this.buildDataTotalByDays(res, realmId);
+        report = this.buildDataTotalByDays(res, realmId);
 
+        return new DataResponse(report);
       case 'balance':
         res = await this.provider.request(`v3/company/${realmId}/reports/BalanceSheet`, account.token, 'BalanceSheet', {
           start_date: start,
@@ -216,15 +220,16 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         });
 
         // empty report case
-        if (this.isEmpty(res)) return [];
+        if (this.isEmpty(res)) return new DataResponse([]);
 
-        return this.buildDataTotalByDays(res, realmId).map(r => {
+        report = this.buildDataTotalByDays(res, realmId).map(r => {
           // balance and profit&loss have the same columns
           r.balance = r.amount;
           delete r.amount;
           return r;
         });
 
+        return new DataResponse(report);
       // timeTravel
       case 'a_r_aging_summary':
         // report one day OR enumm period that referenced for today, so we send request per day
@@ -233,8 +238,8 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
           throw new Error('report only two months period');
         }
 
-        const dates = dateRangeToDateArray(dateRange.start, dateRange.end);
-        return (await Promise.all(dates.map(async date => {
+        const dates = splitDateRange(dateRange, 1).map(d => d.start.toISOString().substr(0, 10));
+        report = (await Promise.all(dates.map(async date => {
           res = await this.provider.request(`v3/company/${realmId}/reports/AgedReceivables`, account.token, 'ARAgingSummary', {
             report_date: new Date(date).toISOString().substr(0, 10),
             minorversion: 38
@@ -252,6 +257,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
           });
         }))).reduce((a, b) => a.concat(b), []);
 
+        return new DataResponse(report);
       // ProfitAndLossDetail is a summary but by dates. so date range is fine
       case 'profit_loss_detail':
         res = await this.provider.request(`v3/company/${realmId}/reports/ProfitAndLossDetail`, account.token, 'ProfitAndLossDetail', {
@@ -261,10 +267,10 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         });
 
         // empty report case
-        if (this.isEmpty(res)) return [];
+        if (this.isEmpty(res)) return new DataResponse([]);
 
         // no id - all row is the key...
-        return this.buildDataSummary(res, config.type).map(datum => {
+        report = this.buildDataSummary(res, config.type).map(datum => {
           let tryDate;
           try {
             tryDate = new Date(datum.name).toISOString().substr(0, 10);
@@ -288,6 +294,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
           }
         }).filter(datum => datum !== null);
 
+        return new DataResponse(report);
       // if 'Cash at beginning of period' required - available in 'Total' report only
       case 'cash_flow':
         res = await this.provider.request(`v3/company/${realmId}/reports/CashFlow`, account.token, 'CashFlow', {
@@ -298,17 +305,18 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         });
 
         // empty report case
-        if (this.isEmpty(res)) return [];
+        if (this.isEmpty(res)) return new DataResponse([]);
 
-        return this.buildDataTotalByDays(res, realmId);
+        report = this.buildDataTotalByDays(res, realmId);
 
+        return new DataResponse(report);
       case 'invoice_list':
-        return new Promise((resolve, reject) => {
+        report = await new Promise((resolve, reject) => {
           qbo.findInvoices([
             {field: 'MetaData.CreateTime', value: start, operator: '>='},
             {field: 'MetaData.CreateTime', value: end, operator: '<='},
             {field: 'fetchAll', value: true}
-          ], (err, response) => {
+          ], (err: string, response: any) => {
             if (err) {
               console.error(err);
               throw err;
@@ -316,7 +324,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
             if (!('Invoice' in response.QueryResponse)) {
               resolve([]);
             } else {
-              const report = response.QueryResponse.Invoice.map(datum => ({
+              const qboReport: any[] = response.QueryResponse.Invoice.map((datum: any) => ({
                 date: datum.MetaData.CreateTime,
                 transaction_type: 'Invoice',
                 num: datum.DocNumber, /* invoice_id */
@@ -326,10 +334,12 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
                 amount: datum.TotalAmt,
                 open_balance: datum.Balance
               }));
-              resolve(report);
+              resolve(qboReport);
             }
           });
         });
+
+        return new DataResponse(report);
       default:
         throw new Error('Must supply type');
     }

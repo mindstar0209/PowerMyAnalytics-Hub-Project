@@ -6,10 +6,12 @@ export interface QuickBooksAuthenticationConfig extends GrantAuthenticationConfi
   defaultMinorversion: number;
 }
 
-// TODO add app url and add redirect URIs (wait for Morgan)
+// https://developer.intuit.com/app/developer/appdetail/prod/keys?appId=djQuMTo6OGQzYmJlYTI3Yg:5b013155-f1c0-48a4-bebc-a8f1fabf45f2
+// no localhost
+// TODO remove comment after going live - it is a new app under Morgan account contactus@powermyanalytics.com
 export const quickbooksAuthenticationConfig: QuickBooksAuthenticationConfig = {
-  clientId: 'Q0yDXMuDFn0cxd0fwQhgHSGnBlFMci3TodVGvlThtsKpEB3MsC',
-  clientSecret: 'fpDYwE3hGjHPBUvsFbr17uBYlExGsmYe7hhj5HuI',
+  clientId: 'ABDlIlq2Ab3a2AAa6YZORWS4HTyBaLKPWrWuZLxIje8BZK7Uqc',
+  clientSecret: 'MTxoAOy3KpSJ70Gg58mqUSfDjew1tmu6HGjjpUha',
   tokenHost: 'https://',
   tokenPath: 'oauth.platform.intuit.com/oauth2/v1/tokens/bearer',
   authorizationPath: 'appcenter.intuit.com/connect/oauth2',

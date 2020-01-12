@@ -5,6 +5,7 @@ export interface BingAuthenticationConfig extends GrantAuthenticationConfig {
   api: {
     customer: string;
     report: string;
+    adInsight: string;
   }
 }
 
@@ -19,7 +20,8 @@ export const bingAuthenticationConfig: BingAuthenticationConfig = {
   devToken: 'HWB8TMP331',
   api: {
     customer: 'https://clientcenter.api.bingads.microsoft.com/Api/CustomerManagement/v12/CustomerManagementService.svc?singleWsdl',
-    report: 'https://api.bingads.microsoft.com/Api/Advertiser/Reporting/v12/ReportingService.svc?singleWsdl'
+    report: 'https://api.bingads.microsoft.com/Api/Advertiser/Reporting/v12/ReportingService.svc?singleWsdl',
+    adInsight: 'https://adinsight.api.bingads.microsoft.com/Api/Advertiser/AdInsight/v13/AdInsightService.svc?singleWsdl'
   }
 };
 

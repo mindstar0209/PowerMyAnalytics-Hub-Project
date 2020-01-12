@@ -19,9 +19,19 @@ import * as url from 'url';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
-import {BadRequestError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 
-type BingType = 'pages' | 'posts' | 'videos';
+type BingType =
+  'search'
+  | 'keywords'
+  | 'adgroups'
+  | 'ads'
+  | 'goals'
+  | 'products'
+  | 'adextension'
+  | 'dsa'
+  | 'campaigns'
+  | 'competition';
 
 export interface BingReportDataConfig extends ReportDataConfig {
   type: BingType;
@@ -42,7 +52,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   dateColumn = 'TimePeriod';
 
   dontFetch = new Set(['competition']);
-  tablesPriority = ['adgroups', 'keywords', 'search']; // TODO add the new tables
+  tablesPriority = ['adgroups', 'keywords', 'search'];
   tablesJoin = {
     goals: {
       campaigns: {
@@ -148,6 +158,68 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return client.SubmitGenerateReportAsync(reportRequest);
   }
 
+  async requestCompetitionReport(token: Token, accountId: number, start: Date, end: Date, fields?: string[]) {
+    console.info('Insights Request (competition)', token, accountId, start, end);
+
+    const client = await soap.createClientAsync(bingAuthenticationConfig.api.adInsight);
+    client.addSoapHeader({
+      'tns:AuthenticationToken': token.access_token,
+      'tns:DeveloperToken': bingAuthenticationConfig.devToken,
+      'tns:CustomerAccountId': accountId
+    });
+
+    const SearchParameter: any = [{
+      attributes: {'xsi:type': 'DateRangeSearchParameter'},
+      EndDate: {Day: end.getDate(), Month: end.getMonth() + 1, Year: end.getFullYear()},
+      StartDate: {Day: start.getDate(), Month: start.getMonth() + 1, Year: start.getFullYear()},
+    }];
+    if (fields && fields.indexOf(this.dateColumn) > -1) {
+      SearchParameter.push({
+        attributes: {'xsi:type': 'AuctionSegmentSearchParameter'},
+        Segment: 'Day',
+      });
+    }
+
+    const insightsRequest = {
+      EntityType: 'Account',
+      SearchParameters: {
+        SearchParameter
+      }
+    };
+
+    return await client.GetAuctionInsightDataAsync(insightsRequest);
+  }
+
+  buildDataCompetition(res: any) {
+    let report: any[];
+
+    if (res.Segments) { // build daily
+      const dateColumnName = this.dateColumn;
+      report = res.Entries.AuctionInsightEntry.map((domain: any) => {
+        return domain.SegmentedKpis.AuctionInsightKpi.map((datum: any) => {
+          datum.domain = domain.DisplayDomain;
+
+          const date = datum.Segments.string[0].split('/');
+          datum[dateColumnName] = `${date[2]}-${date[0].length === 1 ? `0${date[0]}` : date[0]}-${date[1].length === 1 ? `0${date[1]}` : date[1]}`;
+          delete datum.Segments;
+
+          return datum;
+        })
+      }).reduce((a: any[], b: any[]) => a.concat(b), []);
+    } else { // build total
+      report = res.Entries.AuctionInsightEntry.map((domain: any) => ({
+        domain: domain.DisplayDomain,
+        ...domain.AggregatedKpi
+      }));
+    }
+
+    return report.map((datum: any) => { // unique field name for AveragePosition
+      datum.competitionAveragePosition = datum.AveragePosition;
+      delete datum.AveragePosition;
+      return datum;
+    })
+  }
+
   async reportData(account: BingAccount, dateRange: DateRange, config: BingReportDataConfig): Promise<AsyncDataResponse> {
     const {start, end} = dateRange;
 
@@ -155,6 +227,27 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       throw new Error('Report type: ' + config.type + ' is unknown');
     }
 
+    // Special Sync Report
+    if (config.type === 'competition') {
+      try {
+        const res = await this.requestCompetitionReport(account.token, config.account, start, end, config.fields);
+        if (!res[0].Result.Entries) {
+          return new DataResponse([]);
+        }
+
+        const report = this.buildDataCompetition(res[0].Result);
+
+        return new DataResponse(report);
+      } catch (e) {
+        console.error(JSON.stringify(e));
+        if (JSON.stringify(e).indexOf('Authentication failed. Either supplied credentials are invalid or the account is inactive') > -1) {
+          throw new AuthorizationError('Authentication failed. Either supplied credentials are invalid or the account is inactive')
+        }
+        throw new Error('Could not create insights report');
+      }
+    }
+
+    // Regular Reports
     try {
       let reportId;
       do { // For some reason need to retry a few times
@@ -166,8 +259,14 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     } catch (e) {
       console.error(e);
       console.error(JSON.stringify(e));
+      if (e.code && e.code > 0) {
+        throw e;
+      }
       if (e.cause) {
-        console.error('cause', e.cause.root.Envelope.Body.detail);
+        console.error('cause', e.cause.root.Envelope.Body.detail || e.cause.root.Envelope.Body.Fault.detail);
+        if (JSON.stringify(e.cause).indexOf('InvalidCredentials') > -1) {
+          throw new AuthorizationError('Invalid Credentials')
+        }
       }
       throw new Error('Could not create report');
     }

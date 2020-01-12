@@ -43,7 +43,9 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
   }
 
   async account(token: Token) {
-    const accountReq = await this.request('/v2/me', token, 'profile');
+    const accountReq = await this.request('/v2/me', token, 'profile', {
+      projection: '(*,profilePicture(displayImage~digitalmediaAsset:playableStreams))'
+    });
     const account = accountReq.data as any;
     account.name = account.localizedFirstName + ' ' + account.localizedLastName;
 
@@ -60,7 +62,8 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
     return {
       id: account.id,
       name: account.name,
-      email
+      email,
+      photoURL: account.profilePicture ? account.profilePicture['displayImage~'].elements[0].identifiers[0].identifier : null
     };
   }
 }

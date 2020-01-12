@@ -21,7 +21,9 @@ import {OrganizationMembersComponent} from './components/organization-members/or
 import {MembersAndBillingRoutingModule} from './members-and-billing-routing.module';
 import {MembersAndBillingComponent} from './members-and-billing.component';
 import {BillingComponent} from './components/billing/billing.component';
-import {MemberSettingsComponent} from './component/member-settings/member-settings.component';
+import {MemberSettingsComponent} from './components/member-settings/member-settings.component';
+import {MatTooltipModule} from '@angular/material/tooltip';
+import { ManageBillingComponent } from './components/manage-billing/manage-billing.component';
 
 
 @NgModule({
@@ -32,6 +34,7 @@ import {MemberSettingsComponent} from './component/member-settings/member-settin
     InviteMemberDialogComponent,
     BillingComponent,
     MemberSettingsComponent,
+    ManageBillingComponent,
   ],
   imports: [
     CommonModule,
@@ -51,6 +54,7 @@ import {MemberSettingsComponent} from './component/member-settings/member-settin
     MatCardModule,
     MatDialogModule,
     MatMenuModule,
+    MatTooltipModule
   ]
 })
 export class MembersAndBillingModule {

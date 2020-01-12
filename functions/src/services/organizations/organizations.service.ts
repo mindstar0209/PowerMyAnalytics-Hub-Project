@@ -38,6 +38,13 @@ export class OrganizationsService {
   }
 
   /**
+   * Update an organization by its id
+   */
+  static async update(id: string, organization: any): Promise<any> {
+    return OrganizationsService.organizationRef(id).update(organization);
+  }
+
+  /**
    * Refresh organization's "cached" users data
    * @param snapshot admin.firestore.DocumentSnapshot
    */

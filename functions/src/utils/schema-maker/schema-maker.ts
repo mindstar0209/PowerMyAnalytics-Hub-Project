@@ -213,8 +213,7 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
         o.semantics = {
           conceptType: 'METRIC',
           semanticGroup: 'NUMERIC',
-          semanticType: 'NUMBER',
-          isReaggregatable: !comments[c].includes('no_agg')
+          semanticType: 'NUMBER'
         };
         if (comments[c].includes('percent')) {
           o.semantics.semanticType = 'PERCENT';

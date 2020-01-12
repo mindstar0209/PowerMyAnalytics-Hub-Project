@@ -52,7 +52,10 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   // Some connectors need a delay between getting access token and profile
   protected tokenProfileDelay: number = 0;
   // Some connectors need additional fields for redirect
-  protected additionalRedirectAuthFields: { [key: string]: string } = {};
+  protected additionalRedirectAuthFields: { [key: string]: string } = {
+    approval_prompt: 'force',
+    prompt: 'select_account'
+  };
 
   protected readonly authenticationInterfaceUrl = 'TODO'; // TODO
 
@@ -141,7 +144,9 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   }
 
   async getTokenByData(account: T) {
-    account.token.expires_at = account.token.expires_at.toDate();
+    if (account.token.expires_at && !(account.token.expires_at instanceof Date)) {
+      account.token.expires_at = account.token.expires_at.toDate();
+    }
     let token = this.simpleOAuth2Client.accessToken.create(account.token);
 
 

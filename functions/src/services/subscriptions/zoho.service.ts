@@ -2,15 +2,10 @@ import fetch from 'node-fetch';
 import {admin} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
-import {ZohoCustomersResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionAddon, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionAddon, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
-
-
-class CodedError extends Error {
-  constructor(code: number, message: string) {
-    super(`Code: ${code}; Message: ${message}`);
-  }
-}
+import {CodedError} from '../../utils/errors/errors';
+import {OrganizationsService} from '../organizations/organizations.service';
 
 
 export class ZohoSubscriptionsService extends SubscriptionsService {
@@ -40,6 +35,20 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       throw new CodedError(json.code, method + ' ' + endPoint + ' - ' + json.message);
     }
     return json as unknown as T;
+  }
+
+  private createBilling(subscription: ZohoSubscription): Omit<OrganizationModelBilling, 'lastBilling'> {
+    return {
+      provider: this.provider,
+      customerId: <string>subscription.customer.customer_id,
+      subscriptionId: subscription.subscription_id,
+      status: subscription.status,
+      planType: 'monthly', // TODO generalize?
+      nextBilling: {
+        amount: subscription.amount,
+        date: new Date(subscription.next_billing_at)
+      }
+    };
   }
 
   async createForUser(user: admin.auth.UserRecord): Promise<OrganizationModelBilling> {
@@ -74,26 +83,55 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     // Create the subscription
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions', 'POST', body);
-    return {
-      provider: this.provider,
-      customerId: <string>subscription.customer.customer_id,
-      subscriptionId: subscription.subscription_id,
-      status: subscription.status,
-      planType: 'monthly',
-      lastBilling: {
-        amount: 0,
-        date: new Date()
-      },
-      nextBilling: {
-        amount: subscription.amount,
-        date: new Date(subscription.next_billing_at)
-      }
+    const billing = this.createBilling(subscription) as OrganizationModelBilling;
+    billing.planType = 'monthly';
+    billing.lastBilling = {
+      amount: 0,
+      date: new Date()
     };
+    return billing;
   }
 
-  private async get(subscriptionId: string): Promise<ZohoSubscription> {
+  private async get(subscriptionId: string, organizationSnapshot?: FirebaseFirestore.DocumentSnapshot): Promise<ZohoSubscription> {
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + subscriptionId);
+
+    if (organizationSnapshot) {
+      const currentBilling: OrganizationDocumentBilling = organizationSnapshot.get('billing');
+      await OrganizationsService.update(organizationSnapshot.ref.id, {
+        billing: {
+          ...this.createBilling(subscription),
+          lastBilling: {
+            amount: currentBilling.lastBilling.amount,
+            date: subscription.last_billing_at ? new Date(subscription.last_billing_at) : currentBilling.lastBilling.date
+          }
+        }
+      });
+    }
+
     return subscription;
+  }
+
+  async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
+    const zohoSubscription = await this.get(billing.subscriptionId, organizationSnapshot);
+
+    try {
+      const {hostedpage} = await this.request<ZohoHostedPageResponse>('hostedpages/updatesubscription', 'POST', {
+        subscription_id: billing.subscriptionId,
+        auto_collect: true,
+        addons: zohoSubscription.addons.map(a => ({addon_code: a.addon_code, quantity: a.quantity}))
+      });
+      return hostedpage.url;
+    } catch (e) {
+      if (e.code === 26005) {
+        const {hostedpage} = await this.request<ZohoHostedPageResponse>('hostedpages/updatecard', 'POST', {
+          subscription_id: billing.subscriptionId,
+          auto_collect: true,
+        });
+        return hostedpage.url;
+      }
+
+      throw e;
+    }
   }
 
   async update(organization: admin.firestore.DocumentSnapshot, volume: number, addons: { [key: string]: number }): Promise<any> {

@@ -17,8 +17,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD",
-      "isReaggregatable": true
+      "semanticType": "CURRENCY_USD"
     }
   },
   {
@@ -39,8 +38,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -62,8 +60,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -84,8 +81,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD",
-      "isReaggregatable": true
+      "semanticType": "CURRENCY_USD"
     }
   },
   {
@@ -107,8 +103,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD",
-      "isReaggregatable": true
+      "semanticType": "CURRENCY_USD"
     }
   },
   {
@@ -129,8 +124,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD",
-      "isReaggregatable": true
+      "semanticType": "CURRENCY_USD"
     }
   },
   {
@@ -152,8 +146,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD",
-      "isReaggregatable": true
+      "semanticType": "CURRENCY_USD"
     }
   },
   {
@@ -174,8 +167,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY",
-      "semanticType": "CURRENCY_USD",
-      "isReaggregatable": true
+      "semanticType": "CURRENCY_USD"
     }
   },
   {
@@ -197,8 +189,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -319,8 +310,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER",
-      "isReaggregatable": true
+      "semanticType": "NUMBER"
     }
   }
 ]

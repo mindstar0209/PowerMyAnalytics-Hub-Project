@@ -72,7 +72,7 @@ class DataConnector extends OAuthDataConnectorIMP {
 
   makeRequest(endpoint, oldVersion = false) {
     const token = this.getOAuthService().getAccessToken();
-    console.log('Requesting', endpoint, token);
+    Logger.log('Requesting', endpoint, token);
     const fullUrl = (oldVersion ? this.oldBackend : this.backend) + endpoint;
     const response = UrlFetchApp.fetch(fullUrl, {
       headers: {Authorization: 'Bearer ' + token},
@@ -182,7 +182,7 @@ class DataConnector extends OAuthDataConnectorIMP {
     const aggregations = this.instance.AggregationType;
 
     definitions.forEach(def => {
-      let field;
+      let field, formulaField = null;
       if (def.semantics && def.semantics.conceptType === 'METRIC') {
         field = fields.newMetric()
           .setType(types.NUMBER)
@@ -191,7 +191,8 @@ class DataConnector extends OAuthDataConnectorIMP {
         if (def.formula) {
           field.setFormula(def.formula);
         } else {
-          // field.setIsHidden(true);
+          // const aggregation = def.defaultAggregationType || 'SUM';
+          // formulaField = {formula: aggregation + '(' + def.name + ')'};
         }
 
         if (def.defaultAggregationType) {
@@ -207,22 +208,27 @@ class DataConnector extends OAuthDataConnectorIMP {
         .setDescription(def.description);
 
       if (def.semantics && def.semantics.semanticType) {
-        field.setType(types[def.semantics.semanticType]);
+        if (def.semantics.semanticType === 'IMAGE') {
+          formulaField = {formula: `IMAGE(${def.name})`, type: types.IMAGE}
+        } else {
+          field.setType(types[def.semantics.semanticType]);
+        }
       }
 
       if (def.tables.length === 1) {
         field.setGroup(def.tables[0]);
       }
 
-      // if (field.isHidden()) {
-      //   const aggregation = def.defaultAggregationType || 'SUM';
-      //   fields.newMetric()
-      //     .setId(field.getId() + '_agg')
-      //     .setName(field.getName())
-      //     .setDescription(field.getDescription())
-      //     .setType(field.getType())
-      //     .setFormula(aggregation + '(' + field.getId() + ')');
-      // }
+      if (formulaField) {
+        console.log('Creating formula field', formulaField);
+        field.setIsHidden(true);
+        fields.newMetric()
+          .setId(field.getId() + '_calc')
+          .setName(field.getName())
+          .setDescription(field.getDescription())
+          .setType(formulaField.type || field.getType())
+          .setFormula(formulaField.formula);
+      }
 
     });
 
@@ -303,6 +309,7 @@ class DataConnector extends OAuthDataConnectorIMP {
 
     const table = this.buildTable(data, schema);
 
+    Logger.log('Done successfully');
     return {schema: schema, rows: table};
   }
 }

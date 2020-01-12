@@ -213,11 +213,7 @@ export class DataConnectorReport {
       throw new ServerError(`No queries for report type ${this.type} with config-main-key ${cmk}`);
     }
 
-    if ('accountId' in config) {
-      return qType;
-    }
-
-    throw new ServerError(`Couldn't match queries to account`);
+    return qType;
   }
 
   async updateUserUsage(): Promise<void> {

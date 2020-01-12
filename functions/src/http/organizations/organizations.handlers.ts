@@ -15,4 +15,8 @@ export class OrganizationsHandlers {
   static listAccounts = [
     organizationMiddleware
   ];
+
+  static manageBilling = [
+    organizationMiddleware
+  ];
 }

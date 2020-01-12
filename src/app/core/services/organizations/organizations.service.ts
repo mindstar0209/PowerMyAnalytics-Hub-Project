@@ -60,6 +60,14 @@ export class OrganizationsService extends BaseService {
   }
 
   /**
+   * Get 3rd party billing URL
+   * @param organizationId the id of the organization
+   */
+  getBillingUrl(organizationId: string): Promise<{url: string}> {
+    return this.http.get<{url: string}>(`${this.endpoint}/${organizationId}/billing`).pipe(first()).toPromise();
+  }
+
+  /**
    * Remove a member from an organization
    * @param organizationId string
    * @param uid string

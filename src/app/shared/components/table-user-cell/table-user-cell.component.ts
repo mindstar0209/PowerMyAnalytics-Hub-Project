@@ -10,5 +10,5 @@ export class TableUserCellComponent {
 
   @Input() userData: PublicUserData;
 
-  defaultPhotoURL: string = '';
+  defaultPhotoURL: string = 'assets/images/default-avatar.png';
 }

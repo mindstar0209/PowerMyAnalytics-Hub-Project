@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Selector, State, StateContext} from '@ngxs/store';
-import {ChangeOrganizationMemberRole, InviteOrganizationMember, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations} from '@store/organizations/organizations.actions';
+import {ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, InviteOrganizationMember, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {of} from 'rxjs';
 import {map, tap} from 'rxjs/operators';
@@ -9,19 +9,20 @@ import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface'
 import {OrganizationModel} from '../../../../../shared/types/organization';
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
 import {DisplayError} from '@store/app/app.actions';
-import {HttpErrorResponse} from '@angular/common/http';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 
 export interface OrganizationsStateModel {
   isInitialized: boolean;
   entities: Dictionary<OrganizationModel>;
   selectedId: string;
+  billingUrl: string;
 }
 
 const initialState: OrganizationsStateModel = {
   isInitialized: false,
   entities: undefined,
   selectedId: undefined,
+  billingUrl: undefined,
 };
 
 @Injectable()
@@ -80,7 +81,7 @@ export class OrganizationsState implements NgxsOnInit {
    */
   @Action(SelectOrganization)
   select({patchState}: StateContext<OrganizationsStateModel>, {selectedId}: SelectOrganization) {
-    return patchState({selectedId});
+    return patchState({selectedId, billingUrl: undefined});
   }
 
   /**
@@ -104,12 +105,25 @@ export class OrganizationsState implements NgxsOnInit {
   async inviteMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {email, role}: InviteOrganizationMember) {
     let invite;
     try {
-      invite =  await this.service.inviteMember(getState().selectedId, email, role);
+      invite = await this.service.inviteMember(getState().selectedId, email, role);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
 
     return of(invite);
+  }
+
+  /**
+   * TODO docs
+   */
+  @Action(FetchOrganizationBillingUrl)
+  async fetchBillingUrl({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>) {
+    try {
+      const {url} = await this.service.getBillingUrl(getState().selectedId);
+      patchState({billingUrl: url});
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+    }
   }
 
   /**

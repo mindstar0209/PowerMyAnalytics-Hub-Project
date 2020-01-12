@@ -67,7 +67,6 @@ function fixAppsScriptConfig(file, connector, templateId) {
 
 // 0. List all connectors and apps script ids
 const connectors = require('../functions/lib/functions/src/connectors/index.js').ConnectorsList.filter(c => c.type === "facebook_pages");
-console.log(connectors.map(c => c.type));
 
 for (let connector of connectors) {
   const CDIR = DIR + connector.type + "/";
@@ -75,6 +74,8 @@ for (let connector of connectors) {
   for (let studioConfig of connector.dataStudioConfigs) {
     const scriptId = studioConfig.appsScriptId;
     const templateId = studioConfig.templateId;
+
+    console.log(connector.title, `https://script.google.com/d/${scriptId}/edit`);
 
     // 1. Open new directory
     if (fs.existsSync(CDIR)) {

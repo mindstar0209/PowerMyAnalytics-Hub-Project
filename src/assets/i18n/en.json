@@ -99,7 +99,7 @@
   "organizations.organization.tabs.integrations.tabs.google-analytics.title": "Google Analytics",
   "organizations.organization.tabs.integrations.tabs.google-sheets.title": "Google Sheets",
   "organizations.organization.tabs.integrations.tabs.api.title": "API",
-  "organizations.organization.tabs.providers.title": "Providers",
+  "organizations.organization.tabs.providers.title": "Data Sources",
   "organizations.organization.tabs.integrations.title": "Integrations",
   "organizations.organization.tabs.members-and-billing.title": "Members & Billing",
   "organizations.organization.dialogs.setName.form.value": "My Organization",

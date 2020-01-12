@@ -26,8 +26,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMBER",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -43,8 +42,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMBER",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -60,8 +58,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMBER",
-      "semanticType": "PERCENT",
-      "isReaggregatable": true
+      "semanticType": "PERCENT"
     }
   }
 ]

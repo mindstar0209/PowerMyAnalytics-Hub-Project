@@ -27,7 +27,7 @@ export class BadRequestError extends UnrecoverableError {
 
 export class CodedError extends Error {
   constructor(public code: number, message?: string) {
-    super(message);
+    super(`Code: ${code}; Message: ${message}`);
   }
 }
 

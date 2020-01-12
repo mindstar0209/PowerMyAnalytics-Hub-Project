@@ -1,5 +1,12 @@
 import * as soap from 'soap';
-import {bingAuthenticationConfig, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields} from './bing.config';
+import {
+  bingAuthenticationConfig,
+  bingReportTypeName,
+  bingReportTypes,
+  bingReportTypesRequiredFields,
+  performanceStatisticsFields,
+  removeWhenUsePerformanceStatisticsFields
+} from './bing.config';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
@@ -12,6 +19,7 @@ import * as url from 'url';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
+import {BadRequestError} from '../../utils/errors/errors';
 
 type BingType = 'pages' | 'posts' | 'videos';
 
@@ -33,7 +41,15 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   configMainKey = 'account';
   dateColumn = 'TimePeriod';
 
+  dontFetch = new Set(['competition']);
   tablesPriority = ['adgroups', 'keywords', 'search']; // TODO add the new tables
+  tablesJoin = {
+    goals: {
+      campaigns: {
+        keys: ['CampaignId']
+      }
+    }
+  };
 
   googleAnalyticsConfig = {
     date: [this.dateColumn],
@@ -96,7 +112,23 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       'tns:DeveloperToken': bingAuthenticationConfig.devToken
     });
 
-    const requestFields = subsetFields(bingReportTypes[reportType], fields, bingReportTypesRequiredFields[reportType]);
+    const requiredFields: string[] = Array.from(bingReportTypesRequiredFields[reportType]);
+    if (fields && fields.indexOf('FullPosition') > -1) {
+      requiredFields.push('AveragePosition');
+    }
+
+    let requestFields = subsetFields(bingReportTypes[reportType], fields, requiredFields);
+
+    if (reportType === 'AdGroupPerformanceReport' && fields) {
+      const impressionShareRequestFields = subsetFields(performanceStatisticsFields, fields);
+      if (impressionShareRequestFields.length > 0) {
+        console.log('in performance statistics fields request');
+        if (fields.filter(f => removeWhenUsePerformanceStatisticsFields.has(f)).length > 0) {
+          throw new BadRequestError('Can\'t report impression share fields together with TopVsOther, BidMatchType or DeviceOS field')
+        }
+        requestFields = requestFields.concat(impressionShareRequestFields);
+      }
+    }
 
     const reportRequest = {
       ReportRequest: {
@@ -159,9 +191,10 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
   async asyncReportData(account: BingAccount, dateRange: DateRange, config: any, reportInfo: string, reportStatus: any) {
     if (reportStatus.ReportDownloadUrl) {
+      let data: any[];
       let fileContent: string = await new RemoteUnZipper(reportStatus.ReportDownloadUrl).load();
       fileContent = fileContent.replace(/\r\n/g, '\n').split('\n').slice(10, -3).join('\n');
-      const data: any[] = CSV2JSON(fileContent).map((datum: any) => {
+      data = CSV2JSON(fileContent).map((datum: any) => {
         if (datum.DestinationUrl) {
           let dUrl = datum.DestinationUrl;
           if (!dUrl.startsWith('http')) {
@@ -175,8 +208,25 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
           datum.DestinationUrl_utm_content = params.get('utm_content');
           datum.DestinationUrl_utm_term = params.get('utm_term');
         }
+
+        if (datum.AveragePosition) { // AveragePosition to formula
+          datum.FullPosition = Math.round(datum.AveragePosition * datum.Impressions);
+        }
+
         return datum;
       });
+
+      if (config.type === 'adgroups') { // fix performance fields value
+        data = data.map(datum => {
+          performanceStatisticsFields.forEach(f => {
+            if (datum[f]) {
+              datum[f] = Number(datum[f].replace(/%/g, '')) / 100;
+            }
+          });
+          return datum;
+        });
+      }
+
       return new DataResponse(data);
     } else {
       console.info('Report has no data');

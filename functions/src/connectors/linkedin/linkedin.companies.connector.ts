@@ -10,6 +10,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import * as moment from 'moment-timezone';
 import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
+import {BingSubAccount} from '../bing/bing.connector';
 
 type LinkedInCompaniesType = 'lifetime_follower' | 'lifetime_page' | 'lifetime_share' | 'daily_follower' | 'daily_page' | 'daily_share' | 'share' | 'video' | 'posts';
 
@@ -52,16 +53,19 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     super('linkedin_companies', new LinkedInOAuthProvider());
   }
 
-  async accounts(token: Token): Promise<GoogleMyBusinessAccounts[]> {
-    const res = await this.client.request('accounts', token);
-    return res.accounts;
+  //returns array of companies URN's and names that user is approved admin
+  async companies(token: Token): Promise<LinkedInCompaniesSubAccount[]> {
+    const companies = await this.provider.request('/v2/organizationalEntityAcls', token.access_token, 'companies', {q: 'roleAssignee'});
+    return Promise.all(companies.elements.filter((o: any) => o.role === 'ADMINISTRATOR' && o.state === 'APPROVED').map(async o => {
+      const urn = o.organizationalTarget;
+      const companyData = await this.provider.request(`/v2/organizations/${urn.split(':').pop()}`, token.access_token, 'company data');
+      return {
+        urn,
+        id: companyData.id,
+        name: companyData.vanityName
+      }
+    }));
   }
-
-  async accountLocations(accountName: string, token: Token): Promise<GoogleMyBusinessAccountsLocations[]> {
-    const res = await this.client.request(accountName + '/locations', token);
-    return res.locations || [];
-  }
-
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
     const accounts = await this.accounts(account.token);
 

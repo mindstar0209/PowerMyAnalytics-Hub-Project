@@ -84,19 +84,6 @@ export class LinkedInCompanies extends LinkedIn {
     return json;
   }
 
-  //returns array of companies URN's and names that user is approved admin
-  async companies(access_token: string): Promise<Array<any>> {
-    const companies = await this.request('/v2/organizationalEntityAcls', access_token, 'companies', {q: 'roleAssignee'});
-    return Promise.all(companies.elements.filter((o: any) => o.role === 'ADMINISTRATOR' && o.state === 'APPROVED').map(async o => {
-      const urn = o.organizationalTarget;
-      const companyData = await this.request(`/v2/organizations/${urn.split(':').pop()}`, access_token, 'company data');
-      return {
-        urn,
-        id: companyData.id,
-        name: companyData.vanityName
-      }
-    }));
-  }
 
   // URN String = URN name
   async dictionary(access_token: string, map) {

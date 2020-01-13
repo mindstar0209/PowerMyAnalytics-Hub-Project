@@ -3,7 +3,7 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {LinkedInAuthenticationConfig, linkedinAuthenticationConfig} from './linkedin.config';
 import fetch from 'node-fetch';
-import {DataResponse} from '../base/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {LinkedInCompaniesSubAccount} from './linkedin.companies.connector';
 import {LinkedInAdsSubAccount} from './linkedin.ads.connector';
 
@@ -20,6 +20,21 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
     super('linkedin', linkedinAuthenticationConfig);
   }
 
+  // support regular pagination for non-report entities
+  private async requestSync(path: string, token: Token, type: string, otherParams: any = {}): Promise<any[]> {
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
+    let data: any[] = [];
+    while (pagination) {
+      const req: DataResponse = await this.request(path, token, type, pagination.page || otherParams);
+      const response = req.data as any;
+      data = data.concat(response.elements);
+
+      pagination = req.extras.length > 0 ? req.extras[0] as PaginationComplexResponse : null;
+    }
+
+    return data;
+  }
+
   async request(path: string, token: Token, type: string, otherParams: any = {}, useStringParams: boolean = false): Promise<DataResponse> {
     const url = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
@@ -33,7 +48,18 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
       throw new Error(json.message);
     }
 
-    return new DataResponse(json)
+    const extras = [];
+    if ('paging' in json) {
+      if (json.elements.length === json.paging.count) { // regular pagination
+        console.log('in pagination');
+        otherParams.count = json.paging.count;
+        otherParams.start = json.paging.start + json.paging.count;
+
+        extras.push(new PaginationComplexResponse(otherParams));
+      }
+    }
+
+    return new DataResponse(json, extras)
   }
 
   async account(token: Token) {
@@ -44,13 +70,12 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
     account.name = account.localizedFirstName + ' ' + account.localizedLastName;
 
     // get email
-    const handlesReq = await this.request('/v2/clientAwareMemberHandles', token, 'email', {
+    const handles = await this.requestSync('/v2/clientAwareMemberHandles', token, 'email', {
       q: 'members',
       projection: '(elements*(primary,type,handle~))'
     });
-    const handles = handlesReq.data as any;
 
-    const primary = handles.elements.find((e: any) => e.primary === true);
+    const primary = handles.find((e: any) => e.primary === true);
     const email = primary.type === 'EMAIL' ? primary['handle~'].emailAddress : primary['handle~'].phoneNumber.number;
 
     return {

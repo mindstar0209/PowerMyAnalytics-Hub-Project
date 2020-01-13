@@ -10,18 +10,6 @@ import {AuthorizationError} from '../../helpers/errors';
 
 export class LinkedInCompanies extends LinkedIn {
 
-  async configData(userKey, accountId, profile, token): Promise<Array<ConfigItem>> {
-    const companies = await this.companies(token.token.access_token);
-    await this.accountRef(userKey, accountId).child('companies').set(companies);
-    return [{
-      type: 'SELECT_SINGLE',
-      name: 'company_urn',
-      displayName: 'Company',
-      helpText: 'Select the company you want to report on',
-      options: companies.map(a => ({label: `${a.name} (${a.urn.split(':')[2]} - ${a.id})`, value: a.urn}))
-    }]
-  }
-
   async request(path: string, access_token: string, type = null, other_params: any = {}, use_string_params = false) {
     const url = use_string_params ? this.apiURL + path : this.apiURL + path + '?' + queryString(other_params);
     const headers = type === 'ugc' || type === 'ugc_paging' ? {
@@ -480,17 +468,4 @@ export class LinkedInCompanies extends LinkedIn {
     }
   }
 
-  queries(profile: ProfileObj) {
-    const companies = profile.companies;
-    if (!companies) {
-      return {};
-    }
-
-    const configs = companies.map(a => ({company_urn: a.urn}));
-
-    const reports = {};
-    linkedinCompaniesTypes.forEach(t => reports[t] = configs);
-
-    return reports;
-  }
 }

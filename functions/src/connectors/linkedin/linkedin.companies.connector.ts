@@ -10,13 +10,22 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import * as moment from 'moment-timezone';
 import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
-import {BingSubAccount} from '../bing/bing.connector';
 
-type LinkedInCompaniesType = 'lifetime_follower' | 'lifetime_page' | 'lifetime_share' | 'daily_follower' | 'daily_page' | 'daily_share' | 'share' | 'video' | 'posts';
+type LinkedInCompaniesType =
+  'lifetime_follower'
+  | 'lifetime_page'
+  | 'lifetime_share'
+  | 'daily_follower'
+  | 'daily_page'
+  | 'daily_share'
+  | 'share'
+  | 'video'
+  | 'posts';
 
 interface LinkedInCompaniesReportDataConfig extends ReportDataConfig {
   type: LinkedInCompaniesType;
   company_urn: string;
+  page?: any;
 }
 
 export interface LinkedInCompaniesSubAccount {
@@ -55,10 +64,11 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
   //returns array of companies URN's and names that user is approved admin
   async companies(token: Token): Promise<LinkedInCompaniesSubAccount[]> {
-    const companies = await this.provider.request('/v2/organizationalEntityAcls', token.access_token, 'companies', {q: 'roleAssignee'});
-    return Promise.all(companies.elements.filter((o: any) => o.role === 'ADMINISTRATOR' && o.state === 'APPROVED').map(async o => {
+    const companies = await this.provider.requestSync('/v2/organizationalEntityAcls', token.access_token, 'companies', {q: 'roleAssignee'});
+    return Promise.all(companies.filter((o: any) => o.role === 'ADMINISTRATOR' && o.state === 'APPROVED').map(async o => {
       const urn = o.organizationalTarget;
-      const companyData = await this.provider.request(`/v2/organizations/${urn.split(':').pop()}`, token.access_token, 'company data');
+      const companyDataReq = await this.provider.request(`/v2/organizations/${urn.split(':').pop()}`, token.access_token, 'company data');
+      const companyData = companyDataReq.data as any;
       return {
         urn,
         id: companyData.id,
@@ -66,56 +76,21 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
       }
     }));
   }
-  async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
-    const accounts = await this.accounts(account.token);
 
-    // update database with accounts relevant data
-    const reducedAccounts = await Promise.all(accounts.map(async a => {
-      const locations = await this.accountLocations(a.name, account.token);
-      const locationsNames = locations ? locations.map(l => l.name) : [];
-      return {id: a.name, name: a.accountName, locations: locationsNames};
-    }));
-
-    await AccountsService.update(this.provider.id(account), {myBusinessAccounts: reducedAccounts});
+  async accountConfig(account: LinkedInAccount): Promise<ConfigItem[]> {
+    const companies = await this.companies(account.token);
+    await AccountsService.update(this.provider.id(account), {companies});
 
     return [{
       type: 'SELECT_SINGLE',
-      name: 'accountId',
-      displayName: 'Account',
-      helpText: 'Select the account you want to report on',
-      options: reducedAccounts.map(a => ({
-        label: a.name + ' (' + a.locations.length + ' locations)',
-        value: a.id
-      }))
+      name: 'company_urn',
+      displayName: 'Company',
+      helpText: 'Select the company you want to report on',
+      options: companies.map(a => ({label: `${a.name} (${a.urn.split(':')[2]} - ${a.id})`, value: a.urn}))
     }]
   }
 
-  // Arrange report by days (not by metrics)
-  buildLocationMetrics(locationMetrics: any): any[] {
-    // start with empty dates object
-    const dates: any = {};
-    // forEach metric
-    locationMetrics.metricValues.forEach(({metric, dimensionalValues}: any) => {
-      if (!metric) {
-        return;
-      }
-      // forEach date
-      dimensionalValues.forEach(({timeDimension, value}: any) => {
-        const date = timeDimension.timeRange.startTime.substr(0, 10);
-        // add new date if not exist
-        if (!(date in dates)) {
-          dates[date] = {
-            location_id: locationMetrics.locationName,
-            date
-          };
-        }
-        // add the metric value to the date
-        dates[date][metric] = value;
-      });
-    });
 
-    return Object.keys(dates).map(d => dates[d]);
-  }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: LinkedInCompaniesReportDataConfig): Promise<DataResponse> {
     if (!account.myBusinessAccounts) {
@@ -234,16 +209,13 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     }
   }
 
-  async queries(account: GoogleAccount): Promise<{ [key: string]: { accountId: string }[] }> {
-    const accounts = account.myBusinessAccounts;
-    if (!accounts) {
-      return {};
-    }
+  async queries(account: LinkedInAccount) {
+    const companies = account.companies || [];
 
-    const configs = accounts.map(a => ({accountId: a.id}));
+    const configs: any[] = companies.map(a => ({company_urn: a.urn}));
 
     const tasks: Dictionary<Omit<LinkedInCompaniesReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
+    this.reportTypes.forEach(k => tasks[k] = configs);
 
     return tasks;
   }

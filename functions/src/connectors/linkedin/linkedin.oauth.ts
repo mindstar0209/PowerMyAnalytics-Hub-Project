@@ -21,7 +21,7 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
   }
 
   // support regular pagination for non-report entities
-  private async requestSync(path: string, token: Token, type: string, otherParams: any = {}): Promise<any[]> {
+  async requestSync(path: string, token: Token, type: string, otherParams: any = {}): Promise<any[]> {
     let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
     let data: any[] = [];
     while (pagination) {

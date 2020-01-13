@@ -90,7 +90,8 @@ ConnectorsList.forEach(connector => {
   if (remainingType === '') {
     connectorsFunctions[connector.provider.type] = Object.assign(connectorsFunctions[connector.provider.type], functions);
   } else {
-    connectorsFunctions[connector.provider.type][remainingType] = functions;
+    const prev = connectorsFunctions[connector.provider.type][remainingType] || {};
+    connectorsFunctions[connector.provider.type][remainingType] = {...prev, ...functions};
   }
 });
 

@@ -73,28 +73,7 @@ export class LinkedInCompanies extends LinkedIn {
   }
 
 
-  // URN String = URN name
-  async dictionary(access_token: string, map) {
-    const dictionary = {};
-    let entities;
 
-    switch (map) {
-      // dictionary path 1
-      case 'seniorities':
-      case 'industries':
-      case 'functions':
-        entities = (await this.request(`/v2/${map}`, access_token, map)).elements;
-        entities.forEach(p => dictionary[p['$URN']] = p.name.localized.en_US);
-        break;
-      // dictionary path 2
-      case 'regions':
-      case 'countries':
-        entities = (await this.request(`/v2/${map}`, access_token, map)).elements;
-        entities.forEach(p => dictionary[p['$URN']] = p.name.value);
-        break;
-    }
-    return dictionary;
-  }
 
   buildFollowerData(followerResponse, type, dictionary = null) {
     const data = {organic: {}, paid: {}, total: {}};

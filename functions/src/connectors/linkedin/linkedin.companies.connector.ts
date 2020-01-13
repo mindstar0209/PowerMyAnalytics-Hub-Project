@@ -90,7 +90,32 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     }]
   }
 
+  // URN String = URN name
+  async dictionary(token: Token, map: string) {
+    const dictionary: any = {};
+    let entities: any[], req: DataResponse, res: any;
 
+    switch (map) {
+      // dictionary path 1
+      case 'seniorities':
+      case 'industries':
+      case 'functions':
+        req = await this.provider.request(`/v2/${map}`, token, map);
+        res = req.data as any;
+        entities = res.elements;
+        entities.forEach((p: any) => dictionary[p['$URN']] = p.name.localized.en_US);
+        break;
+      // dictionary path 2
+      case 'regions':
+      case 'countries':
+        req = await this.provider.request(`/v2/${map}`, token, map);
+        res = req.data as any;
+        entities = res.elements;
+        entities.forEach((p: any) => dictionary[p['$URN']] = p.name.value);
+        break;
+    }
+    return dictionary;
+  }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: LinkedInCompaniesReportDataConfig): Promise<DataResponse> {
     if (!account.myBusinessAccounts) {

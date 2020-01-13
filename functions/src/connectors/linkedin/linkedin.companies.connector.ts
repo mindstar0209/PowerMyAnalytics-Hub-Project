@@ -2,14 +2,14 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {BadRequestError} from '../../utils/errors/errors';
 import {dayTime} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
-import * as moment from 'moment-timezone';
 import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
+import {LinkedInCompaniesFollower, LinkedInCompaniesPage, LinkedInCompaniesVideoMetrics} from './linkedin.config';
+import {cachedMethod} from '../../utils/cached-method/cached-method';
 
 type LinkedInCompaniesType =
   'lifetime_follower'
@@ -117,118 +117,376 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     return dictionary;
   }
 
-  async reportData(account: GoogleAccount, dateRange: DateRange, config: LinkedInCompaniesReportDataConfig): Promise<DataResponse> {
-    if (!account.myBusinessAccounts) {
-      throw new BadRequestError('Account has no Google My Business accounts');
+  buildFollowerData(followerResponse: any[], type: string, dictionary?: any) {
+    const data: any = {organic: {}, paid: {}, total: {}};
+    followerResponse.forEach(entity => {
+      // get name by URN (entity[type]) from Dictionary
+      let name: string;
+      if (type === 'associationType' || type === 'staffCountRange') {
+        name = entity[type] ? entity[type] : '';
+      } else {
+        name = dictionary[entity[type]];
+      }
+
+      data.organic[name] = entity.followerCounts.organicFollowerCount;
+      data.paid[name] = entity.followerCounts.paidFollowerCount;
+      data.total[name] = entity.followerCounts.organicFollowerCount + entity.followerCounts.paidFollowerCount;
+
+      // delete objects with value 0
+      Object.keys(data).forEach(k => {
+        if (data[k][name] === 0) {
+          delete data[k][name];
+        }
+      })
+    });
+
+    Object.keys(data).forEach(k =>
+      data[k] = Object.keys(data[k]).length > 0 ? JSON.stringify(data[k]) : null);
+
+    return data;
+  }
+
+  buildPagesData(pageResponse: any[], type: string, dictionary?: any) {
+    const viewsData: any = {};
+    const clicksData: any = {};
+    pageResponse.forEach(entity => {
+      // get name by URN (entity[type]) from Dictionary
+      const name = type === 'staffCountRange' ? entity[type] : dictionary[entity[type]];
+
+      // Views
+      Object.keys(entity.pageStatistics.views).forEach(key => {
+        if (!(key in viewsData)) {
+          viewsData[key] = {};
+        }
+        // add the name value to the key
+        const dViews = entity.pageStatistics.views[key]['pageViews'];
+        if (dViews > 0) {
+          viewsData[key][name] = dViews;
+        }
+      });
+
+      // Clicks (no clicks data in tested account and in the documentation. But 'totalPageStatistics' have clicks. So I wrote this 'if' in any case)
+      if ('clicks' in entity.pageStatistics) {
+        Object.keys(entity.pageStatistics.clicks).forEach(key => {
+          if (!(key in clicksData)) {
+            clicksData[key] = {};
+          }
+          // add the name value to the key
+          const dClicks = entity.pageStatistics.clicks[key];
+          if (dClicks > 0) {
+            clicksData[key][name] = dClicks;
+          }
+        });
+      }
+    });
+
+    // views
+    Object.keys(viewsData).forEach(k =>
+      viewsData[k] = Object.keys(viewsData[k]).length > 0 ? JSON.stringify(viewsData[k]) : null);
+
+    // clicks
+    if (Object.keys(clicksData).length > 0) {
+      Object.keys(clicksData).forEach(k =>
+        clicksData[k] = Object.keys(clicksData[k]).length > 0 ? JSON.stringify(clicksData[k]) : null);
     }
 
-    const myBusinessAccount = account.myBusinessAccounts.find(a => a.id === config.accountId);
-    if (!myBusinessAccount || !myBusinessAccount.locations) {
-      throw new BadRequestError('Your connected account has no locations to report on');
-    }
-    const locations = myBusinessAccount.locations;
+    return {clicks: clicksData, views: viewsData};
+  }
 
+  buildPagesDailyData(pageDailyRes: any[]) {
+    return pageDailyRes.map(j => {
+      // clicks
+      const mobileClicks: any = {};
+      j.totalPageStatistics.clicks.mobileCustomButtonClickCounts.forEach((e: any) => mobileClicks[e.customButtonType] = e.clicks);
+      delete j.totalPageStatistics.clicks.mobileCustomButtonClickCounts;
+      j.totalPageStatistics.clicks.mobileCustomButtonClickCounts = mobileClicks;
+      const desktopClick: any = {};
+      j.totalPageStatistics.clicks.desktopCustomButtonClickCounts.forEach((e: any) => desktopClick[e.customButtonType] = e.clicks);
+      delete j.totalPageStatistics.clicks.desktopCustomButtonClickCounts;
+      j.totalPageStatistics.clicks.desktopCustomButtonClickCounts = desktopClick;
 
-    let report;
+      // views
+      const metrics = j.totalPageStatistics.views;
+      Object.keys(metrics).forEach(key => {
+        metrics[key].total = metrics[key].pageViews + metrics[key].uniquePageViews;
+      });
+      return j;
+    });
+  }
+
+  // remove .pageViews
+  pageViewsRemove(views: any) {
+    Object.keys(views).forEach(key => {
+      views[key] = views[key]['pageViews'];
+    });
+  }
+
+  async reportData(account: LinkedInAccount, dateRange: DateRange, config: LinkedInCompaniesReportDataConfig): Promise<DataResponse> {
+    const today = new Date();
+    let req: DataResponse, res: any, data: any, report: any[], metrics, entitiesDictionary;
+
+    const brand = config.company_urn.split(':')[2];
 
     switch (config.type) {
-      case 'locations':
-        report = await this.accountLocations(config.accountId, account.token);
+      case 'lifetime_follower':
+      case 'lifetime_page':
+      case 'lifetime_share':
+        switch (config.type) {
+          case 'lifetime_follower':
+            req = await this.provider.request('/v2/organizationalEntityFollowerStatistics', account.token, 'lifetime_follower', {
+              q: 'organizationalEntity',
+              organizationalEntity: config.company_urn
+            });
+            res = (req.data as any).elements[0];
 
-        const reportsData = report.map(datum => ({
-          location_id: datum.name,
-          location_name: datum.locationName,
-          storeCode: datum.storeCode || null,
-          isDisabled: datum.locationState.isDisabled || null,
-          primaryCategory: datum.primaryCategory,
-          websiteUrl: datum.websiteUrl,
-          urls: datum.metadata,
-          locationState: datum.locationState,
-          description: datum.profile ? datum.profile.description : null
-        }));
+            data = {};
+            await Promise.all(Object.keys(LinkedInCompaniesFollower).map(async (type: any) => {
+              const {name, map} = LinkedInCompaniesFollower[type];
+              if (type in res) {
+                entitiesDictionary = await cachedMethod(map, () => this.dictionary(account.token, map));
+                data[type] = this.buildFollowerData(res[type], name, entitiesDictionary);
+              }
+            }));
 
-        return new DataResponse(reportsData);
+            // calculate total followers
+            const totalObj = data.followerCountsByAssociationType.total ? JSON.parse(data.followerCountsByAssociationType.total) : {};
+            data['totalFollowerStatistics'] = Object.keys(totalObj).map(k => totalObj[k]).reduce((a, b) => a + b, 0);
+            break;
+          case 'lifetime_page':
+            switch (brand) {
+              case 'organization':
+                req = await this.provider.request('/v2/organizationPageStatistics', account.token, 'lifetime_page', {
+                  q: 'organization',
+                  organization: config.company_urn
+                });
+                res = (req.data as any).elements[0];
+                break;
+              case 'organizationBrand':
+                req = await this.provider.request('/v2/brandPageStatistics', account.token, 'lifetime_page', {
+                  q: 'brand',
+                  brand: config.company_urn
+                });
+                res = (req.data as any).elements[0];
+                break;
+            }
 
-      case 'insights':
-        // no data 4 days from today. enforced tasker to not ask for them
-        const latest = new Date(Date.now() - 4 * dayTime);
-        if (!config.fields && dateRange.end > latest) { // shift dates window
-          const diff = moment(new Date(dateRange.end)).diff(moment(new Date(latest)), 'days') + 1;
-          dateRange.start = new Date(dateRange.start.getTime() - diff * dayTime);
-          dateRange.end = latest;
+            data = {};
+            await Promise.all(Object.keys(LinkedInCompaniesPage).map(async type => {
+              const {name, map} = LinkedInCompaniesPage[type];
+              if (type in res) {
+                entitiesDictionary = await cachedMethod(map, () => this.dictionary(account.token, map));
+                if (type === 'totalPageStatistics') {
+                  data[type] = res[type];
+                  this.pageViewsRemove(data[type].views);
+                } else {
+                  data[type] = this.buildPagesData(res[type], name, entitiesDictionary);
+                }
+              }
+            }));
+            break;
+          case 'lifetime_share':
+            req = await this.provider.request('/v2/organizationalEntityShareStatistics', account.token, 'lifetime_share', {
+              q: 'organizationalEntity',
+              organizationalEntity: config.company_urn
+            });
+            res = req.data as any;
+            data = res.elements[0].totalShareStatistics;
+            break;
         }
-        // report Maximum start time is 18 months from today
-        const earliest = new Date(Date.now() - 30 * 18 * dayTime);
+
+        report = [{
+          company_urn: config.company_urn,
+          date: today.toISOString().substr(0, 10) + ' 00:00:00',
+          ...data
+        }];
+
+        return new DataResponse(report);
+      case 'daily_follower':
+      case 'daily_page':
+      case 'daily_share':
+        // can fetch daily only 12 months back from today
+        const earliest = new Date(today.getTime() - 365 * dayTime);
         if (dateRange.start < earliest) {
           dateRange.start = earliest;
         }
+        // can fetch daily until 2 days from today
+        const latest = new Date(today.getTime() - dayTime);
+        if (dateRange.end > latest) {
+          dateRange.end = latest;
+        }
+        // for error: End time must be greater than start time by at least one multiple of the granularity type [DAY]
+        if (dateRange.start.toISOString().substr(0, 10) === dateRange.end.toISOString().substr(0, 10)) {
+          return new DataResponse([]);
+        }
         if (dateRange.start > dateRange.end) {
-          return new DataResponse([])
+          return new DataResponse([]);
         }
 
-        // 10 locations per request
-        const insightsReports = await Promise.all(chunkArray(locations, 10).map(async locationsChunk => {
-          const body: any = {
-            locationNames: locationsChunk,
-            basicRequest: {
-              metricRequests: [
-                {
-                  metric: 'ALL',
-                  options: ['AGGREGATED_DAILY']
-                }
-              ],
-              timeRange: {
-                startTime: dateRange.start,
-                endTime: dateRange.end
+        switch (config.type) {
+          case 'daily_follower':
+            req = await this.provider.request('/v2/organizationalEntityFollowerStatistics', account.token, 'daily_follower', {
+              q: 'organizationalEntity',
+              organizationalEntity: config.company_urn,
+              'timeIntervals.timeGranularityType': 'DAY',
+              'timeIntervals.timeRange.start': dateRange.start.getTime(),
+              'timeIntervals.timeRange.end': dateRange.end.getTime()
+            });
+            res = (req.data as any).elements;
+            report = res.map((datum: any) => {
+              return {
+                date: new Date(datum.timeRange.start),
+                company_urn: config.company_urn,
+                organic: datum.followerGains.organicFollowerGain,
+                paid: datum.followerGains.paidFollowerGain,
+                total: datum.followerGains.organicFollowerGain + datum.followerGains.paidFollowerGain
               }
+            });
+
+            return new DataResponse(report);
+          case 'daily_page':
+            switch (brand) {
+              case 'organization':
+                req = await this.provider.request('/v2/organizationPageStatistics', account.token, 'daily_page', {
+                  q: 'organization',
+                  organization: config.company_urn,
+                  'timeIntervals.timeGranularityType': 'DAY',
+                  'timeIntervals.timeRange.start': dateRange.start.getTime(),
+                  'timeIntervals.timeRange.end': dateRange.end.getTime()
+                });
+                res = (req.data as any).elements;
+                break;
+              // TODO - fetch days with empty data (as in the api example - weird), linkedin support...
+              case 'organizationBrand':
+                return new DataResponse([]);
             }
-          };
-          const insights = await this.client.request(config.accountId + '/locations:reportInsights', account.token, body, 'POST');
 
-          if (!('locationMetrics' in insights)) {
-            return []
-          }
+            data = this.buildPagesDailyData(res);
 
-          return insights.locationMetrics;
+            report = data.map((datum: any) => {
+              return {
+                date: new Date(datum.timeRange.start),
+                company_urn: config.company_urn,
+                ...datum.totalPageStatistics
+              }
+            });
+
+            return new DataResponse(report);
+          case 'daily_share':
+            req = await this.provider.request('/v2/organizationalEntityShareStatistics', account.token, 'daily_share', {
+              q: 'organizationalEntity',
+              organizationalEntity: config.company_urn,
+              'timeIntervals.timeGranularityType': 'DAY',
+              'timeIntervals.timeRange.start': dateRange.start.getTime(),
+              'timeIntervals.timeRange.end': dateRange.end.getTime()
+            });
+            res = (req.data as any).elements;
+
+            report = res.map((datum: any) => {
+              return {
+                date: new Date(datum.timeRange.start),
+                company_urn: config.company_urn,
+                ...datum.totalShareStatistics
+              }
+            });
+
+            return new DataResponse(report);
+          default:
+            throw new Error('Must supply type');
+        }
+
+      case 'posts':
+        // get posts data (without metrics)
+        req = await this.provider.request('/v2/ugcPosts', account.token, 'ugc', {
+          q: 'authors',
+          authors: `List(${config.company_urn})`,
+          count: 100
+        });
+        res = (req.data as any).elements;
+
+        // get metrics by shares
+        const postsIds = res.map((post: any) => post.id);
+        // got timeout with 960 ids in one time - so chunkArray
+        metrics = await Promise.all(chunkArray(postsIds, 100).map(async ids => {
+          const metricsReq = await this.provider.request('/v2/socialActions', account.token, 'share_socialActions', {
+            ids,
+          });
+          return (metricsReq.data as any).results;
         }));
 
-        report = insightsReports.map(r => r.map(this.buildLocationMetrics.bind(this)))
-          .reduce((a: any[], b: any[]) => a.concat(b), [])
-          .reduce((a: any[], b: any[]) => a.concat(b), [])
-          .map((datum: any) => ({
-            ...datum,
-            searchByType: JSON.stringify({
-              'Direct Searches': datum.QUERIES_DIRECT || 0,
-              'Discovery Searches': datum.QUERIES_INDIRECT || 0,
-              'Branded Searches': datum.QUERIES_CHAIN || 0
-            }),
-            customerAction: JSON.stringify({
-              'Actions: Website': datum.ACTIONS_WEBSITE || 0,
-              'Actions: Phone': datum.ACTIONS_PHONE || 0,
-              'Actions: Driving Directions': datum.ACTIONS_DRIVING_DIRECTIONS || 0
-            }),
-            listingSource: JSON.stringify({
-              'Views: Maps': datum.VIEWS_MAPS || 0,
-              'Views: Search': datum.VIEWS_SEARCH || 0
-            })
-          }));
+        const postsMetrics = metrics.reduce((a, o) => Object.assign(a, o), {});
 
-        return new DataResponse(report);
-      case 'reviews':
-        const promises = locations.map(location =>
-          // request and add the location info to the response
-          this.client.request(location + '/reviews', account.token).then(r => ({...r, location})));
-        // only reports with r.reviews (assert {} empty reports)
-        const reviewsReports = (await Promise.all(promises)).filter((r: any) => r.reviews);
+        return res.map((datum: any) => {
+          // post main media
+          const content = datum.specificContent['com.linkedin.ugc.ShareContent'];
+          // console.log('media', media)
+          let main_media_url = null;
+          let main_media_image = null;
+          if (content.media.length > 0 && content.media[0].thumbnails.length > 0) {
+            main_media_url = content.media[0].originalUrl;
+            main_media_image = content.media[0].thumbnails[0].url;
+          }
 
-        report = reviewsReports.map((r: any) => r.reviews.filter(Boolean).map((datum: any) => {
-          datum.location_id = r.location; // for join
-          datum.date = new Date(datum.createTime).toISOString().substr(0, 10);
+          return {
+            company_urn: config.company_urn,
+            ugc_urn: datum.id,
+            date: new Date(datum.created.time),
+            lastModified: new Date(datum.lastModified.time),
+            shareCommentary: datum.specificContent['com.linkedin.ugc.ShareContent'].shareCommentary.text,
+            shareMediaCategory: datum.specificContent['com.linkedin.ugc.ShareContent'].shareMediaCategory,
+            main_media_url,
+            main_media_image,
+            metrics: postsMetrics[datum.id]
+          }
+        });
 
-          return datum;
-        })).reduce((a, b) => a.concat(b), []);
+      case 'video':
+        // TODO currently lifetime. daily report problem #279
+        // get video data (without metrics)
+        req = await this.provider.request('/v2/ugcPosts', account.token, 'ugc', {
+          q: 'authors',
+          authors: `List(${config.company_urn})`,
+          count: 100
+        });
+        res = (req.data as any).elements;
 
-        return new DataResponse(report);
+        const shareVideo = res.filter((element: any) => element.specificContent['com.linkedin.ugc.ShareContent'].shareMediaCategory === 'VIDEO');
+
+        // report only videos in date range
+        const shareVideoRes = shareVideo.filter((element: any) => {
+          const creatDate = new Date(element.created.time);
+          return creatDate > dateRange.start && creatDate < dateRange.end
+        });
+
+        const shareVideoResMetrics: any = (await Promise.all(shareVideoRes.map(async (video: any) => {
+          metrics = (await Promise.all(LinkedInCompaniesVideoMetrics.map(async metric => {
+            const videoMetricRes = await this.provider.request('/v2/videoAnalytics', account.token, 'ugc_videoAnalytics', {
+              q: 'entity',
+              entity: `${video.id}`,
+              type: metric
+            });
+            const videoMetric = (videoMetricRes.data as any).elements[0];
+            return videoMetric ? {[videoMetric['statisticsType']]: videoMetric.value} : {};
+          }))).reduce((a, o) => Object.assign(a, o), {});
+          return {[video.id]: metrics};
+        }))).reduce((a, o) => Object.assign(a, o), {});
+
+
+        return shareVideoRes.map((v: any) => {
+          const shareCommentary = v.specificContent['com.linkedin.ugc.ShareContent'].shareCommentary;
+          if ('attributes' in shareCommentary) {
+            delete shareCommentary.attributes
+          }
+
+          return {
+            company_urn: config.company_urn,
+            ugc_urn: v.id,
+            date: new Date(v.created.time),
+            lastModified: new Date(v.lastModified.time),
+            shareCommentary,
+            shareMediaCategory: v.specificContent['com.linkedin.ugc.ShareContent'].shareMediaCategory,
+            metrics: shareVideoResMetrics[v.id]
+          }
+        });
       default:
         throw new Error('Must supply type');
     }

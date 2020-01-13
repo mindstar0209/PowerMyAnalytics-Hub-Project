@@ -1,4 +1,5 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface LinkedInAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
@@ -38,21 +39,21 @@ export const LinkedInAdsCompanySizeMap = {
 
 // LinkedIn Companies
 export const LinkedInCompaniesVideoMetrics = ['VIDEO_VIEW', 'VIEWER', 'TIME_WATCHED', 'TIME_WATCHED_FOR_VIDEO_VIEWS'];
-export const LinkedInCompaniesFollower = {
-  'followerCountsByAssociationType': {name: 'associationType', map: 'associationType'},
-  'followerCountsByRegion': {name: 'region', map: 'regions'},
-  'followerCountsBySeniority': {name: 'seniority', map: 'seniorities'},
-  'followerCountsByIndustry': {name: 'industry', map: 'industries'},
-  'followerCountsByStaffCountRange': {name: 'staffCountRange', map: 'staffCountRange'},
-  'followerCountsByFunction': {name: 'function', map: 'functions'},
-  'followerCountsByCountry': {name: 'country', map: 'countries'}
+export const LinkedInCompaniesFollower: Dictionary<{ name: string, map: string }> = {
+  followerCountsByAssociationType: {name: 'associationType', map: 'associationType'},
+  followerCountsByRegion: {name: 'region', map: 'regions'},
+  followerCountsBySeniority: {name: 'seniority', map: 'seniorities'},
+  followerCountsByIndustry: {name: 'industry', map: 'industries'},
+  followerCountsByStaffCountRange: {name: 'staffCountRange', map: 'staffCountRange'},
+  followerCountsByFunction: {name: 'function', map: 'functions'},
+  followerCountsByCountry: {name: 'country', map: 'countries'}
 };
-export const LinkedInCompaniesPage = {
-  'pageStatisticsByRegion': {name: 'region', map: 'regions'},
-  'pageStatisticsBySeniority': {name: 'seniority', map: 'seniorities'},
-  'pageStatisticsByIndustry': {name: 'industry', map: 'industries'},
-  'pageStatisticsByStaffCountRange': {name: 'staffCountRange', map: 'staffCountRange'},
-  'pageStatisticsByFunction': {name: 'function', map: 'functions'},
-  'pageStatisticsByCountry': {name: 'country', map: 'countries'},
-  'totalPageStatistics': {name: 'total', map: 'total'}
+export const LinkedInCompaniesPage: Dictionary<{ name: string, map: string }> = {
+  pageStatisticsByRegion: {name: 'region', map: 'regions'},
+  pageStatisticsBySeniority: {name: 'seniority', map: 'seniorities'},
+  pageStatisticsByIndustry: {name: 'industry', map: 'industries'},
+  pageStatisticsByStaffCountRange: {name: 'staffCountRange', map: 'staffCountRange'},
+  pageStatisticsByFunction: {name: 'function', map: 'functions'},
+  pageStatisticsByCountry: {name: 'country', map: 'countries'},
+  totalPageStatistics: {name: 'total', map: 'total'}
 };

@@ -12,9 +12,10 @@ export interface QuickBooksAuthenticationConfig extends GrantAuthenticationConfi
 export const quickbooksAuthenticationConfig: QuickBooksAuthenticationConfig = {
   clientId: 'ABDlIlq2Ab3a2AAa6YZORWS4HTyBaLKPWrWuZLxIje8BZK7Uqc',
   clientSecret: 'MTxoAOy3KpSJ70Gg58mqUSfDjew1tmu6HGjjpUha',
-  tokenHost: 'https://',
-  tokenPath: 'oauth.platform.intuit.com/oauth2/v1/tokens/bearer',
-  authorizationPath: 'appcenter.intuit.com/connect/oauth2',
+  tokenHost: 'https://oauth.platform.intuit.com',
+  tokenPath: '/oauth2/v1/tokens/bearer',
+  authorizationHost: 'https://appcenter.intuit.com',
+  authorizationPath: '/connect/oauth2',
   authScope: 'com.intuit.quickbooks.accounting openid profile email phone address',
   apiUrl: 'https://quickbooks.api.intuit.com/',
   profileUrl: 'https://accounts.platform.intuit.com/',

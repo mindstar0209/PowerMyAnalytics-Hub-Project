@@ -19,6 +19,7 @@ import {MatTableModule} from '@angular/material/table';
 import {MatPaginatorModule} from '@angular/material/paginator';
 import { LogsTableComponent } from './components/logs-dialog/logs-table/logs-table.component';
 import {MatSortModule} from '@angular/material/sort';
+import { SignInWithGoogleComponent } from './components/nav/auth-nav-items/sign-in-with-google/sign-in-with-google.component';
 
 @NgModule({
   declarations: [

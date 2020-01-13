@@ -13,6 +13,10 @@ export class InitializeGAImport {
   }
 }
 
+export class ResetGAImportForm {
+  static readonly type = '[Google Analytics] Reset Import Form';
+}
+
 export class InitializeGAImportConnectorConfig {
   static readonly type = '[Google Analytics] Initialize Import Connector';
 

@@ -19,10 +19,6 @@ export class OrganizationsController {
     const organization = req.organizationSnapshot;
     const role = req.body.role;
 
-    if (!user) {
-      return res.status(404).send({entity: 'user'})
-    }
-
     if (req.organizationSnapshot.get('users')[user.id]) {
       return res.status(400).send({message: 'user_already_exists'});
     }

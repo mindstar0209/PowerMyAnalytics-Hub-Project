@@ -23,11 +23,11 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
     adClicks: ['Clicks'],
   };
 
-  dataStudioConfigs = [{
+  dataStudioConfig = {
     appsScriptId: '1XpTNLArdTiLY_qM7G5e2Sus7hFstJZRk6D0OUsFYPSRvdkRyGpbVF4A-',
     deploymentId: 'AKfycbyLETMhRLQdtDBzIJGFs0iWcIUrrGvsoO3qWuqh653c7Wt0qFfNG7YIMVMPX8SEnLnX',
     templateId: '1v607fIOoUro1Uq5H_H5S6GaLlMOLImEp'
-  }];
+  };
 
   reportTypes: ShareASaleType[] = ['transactions', 'balance', 'progress'];
 

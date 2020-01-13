@@ -76,15 +76,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     impressions: ['impressions']
   };
 
-  dataStudioConfigs = [{ // Facebook
+  dataStudioConfig = {
     appsScriptId: '1H9nNd4uOXd_nRm42vDjx_v6dwrNRyBTqcZzew0UqMeW8wenviNRT6Wwf',
     deploymentId: 'AKfycbxGg02Gvr4mgqIEGf1sa2eyflhgVSZ_yBvfTqJ0udF7C_oKsrrxBUc',
     templateId: '1_1WFpUTztv2htNs2li_h0WeWbELL90HK'
-  }, { //Instagram
-    appsScriptId: '1r5ok5vl4ETNLgiUNycxwHQkCA9DiwtgxlgKv0i3NYd6ITdbyqFWIr7Rs',
-    deploymentId: 'AKfycbzJaJmuL8bo6Zzzcd-dkejJbRE5Tfoz9bk7k4sYlz5ZIaQPeSaktSSn36fT4-io2oU',
-    templateId: '1UiOY7SItD0FLppK6GNYDILYAuYQ8lObN'
-  }];
+  };
 
   reportTypes: FacebookAdsType[] = attributionReportTypes.concat(accountReportTypes);
 

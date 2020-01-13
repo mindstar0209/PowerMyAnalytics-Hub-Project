@@ -21,6 +21,7 @@ import { ProviderCredentialsDialogComponent } from './components/provider-creden
 import { ProviderDialogComponent } from './components/provider-dialog/provider-dialog.component';
 import { ProvidersRoutingModule } from './providers-routing.module';
 import { ProvidersComponent } from './providers.component';
+import {MatIconModule} from '@angular/material/icon';
 
 
 @NgModule({
@@ -30,25 +31,25 @@ import { ProvidersComponent } from './providers.component';
     ProviderAccountsComponent,
     ProviderCredentialsDialogComponent
   ],
-  imports: [
-    CommonModule,
-    ProvidersRoutingModule,
-    NgxsModule.forFeature([ConnectorsProvidersState]),
-    MatButtonModule,
-    MatProgressBarModule,
-    SharedModule,
-    TranslocoModule,
-    MatTableModule,
-    MatSortModule,
-    MatPaginatorModule,
-    MatTooltipModule,
-    MatBadgeModule,
-    MatFormFieldModule,
-    MatInputModule,
-    ReactiveFormsModule,
-    MatSelectModule,
-    MatDialogModule
-  ]
+    imports: [
+        CommonModule,
+        ProvidersRoutingModule,
+        NgxsModule.forFeature([ConnectorsProvidersState]),
+        MatButtonModule,
+        MatProgressBarModule,
+        SharedModule,
+        TranslocoModule,
+        MatTableModule,
+        MatSortModule,
+        MatPaginatorModule,
+        MatTooltipModule,
+        MatBadgeModule,
+        MatFormFieldModule,
+        MatInputModule,
+        ReactiveFormsModule,
+        MatSelectModule,
+        MatDialogModule
+    ]
 })
 export class ProvidersModule {
 }

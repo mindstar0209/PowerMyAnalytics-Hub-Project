@@ -53,11 +53,11 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
     impressions: ['impressions']
   };
 
-  dataStudioConfigs = [{
+  dataStudioConfig = {
     appsScriptId: '1y1lZcM1Dg6WNYj4GpNRY-InT3X6gyqx8vCTAWxbDxrvWp2tYh4TrzsNn',
     deploymentId: 'AKfycbytWKWQzdmjgGipCu5iIiVAmsww5sNqdbKDT8km2HjduAzDL8RbhR8',
     templateId: '19eY63jUpPGRTWYtDXHu3cWdB8GPbruIJ'
-  }];
+  };
 
   reportTypes: AdRollType[] = ['advertisables', 'campaigns', 'ads', 'domain'];
 
@@ -136,7 +136,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
               campaigns {
                 ${adrollFields.campaigns.join(' ')}
                 metrics(start: "${start}", end: "${end}", currency:${currency}) {
-                  byDate {            
+                  byDate {
                     ${subsetFields(adrollMetrics, config.fields, adrollRequiredFields).join(' ')}
                   }
                 }
@@ -170,7 +170,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
                   ads {
                     ${adrollFields.ads.join(' ')}
                     metrics(start: "${start}", end: "${end}", currency:${currency}) {
-                      byDate {            
+                      byDate {
                       ${subsetFields(adrollMetrics, config.fields, adrollRequiredFields).join(' ')}
                       }
                     }
@@ -221,7 +221,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
             byEID(advertisable: "${config.eid}") {
               ${adrollFields.advertisables.join(' ')}
               metrics(start: "${start}", end: "${end}", currency:${currency}) {
-                byDate {            
+                byDate {
                   ${subsetFields(adrollMetrics, config.fields, adrollRequiredFields).join(' ')}
                 }
               }
@@ -246,7 +246,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
               metrics(start: "${start}", end: "${end}", currency:${currency}) {
                 byDomain {
                 ${adrollFields.domain.join(' ')}
-                  summary {            
+                  summary {
                     ${subsetFields(adrollDomainMetrics, config.fields, adrollDomainRequiredFields).join(' ')}
                   }
                 }

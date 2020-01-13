@@ -2,7 +2,6 @@
   <fa-icon [icon]="['fal', 'times']"></fa-icon>
 </button>
 
-
 <ng-container *ngIf="googleAnalytics$ | async as googleAnalytics">
   <ng-container *ngIf="organization$ | async as organization; else loadingOrganization">
     <ng-container *transloco="let t; read: 'organizations.organization.integrations.ga.dialogs.import'">
@@ -128,7 +127,7 @@
               <mat-label>{{t('form.settings.timeOffset')}}</mat-label>
               <mat-select formControlName="timeOffset">
                 <mat-option *ngFor="let offset of timesOfDay; let i = index" [value]="offset">
-                  {{offsetLabel(i)}}
+                  {{hourLabel(i)}}
                 </mat-option>
               </mat-select>
               <mat-error *ngIf="form.get('connector.type').errors?.required">

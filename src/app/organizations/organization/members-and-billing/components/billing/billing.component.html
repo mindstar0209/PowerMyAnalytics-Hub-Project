@@ -1,7 +1,7 @@
 <ng-container *transloco="let t; read: 'organizations.organization.members-and-billing.billing'">
   <ng-container *ngIf="organization$ | async as organization">
     <ng-container *ngIf="organization?.billing as billing">
-      <h6>{{ t('title', {planType: t('planType.' + billing.planType)}) }}</h6>
+      <h6>{{ t('title', {planType: t('planType.' + billing.planType)}) }} - {{t("status." + billing.status)}}</h6>
 
       <mat-card>
         <mat-card-content>
@@ -14,7 +14,8 @@
             </strong>
 
             <!-- Date -->
-            <span class="date">{{ billing[period].date | date }}</span>
+            <span class="date" *ngIf="billing[period].date">{{ billing[period].date | date }}</span>
+            <span class="date" *ngIf="!billing[period].date">{{ t('noDate') }}</span>
 
             <!-- Balance (if has amount) -->
             <span class="balance">
@@ -24,12 +25,13 @@
           </div>
 
           <div class="padding-16 align-center">
-            <button mat-button [matTooltip]="t('actions.viewLogs')"
+            <button mat-button [matTooltip]="'actions.viewLogs' | transloco"
                     [routerLink]="" [queryParams]="{'logs': 'organization/' + organization.id}"
                     [queryParamsHandling]="'merge'">
               <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
             </button>
-            <button mat-stroked-button [routerLink]="" [queryParams]="{'manage-billing': ''}" [queryParamsHandling]="'merge'">
+            <button mat-stroked-button [routerLink]="" [queryParams]="{'manage-billing': ''}"
+                    [queryParamsHandling]="'merge'">
               {{ t('manage') }}
             </button>
           </div>

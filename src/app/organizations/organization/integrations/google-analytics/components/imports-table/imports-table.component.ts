@@ -1,11 +1,11 @@
 import {AfterViewInit, Component, Input, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
-import {MatPaginator} from '@angular/material/paginator';
 import {MatSort} from '@angular/material/sort';
 import {GoogleAnalyticsImportModel} from '../../../../../../../../shared/types/import';
 import {Select} from '@ngxs/store';
 import {Observable} from 'rxjs';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
+import {offsetLabel} from '../../../../../../../../shared/utils/date/date';
 
 @Component({
   selector: 'app-imports-table',
@@ -19,7 +19,7 @@ export class ImportsTableComponent implements AfterViewInit {
   displayedColumns: string[] = ['connector', 'dataSource', 'profile', 'time', 'createdAt', 'actions'];
   dataSource: MatTableDataSource<GoogleAnalyticsImportModel>;
 
-  @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
+  // @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
   private imports_: GoogleAnalyticsImportModel[] = [];
@@ -36,14 +36,18 @@ export class ImportsTableComponent implements AfterViewInit {
 
   updateDataSource() {
     this.dataSource = new MatTableDataSource(this.imports_);
-    this.dataSource.paginator = this.paginator;
+    // this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
     this.dataSource.sortingDataAccessor = this.getSortingDataAccessor(this.imports_)
   }
 
+  offsetLabel(offset) {
+    return offsetLabel(offset);
+  }
+
   private getSortingDataAccessor(imports: GoogleAnalyticsImportModel[]) {
     return (data: GoogleAnalyticsImportModel, sortHeaderId: string) => {
-      switch(sortHeaderId) {
+      switch (sortHeaderId) {
         case 'connector':
           return data.connector.type;
         case 'time':

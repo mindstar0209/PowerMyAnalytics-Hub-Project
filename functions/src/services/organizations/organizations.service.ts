@@ -7,6 +7,7 @@ import {subscriptionService} from '../subscriptions/zoho.service';
 import {UsersService} from '../users.service';
 import {generateOrganizationByUser} from './oragnizations.service.utils';
 import {LogsService} from '../logs/logs.service';
+import {NotFoundError} from '../../utils/errors/errors';
 
 export class OrganizationsService {
   static collection = admin.firestore().collection('organizations');
@@ -139,4 +140,24 @@ export class OrganizationsService {
 
     return Promise.all(notifiers);
   }
+
+
+  /**
+   * Get organization by subscription ID
+   * @param subscriptionId Billing subscription ID
+   */
+  static async getBySubscriptionId(subscriptionId: string): Promise<FirebaseFirestore.DocumentSnapshot> {
+    const query = await OrganizationsService.collection
+      .where('billing.subscriptionId', '==', subscriptionId)
+      .limit(1)
+      .get();
+
+    if (query.docs.length === 0) {
+      throw new NotFoundError('Couldn\'t find organization with subscription Id ' + subscriptionId);
+    }
+
+    return query.docs[0];
+  }
+
+
 }

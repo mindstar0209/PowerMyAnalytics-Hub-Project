@@ -52,7 +52,7 @@ firebase-debug.log
 package-lock.json
 
 # Data Studio
-data-studio/upload
+data-studio/connectors/upload
 data-studio/code/*.js
 
 .firebase/

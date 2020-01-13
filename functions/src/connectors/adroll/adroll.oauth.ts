@@ -14,6 +14,7 @@ export interface AdRollAccount extends ProviderAccountDocument {
 export class AdRollOAuthProvider extends ConnectorGrantOAuthProvider<AdRollAccount, AdRollAuthenticationConfig> {
   title = 'AdRoll';
   color = {base: '#2C9FDD', contrast: 'white'};
+  logoName = 'a_droll/a_droll'; // Because of adblockers...
 
   constructor() {
     super('adroll', adrollAuthenticationConfig);

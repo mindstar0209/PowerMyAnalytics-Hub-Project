@@ -65,11 +65,11 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
     impressions: ['Impressions']
   };
 
-  dataStudioConfigs = [{
+  dataStudioConfig = {
     appsScriptId: '1mb6p3lggFQJObrhEYlomdvH57_G-azdRgoA3asDhd6yVZ_juDKqtF3xw',
     deploymentId: 'AKfycbw_vzbI97mAIeV8IRFgndJu1nZzl3eka9fAKXM76IITX9sm5ma8VJs',
     templateId: '1mk4eUAUNyr_joLhUNfqG5NMTI1jDaHU5'
-  }];
+  };
 
   constructor() {
     super('yahoo', new YahooOAuthProvider());

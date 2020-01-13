@@ -2,6 +2,7 @@ import {pick} from 'lodash';
 import {admin} from '../../firebase';
 import {PublicUserData} from '../../../shared/types/user';
 import * as uuid from 'uuid/v4';
+import {NotFoundError} from '../utils/errors/errors';
 
 export class UsersService {
 
@@ -24,6 +25,11 @@ export class UsersService {
       .where('email', '==', email)
       .limit(1)
       .get();
+
+
+    if (query.docs.length === 0) {
+      throw new NotFoundError('Couldn\'t find user with email ' + email);
+    }
 
     return query.docs[0];
   }

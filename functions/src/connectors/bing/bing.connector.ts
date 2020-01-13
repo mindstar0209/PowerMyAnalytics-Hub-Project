@@ -49,11 +49,11 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     impressions: ['Impressions']
   };
 
-  dataStudioConfigs = [{
+  dataStudioConfig = {
     appsScriptId: '1fYqo6gOzy8Vi6ukB0i-fDivxnxtUMG9c-NrOHRMvNcP2JVkLSyctcjXI',
     deploymentId: 'AKfycbxyQIOsJTY3AmVg2dsDjcg7l0X68d18s_c3_eiB6otK9lHY6136aVYgreFRigSM1ZE',
     templateId: '1ep5p9Iq-oP3bB1NmFXgAVSwtAAhq1TeP'
-  }];
+  };
 
   constructor() {
     super('bing', new MicrosoftOAuthProvider());

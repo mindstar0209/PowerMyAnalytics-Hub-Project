@@ -30,13 +30,13 @@
     <!-- Time Column -->
     <ng-container matColumnDef="time">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('time') }}</th>
-      <td mat-cell *matCellDef="let imp">{{ imp.settings.timeOffset }}</td>
+      <td mat-cell *matCellDef="let imp">{{ offsetLabel(imp.settings.timeOffset) }}</td>
     </ng-container>
 
     <!-- Progress Column -->
     <ng-container matColumnDef="createdAt">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('createdAt') }}</th>
-      <td mat-cell *matCellDef="let log">{{log.createdAt | date: 'medium' }}</td>
+      <td mat-cell *matCellDef="let log">{{log.createdAt | date }}</td>
     </ng-container>
 
     <!-- Actions column -->
@@ -44,18 +44,18 @@
       <th mat-header-cell *matHeaderCellDef>{{ t('actions') }}</th>
       <td mat-cell *matCellDef="let imp">
         <!-- View Logs Button -->
-        <button mat-icon-button [matTooltip]="t('actions.viewLogs')"
+        <button mat-icon-button [matTooltip]="'actions.viewLogs' | transloco"
                 [routerLink]="" [queryParams]="{'logs': 'gaImports/' + imp.id}" [queryParamsHandling]="'merge'">
           <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
         </button>
 
         <!-- Edit Button -->
-        <button mat-icon-button [matTooltip]="t('actions.edit')">
+        <button mat-icon-button [matTooltip]="t('actions.edit')" [disabled]="true">
           <fa-icon [icon]="['fas', 'edit']"></fa-icon>
         </button>
 
         <!-- Remove Button -->
-        <button mat-icon-button color="warn" [matTooltip]="t('actions.remove')">
+        <button mat-icon-button color="warn" [matTooltip]="t('actions.remove')" [disabled]="true">
           <fa-icon [icon]="['fas', 'trash']"></fa-icon>
         </button>
       </td>
@@ -65,5 +65,5 @@
     <tr mat-row *matRowDef="let log; columns: displayedColumns;"></tr>
   </table>
 
-  <mat-paginator [pageSizeOptions]="[10, 25, 100]"></mat-paginator>
+<!--  <mat-paginator [pageSizeOptions]="[10, 25, 100]"></mat-paginator>-->
 </div>

@@ -7,6 +7,7 @@ import {providersHttp} from './http/providers';
 import {connectorsFunctions, importerFunctions, taskerFunctions} from './connectors';
 import {onWriteAccount} from './background/account/account.on-write';
 import {thirdPartyHTTP} from './http/3rd-party/auth';
+import {subscriptionService} from './services/subscriptions/zoho.service';
 
 
 module.exports = {
@@ -30,5 +31,6 @@ module.exports = {
   },
   connectors: connectorsFunctions,
   importer: importerFunctions,
+  subscriptions: subscriptionService.exports(),
   tasker: taskerFunctions
 };

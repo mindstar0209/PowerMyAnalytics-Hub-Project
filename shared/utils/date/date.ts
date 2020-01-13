@@ -1,8 +1,9 @@
 import {ServerError} from '../../../functions/src/utils/errors/errors';
 import {DateRange} from '../../interfaces/date-range';
 
-export const dayMinutes = 24 * 60;
-export const hourTime = 1000 * 60 * 60;
+export const hourMinutes = 60;
+export const dayMinutes = 24 * hourMinutes;
+export const hourTime = 1000 * 60 * hourMinutes;
 export const dayTime = 1000 * 60 * dayMinutes;
 export const weekTime = 7 * dayTime;
 export const yearTime = 365 * dayTime;
@@ -27,4 +28,18 @@ export function dateRangeToStringRange(dates: DateRange<any>): DateRange<string>
     start: typeof dates.start === 'string' ? dates.start : toShortISO(dates.start),
     end: typeof dates.end === 'string' ? dates.end : toShortISO(dates.end),
   };
+}
+
+export function hourLabel(hour: number) {
+  const h = (hour % 12) || 12;
+  const a = hour >= 12 ? 'pm' : 'am';
+
+  return h + ':00 ' + a;
+}
+
+export function offsetLabel(offset: number) {
+  const absolute = (offset + timeZoneOffset) % dayTime;
+  const hour = Math.floor(absolute / hourMinutes);
+
+  return hourLabel(hour);
 }

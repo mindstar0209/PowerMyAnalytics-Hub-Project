@@ -41,11 +41,11 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
   tasksIncludeQuery = false;
   dateRangeSensitive = false;
 
-  dataStudioConfigs = [{
+  dataStudioConfig = {
     appsScriptId: '1J-pSSV5KDmKBqdUPRTMTdT-iVBNyhsBh4mOnvld59C7RTYwwCQyZzLEk',
     deploymentId: 'AKfycbzNdjcte_TDZkyB0nD-GvdGHRQprtPLVQlS294a6XgTFGYNbL8ZySurNqojE5IPWHI',
     templateId: '1VOUWrOT4KhzxkaBd_p0B1zLzL48KNkSu'
-  }];
+  };
 
   constructor() {
     super('mailchimp', new MailChimpOAuthProvider());

@@ -1,5 +1,8 @@
 import {admin} from '../../../firebase';
 import {OrganizationDocumentBilling, OrganizationDocumentConnection, OrganizationModelBilling} from '../../../../shared/types/organization';
+import {errorMiddleware} from '../../http/middlewares/error.middleware';
+import * as functions from 'firebase-functions';
+import * as express from 'express';
 
 export abstract class SubscriptionsService {
   constructor(protected provider: string) {
@@ -13,7 +16,9 @@ export abstract class SubscriptionsService {
 
   abstract async update(organization: admin.firestore.DocumentSnapshot, volume: number, addons: { [key: string]: number }): Promise<any>;
 
-  static paymentURL(organization: admin.firestore.DocumentSnapshot) {
+  abstract async webhook(req: express.Request, res: express.Response): Promise<void>;
+
+  static paymentURL(organization: admin.firestore.DocumentSnapshot): string {
     return 'TODO' + 'pay'
   }
 
@@ -47,5 +52,19 @@ export abstract class SubscriptionsService {
     const volume = Object.keys(grouped).map(k => grouped[k]).reduce((a, b) => a + b, 0);
 
     return this.update(organization, volume, {...addons, ...grouped});
+  }
+
+  exportWebhook() {
+    const app = express();
+    app.get('/', this.webhook.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app)
+  }
+
+
+  exports() {
+    return {
+      webhook: this.exportWebhook()
+    };
   }
 }

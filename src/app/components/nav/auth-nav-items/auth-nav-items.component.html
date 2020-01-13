@@ -9,8 +9,7 @@
         {{ t('actions.signIn') }}
       </button>
       <mat-menu #guestMenu="matMenu" xPosition="before" class="guest-menu">
-        <app-picture (click)="signInWithGoogle()" srcset="assets/images/sign-in-with-google"
-                     class="sign-in-google"></app-picture>
+        <app-sign-in-with-google (click)="signInWithGoogle()"></app-sign-in-with-google>
       </mat-menu>
     </ng-container>
 

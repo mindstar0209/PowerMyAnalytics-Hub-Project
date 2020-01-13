@@ -66,46 +66,45 @@ function fixAppsScriptConfig(file, connector, templateId) {
 
 
 // 0. List all connectors and apps script ids
-const connectors = require('../functions/lib/functions/src/connectors/index.js').ConnectorsList.filter(c => c.type === "facebook_pages");
+const connectors = require('../../functions/lib/functions/src/connectors').ConnectorsList.filter(c => c.type === "facebook_pages");
 
 for (let connector of connectors) {
   const CDIR = DIR + connector.type + "/";
 
-  for (let studioConfig of connector.dataStudioConfigs) {
-    const scriptId = studioConfig.appsScriptId;
-    const templateId = studioConfig.templateId;
+  const studioConfig = connector.dataStudioConfigs;
+  const scriptId = studioConfig.appsScriptId;
+  const templateId = studioConfig.templateId;
 
-    console.log(connector.title, `https://script.google.com/d/${scriptId}/edit`);
+  console.log(connector.title, `https://script.google.com/d/${scriptId}/edit`);
 
-    // 1. Open new directory
-    if (fs.existsSync(CDIR)) {
-      execSync("rmdir " + CDIR.replace(/\//g, "\\") + " /s /q");
-    }
-    fs.mkdirSync(CDIR);
-
-    // 2. create .clasp.json
-    fs.writeFileSync(CDIR + ".clasp.json", JSON.stringify({scriptId}));
-
-    // 3. clasp pull
-    execSync("clasp pull", {cwd: CDIR});
-
-    // 4. auto generate appsscript.json / modify
-    const configFile = CDIR + "appsscript.json";
-    fixAppsScriptConfig(configFile, connector, templateId);
-
-    // 5. copy all js files from code directory
-    for (let file of jsFiles) {
-      fs.copyFileSync(CODE_DIR + file, CDIR + file);
-    }
-
-    const CodeFile = CDIR + "Code.js";
-    const content = String(fs.readFileSync(CodeFile));
-    const header = 'connector || new DataConnectorIMP("' + connector.type + '", "' + connector.provider.type + '")';
-    fs.writeFileSync(CodeFile, content.replace("REPLACE_THIS", header));
-
-    // 6. clasp push
-    execSync("clasp push -f", {cwd: CDIR});
+  // 1. Open new directory
+  if (fs.existsSync(CDIR)) {
+    execSync("rmdir " + CDIR.replace(/\//g, "\\") + " /s /q");
   }
+  fs.mkdirSync(CDIR);
+
+  // 2. create .clasp.json
+  fs.writeFileSync(CDIR + ".clasp.json", JSON.stringify({scriptId}));
+
+  // 3. clasp pull
+  execSync("clasp pull", {cwd: CDIR});
+
+  // 4. auto generate appsscript.json / modify
+  const configFile = CDIR + "appsscript.json";
+  fixAppsScriptConfig(configFile, connector, templateId);
+
+  // 5. copy all js files from code directory
+  for (let file of jsFiles) {
+    fs.copyFileSync(CODE_DIR + file, CDIR + file);
+  }
+
+  const CodeFile = CDIR + "Code.js";
+  const content = String(fs.readFileSync(CodeFile));
+  const header = 'connector || new DataConnectorIMP("' + connector.type + '", "' + connector.provider.type + '")';
+  fs.writeFileSync(CodeFile, content.replace("REPLACE_THIS", header));
+
+  // 6. clasp push
+  execSync("clasp push -f", {cwd: CDIR});
 }
 
 

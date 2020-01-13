@@ -91,7 +91,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   readonly googleAnalyticsConfig?: GoogleAnalyticsConnectorConfig; // Mapping of fields for Google Analytics Imports
 
-  abstract readonly dataStudioConfigs: DataStudioConfig[];
+  abstract readonly dataStudioConfig: DataStudioConfig;
 
   readonly reportTypes: S['type'][] = [];
 

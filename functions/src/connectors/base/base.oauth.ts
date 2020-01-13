@@ -51,11 +51,6 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   protected readonly oAuthScope: string | string[] | null = this.config.authScope || null;
   // Some connectors need a delay between getting access token and profile
   protected tokenProfileDelay: number = 0;
-  // Some connectors need additional fields for redirect
-  protected additionalRedirectAuthFields: { [key: string]: string } = {
-    approval_prompt: 'force',
-    prompt: 'select_account'
-  };
 
   protected readonly authenticationInterfaceUrl = 'TODO'; // TODO
 

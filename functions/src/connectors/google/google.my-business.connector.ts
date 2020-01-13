@@ -61,11 +61,11 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
     }
   };
 
-  dataStudioConfigs = [{
+  dataStudioConfig = {
     appsScriptId: '1Piin8Q1P-nS5hzIf3hlt_BxkaS15WGerM73H8tK_LZmeOd8pYqeuYZ-g',
     deploymentId: 'AKfycbzIHINVV9n225Eep9or9gUuZqtC978IL8e4ugckK56hcMyVR8YRjqqcpbkPgKyEW_UM',
     templateId: '1dSJlGnDy-MQ4cgLe42wyQnqplhC_9dc4'
-  }];
+  };
 
   reportTypes: GoogleMyBusinessType[] = ['locations', 'insights', 'reviews'];
 

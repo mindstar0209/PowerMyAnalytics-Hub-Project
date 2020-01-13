@@ -29,11 +29,11 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
     balance: ['date', ['row_id']]
   };
 
-  dataStudioConfigs = [{
+  dataStudioConfig = {
     appsScriptId: '1zLgMBHEoM3iHVwstRBjTAngxh05FRmyZ3yHTchu9R5DJPYTucaPCKgLz',
     deploymentId: 'AKfycbxx4bQ0Qjiv4QfowI42fB6dd22CqIUFyohq6GpZyF5lhafOklA9EYgUuKQdipqq_Dg',
     templateId: '1sU3SckJOg_wVAOh10mrOyeVAFUQ2_ne6'
-  }];
+  };
 
   reportTypes: QuickBooksType[] = ['account_list', 'profit_loss', 'profit_loss_detail', 'balance', 'a_r_aging_summary', 'cash_flow', 'invoice_list'];
 

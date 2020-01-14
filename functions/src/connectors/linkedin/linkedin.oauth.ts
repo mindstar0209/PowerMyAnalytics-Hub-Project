@@ -59,7 +59,7 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
       }
     }
 
-    return new DataResponse(json, extras)
+    return new DataResponse(json, extras);
   }
 
   async account(token: Token) {

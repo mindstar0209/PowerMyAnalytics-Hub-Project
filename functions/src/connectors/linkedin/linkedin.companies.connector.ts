@@ -6,10 +6,12 @@ import {dayTime} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {DataResponse} from '../base/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
 import {LinkedInCompaniesFollower, LinkedInCompaniesPage, LinkedInCompaniesVideoMetrics} from './linkedin.config';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
+import fetch from 'node-fetch';
+import {AuthorizationError} from '../../utils/errors/errors';
 
 type LinkedInCompaniesType =
   'lifetime_follower'
@@ -93,24 +95,20 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
   // URN String = URN name
   async dictionary(token: Token, map: string) {
     const dictionary: any = {};
-    let entities: any[], req: DataResponse, res: any;
+    let entities: any[];
 
     switch (map) {
       // dictionary path 1
       case 'seniorities':
       case 'industries':
       case 'functions':
-        req = await this.provider.request(`/v2/${map}`, token, map);
-        res = req.data as any;
-        entities = res.elements;
+        entities = await this.provider.requestSync(`/v2/${map}`, token, map);
         entities.forEach((p: any) => dictionary[p['$URN']] = p.name.localized.en_US);
         break;
       // dictionary path 2
       case 'regions':
       case 'countries':
-        req = await this.provider.request(`/v2/${map}`, token, map);
-        res = req.data as any;
-        entities = res.elements;
+        entities = await this.provider.requestSync(`/v2/${map}`, token, map);
         entities.forEach((p: any) => dictionary[p['$URN']] = p.name.value);
         break;
     }
@@ -219,6 +217,65 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     Object.keys(views).forEach(key => {
       views[key] = views[key]['pageViews'];
     });
+  }
+
+  async request(path: string, token: Token, type: string, otherParams: any = {}, use_string_params: boolean = false): Promise<DataResponse> {
+    const url = use_string_params ? this.provider.config.apiUrl + path : this.provider.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
+    const headers: any = type === 'ugc' || type === 'ugc_paging' ? {
+      'authorization': 'Bearer ' + token.access_token,
+      'x-restli-protocol-version': '2.0.0'
+    } : {'authorization': 'Bearer ' + token.access_token};
+
+    console.info('requesting LinkedIn Companies', url, token.access_token, type, otherParams, headers);
+
+    const res = await fetch(url, {headers});
+    const json = await res.json();
+
+    if (!res.ok) {
+      console.error(res.headers);
+      console.error(json);
+      if (json.status === 401) {
+        throw new AuthorizationError(json.message);
+      }
+      throw new Error(json.status + ' - ' + json.message);
+    }
+
+    // pagination
+    let link;
+    const extras = [];
+    switch (type) {
+      case 'daily_follower':
+      case 'daily_page':
+      case 'daily_share':
+        link = json.paging.links.find((l: any) => l.rel === 'next');
+        if (link) { // weird share pagination
+          console.log(json);
+          throw new Error('in daily weird pagination');
+        }
+        break;
+      case 'ugc':
+      case 'ugc_paging':
+        link = json.paging.links.find((l: any) => l.rel === 'next');
+        if (link) { // weird share pagination
+          console.info('in pagination');
+          const newPath = link.href.split('?')[1];
+
+          extras.push(new PaginationComplexResponse(newPath));
+        }
+        break;
+      case 'share_socialActions':
+      case 'ugc_videoAnalytics':
+        break;
+      default:
+        if ('paging' in json) {
+          if (json.elements.length === json.paging.count) { // regular pagination
+            console.log(json);
+            throw new Error('investigate need of regular pagination'); // for my best knowledge no need to, but error if did
+          }
+        }
+    }
+
+    return new DataResponse(json, extras);
   }
 
   async reportData(account: LinkedInAccount, dateRange: DateRange, config: LinkedInCompaniesReportDataConfig): Promise<DataResponse> {
@@ -396,11 +453,11 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
       case 'posts':
         // get posts data (without metrics)
-        req = await this.provider.request('/v2/ugcPosts', account.token, 'ugc', {
+        req = await this.provider.request(config.page || '/v2/ugcPosts', account.token, 'ugc', {
           q: 'authors',
           authors: `List(${config.company_urn})`,
           count: 100
-        });
+        }, Boolean(config.page));
         res = (req.data as any).elements;
 
         // get metrics by shares
@@ -442,11 +499,11 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
       case 'video':
         // TODO currently lifetime. daily report problem #279
         // get video data (without metrics)
-        req = await this.provider.request('/v2/ugcPosts', account.token, 'ugc', {
+        req = await this.provider.request(config.page || '/v2/ugcPosts', account.token, 'ugc', {
           q: 'authors',
           authors: `List(${config.company_urn})`,
           count: 100
-        });
+        }, Boolean(config.page));
         res = (req.data as any).elements;
 
         const shareVideo = res.filter((element: any) => element.specificContent['com.linkedin.ugc.ShareContent'].shareMediaCategory === 'VIDEO');

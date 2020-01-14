@@ -14,77 +14,6 @@ import {
 import {AuthorizationError} from '../../helpers/errors';
 
 export class LinkedInAds extends LinkedIn {
-  dateFormat(date: Date, name: string) {
-    return {
-      ['dateRange.' + name + '.day']: date.getDate(),
-      ['dateRange.' + name + '.month']: date.getMonth() + 1,
-      ['dateRange.' + name + '.year']: date.getFullYear()
-    };
-  }
-
-  async request(path: string, access_token: string, type = null, other_params: any = {}, use_string_params = false) {
-    const reqUrl = this.apiURL + path + '?' + queryString(other_params);
-    const headers = {'authorization': 'Bearer ' + access_token};
-
-    console.info('requesting LinkedIn Ads', reqUrl, access_token, type, other_params, headers);
-
-    const res = await fetch(reqUrl, {headers});
-    const json = await res.json();
-
-    if (json.status === 400 && json.message === 'The request returns too much data. Try reducing the amount of data returned by requesting fewer metrics, or by batching with a smaller date range or number of search entities.') {
-      const dateRangeStart = new Date(other_params['dateRange.start.year'], other_params['dateRange.start.month'] - 1, other_params['dateRange.start.day']);
-      const dateRangeEnd = new Date(other_params['dateRange.end.year'], other_params['dateRange.end.month'] - 1, other_params['dateRange.end.day']);
-
-      let reports;
-      if (dateRangeStart && dateRangeEnd && canSplitDateRange(dateRangeStart, dateRangeEnd)) {
-        const dateRanges = equallySplitDateRange(dateRangeStart, dateRangeEnd);
-
-        console.info('Data limit reached. Splitting request by date', dateRanges);
-
-        reports = await Promise.all(dateRanges.map(({start, end}) =>
-          this.request(path, access_token, type, {
-            ...other_params,
-            ...this.dateFormat(start, 'start'),
-            ...this.dateFormat(end, 'end'),
-          })));
-
-        return {elements: reports.map(r => r.elements).reduce((a, b) => a.concat(b), [])};
-      } else { // narrowing by campaignType
-        console.log('in narrowing');
-        reports = await Promise.all(campaignType.map(async t => {
-          return await this.request(path, access_token, type, {
-            ...other_params,
-            campaignType: t
-          })
-        }));
-
-        return {elements: reports.map(r => r.elements).reduce((a, b) => a.concat(b), [])};
-      }
-    }
-
-    if (res.status !== 200) {
-      console.error('Failing request', reqUrl, access_token, type, other_params, headers);
-      if (json.status === 401) {
-        throw new AuthorizationError(json.message);
-      }
-      throw new Error('Error ' + res.status + ': ' + json.message);
-    }
-
-    return json;
-  }
-
-  utmApdate(datum, destinationUrl) {
-    datum.destination_url = destinationUrl;
-    // destinationUrl not always contains utm data.
-    if (destinationUrl) {
-      const params = new url.URLSearchParams(url.parse(destinationUrl).query);
-      datum.utm_source = params.get('utm_source') || null;
-      datum.utm_medium = params.get('utm_medium') || null;
-      datum.utm_campaign = params.get('utm_campaign') || null;
-      datum.utm_term = params.get('utm_term') || null;
-      datum.utm_content = params.get('utm_content') || null;
-    }
-  }
 
   async liveData(userKey: string, accountId: string, dateRange: { start, end },
                  config: {
@@ -501,24 +430,5 @@ export class LinkedInAds extends LinkedIn {
     } else {
       return report;
     }
-  }
-
-  queries(profile: ProfileObj) {
-    const accounts = profile.accounts || [];
-
-    const configs = accounts.map(a => ({account_urn: a.urn}));
-    const configsCampaigns = accounts.map(a => {
-      if (a.campaigns) {
-        return a.campaigns.map(c => ({account_urn: a.urn, campaign_urn: c.urn}));
-      } else {
-        return [];
-      }
-    }).reduce((a, b) => a.concat(b), []);
-
-    const reports = {};
-    linkedInAdsTypes.forEach(t => reports[t] = configs);
-    linkedInAdsByCampaignTypes.forEach(t => reports[t] = configsCampaigns);
-
-    return reports;
   }
 }

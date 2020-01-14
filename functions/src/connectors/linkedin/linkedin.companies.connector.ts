@@ -69,7 +69,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     const companies = await this.provider.requestSync('/v2/organizationalEntityAcls', token.access_token, 'companies', {q: 'roleAssignee'});
     return Promise.all(companies.filter((o: any) => o.role === 'ADMINISTRATOR' && o.state === 'APPROVED').map(async o => {
       const urn = o.organizationalTarget;
-      const companyDataReq = await this.provider.request(`/v2/organizations/${urn.split(':').pop()}`, token.access_token, 'company data');
+      const companyDataReq = await this.request(`/v2/organizations/${urn.split(':').pop()}`, token.access_token, 'company data');
       const companyData = companyDataReq.data as any;
       return {
         urn,
@@ -219,8 +219,8 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     });
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}, use_string_params: boolean = false): Promise<DataResponse> {
-    const url = use_string_params ? this.provider.config.apiUrl + path : this.provider.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
+  async request(path: string, token: Token, type: string, otherParams: any = {}, useStringParams: boolean = false): Promise<DataResponse> {
+    const url = useStringParams ? this.provider.config.apiUrl + path : this.provider.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
     const headers: any = type === 'ugc' || type === 'ugc_paging' ? {
       'authorization': 'Bearer ' + token.access_token,
       'x-restli-protocol-version': '2.0.0'
@@ -261,6 +261,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
           const newPath = link.href.split('?')[1];
 
           extras.push(new PaginationComplexResponse(newPath));
+          return new DataResponse(json.elements, extras);
         }
         break;
       case 'share_socialActions':
@@ -275,7 +276,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         }
     }
 
-    return new DataResponse(json, extras);
+    return new DataResponse(json);
   }
 
   async reportData(account: LinkedInAccount, dateRange: DateRange, config: LinkedInCompaniesReportDataConfig): Promise<DataResponse> {
@@ -290,7 +291,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
       case 'lifetime_share':
         switch (config.type) {
           case 'lifetime_follower':
-            req = await this.provider.request('/v2/organizationalEntityFollowerStatistics', account.token, 'lifetime_follower', {
+            req = await this.request('/v2/organizationalEntityFollowerStatistics', account.token, 'lifetime_follower', {
               q: 'organizationalEntity',
               organizationalEntity: config.company_urn
             });
@@ -312,14 +313,14 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
           case 'lifetime_page':
             switch (brand) {
               case 'organization':
-                req = await this.provider.request('/v2/organizationPageStatistics', account.token, 'lifetime_page', {
+                req = await this.request('/v2/organizationPageStatistics', account.token, 'lifetime_page', {
                   q: 'organization',
                   organization: config.company_urn
                 });
                 res = (req.data as any).elements[0];
                 break;
               case 'organizationBrand':
-                req = await this.provider.request('/v2/brandPageStatistics', account.token, 'lifetime_page', {
+                req = await this.request('/v2/brandPageStatistics', account.token, 'lifetime_page', {
                   q: 'brand',
                   brand: config.company_urn
                 });
@@ -342,7 +343,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             }));
             break;
           case 'lifetime_share':
-            req = await this.provider.request('/v2/organizationalEntityShareStatistics', account.token, 'lifetime_share', {
+            req = await this.request('/v2/organizationalEntityShareStatistics', account.token, 'lifetime_share', {
               q: 'organizationalEntity',
               organizationalEntity: config.company_urn
             });
@@ -381,7 +382,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
         switch (config.type) {
           case 'daily_follower':
-            req = await this.provider.request('/v2/organizationalEntityFollowerStatistics', account.token, 'daily_follower', {
+            req = await this.request('/v2/organizationalEntityFollowerStatistics', account.token, 'daily_follower', {
               q: 'organizationalEntity',
               organizationalEntity: config.company_urn,
               'timeIntervals.timeGranularityType': 'DAY',
@@ -403,7 +404,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
           case 'daily_page':
             switch (brand) {
               case 'organization':
-                req = await this.provider.request('/v2/organizationPageStatistics', account.token, 'daily_page', {
+                req = await this.request('/v2/organizationPageStatistics', account.token, 'daily_page', {
                   q: 'organization',
                   organization: config.company_urn,
                   'timeIntervals.timeGranularityType': 'DAY',
@@ -429,7 +430,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
             return new DataResponse(report);
           case 'daily_share':
-            req = await this.provider.request('/v2/organizationalEntityShareStatistics', account.token, 'daily_share', {
+            req = await this.request('/v2/organizationalEntityShareStatistics', account.token, 'daily_share', {
               q: 'organizationalEntity',
               organizationalEntity: config.company_urn,
               'timeIntervals.timeGranularityType': 'DAY',
@@ -453,7 +454,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
       case 'posts':
         // get posts data (without metrics)
-        req = await this.provider.request(config.page || '/v2/ugcPosts', account.token, 'ugc', {
+        req = await this.request(config.page || '/v2/ugcPosts', account.token, 'ugc', {
           q: 'authors',
           authors: `List(${config.company_urn})`,
           count: 100
@@ -464,7 +465,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         const postsIds = res.map((post: any) => post.id);
         // got timeout with 960 ids in one time - so chunkArray
         metrics = await Promise.all(chunkArray(postsIds, 100).map(async ids => {
-          const metricsReq = await this.provider.request('/v2/socialActions', account.token, 'share_socialActions', {
+          const metricsReq = await this.request('/v2/socialActions', account.token, 'share_socialActions', {
             ids,
           });
           return (metricsReq.data as any).results;
@@ -500,7 +501,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
       case 'video':
         // TODO currently lifetime. daily report problem #279
         // get video data (without metrics)
-        req = await this.provider.request(config.page || '/v2/ugcPosts', account.token, 'ugc', {
+        req = await this.request(config.page || '/v2/ugcPosts', account.token, 'ugc', {
           q: 'authors',
           authors: `List(${config.company_urn})`,
           count: 100
@@ -517,7 +518,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
         const shareVideoResMetrics: any = (await Promise.all(shareVideoRes.map(async (video: any) => {
           metrics = (await Promise.all(LinkedInCompaniesVideoMetrics.map(async metric => {
-            const videoMetricRes = await this.provider.request('/v2/videoAnalytics', account.token, 'ugc_videoAnalytics', {
+            const videoMetricRes = await this.request('/v2/videoAnalytics', account.token, 'ugc_videoAnalytics', {
               q: 'entity',
               entity: `${video.id}`,
               type: metric

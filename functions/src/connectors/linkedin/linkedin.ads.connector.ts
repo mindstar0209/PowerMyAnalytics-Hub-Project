@@ -2,7 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {BadRequestError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {dayTime} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {ConfigItem} from '../../../../shared/types/connector';
@@ -10,6 +10,10 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import * as moment from 'moment-timezone';
 import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
+import fetch from 'node-fetch';
+import * as url from "url";
+import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
+import {LinkedInAdsCampaignType} from './linkedin.config';
 
 type LinkedInAdsType =
   'company'
@@ -42,7 +46,7 @@ const linkedInAdsByCampaignTypes: LinkedInAdsType[] = ['member_company_size_camp
 
 interface LinkedInAdsReportDataConfig extends ReportDataConfig {
   type: LinkedInAdsType;
-  company_urn: string;
+  account_urn: string;
 }
 
 export interface LinkedInAdsCampaign {
@@ -149,34 +153,81 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     }]
   }
 
-  // Arrange report by days (not by metrics)
-  buildLocationMetrics(locationMetrics: any): any[] {
-    // start with empty dates object
-    const dates: any = {};
-    // forEach metric
-    locationMetrics.metricValues.forEach(({metric, dimensionalValues}: any) => {
-      if (!metric) {
-        return;
-      }
-      // forEach date
-      dimensionalValues.forEach(({timeDimension, value}: any) => {
-        const date = timeDimension.timeRange.startTime.substr(0, 10);
-        // add new date if not exist
-        if (!(date in dates)) {
-          dates[date] = {
-            location_id: locationMetrics.locationName,
-            date
-          };
-        }
-        // add the metric value to the date
-        dates[date][metric] = value;
-      });
-    });
-
-    return Object.keys(dates).map(d => dates[d]);
+  dateFormat(date: Date, name: string) {
+    return {
+      ['dateRange.' + name + '.day']: date.getDate(),
+      ['dateRange.' + name + '.month']: date.getMonth() + 1,
+      ['dateRange.' + name + '.year']: date.getFullYear()
+    };
   }
 
-  async reportData(account: GoogleAccount, dateRange: DateRange, config: LinkedInCompaniesReportDataConfig): Promise<DataResponse> {
+  async request(path: string, token: Token, type: string, otherParams: any = {}, useStringParams: boolean = false): Promise<any> {
+    const reqUrl = this.provider.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
+    const headers = {'authorization': 'Bearer ' + token.access_token};
+
+    console.info('requesting LinkedIn Ads', reqUrl, token.access_token, type, otherParams, headers);
+
+    const res = await fetch(reqUrl, {headers});
+    const json = await res.json();
+
+    if (json.status === 400 && json.message === 'The request returns too much data. Try reducing the amount of data returned by requesting fewer metrics, or by batching with a smaller date range or number of search entities.') {
+      const dateRange: DateRange = {
+        start: new Date(otherParams['dateRange.start.year'], otherParams['dateRange.start.month'] - 1, otherParams['dateRange.start.day']),
+        end: new Date(otherParams['dateRange.end.year'], otherParams['dateRange.end.month'] - 1, otherParams['dateRange.end.day'])
+      };
+
+      let reports;
+      if (dateRange.start && dateRange.end && canSplitDateRange(dateRange)) {
+        const dateRanges = equallySplitDateRange(dateRange);
+
+        console.info('Data limit reached. Splitting request by date', dateRanges);
+
+        reports = await Promise.all(dateRanges.map(({start, end}) =>
+          this.request(path, token.access_token, type, {
+            ...otherParams,
+            ...this.dateFormat(start, 'start'),
+            ...this.dateFormat(end, 'end'),
+          })));
+
+        return {elements: reports.map(r => r.elements).reduce((a, b) => a.concat(b), [])};
+      } else { // narrowing by campaignType
+        console.log('in narrowing');
+        reports = await Promise.all(LinkedInAdsCampaignType.map(async t => {
+          return await this.request(path, token.access_token, type, {
+            ...otherParams,
+            campaignType: t
+          })
+        }));
+
+        return {elements: reports.map(r => r.elements).reduce((a, b) => a.concat(b), [])};
+      }
+    }
+
+    if (res.status !== 200) {
+      console.error('Failing request', reqUrl, token.access_token, type, otherParams, headers);
+      if (json.status === 401) {
+        throw new AuthorizationError(json.message);
+      }
+      throw new Error('Error ' + res.status + ': ' + json.message);
+    }
+
+    return json;
+  }
+
+  utmApdate(datum: any, destinationUrl: string) {
+    datum.destination_url = destinationUrl;
+    // destinationUrl not always contains utm data.
+    if (destinationUrl) {
+      const params = new url.URLSearchParams(url.parse(destinationUrl).query || undefined);
+      datum.utm_source = params.get('utm_source') || null;
+      datum.utm_medium = params.get('utm_medium') || null;
+      datum.utm_campaign = params.get('utm_campaign') || null;
+      datum.utm_term = params.get('utm_term') || null;
+      datum.utm_content = params.get('utm_content') || null;
+    }
+  }
+
+  async reportData(account: LinkedInAccount, dateRange: DateRange, config: LinkedInAdsReportDataConfig): Promise<DataResponse> {
     if (!account.myBusinessAccounts) {
       throw new BadRequestError('Account has no Google My Business accounts');
     }
@@ -293,16 +344,21 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     }
   }
 
-  async queries(account: GoogleAccount): Promise<{ [key: string]: { accountId: string }[] }> {
-    const accounts = account.myBusinessAccounts;
-    if (!accounts) {
-      return {};
-    }
+  async queries(account: LinkedInAccount): Promise<Dictionary<any[]>> {
+    const accounts = account.accounts || [];
 
-    const configs = accounts.map(a => ({accountId: a.id}));
+    const configs = accounts.map(a => ({account_urn: a.urn}));
+    const configsCampaigns = accounts.map(a => {
+      if (a.campaigns) {
+        return a.campaigns.map(c => ({account_urn: a.urn, campaign_urn: c.urn}));
+      } else {
+        return [];
+      }
+    }).reduce((a, b) => a.concat(b), []);
 
-    const tasks: Dictionary<Omit<LinkedInCompaniesReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
+    const tasks: Dictionary<Omit<LinkedInAdsReportDataConfig, keyof ReportDataConfig>[]> = {};
+    linkedInAdsTypes.forEach(t => tasks[t] = configs);
+    linkedInAdsByCampaignTypes.forEach(t => tasks[t] = configsCampaigns);
 
     return tasks;
   }

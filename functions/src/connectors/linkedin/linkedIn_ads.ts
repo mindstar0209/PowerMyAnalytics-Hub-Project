@@ -14,21 +14,6 @@ import {
 import {AuthorizationError} from '../../helpers/errors';
 
 export class LinkedInAds extends LinkedIn {
-
-  async configData(userKey, accountId, profile, token): Promise<Array<ConfigItem>> {
-    const accounts = await this.accounts(token.token.access_token);
-
-    await this.accountRef(userKey, accountId).child('accounts').set(accounts);
-
-    return [{
-      type: 'SELECT_SINGLE',
-      name: 'account_urn',
-      displayName: 'Accounts',
-      helpText: 'Select the account you want to report on',
-      options: accounts.map(a => ({label: a.name + ' (' + a.id + ')', value: a.urn}))
-    }]
-  }
-
   dateFormat(date: Date, name: string) {
     return {
       ['dateRange.' + name + '.day']: date.getDate(),
@@ -86,50 +71,6 @@ export class LinkedInAds extends LinkedIn {
     }
 
     return json;
-  }
-
-  //returns array of accounts URN's and names that have ACTIVE status
-  async accounts(access_token: string): Promise<Array<any>> {
-    const accounts = await this.request('/v2/adAccountsV2', access_token, 'accounts', {
-      q: 'search',
-      'search.status.values[0]': 'ACTIVE'
-    });
-    const reducedAccounts = accounts.elements.map(a => {
-      return {
-        urn: `urn:li:sponsoredAccount:${a.id}`,
-        id: a.id,
-        name: a.name
-      }
-    });
-
-    const campaigns = await this.campaigns(access_token, reducedAccounts);
-
-    return reducedAccounts.map(a => ({...a, campaigns: campaigns[a.urn] || null}))
-  }
-
-  //returns array of all accounts campaigns and that have ACTIVE status
-  async campaigns(access_token: string, accounts: Array<any>): Promise<any> {
-    const accountsParams = {};
-    accounts.forEach((a, index) => {
-      accountsParams[`search.account.values[${index}]`] = a.urn;
-    });
-
-    const campaigns = await this.request('/v2/adCampaignsV2', access_token, 'campaigns', {
-      q: 'search',
-      'search.status.values[0]': 'ACTIVE',
-      ...accountsParams
-    });
-
-    const campaignByAccount = {};
-    campaigns.elements.forEach(campaign => {
-      if (campaignByAccount[campaign.account]) {
-        campaignByAccount[campaign.account].push({urn: `urn:li:sponsoredCampaign:${campaign.id}`, name: campaign.name})
-      } else {
-        campaignByAccount[campaign.account] = [{urn: `urn:li:sponsoredCampaign:${campaign.id}`, name: campaign.name}]
-      }
-    });
-
-    return campaignByAccount;
   }
 
   utmApdate(datum, destinationUrl) {

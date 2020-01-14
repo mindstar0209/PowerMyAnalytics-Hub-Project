@@ -62,7 +62,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
   configMainKey = 'account_urn';
 
-  useRequestedConfig = false; // TODO
+  useRequestedConfig = false; // TODO - Amit
 
   tablesPriority = ['campaign', 'creative', 'account', 'company', 'share', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company']; // Non-Demographic tables first
   dontFetch = new Set(['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns']);
@@ -92,37 +92,60 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     super('linkedin_ads', new LinkedInOAuthProvider());
   }
 
-  async accounts(token: Token): Promise<GoogleMyBusinessAccounts[]> {
-    const res = await this.client.request('accounts', token);
-    return res.accounts;
+  //returns array of all accounts campaigns and that have ACTIVE status
+  async campaigns(token: Token, accounts: Array<LinkedInAdsSubAccount>): Promise<Dictionary<LinkedInAdsCampaign[]>> {
+    const accountsParams: any = {}; // build request accounts params
+    accounts.forEach((a, index) => {
+      accountsParams[`search.account.values[${index}]`] = a.urn;
+    });
+
+    const campaigns = await this.provider.requestSync('/v2/adCampaignsV2', token, 'campaigns', {
+      q: 'search',
+      'search.status.values[0]': 'ACTIVE',
+      ...accountsParams
+    });
+
+    const campaignByAccount: Dictionary<[{ urn: string, name: string }]> = {};
+    campaigns.forEach(campaign => {
+      if (campaignByAccount[campaign.account]) {
+        campaignByAccount[campaign.account].push({urn: `urn:li:sponsoredCampaign:${campaign.id}`, name: campaign.name})
+      } else {
+        campaignByAccount[campaign.account] = [{urn: `urn:li:sponsoredCampaign:${campaign.id}`, name: campaign.name}]
+      }
+    });
+
+    return campaignByAccount;
   }
 
-  async accountLocations(accountName: string, token: Token): Promise<GoogleMyBusinessAccountsLocations[]> {
-    const res = await this.client.request(accountName + '/locations', token);
-    return res.locations || [];
+  //returns array of accounts URN's and names that have ACTIVE status
+  async accounts(token: Token): Promise<LinkedInAdsSubAccount[]> {
+    const accounts = await this.provider.requestSync('/v2/adAccountsV2', token, 'accounts', {
+      q: 'search',
+      'search.status.values[0]': 'ACTIVE'
+    });
+    const reducedAccounts = accounts.map(a => {
+      return {
+        urn: `urn:li:sponsoredAccount:${a.id}`,
+        id: a.id,
+        name: a.name
+      }
+    });
+
+    const campaigns = await this.campaigns(token, reducedAccounts);
+
+    return reducedAccounts.map(a => ({...a, campaigns: campaigns[a.urn] || null}))
   }
 
-  async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
+  async accountConfig(account: LinkedInAccount): Promise<ConfigItem[]> {
     const accounts = await this.accounts(account.token);
-
-    // update database with accounts relevant data
-    const reducedAccounts = await Promise.all(accounts.map(async a => {
-      const locations = await this.accountLocations(a.name, account.token);
-      const locationsNames = locations ? locations.map(l => l.name) : [];
-      return {id: a.name, name: a.accountName, locations: locationsNames};
-    }));
-
-    await AccountsService.update(this.provider.id(account), {myBusinessAccounts: reducedAccounts});
+    await AccountsService.update(this.provider.id(account), {accounts});
 
     return [{
       type: 'SELECT_SINGLE',
-      name: 'accountId',
-      displayName: 'Account',
+      name: 'account_urn',
+      displayName: 'Accounts',
       helpText: 'Select the account you want to report on',
-      options: reducedAccounts.map(a => ({
-        label: a.name + ' (' + a.locations.length + ' locations)',
-        value: a.id
-      }))
+      options: accounts.map(a => ({label: a.name + ' (' + a.id + ')', value: a.urn}))
     }]
   }
 

@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {AccountsService} from '@core/services/accounts/accounts.service';
 import {Action, NgxsOnInit, Select, State, StateContext} from '@ngxs/store';
-import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, StreamGoogleAccounts, StreamGoogleAnalyticsImports} from '@store/google-analytics/google-analytics.actions';
+import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, ResetGAImportForm, StreamGoogleAccounts, StreamGoogleAnalyticsImports} from '@store/google-analytics/google-analytics.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable, of} from 'rxjs';
 import {catchError, filter, first, map, switchMap, tap} from 'rxjs/operators';
@@ -170,6 +170,11 @@ export class GoogleAnalyticsState implements NgxsOnInit {
       //   import: initialImport
       // });
     }
+  }
+
+  @Action(ResetGAImportForm)
+  resetGAImportForm({patchState}: StateContext<GoogleAnalyticsStateModel>) {
+    patchState({isImportInitialized: false, import: initialState.import});
   }
 
   @Action(FetchGAAccounts)

@@ -32,6 +32,9 @@ import {TwitterOAuthProvider} from './twitter/twitter.oauth';
 import {TwitterConnector} from './twitter/twitter.connector';
 import {YahooOAuthProvider} from './yahoo/yahoo.oauth';
 import {YahooGeminiConnector} from './yahoo/yahoo.gemini.connector';
+import {InstagramAdsConnector} from './facebook/instagram_ads.connector';
+import {QuickBooksOAuthProvider} from './quickbooks/quickbooks.oauth';
+import {QuickBooksConnector} from './quickbooks/quickbooks.connector';
 import {LinkedInOAuthProvider} from './linkedin/linkedin.oauth';
 import {LinkedInCompaniesConnector} from './linkedin/linkedin.companies.connector';
 import {LinkedInAdsConnector} from './linkedin/linkedin.ads.connector';
@@ -51,12 +54,14 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new PayPalOAuthProvider(),
   new TwitterOAuthProvider(),
   new YahooOAuthProvider(),
+  new QuickBooksOAuthProvider(),
   new LinkedInOAuthProvider()
 ];
 
 export const ConnectorsList: DataConnector[] = [
   new FacebookAdsConnector(),
   new FacebookPagesConnector(),
+  new InstagramAdsConnector(),
   new FacebookInstagramConnector(),
   new BingConnector(),
   new MailChimpConnector(),
@@ -71,6 +76,7 @@ export const ConnectorsList: DataConnector[] = [
   new PayPalConnector(),
   new TwitterConnector(),
   new YahooGeminiConnector(),
+  new QuickBooksConnector(),
   new LinkedInCompaniesConnector(),
   new LinkedInAdsConnector()
 ];
@@ -90,7 +96,8 @@ ConnectorsList.forEach(connector => {
   if (remainingType === '') {
     connectorsFunctions[connector.provider.type] = Object.assign(connectorsFunctions[connector.provider.type], functions);
   } else {
-    connectorsFunctions[connector.provider.type][remainingType] = functions;
+    const prev = connectorsFunctions[connector.provider.type][remainingType] || {};
+    connectorsFunctions[connector.provider.type][remainingType] = {...prev, ...functions};
   }
 });
 

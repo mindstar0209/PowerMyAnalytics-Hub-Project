@@ -42,6 +42,13 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
   // Redirect URI for authentication
   public readonly redirectUri: string = this.config.redirectUri || functionsURL + `connectors-${this.type}-token`;
 
+  // Some connectors need additional fields for redirect
+  protected additionalRedirectAuthFields: { [key: string]: string } = {
+    approval_prompt: 'force',
+    prompt: 'select_account',
+    auth_type: 'reauthenticate'
+  };
+
   // We need two clients because both have something different missing
   protected simpleOAuth2Client: oauth2.OAuthClient = this.createSimpleOAuth2Client(this.config);
   protected OAuth2Client: OAuth2 = this.createOAuth2Client(this.config);
@@ -80,7 +87,7 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     res.send('Success! You can close this tab.' + autoClose);
   }
 
-  getState(organizationId: string, res: express.Response){
+  getState(organizationId: string, res: express.Response) {
     // Get state or create if doesn't exists
     const state = encrypt(organizationId) + ':' + crypto.randomBytes(4).toString('hex');
     console.info('Setting verification state:', state);

@@ -1,14 +1,14 @@
-import {Component, Inject, OnInit} from '@angular/core';
+import {Component, Inject, OnDestroy, OnInit} from '@angular/core';
 import {AbstractControl, FormControl, FormGroup, Validators} from '@angular/forms';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {OrganizationsState, OrganizationsStateModel} from '@store/organizations/organizations.state';
+import {OrganizationsState} from '@store/organizations/organizations.state';
 import {combineLatest, Observable} from 'rxjs';
 import {OrganizationModel, OrganizationModelConnection} from '../../../../../../../../shared/types/organization';
-import {dayMinutes, timeZoneOffset} from '../../../../../../../../shared/utils/date/date';
+import {dayMinutes, timeZoneOffset, hourLabel} from '../../../../../../../../shared/utils/date/date';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
-import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, UpdateGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
+import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, ResetGAImportForm, UpdateGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
 import {GoogleAnalyticsStateModel} from '@store/google-analytics/google-analytics.state';
 import {filter, first, map, startWith, takeUntil, tap, withLatestFrom} from 'rxjs/operators';
 import {OpenOAuthWindow} from '@store/providers/providers.actions';
@@ -24,7 +24,7 @@ interface DialogData {
   templateUrl: './import-dialog.component.html',
   styleUrls: ['./import-dialog.component.scss']
 })
-export class ImportDialogComponent extends BaseComponent implements OnInit {
+export class ImportDialogComponent extends BaseComponent implements OnInit, OnDestroy {
 
   private importId: string;
 
@@ -86,7 +86,6 @@ export class ImportDialogComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit() {
-    console.log(this.data.importId);
     this.store.dispatch(new InitializeGAImport(this.data.importId));
 
     // Initialize Form
@@ -178,11 +177,13 @@ export class ImportDialogComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
-  offsetLabel(hour: number) {
-    const h = (hour % 12) || 12;
-    const a = hour >= 12 ? 'pm' : 'am';
+  ngOnDestroy() {
+    super.ngOnDestroy();
+    this.store.dispatch(new ResetGAImportForm());
+  }
 
-    return h + ':00 ' + a;
+  hourLabel(hour: number) {
+    return hourLabel(hour);
   }
 
   addGoogleAccount() {

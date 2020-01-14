@@ -13,7 +13,10 @@
       </div>
 
       <ng-container>
-        <button mat-flat-button class="add-account" (click)="addAccount()">{{ t('new') }}</button>
+        <button mat-flat-button class="add-account" (click)="addAccount()">
+          <fa-icon [icon]="['fas', 'plus']"></fa-icon>
+          {{ t('new') }}
+        </button>
         <app-provider-accounts *ngIf="connections.length > 0" [provider]="provider"
                                [connections]="connections"></app-provider-accounts>
 

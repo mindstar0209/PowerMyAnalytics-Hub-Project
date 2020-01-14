@@ -1,21 +1,24 @@
 <div *ngIf="googleAnalytics$ | async as analytics" class="container-vertical">
-  <mat-progress-bar *ngIf="!analytics.isAccountsInitialized; else accountsInitialized"
-                    mode="indeterminate"></mat-progress-bar>
-
-  <ng-template #accountsInitialized>
+  <ng-container *ngIf="analytics.isAccountsInitialized; else loadingBar">
     <div *ngIf="analytics.accounts.length === 0; else addImport">
-      You have no Google accounts connected.
-      <button mat-raised-button (click)="addGoogleAccount()">Add Google Account</button>
+      <p class="page-description">{{ 'organizations.organization.integrations.google-analytics.descriptionPreLogin' | transloco }}</p>
+      <app-sign-in-with-google (click)="addGoogleAccount()"></app-sign-in-with-google>
     </div>
 
     <ng-template #addImport>
-      <button mat-raised-button [routerLink]="" [queryParams]="{'new-import': ''}">Add Import</button>
+      <p class="page-description">{{ 'organizations.organization.integrations.google-analytics.descriptionPostLogin' | transloco }}</p>
+      <button mat-flat-button (click)="addImportDialog()" class="add-import">
+        <fa-icon [icon]="['fas', 'plus']"></fa-icon>
+        Add Import
+      </button>
     </ng-template>
+  </ng-container>
+
+  <ng-template #loadingBar>
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
   </ng-template>
 
-  <mat-progress-bar *ngIf="!analytics.isImportsInitialized" mode="indeterminate"></mat-progress-bar>
-
-  <ng-container *ngIf="analytics.isImportsInitialized;">
-    <app-imports-table [imports]="analytics.imports"></app-imports-table>
+  <ng-container *ngIf="analytics.isImportsInitialized; else loadingBar">
+    <app-imports-table [imports]="analytics.imports" *ngIf="analytics.imports.length > 0"></app-imports-table>
   </ng-container>
 </div>

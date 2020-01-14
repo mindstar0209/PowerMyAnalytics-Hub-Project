@@ -16,11 +16,11 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
   };
   dateRangeExclusive = new Set(['transactions']);
 
-  dataStudioConfigs = [{
+  dataStudioConfig = {
     appsScriptId: '1ATvO4J7LpoNZS5qkMj3RW53lrOQ9l3IZNHzCXGAmNxaFyt2ORomkrv6-',
     deploymentId: 'AKfycbybDBmmNrMq255ykeU8GNuuoczvNA5RnnWvtbSMFdTPpYBb7yrusoEs',
     templateId: '1n9Iy_Dp76UaaZ4NvI9V6FwCbHEo3UySy'
-  }];
+  };
 
   reportTypes: PayPalType[] = ['balance', 'transactions'];
 

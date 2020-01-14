@@ -28,11 +28,11 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
 
   dateRangeSensitive = false;
 
-  dataStudioConfigs = [{
+  dataStudioConfig = {
     appsScriptId: '1ebTic9SRIblNdjRnjjoK-ViWZu-qiH6pFmpDYgieUNjHlXR1-oySdZlS',
     deploymentId: 'AKfycbxiXKruNDXjm6zseIFlJ-hnqbpY-LjGufHCyl1ThFzqAslQTwfRJ8k',
     templateId: '1ukJfE04gg7-GQxLvOuhQWv7XFt8zVx2K'
-  }];
+  };
 
   reportTypes: PinterestType[] = ['users', 'pins', 'boards'];
 

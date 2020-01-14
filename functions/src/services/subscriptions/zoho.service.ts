@@ -4,9 +4,9 @@ import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '..
 import {SubscriptionsService} from './subscriptions.service';
 import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionAddon, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
-import {CodedError} from '../../utils/errors/errors';
+import {CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
-
+import {Request, Response} from 'express';
 
 export class ZohoSubscriptionsService extends SubscriptionsService {
 
@@ -46,7 +46,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       planType: 'monthly', // TODO generalize?
       nextBilling: {
         amount: subscription.amount,
-        date: new Date(subscription.next_billing_at)
+        date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
       }
     };
   }
@@ -92,20 +92,29 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return billing;
   }
 
+  private updateOrganizationBilling(subscription: ZohoSubscription, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
+    const currentBilling: OrganizationDocumentBilling = organizationSnapshot.get('billing');
+
+    const updateBody = {
+      billing: {
+        ...this.createBilling(subscription),
+        lastBilling: {
+          amount: currentBilling.lastBilling.amount,
+          date: subscription.last_billing_at ? new Date(subscription.last_billing_at) : currentBilling.lastBilling.date
+        }
+      }
+    };
+
+    console.log('Updating organization billing', updateBody);
+
+    return OrganizationsService.update(organizationSnapshot.ref.id, updateBody);
+  }
+
   private async get(subscriptionId: string, organizationSnapshot?: FirebaseFirestore.DocumentSnapshot): Promise<ZohoSubscription> {
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + subscriptionId);
 
     if (organizationSnapshot) {
-      const currentBilling: OrganizationDocumentBilling = organizationSnapshot.get('billing');
-      await OrganizationsService.update(organizationSnapshot.ref.id, {
-        billing: {
-          ...this.createBilling(subscription),
-          lastBilling: {
-            amount: currentBilling.lastBilling.amount,
-            date: subscription.last_billing_at ? new Date(subscription.last_billing_at) : currentBilling.lastBilling.date
-          }
-        }
-      });
+      await this.updateOrganizationBilling(subscription, organizationSnapshot);
     }
 
     return subscription;
@@ -167,6 +176,21 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     // Update subscription with new addons
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + billing.subscriptionId, 'PUT', updateBody);
     return subscription;
+  }
+
+  async webhook(req: Request, res: Response) {
+    console.log('Zoho Webhook', req.body);
+
+    const subscription = req.body.subscription;
+    if (!subscription) {
+      throw new ServerError('No subscription for event')
+    }
+
+    const subscriptionId = subscription.subscription_id;
+    const organization = await OrganizationsService.getBySubscriptionId(subscriptionId);
+    await this.updateOrganizationBilling(subscription, organization);
+
+    res.send('').status(201);
   }
 }
 

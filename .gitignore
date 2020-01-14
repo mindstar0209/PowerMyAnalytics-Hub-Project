@@ -52,8 +52,8 @@ firebase-debug.log
 package-lock.json
 
 # Data Studio
-data-studio/upload
-data-studio/code/*.js
+data-studio/connectors/upload
+data-studio/connectors/code/*.js
 
 .firebase/
 functions/.nyc_output/

@@ -54,11 +54,11 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
     impressions: ['impressions']
   };
 
-  dataStudioConfigs = [{
+  dataStudioConfig = {
     appsScriptId: '1GmrfAh_MDjbzqIiOS1Cttww1MNjiJ87md7yfgCVYPwroKpZz5NAhLPSP',
     deploymentId: 'AKfycbyTbmUgMCEiMbj1LQ66tP6k8xcLjgefxLowATuQzMoSjWhv2f5gLmhEujyxbPU9AyPm',
     templateId: '14Q9QPyQ3cQ2FhMbjutIKeiwLjiMEDg4K'
-  }];
+  };
 
   reportTypes: PerfectaudienceType[] = ['campaigns', 'ads', 'ad_data'];
 

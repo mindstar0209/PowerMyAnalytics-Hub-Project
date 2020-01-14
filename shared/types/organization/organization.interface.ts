@@ -14,7 +14,7 @@ export interface OrganizationUsers {
 
 export interface OrganizationBillingEvent<Time = Date> {
   amount: number;
-  date: Time;
+  date: Time|null;
 }
 
 export interface OrganizationBilling<Time = Date> {

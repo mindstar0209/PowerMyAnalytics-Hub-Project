@@ -7,7 +7,7 @@ import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable} from 'rxjs';
 import {OrganizationModel} from '../../../../../../shared/types/organization';
 import {GoogleAnalyticsStateModel} from '@store/google-analytics/google-analytics.state';
-import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
+import {distinctUntilChanged, filter, first, map, takeUntil, tap} from 'rxjs/operators';
 import {ImportDialogComponent} from './components/import-dialog/import-dialog.component';
 import {OpenOAuthWindow} from '@store/providers/providers.actions';
 
@@ -30,6 +30,7 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     this.onQueryParams();
+    this.onNoImports();
   }
 
   addGoogleAccount() {
@@ -37,9 +38,21 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
     this.store.dispatch(new OpenOAuthWindow('google', organizationId));
   }
 
-  /**
-   * TODO docs
-   */
+  private onNoImports() {
+    this.googleAnalytics$.pipe(
+      filter(ga => ga.isAccountsInitialized && ga.isImportsInitialized),
+      first(),
+      filter(ga => ga.accounts.length > 0 && ga.imports.length === 0),
+      tap(this.addImportDialog.bind(this)),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe()
+  }
+
+  addImportDialog() {
+    return this.router.navigate([], {queryParams: {'new-import': ''}, queryParamsHandling: 'merge'});
+  }
+
+
   private onQueryParams() {
     this.route.queryParams.pipe(
       map(params => params.importId || ('new-import' in params ? null : false)),

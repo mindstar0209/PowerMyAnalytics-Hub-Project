@@ -35,11 +35,11 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
   overrideQueryDays = {media: 365};
 
-  dataStudioConfigs = [{
+  dataStudioConfig = {
     appsScriptId: '13U-PGM6CuGsl5ib6h-Fo7YwB1eW--wS-xWp9pjt56VN7JvTll-13-T67',
     deploymentId: 'ydSIUIGX0O5gbU7Y0qbdG43B7F7XgRju8YVYz9_uNPHOjcmiSQ7uDH_76l3rY4gy',
     templateId: '10aFOG09vycMtpuvMrlxnt1WIOup3-iL8'
-  }];
+  };
 
   reportTypes: FacebookInstagramType[] = ['media', 'stories', 'account_lifetime', 'account_daily', 'hashtags'];
 

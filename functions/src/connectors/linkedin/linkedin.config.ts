@@ -25,7 +25,7 @@ export const linkedinAuthenticationConfig: LinkedInAuthenticationConfig = {
 
 // LinkedIn Ads
 export const LinkedInAdsCampaignType = ['TEXT_AD', 'SPONSORED_UPDATES', 'SPONSORED_INMAILS', 'DYNAMIC'];
-export const LinkedInAdsCompanySizeMap = {
+export const LinkedInAdsCompanySizeMap: Dictionary<string> = {
   SIZE_1: '1',
   SIZE_2_TO_10: '2-10',
   SIZE_11_TO_50: '11-50',

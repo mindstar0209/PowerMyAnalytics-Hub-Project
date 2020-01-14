@@ -472,7 +472,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
         const postsMetrics = metrics.reduce((a, o) => Object.assign(a, o), {});
 
-        return res.map((datum: any) => {
+        report = res.map((datum: any) => {
           // post main media
           const content = datum.specificContent['com.linkedin.ugc.ShareContent'];
           // console.log('media', media)
@@ -496,6 +496,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
           }
         });
 
+        return new DataResponse(report, req.extras);
       case 'video':
         // TODO currently lifetime. daily report problem #279
         // get video data (without metrics)
@@ -528,7 +529,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         }))).reduce((a, o) => Object.assign(a, o), {});
 
 
-        return shareVideoRes.map((v: any) => {
+        report = shareVideoRes.map((v: any) => {
           const shareCommentary = v.specificContent['com.linkedin.ugc.ShareContent'].shareCommentary;
           if ('attributes' in shareCommentary) {
             delete shareCommentary.attributes
@@ -544,6 +545,8 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             metrics: shareVideoResMetrics[v.id]
           }
         });
+
+        return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply type');
     }

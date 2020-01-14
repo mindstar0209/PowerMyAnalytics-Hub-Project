@@ -84,11 +84,11 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     impressions: ['impressions']
   };
 
-  dataStudioConfigs = [{
+  dataStudioConfig = {
     appsScriptId: '1FaLQVxKGHGR_PJPbH6CRGezOfSnbbBr0pkPmvbfpZrgcZk3Iskkub0jL',
     deploymentId: 'AKfycbxi_wYFELWtVU0TyHS8CC7QIuaH1dcUSWgvueG5gctkvd7QcjhKttI',
     templateId: '184YFGUsG0j8-Q_kJSpjQmpr93OWuTN9V'
-  }];
+  };
 
   reportTypes: LinkedInAdsType[] = linkedInAdsTypes.concat(linkedInAdsByCampaignTypes);
 

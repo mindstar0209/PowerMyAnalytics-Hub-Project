@@ -52,11 +52,11 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
   tablesPriority = ['daily_share', 'daily_follower', 'daily_page'];
   dateRangeExclusive = new Set(['daily_follower', 'daily_page', 'daily_share']);
 
-  dataStudioConfigs = [{
+  dataStudioConfig = {
     appsScriptId: '1IhSoKPGEUrpjCrKQqF_qN0mn5Gdpnz7sSd9D5Cn1yqupHE9FSGXVAQUm',
     deploymentId: 'AKfycbzGZATqdVe5SYkiG4xuzujdfTXiuRHVxnF-p8TouWGM5ZH9x-aVR32u9m0DKTykBUww',
     templateId: '1Ewno7ZHl-6lRpF3kzIPA_i41tDUQzYjM'
-  }];
+  };
 
   reportTypes: LinkedInCompaniesType[] = ['lifetime_follower', 'lifetime_page', 'lifetime_share', 'daily_follower', 'daily_page', 'daily_share', 'posts', 'video'];
 

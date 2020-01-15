@@ -7,10 +7,12 @@ const serviceAccount = require('../../service-account.json');
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
   projectId: 'pma-auth-dev',
-  databaseURL: 'https://pma-auth-dev.firebaseio.com'
+  databaseURL: 'https://pma-auth-dev.firebaseio.com',
+  storageBucket: 'pma-auth-dev.appspot.com'
 });
 
 const tasksBucket = admin.storage().bucket('tasks-data');
+const defaultBucket = admin.storage().bucket();
 
 const config = functions.config();
 if (!config.functions || !config.functions.url) {
@@ -21,5 +23,5 @@ if (!config.functions || !config.functions.url) {
 const functionsURL = config.functions.url;
 
 
-export {admin, tasksBucket, functionsURL};
+export {admin, tasksBucket, functionsURL, defaultBucket};
 

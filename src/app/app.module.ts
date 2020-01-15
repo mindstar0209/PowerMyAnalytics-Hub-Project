@@ -49,7 +49,6 @@ import { SignInWithGoogleComponent } from './components/nav/auth-nav-items/sign-
   exports: [
     AuthNavItemsComponent
   ],
-
   bootstrap: [AppComponent]
 })
 export class AppModule {

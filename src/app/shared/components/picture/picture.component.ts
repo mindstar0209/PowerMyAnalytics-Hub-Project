@@ -7,7 +7,7 @@ import {Component, Input, OnInit} from '@angular/core';
 })
 export class PictureComponent implements OnInit {
 
-  @Input() srcset: string; // TODO default image if null
+  @Input() srcset: string;
   @Input() formats: string[] = ['png', 'webp'];
   @Input() external = false;
   @Input() alt = 'picture';

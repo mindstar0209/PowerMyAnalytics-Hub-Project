@@ -1,5 +1,5 @@
 <div *ngIf="googleAnalytics$ | async as analytics" class="container-vertical">
-  <ng-container *ngIf="analytics.isAccountsInitialized; else loadingBar">
+  <ng-container *ngIf="analytics.isAccountsInitialized">
     <div *ngIf="analytics.accounts.length === 0; else addImport">
       <p class="page-description">{{ 'organizations.organization.integrations.google-analytics.descriptionPreLogin' | transloco }}</p>
       <app-sign-in-with-google (click)="addGoogleAccount()"></app-sign-in-with-google>
@@ -14,11 +14,11 @@
     </ng-template>
   </ng-container>
 
-  <ng-template #loadingBar>
+  <ng-container *ngIf="!analytics.isImportsInitialized || !analytics.isAccountsInitialized">
     <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-  </ng-template>
+  </ng-container>
 
-  <ng-container *ngIf="analytics.isImportsInitialized; else loadingBar">
+  <ng-container *ngIf="analytics.isImportsInitialized">
     <app-imports-table [imports]="analytics.imports" *ngIf="analytics.imports.length > 0"></app-imports-table>
   </ng-container>
 </div>

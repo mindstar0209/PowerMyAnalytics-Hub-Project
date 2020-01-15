@@ -17,9 +17,11 @@ mat-toolbar {
   flex-direction: row;
 }
 
-img {
+img#logo {
+  cursor: pointer;
   display: block;
 }
+
 
 ul {
   display: flex;

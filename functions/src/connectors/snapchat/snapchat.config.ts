@@ -1,4 +1,5 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface SnapchatAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
@@ -14,4 +15,13 @@ export const snapchatAuthenticationConfig: SnapchatAuthenticationConfig = {
   authorizationPath: 'authorize',
   authScope: 'snapchat-marketing-api',
   apiUrl: 'https://adsapi.snapchat.com/v1/'
+};
+
+export const coreMetrics = ['impressions', 'swipes', 'view_time_millis', 'screen_time_millis', 'quartile_1', 'quartile_2', 'quartile_3', 'view_completion', 'spend', 'video_views'];
+export const conversionMetrics = ['conversion_purchases', 'conversion_purchases_value', 'conversion_save', 'conversion_start_checkout', 'conversion_add_cart', 'conversion_view_content', 'conversion_add_billing', 'conversion_sign_ups', 'conversion_searches', 'conversion_level_completes', 'conversion_app_opens', 'conversion_page_views', 'conversion_subscribe', 'conversion_ad_click', 'conversion_ad_view', 'conversion_complete_tutorial', 'conversion_invite', 'conversion_login', 'conversion_share', 'conversion_reserve', 'conversion_achievement_unlocked', 'conversion_add_to_wishlist', 'conversion_spend_credits', 'conversion_rate', 'conversion_start_trial', 'conversion_list_view', 'custom_event_1', 'custom_event_2', 'custom_event_3', 'custom_event_4', 'custom_event_5'];
+export const breakdownMetrics = ['impressions', 'impression_composition', 'uniques', 'unique_composition', 'spend', 'swipes'];
+export const breakdownFields: Dictionary<{ dimension: string, pivots: string }> = {
+  stats_geo: {dimension: 'GEO', pivots: 'country,region'},
+  stats_gender: {dimension: 'DEMO', pivots: 'gender'},
+  stats_age_bucket: {dimension: 'DEMO', pivots: 'age_bucket'}
 };

@@ -8,6 +8,7 @@ import {base64encode} from '../../utils/base64/base64';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
 import {ConfigItem} from '../../../../shared/types/connector';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import uuid = require('uuid');
 
 export type WalmartAccount = ProviderAccountDocument;
@@ -70,10 +71,10 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async request(path: string, token: oauth2.Token, type: string, method?: string, body?: any, other_params: any = {}, use_string_params: boolean = false) {
-    const url = use_string_params ? this.config.apiUrl + path : this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
+  async request(path: string, token: oauth2.Token, type: string, method?: string, otherParams: any = {}): Promise<DataResponse> {
+    const url = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
-    console.info('requesting Walmart', url, token.access_token, type, method, body, other_params, use_string_params);
+    console.info('requesting Walmart', url, token.access_token, type, method, otherParams);
 
     const headers = {
       'authorization': 'Basic ' + token.credentials.credentialsBase64,
@@ -89,12 +90,10 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       let fileContent: string = await new RemoteUnZipper(url, 'zip', headers).load();
       fileContent = fileContent.replace(/\r\n/g, '\n');
 
-      return CSV2JSON(fileContent);
+      return new DataResponse(CSV2JSON(fileContent));
     } else {
-
       const res = await fetch(url, {
         headers,
-        body: JSON.stringify(body),
         method
       });
 
@@ -103,7 +102,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       if ('errors' in json) {
         if (json.errors.error[0].code === 'CONTENT_NOT_FOUND.GMP_ORDER_API') {
           console.error(json.errors);
-          return [];
+          return new DataResponse([]);
         }
         console.error(json.errors);
         throw new Error(json.errors.error[0].description);
@@ -113,40 +112,24 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
         throw new Error(json.error[0].description);
       }
 
+      const extras = [];
       // pagination by type
       switch (type) {
-        case 'items':
-          if (json.nextCursor) {
-            console.log('in pagination');
-
-            // pagination until fetching all items (nextCursor not null in the last request)
-            other_params.counter = other_params.counter ? other_params.counter + json.ItemResponse.length : json.ItemResponse.length;
-            if (other_params.counter !== json.totalItems) {
-              const next = await this.request('/v3/items', token, 'items', 'GET', undefined, {
-                ...other_params,
-                nextCursor: json.nextCursor
-              });
-              json.ItemResponse = json.ItemResponse.concat(next.ItemResponse);
-            }
-          }
-          break;
         case 'orders':
           if (json.list.meta.nextCursor) {
             console.log('in pagination');
-            const next = await this.request('/v3/orders' + json.list.meta.nextCursor, token, 'orders', 'GET', undefined, undefined, true);
-            json.list.elements.order = json.list.elements.order.concat(next.list.elements.order);
+            extras.push(new PaginationComplexResponse(json.list.meta.nextCursor));
           }
           break;
         case 'returns':
           if (json.meta.nextCursor) {
             console.log('in pagination');
-            const next = await this.request('/v3/returns' + json.meta.nextCursor, token, 'returns', 'GET', undefined, undefined, true);
-            json.returnOrders = json.returnOrders.concat(next.returnOrders);
+            extras.push(new PaginationComplexResponse(json.meta.nextCursor));
           }
           break;
       }
 
-      return json;
+      return new DataResponse(json, extras);
     }
   }
 

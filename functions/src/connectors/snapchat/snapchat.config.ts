@@ -7,6 +7,7 @@ export interface SnapchatAuthenticationConfig extends GrantAuthenticationConfig 
 
 // new app when going live with V3 (can't edit redirectUri)
 // only one redirectUri (no localhost, no dev)
+// https://business.snapchat.com/52f1a973-d77a-4184-9d4d-239b8e54b1cf/settings/business-details?ref_aid=3bf73755-f832-4bcb-b1db-30eb20bd1270
 export const snapchatAuthenticationConfig: SnapchatAuthenticationConfig = {
   clientId: 'e014a2b6-173a-4a14-9041-ec1095f8a3f0',
   clientSecret: 'fadda1ddd223a381c451',

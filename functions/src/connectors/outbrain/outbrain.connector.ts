@@ -1,0 +1,237 @@
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {AccountsService} from '../../services/accounts.service';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {Token} from 'simple-oauth2';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {DataResponse} from '../base/data-response/data-response';
+import {OutbrainAccount, OutbrainOAuthProvider} from './outbrain.oauth';
+import * as url from 'url';
+import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {toShortISO} from '../../../../shared/utils/date/date';
+
+export type OutbrainType =
+  'campaigns'
+  | 'performance'
+  | 'performance_publishers'
+  | 'performance_platforms'
+  | 'performance_geo';
+
+interface OutbrainReportDataConfig extends ReportDataConfig {
+  type: OutbrainType;
+  marketer_id: string;
+  page?: number;
+}
+
+export interface OutbrainSubAccount {
+  id: string;
+  name: string;
+}
+
+export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOAuthProvider, OutbrainReportDataConfig> {
+  configMainKey = 'marketer_id';
+  firstCronDays = 365;
+
+  tablesPriority = ['performance'];
+  dontFetch = new Set(['performance_publishers', 'performance_platforms', 'performance_geo']); // no daily data
+  dateRangeInvariant = new Set(['campaigns']);
+
+  tablesJoin = {
+    performance: {
+      campaigns: {
+        keys: ['campaign_id']
+      }
+    },
+    performance_publishers: {
+      campaigns: {
+        keys: ['campaign_id']
+      }
+    },
+    performance_platforms: {
+      campaigns: {
+        keys: ['campaign_id']
+      }
+    },
+    performance_geo: {
+      campaigns: {
+        keys: ['campaign_id']
+      }
+    }
+  };
+
+  dataStudioConfig = {
+    appsScriptId: '1AclEBFMKElRCkPsIkJkrJ3sFMS8nrmEWvq13ITv5VwpboH0Ny_xiSg6y',
+    deploymentId: 'AKfycbzdiZ9R5_0ePBia2qJpiZck65KzSyNOQ6w3N91mqEMvmFEa4zkH8B-e57naQXELVnKS',
+    templateId: '43dff355-255b-4da7-ba56-aecd0fc9fc73'
+  };
+
+  reportTypes: OutbrainType[] = ['campaigns', 'performance', 'performance_publishers', 'performance_platforms', 'performance_geo'];
+
+  constructor() {
+    super('outbrain', new OutbrainOAuthProvider());
+  }
+
+  async marketers(token: Token): Promise<OutbrainSubAccount[]> {
+    const req = await this.provider.request('marketers', token, 'marketers');
+    const marketers = (req.data as any).marketers;
+
+    return marketers.filter((marketer: any) => marketer.enabled).map((marketer: any) => ({
+        id: marketer.id,
+        name: marketer.name
+      })
+    );
+  }
+
+  async accountConfig(account: OutbrainAccount): Promise<ConfigItem[]> {
+    const marketers: OutbrainSubAccount[] = await this.marketers(account.token);
+    await AccountsService.update(this.provider.id(account), {marketers});
+
+    return [{
+      type: 'SELECT_SINGLE',
+      name: this.configMainKey,
+      displayName: 'Marketers',
+      helpText: 'Select the marketer you want to report on',
+      options: marketers.map(a => ({label: a.name, value: a.id}))
+    }]
+  }
+
+  buildData(res: any[], type: string, startDate: string) {
+    switch (type) {
+      case 'performance':
+        return res.map(campaign => {
+          return campaign.results.map((datum: any) => ({
+            date: datum.metadata.id,
+            campaign_id: campaign.campaignId,
+            ...datum.metrics
+          }))
+        }).reduce((a, b) => a.concat(b), []);
+      case 'performance_publishers':
+        return res.map(campaign => {
+          return campaign.results.map((datum: any) => ({
+            date: startDate,
+            publisher: datum.metadata,
+            campaign_id: campaign.campaignId,
+            ...datum.metrics
+          }))
+        }).reduce((a, b) => a.concat(b), []);
+      case 'performance_platforms':
+        return res.map(campaign => {
+          return campaign.results.map((datum: any) => ({
+            date: startDate,
+            platform: datum.metadata.platform,
+            campaign_id: campaign.campaignId,
+            ...datum.metrics
+          }))
+        }).reduce((a, b) => a.concat(b), []);
+      case 'performance_geo':
+        return res.map(campaign => {
+          return campaign.results.map((datum: any) => ({
+            date: startDate,
+            region_code: datum.metadata.code,
+            region_name: datum.metadata.name,
+            country_code: datum.metadata.countryCode,
+            country_name: datum.metadata.countryName,
+            campaign_id: campaign.campaignId,
+            ...datum.metrics
+          }))
+        }).reduce((a, b) => a.concat(b), []);
+    }
+  }
+
+  async reportData(account: OutbrainAccount, dateRange: DateRange, config: OutbrainReportDataConfig): Promise<DataResponse> {
+    const start = toShortISO(dateRange.start);
+    const end = toShortISO(dateRange.end);
+
+    let req: DataResponse, res: any, report: any[];
+    if (config.type === 'campaigns') {
+      req = await this.provider.request(`marketers/${config.marketer_id}/campaigns`, account.token, 'campaigns', {
+        limit: 50,
+        offset: config.page || 0
+      });
+      res = req.data as any;
+
+      report = res.campaigns.map((datum: any) => {
+        const utm: any = {};
+        const destination_url = datum.suffixTrackingCode ? datum.suffixTrackingCode : null;
+        // destinationUrl not always contains utm data. utm_source is required
+        if (destination_url && destination_url.indexOf('utm_source') > -1) {
+          const params = new url.URLSearchParams(url.parse(destination_url).query || undefined);
+          utm.source = params.get('utm_source');
+          utm.medium = params.get('utm_medium');
+          utm.campaign = params.get('utm_campaign');
+          utm.content = params.get('utm_content');
+          utm.term = params.get('utm_term');
+        }
+
+        return {
+          campaign_id: datum.id,
+          campaign_name: datum.name,
+          created_at: datum.creationTime,
+          updated_at: datum.lastModified,
+
+          currency: datum.currency,
+          budget: datum.budget.amount,
+          content_type: datum.contentType,
+          status: datum.liveStatus.campaignOnAir,
+          objective: datum.objective,
+
+          destination_url,
+          ...utm
+        }
+      });
+
+      return new DataResponse(report, req.extras);
+    } else { // reports
+      let endpoint;
+      const otherParams: any = {
+        from: start,
+        to: end,
+        limit: 500,
+        offset: config.page || 0
+      };
+
+      switch (config.type) {
+        case 'performance':
+          endpoint = 'periodic';
+          otherParams.breakdown = 'daily';
+          break;
+        case 'performance_publishers':
+          endpoint = 'publishers';
+          break;
+        case 'performance_platforms':
+          endpoint = 'platforms';
+          break;
+        case 'performance_geo':
+          endpoint = 'geo';
+          otherParams.breakdown = 'region';
+          break;
+        default:
+          throw new Error('Must supply type');
+      }
+
+      req = await this.provider.request(`reports/marketers/${config.marketer_id}/campaigns/${endpoint}`, account.token, 'report', otherParams);
+      res = req.data as any;
+
+      // because of rate limit, if empty array result of 'performance' -> update DB with null rows
+      if (!config.fields && config.type === 'performance' && res.campaignResults.length === 0) {
+        const dates = splitDateRange(dateRange, 1).map(d => d.start);
+        report = dates.map(date => ({date}));
+        return new DataResponse(report, req.extras);
+      }
+
+      report = this.buildData(res.campaignResults, config.type, start);
+      return new DataResponse(report, req.extras);
+    }
+  }
+
+  async queries(account: OutbrainAccount) {
+    const marketers = account.marketers || [];
+
+    const configs = marketers.map(a => ({marketer_id: a.id}));
+
+    const tasks: Dictionary<Omit<OutbrainReportDataConfig, keyof ReportDataConfig>[]> = {};
+    this.reportTypes.forEach(t => tasks[t] = configs);
+
+    return tasks;
+  }
+}

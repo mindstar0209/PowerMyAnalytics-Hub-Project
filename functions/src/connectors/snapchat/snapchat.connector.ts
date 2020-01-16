@@ -31,6 +31,7 @@ type SnapchatType =
 export interface SnapchatReportDataConfig extends ReportDataConfig {
   type: SnapchatType;
   ad_account: string;
+  page?: string;
 }
 
 export interface SnapchatSubAccount {
@@ -346,9 +347,9 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     let req: DataResponse, res: any, report: any[], data: any[], campaignsToReport;
     switch (config.type) {
       case 'campaigns':
-        req = await this.provider.request(`adaccounts/${config.ad_account}/campaigns`, account.token, 'campaigns', {
+        req = await this.provider.request(config.page || `adaccounts/${config.ad_account}/campaigns`, account.token, 'campaigns', {
           limit: 1000
-        });
+        }, Boolean(config.page));
         res = (req.data as any).campaigns;
 
         report = res.map((entity: any) => {
@@ -368,9 +369,9 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
 
         return new DataResponse(report, req.extras);
       case 'adsquads':
-        req = await this.provider.request(`adaccounts/${config.ad_account}/adsquads`, account.token, 'adsquads', {
+        req = await this.provider.request(config.page || `adaccounts/${config.ad_account}/adsquads`, account.token, 'adsquads', {
           limit: 1000
-        });
+        }, Boolean(config.page));
         res = (req.data as any).adsquads;
 
         report = res.map((entity: any) => {
@@ -393,9 +394,9 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
 
         return new DataResponse(report, req.extras);
       case 'ads':
-        req = await this.provider.request(`adaccounts/${config.ad_account}/ads`, account.token, 'ads', {
+        req = await this.provider.request(config.page || `adaccounts/${config.ad_account}/ads`, account.token, 'ads', {
           limit: 1000
-        });
+        }, Boolean(config.page));
         res = (req.data as any).ads;
 
         report = res.map((entity: any) => {
@@ -414,9 +415,9 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
 
         return new DataResponse(report, req.extras);
       case 'creatives':
-        req = await this.provider.request(`adaccounts/${config.ad_account}/creatives`, account.token, 'creatives', {
+        req = await this.provider.request(config.page || `adaccounts/${config.ad_account}/creatives`, account.token, 'creatives', {
           limit: 1000
-        });
+        }, Boolean(config.page));
         res = (req.data as any).creatives;
 
         report = res.map((entity: any) => {

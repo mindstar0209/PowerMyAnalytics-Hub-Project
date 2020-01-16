@@ -176,7 +176,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
           objective: datum.objective,
 
           destination_url,
-          ...utm
+          utm
         }
       });
 

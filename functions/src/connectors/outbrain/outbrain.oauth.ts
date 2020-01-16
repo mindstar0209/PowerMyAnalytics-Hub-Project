@@ -9,6 +9,7 @@ import {base64encode} from '../../utils/base64/base64';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {OutbrainSubAccount} from './outbrain.connector';
 import {ConfigItem} from '../../../../shared/types/connector';
+import {monthTime} from '../../../../shared/utils/date/date';
 
 export interface OutbrainAccount extends ProviderAccountDocument {
   marketers?: OutbrainSubAccount[];
@@ -67,8 +68,8 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
       access_token: json['OB-TOKEN-V1']
     };
 
-    token.expires_in = 2592000; // 30 days
-    token.expires_at = new Date(Date.now() + token.expires_in * 1000);
+    token.expires_in = monthTime / 1000; // 30 days
+    token.expires_at = new Date(Date.now() + monthTime);
     token.credentials = {
       username: code.username,
       encryptedPassword: code.encryptedPassword ? code.encryptedPassword : encrypt(code.password)

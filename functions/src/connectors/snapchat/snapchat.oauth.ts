@@ -3,13 +3,12 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {snapchatAuthenticationConfig, SnapchatAuthenticationConfig} from './snapchat.config';
 import fetch from 'node-fetch';
-import {DataResponse} from '../base/data-response/data-response';
-import {SnapchatSubAccount} from './snapcht.connector';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {SnapchatSubAccount} from './snapchat.connector';
 
 export interface SnapchatAccount extends ProviderAccountDocument {
   adAccounts?: SnapchatSubAccount[];
 }
-
 
 export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatAccount, SnapchatAuthenticationConfig> {
   title = 'Snapchat';
@@ -17,6 +16,19 @@ export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatA
 
   constructor() {
     super('snapchat', snapchatAuthenticationConfig);
+  }
+
+  async requestSync(path: string, token: Token, type: string, otherParams: any = {}): Promise<any[]> {
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(undefined);
+    let data: any[] = [];
+    while (pagination) {
+      const response: DataResponse = await this.request(pagination.page || path, token, type, otherParams, Boolean(pagination.page));
+      data = data.concat((response.data as any)[type]);
+
+      pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
+    }
+
+    return data;
   }
 
   async request(path: string, token: Token, type: string, otherParams: any = {}, isPaging: boolean = false): Promise<DataResponse> {
@@ -37,8 +49,7 @@ export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatA
     const extras = [];
     if (json.paging && json.paging.next_link) {
       console.log('in pagination');
-      const next = await this.request(json.paging.next_link, access_token, type, {}, true);
-      json[type] = json[type].concat(next[type]);
+      extras.push(new PaginationComplexResponse(json.paging.next_link));
     }
 
     return new DataResponse(json, extras);

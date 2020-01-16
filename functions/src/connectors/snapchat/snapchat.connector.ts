@@ -1,28 +1,74 @@
-import {OAuthConnector, ProfileObj} from '../services/oAuthConnector';
-import fetch from 'node-fetch';
-import {ZohoSubscriptionManager} from '../services/zohoSubscriptionManager';
-import {ConfigItem} from '../helpers/group-configs';
-import {subsetFields} from '../helpers/subset-fields';
-import {queryString} from '../helpers/query-string';
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {Token} from 'simple-oauth2';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {DataResponse} from '../base/data-response/data-response';
+import {SnapchatAccount, SnapchatOAuthProvider} from './snapchat.oauth';
+import {AdRollAccount} from '../adroll/adroll.oauth';
+import {AccountsService} from '../../services/accounts.service';
 import * as moment from 'moment-timezone';
-import * as util from 'util';
-import {BadRequestError} from '../helpers/errors';
 import * as url from 'url';
+import {BadRequestError} from '../../utils/errors/errors';
+import {
+  snapchatBreakdownFields,
+  snapchatBreakdownMetrics,
+  snapchatConversionMetrics,
+  snapchatCoreMetrics
+} from './snapchat.config';
 
-const snapchatTypes = ['campaigns', 'adsquads', 'ads', 'creatives', 'stats', 'stats_geo', 'stats_gender', 'stats_age_bucket'];
+type SnapchatType =
+  'campaigns'
+  | 'adsquads'
+  | 'ads'
+  | 'creatives'
+  | 'stats'
+  | 'stats_geo'
+  | 'stats_gender'
+  | 'stats_age_bucket';
 
-export class Snapchat extends OAuthConnector {
+export interface SnapchatReportDataConfig extends ReportDataConfig {
+  type: SnapchatType;
+  ad_account: string;
+}
+
+export interface SnapchatSubAccount {
+  advertiser_organization_id: string;
+  agency_representing_client: boolean;
+  billing_center_id: string;
+  billing_type: string;
+  campaigns?: SnapchatAccountsCampaign[];
+  client_paying_invoices: boolean;
+  created_at: Date;
+  currency: string;
+  funding_source_ids: string[];
+  id: string;
+  name: string;
+  organization_id: string;
+  organization_name: string;
+  status: string;
+  timezone: string;
+  type: string;
+  updated_at: Date;
+}
+
+export interface SnapchatAccountsCampaign {
+  campaign_id: string;
+  changed: Date;
+  start: Date;
+}
+
+export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOAuthProvider> {
   configMainKey = 'ad_account';
-  dateInvariant = new Set(['campaigns', 'adsquads', 'ads', 'creatives']);
-  dateRangeExclusive = new Set(['stats']);
 
-  timeTravel = {
+  lifetimeReporting: any = {
     stats_geo: ['date', ['campaign_id', 'country', 'region']],
     stats_gender: ['date', ['campaign_id', 'gender']],
     stats_age_bucket: ['date', ['campaign_id', 'age_bucket']]
   };
 
-  dateSensitive = {
+  dateRangeSensitive = {
     campaigns: null,
     adsquads: null,
     ads: null,
@@ -31,6 +77,8 @@ export class Snapchat extends OAuthConnector {
     stats_gender: null,
     stats_age_bucket: null
   };
+  dateRangeInvariant = new Set(['campaigns', 'adsquads', 'ads', 'creatives']);
+  dateRangeExclusive = new Set(['stats']);
 
   tablesPriority = ['campaigns', 'adsquads', 'ads', 'stats'];
   tablesJoin = {
@@ -93,30 +141,92 @@ export class Snapchat extends OAuthConnector {
     medium: ['utm_medium'],
     campaign: ['utm_campaign', 'campaign_name'],
     adContent: ['utm_content', 'ad_squad_name'],
-    // adwordsCampaignID: ['campaign_eid'],
-    // adwordsCriteriaID: ['ad_eid'],
     adDestinationUrl: ['destination_url'],
     adCost: ['spend'],
     adClicks: ['swipes'],
     impressions: ['impressions']
   };
 
-  apiURL: string = 'https://adsapi.snapchat.com/v1/';
+  dataStudioConfig = {
+    appsScriptId: '1ot7Vz9_u-udvcEKbmUMdhpxS-5jHqiZlaT9RTf_B9ZoKaLxLwwWTUAMJ',
+    deploymentId: 'AKfycby4GYbWLHFffVCJemsBODSnz2aCHycxK2Vgx66K7nCuXbSArUFanWAGzWui0ZAxHqLA',
+    templateId: '8e08939a-774c-4c79-a3ce-cbed63be65a0'
+  };
 
-  appsScriptIds = ['1ot7Vz9_u-udvcEKbmUMdhpxS-5jHqiZlaT9RTf_B9ZoKaLxLwwWTUAMJ'];
+  reportTypes: SnapchatType[] = ['campaigns', 'adsquads', 'ads', 'creatives', 'stats', 'stats_geo', 'stats_gender', 'stats_age_bucket'];
 
-  constructor(ref, zoho: ZohoSubscriptionManager) {
-    super(ref, zoho, 'snapchat');
+  constructor() {
+    super('snapchat', new SnapchatOAuthProvider());
   }
 
-  async configData(userKey, accountId, profile, token): Promise<Array<ConfigItem>> {
-    const adAccounts = await this.accounts(token.token.access_token);
+  // TODO when schema is done in parent class
+  // async schema(req, res) {
+  //   const schema = await super.schema(req, res);
+  //
+  //   if (req && req.headers.authorization) {
+  //     const config = JSON.parse(req.query.config);
+  //
+  //     const relevantAccountId = config[this.configMainKey];
+  //
+  //     console.log('relevantAccountId', relevantAccountId);
+  //
+  //     const accounts = await this.getServiceToken(req, res);
+  //
+  //     const account = accounts
+  //       .map(([accountId, profile, token]) => profile.adAccounts)
+  //       .reduce((a, b) => a.concat(b), [])
+  //       .find(adAccount => adAccount.id === relevantAccountId);
+  //
+  //     if (account) {
+  //       const currency = account.currency;
+  //       console.log('Profile Currency', currency);
+  //
+  //       schema.forEach(f => {
+  //         if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
+  //           f.semantics.semanticType = `CURRENCY_${currency}`
+  //         }
+  //       });
+  //     }
+  //   }
+  //
+  //   return schema;
+  // }
+
+  async accounts(token: Token): Promise<SnapchatSubAccount[]> {
+    const organizationsReq = await this.provider.request(`me/organizations`, token, 'organizations');
+    const organizations = (organizationsReq.data as any).organizations;
+
+    const reducedOrganizations = organizations.map((org: any) => ({
+      organization_id: org.organization.id,
+      organization_name: org.organization.name
+    }));
+
+    const accounts: any = await Promise.all(reducedOrganizations.map(async (org: any) => {
+      const adAccounts = await this.provider.requestSync(`organizations/${org.organization_id}/adaccounts`, token, 'adaccounts', {
+        limit: 1000
+      });
+
+      return adAccounts.filter(a => a.adaccount.status === 'ACTIVE').map(account => {
+        return {
+          ...org,
+          ...account.adaccount
+        }
+      });
+    }));
+
+    return accounts.reduce((a: SnapchatSubAccount[], b: SnapchatSubAccount[]) => a.concat(b), []);
+  }
+
+  async accountConfig(account: AdRollAccount): Promise<ConfigItem[]> {
+    const adAccounts = await this.accounts(account.token);
 
     // update database with ad accounts with list of campaigns ids
     const reducedAdAccounts = await Promise.all(adAccounts.map(async a => {
       let campaigns;
       try {
-        campaigns = await this.campaigns(token.token.access_token, a.id);
+        campaigns = await this.provider.requestSync(`adaccounts/${a.id}/campaigns`, account.token, 'campaigns', {
+          limit: 1000
+        });
       } catch (e) { // weird error for some adAccounts
         console.error(e);
         console.error(a.id)
@@ -134,10 +244,10 @@ export class Snapchat extends OAuthConnector {
       return {...a, campaigns: reducedCampaigns};
     }));
 
-    await this.accountRef(userKey, accountId).child('adAccounts').set(reducedAdAccounts);
+    await AccountsService.update(this.provider.id(account), {adAccounts: reducedAdAccounts});
     return [{
       type: 'SELECT_SINGLE',
-      name: 'ad_account',
+      name: this.configMainKey,
       displayName: 'Ad Accounts',
       helpText: 'Select the ad account you want to report on',
       options: reducedAdAccounts.filter(a => a.campaigns.length > 0).map(a => ({
@@ -147,77 +257,13 @@ export class Snapchat extends OAuthConnector {
     }]
   }
 
-  async schema(req, res) {
-    const schema = await super.schema(req, res);
-
-    if (req && req.headers.authorization) {
-      const config = JSON.parse(req.query.config);
-
-      const relevantAccountId = config[this.configMainKey];
-
-      console.log('relevantAccountId', relevantAccountId);
-
-      const accounts = await this.getServiceToken(req, res);
-
-      const account = accounts
-        .map(([accountId, profile, token]) => profile.adAccounts)
-        .reduce((a, b) => a.concat(b), [])
-        .find(adAccount => adAccount.id === relevantAccountId);
-
-      if (account) {
-        const currency = account.currency;
-        console.log('Profile Currency', currency);
-
-        schema.forEach(f => {
-          if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-            f.semantics.semanticType = `CURRENCY_${currency}`
-          }
-        });
-      }
-    }
-
-    return schema;
-  }
-
-  async accounts(access_token: string): Promise<Array<any>> {
-    const organizations = (await this.request(`me/organizations`, access_token, 'organizations')).organizations;
-
-    const reducedOrganizations = organizations.map(org => ({
-      organization_id: org.organization.id,
-      organization_name: org.organization.name
-    }));
-
-    const accounts: any = await Promise.all(reducedOrganizations.map(async org => {
-      const adAccounts = (await this.request(`organizations/${org.organization_id}/adaccounts`, access_token, 'adaccounts', {
-        limit: 1000
-      })).adaccounts;
-
-      return adAccounts.filter(a => a.adaccount.status === 'ACTIVE').map(account => {
-        return {
-          ...org,
-          ...account.adaccount
-        }
-      });
-    }));
-
-    return accounts.reduce((a, b) => a.concat(b), []);
-  }
-
-  async campaigns(access_token: string, adAccount: string) {
-    const res = await this.request(`adaccounts/${adAccount}/campaigns`, access_token, 'campaigns', {
-      limit: 1000
-    });
-
-    return res.campaigns;
-  }
-
-  buildData(res) {
-    const report = [];
+  buildData(res: any[]) {
+    const report: any[] = [];
     res.forEach(resByCampaign => {
       const resByAd = resByCampaign.timeseries_stats[0].timeseries_stat.breakdown_stats.ad;
-      resByAd.forEach(ad => {
+      resByAd.forEach((ad: any) => {
         const data = ad.timeseries;
-        data.forEach(datum => {
+        data.forEach((datum: any) => {
           const stats = datum.stats;
           const spend = stats.spend / 1000000;
           const conversion_purchases_value = stats.conversion_purchases_value / 1000000;
@@ -238,12 +284,12 @@ export class Snapchat extends OAuthConnector {
     return report;
   }
 
-  buildDataLifetime(res) {
-    const report = [];
+  buildDataLifetime(res: any[]) {
+    const report: any[] = [];
     res.forEach(campaign => {
       const campaign_id = campaign.lifetime_stats[0].lifetime_stat.id;
       const data = campaign.lifetime_stats[0].lifetime_stat.dimension_stats;
-      data.forEach(datum => {
+      data.forEach((datum: any) => {
         const spend = datum.spend / 1000000;
         delete datum.spend;
 
@@ -259,12 +305,12 @@ export class Snapchat extends OAuthConnector {
     return report;
   }
 
-  buildDataGeoLifetime(res) {
-    const report = [];
+  buildDataGeoLifetime(res: any[]) {
+    const report: any[] = [];
     res.forEach(campaign => {
       const campaign_id = campaign.lifetime_stats[0].lifetime_stat.id;
       const data = campaign.lifetime_stats[0].lifetime_stat.dimension_stats;
-      data.forEach(datum => {
+      data.forEach((datum: any) => {
         datum.country = datum.country.toUpperCase();
         datum.region = `${datum.country}-${datum.region.toUpperCase()}`;
 
@@ -283,30 +329,29 @@ export class Snapchat extends OAuthConnector {
     return report;
   }
 
-  async liveData(userKey: string, accountId: string, dateRange: { start, end },
-                 config: { type: 'campaigns' | 'adsquads' | 'ads' | 'creatives' | 'stats' | 'stats_geo' | 'stats_gender' | 'stats_age_bucket', ad_account: string, fields?: string[] }) {
-    console.info('liveData', userKey, accountId, dateRange, config);
-
-    const [profile, token] = await this.getServiceAccountToken(userKey, accountId);
-    const accessToken = token.token.access_token;
-
+  async reportData(account: SnapchatAccount, dateRange: DateRange, config: SnapchatReportDataConfig): Promise<DataResponse> {
     // use adAccount timezone
-    const timezone = profile.adAccounts.find(account => account.id === config.ad_account).timezone;
+    // @ts-ignore
+    const timezone = account.adAccounts.find(account => account.id === config.ad_account).timezone;
     const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).format();
     const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).format();
 
     // array of account's campaigns
-    const campaigns = profile.adAccounts.find(a => a.id === config.ad_account).campaigns;
+    // @ts-ignore
+    const campaigns = account.adAccounts.find(a => a.id === config.ad_account).campaigns;
     if (!campaigns) {
       throw new BadRequestError('Your connected account has no campaigns to report on');
     }
 
-    let res, campaignsToReport;
+    let req: DataResponse, res: any, report: any[], data: any[], campaignsToReport;
     switch (config.type) {
       case 'campaigns':
-        res = await this.campaigns(accessToken, config.ad_account);
+        req = await this.provider.request(`adaccounts/${config.ad_account}/campaigns`, account.token, 'campaigns', {
+          limit: 1000
+        });
+        res = (req.data as any).campaigns;
 
-        return res.map(entity => {
+        report = res.map((entity: any) => {
           const fixed = entity['campaign'];
           fixed.campaign_id = fixed.id;
           fixed.campaign_name = fixed.name;
@@ -320,12 +365,15 @@ export class Snapchat extends OAuthConnector {
 
           return fixed;
         });
-      case 'adsquads':
-        res = (await this.request(`adaccounts/${config.ad_account}/adsquads`, accessToken, 'adsquads', {
-          limit: 1000
-        })).adsquads;
 
-        return res.map(entity => {
+        return new DataResponse(report, req.extras);
+      case 'adsquads':
+        req = await this.provider.request(`adaccounts/${config.ad_account}/adsquads`, account.token, 'adsquads', {
+          limit: 1000
+        });
+        res = (req.data as any).adsquads;
+
+        report = res.map((entity: any) => {
           const fixed = entity['adsquad'];
           fixed.ad_squad_id = fixed.id;
           fixed.ad_squad_name = fixed.name;
@@ -342,12 +390,15 @@ export class Snapchat extends OAuthConnector {
 
           return fixed;
         });
-      case 'ads':
-        res = (await this.request(`adaccounts/${config.ad_account}/ads`, accessToken, 'ads', {
-          limit: 1000
-        })).ads;
 
-        return res.map(entity => {
+        return new DataResponse(report, req.extras);
+      case 'ads':
+        req = await this.provider.request(`adaccounts/${config.ad_account}/ads`, account.token, 'ads', {
+          limit: 1000
+        });
+        res = (req.data as any).ads;
+
+        report = res.map((entity: any) => {
           const fixed = entity['ad'];
           fixed.ad_id = fixed.id;
           fixed.ad_name = fixed.name;
@@ -360,12 +411,15 @@ export class Snapchat extends OAuthConnector {
 
           return fixed;
         });
-      case 'creatives':
-        res = (await this.request(`adaccounts/${config.ad_account}/creatives`, accessToken, 'creatives', {
-          limit: 1000
-        })).creatives;
 
-        return res.map(entity => {
+        return new DataResponse(report, req.extras);
+      case 'creatives':
+        req = await this.provider.request(`adaccounts/${config.ad_account}/creatives`, account.token, 'creatives', {
+          limit: 1000
+        });
+        res = (req.data as any).creatives;
+
+        report = res.map((entity: any) => {
           const fixed = entity['creative'];
           fixed.creative_id = fixed.id;
           fixed.creative_name = fixed.name;
@@ -381,7 +435,7 @@ export class Snapchat extends OAuthConnector {
             fixed.destination_url = fixed.web_view_properties.url;
             // destination_url not always contains utm data. utm_source is required
             if (fixed.destination_url.indexOf('utm_source') > -1) {
-              const params = new url.URLSearchParams(url.parse(fixed.destination_url).query);
+              const params = new url.URLSearchParams(url.parse(fixed.destination_url).query || undefined);
               utm.source = params.get('utm_source');
               utm.medium = params.get('utm_medium');
               utm.campaign = params.get('utm_campaign');
@@ -393,6 +447,8 @@ export class Snapchat extends OAuthConnector {
 
           return {...fixed, utm};
         });
+
+        return new DataResponse(report, req.extras);
       case 'stats': // stats in ads level. join with tables campaigns and adsquads to get other levels
         // find relevant campaigns
         campaignsToReport = campaigns.filter(c => !c.changed // ACTIVE campaigns
@@ -400,20 +456,23 @@ export class Snapchat extends OAuthConnector {
           || (new Date(c.changed) > dateRange.end && new Date(c.start) < dateRange.end) // move to PAUSED after, but there is a chance that it was ACTIVE during the date range
         ).map(c => c.campaign_id);
         if (!campaignsToReport.length) {
-          return [];
+          return new DataResponse([]);
         }
 
-        res = await Promise.all(campaignsToReport.map(async campaign => {
-          return await this.request(`campaigns/${campaign}/stats`, accessToken, 'stats', {
+        data = await Promise.all(campaignsToReport.map(async campaign => {
+          req = await this.provider.request(`campaigns/${campaign}/stats`, account.token, 'stats', {
             breakdown: 'ad', // TODO we can dynamically change the breakdown depends on fields
             granularity: 'DAY', // TODO we can dynamically change the granularity if date is not requested
             start_time: start,
             end_time: end,
-            fields: subsetFields(coreMetrics.concat(conversionMetrics), config.fields).join(',')
-          })
+            fields: subsetFields(snapchatCoreMetrics.concat(snapchatConversionMetrics), config.fields).join(',')
+          });
+          return req.data as any;
         }));
 
-        return this.buildData(res);
+        report = this.buildData(data);
+
+        return new DataResponse(report);
       // lifetime - in campaign level
       case 'stats_geo':
       case 'stats_gender':
@@ -421,35 +480,35 @@ export class Snapchat extends OAuthConnector {
         // find relevant campaigns - ACTIVE campaigns only
         campaignsToReport = campaigns.filter(c => !c.changed).map(c => c.campaign_id);
         if (!campaignsToReport.length) {
-          return [];
+          return new DataResponse([]);
         }
 
-        res = await Promise.all(campaignsToReport.map(async campaign => {
-          return await this.request(`campaigns/${campaign}/stats`, accessToken, 'stats', {
+        data = await Promise.all(campaignsToReport.map(async campaign => {
+          req = await this.provider.request(`campaigns/${campaign}/stats`, account.token, 'stats', {
             // breakdown: 'ad',
             granularity: 'LIFETIME',
-            ...breakdownFields[config.type],
-            fields: subsetFields(breakdownMetrics, config.fields).join(',')
-          })
+            ...snapchatBreakdownFields[config.type],
+            fields: subsetFields(snapchatBreakdownMetrics, config.fields).join(',')
+          });
+          return req.data as any;
         }));
 
-        return config.type === 'stats_geo' ? this.buildDataGeoLifetime(res) : this.buildDataLifetime(res);
+        report = config.type === 'stats_geo' ? this.buildDataGeoLifetime(data) : this.buildDataLifetime(data);
+
+        return new DataResponse(report);
       default:
         throw new Error('Must supply type');
     }
   }
 
-  queries(profile: ProfileObj) {
-    const adAccounts = profile.adAccounts;
-    if (!adAccounts) {
-      return {};
-    }
+  async queries(account: SnapchatAccount) {
+    const adAccounts = account.adAccounts || [];
 
     const configs = adAccounts.map(a => ({ad_account: a.id}));
 
-    const reports = {};
-    snapchatTypes.forEach(t => reports[t] = configs);
+    const tasks: Dictionary<Omit<SnapchatReportDataConfig, keyof ReportDataConfig>[]> = {};
+    this.reportTypes.forEach(t => tasks[t] = configs);
 
-    return reports;
+    return tasks;
   }
 }

@@ -35,6 +35,8 @@ import {YahooGeminiConnector} from './yahoo/yahoo.gemini.connector';
 import {InstagramAdsConnector} from './facebook/instagram_ads.connector';
 import {QuickBooksOAuthProvider} from './quickbooks/quickbooks.oauth';
 import {QuickBooksConnector} from './quickbooks/quickbooks.connector';
+import {SnapchatOAuthProvider} from './snapchat/snapchat.oauth';
+import {SnapchatConnector} from './snapchat/snapchat.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -51,7 +53,8 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new PayPalOAuthProvider(),
   new TwitterOAuthProvider(),
   new YahooOAuthProvider(),
-  new QuickBooksOAuthProvider()
+  new QuickBooksOAuthProvider(),
+  new SnapchatOAuthProvider()
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -72,7 +75,8 @@ export const ConnectorsList: DataConnector[] = [
   new PayPalConnector(),
   new TwitterConnector(),
   new YahooGeminiConnector(),
-  new QuickBooksConnector()
+  new QuickBooksConnector(),
+  new SnapchatConnector()
 ];
 
 export const connectorsFunctions: any = {};

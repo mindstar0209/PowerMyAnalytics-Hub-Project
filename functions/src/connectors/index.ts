@@ -35,6 +35,7 @@ import {YahooGeminiConnector} from './yahoo/yahoo.gemini.connector';
 import {InstagramAdsConnector} from './facebook/instagram_ads.connector';
 import {QuickBooksOAuthProvider} from './quickbooks/quickbooks.oauth';
 import {QuickBooksConnector} from './quickbooks/quickbooks.connector';
+import {TaskerSQLDatabase} from '../background/tasker/tasker-database';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -98,6 +99,9 @@ ConnectorsList.forEach(connector => {
 export const importer = new GoogleAnalyticsImporter();
 export const importerFunctions: any = importer.exports();
 
-const taskRunners: TaskManager[] = [...ConnectorsList, importer];
+const connectorRunners: DataConnector[] = [...ConnectorsList, importer];
+const taskerSQLDatabase = new TaskerSQLDatabase(connectorRunners);
+
+const taskRunners: TaskManager[] = [...connectorRunners, taskerSQLDatabase];
 const tasker = new Tasker(taskRunners);
 export const taskerFunctions = tasker.exports();

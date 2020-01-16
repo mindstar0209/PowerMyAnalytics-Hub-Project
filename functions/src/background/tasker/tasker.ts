@@ -158,16 +158,10 @@ export class Tasker {
     const promises: Promise<any>[] = [];
     Object.keys(failed)
       .map((k): { k: string, v: Task } => ({k, v: {...failed[k], failed: resetFailed ? 0 : failed[k].failed}}))
-      .filter(({v}) => v.failed < 3)
+      .filter(({v}) => v.failed < 1)// TODO change to 3
       .forEach(({k, v}) => {
         console.log('FailedCounter', v.failed);
         promises.push(this.failedRef.child(k).remove());
-
-        // TODO reconsider
-        // // Reset auxiliary data
-        // if ('auxiliary' in v) {
-        //   delete v.auxiliary;
-        // }
 
         const [lastError] = v.errors;
 
@@ -341,7 +335,7 @@ export class Tasker {
 
         return Promise.all([
           this.failedRef.child(k).set(task),
-          this.failedRef.child(k).remove()
+          this.runRef.child(k).remove()
         ]);
       }
 
@@ -366,58 +360,6 @@ export class Tasker {
 
     res.json({message: 'Successfully removed all tasks'});
   }
-
-
-  // createTasksDate(tasks: any, dateSensitive = {}, dateInvariant = {}, dateRangeExclusive = {}, overrideQueryDays = {}, days = 30, toDate = null) {
-  //   const end = toDate ? new Date(toDate) : new Date();
-  //   end.setHours(0, 0, 0, 0);
-  //   const start = new Date(end.getTime() - days * 24 * 60 * 60 * 1000);
-  //
-  //   const newTasks = {};
-  //   Object.keys(tasks).forEach(taskId => {
-  //     const taskStart = new Date(start);
-  //     const taskEnd = new Date(end);
-  //
-  //     // TODO remove after 2020-01-01
-  //     if (tasks[taskId].type === 'amazonmws' && tasks[taskId].subType === 'orders' && days === 31) {
-  //       taskStart.setFullYear(taskStart.getFullYear() - 2);
-  //     }
-  //
-  //     const isExclusive = dateRangeExclusive[tasks[taskId].type].has(tasks[taskId].subType);
-  //     let dateRanges;
-  //     if (dateInvariant[tasks[taskId].type].has(tasks[taskId].subType)) { // No need for splits
-  //       dateRanges = [{
-  //         start: taskEnd,
-  //         end: taskEnd
-  //       }];
-  //     } else {
-  //       if (isExclusive) {
-  //         taskEnd.setDate(taskEnd.getDate() + 1); // date range is exclusive
-  //       }
-  //       dateRanges = splitDateRange(start, taskEnd, dateSensitive[tasks[taskId].type], tasks[taskId].subType, isExclusive);
-  //     }
-  //     if (tasks[taskId].subType in overrideQueryDays[tasks[taskId].type]) {
-  //       const newStart = new Date(taskEnd.getTime() - overrideQueryDays[tasks[taskId].type][tasks[taskId].subType] * 24 * 60 * 60 * 1000);
-  //
-  //       dateRanges = [{
-  //         start: newStart,
-  //         end: taskEnd
-  //       }];
-  //     }
-  //
-  //     dateRanges.forEach(dateRange => {
-  //       newTasks[taskId + '-' + dateRange.start.getTime()] = Object.assign({
-  //         dates: {
-  //           start: dateRange.start.toISOString().substr(0, 10),
-  //           end: dateRange.end.toISOString().substr(0, 10)
-  //         },
-  //         isExclusive
-  //       }, tasks[taskId]);
-  //     });
-  //   });
-  //
-  //   return this.create(newTasks);
-  // }
 
   static taskDaysByDate(): number {
     const date = new Date();

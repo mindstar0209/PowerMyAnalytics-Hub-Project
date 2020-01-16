@@ -1,6 +1,5 @@
 import {DataConnector} from './base.connector';
-import * as puppeteer from 'puppeteer';
-import {BoundingBox, Browser, ElementHandle, Page} from 'puppeteer';
+import {BoundingBox, Browser, ElementHandle, launch, Page} from 'puppeteer';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {defaultBucket} from '../../../firebase';
 import * as functions from 'firebase-functions';
@@ -20,7 +19,7 @@ export class DataConnectorTemplateTester {
   }
 
   openBrowser(): Promise<Browser> {
-    return puppeteer.launch({
+    return launch({
       args: [`--window-size=${this.pageDim},${this.pageDim}`]
     });
   }
@@ -79,7 +78,7 @@ export class DataConnectorTemplateTester {
       const base64 = await page.screenshot({encoding: 'base64', clip: await this.getReportBBOX(page)});
       const buffer = Buffer.from(base64, 'base64');
 
-      const file = defaultBucket.file(`screenshots/${this.connector.type}/${i+1}. ${pagesNames[i]}.png`);
+      const file = defaultBucket.file(`screenshots/${this.connector.type}/${i + 1}. ${pagesNames[i]}.png`);
       await file.save(buffer);
     });
 

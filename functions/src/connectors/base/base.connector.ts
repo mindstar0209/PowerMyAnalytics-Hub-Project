@@ -20,7 +20,7 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import {createSchema, DEFAULT_LANG, SchemaItem} from '../../utils/schema-maker/schema-maker';
-import {BadRequestError, InvalidConfigRequestError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
+import {BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './base.connector.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {AsyncComplexResponse, complexDataResponse, DataResponse, PaginationComplexResponse} from './data-response/data-response';
@@ -141,17 +141,24 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     if (report.extras.length === 0) {
+      console.log(report);
       return report.data;
     }
 
-    let data = report.data;
+    let data: any[] = report.data;
 
     await Promise.all(report.extras.map(async extra => {
       if (extra instanceof AsyncComplexResponse) {
-        data = data.concat(await this.syncAsyncReportData(account, dateRange, config, extra.data));
-      }
-      if (extra instanceof PaginationComplexResponse) {
-        data = data.concat(await this.syncData(account, dateRange, {...config, page: extra.page}));
+        const asyncReport = await this.syncAsyncReportData(account, dateRange, config, extra.data);
+        if (asyncReport.extras.length > 0) {
+          throw new Error('TODO handle extra async responses');
+        }
+        data = data.concat(asyncReport.data);
+      } else if (extra instanceof PaginationComplexResponse) {
+        const paginatedReport = await this.syncData(account, dateRange, {...config, page: extra.page});
+        data = data.concat(paginatedReport);
+      } else {
+        throw new ServerError('Unhandled async response type');
       }
     }));
 
@@ -176,7 +183,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   async accountConfigRequest(req: express.Request, res: express.Response) {
-    const account: T = await this.provider.getAccount(req.account);
+    const account: T = await this.provider.getAccount(req.accountSnapshot);
     res.json(await this.accountConfig(account));
   }
 
@@ -241,7 +248,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   async reportRequest(req: express.Request, res: express.Response) {
     console.info('Reproduce', {url: req.url, authorization: req.headers.authorization});
     const report = new DataConnectorReport(this, this.reportRequestParams(req), req);
-    await report.init(req.account);
+    await report.init(req.accountSnapshot);
     res.json(await report.get())
   }
 
@@ -268,6 +275,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     };
 
     if (task.auxiliary) {
+      if (task.auxiliary.page) {
+        dataConfig.page = task.auxiliary.page;
+      }
+
       if (task.auxiliary.async) {
         const reportStatus = await this.asyncReportStatus(account, dates, dataConfig, task.auxiliary.async);
         if (!reportStatus) {
@@ -275,10 +286,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         }
 
         return await this.asyncReportData(account, dates, dataConfig, task.auxiliary.async, reportStatus);
-      }
-
-      if (task.auxiliary.page) {
-        dataConfig.page = task.auxiliary.page;
       }
     }
 
@@ -290,9 +297,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     newTask.auxiliary = newTask.auxiliary || {};
     if (extra instanceof AsyncComplexResponse) {
       newTask.auxiliary.async = extra.data;
-    }
-    if (extra instanceof PaginationComplexResponse) {
+    } else if (extra instanceof PaginationComplexResponse) {
       newTask.auxiliary.page = extra.page;
+    } else {
+      throw new UnrecoverableError('Unhandled async response type');
     }
 
     return newTask;
@@ -316,8 +324,14 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     const report = await this.runDataTask(task, account);
     if (report.data.length > 0) {
+      // Save data to file
+      const data = report.data;
+      if (this.tasksIncludeQuery) {
+        data.forEach(d => Object.assign(d, task.query));
+      }
+
       const file = tasksBucket.file(task.tracker + '/' + uuid() + '.json');
-      await file.save(JSON.stringify(report.data), {gzip: true});
+      await file.save(JSON.stringify(data), {gzip: true});
     }
 
     return report.extras.map(e => this.mutateTask(task, e))

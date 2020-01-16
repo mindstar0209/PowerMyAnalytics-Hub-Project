@@ -4,7 +4,7 @@ declare namespace Express {
   export interface Request {
     userSnapshot: FirebaseFirestore.QueryDocumentSnapshot;
     organizationSnapshot: FirebaseFirestore.DocumentSnapshot;
-    account: FirebaseFirestore.DocumentSnapshot;
+    accountSnapshot: FirebaseFirestore.DocumentSnapshot;
     authToken: string;
     authId: import('../../firebase').admin.auth.DecodedIdToken;
     uid: string;

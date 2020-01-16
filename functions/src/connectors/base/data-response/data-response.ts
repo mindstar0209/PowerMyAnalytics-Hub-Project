@@ -1,8 +1,9 @@
-export type complexDataResponse = AsyncComplexResponse | PaginationComplexResponse;
+export type complexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
 
 export class DataResponse {
   constructor(public data: any[], public extras: complexDataResponse[] = []) {
-    console.info('Created', 'DataResponse', this.data.length, extras);
+    console.info('Created DataResponse', this.data.length || this.data, extras);
+
   }
 }
 
@@ -17,8 +18,13 @@ export class PaginationComplexResponse {
   }
 }
 
+export class DateSplitComplexResponse {
+  constructor(public start: Date, public end: Date) {
+  }
+}
+
 export class AsyncDataResponse extends DataResponse {
-  constructor(public data: any) {
+  constructor(data: any) {
     super([], [new AsyncComplexResponse(data)]);
   }
 }

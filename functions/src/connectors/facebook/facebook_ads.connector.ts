@@ -6,10 +6,13 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {adsFields, adsInsightsBreakdowns, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents} from './facebook.config';
-import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
+import {hourTime, toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
+import {Request} from 'express';
+import {SchemaItem} from '../../utils/schema-maker/schema-maker';
+import {BadRequestError} from '../../utils/errors/errors';
 
 export interface FacebookAdAccount {
   id: string;
@@ -30,10 +33,14 @@ type FacebookAdsType = 'insights' | 'insights_age_gender' | 'insights_country' |
 const attributionReportTypes: FacebookAdsType[] = ['insights', 'insights_placement', 'insights_age_gender', 'insights_country', 'insights_dma', 'insights_impression_device', 'insights_region'];
 const accountReportTypes: FacebookAdsType[] = ['pixels_list', 'pixels_data', 'creatives', 'ads'];
 
-interface FacebookAdsReportDataConfig extends ReportDataConfig {
+export interface FacebookAdsReportDataConfig extends ReportDataConfig {
   type: FacebookAdsType;
   account: string;
   action_attribution_windows?: string;
+  page?: {
+    limit?: number,
+    after?: string
+  }
 }
 
 export class FacebookAdsConnector extends DataConnector<FacebookAccount, FacebookOAuthProvider, FacebookAdsReportDataConfig> {
@@ -91,7 +98,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
   async getAdAccounts(token: Token): Promise<FacebookAdAccount[]> {
     const accountsFields = ['name', 'account_id', 'business', 'business_name', 'customconversions.fields(id,name)'];
-    const res = await this.provider.request('me/adaccounts', token.token.access_token, accountsFields, {limit: 1000});
+    const res = await this.provider.request('me/adaccounts', token, accountsFields, {limit: 1000});
 
     const adAccounts: FacebookAdAccount[] = res.data;
     // Build custom conversions for account
@@ -154,69 +161,63 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     ];
   }
 
-  // TODO when schema is done in parent class
-  // async schema(req, res) {
-  //   const schema = await super.schema(req, res);
-  //
-  //   const costName = 'cost_per_action_type_';
-  //   schema.forEach(f => {
-  //     if (f.name.startsWith(costName)) {
-  //       f.formula = 'SUM(spend)/SUM(actions_' + f.name.replace(costName, '') + ')'
-  //     }
-  //   });
-  //
-  //   if (req && req.headers.authorization) {
-  //     const config = JSON.parse(req.query.config);
-  //
-  //     const relevantAccountId = config[this.configMainKey];
-  //
-  //     console.log('relevantAccountId', relevantAccountId);
-  //
-  //     const accounts = await this.getServiceToken(req, res);
-  //
-  //     let customConversions = {};
-  //     accounts
-  //       .map(([accountId, profile, token]) => profile.accounts)
-  //       .filter(Boolean)
-  //       .forEach(fbAccounts => {
-  //         fbAccounts.forEach(({id, customconversions}) => {
-  //           if (id === relevantAccountId && customconversions) {
-  //             customConversions = customconversions;
-  //           }
-  //         })
-  //       });
-  //
-  //     console.log('customConversions', customConversions);
-  //
-  //     const customTables = ['insights', 'insights_age_gender', 'insights_country', 'insights_dma', 'insights_impression_device', 'insights_region'];
-  //     const customSchema = [
-  //       ['actions', 'Action'],
-  //       ['cost_per_action_type', 'Cost-per-Action']
-  //     ];
-  //     Object.keys(customConversions).forEach(convId => {
-  //       customSchema.forEach(([field, name]) => {
-  //         schema.push({
-  //           'name': field + '_' + convId,
-  //           'tables': customTables,
-  //           'label': name + ' - ' + customConversions[convId] + ' (' + customTables.join(', ') + ')',
-  //           'description': '',
-  //           'dataType': 'NUMBER',
-  //           'formula': `CAST(REGEXP_EXTRACT(custom, '${field}_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER)`,
-  //           'semantics': {
-  //             'conceptType': 'METRIC',
-  //             'semanticGroup': 'NUMERIC'
-  //           }
-  //         });
-  //       });
-  //     });
-  //   }
-  //
-  //   return schema;
-  // }
+  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, ttl);
+
+    const costName = 'cost_per_action_type_';
+    schema.forEach(f => {
+      if (f.name.startsWith(costName)) {
+        f.formula = 'SUM(spend)/SUM(actions_' + f.name.replace(costName, '') + ')'
+      }
+    });
+
+    if (req && 'accountSnapshot' in req) {
+      const config = this.getReqConfig(req);
+      const relevantAccountId = config[this.configMainKey];
+      console.log('relevantAccountId', relevantAccountId);
+
+      const fbAccounts = (req as any).accountSnapshot.get('accounts');
+      const fbAccount = fbAccounts.filter(({id}: any) => id === relevantAccountId);
+      if (!fbAccount) {
+        throw new BadRequestError('You seem to not have access to this facebook account');
+      }
+
+      if (fbAccount.customconversions) {
+        console.log('customConversions', fbAccount.customconversions);
+
+        const customTables = ['insights', 'insights_age_gender', 'insights_country', 'insights_dma', 'insights_impression_device', 'insights_region'];
+        const customSchema = [
+          ['actions', 'Action'],
+          ['cost_per_action_type', 'Cost-per-Action']
+        ];
+        Object.keys(fbAccount.customconversions).forEach(convId => {
+          customSchema.forEach(([field, name]) => {
+            schema.push({
+              name: field + '_' + convId,
+              tables: customTables,
+              label: name + ' - ' + fbAccount.customconversions[convId] + ' (' + customTables.join(', ') + ')',
+              description: '',
+              dataType: 'NUMBER',
+              formula: `CAST(REGEXP_EXTRACT(custom, '${field}_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER)`,
+              semantics: {
+                conceptType: 'METRIC',
+                semanticGroup: 'NUMERIC'
+              }
+            });
+          });
+        });
+      }
+    }
+
+    return schema;
+  }
 
 
   async asyncReportData(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig, reportInfo: any, reportStatus: any) {
-    const data = await this.provider.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
+    const limit = (config.page ? config.page.limit || null: null) || 1000;
+    const after = config.page ? config.page.after || undefined : undefined;
+
+    const req = await this.provider.asyncReportData(account, dateRange, config, reportInfo, reportStatus, limit, after);
 
     config.action_attribution_windows = config.action_attribution_windows || '';
 
@@ -230,7 +231,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       case 'insights_placement':
         const windows = config.action_attribution_windows.split(',');
 
-        return data
+        const builtData = req.data
           .map((d: any) => this.buildAdsData(d, 'action_type', windows, 'value', noneCustomInsights, true))
           .map((datum: any) => {
             const d = new Date(datum.date_start);
@@ -241,6 +242,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
               ...datum
             }
           });
+
+        return new DataResponse(builtData, req.extras);
       default:
         throw new Error('Must supply valid report type');
     }
@@ -324,6 +327,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   }
 
   async getPixels(account: string, token: Token, fields: string[] = []) {
+    // TODO make this method synchronous
     const res = await this.provider.request(account + '/adspixels', token, fields);
     return res.data;
   }
@@ -361,6 +365,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     config.action_attribution_windows = config.action_attribution_windows || '';
 
+    const limit = (config.page ? config.page.limit : null) || 1000;
+    const after = config.page ? config.page.after || undefined : undefined;
+
     let pixels, fields;
     switch (config.type) {
       case 'insights':
@@ -394,7 +401,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           action_attribution_windows: windows,
           level: this.insightsLevel(fields),
           time_increment: this.timeIncrement(fields),
-          limit: 1000,
           time_range: {
             since: toShortISO(start),
             until: toShortISO(end)
@@ -404,7 +410,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
       case 'creatives':
         fields = subsetFields(creativesFields, config.fields);
-        const creatives = await this.provider.request(config.account + '/adcreatives', account.token, fields, {limit: 1000});
+        const creatives = await this.provider.request(config.account + '/adcreatives', account.token, fields, {limit}, false, after);
         const creativesData = creatives.data.map((d: any) => {
           if (d.id) {
             d.creative_id = d.id;
@@ -415,19 +421,19 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
           return d;
         });
-        return new DataResponse(creativesData);
+        return new DataResponse(creativesData, creatives.extras);
 
       case 'ads':
         fields = subsetFields(adsFields, config.fields);
-        const ads = (await this.provider.request(config.account + '/ads', account.token, fields, {limit: 1000})).data;
-        const adsData = ads.map((d: any) => {
+        const ads = await this.provider.request(config.account + '/ads', account.token, fields, {limit}, false, after);
+        const adsData = ads.data.map((d: any) => {
           if (d.id) {
             d.ad_id = d.id;
             delete d.id;
           }
           return d;
         });
-        return new DataResponse(adsData);
+        return new DataResponse(adsData, ads.extras);
 
       case 'pixels_list':
         fields = subsetFields(pixelsFields, config.fields, ['creation_time']);
@@ -441,6 +447,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
 
       case 'pixels_data':
+        // TODO Make this async somehow
         const today = new Date();
 
         const earliest = new Date(today.getTime() - weekTime);

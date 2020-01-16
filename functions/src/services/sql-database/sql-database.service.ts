@@ -2,6 +2,8 @@ import {createPool as mysqlCreatePool, MysqlError, Pool} from 'mysql';
 import {SQLGenerator} from './sql-database.service.utils';
 import {DatabaseServiceConfig, DatabaseServiceConfigModel} from '../../config/sql-database';
 import {DateRange} from '../../../../shared/interfaces/date-range';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED']);
 
@@ -70,7 +72,7 @@ export class SQLDatabaseService {
     return '(' + Array.from(new Set(keys.map(SQLDatabaseService.buildWhere))).join(') OR (') + ')'
   }
 
-  remove(table: string, obj: any, additionalWhere = null) {
+  remove(table: string, obj: Dictionary, additionalWhere?: string) {
     let where = SQLDatabaseService.buildWhere(obj);
 
     if (additionalWhere) {
@@ -84,7 +86,7 @@ export class SQLDatabaseService {
   }
 
   async getTableColumns(table: string) {
-    return this.query(`SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '${table}'`);
+    return this.query(`SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '${table}' AND TABLE_SCHEMA = '${this.config.database}'`);
   }
 
   async createTable(table: string, sampleData: object[]) {
@@ -106,7 +108,69 @@ export class SQLDatabaseService {
     }
   }
 
-  async getTableSchema(table: string, sampleData: any[]): Promise<{ [key: string]: string }> {
+  async formatDataByTable(table: string, data: Dictionary[]): Promise<Dictionary[]> {
+    const tableSchema = await this.getTableSchema(table, data);
+
+    const modifications: Dictionary = {};
+    const newData = data.map(datum => {
+      const newDatum: Dictionary = {};
+
+      Object.keys(tableSchema).forEach(c => {
+        let type = tableSchema[c];
+        if (!(c in datum) || datum[c] === '') {
+          newDatum[c] = null;
+        } else if ((type === 'INTEGER' || type === 'DOUBLE') && typeof datum[c] === 'string') {
+          const noComma = datum[c].replace(',', '');
+          newDatum[c] = Number(noComma);
+          let noTrailingZeros = noComma;
+          if (noTrailingZeros.indexOf('.') > -1) {
+            noTrailingZeros = noTrailingZeros.replace(/(0*$)/g, '').replace(/(\.$)/g, '');
+          }
+
+          if (isNaN(newDatum[c]) || newDatum[c] > Number.MAX_SAFE_INTEGER) {
+            console.error(`You should consider changing '${table} - ${c}' to be a text field - Number is not parsable`);
+            newDatum[c] = datum[c];
+            type = modifications[c] = tableSchema[c] = 'TEXT';
+          }
+          if (String(newDatum[c]) !== noTrailingZeros) {
+            console.error(`You should consider changing '${table} - ${c}' to be a text field. Parsing as a number does not retain its value - '${noTrailingZeros}' is not equal to '${String(newDatum[c])}'`);
+          }
+        } else if (type === 'DATETIME' || type === 'DATE') {
+          try {
+            // If date is not parsable, convert to text
+            if (type === 'DATE') {
+              newDatum[c] = toShortISO(new Date(datum[c]));
+            } else {
+              newDatum[c] = new Date(datum[c]).toISOString().substr(0, 19).replace('T', ' ');
+            }
+          } catch (e) {
+            newDatum[c] = datum[c];
+            type = modifications[c] = tableSchema[c] = 'TEXT';
+          }
+        } else {
+          newDatum[c] = datum[c];
+        }
+
+        // If type is integer but number s float
+        if (newDatum[c] && type === 'INTEGER' && !Number.isInteger(newDatum[c])) {
+          type = modifications[c] = tableSchema[c] = 'DOUBLE';
+        }
+      });
+
+      return newDatum;
+    });
+
+    // Modify changed columns
+    await Promise.all(Object.keys(modifications).map(c => {
+      const query = SQLGenerator.modifyColumn(table, c, modifications[c]);
+      console.log("Modifying column", query);
+      return this.query(query);
+    }));
+
+    return newData;
+  }
+
+  async getTableSchema(table: string, sampleData: Dictionary[]): Promise<Dictionary<string>> {
     let columns = await this.getTableColumns(table);
     if (columns.length === 0) { // If no such table exists, create it
       await this.createTable(table, sampleData);
@@ -117,7 +181,8 @@ export class SQLDatabaseService {
     columns.forEach(c => s[c.COLUMN_NAME] = SQLGenerator.sqlTypeToJavascriptType(c.DATA_TYPE));
 
     let newColumns = false;
-    await Promise.all(Object.keys(sampleData[0]).map(async key => {
+    const allKeys = [...new Set(sampleData.map(Object.keys).reduce((a, b) => a.concat(b), []))];
+    await Promise.all(allKeys.map(async key => {
       if (!(key in s) && key.length <= 63) {
         console.warn('Table', table, 'Does not include', key, 'but data does');
         newColumns = true;
@@ -134,24 +199,6 @@ export class SQLDatabaseService {
     if (newColumns) {
       return this.getTableSchema(table, sampleData);
     }
-
-    // TODO make sure types are correct
-    // sampleData.forEach(datum => {
-    //   Object.keys(datum).forEach(key => {
-    //     if (!(key in s) && key.length <= 63) {
-    //       console.warn('Table', table, 'Does not include', key, 'but data does');
-    //
-    //       const sql = SQLGenerator.addColumn(table, k, sampleData.map(r => r[k]));
-    //       try {
-    //         await this.addColumn(table, key, sampleData.map(r => r[k]))
-    //       } catch (e) {
-    //         if (e.code !== 'ER_DUP_FIELDNAME') { // Another task already added this field
-    //           throw e;
-    //         }
-    //       }
-    //     }
-    //   });
-    // });
 
     return s;
   }

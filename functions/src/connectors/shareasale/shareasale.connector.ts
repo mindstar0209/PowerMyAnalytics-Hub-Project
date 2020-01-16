@@ -1,7 +1,6 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {ShareASaleAccount, ShareASaleOAuthProvider} from './shareasale.oauth';
 import * as moment from 'moment-timezone';
@@ -114,14 +113,5 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
       default:
         throw new Error('Must supply type');
     }
-  }
-
-  async queries(account: ShareASaleAccount) {
-    const configs = [{}];
-
-    const tasks: Dictionary<Omit<ShareASaleReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
-
-    return tasks;
   }
 }

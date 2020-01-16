@@ -178,7 +178,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           }
         }
 
-        return insights.data.map((d: any) => {
+        insights = insights.data.map((d: any) => {
           const comments = d.comments ? d.comments.summary.total_count : null;
           if (d.attachments) {
             if (d.attachments.data && d.attachments.data.length > 0) {
@@ -205,6 +205,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           return obj;
         });
 
+        return new DataResponse(insights);
+
       case 'videos':
         fields = subsetFields(videoFields, config.fields, ['created_time', 'video_insights']);
 
@@ -213,7 +215,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           since: toShortISO(start),
           until: toShortISO(end)
         });
-        return insights.data.map((d: any) => {
+        insights = insights.data.map((d: any) => {
           let obj = {
             page_id: config.page_id,
             video_id: d.id,
@@ -227,6 +229,9 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           delete obj.id;
           return obj;
         });
+
+        return new DataResponse(insights);
+
       default:
         throw new Error('Must supply valid report type');
     }

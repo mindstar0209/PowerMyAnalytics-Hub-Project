@@ -27,6 +27,7 @@ import {AsyncComplexResponse, complexDataResponse, DataResponse, PaginationCompl
 import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
 import {tasksBucket} from '../../../firebase';
+import {DataConnectorTemplateTester} from './base.connector.template-tester';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -94,6 +95,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   abstract readonly dataStudioConfig: DataStudioConfig;
 
   readonly reportTypes: S['type'][] = [];
+
+  readonly templateTester: DataConnectorTemplateTester = new DataConnectorTemplateTester(this);
 
   protected constructor(public type: string, public provider: R) {
   }
@@ -540,12 +543,13 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return functions.runWith(opts).https.onRequest(app)
   }
 
+
   exports(): { [key: string]: any } {
     return {
       config: this.exportConfig(),
       schema: this.exportSchema(),
       report: this.exportReport(),
-      //
+      template: this.templateTester.exports()
       // profileChange: functions.database.ref('users/{userKey}/accounts/' + this.baseServiceName + '/{accountId}/').onWrite(this.profileChange.bind(this))
     };
   }

@@ -10,6 +10,7 @@ type WalmartType = 'inventory' | 'orders' | 'returns';
 
 interface WalmartReportDataConfig extends ReportDataConfig {
   type: WalmartType;
+  page?: string;
 }
 
 export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuthProvider, WalmartReportDataConfig> {
@@ -139,14 +140,15 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
     const end = toShortISO(dateRange.end);
     const today = new Date();
 
-    let res;
+    let req: DataResponse, res: any[] | any, report: any[], path: string, otherParams: any;
     switch (config.type) {
       case 'inventory':
-        res = (await this.provider.request('/v3/getReport', account.token, 'report', 'GET', undefined, {
+        req = await this.provider.request('/v3/getReport', account.token, 'report', 'GET', {
           type: 'item'
-        })).filter((item: any) => item['PARTNER ID']);
+        });
+        res = (req.data as any).filter((item: any) => item['PARTNER ID']);
 
-        const builtData = res.map((item: any) => {
+        report = res.map((item: any) => {
           const fixed = fixKeysName(item);
 
           fixed.date = today;
@@ -158,23 +160,31 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
           return fixed;
         });
 
-        return new DataResponse(builtData);
+        return new DataResponse(report);
       case 'orders':
-        res = await this.provider.request('/v3/orders', account.token, 'orders', 'GET', undefined, {
+        path = config.page ? '/v3/orders' + config.page : '/v3/orders';
+        otherParams = config.page ? {} : {
           createdStartDate: start,
           createdEndDate: end,
           limit: 200
-        });
+        };
+        req = await this.provider.request(path, account.token, 'orders', 'GET', otherParams);
+        res = req.data as any;
+        report = this.buildDataOrders(res);
 
-        return new DataResponse(this.buildDataOrders(res));
+        return new DataResponse(report, req.extras);
       case 'returns':
-        res = await this.provider.request('/v3/returns', account.token, 'returns', 'GET', undefined, {
+        path = config.page ? '/v3/returns' + config.page : '/v3/returns';
+        otherParams = config.page ? {} : {
           returnCreationStartDate: start,
           returnCreationEndDate: end,
           limit: 200
-        });
-        return new DataResponse(this.buildDataReturns(res));
+        };
+        req = await this.provider.request(path, account.token, 'returns', 'GET', otherParams);
+        res = req.data as any;
+        report = this.buildDataReturns(res);
 
+        return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply type');
     }

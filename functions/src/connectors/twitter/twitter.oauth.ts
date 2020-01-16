@@ -127,8 +127,8 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
 
       return new DataResponse(json, extras);
     } catch (e) {
-      if (e.errors && e.errors.find((err: any) => err.code === 89)) {
-        throw new AuthorizationError();
+      if (e.errors && e.errors.find((err: any) => err.code === 89 || err.code === 326)) {
+        throw new AuthorizationError(e.errors[0].message);
       } else {
         console.error(e);
         throw new Error(e.errors[0].message);

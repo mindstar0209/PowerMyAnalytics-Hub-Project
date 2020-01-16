@@ -75,6 +75,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
         res = req.data as any;
 
         report = res.map((datum: any) => {
+          const url = datum.entities.urls.length > 0 ? datum.entities.urls[0].expanded_url : null;
           // tweet media
           let main_media_url = null;
           let all_media = null;
@@ -88,6 +89,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
             tweet_id: datum.id_str,
             text: datum.text,
             author_id: datum.user.id_str,
+            url,
             main_media_url,
             all_media,
             retweet_count: datum.retweet_count,

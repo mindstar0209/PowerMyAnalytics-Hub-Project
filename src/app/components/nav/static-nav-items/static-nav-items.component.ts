@@ -17,17 +17,17 @@ export class StaticNavItemsComponent implements OnInit {
     // {
     //   title: 'products',
     //   children: [
-    //     {title: 'product_1', href: '#'},
-    //     {title: 'product_2', href: '#'}
+    //     {title: 'dataStudio', href: '/products/data-studio'},
+    //     // {title: 'googleAnalytics', href: '/products/google-analytics'}
     //   ],
     // },
     {
       title: 'pricing',
-      href: '#',
+      href: 'https://www.powermyanalytics.com/pricing/',
     },
     {
       title: 'contact',
-      href: '#',
+      href: 'https://www.powermyanalytics.com/contact/',
     },
     {
       title: 'support',

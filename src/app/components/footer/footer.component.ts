@@ -9,13 +9,13 @@ import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
 export class FooterComponent implements OnInit {
 
   links: Array<{ text: string, href: string }> = [
-    {text: 'about', href: '#'},
-    {text: 'affiliates', href: '#'},
-    {text: 'contact', href: '#'},
-    {text: 'support', href: '#'},
-    {text: 'privacy', href: '#'},
-    {text: 'terms', href: '#'},
-    {text: 'updates', href: '#'},
+    {text: 'about', href: 'https://www.powermyanalytics.com/about/'},
+    {text: 'affiliates', href: 'https://www.powermyanalytics.com/affiliates/'},
+    {text: 'contact', href: 'https://www.powermyanalytics.com/contact/'},
+    {text: 'support', href: 'https://support.powermyanalytics.com/portal/kb'},
+    {text: 'privacy', href: 'https://www.powermyanalytics.com/privacy/'},
+    {text: 'terms', href: 'https://www.powermyanalytics.com/terms/'},
+    {text: 'updates', href: 'https://www.powermyanalytics.com/updates/'},
   ];
 
   socials: Array<{ icon: string, href: string }> = [

@@ -24,6 +24,7 @@ import {customTranslocoMissingHandler, translocoLoader} from '../transloco.loade
 import {LogsState} from '@store/logs/logs.state';
 import {LogsService} from '@core/services/logs/logs.service';
 import {AppState} from '@store/app/app.state';
+import {StorageBucket} from '@angular/fire/storage';
 
 @NgModule({
   declarations: [],
@@ -63,7 +64,8 @@ import {AppState} from '@store/app/app.state';
     },
     customTranslocoMissingHandler,
     translocoLoader,
-    LogsService
+    LogsService,
+    { provide: StorageBucket, useValue: environment.firebase.storageBucket }
   ],
 })
 export class CoreModule {

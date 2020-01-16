@@ -9,8 +9,9 @@ import * as convert from 'xml-js';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
-export type EbayAccount = ProviderAccountDocument;
-
+export interface EbayAccount extends ProviderAccountDocument {
+  site: string;
+}
 export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, EbayAuthenticationConfig> {
   title = 'eBay';
   color = {base: '#b62020', contrast: 'white'};
@@ -154,54 +155,31 @@ export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, 
 
     const text = await res.text();
 
-    switch (type) {
-      case 'profile':
-        json = JSON.parse(convert.xml2json(text, {
-          compact: true,
-          nativeType: true,
-          ignoreAttributes: true,
-          textKey: 'text',
-          spaces: 4
-        }));
+    json = JSON.parse(convert.xml2json(text, {
+      compact: true,
+      nativeType: true,
+      ignoreAttributes: true,
+      textKey: 'text',
+      spaces: 4
+    }));
 
-        // remove all appearances of .text in json object
-        this.xmlobj2json(json);
-        json = json.GetUserResponse.User;
-
-        const id = json.UserID;
-        delete json.UserID;
-        const email = json.Email;
-        delete json.Email;
-        // returns profile
-        return {id, email, name: email, ...json};
-      case 'items':
-        json = JSON.parse(convert.xml2json(text, {
-          compact: true,
-          nativeType: true,
-          ignoreAttributes: true,
-          textKey: 'text',
-          spaces: 4
-        }));
-
-        // returns array of items
-        if (json.GetMyeBaySellingResponse.ActiveList) {
-          return json.GetMyeBaySellingResponse.ActiveList.ItemArray.Item;
-        }
-        return;
-    }
+    return json;
   }
 
-  async account(token: Token) {
-    return await this.xmlRequest(token.access_token, 'profile');
+  async account(token: oauth2.Token) {
+    const accountReq = await this.xmlRequest(token.access_token, 'profile');
 
-    const account = await this.accountRequest(token.access_token);
-    console.log('Bing account', account);
+    // remove all appearances of .text in json object
+    this.xmlobj2json(accountReq);
+
+    const account = accountReq.GetUserResponse.User;
 
     return {
-      id: account.Id,
-      name: account.Name ? (account.Name.FirstName + ' ' + account.Name.LastName) : account.UserName,
-      email: account.ContactInfo && account.ContactInfo.Email ? account.ContactInfo.Email : account.UserName,
-      photoURL: null
+      id: account.UserID,
+      name: account.Email,
+      email: account.Email,
+      photoURL: null,
+      site: account.Site
     };
   }
 }

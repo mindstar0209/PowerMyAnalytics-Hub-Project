@@ -160,9 +160,9 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         end = toShortISO(dateRange.end).split('-').join('');
 
         // move that code out when we will know all the marketplaces Site names (in traffic listing too).
-        if (ebayMarketplacesMap[account.Site]) {
-          marketplace = ebayMarketplacesMap[account.Site];
-        } else throw new Error('Investigate new marketplace ' + account.Site);
+        if (ebayMarketplacesMap[account.site]) {
+          marketplace = ebayMarketplacesMap[account.site];
+        } else throw new Error('Investigate new marketplace ' + account.site);
 
         req = await this.provider.request('sell/analytics/v1/traffic_report', account.token, config.type, {
           filter: `marketplace_ids:{${marketplace}},date_range:[${start}..${end}]`,
@@ -216,9 +216,9 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         end = toShortISO(dateRange.end).split('-').join('');
 
         // report listing by day (only end date) - request listing report per day
-        if (ebayMarketplacesMap[account.Site]) {
-          marketplace = ebayMarketplacesMap[account.Site];
-        } else throw new Error('Investigate new marketplace ' + account.Site);
+        if (ebayMarketplacesMap[account.site]) {
+          marketplace = ebayMarketplacesMap[account.site];
+        } else throw new Error('Investigate new marketplace ' + account.site);
 
         req = await this.provider.request('sell/analytics/v1/traffic_report', account.token, config.type, {
           filter: `marketplace_ids:{${marketplace}},date_range:[${end}..${end}]`,
@@ -260,14 +260,16 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         // GetMyeBaySelling, maybe will need pagination
         res = await this.provider.xmlRequest(account.token, config.type);
 
-        if (!res) {
+        if (!res.GetMyeBaySellingResponse.ActiveList) {
           return new DataResponse([]);
         }
 
-        // remove all appearances of .text in data array (array of json objects)
-        res.forEach((d: any) => this.provider.xmlobj2json(d));
+        data = res.GetMyeBaySellingResponse.ActiveList.ItemArray.Item;
 
-        report = res.map((item: any) => ({
+        // remove all appearances of .text in data array (array of json objects)
+        data.forEach((d: any) => this.provider.xmlobj2json(d));
+
+        report = data.map((item: any) => ({
           date: toShortISO(today),
           ...item
         }));

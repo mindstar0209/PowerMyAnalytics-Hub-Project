@@ -1,17 +1,10 @@
-import * as soap from 'soap';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {AccountsService} from '../../services/accounts.service';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {Token} from 'simple-oauth2';
-import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
-import {CSV2JSON} from '../../utils/csv/csv-parser';
-import * as url from 'url';
-import {ConfigItem} from '../../../../shared/types/connector';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
-import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {EbayAccount, EbayOAuthProvider} from './ebay.oauth';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
+import {ebayMarketplacesMap, ebayTrafficMetrics} from './ebay.config';
 
 type EbayType = 'orders' | 'profiles' | 'traffic_day' | 'traffic_listing' | 'items';
 
@@ -46,261 +39,242 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
     super('ebay', new EbayOAuthProvider());
   }
 
-  async getAccounts(token: Token): Promise<BingSubAccount[]> {
-    console.info('getAccounts', token.access_token);
-
-    const client: soap.Client = await soap.createClientAsync(bingAuthenticationConfig.api.customer);
-    client.addSoapHeader({
-      'tns:AuthenticationToken': token.access_token,
-      'tns:DeveloperToken': bingAuthenticationConfig.devToken
-    });
-
-    const result = client.GetAccountsInfoAsync();
-    return result[0].AccountsInfo.AccountInfo;
+  // convert date: YYYYMMDD to YYYY-MM-DD
+  trafficToDate(date: string): string {
+    return date.substr(0, 4) + '-' + date.substr(4, 2) + '-' + date.substr(6, 2);
   }
 
-  async accountConfig(account: BingAccount): Promise<ConfigItem[]> {
-    const accounts = await this.getAccounts(account.token);
-    const activeAccounts = accounts.filter(a => a.AccountLifeCycleStatus === 'Active');
+  async reportData(account: EbayAccount, dateRange: DateRange, config: EbayReportDataConfig): Promise<AsyncDataResponse> {
+    let marketplace: string;
 
-    await AccountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});
-
-    return [{
-      type: 'SELECT_SINGLE',
-      name: 'account',
-      displayName: 'Account',
-      helpText: 'Select the account you want to report on',
-      options: activeAccounts.map(a => ({label: a.Name + ' (' + a.Number + ')', value: a.Id}))
-    }]
-  }
-
-  // Create a report with bing
-  async requestReport(token: Token, accountId: number, start: Date, end: Date, reportType = 'SearchQueryPerformanceReport', fields?: string[]) {
-    console.info('requestReport', token, reportType, accountId, start, end);
-    const client = await soap.createClientAsync(bingAuthenticationConfig.api.report);
-    client.addSoapHeader({
-      'tns:AuthenticationToken': token.access_token,
-      'tns:DeveloperToken': bingAuthenticationConfig.devToken
-    });
-
-    const requiredFields: string[] = Array.from(bingReportTypesRequiredFields[reportType]);
-    if (fields && fields.indexOf('FullPosition') > -1) {
-      requiredFields.push('AveragePosition');
+    // prevent user to run ConnectorReport because of calls limit
+    if (('fields' in config) && (config.type === 'traffic_day' || config.type === 'traffic_listing')) {
+      return new DataResponse([]);
     }
 
-    let requestFields = subsetFields(bingReportTypes[reportType], fields, requiredFields);
+    const today = new Date();
+    const latest = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/Los_Angeles'})); // 'today' in eBay timezone
 
-    if (reportType === 'AdGroupPerformanceReport' && fields) {
-      const impressionShareRequestFields = subsetFields(performanceStatisticsFields, fields);
-      if (impressionShareRequestFields.length > 0) {
-        console.log('in performance statistics fields request');
-        if (fields.filter(f => removeWhenUsePerformanceStatisticsFields.has(f)).length > 0) {
-          throw new BadRequestError('Can\'t report impression share fields together with TopVsOther, BidMatchType or DeviceOS field')
+    let req: DataResponse, res: any, data: any, report: any[], earliest, beforLastUpdatedDate, start, end,
+      metricsKeys: any;
+
+    switch (config.type) {
+      case 'orders':
+        // orders can fetch only 90 days back from today
+        earliest = new Date(today.getTime() - 89 * dayTime);
+        if (dateRange.start < earliest) {
+          dateRange.start = earliest;
         }
-        requestFields = requestFields.concat(impressionShareRequestFields);
-      }
-    }
-
-    const reportRequest = {
-      ReportRequest: {
-        attributes: {'xsi:type': reportType + 'Request'},
-        Format: 'Csv',
-        ReportName: 'KeywordPerfTestReport_0612',
-        Aggregation: requestFields.indexOf(this.dateColumn) > -1 ? 'Daily' : 'Summary',
-        Columns: {[reportType + 'Column']: requestFields},
-        Scope: {AccountIds: [{'q1:long': accountId}]},
-        Time: {
-          CustomDateRangeEnd: {Day: end.getDate(), Month: end.getMonth() + 1, Year: end.getFullYear()},
-          CustomDateRangeStart: {Day: start.getDate(), Month: start.getMonth() + 1, Year: start.getFullYear()}
+        // because of error: 'Neither the start date nor the end date can be in the future'
+        if (dateRange.end > latest) {
+          dateRange.end = latest;
         }
-      }
-    };
 
-    return client.SubmitGenerateReportAsync(reportRequest);
-  }
+        if (dateRange.start > dateRange.end) {
+          return new DataResponse([]);
+        }
+        start = new Date(dateRange.start).toISOString();
+        end = new Date(dateRange.end).toISOString();
 
-  async requestCompetitionReport(token: Token, accountId: number, start: Date, end: Date, fields?: string[]) {
-    console.info('Insights Request (competition)', token, accountId, start, end);
+        // request orders
+        req = await this.provider.request(config.page || 'sell/fulfillment/v1/order', account.token, config.type, {
+          limit: 1000,
+          filter: `creationdate:[${start}..${end}]`
+        }, Boolean(config.page));
+        res = req.data as any;
 
-    const client = await soap.createClientAsync(bingAuthenticationConfig.api.adInsight);
-    client.addSoapHeader({
-      'tns:AuthenticationToken': token.access_token,
-      'tns:DeveloperToken': bingAuthenticationConfig.devToken,
-      'tns:CustomerAccountId': accountId
-    });
+        report = [];
+        res.orders.map((order: any) => {
+          order.cancelStatus = order.cancelStatus.cancelState;
+          delete order.pricingSummary;
+          delete order.paymentSummary;
+          delete order.fulfillmentHrefs;
+          delete order.fulfillmentStartInstructions;
 
-    const SearchParameter: any = [{
-      attributes: {'xsi:type': 'DateRangeSearchParameter'},
-      EndDate: {Day: end.getDate(), Month: end.getMonth() + 1, Year: end.getFullYear()},
-      StartDate: {Day: start.getDate(), Month: start.getMonth() + 1, Year: start.getFullYear()},
-    }];
-    if (fields && fields.indexOf(this.dateColumn) > -1) {
-      SearchParameter.push({
-        attributes: {'xsi:type': 'AuctionSegmentSearchParameter'},
-        Segment: 'Day',
-      });
-    }
+          order.lineItems.forEach((item: any) => {
+            const tax = order.ebayCollectAndRemitTax && item.ebayCollectAndRemitTaxes ? item.ebayCollectAndRemitTaxes.map((t: any) => Number(t.amount.value)).reduce((a: number, b: number) => a + b, 0) : 0;
+            report.push({
+              date: order.creationDate.substr(0, 10),
+              line_item_id: item.lineItemId,
+              legacy_item_id: item.legacyItemId,
+              item_name: item.title,
+              sku: item.sku,
+              quantity: item.quantity,
+              lineItemCost: item.lineItemCost,
+              total: item.total,
+              deliveryCost: item.deliveryCost,
+              tax,
+              ...order
+            });
+          });
+        });
+        report.forEach(item => delete item.lineItems);
 
-    const insightsRequest = {
-      EntityType: 'Account',
-      SearchParameters: {
-        SearchParameter
-      }
-    };
+        return new DataResponse(report, req.extras);
+      case 'profiles':
+        req = await this.provider.request('sell/analytics/v1/seller_standards_profile', account.token, config.type);
+        res = req.data as any;
 
-    return await client.GetAuctionInsightDataAsync(insightsRequest);
-  }
+        data = res.standardsProfiles.filter((standardsProfile: any) => standardsProfile.metrics);
+        data = data.map((sp: any) => {
+          sp.metrics.forEach(({metricKey, value}: any) => {
+            sp[metricKey] = value === 'null' ? null : value;
+            // change metric 'value' from string to number
+            if (typeof value === 'object' && 'value' in value) {
+              sp[metricKey].value = Number(sp[metricKey].value);
+            }
+          });
+          delete sp.metrics;
+          return sp;
+        });
 
-  buildDataCompetition(res: any) {
-    let report: any[];
+        report = data.map((d: any) => ({
+          date: toShortISO(today),
+          ...d
+        }));
 
-    if (res.Segments) { // build daily
-      const dateColumnName = this.dateColumn;
-      report = res.Entries.AuctionInsightEntry.map((domain: any) => {
-        return domain.SegmentedKpis.AuctionInsightKpi.map((datum: any) => {
-          datum.domain = domain.DisplayDomain;
+        return new DataResponse(report);
+      case 'traffic_day':
+        // to avoid internal Error - dateRange.start must be before lastUpdatedDate - tasker request +30 days
+        beforLastUpdatedDate = new Date(today.getTime() - 30 * dayTime);
+        if (dateRange.start > beforLastUpdatedDate) {
+          dateRange.start = beforLastUpdatedDate;
+        }
 
-          const date = datum.Segments.string[0].split('/');
-          datum[dateColumnName] = `${date[2]}-${date[0].length === 1 ? `0${date[0]}` : date[0]}-${date[1].length === 1 ? `0${date[1]}` : date[1]}`;
-          delete datum.Segments;
+        // can fetch 2 years back (365 * 2) in chunks of 90, controlled by dateSensitivity
+        earliest = new Date(today.getTime() - 365 * 2 * dayTime);
+        if (dateRange.start < earliest) {
+          dateRange.start = earliest;
+        }
 
-          return datum;
-        })
-      }).reduce((a: any[], b: any[]) => a.concat(b), []);
-    } else { // build total
-      report = res.Entries.AuctionInsightEntry.map((domain: any) => ({
-        domain: domain.DisplayDomain,
-        ...domain.AggregatedKpi
-      }));
-    }
+        // because of error: 'Neither the start date nor the end date can be in the future', and beforLastUpdatedDate is never today...
+        if (dateRange.end > latest) {
+          dateRange.end = latest;
+        }
 
-    return report.map((datum: any) => { // unique field name for AveragePosition
-      datum.competitionAveragePosition = datum.AveragePosition;
-      delete datum.AveragePosition;
-      return datum;
-    })
-  }
+        if (dateRange.start > dateRange.end) {
+          return new DataResponse([]);
+        }
+        // traffic report today is in YYYYMMDD string
+        start = toShortISO(dateRange.start).split('-').join('');
+        end = toShortISO(dateRange.end).split('-').join('');
 
-  async reportData(account: BingAccount, dateRange: DateRange, config: BingReportDataConfig): Promise<AsyncDataResponse> {
-    const {start, end} = dateRange;
+        // move that code out when we will know all the marketplaces Site names (in traffic listing too).
+        if (ebayMarketplacesMap[account.Site]) {
+          marketplace = ebayMarketplacesMap[account.Site];
+        } else throw new Error('Investigate new marketplace ' + account.Site);
 
-    if (!(config.type in bingReportTypeName)) {
-      throw new Error('Report type: ' + config.type + ' is unknown');
-    }
+        req = await this.provider.request('sell/analytics/v1/traffic_report', account.token, config.type, {
+          filter: `marketplace_ids:{${marketplace}},date_range:[${start}..${end}]`,
+          dimension: 'day',
+          metric: subsetFields(ebayTrafficMetrics, config.fields, ['CLICK_THROUGH_RATE', 'LISTING_IMPRESSION_SEARCH_RESULTS_PAGE']).join(',')
+        }).then(mtr => ({...mtr, marketplace}));
+        res = req.data as any;
 
-    // Special Sync Report
-    if (config.type === 'competition') {
-      try {
-        const res = await this.requestCompetitionReport(account.token, config.account, start, end, config.fields);
-        if (!res[0].Result.Entries) {
+        data = {...res, marketplace};
+
+        metricsKeys = data.header.metrics;
+        report = data.records.map((row: any) => {
+          row.marketplace_id = marketplace;
+
+          const d_date = row.dimensionValues[0].value;
+          row.date = this.trafficToDate(d_date);
+          delete row.dimensionValues;
+
+          // duplicate code because weird CLICK_THROUGH_RATE miscalculate
+          for (let i = 0; i < row.metricValues.length; i++) {
+            row[metricsKeys[i].key] = row.metricValues[i].value === 'null' ? null : row.metricValues[i].value;
+          }
+          delete row.metricValues;
+
+          row.CLICK_THROUGH_RATE /= 100;
+          row.CLICKS = row.CLICK_THROUGH_RATE ? Math.round(row.LISTING_IMPRESSION_SEARCH_RESULTS_PAGE * row.CLICK_THROUGH_RATE) : 0;
+
+          return row;
+        });
+
+        return new DataResponse(report);
+      // TODO In issue #262 we ask ebay to support daily or enlarge the limit
+      // version that report date range in commits versions
+      case 'traffic_listing':
+        // to avoid NULL data - dateRange.end must be before lastUpdatedDate - so tasker request the day that 30 days before today
+        beforLastUpdatedDate = new Date(today.getTime() - 30 * dayTime);
+        if (dateRange.end > beforLastUpdatedDate) {
+          dateRange.start = beforLastUpdatedDate;
+          dateRange.end = beforLastUpdatedDate;
+        }
+
+        // can fetch 2 years back (365 * 2)
+        earliest = new Date(today.getTime() - 365 * 2 * dayTime);
+        if (dateRange.start < earliest) {
+          dateRange.start = earliest;
+        }
+        if (dateRange.start > dateRange.end) {
+          return new DataResponse([]);
+        }
+        // traffic report day is in YYYYMMDD string
+        end = toShortISO(dateRange.end).split('-').join('');
+
+        // report listing by day (only end date) - request listing report per day
+        if (ebayMarketplacesMap[account.Site]) {
+          marketplace = ebayMarketplacesMap[account.Site];
+        } else throw new Error('Investigate new marketplace ' + account.Site);
+
+        req = await this.provider.request('sell/analytics/v1/traffic_report', account.token, config.type, {
+          filter: `marketplace_ids:{${marketplace}},date_range:[${end}..${end}]`,
+          dimension: 'listing',
+          metric: subsetFields(ebayTrafficMetrics, config.fields).join(',')
+        });
+        res = req.data as any;
+
+        data = {...res, marketplace, day: dateRange.end};
+
+        if (data.records.length === 0) return new DataResponse([]);
+
+        metricsKeys = data.header.metrics;
+        const listingNames = data.dimensionMetadata[0].metadataRecords;
+
+        report = data.records.map((row: any) => {
+          row.marketplace_id = data.marketplace;
+
+          row.listing_id = row.dimensionValues[0].value;
+          delete row.dimensionValues;
+          row.listing_name = (listingNames.find((name: any) => name.value.value === row.listing_id)).metadataValues[0].value;
+
+          row.date = data.day;
+
+          // duplicate code because weird CLICK_THROUGH_RATE miscalculate
+          for (let i = 0; i < row.metricValues.length; i++) {
+            row[metricsKeys[i].key] = row.metricValues[i].value === 'null' ? null : row.metricValues[i].value;
+          }
+          delete row.metricValues;
+
+          row.CLICK_THROUGH_RATE /= 100;
+          row.CLICKS = row.CLICK_THROUGH_RATE ? row.LISTING_IMPRESSION_SEARCH_RESULTS_PAGE * row.CLICK_THROUGH_RATE : 0;
+
+          return row;
+        });
+
+        return new DataResponse(report);
+      case 'items':
+        // GetMyeBaySelling, maybe will need pagination
+        res = await this.provider.xmlRequest(account.token, config.type);
+
+        if (!res) {
           return new DataResponse([]);
         }
 
-        const report = this.buildDataCompetition(res[0].Result);
+        // remove all appearances of .text in data array (array of json objects)
+        res.forEach((d: any) => this.provider.xmlobj2json(d));
+
+        report = res.map((item: any) => ({
+          date: toShortISO(today),
+          ...item
+        }));
 
         return new DataResponse(report);
-      } catch (e) {
-        console.error(JSON.stringify(e));
-        if (JSON.stringify(e).indexOf('Authentication failed. Either supplied credentials are invalid or the account is inactive') > -1) {
-          throw new AuthorizationError('Authentication failed. Either supplied credentials are invalid or the account is inactive')
-        }
-        throw new Error('Could not create insights report');
-      }
+      default:
+        throw new Error('Must supply type');
     }
-
-    // Regular Reports
-    try {
-      let reportId;
-      do { // For some reason need to retry a few times
-        const reportDetails = await this.requestReport(account.token, config.account, start, end, bingReportTypeName[config.type], config.fields);
-        reportId = reportDetails[0].ReportRequestId;
-      } while (!reportId);
-
-      return new AsyncDataResponse(reportId);
-    } catch (e) {
-      console.error(e);
-      console.error(JSON.stringify(e));
-      if (e.code && e.code > 0) {
-        throw e;
-      }
-      if (e.cause) {
-        console.error('cause', e.cause.root.Envelope.Body.detail || e.cause.root.Envelope.Body.Fault.detail);
-        if (JSON.stringify(e.cause).indexOf('InvalidCredentials') > -1) {
-          throw new AuthorizationError('Invalid Credentials')
-        }
-      }
-      throw new Error('Could not create report');
-    }
-  }
-
-  async asyncReportStatus(account: BingAccount, dateRange: DateRange, config: any, reportInfo: string) {
-    const client = await soap.createClientAsync(bingAuthenticationConfig.api.report);
-    client.addSoapHeader({
-      'tns:AuthenticationToken': account.token.access_token,
-      'tns:DeveloperToken': bingAuthenticationConfig.devToken
-    });
-
-    const req = await client.PollGenerateReportAsync({ReportRequestId: reportInfo});
-
-    const reportStatus = req[0].ReportRequestStatus;
-    if (reportStatus && reportStatus.Status === 'Success') {
-      return reportStatus;
-    }
-    return false;
-  }
-
-  async asyncReportData(account: BingAccount, dateRange: DateRange, config: any, reportInfo: string, reportStatus: any) {
-    if (reportStatus.ReportDownloadUrl) {
-      let data: any[];
-      let fileContent: string = await new RemoteUnZipper(reportStatus.ReportDownloadUrl).load();
-      fileContent = fileContent.replace(/\r\n/g, '\n').split('\n').slice(10, -3).join('\n');
-      data = CSV2JSON(fileContent).map((datum: any) => {
-        if (datum.DestinationUrl) {
-          let dUrl = datum.DestinationUrl;
-          if (!dUrl.startsWith('http')) {
-            dUrl = 'http://' + dUrl;
-          }
-
-          const params = new url.URLSearchParams(url.parse(dUrl).query as string);
-          datum.DestinationUrl_utm_source = params.get('utm_source');
-          datum.DestinationUrl_utm_medium = params.get('utm_medium');
-          datum.DestinationUrl_utm_campaign = params.get('utm_campaign');
-          datum.DestinationUrl_utm_content = params.get('utm_content');
-          datum.DestinationUrl_utm_term = params.get('utm_term');
-        }
-
-        if (datum.AveragePosition) { // AveragePosition to formula
-          datum.FullPosition = Math.round(datum.AveragePosition * datum.Impressions);
-        }
-
-        return datum;
-      });
-
-      if (config.type === 'adgroups') { // fix performance fields value
-        data = data.map(datum => {
-          performanceStatisticsFields.forEach(f => {
-            if (datum[f]) {
-              datum[f] = Number(datum[f].replace(/%/g, '')) / 100;
-            }
-          });
-          return datum;
-        });
-      }
-
-      return new DataResponse(data);
-    } else {
-      console.info('Report has no data');
-      return new DataResponse([]);
-    }
-  }
-
-  async queries(account: BingAccount) {
-    const accounts = account.activeAccounts || [];
-    const accountQueries: any[] = accounts.map(a => ({account: a.Id}));
-
-    const tasks: Dictionary<Omit<BingReportDataConfig, keyof ReportDataConfig>[]> = {};
-    Object.keys(bingReportTypeName).forEach(k => tasks[k] = accountQueries);
-
-    return tasks;
   }
 }

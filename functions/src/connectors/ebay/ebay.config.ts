@@ -1,7 +1,9 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface EbayAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
+  xmlApiUrl: string;
 }
 
 // TODO change redirectUri when going live (only 1 per app)
@@ -15,20 +17,21 @@ export const ebayAuthenticationConfig: EbayAuthenticationConfig = {
   authorizationPath: 'authorize',
   authScope: 'https://api.ebay.com/oauth/api_scope https://api.ebay.com/oauth/api_scope/sell.marketing.readonly https://api.ebay.com/oauth/api_scope/sell.marketing https://api.ebay.com/oauth/api_scope/sell.inventory.readonly https://api.ebay.com/oauth/api_scope/sell.inventory https://api.ebay.com/oauth/api_scope/sell.account.readonly https://api.ebay.com/oauth/api_scope/sell.account https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly https://api.ebay.com/oauth/api_scope/sell.fulfillment https://api.ebay.com/oauth/api_scope/sell.analytics.readonly',
   redirectUri: 'PMA_Industries_-PMAIndus-Analyt-oeearg', // User Tokens -> RuName (eBay Redirect URL name)
-  apiUrl: 'https://api.ebay.com/'
+  apiUrl: 'https://api.ebay.com/',
+  xmlApiUrl: 'https://api.ebay.com/ws/api.dll',
 };
 
 // only available marketplaces for traffic report
 // const ebayMarketplaces = ['EBAY_US', 'EBAY_DE', 'EBAY_GB', 'EBAY_AU'];
 // Profile -> Site is the identifier for the ebay marketplace
 // TODO it is not a complete solution, because of calls limit I ask only on one marketplace (ideally - ask about all - got empty array where no data).
-export const ebayMarketplacesMap = {
+export const ebayMarketplacesMap: Dictionary<string> = {
   'US': 'EBAY_US',
   'UK': 'EBAY_GB',
   'Germany': 'EBAY_DE',
   'Australia': 'EBAY_AU'
 };
-export const ebayTrafficMetrics = ['CLICK_THROUGH_RATE', 'LISTING_IMPRESSION_SEARCH_RESULTS_PAGE', 'LISTING_IMPRESSION_STORE',
+export const ebayTrafficMetrics: string[] = ['CLICK_THROUGH_RATE', 'LISTING_IMPRESSION_SEARCH_RESULTS_PAGE', 'LISTING_IMPRESSION_STORE',
   'LISTING_IMPRESSION_TOTAL', 'LISTING_VIEWS_SOURCE_DIRECT', 'LISTING_VIEWS_SOURCE_OFF_EBAY',
   'LISTING_VIEWS_SOURCE_OTHER_EBAY', 'LISTING_VIEWS_SOURCE_SEARCH_RESULTS_PAGE', 'LISTING_VIEWS_SOURCE_STORE',
   'LISTING_VIEWS_TOTAL', 'SALES_CONVERSION_RATE', 'TRANSACTION'];

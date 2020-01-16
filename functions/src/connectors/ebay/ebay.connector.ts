@@ -168,13 +168,11 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
           filter: `marketplace_ids:{${marketplace}},date_range:[${start}..${end}]`,
           dimension: 'day',
           metric: subsetFields(ebayTrafficMetrics, config.fields, ['CLICK_THROUGH_RATE', 'LISTING_IMPRESSION_SEARCH_RESULTS_PAGE']).join(',')
-        }).then(mtr => ({...mtr, marketplace}));
+        });
         res = req.data as any;
 
-        data = {...res, marketplace};
-
-        metricsKeys = data.header.metrics;
-        report = data.records.map((row: any) => {
+        metricsKeys = res.header.metrics;
+        report = res.records.map((row: any) => {
           row.marketplace_id = marketplace;
 
           const d_date = row.dimensionValues[0].value;
@@ -227,21 +225,19 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         });
         res = req.data as any;
 
-        data = {...res, marketplace, day: dateRange.end};
+        if (res.records.length === 0) return new DataResponse([]);
 
-        if (data.records.length === 0) return new DataResponse([]);
+        metricsKeys = res.header.metrics;
+        const listingNames = res.dimensionMetadata[0].metadataRecords;
 
-        metricsKeys = data.header.metrics;
-        const listingNames = data.dimensionMetadata[0].metadataRecords;
-
-        report = data.records.map((row: any) => {
-          row.marketplace_id = data.marketplace;
+        report = res.records.map((row: any) => {
+          row.marketplace_id = marketplace;
 
           row.listing_id = row.dimensionValues[0].value;
           delete row.dimensionValues;
           row.listing_name = (listingNames.find((name: any) => name.value.value === row.listing_id)).metadataValues[0].value;
 
-          row.date = data.day;
+          row.date = dateRange.end;
 
           // duplicate code because weird CLICK_THROUGH_RATE miscalculate
           for (let i = 0; i < row.metricValues.length; i++) {

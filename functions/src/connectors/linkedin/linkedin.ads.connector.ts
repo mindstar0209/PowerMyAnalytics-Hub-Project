@@ -3,7 +3,7 @@ import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AuthorizationError} from '../../utils/errors/errors';
-import {dayTime} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
@@ -289,8 +289,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       }
     }
 
-    const start = new Date(dateRange.start).toISOString().substr(0, 10).split('-');
-    const end = new Date(dateRange.end).toISOString().substr(0, 10).split('-');
+    const start = toShortISO(dateRange.start).split('-');
+    const end = toShortISO(dateRange.end).split('-');
 
     const otherParams: any = {
       q: 'analytics',

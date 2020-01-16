@@ -2,7 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {dayTime} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -261,7 +261,6 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
           const newPath = link.href.split('?')[1];
 
           extras.push(new PaginationComplexResponse(newPath));
-          return new DataResponse(json.elements, extras);
         }
         break;
       case 'share_socialActions':
@@ -276,7 +275,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         }
     }
 
-    return new DataResponse(json);
+    return new DataResponse(json, extras);
   }
 
   async reportData(account: LinkedInAccount, dateRange: DateRange, config: LinkedInCompaniesReportDataConfig): Promise<DataResponse> {
@@ -354,7 +353,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
         report = [{
           company_urn: config.company_urn,
-          date: today.toISOString().substr(0, 10) + ' 00:00:00',
+          date: toShortISO(today) + ' 00:00:00',
           ...data
         }];
 
@@ -373,7 +372,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
           dateRange.end = latest;
         }
         // for error: End time must be greater than start time by at least one multiple of the granularity type [DAY]
-        if (dateRange.start.toISOString().substr(0, 10) === dateRange.end.toISOString().substr(0, 10)) {
+        if (toShortISO(dateRange.start) === toShortISO(dateRange.end)) {
           return new DataResponse([]);
         }
         if (dateRange.start > dateRange.end) {

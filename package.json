@@ -9,6 +9,7 @@
     "test:connectors": "cd functions && npm run test:connectors",
     "lint": "ng lint",
     "e2e": "ng e2e",
+    "playground": "cd functions && node --max-old-space-size=2048 lib/functions/src/playground.js",
     "build:stats": "ng build --stats-json",
     "analyze": "webpack-bundle-analyzer dist/pma/stats-es2015.json",
     "watch:functions": "tsc --project functions/tsconfig.json -w",
@@ -70,7 +71,6 @@
     "karma-jasmine-html-reporter": "^1.4.2",
     "ngx-build-plus": "^9.0.2",
     "protractor": "~5.4.2",
-    "puppeteer": "^2.0.0",
     "ts-node": "~8.3.0",
     "tslint": "~5.18.0",
     "typescript": "~3.6.4"

@@ -10,6 +10,8 @@ export class InstagramAdsConnector extends FacebookAdsConnector {
   logoName = 'instagram/instagram';
   color = {base: '#E1306C', contrast: 'white'};
 
+  type = 'facebook_instagram_ads';
+
   dataStudioConfig = {
     appsScriptId: '1r5ok5vl4ETNLgiUNycxwHQkCA9DiwtgxlgKv0i3NYd6ITdbyqFWIr7Rs',
     deploymentId: 'AKfycbzJaJmuL8bo6Zzzcd-dkejJbRE5Tfoz9bk7k4sYlz5ZIaQPeSaktSSn36fT4-io2oU',
@@ -28,7 +30,9 @@ export class InstagramAdsConnector extends FacebookAdsConnector {
     return [];
   }
 
-  exports() { // No functions
-    return {}
+  exports() {
+    return {
+      template: this.templateTester.exports()
+    }
   }
 }

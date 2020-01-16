@@ -37,6 +37,8 @@ import {QuickBooksOAuthProvider} from './quickbooks/quickbooks.oauth';
 import {QuickBooksConnector} from './quickbooks/quickbooks.connector';
 import {OutbrainOAuthProvider} from './outbrain/outbrain.oauth';
 import {OutbrainConnector} from './outbrain/outbrain.connector';
+import {HubSpotOAuthProvider} from './hubspot/hubspot.oauth';
+import {HubSpotConnector} from './hubspot/hubspot.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -54,7 +56,8 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new TwitterOAuthProvider(),
   new YahooOAuthProvider(),
   new QuickBooksOAuthProvider(),
-  new OutbrainOAuthProvider()
+  new OutbrainOAuthProvider(),
+  new HubSpotOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -76,7 +79,8 @@ export const ConnectorsList: DataConnector[] = [
   new TwitterConnector(),
   new YahooGeminiConnector(),
   new QuickBooksConnector(),
-  new OutbrainConnector()
+  new OutbrainConnector(),
+  new HubSpotConnector(),
 ];
 
 export const connectorsFunctions: any = {};

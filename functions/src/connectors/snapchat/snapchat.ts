@@ -12,13 +12,6 @@ import * as url from 'url';
 const snapchatTypes = ['campaigns', 'adsquads', 'ads', 'creatives', 'stats', 'stats_geo', 'stats_gender', 'stats_age_bucket'];
 
 export class Snapchat extends OAuthConnector {
-  title = 'Snapchat';
-  baseTitle = 'Snapchat';
-  color = {
-    base: '#fffc00',
-    contrast: 'black'
-  };
-
   configMainKey = 'ad_account';
   dateInvariant = new Set(['campaigns', 'adsquads', 'ads', 'creatives']);
   dateRangeExclusive = new Set(['stats']);
@@ -184,44 +177,6 @@ export class Snapchat extends OAuthConnector {
     }
 
     return schema;
-  }
-
-  async request(path: string, access_token: string, type: string, other_params: any = {}, isPaging: boolean = false) {
-    const reqUrl = isPaging ? path : this.apiURL + path + '?' + queryString(other_params);
-
-    console.info('Requesting Snapchat', reqUrl, access_token);
-
-    const res = await fetch(reqUrl, {headers: {'authorization': 'Bearer ' + access_token}});
-
-    const json = await res.json();
-
-    if (!res.ok) {
-      console.error(json);
-      throw new Error(json.code + ': ' + json.message);
-    }
-
-    // pagination
-    if (json.paging && json.paging.next_link) {
-      console.log('in pagination');
-      const next = await this.request(json.paging.next_link, access_token, type, {}, true);
-      json[type] = json[type].concat(next[type]);
-    }
-
-    return json;
-  }
-
-  async profile(token) {
-    const profile = (await this.request('me', token.access_token, 'profile')).me;
-    return {
-      id: profile.id,
-      organization_id: profile.organization_id,
-      name: profile.display_name,
-      email: profile.email,
-    }
-  }
-
-  id(profile: ProfileObj) {
-    return profile.id;
   }
 
   async accounts(access_token: string): Promise<Array<any>> {

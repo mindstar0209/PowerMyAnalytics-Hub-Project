@@ -38,7 +38,7 @@ export interface BingReportDataConfig extends ReportDataConfig {
   account: number;
 }
 
-export interface BingSubAccount {
+export interface SnapchatSubAccount { // TODO
   Id: string;
   Name: string;
   Number: string;

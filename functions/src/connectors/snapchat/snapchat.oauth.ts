@@ -1,44 +1,59 @@
-import * as soap from 'soap';
 import {Token} from 'simple-oauth2';
-import {BingAuthenticationConfig, bingAuthenticationConfig} from './bing.config';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
-import {BingSubAccount} from './bing.connector';
+import {snapchatAuthenticationConfig, SnapchatAuthenticationConfig} from './snapchat.config';
+import fetch from 'node-fetch';
+import {DataResponse} from '../base/data-response/data-response';
+import {SnapchatSubAccount} from './snapcht.connector';
 
-export interface BingAccount extends ProviderAccountDocument {
-  activeAccounts?: BingSubAccount[];
+export interface SnapchatAccount extends ProviderAccountDocument {
+  adAccounts?: SnapchatSubAccount[];
 }
 
 
-export class MicrosoftOAuthProvider extends ConnectorGrantOAuthProvider<BingAccount, BingAuthenticationConfig> {
-  title = 'Microsoft';
-  color = {base: '#00ADEF', contrast: 'white'};
+export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatAccount, SnapchatAuthenticationConfig> {
+  title = 'Snapchat';
+  color = {base: '#fffc00', contrast: 'black'};
 
   constructor() {
-    super('bing', bingAuthenticationConfig);
+    super('snapchat', snapchatAuthenticationConfig);
   }
 
-  async accountRequest(token: string) {
-    console.info('accountRequest', token);
-    const client = await soap.createClientAsync(bingAuthenticationConfig.api.customer);
-    client.addSoapHeader({
-      'tns:AuthenticationToken': token,
-      'tns:DeveloperToken': bingAuthenticationConfig.devToken
-    });
+  async request(path: string, token: Token, type: string, otherParams: any = {}, isPaging: boolean = false): Promise<DataResponse> {
+    const reqUrl = isPaging ? path : this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
-    const res = await client.GetUserAsync({});
-    return res[0].User;
+    console.info('Requesting Snapchat', reqUrl, token, type, otherParams);
+
+    const res = await fetch(reqUrl, {headers: {'authorization': 'Bearer ' + token.access_token}});
+
+    const json = await res.json();
+
+    if (!res.ok) {
+      console.error(json);
+      throw new Error(json.code + ': ' + json.message);
+    }
+
+    // pagination
+    const extras = [];
+    if (json.paging && json.paging.next_link) {
+      console.log('in pagination');
+      const next = await this.request(json.paging.next_link, access_token, type, {}, true);
+      json[type] = json[type].concat(next[type]);
+    }
+
+    return new DataResponse(json, extras);
   }
 
   async account(token: Token) {
-    const account = await this.accountRequest(token.access_token);
-    console.log('Bing account', account);
+    const accountReq = await this.request('me', token.access_token, 'profile');
+    const account = (accountReq.data as any).me;
 
     return {
-      id: account.Id,
-      name: account.Name ? (account.Name.FirstName + ' ' + account.Name.LastName) : account.UserName,
-      email: account.ContactInfo && account.ContactInfo.Email ? account.ContactInfo.Email : account.UserName,
+      id: account.id,
+      organization_id: account.organization_id,
+      name: account.display_name,
+      email: account.email,
       photoURL: null
-    };
+    }
   }
 }

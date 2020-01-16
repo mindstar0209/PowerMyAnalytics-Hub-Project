@@ -81,6 +81,8 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     templateId: '1ep5p9Iq-oP3bB1NmFXgAVSwtAAhq1TeP'
   };
 
+  reportTypes: string[] =  Object.keys(bingReportTypeName);
+
   constructor() {
     super('bing', new MicrosoftOAuthProvider());
   }
@@ -338,7 +340,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     const accountQueries: any[] = accounts.map(a => ({account: a.Id}));
 
     const tasks: Dictionary<Omit<BingReportDataConfig, keyof ReportDataConfig>[]> = {};
-    Object.keys(bingReportTypeName).forEach(k => tasks[k] = accountQueries);
+    this.reportTypes.forEach(k => tasks[k] = accountQueries);
 
     return tasks;
   }

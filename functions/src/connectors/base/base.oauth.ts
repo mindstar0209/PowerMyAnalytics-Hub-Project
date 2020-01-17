@@ -54,7 +54,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
 
   protected readonly authenticationInterfaceUrl = 'TODO'; // TODO
 
-  protected constructor(public type: string, protected config: R) {
+  protected constructor(public type: string, public config: R) {
     this.oAuthScope = this.config.authScope || null;
   }
 

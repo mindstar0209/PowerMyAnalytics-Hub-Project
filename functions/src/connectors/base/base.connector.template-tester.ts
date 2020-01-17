@@ -60,7 +60,7 @@ export class DataConnectorTemplateTester {
     const navPages = await template.$$('.page-name'); // Get a list of all pages
     const pagesNames: string[] = await Promise.all(navPages.map(async pageEl => (await (await pageEl.getProperty('textContent')).jsonValue() as string).trim()));
 
-    console.log(pagesNames.length, 'Pages', pagesNames);
+    console.log(this.connector.type, pagesNames.length, 'Pages', JSON.stringify(pagesNames));
 
     // TODO make sure to empty the directory
 
@@ -81,7 +81,7 @@ export class DataConnectorTemplateTester {
         console.error('Number of Errors', numberOfErrors);
       }
 
-      console.log('Saving', i + 1, pagesNames[i], 'with', numberOfErrors, 'errors');
+      console.log(this.connector.type, i + 1, pagesNames[i], 'has', numberOfErrors, 'errors');
       const base64 = await page.screenshot({encoding: 'base64', clip: await this.getReportBBOX(page)});
       const buffer = Buffer.from(base64, 'base64');
 

@@ -1,3 +1,4 @@
+import {TaskerSQLDatabase} from './background/tasker/tasker-database';
 import {ConnectorsList} from './connectors';
 
 const MockExpressResponse = require('mock-express-response');
@@ -28,27 +29,42 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 
 async function main() {
-  for (const c of ConnectorsList) {
-    console.log(c.title);
-    await c.templateTester.test();
-  }
+  // const connectors = Array.from(ConnectorsList);
+  // while (connectors.length > 0) {
+  //   await Promise.all(connectors.splice(0, 5).map(c => c.templateTester.test()))
+  // }
 
-  // await new GoogleAnalyticsImporter().run({
-  //   'dates': {
-  //     'end': '2020-01-16',
-  //     'exclusive': false,
-  //     'start': '2020-01-14'
-  //   },
-  //   query: {},
-  //   'errors': ['Account for task doesn\'t exist'],
-  //   'failed': 100,
-  //   'priority': false,
-  //   'refId': 'LnIqNy4DCMCNUHLVSdmo',
-  //   'subType': 'imports',
-  //   'time': 1579186582222,
-  //   'tracker': 'google_analytics/imports/83cb558b-25fc-4950-bd99-2e85364bbdb5',
-  //   'type': 'google_analytics'
-  // })
+
+  await new TaskerSQLDatabase(ConnectorsList).run({
+    'refId': '',
+    subType: '',
+    'dates': {
+      'end': '2020-01-17',
+      'exclusive': false,
+      'start': '2019-12-18'
+    },
+    'errors': ['ER_TRUNCATED_WRONG_VALUE: Incorrect date value: \'shareasale-66636\' for column \'account_id\' at row 1', 'ER_TRUNCATED_WRONG_VALUE: Incorrect date value: \'shareasale-66636\' for column \'account_id\' at row 1', 'ER_TRUNCATED_WRONG_VALUE: Incorrect date value: \'shareasale-66636\' for column \'account_id\' at row 1'],
+    'failed': 1,
+    'priority': true,
+    'query': {
+      'dates': {
+        'end': '2020-01-17',
+        'exclusive': false,
+        'start': '2019-12-18'
+      },
+      'priority': false,
+      'query': {
+        'account_id': 'shareasale-66636'
+      },
+      'refId': 'shareasale-66636',
+      'subType': 'progress',
+      'time': 1579262134061,
+      'tracker': 'shareasale/progress/c8600f6c-3f22-43bb-a2ec-7d182e694d98',
+      'type': 'shareasale'
+    },
+    'time': 1579262581477,
+    'type': 'db'
+  })
 }
 
 main()

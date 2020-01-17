@@ -11,6 +11,15 @@ const sqlTypeToJavascriptType = {
   float: 'DOUBLE'
 };
 
+
+function strToDate(str: string) {
+  if(str.match(/^[a-zA-Z]/g) !== null) {
+    return Number.NaN;
+  }
+
+  return Date.parse(str);
+}
+
 export class SQLGenerator {
   static verifyColumnName(name: string) {
     if (!columnPattern.test(name)) {
@@ -29,7 +38,7 @@ export class SQLGenerator {
       return 'double';
     }
 
-    const timestamps = cleanValues.map(v => Date.parse(v));
+    const timestamps = cleanValues.map(v => strToDate(v));
     if (timestamps.every(d => !isNaN(d))) {
       if (timestamps.every(d => d % (1000 * 60 * 60 * 24) === 0)) { // Just date no time
         return 'date';

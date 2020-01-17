@@ -35,6 +35,11 @@ import {YahooGeminiConnector} from './yahoo/yahoo.gemini.connector';
 import {InstagramAdsConnector} from './facebook/instagram_ads.connector';
 import {QuickBooksOAuthProvider} from './quickbooks/quickbooks.oauth';
 import {QuickBooksConnector} from './quickbooks/quickbooks.connector';
+import {OutbrainOAuthProvider} from './outbrain/outbrain.oauth';
+import {OutbrainConnector} from './outbrain/outbrain.connector';
+import {TaskerSQLDatabase} from '../background/tasker/tasker-database';
+import {SnapchatOAuthProvider} from './snapchat/snapchat.oauth';
+import {SnapchatConnector} from './snapchat/snapchat.connector';
 import {LinkedInOAuthProvider} from './linkedin/linkedin.oauth';
 import {LinkedInCompaniesConnector} from './linkedin/linkedin.companies.connector';
 import {LinkedInAdsConnector} from './linkedin/linkedin.ads.connector';
@@ -55,7 +60,9 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new TwitterOAuthProvider(),
   new YahooOAuthProvider(),
   new QuickBooksOAuthProvider(),
-  new LinkedInOAuthProvider()
+  new OutbrainOAuthProvider(),
+  new SnapchatOAuthProvider(),
+  new LinkedInOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -77,8 +84,10 @@ export const ConnectorsList: DataConnector[] = [
   new TwitterConnector(),
   new YahooGeminiConnector(),
   new QuickBooksConnector(),
+  new OutbrainConnector(),
+  new SnapchatConnector(),
   new LinkedInCompaniesConnector(),
-  new LinkedInAdsConnector()
+  new LinkedInAdsConnector(),
 ];
 
 export const connectorsFunctions: any = {};
@@ -104,6 +113,9 @@ ConnectorsList.forEach(connector => {
 export const importer = new GoogleAnalyticsImporter();
 export const importerFunctions: any = importer.exports();
 
-const taskRunners: TaskManager[] = [...ConnectorsList, importer];
+const connectorRunners: DataConnector[] = [...ConnectorsList, importer];
+const taskerSQLDatabase = new TaskerSQLDatabase(connectorRunners);
+
+const taskRunners: TaskManager[] = [...connectorRunners, taskerSQLDatabase];
 const tasker = new Tasker(taskRunners);
 export const taskerFunctions = tasker.exports();

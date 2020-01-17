@@ -10,7 +10,7 @@ export interface DatabaseServiceConfigModel {
 
 export const DatabaseServiceConfig: DatabaseServiceConfigModel = {
   host: '35.225.121.215',
-  database: 'pma',
+  database: 'pma-dev', //TODO change to 'pma' for production
   user: 'firebase',
   password: 'zp329j6lyztcdcqq',
   connectionLimit: 1,

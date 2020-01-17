@@ -2,10 +2,8 @@ import * as admin from 'firebase-admin';
 import * as functions from 'firebase-functions';
 import {ServerError} from './src/utils/errors/errors';
 
-const serviceAccount = require('../../service-account.json');
 
 admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount),
   projectId: 'pma-auth-dev',
   databaseURL: 'https://pma-auth-dev.firebaseio.com',
   storageBucket: 'pma-auth-dev.appspot.com'

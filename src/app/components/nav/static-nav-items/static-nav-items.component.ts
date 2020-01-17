@@ -14,13 +14,13 @@ interface NavMenu {
 export class StaticNavItemsComponent implements OnInit {
 
   menu: NavMenu[] = [
-    // {
-    //   title: 'products',
-    //   children: [
-    //     {title: 'dataStudio', href: '/products/data-studio'},
-    //     // {title: 'googleAnalytics', href: '/products/google-analytics'}
-    //   ],
-    // },
+    {
+      title: 'products',
+      children: [
+        {title: 'dataStudio', href: '/products/data-studio'},
+        // {title: 'googleAnalytics', href: '/products/google-analytics'}
+      ],
+    },
     {
       title: 'pricing',
       href: 'https://www.powermyanalytics.com/pricing/',

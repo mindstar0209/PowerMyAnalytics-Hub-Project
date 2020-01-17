@@ -28,10 +28,27 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 
 async function main() {
-  for (let c of ConnectorsList) {
+  for (const c of ConnectorsList) {
     console.log(c.title);
     await c.templateTester.test();
   }
+
+  // await new GoogleAnalyticsImporter().run({
+  //   'dates': {
+  //     'end': '2020-01-16',
+  //     'exclusive': false,
+  //     'start': '2020-01-14'
+  //   },
+  //   query: {},
+  //   'errors': ['Account for task doesn\'t exist'],
+  //   'failed': 100,
+  //   'priority': false,
+  //   'refId': 'LnIqNy4DCMCNUHLVSdmo',
+  //   'subType': 'imports',
+  //   'time': 1579186582222,
+  //   'tracker': 'google_analytics/imports/83cb558b-25fc-4950-bd99-2e85364bbdb5',
+  //   'type': 'google_analytics'
+  // })
 }
 
 main()

@@ -15,7 +15,7 @@ import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import * as admin from 'firebase-admin';
 import {AccountsService} from '../../services/accounts.service';
-import {dayTime, hourTime} from '../../../../shared/utils/date/date';
+import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
@@ -23,7 +23,7 @@ import {createSchema, DEFAULT_LANG, SchemaItem} from '../../utils/schema-maker/s
 import {BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './base.connector.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {AsyncComplexResponse, complexDataResponse, DataResponse, PaginationComplexResponse} from './data-response/data-response';
+import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
 import {tasksBucket} from '../../../firebase';
@@ -67,6 +67,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly title: string = this.provider.title; // Title of the connector (e.g. Facebook Ads)
   color: { base: string, contrast: string } = this.provider.color;
   logoName: string = this.provider.logoName;
+  public readonly dataStudioType: string = this.type; // Type for data studio, for connectors like instagram_ads
 
   readonly configMainKey?: string; // What is the main field in the config
   readonly mainKey: string = 'account_id';
@@ -292,13 +293,19 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return await this.reportData(account, dates, dataConfig);
   }
 
-  mutateTask(task: Task, extra: complexDataResponse) {
+  mutateTask(task: Task, extra: complexDataResponse): Task {
     const newTask = cloneDeep(task);
     newTask.auxiliary = newTask.auxiliary || {};
     if (extra instanceof AsyncComplexResponse) {
       newTask.auxiliary.async = extra.data;
     } else if (extra instanceof PaginationComplexResponse) {
       newTask.auxiliary.page = extra.page;
+    } else if (extra instanceof DateSplitComplexResponse) {
+      newTask.dates = {
+        start: toShortISO(extra.start),
+        end: toShortISO(extra.end),
+        exclusive: newTask.dates.exclusive || false,
+      };
     } else {
       throw new UnrecoverableError('Unhandled async response type');
     }
@@ -358,7 +365,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       throw new Error('Queries must be overwritten when configMainKey is set')
     }
 
-    const configs = [{[this.mainKey]: this.provider.id(account)}];
+    const configs = [{[this.mainKey]: account.id}];
 
     const tasks: Dictionary<any[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);
@@ -462,7 +469,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       priority: false,
       subType: 'config',
       query: {},
-      dates: {start: now, end: now}
+      dates: {start: now, end: now, exclusive: false}
     }
   }
 

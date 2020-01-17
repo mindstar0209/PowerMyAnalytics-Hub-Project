@@ -377,11 +377,11 @@ export class Tasker {
     };
   }
 
-  async cronCreateTasks(overrideOffset = false, type = null, subType = null) {
+  async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number) {
     const timeOffset = overrideOffset ? null : new Date().getHours() * 60;
 
     const runners = this.runners.filter(task => !type || task.type === type);
-    const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r => r.getTasks(timeOffset)));
+    const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r => r.getTasks(timeOffset, days)));
     const tasks = groupedTasks.reduce((a, b) => a.concat(b), [])
       .filter(task => !subType || task.subType === subType);
 
@@ -389,10 +389,11 @@ export class Tasker {
   }
 
   async manualCronCreateTasks(req: express.Request, res: express.Response) {
-    const type = req.query.type || null;
-    const subType = req.query.subType || null;
+    const type = req.query.type || undefined;
+    const subType = req.query.subType || undefined;
+    const days = req.query.days ? Number(req.query.days) : undefined;
 
-    const tasksNumber = await this.cronCreateTasks(true, type, subType);
+    const tasksNumber = await this.cronCreateTasks(true, type, subType, days);
     res.json({message: 'Successfully created ' + tasksNumber + ' tasks'});
   }
 

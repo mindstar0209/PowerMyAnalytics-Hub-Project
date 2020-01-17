@@ -3,8 +3,8 @@ import {BoundingBox, Browser, ElementHandle, launch, Page} from 'puppeteer';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {defaultBucket} from '../../../firebase';
 import * as functions from 'firebase-functions';
+import {RuntimeOptions} from 'firebase-functions/lib/function-configuration';
 
-// TODO cwebp everytihng
 export class DataConnectorTemplateTester {
   pageDim = 1920;
 
@@ -20,7 +20,10 @@ export class DataConnectorTemplateTester {
 
   openBrowser(): Promise<Browser> {
     return launch({
-      args: [`--window-size=${this.pageDim},${this.pageDim}`]
+      args: [
+        `--window-size=${this.pageDim},${this.pageDim}`,
+        '--no-sandbox', '--disable-setuid-sandbox'
+      ]
     });
   }
 
@@ -73,8 +76,12 @@ export class DataConnectorTemplateTester {
       await page.addStyleTag({content: this.style});
 
       await wait(60000); // Max time for any data studio request
+      const numberOfErrors = (await page.$$('.error')).length;
+      if (numberOfErrors > 0) {
+        console.error('Number of Errors', numberOfErrors);
+      }
 
-      console.log('Saving', i + 1, pagesNames[i]);
+      console.log('Saving', i + 1, pagesNames[i], 'with', numberOfErrors, 'errors');
       const base64 = await page.screenshot({encoding: 'base64', clip: await this.getReportBBOX(page)});
       const buffer = Buffer.from(base64, 'base64');
 
@@ -89,6 +96,11 @@ export class DataConnectorTemplateTester {
   }
 
   exports() {
-    return functions.runWith({timeoutSeconds: 240}).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.test())
+    const options: RuntimeOptions = {
+      timeoutSeconds: 240, // We wait at least 60 seconds after opening the pages for taking the sreenshot
+      memory: '2GB' // Chrome takes lots of memory
+    };
+
+    return functions.runWith(options).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.test())
   }
 }

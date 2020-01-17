@@ -1,0 +1,250 @@
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {AccountsService} from '../../services/accounts.service';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {Token} from 'simple-oauth2';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
+import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
+import {toShortISO} from '../../../../shared/utils/date/date';
+
+type HubSpotType = 'lists' | 'emails_stats' | 'sources' | 'landing_pages' | 'geo' | 'contacts';
+
+export interface HubSpotReportDataConfig extends ReportDataConfig {
+  type: HubSpotType;
+  page?: any;
+}
+
+export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuthProvider> {
+  lifetimeReporting: any = {
+    lists: ['date', ['list_id']],
+    emails_stats: ['date', ['reportId']],
+    geo: ['date', ['country']]
+  };
+
+  dateRangeInvariant = new Set(['contacts']);
+
+  dataStudioConfig = {
+    appsScriptId: '1cjLWwVnL0VrEB8ZgNdaAH4nK1Oa1Jz5i-NN4_j_Ns_MXiybG4z5fbnYE',
+    deploymentId: 'AKfycbxChM73nXmLYWEIk5QcfLY-tKlmYtBo0xOGTHumDhx6c7wANjiwxoVF1cXn3wxV_V64',
+    templateId: '' // TODO official template not ready yet
+  };
+
+  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'contacts'];
+
+  constructor() {
+    super('hubspot', new HubSpotOAuthProvider());
+  }
+
+  // TODO when schema is done in parent class
+  // async schema(req, res) {
+  //   const schema = await super.schema(req, res);
+  //
+  //   if (req && req.headers.authorization) {
+  //     const config = JSON.parse(req.query.config);
+  //
+  //     const relevantAccountId = config.accountId;
+  //
+  //     console.log('relevantAccountId', relevantAccountId);
+  //
+  //     const accounts = await this.getServiceToken(req, res);
+  //
+  //     let customProperties = [];
+  //     accounts.forEach(([accountId, profile, token]) => {
+  //       if (accountId === relevantAccountId && profile.customproperties) {
+  //         customProperties = profile.customproperties;
+  //       }
+  //     });
+  //
+  //     console.log('customProperties', customProperties);
+  //
+  //     const customTables = ['contacts'];
+  //     customProperties.forEach(property => {
+  //       schema.push({
+  //         'name': property.name,
+  //         'tables': customTables,
+  //         'label': `${property.label} (${customTables.join(',')})`,
+  //         'description': property.description,
+  //         'dataType': 'STRING',
+  //         'formula': `REGEXP_EXTRACT(custom, '${property.name}":"(.*?)"')`,
+  //         'semantics': {
+  //           'conceptType': 'DIMENSION',
+  //           'semanticType': 'TEXT'
+  //         }
+  //       });
+  //     });
+  //   }
+  //
+  //   return schema;
+  // }
+
+  async properties(token: Token): Promise<{default: any[], custom: any[]}> {
+    const propertiesReq = await this.provider.request('properties/v1/contacts/properties', token, 'contacts');
+    const properties = propertiesReq.data as any;
+
+    return {
+      default: properties.filter((p: any) => p.hubspotDefined),
+      custom: properties.filter((p: any) => !p.hubspotDefined)
+    }
+  }
+
+  async accountConfig(account: HubSpotAccount): Promise<ConfigItem[]> {
+    const properties = await this.properties(account.token);
+    const customproperties = properties.custom.map((p: any) => ({
+      name: p.name,
+      label: p.label,
+      description: p.description
+    }));
+    await AccountsService.update(this.provider.id(account), {customproperties});
+
+    return super.accountConfig(account);
+  }
+
+  buildData(res: any): any[] {
+    const report: any[] = [];
+    Object.keys(res).forEach(date => {
+      res[date].forEach((datum: any) => {
+        report.push({
+          date: date,
+          ...datum
+        });
+      })
+    });
+
+    return report;
+  }
+
+  async reportData(account: HubSpotAccount, dateRange: DateRange, config: HubSpotReportDataConfig): Promise<AsyncDataResponse> {
+    const start = toShortISO(dateRange.start).split('-').join('');
+    const end = toShortISO(dateRange.end).split('-').join('');
+
+    const today = toShortISO(new Date());
+
+    let req: DataResponse, res: any, report: any[];
+    switch (config.type) {
+      case 'lists': // lifetime
+        req = await this.provider.request('contacts/v1/lists', account.token, 'lists', {
+          count: 250,
+          ...config.page
+        });
+        res = (req.data as any).lists;
+
+        report = res.map((datum: any) => {
+          return {
+            date: today,
+            list_id: datum.listId,
+            list_name: datum.name,
+            list_type: datum.listType,
+            lastSizeChangeAt: new Date(datum.metaData.lastSizeChangeAt),
+            size: datum.metaData.size
+          }
+        });
+
+        return new DataResponse(report, req.extras);
+      case 'emails_stats': // lifetime
+        req = await this.provider.request('marketing-emails/v1/emails/with-statistics', account.token, 'emails', {
+          limit: 300,
+          ...config.page
+        });
+        res = (req.data as any).objects.filter((r: any) => r.stats);
+
+        report = res.map((datum: any) => ({
+          date: today,
+          publishDate: new Date(datum.publishDate),
+
+          campaignName: datum.campaignName,
+          campaignUtm: datum.campaignUtm,
+          type: datum.emailType,
+          name: datum.name,
+          primaryEmailCampaignId: datum.primaryEmailCampaignId,
+          reportId: datum.id,
+
+          subject: datum.subject,
+          url: datum.url,
+
+          ...datum.stats.counters,
+          open_device_breakdown: JSON.stringify(datum.stats.deviceBreakdown.open_device_type),
+          click_device_breakdown: JSON.stringify(datum.stats.deviceBreakdown.click_device_type)
+        }));
+
+        return new DataResponse(report, req.extras);
+      // ask about daily aggregation - https://community.hubspot.com/t5/APIs-Integrations/Get-month-over-month-email-statistics/m-p/276078/highlight/false#M25152
+      // TODO https://community.hubspot.com/t5/APIs-Integrations/Email-Performance-by-day/m-p/295107#M27656
+      // case 'emails_events': // daily email stats as events
+      //   return await this.request('email/public/v1/events', accessToken, 'events', {
+      //     startTimestamp: dateRange.start.getTime(),
+      //     endTimestamp: dateRange.end.getTime(),
+      //     limit: 1000
+      //   });
+      case 'geo': // lifetime
+        req = await this.provider.request('analytics/v2/reports/geolocation/total', account.token, 'analytics');
+        res = (req.data as any).breakdowns;
+
+        report = res.map((datum: any) => ({
+          date: today,
+          country: datum.breakdown,
+          geo_visits: datum.visits,
+          geo_visitors: datum.visitors,
+          geo_newVisitorSessionRate: datum.newVisitorSessionRate
+        }));
+
+        return new DataResponse(report);
+      case 'sources': // New Contacts By Source, Marketing Performance - Sessions (visits), Contacts and Customers, Contact Performance, Sessions By Source (visits)
+        req = await this.provider.request('analytics/v2/reports/sources/daily', account.token, 'analytics', {
+          start,
+          end
+        });
+        res = req.data as any;
+
+        report = this.buildData(res);
+
+        return new DataResponse(report);
+      case 'landing_pages': // Landing Page Performance
+        req = await this.provider.request('analytics/v2/reports/landing-pages/summarize/daily', account.token, 'analytics', {
+          start,
+          end
+        });
+        res = req.data as any;
+
+        report = this.buildData(res);
+
+        return new DataResponse(report);
+      case 'contacts': // lifetime
+        // get all contact properties, include custom hubspot properties (account uniques)
+        const properties = await this.properties(account.token);
+
+        // properties.default.forEach(p => console.log(p))
+        // TODO remove limited default fields when error of "memory limit exceeded" solved
+        properties.default = ['hs_object_id', 'firstname', 'lastname', 'email', 'mobilephone', 'createdate', 'hubspot_owner_id', 'lifecyclestage', 'hs_email_delivered', 'hs_email_open', 'hs_email_click', 'hs_email_bounce', 'country', 'satate', 'ip_country_code', 'ip_state_code', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_lead_status'].map(p => (({name: p})));
+
+        req = await this.provider.request('contacts/v1/lists/all/contacts/all/', account.token, 'contacts', {
+          count: 100,
+          property: properties.default.map((p: any) => p.name)
+            .concat(properties.custom.map((p: any) => p.name)),
+          // propertyMode: 'value_and_history',
+          ...config.page
+        });
+        const contacts = (req.data as any).contacts;
+
+        report = contacts.map((c: any) => c.properties).map((datum: any) => {
+          const fixed: any = {};
+          const custom: any = {};
+          Object.keys(datum).forEach(key => {
+            // date is in timestamp or ' '
+            fixed[key] = key.indexOf('date') > -1 || key.indexOf('timestamp') > -1 ? datum[key].value ? new Date(Number(datum[key].value)) : null : datum[key].value;
+
+            if (properties.custom.find((f: any) => f.name === key)) { // collect custom properties
+              custom[key] = fixed[key];
+              delete fixed[key];
+            }
+          });
+
+          fixed.custom = JSON.stringify(custom);
+          return fixed;
+        });
+
+        return new DataResponse(report, req.extras);
+      default:
+        throw new Error('Must supply type');
+    }
+  }
+}

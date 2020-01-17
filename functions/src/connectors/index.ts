@@ -45,6 +45,8 @@ import {LinkedInCompaniesConnector} from './linkedin/linkedin.companies.connecto
 import {LinkedInAdsConnector} from './linkedin/linkedin.ads.connector';
 import {EbayOAuthProvider} from './ebay/ebay.oauth';
 import {EbayConnector} from './ebay/ebay.connector';
+import {HubSpotOAuthProvider} from './hubspot/hubspot.oauth';
+import {HubSpotConnector} from './hubspot/hubspot.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -66,6 +68,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new SnapchatOAuthProvider(),
   new LinkedInOAuthProvider(),
   new EbayOAuthProvider(),
+  new HubSpotOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -92,6 +95,7 @@ export const ConnectorsList: DataConnector[] = [
   new LinkedInCompaniesConnector(),
   new LinkedInAdsConnector(),
   new EbayConnector(),
+  new HubSpotConnector(),
 ];
 
 export const connectorsFunctions: any = {};

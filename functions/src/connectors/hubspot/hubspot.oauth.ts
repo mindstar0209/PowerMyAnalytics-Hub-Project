@@ -1,0 +1,80 @@
+import {Token} from 'simple-oauth2';
+import {ProviderAccountDocument} from '../base/account.document';
+import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
+import {hubspotAuthenticationConfig, HubSpotAuthenticationConfig} from './hubspot.config';
+import fetch from 'node-fetch';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+
+export type HubSpotAccount = ProviderAccountDocument;
+
+export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAccount, HubSpotAuthenticationConfig> {
+  title = 'HubSpot';
+  color = {base: '#ff6f69', contrast: 'black'};
+
+  constructor() {
+    super('hubspot', hubspotAuthenticationConfig);
+  }
+
+  async request(path: string, token: Token, type: string, otherParams: any = {}): Promise<DataResponse> {
+    const url = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
+    const headers = {
+      'authorization': 'Bearer ' + token.access_token,
+      'Accept': 'application/json'
+    };
+
+    console.info('requesting HubSpot', url, token.access_token, type, otherParams, headers);
+
+    const res = await fetch(url, {headers});
+    const json = await res.json();
+
+    if ('status' in json && json.status === 'error') {
+      console.error(json);
+      throw new Error(json.message);
+    }
+
+    // pagination
+    const extras = [];
+    switch (type) {
+      case 'lists':
+        if ('has-more' in json && json['has-more'] === true) {
+          extras.push(new PaginationComplexResponse({offset: json.offset}));
+        }
+        break;
+      // case 'campaigns':
+      // case 'events':
+      //   if ('hasMore' in json && json.hasMore === true) {
+      //     extras.push(new PaginationComplexResponse({offset: json.offset}));
+      //   }
+      //   break;
+      case 'emails':
+        if (json.offset + json.limit < json.total) {
+          extras.push(new PaginationComplexResponse({offset: json.offset + json.limit}));
+        }
+        break;
+      case 'contacts':
+        if ('has-more' in json && json['has-more'] === true) {
+          extras.push(new PaginationComplexResponse({vidOffset: json['vid-offset']}));
+        }
+        break;
+    }
+
+    return new DataResponse(json, extras);
+  }
+
+  async account(token: Token) {
+    const accessReq = await this.request(`oauth/v1/access-tokens/${token.access_token}`, token.access_token, 'access token data');
+    const access = accessReq.data as any;
+    const ownerReq = await this.request('owners/v2/owners', token.access_token, 'owners');
+    const owner = (ownerReq.data as any).find((e: any) => e.email === access.user);
+    delete owner.portalId;
+
+    return {
+      id: String(access.hub_id),
+      name: owner.firstName + ' ' + owner.lastName + ' - ' + access.hub_domain,
+      email: owner.email,
+      domain: access.hub_domain,
+      scopes: access.scopes,
+      ...owner
+    };
+  }
+}

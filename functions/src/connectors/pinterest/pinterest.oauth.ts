@@ -42,7 +42,6 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
     // if need pagination
     const extras = [];
     if (json.page && json.page.cursor) {
-      console.log('in pagination');
       extras.push(new PaginationComplexResponse(json.page.next));
     }
 

@@ -120,7 +120,6 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
         const lastTweetId = json[json.length - 1].id_str;
 
         if (start && lastTweetDate > start) { // if we have more dates of tweets to fetch
-          console.log('in pagination');
           extras.push(new PaginationComplexResponse(this.nextTweet(lastTweetId)));
         }
       }

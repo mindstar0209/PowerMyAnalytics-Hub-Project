@@ -32,15 +32,17 @@ export interface SchemaItem {
   tables: string[];
   join?: string[];
   requestColumn?: string;
-  column: string;
+  column?: string;
   label: string;
   description: string;
   dataType: string;
   collection?: string;
   live?: boolean,
+  formula?: string,
   semantics?: {
-    conceptType: string;
-    semanticType: string;
+    conceptType?: string;
+    semanticType?: string;
+    semanticGroup?: string;
   }
 }
 

@@ -23,7 +23,7 @@ export const accountMiddleware: RequestHandler = async (req, res, next) => {
     throw new NotFoundError("Account doesn't exist");
   }
 
-  req.account = snapshot;
+  req.accountSnapshot = snapshot;
 
   next();
 };

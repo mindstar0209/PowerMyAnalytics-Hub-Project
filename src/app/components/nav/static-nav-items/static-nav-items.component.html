@@ -4,7 +4,7 @@
       <span>{{ t('menu.' + item.title + '.title') }}</span>
       <fa-icon *ngIf="item.children" [icon]="['fal', 'chevron-down']"></fa-icon>
       <mat-menu #menu="matMenu">
-        <button *ngFor="let child of item.children" mat-menu-item>
+        <button *ngFor="let child of item.children" mat-menu-item [routerLink]="child.href">
           {{ t('menu.' + item.title + '.children.' + child.title) }}
         </button>
       </mat-menu>

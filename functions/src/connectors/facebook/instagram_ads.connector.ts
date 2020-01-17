@@ -11,6 +11,7 @@ export class InstagramAdsConnector extends FacebookAdsConnector {
   color = {base: '#E1306C', contrast: 'white'};
 
   type = 'facebook_instagram_ads';
+  dataStudioType = 'facebook_ads';
 
   dataStudioConfig = {
     appsScriptId: '1r5ok5vl4ETNLgiUNycxwHQkCA9DiwtgxlgKv0i3NYd6ITdbyqFWIr7Rs',

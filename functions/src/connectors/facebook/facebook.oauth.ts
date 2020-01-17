@@ -3,12 +3,13 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {facebookAuthenticationConfig, FacebookAuthenticationConfig} from './facebook.config';
 import fetch from 'node-fetch';
-import {AuthorizationError, NoAccountError} from '../../utils/errors/errors';
+import {AuthorizationError, NoAccountError, TryAgainSoonResetAsyncError} from '../../utils/errors/errors';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {FacebookPage} from './facebook_pages.connector';
 import {FacebookAdAccount} from './facebook_ads.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 
 export interface FacebookAccount extends ProviderAccountDocument {
   pages?: FacebookPage[];
@@ -53,24 +54,22 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
   }
 
   async asyncReportStatus(account: FacebookAccount, dateRange: DateRange, config: any, reportInfo: any) {
-    const status = await this.request(reportInfo, account.token);
+    const status = (await this.request(reportInfo, account.token)).data as any;
     if (status.async_status === 'Job Completed') {
       return true;
     }
     if (status.async_status === 'Job Failed') {
-      // TODO rethink this error
-      throw new Error('Timeout'); // Split the task, to reduce chance of failure.
+      throw new TryAgainSoonResetAsyncError();
     }
 
     return false;
   }
 
-  async asyncReportData(account: FacebookAccount, dateRange: DateRange, config: any, reportInfo: any, reportStatus: any) {
-    const res = await this.request(reportInfo + '/insights', account.token, [], {limit: 1000});
-    return res.data;
+  async asyncReportData(account: FacebookAccount, dateRange: DateRange, config: any, reportInfo: any, reportStatus: any, limit: number = 1000, after?: string) {
+    return this.request(reportInfo + '/insights', account.token, [], {limit: limit}, false, after);
   }
 
-  buildURL(path: string, fields: string[] = [], otherParams: any = {}, after = null) {
+  buildURL(path: string, fields: string[] = [], otherParams: any = {}, after?: string) {
     let url = this.config.apiUrl + path + '?';
     if (fields.length > 0) {
       url += 'fields=' + fields.join(',');
@@ -87,7 +86,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
     return url;
   }
 
-  async request(path: string, token: Token, fields: string[] = [], otherParams: any = {}, exclusive = false, after = null, afterDate?: string): Promise<any> {
+  async request(path: string, token: Token, fields: string[] = [], otherParams: any = {}, exclusive = false, after?: string, afterDate?: string): Promise<DataResponse> {
     // after_date is only used because Instagram media doesn't support since & after.
     if (afterDate && !otherParams.since) {
       throw new Error('When specifying after date column, make sure to include a since date');
@@ -99,6 +98,23 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
     console.info('Requesting Facebook', url, accessToken);
     const res = await fetch(url, {headers: {'authorization': 'Bearer ' + accessToken}});
     const json = await res.json();
+
+    // In case limit error
+    const splitLimit = () => {
+      const newLimit = Math.floor(otherParams.limit / 2);
+      if (newLimit !== 0) {
+        console.info('Data limit reached. Reducing request limit to', newLimit);
+        return new DataResponse([], [
+          new PaginationComplexResponse({
+            limit: newLimit,
+            after: after || null
+          })
+        ]);
+      } else {
+        return new DataResponse([]);
+      }
+    };
+
     if (!res.ok) {
       if (!json.error) {
         console.error(json);
@@ -116,13 +132,6 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
         (json.error.code === 100 && json.error.error_subcode === 1504016) ||  // Time range too long
         (json.error.code === 100 && json.error.message === '(#100) There cannot be more than 30 days (2592000 s) between since and until.')) {
 
-        const newDates = (since: string, until: string) => otherParams.time_range ? {
-          time_range: {
-            since,
-            until
-          }
-        } : {since, until};
-
         const rSince = otherParams.time_range ? otherParams.time_range.since : otherParams.since;
         const rUntil = otherParams.time_range ? otherParams.time_range.until : otherParams.until;
 
@@ -132,53 +141,31 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
 
           console.info('Data limit reached. Splitting request by date', dateRanges);
 
-          const reports: any[] = await Promise.all(dateRanges.map(({start, end}) =>
-            this.request(path, token, fields, {
-              ...otherParams,
-              ...newDates(start.toISOString().substr(0, 10), end.toISOString().substr(0, 10))
-            }, exclusive, after, afterDate)));
-
-          return {data: reports.map(r => r.data).reduce((a, b) => a.concat(b), [])};
+          return new DataResponse([], dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end)));
         } else {
-          const newLimit = Math.floor(otherParams.limit / 2);
-          if (newLimit !== 0) {
-            console.info('Data limit reached. Reducing request limit to', newLimit);
-            return this.request(path, token, fields, {
-              ...otherParams,
-              limit: newLimit
-            }, exclusive, after, afterDate);
-          }
+          return splitLimit();
         }
       } else if (json.error.code === 100 && json.error.error_subcode === 2108006) {
-        const newLimit = Math.floor(otherParams.limit / 2);
-        if (newLimit !== 0) {
-          console.log('Media Posted Before Business Account Conversion, reducing limit', newLimit);
-          return this.request(path, token, fields, {
-            ...otherParams,
-            limit: newLimit
-          }, exclusive, after, afterDate);
-        } else {
-          return {data: []};
-        }
+        return splitLimit(); // Media Posted Before Business Account Conversion, reducing limit
       } else if (json.error.code === 401) {
         throw new NoAccountError(this.type);
       }
-
 
       console.error(url); // Requests are parallel, need to know which one crashed
       console.error(json.error);
       throw new Error(json.error.error_user_msg ? json.error.error_user_msg : json.error.message);
     }
 
+    const extras = [];
     if (!afterDate || (json.data.length > 0 && new Date(json.data[json.data.length - 1][afterDate]) > new Date(otherParams.since))) {
       if (json.paging && json.paging.next && json.paging.cursors) {
         console.info('Asking for next data');
-        const next: any = await this.request(path, token, fields, otherParams, exclusive, json.paging.cursors.after, afterDate);
-        return {data: json.data.concat(next.data)}
+
+        extras.push(new PaginationComplexResponse({limit: otherParams.limit, after: json.paging.cursors.after}));
       }
     }
 
-    return json;
+    return new DataResponse('data' in json ? json.data : json, extras);
   }
 
   urlParamsUTM(params: any[]) {
@@ -194,9 +181,9 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
   }
 
   async account(token: Token) {
-    const account = await this.request('me', token, ['id', 'name', 'email', 'picture']);
+    const account = (await this.request('me', token, ['id', 'name', 'email', 'picture'])).data as any;
 
-    console.log('Facebook account', account);
+    console.info('Facebook account', account);
 
     return {
       id: account.id,

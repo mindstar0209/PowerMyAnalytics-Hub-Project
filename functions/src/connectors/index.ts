@@ -35,6 +35,9 @@ import {YahooGeminiConnector} from './yahoo/yahoo.gemini.connector';
 import {InstagramAdsConnector} from './facebook/instagram_ads.connector';
 import {QuickBooksOAuthProvider} from './quickbooks/quickbooks.oauth';
 import {QuickBooksConnector} from './quickbooks/quickbooks.connector';
+import {OutbrainOAuthProvider} from './outbrain/outbrain.oauth';
+import {OutbrainConnector} from './outbrain/outbrain.connector';
+import {TaskerSQLDatabase} from '../background/tasker/tasker-database';
 import {SnapchatOAuthProvider} from './snapchat/snapchat.oauth';
 import {SnapchatConnector} from './snapchat/snapchat.connector';
 
@@ -54,7 +57,8 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new TwitterOAuthProvider(),
   new YahooOAuthProvider(),
   new QuickBooksOAuthProvider(),
-  new SnapchatOAuthProvider()
+  new OutbrainOAuthProvider(),
+  new SnapchatOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -76,7 +80,8 @@ export const ConnectorsList: DataConnector[] = [
   new TwitterConnector(),
   new YahooGeminiConnector(),
   new QuickBooksConnector(),
-  new SnapchatConnector()
+  new OutbrainConnector(),
+  new SnapchatConnector(),
 ];
 
 export const connectorsFunctions: any = {};
@@ -102,6 +107,9 @@ ConnectorsList.forEach(connector => {
 export const importer = new GoogleAnalyticsImporter();
 export const importerFunctions: any = importer.exports();
 
-const taskRunners: TaskManager[] = [...ConnectorsList, importer];
+const connectorRunners: DataConnector[] = [...ConnectorsList, importer];
+const taskerSQLDatabase = new TaskerSQLDatabase(connectorRunners);
+
+const taskRunners: TaskManager[] = [...connectorRunners, taskerSQLDatabase];
 const tasker = new Tasker(taskRunners);
 export const taskerFunctions = tasker.exports();

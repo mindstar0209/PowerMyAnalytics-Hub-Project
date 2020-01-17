@@ -1,5 +1,4 @@
 import * as oauth2 from 'simple-oauth2';
-import {Token} from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
@@ -24,7 +23,7 @@ export class QuickBooksOAuthProvider extends ConnectorGrantOAuthProvider<QuickBo
     if (grantType === 'authorization_code' && !('realmId' in extra.query)) {
       throw new Error('connection error');
     }
-    const token: Token = await super.getAccessToken(code, grantType, extra);
+    const token: oauth2.Token = await super.getAccessToken(code, grantType, extra);
 
     switch (grantType) { // store realmId in token (basically for the first profile request)
       case 'authorization_code':
@@ -52,7 +51,7 @@ export class QuickBooksOAuthProvider extends ConnectorGrantOAuthProvider<QuickBo
       account.token.refresh_token /* refresh token */);
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}) {
+  async request(path: string, token: oauth2.Token, type: string, otherParams: any = {}) {
     if (!('minorversion' in otherParams)) {
       otherParams.minorversion = this.config.defaultMinorversion;
     }
@@ -82,7 +81,7 @@ export class QuickBooksOAuthProvider extends ConnectorGrantOAuthProvider<QuickBo
     return json;
   }
 
-  async account(token: Token) {
+  async account(token: oauth2.Token) {
     const account = await this.request('v1/openid_connect/userinfo', token.access_token, 'profile');
     const company = await this.request(`v3/company/${token.realmId}/companyinfo/${token.realmId}`, token.access_token, 'company');
     const realmId = token.realmId;

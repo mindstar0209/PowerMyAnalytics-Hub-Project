@@ -23,6 +23,10 @@ class OAuthDataConnector {
     clientSecret: '79ca3fdc7d11e22763adaa6c08e31c1c99eababe', // Private key/secret
     authorizationURL: 'http://localhost:4200/organizations/?provider=' + this.provider, // Authorization URL
     tokenURL: this.backend + 'http-thirdParty-token' // Access token URL
+
+    // Old URLs
+    // authorizationURL: 'https://auth.powermyanalytics.com/auth/' + this.provider, // Authorization URL
+    // tokenURL: this.backend + 'dataStudio-auth', // Access token URL
   };
 
   constructor(protected readonly provider: string) {

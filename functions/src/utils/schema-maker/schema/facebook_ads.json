@@ -166,5 +166,25 @@
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC"
     }
+  },
+  {
+    "name": "website_purchase_roas_offsite_conversion__fb_pixel_purchase",
+    "tables": [
+      "insights",
+      "insights_age_gender",
+      "insights_country",
+      "insights_impression_device",
+      "insights_placement",
+      "insights_region"
+    ],
+    "label": "ROAS",
+    "description": "The total return on ad spend from website purchases. This is based on the value of all conversions recorded by the Facebook pixel on your website and attributed to your ads.",
+    "dataType": "NUMBER",
+    "formula": "SUM(action_values_offsite_conversion__fb_pixel_purchase)/SUM(spend)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

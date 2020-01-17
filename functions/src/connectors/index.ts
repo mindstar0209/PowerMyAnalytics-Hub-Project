@@ -38,6 +38,8 @@ import {QuickBooksConnector} from './quickbooks/quickbooks.connector';
 import {OutbrainOAuthProvider} from './outbrain/outbrain.oauth';
 import {OutbrainConnector} from './outbrain/outbrain.connector';
 import {TaskerSQLDatabase} from '../background/tasker/tasker-database';
+import {SnapchatOAuthProvider} from './snapchat/snapchat.oauth';
+import {SnapchatConnector} from './snapchat/snapchat.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -55,7 +57,8 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new TwitterOAuthProvider(),
   new YahooOAuthProvider(),
   new QuickBooksOAuthProvider(),
-  new OutbrainOAuthProvider()
+  new OutbrainOAuthProvider(),
+  new SnapchatOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -77,7 +80,8 @@ export const ConnectorsList: DataConnector[] = [
   new TwitterConnector(),
   new YahooGeminiConnector(),
   new QuickBooksConnector(),
-  new OutbrainConnector()
+  new OutbrainConnector(),
+  new SnapchatConnector(),
 ];
 
 export const connectorsFunctions: any = {};

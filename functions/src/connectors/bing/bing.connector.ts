@@ -142,6 +142,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       }
     }
 
+
     const reportRequest = {
       ReportRequest: {
         attributes: {'xsi:type': reportType + 'Request'},

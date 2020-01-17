@@ -137,7 +137,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
     const exclusive = this.dateRangeExclusive.has(config.type);
     const afterDate = config.type === 'media' ? 'timestamp' : undefined;
-    const insights = await this.provider.request(businessAccountId + '/' + endPoint, token, fields, otherParams, exclusive, null, afterDate);
+    const insights = await this.provider.request(businessAccountId + '/' + endPoint, token, fields, otherParams, exclusive, undefined, afterDate);
 
     switch (config.type) {
       case 'media':
@@ -161,16 +161,18 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
       case 'account_lifetime':
         const today = toShortISO(new Date());
-        delete insights.id;
+        const accountData = insights.data as any;
+
+        delete accountData.id;
         let insightMetrics = {};
-        if (insights.insights) {
-          insightMetrics = this.buildLifetimeInsights(insights.insights.data);
-          delete insights.insights;
+        if (accountData.data.insights) {
+          insightMetrics = this.buildLifetimeInsights(accountData.insights.data);
+          delete accountData.insights;
         }
         return new DataResponse([{
           page_id: config.page_id,
           date: today,
-          ...insights,
+          ...accountData,
           ...insightMetrics
         }]);
 

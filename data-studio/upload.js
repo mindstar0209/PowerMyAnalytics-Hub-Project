@@ -100,7 +100,7 @@ for (let connector of connectors) {
 
   const CodeFile = CDIR + "Code.js";
   const content = String(fs.readFileSync(CodeFile));
-  const header = 'connector || new DataConnectorIMP("' + connector.type + '", "' + connector.provider.type + '")';
+  const header = 'connector || new DataConnectorIMP("' + connector.dataStudioType + '", "' + connector.provider.type + '")';
   fs.writeFileSync(CodeFile, content.replace("REPLACE_THIS", header));
 
   // 6. clasp push

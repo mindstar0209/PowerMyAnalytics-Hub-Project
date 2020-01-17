@@ -1,0 +1,150 @@
+import {InitialTask, Task, TaskManager} from './tasker';
+import * as admin from 'firebase-admin';
+import {tasksBucket} from '../../../firebase';
+import {UnrecoverableError} from '../../utils/errors/errors';
+import {flatten} from '../../utils/flatten/flatten';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {DataConnector} from '../../connectors/base/base.connector';
+import {sql} from '../../services/sql-database/sql-database.service';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
+import {File} from '@google-cloud/storage/build/src/file';
+
+
+export class TaskerSQLDatabase implements TaskManager {
+  readonly type: string = 'db';
+
+  private runnersByType: Dictionary<DataConnector> = {};
+
+  constructor(private runners: DataConnector[]) {
+    this.runners.forEach(runner => {
+      this.runnersByType[runner.type] = runner
+    });
+  }
+
+  /**
+   * Can we run a given task currently?
+   */
+  async canRun(task: Task, managerRef: admin.database.Reference): Promise<boolean> {
+    return true;
+  }
+
+  /**
+   * What should happen before a task is executed, to lock other tasks from getting in
+   */
+  async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
+    return;
+  }
+
+
+  private getRunner(type: string): DataConnector {
+    if (!(type in this.runnersByType)) {
+      throw new UnrecoverableError('No connector for task type - ' + type);
+    }
+
+    return this.runnersByType[type];
+  }
+
+  private async getAllTrackerData(tracker: string): Promise<{ files: File[], filesData: any[] }> {
+    const query = {directory: tracker};
+    const [files]: File[][] = await tasksBucket.getFiles(query);
+    const filesText = await Promise.all(files.map(async ({name}) => String(await tasksBucket.file(name).download())));
+
+    const filesJson = filesText.map(text => JSON.parse(text));
+    filesJson.forEach(json => {
+      if (!Array.isArray(json)) {
+        throw new UnrecoverableError('File must contain an array');
+      }
+    });
+
+    const data = filesJson.reduce((a, b) => a.concat(b), []).map((d: Dictionary) => flatten(d));
+    data.forEach((datum: any) => {
+      if ('id' in datum) {
+        throw new UnrecoverableError('File can\'t contain `id`');
+      }
+    });
+
+    return {files, filesData: data};
+  }
+
+  getDeletionDateRange(task: Task, data: Dictionary[], runner: DataConnector): DateRange {
+    if (!runner.dateRangeInvariant.has(task.subType)) {
+      const dates = data.map(d => new Date(d[runner.dateColumn]).getTime());
+      return {
+        start: new Date(Math.min(...dates)),
+        end: new Date(Math.max(...dates))
+      };
+    } else {
+      return {
+        start: new Date(0),
+        end: new Date(Date.now() + dayTime)
+      }
+    }
+  }
+
+  /**
+   * Run a single task
+   */
+  async run(task: Task): Promise<Task[]> {
+    const query: Task = task.query;
+    const tracker = query.tracker;
+    if (!tracker) {
+      throw new UnrecoverableError('Database task created, but no tracker supplied');
+    }
+
+    const runner = this.getRunner(query.type);
+    const {files, filesData} = await this.getAllTrackerData(tracker);
+
+    if (filesData.length === 0) {
+      return [];
+    }
+
+    const table = query.type + '_' + query.subType;
+    const data = await sql.formatDataByTable(table, filesData);
+
+
+    // Only delete if not forced otherwise
+    if (!runner.noOverride.has(task.subType)) {
+      const dateRange = this.getDeletionDateRange(query, data, runner);
+
+      try {
+        const where = runner.dateRangeInvariant.has(query.subType) ? undefined : `${runner.dateColumn} BETWEEN "${toShortISO(dateRange.start)}" AND "${toShortISO(dateRange.end)} 23:59:59"`;
+        await sql.remove(table, flatten(query.query, true), where);
+      } catch (e) {
+        if (e.code !== 'ER_NO_SUCH_TABLE') {
+          console.error('Could not clear the database');
+          throw e;
+        }
+      }
+    }
+
+    try {
+      await sql.insert(table, data);
+      console.log('Updated the database');
+    } catch (e) {
+      console.error('Could not update the database');
+      throw e;
+    }
+
+    console.log('Deleting files');
+    await Promise.all(files.map(f => f.delete()));
+    console.log('Deleting tracker');
+    await admin.database().ref().child(tracker).remove();
+
+    return []; // No new tasks
+  }
+
+  /**
+   * What should happen after a task is executed, to free the tasks lock, or insert to database
+   */
+  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
+    return [];
+  }
+
+  /**
+   * What tasks should run at a given time offset?
+   */
+  async getTasks(timeOffset: number | null, days?: number): Promise<InitialTask[]> {
+    return [];
+  }
+}

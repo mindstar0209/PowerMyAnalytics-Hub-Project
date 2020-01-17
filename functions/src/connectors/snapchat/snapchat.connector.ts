@@ -10,7 +10,7 @@ import {AdRollAccount} from '../adroll/adroll.oauth';
 import {AccountsService} from '../../services/accounts.service';
 import * as moment from 'moment-timezone';
 import * as url from 'url';
-import {BadRequestError} from '../../utils/errors/errors';
+import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {
   snapchatBreakdownFields,
   snapchatBreakdownMetrics,
@@ -142,6 +142,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     medium: ['utm_medium'],
     campaign: ['utm_campaign', 'campaign_name'],
     adContent: ['utm_content', 'ad_squad_name'],
+    keyword: ['utm_term'],
     adDestinationUrl: ['destination_url'],
     adCost: ['spend'],
     adClicks: ['swipes'],
@@ -331,18 +332,21 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
   }
 
   async reportData(account: SnapchatAccount, dateRange: DateRange, config: SnapchatReportDataConfig): Promise<DataResponse> {
-    // use adAccount timezone
-    // @ts-ignore
-    const timezone = account.adAccounts.find(account => account.id === config.ad_account).timezone;
-    const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).format();
-    const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).format();
+    const adAccount = (account.adAccounts || []).find(account => account.id === config.ad_account);
+    if (!adAccount) {
+      throw new UnrecoverableError('Ad account not found')
+    }
 
     // array of account's campaigns
-    // @ts-ignore
-    const campaigns = account.adAccounts.find(a => a.id === config.ad_account).campaigns;
+    const campaigns = adAccount.campaigns;
     if (!campaigns) {
       throw new BadRequestError('Your connected account has no campaigns to report on');
     }
+
+    // use adAccount timezone
+    const timezone = adAccount.timezone;
+    const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).format();
+    const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).format();
 
     let req: DataResponse, res: any, report: any[], data: any[], campaignsToReport;
     switch (config.type) {

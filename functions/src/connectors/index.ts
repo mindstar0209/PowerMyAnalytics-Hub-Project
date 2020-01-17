@@ -43,6 +43,8 @@ import {SnapchatConnector} from './snapchat/snapchat.connector';
 import {LinkedInOAuthProvider} from './linkedin/linkedin.oauth';
 import {LinkedInCompaniesConnector} from './linkedin/linkedin.companies.connector';
 import {LinkedInAdsConnector} from './linkedin/linkedin.ads.connector';
+import {EbayOAuthProvider} from './ebay/ebay.oauth';
+import {EbayConnector} from './ebay/ebay.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -63,6 +65,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new OutbrainOAuthProvider(),
   new SnapchatOAuthProvider(),
   new LinkedInOAuthProvider(),
+  new EbayOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -88,6 +91,7 @@ export const ConnectorsList: DataConnector[] = [
   new SnapchatConnector(),
   new LinkedInCompaniesConnector(),
   new LinkedInAdsConnector(),
+  new EbayConnector(),
 ];
 
 export const connectorsFunctions: any = {};

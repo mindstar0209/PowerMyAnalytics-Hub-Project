@@ -45,6 +45,7 @@
     "twitter-lite": "^0.9.4",
     "universal-analytics": "^0.4.20",
     "uuid": "^3.3.3",
+    "xml-js": "^1.6.11",
     "yauzl": "^2.10.0",
     "yauzl-promise": "^2.1.3"
   },

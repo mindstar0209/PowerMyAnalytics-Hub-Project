@@ -257,9 +257,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
       case 'ugc_paging':
         link = json.paging.links.find((l: any) => l.rel === 'next');
         if (link) { // weird share pagination
-          console.info('in pagination');
           const newPath = link.href.split('?')[1];
-
           extras.push(new PaginationComplexResponse(newPath));
         }
         break;

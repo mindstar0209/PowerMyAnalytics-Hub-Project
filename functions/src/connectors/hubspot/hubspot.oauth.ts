@@ -37,26 +37,22 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     switch (type) {
       case 'lists':
         if ('has-more' in json && json['has-more'] === true) {
-          console.log('in pagination');
           extras.push(new PaginationComplexResponse({offset: json.offset}));
         }
         break;
       // case 'campaigns':
       // case 'events':
       //   if ('hasMore' in json && json.hasMore === true) {
-      //     console.log('in pagination');
       //     extras.push(new PaginationComplexResponse({offset: json.offset}));
       //   }
       //   break;
       case 'emails':
         if (json.offset + json.limit < json.total) {
-          console.log('in pagination');
           extras.push(new PaginationComplexResponse({offset: json.offset + json.limit}));
         }
         break;
       case 'contacts':
         if ('has-more' in json && json['has-more'] === true) {
-          console.log('in pagination');
           extras.push(new PaginationComplexResponse({vidOffset: json['vid-offset']}));
         }
         break;

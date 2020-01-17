@@ -117,13 +117,11 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       switch (type) {
         case 'orders':
           if (json.list.meta.nextCursor) {
-            console.log('in pagination');
             extras.push(new PaginationComplexResponse(json.list.meta.nextCursor));
           }
           break;
         case 'returns':
           if (json.meta.nextCursor) {
-            console.log('in pagination');
             extras.push(new PaginationComplexResponse(json.meta.nextCursor));
           }
           break;

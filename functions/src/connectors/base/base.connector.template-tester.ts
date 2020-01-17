@@ -101,6 +101,6 @@ export class DataConnectorTemplateTester {
       memory: '2GB' // Chrome takes lots of memory
     };
 
-    return functions.runWith(options).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.test())
+    return functions.runWith(options).pubsub.schedule('0 0 * * *').timeZone('Europe/London').onRun(() => this.test())
   }
 }

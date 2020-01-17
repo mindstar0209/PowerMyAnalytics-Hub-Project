@@ -15,6 +15,7 @@
     "watch:functions": "tsc --project functions/tsconfig.json -w",
     "serve:functions": "firebase serve --only=functions",
     "deploy:functions": "firebase deploy --only=functions :connectors && firebase deploy --except=hosting,functions:connectors",
+    "deploy:functions:tasker": "firebase deploy --only=functions:tasker.resetFailed,functions:tasker.reset,functions:tasker.cronRemoveTimedoutRuns,functions:tasker.onQueueCreate,functions:tasker.onRunsFinish,functions:tasker.cron,functions:tasker.manualCreate,functions:tasker.onRun,functions:tasker.onRunFinish",
     "deploy:hosting": "ng build --prod && firebase deploy --only=hosting",
     "i18n:extract": "transloco-keys-manager extract",
     "i18n:find": "transloco-keys-manager find"

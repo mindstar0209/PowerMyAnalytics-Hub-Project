@@ -277,7 +277,7 @@ export class Tasker {
   }
 
   // Do not update all tasks at once: Error: trigger_payload_too_large
-  async create(tasks: InitialTask<any>[]) {
+  async create(tasks: InitialTask<any>[], batchTracker = false) {
     console.log('Creating', tasks.length, 'tasks');
 
     // Convert all date objects to a string
@@ -286,26 +286,40 @@ export class Tasker {
     });
 
     // Create trackers
-    const trackerSnapshot = await this.trackerRef.once('value');
-    const tracker = trackerSnapshot.exists() ? trackerSnapshot.val() : {};
-    tasks.forEach((task: InitialTask) => {
-      if (task.tracker) {
-        const paths = task.tracker.split('/');
-        let path = tracker;
-        paths.forEach((p, i) => {
-          if (i === paths.length - 1) {
-            path[p] = (path[p] || 0) + 1;
-          } else {
-            if (!(p in path)) {
-              path[p] = {};
+    if (batchTracker) {
+      const trackerSnapshot = await this.trackerRef.once('value');
+      const tracker = trackerSnapshot.exists() ? trackerSnapshot.val() : {};
+      tasks.forEach((task: InitialTask) => {
+        if (task.tracker) {
+          const paths = task.tracker.split('/');
+          let path = tracker;
+          paths.forEach((p, i) => {
+            if (i === paths.length - 1) {
+              path[p] = (path[p] || 0) + 1;
+            } else {
+              if (!(p in path)) {
+                path[p] = {};
+              }
+              path = path[p];
             }
-            path = path[p];
-          }
-        });
-      }
-    });
-    await this.trackerRef.set(tracker);
-
+          });
+        }
+      });
+      await this.trackerRef.set(tracker);
+    } else { // Only update the current trackers, to avoid conflicts
+      const toUpdate: Dictionary<number> = {};
+      tasks.forEach(task => {
+        if (task.tracker) {
+          toUpdate[task.tracker] = (toUpdate[task.tracker] || 0) + 1;
+        }
+      });
+      await Promise.all(Object.keys(toUpdate).map(async k => {
+        const trackerRef = this.trackerRef.child(k);
+        const trackerSnapshot = await trackerRef.once('value');
+        const value = trackerSnapshot.exists() ? trackerSnapshot.val() : 0;
+        return trackerRef.set(value + toUpdate[k]);
+      }));
+    }
 
     for (const chunk of chunkArray(tasks, 100)) {
       const tasksChunk: { [key: string]: any } = {};
@@ -385,7 +399,7 @@ export class Tasker {
     const tasks = groupedTasks.reduce((a, b) => a.concat(b), [])
       .filter(task => !subType || task.subType === subType);
 
-    return this.create(tasks);
+    return this.create(tasks, true);
   }
 
   async manualCronCreateTasks(req: express.Request, res: express.Response) {

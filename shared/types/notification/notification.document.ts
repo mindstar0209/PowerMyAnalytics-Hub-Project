@@ -1,9 +1,14 @@
 import * as firebase from 'firebase/app';
-import { InvitationNotification, RemovalNotification } from './notification.interface';
-import { UserRole } from '../user/user.interface';
-import { BaseDocument } from '../base/base.document';
+import {DataStudioTemplateErrorNotification, InvitationNotification, RemovalNotification} from './notification.interface';
+import {BaseDocument} from '../base';
+import {UserRole} from '../user';
 
-export type NotificationDocument = InvitationNotificationDocument | RemovalNotificationDocument;
+
+export type NotificationDocument = InvitationNotificationDocument | RemovalNotificationDocument |
+  DataStudioTemplateErrorNotificationDocument;
+
+export interface DataStudioTemplateErrorNotificationDocument extends BaseDocument, DataStudioTemplateErrorNotification {
+}
 
 export interface InvitationNotificationDocument extends BaseDocument, InvitationNotification {
   user: firebase.firestore.DocumentReference;

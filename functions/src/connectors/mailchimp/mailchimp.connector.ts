@@ -217,17 +217,13 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
 
   async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
     const counterRef = managerRef.child(task.refId);
-    const counterSnapshot = await counterRef.once('value');
-    const count = counterSnapshot.exists() ? counterSnapshot.val() + 1 : 1;
-    await counterRef.set(count);
+    await counterRef.transaction(c => (c || 0) + 1);
     return super.preRun(task, managerRef);
   }
 
   async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
     const counterRef = managerRef.child(task.refId);
-    const counterSnapshot = await counterRef.once('value');
-    const count = counterSnapshot.exists() ? counterSnapshot.val() - 1 : 0;
-    await counterRef.set(count);
+    await counterRef.transaction(c => Math.max((c || 0) - 1, 0));
     return super.postRun(task, managerRef, tracker);
   }
 

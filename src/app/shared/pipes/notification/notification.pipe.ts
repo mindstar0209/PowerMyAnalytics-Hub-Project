@@ -7,13 +7,13 @@ import {NotificationAction, NotificationDocument, NotificationModel, Notificatio
 })
 export class NotificationPipe extends DocumentPipe<NotificationDocument, NotificationModel> implements PipeTransform {
 
-  /**
-   * TODO docs
-   * @param doc
-   */
   transform(doc: NotificationDocument): NotificationModel {
-    delete doc.organization;
-    delete doc.user;
+    if("organization" in doc) {
+      delete doc.organization;
+    }
+    if("user" in doc) {
+      delete doc.user;
+    }
     delete doc.to;
 
     const transformed = super.transform(doc);

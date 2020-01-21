@@ -5,6 +5,14 @@ import * as uuid from 'uuid/v4';
 import {NotFoundError} from '../utils/errors/errors';
 
 export class UsersService {
+static collection = admin.firestore().collection('users');
+
+  /**
+   * Get user reference by id
+   */
+  static userRef(id: string) {
+    return UsersService.collection.doc(id);
+  }
 
   /**
    * Get users by ids
@@ -12,7 +20,7 @@ export class UsersService {
    */
   static getByIds(ids: string[]): Promise<admin.firestore.DocumentSnapshot[]> {
     return Promise.all(
-      ids.map(id => admin.firestore().collection('users').doc(id).get())
+      ids.map(id => UsersService.userRef(id).get())
     )
   }
 
@@ -44,7 +52,7 @@ export class UsersService {
    * @param additionalProps
    */
   static create(user: admin.auth.UserRecord, additionalProps: any) {
-    return admin.firestore().collection('users').doc(user.uid).set({
+    return UsersService.userRef(user.uid).set({
       ...additionalProps,
       displayName: user.displayName,
       photoURL: user.photoURL,

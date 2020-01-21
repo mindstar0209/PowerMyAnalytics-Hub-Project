@@ -10,11 +10,12 @@ import {DataStudioProductRoutingModule} from './data-studio-routing.module';
 import { DataStudioConnectorComponent } from './data-studio-connector/data-studio-connector.component';
 import {AngularFireStorageModule} from '@angular/fire/storage';
 import {MatTabsModule} from '@angular/material/tabs';
+import { DowntimeStatusComponent } from './downtime-status/downtime-status.component';
 
 
 
 @NgModule({
-  declarations: [DataStudioComponent, DataStudioConnectorComponent],
+  declarations: [DataStudioComponent, DataStudioConnectorComponent, DowntimeStatusComponent],
   imports: [
     CommonModule,
     DataStudioProductRoutingModule,

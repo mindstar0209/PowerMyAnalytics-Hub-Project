@@ -34,7 +34,7 @@
 
               <!-- Notification content-->
               <div class="content">
-                {{ t('contents.' + notification.type, {organizationName: notification.organizationData.name}) }}
+                {{ t('contents.' + notification.type, flatten(notification)) }}
               </div>
 
               <!-- Notification actions -->

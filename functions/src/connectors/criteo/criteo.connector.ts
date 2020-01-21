@@ -21,6 +21,8 @@ interface CriteoReportDataConfig extends ReportDataConfig {
 export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthProvider, CriteoReportDataConfig> {
   configMainKey = 'account_id';
 
+  minTaskDays = 4; // Criteo data changes after some time
+
   googleAnalyticsConfig = {
     date: [this.dateColumn],
     source: [],

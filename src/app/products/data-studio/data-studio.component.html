@@ -1,7 +1,10 @@
 <app-page-title>{{'app.nav.menu.products.children.dataStudio' | transloco}}</app-page-title>
 
 <div class="container-vertical">
-  <p class="page-description">{{ 'organizations.organization.integrations.google-data-studio.description' | transloco }}</p>
+  <p class="page-description">
+    {{ 'organizations.organization.integrations.google-data-studio.description' | transloco }}
+  </p>
+  <p [routerLink]="'status'">{{'products.data-studio.downtime-status.title' | transloco}}</p>
   <div *ngIf="connectorsState$ | async as connectors">
     <mat-progress-bar *ngIf="!connectors.isInitialized" mode="indeterminate"></mat-progress-bar>
 

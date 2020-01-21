@@ -1,12 +1,13 @@
 import * as firebase from 'firebase/app';
-import { PublicOrganizationData } from '../organization';
-import { PublicUserData, UserRole } from '../user';
+import {PublicOrganizationData} from '../organization';
+import {PublicUserData, UserRole} from '../user';
 
 export enum NotificationType {
   Invitation = 'invitation',
   InvitationAcceptance = 'invitationAcceptance',
   InvitationDismissal = 'invitationDismissal',
   Removal = 'removal',
+  DataStudioTemplateError = 'dataStudioTemplateError'
 }
 
 export enum NotificationAction {
@@ -26,6 +27,16 @@ export interface RemovalNotification extends Notification {
   type: NotificationType.Removal;
   userData?: PublicUserData;
   organizationData?: PublicOrganizationData;
+}
+
+export interface DataStudioTemplateErrorNotification extends Notification {
+  type: NotificationType.DataStudioTemplateError;
+  connector: {
+    title: string;
+    type: string;
+  };
+  page: number;
+  errors: number;
 }
 
 export interface Notification {

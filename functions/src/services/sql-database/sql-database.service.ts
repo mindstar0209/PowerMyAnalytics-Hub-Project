@@ -9,6 +9,7 @@ const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOC
 
 export class SQLDatabaseService {
   db: Pool;
+  database: string = this.config.database;
 
   constructor(private config: DatabaseServiceConfigModel) {
     this.db = mysqlCreatePool(this.config);
@@ -86,7 +87,7 @@ export class SQLDatabaseService {
   }
 
   async getTableColumns(table: string) {
-    return this.query(`SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '${table}' AND TABLE_SCHEMA = '${this.config.database}'`);
+    return this.query(`SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '${table}' AND TABLE_SCHEMA = '${this.database}'`);
   }
 
   async createTable(table: string, sampleData: object[]) {

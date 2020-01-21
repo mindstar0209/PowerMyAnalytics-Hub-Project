@@ -1,6 +1,6 @@
 import * as expect from 'expect';
 import {flatten} from './flatten';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../interfaces/dictionary.interface';
 
 describe('Flatten Objects', () => {
   const mapping: Dictionary<Dictionary[]> = {

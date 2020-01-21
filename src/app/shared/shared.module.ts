@@ -13,7 +13,6 @@ import {FaIconLibrary, FontAwesomeModule} from '@fortawesome/angular-fontawesome
 import {faFacebookF} from '@fortawesome/free-brands-svg-icons/faFacebookF';
 import {faLinkedinIn} from '@fortawesome/free-brands-svg-icons/faLinkedinIn';
 import {faTwitter} from '@fortawesome/free-brands-svg-icons/faTwitter';
-import {faCheckCircle} from '@fortawesome/pro-light-svg-icons/faCheckCircle';
 import {faChevronDown as falChevronDown} from '@fortawesome/pro-light-svg-icons/faChevronDown';
 import {faTimes} from '@fortawesome/pro-light-svg-icons/faTimes';
 import {faSearch} from '@fortawesome/pro-regular-svg-icons/faSearch';
@@ -45,6 +44,7 @@ import {UserPipe} from './pipes/auth/user.pipe';
 import {ConnectorsProviderPipe} from './pipes/connectors-provider/connectors-provider.pipe';
 import {NotificationPipe} from './pipes/notification/notification.pipe';
 import {SignInWithGoogleComponent} from '../components/nav/auth-nav-items/sign-in-with-google/sign-in-with-google.component';
+import {faCheckCircle} from '@fortawesome/pro-solid-svg-icons/faCheckCircle';
 
 const sharedPipes = [
   UserPipe,
@@ -103,9 +103,9 @@ const sharedComponents = [
 export class SharedModule {
   constructor(library: FaIconLibrary) {
     const brandIcons = [faLinkedinIn, faTwitter, faFacebookF];
-    const lightIcons = [falChevronDown, faCheckCircle, faTimes];
+    const lightIcons = [falChevronDown, faTimes];
     const regularIcons = [faSearch];
-    const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faPlus];
+    const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faPlus, faCheckCircle];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

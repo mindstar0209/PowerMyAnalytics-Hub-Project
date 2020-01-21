@@ -1,9 +1,10 @@
 import {DataConnector} from './base.connector';
 import {BoundingBox, Browser, ElementHandle, launch, Page} from 'puppeteer';
 import {wait} from '../../../../shared/utils/wait/wait';
-import {defaultBucket} from '../../../firebase';
+import {admin, defaultBucket} from '../../../firebase';
 import * as functions from 'firebase-functions';
 import {RuntimeOptions} from 'firebase-functions/lib/function-configuration';
+import {NotificationsService} from '../../services/notifications/notifications.service';
 
 export class DataConnectorTemplateTester {
   pageDim = 1920;
@@ -33,7 +34,10 @@ export class DataConnectorTemplateTester {
     await page.setViewport({width: this.pageDim, height: this.pageDim}); // Must set this for Chrome to figure out the size
 
     // Navigate to template
-    await page.goto('https://datastudio.google.com/u/0/reporting/' + this.connector.dataStudioConfig.templateId);
+    console.log('Opening template');
+    await page.goto('https://datastudio.google.com/u/0/reporting/' + this.connector.dataStudioConfig.templateId, {
+      timeout: 0
+    });
 
     return page;
   }
@@ -52,6 +56,9 @@ export class DataConnectorTemplateTester {
   }
 
   async test() {
+    const systemNotificationUsersSnapshot = await admin.database().ref().child('systemNotifications').once('value');
+    const systemNotificationUsers: string[] = systemNotificationUsersSnapshot.exists() ? systemNotificationUsersSnapshot.val() : [];
+
     const browser = await this.openBrowser();
     const template = await this.openTemplate(browser);
 
@@ -64,12 +71,15 @@ export class DataConnectorTemplateTester {
 
     // TODO make sure to empty the directory
 
+    let noErrors = true;
+
     const screenshots = navPages.map(async (pageEl, i) => {
       let page: Page = template;
       if (i > 0) {
         // Go to other page
         page = await this.openTemplate(browser);
         await wait(1000); // Wait for nav to exist
+        console.log('Navigating to', i + 1, 'Page');
         await page.$eval(`page-item:nth-of-type(${i + 1})`, nav => (nav.children[0] as any).click())
       }
 
@@ -79,6 +89,8 @@ export class DataConnectorTemplateTester {
       const numberOfErrors = (await page.$$('.error')).length;
       if (numberOfErrors > 0) {
         console.error('Number of Errors', numberOfErrors);
+        noErrors = false;
+        await NotificationsService.notifyTemplateError(systemNotificationUsers, this.connector.title, this.connector.type, i + 1, numberOfErrors);
       }
 
       console.log(this.connector.type, i + 1, pagesNames[i], 'has', numberOfErrors, 'errors');
@@ -91,16 +103,18 @@ export class DataConnectorTemplateTester {
 
     await Promise.all(screenshots);
 
+    // Update current status in RTDB
+    await admin.database().ref().child('templateStatus').child(this.connector.type).set(noErrors);
 
     await browser.close();
   }
 
   exports() {
     const options: RuntimeOptions = {
-      timeoutSeconds: 240, // We wait at least 60 seconds after opening the pages for taking the sreenshot
+      timeoutSeconds: 540, // We wait at least 60 seconds after opening the pages for taking the screenshot
       memory: '2GB' // Chrome takes lots of memory
     };
 
-    return functions.runWith(options).pubsub.schedule('0 0 * * *').timeZone('Europe/London').onRun(() => this.test())
+    return functions.runWith(options).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.test())
   }
 }

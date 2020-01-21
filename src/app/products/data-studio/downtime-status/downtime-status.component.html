@@ -1,0 +1,34 @@
+<app-page-title>{{'products.data-studio.downtime-status.title' | transloco}}</app-page-title>
+
+<div class="container-vertical">
+  <p class="page-description">{{ 'products.data-studio.downtime-status.description' | transloco }}</p>
+  <div *ngIf="connectorsState$ | async as connectors">
+
+    <table *ngIf="connectors.isInitialized; else loadConnectors">
+      <thead>
+      <tr>
+        <td></td>
+        <td *ngFor="let day of days">{{day}}</td>
+      </tr>
+      </thead>
+
+      <tbody>
+      <tr *ngFor="let connector of connectors.collection">
+        <td>
+          <app-picture [srcset]="connector.logoPath"></app-picture>
+          <span [routerLink]="'../' + connector.type"> {{connector.title}}</span>
+        </td>
+        <td *ngFor="let day of days">
+          <div *ngIf="day === days[days.length-1] && connectors.templateStatus[connector.type]" class="current-status">
+            <fa-icon [icon]="['fas', 'check-circle']"></fa-icon>
+          </div>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+
+    <ng-template #loadConnectors>
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </ng-template>
+  </div>
+</div>

@@ -1,4 +1,4 @@
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../interfaces/dictionary.interface';
 
 export function flatten(obj: Dictionary, includeArrays = false): Dictionary<string | number | Date> {
   const newObj: Dictionary = {};

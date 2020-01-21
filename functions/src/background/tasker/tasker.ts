@@ -11,18 +11,23 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {TryAgainSoonResetAsyncError, UnrecoverableError} from '../../utils/errors/errors';
 import {EventContext} from 'firebase-functions/lib/cloud-functions';
 import {DataSnapshot} from 'firebase-functions/lib/providers/database';
+import {LogsService} from '../../services/logs/logs.service';
 
 
 export class TaskerLock {
   ref: admin.database.Reference = admin.database().ref().child('tasks').child('lock');
 
-  async isLocked() {
-    const lockSnapshot = await this.ref.once('value');
-    return lockSnapshot.exists()
-  }
-
   lock() {
-    return this.ref.set(new Date().toISOString());
+    return new Promise(async (resolve, reject) => {
+      await this.ref.transaction((lock) => {
+        if (lock) {
+          reject(new Error('Lock exists'));
+          return; // Abort transaction
+        }
+        return new Date().toISOString();
+      });
+      resolve();
+    });
   }
 
   unlock() {
@@ -33,6 +38,7 @@ export class TaskerLock {
 
 export interface InitialTask<D = Date> {
   refId?: string;
+  collection?: string;
   type: string;
   subType?: string;
   dates: DateRange<D>;
@@ -43,15 +49,16 @@ export interface InitialTask<D = Date> {
 
 export interface Task extends InitialTask<string> {
   refId: string;
+  collection: string;
   subType: string;
   auxiliary?: {
     async?: any;
     page?: any;
   };
   dates: DateRange<string>;
-  failed: number;
+  failed?: number;
   time: number;
-  errors: string[];
+  errors?: string[];
 }
 
 export interface TaskManager {
@@ -73,15 +80,15 @@ export class Tasker {
 
   private readonly splitTaskErrors = new Set(['Timeout', 'Maximum call stack size exceeded']);
 
-  private readonly tasksRef: admin.database.Reference = admin.database().ref().child('tasks');
+  readonly tasksRef: admin.database.Reference = admin.database().ref().child('tasks');
 
-  private readonly counterRef: admin.database.Reference = this.tasksRef.child('counter');
-  private readonly trackerRef: admin.database.Reference = this.tasksRef.child('tracker');
-  private readonly manageRef: admin.database.Reference = this.tasksRef.child('management');
-  private readonly failedRef: admin.database.Reference = this.tasksRef.child('failed');
-  private readonly unrecoverableRef: admin.database.Reference = this.tasksRef.child('unrecoverable');
-  private readonly queueRef: admin.database.Reference = this.tasksRef.child('queue');
-  private readonly runRef: admin.database.Reference = this.tasksRef.child('run');
+  readonly counterRef: admin.database.Reference = this.tasksRef.child('counter');
+  readonly trackerRef: admin.database.Reference = this.tasksRef.child('tracker');
+  readonly manageRef: admin.database.Reference = this.tasksRef.child('management');
+  readonly failedRef: admin.database.Reference = this.tasksRef.child('failed');
+  readonly unrecoverableRef: admin.database.Reference = this.tasksRef.child('unrecoverable');
+  readonly queueRef: admin.database.Reference = this.tasksRef.child('queue');
+  readonly runRef: admin.database.Reference = this.tasksRef.child('run');
 
   private runnersByType: Dictionary<TaskManager> = {};
 
@@ -91,13 +98,14 @@ export class Tasker {
     });
   }
 
-  private async addRunsFromQueue(limit = 200) {
-    // Make sure lock is open
-    if (await this.lock.isLocked()) {
+  private async addRunsFromQueue(limit = 50) {
+    // Lock this function from happening if lock doesn't exist
+    try {
+      await this.lock.lock();
+    } catch (e) {
+      console.log('Lock is already set');
       return;
     }
-    // Lock this function from happening before unlock
-    await this.lock.lock();
 
     // Check how many are currently running
     const runSnapshot = await this.runRef.once('value');
@@ -158,12 +166,12 @@ export class Tasker {
     const promises: Promise<any>[] = [];
     Object.keys(failed)
       .map((k): { k: string, v: Task } => ({k, v: {...failed[k], failed: resetFailed ? 0 : failed[k].failed}}))
-      .filter(({v}) => v.failed < 1)// TODO change to 3
+      .filter(({v}) => !v.failed || v.failed < 3)
       .forEach(({k, v}) => {
         console.log('FailedCounter', v.failed);
         promises.push(this.failedRef.child(k).remove());
 
-        const [lastError] = v.errors;
+        const [lastError] = v.errors || ['NONE'];
 
         // If failure is of time-limit nature, split into 2 tasks
         if (this.splitTaskErrors.has(lastError) && canSplitDateRange(v.dates)) {
@@ -202,8 +210,7 @@ export class Tasker {
 
     if (task.tracker) {
       const trackerRef = this.trackerRef.child(task.tracker);
-      const trackerSnapshot = await trackerRef.once('value');
-      await trackerRef.set(trackerSnapshot.exists() ? trackerSnapshot.val() - 1 : 0)
+      await trackerRef.transaction(value => Math.max((value || 0) - 1, 0));
     }
   }
 
@@ -236,6 +243,13 @@ export class Tasker {
       } else { // Move task to failed
         task.failed = e.permanent ? 100 : (task.failed || 0) + 1;
 
+        if (task.refId && task.collection) {
+          await LogsService.log(admin.firestore().collection(task.collection).doc(task.refId), 'taskError', {
+            permanent: Boolean(e.permanent),
+            error: String(e)
+          });
+        }
+
         const failedRef = e.permanent ? this.unrecoverableRef : this.failedRef;
         console.log('Error, send to ' + failedRef.path);
         await failedRef.child(context.params.taskId).set(task);
@@ -243,6 +257,11 @@ export class Tasker {
     }
 
     return snapshot.ref.remove();
+  }
+
+  async onRunsFinished() {
+    await this.lock.unlock();
+    return this.addRunsFromQueue();
   }
 
   async onRunFinished(snapshot: DataSnapshot, context: EventContext) {
@@ -262,10 +281,10 @@ export class Tasker {
     }
 
     const runner: TaskManager = this.getRunner(task.type);
-
     const tasks = await runner.postRun(task, this.manageRef.child(task.type), tracker);
+    await this.create(tasks);
 
-    return this.create(tasks);
+    return this.addRunsFromQueue();
   }
 
   taskID(task: Task): string {
@@ -285,27 +304,30 @@ export class Tasker {
       task.dates = dateRangeToStringRange(task.dates);
     });
 
+
+    // TODO change this to a batch write https://firebase.google.com/docs/firestore/manage-data/transactions
     // Create trackers
     if (batchTracker) {
-      const trackerSnapshot = await this.trackerRef.once('value');
-      const tracker = trackerSnapshot.exists() ? trackerSnapshot.val() : {};
-      tasks.forEach((task: InitialTask) => {
-        if (task.tracker) {
-          const paths = task.tracker.split('/');
-          let path = tracker;
-          paths.forEach((p, i) => {
-            if (i === paths.length - 1) {
-              path[p] = (path[p] || 0) + 1;
-            } else {
-              if (!(p in path)) {
-                path[p] = {};
+      await this.trackerRef.transaction(trackerVal => {
+        const tracker = trackerVal || {};
+        tasks.forEach((task: InitialTask) => {
+          if (task.tracker) {
+            const paths = task.tracker.split('/');
+            let path = tracker;
+            paths.forEach((p, i) => {
+              if (i === paths.length - 1) {
+                path[p] = (path[p] || 0) + 1;
+              } else {
+                if (!(p in path)) {
+                  path[p] = {};
+                }
+                path = path[p];
               }
-              path = path[p];
-            }
-          });
-        }
+            });
+          }
+        });
+        return tracker;
       });
-      await this.trackerRef.set(tracker);
     } else { // Only update the current trackers, to avoid conflicts
       const toUpdate: Dictionary<number> = {};
       tasks.forEach(task => {
@@ -315,9 +337,7 @@ export class Tasker {
       });
       await Promise.all(Object.keys(toUpdate).map(async k => {
         const trackerRef = this.trackerRef.child(k);
-        const trackerSnapshot = await trackerRef.once('value');
-        const value = trackerSnapshot.exists() ? trackerSnapshot.val() : 0;
-        return trackerRef.set(value + toUpdate[k]);
+        return trackerRef.transaction(value => (value || 0) + toUpdate[k]);
       }));
     }
 
@@ -380,8 +400,12 @@ export class Tasker {
     return 2 * (date.getDate() === 1 ? 31 : (date.getDay() === 1 ? 7 : 1));
   }
 
-  static taskDateRange(days_?: number): DateRange {
-    const days = days_ || Tasker.taskDaysByDate();
+  static taskDateRange(days_?: number, minDays?: number): DateRange {
+    let days = days_ || Tasker.taskDaysByDate();
+    if(minDays) {
+      days = Math.max(days, minDays);
+    }
+
     const end = new Date();
     end.setHours(0, 0, 0, 0);
 
@@ -423,7 +447,7 @@ export class Tasker {
       cronRemoveTimedoutRuns: functions.pubsub.schedule('every 5 minutes').timeZone('Europe/London').onRun(this.removeTimedoutRuns.bind(this)),
 
       onQueueCreate: functions.database.ref('tasks/queue').onCreate(() => this.addRunsFromQueue()),
-      onRunsFinish: functions.database.ref('tasks/run').onDelete(() => this.addRunsFromQueue()),
+      onRunsFinish: functions.database.ref('tasks/run').onDelete(() => this.onRunsFinished()),
 
       cron: functions.runWith(opts).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.cronCreateTasks()),
       manualCreate: functions.runWith(opts).https.onRequest(this.manualCronCreateTasks.bind(this)),

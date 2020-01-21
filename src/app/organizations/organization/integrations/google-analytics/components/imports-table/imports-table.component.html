@@ -15,16 +15,16 @@
     <ng-container matColumnDef="dataSource">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('dataSource') }}</th>
       <td mat-cell *matCellDef="let imp">
-        {{ imp.gaData.webPropertyName }}
+        {{ imp.gaData?.webPropertyName }}
         <br/>
-        {{ imp.gaData.dataSourceName }}
+        {{ imp.gaData?.dataSourceName }}
       </td>
     </ng-container>
 
     <!-- Profile Column -->
     <ng-container matColumnDef="profile">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('profile') }}</th>
-      <td mat-cell *matCellDef="let imp">{{ imp.gaData.profileName }}</td>
+      <td mat-cell *matCellDef="let imp">{{ imp.gaData?.profileName }}</td>
     </ng-container>
 
     <!-- Time Column -->

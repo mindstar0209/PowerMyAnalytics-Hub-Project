@@ -150,7 +150,6 @@ export class GoogleAnalyticsState implements NgxsOnInit {
 
   @Action(InitializeGAImport)
   initImport({dispatch, getState, patchState}: StateContext<GoogleAnalyticsStateModel>, {importId}: InitializeGAImport) {
-    console.log(getState());
     patchState({isImportInitialized: false});
 
     if (importId) {
@@ -165,10 +164,10 @@ export class GoogleAnalyticsState implements NgxsOnInit {
       //   }),
       // );
     } else {
-      // patchState({
-      //   isImportInitialized: true,
-      //   import: initialImport
-      // });
+      patchState({
+        isImportInitialized: true,
+        import: initialImport
+      });
     }
   }
 
@@ -259,13 +258,15 @@ export class GoogleAnalyticsState implements NgxsOnInit {
 
   @Action(InitializeGAImportConnectorConfig)
   async initImportConnector({dispatch, patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {type, accountId, organizationId}: InitializeGAImportConnectorConfig) {
-    console.error({type, accountId, organizationId});
+    dispatch(new StartLoading());
 
     let connectorConfig;
     try {
       connectorConfig = await this.connectorsService.getConfig(type, organizationId, accountId);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)))
+    } finally {
+      dispatch(new StopLoading())
     }
     const gaImport = getState().import;
 

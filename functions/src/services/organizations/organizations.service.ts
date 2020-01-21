@@ -46,6 +46,19 @@ export class OrganizationsService {
   }
 
   /**
+   * Update usage for account, connector and usage key
+   */
+  static async updateUsage(id: string, type: string, usageKey: string, date: string): Promise<any> {
+    const usagePath = `usage/${type}/${usageKey}`;
+    const ref = OrganizationsService.organizationRef(id);
+
+    return Promise.all([
+      this.update(id, {[usagePath]: date}),
+      LogsService.log(ref, 'organization.usageUpdated', {type, usageKey, date})
+    ]);
+  }
+
+  /**
    * Refresh organization's "cached" users data
    * @param snapshot admin.firestore.DocumentSnapshot
    */

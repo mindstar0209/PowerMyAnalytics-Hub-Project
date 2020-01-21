@@ -87,8 +87,11 @@
                 <mat-form-field>
                   <mat-label>{{t('form.connector.type')}}</mat-label>
                   <mat-select formControlName="type">
-                    <mat-option *ngFor="let connector of connectors.collection"
-                                [value]="connector.type">{{connector.title}}</mat-option>
+                    <ng-container *ngFor="let connector of connectors.collection">
+                      <mat-option *ngIf="connector.integrations.googleAnalytics" [value]="connector.type">
+                        {{connector.title}}
+                      </mat-option>
+                    </ng-container>
                   </mat-select>
                   <mat-error *ngIf="form.get('connector.type').errors?.required">
                     {{ 'forms.errors.required' | transloco }}
@@ -111,6 +114,7 @@
 
                 <app-config-form *ngIf="googleAnalytics.import.connectorConfig"
                                  [fields]="googleAnalytics.import.connectorConfig"
+                                 [integration]="'ga'"
                                  [form]="configGroup"></app-config-form>
               </ng-container>
 

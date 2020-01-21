@@ -49,7 +49,7 @@ export interface SchemaItem {
 export async function createSchema(connector: DataConnector, language = DEFAULT_LANG): Promise<SchemaItem[]> {
   console.info('Create Schema', {language});
 
-  const information = await sql.query(`SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME LIKE '${connector.type}_%'`);
+  const information = await sql.query(`SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME LIKE '${connector.type}_%' AND TABLE_SCHEMA = '${sql.database}'`);
 
   console.info(information.length, 'columns');
 

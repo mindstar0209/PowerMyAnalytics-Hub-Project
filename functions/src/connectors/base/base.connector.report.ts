@@ -13,9 +13,10 @@ import {AccountsService} from '../../services/accounts.service';
 import {sql, SQLDatabaseService} from '../../services/sql-database/sql-database.service';
 import {timeSplits} from '../../utils/cache-live-range/cache-live-range';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
-import {flatten} from '../../utils/flatten/flatten';
+import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {dmaName2Code} from '../../utils/dma/dma';
 import {sumObjectsMetrics} from '../../utils/sub-objects/sum-objects';
+import {OrganizationsService} from '../../services/organizations/organizations.service';
 
 export interface ReportRequestParams {
   dateRange: DateRange,
@@ -50,7 +51,7 @@ export class DataConnectorReport {
   cachedRanges: DateRange[] = [];
   liveRanges: DateRange[] = [];
 
-  constructor(private connector: DataConnector, private params: ReportRequestParams, private req?: express.Request) {
+  constructor(private connector: DataConnector, private params: ReportRequestParams, private organization: FirebaseFirestore.DocumentSnapshot, private req?: express.Request) {
   }
 
   async init(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {
@@ -156,7 +157,7 @@ export class DataConnectorReport {
   }
 
   schemaType() {
-    console.info('Looking for possible tables', this.reqSchema);
+    console.info('Looking for possible tables');
 
     try {
       return this.sharedTables(this.reqSchema.map(f => f.tables));
@@ -216,8 +217,8 @@ export class DataConnectorReport {
     return qType;
   }
 
-  async updateUserUsage(): Promise<void> {
-    const usage = this.account.usage || {};
+  async updateUserUsage(): Promise<any> {
+    const usage = this.organization.get('usage') || {};
     if (!(this.connector.type in usage)) {
       usage[this.connector.type] = {};
     }
@@ -229,8 +230,11 @@ export class DataConnectorReport {
       accountId;
 
     const today = toShortISO(new Date());
-    if (usage[this.connector.type][usageKey] !== today) {
-      return AccountsService.updateUsage(accountId, this.connector.type, usageKey, today);
+    if (usage[usageKey] !== today) {
+      return Promise.all([
+        OrganizationsService.updateUsage(this.organization.id, this.connector.type, usageKey, today),
+        AccountsService.updateUsage(accountId, usageKey, today)
+      ]);
     }
   }
 

@@ -1,5 +1,4 @@
-import {TaskerSQLDatabase} from './background/tasker/tasker-database';
-import {ConnectorsList} from './connectors';
+import {tasker} from './connectors';
 
 const MockExpressResponse = require('mock-express-response');
 
@@ -29,42 +28,49 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 
 async function main() {
-  const connectors = Array.from(ConnectorsList);
-  while (connectors.length > 0) {
-    await Promise.all(connectors.splice(0, 5).map(c => c.templateTester.test()))
-  }
+  // const connectors = Array.from(ConnectorsList);
+  // connectors.splice(0, 14);
+  // while (connectors.length > 0) {
+  //   await Promise.all(connectors.splice(0, 5).map(c => c.templateTester.test()))
+  // }
 
+  // await tasker.tasksRef.remove();
+  // await tasker.cronCreateTasks(true);
 
-  // await new TaskerSQLDatabase(ConnectorsList).run({
-  //   'refId': '',
-  //   subType: '',
+  // await new FacebookInstagramConnector().run({
   //   'dates': {
-  //     'end': '2020-01-17',
+  //     'end': '2020-01-18',
   //     'exclusive': false,
-  //     'start': '2019-12-18'
+  //     'start': '2020-01-16'
   //   },
-  //   'errors': ['ER_TRUNCATED_WRONG_VALUE: Incorrect date value: \'shareasale-66636\' for column \'account_id\' at row 1', 'ER_TRUNCATED_WRONG_VALUE: Incorrect date value: \'shareasale-66636\' for column \'account_id\' at row 1', 'ER_TRUNCATED_WRONG_VALUE: Incorrect date value: \'shareasale-66636\' for column \'account_id\' at row 1'],
+  //   'errors': ['Cannot read property \'insights\' of undefined'],
   //   'failed': 1,
-  //   'priority': true,
+  //   'priority': false,
   //   'query': {
-  //     'dates': {
-  //       'end': '2020-01-17',
-  //       'exclusive': false,
-  //       'start': '2019-12-18'
-  //     },
-  //     'priority': false,
-  //     'query': {
-  //       'account_id': 'shareasale-66636'
-  //     },
-  //     'refId': 'shareasale-66636',
-  //     'subType': 'progress',
-  //     'time': 1579262134061,
-  //     'tracker': 'shareasale/progress/c8600f6c-3f22-43bb-a2ec-7d182e694d98',
-  //     'type': 'shareasale'
+  //     'page_id': '111445754049'
   //   },
-  //   'time': 1579262581477,
-  //   'type': 'db'
+  //   'refId': 'facebook-1580411788887233',
+  //   'subType': 'account_lifetime',
+  //   'time': 1579305960843,
+  //   'tracker': 'facebook_instagram/account_lifetime/3aaad451-c6c1-4b97-91eb-20bfdd792f59',
+  //   'type': 'facebook_instagram'
   // })
+
+  await tasker.execTask({
+    "collection" : "gaImports",
+    "dates" : {
+      "end" : "2020-01-20",
+      "exclusive" : false,
+      "start" : "2019-12-20"
+    },
+    query: {},
+    "priority" : false,
+    "refId" : "oz6olVWQs1wlQNBmeDAC",
+    "subType" : "imports",
+    "time" : 1579510244634,
+    "tracker" : "google_analytics/imports/58b5d30a-f7b1-4f75-8964-b1b4aac0cb07",
+    "type" : "google_analytics"
+  });
 }
 
 main()

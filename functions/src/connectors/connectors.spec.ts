@@ -7,18 +7,23 @@ import {AccountsService} from '../services/accounts.service';
 import {sql} from '../services/sql-database/sql-database.service';
 import {ProviderAccountDocument} from './base/account.document';
 import {ConfigItem} from '../../../shared/types/connector';
-import {FacebookAdsConnector} from './facebook/facebook_ads.connector';
-import {before, after} from 'mocha';
+import {after, before} from 'mocha';
+import {ConnectorsList} from './index';
+import {SchemaItem} from '../utils/schema-maker/schema-maker';
+
+const connectorInstances: Dictionary<DataConnector> = {};
+ConnectorsList.forEach(c => connectorInstances[c.type] = c);
 
 
-const connectors: Dictionary<DataConnector> = {
-  // 'mailchimp-33369841': new MailChimpConnector(),
-  // 'criteo-38696': new CriteoConnector(),
-  // 'google-106704500769375433954': new GoogleMyBusinessConnector(),
-  // 'google-113734722040752223237': new GoogleMyBusinessConnector(),
-  'facebook-309975999194500': new FacebookAdsConnector(),
-  // 'walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af': new WalmartConnector(),
-};
+const connectors: [string, DataConnector][] = [
+  ['facebook-1580411788887233', connectorInstances.facebook_ads],
+  ['facebook-1580411788887233', connectorInstances.facebook_pages],
+  ['facebook-1580411788887233', connectorInstances.facebook_instagram],
+  ['mailchimp-33369841', connectorInstances.mailchimp],
+  ['criteo-38696', connectorInstances.criteo],
+  ['google-106704500769375433954', connectorInstances.google_mybusiness],
+  ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart]
+];
 
 describe('Connectors', function () {
   this.timeout(20000);
@@ -28,7 +33,7 @@ describe('Connectors', function () {
     };
   });
 
-  Object.entries(connectors).forEach(([accountId, connector]: [string, DataConnector]) => {
+  connectors.forEach(([accountId, connector]: [string, DataConnector]) => {
 
     let account: ProviderAccountDocument;
     describe(connector.title, () => {
@@ -100,66 +105,66 @@ describe('Connectors', function () {
         // TODO get account after config is done
       });
 
-      // describe('Schema', function () {
-      //       let schema: SchemaItem[];
-      //   it('Should get schema', async () => {
-      //     schema = await connector.schema(undefined, -1);
-      //     expect(Array.isArray(schema)).toBeTruthy();
-      //   });
-      //
-      //   it('Schema fields should have tables array', () => {
-      //     expect(schema).toBeDefined();
-      //
-      //     schema.forEach(c => {
-      //       expect(Array.isArray(c.tables)).toBeTruthy();
-      //     });
-      //   });
-      //
-      //   const schemaColumnPattern = /^[a-zA-Z0-9_]*$/;
-      //
-      //   it('Schema column name shouldn\'t have special characters', () => {
-      //     expect(schema).toBeDefined();
-      //
-      //     schema.forEach(col => {
-      //       expect(col.name).toMatch(schemaColumnPattern);
-      //     });
-      //   });
-      //
-      //   it('Schema shouldn\'t have two columns with the same name', () => {
-      //     expect(schema).toBeDefined();
-      //
-      //     schema.forEach((col, i) => {
-      //       schema.forEach((col2, j) => {
-      //         if (j > i) {
-      //           if (col.name === col2.name) {
-      //             console.error(col.name);
-      //           }
-      //           // expect(col.name).not.toEqual(col2.name);
-      //         }
-      //       });
-      //     });
-      //
-      //     schema.forEach((col, i) => {
-      //       schema.forEach((col2, j) => {
-      //         if (j > i) {
-      //           expect(col.name).not.toEqual(col2.name);
-      //         }
-      //       });
-      //     });
-      //   });
-      //
-      //   it('Schema shouldn\'t have two columns with the same label', () => {
-      //     expect(schema).toBeDefined();
-      //
-      //     schema.forEach((col, i) => {
-      //       schema.forEach((col2, j) => {
-      //         if (j > i) {
-      //           expect(col.label).not.toEqual(col2.label);
-      //         }
-      //       });
-      //     });
-      //   });
-      // });
+      describe('Schema', function () {
+        let schema: SchemaItem[];
+        it('Should get schema', async () => {
+          schema = await connector.schema(undefined, -1);
+          expect(Array.isArray(schema)).toBeTruthy();
+        });
+
+        it('Schema fields should have tables array', () => {
+          expect(schema).toBeDefined();
+
+          schema.forEach(c => {
+            expect(Array.isArray(c.tables)).toBeTruthy();
+          });
+        });
+
+        const schemaColumnPattern = /^[a-zA-Z0-9_]*$/;
+
+        it('Schema column name shouldn\'t have special characters', () => {
+          expect(schema).toBeDefined();
+
+          schema.forEach(col => {
+            expect(col.name).toMatch(schemaColumnPattern);
+          });
+        });
+
+        it('Schema shouldn\'t have two columns with the same name', () => {
+          expect(schema).toBeDefined();
+
+          schema.forEach((col, i) => {
+            schema.forEach((col2, j) => {
+              if (j > i) {
+                if (col.name === col2.name) {
+                  console.error(col.name);
+                }
+                // expect(col.name).not.toEqual(col2.name);
+              }
+            });
+          });
+
+          schema.forEach((col, i) => {
+            schema.forEach((col2, j) => {
+              if (j > i) {
+                expect(col.name).not.toEqual(col2.name);
+              }
+            });
+          });
+        });
+
+        it('Schema shouldn\'t have two columns with the same label', () => {
+          expect(schema).toBeDefined();
+
+          schema.forEach((col, i) => {
+            schema.forEach((col2, j) => {
+              if (j > i) {
+                expect(col.label).not.toEqual(col2.label);
+              }
+            });
+          });
+        });
+      });
 
       let queries: Dictionary<any[]>;
       describe('Queries', () => {

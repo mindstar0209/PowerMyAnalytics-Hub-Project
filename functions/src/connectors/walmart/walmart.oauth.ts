@@ -9,7 +9,7 @@ import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
-import uuid = require('uuid');
+import * as uuid from 'uuid/v4';
 
 export type WalmartAccount = ProviderAccountDocument;
 
@@ -46,7 +46,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       'WM_SVC.VERSION': '1.0.0',
     };
 
-    console.log('get token', url, headers);
+    console.info('get token', url, headers);
 
     const res = await fetch(url, {
       headers,

@@ -55,7 +55,7 @@
         </button>
 
         <!-- Remove Button -->
-        <button mat-icon-button color="warn" [matTooltip]="t('actions.remove')" [disabled]="true">
+        <button mat-icon-button color="warn" [matTooltip]="t('actions.remove')" (click)="remove(imp.id)">
           <fa-icon [icon]="['fas', 'trash']"></fa-icon>
         </button>
       </td>

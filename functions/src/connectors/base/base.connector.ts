@@ -188,7 +188,19 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   async accountConfigRequest(req: express.Request, res: express.Response) {
     const account: T = await this.provider.getAccount(req.accountSnapshot);
-    res.json(await this.accountConfig(account));
+    const config: ConfigItem[] = await this.accountConfig(account);
+
+    for (let item of config) {
+      switch (item.type) {
+        case 'SELECT_SINGLE':
+          const options = item.options || [];
+          options.sort((a, b) => a.label.toLowerCase() > b.label.toLowerCase() ? 1 : -1);
+          break;
+      }
+      item.parameterControl = {allowOverride: true};
+    }
+
+    res.json(config);
   }
 
   getReqConfig(req: express.Request) {

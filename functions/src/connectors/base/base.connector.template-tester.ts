@@ -6,8 +6,16 @@ import * as functions from 'firebase-functions';
 import {RuntimeOptions} from 'firebase-functions/lib/function-configuration';
 import {NotificationsService} from '../../services/notifications/notifications.service';
 
+class ScreenshotError extends Error {
+  constructor(public page: number, public errors: number) {
+    super('Page ' + page + '; ' + errors + ' Errors');
+  }
+}
+
 export class DataConnectorTemplateTester {
   pageDim = 1920;
+  maxConcurrent = 5;
+  maxRetries = 3;
 
   style = `
     page-navigation, header-zone, .dataUpdateInfo {display: none;}
@@ -34,7 +42,7 @@ export class DataConnectorTemplateTester {
     await page.setViewport({width: this.pageDim, height: this.pageDim}); // Must set this for Chrome to figure out the size
 
     // Navigate to template
-    console.log('Opening template');
+    console.log('Opening template', this.connector.title);
     await page.goto('https://datastudio.google.com/u/0/reporting/' + this.connector.dataStudioConfig.templateId, {
       timeout: 0
     });
@@ -55,6 +63,33 @@ export class DataConnectorTemplateTester {
     };
   }
 
+  async getPageScreenshot(browser: Browser, i: number, name: string) {
+    let page: Page = await this.openTemplate(browser);
+    if (i > 0) {
+      // Go to other page
+      await wait(1000); // Wait for nav to exist
+      console.log('Navigating to', i + 1, 'Page');
+      await page.$eval(`page-item:nth-of-type(${i + 1})`, nav => (nav.children[0] as any).click())
+    }
+
+    await page.addStyleTag({content: this.style});
+
+    await wait(30000); // Max time for any data studio request
+    const numberOfErrors = (await page.$$('.error')).length;
+    if (numberOfErrors > 0) {
+      await page.close();
+      throw new ScreenshotError(i + 1, numberOfErrors);
+    }
+
+    const base64 = await page.screenshot({encoding: 'base64', clip: await this.getReportBBOX(page)});
+    const buffer = Buffer.from(base64, 'base64');
+
+    const file = defaultBucket.file(`screenshots/${this.connector.type}/${i + 1}. ${name}.png`);
+    await file.save(buffer);
+
+    return page.close();
+  }
+
   async test() {
     const systemNotificationUsersSnapshot = await admin.database().ref().child('systemNotifications').once('value');
     const systemNotificationUsers: string[] = systemNotificationUsersSnapshot.exists() ? systemNotificationUsersSnapshot.val() : [];
@@ -67,41 +102,46 @@ export class DataConnectorTemplateTester {
     const navPages = await template.$$('.page-name'); // Get a list of all pages
     const pagesNames: string[] = await Promise.all(navPages.map(async pageEl => (await (await pageEl.getProperty('textContent')).jsonValue() as string).trim()));
 
+    await template.close();
+
     console.log(this.connector.type, pagesNames.length, 'Pages', JSON.stringify(pagesNames));
 
     // TODO make sure to empty the directory
 
     let noErrors = true;
 
-    const screenshots = navPages.map(async (pageEl, i) => {
-      let page: Page = template;
-      if (i > 0) {
-        // Go to other page
-        page = await this.openTemplate(browser);
-        await wait(1000); // Wait for nav to exist
-        console.log('Navigating to', i + 1, 'Page');
-        await page.$eval(`page-item:nth-of-type(${i + 1})`, nav => (nav.children[0] as any).click())
+    const pageIndexes: number[] = navPages.map((pageEl, i) => i);
+
+    const pageScreenshot = async () => {
+      if (pageIndexes.length === 0) {
+        return;
+      }
+      const i: number = pageIndexes.shift() as number;
+      console.log('Getting page', i + 1);
+
+      let retires = this.maxRetries;
+      while (true) {
+        try {
+          await this.getPageScreenshot(browser, i, pagesNames[i]);
+          break;
+        } catch (e) {
+          console.log(e.message);
+          if (retires > 0) {
+            retires--;
+            console.log('Retrying..', retires, "more retry left");
+          } else {
+            noErrors = false;
+            await NotificationsService.notifyTemplateError(systemNotificationUsers, this.connector.title, this.connector.type, i + 1, e.errors);
+            break;
+          }
+        }
       }
 
-      await page.addStyleTag({content: this.style});
+      await pageScreenshot();
+    };
 
-      await wait(60000); // Max time for any data studio request
-      const numberOfErrors = (await page.$$('.error')).length;
-      if (numberOfErrors > 0) {
-        console.error('Number of Errors', numberOfErrors);
-        noErrors = false;
-        await NotificationsService.notifyTemplateError(systemNotificationUsers, this.connector.title, this.connector.type, i + 1, numberOfErrors);
-      }
-
-      console.log(this.connector.type, i + 1, pagesNames[i], 'has', numberOfErrors, 'errors');
-      const base64 = await page.screenshot({encoding: 'base64', clip: await this.getReportBBOX(page)});
-      const buffer = Buffer.from(base64, 'base64');
-
-      const file = defaultBucket.file(`screenshots/${this.connector.type}/${i + 1}. ${pagesNames[i]}.png`);
-      await file.save(buffer);
-    });
-
-    await Promise.all(screenshots);
+    // Bring up tabs up to max concurrency
+    await Promise.all(new Array(this.maxConcurrent).fill(null).map(() => pageScreenshot()));
 
     // Update current status in RTDB
     await admin.database().ref().child('templateStatus').child(this.connector.type).set(noErrors);

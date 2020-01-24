@@ -1,4 +1,4 @@
-import {tasker} from './connectors';
+import {ConnectorsList} from './connectors';
 
 const MockExpressResponse = require('mock-express-response');
 
@@ -28,11 +28,10 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 
 async function main() {
-  // const connectors = Array.from(ConnectorsList);
-  // connectors.splice(0, 14);
-  // while (connectors.length > 0) {
-  //   await Promise.all(connectors.splice(0, 5).map(c => c.templateTester.test()))
-  // }
+  const connectors = Array.from(ConnectorsList);
+  while (connectors.length > 0) {
+    await Promise.all(connectors.splice(0, 5).map(c => c.templateTester.test()))
+  }
 
   // await tasker.tasksRef.remove();
   // await tasker.cronCreateTasks(true);
@@ -56,21 +55,21 @@ async function main() {
   //   'type': 'facebook_instagram'
   // })
 
-  await tasker.execTask({
-    "collection" : "gaImports",
-    "dates" : {
-      "end" : "2020-01-20",
-      "exclusive" : false,
-      "start" : "2019-12-20"
-    },
-    query: {},
-    "priority" : false,
-    "refId" : "oz6olVWQs1wlQNBmeDAC",
-    "subType" : "imports",
-    "time" : 1579510244634,
-    "tracker" : "google_analytics/imports/58b5d30a-f7b1-4f75-8964-b1b4aac0cb07",
-    "type" : "google_analytics"
-  });
+  // await tasker.execTask({
+  //   "collection" : "gaImports",
+  //   "dates" : {
+  //     "end" : "2020-01-20",
+  //     "exclusive" : false,
+  //     "start" : "2019-12-20"
+  //   },
+  //   query: {},
+  //   "priority" : false,
+  //   "refId" : "oz6olVWQs1wlQNBmeDAC",
+  //   "subType" : "imports",
+  //   "time" : 1579510244634,
+  //   "tracker" : "google_analytics/imports/58b5d30a-f7b1-4f75-8964-b1b4aac0cb07",
+  //   "type" : "google_analytics"
+  // });
 }
 
 main()

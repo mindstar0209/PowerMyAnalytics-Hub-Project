@@ -8,7 +8,7 @@ import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-
 import {RemoveOrganizationMember} from '@store/organizations/organizations.actions';
 import {of} from 'rxjs';
 import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
-import {PublicUserData} from '../../../../../../../shared/types/user';
+import {PublicUserData} from '../../../../../../shared/types/user';
 
 @Component({
   selector: 'app-member-settings',
@@ -73,7 +73,7 @@ export class MemberSettingsComponent extends BaseComponent implements OnInit {
    * TODO docs
    */
   private notifyMemberRemoved() {
-    const translationPath = 'organizations.organization.members-and-billing.members.snackbars.memberRemoved';
+    const translationPath = 'organizations.organization.members.snackbars.memberRemoved';
     const translationParams = {name: this.member.displayName};
     const translation = this.transloco.translate(translationPath, translationParams);
 

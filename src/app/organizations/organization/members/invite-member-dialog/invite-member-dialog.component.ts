@@ -11,7 +11,7 @@ import {CustomValidators} from '@shared/utils/custom-validators';
 import {InviteOrganizationMember} from '@store/organizations/organizations.actions';
 import {of} from 'rxjs';
 import {catchError, takeUntil, tap} from 'rxjs/operators';
-import {UserRole} from '../../../../../../../shared/types/user';
+import {UserRole} from '../../../../../../shared/types/user';
 
 @Component({
   selector: 'app-invite-member-dialog',
@@ -66,7 +66,7 @@ export class InviteMemberDialogComponent extends BaseComponent {
    * TODO docs
    */
   private handleInvitationSuccess() {
-    const translationPath = 'organizations.organization.members-and-billing.dialogs.invite.response.success';
+    const translationPath = 'organizations.organization.members.dialogs.invite.response.success';
     const message = this.transloco.translate(translationPath, {
       receiver: this.form.get('email').value
     });

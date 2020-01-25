@@ -1,4 +1,4 @@
-<ng-container *transloco="let t; read: 'organizations.organization.members-and-billing.billing'">
+<ng-container *transloco="let t; read: 'organizations.organization.billing'">
   <ng-container *ngIf="organization$ | async as organization">
     <ng-container *ngIf="organization?.billing as billing">
       <h6>{{ t('title', {planType: t('planType.' + billing.planType)}) }} - {{t("status." + billing.status)}}</h6>
@@ -30,7 +30,7 @@
                     [queryParamsHandling]="'merge'">
               <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
             </button>
-            <button mat-stroked-button [routerLink]="" [queryParams]="{'manage-billing': ''}"
+            <button mat-stroked-button [routerLink]="" [queryParams]="{'manage': ''}"
                     [queryParamsHandling]="'merge'">
               {{ t('manage') }}
             </button>

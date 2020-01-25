@@ -21,8 +21,12 @@ const routes: Routes = [
         loadChildren: () => import('./integrations/integrations.module').then(mod => mod.IntegrationsModule),
       },
       {
-        path: 'members-and-billing',
-        loadChildren: () => import('./members-and-billing/members-and-billing.module').then(mod => mod.MembersAndBillingModule),
+        path: 'members',
+        loadChildren: () => import('./members/members.module').then(mod => mod.MembersModule),
+      },
+      {
+        path: 'billing',
+        loadChildren: () => import('./billing/billing.module').then(mod => mod.BillingModule),
       }
     ]
   },

@@ -31,7 +31,8 @@ export class DataConnectorTemplateTester {
     return launch({
       args: [
         `--window-size=${this.pageDim},${this.pageDim}`,
-        '--no-sandbox', '--disable-setuid-sandbox'
+        '--no-sandbox',
+        '--disable-setuid-sandbox'
       ]
     });
   }

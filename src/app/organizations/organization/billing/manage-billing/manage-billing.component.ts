@@ -4,9 +4,9 @@ import {Select, Store} from '@ngxs/store';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
 import {environment} from '@environments/environment';
-import {OrganizationModel} from '../../../../../../../shared/types/organization';
+import {OrganizationModel} from '../../../../../../shared/types/organization';
 import {Observable} from 'rxjs';
-import {ConfigItem} from '../../../../../../../shared/types/connector';
+import {ConfigItem} from '../../../../../../shared/types/connector';
 import {FetchOrganizationBillingUrl} from '@store/organizations/organizations.actions';
 import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
 

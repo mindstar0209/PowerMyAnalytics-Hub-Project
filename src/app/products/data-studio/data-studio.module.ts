@@ -10,11 +10,14 @@ import {DataStudioProductRoutingModule} from './data-studio-routing.module';
 import { DataStudioConnectorComponent } from './data-studio-connector/data-studio-connector.component';
 import {AngularFireStorageModule} from '@angular/fire/storage';
 import {MatTabsModule} from '@angular/material/tabs';
+import { DowntimeStatusComponent } from './downtime-status/downtime-status.component';
+import {MatTooltipModule} from '@angular/material/tooltip';
+import {MatButtonModule} from '@angular/material/button';
 
 
 
 @NgModule({
-  declarations: [DataStudioComponent, DataStudioConnectorComponent],
+  declarations: [DataStudioComponent, DataStudioConnectorComponent, DowntimeStatusComponent],
   imports: [
     CommonModule,
     DataStudioProductRoutingModule,
@@ -23,7 +26,9 @@ import {MatTabsModule} from '@angular/material/tabs';
     SharedModule,
     TranslocoModule,
     AngularFireStorageModule,
-    MatTabsModule
+    MatTabsModule,
+    MatTooltipModule,
+    MatButtonModule
   ]
 })
 export class DataStudioProductModule { }

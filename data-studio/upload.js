@@ -66,12 +66,12 @@ function fixAppsScriptConfig(file, connector, templateId) {
 
 
 // 0. List all connectors and apps script ids
-const connectors = require('../functions/lib/functions/src/connectors').ConnectorsList.filter(c => c.type === "facebook_pages");
+const connectors = require('../functions/lib/functions/src/connectors').ConnectorsList.filter(c => c.type === "facebook_ads");
 
 for (let connector of connectors) {
   const CDIR = DIR + connector.type + "/";
 
-  const studioConfig = connector.dataStudioConfigs;
+  const studioConfig = connector.dataStudioConfig;
   const scriptId = studioConfig.appsScriptId;
   const templateId = studioConfig.templateId;
 

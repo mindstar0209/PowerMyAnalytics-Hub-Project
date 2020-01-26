@@ -165,7 +165,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
         delete accountData.id;
         let insightMetrics = {};
-        if (accountData.data.insights) {
+        if (accountData.insights) {
           insightMetrics = this.buildLifetimeInsights(accountData.insights.data);
           delete accountData.insights;
         }

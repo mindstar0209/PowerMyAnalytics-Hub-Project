@@ -1,9 +1,0 @@
-#members-and-billing {
-  display: grid;
-  grid-template-columns: calc(65% - 32px) 35%;
-  grid-gap: 32px;
-}
-
-app-organization-members {
-  min-width: calc(100% / 5 * 3);
-}

@@ -83,6 +83,7 @@ button.notifications-icon {
   .timestamp {
     color: mat-color($mat-blue-gray, 500);
     grid-area: timestamp;
+    min-width: 64px;
   }
 
   .content {

@@ -166,5 +166,107 @@
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC"
     }
+  },
+  {
+    "name": "website_purchase_roas_offsite_conversion__fb_pixel_purchase",
+    "tables": [
+      "insights",
+      "insights_age_gender",
+      "insights_country",
+      "insights_impression_device",
+      "insights_placement",
+      "insights_region"
+    ],
+    "label": "ROAS",
+    "description": "The total return on ad spend from website purchases. This is based on the value of all conversions recorded by the Facebook pixel on your website and attributed to your ads.",
+    "dataType": "NUMBER",
+    "formula": "SUM(action_values_offsite_conversion__fb_pixel_purchase)/SUM(spend)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "outbound_clicks_ctr_outbound_click",
+    "tables": [
+      "insights",
+      "insights_age_gender",
+      "insights_country",
+      "insights_dma",
+      "insights_impression_device",
+      "insights_placement",
+      "insights_region"
+    ],
+    "label": "Outbound Clicks CTR",
+    "description": "The percentage of times people saw your ad and performed an outbound click.",
+    "dataType": "NUMBER",
+    "formula": "SUM(outbound_clicks_outbound_click)/SUM(impressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "unique_outbound_clicks_ctr_outbound_click",
+    "tables": [
+      "insights",
+      "insights_age_gender",
+      "insights_country",
+      "insights_dma",
+      "insights_impression_device",
+      "insights_placement",
+      "insights_region"
+    ],
+    "label": "Unique Outbound Clicks CTR",
+    "description": "The percentage of times people click on outbound links. Unique means that a person clicking multiple times is only counted once.",
+    "dataType": "NUMBER",
+    "formula": "SUM(unique_outbound_clicks_outbound_click)/SUM(reach)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "cost_per_outbound_click_outbound_click",
+    "tables": [
+      "insights",
+      "insights_age_gender",
+      "insights_country",
+      "insights_dma",
+      "insights_impression_device",
+      "insights_placement",
+      "insights_region"
+    ],
+    "label": "Cost Per Outbound Click",
+    "description": "The average cost for each outbound click",
+    "dataType": "NUMBER",
+    "formula": "SUM(spend)/SUM(outbound_clicks_outbound_click)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC"
+    }
+  },
+  {
+    "name": "cost_per_unique_outbound_click_outbound_click",
+    "tables": [
+      "insights",
+      "insights_age_gender",
+      "insights_country",
+      "insights_dma",
+      "insights_impression_device",
+      "insights_placement",
+      "insights_region"
+    ],
+    "label": "Cost Per Unique Outbound Click",
+    "description": "The average cost for each unique outbound click (estimated)",
+    "dataType": "NUMBER",
+    "formula": "SUM(spend)/SUM(unique_outbound_clicks_outbound_click)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC"
+    }
   }
 ]

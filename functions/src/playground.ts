@@ -1,4 +1,5 @@
-import {ConnectorsList} from './connectors';
+import {AccountsService} from './services/accounts.service';
+import {WalmartConnector, WalmartReportDataConfig} from './connectors/walmart/walmart.connector';
 
 const MockExpressResponse = require('mock-express-response');
 
@@ -28,27 +29,60 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 
 async function main() {
-  for (const c of ConnectorsList) {
-    console.log(c.title);
-    await c.templateTester.test();
-  }
+  const connector = new WalmartConnector();
+  const accountSnapshot = await AccountsService.accountRef('walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af').get();
+  const account = await  connector.provider.getAccount(accountSnapshot);
 
-  // await new GoogleAnalyticsImporter().run({
+  const dateRange = {
+    start: new Date('2020-01-24'),
+    end: new Date('2020-01-26'),
+  };
+  const config: WalmartReportDataConfig = {"type":"inventory"};
+  await connector.syncData(account, dateRange, config);
+
+
+  // const connectors = Array.from(ConnectorsList);
+  // while (connectors.length > 0) {
+  //   await Promise.all(connectors.splice(0, 5).map(c => c.templateTester.test()))
+  // }
+
+  // await tasker.tasksRef.remove();
+  // await tasker.cronCreateTasks(true);
+
+  // await new FacebookInstagramConnector().run({
   //   'dates': {
-  //     'end': '2020-01-16',
+  //     'end': '2020-01-18',
   //     'exclusive': false,
-  //     'start': '2020-01-14'
+  //     'start': '2020-01-16'
+  //   },
+  //   'errors': ['Cannot read property \'insights\' of undefined'],
+  //   'failed': 1,
+  //   'priority': false,
+  //   'query': {
+  //     'page_id': '111445754049'
+  //   },
+  //   'refId': 'facebook-1580411788887233',
+  //   'subType': 'account_lifetime',
+  //   'time': 1579305960843,
+  //   'tracker': 'facebook_instagram/account_lifetime/3aaad451-c6c1-4b97-91eb-20bfdd792f59',
+  //   'type': 'facebook_instagram'
+  // })
+
+  // await tasker.execTask({
+  //   "collection" : "gaImports",
+  //   "dates" : {
+  //     "end" : "2020-01-20",
+  //     "exclusive" : false,
+  //     "start" : "2019-12-20"
   //   },
   //   query: {},
-  //   'errors': ['Account for task doesn\'t exist'],
-  //   'failed': 100,
-  //   'priority': false,
-  //   'refId': 'LnIqNy4DCMCNUHLVSdmo',
-  //   'subType': 'imports',
-  //   'time': 1579186582222,
-  //   'tracker': 'google_analytics/imports/83cb558b-25fc-4950-bd99-2e85364bbdb5',
-  //   'type': 'google_analytics'
-  // })
+  //   "priority" : false,
+  //   "refId" : "oz6olVWQs1wlQNBmeDAC",
+  //   "subType" : "imports",
+  //   "time" : 1579510244634,
+  //   "tracker" : "google_analytics/imports/58b5d30a-f7b1-4f75-8964-b1b4aac0cb07",
+  //   "type" : "google_analytics"
+  // });
 }
 
 main()

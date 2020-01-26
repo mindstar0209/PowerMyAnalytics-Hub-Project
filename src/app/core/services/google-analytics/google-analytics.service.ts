@@ -12,6 +12,7 @@ import {Observable} from 'rxjs';
 import {GAImportPipe} from '@shared/pipes/ga-import/ga-import.pipe';
 import {DocumentChangeAction} from '@angular/fire/firestore/interfaces';
 import {firestore} from 'firebase/app';
+import {OrganizationDocument} from '../../../../../shared/types/organization';
 
 @Injectable({
   providedIn: 'root'
@@ -25,6 +26,10 @@ export class GoogleAnalyticsService extends BaseService {
               private accountsService: AccountsService,
               private organizationsService: OrganizationsService) {
     super();
+  }
+
+  ref(importId: string) {
+    return this.afs.collection<OrganizationDocument>('gaImports').doc(importId);
   }
 
   /**
@@ -77,5 +82,14 @@ export class GoogleAnalyticsService extends BaseService {
         return this.gaImportPipe.transform(data, id)
       }))
     );
+  }
+
+  /**
+   * Remove an import
+   */
+  removeImport(importId: string): Promise<void> {
+    const importRef = this.ref(importId);
+
+    return importRef.delete();
   }
 }

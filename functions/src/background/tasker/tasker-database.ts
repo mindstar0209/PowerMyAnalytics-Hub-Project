@@ -2,7 +2,7 @@ import {InitialTask, Task, TaskManager} from './tasker';
 import * as admin from 'firebase-admin';
 import {tasksBucket} from '../../../firebase';
 import {UnrecoverableError} from '../../utils/errors/errors';
-import {flatten} from '../../utils/flatten/flatten';
+import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataConnector} from '../../connectors/base/base.connector';
 import {sql} from '../../services/sql-database/sql-database.service';

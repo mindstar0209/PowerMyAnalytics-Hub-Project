@@ -6,6 +6,7 @@ import {Connector} from '../../../../../shared/types/connector';
 import {ConnectorModel} from '../../../../../shared/types/connector/connector.model';
 import {ConnectorPipe} from '@shared/pipes/connector/connector.pipe';
 import {environment} from '@environments/environment';
+import {AngularFireDatabase} from '@angular/fire/database';
 
 @Injectable({
   providedIn: 'root'
@@ -13,7 +14,7 @@ import {environment} from '@environments/environment';
 export class ConnectorsService extends BaseService {
   endpoint = environment.apiEndpoint + '/http-connectors';
 
-  constructor(private http: HttpClient, private transformer: ConnectorPipe) {
+  constructor(private http: HttpClient, private transformer: ConnectorPipe, private db: AngularFireDatabase) {
     super();
   }
 
@@ -34,5 +35,9 @@ export class ConnectorsService extends BaseService {
   getConfig(type: string, organizationId: string, accountId: string) {
     const path = `/${this.connectorEndpoint(type)}-config/?organizationId=${organizationId}&accountId=${accountId}`;
     return this.http.get(environment.apiEndpoint + path).pipe(first()).toPromise();
+  }
+
+  getTemplateStatuses() {
+    return this.db.object('templateStatus').valueChanges()
   }
 }

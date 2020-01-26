@@ -2,17 +2,23 @@ import {AfterViewInit, Component, Input, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {GoogleAnalyticsImportModel} from '../../../../../../../../shared/types/import';
-import {Select} from '@ngxs/store';
-import {Observable} from 'rxjs';
+import {Select, Store} from '@ngxs/store';
+import {Observable, of} from 'rxjs';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {offsetLabel} from '../../../../../../../../shared/utils/date/date';
+import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
+import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {MatDialog} from '@angular/material/dialog';
+import {RemoveGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {MatSnackBar} from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-imports-table',
   templateUrl: './imports-table.component.html',
   styleUrls: ['./imports-table.component.scss']
 })
-export class ImportsTableComponent implements AfterViewInit {
+export class ImportsTableComponent extends BaseComponent implements AfterViewInit {
 
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
 
@@ -30,6 +36,11 @@ export class ImportsTableComponent implements AfterViewInit {
     this.updateDataSource();
   }
 
+  constructor(private dialog: MatDialog, private store: Store, private snackBar: MatSnackBar) {
+    super();
+  }
+
+
   ngAfterViewInit() {
     this.updateDataSource();
   }
@@ -43,6 +54,34 @@ export class ImportsTableComponent implements AfterViewInit {
 
   offsetLabel(offset) {
     return offsetLabel(offset);
+  }
+
+  async remove(importId: string) {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent);
+
+    const sub = dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new RemoveGoogleAnalyticsImport(importId))),
+      tap(() => dialogRef.close()),
+      catchError(this.handleAccountRemovalError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    dialogRef.afterClosed().pipe(
+      tap(() => sub.unsubscribe()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  private handleAccountRemovalError(e: Error) {
+    this.snackBar.open(e.message, null, {
+      panelClass: 'danger-background',
+      duration: 5000
+    });
+
+    return of(e);
   }
 
   private getSortingDataAccessor(imports: GoogleAnalyticsImportModel[]) {

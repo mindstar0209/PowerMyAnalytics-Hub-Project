@@ -28,18 +28,11 @@ export class NotificationsService {
     });
   }
 
-  /**
-   * TODO docs
-   * @param notification FirebaseFirestore.DocumentSnapshot
-   */
   static notifyInvitationAcceptance(notification: FirebaseFirestore.DocumentSnapshot) {
     // TODO think on something smart to do.
   }
 
-  /**
-   * TODO docs
-   * @param notification FirebaseFirestore.DocumentSnapshot
-   */
+
   static notifyInvitationDismissal(notification: FirebaseFirestore.DocumentSnapshot) {
     const data: InvitationNotificationDocument = notification.data() as InvitationNotificationDocument;
     return admin.firestore().collection('notifications').add({
@@ -51,11 +44,6 @@ export class NotificationsService {
     });
   }
 
-  /**
-   * TODO docs
-   * @param organization FirebaseFirestore.DocumentSnapshot
-   * @param user FirebaseFirestore.DocumentSnapshot
-   */
   static notifyRemoval(organization: FirebaseFirestore.DocumentSnapshot,
                        user: FirebaseFirestore.DocumentSnapshot) {
     return admin.firestore().collection('notifications').add({
@@ -68,6 +56,19 @@ export class NotificationsService {
       createdAt: new Date(),
       updatedAt: new Date(),
     });
+  }
+
+
+  static notifyTemplateError(users: string[], title: string, type: string, page: number, errors: number) {
+    return Promise.all(users.map(uid => admin.firestore().collection('notifications').add({
+      type: NotificationType.DataStudioTemplateError,
+      to: UsersService.userRef(uid),
+      connector: {title, type},
+      page,
+      errors,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })));
   }
 
 }

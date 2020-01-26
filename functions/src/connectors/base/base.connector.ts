@@ -73,18 +73,21 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly mainKey: string = 'account_id';
   readonly dateColumn: string = 'date';
 
+  protected readonly tasksCollection: string = 'accounts';
+
   readonly lifetimeReporting: Dictionary<[string, string[]]> = {}; // What table, what is the travel key, and what are the table's unique keys
   readonly noOverride: Set<string> = new Set(); // Do not delete from DB if nothing was found
 
   readonly tasksIncludeQuery: boolean = true; // Do we include the query in the DB or not
 
   readonly dontFetch: Set<string> = new Set(); // Is there anything we don't want to cache?
-  readonly dateRangeSensitive: boolean | number | object = 60; // Maximum gap in a single task
+  readonly dateRangeSensitive: boolean | number | object = 62; // Maximum gap in a single task
   readonly dateRangeInvariant: Set<string> = new Set(); // Doesn't matter what date range is given
   readonly dateRangeExclusive: Set<string> = new Set(); // Reports that use exclusive date range (doesn't include last day)
   readonly overrideQueryDays: Dictionary<number> = {}; // In days, what is the default we want to query a specific type
 
   readonly firstCronDays: number = 31;
+  protected readonly minTaskDays: number = 2;
 
   tablesPriority: string[] = []; // Left-to-right priority of table to fetch from, given fields exist in multiple tables
   tablesJoin: Dictionary<ExtraTablesJoin> = {}; // An object, keyed with the MAIN report table, valued with another object keyed with the OTHER tables, valued with an array of join keys
@@ -185,7 +188,19 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   async accountConfigRequest(req: express.Request, res: express.Response) {
     const account: T = await this.provider.getAccount(req.accountSnapshot);
-    res.json(await this.accountConfig(account));
+    const config: ConfigItem[] = await this.accountConfig(account);
+
+    for (let item of config) {
+      switch (item.type) {
+        case 'SELECT_SINGLE':
+          const options = item.options || [];
+          options.sort((a, b) => a.label.toLowerCase() > b.label.toLowerCase() ? 1 : -1);
+          break;
+      }
+      item.parameterControl = {allowOverride: true};
+    }
+
+    res.json(config);
   }
 
   getReqConfig(req: express.Request) {
@@ -248,7 +263,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   async reportRequest(req: express.Request, res: express.Response) {
     console.info('Reproduce', {url: req.url, authorization: req.headers.authorization});
-    const report = new DataConnectorReport(this, this.reportRequestParams(req), req);
+    const report = new DataConnectorReport(this, this.reportRequestParams(req), req.organizationSnapshot, req);
     await report.init(req.accountSnapshot);
     res.json(await report.get())
   }
@@ -317,12 +332,12 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
    * Run a single task
    */
   async run(task: Task): Promise<Task[]> {
-    const accountSnapshot: DocumentSnapshot = await AccountsService.accountRef(task.refId).get();
-    if (!accountSnapshot.exists) {
-      throw new UnrecoverableError('Account for task doesn\'t exist');
+    const snapshot: DocumentSnapshot = await admin.firestore().collection(task.collection).doc(task.refId).get();
+    if (!snapshot.exists) {
+      throw new UnrecoverableError('Reference for task doesn\'t exist');
     }
 
-    const account: T = await this.provider.getAccount(accountSnapshot);
+    const account: T = await this.provider.getAccount(snapshot);
 
     if (task.subType === 'config') {
       await this.accountConfig(account);
@@ -374,7 +389,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   async getSingleTask(account: T, dateRange: DateRange, subType: string, query: any): Promise<InitialTask> {
-    const dates = {...dateRange};
+    // dateRange should be immutable
+    const dates: DateRange = {
+      start: new Date(dateRange.start),
+      end: new Date(dateRange.end),
+    };
 
     if (this.dateRangeExclusive.has(subType)) {
       dates.exclusive = true;
@@ -395,6 +414,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     return {
       refId: account.id,
+      collection: this.tasksCollection,
       type: this.type,
       priority: false,
       subType,
@@ -465,6 +485,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     return {
       refId: account.id,
+      collection: 'accounts',
       type: this.type,
       priority: false,
       subType: 'config',
@@ -478,7 +499,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
    */
   async getAccountTasks(account: T, dateRange: DateRange) {
     const queries = await this.queries(account);
-    console.log(queries);
+
+    // Remove don't fetch types
+    this.dontFetch.forEach(type => delete queries[type]);
 
     const getTasks: Promise<InitialTask>[] = Object.entries(queries)
       .map(([key, values]) => values.map(value => this.getSingleTask(account, dateRange, key, value)))
@@ -517,7 +540,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       return accounts.map(account => this.getConfigTask(account))
     }
 
-    const dateRange = Tasker.taskDateRange(days);
+    const dateRange = Tasker.taskDateRange(days, this.minTaskDays);
 
     const allTasks: InitialTask[][] = await Promise.all(accounts.map(account => this.getAccountTasks(account, dateRange)));
 

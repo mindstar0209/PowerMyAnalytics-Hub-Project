@@ -1,19 +1,25 @@
 import {NgModule} from '@angular/core';
 import {ActivatedRouteSnapshot, RouterModule, Routes} from '@angular/router';
-import {AngularFireAuthGuard, AngularFireAuthGuardModule, redirectUnauthorizedTo} from '@angular/fire/auth-guard';
+import {AngularFireAuthGuard, AngularFireAuthGuardModule, redirectLoggedInTo, redirectUnauthorizedTo} from '@angular/fire/auth-guard';
 
 
 const redirectUnauthorizedToLogin = (route: ActivatedRouteSnapshot) => {
   const path = route.pathFromRoot.map(v => v.url.map(segment => segment.toString()).join('/')).join('/');
   const params = String(new URLSearchParams(route.queryParams));
 
-  // const url = '/?' + String(new URLSearchParams({redirect: path + '?' + params}));
 
+  // const url = '/?' + String(new URLSearchParams({redirect: path + '?' + params}));
   return redirectUnauthorizedTo(['/']);
 };
 
 
 const routes: Routes = [
+  {
+    path: '',
+    loadChildren: () => import('./home/home.module').then(mod => mod.HomeModule),
+    canActivate: [AngularFireAuthGuard],
+    data: {authGuardPipe: () => redirectLoggedInTo(['organizations'])}
+  },
   {
     path: 'organizations',
     loadChildren: () => import('./organizations/organizations.module').then(mod => mod.OrganizationsModule),

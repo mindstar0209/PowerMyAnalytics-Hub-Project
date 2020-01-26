@@ -25,6 +25,7 @@ import {LogsState} from '@store/logs/logs.state';
 import {LogsService} from '@core/services/logs/logs.service';
 import {AppState} from '@store/app/app.state';
 import {StorageBucket} from '@angular/fire/storage';
+import {AngularFireDatabaseModule} from '@angular/fire/database';
 
 @NgModule({
   declarations: [],
@@ -37,6 +38,7 @@ import {StorageBucket} from '@angular/fire/storage';
     AngularFirestoreModule,
     AngularFirePerformanceModule,
     AngularFireAnalyticsModule,
+    AngularFireDatabaseModule,
     NgxsModule.forRoot([AppState, AuthState, NotificationsState, LogsState], ngxsConfig),
     NgxsRouterPluginModule.forRoot(),
     NgxsInterceptorPluginModule.forRoot(),

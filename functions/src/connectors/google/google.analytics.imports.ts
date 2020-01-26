@@ -17,9 +17,19 @@ import {InitialTask, Task, Tasker} from '../../background/tasker/tasker';
 import {GaImportsService} from '../../services/ga-imports.service';
 import {GoogleAnalyticsImportDocument} from '../../../../shared/types/import';
 import {DataImporter} from '../base/base.importer';
-import {DataResponse} from '../base/data-response/data-response';
+import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import * as admin from 'firebase-admin';
 import {LogsService} from '../../services/logs/logs.service';
+import {DataConnector, GoogleAnalyticsConnectorConfig, ReportDataConfig} from '../base/base.connector';
+import {UnrecoverableError} from '../../utils/errors/errors';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {AccountsService} from '../../services/accounts.service';
+import {DataConnectorReport, ReportRequestParams} from '../base/base.connector.report';
+import {toShortISO} from '../../../../shared/utils/date/date';
+import {sumObjectsMetrics} from '../../utils/sub-objects/sum-objects';
+import {Token} from 'simple-oauth2';
+import {isEqual} from 'lodash';
+import {Parser as JSONParser} from 'json2csv';
 
 
 export interface GoogleAnalyticsAccounts {
@@ -34,20 +44,46 @@ export interface GoogleAnalyticsDataSources {
   profilesLinked: string[]
 }
 
-// const METRICS = ['adCost', 'adClicks', 'impressions'];
+const GAMetricFields = ['adCost', 'adClicks', 'impressions'];
+const GAMainDimensionsFields = ['date', 'source', 'medium'];
+const GAImportField = 'ga:referralPath';
+
+type GoogleAnalyticsType = 'imports';
+
+interface GoogleAnalyticsReportDataConfig extends ReportDataConfig, GoogleAnalyticsImportDocument {
+  type: GoogleAnalyticsType;
+}
 
 
 export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleOAuthProvider> {
   title = 'Google Analytics Importer';
 
   noOverride = new Set(['imports']); // Don't delete jobs from the database
-  dateSensitive = 30; // Create tasks 30 days max at a time
-  includeQuery = false;
+  dateRangeSensitive = 31; // Create tasks 31 days max at a time
+  reportTypes: GoogleAnalyticsType[] = ['imports'];
+  tasksIncludeQuery = false;
+  minTaskDays = 7;
+
+  tasksCollection = 'gaImports';
 
   client = new GoogleAPIClient(googleAuthenticationConfig.api.analytics.main);
 
-  constructor() {
+  private connectorsByType: Dictionary<DataConnector> = {};
+
+  constructor(private connectors: DataConnector[]) {
     super('google_analytics', new GoogleOAuthProvider());
+
+    this.connectors.forEach(connector => {
+      this.connectorsByType[connector.type] = connector;
+    });
+  }
+
+  private getConnector(type: string): DataConnector {
+    if (!(type in this.connectorsByType)) {
+      throw new UnrecoverableError('No connector for task type - ' + type);
+    }
+
+    return this.connectorsByType[type];
   }
 
   /***
@@ -100,9 +136,218 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     res.json(profiles);
   }
 
-  async reportData(account: GoogleAccount, dateRange: DateRange, config: { type: 'insights' | 'reviews' | 'locations', account_id: string, fields?: string[] }): Promise<DataResponse> {
+  private getGAFields(connector: DataConnector) {
+    const gaFieldsObj = connector.googleAnalyticsConfig;
+    if (!gaFieldsObj) {
+      throw new UnrecoverableError('Connector doesn\'t support Google Analytics Imports');
+    }
+
+    const gaFieldNames = Object.keys(gaFieldsObj);
+
+    const schemaFields: Set<string> = new Set(Object.values(gaFieldsObj).reduce((a, b) => a.concat(b), []));
+
+    return {gaFieldsObj, gaFieldNames, schemaFields};
+  }
+
+  async getViewData(importId: string, viewId: string, dateRange: DateRange, token: Token, dimensions: string[], metrics: string[], filters: string[] = []): Promise<Dictionary[]> {
+    filters.push(GAImportField + '==' + importId);
+    const query = {
+      ids: 'ga:' + viewId,
+      'start-date': toShortISO(dateRange.start),
+      'end-date': toShortISO(dateRange.end),
+      metrics: metrics.map(f => 'ga:' + f).join(','),
+      dimensions: dimensions.map(f => 'ga:' + f).join(','),
+      filters: filters.join(';'),
+    };
+    const result = await this.client.request('data/ga?' + new URLSearchParams(query), token);
+
+    if (!result.rows) {
+      return [];
+    }
+
+    return result.rows.map((row: Dictionary) => {
+      const obj: Dictionary = {};
+      result.columnHeaders.forEach(({name, columnType}: any, i: number) => {
+        let v = row[i];
+        if (columnType === 'METRIC') {
+          v = Number(v);
+        }
+        obj[name] = v;
+      });
+      return obj;
+    });
+  }
+
+  private async getGASummaryData(importId: string, profileId: string, dateRange: DateRange, account: GoogleAccount) {
+    const gaViewSummaryData = await this.getViewData(importId, profileId, dateRange, account.token, GAMainDimensionsFields, GAMetricFields);
+    return this.rows2dict(gaViewSummaryData, GAMainDimensionsFields);
+  }
+
+  private async getConnectorData(connector: DataConnector, accountSnapshot: FirebaseFirestore.DocumentSnapshot, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any): Promise<any[]> {
+    const params: ReportRequestParams = {dateRange, fields, config, options: {}};
+    const report = new DataConnectorReport(connector, params, organizationSnapshot);
+    await report.init(accountSnapshot);
+
+    return (await report.get()).data.filter(d => Object.keys(d).length > 0);
+  }
+
+  formatDataAsGA(data: any[], gaFieldsObj: GoogleAnalyticsConnectorConfig, config: GoogleAnalyticsReportDataConfig) {
+    // Create data in desired format
+    return data.map(datum => {
+      const newDatum: Dictionary<string> = {};
+      Object.entries(gaFieldsObj).forEach(([gaName, schemaNames]) => {
+        const values = schemaNames.map((f: string) => datum[f]).filter(Boolean);
+        newDatum['ga:' + gaName] = values.length > 0 ? values[0] : (GAMetricFields.indexOf(values) > -1 ? '0' : '')
+      });
+
+      try {
+        newDatum['ga:date'] = toShortISO(new Date(newDatum['ga:date'])).replace(/-/g, '');
+      } catch (e) {
+        console.error('errored', newDatum['ga:date'], datum);
+        throw e;
+      }
+
+      if (!newDatum['ga:source']) {
+        newDatum['ga:source'] = config.settings.defaultSource;
+      }
+      if (!newDatum['ga:medium']) {
+        newDatum['ga:medium'] = config.settings.defaultMedium;
+      }
+
+      Object.keys(newDatum).forEach(k => newDatum[k] = newDatum[k] || '(not provided)');
+
+      return newDatum;
+    });
+  }
+
+  rows2dict(rows: any[], dimensions: string[]) {
+    const dict: Dictionary = {};
+    rows.forEach(row => dict[dimensions.map(d => row['ga:' + d]).join(',')] = row);
+    return dict;
+  }
+
+  groupMainGAData(gaData: any[]) {
+    const gaNames = GAMainDimensionsFields.concat(GAMetricFields).map(f => 'ga:' + f);
+    const reducedGroupedData: Dictionary[] = [];
+    gaData.forEach(row => {
+      const obj: Dictionary = {};
+      gaNames.forEach(f => obj[f] = row[f]);
+      reducedGroupedData.push(obj);
+    });
+    return this.rows2dict(sumObjectsMetrics(reducedGroupedData, GAMetricFields.map(m => 'ga:' + m)), GAMainDimensionsFields);
+  }
+
+  async uploadData(config: GoogleAnalyticsReportDataConfig, dateRange: DateRange, data: Dictionary[], token: Token) {
+    data.forEach(datum => {
+      datum[GAImportField] = config.id;
+      datum['ga:importBehavior'] = 'OVERWRITE';
+    });
+
+    const json2csvParser = new JSONParser({fields: Object.keys(data[0])});
+    const csv = json2csvParser.parse(data);
+    const utf8 = Buffer.from(csv).toString('utf8');
+    const base64Data = Buffer.from(utf8).toString('base64');
+
+    // fs.writeFileSync('upload-test.csv', utf8);
+    // fs.writeFileSync('upload-test.json', JSON.stringify(data));
+    // throw new Error('test');
+
+    const contentType = 'application/octet-stream';
+    const metadata = {
+      title: `PowerMyAnalytics - ${config.id} - ${toShortISO(dateRange.start)} - ${toShortISO(dateRange.end)}.csv`,
+      mimeType: contentType
+    };
+
+    const lineBreak = '\r\n';
+    const boundary = '-------314159265358979323846';
+    const delimiter = `${lineBreak}--${boundary}${lineBreak}`;
+
+    const multipartRequestBody =
+      delimiter +
+      `Content-Type: application/json${lineBreak}${lineBreak}` +
+      JSON.stringify(metadata) +
+      delimiter +
+      `Content-Disposition: form-data; name="${metadata.title}"; filename="${metadata.title}"${lineBreak}` +
+      `Content-Type: ${contentType}${lineBreak}` +
+      `Content-Transfer-Encoding: base64${lineBreak}` +
+      lineBreak + base64Data + `${lineBreak}--${boundary}--`;
+
+    const url = `${this.provider.config.api.analytics.uploads}management/accounts/${config.ga.accountId}/webproperties/${config.ga.webPropertyId}/customDataSources/${config.ga.dataSourceId}/uploads?uploadType=multipart`;
+    console.log('Uploading', url);
+
+    const req = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'authorization': 'Bearer ' + token.access_token,
+        'Content-Type': `multipart/mixed; boundary="${boundary}"`
+      },
+      body: multipartRequestBody
+    });
+
+    const res = await req.text();
+
+    const json = JSON.parse(res);
+    console.info('Upload response', json);
+
+    if ('error' in json) {
+      throw new Error(json.error.message);
+    }
+
+    return json;
+  }
+
+  async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAnalyticsReportDataConfig): Promise<DataResponse> {
+    const connector: DataConnector = this.getConnector(config.connector.type);
+
+    const {gaFieldsObj, gaFieldNames, schemaFields} = this.getGAFields(connector);
+    const gaSummaryData = await this.getGASummaryData(config.id, config.ga.profileId, dateRange, account);
+
+    const accountSnapshot = await AccountsService.accountRef(config.connector.accountId).get();
+    const organizationSnapshot = await config.organization.get();
+    const data = await this.getConnectorData(connector, accountSnapshot, organizationSnapshot, dateRange, schemaFields, config.connector.config);
+    if (data.length === 0) {
+      return new DataResponse([]);
+    }
+    const gaData = this.formatDataAsGA(data, gaFieldsObj, config);
+    const groupedReducedData = this.groupMainGAData(gaData); // Reduce and group data to compare with view summary
+
+    const zeroMetrics: Dictionary = {};
+    GAMetricFields.forEach(m => zeroMetrics['ga:' + m] = 0);
+
+    const resetData: Dictionary[] = [];
+    await Promise.all(Object.entries(gaSummaryData).map(async ([k, v]: [string, Dictionary]) => {
+      if (!(k in groupedReducedData) || !isEqual(groupedReducedData[k], v)) {
+        const dimensions = gaFieldNames.filter(f => GAMainDimensionsFields.indexOf(f) === -1 && GAMetricFields.indexOf(f) === -1);
+        const filter = GAMainDimensionsFields.map(d => 'ga:' + d).map(d => d + '==' + v[d]);
+        const viewData = await this.getViewData(config.id, config.ga.profileId, dateRange, account.token, dimensions, GAMetricFields, filter);
+        viewData.forEach((row: Dictionary) => {
+          resetData.push({...v, ...row, ...zeroMetrics});
+        });
+      }
+    }));
+
+    const groupedData = sumObjectsMetrics(resetData.concat(gaData), GAMetricFields.map(m => 'ga:' + m));
+    const uploadRes = await this.uploadData(config, dateRange, groupedData, account.token);
+
+    return new AsyncDataResponse(uploadRes.id);
+  }
+
+
+  async asyncReportStatus(account: GoogleAccount, dateRange: DateRange, config: GoogleAnalyticsReportDataConfig, reportInfo: any) {
+    const gaConfig = config.ga;
+
+    const statusRes = await this.client.request(`management/accounts/${gaConfig.accountId}/webproperties/${gaConfig.webPropertyId}/customDataSources/${gaConfig.dataSourceId}/uploads/${reportInfo}`, account.token);
+    console.info('Polling status', statusRes);
+    if (statusRes.status === 'FAILED') {
+      throw new Error(statusRes.errors.join(' AND '));
+    }
+    return statusRes.status === 'COMPLETED' ? reportInfo : false;
+  }
+
+  async asyncReportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAnalyticsReportDataConfig, reportInfo: any, reportStatus: any) {
     return new DataResponse([]);
   }
+
 
   /**
    * What tasks should run at a given time offset?
@@ -110,7 +355,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   async getTasks(timeOffset: number | null, days?: number): Promise<InitialTask[]> {
     const imports: GoogleAnalyticsImportDocument[] = await GaImportsService.listByOffset(timeOffset);
 
-    const dateRange = Tasker.taskDateRange(days);
+    const dateRange = Tasker.taskDateRange(days, this.minTaskDays);
 
     const fakeAccounts: GoogleAccount[] = imports.map(imp => ({id: imp.id}) as unknown as GoogleAccount);
 
@@ -121,9 +366,34 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
 
   async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
     if (!task.auxiliary) {
-      await LogsService.log(GaImportsService.importRef(task.refId), 'gaImport.taskStarted');
+      await LogsService.log(GaImportsService.importRef(task.refId), 'gaImport.taskStarted', task.dates);
     }
     return super.preRun(task, managerRef);
+  }
+
+  async run(task: Task): Promise<Task[]> {
+    const snapshot: DocumentSnapshot = await admin.firestore().collection(task.collection).doc(task.refId).get();
+    if (!snapshot.exists) {
+      throw new UnrecoverableError('Reference for task doesn\'t exist');
+    }
+
+    const importConfig: GoogleAnalyticsImportDocument = snapshot.data() as GoogleAnalyticsImportDocument;
+    importConfig.id = snapshot.id;
+
+    const accountSnapshot = await importConfig.account.get();
+    if (!accountSnapshot.exists) {
+      throw new UnrecoverableError('Import account reference for task doesn\'t exist');
+    }
+
+    const googleAccount: GoogleAccount = await this.provider.getAccount(accountSnapshot);
+
+    const report = await this.runDataTask({...task, query: importConfig}, googleAccount);
+
+    return report.extras.map(e => this.mutateTask(task, e))
+  }
+
+  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
+    return [];
   }
 
   exportWaterfall() {

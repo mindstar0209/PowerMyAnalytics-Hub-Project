@@ -8,7 +8,7 @@ import {DataResponse} from '../base/data-response/data-response';
 
 type WalmartType = 'inventory' | 'orders' | 'returns';
 
-interface WalmartReportDataConfig extends ReportDataConfig {
+export interface WalmartReportDataConfig extends ReportDataConfig {
   type: WalmartType;
   page?: string;
 }
@@ -130,10 +130,9 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
 
   // MM/DD/YYYY
   buildWalmartDay(date: string) {
-    const elements = date.split(' ')[1].split('/').map(e => e.length === 1 ? `0${e}` : e);
+    const elements = date.split('/');
     return `${elements[2]}-${elements[0]}-${elements[1]}`;
   }
-
 
   async reportData(account: WalmartAccount, dateRange: DateRange, config: WalmartReportDataConfig): Promise<DataResponse> {
     const start = toShortISO(dateRange.start);
@@ -146,6 +145,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         req = await this.provider.request('/v3/getReport', account.token, 'report', 'GET', {
           type: 'item'
         });
+
         res = (req.data as any).filter((item: any) => item['PARTNER ID']);
 
         report = res.map((item: any) => {

@@ -7,7 +7,7 @@ import * as moment from 'moment-timezone';
 
 type ShareASaleType = 'transactions' | 'balance' | 'progress';
 
-interface ShareASaleReportDataConfig extends ReportDataConfig {
+export interface ShareASaleReportDataConfig extends ReportDataConfig {
   type: ShareASaleType;
 }
 
@@ -102,6 +102,8 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
             datum[key] = datum[key]
               .replace(',', '')
               .replace('$', '')
+              .replace('(', '')
+              .replace(')', '')
           });
 
           datum.ga_cost = Number(datum.NetSales) + Number(datum.Commissions); // TODO remove when support calculated fields in GA

@@ -5,7 +5,7 @@ import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
 import {PatchStreamedAuth, RedirectThirdParty, SignInWithGoogle, SignOut, StreamAuth} from '@store/auth/auth.actions';
 import {tap} from 'rxjs/operators';
 import {UserModel} from '../../../../../shared/types/user';
-import {DisplayError, StartLoading} from '@store/app/app.actions';
+import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {Router} from '@angular/router';
 
 export interface AuthStateModel {
@@ -55,10 +55,20 @@ export class AuthState implements NgxsOnInit {
    * Open a popup to sign in with Google Provider.
    */
   @Action(SignInWithGoogle)
-  signInWithGoogle({dispatch}: StateContext<AuthStateModel>) {
-    return this.auth.signInWithGoogle()
-      .then(() => dispatch(new Navigate(['/organizations'])))
-      .catch((e) => dispatch(new DisplayError(e)));
+  async signInWithGoogle({dispatch}: StateContext<AuthStateModel>) {
+
+    try {
+      dispatch(StartLoading);
+      await this.auth.signInWithGoogle();
+      console.log("Navigate?");
+      dispatch(new Navigate(['/organizations']));
+    } catch (e) {
+      if(e.code !== "auth/popup-closed-by-user") {
+        dispatch(new DisplayError(e));
+      }
+    } finally {
+      dispatch(StopLoading);
+    }
   }
 
   /**

@@ -47,7 +47,7 @@ class DataConnector extends OAuthDataConnectorIMP {
     super(provider);
   }
 
-  isAdmin() {
+  isAdminUser() {
     try {
       const email: string = Session.getEffectiveUser().getEmail();
       return email.indexOf('@powermyanalytics.com') > -1 || email.indexOf('@ecomiq.com') > -1 || email === 'amitmoryossef@gmail.com';
@@ -133,6 +133,9 @@ class DataConnector extends OAuthDataConnectorIMP {
 
     definitions.forEach(def => {
       switch (def.type) {
+        case 'INFO':
+          // TODO
+          break;
         case 'SELECT_SINGLE':
           const field = config.newSelectSingle()
             .setId(def.name)
@@ -143,7 +146,7 @@ class DataConnector extends OAuthDataConnectorIMP {
           });
           break;
         default:
-          this.throwError('This connector is not ready', 'Config type is not supported');
+          this.throwError('PMA: This connector config is not ready', 'Config type is not supported');
       }
     });
   }

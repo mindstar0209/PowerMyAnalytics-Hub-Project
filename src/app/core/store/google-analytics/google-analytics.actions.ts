@@ -75,7 +75,7 @@ export class UpdateGoogleAnalyticsImport {
 }
 
 
-export class DeleteGoogleAnalyticsImport {
+export class RemoveGoogleAnalyticsImport {
   static readonly type = '[Google Analytics] Delete Import';
 
   constructor(public importId: string) {

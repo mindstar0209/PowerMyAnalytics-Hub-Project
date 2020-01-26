@@ -1,0 +1,46 @@
+@import "../../theme/variables";
+
+mat-card {
+  padding: 0;
+}
+
+.period {
+  padding: 24px;
+  display: grid;
+  grid-template-areas: 'headline balance' 'date     balance';
+
+  .headline {
+    grid-area: headline;
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .date {
+    grid-area: date;
+    opacity: 0.54;
+  }
+
+  .balance {
+    grid-area: balance;
+    font-size: 32px;
+    font-weight: 300;
+    text-align: end;
+  }
+
+  .currency {
+    font-size: 16px;
+  }
+
+  .trial {
+    grid-area: balance;
+    text-transform: uppercase;
+    font-size: 16px;
+    font-weight: bold;
+  }
+}
+
+.period.nextBilling {
+  background-color: mat-color($app-primary, 500, 0.08);
+  color: mat-color($app-primary, 500);
+}

@@ -332,7 +332,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
   }
 
   async reportData(account: SnapchatAccount, dateRange: DateRange, config: SnapchatReportDataConfig): Promise<DataResponse> {
-    const adAccount = (account.adAccounts || []).find(account => account.id === config.ad_account);
+    const adAccount = (account.adAccounts || []).find(a => a.id === config.ad_account);
     if (!adAccount) {
       throw new UnrecoverableError('Ad account not found')
     }

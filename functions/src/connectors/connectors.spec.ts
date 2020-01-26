@@ -9,6 +9,7 @@ import {ProviderAccountDocument} from './base/account.document';
 import {ConfigItem} from '../../../shared/types/connector';
 import {ConnectorsList} from './index';
 import {SchemaItem} from '../utils/schema-maker/schema-maker';
+import {toShortISO} from '../../../shared/utils/date/date';
 
 const connectorInstances: Dictionary<DataConnector> = {};
 ConnectorsList.forEach(c => connectorInstances[c.type] = c);
@@ -225,8 +226,8 @@ describe('Connectors', function () {
                   const account = await  connector.provider.getAccount(accountSnapshot);
 
                   const dateRange = {
-                    start: new Date(${dateRange.start.getTime()}),
-                    end: new Date(${dateRange.end.getTime()}),
+                    start: new Date('${toShortISO(dateRange.start)}'),
+                    end: new Date('${toShortISO(dateRange.end)}'),
                   };
                   const config: ${connector.constructor.name.replace("Connector", "ReportDataConfig")} = ${JSON.stringify(config)};
                   await connector.syncData(account, dateRange, config);

@@ -25,7 +25,7 @@ export const amazonmwsAuthenticationConfig: AmazonMWSAuthenticationConfig = {
 };
 
 // marketplace to region and apiURL
-export const amazonMWSMarketplaces: Dictionary<{name: string, region: string, format?: string, apiUrl: string}> = {
+export const amazonMWSMarketplaces: Dictionary<{name: string, region: string, format: string, apiUrl: string}> = {
   'ATVPDKIKX0DER': {
     name: 'United States',
     region: 'na',
@@ -118,16 +118,18 @@ export const amazonMWSMarketplaces: Dictionary<{name: string, region: string, fo
   'A19VAU5U5O7RUS': {
     name: 'Singapore',
     region: 'fe',
+    format: 'YYYY-MM-DD',
     apiUrl: 'mws-fe.amazonservices.com'
   },
   'ARBP9OOSHTCHU': {
     name: 'Egypt',
     region: 'eu',
+    format: 'YYYY-MM-DD',
     apiUrl: 'mws-eu.amazonservices.com'
   }
 };
 
-export const amazonMWSinventoryDictionary = {
+export const amazonMWSinventoryDictionary: Dictionary<string> = {
   'ASIN 1': 'asin1',
 
   // Spanish

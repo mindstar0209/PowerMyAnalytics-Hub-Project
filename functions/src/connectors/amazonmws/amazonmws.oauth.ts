@@ -64,13 +64,32 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
   }
 
   async userMarketplaces(token: oauth2.Token) {
-    const marketplacesReq = await this.request(token, 'sellers', 'search', {
+    const marketplacesRes: any = await this.requestSync(token, 'sellers', 'search', {
       Version: '2011-07-01',
       Action: 'ListMarketplaceParticipations'
     });
-    const marketplacesRes = marketplacesReq.data as any;
 
-    return Array.isArray(marketplacesRes) ? subsetFields(marketplacesRes.map(m => m.MarketplaceId), Object.keys(amazonMWSMarketplaces)) : [marketplacesRes.MarketplaceId];
+    return subsetFields(marketplacesRes.map((m: any) => m.MarketplaceId), Object.keys(amazonMWSMarketplaces));
+  }
+
+  // support regular pagination for non-report entities
+  async requestSync(token: oauth2.Token, type: string, method: string, otherParams: any = {}): Promise<any[]> {
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
+    let data: any[] = [];
+    while (pagination) {
+      if (pagination.page && type === 'sellers') {
+        otherParams.Action = 'ListMarketplaceParticipationsByNextToken';
+        otherParams.NextToken = pagination.page;
+      }
+
+      const req: DataResponse = await this.request(token, type, method, otherParams);
+      const response = req.data as any[];
+      data = data.concat(response);
+
+      pagination = req.extras.length > 0 ? req.extras[0] as PaginationComplexResponse : null;
+    }
+
+    return data;
   }
 
   async request(token: oauth2.Token, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
@@ -84,7 +103,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
 
     console.info('requesting Amazon MWS', host, token, type, method, otherParams);
 
-    let json;
+    let json, data;
     try {
       json = await amazonMws[type][method]({
         SellerId: token.seller_id,
@@ -108,28 +127,19 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
     switch (type) {
       case 'finances': // fees request (only shipment events)
         nextToken = json.NextToken;
-        const data = json.FinancialEvents.ShipmentEventList.ShipmentEvent;
+        data = json.FinancialEvents.ShipmentEventList.ShipmentEvent;
         json = Array.isArray(data) ? data : [data]; // if one item it is an object, not array
 
         if (nextToken) { // fees pagination
-          // next = await this.request(token, 'finances', 'search', {
-          //   Version: otherParams.Version,
-          //   Action: 'ListFinancialEventsByNextToken',
-          //   NextToken: nextToken
-          // });
           extras.push(new PaginationComplexResponse(nextToken));
         }
         break;
       case 'sellers':
         nextToken = json.NextToken;
-        json = json.ListMarketplaces.Marketplace;
+        data = json.ListMarketplaces.Marketplace;
+        json = Array.isArray(data) ? data : [data]; // if one item it is an object, not array
 
         if (nextToken) { // fees pagination
-          // next = await this.request(token, 'sellers', 'search', {
-          //   Version: otherParams.Version,
-          //   Action: 'ListMarketplaceParticipationsByNextToken',
-          //   NextToken: nextToken
-          // });
           extras.push(new PaginationComplexResponse(nextToken));
         }
         break;

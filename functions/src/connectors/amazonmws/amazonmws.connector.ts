@@ -481,8 +481,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   async queries(account: AmazonMWSAccount): Promise<Dictionary<any[]>> {
     const marketplaces = account.marketplaces || [];
 
-    // const configs = [{account_id: account.id}];
-    const configs = [{}]; // TODO
+    const configs = [{account_id: account.id}];
+    // const configs = [{}]; // TODO Amit
 
     const tasks: Dictionary<Omit<AmazonMWSReportDataConfig, keyof ReportDataConfig>[]> = {};
     amazonMWSTypes.forEach(t => tasks[t] = configs);

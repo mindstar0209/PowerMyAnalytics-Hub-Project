@@ -10,106 +10,12 @@ import {AuthorizationError, TryAgainSoonError} from '../helpers/errors';
 
 export class AmazonMWS extends OAuthConnector {
 
-  async getAccessToken(code, grant_type = 'authorization_code', req = null) {
-    console.info('clientId', code.clientId);
-    console.info('clientSecret', code.clientSecret);
-    console.info('extra', code.extra);
-
-    const json = await JSON.parse(code.extra);
-    const token = {
-      token: {
-        seller_id: code.clientId,
-        mws_auth_token: code.clientSecret,
-        marketplace: json.marketplace, // default marketplace - require for knowing the url of the dummy request
-        name: json.name
-      }
-    };
-
-    await this.userMarketplaces(token.token); // dummy for checking keys
-
-    return token;
-  }
-
-  async request(token: any, type, method, other_params: any = {}) {
-    const pmaAccessKeyId = this.conf[amazonMarketplaces[token.marketplace].region].id;
-    const pmaAccessKeySecret = this.conf[amazonMarketplaces[token.marketplace].region].secret;
-    const host = amazonMarketplaces[token.marketplace].apiURL;
-
-    const amazonMws = new MwsApi();
-    amazonMws.setApiKey(pmaAccessKeyId, pmaAccessKeySecret);
-    amazonMws.setHost(host); // set apiURL by marketplace
-
-    console.info('requesting Amazon MWS', host, token, type, method, other_params);
-
-    let res, next;
-    try {
-      res = await amazonMws[type][method]({
-        SellerId: token.seller_id,
-        MWSAuthToken: token.mws_auth_token,
-        ...other_params
-      });
-    } catch (e) {
-      console.error(e);
-      if (e.Message.indexOf('exceeding limit of 17 per 5 minutes') > -1 || // creating report request limit
-        type === 'reports' && method === 'submit' && e.Code === 'RequestThrottled') { // creating report failed because of throttling
-        throw new TryAgainSoonError(e.Message);
-      }
-      if (e.Code === 'AccessDenied') {
-        throw new AuthorizationError(e.Message)
-      }
-      throw new Error(e.Code + ' - ' + e.Message);
-    }
-
-    let nextToken;
-    switch (type) {
-      case 'finances': // fees request (only shipment events)
-        nextToken = res.NextToken;
-        const data = res.FinancialEvents.ShipmentEventList.ShipmentEvent;
-        res = Array.isArray(data) ? data : [data]; // if one item it is an object, not array
-
-        if (nextToken) { // fees pagination
-          console.info('in pagination');
-          next = await this.request(token, 'finances', 'search', {
-            Version: other_params.Version,
-            Action: 'ListFinancialEventsByNextToken',
-            NextToken: nextToken
-          });
-          res = res.concat(next);
-        }
-        break;
-      case 'sellers':
-        nextToken = res.NextToken;
-        res = res.ListMarketplaces.Marketplace;
-
-        if (nextToken) { // fees pagination
-          console.info('in pagination');
-          next = await this.request(token, 'sellers', 'search', {
-            Version: other_params.Version,
-            Action: 'ListMarketplaceParticipationsByNextToken',
-            NextToken: nextToken
-          });
-          res = res.concat(next);
-        }
-        break;
-    }
-
-    return res;
-  }
 
   async configData(userKey, accountId, profile, token): Promise<Array<ConfigItem>> {
     const marketplaces = await this.userMarketplaces(token.token);
     await this.accountRef(userKey, accountId).child('marketplaces').set(marketplaces);
 
     return super.configData(userKey, accountId, profile, token);
-  }
-
-  async userMarketplaces(token) {
-    const marketplacesRes = await this.request(token, 'sellers', 'search', {
-      Version: '2011-07-01',
-      Action: 'ListMarketplaceParticipations'
-    });
-
-    return Array.isArray(marketplacesRes) ? subsetFields(marketplacesRes.map(m => m.MarketplaceId), Object.keys(amazonMarketplaces)) : [marketplacesRes.MarketplaceId];
   }
 
   buildDataFees(res) {

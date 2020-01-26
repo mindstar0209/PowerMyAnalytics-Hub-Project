@@ -88,7 +88,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
 
     if (type === 'report') {
       let fileContent: string = await new RemoteUnZipper(url, 'zip', headers).load();
-      fileContent = fileContent.replace(/\r\n/g, '\n');
+      fileContent = fileContent.replace(/\r\n/g, '\n').trim();
 
       return new DataResponse(CSV2JSON(fileContent));
     } else {

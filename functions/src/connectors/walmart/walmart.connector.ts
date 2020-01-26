@@ -8,7 +8,7 @@ import {DataResponse} from '../base/data-response/data-response';
 
 type WalmartType = 'inventory' | 'orders' | 'returns';
 
-interface WalmartReportDataConfig extends ReportDataConfig {
+export interface WalmartReportDataConfig extends ReportDataConfig {
   type: WalmartType;
   page?: string;
 }
@@ -146,6 +146,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         req = await this.provider.request('/v3/getReport', account.token, 'report', 'GET', {
           type: 'item'
         });
+
         res = (req.data as any).filter((item: any) => item['PARTNER ID']);
 
         report = res.map((item: any) => {

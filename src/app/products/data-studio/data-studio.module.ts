@@ -11,6 +11,8 @@ import { DataStudioConnectorComponent } from './data-studio-connector/data-studi
 import {AngularFireStorageModule} from '@angular/fire/storage';
 import {MatTabsModule} from '@angular/material/tabs';
 import { DowntimeStatusComponent } from './downtime-status/downtime-status.component';
+import {MatTooltipModule} from '@angular/material/tooltip';
+import {MatButtonModule} from '@angular/material/button';
 
 
 
@@ -24,7 +26,9 @@ import { DowntimeStatusComponent } from './downtime-status/downtime-status.compo
     SharedModule,
     TranslocoModule,
     AngularFireStorageModule,
-    MatTabsModule
+    MatTabsModule,
+    MatTooltipModule,
+    MatButtonModule
   ]
 })
 export class DataStudioProductModule { }

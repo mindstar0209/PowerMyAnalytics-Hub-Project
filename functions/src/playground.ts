@@ -1,4 +1,5 @@
-import {ConnectorsList} from './connectors';
+import {WalmartConnector, WalmartReportDataConfig} from './connectors/walmart/walmart.connector';
+import {AccountsService} from './services/accounts.service';
 
 const MockExpressResponse = require('mock-express-response');
 
@@ -28,10 +29,22 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 
 async function main() {
-  const connectors = Array.from(ConnectorsList);
-  while (connectors.length > 0) {
-    await Promise.all(connectors.splice(0, 5).map(c => c.templateTester.test()))
-  }
+  const connector = new WalmartConnector();
+  const accountSnapshot = await AccountsService.accountRef('walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af').get();
+  const account = await connector.provider.getAccount(accountSnapshot);
+
+  const dateRange = {
+    start: new Date(1579861914214),
+    end: new Date(1580034714214),
+  };
+  const config = {'type': 'inventory', 'account_id': '2e3822c9-84a1-46d8-af42-ec0bbd78b9af'} as WalmartReportDataConfig;
+  await connector.syncData(account, dateRange, config as WalmartReportDataConfig);
+
+
+  // const connectors = Array.from(ConnectorsList);
+  // while (connectors.length > 0) {
+  //   await Promise.all(connectors.splice(0, 5).map(c => c.templateTester.test()))
+  // }
 
   // await tasker.tasksRef.remove();
   // await tasker.cronCreateTasks(true);

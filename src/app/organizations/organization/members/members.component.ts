@@ -1,24 +1,24 @@
-import {AfterViewInit, ChangeDetectionStrategy, Component, ViewChild} from '@angular/core';
-import {MatDialog} from '@angular/material/dialog';
-import {MatPaginator} from '@angular/material/paginator';
-import {MatSort} from '@angular/material/sort';
+import {AfterViewInit, Component, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
+import {PublicUserData} from '../../../../../shared/types/user';
 import {Select, Store} from '@ngxs/store';
-import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable} from 'rxjs';
+import {OrganizationModel} from '../../../../../shared/types/organization';
+import {MatPaginator} from '@angular/material/paginator';
+import {MatSort} from '@angular/material/sort';
+import {MatDialog} from '@angular/material/dialog';
+import {InviteMemberDialogComponent} from './invite-member-dialog/invite-member-dialog.component';
 import {takeUntil, tap} from 'rxjs/operators';
-import {OrganizationModel} from '../../../../../../../shared/types/organization';
-import {PublicUserData} from '../../../../../../../shared/types/user';
-import {InviteMemberDialogComponent} from '../invite-member-dialog/invite-member-dialog.component';
+import {BaseComponent} from '@shared/components/base/base.component';
 
 @Component({
-  selector: 'app-organization-members',
-  templateUrl: './organization-members.component.html',
-  styleUrls: ['./organization-members.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-members',
+  templateUrl: './members.component.html',
+  styleUrls: ['./members.component.scss']
 })
-export class OrganizationMembersComponent extends BaseComponent implements AfterViewInit {
+export class MembersComponent extends BaseComponent implements AfterViewInit {
+
 
   displayedColumns: string[] = ['displayName', 'role', 'actions'];
   dataSource: MatTableDataSource<PublicUserData>;

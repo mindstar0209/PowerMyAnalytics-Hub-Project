@@ -45,6 +45,7 @@ import {ConnectorsProviderPipe} from './pipes/connectors-provider/connectors-pro
 import {NotificationPipe} from './pipes/notification/notification.pipe';
 import {SignInWithGoogleComponent} from '../components/nav/auth-nav-items/sign-in-with-google/sign-in-with-google.component';
 import {faCheckCircle} from '@fortawesome/pro-solid-svg-icons/faCheckCircle';
+import {faInfoCircle} from '@fortawesome/pro-solid-svg-icons/faInfoCircle';
 
 const sharedPipes = [
   UserPipe,
@@ -105,7 +106,7 @@ export class SharedModule {
     const brandIcons = [faLinkedinIn, faTwitter, faFacebookF];
     const lightIcons = [falChevronDown, faTimes];
     const regularIcons = [faSearch];
-    const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faPlus, faCheckCircle];
+    const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faPlus, faCheckCircle, faInfoCircle];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

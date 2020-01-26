@@ -7,7 +7,6 @@ import {AccountsService} from '../services/accounts.service';
 import {sql} from '../services/sql-database/sql-database.service';
 import {ProviderAccountDocument} from './base/account.document';
 import {ConfigItem} from '../../../shared/types/connector';
-import {after, before} from 'mocha';
 import {ConnectorsList} from './index';
 import {SchemaItem} from '../utils/schema-maker/schema-maker';
 
@@ -16,12 +15,12 @@ ConnectorsList.forEach(c => connectorInstances[c.type] = c);
 
 
 const connectors: [string, DataConnector][] = [
-  ['facebook-1580411788887233', connectorInstances.facebook_ads],
-  ['facebook-1580411788887233', connectorInstances.facebook_pages],
-  ['facebook-1580411788887233', connectorInstances.facebook_instagram],
-  ['mailchimp-33369841', connectorInstances.mailchimp],
-  ['criteo-38696', connectorInstances.criteo],
-  ['google-106704500769375433954', connectorInstances.google_mybusiness],
+  // ['facebook-1580411788887233', connectorInstances.facebook_ads],
+  // ['facebook-1580411788887233', connectorInstances.facebook_pages],
+  // ['facebook-1580411788887233', connectorInstances.facebook_instagram],
+  // ['mailchimp-33369841', connectorInstances.mailchimp],
+  // ['criteo-38696', connectorInstances.criteo],
+  // ['google-106704500769375433954', connectorInstances.google_mybusiness],
   ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart]
 ];
 
@@ -219,18 +218,18 @@ describe('Connectors', function () {
 
                 it(`Should '${type}' with all fields work`, async () => {
                   const config = {type, ...queries[type][0]};
-                  // console.log(`
-                  // const connector = new ${connector.constructor.name}();
-                  // const accountSnapshot = await AccountsService.accountRef('${accountId}').get();
-                  // const account = await  connector.provider.getAccount(accountSnapshot);
-                  //
-                  // const dateRange = {
-                  //   start: new Date(${dateRange.start.getTime()}),
-                  //   end: new Date(${dateRange.end.getTime()}),
-                  // };
-                  // const config: ${connector.constructor.name.replace("Connector", "ReportDataConfig")} = ${JSON.stringify(config)};
-                  // await connector.syncData(account, dateRange, config);
-                  // `);
+                  console.log(`
+                  const connector = new ${connector.constructor.name}();
+                  const accountSnapshot = await AccountsService.accountRef('${accountId}').get();
+                  const account = await  connector.provider.getAccount(accountSnapshot);
+
+                  const dateRange = {
+                    start: new Date(${dateRange.start.getTime()}),
+                    end: new Date(${dateRange.end.getTime()}),
+                  };
+                  const config: ${connector.constructor.name.replace("Connector", "ReportDataConfig")} = ${JSON.stringify(config)};
+                  await connector.syncData(account, dateRange, config);
+                  `);
 
                   const data = await connector.syncData(account, dateRange, config);
                   expect(Array.isArray(data)).toBeTruthy();

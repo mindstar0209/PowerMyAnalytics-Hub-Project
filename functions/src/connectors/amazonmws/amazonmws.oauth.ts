@@ -34,7 +34,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       name: 'marketplace',
       displayName: 'Marketplaces',
       helpText: 'Select your default marketplace',
-      options: Object.keys(amazonMWSMarketplaces).map((a: string) => ({label: a, value: amazonMWSMarketplaces[a].name}))
+      options: Object.keys(amazonMWSMarketplaces).map((a: string) => ({label: amazonMWSMarketplaces[a].name, value: a}))
     },
     {
       type: 'TEXTINPUT',
@@ -93,6 +93,8 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
   }
 
   async request(token: oauth2.Token, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
+    console.log('token', token)
+    console.log('amazonMWSMarketplace', amazonMWSMarketplaces[token.marketplace])
     const pmaAccessKeyId = this.config.pmaKeys[amazonMWSMarketplaces[token.marketplace].region].id;
     const pmaAccessKeySecret = this.config.pmaKeys[amazonMWSMarketplaces[token.marketplace].region].secret;
     const host = amazonMWSMarketplaces[token.marketplace].apiUrl;

@@ -21,7 +21,8 @@ const connectors: [string, DataConnector][] = [
   // ['mailchimp-33369841', connectorInstances.mailchimp],
   // ['criteo-38696', connectorInstances.criteo],
   // ['google-106704500769375433954', connectorInstances.google_mybusiness],
-  ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart]
+  // ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart]
+  ['shareasale-66636', connectorInstances.shareasale]
 ];
 
 describe('Connectors', function () {

@@ -7,7 +7,7 @@ import * as moment from 'moment-timezone';
 
 type ShareASaleType = 'transactions' | 'balance' | 'progress';
 
-interface ShareASaleReportDataConfig extends ReportDataConfig {
+export interface ShareASaleReportDataConfig extends ReportDataConfig {
   type: ShareASaleType;
 }
 

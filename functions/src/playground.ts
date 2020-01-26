@@ -1,5 +1,5 @@
 import {AccountsService} from './services/accounts.service';
-import {ShareASaleConnector, ShareASaleReportDataConfig} from './connectors/shareasale/shareasale.connector';
+import {WalmartConnector, WalmartReportDataConfig} from './connectors/walmart/walmart.connector';
 
 const MockExpressResponse = require('mock-express-response');
 
@@ -29,18 +29,17 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 
 async function main() {
-  const connector = new ShareASaleConnector();
-  const accountSnapshot = await AccountsService.accountRef('shareasale-66636').get();
-  const account = await connector.provider.getAccount(accountSnapshot);
+  const connector = new WalmartConnector();
+  const accountSnapshot = await AccountsService.accountRef('walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af').get();
+  const account = await  connector.provider.getAccount(accountSnapshot);
 
   const dateRange = {
-    start: new Date("2020-01-15"),
-    end: new Date(),
+    start: new Date('2020-01-24'),
+    end: new Date('2020-01-26'),
   };
-  const config = {'type': 'progress', 'account_id': '66636'} as ShareASaleReportDataConfig;
-  const data = await connector.syncData(account, dateRange, config);
+  const config: WalmartReportDataConfig = {"type":"inventory"};
+  await connector.syncData(account, dateRange, config);
 
-  console.log(data.map(d => d.NetSales))
 
   // const connectors = Array.from(ConnectorsList);
   // while (connectors.length > 0) {

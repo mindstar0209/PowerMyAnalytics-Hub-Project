@@ -130,10 +130,9 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
 
   // MM/DD/YYYY
   buildWalmartDay(date: string) {
-    const elements = date.split(' ')[1].split('/').map(e => e.length === 1 ? `0${e}` : e);
+    const elements = date.split('/');
     return `${elements[2]}-${elements[0]}-${elements[1]}`;
   }
-
 
   async reportData(account: WalmartAccount, dateRange: DateRange, config: WalmartReportDataConfig): Promise<DataResponse> {
     const start = toShortISO(dateRange.start);

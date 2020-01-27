@@ -24,7 +24,8 @@ const connectors: [string, DataConnector][] = [
   // ['google-106704500769375433954', connectorInstances.google_mybusiness],
   // ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart]
   // ['shareasale-66636', connectorInstances.shareasale]
-  ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws]
+  // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws]
+  ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola]
 ];
 
 describe('Connectors', function () {

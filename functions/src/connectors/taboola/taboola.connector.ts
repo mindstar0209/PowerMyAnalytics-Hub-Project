@@ -6,8 +6,9 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {Token} from 'simple-oauth2';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
-type TaboolaType = 'inventory' | 'orders' | 'returns';
+type TaboolaType = 'campaigns' | 'countries' | 'sites';
 
 export interface TaboolaReportDataConfig extends ReportDataConfig {
   type: TaboolaType;
@@ -31,7 +32,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     templateId: '17Pxca9W3ERib7lGOWxeWM1p-eoVE3D6X'
   };
 
-  reportTypes: TaboolaType[] = ['inventory', 'orders', 'returns'];
+  reportTypes: TaboolaType[] = ['campaigns', 'countries', 'sites'];
 
   constructor() {
     super('taboola', new TaboolaOAuthProvider());
@@ -64,9 +65,31 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
   }
 
   async reportData(account: TaboolaAccount, dateRange: DateRange, config: TaboolaReportDataConfig): Promise<DataResponse> {
-    // let req: DataResponse, res: any[] | any, report: any[], path: string, otherParams: any;
+    const start = toShortISO(dateRange.start);
+    const end = toShortISO(dateRange.end);
 
-    return new DataResponse([]);
+    const otherParams = {
+      start_date: start,
+      end_date: end
+    };
+
+    let res: any, report: any[];
+    switch (config.type) {
+      case 'campaigns':
+        res = await this.provider.request(`/backstage/api/1.0/${config.account_id}/reports/campaign-summary/dimensions/campaign_day_breakdown`, account.token, otherParams);
+
+        report = res.results.map((datum: any) => {
+          datum.campaign_id = datum.campaign;
+          delete datum.campaign;
+          delete datum.campaigns_num;
+
+          return datum;
+        });
+
+        return new DataResponse(report);
+      default:
+        throw new Error('Must supply type');
+    }
   }
 
   async queries(account: TaboolaAccount) {

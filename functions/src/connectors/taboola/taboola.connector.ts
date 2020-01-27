@@ -2,15 +2,28 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {TaboolaAccount, TaboolaOAuthProvider} from './taboola.oauth';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Token} from 'simple-oauth2';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {AccountsService} from '../../services/accounts.service';
 
 type TaboolaType = 'inventory' | 'orders' | 'returns';
 
 export interface TaboolaReportDataConfig extends ReportDataConfig {
   type: TaboolaType;
-  page?: string;
+  account_id: string;
+}
+
+export interface TaboolaSubAccount {
+  id: number;
+  name: string;
+  account_id: string;
+  currency: string;
+  type: string;
 }
 
 export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuthProvider, TaboolaReportDataConfig> {
+  configMainKey = 'account_id';
 
   dataStudioConfig = { // TODO all
     appsScriptId: '1ydk9VUDs2AeY6q7_k_Qh6TV5b4vwrTsZmG5tZsLJ2KwyrDIy81sR4Irn',
@@ -24,9 +37,46 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     super('taboola', new TaboolaOAuthProvider());
   }
 
+  async accounts(token: Token): Promise<TaboolaSubAccount[]> {
+    const accountsReq = await this.provider.request('/backstage/api/1.0/users/current/allowed-accounts', token);
+    const accounts = accountsReq.results;
+
+    return accounts.map((a: any) => ({
+      id: a.id,
+      name: a.name,
+      account_id: a.account_id,
+      currency: a.currency,
+      type: a.type
+    }))
+  }
+
+  async accountConfig(account: TaboolaAccount): Promise<ConfigItem[]> {
+    const accounts = await this.accounts(account.token);
+    await AccountsService.update(this.provider.id(account), {accounts});
+
+    return [{
+      type: 'SELECT_SINGLE',
+      name: this.configMainKey,
+      displayName: 'Accounts',
+      helpText: 'Select the account you want to report on',
+      options: accounts.map(a => ({label: a.name + ' (' + a.id + ')', value: a.account_id}))
+    }]
+  }
+
   async reportData(account: TaboolaAccount, dateRange: DateRange, config: TaboolaReportDataConfig): Promise<DataResponse> {
     // let req: DataResponse, res: any[] | any, report: any[], path: string, otherParams: any;
 
     return new DataResponse([]);
+  }
+
+  async queries(account: TaboolaAccount) {
+    const accounts = account.accounts || [];
+
+    const configs = accounts.map(a => ({account_id: a.account_id}));
+
+    const tasks: Dictionary<Omit<TaboolaReportDataConfig, keyof ReportDataConfig>[]> = {};
+    this.reportTypes.forEach(t => tasks[t] = configs);
+
+    return tasks;
   }
 }

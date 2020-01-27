@@ -4,8 +4,11 @@ import fetch from 'node-fetch';
 import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {TaboolaAuthenticationConfig, taboolaAuthenticationConfig} from './taboola.config';
+import {TaboolaSubAccount} from './taboola.connector';
 
-export type TaboolaAccount = ProviderAccountDocument; // TODO
+export interface TaboolaAccount extends ProviderAccountDocument {
+  accounts?: TaboolaSubAccount[];
+}
 
 export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<TaboolaAccount, TaboolaAuthenticationConfig> {
   title = 'Taboola';

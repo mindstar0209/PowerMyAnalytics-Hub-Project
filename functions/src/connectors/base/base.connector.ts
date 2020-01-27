@@ -145,7 +145,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     if (report.extras.length === 0) {
-      console.log(report);
       return report.data;
     }
 
@@ -190,7 +189,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const account: T = await this.provider.getAccount(req.accountSnapshot);
     const config: ConfigItem[] = await this.accountConfig(account);
 
-    for (let item of config) {
+    for (const item of config) {
       switch (item.type) {
         case 'SELECT_SINGLE':
           const options = item.options || [];

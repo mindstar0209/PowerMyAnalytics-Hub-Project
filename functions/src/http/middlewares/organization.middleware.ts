@@ -3,7 +3,7 @@ import {Role, RoleAction} from '../../utils/permission/role';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {UserRole} from '../../../../shared/types/user';
 import {OrganizationDocumentBilling} from '../../../../shared/types/organization';
-import {subscriptionService, ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
+import {ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {SubscriptionExpiredError} from '../../utils/errors/errors';
 
 /**
@@ -30,7 +30,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next) => 
 
   // Check if billing is active
   const billing = snapshot.get('billing') as OrganizationDocumentBilling;
-  if(!ZohoSubscriptionsService.isActive(billing.status)) {
+  if (!ZohoSubscriptionsService.isActive(billing.status)) {
     throw new SubscriptionExpiredError();
   }
 

@@ -14,5 +14,5 @@ export interface OrganizationModelConnection extends WithId<OrganizationConnecti
 
 export interface OrganizationModel extends BaseModel, WithId<Omit<Organization<Date>, 'connections'>> {
   connections: Map<string, OrganizationModelConnection>;
-  billing: OrganizationModelBilling
+  billing: OrganizationModelBilling;
 }

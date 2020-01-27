@@ -65,7 +65,7 @@ export class DataConnectorTemplateTester {
   }
 
   async getPageScreenshot(browser: Browser, i: number, name: string) {
-    let page: Page = await this.openTemplate(browser);
+    const page: Page = await this.openTemplate(browser);
     if (i > 0) {
       // Go to other page
       await wait(1000); // Wait for nav to exist

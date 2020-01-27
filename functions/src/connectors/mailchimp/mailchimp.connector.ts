@@ -30,6 +30,8 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
 
   dateColumn = 'day';
 
+  reportTypes: MailChimpType[] = ['campaigns','lists','unsubscribes','automations','automation_emails']
+
   lifetimeReporting: any = {
     campaigns: ['send_time', ['campaign_id']],
     lists: [this.dateColumn, ['list_id']],

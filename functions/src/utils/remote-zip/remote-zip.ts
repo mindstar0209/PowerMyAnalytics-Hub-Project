@@ -4,8 +4,7 @@ import * as uuid from 'uuid/v4';
 import * as yauzl from 'yauzl';
 import * as zlib from 'zlib';
 import * as promisify from 'util.promisify';
-import {ZipFile} from 'yauzl-promise';
-import {Readable} from "stream";
+import {Readable} from 'stream';
 
 export class RemoteUnZipper {
   path: string;
@@ -48,17 +47,16 @@ export class RemoteUnZipper {
     }
 
     // Note! Don't change to Yauzl-promise, it doesn't find entries
-    const zipFile = await promisify(yauzl.open as any)(this.path, {lazyEntries: true}) as ZipFile;
+    const zipFile = await promisify(yauzl.open as any)(this.path, {lazyEntries: true}) as yauzl.ZipFile;
 
     // Note! Don't use then, this is NOT a promise
-    //@ts-ignore
     zipFile.readEntry();
 
 
     const openReadStream = promisify<any, any, Readable>(zipFile.openReadStream.bind(zipFile));
 
     return await new Promise((resolve, reject) => {
-      zipFile.on('entry', async (entry) => {
+      zipFile.on('entry', async (entry: yauzl.Entry) => {
         console.log('Found entry:', entry.fileName);
         const stream = await openReadStream(entry, {});
         let content = '';

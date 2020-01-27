@@ -48,12 +48,6 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     fees: 180,
     returns: 60,
     orders: 30,
-    inventory: null,
-    estimated_fee: null,
-    feedback: null,
-    inventory_FBA: null,
-    estimated_fee_FBA: null,
-    age_FBA: null,
     inventory_events_FBA: Infinity // lifetime - don't split ever
   };
   dateRangeExclusive = new Set(['fees', 'orders', 'returns', 'returns_FBA', 'feedback']);
@@ -389,7 +383,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
     let req: DataResponse, res: any, report: any[];
     // sync data section
-    switch (<any>config.type) {
+    switch (config.type) {
       case 'fees':
         const earliest = new Date(today.getTime() - 179 * dayTime); // fees can fetch only 180 days back from today
         const latest = today; // case of end date in the future (because of dateRangeExclusive issue)
@@ -481,13 +475,12 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   async queries(account: AmazonMWSAccount): Promise<Dictionary<any[]>> {
     const marketplaces = account.marketplaces || [];
 
-    const configs = [{account_id: account.id}];
-    // const configs = [{}]; // TODO Amit
+    const configs = [{[this.mainKey]: account.id}];
 
     const tasks: Dictionary<Omit<AmazonMWSReportDataConfig, keyof ReportDataConfig>[]> = {};
     amazonMWSTypes.forEach(t => tasks[t] = configs);
     amazonMWSListingsTypes.forEach(t => tasks[t] = marketplaces.map(c => ({
-      account_id: account.id,
+      [this.mainKey]: account.id,
       marketplace_id: c
     }))); // single marketplace per request
 

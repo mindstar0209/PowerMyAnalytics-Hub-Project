@@ -1,0 +1,491 @@
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {dayTime} from '../../../../shared/utils/date/date';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
+import {AmazonMWSAccount, AmazonMWSOAuthProvider} from './amazonmws.oauth';
+import {BingAccount} from '../bing/bing.oauth';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {AccountsService} from '../../services/accounts.service';
+import {Token} from 'simple-oauth2';
+import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
+import {amazonMWSinventoryDictionary, amazonMWSMarketplaces} from './amazonmws.config';
+
+type AmazonMWSType =
+  'fees'
+  | 'orders'
+  | 'estimated_fee_FBA'
+  | 'returns'
+  | 'returns_FBA'
+  | 'feedback'
+  | 'inventory_events_FBA'
+  | 'inventory'
+  | 'estimated_fee'
+  | 'inventory_FBA'
+  | 'age_FBA';
+const amazonMWSTypes: AmazonMWSType[] = ['fees', 'orders', 'estimated_fee_FBA', 'returns', 'returns_FBA', 'feedback', 'inventory_events_FBA'];
+const amazonMWSListingsTypes: AmazonMWSType[] = ['inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA'];
+
+export interface AmazonMWSReportDataConfig extends ReportDataConfig {
+  type: AmazonMWSType;
+  marketplace_id?: string;
+  page?: string;
+}
+
+export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMWSOAuthProvider, AmazonMWSReportDataConfig> {
+  asyncPollingWait = 45000; // Maximum request quota - 10 requests, Restore rate - One request every 45 seconds, Hourly request quota - 80 requests per hour
+
+  lifetimeReporting: any = {
+    inventory: ['date', ['seller_sku', 'marketplace_id']],
+    estimated_fee: ['date', ['seller_sku', 'marketplace_id']],
+    inventory_FBA: ['date', ['sku', 'marketplace_id']],
+    estimated_fee_FBA: ['date', ['sku']],
+    age_FBA: ['date', ['sku', 'marketplace_id']],
+    inventory_events_FBA: ['date', ['sku', 'account_id']]
+  };
+
+  dateRangeSensitive = {
+    fees: 180,
+    returns: 60,
+    orders: 30,
+    inventory_events_FBA: Infinity // lifetime - don't split ever
+  };
+  dateRangeExclusive = new Set(['fees', 'orders', 'returns', 'returns_FBA', 'feedback']);
+
+  tablesPriority = ['orders'];
+  tablesJoin = {
+    feedback: {
+      orders: {
+        keys: ['amazon_order_id']
+      }
+    },
+    orders: {
+      returns: {
+        keys: ['amazon_order_id']
+      },
+      returns_FBA: {
+        keys: ['amazon_order_id']
+      },
+      fees: {
+        keys: ['amazon_order_id', 'sku'],
+        filters: [['category', '=', 'ItemFees']]
+      }
+    },
+    inventory: {
+      estimated_fee: {
+        keys: ['seller_sku', 'marketplace_id']
+      }
+    },
+    inventory_FBA: {
+      estimated_fee_FBA: {
+        keys: ['sku']
+      }
+    }
+  };
+
+  dataStudioConfig = {
+    appsScriptId: '1wa87ViTLkCgrJ-GPkvRCAYdCYqb-sB5NP9C5AulzyGhMgMJ-DKhEzoFA',
+    deploymentId: 'AKfycbxR5HcCy7_IVCg3_lK2CczPRIeg0OFLcUBorchFdfd8ut-sTHRPjYUX',
+    templateId: '1Z-x6zo5Rh19ljA38DFnA--zdO1bsoXnS'
+  };
+
+  reportTypes: AmazonMWSType[] = amazonMWSTypes.concat(amazonMWSListingsTypes);
+
+  constructor() {
+    super('amazonmws', new AmazonMWSOAuthProvider());
+  }
+
+  async accountConfig(account: BingAccount): Promise<ConfigItem[]> {
+    const marketplaces = await this.provider.userMarketplaces(account.token);
+    await AccountsService.update(this.provider.id(account), {marketplaces});
+
+    return super.accountConfig(account);
+  }
+
+  buildDataFees(res: any[]) {
+    const report: any[] = [];
+
+    res.filter(Boolean).forEach(order => {
+      // if one item in order it is an object. more - it is an array.
+      const items = Array.isArray(order.ShipmentItemList.ShipmentItem) ? order.ShipmentItemList.ShipmentItem : [order.ShipmentItemList.ShipmentItem];
+
+      items.forEach((item: any) => {
+        const data = {
+          date: order.PostedDate,
+          amazon_order_id: order.AmazonOrderId,
+          OrderItemId: item.OrderItemId,
+          sku: item.SellerSKU
+        };
+
+        // Charges
+        if (item.ItemChargeList) {
+          item.ItemChargeList.ChargeComponent.forEach((e: any) => {
+            if (e.ChargeAmount.CurrencyAmount !== '0.0') {
+              report.push({
+                ...data,
+                category: 'ItemCharges',
+                type: e.ChargeType,
+                amount: e.ChargeAmount.CurrencyAmount,
+                currency: e.ChargeAmount.CurrencyCode
+              })
+            }
+          })
+        }
+
+        // Fees
+        if (item.ItemFeeList) {
+          const feeArray = Array.isArray(item.ItemFeeList.FeeComponent) ? item.ItemFeeList.FeeComponent : [item.ItemFeeList.FeeComponent];
+          feeArray.forEach((e: any) => {
+            if (e.FeeAmount.CurrencyAmount !== '0.0') {
+              report.push({
+                ...data,
+                category: 'ItemFees',
+                type: e.FeeType,
+                amount: e.FeeAmount.CurrencyAmount * (-1),
+                currency: e.FeeAmount.CurrencyCode
+              })
+            }
+          })
+        }
+
+        // Promotions
+        if (item.PromotionList) {
+          item.PromotionList.Promotion.forEach((e: any) => {
+            if (e.PromotionAmount.CurrencyAmount !== '0.0') {
+              report.push({
+                ...data,
+                category: 'ItemPromotions',
+                type: e.PromotionId,
+                amount: e.PromotionAmount.CurrencyAmount,
+                currency: e.PromotionAmount.CurrencyCode
+              })
+            }
+          })
+        }
+      });
+    });
+
+    return report;
+  }
+
+  buildDataReport(res: any, type: string, token: Token, config: any) {
+    const today = new Date();
+    let date: any[], report: any[];
+    const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
+
+    if (res.data.length === 0) {
+      return [];
+    }
+
+    switch (type) {
+      case '_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_': // orders
+        return res.data.map((datum: any) => {
+          const fixed = fixKeysName(datum);
+          fixed.date = fixed.purchase_date;
+          delete fixed.purchase_date;
+
+          return fixed;
+        });
+      case '_GET_MERCHANT_LISTINGS_DATA_': // inventory
+        report = res.data;
+
+        // Translate columns names: Spanish | German | French
+        if (report[0]['ASIN 1'] || report[0]['SKU del vendedor'] || report[0]['Hndler-SKU'] || report[0]['sku-vendeur']) {
+          report = report.map(datum => {
+            const translated: any = {};
+            Object.keys(datum).forEach(key => {
+              const key_ = key.replace(/[^\x00-\x7F]/g, ''); // remove non ascii characters
+              translated[amazonMWSinventoryDictionary[key_] || key] = datum[key]; // translate key name if needed
+            });
+
+            // fix open_date
+            if (translated.open_date.indexOf('/') > 0) {
+              date = translated.open_date.substr(0, 10).split('/');
+              translated.open_date = amazonMWSMarketplaces[token.marketplace].format
+                .replace('YYYY', date[2])
+                .replace('MM', date[0])
+                .replace('DD', date[1]);
+            }
+            return translated;
+          });
+        }
+
+        return report.map(datum => {
+          const fixed = fixKeysName(datum);
+          fixed.date = today;
+          fixed.marketplace_name = marketplaceName;
+          fixed.asin = fixed.asin1;
+          fixed.inventory_quantity = fixed.quantity;
+          delete fixed.asin1;
+          delete fixed.quantity;
+
+          return fixed;
+        });
+      case '_GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE_': // returns
+        return res.data.map((datum: any) => {
+          const fixed = fixKeysName(datum);
+          fixed.amazon_order_id = fixed.Order_ID;
+          delete fixed.Order_ID;
+          fixed.asin = fixed.ASIN;
+          delete fixed.ASIN;
+          fixed.date = new Date(fixed.Return_request_date + ' 00:00:00-0').toISOString().substr(0, 10);
+          delete fixed.Return_request_date;
+          fixed.Order_date = new Date(fixed.Order_date + ' 00:00:00-0').toISOString().substr(0, 10);
+
+          return fixed;
+        });
+      case '_GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA_': // returns_FBA
+        return res.data.map((datum: any) => {
+          const fixed = fixKeysName(datum);
+          fixed.amazon_order_id = fixed.order_id;
+          delete fixed.order_id;
+          fixed.date = fixed.return_date;
+          delete fixed.return_date;
+          fixed.quantity_returned_FBA = fixed.quantity;
+          delete fixed.quantity;
+
+          fixed.reason = fixed.reason.split('_').join(' ').toLowerCase();
+
+          return fixed;
+        });
+      case '_GET_SELLER_FEEDBACK_DATA_': // feedback
+        return res.data.map((datum: any) => {
+          const fixed = fixKeysName(datum);
+          fixed.amazon_order_id = fixed.Order_ID;
+          delete fixed.Order_ID;
+
+          // build date changed by EU or US (other) region
+          date = fixed.Date.split('/');
+
+          fixed.date = amazonMWSMarketplaces[token.marketplace].format
+            .replace('YYYY', `20${date[2]}`)
+            .replace('MM', date[0].length === 1 ? `0${date[0]}` : date[0])
+            .replace('DD', date[1].length === 1 ? `0${date[1]}` : date[1]);
+
+          delete fixed.Date;
+
+          return fixed;
+        });
+
+      case '_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_': // inventory_FBA
+      case '_GET_REFERRAL_FEE_PREVIEW_REPORT_': // estimated_fee
+        return res.data.map((datum: any) => {
+          const fixed = fixKeysName(datum);
+          fixed.date = today;
+          fixed.marketplace_name = marketplaceName;
+
+          return fixed;
+        });
+
+      case '_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_': // estimated_fee_FBA
+        return res.data.map((datum: any) => {
+          const fixed = fixKeysName(datum);
+          fixed.date = today;
+
+          Object.keys(fixed).forEach(key => {
+            fixed[key] = fixed[key] === '--' ? null : fixed[key];
+          });
+
+          return fixed;
+        });
+
+      case '_GET_FBA_INVENTORY_AGED_DATA_': // age_FBA
+        return res.data.map((datum: any) => {
+          const fixed = fixKeysName(datum);
+          fixed.date = fixed.snapshot_date;
+          fixed.marketplace_name = marketplaceName;
+
+          fixed.inventory_age = JSON.stringify({
+            '0 to 90 days': fixed.inv_age_0_to_90_days || 0,
+            '91 to 180 days': fixed.inv_age_91_to_180_days || 0,
+            '181 to 270 days': fixed.inv_age_181_to_270_days || 0,
+            '271 to 365 days': fixed.inv_age_271_to_365_days || 0,
+            '365 plus days': fixed.inv_age_365_plus_days || 0
+          });
+
+          fixed.units_shipped = JSON.stringify({
+            '0 to 90 days': fixed.units_shipped_last_7_days || 0,
+            '91 to 180 days': fixed.units_shipped_last_30_days || 0,
+            '181 to 270 days': fixed.units_shipped_last_60_days || 0,
+            '271 to 365 days': fixed.units_shipped_last_90_days || 0
+          });
+
+          return fixed;
+        });
+
+      case '_GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA_': // inventory_events_FBA
+        const data: Dictionary<any> = {};
+        date = res.data[0]['snapshot-date'].substr(0, 10);
+
+        res.data.forEach((event: any) => {
+          if (!(event.sku in data)) {
+            data[event.sku] = {date, product_name: event['product-name']}
+          }
+          data[event.sku][event.disposition] = data[event.sku][event.disposition] ? data[event.sku][event.disposition] + Number(event.quantity) : Number(event.quantity);
+        });
+
+        return Object.keys(data).map(sku => ({sku, ...data[sku]}));
+    }
+  }
+
+  async asyncReportStatus(account: AmazonMWSAccount, dateRange: DateRange, config: any, reportInfo: any) {
+    try {
+      const req = await this.provider.request(account.token, 'reports', 'search', {
+        Version: '2009-01-01',
+        Action: 'GetReportRequestList',
+        'ReportRequestIdList.Id.1': reportInfo
+      });
+      const res = req.data as any;
+
+      if (res.HasNext === 'true') { // TODO handle pagination when we will got a case
+        throw new Error('Investigate async pagination');
+      }
+
+      const reportStatus = res.ReportRequestInfo;
+      if (reportStatus.ReportProcessingStatus === '_DONE_' || reportStatus.ReportProcessingStatus === '_DONE_NO_DATA_') {
+        return reportStatus;
+      }
+      if (reportStatus.ReportProcessingStatus === '_CANCELLED_') {
+        throw new Error('Report Cancelled');
+      }
+    } catch (error) {
+      console.error(error);
+      if (error.Code === 'RequestThrottled' || error.message.indexOf('RequestThrottled') > -1) {
+        return false;
+      }
+      throw new Error('Report Polling error - ' + error.message);
+    }
+
+    return false;
+  }
+
+  async asyncReportData(account: AmazonMWSAccount, dateRange: DateRange, config: any, reportInfo: any, reportStatus: any) {
+    if (reportStatus.ReportProcessingStatus === '_DONE_NO_DATA_') {
+      console.info('Report has no data');
+      return new DataResponse([]);
+    }
+
+    const req = await this.provider.request(account.token, 'reports', 'search', {
+      Version: '2009-01-01',
+      Action: 'GetReport',
+      ReportId: reportStatus.GeneratedReportId
+    });
+    console.info('GeneratedReportId', reportStatus.GeneratedReportId);
+    console.info('done downloading');
+
+    const res = req.data as any;
+    const report: any[] = this.buildDataReport(res, reportStatus.ReportType, account.token, config);
+
+    return new DataResponse(report);
+  }
+
+  async reportData(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSReportDataConfig): Promise<DataResponse> {
+    const today = new Date();
+
+    let req: DataResponse, res: any, report: any[];
+    // sync data section
+    switch (config.type) {
+      case 'fees':
+        const earliest = new Date(today.getTime() - 179 * dayTime); // fees can fetch only 180 days back from today
+        const latest = today; // case of end date in the future (because of dateRangeExclusive issue)
+        if (dateRange.start < earliest) {
+          dateRange.start = earliest;
+        }
+        if (dateRange.end > latest) {
+          dateRange.end = latest;
+        }
+        if (dateRange.start > dateRange.end) {
+          return new DataResponse([]);
+        }
+
+        dateRange.start.setTime(dateRange.start.getTime() - dateRange.start.getTimezoneOffset() * 60 * 1000);
+        dateRange.end.setTime(dateRange.end.getTime() - dateRange.end.getTimezoneOffset() * 60 * 1000);
+
+        const otherParams = config.page ? {NextToken: config.page} : {
+          PostedAfter: dateRange.start.toISOString().substr(0, 10),
+          PostedBefore: dateRange.end.toISOString().substr(0, 10)
+        };
+
+        req = await this.provider.request(account.token, 'finances', 'search', {
+          Version: '2015-05-01',
+          Action: config.page ? 'ListFinancialEventsByNextToken' : 'ListFinancialEvents',
+          ...otherParams
+        });
+        res = req.data as any;
+
+        if (!res) {
+          return new DataResponse([]);
+        }
+
+        report = this.buildDataFees(res);
+
+        return new DataResponse(report, req.extras);
+    }
+
+    // async reports section
+    const reportTypeName: Dictionary<string> = {
+      orders: '_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_',
+      inventory: '_GET_MERCHANT_LISTINGS_DATA_',
+      estimated_fee: '_GET_REFERRAL_FEE_PREVIEW_REPORT_',
+      inventory_FBA: '_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_',
+      estimated_fee_FBA: '_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_',
+      age_FBA: '_GET_FBA_INVENTORY_AGED_DATA_', // retrieve the newest snapshot date
+      returns: '_GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE_',
+      returns_FBA: '_GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA_',
+      feedback: '_GET_SELLER_FEEDBACK_DATA_',
+      inventory_events_FBA: '_GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA_',
+    };
+
+    if (!(config.type in reportTypeName)) {
+      throw new Error('Report type: ' + config.type + ' is unknown');
+    }
+
+    // no live report live requests because of the Throttling issue
+    if (config.fields) {
+      return new DataResponse([]);
+    }
+
+    if (config.type === 'inventory_events_FBA') { // enforce lifetime report, stupid Amazon founded 1994-07-05
+      dateRange.start = new Date('1994-07-05');
+    }
+
+    if (amazonMWSListingsTypes.indexOf(config.type) > -1) { // if Listings report - only 1 marketplace per report. supported by queries.
+      if (config.marketplace_id) {
+        req = await this.provider.request(account.token, 'reports', 'submit', {
+          Version: '2009-01-01',
+          Action: 'RequestReport',
+          ReportType: reportTypeName[config.type],
+          'MarketplaceIdList.Id.1': config.marketplace_id
+        });
+      } else {
+        throw new Error('Listings report must have marketplace_id')
+      }
+    } else {
+      req = await this.provider.request(account.token, 'reports', 'submit', {
+        Version: '2009-01-01',
+        Action: 'RequestReport',
+        ReportType: reportTypeName[config.type],
+        StartDate: dateRange.start,
+        EndDate: dateRange.end,
+      });
+    }
+
+    res = req.data as any;
+    return new AsyncDataResponse(res.ReportRequestInfo.ReportRequestId);
+  }
+
+  async queries(account: AmazonMWSAccount): Promise<Dictionary<any[]>> {
+    const marketplaces = account.marketplaces || [];
+
+    const configs = [{[this.mainKey]: account.id}];
+
+    const tasks: Dictionary<Omit<AmazonMWSReportDataConfig, keyof ReportDataConfig>[]> = {};
+    amazonMWSTypes.forEach(t => tasks[t] = configs);
+    amazonMWSListingsTypes.forEach(t => tasks[t] = marketplaces.map(c => ({
+      [this.mainKey]: account.id,
+      marketplace_id: c
+    }))); // single marketplace per request
+
+    return tasks;
+  }
+}

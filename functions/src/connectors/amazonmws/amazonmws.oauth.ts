@@ -1,0 +1,159 @@
+import * as oauth2 from 'simple-oauth2';
+import {ProviderAccountDocument} from '../base/account.document';
+import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
+import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {amazonmwsAuthenticationConfig, AmazonMWSAuthenticationConfig, amazonMWSMarketplaces} from './amazonmws.config';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {AuthorizationError, TryAgainSoonError} from '../../utils/errors/errors';
+import * as MwsApi from 'amazon-mws';
+
+export interface AmazonMWSAccount extends ProviderAccountDocument {
+  marketplaces?: string[];
+}
+
+export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<AmazonMWSAccount, AmazonMWSAuthenticationConfig> {
+  title = 'Amazon MWS';
+  color = {base: '#ff9900', contrast: 'black'};
+
+  credentialsFields: ConfigItem[] = [
+    {
+      type: 'TEXTINPUT',
+      name: 'sellerId',
+      displayName: 'Seller ID',
+      helpText: 'Your Seller ID'
+    }, {
+      type: 'TEXTINPUT',
+      name: 'mwsAuthToken',
+      displayName: 'MWS Auth Token',
+      helpText: 'Your MWS Auth Token'
+    },
+    {
+      type: 'SELECT_SINGLE',
+      name: 'marketplace',
+      displayName: 'Marketplaces',
+      helpText: 'Select your default marketplace',
+      options: Object.keys(amazonMWSMarketplaces).map((a: string) => ({label: amazonMWSMarketplaces[a].name, value: a}))
+    },
+    {
+      type: 'TEXTINPUT',
+      name: 'name',
+      displayName: 'Name',
+      helpText: 'Give account a nickname'
+    }
+  ];
+
+  constructor() {
+    super('amazonmws', amazonmwsAuthenticationConfig);
+  }
+
+  async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
+    console.info('code', code);
+
+    const token = {
+      seller_id: code.sellerId,
+      mws_auth_token: code.mwsAuthToken,
+      marketplace: code.marketplace, // default marketplace - require for knowing the url of the dummy request
+      name: code.name
+    };
+
+    await this.userMarketplaces(token); // dummy for checking keys
+
+    return this.simpleOAuth2Client.accessToken.create(token);
+  }
+
+  async userMarketplaces(token: oauth2.Token) {
+    const marketplacesRes: any = await this.requestSync(token, 'sellers', 'search', {
+      Version: '2011-07-01',
+      Action: 'ListMarketplaceParticipations'
+    });
+
+    return subsetFields(marketplacesRes.map((m: any) => m.MarketplaceId), Object.keys(amazonMWSMarketplaces));
+  }
+
+  // support regular pagination for non-report entities
+  async requestSync(token: oauth2.Token, type: string, method: string, otherParams: any = {}): Promise<any[]> {
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
+    let data: any[] = [];
+    while (pagination) {
+      if (pagination.page && type === 'sellers') {
+        otherParams.Action = 'ListMarketplaceParticipationsByNextToken';
+        otherParams.NextToken = pagination.page;
+      }
+
+      const req: DataResponse = await this.request(token, type, method, otherParams);
+      const response = req.data as any[];
+      data = data.concat(response);
+
+      pagination = req.extras.length > 0 ? req.extras[0] as PaginationComplexResponse : null;
+    }
+
+    return data;
+  }
+
+  async request(token: oauth2.Token, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
+    const pmaAccessKeyId = this.config.pmaKeys[amazonMWSMarketplaces[token.marketplace].region].id;
+    const pmaAccessKeySecret = this.config.pmaKeys[amazonMWSMarketplaces[token.marketplace].region].secret;
+    const host = amazonMWSMarketplaces[token.marketplace].apiUrl;
+
+    const amazonMws: any = new MwsApi();
+    amazonMws.setApiKey(pmaAccessKeyId, pmaAccessKeySecret);
+    amazonMws.setHost(host); // set apiURL by marketplace
+
+    console.info('requesting Amazon MWS', host, token, type, method, otherParams);
+
+    let json, data;
+    try {
+      json = await amazonMws[type][method]({
+        SellerId: token.seller_id,
+        MWSAuthToken: token.mws_auth_token,
+        ...otherParams
+      });
+    } catch (e) {
+      console.error(e);
+      if (e.Message.indexOf('exceeding limit of 17 per 5 minutes') > -1 || // creating report request limit
+        type === 'reports' && method === 'submit' && e.Code === 'RequestThrottled') { // creating report failed because of throttling
+        throw new TryAgainSoonError(e.Message);
+      }
+      if (e.Code === 'AccessDenied') {
+        throw new AuthorizationError(e.Message)
+      }
+      throw new Error(e.Code + ' - ' + e.Message);
+    }
+
+    const extras = [];
+    let nextToken;
+    switch (type) {
+      case 'finances': // fees request (only shipment events)
+        nextToken = json.NextToken;
+        data = json.FinancialEvents.ShipmentEventList.ShipmentEvent;
+        json = Array.isArray(data) ? data : [data]; // if one item it is an object, not array
+
+        if (nextToken) { // fees pagination
+          extras.push(new PaginationComplexResponse(nextToken));
+        }
+        break;
+      case 'sellers':
+        nextToken = json.NextToken;
+        data = json.ListMarketplaces.Marketplace;
+        json = Array.isArray(data) ? data : [data]; // if one item it is an object, not array
+
+        if (nextToken) { // fees pagination
+          extras.push(new PaginationComplexResponse(nextToken));
+        }
+        break;
+    }
+
+    return new DataResponse(json, extras);
+  }
+
+  async account(token: oauth2.Token) {
+    return {
+      id: token.seller_id,
+      name: token.name,
+      email: null,
+      photoURL: null
+    }
+  }
+}

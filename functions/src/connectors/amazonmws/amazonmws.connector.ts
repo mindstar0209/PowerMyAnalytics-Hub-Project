@@ -26,7 +26,7 @@ type AmazonMWSType =
 const amazonMWSTypes: AmazonMWSType[] = ['fees', 'orders', 'estimated_fee_FBA', 'returns', 'returns_FBA', 'feedback', 'inventory_events_FBA'];
 const amazonMWSListingsTypes: AmazonMWSType[] = ['inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA'];
 
-interface AmazonMWSReportDataConfig extends ReportDataConfig {
+export interface AmazonMWSReportDataConfig extends ReportDataConfig {
   type: AmazonMWSType;
   marketplace_id?: string;
   page?: string;
@@ -359,21 +359,22 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     return false;
   }
 
-  async asyncReportData(account: AmazonMWSAccount, dateRange: DateRange, config: any, reportInfo: any) {
-    if (reportInfo.ReportProcessingStatus === '_DONE_NO_DATA_') {
+  async asyncReportData(account: AmazonMWSAccount, dateRange: DateRange, config: any, reportInfo: any, reportStatus: any) {
+    if (reportStatus.ReportProcessingStatus === '_DONE_NO_DATA_') {
       console.info('Report has no data');
       return new DataResponse([]);
     }
 
-    const content = await this.provider.request(account.token, 'reports', 'search', {
+    const req = await this.provider.request(account.token, 'reports', 'search', {
       Version: '2009-01-01',
       Action: 'GetReport',
-      ReportId: reportInfo.GeneratedReportId
+      ReportId: reportStatus.GeneratedReportId
     });
-    console.info('GeneratedReportId', reportInfo.GeneratedReportId);
+    console.info('GeneratedReportId', reportStatus.GeneratedReportId);
     console.info('done downloading');
 
-    const report: any[] = this.buildDataReport(content, reportInfo.ReportType, account.token, config);
+    const res = req.data as any;
+    const report: any[] = this.buildDataReport(res, reportStatus.ReportType, account.token, config);
 
     return new DataResponse(report);
   }
@@ -450,7 +451,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
     if (amazonMWSListingsTypes.indexOf(config.type) > -1) { // if Listings report - only 1 marketplace per report. supported by queries.
       if (config.marketplace_id) {
-        res = await this.provider.request(account.token, 'reports', 'submit', {
+        req = await this.provider.request(account.token, 'reports', 'submit', {
           Version: '2009-01-01',
           Action: 'RequestReport',
           ReportType: reportTypeName[config.type],
@@ -460,7 +461,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         throw new Error('Listings report must have marketplace_id')
       }
     } else {
-      res = await this.provider.request(account.token, 'reports', 'submit', {
+      req = await this.provider.request(account.token, 'reports', 'submit', {
         Version: '2009-01-01',
         Action: 'RequestReport',
         ReportType: reportTypeName[config.type],
@@ -469,6 +470,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       });
     }
 
+    res = req.data as any;
     return new AsyncDataResponse(res.ReportRequestInfo.ReportRequestId);
   }
 

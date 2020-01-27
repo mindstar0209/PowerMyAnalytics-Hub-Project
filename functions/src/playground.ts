@@ -1,5 +1,4 @@
 import {AccountsService} from './services/accounts.service';
-import {WalmartConnector, WalmartReportDataConfig} from './connectors/walmart/walmart.connector';
 import {AmazonMWSConnector, AmazonMWSReportDataConfig} from './connectors/amazonmws/amazonmws.connector';
 
 const MockExpressResponse = require('mock-express-response');
@@ -32,13 +31,13 @@ mockRes.json = (json: any) => console.log('Response', json);
 async function main() {
   const connector = new AmazonMWSConnector();
   const accountSnapshot = await AccountsService.accountRef('amazonmws-A21J0N0ZYP0SZ9').get();
-  const account = await  connector.provider.getAccount(accountSnapshot);
+  const account = await connector.provider.getAccount(accountSnapshot);
 
   const dateRange = {
     start: new Date('2020-01-25'),
     end: new Date('2020-01-27'),
   };
-  const config: AmazonMWSReportDataConfig = {"type":"orders","account_id":"A21J0N0ZYP0SZ9"};
+  const config: AmazonMWSReportDataConfig = {'type': 'orders'};
   await connector.syncData(account, dateRange, config);
 
 

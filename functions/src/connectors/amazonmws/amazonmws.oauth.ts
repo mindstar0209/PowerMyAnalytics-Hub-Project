@@ -93,8 +93,6 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
   }
 
   async request(token: oauth2.Token, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
-    console.log('token', token)
-    console.log('amazonMWSMarketplace', amazonMWSMarketplaces[token.marketplace])
     const pmaAccessKeyId = this.config.pmaKeys[amazonMWSMarketplaces[token.marketplace].region].id;
     const pmaAccessKeySecret = this.config.pmaKeys[amazonMWSMarketplaces[token.marketplace].region].secret;
     const host = amazonMWSMarketplaces[token.marketplace].apiUrl;

@@ -47,6 +47,8 @@ import {EbayOAuthProvider} from './ebay/ebay.oauth';
 import {EbayConnector} from './ebay/ebay.connector';
 import {HubSpotOAuthProvider} from './hubspot/hubspot.oauth';
 import {HubSpotConnector} from './hubspot/hubspot.connector';
+import {AmazonMWSOAuthProvider} from './amazonmws/amazonmws.oauth';
+import {AmazonMWSConnector} from './amazonmws/amazonmws.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -69,6 +71,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new LinkedInOAuthProvider(),
   new EbayOAuthProvider(),
   new HubSpotOAuthProvider(),
+  new AmazonMWSOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -96,6 +99,7 @@ export const ConnectorsList: DataConnector[] = [
   new LinkedInAdsConnector(),
   new EbayConnector(),
   new HubSpotConnector(),
+  new AmazonMWSConnector(),
 ];
 
 export const connectorsFunctions: any = {};

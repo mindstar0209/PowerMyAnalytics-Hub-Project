@@ -44,6 +44,7 @@
     "@ngxs/form-plugin": "^3.6.0",
     "@ngxs/router-plugin": "^3.6.0",
     "@ngxs/store": "^3.6.0",
+    "amazon-mws": "0.0.25",
     "firebase": "^7.6.1-0",
     "lodash": "^4.17.15",
     "messageformat": "^3.0.0-beta.1",

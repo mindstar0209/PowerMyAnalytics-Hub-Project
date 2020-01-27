@@ -51,6 +51,12 @@ export class ForbiddenError extends Error {
   code = 403;
 }
 
+export class SubscriptionExpiredError extends ForbiddenError {
+  constructor() {
+    super('Your subscription has expired! Please proceed to payment in order to continue using our integrations');
+  }
+}
+
 export class NotFoundError extends Error {
   code = 404;
 }

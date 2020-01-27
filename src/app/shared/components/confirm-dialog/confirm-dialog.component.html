@@ -8,9 +8,9 @@
   <mat-dialog-actions class="align-end">
     <ng-container *ngFor="let action of actions.reverse()">
       <button *ngIf="action.primary" mat-flat-button color="warn"
-              (click)="action.callback()">{{ t('actions.' + action.value) }}</button>
+              (click)="action.callback ? action.callback() : null">{{ t('actions.' + action.value) }}</button>
       <button *ngIf="!action.primary" mat-stroked-button
-              (click)="action.callback()">{{ t('actions.' + action.value) }}</button>
+              (click)="action.callback ? action.callback() : null">{{ t('actions.' + action.value) }}</button>
     </ng-container>
   </mat-dialog-actions>
 </div>

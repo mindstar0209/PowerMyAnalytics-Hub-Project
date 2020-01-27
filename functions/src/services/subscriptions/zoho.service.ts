@@ -3,7 +3,7 @@ import {admin} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
 import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionAddon, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
-import {OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
+import {OrganizationBilling, OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
 import {CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Request, Response} from 'express';
@@ -37,7 +37,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return json as unknown as T;
   }
 
-  private createBilling(subscription: ZohoSubscription): Omit<OrganizationModelBilling, 'lastBilling'> {
+  private createBilling(subscription: ZohoSubscription): Omit<OrganizationBilling, 'lastBilling'> {
     return {
       provider: this.provider,
       customerId: <string>subscription.customer.customer_id,

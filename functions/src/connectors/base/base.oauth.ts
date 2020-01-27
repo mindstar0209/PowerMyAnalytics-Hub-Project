@@ -41,7 +41,7 @@ export interface AuthenticationConfig {
 export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument = ProviderAccountDocument, R extends AuthenticationConfig = AuthenticationConfig> {
   // Provider meta-data
   abstract readonly title: string;
-  abstract readonly color: { base: string, contrast: string };
+  abstract readonly color: { base: string, contrast: string, text?: string };
   readonly logoName: string = this.type + '/' + this.type;
 
   // Define the authorization type this connector has

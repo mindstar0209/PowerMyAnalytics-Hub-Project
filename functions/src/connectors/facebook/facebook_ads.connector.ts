@@ -45,6 +45,7 @@ export interface FacebookAdsReportDataConfig extends ReportDataConfig {
 
 export class FacebookAdsConnector extends DataConnector<FacebookAccount, FacebookOAuthProvider, FacebookAdsReportDataConfig> {
   title = 'Facebook Ads';
+  logoName = 'facebook/facebook';
 
   configMainKey = 'account';
 

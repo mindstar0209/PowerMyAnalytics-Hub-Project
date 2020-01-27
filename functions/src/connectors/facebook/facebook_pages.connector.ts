@@ -32,6 +32,7 @@ export interface FacebookPage {
 
 export class FacebookPagesConnector extends DataConnector<FacebookAccount, FacebookOAuthProvider> {
   title = 'Facebook Insights';
+  logoName = 'facebook/facebook';
 
   configMainKey = 'page_id';
 

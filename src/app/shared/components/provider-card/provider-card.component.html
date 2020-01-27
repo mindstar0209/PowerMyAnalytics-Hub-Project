@@ -7,9 +7,9 @@
            [hidden]="!counter[provider.type]">
         {{ counter[provider.type] }}
       </div>
-      <app-picture [srcset]="provider.logoPath"></app-picture>
+      <app-picture [srcset]="provider.logoPath" [encapsulate]="'height'"></app-picture>
     </div>
 
-    <strong class="provider-name" [style.color]="provider.color.base">{{ provider.title }}</strong>
+    <strong class="provider-name" [style.color]="provider.color.text || provider.color.base">{{ provider.title }}</strong>
   </div>
 </div>

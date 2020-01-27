@@ -65,7 +65,7 @@ export interface DataStudioConfig {
 export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>, S extends ReportDataConfig = ReportDataConfig> implements TaskManager {
   // Connector Metadata
   readonly title: string = this.provider.title; // Title of the connector (e.g. Facebook Ads)
-  color: { base: string, contrast: string } = this.provider.color;
+  color: { base: string, contrast: string, text?: string } = this.provider.color;
   logoName: string = this.provider.logoName;
   public readonly dataStudioType: string = this.type; // Type for data studio, for connectors like instagram_ads
 

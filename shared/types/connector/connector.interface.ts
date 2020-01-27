@@ -2,7 +2,7 @@ export interface Connector {
   type: string;
   provider: string;
   title: string;
-  color: { base: string, contrast: string };
+  color: { base: string, contrast: string, text?: string };
   logoName: string;
   integrations: {
     dataStudio: string;

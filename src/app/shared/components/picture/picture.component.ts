@@ -8,6 +8,7 @@ import {Component, Input, OnInit} from '@angular/core';
 export class PictureComponent implements OnInit {
 
   @Input() srcset: string;
+  @Input() encapsulate: string = 'width';
   @Input() formats: string[] = ['png', 'webp'];
   @Input() external = false;
   @Input() alt = 'picture';

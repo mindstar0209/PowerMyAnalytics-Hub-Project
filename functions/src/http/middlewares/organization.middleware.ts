@@ -2,6 +2,9 @@ import {RequestHandler} from 'express';
 import {Role, RoleAction} from '../../utils/permission/role';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {UserRole} from '../../../../shared/types/user';
+import {OrganizationDocumentBilling} from '../../../../shared/types/organization';
+import {subscriptionService, ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
+import {SubscriptionExpiredError} from '../../utils/errors/errors';
 
 /**
  * Organization middleware when passing organization ID
@@ -24,6 +27,13 @@ export const organizationMiddleware: RequestHandler = async (req, res, next) => 
   }
 
   req.organizationSnapshot = snapshot;
+
+  // Check if billing is active
+  const billing = snapshot.get('billing') as OrganizationDocumentBilling;
+  if(!ZohoSubscriptionsService.isActive(billing.status)) {
+    throw new SubscriptionExpiredError();
+  }
+
 
   next();
 };

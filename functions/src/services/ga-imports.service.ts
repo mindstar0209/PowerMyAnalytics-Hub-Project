@@ -26,7 +26,7 @@ export class GaImportsService {
   static async listByOffset(timeOffset: number | null): Promise<GoogleAnalyticsImportDocument[]> {
     let query: admin.firestore.Query = GaImportsService.collection;
     if (timeOffset !== null) {
-      query = query.where('settings.settings', '==', timeOffset);
+      query = query.where('settings.timeOffset', '==', timeOffset);
     }
 
     const importsSnapshot = await query.get();

@@ -1,3 +1,6 @@
+import {OrganizationsService} from './services/organizations/organizations.service';
+import {toShortISO} from '../../shared/utils/date/date';
+
 const MockExpressResponse = require('mock-express-response');
 
 
@@ -26,6 +29,10 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 
 async function main() {
+
+  const today = toShortISO(new Date());
+
+  await OrganizationsService.updateUsage("6nJmbhZ82Pjar15RKGIK", "facebook_ads", "act_1993062910808896", today);
 
   // const connector = new AmazonMWSConnector();
   // const accountSnapshot = await AccountsService.accountRef('amazonmws-A21J0N0ZYP0SZ9').get();

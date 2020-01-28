@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Selector, State, StateContext} from '@ngxs/store';
-import {ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, InviteOrganizationMember, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations} from '@store/organizations/organizations.actions';
+import {ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {of} from 'rxjs';
 import {map, tap} from 'rxjs/operators';
@@ -10,12 +10,20 @@ import {OrganizationModel} from '../../../../../shared/types/organization';
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
 import {DisplayError} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
+import {ZohoInvoice} from '../../../../../shared/interfaces/zoho-subscriptions.interface';
+
+export interface OrganizationsInvoicesStateModel {
+  list: ZohoInvoice[];
+  isLoadingInvoice: boolean;
+  currentInvoiceUrl: string;
+}
 
 export interface OrganizationsStateModel {
   isInitialized: boolean;
   entities: Dictionary<OrganizationModel>;
   selectedId: string;
   billingUrl: string;
+  invoices: OrganizationsInvoicesStateModel;
 }
 
 const initialState: OrganizationsStateModel = {
@@ -23,6 +31,11 @@ const initialState: OrganizationsStateModel = {
   entities: undefined,
   selectedId: undefined,
   billingUrl: undefined,
+  invoices: {
+    list: undefined,
+    isLoadingInvoice: false,
+    currentInvoiceUrl: undefined
+  }
 };
 
 @Injectable()
@@ -81,7 +94,7 @@ export class OrganizationsState implements NgxsOnInit {
    */
   @Action(SelectOrganization)
   select({patchState}: StateContext<OrganizationsStateModel>, {selectedId}: SelectOrganization) {
-    return patchState({selectedId, billingUrl: undefined});
+    return patchState({selectedId, billingUrl: undefined, invoices: initialState.invoices});
   }
 
   /**
@@ -172,6 +185,41 @@ export class OrganizationsState implements NgxsOnInit {
 
     try {
       return of(await this.service.removeConnection(organization.id, accountId));
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  /**
+   * List invoices if didn't already
+   */
+  @Action(ListOrganizationInvoices)
+  async listOrganizationInvoices({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>) {
+    const {invoices, selectedId} = getState();
+    if (invoices.list) {
+      return;
+    }
+
+    try {
+      const list = await this.service.getInvoices(selectedId);
+      patchState({invoices: {...invoices, list}});
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  /**
+   * List invoices if didn't already
+   */
+  @Action(GetOrganizationInvoice)
+  async getOrganizationInvoice({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {invoiceId}: GetOrganizationInvoice) {
+    const {selectedId, invoices} = getState();
+    patchState({invoices: {...invoices, isLoadingInvoice: true, currentInvoiceUrl: undefined}});
+
+    try {
+      const currentInvoice = await this.service.getInvoiceUrl(selectedId, invoiceId);
+      console.log(currentInvoice);
+      patchState({invoices: {...invoices, isLoadingInvoice: false, currentInvoiceUrl: currentInvoice.url}});
     } catch (e) {
       dispatch(new DisplayError(e));
     }

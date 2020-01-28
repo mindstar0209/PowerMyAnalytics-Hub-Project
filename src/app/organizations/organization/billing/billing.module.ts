@@ -11,13 +11,16 @@ import {ManageBillingComponent} from './manage-billing/manage-billing.component'
 import {TranslocoModule} from '@ngneat/transloco';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatButtonModule} from '@angular/material/button';
+import { InvoiceHistoryComponent } from './invoice-history/invoice-history.component';
+import {MatListModule} from '@angular/material/list';
 
 
 @NgModule({
   declarations: [
     BillingComponent,
     BillingManagementComponent,
-    ManageBillingComponent
+    ManageBillingComponent,
+    InvoiceHistoryComponent
   ],
   imports: [
     CommonModule,
@@ -27,7 +30,8 @@ import {MatButtonModule} from '@angular/material/button';
     MatTooltipModule,
     TranslocoModule,
     MatProgressBarModule,
-    MatButtonModule
+    MatButtonModule,
+    MatListModule
   ]
 })
 export class BillingModule {

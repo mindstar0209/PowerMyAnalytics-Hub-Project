@@ -17,6 +17,8 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
   title = 'Amazon MWS';
   color = {base: '#ff9900', contrast: 'black'};
 
+  logoName = 'amazon/amazon';
+
   credentialsFields: ConfigItem[] = [
     {
       type: 'TEXTINPUT',

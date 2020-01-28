@@ -26,10 +26,10 @@ export interface TaboolaSubAccount {
 export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuthProvider, TaboolaReportDataConfig> {
   configMainKey = 'account_id';
 
-  dataStudioConfig = { // TODO all
-    appsScriptId: '1ydk9VUDs2AeY6q7_k_Qh6TV5b4vwrTsZmG5tZsLJ2KwyrDIy81sR4Irn',
-    deploymentId: 'AKfycbysbK_RSLcWOtdHsMMJ-diAZg3noFgSOGqjHe0PeW59aNwjjRi19jUhB7joxkRH54wC',
-    templateId: '17Pxca9W3ERib7lGOWxeWM1p-eoVE3D6X'
+  dataStudioConfig = {
+    appsScriptId: '1XsvnAhnp7l3X5Ie4A3YrybTtkLCgB46ISYDcjQBXkb54g7T3JsOjtSGl',
+    deploymentId: '', // TODO
+    templateId: '' // TODO
   };
 
   reportTypes: TaboolaType[] = ['campaigns', 'countries', 'sites'];

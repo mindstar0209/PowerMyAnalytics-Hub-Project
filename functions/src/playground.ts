@@ -1,5 +1,5 @@
 import {AccountsService} from './services/accounts.service';
-import {AmazonMWSConnector, AmazonMWSReportDataConfig} from './connectors/amazonmws/amazonmws.connector';
+import {TaboolaConnector, TaboolaReportDataConfig} from './connectors/taboola/taboola.connector';
 
 const MockExpressResponse = require('mock-express-response');
 
@@ -29,15 +29,15 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 
 async function main() {
-  const connector = new AmazonMWSConnector();
-  const accountSnapshot = await AccountsService.accountRef('amazonmws-A21J0N0ZYP0SZ9').get();
+  const connector = new TaboolaConnector();
+  const accountSnapshot = await AccountsService.accountRef('taboola-taboolaaccount-fletcherallenhcgmailcom').get();
   const account = await connector.provider.getAccount(accountSnapshot);
 
   const dateRange = {
-    start: new Date('2020-01-25'),
-    end: new Date('2020-01-27'),
+    start: new Date('2019-11-01'),
+    end: new Date('2019-11-30'),
   };
-  const config: AmazonMWSReportDataConfig = {'type': 'orders'};
+  const config: TaboolaReportDataConfig = {'type': 'campaigns', 'account_id': 'taboolaaccount-fletcherallenhcgmailcom'};
   await connector.syncData(account, dateRange, config);
 
 

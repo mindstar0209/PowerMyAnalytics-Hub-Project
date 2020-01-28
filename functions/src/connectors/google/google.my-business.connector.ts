@@ -111,6 +111,8 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
 
   // Arrange report by days (not by metrics)
   buildLocationMetrics(locationMetrics: any): any[] {
+    const timezone = locationMetrics.timeZone;
+
     // start with empty dates object
     const dates: any = {};
     // forEach metric
@@ -120,7 +122,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
       }
       // forEach date
       dimensionalValues.forEach(({timeDimension, value}: any) => {
-        const date = timeDimension.timeRange.startTime.substr(0, 10);
+        const date = moment.tz(timeDimension.timeRange.startTime, timezone).format().substr(0, 10);
         // add new date if not exist
         if (!(date in dates)) {
           dates[date] = {
@@ -169,6 +171,8 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
         return new DataResponse(reportsData);
 
       case 'insights':
+        dateRange.start = new Date(dateRange.start.getTime() - dayTime); // timezone issue
+
         // no data 4 days from today. enforced tasker to not ask for them
         const latest = new Date(Date.now() - 4 * dayTime);
         if (!config.fields && dateRange.end > latest) { // shift dates window

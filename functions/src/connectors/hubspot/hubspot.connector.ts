@@ -5,7 +5,9 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {Request} from 'express';
+import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 
 type HubSpotType = 'lists' | 'emails_stats' | 'sources' | 'landing_pages' | 'geo' | 'contacts';
 
@@ -35,49 +37,33 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     super('hubspot', new HubSpotOAuthProvider());
   }
 
-  // TODO when schema is done in parent class
-  // async schema(req, res) {
-  //   const schema = await super.schema(req, res);
-  //
-  //   if (req && req.headers.authorization) {
-  //     const config = JSON.parse(req.query.config);
-  //
-  //     const relevantAccountId = config.accountId;
-  //
-  //     console.log('relevantAccountId', relevantAccountId);
-  //
-  //     const accounts = await this.getServiceToken(req, res);
-  //
-  //     let customProperties = [];
-  //     accounts.forEach(([accountId, profile, token]) => {
-  //       if (accountId === relevantAccountId && profile.customproperties) {
-  //         customProperties = profile.customproperties;
-  //       }
-  //     });
-  //
-  //     console.log('customProperties', customProperties);
-  //
-  //     const customTables = ['contacts'];
-  //     customProperties.forEach(property => {
-  //       schema.push({
-  //         'name': property.name,
-  //         'tables': customTables,
-  //         'label': `${property.label} (${customTables.join(',')})`,
-  //         'description': property.description,
-  //         'dataType': 'STRING',
-  //         'formula': `REGEXP_EXTRACT(custom, '${property.name}":"(.*?)"')`,
-  //         'semantics': {
-  //           'conceptType': 'DIMENSION',
-  //           'semanticType': 'TEXT'
-  //         }
-  //       });
-  //     });
-  //   }
-  //
-  //   return schema;
-  // }
+  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, ttl);
 
-  async properties(token: Token): Promise<{default: any[], custom: any[]}> {
+    if (req && 'accountSnapshot' in req) {
+      const customProperties: { name: string, label: string, description: string }[] = (req as any).accountSnapshot.get('customproperties') || [];
+
+      const customTables = ['contacts'];
+      customProperties.forEach(property => {
+        schema.push({
+          'name': property.name,
+          'tables': customTables,
+          'label': `${property.label} (${customTables.join(',')})`,
+          'description': property.description,
+          'dataType': 'STRING',
+          'formula': `REGEXP_EXTRACT(custom, '${property.name}":"(.*?)"')`,
+          'semantics': {
+            'conceptType': 'DIMENSION',
+            'semanticType': 'TEXT'
+          }
+        });
+      });
+    }
+
+    return schema;
+  }
+
+  async properties(token: Token): Promise<{ default: any[], custom: any[] }> {
     const propertiesReq = await this.provider.request('properties/v1/contacts/properties', token, 'contacts');
     const properties = propertiesReq.data as any;
 

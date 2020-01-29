@@ -2,7 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
@@ -16,6 +16,9 @@ import {
   adrollRequiredFields
 } from './adroll.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {Request} from 'express';
+import {SchemaItem} from '../../utils/schema-maker/schema-maker';
+import {BadRequestError} from '../../utils/errors/errors';
 
 type AdRollType = 'advertisables' | 'campaigns' | 'ads' | 'domain';
 
@@ -84,38 +87,31 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
     }]
   }
 
-  // TODO when schema is done in parent class
-  // async schema(req, res) {
-  //   const schema = await super.schema(req, res);
-  //
-  //   if (req && req.headers.authorization) {
-  //     const config = JSON.parse(req.query.config);
-  //
-  //     const relevantAccountId = config[this.configMainKey];
-  //
-  //     console.log('relevantAccountId', relevantAccountId);
-  //
-  //     const accounts = await this.getServiceToken(req, res);
-  //
-  //     const account = accounts
-  //       .map(([accountId, profile, token]) => profile.advertisables)
-  //       .reduce((a, b) => a.concat(b), [])
-  //       .find(advertisable => advertisable.eid === relevantAccountId);
-  //
-  //     if (account) {
-  //       const currency = account.currency;
-  //       console.log('Advertisable Currency', currency);
-  //
-  //       schema.forEach(f => {
-  //         if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-  //           f.semantics.semanticType = `CURRENCY_${currency}`
-  //         }
-  //       });
-  //     }
-  //   }
-  //
-  //   return schema;
-  // }
+  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, ttl);
+
+    if (req && 'accountSnapshot' in req) {
+      const config = this.getReqConfig(req);
+      const relevantAccountId = config[this.configMainKey];
+      console.log('relevantAccountId', relevantAccountId);
+
+      const accounts = (req as any).accountSnapshot.get('advertisables') || [];
+      const account = accounts.filter(({eid}: any) => eid === relevantAccountId);
+      if (!account) {
+        throw new BadRequestError('You seem to not have access to this adroll account');
+      }
+
+      const currency = account.currency || 'USD';
+
+      schema.forEach(f => {
+        if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
+          f.semantics.semanticType = `CURRENCY_${currency}`
+        }
+      });
+    }
+
+    return schema;
+  }
 
   async reportData(account: AdRollAccount, dateRange: DateRange, config: AdRollReportDataConfig): Promise<DataResponse> {
     const start = toShortISO(dateRange.start);

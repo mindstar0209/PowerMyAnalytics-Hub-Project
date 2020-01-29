@@ -172,14 +172,13 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       const relevantAccountId = config[this.configMainKey];
       console.log('relevantAccountId', relevantAccountId);
 
-      const accounts = (req as any).accountSnapshot.get('adAccounts');
+      const accounts = (req as any).accountSnapshot.get('adAccounts') || [];
       const account = accounts.filter(({id}: any) => id === relevantAccountId);
       if (!account) {
         throw new BadRequestError('You seem to not have access to this snapchat account');
       }
 
-      const currency = account.currency;
-      console.log('Profile Currency', currency);
+      const currency = account.currency || 'USD';
 
       schema.forEach(f => {
         if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {

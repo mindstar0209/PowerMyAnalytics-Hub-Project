@@ -189,8 +189,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       case '_GET_MERCHANT_LISTINGS_DATA_': // inventory
         report = res.data;
 
-        // Translate columns names: Spanish | German | French
-        if (report[0]['ASIN 1'] || report[0]['SKU del vendedor'] || report[0]['Hndler-SKU'] || report[0]['sku-vendeur']) {
+        // Translate columns names: Spanish | German | French | Italian
+        if (report[0]['ASIN 1'] || !report[0]['price']) {
           report = report.map(datum => {
             const translated: any = {};
             Object.keys(datum).forEach(key => {
@@ -199,7 +199,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
             });
 
             // fix open_date
-            if (translated.open_date.indexOf('/') > 0) {
+            if (translated.open_date && translated.open_date.indexOf('/') > 0) {
               date = translated.open_date.substr(0, 10).split('/');
               translated.open_date = amazonMWSMarketplaces[token.marketplace].format
                 .replace('YYYY', date[2])

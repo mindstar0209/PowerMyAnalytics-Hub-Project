@@ -17,6 +17,9 @@ import {
   snapchatConversionMetrics,
   snapchatCoreMetrics
 } from './snapchat.config';
+import {Request} from 'express';
+import {hourTime} from '../../../../shared/utils/date/date';
+import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 
 type SnapchatType =
   'campaigns'
@@ -161,38 +164,31 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     super('snapchat', new SnapchatOAuthProvider());
   }
 
-  // TODO when schema is done in parent class
-  // async schema(req, res) {
-  //   const schema = await super.schema(req, res);
-  //
-  //   if (req && req.headers.authorization) {
-  //     const config = JSON.parse(req.query.config);
-  //
-  //     const relevantAccountId = config[this.configMainKey];
-  //
-  //     console.log('relevantAccountId', relevantAccountId);
-  //
-  //     const accounts = await this.getServiceToken(req, res);
-  //
-  //     const account = accounts
-  //       .map(([accountId, profile, token]) => profile.adAccounts)
-  //       .reduce((a, b) => a.concat(b), [])
-  //       .find(adAccount => adAccount.id === relevantAccountId);
-  //
-  //     if (account) {
-  //       const currency = account.currency;
-  //       console.log('Profile Currency', currency);
-  //
-  //       schema.forEach(f => {
-  //         if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-  //           f.semantics.semanticType = `CURRENCY_${currency}`
-  //         }
-  //       });
-  //     }
-  //   }
-  //
-  //   return schema;
-  // }
+  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, ttl);
+
+    if (req && 'accountSnapshot' in req) {
+      const config = this.getReqConfig(req);
+      const relevantAccountId = config[this.configMainKey];
+      console.log('relevantAccountId', relevantAccountId);
+
+      const accounts = (req as any).accountSnapshot.get('adAccounts') || [];
+      const account = accounts.filter(({id}: any) => id === relevantAccountId);
+      if (!account) {
+        throw new BadRequestError('You seem to not have access to this snapchat account');
+      }
+
+      const currency = account.currency || 'USD';
+
+      schema.forEach(f => {
+        if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
+          f.semantics.semanticType = `CURRENCY_${currency}`
+        }
+      });
+    }
+
+    return schema;
+  }
 
   async accounts(token: Token): Promise<SnapchatSubAccount[]> {
     const organizationsReq = await this.provider.request(`me/organizations`, token, 'organizations');

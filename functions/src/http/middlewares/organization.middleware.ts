@@ -9,7 +9,7 @@ import {SubscriptionExpiredError} from '../../utils/errors/errors';
 /**
  * Organization middleware when passing organization ID
  */
-export const organizationMiddleware: RequestHandler = async (req, res, next) => {
+export const organizationMiddleware: RequestHandler = async (req, res, next, checkSubscription = true) => {
 
   // Take organization ID from request parameters or query
   const organizationId: string = 'organizationId' in req.params ? req.params.organizationId.toString() : req.query.organizationId;
@@ -29,15 +29,19 @@ export const organizationMiddleware: RequestHandler = async (req, res, next) => 
   req.organizationSnapshot = snapshot;
 
   // Check if billing is active
-  const billing = snapshot.get('billing') as OrganizationDocumentBilling;
-  if (!ZohoSubscriptionsService.isActive(billing.status)) {
-    throw new SubscriptionExpiredError();
+  if (checkSubscription) {
+    const billing = snapshot.get('billing') as OrganizationDocumentBilling;
+    if (!ZohoSubscriptionsService.isActive(billing.status)) {
+      throw new SubscriptionExpiredError();
+    }
   }
 
 
   next();
 };
 
+// @ts-ignore
+export const organizationMiddlewareNoSubscriptionCheck: RequestHandler = (req, res, next) => organizationMiddleware(req, res, next, false);
 
 /**
  * Organization middleware when passing organization ID

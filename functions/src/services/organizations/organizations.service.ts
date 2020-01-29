@@ -49,7 +49,7 @@ export class OrganizationsService {
    * Update usage for account, connector and usage key
    */
   static async updateUsage(id: string, type: string, usageKey: string, date: string): Promise<any> {
-    const usagePath = `usage/${type}/${usageKey}`;
+    const usagePath = `usage.${type}.${usageKey}`;
     const ref = OrganizationsService.organizationRef(id);
 
     return Promise.all([

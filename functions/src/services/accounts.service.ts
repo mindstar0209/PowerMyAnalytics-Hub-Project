@@ -26,7 +26,7 @@ export class AccountsService {
    * Update usage for account and usage key
    */
   static async updateUsage(id: string, usageKey: string, date: string): Promise<any> {
-    const usagePath = `usage/${usageKey}`;
+    const usagePath = `usage.${usageKey}`;
     const ref = AccountsService.accountRef(id);
 
     return Promise.all([

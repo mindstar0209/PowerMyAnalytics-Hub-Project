@@ -18,6 +18,9 @@ export abstract class SubscriptionsService {
 
   abstract async webhook(req: express.Request, res: express.Response): Promise<void>;
 
+  abstract async getInvoices(req: express.Request, res: express.Response): Promise<void>;
+  abstract async getInvoice(req: express.Request, res: express.Response): Promise<void>;
+
   static paymentURL(organization: admin.firestore.DocumentSnapshot): string {
     return 'TODO' + 'pay'
   }

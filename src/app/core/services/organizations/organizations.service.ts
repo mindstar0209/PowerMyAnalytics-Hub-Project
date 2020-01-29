@@ -11,6 +11,7 @@ import {filter, first, map, switchMap} from 'rxjs/operators';
 import {OrganizationDocument, OrganizationModel} from '../../../../../shared/types/organization';
 import {UserRole} from '../../../../../shared/types/user';
 import {ProviderAccountClientDocument} from '../../../../../shared/types/account';
+import {ZohoInvoice} from '../../../../../shared/interfaces/zoho-subscriptions.interface';
 
 @Injectable({
   providedIn: 'root'
@@ -65,6 +66,23 @@ export class OrganizationsService extends BaseService {
    */
   getBillingUrl(organizationId: string): Promise<{url: string}> {
     return this.http.get<{url: string}>(`${this.endpoint}/${organizationId}/billing`).pipe(first()).toPromise();
+  }
+
+  /**
+   * Get invoices from subscription provider
+   * @param organizationId the id of the organization
+   */
+  getInvoices(organizationId: string): Promise<ZohoInvoice[]> {
+    return this.http.get<ZohoInvoice[]>(`${this.endpoint}/${organizationId}/invoices`).pipe(first()).toPromise();
+  }
+
+  /**
+   * Get invoice url from subscription provider
+   * @param organizationId the id of the organization
+   * @param invoiceId the id of the invoice
+   */
+  getInvoiceUrl(organizationId: string, invoiceId: string): Promise<{url: string}> {
+    return this.http.get<{url: string}>(`${this.endpoint}/${organizationId}/invoices/${invoiceId}`).pipe(first()).toPromise();
   }
 
   /**

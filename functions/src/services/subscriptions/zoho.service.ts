@@ -2,9 +2,9 @@ import fetch from 'node-fetch';
 import {admin} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
-import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionAddon, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoiceResponse, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionAddon, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {OrganizationBilling, OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
-import {CodedError, ServerError} from '../../utils/errors/errors';
+import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Request, Response} from 'express';
 
@@ -17,10 +17,14 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   /**
    * Makes a general request to Zoho Subscriptions
    */
-  async request<T = ZohoResponse>(endPoint: string, method = 'GET', body: any = undefined): Promise<T> {
-    console.info('Requesting ZOHO', endPoint, method, body);
+  async request<T = ZohoResponse>(endPoint: string, method = 'GET', body: any = undefined, paginate?: string, page: number = 1): Promise<T> {
+    console.info('Requesting ZOHO', endPoint, method, body, paginate, page);
 
-    const res = await fetch(this.config.api + endPoint, {
+    let url = this.config.api + endPoint;
+    url += endPoint.indexOf('?') > -1 ? '&' : '?';
+    url += 'page=' + page;
+
+    const res = await fetch(url, {
       method: method,
       body: JSON.stringify(body),
       headers: {
@@ -34,6 +38,14 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     if (json.code !== 0) {
       throw new CodedError(json.code, method + ' ' + endPoint + ' - ' + json.message);
     }
+
+    if (paginate) {
+      if (json.page_context && json.page_context.has_more_page) {
+        const next = await this.request<T>(endPoint, method, body, paginate, page + 1);
+        (json as any)[paginate] = (json as any)[paginate].concat((next as any)[paginate]);
+      }
+    }
+
     return json as unknown as T;
   }
 
@@ -191,6 +203,24 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     await this.updateOrganizationBilling(subscription, organization);
 
     res.send('').status(201);
+  }
+
+  async getInvoices(req: Request, res: Response) {
+    const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
+
+    const invoices = await this.request<ZohoInvoicesResponse>('invoices/?subscription_id=' + billing.subscriptionId, 'GET', undefined, 'invoices');
+    res.json(invoices.invoices);
+
+  }
+
+  async getInvoice(req: Request, res: Response) {
+    const invoiceId = req.params.invoiceId;
+    if (!invoiceId) {
+      throw new BadRequestError('No invoiceId for request');
+    }
+
+    const response = await this.request<ZohoInvoiceResponse>('invoices/' + invoiceId);
+    res.json({url: response.invoice.invoice_url});
   }
 }
 

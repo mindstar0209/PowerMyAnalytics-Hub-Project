@@ -177,7 +177,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       const relevantAccountId = config[this.configMainKey];
       console.log('relevantAccountId', relevantAccountId);
 
-      const fbAccounts = (req as any).accountSnapshot.get('accounts');
+      const fbAccounts = (req as any).accountSnapshot.get('accounts') || [];
       const fbAccount = fbAccounts.filter(({id}: any) => id === relevantAccountId);
       if (!fbAccount) {
         throw new BadRequestError('You seem to not have access to this facebook account');

@@ -278,6 +278,12 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
 
           datum.Amount = Number(datum.Amount);
           datum.Balance = Number(datum.Balance);
+
+          if (datum['#']) { // bad field name
+            datum.NumberSign = datum['#'];
+            delete datum['#'];
+          }
+
           return {
             date: tryDate,
             Memo_Description,

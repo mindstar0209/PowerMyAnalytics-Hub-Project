@@ -175,6 +175,11 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
           status: datum.liveStatus.campaignOnAir,
           objective: datum.objective,
 
+          cpc: datum.cpc,
+          startDate: datum.budget.startDate,
+          endDate: datum.budget.endDate,
+          budget_type: datum.budget.type,
+
           destination_url,
           utm
         }

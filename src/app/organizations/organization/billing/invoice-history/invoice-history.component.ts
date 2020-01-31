@@ -25,7 +25,7 @@ export class InvoiceHistoryComponent implements OnInit {
       map(invoices => invoices.currentInvoiceUrl),
       distinctUntilChanged(),
       filter(Boolean),
-      map((url: string) => this.sanitizer.bypassSecurityTrustResourceUrl(url))
+      map((url: string) => this.sanitizer.bypassSecurityTrustResourceUrl(url + "&embedded=true"))
     );
   }
 

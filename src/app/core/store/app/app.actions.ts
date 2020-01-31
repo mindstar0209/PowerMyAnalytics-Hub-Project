@@ -17,7 +17,7 @@ export class DisplayError {
 
   constructor(public error: any) {
     console.error(error);
-
+  
     if (error.error && error.error.message) {
       this.message = error.error.message;
     } else if (typeof error.message === "string") {

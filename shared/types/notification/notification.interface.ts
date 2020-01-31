@@ -7,7 +7,8 @@ export enum NotificationType {
   InvitationAcceptance = 'invitationAcceptance',
   InvitationDismissal = 'invitationDismissal',
   Removal = 'removal',
-  DataStudioTemplateError = 'dataStudioTemplateError'
+  DataStudioTemplateError = 'dataStudioTemplateError',
+  AccountTokenExpired = 'accountTokenExpired',
 }
 
 export enum NotificationAction {

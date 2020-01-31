@@ -46,6 +46,18 @@ static collection = admin.firestore().collection('users');
     return pick(snapshot.data(), ['displayName', 'email', 'photoURL']) as PublicUserData;
   }
 
+  static addOrganizationAccess(uid: string, organizationRef: FirebaseFirestore.DocumentReference) {
+    return UsersService.userRef(uid).update({
+      organizations: admin.firestore.FieldValue.arrayUnion(organizationRef)
+    });
+  }
+
+  static removeOrganizationAccess(uid: string, organizationRef: FirebaseFirestore.DocumentReference) {
+    return UsersService.userRef(uid).update({
+      organizations: admin.firestore.FieldValue.arrayRemove(organizationRef)
+    });
+  }
+
   /**
    * Create a new user document based on a `UserRecord`
    * @param user

@@ -65,6 +65,7 @@ export interface ZohoInvoicesResponse extends ZohoResponse {
 export interface ZohoInvoiceResponse extends ZohoResponse {
   invoice: {
     invoice_url: string;
+    subscriptions: { subscription_id: string }[];
   };
 }
 

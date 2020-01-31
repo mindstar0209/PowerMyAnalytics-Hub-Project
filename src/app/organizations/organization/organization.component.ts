@@ -51,27 +51,31 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
 
   private promptPayment(organization: OrganizationModel) {
     console.log(this.route);
+
+    const actions = [
+      {
+        primary: false,
+        value: 'payLater',
+        callback: () => {
+          dialogRef.close();
+        }
+      },
+      {
+        primary: true,
+        value: 'payNow',
+        callback: () => {
+          dialogRef.close();
+          return this.router.navigate(['organizations', organization.id, 'billing'], {queryParams: {manage: ''}})
+        }
+      }
+    ];
+
+    console.log({actions})
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       data: {
         title: 'Your Trial has Expired!',
         content: 'To continue using PowerMyAnalytics please proceed to payment.',
-        actions: [
-          {
-            primary: true,
-            value: 'payNow',
-            callback: () => {
-              dialogRef.close();
-              return this.router.navigate(['organizations', organization.id, 'billing'], {queryParams: {manage: ''}})
-            }
-          },
-          {
-            primary: false,
-            value: 'payLater',
-            callback: () => {
-              dialogRef.close();
-            }
-          }
-        ]
+        actions: actions
       }
     });
   }

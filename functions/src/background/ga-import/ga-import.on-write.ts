@@ -38,7 +38,8 @@ export class OnWriteGAImport extends OnWriteDocument {
     const after = this.snapshot.after.data() as GoogleAnalyticsImportDocument;
     const account: DocumentSnapshot = await after.account.get();
     const {accountId, webPropertyId, dataSourceId, profileId} = after.ga;
-    let accountName = null, webPropertyName = null, dataSourceName = null, profileName = null;
+    let accountName = null, webPropertyName = null, internalWebPropertyId = null, dataSourceName = null,
+      profileName = null;
 
     const gaAccounts = await this.gaImporter.gaAccounts(account).catch(e => []);
     const gaAccount = gaAccounts.find(({id}) => id === accountId);
@@ -47,6 +48,7 @@ export class OnWriteGAImport extends OnWriteDocument {
       const gaWebProperty = gaAccount.properties.find(({id}) => id === webPropertyId);
       if (gaWebProperty) {
         webPropertyName = gaWebProperty.name;
+        internalWebPropertyId = gaWebProperty.internalWebPropertyId;
       }
     }
 
@@ -69,6 +71,7 @@ export class OnWriteGAImport extends OnWriteDocument {
       gaData: {
         accountName,
         webPropertyName,
+        internalWebPropertyId,
         dataSourceName,
         profileName
       }

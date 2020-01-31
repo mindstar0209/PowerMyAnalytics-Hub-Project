@@ -24,7 +24,7 @@ import {customTranslocoMissingHandler, translocoLoader} from '../transloco.loade
 import {LogsState} from '@store/logs/logs.state';
 import {LogsService} from '@core/services/logs/logs.service';
 import {AppState} from '@store/app/app.state';
-import {StorageBucket} from '@angular/fire/storage';
+import {AngularFireStorageModule, StorageBucket} from '@angular/fire/storage';
 import {AngularFireDatabaseModule} from '@angular/fire/database';
 
 @NgModule({
@@ -39,6 +39,7 @@ import {AngularFireDatabaseModule} from '@angular/fire/database';
     AngularFirePerformanceModule,
     AngularFireAnalyticsModule,
     AngularFireDatabaseModule,
+    AngularFireStorageModule,
     NgxsModule.forRoot([AppState, AuthState, NotificationsState, LogsState], ngxsConfig),
     NgxsRouterPluginModule.forRoot(),
     NgxsInterceptorPluginModule.forRoot(),

@@ -6,7 +6,7 @@
   </mat-dialog-content>
 
   <mat-dialog-actions class="align-end">
-    <ng-container *ngFor="let action of actions.reverse()">
+    <ng-container *ngFor="let action of actions">
       <button *ngIf="action.primary" mat-flat-button color="warn"
               (click)="action.callback ? action.callback() : null">{{ t('actions.' + action.value) }}</button>
       <button *ngIf="!action.primary" mat-stroked-button

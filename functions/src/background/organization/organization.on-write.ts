@@ -4,12 +4,14 @@ import {OrganizationsService} from '../../services/organizations/organizations.s
 import {OnWriteDocument} from '../on-write.documennt';
 import {AccountsService} from '../../services/accounts.service';
 import {LogsService} from '../../services/logs/logs.service';
+import {UsersService} from '../../services/users.service';
 
 class OnWriteOrganization extends OnWriteDocument {
   protected entity = 'Organization';
 
   protected updateFieldsTriggers = [
     {description: 'On Update Users', fields: ['users'], handler: this.onUpdateUsers.bind(this)},
+    {description: 'On Added Users', fields: ['users'], handler: this.handleAddedUsers.bind(this)},
     {description: 'On Removed Users', fields: ['users'], handler: this.handleRemovedUsers.bind(this)},
     {description: 'On Removed Connection', fields: ['connections'], handler: this.handleRemovedConnections.bind(this)},
   ];
@@ -32,14 +34,35 @@ class OnWriteOrganization extends OnWriteDocument {
   /**
    * TODO docs
    */
+  async handleAddedUsers() {
+    const beforeUsersIds = Object.keys(this.snapshot.before.get('users'));
+    const afterUsersIds = Object.keys(this.snapshot.after.get('users'));
+    const addedUsersIds = afterUsersIds.filter(userId => !beforeUsersIds.includes(userId));
+
+    if (addedUsersIds.length) {
+      return Promise.all(addedUsersIds.map(uid => Promise.all([
+        UsersService.addOrganizationAccess(uid, this.snapshot.after.ref),
+        LogsService.log(UsersService.userRef(uid), 'user.addedOrganizationAccess')
+      ])));
+    }
+
+    return;
+  }
+
+  /**
+   * TODO docs
+   */
   async handleRemovedUsers() {
     const beforeUsersIds = Object.keys(this.snapshot.before.get('users'));
     const afterUsersIds = Object.keys(this.snapshot.after.get('users'));
     const removedUsersIds = beforeUsersIds.filter(userId => !afterUsersIds.includes(userId));
 
     if (removedUsersIds.length) {
+      const usersUpdate = removedUsersIds.map(uid => UsersService.removeOrganizationAccess(uid, this.snapshot.after.ref));
+
       return Promise.all([
         OrganizationsService.notifyRemovedUsers(this.snapshot.after, removedUsersIds),
+        Promise.all(usersUpdate),
         LogsService.log(this.snapshot.after.ref, 'organization.memberRemoved')
       ]);
     }

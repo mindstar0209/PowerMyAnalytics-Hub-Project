@@ -1,5 +1,6 @@
+import {Dictionary} from '../../shared/interfaces/dictionary.interface';
 import {OrganizationsService} from './services/organizations/organizations.service';
-import {toShortISO} from '../../shared/utils/date/date';
+import {UsersService} from './services/users.service';
 
 const MockExpressResponse = require('mock-express-response');
 
@@ -29,10 +30,42 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 
 async function main() {
+  // const users: Dictionary = {};
+  //
+  // const organizations = await OrganizationsService.collection.get();
+  // organizations.docs.forEach(doc => {
+  //   Object.keys(doc.get('users')).forEach(uid => {
+  //     if(!(uid in users)) {
+  //       users[uid] = [];
+  //     }
+  //     users[uid].push(doc.ref);
+  //   });
+  // });
+  //
+  // await Promise.all(Object.entries(users).map(async ([uid, organizations]) => {
+  //   await UsersService.userRef(uid).update({organizations});
+  // }));
+  //
+  // console.log(users);
 
-  const today = toShortISO(new Date());
+  // await importer.run({
+  //   "collection" : "gaImports",
+  //   "dates" : {
+  //     "end" : "2020-01-29",
+  //     "exclusive" : false,
+  //     "start" : "2020-01-22"
+  //   },
+  //   "priority" : false,
+  //   "refId" : "oz6olVWQs1wlQNBmeDAC",
+  //   "subType" : "imports",
+  //   "time" : 1580295905556,
+  //   "tracker" : "google_analytics/imports/c94970b3-d54b-4d5b-bf2a-7ed38db79d35",
+  //   "type" : "google_analytics"
+  // })
 
-  await OrganizationsService.updateUsage("6nJmbhZ82Pjar15RKGIK", "facebook_ads", "act_1993062910808896", today);
+  // const today = toShortISO(new Date());
+  //
+  // await AccountsService.updateUsage('facebook-1580411788887233', 'facebook_ads', 'act_1993062910808896', today);
 
   // const connector = new AmazonMWSConnector();
   // const accountSnapshot = await AccountsService.accountRef('amazonmws-A21J0N0ZYP0SZ9').get();

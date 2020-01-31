@@ -97,4 +97,15 @@ export class ImportsTableComponent extends BaseComponent implements AfterViewIni
     };
   }
 
+  gaID(gaImport: GoogleAnalyticsImportModel) {
+    return `a${gaImport.ga.accountId}w${gaImport.gaData.internalWebPropertyId}p${gaImport.ga.profileId}`;
+  }
+
+  openGAView(gaImport: GoogleAnalyticsImportModel) {
+    window.open(`https://analytics.google.com/analytics/web/#/report-home/${this.gaID(gaImport)}`);
+  }
+
+  openGADataSource(gaImport: GoogleAnalyticsImportModel) {
+    window.open(`https://analytics.google.com/analytics/web/#/${this.gaID(gaImport)}/admin/dataimport/datasets/${gaImport.ga.dataSourceId}/records`);
+  }
 }

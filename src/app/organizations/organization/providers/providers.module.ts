@@ -22,6 +22,8 @@ import { ProviderDialogComponent } from './components/provider-dialog/provider-d
 import { ProvidersRoutingModule } from './providers-routing.module';
 import { ProvidersComponent } from './providers.component';
 import {MatIconModule} from '@angular/material/icon';
+import {MatMenuModule} from '@angular/material/menu';
+import {ConnectorsState} from '@store/connectors/connectors.state';
 
 
 @NgModule({
@@ -34,7 +36,7 @@ import {MatIconModule} from '@angular/material/icon';
     imports: [
         CommonModule,
         ProvidersRoutingModule,
-        NgxsModule.forFeature([ConnectorsProvidersState]),
+        NgxsModule.forFeature([ConnectorsProvidersState, ConnectorsState]),
         MatButtonModule,
         MatProgressBarModule,
         SharedModule,
@@ -48,7 +50,8 @@ import {MatIconModule} from '@angular/material/icon';
         MatInputModule,
         ReactiveFormsModule,
         MatSelectModule,
-        MatDialogModule
+        MatDialogModule,
+        MatMenuModule
     ]
 })
 export class ProvidersModule {

@@ -1,4 +1,4 @@
-import {Component, Inject, Input, OnInit, Output} from '@angular/core';
+import {ChangeDetectionStrategy, Component, Inject, Input, OnInit, Output} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {Subject} from 'rxjs';
@@ -23,14 +23,14 @@ export class ConfirmDialogComponent extends BaseComponent implements OnInit {
   @Input() content?: string;
   @Input() actions?: ConfirmDialogActions[] = [
     {
-      primary: true,
-      value: 'confirm',
-      callback: () => this.action.next(true)
-    },
-    {
       primary: false,
       value: 'cancel',
       callback: () => this.action.next(false)
+    },
+    {
+      primary: true,
+      value: 'confirm',
+      callback: () => this.action.next(true)
     }
   ];
 
@@ -39,9 +39,9 @@ export class ConfirmDialogComponent extends BaseComponent implements OnInit {
   constructor(private dialogRef: MatDialogRef<ConfirmDialogComponent>, @Inject(MAT_DIALOG_DATA) private data) {
     super();
 
-    this.title = data.title || this.title;
-    this.content = data.content || this.content;
-    this.actions = data.actions || this.actions;
+    this.title = (data && data.title) || this.title;
+    this.content = (data && data.content) || this.content;
+    this.actions = (data && data.actions) || this.actions;
   }
 
   ngOnInit() {

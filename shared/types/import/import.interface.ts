@@ -10,6 +10,7 @@ export interface GoogleAnalyticsImport {
   gaData?: {
     accountName: string | null,
     webPropertyName: string | null,
+    internalWebPropertyId: string | null,
     dataSourceName: string | null,
     profileName: string | null
   };

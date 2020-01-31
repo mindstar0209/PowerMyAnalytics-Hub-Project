@@ -4,7 +4,7 @@ import {Action, NgxsOnInit, Selector, State, StateContext} from '@ngxs/store';
 import {ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {of} from 'rxjs';
-import {map, tap} from 'rxjs/operators';
+import {catchError, map, tap} from 'rxjs/operators';
 import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
 import {OrganizationModel} from '../../../../../shared/types/organization';
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
@@ -83,7 +83,8 @@ export class OrganizationsState implements NgxsOnInit {
       tap(entities => dispatch(new PatchStreamedOrganizations({
         isInitialized: true,
         entities,
-      })))
+      }))),
+      catchError(e => dispatch(new DisplayError(e)))
     );
   }
 
@@ -218,8 +219,7 @@ export class OrganizationsState implements NgxsOnInit {
 
     try {
       const currentInvoice = await this.service.getInvoiceUrl(selectedId, invoiceId);
-      console.log(currentInvoice);
-      patchState({invoices: {...invoices, isLoadingInvoice: false, currentInvoiceUrl: currentInvoice.url}});
+      patchState({invoices: {...invoices, isLoadingInvoice: false, currentInvoiceUrl: currentInvoice}});
     } catch (e) {
       dispatch(new DisplayError(e));
     }

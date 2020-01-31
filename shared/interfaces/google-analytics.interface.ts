@@ -8,7 +8,10 @@ export interface GADataSource extends GAObjectBase {
 }
 
 export type GAProfile = GAObjectBase;
-export type GAAccountProperty = GAObjectBase;
+
+export interface GAAccountProperty extends GAObjectBase {
+  internalWebPropertyId: string;
+}
 
 export interface GAAccount extends GAObjectBase {
   properties: GAAccountProperty[];

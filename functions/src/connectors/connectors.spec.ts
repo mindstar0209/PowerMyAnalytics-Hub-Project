@@ -1,5 +1,4 @@
 /// <reference path="../http/type.d.ts" />
-
 import * as expect from 'expect';
 import {DataConnector} from './base/base.connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
@@ -14,16 +13,30 @@ import {DateRange} from '../../../shared/interfaces/date-range';
 const connectorInstances: Dictionary<DataConnector> = {};
 ConnectorsList.forEach(c => connectorInstances[c.type] = c);
 
-
 const connectors: [string, DataConnector][] = [
-  ['facebook-1580411788887233', connectorInstances.facebook_ads],
+  // ['facebook-1580411788887233', connectorInstances.facebook_ads],
   ['facebook-1580411788887233', connectorInstances.facebook_pages],
   ['facebook-1580411788887233', connectorInstances.facebook_instagram],
+  //   new BingConnector(),
   ['mailchimp-33369841', connectorInstances.mailchimp],
-  ['criteo-38696', connectorInstances.criteo],
   ['google-106704500769375433954', connectorInstances.google_mybusiness],
+  ['criteo-38696', connectorInstances.criteo],
   ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart],
+  ['pinterest-611434224318275624', connectorInstances.pinterest],
   ['shareasale-66636', connectorInstances.shareasale],
+  ['perfectaudience-rob@oboagency-com', connectorInstances.perfectaudience],
+  //   new AdRollConnector(),
+  ['cartstack-k5FZY15K', connectorInstances.cartstack],
+  ['paypal-orders_api1-greekinternetmarket-com', connectorInstances.paypal],
+  ['twitter-1057843424', connectorInstances.twitter_analytics],
+  ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo],
+  //   new QuickBooksConnector(),
+  ['outbrain-morgan-jones@powermyanalytics-com', connectorInstances.outbrain],
+  //   new SnapchatConnector(),
+  ['linkedin-wMONms-B47', connectorInstances.linkedin_companies],
+  ['linkedin-wMONms-B47', connectorInstances.linkedin_ads],
+  //   new EbayConnector(),
+  //   new HubSpotConnector(),
   ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws]
 ];
 
@@ -36,7 +49,6 @@ describe('Connectors', function () {
   });
 
   connectors.forEach(([accountId, connector]: [string, DataConnector]) => {
-
     let account: ProviderAccountDocument;
     describe(connector.title, () => {
       it('Connector reportTypes should be defined', () => {

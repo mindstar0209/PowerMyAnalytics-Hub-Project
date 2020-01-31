@@ -1,8 +1,8 @@
 import fetch from 'node-fetch';
-import {admin} from '../../../firebase';
+import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
-import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoiceResponse, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionAddon, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionAddon, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {OrganizationBilling, OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
@@ -12,6 +12,14 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
   constructor(private config: ZohoSubscriptionsServiceConfig) {
     super('zoho');
+  }
+
+  private getHeaders() {
+    return {
+      'Authorization': 'Zoho-authtoken ' + this.config.authToken,
+      'X-com-zoho-subscriptions-organizationid': this.config.organizationId,
+      'Content-Type': 'application/json'
+    };
   }
 
   /**
@@ -27,11 +35,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const res = await fetch(url, {
       method: method,
       body: JSON.stringify(body),
-      headers: {
-        'Authorization': 'Zoho-authtoken ' + this.config.authToken,
-        'X-com-zoho-subscriptions-organizationid': this.config.organizationId,
-        'Content-Type': 'application/json'
-      },
+      headers: this.getHeaders()
     });
 
     const json: ZohoResponse = await res.json();
@@ -219,8 +223,25 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       throw new BadRequestError('No invoiceId for request');
     }
 
-    const response = await this.request<ZohoInvoiceResponse>('invoices/' + invoiceId);
-    res.json({url: response.invoice.invoice_url});
+    const filePath = `invoices/${req.params.invoiceId}.pdf`;
+    const file = defaultBucket.file(filePath);
+
+    const [exists] = await file.exists();
+
+    if (!exists) {
+      // As the Zoho page can't be embedded, lets save the HTML
+      const pdfUrl = `${this.config.api}invoices/${req.params.invoiceId}?accept=pdf`;
+
+      const proxy = await fetch(pdfUrl, {
+        headers: {
+          ...this.getHeaders(),
+          Accept: 'application/pdf'
+        }
+      });
+      await file.save(await proxy.buffer(), {contentType: 'application/pdf'});
+    }
+
+    res.json({path: filePath});
   }
 }
 

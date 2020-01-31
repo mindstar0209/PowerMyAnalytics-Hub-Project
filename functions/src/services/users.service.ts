@@ -5,7 +5,7 @@ import * as uuid from 'uuid/v4';
 import {NotFoundError} from '../utils/errors/errors';
 
 export class UsersService {
-static collection = admin.firestore().collection('users');
+  static collection = admin.firestore().collection('users');
 
   /**
    * Get user reference by id

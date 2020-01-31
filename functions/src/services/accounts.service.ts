@@ -19,14 +19,14 @@ export class AccountsService {
    * Update an account by its id
    */
   static async update(id: string, account: any): Promise<any> {
-    return AccountsService.accountRef(id).set(account, {merge: true});
+    return AccountsService.accountRef(id).update(account);
   }
 
   /**
    * Update usage for account and usage key
    */
-  static async updateUsage(id: string, usageKey: string, date: string): Promise<any> {
-    const usagePath = `usage.${usageKey}`;
+  static async updateUsage(id: string, type: string, usageKey: string, date: string): Promise<any> {
+    const usagePath = `usage.${type}.${usageKey}`;
     const ref = AccountsService.accountRef(id);
 
     return Promise.all([
@@ -42,7 +42,7 @@ export class AccountsService {
     const accountRef = AccountsService.accountRef(id);
 
     return Promise.all([
-      AccountsService.update(id, account),
+      AccountsService.update(id, {...account, usage: {}}),
       LogsService.log(accountRef, 'account.accountConnected')
     ]);
   }

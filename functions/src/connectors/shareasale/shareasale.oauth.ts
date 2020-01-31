@@ -6,7 +6,7 @@ import {CSV2JSON} from '../../utils/csv/csv-parser';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {ShareASaleAuthenticationConfig, shareASaleAuthenticationConfig} from './shareasale.config';
 import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
-import * as crypto from "crypto";
+import * as crypto from 'crypto';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {DataResponse} from '../base/data-response/data-response';
 

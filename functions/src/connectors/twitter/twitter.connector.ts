@@ -19,7 +19,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
     account: ['date', [this.mainKey]]
   };
 
-  dataStudioConfig ={
+  dataStudioConfig = {
     appsScriptId: '1Q6Z7h9SVjIgPIQrbV5Csp8zZnl49goemfeQsTTF6oWzbWsli6ww7ftQC',
     deploymentId: 'AKfycbyuHGP0JwDlevtwlwY-jI_dHqEokgcyG3l_ejBC8_cSY78UrbB8i17c',
     templateId: '10Jbu8vwrm0m5uNjU8pUkDMQWYEJbLJyM'

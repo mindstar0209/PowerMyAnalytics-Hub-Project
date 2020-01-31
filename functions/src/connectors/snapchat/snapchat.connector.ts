@@ -11,12 +11,7 @@ import {AccountsService} from '../../services/accounts.service';
 import * as moment from 'moment-timezone';
 import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {
-  snapchatBreakdownFields,
-  snapchatBreakdownMetrics,
-  snapchatConversionMetrics,
-  snapchatCoreMetrics
-} from './snapchat.config';
+import {snapchatBreakdownFields, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
 
 type SnapchatType =
   'campaigns'

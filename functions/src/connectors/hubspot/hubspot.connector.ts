@@ -77,7 +77,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   //   return schema;
   // }
 
-  async properties(token: Token): Promise<{default: any[], custom: any[]}> {
+  async properties(token: Token): Promise<{ default: any[], custom: any[] }> {
     const propertiesReq = await this.provider.request('properties/v1/contacts/properties', token, 'contacts');
     const properties = propertiesReq.data as any;
 

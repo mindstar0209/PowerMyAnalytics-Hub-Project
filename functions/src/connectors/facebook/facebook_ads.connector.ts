@@ -215,7 +215,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
 
   async asyncReportData(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig, reportInfo: any, reportStatus: any) {
-    const limit = (config.page ? config.page.limit || null: null) || 1000;
+    const limit = (config.page ? config.page.limit || null : null) || 1000;
     const after = config.page ? config.page.after || undefined : undefined;
 
     const req = await this.provider.asyncReportData(account, dateRange, config, reportInfo, reportStatus, limit, after);

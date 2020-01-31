@@ -129,7 +129,7 @@ export class DataConnectorTemplateTester {
           console.log(e.message);
           if (retires > 0) {
             retires--;
-            console.log('Retrying..', retires, "more retry left");
+            console.log('Retrying..', retires, 'more retry left');
           } else {
             noErrors = false;
             await NotificationsService.notifyTemplateError(systemNotificationUsers, this.connector.title, this.connector.type, i + 1, e.errors);

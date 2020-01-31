@@ -8,13 +8,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {AdRollAccount, AdRollOAuthProvider} from './adroll.oauth';
 import * as url from 'url';
-import {
-  adrollDomainMetrics,
-  adrollDomainRequiredFields,
-  adrollFields,
-  adrollMetrics,
-  adrollRequiredFields
-} from './adroll.config';
+import {adrollDomainMetrics, adrollDomainRequiredFields, adrollFields, adrollMetrics, adrollRequiredFields} from './adroll.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
 type AdRollType = 'advertisables' | 'campaigns' | 'ads' | 'domain';

@@ -25,7 +25,7 @@ export const amazonmwsAuthenticationConfig: AmazonMWSAuthenticationConfig = {
 };
 
 // marketplace to region and apiURL
-export const amazonMWSMarketplaces: Dictionary<{name: string, region: string, format: string, apiUrl: string}> = {
+export const amazonMWSMarketplaces: Dictionary<{ name: string, region: string, format: string, apiUrl: string }> = {
   'ATVPDKIKX0DER': {
     name: 'United States',
     region: 'na',

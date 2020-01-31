@@ -179,7 +179,7 @@ export class Tasker {
 
           dateRanges.forEach((dates: DateRange) => tasks.push({...v, dates: dateRangeToStringRange(dates)}));
 
-          if(v.tracker) {
+          if (v.tracker) {
             const trackerRef = this.trackerRef.child(v.tracker);
             promises.push(trackerRef.transaction(value => value + dateRanges.length - 1));
           }

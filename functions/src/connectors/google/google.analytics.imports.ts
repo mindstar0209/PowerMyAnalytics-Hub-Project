@@ -352,6 +352,11 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     return new DataResponse([]);
   }
 
+  async initialTasks(importSnapshot: FirebaseFirestore.DocumentSnapshot) {
+    const imp: any  = {...importSnapshot.data(), id: importSnapshot.id};
+    const dateRange = Tasker.taskDateRange(31);
+    return this.getAccountTasks(imp, dateRange);
+  }
 
   /**
    * What tasks should run at a given time offset?

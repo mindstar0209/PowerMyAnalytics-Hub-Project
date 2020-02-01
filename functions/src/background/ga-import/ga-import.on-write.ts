@@ -3,6 +3,7 @@ import {OnWriteDocument} from '../on-write.documennt';
 import {GoogleAnalyticsImportDocument} from '../../../../shared/types/import';
 import {GoogleAnalyticsImporter} from '../../connectors/google/google.analytics.imports';
 import {GaImportsService} from '../../services/ga-imports.service';
+import {importer, tasker} from '../../connectors';
 
 export class OnWriteGAImport extends OnWriteDocument {
   protected entity = 'Google Analytics Import';
@@ -23,8 +24,15 @@ export class OnWriteGAImport extends OnWriteDocument {
   async onCreate(): Promise<any> {
     return Promise.all([
       this.logCreation(),
+      this.initialBackfill(),
       this.onUpdateGAFields()
     ]);
+  }
+
+  async initialBackfill() {
+    console.log('Creating initial backfill');
+    const tasks = await importer.initialTasks(this.snapshot.after);
+    return tasker.create(tasks)
   }
 
   async logCreation() {

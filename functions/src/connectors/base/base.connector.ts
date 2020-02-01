@@ -497,27 +497,30 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What are the tasks for a given account
    */
-  async getAccountTasks(account: T, dateRange: DateRange): Promise<InitialTask[]> {
+  async getAccountTasks(account: T, dateRange: DateRange, isUsage: boolean = true): Promise<InitialTask[]> {
     const queries = await this.queries(account);
 
     // Remove don't fetch types
     this.dontFetch.forEach(type => delete queries[type]);
 
     // Account usage
-    const usage: Dictionary<string> = account.usage && this.type in account.usage ? account.usage[this.type] : {};
-    if (Object.keys(usage).length === 0) {
-      return [];
-    }
-
-    const isQueryUsed = (query: Dictionary): boolean => {
-      // For connectors with a main key
-      if (this.configMainKey && escapeDBString(query[this.configMainKey]) in usage) {
-        return true;
+    let isQueryUsed = (query: Dictionary) => true;
+    if (isUsage) {
+      const usage: Dictionary<string> = account.usage && this.type in account.usage ? account.usage[this.type] : {};
+      if (Object.keys(usage).length === 0) {
+        return [];
       }
 
-      // For connectors where only the main account is used
-      return this.provider.id(account) in usage;
-    };
+      isQueryUsed = (query: Dictionary): boolean => {
+        // For connectors with a main key
+        if (this.configMainKey && escapeDBString(query[this.configMainKey]) in usage) {
+          return true;
+        }
+
+        // For connectors where only the main account is used
+        return this.provider.id(account) in usage;
+      };
+    }
 
     const getTasks: Promise<InitialTask>[] = Object.entries(queries)
       .map(([key, values]): [string, Omit<S, keyof ReportDataConfig>[]] => [key, values.filter(isQueryUsed)])

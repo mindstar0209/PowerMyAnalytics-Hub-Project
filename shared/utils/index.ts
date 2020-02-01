@@ -1,7 +1,8 @@
+import {Dictionary} from '../interfaces/dictionary.interface';
+
 /**
  * Get the first key of a given object
- * @param object
  */
-export function getFirstKey(object: {}): string {
+export function getFirstKey(object: Dictionary): string {
   return Object.keys(object)[0];
 }

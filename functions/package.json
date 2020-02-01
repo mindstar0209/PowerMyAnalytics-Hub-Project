@@ -8,7 +8,8 @@
     "start": "npm run shell",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log",
-    "test:connectors": "ts-mocha -p tsconfig.json src/connectors/connectors.spec.ts"
+    "test:connectors": "ts-mocha -p tsconfig.json src/connectors/connectors.spec.ts",
+    "test:others": "ts-mocha -p tsconfig.json src/**/*.spec.ts --exclude src/connectors/connectors.spec.ts"
   },
   "engines": {
     "node": "10"

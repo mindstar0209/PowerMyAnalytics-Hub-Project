@@ -282,7 +282,10 @@ export class Tasker {
 
     if (task.tracker) {
       const trackerRef = this.trackerRef.child(task.tracker);
-      await trackerRef.transaction(value => (!value || value === 0) ? null : value);
+      await trackerRef.transaction(value => {
+        tracker = (!value || value === 0) ? null : value;
+        return tracker;
+      });
     }
 
     const runner: TaskManager = this.getRunner(task.type);

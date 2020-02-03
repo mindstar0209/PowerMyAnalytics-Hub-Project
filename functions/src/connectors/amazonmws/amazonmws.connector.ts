@@ -295,6 +295,17 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           fixed.date = fixed.snapshot_date;
           fixed.marketplace_name = marketplaceName;
 
+          // remove currency from fields that type should be Number ('EUR 0.0' to 0.0)
+          if (fixed.sales_price.indexOf(' ') || fixed.your_price.indexOf(' ')) {
+            fixed.sales_price = fixed.sales_price ? fixed.sales_price.split(' ')[1] : fixed.sales_price;
+            fixed.your_price = fixed.your_price ? fixed.your_price.split(' ')[1] : fixed.your_price;
+            // the important fields are sales_price,your_price. comment the others because of all the checking.
+            // fixed.lowest_price_new = fixed.lowest_price_new ? fixed.lowest_price_new.split(' ')[1] : fixed.lowest_price_new;
+            // fixed.lowest_price_used = fixed.lowest_price_used ? fixed.lowest_price_used.split(' ')[1] : fixed.lowest_price_used;
+            // fixed.projected_ltsf_6_mo = fixed.projected_ltsf_6_mo ? fixed.projected_ltsf_6_mo.split(' ')[1] : fixed.projected_ltsf_6_mo;
+            // fixed.projected_ltsf_12_mo = fixed.projected_ltsf_12_mo ? fixed.projected_ltsf_12_mo.split(' ')[1] : fixed.projected_ltsf_12_mo;
+          }
+
           fixed.inventory_age = JSON.stringify({
             '0 to 90 days': fixed.inv_age_0_to_90_days || 0,
             '91 to 180 days': fixed.inv_age_91_to_180_days || 0,

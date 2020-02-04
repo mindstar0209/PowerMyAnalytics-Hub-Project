@@ -35,7 +35,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     templateId: '' // TODO
   };
 
-  reportTypes: TaboolaType[] = ['campaigns', 'countries', 'sites'];
+  reportTypes: TaboolaType[] = ['campaigns', 'countries', 'sites', 'platforms'];
 
   constructor() {
     super('taboola', new TaboolaOAuthProvider());

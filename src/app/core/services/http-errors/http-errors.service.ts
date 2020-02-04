@@ -11,7 +11,9 @@ export class HttpErrorsService {
     //
   }
 
-  translateError({error}: HttpErrorResponse): string {
+  translateError(httpError: HttpErrorResponse): string {
+    const error = httpError.error;
+
     let message: string;
 
     try {
@@ -23,6 +25,8 @@ export class HttpErrorsService {
         message = this.transloco.translate(`api.errors.notFound.${error.entity}`);
       }
     } catch {
+      console.error(httpError);
+
       message = this.transloco.translate('api.errors.internal');
     }
 

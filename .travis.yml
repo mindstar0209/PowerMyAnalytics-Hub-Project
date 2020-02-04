@@ -1,0 +1,24 @@
+language: node_js
+
+node_js:
+  - 'node'
+
+install:
+  - npm install
+  - cd functions && npm install
+  - cd ../
+
+script:
+  - cd functions
+  - npm run lint  # Lint Firebase functions code
+  - tsc           # Make sure functions code is build-able
+  - npm run test:others           # Make sure all tests except for connectors tests pass
+  # TODO lint angular code as well
+
+cache:
+  directories:
+    - ./node_modules
+    - ./functions/node_modules
+
+notifications:
+  email: false

@@ -45,6 +45,7 @@ export interface FacebookAdsReportDataConfig extends ReportDataConfig {
 
 export class FacebookAdsConnector extends DataConnector<FacebookAccount, FacebookOAuthProvider, FacebookAdsReportDataConfig> {
   title = 'Facebook Ads';
+  logoName = 'facebook/facebook';
 
   configMainKey = 'account';
 
@@ -176,7 +177,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       const relevantAccountId = config[this.configMainKey];
       console.log('relevantAccountId', relevantAccountId);
 
-      const fbAccounts = (req as any).accountSnapshot.get('accounts');
+      const fbAccounts = (req as any).accountSnapshot.get('accounts') || [];
       const fbAccount = fbAccounts.filter(({id}: any) => id === relevantAccountId);
       if (!fbAccount) {
         throw new BadRequestError('You seem to not have access to this facebook account');
@@ -214,7 +215,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
 
   async asyncReportData(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig, reportInfo: any, reportStatus: any) {
-    const limit = (config.page ? config.page.limit || null: null) || 1000;
+    const limit = (config.page ? config.page.limit || null : null) || 1000;
     const after = config.page ? config.page.after || undefined : undefined;
 
     const req = await this.provider.asyncReportData(account, dateRange, config, reportInfo, reportStatus, limit, after);

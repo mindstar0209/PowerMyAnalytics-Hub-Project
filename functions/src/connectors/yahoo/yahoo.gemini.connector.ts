@@ -50,6 +50,7 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
   dateColumn = 'Day';
 
   tablesPriority = ['performance'];
+  reportTypes: YahooType[] = ['performance', 'carousel_ad_engagement', 'site_performance', 'audience_segment', 'keyword_performance', 'search_performance', 'conversions', 'domain_performance'];
 
   googleAnalyticsConfig = {
     date: [this.dateColumn],

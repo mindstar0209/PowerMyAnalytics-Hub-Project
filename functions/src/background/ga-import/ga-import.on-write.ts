@@ -3,6 +3,7 @@ import {OnWriteDocument} from '../on-write.documennt';
 import {GoogleAnalyticsImportDocument} from '../../../../shared/types/import';
 import {GoogleAnalyticsImporter} from '../../connectors/google/google.analytics.imports';
 import {GaImportsService} from '../../services/ga-imports.service';
+import {importer, tasker} from '../../connectors';
 
 export class OnWriteGAImport extends OnWriteDocument {
   protected entity = 'Google Analytics Import';
@@ -23,8 +24,15 @@ export class OnWriteGAImport extends OnWriteDocument {
   async onCreate(): Promise<any> {
     return Promise.all([
       this.logCreation(),
+      this.initialBackfill(),
       this.onUpdateGAFields()
     ]);
+  }
+
+  async initialBackfill() {
+    console.log('Creating initial backfill');
+    const tasks = await importer.initialTasks(this.snapshot.after);
+    return tasker.create(tasks)
   }
 
   async logCreation() {
@@ -38,7 +46,8 @@ export class OnWriteGAImport extends OnWriteDocument {
     const after = this.snapshot.after.data() as GoogleAnalyticsImportDocument;
     const account: DocumentSnapshot = await after.account.get();
     const {accountId, webPropertyId, dataSourceId, profileId} = after.ga;
-    let accountName = null, webPropertyName = null, dataSourceName = null, profileName = null;
+    let accountName = null, webPropertyName = null, internalWebPropertyId = null, dataSourceName = null,
+      profileName = null;
 
     const gaAccounts = await this.gaImporter.gaAccounts(account).catch(e => []);
     const gaAccount = gaAccounts.find(({id}) => id === accountId);
@@ -47,6 +56,7 @@ export class OnWriteGAImport extends OnWriteDocument {
       const gaWebProperty = gaAccount.properties.find(({id}) => id === webPropertyId);
       if (gaWebProperty) {
         webPropertyName = gaWebProperty.name;
+        internalWebPropertyId = gaWebProperty.internalWebPropertyId;
       }
     }
 
@@ -69,6 +79,7 @@ export class OnWriteGAImport extends OnWriteDocument {
       gaData: {
         accountName,
         webPropertyName,
+        internalWebPropertyId,
         dataSourceName,
         profileName
       }

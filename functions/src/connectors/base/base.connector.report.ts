@@ -233,7 +233,7 @@ export class DataConnectorReport {
     if (usage[usageKey] !== today) {
       return Promise.all([
         OrganizationsService.updateUsage(this.organization.id, this.connector.type, usageKey, today),
-        AccountsService.updateUsage(accountId, usageKey, today)
+        AccountsService.updateUsage(accountId, this.connector.type, usageKey, today)
       ]);
     }
   }

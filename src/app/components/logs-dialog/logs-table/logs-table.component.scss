@@ -5,3 +5,11 @@
 ::ng-deep .logs-dialog .mat-dialog-container {
   padding: 0;
 }
+
+td {
+  padding: 10px 24px !important;
+}
+
+.date-column {
+  min-width: 165px;
+}

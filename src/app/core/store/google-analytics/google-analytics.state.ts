@@ -1,10 +1,10 @@
 import {Injectable} from '@angular/core';
 import {AccountsService} from '@core/services/accounts/accounts.service';
 import {Action, NgxsOnInit, Select, State, StateContext} from '@ngxs/store';
-import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, RemoveGoogleAnalyticsImport, ResetGAImportForm, StreamGoogleAccounts, StreamGoogleAnalyticsImports} from '@store/google-analytics/google-analytics.actions';
+import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, RemoveGoogleAnalyticsImport, ResetGAImportForm, StreamGoogleAccounts, StreamGoogleAnalyticsImports, UpdateGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable, of} from 'rxjs';
-import {catchError, filter, first, map, switchMap, tap} from 'rxjs/operators';
+import {catchError, delay, filter, first, map, switchMap, tap} from 'rxjs/operators';
 import {dayMinutes, timeZoneOffset} from '../../../../../shared/utils/date/date';
 import {ProviderAccountModel} from '../../../../../shared/types/account';
 import {OrganizationModel} from '../../../../../shared/types/organization';
@@ -98,6 +98,7 @@ const initialState: GoogleAnalyticsStateModel = {
 export class GoogleAnalyticsState implements NgxsOnInit {
 
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(state => state.googleAnalytics) googleAnalytics$: Observable<GoogleAnalyticsStateModel>;
 
   constructor(private accountsService: AccountsService,
               private organizationsService: OrganizationsService,
@@ -150,19 +151,35 @@ export class GoogleAnalyticsState implements NgxsOnInit {
 
   @Action(InitializeGAImport)
   initImport({dispatch, getState, patchState}: StateContext<GoogleAnalyticsStateModel>, {importId}: InitializeGAImport) {
-    patchState({isImportInitialized: false});
+    patchState({isImportInitialized: false, import: initialState.import});
+
+    const updateImport = (imp) => {
+      const importSettings = {...getState().import};
+      importSettings.settingsForm = {...importSettings.settingsForm, model: imp};
+      patchState({import: importSettings});
+    };
 
     if (importId) {
-      // TODO edit
-      // return this.organization$.pipe(
-      //   tap(organization => {
-      //     const settingsForm = organization.gaImports[importId];
-      //     patchState({import: {settingsForm, connectorConfig: undefined}});
-      //     if (settingsForm) {
-      //       dispatch(new InitializeGAImportConnectorConfig(settingsForm.connectorType));
-      //     }
-      //   }),
-      // );
+      return this.googleAnalytics$.pipe(
+        filter(ga => ga.isImportsInitialized),
+        first(),
+        map(({imports}) => imports.find(imp => imp.id === importId)),
+        tap(imp => {
+          if (!imp) {
+            throw new Error('Import not found');
+          }
+        }),
+        tap((imp) => updateImport(imp)),
+        switchMap((imp: GoogleAnalyticsImportModel) => {
+          return this.googleAnalytics$.pipe(
+            filter(ga => Boolean(ga.import.connectorConfig)),
+            first(),
+            delay(100), // Need this delay to be the last listener
+            tap(() => updateImport(imp))
+          );
+        }),
+        catchError(e => dispatch(new DisplayError(e)))
+      );
     } else {
       patchState({
         isImportInitialized: true,
@@ -229,39 +246,52 @@ export class GoogleAnalyticsState implements NgxsOnInit {
 
   @Action(FetchGAProperties)
   fetchGAAccountProperties({patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {gaAccountId}: FetchGAProperties) {
-    const gaImport = getState().import;
 
-    return patchState({
-      import: {
-        ...gaImport,
-        gaProperties: gaImport.gaAccounts.find(({id}) => id === gaAccountId).properties
-      }
-    });
+    return this.googleAnalytics$.pipe(
+      filter((ga: GoogleAnalyticsStateModel) => Boolean(ga.import.gaAccounts)),
+      first(),
+      tap((ga: GoogleAnalyticsStateModel) => {
+        return patchState({
+          import: {
+            ...ga.import,
+            gaProperties: ga.import.gaAccounts.find(({id}) => id === gaAccountId).properties
+          }
+        });
+      })
+    );
   }
 
   @Action(FilterGAProfiles)
   filterGAProfiles({patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {gaDataSourceId}: FilterGAProfiles) {
-    const gaImport = getState().import;
 
-    const dataSource = getState().import.gaDataSources.find(({id}) => id === gaDataSourceId);
-    const profiles = new Set(dataSource.profiles);
+    return this.googleAnalytics$.pipe(
+      filter((ga: GoogleAnalyticsStateModel) => Boolean(ga.import.gaDataSources && ga.import.gaProfiles)),
+      first(),
+      tap((ga: GoogleAnalyticsStateModel) => {
+        const dataSource = ga.import.gaDataSources.find(({id}) => id === gaDataSourceId);
+        const profiles = new Set(dataSource.profiles);
 
-    const gaFilteredProfiles = gaImport.gaProfiles.filter(({id}) => profiles.has(id));
+        const gaFilteredProfiles = ga.import.gaProfiles.filter(({id}) => profiles.has(id));
 
-    return patchState({
-      import: {
-        ...gaImport,
-        gaFilteredProfiles
-      }
-    });
+        return patchState({
+          import: {
+            ...ga.import,
+            gaFilteredProfiles
+          }
+        });
+      })
+    );
   }
 
   @Action(InitializeGAImportConnectorConfig)
-  async initImportConnector({dispatch, patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {type, accountId, organizationId}: InitializeGAImportConnectorConfig) {
+  async initImportConnector({dispatch, patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {accountId, organizationId}: InitializeGAImportConnectorConfig) {
     dispatch(new StartLoading());
+
+    const type = getState().import.settingsForm.model.connector.type;
 
     let connectorConfig;
     try {
+      console.log(type, organizationId, accountId);
       connectorConfig = await this.connectorsService.getConfig(type, organizationId, accountId);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)))
@@ -287,6 +317,24 @@ export class GoogleAnalyticsState implements NgxsOnInit {
     let gaImport;
     try {
       gaImport = await this.gaService.create(organizationId, form);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    } finally {
+      dispatch(new StopLoading());
+    }
+
+    return of(gaImport);
+  }
+
+  @Action(UpdateGoogleAnalyticsImport)
+  async updateImport({dispatch, patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {importId}: UpdateGoogleAnalyticsImport) {
+    dispatch(new StartLoading());
+
+    const form = getState().import.settingsForm.model;
+
+    let gaImport;
+    try {
+      gaImport = await this.gaService.update(importId, form);
     } catch (e) {
       dispatch(new DisplayError(e));
     } finally {

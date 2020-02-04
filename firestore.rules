@@ -2,16 +2,74 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // This rule allows anyone on the internet to view, edit, and delete
-    // all data in your Firestore database. It is useful for getting
-    // started, but it is configured to expire after 30 days because it
-    // leaves your app open to attackers. At that time, all client
-    // requests to your Firestore database will be denied.
-    //
-    // Make sure to write security rules for your app before that time, or else
-    // your app will lose access to your Firestore database
-    match /{document=**} {
-      allow read, write: if request.time < timestamp.date(2019, 12, 18);
+    // Document is in users, and this is the user
+    function canReadUser(doc) {
+    	return doc.id == request.auth.uid;
+    }
+
+    // Document is in organizations, and user has access
+		function canReadOrganization(doc) {
+    	return request.auth.uid in doc.data.users;
+    }
+
+    // Document is GA Import, check organization
+		function canReadImport(doc) {
+    	return canReadOrganization(get(doc.data.organization));
+    }
+
+
+    // Document is GA Import, check organization
+		function canReadAccount(doc) {
+    	let user = get(/databases/$(database)/documents/users/$(request.auth.uid));
+
+    	return doc.data.organizations.hasAny(user.data.organizations);
+    }
+
+
+		function canRead(ref) {
+    	let doc = get(ref);
+
+    	return 	canReadUser(doc) ||
+      				('users' in doc.data && canReadOrganization(doc)) ||
+              ('organization' in doc.data && canReadImport(doc)) ||
+              ('organizations' in doc.data && canReadAccount(doc));
+    }
+
+		// User can only read their document
+		match /users/{userId} {
+      allow read: if request.auth.uid == userId;
+    }
+
+ 		// User can only read organization they are a member of
+		match /organizations/{organizationId} {
+    	allow read: if canReadOrganization(resource);
+
+      // TODO update rule
+      // allow update: if 	request.writeFields.size() == 1 &&
+      // 									request.writeFields[0].startsWith('connections.');
+    }
+
+ 		// User can only read / update notifications sent to them or to their organization
+		match /notifications/{notificationId} {
+      allow read, update: if canRead(resource.data.to);
+    }
+
+ 		// Allow anyone to read the logs
+		match /logs/{logId} {
+      allow read: if canRead(resource.data.ref);
+    }
+
+ 		// User can only read imports of an organization they are a member of
+		match /gaImports/{importId} {
+      allow read, delete: if canRead(resource.data.organization);
+      allow create: if canRead(request.resource.data.organization);
+      allow update: if request.resource.data.organization == resource.data.organization;
+    }
+
+ 		// Generally no read/write for accounts
+		match /accounts/{accountId} {
+    	allow read: if 	resource.data.type == "google" &&
+	    								canReadAccount(resource);
     }
   }
 }

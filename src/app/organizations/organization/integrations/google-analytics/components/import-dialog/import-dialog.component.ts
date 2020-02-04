@@ -6,11 +6,11 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {combineLatest, Observable} from 'rxjs';
 import {OrganizationModel, OrganizationModelConnection} from '../../../../../../../../shared/types/organization';
-import {dayMinutes, timeZoneOffset, hourLabel} from '../../../../../../../../shared/utils/date/date';
+import {dayMinutes, hourLabel, timeZoneOffset} from '../../../../../../../../shared/utils/date/date';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, ResetGAImportForm, UpdateGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
 import {GoogleAnalyticsStateModel} from '@store/google-analytics/google-analytics.state';
-import {filter, first, map, startWith, takeUntil, tap, withLatestFrom} from 'rxjs/operators';
+import {distinctUntilChanged, filter, first, map, startWith, takeUntil, tap, withLatestFrom} from 'rxjs/operators';
 import {OpenOAuthWindow} from '@store/providers/providers.actions';
 import {DocumentReference} from '@angular/fire/firestore';
 
@@ -117,6 +117,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
     // Listen to Google Account change
     this.form.get('account').valueChanges.pipe(
       filter(Boolean),
+      distinctUntilChanged(),
       tap((account: string) => this.store.dispatch(new FetchGAAccounts(account))),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -124,6 +125,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
     // Listen to Google Analytics Account change
     this.form.get('ga.accountId').valueChanges.pipe(
       filter(Boolean),
+      distinctUntilChanged(),
       tap((gaAccountId: string) => this.store.dispatch(new FetchGAProperties(gaAccountId))),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -131,6 +133,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
     // Listen to Google Analytics Web Property change
     this.form.get('ga.webPropertyId').valueChanges.pipe(
       filter(Boolean),
+      distinctUntilChanged(),
       tap((gaWebPropertyId: string) => {
         const gaAccountId = this.form.get('ga.accountId').value;
         this.store.dispatch(new FetchGADataSources(gaAccountId, gaWebPropertyId));
@@ -142,6 +145,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
     // Listen to Google Analytics Data Source change
     this.form.get('ga.dataSourceId').valueChanges.pipe(
       filter(Boolean),
+      distinctUntilChanged(),
       tap((gaDataSourceId: string) => this.store.dispatch(new FilterGAProfiles(gaDataSourceId))),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -152,7 +156,17 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
 
     // Listen to connector type changed to filter accounts
 
+
+    // Listen to Connector type changed
+    connectorType.valueChanges.pipe(
+      distinctUntilChanged(),
+      tap(() => Object.keys(this.configGroup.controls).forEach(c => this.configGroup.removeControl(c))),
+      // tap(() => connectorAccount.reset()), // Reset connector account ID // TODO not do on edit
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
     this.connections$ = combineLatest([this.organization$, connectorType.valueChanges, this.connectors$]).pipe(
+      filter(([_, type, connectorsState]) => type in connectorsState.entities),
       // Get provider type form connector type
       map(([organization, type, connectorsState]): [OrganizationModel, string] => [organization, connectorsState.entities[type].provider]),
       // Filter connections by provider type
@@ -160,19 +174,13 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
       startWith([])
     );
 
-    // Listen to Connector type changed
-    connectorType.valueChanges.pipe(
-      tap(() =>         Object.keys(this.configGroup.controls).forEach(c => this.configGroup.removeControl(c))),
-      tap(() => connectorAccount.reset()), // Reset connector account ID
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-
     // Listen to Connector account changed
     connectorAccount.valueChanges.pipe(
       filter(Boolean),
+      distinctUntilChanged(),
       withLatestFrom(this.organization$),
       tap(([accountId, organization]: [string, OrganizationModel]) =>
-        this.store.dispatch(new InitializeGAImportConnectorConfig(connectorType.value, accountId, organization.id))),
+        this.store.dispatch(new InitializeGAImportConnectorConfig(accountId, organization.id))),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }
@@ -192,16 +200,19 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
   }
 
   submit() {
-    if(!this.importId) {
+    let action;
+    if (!this.importId) {
       const organizationId = this.store.snapshot().organizations.selectedId;
-      this.store.dispatch(new CreateGoogleAnalyticsImport(organizationId)).pipe(
-        tap(console.log),
-        filter(Boolean),
-        tap((importRef: DocumentReference) => alert(importRef.id))
-      );
+      action = new CreateGoogleAnalyticsImport(organizationId);
     } else {
-      this.store.dispatch(new UpdateGoogleAnalyticsImport(this.importId));
+      action = new UpdateGoogleAnalyticsImport(this.importId);
     }
+
+    this.store.dispatch(action).pipe(
+      first(),
+      tap(this.close.bind(this)),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   close() {

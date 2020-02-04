@@ -189,8 +189,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       case '_GET_MERCHANT_LISTINGS_DATA_': // inventory
         report = res.data;
 
-        // Translate columns names: Spanish | German | French
-        if (report[0]['ASIN 1'] || report[0]['SKU del vendedor'] || report[0]['Hndler-SKU'] || report[0]['sku-vendeur']) {
+        // Translate columns names: Spanish | German | French | Italian
+        if (report[0]['ASIN 1'] || !report[0]['price']) {
           report = report.map(datum => {
             const translated: any = {};
             Object.keys(datum).forEach(key => {
@@ -199,7 +199,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
             });
 
             // fix open_date
-            if (translated.open_date.indexOf('/') > 0) {
+            if (translated.open_date && translated.open_date.indexOf('/') > 0) {
               date = translated.open_date.substr(0, 10).split('/');
               translated.open_date = amazonMWSMarketplaces[token.marketplace].format
                 .replace('YYYY', date[2])
@@ -294,6 +294,17 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           const fixed = fixKeysName(datum);
           fixed.date = fixed.snapshot_date;
           fixed.marketplace_name = marketplaceName;
+
+          // remove currency from fields that type should be Number ('EUR 0.0' to 0.0)
+          if (fixed.sales_price.indexOf(' ') || fixed.your_price.indexOf(' ')) {
+            fixed.sales_price = fixed.sales_price ? fixed.sales_price.split(' ')[1] : fixed.sales_price;
+            fixed.your_price = fixed.your_price ? fixed.your_price.split(' ')[1] : fixed.your_price;
+            // the important fields are sales_price,your_price. comment the others because of all the checking.
+            // fixed.lowest_price_new = fixed.lowest_price_new ? fixed.lowest_price_new.split(' ')[1] : fixed.lowest_price_new;
+            // fixed.lowest_price_used = fixed.lowest_price_used ? fixed.lowest_price_used.split(' ')[1] : fixed.lowest_price_used;
+            // fixed.projected_ltsf_6_mo = fixed.projected_ltsf_6_mo ? fixed.projected_ltsf_6_mo.split(' ')[1] : fixed.projected_ltsf_6_mo;
+            // fixed.projected_ltsf_12_mo = fixed.projected_ltsf_12_mo ? fixed.projected_ltsf_12_mo.split(' ')[1] : fixed.projected_ltsf_12_mo;
+          }
 
           fixed.inventory_age = JSON.stringify({
             '0 to 90 days': fixed.inv_age_0_to_90_days || 0,

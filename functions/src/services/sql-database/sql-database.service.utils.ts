@@ -13,7 +13,7 @@ const sqlTypeToJavascriptType = {
 
 
 function strToDate(str: string) {
-  if(str.match(/^[a-zA-Z]/g) !== null) {
+  if (str.match(/^[a-zA-Z]/g) !== null) {
     return Number.NaN;
   }
 

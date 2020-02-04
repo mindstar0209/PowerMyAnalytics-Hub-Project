@@ -30,6 +30,6 @@ export class ManageBillingComponent implements OnInit {
       distinctUntilChanged(),
       filter(Boolean),
       map((url: string) => this.sanitizer.bypassSecurityTrustResourceUrl(url))
-    )
+    );
   }
 }

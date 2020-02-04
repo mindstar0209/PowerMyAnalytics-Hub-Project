@@ -18,6 +18,8 @@ import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from './data-response/data-response';
+import {NotificationsService} from '../../services/notifications/notifications.service';
+import {LogsService} from '../../services/logs/logs.service';
 
 export interface oAuth2Config {
   clientId: string;
@@ -41,7 +43,7 @@ export interface AuthenticationConfig {
 export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument = ProviderAccountDocument, R extends AuthenticationConfig = AuthenticationConfig> {
   // Provider meta-data
   abstract readonly title: string;
-  abstract readonly color: { base: string, contrast: string };
+  abstract readonly color: { base: string, contrast: string, text?: string };
   readonly logoName: string = this.type + '/' + this.type;
 
   // Define the authorization type this connector has
@@ -144,7 +146,6 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     }
     let token = this.simpleOAuth2Client.accessToken.create(account.token);
 
-
     if (this.isTokenExpired(token)) {
       if (!token.token.refresh_token && !token.token.credentials) {
         throw new AuthorizationError('Could not refresh access token without refresh_token or credentials');
@@ -171,12 +172,18 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
         // Wait 5 seconds to check if a parallel process refreshed token successfully
         await wait(5000);
 
-        const newAccountRef = await AccountsService.accountRef(this.id(account)).get();
-        const newAccount = newAccountRef.data() as T;
+        const newAccountRef = AccountsService.accountRef(this.id(account));
+        const newAccountSnapshot = await newAccountRef.get();
+        const newAccount = newAccountSnapshot.data() as T;
+        if (newAccount.token.expires_at) {
+          newAccount.token.expires_at = newAccount.token.expires_at.toDate();
+        }
 
         token = this.simpleOAuth2Client.accessToken.create(newAccount.token);
+
         if (this.isTokenExpired(token)) {
-          // TODO notify user that token expired
+          await LogsService.log(newAccountRef, 'tokenRefreshFailed');
+          await NotificationsService.notifyAccountTokenExpired(newAccountRef, this.title);
           throw new AuthorizationError('Access Token Expired, could not refresh');
         }
       }

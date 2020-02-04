@@ -57,3 +57,4 @@ data-studio/code/*.js
 
 .firebase/
 functions/.nyc_output/
+functions/lib

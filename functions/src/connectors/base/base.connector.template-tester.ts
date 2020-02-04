@@ -65,7 +65,7 @@ export class DataConnectorTemplateTester {
   }
 
   async getPageScreenshot(browser: Browser, i: number, name: string) {
-    let page: Page = await this.openTemplate(browser);
+    const page: Page = await this.openTemplate(browser);
     if (i > 0) {
       // Go to other page
       await wait(1000); // Wait for nav to exist
@@ -129,7 +129,7 @@ export class DataConnectorTemplateTester {
           console.log(e.message);
           if (retires > 0) {
             retires--;
-            console.log('Retrying..', retires, "more retry left");
+            console.log('Retrying..', retires, 'more retry left');
           } else {
             noErrors = false;
             await NotificationsService.notifyTemplateError(systemNotificationUsers, this.connector.title, this.connector.type, i + 1, e.errors);

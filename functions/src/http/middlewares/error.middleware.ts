@@ -5,7 +5,7 @@ import 'express-async-errors';
  * General HTTP error middleware
  */
 export const errorMiddleware: ErrorRequestHandler = async (e, req, res, next) => {
-  if (e.code && typeof e.code === "number" && e.code > 0) {
+  if (e.code && typeof e.code === 'number' && e.code > 0) {
     console.warn('errorMiddleware', 'Error to client', e.message, e.code);
   } else {
     console.error('errorMiddleware', e);

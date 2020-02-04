@@ -32,6 +32,7 @@ export interface FacebookPage {
 
 export class FacebookPagesConnector extends DataConnector<FacebookAccount, FacebookOAuthProvider> {
   title = 'Facebook Insights';
+  logoName = 'facebook/facebook';
 
   configMainKey = 'page_id';
 
@@ -243,7 +244,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     const configs = pages.map(a => ({page_id: a.id}));
 
     const tasks: Dictionary<Omit<FacebookPagesReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach((t:any) => tasks[t as FacebookPagesType] = configs);
+    this.reportTypes.forEach((t: any) => tasks[t as FacebookPagesType] = configs);
 
     return tasks;
   }

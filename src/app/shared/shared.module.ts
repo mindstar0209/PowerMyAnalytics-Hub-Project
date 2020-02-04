@@ -46,6 +46,8 @@ import {NotificationPipe} from './pipes/notification/notification.pipe';
 import {SignInWithGoogleComponent} from '../components/nav/auth-nav-items/sign-in-with-google/sign-in-with-google.component';
 import {faCheckCircle} from '@fortawesome/pro-solid-svg-icons/faCheckCircle';
 import {faInfoCircle} from '@fortawesome/pro-solid-svg-icons/faInfoCircle';
+import {IconComponent} from './components/icon/icon.component';
+import {faDatabase} from '@fortawesome/pro-solid-svg-icons/faDatabase';
 
 const sharedPipes = [
   UserPipe,
@@ -67,13 +69,14 @@ const sharedComponents = [
   ConfirmDialogComponent,
   PromptDialogComponent,
   ConfigFormComponent,
-  SignInWithGoogleComponent
+  SignInWithGoogleComponent,
+  IconComponent
 ];
 
 @NgModule({
   declarations: [
     ...sharedPipes,
-    ...sharedComponents,
+    ...sharedComponents
   ],
   exports: [
     ...sharedPipes,
@@ -106,7 +109,7 @@ export class SharedModule {
     const brandIcons = [faLinkedinIn, faTwitter, faFacebookF];
     const lightIcons = [falChevronDown, faTimes];
     const regularIcons = [faSearch];
-    const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faPlus, faCheckCircle, faInfoCircle];
+    const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faPlus, faCheckCircle, faInfoCircle, faDatabase];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

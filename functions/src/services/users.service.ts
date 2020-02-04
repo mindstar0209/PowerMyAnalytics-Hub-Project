@@ -5,7 +5,7 @@ import * as uuid from 'uuid/v4';
 import {NotFoundError} from '../utils/errors/errors';
 
 export class UsersService {
-static collection = admin.firestore().collection('users');
+  static collection = admin.firestore().collection('users');
 
   /**
    * Get user reference by id
@@ -44,6 +44,18 @@ static collection = admin.firestore().collection('users');
 
   static getPublicData(snapshot: admin.firestore.DocumentSnapshot) {
     return pick(snapshot.data(), ['displayName', 'email', 'photoURL']) as PublicUserData;
+  }
+
+  static addOrganizationAccess(uid: string, organizationRef: FirebaseFirestore.DocumentReference) {
+    return UsersService.userRef(uid).update({
+      organizations: admin.firestore.FieldValue.arrayUnion(organizationRef)
+    });
+  }
+
+  static removeOrganizationAccess(uid: string, organizationRef: FirebaseFirestore.DocumentReference) {
+    return UsersService.userRef(uid).update({
+      organizations: admin.firestore.FieldValue.arrayRemove(organizationRef)
+    });
   }
 
   /**

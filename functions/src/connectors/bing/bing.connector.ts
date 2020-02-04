@@ -1,12 +1,5 @@
 import * as soap from 'soap';
-import {
-  bingAuthenticationConfig,
-  bingReportTypeName,
-  bingReportTypes,
-  bingReportTypesRequiredFields,
-  performanceStatisticsFields,
-  removeWhenUsePerformanceStatisticsFields
-} from './bing.config';
+import {bingAuthenticationConfig, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields} from './bing.config';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
@@ -81,7 +74,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     templateId: '1ep5p9Iq-oP3bB1NmFXgAVSwtAAhq1TeP'
   };
 
-  reportTypes: string[] =  Object.keys(bingReportTypeName);
+  reportTypes: string[] = Object.keys(bingReportTypeName);
 
   constructor() {
     super('bing', new MicrosoftOAuthProvider());

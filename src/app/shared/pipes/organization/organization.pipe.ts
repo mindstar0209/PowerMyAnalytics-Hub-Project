@@ -13,6 +13,9 @@ export class OrganizationPipe extends DocumentPipe<OrganizationDocument, Organiz
       connection.id = connection.ref.id;
       delete connection.ref;
     });
-    return super.transform(doc);
+
+    const newDoc: OrganizationModel = super.transform(doc) as OrganizationModel;
+    newDoc.billing.isActive = ['live', 'trial'].indexOf(newDoc.billing.status) > -1;
+    return newDoc;
   }
 }

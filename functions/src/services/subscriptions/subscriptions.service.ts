@@ -18,6 +18,10 @@ export abstract class SubscriptionsService {
 
   abstract async webhook(req: express.Request, res: express.Response): Promise<void>;
 
+  abstract async getInvoices(req: express.Request, res: express.Response): Promise<void>;
+
+  abstract async getInvoice(req: express.Request, res: express.Response): Promise<void>;
+
   static paymentURL(organization: admin.firestore.DocumentSnapshot): string {
     return 'TODO' + 'pay'
   }
@@ -56,7 +60,7 @@ export abstract class SubscriptionsService {
 
   exportWebhook() {
     const app = express();
-    app.get('/', this.webhook.bind(this));
+    app.post('/', this.webhook.bind(this));
     app.use(errorMiddleware); // Handle errors
     return functions.https.onRequest(app)
   }

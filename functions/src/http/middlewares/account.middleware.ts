@@ -14,13 +14,13 @@ export const accountMiddleware: RequestHandler = async (req, res, next) => {
   const accountId: string = 'accountId' in req.params ? req.params.accountId.toString() : req.query.accountId;
 
   if (!accountId) {
-    throw new BadRequestError("Missing accountId");
+    throw new BadRequestError('Missing accountId');
   }
 
   const snapshot = await AccountsService.accountRef(accountId).get();
 
   if (!snapshot.exists) {
-    throw new NotFoundError("Account doesn't exist");
+    throw new NotFoundError('Account doesn\'t exist');
   }
 
   req.accountSnapshot = snapshot;

@@ -12,6 +12,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 export interface EbayAccount extends ProviderAccountDocument {
   site: string;
 }
+
 export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, EbayAuthenticationConfig> {
   title = 'eBay';
   color = {base: '#b62020', contrast: 'white'};

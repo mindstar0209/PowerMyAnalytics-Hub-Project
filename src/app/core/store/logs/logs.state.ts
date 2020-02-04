@@ -1,10 +1,11 @@
 import {Injectable} from '@angular/core';
 import {Action, State, StateContext} from '@ngxs/store';
 import {EntityLogModel} from '../../../../../shared/types/logs';
-import {takeUntil, tap} from 'rxjs/operators';
+import {catchError, takeUntil, tap} from 'rxjs/operators';
 import {ResetLogs, StreamLogs} from '@store/logs/logs.actions';
 import {LogsService} from '@core/services/logs/logs.service';
 import {Subject} from 'rxjs';
+import {DisplayError} from '@store/app/app.actions';
 
 export interface LogsStateModel {
   isInitialized: boolean;
@@ -28,7 +29,7 @@ export class LogsState {
   }
 
   @Action(StreamLogs)
-  stream({patchState}: StateContext<LogsStateModel>, {entityPath}: StreamLogs) {
+  stream({patchState, dispatch}: StateContext<LogsStateModel>, {entityPath}: StreamLogs) {
     this.subscriber = new Subject<void>();
 
     return this.service.list(entityPath).pipe(
@@ -36,6 +37,7 @@ export class LogsState {
         isInitialized: true,
         collection: logs,
       })),
+      catchError(e => dispatch(new DisplayError(e))),
       takeUntil(this.subscriber)
     );
   }

@@ -5,6 +5,7 @@ import {OrganizationsController} from './organizations.controller';
 import {OrganizationsHandlers} from './organizations.handlers';
 import {errorMiddleware} from '../middlewares/error.middleware';
 import {anyAuthMiddleware} from '../middlewares/auth.middleware';
+import {subscriptionService} from '../../services/subscriptions/zoho.service';
 
 const app = express();
 
@@ -14,6 +15,8 @@ app.use(anyAuthMiddleware); // Add authorization
 app.get('/', OrganizationsController.list);
 app.post('/:organizationId/invite', OrganizationsHandlers.invite, OrganizationsController.invite);
 app.get('/:organizationId/billing', OrganizationsHandlers.manageBilling, OrganizationsController.manageBilling);
+app.get('/:organizationId/invoices', OrganizationsHandlers.getInvoices, subscriptionService.getInvoices.bind(subscriptionService));
+app.get('/:organizationId/invoices/:invoiceId', OrganizationsHandlers.getInvoices, subscriptionService.getInvoice.bind(subscriptionService));
 app.get('/:organizationId/accounts/:provider', OrganizationsHandlers.listAccounts, OrganizationsController.listAccounts);
 
 app.use(errorMiddleware); // Handle errors

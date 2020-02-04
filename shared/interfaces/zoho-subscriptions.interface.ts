@@ -30,9 +30,24 @@ export interface ZohoSubscription {
   }>;
 }
 
+export interface ZohoInvoice {
+  invoice_id: string;
+  number: string;
+  invoice_date: string;
+  due_date: string;
+  total: number;
+  currency_code: string;
+  created_time: string;
+  status: 'paid' | 'invoiced' | 'open';
+}
+
 export interface ZohoResponse {
   code: number;
   message: string;
+  page_context?: {
+    page: number;
+    has_more_page: boolean;
+  };
 }
 
 export interface ZohoCustomersResponse extends ZohoResponse {
@@ -41,6 +56,17 @@ export interface ZohoCustomersResponse extends ZohoResponse {
 
 export interface ZohoSubscriptionResponse extends ZohoResponse {
   subscription: ZohoSubscription;
+}
+
+export interface ZohoInvoicesResponse extends ZohoResponse {
+  invoices: ZohoInvoice[];
+}
+
+export interface ZohoInvoiceResponse extends ZohoResponse {
+  invoice: {
+    invoice_url: string;
+    subscriptions: { subscription_id: string }[];
+  };
 }
 
 export interface ZohoHostedPageResponse extends ZohoResponse {

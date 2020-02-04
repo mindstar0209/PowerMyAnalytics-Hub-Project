@@ -57,7 +57,7 @@ export class GoogleAnalyticsService extends BaseService {
   }
 
   /**
-   * Get GA Profiles for a specific GA Account for an account in an organization
+   * Create ga import
    */
   create(organizationId: string, gaImport: Partial<GoogleAnalyticsImportModel>): Promise<DocumentReference> {
     return this.afs.collection('gaImports').add({
@@ -65,6 +65,17 @@ export class GoogleAnalyticsService extends BaseService {
       account: this.accountsService.ref(gaImport.account).ref,
       organization: this.organizationsService.ref(organizationId).ref,
       createdAt: firestore.FieldValue.serverTimestamp(),
+      updatedAt: firestore.FieldValue.serverTimestamp(),
+    });
+  }
+
+  /**
+   * Update ga import
+   */
+  update(importId: string, gaImport: Partial<GoogleAnalyticsImportModel>): Promise<void> {
+    return this.afs.collection('gaImports').doc(importId).update({
+      ...gaImport,
+      account: this.accountsService.ref(gaImport.account).ref,
       updatedAt: firestore.FieldValue.serverTimestamp(),
     });
   }

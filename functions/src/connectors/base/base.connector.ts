@@ -28,6 +28,7 @@ import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
 import {tasksBucket} from '../../../firebase';
 import {DataConnectorTemplateTester} from './base.connector.template-tester';
+import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -65,7 +66,7 @@ export interface DataStudioConfig {
 export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>, S extends ReportDataConfig = ReportDataConfig> implements TaskManager {
   // Connector Metadata
   readonly title: string = this.provider.title; // Title of the connector (e.g. Facebook Ads)
-  color: { base: string, contrast: string } = this.provider.color;
+  color: { base: string, contrast: string, text?: string } = this.provider.color;
   logoName: string = this.provider.logoName;
   public readonly dataStudioType: string = this.type; // Type for data studio, for connectors like instagram_ads
 
@@ -145,7 +146,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     if (report.extras.length === 0) {
-      console.log(report);
       return report.data;
     }
 
@@ -190,7 +190,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const account: T = await this.provider.getAccount(req.accountSnapshot);
     const config: ConfigItem[] = await this.accountConfig(account);
 
-    for (let item of config) {
+    for (const item of config) {
       switch (item.type) {
         case 'SELECT_SINGLE':
           const options = item.options || [];
@@ -497,13 +497,33 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What are the tasks for a given account
    */
-  async getAccountTasks(account: T, dateRange: DateRange) {
+  async getAccountTasks(account: T, dateRange: DateRange, isUsage: boolean = true): Promise<InitialTask[]> {
     const queries = await this.queries(account);
 
     // Remove don't fetch types
     this.dontFetch.forEach(type => delete queries[type]);
 
+    // Account usage
+    let isQueryUsed = (query: Dictionary) => true;
+    if (isUsage) {
+      const usage: Dictionary<string> = account.usage && this.type in account.usage ? account.usage[this.type] : {};
+      if (Object.keys(usage).length === 0) {
+        return [];
+      }
+
+      isQueryUsed = (query: Dictionary): boolean => {
+        // For connectors with a main key
+        if (this.configMainKey && escapeDBString(query[this.configMainKey]) in usage) {
+          return true;
+        }
+
+        // For connectors where only the main account is used
+        return this.provider.id(account) in usage;
+      };
+    }
+
     const getTasks: Promise<InitialTask>[] = Object.entries(queries)
+      .map(([key, values]): [string, Omit<S, keyof ReportDataConfig>[]] => [key, values.filter(isQueryUsed)])
       .map(([key, values]) => values.map(value => this.getSingleTask(account, dateRange, key, value)))
       .reduce((a, b) => a.concat(b), []);
 

@@ -6,11 +6,13 @@ import {BaseService} from '@core/services/base.service';
 import {environment} from '@environments/environment';
 import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
 import * as firebase from 'firebase/app';
-import {Observable} from 'rxjs';
+import {Observable, of} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
 import {OrganizationDocument, OrganizationModel} from '../../../../../shared/types/organization';
 import {UserRole} from '../../../../../shared/types/user';
 import {ProviderAccountClientDocument} from '../../../../../shared/types/account';
+import {ZohoInvoice} from '../../../../../shared/interfaces/zoho-subscriptions.interface';
+import {AngularFireStorage} from '@angular/fire/storage';
 
 @Injectable({
   providedIn: 'root'
@@ -22,7 +24,8 @@ export class OrganizationsService extends BaseService {
   constructor(private afs: AngularFirestore,
               private auth: AuthService,
               private organizationPipe: OrganizationPipe,
-              private http: HttpClient) {
+              private http: HttpClient,
+              private storage: AngularFireStorage) {
     super();
   }
 
@@ -65,6 +68,25 @@ export class OrganizationsService extends BaseService {
    */
   getBillingUrl(organizationId: string): Promise<{url: string}> {
     return this.http.get<{url: string}>(`${this.endpoint}/${organizationId}/billing`).pipe(first()).toPromise();
+  }
+
+  /**
+   * Get invoices from subscription provider
+   * @param organizationId the id of the organization
+   */
+  getInvoices(organizationId: string): Promise<ZohoInvoice[]> {
+    return this.http.get<ZohoInvoice[]>(`${this.endpoint}/${organizationId}/invoices`).pipe(first()).toPromise();
+  }
+
+  /**
+   * Get invoice url from subscription provider
+   * @param organizationId the id of the organization
+   * @param invoiceId the id of the invoice
+   */
+  async getInvoiceUrl(organizationId: string, invoiceId: string): Promise<string> {
+    const {path} = await this.http.get<{path: string}>(`${this.endpoint}/${organizationId}/invoices/${invoiceId}`).pipe(first()).toPromise();
+
+    return this.storage.storage.ref(path).getDownloadURL();
   }
 
   /**
@@ -124,6 +146,7 @@ export class OrganizationsService extends BaseService {
    * @param user the user to be queried for
    */
   private queryByUser(user): QueryFn {
+    console.log(`users.${user.uid}`)
     return ref => ref.where(`users.${user.uid}`, '>', '');
   }
 }

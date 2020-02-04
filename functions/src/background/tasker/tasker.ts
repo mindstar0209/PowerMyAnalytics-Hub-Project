@@ -43,7 +43,7 @@ export interface InitialTask<D = Date> {
   subType?: string;
   dates: DateRange<D>;
   priority: boolean;
-  query: any;
+  query?: any;
   tracker?: string;
 }
 
@@ -117,8 +117,8 @@ export class Tasker {
     // Make sure queue isn't empty
     const queueSnapshot = await this.queueRef.limitToFirst(runCurrentAmount).once('value'); // Get up to `limit` tasks
     if (!queueSnapshot.exists()) {
-      await this.lock.unlock();
-      return this.addRunsFromFailed();
+      await this.addRunsFromFailed();
+      return this.lock.unlock();
     }
 
     const queue = queueSnapshot.val();
@@ -169,7 +169,6 @@ export class Tasker {
       .filter(({v}) => !v.failed || v.failed < 3)
       .forEach(({k, v}) => {
         console.log('FailedCounter', v.failed);
-        promises.push(this.failedRef.child(k).remove());
 
         const [lastError] = v.errors || ['NONE'];
 
@@ -179,13 +178,23 @@ export class Tasker {
           console.log('Failed because of timeout. Trying to split into two tasks', dateRanges);
 
           dateRanges.forEach((dates: DateRange) => tasks.push({...v, dates: dateRangeToStringRange(dates)}));
+
+          if (v.tracker) {
+            const trackerRef = this.trackerRef.child(v.tracker);
+            promises.push(trackerRef.transaction(value => value + dateRanges.length - 1));
+          }
+          // TODO add (dateRanges.length -1) to tracker
         } else {
           tasks.push(v);
         }
+
+        promises.push(this.failedRef.child(k).remove());
       });
 
+    console.log('Waiting to remove all failed tasks');
     await Promise.all(promises);
-    return this.create(tasks);
+    console.log('Waiting to create all new tasks');
+    return this.create(tasks, false, false);
   }
 
   private getRunner(type: string): TaskManager {
@@ -260,8 +269,10 @@ export class Tasker {
   }
 
   async onRunsFinished() {
-    await this.lock.unlock();
-    return this.addRunsFromQueue();
+    console.log('DO NOTHING');
+    // TODO check if this is needed to solve the race condition, I suspect not.
+    // await this.lock.unlock();
+    // return this.addRunsFromQueue();
   }
 
   async onRunFinished(snapshot: DataSnapshot, context: EventContext) {
@@ -271,13 +282,10 @@ export class Tasker {
 
     if (task.tracker) {
       const trackerRef = this.trackerRef.child(task.tracker);
-      const trackerSnapshot = await trackerRef.once('value');
-      if (trackerSnapshot.exists()) {
-        tracker = trackerSnapshot.val();
-        if (tracker === 0) {
-          await trackerRef.remove();
-        }
-      }
+      await trackerRef.transaction(value => {
+        tracker = (!value || value === 0) ? null : value;
+        return tracker;
+      });
     }
 
     const runner: TaskManager = this.getRunner(task.type);
@@ -288,7 +296,8 @@ export class Tasker {
   }
 
   taskID(task: Task): string {
-    const queryString = md5(JSON.stringify(task.query));
+    // MD5 returns "input is invalid type" if given undefined
+    const queryString = md5(JSON.stringify(task.query || ''));
     const dateString = md5(JSON.stringify(task.dates));
     const prefix = task.priority ? '-priority' : Math.random().toString(36).substring(2, 6);
 
@@ -296,8 +305,11 @@ export class Tasker {
   }
 
   // Do not update all tasks at once: Error: trigger_payload_too_large
-  async create(tasks: InitialTask<any>[], batchTracker = false) {
+  async create(tasks: InitialTask<any>[], batchTracker = false, track = true) {
     console.log('Creating', tasks.length, 'tasks');
+    if (tasks.length === 0) {
+      return;
+    }
 
     // Convert all date objects to a string
     tasks.forEach(task => {
@@ -305,40 +317,42 @@ export class Tasker {
     });
 
 
-    // TODO change this to a batch write https://firebase.google.com/docs/firestore/manage-data/transactions
-    // Create trackers
-    if (batchTracker) {
-      await this.trackerRef.transaction(trackerVal => {
-        const tracker = trackerVal || {};
-        tasks.forEach((task: InitialTask) => {
-          if (task.tracker) {
-            const paths = task.tracker.split('/');
-            let path = tracker;
-            paths.forEach((p, i) => {
-              if (i === paths.length - 1) {
-                path[p] = (path[p] || 0) + 1;
-              } else {
-                if (!(p in path)) {
-                  path[p] = {};
+    if (track) {
+      // TODO change this to a batch write https://firebase.google.com/docs/firestore/manage-data/transactions
+      // Create trackers
+      if (batchTracker) {
+        await this.trackerRef.transaction(trackerVal => {
+          const tracker = trackerVal || {};
+          tasks.forEach((task: InitialTask) => {
+            if (task.tracker) {
+              const paths = task.tracker.split('/');
+              let path = tracker;
+              paths.forEach((p, i) => {
+                if (i === paths.length - 1) {
+                  path[p] = (path[p] || 0) + 1;
+                } else {
+                  if (!(p in path)) {
+                    path[p] = {};
+                  }
+                  path = path[p];
                 }
-                path = path[p];
-              }
-            });
+              });
+            }
+          });
+          return tracker;
+        });
+      } else { // Only update the current trackers, to avoid conflicts
+        const toUpdate: Dictionary<number> = {};
+        tasks.forEach(task => {
+          if (task.tracker) {
+            toUpdate[task.tracker] = (toUpdate[task.tracker] || 0) + 1;
           }
         });
-        return tracker;
-      });
-    } else { // Only update the current trackers, to avoid conflicts
-      const toUpdate: Dictionary<number> = {};
-      tasks.forEach(task => {
-        if (task.tracker) {
-          toUpdate[task.tracker] = (toUpdate[task.tracker] || 0) + 1;
-        }
-      });
-      await Promise.all(Object.keys(toUpdate).map(async k => {
-        const trackerRef = this.trackerRef.child(k);
-        return trackerRef.transaction(value => (value || 0) + toUpdate[k]);
-      }));
+        await Promise.all(Object.keys(toUpdate).map(async k => {
+          const trackerRef = this.trackerRef.child(k);
+          return trackerRef.transaction(value => (value || 0) + toUpdate[k]);
+        }));
+      }
     }
 
     for (const chunk of chunkArray(tasks, 100)) {
@@ -402,7 +416,7 @@ export class Tasker {
 
   static taskDateRange(days_?: number, minDays?: number): DateRange {
     let days = days_ || Tasker.taskDaysByDate();
-    if(minDays) {
+    if (minDays) {
       days = Math.max(days, minDays);
     }
 

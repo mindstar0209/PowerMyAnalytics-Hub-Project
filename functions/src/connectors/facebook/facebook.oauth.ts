@@ -20,6 +20,7 @@ export interface FacebookAccount extends ProviderAccountDocument {
 export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookAccount, FacebookAuthenticationConfig> {
   title = 'Facebook & Instagram';
   color = {base: '#3b5998', contrast: 'white'};
+  logoName = 'facebook_instagram/facebook_instagram';
 
   constructor() {
     super('facebook', facebookAuthenticationConfig);

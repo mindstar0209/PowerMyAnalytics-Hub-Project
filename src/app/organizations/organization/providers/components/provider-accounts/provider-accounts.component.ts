@@ -1,43 +1,60 @@
-import {AfterViewInit, Component, Input, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, Input, OnInit, ViewChild} from '@angular/core';
 import {MatSort} from '@angular/material/sort';
 import {MatTableDataSource} from '@angular/material/table';
 import {ConnectorProvider} from '../../../../../../../shared/types/connector-provider';
 import {OrganizationModelConnection} from '../../../../../../../shared/types/organization';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
-import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {catchError, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
-import {MatDialog} from '@angular/material/dialog';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {Store} from '@ngxs/store';
-import {of} from 'rxjs';
+import {Select, Store} from '@ngxs/store';
+import {Observable, of} from 'rxjs';
+import {ConnectorsStateModel} from '@store/connectors/connectors.state';
+import {ConnectorModel} from '../../../../../../../shared/types/connector/connector.model';
+import {Router} from '@angular/router';
 
 @Component({
   selector: 'app-provider-accounts',
   templateUrl: './provider-accounts.component.html',
   styleUrls: ['./provider-accounts.component.scss']
 })
-export class ProviderAccountsComponent extends BaseComponent implements AfterViewInit {
+export class ProviderAccountsComponent extends BaseComponent implements OnInit, AfterViewInit {
 
-  dataSource: MatTableDataSource<OrganizationModelConnection>;
-  displayedColumns: string[] = ['connections', 'createdAt', 'actions'];
+  @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
+  relevantConnectors$: Observable<ConnectorModel[]>;
 
   @ViewChild(MatSort, {static: false}) sort;
   @Input() provider: ConnectorProvider;
 
-  constructor(private dialog: MatDialog,
-              private snackBar: MatSnackBar,
-              private transloco: TranslocoService,
-              private store: Store) {
-    super();
-  }
+  dataSource: MatTableDataSource<OrganizationModelConnection>;
+  displayedColumns: string[] = ['connections', 'createdAt', 'actions'];
 
   @Input()
   set connections(value: OrganizationModelConnection[]) {
     this.dataSource = new MatTableDataSource<OrganizationModelConnection>(value);
     this.dataSource.sort = this.sort;
     this.dataSource.sortingDataAccessor = this.getSortingDataAccessor;
+  }
+
+
+  constructor(private dialog: MatDialog,
+              private snackBar: MatSnackBar,
+              private transloco: TranslocoService,
+              private router: Router,
+              private dialogRef: MatDialogRef<ProviderAccountsComponent>,
+              private store: Store) {
+    super();
+  }
+
+  ngOnInit(): void {
+    this.relevantConnectors$ = this.connectors$.pipe(
+      filter(state => state && state.isInitialized),
+      map((state: ConnectorsStateModel) => state.collection.filter(c => c.provider === this.provider.type)),
+      takeUntil(this.ngUnsubscribe)
+    );
   }
 
   ngAfterViewInit(): void {
@@ -94,5 +111,15 @@ export class ProviderAccountsComponent extends BaseComponent implements AfterVie
     });
 
     return of(e);
+  }
+
+  openDataStudio(connector: ConnectorModel) {
+    window.open(connector.integrations.dataStudio);
+  }
+
+  navigateToNewGAImport() {
+    const organizationId = this.store.selectSnapshot(store => store.organizations.selectedId);
+    this.dialogRef.close();
+    return this.router.navigate(['organizations', organizationId, 'integrations', 'google-analytics'], {queryParams: {'new-import': ''}});
   }
 }

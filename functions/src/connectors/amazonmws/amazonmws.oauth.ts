@@ -17,6 +17,8 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
   title = 'Amazon MWS';
   color = {base: '#ff9900', contrast: 'black'};
 
+  logoName = 'amazon/amazon';
+
   credentialsFields: ConfigItem[] = [
     {
       type: 'TEXTINPUT',
@@ -83,8 +85,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       }
 
       const req: DataResponse = await this.request(token, type, method, otherParams);
-      const response = req.data as any[];
-      data = data.concat(response);
+      data = data.concat(req.data);
 
       pagination = req.extras.length > 0 ? req.extras[0] as PaginationComplexResponse : null;
     }

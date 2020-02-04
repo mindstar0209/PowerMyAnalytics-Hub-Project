@@ -164,7 +164,7 @@ export class SQLDatabaseService {
     // Modify changed columns
     await Promise.all(Object.keys(modifications).map(c => {
       const query = SQLGenerator.modifyColumn(table, c, modifications[c]);
-      console.log("Modifying column", query);
+      console.log('Modifying column', query);
       return this.query(query);
     }));
 

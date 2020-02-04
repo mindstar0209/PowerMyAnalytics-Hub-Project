@@ -25,7 +25,7 @@ export const amazonmwsAuthenticationConfig: AmazonMWSAuthenticationConfig = {
 };
 
 // marketplace to region and apiURL
-export const amazonMWSMarketplaces: Dictionary<{name: string, region: string, format: string, apiUrl: string}> = {
+export const amazonMWSMarketplaces: Dictionary<{ name: string, region: string, format: string, apiUrl: string }> = {
   'ATVPDKIKX0DER': {
     name: 'United States',
     region: 'na',
@@ -214,5 +214,50 @@ export const amazonMWSinventoryDictionary: Dictionary<string> = {
   'id-produit': 'product_id',
   'quantit-attente': 'pending_quantity',
   'canal-traitement': 'fulfillment_channel',
+  'Prix professionnel': 'Business_Price',
+  'Type de prix selon la quantit': 'Quantity_Price_Type', // Type de prix selon la quantité
+  'Li  la quantit basse 1': 'Quantity_Lower_Bound_1', // Lié la quantité basse 1
+  'Prix selon la quantit 1': 'Quantity_Price_1', // Prix selon la quantité 1
+  'Li  la quantit basse 2': 'Quantity_Lower_Bound_2', // Lié la quantité basse 2
+  'Prix selon la quantit 2': 'Quantity_Price_2', // Prix selon la quantité 2
+  'Li  la quantit basse 3': 'Quantity_Lower_Bound_3', // Lié la quantité basse 3
+  'Prix selon la quantit 3': 'Quantity_Price_3', // Prix selon la quantité 3
+  'Li  la quantit basse 4': 'Quantity_Lower_Bound_4', // Lié la quantité basse 4
+  'Prix selon la quantit 4': 'Quantity_Price_4', // Prix selon la quantité 4
+  'Li  la quantit basse 5': 'Quantity_Lower_Bound_5', // Lié la quantité basse 5
+  'Prix selon la quantit 5': 'Quantity_Price_5', // Prix selon la quantité 5
   'groupe-expdition-vendeur': 'merchant_shipping_group', // groupe-expédition-vendeur
+  'type-paiement-exclus-optionnel': 'type_excluded_payment_optional', // TODO not amazon name, change when got the English one
+
+  // Italian
+  'Nome dell\'articolo': 'item_name',
+  'Descrizione dell\'articolo': 'item_description',
+  'Numero offerta': 'listing_id',
+  'SKU venditore': 'seller_sku',
+  'Prezzo': 'price',
+  'Quantit': 'quantity', // quantità
+  'Data di creazione': 'open_date',
+  'Articolo per la vendita': 'item_is_marketplace',
+  'Tipo di identificativo del prodotto': 'product_id_type',
+  'Note sull\'articolo': 'item_note',
+  'Condizione dell\'articolo': 'item_condition',
+  'Spedizione internazionale': 'will_ship_internationally',
+  'Spedizione Express': 'expedited_shipping',
+  'Identificativo del prodotto': 'product_id',
+  'Aggiungi o elimina': 'add_delete',
+  'Quantit in sospeso': 'pending_quantity', // Quantità in sospeso
+  'Canale di gestione': 'fulfillment_channel',
+  'Prezzo commerciale': 'Business_Price',
+  'Tipo sconto per quantit': 'Quantity_Price_Type', // Tipo sconto per quantità
+  'Limite inferiore quantit 1': 'Quantity_Lower_Bound_1', // Limite inferiore quantità 1
+  'Prezzo per quantit 1': 'Quantity_Price_1', // Prezzo per quantità 1
+  'Limite inferiore quantit 2': 'Quantity_Lower_Bound_2', // Limite inferiore quantità 2
+  'Prezzo per quantit 2': 'Quantity_Price_2', // Prezzo per quantità 2
+  'Limite inferiore quantit 3': 'Quantity_Lower_Bound_3', // Limite inferiore quantità 3
+  'Prezzo per quantit 3': 'Quantity_Price_3', // Prezzo per quantità 3
+  'Limite inferiore quantit 4': 'Quantity_Lower_Bound_4', // Limite inferiore quantità 4
+  'Prezzo per quantit 4': 'Quantity_Price_4', // Prezzo per quantità 4
+  'Limite inferiore quantit 5': 'Quantity_Lower_Bound_5', // Limite inferiore quantità 5
+  'Prezzo per quantit 5': 'Quantity_Price_5', // Prezzo per quantità 5
+  'gruppo-spedizione-venditore': 'merchant_shipping_group',
 };

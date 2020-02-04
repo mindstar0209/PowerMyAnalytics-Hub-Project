@@ -59,6 +59,17 @@ export class SearchOrganizationMember {
   }
 }
 
+export class ListOrganizationInvoices {
+  static readonly type = '[Organizations] List Invoices';
+}
+
+export class GetOrganizationInvoice {
+  static readonly type = '[Organizations] Get Invoice';
+
+  constructor(public invoiceId: string) {
+  }
+}
+
 export class FetchOrganizationBillingUrl {
   static readonly type = '[Organizations] Fetch billing URL';
 

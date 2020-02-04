@@ -35,7 +35,7 @@ import {Parser as JSONParser} from 'json2csv';
 export interface GoogleAnalyticsAccounts {
   id: string;
   name: string;
-  webProperties: { id: string; name: string }[]
+  webProperties: { id: string; name: string, internalWebPropertyId: string }[]
 }
 
 export interface GoogleAnalyticsDataSources {
@@ -96,7 +96,11 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     return data.items.map(a => ({
       id: a.id,
       name: a.name,
-      properties: a.webProperties ? a.webProperties.map(p => ({id: p.id, name: p.name})) : []
+      properties: a.webProperties ? a.webProperties.map(p => ({
+        id: p.id,
+        name: p.name,
+        internalWebPropertyId: p.internalWebPropertyId
+      })) : []
     }));
   }
 
@@ -348,12 +352,18 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     return new DataResponse([]);
   }
 
+  async initialTasks(importSnapshot: FirebaseFirestore.DocumentSnapshot) {
+    const imp: any  = {...importSnapshot.data(), id: importSnapshot.id};
+    const dateRange = Tasker.taskDateRange(31);
+    return this.getAccountTasks(imp, dateRange);
+  }
 
   /**
    * What tasks should run at a given time offset?
    */
   async getTasks(timeOffset: number | null, days?: number): Promise<InitialTask[]> {
     const imports: GoogleAnalyticsImportDocument[] = await GaImportsService.listByOffset(timeOffset);
+    console.log('GA Imports in offset', timeOffset, '=', imports.length);
 
     const dateRange = Tasker.taskDateRange(days, this.minTaskDays);
 
@@ -393,6 +403,10 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   }
 
   async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
+    if (tracker === 0) {
+      await LogsService.log(GaImportsService.importRef(task.refId), 'importSuccess');
+    }
+
     return [];
   }
 

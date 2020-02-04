@@ -7,8 +7,9 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import {toShortISO} from '../../../../shared/utils/date/date';
+import {taboolaBreakdowns} from './taboola.config';
 
-type TaboolaType = 'campaigns' | 'countries' | 'sites';
+type TaboolaType = 'campaigns' | 'countries' | 'sites' | 'platforms';
 
 export interface TaboolaReportDataConfig extends ReportDataConfig {
   type: TaboolaType;
@@ -25,6 +26,8 @@ export interface TaboolaSubAccount {
 
 export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuthProvider, TaboolaReportDataConfig> {
   configMainKey = 'account_id';
+
+  // dontFetch = new Set(['countries', 'sites', 'platforms']); // TODO
 
   dataStudioConfig = {
     appsScriptId: '1XsvnAhnp7l3X5Ie4A3YrybTtkLCgB46ISYDcjQBXkb54g7T3JsOjtSGl',
@@ -82,6 +85,19 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
           datum.campaign_id = datum.campaign;
           delete datum.campaign;
           delete datum.campaigns_num;
+
+          return datum;
+        });
+
+        return new DataResponse(report);
+      case 'countries':
+      case 'sites':
+      case 'platforms':
+        // account level data - non daily
+        res = await this.provider.request(`/backstage/api/1.0/${config.account_id}/reports/campaign-summary/dimensions/${taboolaBreakdowns[config.type]}`, account.token, otherParams);
+
+        report = res.results.map((datum: any) => {
+          datum.date = start;
 
           return datum;
         });

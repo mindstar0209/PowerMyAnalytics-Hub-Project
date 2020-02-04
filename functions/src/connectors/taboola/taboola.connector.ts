@@ -79,6 +79,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     let res: any, report: any[];
     switch (config.type) {
       case 'campaigns':
+        // campaign level data - daily
         res = await this.provider.request(`/backstage/api/1.0/${config.account_id}/reports/campaign-summary/dimensions/campaign_day_breakdown`, account.token, otherParams);
 
         report = res.results.map((datum: any) => {
@@ -96,7 +97,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
         // account level data - non daily
         res = await this.provider.request(`/backstage/api/1.0/${config.account_id}/reports/campaign-summary/dimensions/${taboolaBreakdowns[config.type]}`, account.token, otherParams);
 
-        report = res.results.map((datum: any) => {
+        report = res.results.map((datum: any) => { // TODO remove after create table
           datum.date = start;
 
           return datum;

@@ -1,3 +1,6 @@
+import {AccountsService} from './services/accounts.service';
+import {TaboolaConnector, TaboolaReportDataConfig} from './connectors/taboola/taboola.connector';
+
 const MockExpressResponse = require('mock-express-response');
 
 
@@ -26,53 +29,16 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 
 async function main() {
-  // const users: Dictionary = {};
-  //
-  // const organizations = await OrganizationsService.collection.get();
-  // organizations.docs.forEach(doc => {
-  //   Object.keys(doc.get('users')).forEach(uid => {
-  //     if(!(uid in users)) {
-  //       users[uid] = [];
-  //     }
-  //     users[uid].push(doc.ref);
-  //   });
-  // });
-  //
-  // await Promise.all(Object.entries(users).map(async ([uid, organizations]) => {
-  //   await UsersService.userRef(uid).update({organizations});
-  // }));
-  //
-  // console.log(users);
+  const connector = new TaboolaConnector();
+  const accountSnapshot = await AccountsService.accountRef('taboola-taboolaaccount-fletcherallenhcgmailcom').get();
+  const account = await connector.provider.getAccount(accountSnapshot);
 
-  // await importer.run({
-  //   "collection" : "gaImports",
-  //   "dates" : {
-  //     "end" : "2020-01-29",
-  //     "exclusive" : false,
-  //     "start" : "2020-01-22"
-  //   },
-  //   "priority" : false,
-  //   "refId" : "oz6olVWQs1wlQNBmeDAC",
-  //   "subType" : "imports",
-  //   "time" : 1580295905556,
-  //   "tracker" : "google_analytics/imports/c94970b3-d54b-4d5b-bf2a-7ed38db79d35",
-  //   "type" : "google_analytics"
-  // })
-
-  // const today = toShortISO(new Date());
-  //
-  // await AccountsService.updateUsage('facebook-1580411788887233', 'facebook_ads', 'act_1993062910808896', today);
-
-  // const connector = new AmazonMWSConnector();
-  // const accountSnapshot = await AccountsService.accountRef('amazonmws-A21J0N0ZYP0SZ9').get();
-  // const account = await  connector.provider.getAccount(accountSnapshot);
-  //
-  // const dateRange = {
-  //   start: new Date('2020-01-25'),
-  //   end: new Date('2020-01-27'),
-  // };
-  // const config: AmazonMWSReportDataConfig = {"type":"orders","account_id":"A21J0N0ZYP0SZ9"};
-  // await connector.syncData(account, dateRange, config);
+  const dateRange = {
+    start: new Date('2019-11-01'),
+    end: new Date('2019-11-30'),
+  };
+  const config: TaboolaReportDataConfig = {'type': 'top_content', 'account_id': 'taboolaaccount-fletcherallenhcgmailcom'};
+  await connector.syncData(account, dateRange, config);
 
 
   // const connectors = Array.from(ConnectorsList);

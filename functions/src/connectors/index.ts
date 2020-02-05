@@ -49,6 +49,8 @@ import {HubSpotOAuthProvider} from './hubspot/hubspot.oauth';
 import {HubSpotConnector} from './hubspot/hubspot.connector';
 import {AmazonMWSOAuthProvider} from './amazonmws/amazonmws.oauth';
 import {AmazonMWSConnector} from './amazonmws/amazonmws.connector';
+import {TaboolaOAuthProvider} from './taboola/taboola.oauth';
+import {TaboolaConnector} from './taboola/taboola.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -72,6 +74,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new EbayOAuthProvider(),
   new HubSpotOAuthProvider(),
   new AmazonMWSOAuthProvider(),
+  new TaboolaOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -100,6 +103,7 @@ export const ConnectorsList: DataConnector[] = [
   new EbayConnector(),
   new HubSpotConnector(),
   new AmazonMWSConnector(),
+  new TaboolaConnector(),
 ];
 
 export const connectorsFunctions: any = {};

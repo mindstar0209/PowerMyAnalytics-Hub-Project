@@ -1,0 +1,230 @@
+[
+  {
+    "name": "ctr",
+    "tables": [
+      "campaigns",
+      "countries",
+      "sites",
+      "platforms",
+      "top_content"
+    ],
+    "label": "CTR",
+    "description": "The average CTR (Click Through Rate)",
+    "formula": "SUM(clicks)/SUM(impressions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "vctr",
+    "tables": [
+      "campaigns",
+      "countries",
+      "sites",
+      "platforms",
+      "top_content"
+    ],
+    "label": "VCTR",
+    "description": "The average viewable CTR (Click Through Rate)",
+    "formula": "SUM(clicks)/SUM(visible_impressions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "roas",
+    "tables": [
+      "campaigns",
+      "countries",
+      "sites",
+      "platforms",
+      "top_content"
+    ],
+    "label": "ROAS",
+    "description": "The return on ad spend - the total conversion value amount divided by the total ad spend",
+    "formula": "SUM(conversions_value)/SUM(spent)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "cpm",
+    "tables": [
+      "campaigns",
+      "countries",
+      "sites",
+      "platforms",
+      "top_content"
+    ],
+    "label": "CPM",
+    "description": "The average CPM - Cost per 1000 Impressions",
+    "formula": "SUM(spent)/SUM(impressions) * 1000",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "vcpm",
+    "tables": [
+      "campaigns",
+      "countries",
+      "sites",
+      "platforms",
+      "top_content"
+    ],
+    "label": "VCPM",
+    "description": "The average Viewable CPM - Cost per 1000 Viewable Impressions",
+    "formula": "SUM(spent)/SUM(visible_impressions) * 1000",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "cpc",
+    "tables": [
+      "campaigns",
+      "countries",
+      "sites",
+      "platforms",
+      "top_content"
+    ],
+    "label": "CPC",
+    "description": "The average CPC of total clicks",
+    "formula": "SUM(spent)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "cpa",
+    "tables": [
+      "campaigns",
+      "countries",
+      "sites",
+      "platforms",
+      "top_content"
+    ],
+    "label": "CPA",
+    "description": "The average CPA - Cost Per Action",
+    "formula": "SUM(spent)/SUM(conversions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "cpa_clicks",
+    "tables": [
+      "campaigns",
+      "countries",
+      "sites",
+      "platforms",
+      "top_content"
+    ],
+    "label": "CPA",
+    "description": "The average CPA Clicks - Cost Per Action from Clicks",
+    "formula": "SUM(spent)/SUM(conversions_from_clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "cpa_views",
+    "tables": [
+      "campaigns",
+      "countries",
+      "sites",
+      "platforms",
+      "top_content"
+    ],
+    "label": "CPA",
+    "description": "The average CPA Views - Cost Per Action from Views",
+    "formula": "SUM(spent)/SUM(conversions_from_views)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "cpa_conversion_rate",
+    "tables": [
+      "campaigns",
+      "countries",
+      "sites",
+      "platforms",
+      "top_content"
+    ],
+    "label": "Conversion Rate",
+    "description": "The average Conversion Rate",
+    "formula": "SUM(conversions)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "cpa_conversion_rate_clicks",
+    "tables": [
+      "campaigns",
+      "countries",
+      "sites",
+      "platforms",
+      "top_content"
+    ],
+    "label": "Conversion Rate Clicks",
+    "description": "The average Conversion Rate - Conversions from Clicks",
+    "formula": "SUM(conversions_from_clicks)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "cpa_conversion_rate_views",
+    "tables": [
+      "campaigns",
+      "countries",
+      "sites",
+      "platforms",
+      "top_content"
+    ],
+    "label": "Conversion Rate Views",
+    "description": "The average Conversion Rate - Conversions from Views",
+    "formula": "SUM(conversions_from_views)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  }
+]

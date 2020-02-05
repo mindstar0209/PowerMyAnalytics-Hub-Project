@@ -67,17 +67,20 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
   //returns array of companies URN's and names that user is approved admin
   async companies(token: Token): Promise<LinkedInCompaniesSubAccount[]> {
-    const companies = await this.provider.requestSync('/v2/organizationalEntityAcls', token.access_token, 'companies', {q: 'roleAssignee'});
-    return Promise.all(companies.filter((o: any) => o.role === 'ADMINISTRATOR' && o.state === 'APPROVED').map(async o => {
-      const urn = o.organizationalTarget;
-      const companyDataReq = await this.request(`/v2/organizations/${urn.split(':').pop()}`, token.access_token, 'company data');
-      const companyData = companyDataReq.data as any;
+    const companies = await this.provider.requestSync('/v2/organizationAcls', token.access_token, 'companies', {
+      q: 'roleAssignee',
+      role: 'ADMINISTRATOR',
+      state: 'APPROVED',
+      projection: '(elements*(organization~(localizedName)))'
+    });
+
+    return companies.map(o => {
       return {
-        urn,
-        id: companyData.id,
-        name: companyData.vanityName
+        urn: o.organization,
+        id: o.organization.split(':').pop(),
+        name: o['organization~'].localizedName
       }
-    }));
+    });
   }
 
   async accountConfig(account: LinkedInAccount): Promise<ConfigItem[]> {
@@ -281,8 +284,6 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     const today = new Date();
     let req: DataResponse, res: any, data: any, report: any[], metrics, entitiesDictionary;
 
-    const brand = config.company_urn.split(':')[2];
-
     switch (config.type) {
       case 'lifetime_follower':
       case 'lifetime_page':
@@ -309,22 +310,11 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             data['totalFollowerStatistics'] = Object.keys(totalObj).map(k => totalObj[k]).reduce((a, b) => a + b, 0);
             break;
           case 'lifetime_page':
-            switch (brand) {
-              case 'organization':
-                req = await this.request('/v2/organizationPageStatistics', account.token, 'lifetime_page', {
-                  q: 'organization',
-                  organization: config.company_urn
-                });
-                res = (req.data as any).elements[0];
-                break;
-              case 'organizationBrand':
-                req = await this.request('/v2/brandPageStatistics', account.token, 'lifetime_page', {
-                  q: 'brand',
-                  brand: config.company_urn
-                });
-                res = (req.data as any).elements[0];
-                break;
-            }
+            req = await this.request('/v2/organizationPageStatistics', account.token, 'lifetime_page', {
+              q: 'organization',
+              organization: config.company_urn
+            });
+            res = (req.data as any).elements[0];
 
             data = {};
             await Promise.all(Object.keys(LinkedInCompaniesPage).map(async type => {
@@ -400,21 +390,14 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
             return new DataResponse(report);
           case 'daily_page':
-            switch (brand) {
-              case 'organization':
-                req = await this.request('/v2/organizationPageStatistics', account.token, 'daily_page', {
-                  q: 'organization',
-                  organization: config.company_urn,
-                  'timeIntervals.timeGranularityType': 'DAY',
-                  'timeIntervals.timeRange.start': dateRange.start.getTime(),
-                  'timeIntervals.timeRange.end': dateRange.end.getTime()
-                });
-                res = (req.data as any).elements;
-                break;
-              // TODO - fetch days with empty data (as in the api example - weird), linkedin support...
-              case 'organizationBrand':
-                return new DataResponse([]);
-            }
+            req = await this.request('/v2/organizationPageStatistics', account.token, 'daily_page', {
+              q: 'organization',
+              organization: config.company_urn,
+              'timeIntervals.timeGranularityType': 'DAY',
+              'timeIntervals.timeRange.start': dateRange.start.getTime(),
+              'timeIntervals.timeRange.end': dateRange.end.getTime()
+            });
+            res = (req.data as any).elements;
 
             data = this.buildPagesDailyData(res);
 

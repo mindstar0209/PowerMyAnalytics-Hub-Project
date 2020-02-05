@@ -17,13 +17,25 @@ import * as admin from 'firebase-admin';
 import {AccountsService} from '../../services/accounts.service';
 import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import {createSchema, DEFAULT_LANG, SchemaItem} from '../../utils/schema-maker/schema-maker';
-import {BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
+import {
+  BadRequestError,
+  InvalidConfigRequestError,
+  ServerError,
+  TryAgainSoonError,
+  UnrecoverableError
+} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './base.connector.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
+import {
+  AsyncComplexResponse,
+  complexDataResponse,
+  DataResponse,
+  DateSplitComplexResponse,
+  PaginationComplexResponse
+} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
 import {tasksBucket} from '../../../firebase';
@@ -76,15 +88,15 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   protected readonly tasksCollection: string = 'accounts';
 
-  readonly lifetimeReporting: Dictionary<[string, string[]]> = {}; // What table, what is the travel key, and what are the table's unique keys
-  readonly noOverride: Set<string> = new Set(); // Do not delete from DB if nothing was found
+  readonly lifetimeReporting: Dictionary<[S['type'], string[]]> = {}; // What table, what is the travel key, and what are the table's unique keys
+  readonly noOverride: Set<S['type']> = new Set(); // Do not delete from DB if nothing was found
 
   readonly tasksIncludeQuery: boolean = true; // Do we include the query in the DB or not
 
-  readonly dontFetch: Set<string> = new Set(); // Is there anything we don't want to cache?
+  readonly dontFetch: Set<S['type']> = new Set(); // Is there anything we don't want to cache?
   readonly dateRangeSensitive: boolean | number | object = 62; // Maximum gap in a single task
-  readonly dateRangeInvariant: Set<string> = new Set(); // Doesn't matter what date range is given
-  readonly dateRangeExclusive: Set<string> = new Set(); // Reports that use exclusive date range (doesn't include last day)
+  readonly dateRangeInvariant: Set<S['type']> = new Set(); // Doesn't matter what date range is given
+  readonly dateRangeExclusive: Set<S['type']> = new Set(); // Reports that use exclusive date range (doesn't include last day)
   readonly overrideQueryDays: Dictionary<number> = {}; // In days, what is the default we want to query a specific type
 
   readonly firstCronDays: number = 31;
@@ -375,14 +387,14 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   // What tasks exist for this connector
-  async queries(account: T): Promise<Dictionary<Omit<S, keyof ReportDataConfig>[]>> {
+  async queries(account: T): Promise<TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>> {
     if (this.configMainKey) {
       throw new Error('Queries must be overwritten when configMainKey is set')
     }
 
     const configs = [{[this.mainKey]: account.id}];
 
-    const tasks: Dictionary<any[]> = {};
+    const tasks: TypedDictionary<S['type'], any[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
@@ -523,7 +535,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     const getTasks: Promise<InitialTask>[] = Object.entries(queries)
-      .map(([key, values]): [string, Omit<S, keyof ReportDataConfig>[]] => [key, values.filter(isQueryUsed)])
+      .map(([key, values]): [S['type'], Omit<S, keyof ReportDataConfig>[]] => [key, (values as any[]).filter(isQueryUsed)])
       .map(([key, values]) => values.map(value => this.getSingleTask(account, dateRange, key, value)))
       .reduce((a, b) => a.concat(b), []);
 

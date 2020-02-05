@@ -33,9 +33,9 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
   configMainKey = 'eid';
 
   dateRangeSensitive = 3; // try dateSensitive because of error 'something went wrong'
-  dateRangeExclusive = new Set(['advertisables', 'campaigns', 'ads', 'domain']);
+  dateRangeExclusive = new Set<AdRollType>(['advertisables', 'campaigns', 'ads', 'domain']);
   tablesPriority = ['advertisables', 'campaigns', 'ads', 'domain']; // for fast scorecards calculating
-  dontFetch = new Set(['domain']);
+  dontFetch = new Set<AdRollType>(['domain']);
 
   googleAnalyticsConfig = {
     date: [this.dateColumn],

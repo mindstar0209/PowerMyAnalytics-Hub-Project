@@ -12,6 +12,7 @@ import {LinkedInCompaniesFollower, LinkedInCompaniesPage, LinkedInCompaniesVideo
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import fetch from 'node-fetch';
 import {AuthorizationError} from '../../utils/errors/errors';
+import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 
 type LinkedInCompaniesType =
   'lifetime_follower'
@@ -50,7 +51,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
   };
 
   tablesPriority = ['daily_share', 'daily_follower', 'daily_page'];
-  dateRangeExclusive = new Set(['daily_follower', 'daily_page', 'daily_share']);
+  dateRangeExclusive = new Set<LinkedInCompaniesType>(['daily_follower', 'daily_page', 'daily_share']);
 
   dataStudioConfig = {
     appsScriptId: '1IhSoKPGEUrpjCrKQqF_qN0mn5Gdpnz7sSd9D5Cn1yqupHE9FSGXVAQUm',
@@ -66,17 +67,20 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
   //returns array of companies URN's and names that user is approved admin
   async companies(token: Token): Promise<LinkedInCompaniesSubAccount[]> {
-    const companies = await this.provider.requestSync('/v2/organizationalEntityAcls', token.access_token, 'companies', {q: 'roleAssignee'});
-    return Promise.all(companies.filter((o: any) => o.role === 'ADMINISTRATOR' && o.state === 'APPROVED').map(async o => {
-      const urn = o.organizationalTarget;
-      const companyDataReq = await this.request(`/v2/organizations/${urn.split(':').pop()}`, token.access_token, 'company data');
-      const companyData = companyDataReq.data as any;
+    const companies = await this.provider.requestSync('/v2/organizationAcls', token.access_token, 'companies', {
+      q: 'roleAssignee',
+      role: 'ADMINISTRATOR',
+      state: 'APPROVED',
+      projection: '(elements*(organization~(localizedName)))'
+    });
+
+    return companies.map(o => {
       return {
-        urn,
-        id: companyData.id,
-        name: companyData.vanityName
+        urn: o.organization,
+        id: o.organization.split(':').pop(),
+        name: o['organization~'].localizedName
       }
-    }));
+    });
   }
 
   async accountConfig(account: LinkedInAccount): Promise<ConfigItem[]> {
@@ -280,8 +284,6 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     const today = new Date();
     let req: DataResponse, res: any, data: any, report: any[], metrics, entitiesDictionary;
 
-    const brand = config.company_urn.split(':')[2];
-
     switch (config.type) {
       case 'lifetime_follower':
       case 'lifetime_page':
@@ -308,22 +310,11 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             data['totalFollowerStatistics'] = Object.keys(totalObj).map(k => totalObj[k]).reduce((a, b) => a + b, 0);
             break;
           case 'lifetime_page':
-            switch (brand) {
-              case 'organization':
-                req = await this.request('/v2/organizationPageStatistics', account.token, 'lifetime_page', {
-                  q: 'organization',
-                  organization: config.company_urn
-                });
-                res = (req.data as any).elements[0];
-                break;
-              case 'organizationBrand':
-                req = await this.request('/v2/brandPageStatistics', account.token, 'lifetime_page', {
-                  q: 'brand',
-                  brand: config.company_urn
-                });
-                res = (req.data as any).elements[0];
-                break;
-            }
+            req = await this.request('/v2/organizationPageStatistics', account.token, 'lifetime_page', {
+              q: 'organization',
+              organization: config.company_urn
+            });
+            res = (req.data as any).elements[0];
 
             data = {};
             await Promise.all(Object.keys(LinkedInCompaniesPage).map(async type => {
@@ -399,21 +390,14 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
             return new DataResponse(report);
           case 'daily_page':
-            switch (brand) {
-              case 'organization':
-                req = await this.request('/v2/organizationPageStatistics', account.token, 'daily_page', {
-                  q: 'organization',
-                  organization: config.company_urn,
-                  'timeIntervals.timeGranularityType': 'DAY',
-                  'timeIntervals.timeRange.start': dateRange.start.getTime(),
-                  'timeIntervals.timeRange.end': dateRange.end.getTime()
-                });
-                res = (req.data as any).elements;
-                break;
-              // TODO - fetch days with empty data (as in the api example - weird), linkedin support...
-              case 'organizationBrand':
-                return new DataResponse([]);
-            }
+            req = await this.request('/v2/organizationPageStatistics', account.token, 'daily_page', {
+              q: 'organization',
+              organization: config.company_urn,
+              'timeIntervals.timeGranularityType': 'DAY',
+              'timeIntervals.timeRange.start': dateRange.start.getTime(),
+              'timeIntervals.timeRange.end': dateRange.end.getTime()
+            });
+            res = (req.data as any).elements;
 
             data = this.buildPagesDailyData(res);
 
@@ -496,7 +480,6 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
         return new DataResponse(report, req.extras);
       case 'video':
-        // TODO currently lifetime. daily report problem #279
         // get video data (without metrics)
         req = await this.request(config.page || '/v2/ugcPosts', account.token, 'ugc', {
           q: 'authors',
@@ -507,42 +490,81 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
         const shareVideo = res.filter((element: any) => element.specificContent['com.linkedin.ugc.ShareContent'].shareMediaCategory === 'VIDEO');
 
-        // report only videos in date range
-        const shareVideoRes = shareVideo.filter((element: any) => {
-          const creatDate = new Date(element.created.time);
-          return creatDate > dateRange.start && creatDate < dateRange.end
-        });
-
-        const shareVideoResMetrics: any = (await Promise.all(shareVideoRes.map(async (video: any) => {
+        const shareVideoResMetrics: any = (await Promise.all(shareVideo.map(async (video: any) => {
           metrics = (await Promise.all(LinkedInCompaniesVideoMetrics.map(async metric => {
-            const videoMetricRes = await this.request('/v2/videoAnalytics', account.token, 'ugc_videoAnalytics', {
-              q: 'entity',
-              entity: `${video.id}`,
-              type: metric
-            });
-            const videoMetric = (videoMetricRes.data as any).elements[0];
-            return videoMetric ? {[videoMetric['statisticsType']]: videoMetric.value} : {};
-          }))).reduce((a, o) => Object.assign(a, o), {});
-          return {[video.id]: metrics};
+            let videoMetricArray, videoMetricArrayRes;
+            try {
+              videoMetricArrayRes = await this.request('/v2/videoAnalytics', account.token, 'ugc_videoAnalytics', {
+                q: 'entity',
+                entity: `${video.id}`,
+                type: metric,
+                aggregation: 'DAY',
+                'timeRange.start': dateRange.start.getTime(),
+                'timeRange.end': dateRange.end.getTime()
+              });
+            } catch (e) { // linkedin error in some cases of videos for unknown reason
+              if (e.message.indexOf('404') > -1) {
+                return [];
+              }
+              throw new Error(e.message);
+            }
+
+            videoMetricArray = (videoMetricArrayRes.data as any).elements;
+            return videoMetricArray.map((m: any) => {
+              return {
+                date: new Date(m.timeRange.start).toISOString().substr(0, 10),
+                metric: {[m['statisticsType']]: m.value}
+              }
+            })
+          }))).reduce((a, b) => a.concat(b), []);
+
+          // group metrics by date
+          const metricsByDate: Dictionary<any> = {};
+          metrics.forEach((m: any) => {
+            if (metricsByDate[m.date]) {
+              metricsByDate[m.date] = {...metricsByDate[m.date], ...m.metric};
+            } else {
+              metricsByDate[m.date] = m.metric;
+            }
+          });
+
+          return {[video.id]: metricsByDate};
         }))).reduce((a, o) => Object.assign(a, o), {});
 
 
-        report = shareVideoRes.map((v: any) => {
+        report = shareVideo.map((v: any) => {
           const shareCommentary = v.specificContent['com.linkedin.ugc.ShareContent'].shareCommentary;
           if ('attributes' in shareCommentary) {
             delete shareCommentary.attributes
           }
 
-          return {
-            company_urn: config.company_urn,
+          const dimensions = {
             ugc_urn: v.id,
-            date: new Date(v.created.time),
+            created: new Date(v.created.time),
             lastModified: new Date(v.lastModified.time),
             shareCommentary,
-            shareMediaCategory: v.specificContent['com.linkedin.ugc.ShareContent'].shareMediaCategory,
-            metrics: shareVideoResMetrics[v.id]
-          }
-        });
+            shareMediaCategory: v.specificContent['com.linkedin.ugc.ShareContent'].shareMediaCategory
+          };
+
+          return Object.keys(shareVideoResMetrics[v.id]).map(date => ({
+            date,
+            ...dimensions,
+            metrics: shareVideoResMetrics[v.id][date]
+          }));
+
+        }).reduce((a: any[], b: any[]) => a.concat(b), []);
+
+        // generate null rows for dates that not in the report
+        if (!config.fields) {
+          const dates = splitDateRange(dateRange, 1).map(d => d.start.toISOString().substr(0, 10));
+          const reportDates = new Set(report.map(datum => datum.date));
+
+          dates.forEach(date => {
+            if (!reportDates.has(date)) {
+              report.push({date})
+            }
+          });
+        }
 
         return new DataResponse(report, req.extras);
       default:

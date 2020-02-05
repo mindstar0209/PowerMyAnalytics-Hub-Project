@@ -33,8 +33,8 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
   firstCronDays = 365;
 
   tablesPriority = ['performance'];
-  dontFetch = new Set(['performance_publishers', 'performance_platforms', 'performance_geo']); // no daily data
-  dateRangeInvariant = new Set(['campaigns']);
+  dontFetch = new Set<OutbrainType>(['performance_publishers', 'performance_platforms', 'performance_geo']); // no daily data
+  dateRangeInvariant = new Set<OutbrainType>(['campaigns']);
 
   tablesJoin = {
     performance: {

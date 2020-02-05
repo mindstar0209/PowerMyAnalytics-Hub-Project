@@ -37,7 +37,9 @@ const connectors: [string, DataConnector][] = [
   ['linkedin-wMONms-B47', connectorInstances.linkedin_ads],
   //   new EbayConnector(),
   //   new HubSpotConnector(),
-  ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws]
+  ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
+  ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola]
+
 ];
 
 describe('Connectors', function () {

@@ -8,7 +8,7 @@ export interface TaboolaAuthenticationConfig extends CredentialsAuthenticationCo
 export const taboolaAuthenticationConfig: TaboolaAuthenticationConfig = {
   tokenHost: 'https://backstage.taboola.com',
   tokenPath: '/backstage/oauth/token',
-  apiUrl: 'https://backstage.taboola.com'
+  apiUrl: 'https://backstage.taboola.com/backstage/api/1.0'
 };
 
 export const taboolaBreakdowns: Dictionary<string> = {

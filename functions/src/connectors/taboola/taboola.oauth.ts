@@ -67,7 +67,7 @@ export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<Tabo
   }
 
   async account(token: oauth2.Token) {
-    const account = await this.request('/backstage/api/1.0/token-details', token);
+    const account = await this.request('/token-details', token);
 
     return {
       id: account.account_id,

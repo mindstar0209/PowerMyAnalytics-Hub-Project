@@ -16,8 +16,7 @@ type TaboolaType =
   | 'summary_countries'
   | 'summary_sites'
   | 'summary_platforms'
-  | 'top_content'
-  | 'traffic';
+  | 'top_content';
 
 export interface TaboolaReportDataConfig extends ReportDataConfig {
   type: TaboolaType;
@@ -185,7 +184,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
           datum.conversions_from_views = datum.actions_num_from_views;
           delete datum.actions_num_from_views;
 
-          // conversion rate formula rename
+          // 'conversion rate' formula rename
           delete datum.cvr;
           delete datum.cvr_clicks;
           delete datum.cvr_views;

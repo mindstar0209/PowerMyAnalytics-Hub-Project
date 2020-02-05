@@ -9,10 +9,10 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import * as url from 'url';
 
-type PerfectaudienceType = 'campaigns' | 'ads' | 'ad_data';
+type PerfectAudienceType = 'campaigns' | 'ads' | 'ad_data';
 
 interface PerfectAudienceReportDataConfig extends ReportDataConfig {
-  type: PerfectaudienceType;
+  type: PerfectAudienceType;
   site_id: string;
 }
 
@@ -30,9 +30,9 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
     ads: ['date', ['ad_nid']]
   };
 
-  dateRangeInvariant = new Set(['ad_data']);
+  dateRangeInvariant = new Set<PerfectAudienceType>(['ad_data']);
 
-  tablesPriority: PerfectaudienceType[] = ['campaigns', 'ads', 'ad_data'];
+  tablesPriority: PerfectAudienceType[] = ['campaigns', 'ads', 'ad_data'];
   tablesJoin = {
     ads: {
       ad_data: {
@@ -60,7 +60,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
     templateId: '14Q9QPyQ3cQ2FhMbjutIKeiwLjiMEDg4K'
   };
 
-  reportTypes: PerfectaudienceType[] = ['campaigns', 'ads', 'ad_data'];
+  reportTypes: PerfectAudienceType[] = ['campaigns', 'ads', 'ad_data'];
 
   constructor() {
     super('perfectaudience', new PerfectAudienceOAuthProvider());

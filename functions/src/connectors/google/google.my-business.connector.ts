@@ -45,8 +45,8 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
 
   configMainKey = 'accountId';
 
-  dateRangeInvariant = new Set(['locations']);
-  dateRangeExclusive = new Set(['insights']);
+  dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations']);
+  dateRangeExclusive = new Set<GoogleMyBusinessType>(['insights']);
 
   tablesJoin = {
     insights: {

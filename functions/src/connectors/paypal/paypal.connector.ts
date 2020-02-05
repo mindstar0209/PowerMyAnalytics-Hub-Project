@@ -14,7 +14,7 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
   lifetimeReporting: any = {
     balance: ['date', [this.mainKey]]
   };
-  dateRangeExclusive = new Set(['transactions']);
+  dateRangeExclusive = new Set<PayPalType>(['transactions']);
 
   dataStudioConfig = {
     appsScriptId: '1ATvO4J7LpoNZS5qkMj3RW53lrOQ9l3IZNHzCXGAmNxaFyt2ORomkrv6-',

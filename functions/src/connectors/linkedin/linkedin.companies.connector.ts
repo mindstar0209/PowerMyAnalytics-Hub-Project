@@ -51,7 +51,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
   };
 
   tablesPriority = ['daily_share', 'daily_follower', 'daily_page'];
-  dateRangeExclusive = new Set(['daily_follower', 'daily_page', 'daily_share']);
+  dateRangeExclusive = new Set<LinkedInCompaniesType>(['daily_follower', 'daily_page', 'daily_share']);
 
   dataStudioConfig = {
     appsScriptId: '1IhSoKPGEUrpjCrKQqF_qN0mn5Gdpnz7sSd9D5Cn1yqupHE9FSGXVAQUm',

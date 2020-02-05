@@ -50,7 +50,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     orders: 30,
     inventory_events_FBA: Infinity // lifetime - don't split ever
   };
-  dateRangeExclusive = new Set(['fees', 'orders', 'returns', 'returns_FBA', 'feedback']);
+  dateRangeExclusive = new Set<AmazonMWSType>(['fees', 'orders', 'returns', 'returns_FBA', 'feedback']);
 
   tablesPriority = ['orders'];
   tablesJoin = {

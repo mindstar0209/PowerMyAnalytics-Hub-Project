@@ -13,7 +13,7 @@ import {Request} from 'express';
 import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 import {BadRequestError} from '../../utils/errors/errors';
 
-type TaboolaType =
+export type TaboolaType =
   'campaigns'
   | 'summary_campaigns'
   | 'summary_countries'
@@ -38,7 +38,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
   configMainKey = 'account_id';
 
   // dontFetch = new Set(['summary_countries', 'summary_sites', 'summary_platforms', 'top_content']); // TODO
-  dateRangeInvariant = new Set(['campaigns']);
+  dateRangeInvariant = new Set<TaboolaType>(['campaigns']);
   tablesPriority = ['summary_campaigns'];
   tablesJoin = {
     summary_campaigns: {

@@ -2,7 +2,7 @@ import {DataConnector, ExtraTablesJoin} from './base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import * as express from 'express';
 import {BadRequestError, ServerError} from '../../utils/errors/errors';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 import {intersect} from '../../utils/intersect/intersect';
 import {ProviderAccountDocument} from './account.document';
@@ -188,12 +188,12 @@ export class DataConnectorReport {
   }
 
   async getQueries(): Promise<any[]> {
-    const queries: Dictionary<any[]> = await this.connector.queries(this.account);
+    const queries: TypedDictionary<string, any[]> = await this.connector.queries(this.account);
     if (!(this.type in queries)) {
       throw new ServerError(`Report type ${this.type} is not in queries [${Object.keys(queries)}]`);
     }
 
-    const qType = queries[this.type];
+    const qType: any[] = queries[this.type] as any[];
     if (qType.length === 0) {
       throw new ServerError(`No queries for report type ${this.type}`);
     }

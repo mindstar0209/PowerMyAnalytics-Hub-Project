@@ -39,6 +39,32 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
 
   // dontFetch = new Set(['summary_countries', 'summary_sites', 'summary_platforms', 'top_content']); // TODO
   dateRangeInvariant = new Set(['campaigns']);
+  tablesPriority = ['summary_campaigns'];
+  tablesJoin = {
+    summary_campaigns: {
+      campaigns: {
+        keys: ['campaign_id']
+      }
+    },
+    top_content: {
+      campaigns: {
+        keys: ['campaign_id']
+      }
+    }
+  };
+
+  googleAnalyticsConfig = {
+    date: [this.dateColumn],
+    source: ['utm_source'],
+    medium: ['utm_medium'],
+    campaign: ['utm_campaign', 'campaign_name'],
+    adContent: ['utm_content', 'ad_squad_name'],
+    keyword: ['utm_term'],
+    // adDestinationUrl: ['destination_url'], // TODO only tracking code... ? Amit
+    adCost: ['spent'],
+    adClicks: ['clicks'],
+    impressions: ['impressions']
+  };
 
   dataStudioConfig = {
     appsScriptId: '1XsvnAhnp7l3X5Ie4A3YrybTtkLCgB46ISYDcjQBXkb54g7T3JsOjtSGl',

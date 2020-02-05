@@ -1,7 +1,14 @@
+@import "variables";
+
 table {
   width: 100%;
   border-spacing: 0;
   border-collapse: collapse;
+  table-layout: fixed;
+
+  td:first-of-type {
+    width: 250px;
+  }
 
   tbody td {
     height: 52px;
@@ -9,7 +16,6 @@ table {
     position: relative;
 
     &:first-of-type {
-      width: 250px;
       border-left: none;
 
       * {
@@ -44,6 +50,12 @@ table {
 
     &:not(:first-of-type) {
       background: #eee;
+    }
+
+    .historic {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      color: mat-color($app-warn, 500);
     }
   }
 }

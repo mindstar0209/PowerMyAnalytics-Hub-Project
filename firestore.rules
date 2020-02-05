@@ -45,8 +45,8 @@ service cloud.firestore {
     	allow read: if canReadOrganization(resource);
 
       // TODO update rule
-      // allow update: if 	request.writeFields.size() == 1 &&
-      // 									request.writeFields[0].startsWith('connections.');
+      allow update: if 	request.writeFields.size() == 1 &&
+      									'connections' in request.resource.data;
     }
 
  		// User can only read / update notifications sent to them or to their organization
@@ -56,7 +56,7 @@ service cloud.firestore {
 
  		// Allow anyone to read the logs
 		match /logs/{logId} {
-      allow read: if canRead(resource.data.ref);
+      allow read: if resource.data.type == 'templateError' || canRead(resource.data.ref);
     }
 
  		// User can only read imports of an organization they are a member of

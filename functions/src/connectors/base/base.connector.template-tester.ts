@@ -5,6 +5,7 @@ import {admin, defaultBucket} from '../../../firebase';
 import * as functions from 'firebase-functions';
 import {RuntimeOptions} from 'firebase-functions/lib/function-configuration';
 import {NotificationsService} from '../../services/notifications/notifications.service';
+import {LogsService} from '../../services/logs/logs.service';
 
 class ScreenshotError extends Error {
   constructor(public page: number, public errors: number) {
@@ -44,9 +45,20 @@ export class DataConnectorTemplateTester {
 
     // Navigate to template
     console.log('Opening template', this.connector.title);
-    await page.goto('https://datastudio.google.com/u/0/reporting/' + this.connector.dataStudioConfig.templateId, {
-      timeout: 0
-    });
+    while(true) {
+      try {
+        await page.goto('https://datastudio.google.com/u/0/reporting/' + this.connector.dataStudioConfig.templateId, {
+          timeout: 60000
+        });
+        break;
+      } catch (e) {
+        if(e.name === "TimeoutError") {
+          console.log("Failed to open page in 1 minute, retrying")
+        } else {
+          throw e;
+        }
+      }
+    }
 
     return page;
   }
@@ -109,7 +121,7 @@ export class DataConnectorTemplateTester {
 
     // TODO make sure to empty the directory
 
-    let noErrors = true;
+    const errorPages: number[] = [];
 
     const pageIndexes: number[] = navPages.map((pageEl, i) => i);
 
@@ -129,9 +141,9 @@ export class DataConnectorTemplateTester {
           console.log(e.message);
           if (retires > 0) {
             retires--;
-            console.log('Retrying..', retires, 'more retry left');
+            console.log('Retrying page', i + 1, '.', retires, 'more retry left');
           } else {
-            noErrors = false;
+            errorPages.push(i + 1);
             await NotificationsService.notifyTemplateError(systemNotificationUsers, this.connector.title, this.connector.type, i + 1, e.errors);
             break;
           }
@@ -145,7 +157,13 @@ export class DataConnectorTemplateTester {
     await Promise.all(new Array(this.maxConcurrent).fill(null).map(() => pageScreenshot()));
 
     // Update current status in RTDB
-    await admin.database().ref().child('templateStatus').child(this.connector.type).set(noErrors);
+    await admin.database().ref().child('templateStatus').child(this.connector.type).set(errorPages.length === 0 ? Date.now() : false);
+    // Update Log with error
+    if (errorPages.length > 0) {
+      const reference = admin.firestore().collection('connectors').doc(this.connector.type);
+      await LogsService.log(reference, 'templateError', {connector: this.connector.type, pages: errorPages});
+    }
+
 
     await browser.close();
   }

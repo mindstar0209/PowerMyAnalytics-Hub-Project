@@ -218,12 +218,21 @@ export class DataConnectorReport {
   }
 
   async updateUserUsage(): Promise<any> {
-    const usage = this.organization.get('usage') || {};
+    const accountId = this.connector.provider.id(this.account);
+
+    const connections = this.organization.get('connections');
+    if (!connections) {
+      throw new ServerError('Organization has no connections');
+    }
+    const accountConnection = connections[accountId];
+    if (!accountConnection) {
+      throw new ServerError('Organization has no connection to this account');
+    }
+
+    const usage = accountConnection.usage || {};
     if (!(this.connector.type in usage)) {
       usage[this.connector.type] = {};
     }
-
-    const accountId = this.connector.provider.id(this.account);
 
     const usageKey = this.connector.configMainKey ?
       escapeDBString(this.params.config[this.connector.configMainKey]) :
@@ -232,7 +241,7 @@ export class DataConnectorReport {
     const today = toShortISO(new Date());
     if (usage[usageKey] !== today) {
       return Promise.all([
-        OrganizationsService.updateUsage(this.organization.id, this.connector.type, usageKey, today),
+        OrganizationsService.updateUsage(this.organization.id, accountId, this.connector.type, usageKey, today),
         AccountsService.updateUsage(accountId, this.connector.type, usageKey, today)
       ]);
     }

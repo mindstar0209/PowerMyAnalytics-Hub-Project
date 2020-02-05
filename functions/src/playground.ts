@@ -1,3 +1,5 @@
+import {ConnectorsList} from './connectors';
+
 const MockExpressResponse = require('mock-express-response');
 
 
@@ -26,6 +28,11 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 
 async function main() {
+  const connectors = Array.from(ConnectorsList).filter(c => c.type === 'walmart');
+  while (connectors.length > 0) {
+    await Promise.all(connectors.splice(0, 7).map(c => c.templateTester.test()))
+  }
+
   // const users: Dictionary = {};
   //
   // const organizations = await OrganizationsService.collection.get();
@@ -74,11 +81,6 @@ async function main() {
   // const config: AmazonMWSReportDataConfig = {"type":"orders","account_id":"A21J0N0ZYP0SZ9"};
   // await connector.syncData(account, dateRange, config);
 
-
-  // const connectors = Array.from(ConnectorsList);
-  // while (connectors.length > 0) {
-  //   await Promise.all(connectors.splice(0, 5).map(c => c.templateTester.test()))
-  // }
 
   // await tasker.tasksRef.remove();
   // await tasker.cronCreateTasks(true);

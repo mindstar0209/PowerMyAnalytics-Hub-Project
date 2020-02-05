@@ -5,6 +5,9 @@ import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {dayTime} from '../../../../../shared/utils/date/date';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {StopSyncTemplateStatuses, SyncTemplateStatuses} from '@store/connectors/connectors.actions';
+import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
+import {EntityLogModel} from '../../../../../shared/types/logs';
+import {filter, takeUntil, tap} from 'rxjs/operators';
 
 @Component({
   selector: 'app-downtime-status',
@@ -14,7 +17,9 @@ import {StopSyncTemplateStatuses, SyncTemplateStatuses} from '@store/connectors/
 export class DowntimeStatusComponent extends BaseComponent implements OnInit {
   @Select(state => state.connectors) connectorsState$: Observable<ConnectorsStateModel>;
 
-  days = new Array(7).fill(Date.now()).map((d, i) => new Date(d-i*dayTime).getDate()).reverse()
+  days = new Array(7).fill(Date.now()).map((d, i) => new Date(d - i * dayTime).getDate()).reverse();
+
+  logBuckets: Dictionary<EntityLogModel[]> = {};
 
   constructor(private store: Store) {
     super();
@@ -22,9 +27,34 @@ export class DowntimeStatusComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     this.store.dispatch(new SyncTemplateStatuses());
+
+    this.connectorsState$.pipe(
+      filter(state => Boolean(state.historicStatuses)),
+      tap(({historicStatuses, collection}) => {
+        this.logBuckets = {};
+        collection.forEach(c => this.logBuckets[c.type] = []);
+
+        historicStatuses.forEach(log => {
+          if (log.params.connector in this.logBuckets) {
+            this.logBuckets[log.params.connector].push(log);
+          }
+        });
+      }),
+      takeUntil(this.ngUnsubscribe),
+    ).subscribe();
   }
 
   ngOnDestroy() {
     this.store.dispatch(new StopSyncTemplateStatuses());
+  }
+
+  getByTime(connector: string, day: number) {
+    return this.logBuckets[connector].filter(log => log.createdAt.getDate() === day);
+  }
+
+  getLogOffset(log: EntityLogModel) {
+    const now = new Date();
+    const denominator = now.getDate() === log.createdAt.getDate() ? now.getHours() + (now.getMinutes() / 60) : 24;
+    return 100 * (log.createdAt.getHours() + log.createdAt.getMinutes() / 60) / denominator;
   }
 }

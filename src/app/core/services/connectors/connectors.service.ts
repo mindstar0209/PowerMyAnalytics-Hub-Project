@@ -7,6 +7,11 @@ import {ConnectorModel} from '../../../../../shared/types/connector/connector.mo
 import {ConnectorPipe} from '@shared/pipes/connector/connector.pipe';
 import {environment} from '@environments/environment';
 import {AngularFireDatabase} from '@angular/fire/database';
+import {AngularFirestore} from '@angular/fire/firestore';
+import {OrganizationDocument} from '../../../../../shared/types/organization';
+import {EntityLogDocument} from '../../../../../shared/types/logs';
+import {LogsService} from '@core/services/logs/logs.service';
+import {dayTime} from '../../../../../shared/utils/date/date';
 
 @Injectable({
   providedIn: 'root'
@@ -14,7 +19,8 @@ import {AngularFireDatabase} from '@angular/fire/database';
 export class ConnectorsService extends BaseService {
   endpoint = environment.apiEndpoint + '/http-connectors';
 
-  constructor(private http: HttpClient, private transformer: ConnectorPipe, private db: AngularFireDatabase) {
+  constructor(private http: HttpClient, private transformer: ConnectorPipe,
+              private db: AngularFireDatabase, private logs: LogsService) {
     super();
   }
 
@@ -39,5 +45,10 @@ export class ConnectorsService extends BaseService {
 
   getTemplateStatuses() {
     return this.db.object('templateStatus').valueChanges()
+  }
+
+  getTemplateHistoricStatuses(days: number = 7) {
+    const after = new Date(Date.now() - dayTime * days);
+    return this.logs.list([], ['templateError'], after);
   }
 }

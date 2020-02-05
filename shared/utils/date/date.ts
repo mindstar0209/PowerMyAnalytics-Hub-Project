@@ -39,7 +39,10 @@ export function hourLabel(hour: number) {
 }
 
 export function offsetLabel(offset: number) {
-  const absolute = (offset + timeZoneOffset) % dayTime;
+  let absolute = (offset - timeZoneOffset) % dayTime;
+  if (absolute < 0) {
+    absolute += dayTime;
+  }
   const hour = Math.floor(absolute / hourMinutes);
 
   return hourLabel(hour);

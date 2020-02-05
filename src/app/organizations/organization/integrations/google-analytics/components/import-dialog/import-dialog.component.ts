@@ -6,7 +6,7 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {combineLatest, Observable} from 'rxjs';
 import {OrganizationModel, OrganizationModelConnection} from '../../../../../../../../shared/types/organization';
-import {dayMinutes, hourLabel, timeZoneOffset} from '../../../../../../../../shared/utils/date/date';
+import {dayMinutes, offsetLabel, timeZoneOffset} from '../../../../../../../../shared/utils/date/date';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, ResetGAImportForm, UpdateGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
 import {GoogleAnalyticsStateModel} from '@store/google-analytics/google-analytics.state';
@@ -37,10 +37,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
   /**
    * Array of times of day in local time compared to UTC
    */
-  timesOfDay: number[] = new Array(24)
-    .fill(undefined)
-    .map((_, i) => (i * 60 - timeZoneOffset) % (dayMinutes))
-    .map(t => t > 0 ? t : t + dayMinutes); // Force it to be positive
+  timesOfDay: number[] = new Array(24).fill(undefined).map((_, i) => i * 60);
 
   configGroup: FormGroup = new FormGroup({});
 
@@ -69,6 +66,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
               private dialogRef: MatDialogRef<ImportDialogComponent>,
               private store: Store) {
     super();
+    console.log(this.timesOfDay);
 
     this.importId = this.data.importId;
   }
@@ -190,8 +188,8 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
     this.store.dispatch(new ResetGAImportForm());
   }
 
-  hourLabel(hour: number) {
-    return hourLabel(hour);
+  offsetLabel(offset: number) {
+    return offsetLabel(offset);
   }
 
   addGoogleAccount() {

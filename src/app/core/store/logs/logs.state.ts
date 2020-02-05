@@ -32,7 +32,7 @@ export class LogsState {
   stream({patchState, dispatch}: StateContext<LogsStateModel>, {entityPath}: StreamLogs) {
     this.subscriber = new Subject<void>();
 
-    return this.service.list(entityPath).pipe(
+    return this.service.list([entityPath]).pipe(
       tap(logs => patchState({
         isInitialized: true,
         collection: logs,

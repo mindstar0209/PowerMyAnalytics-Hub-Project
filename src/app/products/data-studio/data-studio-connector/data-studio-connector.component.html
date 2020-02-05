@@ -2,12 +2,14 @@
   <ng-container *ngIf="connectors.isInitialized; else loadingConnectors">
     <ng-container *ngIf="connectors.entities[type] as connector">
       <app-page-title [color]="connector.color.base">
-        <app-picture [srcset]="connector.logoPath"></app-picture>
-        {{connector.title}}
+        <div id="title-container">
+          <app-picture [srcset]="connector.logoPath"></app-picture>
+          {{connector.title}}
+        </div>
       </app-page-title>
 
       <div class="container-vertical">
-        <mat-tab-group *ngIf="files; else loadingConnectors">
+        <mat-tab-group *ngIf="files; else loadingConnectors" (selectedTabChange)="tabChanged($event)">
           <mat-tab *ngFor="let file of files" [label]="file.title">
             <img [src]="file.src"/>
           </mat-tab>

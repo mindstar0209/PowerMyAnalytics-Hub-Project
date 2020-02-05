@@ -5,7 +5,8 @@
       "campaigns",
       "countries",
       "sites",
-      "platforms"
+      "platforms",
+      "top_content"
     ],
     "label": "CTR",
     "description": "The average CTR (Click Through Rate)",
@@ -23,7 +24,8 @@
       "campaigns",
       "countries",
       "sites",
-      "platforms"
+      "platforms",
+      "top_content"
     ],
     "label": "VCTR",
     "description": "The average viewable CTR (Click Through Rate)",
@@ -41,11 +43,12 @@
       "campaigns",
       "countries",
       "sites",
-      "platforms"
+      "platforms",
+      "top_content"
     ],
     "label": "ROAS",
     "description": "The return on ad spend - the total conversion value amount divided by the total ad spend",
-    "formula": "SUM(conversions_value)/SUM(spend)",
+    "formula": "SUM(conversions_value)/SUM(spent)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -59,11 +62,12 @@
       "campaigns",
       "countries",
       "sites",
-      "platforms"
+      "platforms",
+      "top_content"
     ],
     "label": "CPM",
     "description": "The average CPM - Cost per 1000 Impressions",
-    "formula": "SUM(spend)/SUM(impressions) * 1000",
+    "formula": "SUM(spent)/SUM(impressions) * 1000",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -77,11 +81,12 @@
       "campaigns",
       "countries",
       "sites",
-      "platforms"
+      "platforms",
+      "top_content"
     ],
     "label": "VCPM",
     "description": "The average Viewable CPM - Cost per 1000 Viewable Impressions",
-    "formula": "SUM(spend)/SUM(visible_impressions) * 1000",
+    "formula": "SUM(spent)/SUM(visible_impressions) * 1000",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -95,11 +100,12 @@
       "campaigns",
       "countries",
       "sites",
-      "platforms"
+      "platforms",
+      "top_content"
     ],
     "label": "CPC",
     "description": "The average CPC of total clicks",
-    "formula": "SUM(spend)/SUM(clicks)",
+    "formula": "SUM(spent)/SUM(clicks)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -113,11 +119,12 @@
       "campaigns",
       "countries",
       "sites",
-      "platforms"
+      "platforms",
+      "top_content"
     ],
     "label": "CPA",
     "description": "The average CPA - Cost Per Action",
-    "formula": "SUM(spend)/SUM(cpa_actions_num)",
+    "formula": "SUM(spent)/SUM(conversions)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -131,11 +138,12 @@
       "campaigns",
       "countries",
       "sites",
-      "platforms"
+      "platforms",
+      "top_content"
     ],
     "label": "CPA",
     "description": "The average CPA Clicks - Cost Per Action from Clicks",
-    "formula": "SUM(spend)/SUM(cpa_actions_num_from_clicks)",
+    "formula": "SUM(spent)/SUM(conversions_from_clicks)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -149,11 +157,12 @@
       "campaigns",
       "countries",
       "sites",
-      "platforms"
+      "platforms",
+      "top_content"
     ],
     "label": "CPA",
     "description": "The average CPA Views - Cost Per Action from Views",
-    "formula": "SUM(spend)/SUM(cpa_actions_num_from_views)",
+    "formula": "SUM(spent)/SUM(conversions_from_views)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -167,11 +176,12 @@
       "campaigns",
       "countries",
       "sites",
-      "platforms"
+      "platforms",
+      "top_content"
     ],
     "label": "Conversion Rate",
     "description": "The average Conversion Rate",
-    "formula": "SUM(cpa_actions_num)/SUM(clicks)",
+    "formula": "SUM(conversions)/SUM(clicks)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -185,11 +195,12 @@
       "campaigns",
       "countries",
       "sites",
-      "platforms"
+      "platforms",
+      "top_content"
     ],
     "label": "Conversion Rate Clicks",
     "description": "The average Conversion Rate - Conversions from Clicks",
-    "formula": "SUM(cpa_actions_num_from_clicks)/SUM(clicks)",
+    "formula": "SUM(conversions_from_clicks)/SUM(clicks)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -203,11 +214,12 @@
       "campaigns",
       "countries",
       "sites",
-      "platforms"
+      "platforms",
+      "top_content"
     ],
     "label": "Conversion Rate Views",
     "description": "The average Conversion Rate - Conversions from Views",
-    "formula": "SUM(cpa_actions_num_from_views)/SUM(clicks)",
+    "formula": "SUM(conversions_from_views)/SUM(clicks)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

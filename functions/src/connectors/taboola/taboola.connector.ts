@@ -35,7 +35,7 @@ export interface TaboolaSubAccount {
 export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuthProvider, TaboolaReportDataConfig> {
   configMainKey = 'account_id';
 
-  // dontFetch = new Set(['summary_countries', 'summary_sites', 'summary_platforms']); // TODO
+  // dontFetch = new Set(['summary_countries', 'summary_sites', 'summary_platforms', 'top_content']); // TODO
   dateRangeInvariant = new Set(['campaigns']);
 
   dataStudioConfig = {
@@ -44,7 +44,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     templateId: '' // TODO
   };
 
-  reportTypes: TaboolaType[] = ['summary_campaigns', 'summary_countries', 'summary_sites', 'summary_platforms'];
+  reportTypes: TaboolaType[] = ['summary_campaigns', 'summary_countries', 'summary_sites', 'summary_platforms', 'top_content'];
 
   constructor() {
     super('taboola', new TaboolaOAuthProvider());
@@ -135,6 +135,13 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
           delete datum.campaign;
           delete datum.campaigns_num;
 
+          datum.conversions = datum.cpa_actions_num;
+          delete datum.cpa_actions_num;
+          datum.conversions_from_clicks = datum.cpa_actions_num_from_clicks;
+          delete datum.cpa_actions_num_from_clicks;
+          datum.conversions_from_views = datum.cpa_actions_num_from_views;
+          delete datum.cpa_actions_num_from_views;
+
           return datum;
         });
 
@@ -145,8 +152,43 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
         // account level data - non daily
         res = await this.provider.request(`/backstage/api/1.0/${config.account_id}/reports/campaign-summary/dimensions/${taboolaBreakdowns[config.type]}`, account.token, otherParams);
 
-        report = res.results.map((datum: any) => { // TODO remove after create table
+        report = res.results.map((datum: any) => {
           datum.date = start;
+
+          datum.conversions = datum.cpa_actions_num;
+          delete datum.cpa_actions_num;
+          datum.conversions_from_clicks = datum.cpa_actions_num_from_clicks;
+          delete datum.cpa_actions_num_from_clicks;
+          datum.conversions_from_views = datum.cpa_actions_num_from_views;
+          delete datum.cpa_actions_num_from_views;
+
+          return datum;
+        });
+
+        return new DataResponse(report);
+      case 'top_content':
+        // items (ads) level data - non daily
+        res = await this.provider.request(`/backstage/api/1.0/${config.account_id}/reports/top-campaign-content/dimensions/item_breakdown`, account.token, otherParams);
+
+        report = res.results.map((datum: any) => {
+          datum.date = start;
+
+          datum.item_id = datum.item;
+          delete datum.item;
+          datum.campaign_id = datum.campaign;
+          delete datum.campaign;
+
+          datum.conversions = datum.actions;
+          delete datum.actions;
+          datum.conversions_from_clicks = datum.actions_num_from_clicks;
+          delete datum.actions_num_from_clicks;
+          datum.conversions_from_views = datum.actions_num_from_views;
+          delete datum.actions_num_from_views;
+
+          // conversion rate formula rename
+          delete datum.cvr;
+          delete datum.cvr_clicks;
+          delete datum.cvr_views;
 
           return datum;
         });

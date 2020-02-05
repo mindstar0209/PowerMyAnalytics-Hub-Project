@@ -53,14 +53,15 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     }
   };
 
+  // taboola ga is on campaign level only
   googleAnalyticsConfig = {
     date: [this.dateColumn],
     source: ['utm_source'],
     medium: ['utm_medium'],
     campaign: ['utm_campaign', 'campaign_name'],
-    adContent: ['utm_content', 'ad_squad_name'],
+    adContent: ['utm_content'],
     keyword: ['utm_term'],
-    // adDestinationUrl: ['destination_url'], // TODO only tracking code... ? Amit
+    adDestinationUrl: ['tracking_code'],
     adCost: ['spent'],
     adClicks: ['clicks'],
     impressions: ['impressions']

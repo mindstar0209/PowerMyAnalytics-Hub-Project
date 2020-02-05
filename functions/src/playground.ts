@@ -37,7 +37,7 @@ async function main() {
     start: new Date('2019-11-01'),
     end: new Date('2019-11-30'),
   };
-  const config: TaboolaReportDataConfig = {'type': 'campaigns', 'account_id': 'taboolaaccount-fletcherallenhcgmailcom'};
+  const config: TaboolaReportDataConfig = {'type': 'top_content', 'account_id': 'taboolaaccount-fletcherallenhcgmailcom'};
   await connector.syncData(account, dateRange, config);
 
 

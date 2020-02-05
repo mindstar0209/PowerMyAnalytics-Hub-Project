@@ -8,8 +8,16 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {taboolaBreakdowns} from './taboola.config';
+import * as url from 'url';
 
-type TaboolaType = 'campaigns' | 'countries' | 'sites' | 'platforms';
+type TaboolaType =
+  'campaigns'
+  | 'summary_campaigns'
+  | 'summary_countries'
+  | 'summary_sites'
+  | 'summary_platforms'
+  | 'top_content'
+  | 'traffic';
 
 export interface TaboolaReportDataConfig extends ReportDataConfig {
   type: TaboolaType;
@@ -27,7 +35,8 @@ export interface TaboolaSubAccount {
 export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuthProvider, TaboolaReportDataConfig> {
   configMainKey = 'account_id';
 
-  // dontFetch = new Set(['countries', 'sites', 'platforms']); // TODO
+  // dontFetch = new Set(['summary_countries', 'summary_sites', 'summary_platforms']); // TODO
+  dateRangeInvariant = new Set(['campaigns']);
 
   dataStudioConfig = {
     appsScriptId: '1XsvnAhnp7l3X5Ie4A3YrybTtkLCgB46ISYDcjQBXkb54g7T3JsOjtSGl',
@@ -35,7 +44,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     templateId: '' // TODO
   };
 
-  reportTypes: TaboolaType[] = ['campaigns', 'countries', 'sites', 'platforms'];
+  reportTypes: TaboolaType[] = ['summary_campaigns', 'summary_countries', 'summary_sites', 'summary_platforms'];
 
   constructor() {
     super('taboola', new TaboolaOAuthProvider());
@@ -79,6 +88,45 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     let res: any, report: any[];
     switch (config.type) {
       case 'campaigns':
+        res = await this.provider.request(`/backstage/api/1.0/${config.account_id}/campaigns`, account.token);
+
+        report = res.results.map((datum: any) => {
+          const utm: any = {};
+          const tracking_code = datum.tracking_code;
+          // destination_url not always contains utm data. utm_source is required
+          if (tracking_code.indexOf('utm_source') > -1) {
+            const params = new url.URLSearchParams(url.parse('https://www.pma.com?' + tracking_code).query || undefined);
+            utm.source = params.get('utm_source');
+            utm.medium = params.get('utm_medium');
+            utm.campaign = params.get('utm_campaign');
+            utm.content = params.get('utm_content');
+            utm.term = params.get('utm_term');
+          }
+
+          return {
+            campaign_id: datum.id,
+            campaign_name: datum.name,
+            branding_text: datum.branding_text,
+            tracking_code, // UTM's
+            pricing_model: datum.pricing_model,
+            cpc: datum.cpc,
+            daily_ad_delivery: datum.daily_ad_delivery_model,
+            spending_limit: datum.spending_limit,
+            spending_model: datum.spending_limit_model,
+            cpa_goal: datum.cpa_goal,
+            spent: datum.spent,
+            bid_type: datum.bid_type,
+            start_date: datum.start_date,
+            end_date: datum.end_date,
+            is_active: datum.is_active,
+            status: datum.status,
+            objective: datum.marketing_objective,
+            utm
+          };
+        });
+
+        return new DataResponse(report);
+      case 'summary_campaigns':
         // campaign level data - daily
         res = await this.provider.request(`/backstage/api/1.0/${config.account_id}/reports/campaign-summary/dimensions/campaign_day_breakdown`, account.token, otherParams);
 
@@ -91,9 +139,9 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
         });
 
         return new DataResponse(report);
-      case 'countries':
-      case 'sites':
-      case 'platforms':
+      case 'summary_countries':
+      case 'summary_sites':
+      case 'summary_platforms':
         // account level data - non daily
         res = await this.provider.request(`/backstage/api/1.0/${config.account_id}/reports/campaign-summary/dimensions/${taboolaBreakdowns[config.type]}`, account.token, otherParams);
 

@@ -12,7 +12,7 @@ export const taboolaAuthenticationConfig: TaboolaAuthenticationConfig = {
 };
 
 export const taboolaBreakdowns: Dictionary<string> = {
-  countries: 'country_breakdown',
-  sites: 'site_breakdown',
-  platforms: 'platform_breakdown'
+  summary_countries: 'country_breakdown',
+  summary_sites: 'site_breakdown',
+  summary_platforms: 'platform_breakdown'
 };

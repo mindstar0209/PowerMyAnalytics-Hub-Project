@@ -34,10 +34,10 @@ async function main() {
   const account = await connector.provider.getAccount(accountSnapshot);
 
   const dateRange = {
-    start: new Date('2019-11-01'),
-    end: new Date('2019-11-30'),
+    start: new Date('2020-02-03'),
+    end: new Date('2020-02-05'),
   };
-  const config: TaboolaReportDataConfig = {'type': 'top_content', 'account_id': 'taboolaaccount-fletcherallenhcgmailcom'};
+  const config: TaboolaReportDataConfig = {'type': 'summary_countries', 'account_id': 'taboolaaccount-fletcherallenhcgmailcom'};
   await connector.syncData(account, dateRange, config);
 
 

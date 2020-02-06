@@ -32,6 +32,15 @@ export class NotificationsService {
     // TODO think on something smart to do.
   }
 
+  static notifyGeneric(ref: FirebaseFirestore.DocumentReference, message: string) {
+    return admin.firestore().collection('notifications').add({
+      type: NotificationType.Generic,
+      to: ref,
+      message: message,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+  }
 
   static notifyInvitationDismissal(notification: FirebaseFirestore.DocumentSnapshot) {
     const data: InvitationNotificationDocument = notification.data() as InvitationNotificationDocument;

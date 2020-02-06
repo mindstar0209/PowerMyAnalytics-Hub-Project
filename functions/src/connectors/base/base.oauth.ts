@@ -20,6 +20,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from './data-response/data-response';
 import {NotificationsService} from '../../services/notifications/notifications.service';
 import {LogsService} from '../../services/logs/logs.service';
+import {OrganizationsService} from '../../services/organizations/organizations.service';
 
 export interface oAuth2Config {
   clientId: string;
@@ -92,7 +93,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     await wait(this.tokenProfileDelay);
 
     // Get profile
-    const account = (await this.account(token)) as T;
+    const account = (await this.account(token, OrganizationsService.organizationRef(organizationId))) as T;
     account.type = this.type; // Add provider type
     await Analytics.event(null, organizationId, {category: this.type, action: `Got account account`});
     account.token = {...token, refresh_token: token.refresh_token || null}; // To prevent undefined insertion to the database
@@ -192,7 +193,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     return token.token;
   }
 
-  abstract async account(tokenObj: oauth2.Token): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
+  abstract async account(tokenObj: oauth2.Token, organizationRef: FirebaseFirestore.DocumentReference): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
 
   id(account: T): string {
     return this.type + '-' + String(account.id);

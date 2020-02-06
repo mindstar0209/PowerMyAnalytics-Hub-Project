@@ -27,7 +27,10 @@
           <mat-step [label]="t('form.gaAccount')" formGroupName="ga" [stepControl]="form.get('ga')">
             <!-- Select Google Analytics Account -->
             <mat-form-field>
-              <mat-label>{{t('form.gaAccount')}}</mat-label>
+              <mat-label>
+                <mat-spinner *ngIf="form.get('ga.accountId').disabled && form.get('account').valid"></mat-spinner>
+                {{t('form.gaAccount')}}
+              </mat-label>
               <mat-select formControlName="accountId">
                 <mat-option *ngFor="let account of googleAnalytics.import.gaAccounts"
                             [value]="account.id">{{account.name}}</mat-option>
@@ -41,7 +44,10 @@
 
             <!-- Select Google Analytics Property -->
             <mat-form-field>
-              <mat-label>{{t('form.gaWebProperty')}}</mat-label>
+              <mat-label>
+                <mat-spinner *ngIf="form.get('ga.webPropertyId').disabled && form.get('ga.accountId').valid"></mat-spinner>
+                {{t('form.gaWebProperty')}}
+              </mat-label>
               <mat-select formControlName="webPropertyId">
                 <mat-option *ngFor="let account of googleAnalytics.import.gaProperties"
                             [value]="account.id">{{account.name}}</mat-option>
@@ -55,7 +61,10 @@
 
             <!-- Select Google Analytics Data Source -->
             <mat-form-field>
-              <mat-label>{{t('form.gaDataSource')}}</mat-label>
+              <mat-label>
+                <mat-spinner *ngIf="form.get('ga.dataSourceId').disabled && form.get('ga.webPropertyId').valid"></mat-spinner>
+                {{t('form.gaDataSource')}}
+              </mat-label>
               <mat-select formControlName="dataSourceId">
                 <mat-option *ngFor="let account of googleAnalytics.import.gaDataSources"
                             [value]="account.id">{{account.name}}</mat-option>
@@ -69,7 +78,10 @@
 
             <!-- Select Google Analytics Profile -->
             <mat-form-field>
-              <mat-label>{{t('form.gaProfile')}}</mat-label>
+              <mat-label>
+                <mat-spinner *ngIf="form.get('ga.profileId').disabled && form.get('ga.dataSourceId').valid"></mat-spinner>
+                {{t('form.gaProfile')}}
+              </mat-label>
               <mat-select formControlName="profileId">
                 <mat-option *ngFor="let account of googleAnalytics.import.gaFilteredProfiles"
                             [value]="account.id">{{account.name}}</mat-option>
@@ -130,8 +142,8 @@
             <mat-form-field>
               <mat-label>{{t('form.settings.timeOffset')}}</mat-label>
               <mat-select formControlName="timeOffset">
-                <mat-option *ngFor="let offset of timesOfDay; let i = index" [value]="offset">
-                  {{hourLabel(i)}}
+                <mat-option *ngFor="let offset of timesOfDay" [value]="offset">
+                  {{offsetLabel(offset)}}
                 </mat-option>
               </mat-select>
               <mat-error *ngIf="form.get('connector.type').errors?.required">

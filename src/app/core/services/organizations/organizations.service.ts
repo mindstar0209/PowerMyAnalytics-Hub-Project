@@ -146,7 +146,6 @@ export class OrganizationsService extends BaseService {
    * @param user the user to be queried for
    */
   private queryByUser(user): QueryFn {
-    console.log(`users.${user.uid}`)
     return ref => ref.where(`users.${user.uid}`, '>', '');
   }
 }

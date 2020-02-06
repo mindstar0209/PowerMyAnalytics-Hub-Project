@@ -170,7 +170,10 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       return;
     }
 
-    const volumeAddon: ZohoSubscriptionAddon = {addon_code: billing.planType + '_volume', quantity: volume};
+    const volumeAddon: ZohoSubscriptionAddon = {
+      addon_code: billing.planType + '_volume',
+      quantity: Math.max(volume, 1)
+    };
     const addonsArray: ZohoSubscriptionAddon[] = Object.keys(addons).map(k => ({
       addon_code: k,
       quantity: addons[k]

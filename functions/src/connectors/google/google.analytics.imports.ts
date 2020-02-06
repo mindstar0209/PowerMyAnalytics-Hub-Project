@@ -353,7 +353,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   }
 
   async initialTasks(importSnapshot: FirebaseFirestore.DocumentSnapshot) {
-    const imp: any  = {...importSnapshot.data(), id: importSnapshot.id};
+    const imp: any = {...importSnapshot.data(), id: importSnapshot.id};
     const dateRange = Tasker.taskDateRange(31);
     return this.getAccountTasks(imp, dateRange);
   }
@@ -369,7 +369,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
 
     const fakeAccounts: GoogleAccount[] = imports.map(imp => ({id: imp.id}) as unknown as GoogleAccount);
 
-    const allTasks: InitialTask[][] = await Promise.all(fakeAccounts.map(account => this.getAccountTasks(account, dateRange)));
+    const allTasks: InitialTask[][] = await Promise.all(fakeAccounts.map(account => this.getAccountTasks(account, dateRange, false)));
 
     return allTasks.reduce((a, b) => a.concat(b), []);
   }

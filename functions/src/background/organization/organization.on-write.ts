@@ -5,6 +5,7 @@ import {OnWriteDocument} from '../on-write.documennt';
 import {AccountsService} from '../../services/accounts.service';
 import {LogsService} from '../../services/logs/logs.service';
 import {UsersService} from '../../services/users.service';
+import {subscriptionService} from '../../services/subscriptions/zoho.service';
 
 class OnWriteOrganization extends OnWriteDocument {
   protected entity = 'Organization';
@@ -14,6 +15,7 @@ class OnWriteOrganization extends OnWriteDocument {
     {description: 'On Added Users', fields: ['users'], handler: this.handleAddedUsers.bind(this)},
     {description: 'On Removed Users', fields: ['users'], handler: this.handleRemovedUsers.bind(this)},
     {description: 'On Removed Connection', fields: ['connections'], handler: this.handleRemovedConnections.bind(this)},
+    {description: 'On Usage Changed', fields: ['connections'], handler: this.handleChangedUsage.bind(this)},
   ];
 
   async onCreate(): Promise<any> {
@@ -83,6 +85,13 @@ class OnWriteOrganization extends OnWriteDocument {
     }
 
     return;
+  }
+
+  /**
+   * TODO docs
+   */
+  async handleChangedUsage() {
+    return subscriptionService.updateForOrganization(this.snapshot.after);
   }
 }
 

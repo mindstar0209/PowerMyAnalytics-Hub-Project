@@ -1,4 +1,3 @@
-import {HttpErrorResponse} from '@angular/common/http';
 import {Component} from '@angular/core';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialogRef} from '@angular/material/dialog';
@@ -9,8 +8,7 @@ import {Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {CustomValidators} from '@shared/utils/custom-validators';
 import {InviteOrganizationMember} from '@store/organizations/organizations.actions';
-import {of} from 'rxjs';
-import {catchError, takeUntil, tap} from 'rxjs/operators';
+import {takeUntil, tap} from 'rxjs/operators';
 import {UserRole} from '../../../../../../shared/types/user';
 
 @Component({
@@ -20,10 +18,9 @@ import {UserRole} from '../../../../../../shared/types/user';
 })
 export class InviteMemberDialogComponent extends BaseComponent {
 
-  /**
-   * TODO docs
-   */
-  availableRoles: UserRole[] = [UserRole.Editor, UserRole.Viewer];
+
+    // availableRoles: UserRole[] = [UserRole.Editor, UserRole.Viewer];
+  availableRoles: UserRole[] = [UserRole.Editor];
 
   /**
    * TODO docs

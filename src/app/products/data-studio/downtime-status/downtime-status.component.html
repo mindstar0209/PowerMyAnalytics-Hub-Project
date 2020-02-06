@@ -19,6 +19,11 @@
           <span [routerLink]="'../' + connector.type"> {{connector.title}}</span>
         </td>
         <td *ngFor="let day of days">
+          <fa-icon [icon]="['fas', 'times-square']" class="historic"
+                   *ngFor="let log of getByTime(connector.type, day)"
+                   [style.left]="getLogOffset(log) + '%'"
+                   [matTooltip]="log.createdAt | date: 'shortTime'"></fa-icon>
+
           <div *ngIf="day === days[days.length-1] && connectors.templateStatus[connector.type]" class="current-status">
             <fa-icon [icon]="['fas', 'check-circle']"></fa-icon>
           </div>

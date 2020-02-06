@@ -44,18 +44,22 @@ export class DataStudioConnectorComponent extends BaseComponent implements OnIni
     this.downloadScreenshots();
   }
 
+  async tabChanged(e: { index: number }) {
+    const file = this.files[e.index];
+    if (!file.src) {
+      file.src = await file.ref.getDownloadURL();
+    }
+  }
+
   async downloadScreenshots() {
     const ref = this.storage.storage.ref('screenshots/' + this.type);
     const list = await ref.list();
     this.files = await Promise.all(list.items.map(async item => {
-      console.log(item);
       return {
         ref: item,
-        title: item.name.replace(".png", ""),
-        // metadata: await item.getMetadata(),
-        src: await item.getDownloadURL() // TODO load src only when tab is selected
+        title: item.name.replace('.png', '')
       }
     }));
-  console.log(this.files);
+    this.tabChanged({index: 0});
   }
 }

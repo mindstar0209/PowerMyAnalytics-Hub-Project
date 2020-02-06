@@ -21,6 +21,7 @@ import {MatSortModule} from '@angular/material/sort';
 import {MatTableModule} from '@angular/material/table';
 import {MatPaginatorModule} from '@angular/material/paginator';
 import {MatTooltipModule} from '@angular/material/tooltip';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 
 
 @NgModule({
@@ -30,24 +31,25 @@ import {MatTooltipModule} from '@angular/material/tooltip';
     GAImportPipe,
     ImportsTableComponent
   ],
-  imports: [
-    CommonModule,
-    GoogleAnalyticsRoutingModule,
-    MatButtonModule,
-    MatProgressBarModule,
-    SharedModule,
-    TranslocoModule,
-    ReactiveFormsModule,
-    MatInputModule,
-    MatSelectModule,
-    MatStepperModule,
-    MatSortModule,
-    MatTableModule,
-    MatPaginatorModule,
-    MatTooltipModule,
-    NgxsModule.forFeature([GoogleAnalyticsState]),
-    NgxsFormPluginModule,
-  ],
+    imports: [
+        CommonModule,
+        GoogleAnalyticsRoutingModule,
+        MatButtonModule,
+        MatProgressBarModule,
+        SharedModule,
+        TranslocoModule,
+        ReactiveFormsModule,
+        MatInputModule,
+        MatSelectModule,
+        MatStepperModule,
+        MatSortModule,
+        MatTableModule,
+        MatPaginatorModule,
+        MatTooltipModule,
+        NgxsModule.forFeature([GoogleAnalyticsState]),
+        NgxsFormPluginModule,
+        MatProgressSpinnerModule,
+    ],
   providers: [
     GoogleAnalyticsService,
     GAImportPipe

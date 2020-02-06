@@ -22,13 +22,13 @@ export abstract class SubscriptionsService {
 
   abstract async getInvoice(req: express.Request, res: express.Response): Promise<void>;
 
-  static paymentURL(organization: admin.firestore.DocumentSnapshot): string {
-    return 'TODO' + 'pay'
+  static paymentURL(organization: FirebaseFirestore.DocumentSnapshot): string {
+    return `https://hub.powermyanalytics.com/organizations/${organization.id}/billing?manage`
   }
 
   abstract async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<string>;
 
-  updateForOrganization(organization: admin.firestore.DocumentSnapshot) {
+  updateForOrganization(organization: FirebaseFirestore.DocumentSnapshot) {
     const connections: Map<string, OrganizationDocumentConnection> = organization.get('connections');
 
     // How much do we need to charge for each used connection?

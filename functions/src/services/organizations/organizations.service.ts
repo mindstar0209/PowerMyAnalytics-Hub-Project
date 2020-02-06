@@ -1,9 +1,9 @@
 import {pick} from 'lodash';
-import {OrganizationDocumentConnection} from '../../../../shared/types/organization';
+import {OrganizationBilling, OrganizationDocumentConnection} from '../../../../shared/types/organization';
 import {UserDocument, UserRole} from '../../../../shared/types/user';
 import {admin} from '../../../firebase';
 import {NotificationsService} from '../notifications/notifications.service';
-import {subscriptionService} from '../subscriptions/zoho.service';
+import {subscriptionService, ZohoSubscriptionsService} from '../subscriptions/zoho.service';
 import {UsersService} from '../users.service';
 import {generateOrganizationByUser} from './oragnizations.service.utils';
 import {LogsService} from '../logs/logs.service';
@@ -22,10 +22,25 @@ export class OrganizationsService {
 
   /**
    * Create a new organization on behalf `user`
-   * @param user
    */
-  static async createForUser(user: admin.auth.UserRecord) {
-    const billing = await subscriptionService.createForUser(user);
+  static async createForUser(user: admin.auth.UserRecord, oldUser?: any) {
+    let billing: Omit<OrganizationBilling, 'lastBilling'>;
+    if (oldUser && oldUser.zoho && ZohoSubscriptionsService.isActive(oldUser.zoho.data.status)) {
+      billing = {
+        provider: 'zoho',
+        customerId: oldUser.zoho.customerId,
+        subscriptionId: oldUser.zoho.subscriptionId,
+        status: oldUser.zoho.data.status,
+        planType: 'monthly',
+        nextBilling: {
+          amount: oldUser.zoho.data.cost,
+          date: new Date(oldUser.zoho.data.next_billing_at)
+        }
+      }
+    } else {
+      billing = await subscriptionService.createForUser(user);
+    }
+
     console.log('Created billing', billing);
     const organization = {
       ...generateOrganizationByUser(user),
@@ -48,8 +63,8 @@ export class OrganizationsService {
   /**
    * Update usage for account, connector and usage key
    */
-  static async updateUsage(id: string, type: string, usageKey: string, date: string): Promise<any> {
-    const usagePath = `usage.${type}.${usageKey}`;
+  static async updateUsage(id: string, accountId: string, type: string, usageKey: string, date: string): Promise<any> {
+    const usagePath = `connections.accountId.usage.${type}.${usageKey}`;
     const ref = OrganizationsService.organizationRef(id);
 
     return Promise.all([

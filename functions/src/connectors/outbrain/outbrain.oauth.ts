@@ -22,9 +22,9 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
   credentialsFields: ConfigItem[] = [
     {
       type: 'TEXTINPUT',
-      name: 'username',
-      displayName: 'Username',
-      helpText: 'Your Username'
+      name: 'email',
+      displayName: 'Email',
+      helpText: 'Your Email'
     }, {
       type: 'TEXTINPUT',
       name: 'password',
@@ -38,7 +38,7 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
   }
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
-    console.info('username', code.username);
+    console.info('email', code.email);
     if (code.password) {  // is first login or refresh token
       console.info('password', code.password);
     } else {
@@ -48,7 +48,7 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
 
     const reqUrl = this.config.tokenHost + this.config.tokenPath;
 
-    const authorization = base64encode(code.username + ':' + code.password);
+    const authorization = base64encode(code.email + ':' + code.password);
 
     const headers = {
       'Authorization': 'Basic ' + authorization
@@ -71,7 +71,7 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
     token.expires_in = monthTime / 1000; // 30 days
     token.expires_at = new Date(Date.now() + monthTime);
     token.credentials = {
-      username: code.username,
+      email: code.email,
       encryptedPassword: code.encryptedPassword ? code.encryptedPassword : encrypt(code.password)
     };
 
@@ -123,10 +123,10 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
   }
 
   async account(token: oauth2.Token) {
-    const username = token.credentials.username;
+    const email = token.credentials.email;
     return {
-      id: username,
-      name: username,
+      id: email,
+      name: email,
       email: null,
       photoURL: null
     }

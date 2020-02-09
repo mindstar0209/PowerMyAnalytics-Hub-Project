@@ -3,6 +3,7 @@ import {OrganizationDocumentBilling, OrganizationDocumentConnection, Organizatio
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import * as functions from 'firebase-functions';
 import * as express from 'express';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export abstract class SubscriptionsService {
   constructor(protected provider: string) {
@@ -29,11 +30,12 @@ export abstract class SubscriptionsService {
   abstract async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<string>;
 
   updateForOrganization(organization: FirebaseFirestore.DocumentSnapshot) {
-    const connections: Map<string, OrganizationDocumentConnection> = organization.get('connections');
+    const connections: Dictionary<OrganizationDocumentConnection> = organization.get('connections') || {};
 
     // How much do we need to charge for each used connection?
     const addons: { [key: string]: number } = {};
-    connections.forEach(({type, usage}) => {
+    Object.entries(connections).forEach(([connectionId, connection]) => {
+      const usage = connection.usage || {};
       Object.keys(usage).forEach(connectorKey => {
         const upperKey = connectorKey.toUpperCase();
         if (!(upperKey in addons)) {

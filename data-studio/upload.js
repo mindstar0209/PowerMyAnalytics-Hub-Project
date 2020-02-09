@@ -37,12 +37,12 @@ function fixAppsScriptConfig(file, connector, templateId) {
     logoUrl: 'https://auth.powermyanalytics.com/assets/logos/' + connector.provider.type + '.png', // TODO
     company: "Power My Analytics",
     companyUrl: "https://www.powermyanalytics.com",
-    addonUrl: "https://www.powermyanalytics.com/connectors/facebook-insights/", // TODO
+    addonUrl: "https://hub.powermyanalytics.com/products/data-studio/" + connector.type,
     supportUrl: "https://www.powermyanalytics.com/support/",
     privacyPolicyUrl: "https://www.powermyanalytics.com/privacy/",
     termsOfServiceUrl: "https://www.powermyanalytics.com/terms/",
     authType: ["OAUTH2"],
-    sources: ["FACEBOOK_INSIGHTS"],
+    sources: [connector.type.toUpperCase()],
     feeType: ["FREE_TRIAL"],
     templates: {
       default: templateId
@@ -66,7 +66,7 @@ function fixAppsScriptConfig(file, connector, templateId) {
 
 
 // 0. List all connectors and apps script ids
-const connectors = require('../functions/lib/functions/src/connectors').ConnectorsList.filter(c => c.type === "taboola");
+const connectors = require('../functions/lib/functions/src/connectors').ConnectorsList.filter(c => c.type === "facebook_ads");
 
 for (let connector of connectors) {
   const CDIR = DIR + connector.type + "/";

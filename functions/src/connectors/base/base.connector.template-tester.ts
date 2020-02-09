@@ -15,7 +15,7 @@ class ScreenshotError extends Error {
 
 export class DataConnectorTemplateTester {
   pageDim = 1920;
-  maxConcurrent = 5;
+  maxConcurrent = 4; // Tested to not crash anything
   maxRetries = 3;
 
   style = `
@@ -32,28 +32,39 @@ export class DataConnectorTemplateTester {
     return launch({
       args: [
         `--window-size=${this.pageDim},${this.pageDim}`,
+        '--disable-gpu',
+        '--disable-dev-shm-usage',
         '--no-sandbox',
-        '--disable-setuid-sandbox'
+        '--disable-setuid-sandbox',
+        '--no-first-run',
+        '--no-zygote',
+        '--single-process', // <- this one doesn't works in Windows
       ]
     });
   }
 
   async openTemplate(browser: Browser) {
-    // Open a new page
-    const page: Page = await browser.newPage();
-    await page.setViewport({width: this.pageDim, height: this.pageDim}); // Must set this for Chrome to figure out the size
+    let page: Page;
 
     // Navigate to template
     console.log('Opening template', this.connector.title);
-    while(true) {
+    while (true) {
+      // Open a new page
+      page = await browser.newPage();
+      await page.setViewport({width: this.pageDim, height: this.pageDim}); // Must set this for Chrome to figure out the size
+
+
       try {
         await page.goto('https://datastudio.google.com/u/0/reporting/' + this.connector.dataStudioConfig.templateId, {
           timeout: 60000
         });
         break;
       } catch (e) {
-        if(e.name === "TimeoutError") {
-          console.log("Failed to open page in 1 minute, retrying")
+        if (e.name === 'TimeoutError') {
+          console.log('Failed to open page in 1 minute, retrying');
+          if (page) {
+            await page.close();
+          }
         } else {
           throw e;
         }

@@ -9,7 +9,9 @@
         <mat-vertical-stepper><!--linear-->
           <mat-step [label]="t('form.googleAccount')" [stepControl]="form.get('account')">
             <!-- Select Google Account -->
-            <mat-form-field>
+            <mat-form-field
+              [matTooltip]="t('form.tooltips.googleAccount')"
+              [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">
               <mat-label>{{t('form.googleAccount')}}</mat-label>
               <mat-select formControlName="account">
                 <mat-option *ngFor="let account of googleAnalytics.accounts"
@@ -20,7 +22,6 @@
               </mat-error>
             </mat-form-field>
 
-            <br/>
             <button mat-raised-button (click)="addGoogleAccount()">Add Another Google Account</button>
           </mat-step>
 
@@ -40,12 +41,11 @@
               </mat-error>
             </mat-form-field>
 
-            <br/>
-
             <!-- Select Google Analytics Property -->
             <mat-form-field>
               <mat-label>
-                <mat-spinner *ngIf="form.get('ga.webPropertyId').disabled && form.get('ga.accountId').valid"></mat-spinner>
+                <mat-spinner
+                  *ngIf="form.get('ga.webPropertyId').disabled && form.get('ga.accountId').valid"></mat-spinner>
                 {{t('form.gaWebProperty')}}
               </mat-label>
               <mat-select formControlName="webPropertyId">
@@ -57,12 +57,13 @@
               </mat-error>
             </mat-form-field>
 
-            <br/>
-
             <!-- Select Google Analytics Data Source -->
-            <mat-form-field>
+            <mat-form-field id="data-source"
+                            [matTooltip]="t('form.tooltips.gaDataSource')"
+                            [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">
               <mat-label>
-                <mat-spinner *ngIf="form.get('ga.dataSourceId').disabled && form.get('ga.webPropertyId').valid"></mat-spinner>
+                <mat-spinner
+                  *ngIf="form.get('ga.dataSourceId').disabled && form.get('ga.webPropertyId').valid"></mat-spinner>
                 {{t('form.gaDataSource')}}
               </mat-label>
               <mat-select formControlName="dataSourceId">
@@ -72,14 +73,18 @@
               <mat-error *ngIf="form.get('ga.dataSourceId').errors?.required">
                 {{ 'forms.errors.required' | transloco }}
               </mat-error>
+              <a href="https://support.powermyanalytics.com/portal/kb/articles/data-import-data-sets" target="_blank"
+                 id="data-source-help">
+                How to setup data imports?
+              </a>
             </mat-form-field>
 
-            <br/>
 
             <!-- Select Google Analytics Profile -->
             <mat-form-field>
               <mat-label>
-                <mat-spinner *ngIf="form.get('ga.profileId').disabled && form.get('ga.dataSourceId').valid"></mat-spinner>
+                <mat-spinner
+                  *ngIf="form.get('ga.profileId').disabled && form.get('ga.dataSourceId').valid"></mat-spinner>
                 {{t('form.gaProfile')}}
               </mat-label>
               <mat-select formControlName="profileId">
@@ -96,7 +101,9 @@
             <ng-container *ngIf="connectors$ | async as connectors">
               <ng-container *ngIf="connectors.isInitialized; else loadingConnectors">
                 <!-- Choose connector -->
-                <mat-form-field>
+                <mat-form-field
+                  [matTooltip]="t('form.tooltips.connector.type')"
+                  [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">
                   <mat-label>{{t('form.connector.type')}}</mat-label>
                   <mat-select formControlName="type">
                     <ng-container *ngFor="let connector of connectors.collection">
@@ -110,10 +117,10 @@
                   </mat-error>
                 </mat-form-field>
 
-                <br/>
-
                 <!-- Choose account -->
-                <mat-form-field *ngIf="connections$ | async as connections">
+                <mat-form-field *ngIf="connections$ | async as connections"
+                                [matTooltip]="t('form.tooltips.connector.accountId')"
+                                [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">
                   <mat-label>{{t('form.connector.accountId')}}</mat-label>
                   <mat-select formControlName="accountId">
                     <mat-option *ngFor="let connection of connections"
@@ -138,23 +145,25 @@
 
           <mat-step [label]="t('form.settings')" formGroupName="settings" [stepControl]="form.get('settings')">
 
-            <!-- Choose connector -->
-            <mat-form-field>
+            <!-- Choose timeOffset -->
+            <mat-form-field
+              [matTooltip]="t('form.tooltips.settings.timeOffset')"
+              [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">
               <mat-label>{{t('form.settings.timeOffset')}}</mat-label>
               <mat-select formControlName="timeOffset">
                 <mat-option *ngFor="let offset of timesOfDay" [value]="offset">
                   {{offsetLabel(offset)}}
                 </mat-option>
               </mat-select>
-              <mat-error *ngIf="form.get('connector.type').errors?.required">
+              <mat-error *ngIf="form.get('settings.timeOffset').errors?.required">
                 {{ 'forms.errors.required' | transloco }}
               </mat-error>
             </mat-form-field>
 
-            <br/>
-
             <!-- Default Source -->
-            <mat-form-field>
+            <mat-form-field
+              [matTooltip]="t('form.tooltips.settings.defaultSource')"
+              [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">
               <mat-label>{{t('form.settings.defaultSource')}}</mat-label>
               <input matInput formControlName="defaultSource"/>
               <mat-error *ngIf="form.get('settings.defaultSource').errors?.required">
@@ -162,10 +171,10 @@
               </mat-error>
             </mat-form-field>
 
-            <br/>
-
             <!-- Default Medium -->
-            <mat-form-field>
+            <mat-form-field
+              [matTooltip]="t('form.tooltips.settings.defaultMedium')"
+              [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">
               <mat-label>{{t('form.settings.defaultMedium')}}</mat-label>
               <input matInput formControlName="defaultMedium"/>
               <mat-error *ngIf="form.get('settings.defaultMedium').errors?.required">

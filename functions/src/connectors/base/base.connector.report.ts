@@ -17,6 +17,8 @@ import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {dmaName2Code} from '../../utils/dma/dma';
 import {sumObjectsMetrics} from '../../utils/sub-objects/sum-objects';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
+import {OrganizationDocumentBilling} from '../../../../shared/types/organization';
+import {ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
 
 export interface ReportRequestParams {
   dateRange: DateRange,
@@ -32,7 +34,7 @@ export interface ReportRequestParams {
 
 export class DataConnectorReport {
 
-  extra: Dictionary = {};
+  coverage?: DateRange;
 
   schema: SchemaItem[] = [];
   reqSchema: SchemaItem[] = []; // Filter to fields we can request
@@ -52,6 +54,13 @@ export class DataConnectorReport {
   liveRanges: DateRange[] = [];
 
   constructor(private connector: DataConnector, private params: ReportRequestParams, private organization: FirebaseFirestore.DocumentSnapshot, private req?: express.Request) {
+    if ('organizationId' in this.params.config) {
+      delete this.params.config.organizationId;
+    }
+
+    if ('accountId' in this.params.config) {
+      delete this.params.config.accountId;
+    }
   }
 
   async init(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {
@@ -60,14 +69,17 @@ export class DataConnectorReport {
     this.collectionColumn = this.verifyCollectionColumns(); // What collection is requested if any
 
     this.type = this.schemaType();
-    this.table = this.connector.type + '_' + this.type;
-
     this.account = await this.connector.provider.getAccount(accountSnapshot);
-    this.queries = await this.getQueries();
 
-    await this.updateUserUsage();
+    if (this.type) { // If this report is not just predefined schema fields like subscription ID
+      this.table = this.connector.type + '_' + this.type;
 
-    await this.initCoverage();
+      this.queries = await this.getQueries();
+
+      await this.updateUserUsage();
+
+      await this.initCoverage();
+    }
   }
 
   async initCoverage() {
@@ -78,22 +90,19 @@ export class DataConnectorReport {
     this.isDateInvariant = this.connector.dateRangeInvariant.has(this.type);
 
     // Get coverage if needed
-    let coverage: DateRange;
     if (this.lifetimeReporting || this.forcedLive || this.isDateInvariant) {
-      coverage = {start: new Date(0), end: new Date(0)};
+      this.coverage = {start: new Date(0), end: new Date(0)};
     } else {
-      coverage = await sql.getCoverage(this.table, this.connector.dateColumn, this.queries);
+      this.coverage = await sql.getCoverage(this.table, this.connector.dateColumn, this.queries);
     }
-    console.info('Coverage', coverage);
+    console.info('Coverage', this.coverage);
 
     // Time Splits
-    [this.cachedRanges, this.liveRanges] = timeSplits(coverage, this.params.dateRange, this.lifetimeReporting || this.isDateInvariant, this.forcedLive);
+    [this.cachedRanges, this.liveRanges] = timeSplits(this.coverage, this.params.dateRange, this.lifetimeReporting || this.isDateInvariant, this.forcedLive);
     console.info({
       cachedRanges: this.cachedRanges,
       liveRanges: this.liveRanges
     });
-
-    this.extraParameters(coverage);
   }
 
   async get(): Promise<{ data: any[], schema: SchemaItem[] }> {
@@ -124,19 +133,19 @@ export class DataConnectorReport {
   }
 
 
-  extraParameters(coverage: DateRange): Dictionary<string | number> {
-    const extra: Dictionary<string | number> = {
-      MinDate: toShortISO(coverage.start),
-      MaxDate: toShortISO(coverage.end),
-    };
+  extraParameters(): Dictionary<string | number> {
+    const extra: Dictionary<string | number> = {};
+
+    if(this.coverage) {
+      extra.MinDate = toShortISO(this.coverage.start);
+      extra.MaxDate = toShortISO(this.coverage.end);
+    }
 
     if (this.req && this.req.organizationSnapshot) {
-      // TODO
-      // const isZohoActive = this.zoho.isStatusActive(req.user.zoho.data.status);
-      // const paymentUrl = this.user.paymentURL(req.authId);
-      //     const Trial = req.user.zoho.trial_remaining_days > 0 ?
-      //       (req.user.zoho.next_billing_at ? Math.round((new Date(req.user.zoho.next_billing_at).getTime() - Date.now()) / (24 * 60 * 60 * 1000)) : req.user.zoho.trial_remaining_days) :
-      //       (isZohoActive ? 'Active' : 'Expired');
+      const billing = this.req.organizationSnapshot.get('billing') as OrganizationDocumentBilling;
+      extra.Subscription = billing.subscriptionId.slice(-7);
+      extra.Trial = ZohoSubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
+      extra.Payment = ZohoSubscriptionsService.paymentURL(this.req.organizationSnapshot);
     }
     return extra
   }
@@ -156,8 +165,13 @@ export class DataConnectorReport {
     return possible[0];
   }
 
-  schemaType() {
+  schemaType(): string {
     console.info('Looking for possible tables');
+
+    if (this.reqSchema.length === 0) {
+      console.log('No specific type');
+      return '';
+    }
 
     try {
       return this.sharedTables(this.reqSchema.map(f => f.tables));
@@ -249,8 +263,10 @@ export class DataConnectorReport {
 
 
   async getData() {
+    const extra = this.extraParameters();
+
     if (this.reqSchema.length === 0 || this.params.dateRange.end < this.params.dateRange.start) {
-      return [this.extra]; // Just the columns we can show the user
+      return [extra]; // Just the columns we can show the user
     }
 
     // Separate between main table schema and join tables
@@ -274,7 +290,7 @@ export class DataConnectorReport {
     const joinedData = await this.getJoinedData(mainData, joinTablesSchema);
     const data = await this.getCollectionData(joinedData);
 
-    return data.map(d => Object.assign(d, this.extra));
+    return data.map(d => Object.assign(d, extra));
   }
 
   async getCollectionData(data: any[]) {

@@ -8,8 +8,18 @@ export const NGXS_INTERCEPTOR_PLUGIN_OPTIONS = new InjectionToken('NGXS_INTERCEP
 @Injectable()
 export class InterceptorPlugin implements NgxsPlugin {
 
-  private ignoredActions = ['@@INIT', '@@UPDATE_STATE',
-  '[Forms] Update Form Dirty', '[Forms] Update Form Errors', '[Forms] Update Form Status', '[Forms] Update Form Value'];
+  private ignoredActions = [
+    '@@INIT',
+    '@@UPDATE_STATE',
+    '[Forms] Update Form Dirty',
+    '[Forms] Update Form Errors',
+    '[Forms] Update Form Status',
+    '[Forms] Update Form Value',
+    '[Router] Navigate',
+    '[Router] RouterCancel',
+    '[Router] RouterNavigation',
+    '[Router] RouterDataResolved'
+  ];
 
   constructor(@Inject(NGXS_INTERCEPTOR_PLUGIN_OPTIONS)
               private options: any,
@@ -26,7 +36,7 @@ export class InterceptorPlugin implements NgxsPlugin {
     const type = action.type || action.constructor.type;
     const params = this.getEventParams(action, type);
 
-    if (!!this.ignoredActions.includes(type)) {
+    if (!this.ignoredActions.includes(type)) {
       this.analytics.logEvent(type, params)
         // .then(() => console.debug('logEvent', {type, params}))
         .catch(err => console.error(err));

@@ -3,22 +3,37 @@ import * as functions from 'firebase-functions';
 import {ServerError} from './src/utils/errors/errors';
 
 
-admin.initializeApp({
-  projectId: 'pma-auth-dev',
-  databaseURL: 'https://pma-auth-dev.firebaseio.com',
-  storageBucket: 'pma-auth-dev.appspot.com'
-});
-
-const tasksBucket = admin.storage().bucket('tasks-data');
-const defaultBucket = admin.storage().bucket();
-
 const config = functions.config();
-if (!config.functions || !config.functions.url) {
-  // firebase -P default functions:config:set functions.url=https://us-central1-pma-auth-dev.cloudfunctions.net/
-  throw new ServerError('functions.url must be defined in the firebase remote config');
+
+function getConfigParameter(path: string): string {
+  let obj = config;
+  for (let subPath of path.split('.')) {
+    if (!obj[subPath]) {
+      // firebase -P default functions:config:set storage.tasks_bucket=tasks-data
+      // firebase -P production functions:config:set storage.tasks_bucket=tasks-data-production
+      throw new ServerError(`${path} must be defined in the firebase remote config`);
+    }
+    obj = obj[subPath];
+  }
+
+  return String(obj);
 }
 
-const functionsURL = config.functions.url;
+const projectId = process.env.GCLOUD_PROJECT;
+if (!projectId) {
+  throw new Error('Must set GCLOUD_PROJECT');
+}
+
+admin.initializeApp({
+  projectId,
+  databaseURL: `https://${projectId}.firebaseio.com`,
+  storageBucket: `${projectId}.appspot.com`
+});
+
+const tasksBucket = admin.storage().bucket(getConfigParameter('storage.tasks_bucket'));
+const defaultBucket = admin.storage().bucket();
+
+const functionsURL = `https://us-central1-${projectId}.cloudfunctions.net/`;
 
 
 export {admin, tasksBucket, functionsURL, defaultBucket};

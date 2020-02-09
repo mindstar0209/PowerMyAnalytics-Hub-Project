@@ -6,6 +6,7 @@ import {OrganizationConnection} from '../../../../shared/types/organization';
 import {ProviderAccountDocument} from './account.document';
 import {ConfigItem} from '../../../../shared/types/connector';
 import * as express from 'express';
+import * as compression from 'compression';
 import * as cors from 'cors';
 import {anyAuthMiddleware, optionalAuthMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddleware} from '../../http/middlewares/organization.middleware';
@@ -20,22 +21,10 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import {createSchema, DEFAULT_LANG, SchemaItem} from '../../utils/schema-maker/schema-maker';
-import {
-  BadRequestError,
-  InvalidConfigRequestError,
-  ServerError,
-  TryAgainSoonError,
-  UnrecoverableError
-} from '../../utils/errors/errors';
+import {BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './base.connector.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {
-  AsyncComplexResponse,
-  complexDataResponse,
-  DataResponse,
-  DateSplitComplexResponse,
-  PaginationComplexResponse
-} from './data-response/data-response';
+import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
 import {tasksBucket} from '../../../firebase';
@@ -277,7 +266,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     console.info('Reproduce', {url: req.url, authorization: req.headers.authorization});
     const report = new DataConnectorReport(this, this.reportRequestParams(req), req.organizationSnapshot, req);
     await report.init(req.accountSnapshot);
-    res.json(await report.get())
+    const json = await report.get();
+    res.send(JSON.stringify(json));
   }
 
   /**
@@ -530,7 +520,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         }
 
         // For connectors where only the main account is used
-        return this.provider.id(account) in usage;
+        return account.id in usage;
       };
     }
 
@@ -602,21 +592,27 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return functions.https.onRequest(app)
   }
 
-  exportReport() {
-    const opts: functions.RuntimeOptions = {
-      timeoutSeconds: 300,
-      memory: '512MB'
-    };
-
+  exportReportApp() {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(compression()); // Compress the report output
     app.use(anyAuthMiddleware); // Add authorization
     app.use(organizationMiddleware); // Validate organization
     app.use(pageViewMiddleware(this.type + '/report', 'Report ' + this.title)); // Track Page View
     app.use(accountMiddleware); // Validate account
     app.get('/', this.reportRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.runWith(opts).https.onRequest(app)
+
+    return app;
+  }
+
+  exportReport() {
+    const opts: functions.RuntimeOptions = {
+      timeoutSeconds: 300,
+      memory: '512MB'
+    };
+
+    return functions.runWith(opts).https.onRequest(this.exportReportApp())
   }
 
 

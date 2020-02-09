@@ -10,6 +10,7 @@ import {MatProgressSpinner, MatSpinner} from '@angular/material/progress-spinner
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
 import {ResetError} from '@store/app/app.actions';
 import {MatSnackBar} from '@angular/material/snack-bar';
+import {RedirectAfterSignIn} from '@store/auth/auth.actions';
 
 @Component({
   selector: 'app-root',
@@ -32,15 +33,13 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
-    // Manage logs dialog
-    this.route.queryParams.pipe(
-      map(params => params.logs),
-      distinctUntilChanged(),
-      filter(Boolean),
-      tap((logs: string) => this.openLogsDialog(logs)),
-    ).subscribe();
+    this.manageLogsDialog();
+    this.manageLoading();
+    this.manageAppErrors();
+    this.manageAfterLoginRedirect();
+  }
 
-    // Manage full app loading
+  manageLoading() {
     this.isLoading$.pipe(
       filter(isLoading => isLoading || Boolean(this.loaderDialog)),
       tap(isLoading => {
@@ -51,8 +50,18 @@ export class AppComponent implements OnInit {
         }
       })
     ).subscribe();
+  }
 
-    // Manage full app errors
+  manageLogsDialog() {
+    this.route.queryParams.pipe(
+      map(params => params.logs),
+      distinctUntilChanged(),
+      filter(Boolean),
+      tap((logs: string) => this.openLogsDialog(logs)),
+    ).subscribe();
+  }
+
+  manageAppErrors() {
     this.error$.pipe(
       filter(Boolean),
       tap((error: string) => {
@@ -74,6 +83,12 @@ export class AppComponent implements OnInit {
         return of(error);
       })
     ).subscribe();
+  }
+
+  manageAfterLoginRedirect() {
+    if (sessionStorage.getItem('afterLogin')) {
+      this.store.dispatch(RedirectAfterSignIn);
+    }
   }
 
   openLogsDialog(entityPath: string) {

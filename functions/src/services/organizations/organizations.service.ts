@@ -24,7 +24,7 @@ export class OrganizationsService {
    * Create a new organization on behalf `user`
    */
   static async createForUser(user: admin.auth.UserRecord, oldUser?: any) {
-    let billing: Omit<OrganizationBilling, 'lastBilling'>;
+    let billing: OrganizationBilling;
     if (oldUser && oldUser.zoho && ZohoSubscriptionsService.isActive(oldUser.zoho.data.status)) {
       billing = {
         provider: 'zoho',
@@ -32,6 +32,10 @@ export class OrganizationsService {
         subscriptionId: oldUser.zoho.subscriptionId,
         status: oldUser.zoho.data.status,
         planType: 'monthly',
+        lastBilling: {
+          amount: 0,
+          date: new Date()
+        },
         nextBilling: {
           amount: oldUser.zoho.data.cost,
           date: new Date(oldUser.zoho.data.next_billing_at)
@@ -64,7 +68,7 @@ export class OrganizationsService {
    * Update usage for account, connector and usage key
    */
   static async updateUsage(id: string, accountId: string, type: string, usageKey: string, date: string): Promise<any> {
-    const usagePath = `connections.accountId.usage.${type}.${usageKey}`;
+    const usagePath = `connections.${accountId}.usage.${type}.${usageKey}`;
     const ref = OrganizationsService.organizationRef(id);
 
     return Promise.all([

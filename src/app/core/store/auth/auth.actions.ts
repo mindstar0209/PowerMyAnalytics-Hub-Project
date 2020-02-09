@@ -6,6 +6,17 @@ export class StreamAuth {
 
 export class SignInWithGoogle {
   static readonly type = '[Auth] Sign In With Google';
+  static readonly eventParams = ['isPopup'];
+
+  constructor(public isPopup: boolean) {
+  }
+}
+
+export class RedirectAfterSignIn {
+  static readonly type = '[Auth] Redirect After Sign In';
+
+  constructor() {
+  }
 }
 
 export class UpdateAuthProfile {

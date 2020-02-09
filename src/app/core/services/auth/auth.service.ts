@@ -49,8 +49,14 @@ export class AuthService {
   /**
    * Signs in the user via Google Provider
    */
-  signInWithGoogle(): Promise<auth.UserCredential> {
-    return this.afAuth.auth.signInWithPopup(new auth.GoogleAuthProvider());
+  signInWithGoogle(isPopup: boolean): Promise<any> {
+    const googleAuth = new auth.GoogleAuthProvider();
+
+    if(isPopup) {
+      return this.afAuth.auth.signInWithPopup(googleAuth);
+    }
+
+    return this.afAuth.auth.signInWithRedirect(googleAuth);
   }
 
   /**

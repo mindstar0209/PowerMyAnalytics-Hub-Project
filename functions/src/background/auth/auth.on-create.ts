@@ -4,6 +4,7 @@ import {admin} from '../../../firebase';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {UsersService} from '../../services/users.service';
 import fetch from 'node-fetch';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export class OnCreateAuth {
 
@@ -19,7 +20,7 @@ export class OnCreateAuth {
     const oldUser = await this.getOldUser();
 
     const organization = await OrganizationsService.createForUser(this.user, oldUser);
-    await this.registerUserWithOrganization(organization, Boolean(oldUser));
+    await this.registerUserWithOrganization(organization, Boolean(oldUser), oldUser ? oldUser.token : null);
 
     // Migrate old accounts
     // if (oldUser && oldUser.accounts) {
@@ -49,11 +50,15 @@ export class OnCreateAuth {
   /**
    * Create a new document for the user and add its initial organization
    */
-  private registerUserWithOrganization(organization: admin.firestore.DocumentReference, isMigrated: boolean) {
-    return UsersService.create(this.user, {
+  private registerUserWithOrganization(organization: admin.firestore.DocumentReference, isMigrated: boolean, apiToken?: string) {
+    const additionalProps: Dictionary = {
       organizations: [organization],
       isMigrated
-    });
+    };
+    if (apiToken) {
+      additionalProps.apiToken = apiToken;
+    }
+    return UsersService.create(this.user, additionalProps);
   }
 
 }

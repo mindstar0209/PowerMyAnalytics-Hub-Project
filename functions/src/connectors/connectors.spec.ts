@@ -45,6 +45,7 @@ const connectors: [string, DataConnector][] = [
 describe('Connectors', function () {
   this.timeout(20000);
 
+  // @ts-ignore
   before(() => {
     console.info = () => {
     };
@@ -218,6 +219,7 @@ describe('Connectors', function () {
           });
         }
 
+        // @ts-ignore
         after(() => {
           // describe(connector.title + ' DB Indexes', function () {
           //   const TablesWithIndexes = connector.reportTypes.filter(t => !connector.dontFetch.has(t));

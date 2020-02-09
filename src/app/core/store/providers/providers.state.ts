@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {ConnectorsProvidersService} from '@core/services/conntectors-providers/connectors-providers.service';
 import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
-import {AddProviderCredentialsAccount, FetchProviderCredentialsFields, FetchProviders, OpenOAuthWindow} from '@store/providers/providers.actions';
+import {AddProviderCredentialsAccount, FetchProviderCredentialsFields, FetchProviders, OpenConnectorInDataStudio, OpenOAuthWindow} from '@store/providers/providers.actions';
 import {keyBy} from 'lodash';
 import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
 import {ConnectorProviderModel} from '../../../../../shared/types/connector-provider';
@@ -64,10 +64,10 @@ export class ConnectorsProvidersState implements NgxsOnInit {
    * Add an account to a provider
    */
   @Action(OpenOAuthWindow)
-  openOAuthWindow({getState, patchState, dispatch}: StateContext<ProvidersStateModel>, {type, organizationId}: OpenOAuthWindow) {
+  openOAuthWindow({getState, patchState, dispatch}: StateContext<ProvidersStateModel>, {providerType, organizationId}: OpenOAuthWindow) {
     dispatch(StartLoading);
 
-    return this.service.getRedirectUri(type, organizationId).pipe(
+    return this.service.getRedirectUri(providerType, organizationId).pipe(
       switchMap(({uri}) => {
         // Open popup window
         const height = 500;
@@ -75,9 +75,9 @@ export class ConnectorsProvidersState implements NgxsOnInit {
         const left = (window.innerWidth / 2) - (width / 2);
         const top = (window.innerHeight / 2) - (height / 2);
         const w = window.open(uri, 'oauth', 'width=' + width + ', height=' + height + ', top=' + top + ', left=' + left);
-        
+
         return interval(100).pipe(
-          filter(() => w.closed),
+          filter(() => w && w.closed),
           first(),
           tap(() => dispatch(StopLoading))
         )
@@ -90,11 +90,11 @@ export class ConnectorsProvidersState implements NgxsOnInit {
    * Add an account to a provider
    */
   @Action(AddProviderCredentialsAccount)
-  async addAccountByCredentials({patchState, dispatch}: StateContext<ProvidersStateModel>, {type, organizationId, formValue}: AddProviderCredentialsAccount) {
+  async addAccountByCredentials({patchState, dispatch}: StateContext<ProvidersStateModel>, {providerType, organizationId, formValue}: AddProviderCredentialsAccount) {
     dispatch(new StartLoading());
 
     try {
-      await this.service.connectAccount(type, organizationId, formValue);
+      await this.service.connectAccount(providerType, organizationId, formValue);
     } catch (e) {
       dispatch(new DisplayError(e));
     } finally {
@@ -106,16 +106,24 @@ export class ConnectorsProvidersState implements NgxsOnInit {
    * Get a list of available connectors
    */
   @Action(FetchProviderCredentialsFields)
-  async fetchFields({patchState, dispatch}: StateContext<ProvidersStateModel>, {type}: FetchProviderCredentialsFields) {
+  async fetchFields({patchState, dispatch}: StateContext<ProvidersStateModel>, {providerType}: FetchProviderCredentialsFields) {
     patchState({credentialsFields: initialState.credentialsFields});
 
     let fields;
     try {
-      fields = await this.service.getFields(type);
+      fields = await this.service.getFields(providerType);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
 
     return patchState({credentialsFields: fields});
+  }
+
+  /**
+   * Open data studio for a given connector
+   */
+  @Action(OpenConnectorInDataStudio)
+  async openConnectorInDataStudio({}: StateContext<ProvidersStateModel>, {connector}: OpenConnectorInDataStudio) {
+    window.open(connector.integrations.dataStudio);
   }
 }

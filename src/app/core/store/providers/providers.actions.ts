@@ -1,3 +1,5 @@
+import {ConnectorModel} from '../../../../../shared/types/connector/connector.model';
+
 export class FetchProviders {
   static readonly type = '[Providers] Fetch Providers Data';
 }
@@ -6,14 +8,14 @@ export class FetchProviders {
 export class OpenOAuthWindow {
   static readonly type = '[Providers] Open OAuth Window';
 
-  constructor(public type: string, public organizationId: string) {
+  constructor(public providerType: string, public organizationId: string) {
   }
 }
 
 export class AddProviderCredentialsAccount {
   static readonly type = '[Providers] Add Account to Provider by Client Credentials';
 
-  constructor(public type: string, public organizationId: string, public formValue: any) {
+  constructor(public providerType: string, public organizationId: string, public formValue: any) {
   }
 }
 
@@ -29,6 +31,16 @@ export class RemoveProviderAccount {
 export class FetchProviderCredentialsFields {
   static readonly type = '[Providers] Fetch Provider Credentials Fields';
 
-  constructor(public type: string) {
+  constructor(public providerType: string) {
+  }
+}
+
+export class OpenConnectorInDataStudio {
+  static readonly type = '[Providers] Open Connector In Data Studio';
+  static readonly eventParams = ['connectorType'];
+
+  connectorType: string = this.connector.type;
+
+  constructor(public connector: ConnectorModel) {
   }
 }

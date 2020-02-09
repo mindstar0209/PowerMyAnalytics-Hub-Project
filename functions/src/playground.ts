@@ -1,6 +1,7 @@
-import {ConnectorsList} from './connectors';
+import {tasker} from './connectors';
 
 const MockExpressResponse = require('mock-express-response');
+const MockExpressRequest = require('mock-express-request');
 
 
 // const defaultDateRange: DateRange = {
@@ -8,30 +9,54 @@ const MockExpressResponse = require('mock-express-response');
 //   end: new Date('2020-01-06'),
 // };
 
-const mockReq: any = {
+const authorization = 'Bearer 0d6c6d3a-fb82-40b8-b180-c27294ac8f96';
+
+const mockReq = new MockExpressRequest({
+  url: '/',
+  method: 'GET',
   headers: {
-    authorization: 'Bearer 225d1a22-4c37-4c28-bd98-cfaaadd979db'
+    authorization: authorization
   },
   query: {
-    config: '{"account":"23366"}',
-    start: '2019-10-01',
-    end: '2019-10-05',
-    fields: 'CampaignName,Impressions,TimePeriod',
-    aggregate: ''
+    config: '{"account":"act_530766864193549"}',
+    start: '2020-01-09',
+    end: '2020-02-05',
+    fields: 'Subscription',
+    organizationId: '6nJmbhZ82Pjar15RKGIK',
+    accountId: 'facebook-1580411788887233'
   }
-};
+});
+
 
 const mockRes = new MockExpressResponse({
   request: mockReq
 });
+mockRes.send = (text: any) => console.log('Response', text);
 mockRes.json = (json: any) => console.log('Response', json);
 
 
 async function main() {
-  const connectors = Array.from(ConnectorsList).filter(c => c.type === 'walmart');
-  while (connectors.length > 0) {
-    await Promise.all(connectors.splice(0, 7).map(c => c.templateTester.test()))
-  }
+
+  await tasker.cronCreateTasks(true, 'amazonmws');
+
+  // const prevColumns = new Set((await sql.query('SELECT COLUMN_NAME FROM `INFORMATION_SCHEMA`.`COLUMNS` WHERE TABLE_NAME = \'facebook_ads_insights\' AND TABLE_SCHEMA = \'pma\'')).map(r => r.COLUMN_NAME));
+  // const newColumns = new Set((await sql.query('SELECT COLUMN_NAME FROM `INFORMATION_SCHEMA`.`COLUMNS` WHERE TABLE_NAME = \'facebook_ads_insights\' AND TABLE_SCHEMA = \'pma-dev\'')).map(r => r.COLUMN_NAME));
+  //
+  // console.log([...prevColumns].filter(c => !newColumns.has(c)).join(', '))
+  // console.log([...newColumns].filter(c => !prevColumns.has(c)).join(', '))
+
+
+  // const app = new FacebookAdsConnector().exportReportApp();
+  // app._router.stack = app._router.stack.filter((m: any) => m.name !== "corsMiddleware");
+  // await app._router.handle(mockReq, mockRes, (req: any, res: any) => {
+  //   console.log(req, res);
+  // });
+
+
+  // const connectors = Array.from(ConnectorsList).filter(c => c.type === 'walmart');
+  // while (connectors.length > 0) {
+  //   await Promise.all(connectors.splice(0, 7).map(c => c.templateTester.test()))
+  // }
 
   // const users: Dictionary = {};
   //

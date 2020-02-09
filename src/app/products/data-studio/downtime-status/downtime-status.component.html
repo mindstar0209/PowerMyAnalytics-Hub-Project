@@ -25,7 +25,8 @@
                    [matTooltip]="log.createdAt | date: 'shortTime'"></fa-icon>
 
           <div *ngIf="day === days[days.length-1] && connectors.templateStatus[connector.type]" class="current-status">
-            <fa-icon [icon]="['fas', 'check-circle']"></fa-icon>
+            <fa-icon [icon]="['fas', 'check-circle']"
+                     [matTooltip]="'products.data-studio.downtime-status.lastVerified' | transloco: {date: connectors.templateStatus[connector.type] | date: 'medium'}"></fa-icon>
           </div>
         </td>
       </tr>

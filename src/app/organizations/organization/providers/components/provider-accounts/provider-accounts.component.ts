@@ -5,7 +5,7 @@ import {ConnectorProvider} from '../../../../../../../shared/types/connector-pro
 import {OrganizationModelConnection} from '../../../../../../../shared/types/organization';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {catchError, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
-import {RemoveProviderAccount} from '@store/providers/providers.actions';
+import {OpenConnectorInDataStudio, RemoveProviderAccount} from '@store/providers/providers.actions';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
@@ -114,7 +114,7 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
   }
 
   openDataStudio(connector: ConnectorModel) {
-    window.open(connector.integrations.dataStudio);
+    this.store.dispatch(new OpenConnectorInDataStudio(connector));
   }
 
   navigateToNewGAImport() {

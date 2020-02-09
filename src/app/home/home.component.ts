@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import {Component} from '@angular/core';
 import {Store} from '@ngxs/store';
 import {SignInWithGoogle} from '@store/auth/auth.actions';
 
@@ -7,12 +7,16 @@ import {SignInWithGoogle} from '@store/auth/auth.actions';
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']
 })
-export class HomeComponent  {
+export class HomeComponent {
 
   constructor(private store: Store) {
+    // Sign in automatically if came to be redirected from here
+    if (sessionStorage.getItem('afterLogin')) {
+      this.signInWithGoogle(false);
+    }
   }
 
-  signInWithGoogle() {
-    this.store.dispatch(SignInWithGoogle);
+  signInWithGoogle(popup = true) {
+    this.store.dispatch(new SignInWithGoogle(popup));
   }
 }

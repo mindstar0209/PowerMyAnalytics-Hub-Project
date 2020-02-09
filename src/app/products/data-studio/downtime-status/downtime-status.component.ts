@@ -39,6 +39,10 @@ export class DowntimeStatusComponent extends BaseComponent implements OnInit {
             this.logBuckets[log.params.connector].push(log);
           }
         });
+
+        Object.keys(this.logBuckets).forEach(k => {
+          this.logBuckets[k] = this.logBuckets[k].sort((a, b) => a.createdAt > b.createdAt ? 1 : -1);
+        });
       }),
       takeUntil(this.ngUnsubscribe),
     ).subscribe();

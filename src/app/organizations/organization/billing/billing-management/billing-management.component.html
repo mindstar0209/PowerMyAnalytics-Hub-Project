@@ -6,22 +6,23 @@
       <mat-card>
         <mat-card-content>
           <div *ngFor="let period of ['lastBilling', 'nextBilling']" class="period {{period}}">
+            <ng-container *ngIf="billing[period] as billingPeriod">
+              <!-- Headline -->
+              <strong class="headline">
+                <span *ngIf="billingPeriod.amount">{{ t(period) }}</span>
+                <span *ngIf="!billingPeriod.amount" class="trial">{{ t('trial') }}</span>
+              </strong>
 
-            <!-- Headline -->
-            <strong class="headline">
-              <span *ngIf="billing[period].amount">{{ t(period) }}</span>
-              <span *ngIf="!billing[period].amount" class="trial">{{ t('trial') }}</span>
-            </strong>
+              <!-- Date -->
+              <span class="date" *ngIf="billingPeriod.date">{{ billingPeriod.date | date }}</span>
+              <span class="date" *ngIf="!billingPeriod.date">{{ t('noDate') }}</span>
 
-            <!-- Date -->
-            <span class="date" *ngIf="billing[period].date">{{ billing[period].date | date }}</span>
-            <span class="date" *ngIf="!billing[period].date">{{ t('noDate') }}</span>
-
-            <!-- Balance (if has amount) -->
-            <span class="balance">
-            <span class="amount">{{ billing[period].amount.toFixed(2) }}</span>
-            <sup class="currency">$</sup>
-          </span>
+              <!-- Balance (if has amount) -->
+              <span class="balance">
+              <span class="amount">{{ billingPeriod.amount.toFixed(2) }}</span>
+                <sup class="currency">$</sup>
+              </span>
+            </ng-container>
           </div>
 
           <div class="padding-16 align-center">

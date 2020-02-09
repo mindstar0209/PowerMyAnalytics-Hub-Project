@@ -10,7 +10,7 @@ export interface DatabaseServiceConfigModel {
 
 export const DatabaseServiceConfig: DatabaseServiceConfigModel = {
   host: '35.225.121.215',
-  database: 'pma-dev', //TODO change to 'pma' for production
+  database: process.env.GCLOUD_PROJECT === 'pma-dev' ? 'pma-dev' : 'pma',
   user: 'firebase',
   password: 'zp329j6lyztcdcqq',
   connectionLimit: 1,

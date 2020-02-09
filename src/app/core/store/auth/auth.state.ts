@@ -2,8 +2,8 @@ import {Injectable} from '@angular/core';
 import {AuthService} from '@core/services/auth/auth.service';
 import {Navigate} from '@ngxs/router-plugin';
 import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
-import {PatchStreamedAuth, RedirectThirdParty, SignInWithGoogle, SignOut, StreamAuth} from '@store/auth/auth.actions';
-import {tap} from 'rxjs/operators';
+import {PatchStreamedAuth, RedirectAfterSignIn, RedirectThirdParty, SignInWithGoogle, SignOut, StreamAuth} from '@store/auth/auth.actions';
+import {filter, first, tap} from 'rxjs/operators';
 import {UserModel} from '../../../../../shared/types/user';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {Router} from '@angular/router';
@@ -55,20 +55,41 @@ export class AuthState implements NgxsOnInit {
    * Open a popup to sign in with Google Provider.
    */
   @Action(SignInWithGoogle)
-  async signInWithGoogle({dispatch}: StateContext<AuthStateModel>) {
-
+  async signInWithGoogle({dispatch}: StateContext<AuthStateModel>, {isPopup}: SignInWithGoogle) {
     try {
       dispatch(StartLoading);
-      await this.auth.signInWithGoogle();
-      console.log("Navigate?");
-      dispatch(new Navigate(['/organizations']));
+      await this.auth.signInWithGoogle(isPopup);
+      dispatch(RedirectAfterSignIn);
     } catch (e) {
-      if(e.code !== "auth/popup-closed-by-user") {
+      if (e.code !== 'auth/popup-closed-by-user') {
         dispatch(new DisplayError(e));
       }
     } finally {
       dispatch(StopLoading);
     }
+  }
+
+  /**
+   * Redirect the user after they sign in
+   */
+  @Action(RedirectAfterSignIn)
+  async redirectUser({dispatch}: StateContext<AuthStateModel>) {
+    this.auth.isAuthenticated().pipe(
+      filter(Boolean),
+      first(),
+      tap(() => {
+        // Get redirect url if exists after login
+        const afterLogin = sessionStorage.getItem('afterLogin');
+        const navigate = afterLogin ? JSON.parse(afterLogin) : {path: '/organizations'};
+
+        // Make sure to be the last redirect
+        setTimeout(() => dispatch(new Navigate([navigate.path], navigate.params)), 0);
+
+        if (afterLogin) {
+          sessionStorage.removeItem('afterLogin');
+        }
+      })
+    ).subscribe();
   }
 
   /**

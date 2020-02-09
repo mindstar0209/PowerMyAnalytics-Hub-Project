@@ -8,7 +8,7 @@ import * as functions from 'firebase-functions';
 import * as md5 from 'js-md5';
 import * as express from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {TryAgainSoonResetAsyncError, UnrecoverableError} from '../../utils/errors/errors';
+import {ServerError, TryAgainSoonResetAsyncError, UnrecoverableError} from '../../utils/errors/errors';
 import {EventContext} from 'firebase-functions/lib/cloud-functions';
 import {DataSnapshot} from 'firebase-functions/lib/providers/database';
 import {LogsService} from '../../services/logs/logs.service';
@@ -308,7 +308,7 @@ export class Tasker {
   async create(tasks: InitialTask<any>[], batchTracker = false, track = true) {
     console.log('Creating', tasks.length, 'tasks');
     if (tasks.length === 0) {
-      return;
+      return 0;
     }
 
     // Convert all date objects to a string
@@ -433,9 +433,16 @@ export class Tasker {
     const timeOffset = overrideOffset ? null : new Date().getHours() * 60;
 
     const runners = this.runners.filter(task => !type || task.type === type);
+    if (runners.length === 0) {
+      throw new ServerError('No runner of this type exists');
+    }
+
     const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r => r.getTasks(timeOffset, days)));
-    const tasks = groupedTasks.reduce((a, b) => a.concat(b), [])
-      .filter(task => !subType || task.subType === subType);
+    const allTasks = groupedTasks.reduce((a, b) => a.concat(b), []);
+    const tasks = allTasks.filter(task => !subType || task.subType === subType);
+    if (allTasks.length > 0 && tasks.length === 0) {
+      throw new ServerError('No tasks with this subType exists');
+    }
 
     return this.create(tasks, true);
   }

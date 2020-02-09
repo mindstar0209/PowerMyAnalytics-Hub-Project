@@ -65,13 +65,13 @@ export class UsersService {
    */
   static create(user: admin.auth.UserRecord, additionalProps: any) {
     return UsersService.userRef(user.uid).set({
-      ...additionalProps,
       displayName: user.displayName,
       photoURL: user.photoURL,
       email: user.email,
       apiToken: uuid(),
       createdAt: new Date(),
       updatedAt: new Date(),
+      ...additionalProps
     })
   }
 

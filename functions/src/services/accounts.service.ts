@@ -16,6 +16,13 @@ export class AccountsService {
   }
 
   /**
+   * Update or create an account by its id
+   */
+  static async updateOrCreate(id: string, account: any): Promise<any> {
+    return AccountsService.accountRef(id).set(account, {merge: true});
+  }
+
+  /**
    * Update an account by its id
    */
   static async update(id: string, account: any): Promise<any> {
@@ -42,7 +49,7 @@ export class AccountsService {
     const accountRef = AccountsService.accountRef(id);
 
     return Promise.all([
-      AccountsService.update(id, {...account, usage: {}}),
+      AccountsService.updateOrCreate(id, account),
       LogsService.log(accountRef, 'account.accountConnected')
     ]);
   }

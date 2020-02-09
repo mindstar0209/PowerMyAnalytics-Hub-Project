@@ -42,7 +42,7 @@ export class OrganizationsController {
     }
 
     const docs = importsSnapshot.docs.map(doc => Object.assign(OrganizationsService.getPublicData(doc), {id: doc.id}));
-    return res.json(docs);
+    return res.json(docs.map((d) => ({name: "New Organization", ...d})));
   }
 
 

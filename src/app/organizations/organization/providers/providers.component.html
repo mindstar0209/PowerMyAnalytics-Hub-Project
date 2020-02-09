@@ -1,5 +1,10 @@
 <div class="container-vertical">
-  <p class="page-description">{{ 'organizations.organization.providers.description' | transloco }}</p>
+  <h6>
+    Data Sources
+    <fa-icon [icon]="['fas', 'info-circle']"
+             [matTooltipPosition]="'right'" [matTooltipClass]="'large-wide-tooltip'"
+             [matTooltip]="'organizations.organization.providers.description' | transloco"></fa-icon>
+  </h6>
   <div *ngIf="providersState$ | async as providers">
     <mat-progress-bar *ngIf="!providers.isInitialized" mode="indeterminate"></mat-progress-bar>
 

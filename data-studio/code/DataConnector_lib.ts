@@ -140,7 +140,8 @@ class DataConnector extends OAuthDataConnectorIMP {
           const field = config.newSelectSingle()
             .setId(def.name)
             .setName(def.displayName)
-            .setHelpText(def.helpText);
+            .setHelpText(def.helpText)
+            .setAllowOverride(def.parameterControl && def.parameterControl.allowOverride);
           def.options.forEach(({label, value}: { label: string, value: string }) => {
             field.addOption(config.newOptionBuilder().setLabel(label).setValue(value));
           });

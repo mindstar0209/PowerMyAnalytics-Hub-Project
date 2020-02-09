@@ -1,15 +1,24 @@
 import {NgModule} from '@angular/core';
 import {ActivatedRouteSnapshot, RouterModule, Routes} from '@angular/router';
-import {AngularFireAuthGuard, AngularFireAuthGuardModule, redirectLoggedInTo, redirectUnauthorizedTo} from '@angular/fire/auth-guard';
+import {AngularFireAuthGuard, AngularFireAuthGuardModule, loggedIn, redirectLoggedInTo} from '@angular/fire/auth-guard';
+import {pipe} from 'rxjs';
+import {map, tap} from 'rxjs/operators';
 
 
 const redirectUnauthorizedToLogin = (route: ActivatedRouteSnapshot) => {
   const path = route.pathFromRoot.map(v => v.url.map(segment => segment.toString()).join('/')).join('/');
-  const params = String(new URLSearchParams(route.queryParams));
+  const params = route.queryParams;
 
-
-  // const url = '/?' + String(new URLSearchParams({redirect: path + '?' + params}));
-  return redirectUnauthorizedTo(['/']);
+  return pipe(
+    loggedIn,
+    tap((isLoggedIn) => {
+      if (!isLoggedIn) {
+        console.log('Saving afterLogin');
+        sessionStorage.setItem('afterLogin', JSON.stringify({path, params}));
+      }
+    }),
+    map(loggedIn => loggedIn || ['/'])
+  );
 };
 
 

@@ -376,7 +376,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       }
     } catch (error) {
       console.error(error);
-      if (error.Code === 'RequestThrottled' || error.message.indexOf('RequestThrottled') > -1) {
+      if (error.Code === 'RequestThrottled' || error.message.indexOf('RequestThrottled') > -1 || error.message.indexOf('Request is throttled') > -1) {
         return false;
       }
       throw new Error('Report Polling error - ' + error.message);

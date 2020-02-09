@@ -1,4 +1,5 @@
-import {ConnectorsList} from './connectors';
+import {AmazonMWSConnector, AmazonMWSReportDataConfig} from './connectors/amazonmws/amazonmws.connector';
+import {AccountsService} from './services/accounts.service';
 
 const MockExpressResponse = require('mock-express-response');
 
@@ -28,10 +29,25 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 
 async function main() {
-  const connectors = Array.from(ConnectorsList).filter(c => c.type === 'walmart');
-  while (connectors.length > 0) {
-    await Promise.all(connectors.splice(0, 7).map(c => c.templateTester.test()))
-  }
+  // const connectors = Array.from(ConnectorsList).filter(c => c.type === 'walmart');
+  // while (connectors.length > 0) {
+  //   await Promise.all(connectors.splice(0, 7).map(c => c.templateTester.test()))
+  // }
+
+  const connector = new AmazonMWSConnector();
+  const accountSnapshot = await AccountsService.accountRef('amazonmws-A21J0N0ZYP0SZ9').get();
+  const account = await connector.provider.getAccount(accountSnapshot);
+
+  const dateRange = {
+    start: new Date('2020-02-07'),
+    end: new Date('2020-02-09'),
+  };
+  const config: AmazonMWSReportDataConfig = {
+    'type': 'excess_inventory_FBA',
+    'account_id': 'A21J0N0ZYP0SZ9',
+    'marketplace_id': 'ATVPDKIKX0DER'
+  } as AmazonMWSReportDataConfig;
+  await connector.syncData(account, dateRange, config);
 
   // const users: Dictionary = {};
   //

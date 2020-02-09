@@ -1,10 +1,11 @@
-export function fixKeysName(data: { [key: string]: any }) { // fix key name to valid one - allowed . or _
+export function fixKeysName(data: { [key: string]: any }, lowerCase = false) { // fix key name to valid one - allowed . or _
   const fixed: any = {};
 
   Object.keys(data).forEach(key => {
-    const validKey = key
+    let validKey = key
       .replace(/\+/g, '_')
       .replace(/-/g, '_')
+      .replace(/ _ /g, '_')
       .replace(/  /g, ' ')
       .replace(/\. /g, '.')
       .replace(/ /g, '_')
@@ -14,6 +15,10 @@ export function fixKeysName(data: { [key: string]: any }) { // fix key name to v
       .replace(/\(/g, '_')
       .replace(/\)/g, '')
       .replace(/#/g, '');
+
+    if (lowerCase) {
+      validKey = validKey.toLowerCase();
+    }
 
     const value = data[key];
 

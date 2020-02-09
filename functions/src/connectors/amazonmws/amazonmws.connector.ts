@@ -42,7 +42,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     inventory_FBA: ['date', ['sku', 'marketplace_id']],
     estimated_fee_FBA: ['date', ['sku']],
     age_FBA: ['date', ['sku', 'marketplace_id']],
-    inventory_events_FBA: ['date', ['sku', 'account_id']]
+    inventory_events_FBA: ['date', ['sku', 'account_id']],
+    excess_inventory_FBA: ['date', ['sku', 'marketplace_id']],
   };
 
   dateRangeSensitive = {
@@ -342,6 +343,10 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         return res.data.map((datum: any) => {
           const fixed = fixKeysName(datum, true);
           fixed.your_price = fixed.your_price ? fixed.your_price.split(' ')[1] : fixed.your_price;
+
+          fixed.sku = fixed.msku;
+          delete fixed.msku;
+
           fixed.marketplace_name = marketplaceName;
 
           return fixed;

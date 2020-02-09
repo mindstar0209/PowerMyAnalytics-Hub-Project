@@ -3,6 +3,7 @@ import {PublicOrganizationData} from '../organization';
 import {PublicUserData, UserRole} from '../user';
 
 export enum NotificationType {
+  Generic = 'generic',
   Invitation = 'invitation',
   InvitationAcceptance = 'invitationAcceptance',
   InvitationDismissal = 'invitationDismissal',

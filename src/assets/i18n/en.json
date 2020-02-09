@@ -134,6 +134,7 @@
   "app.nav.auth.notifications.actions.view": "View",
   "app.nav.auth.notifications.states.invitation.accept": "You have accepted their invitation",
   "app.nav.auth.notifications.states.invitation.decline": "You have declined their invitation",
+  "app.nav.auth.notifications.contents.generic": "{{message}}",
   "app.nav.auth.notifications.contents.invitation": "You have been invited to '{{organizationData_name}}'. Do you accept the invitation?",
   "app.nav.auth.notifications.contents.removal": "You have been removed from '{{organizationData_name}}'",
   "app.nav.auth.notifications.contents.dataStudioTemplateError": "Data Studio Connector '{{connector_title}}' in page {{page}} has {{errors}} errors.",

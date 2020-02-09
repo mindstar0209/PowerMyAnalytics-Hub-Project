@@ -22,9 +22,10 @@ type AmazonMWSType =
   | 'inventory'
   | 'estimated_fee'
   | 'inventory_FBA'
-  | 'age_FBA';
+  | 'age_FBA'
+  | 'excess_inventory_FBA';
 const amazonMWSTypes: AmazonMWSType[] = ['fees', 'orders', 'estimated_fee_FBA', 'returns', 'returns_FBA', 'feedback', 'inventory_events_FBA'];
-const amazonMWSListingsTypes: AmazonMWSType[] = ['inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA'];
+const amazonMWSListingsTypes: AmazonMWSType[] = ['inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA'];
 
 export interface AmazonMWSReportDataConfig extends ReportDataConfig {
   type: AmazonMWSType;
@@ -41,7 +42,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     inventory_FBA: ['date', ['sku', 'marketplace_id']],
     estimated_fee_FBA: ['date', ['sku']],
     age_FBA: ['date', ['sku', 'marketplace_id']],
-    inventory_events_FBA: ['date', ['sku', 'account_id']]
+    inventory_events_FBA: ['date', ['sku', 'account_id']],
+    excess_inventory_FBA: ['date', ['sku', 'marketplace_id']],
   };
 
   dateRangeSensitive = {
@@ -336,6 +338,19 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         });
 
         return Object.keys(data).map(sku => ({sku, ...data[sku]}));
+
+      case '_GET_EXCESS_INVENTORY_DATA_': // excess_inventory_FBA
+        return res.data.map((datum: any) => {
+          const fixed = fixKeysName(datum, true);
+          fixed.your_price = fixed.your_price ? fixed.your_price.split(' ')[1] : fixed.your_price;
+
+          fixed.sku = fixed.msku;
+          delete fixed.msku;
+
+          fixed.marketplace_name = marketplaceName;
+
+          return fixed;
+        });
     }
   }
 
@@ -445,6 +460,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       returns_FBA: '_GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA_',
       feedback: '_GET_SELLER_FEEDBACK_DATA_',
       inventory_events_FBA: '_GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA_',
+      excess_inventory_FBA: '_GET_EXCESS_INVENTORY_DATA_',
     };
 
     if (!(config.type in reportTypeName)) {

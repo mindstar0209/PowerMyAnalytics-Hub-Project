@@ -1,7 +1,7 @@
 @import "variables";
 
 :host {
-  background-color: mat-color($app-primary, 500);
+  background-color: mat-color($app-primary);
   display: block;
   padding: 0 16px 32px;
 }

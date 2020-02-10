@@ -66,7 +66,7 @@
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.settings.timeOffset": "Set your local import time. We recommend scheduling imports for 6 hours after midnight local time to ensure the all data from previous day is available for retrieval",
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.settings.defaultSource": "Set the source or your traffic (E.g facebook, twitter, linkedin)",
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.settings.defaultMedium": "Set the medium or your traffic (E.g cpc, email, referral)",
-  "organizations.organization.integrations.google-data-studio.description": "Our Google Data Studio integration is the fastest way to get an overview for your data. With our highly customizable templates, it takes seconds to set up.",
+  "organizations.organization.integrations.google-data-studio.description": "Select a data connector to integrate with Google Data Studio.",
   "organizations.organization.integrations.google-analytics.descriptionPreLogin": "Before we can setup your analytics imports you must connect to your Google Analytics account. We ask you for permission to manage your Google Analytics in order to upload data, and verify it is correct day-by-day. You can sign in to more accounts later in the 'Data Sources' tab",
   "organizations.organization.integrations.google-analytics.descriptionPostLogin": "With our Google Analytics Imports integration you can follow your advertisements across the web, and cross correlate all purchases with their original sources.",
   "organizations.organization.integrations.google-sheets.description": "With our Google Sheets integration... TODO",

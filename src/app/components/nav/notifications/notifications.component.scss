@@ -13,7 +13,7 @@ button.notifications-icon {
     position: absolute;
     top: $offset;
     right: $offset;
-    background-color: mat-color($app-primary, 500);
+    background-color: mat-color($app-primary);
     line-height: 20px;
     border-radius: 100%;
   }
@@ -76,7 +76,7 @@ button.notifications-icon {
   }
 
   .type {
-    color: mat-color($app-primary, 500);
+    color: mat-color($app-primary);
     grid-area: type;
   }
 

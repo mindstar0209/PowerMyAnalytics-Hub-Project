@@ -4,17 +4,19 @@ import {CollectionReference} from '@angular/fire/firestore/interfaces';
 import {AuthService} from '@core/services/auth/auth.service';
 import {NotificationPipe} from '@shared/pipes/notification/notification.pipe';
 import * as firebase from 'firebase/app';
-import {Observable} from 'rxjs';
+import {combineLatest, Observable} from 'rxjs';
 import {filter, map, switchMap} from 'rxjs/operators';
 import {WithId} from '../../../../../shared/interfaces/with-id';
 import {NotificationAction, NotificationDocument, NotificationModel} from '../../../../../shared/types/notification';
 import {UserModel} from '../../../../../shared/types/user';
 import {orderBy} from 'lodash';
+import {Select} from '@ngxs/store';
 
 @Injectable({
   providedIn: 'root'
 })
 export class NotificationsService {
+  @Select(state => state.organizations ? state.organizations.selectedId : null) organizationId$: Observable<string>;
 
   /**
    * TODO docs
@@ -24,10 +26,10 @@ export class NotificationsService {
   /**
    * TODO docs
    */
-  notifications$: Observable<NotificationModel[]> = this.auth.user$.pipe(
-    filter(user => Boolean(user)),
-    switchMap(user => this.afs
-      .collection<NotificationDocument>('notifications', this.queryByUser(user))
+  notifications$: Observable<NotificationModel[]> = combineLatest([this.auth.user$, this.organizationId$]).pipe(
+    filter(([user, organizationId]) => Boolean(user)),
+    switchMap(([user, organizationId]) => this.afs
+      .collection<NotificationDocument>('notifications', this.queryByUserOrganization(user, organizationId))
       .valueChanges({idField: 'id'})
       .pipe(
         map(collection => this.transformCollection(collection)),
@@ -39,7 +41,6 @@ export class NotificationsService {
   constructor(private auth: AuthService,
               private afs: AngularFirestore,
               private notificationPipe: NotificationPipe) {
-    //
   }
 
   /**
@@ -68,13 +69,14 @@ export class NotificationsService {
     return Promise.all(promises);
   }
 
-  /**
-   * TODO docs
-   * @param user UserModel
-   */
-  private queryByUser(user: UserModel) {
+  private queryByUserOrganization(user: UserModel, organizationId: string) {
+    const refs = [this.afs.doc(`users/${user.uid}`).ref];
+    if (organizationId) {
+      refs.push(this.afs.doc(`organizations/${organizationId}`).ref);
+    }
+
     return (ref: CollectionReference) => ref
-      .where('to', '==', this.afs.doc(`users/${user.uid}`).ref)
+      .where('to', 'in', refs)
       .limit(NotificationsService.MAX_LIMIT);
   }
 

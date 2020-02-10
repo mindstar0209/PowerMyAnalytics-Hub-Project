@@ -50,8 +50,6 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
   }
 
   private promptPayment(organization: OrganizationModel) {
-    console.log(this.route);
-
     const actions = [
       {
         primary: false,
@@ -70,7 +68,6 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
       }
     ];
 
-    console.log({actions})
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {
       data: {
         title: 'Your Trial has Expired!',

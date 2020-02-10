@@ -62,9 +62,9 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
   }
 
   async account(token: Token) {
-    const accessReq = await this.request(`oauth/v1/access-tokens/${token.access_token}`, token.access_token, 'access token data');
+    const accessReq = await this.request(`oauth/v1/access-tokens/${token.access_token}`, token, 'access token data');
     const access = accessReq.data as any;
-    const ownerReq = await this.request('owners/v2/owners', token.access_token, 'owners');
+    const ownerReq = await this.request('owners/v2/owners', token, 'owners');
     const owner = (ownerReq.data as any).find((e: any) => e.email === access.user);
     delete owner.portalId;
 

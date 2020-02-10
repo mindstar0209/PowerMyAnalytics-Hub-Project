@@ -56,7 +56,7 @@ export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatA
   }
 
   async account(token: Token) {
-    const accountReq = await this.request('me', token.access_token, 'profile');
+    const accountReq = await this.request('me', token, 'profile');
     const account = (accountReq.data as any).me;
 
     return {

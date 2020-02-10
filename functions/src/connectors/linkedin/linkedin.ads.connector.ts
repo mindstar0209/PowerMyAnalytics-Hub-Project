@@ -190,7 +190,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         console.info('Data limit reached. Splitting request by date', dateRanges);
 
         reports = await Promise.all(dateRanges.map(({start, end}) =>
-          this.request(path, token.access_token, type, {
+          this.request(path, token, type, {
             ...otherParams,
             ...this.dateFormat(start, 'start'),
             ...this.dateFormat(end, 'end'),
@@ -200,7 +200,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       } else { // narrowing by campaignType
         console.log('in narrowing');
         reports = await Promise.all(LinkedInAdsCampaignType.map(async t => {
-          return await this.request(path, token.access_token, type, {
+          return await this.request(path, token, type, {
             ...otherParams,
             campaignType: t
           })

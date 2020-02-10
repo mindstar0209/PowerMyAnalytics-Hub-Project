@@ -82,8 +82,8 @@ export class QuickBooksOAuthProvider extends ConnectorGrantOAuthProvider<QuickBo
   }
 
   async account(token: oauth2.Token) {
-    const account = await this.request('v1/openid_connect/userinfo', token.access_token, 'profile');
-    const company = await this.request(`v3/company/${token.realmId}/companyinfo/${token.realmId}`, token.access_token, 'company');
+    const account = await this.request('v1/openid_connect/userinfo', token, 'profile');
+    const company = await this.request(`v3/company/${token.realmId}/companyinfo/${token.realmId}`, token, 'company');
     const realmId = token.realmId;
 
     return {

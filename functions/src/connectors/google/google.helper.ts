@@ -37,6 +37,7 @@ export class GoogleAPIClient {
     const json = await res.json();
 
     // pagination - accounts.locations.list OR accounts.locations.reviews.list
+    // TODO make complex pagination
     if ('nextPageToken' in json) {
       console.log('in pagination');
       const contentType = Object.keys(json)[0];

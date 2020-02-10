@@ -422,6 +422,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       subType,
       query,
       dates,
+      waitTime: this.asyncPollingWait,
       tracker: this.type + '/' + subType + '/' + uuid()
     }
   }

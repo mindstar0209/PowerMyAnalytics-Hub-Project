@@ -43,6 +43,7 @@ export interface InitialTask<D = Date> {
   subType?: string;
   dates: DateRange<D>;
   priority: boolean;
+  waitTime?: number;
   query?: any;
   tracker?: string;
 }
@@ -270,9 +271,10 @@ export class Tasker {
 
   async onRunsFinished() {
     console.log('DO NOTHING');
-    // TODO check if this is needed to solve the race condition, I suspect not.
-    // await this.lock.unlock();
-    // return this.addRunsFromQueue();
+
+    // Resolve any weird race condition that might have happened
+    await this.lock.unlock();
+    return this.addRunsFromQueue();
   }
 
   async onRunFinished(snapshot: DataSnapshot, context: EventContext) {

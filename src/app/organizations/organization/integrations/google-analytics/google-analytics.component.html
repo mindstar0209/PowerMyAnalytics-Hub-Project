@@ -6,7 +6,13 @@
     </div>
 
     <ng-template #addImport>
-      <p class="page-description">{{ 'organizations.organization.integrations.google-analytics.descriptionPostLogin' | transloco }}</p>
+      <h6>
+        {{'organizations.organization.tabs.integrations.tabs.google-analytics.title' | transloco}}
+        <fa-icon [icon]="['fas', 'info-circle']"
+                 [matTooltipPosition]="'right'" [matTooltipClass]="'large-wide-tooltip'"
+                 [matTooltip]="'organizations.organization.integrations.google-analytics.descriptionPostLogin' | transloco"></fa-icon>
+      </h6>
+
       <button mat-raised-button (click)="addImportDialog()" class="add-import">
         <fa-icon [icon]="['fas', 'plus']"></fa-icon>
         Add Import

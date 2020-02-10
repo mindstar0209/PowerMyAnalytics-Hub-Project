@@ -5,8 +5,11 @@ import {OrganizationsService} from '../../services/organizations/organizations.s
 import {UsersService} from '../../services/users.service';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {ProvidersList} from '../../connectors';
 
 export class OnCreateAuth {
+
+  static migrateableAccountsProviders = new Set(['cartstack', 'amazonmws', 'paypal', 'shareasale', 'criteo']);
 
   constructor(private user: UserRecord) {
   }
@@ -19,22 +22,23 @@ export class OnCreateAuth {
 
     const oldUser = await this.getOldUser();
 
-    const organization = await OrganizationsService.createForUser(this.user, oldUser);
+    const organization: FirebaseFirestore.DocumentReference = await OrganizationsService.createForUser(this.user, oldUser);
     await this.registerUserWithOrganization(organization, Boolean(oldUser), oldUser ? oldUser.token : null);
 
     // Migrate old accounts
-    // if (oldUser && oldUser.accounts) {
-    //   Object.entries(oldUser.accounts).map(([k, accounts]) => {
-    //     const provider = ProvidersList.find(p => p.type === k);
-    //     if (provider) {
-    //       Object.values(accounts).map(account => {
-    //
-    //       });
-    //     } else {
-    //       console.warn('Couldn\'t migrate unknown provider', k);
-    //     }
-    //   });
-    // }
+    if (oldUser && oldUser.accounts) {
+      await Promise.all(Object.entries(oldUser.accounts).map(async ([k, accounts]: [string, any]) => {
+        if (OnCreateAuth.migrateableAccountsProviders.has(k)) {
+          const provider = ProvidersList.find(p => p.type === k);
+          if (provider) {
+            await Promise.all(Object.values(accounts).map((account: any) =>
+              provider.createAccount(organization.id, account.token)));
+          } else {
+            console.warn('Couldn\'t migrate unknown provider', k);
+          }
+        }
+      }));
+    }
   }
 
   async getOldUser() {

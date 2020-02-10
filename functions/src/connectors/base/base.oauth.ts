@@ -193,7 +193,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     return token.token;
   }
 
-  abstract async account(tokenObj: oauth2.Token, organizationRef: FirebaseFirestore.DocumentReference): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
+  abstract async account(tokenObj: oauth2.Token, organizationRef?: FirebaseFirestore.DocumentReference): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
 
   id(account: T): string {
     return this.type + '-' + String(account.id);

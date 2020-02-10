@@ -143,7 +143,7 @@ export class Tasker {
       tasks[tId].time = Date.now(); // Update time to now, so we can track how long it was sitting in run (timeouts)
 
       // If task is asynchronous, wait before polling
-      const waitTime = 'async' in task ? task.waitTime : 0;
+      const waitTime = 'auxiliary' in task && 'async' in task.auxiliary ? task.waitTime : 0;
 
       promises.push(wait(waitTime).then(() => Promise.all([
         this.queueRef.child(tId).remove(),
@@ -273,8 +273,8 @@ export class Tasker {
     console.log('DO NOTHING');
 
     // Resolve any weird race condition that might have happened
-    await this.lock.unlock();
-    return this.addRunsFromQueue();
+    // await this.lock.unlock();
+    // return this.addRunsFromQueue();
   }
 
   async onRunFinished(snapshot: DataSnapshot, context: EventContext) {

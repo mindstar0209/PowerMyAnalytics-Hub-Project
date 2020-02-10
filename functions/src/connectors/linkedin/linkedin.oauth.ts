@@ -63,7 +63,7 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
     return new DataResponse(json, extras);
   }
 
-  async account(token: Token, organizationRef: FirebaseFirestore.DocumentReference) {
+  async account(token: Token, organizationRef?: FirebaseFirestore.DocumentReference) {
     const accountReq = await this.request('/v2/me', token, 'profile', {
       projection: '(*,profilePicture(displayImage~digitalmediaAsset:playableStreams))'
     });
@@ -82,7 +82,7 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
     // TODO remove after few months from release V3 (2020-05-01)
     // Users that in V2 have Organizations Brand and now have Organizations
     // notify about the change
-    if (brandUsers.indexOf(email) > -1) {
+    if (organizationRef && brandUsers.indexOf(email) > -1) {
       await NotificationsService.notifyGeneric(organizationRef, 'In your recent LinkedIn login, note that "Organizations Brand" are now called "Organizations".');
     }
 

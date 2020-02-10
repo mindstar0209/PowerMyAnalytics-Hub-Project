@@ -225,7 +225,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
 
   async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
     const counterRef = managerRef.child(task.refId);
-    await counterRef.transaction(c => Math.max((c || 0) - 1, 0));
+    await counterRef.transaction(c => Math.max((c || 0) - 1, 0) || null);
     return super.postRun(task, managerRef, tracker);
   }
 

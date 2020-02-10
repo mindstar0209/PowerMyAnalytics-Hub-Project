@@ -46,6 +46,8 @@ export class SQLDatabaseService {
       return Promise.resolve({});
     }
 
+    console.log("Inserting", list.length);
+
     const keys = '`' + Object.keys(list[0]).join('`, `') + '`';
     const values = list.map(o => Object.keys(o).map(k => o[k]));
 

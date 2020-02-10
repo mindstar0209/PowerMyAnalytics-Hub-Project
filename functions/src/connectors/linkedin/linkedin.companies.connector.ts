@@ -67,7 +67,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
   //returns array of companies URN's and names that user is approved admin
   async companies(token: Token): Promise<LinkedInCompaniesSubAccount[]> {
-    const companies = await this.provider.requestSync('/v2/organizationAcls', token.access_token, 'companies', {
+    const companies = await this.provider.requestSync('/v2/organizationAcls', token, 'companies', {
       q: 'roleAssignee',
       role: 'ADMINISTRATOR',
       state: 'APPROVED',

@@ -191,7 +191,7 @@ describe('Connectors', function () {
       describe('Queries', () => {
         it('Should get queries from account', async () => {
           expect(account).toBeDefined();
-          queries = await connector.queries(account);
+          queries = await connector.queries(account) as Dictionary<any[]>;
           expect(Object.keys(queries).length).toBeGreaterThan(0);
         });
 

@@ -10,6 +10,8 @@ import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {amazonMWSinventoryDictionary, amazonMWSMarketplaces} from './amazonmws.config';
+import {Task} from '../../background/tasker/tasker';
+import * as admin from 'firebase-admin';
 
 type AmazonMWSType =
   'fees'
@@ -499,6 +501,18 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
     res = req.data as any;
     return new AsyncDataResponse(res.ReportRequestInfo.ReportRequestId);
+  }
+
+  async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
+    const counterRef = managerRef.child(task.refId);
+    await counterRef.transaction(c => (c || 0) + 1);
+    return super.preRun(task, managerRef);
+  }
+
+  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
+    const counterRef = managerRef.child(task.refId);
+    await counterRef.transaction(c => Math.max((c || 0) - 1, 0) || null);
+    return super.postRun(task, managerRef, tracker);
   }
 
   async queries(account: AmazonMWSAccount): Promise<Dictionary<any[]>> {

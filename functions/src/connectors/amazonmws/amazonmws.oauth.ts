@@ -113,7 +113,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       });
     } catch (e) {
       if (e.Message.indexOf('exceeding limit of 17 per 5 minutes') > -1 || // creating report request limit
-        type === 'reports' && method === 'submit' && e.Code === 'RequestThrottled') { // creating report failed because of throttling
+        type === 'reports' && method === 'submit' && (e.Code === 'RequestThrottled' || e.Message === 'Request is throttled')) { // creating report failed because of throttling
         throw new TryAgainSoonError(e.Message);
       }
       console.error(e);

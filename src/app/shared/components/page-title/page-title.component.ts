@@ -10,7 +10,7 @@ import {BaseComponent} from '@shared/components/base/base.component';
   styleUrls: ['./page-title.component.scss']
 })
 export class PageTitleComponent extends BaseComponent implements AfterViewInit, OnInit, OnDestroy {
-  @HostBinding('style.background-color')
+  @HostBinding('style.background')
   @Input() color: string = null;
 
   private siteTitle = 'Power My Analytics';

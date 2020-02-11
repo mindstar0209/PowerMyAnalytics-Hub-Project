@@ -89,7 +89,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       'tns:DeveloperToken': bingAuthenticationConfig.devToken
     });
 
-    const result = client.GetAccountsInfoAsync();
+    const result = await client.GetAccountsInfoAsync();
     return result[0].AccountsInfo.AccountInfo;
   }
 

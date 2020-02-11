@@ -66,7 +66,7 @@ export const anyAuthMiddleware: RequestHandler = async (req, res, next) => {
  */
 export const optionalAuthMiddleware: RequestHandler = async (req, res, next) => {
   try {
-    anyAuthMiddleware(req, res, next);
+    await anyAuthMiddleware(req, res, next);
   } catch (e) {
     next()
   }

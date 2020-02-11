@@ -1,5 +1,3 @@
-import {tasker} from './connectors';
-
 const MockExpressResponse = require('mock-express-response');
 const MockExpressRequest = require('mock-express-request');
 
@@ -37,7 +35,21 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 async function main() {
 
-  await tasker.cronCreateTasks(true, 'amazonmws');
+  /** Account Config **/
+  // const connector = new BingConnector();
+  // const accountSnapshot = await AccountsService.accountRef('bing-94001157').get();
+  // const account = await connector.provider.getAccount(accountSnapshot);
+  // await new BingConnector().accountConfig(account)
+
+  /** Run Template Tests Locally **/
+  // const connectors = Array.from(ConnectorsList).filter(c => c.type === 'walmart');
+  // while (connectors.length > 0) {
+  //   await Promise.all(connectors.splice(0, 7).map(c => c.templateTester.test()))
+  // }
+
+  /** Create Tasks **/
+  // await tasker.cronCreateTasks(true, 'amazonmws');
+
 
   // const prevColumns = new Set((await sql.query('SELECT COLUMN_NAME FROM `INFORMATION_SCHEMA`.`COLUMNS` WHERE TABLE_NAME = \'facebook_ads_insights\' AND TABLE_SCHEMA = \'pma\'')).map(r => r.COLUMN_NAME));
   // const newColumns = new Set((await sql.query('SELECT COLUMN_NAME FROM `INFORMATION_SCHEMA`.`COLUMNS` WHERE TABLE_NAME = \'facebook_ads_insights\' AND TABLE_SCHEMA = \'pma-dev\'')).map(r => r.COLUMN_NAME));
@@ -52,11 +64,6 @@ async function main() {
   //   console.log(req, res);
   // });
 
-
-  // const connectors = Array.from(ConnectorsList).filter(c => c.type === 'walmart');
-  // while (connectors.length > 0) {
-  //   await Promise.all(connectors.splice(0, 7).map(c => c.templateTester.test()))
-  // }
 
   // const users: Dictionary = {};
   //

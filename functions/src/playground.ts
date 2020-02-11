@@ -35,12 +35,17 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 async function main() {
 
+  /** Account Profile **/
+  // const provider = new MicrosoftOAuthProvider();
+  // const accountSnapshot = await AccountsService.accountRef('bing-34004352').get();
+  // const account = await provider.getAccount(accountSnapshot);
+  // console.log(await provider.account(account.token));
 
   /** Account Config **/
   // const connector = new BingConnector();
   // const accountSnapshot = await AccountsService.accountRef('bing-94001157').get();
   // const account = await connector.provider.getAccount(accountSnapshot);
-  // await new BingConnector().accountConfig(account)
+  // await new BingConnector().accountConfig(account);
 
   /** Run Template Tests Locally **/
   // const connectors = Array.from(ConnectorsList).filter(c => c.type === 'walmart');

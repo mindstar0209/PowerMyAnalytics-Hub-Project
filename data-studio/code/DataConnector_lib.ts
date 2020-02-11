@@ -33,6 +33,8 @@ interface Config {
 
   newSelectSingle(): ConfigField;
 
+  newTextInput(): ConfigField;
+
   newOptionBuilder(): ConfigFieldOption;
 
   build(): unknown;
@@ -97,6 +99,9 @@ class DataConnector extends OAuthDataConnectorIMP {
       if (resCode === 408) {
         err = 'Timeout: The request has timed out. Please try again later.';
       }
+      if (resCode === 401) {
+        err = 'Please click "REFRESH AUTHENTICATION" and reauthenticate with Power My Analytics';
+      }
       err = err || 'Request failed! Please contact PMA for support.';
       this.throwError(err, 'Code: ' + resCode + ' - URL: ' + fullUrl + ' - Text: ' + text);
     }
@@ -135,6 +140,12 @@ class DataConnector extends OAuthDataConnectorIMP {
       switch (def.type) {
         case 'INFO':
           // TODO
+          break;
+        case 'TEXTINPUT':
+          config.newTextInput()
+            .setId(def.name)
+            .setName(def.displayName)
+            .setHelpText(def.helpText);
           break;
         case 'SELECT_SINGLE':
           const field = config.newSelectSingle()
@@ -212,8 +223,10 @@ class DataConnector extends OAuthDataConnectorIMP {
         .setDescription(def.description);
 
       if (def.semantics && def.semantics.semanticType) {
+        //  IMAGE may only be used for calculated fields.
         if (def.semantics.semanticType === 'IMAGE') {
-          formulaField = {formula: `IMAGE(${def.name})`, type: types.IMAGE}
+          field.setType(types.URL);
+          // formulaField = {formula: `IMAGE(${def.name})`, type: types.IMAGE}
         } else {
           field.setType(types[def.semantics.semanticType]);
         }
@@ -225,13 +238,16 @@ class DataConnector extends OAuthDataConnectorIMP {
 
       if (formulaField) {
         console.log('Creating formula field', formulaField);
-        field.setIsHidden(true);
+        // field.setIsHidden(true);
+        const fieldName = field.getName();
+        field.setName(fieldName + ' Hidden');
+
         fields.newMetric()
           .setId(field.getId() + '_calc')
-          .setName(field.getName())
+          .setName(fieldName)
           .setDescription(field.getDescription())
-          .setType(formulaField.type || field.getType())
-          .setFormula(formulaField.formula);
+          .setFormula(formulaField.formula)
+          .setType(formulaField.type);
       }
 
     });

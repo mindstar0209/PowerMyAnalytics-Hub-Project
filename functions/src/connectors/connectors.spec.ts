@@ -50,7 +50,7 @@ const productionConnectors: [string, DataConnector][] = [
   // ['bing-94001157', connectorInstances.bing],
   // ['mailchimp-70467269', connectorInstances.mailchimp],
   // ['google-108261413761964836678', connectorInstances.google_mybusiness],
-  ['criteo-38696', connectorInstances.criteo],
+  // ['criteo-38696', connectorInstances.criteo],
   // ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart],
   // ['pinterest-652107358452877733', connectorInstances.pinterest],
   // ['shareasale-29056', connectorInstances.shareasale],
@@ -254,6 +254,7 @@ describe('Connectors', function () {
           });
         }
 
+        // @ts-ignore
         after(() => {
           describe(connector.title + ' DB Indexes', function () {
             const TablesWithIndexes = connector.reportTypes.filter(t => !connector.dontFetch.has(t));
@@ -270,6 +271,7 @@ describe('Connectors', function () {
 
                 const table = connector.type + '_' + type;
 
+                // @ts-ignore
                 before(async () => {
                   const indexes = await sql.query(`SHOW INDEX FROM ${table}`);
 
@@ -346,6 +348,8 @@ describe('Connectors', function () {
             expect(queries[type].length).toBeGreaterThan(0);
 
             const config = {type, ...queries[type][0]};
+
+            const reportType = connector.constructor.name.replace('Connector', 'ReportDataConfig')
             console.log(`
                   const connector = new ${connector.constructor.name}();
                   const accountSnapshot = await AccountsService.accountRef('${accountId}').get();
@@ -355,7 +359,7 @@ describe('Connectors', function () {
                     start: new Date('${toShortISO(dateRange.start)}'),
                     end: new Date('${toShortISO(dateRange.end)}'),
                   };
-                  const config: ${connector.constructor.name.replace('Connector', 'ReportDataConfig')} = ${JSON.stringify(config)};
+                  const config: ${reportType} = ${JSON.stringify(config)} as ${reportType};
                   await connector.syncData(account, dateRange, config);
                   `);
 

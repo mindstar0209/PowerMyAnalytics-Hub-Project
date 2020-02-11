@@ -30,7 +30,7 @@ export class QuickBooksOAuthProvider extends ConnectorGrantOAuthProvider<QuickBo
         token.realmId = extra.query.realmId;
         break;
       case 'refresh_token':
-        token.realmId = this.id(extra);
+        token.realmId = extra.token.realmId;
         break;
     }
 

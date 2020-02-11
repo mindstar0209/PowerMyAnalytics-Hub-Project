@@ -44,12 +44,12 @@ ConnectorsList.forEach(c => connectorInstances[c.type] = c);
 // ];
 
 const productionConnectors: [string, DataConnector][] = [
-  ['facebook-1580411788887233', connectorInstances.facebook_ads], // TODO insights DMA
+  // ['facebook-1580411788887233', connectorInstances.facebook_ads],
   // ['facebook-1580411788887233', connectorInstances.facebook_pages],
   // ['facebook-1580411788887233', connectorInstances.facebook_instagram],
   // ['bing-94001157', connectorInstances.bing],
   // ['mailchimp-70467269', connectorInstances.mailchimp],
-  // ['google-108261413761964836678', connectorInstances.google_mybusiness],
+  ['google-108261413761964836678', connectorInstances.google_mybusiness],
   // ['criteo-38696', connectorInstances.criteo],
   // ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart],
   // ['pinterest-652107358452877733', connectorInstances.pinterest],
@@ -60,7 +60,7 @@ const productionConnectors: [string, DataConnector][] = [
   // ['paypal-orders_api1-greekinternetmarket-com', connectorInstances.paypal],
   // ['twitter-1057843424', connectorInstances.twitter_analytics],
   // ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo_gemini],
-  // ['quickbooks-193514843891314', connectorInstances.quickbooks],
+  ['quickbooks-193514843891314', connectorInstances.quickbooks],
   // ['outbrain-morgan-jones@powermyanalytics-com', connectorInstances.outbrain],
   // ['snapchat-d7648645-61d6-4332-9692-8bd7f44505aa', connectorInstances.snapchat],
   // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],

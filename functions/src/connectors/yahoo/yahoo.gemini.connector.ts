@@ -1,11 +1,12 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import fetch from 'node-fetch';
 import {AccountsService} from '../../services/accounts.service';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import * as url from 'url';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
+import {AsyncComplexResponse, AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {YahooAccount, YahooOAuthProvider} from './yahoo.oauth';
 import {TryAgainSoonError} from '../../utils/errors/errors';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
@@ -24,7 +25,7 @@ type YahooType =
   | 'conversions'
   | 'domain_performance';
 
-export interface YahooReportDataConfig extends ReportDataConfig {
+export interface YahooGeminiReportDataConfig extends ReportDataConfig {
   type: YahooType;
   account_id: string | string[];
 }
@@ -43,7 +44,7 @@ export interface YahooGeminiSubAccount {
   type: string;
 }
 
-export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuthProvider, YahooReportDataConfig> {
+export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuthProvider, YahooGeminiReportDataConfig> {
   title = 'Yahoo Gemini';
 
   configMainKey = 'account_id';
@@ -139,6 +140,7 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
   }
 
   async asyncReportStatus(account: YahooAccount, dateRange: DateRange, config: any, reportInfo: { jobId: string, advertiserId: string }) {
+    console.log('reportInfo', reportInfo)
     const res = await this.provider.request(`/v2/rest/reports/custom/${reportInfo.jobId}`, account.token, 'reportStatus', 'GET', null, {
       advertiserId: reportInfo.advertiserId
     });
@@ -159,15 +161,15 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
   }
 
   async asyncReportData(account: YahooAccount, dateRange: DateRange, config: any, reportInfo: any, reportStatus: any) {
-    const content = await fetch(reportInfo.jobResponse);
+    const content = await fetch(reportStatus.jobResponse);
     console.info('done downloading');
 
     const report = await content.json();
 
-    return this.buildData(report, dateRange);
+    return new DataResponse(this.buildData(report, dateRange));
   }
 
-  async reportData(account: YahooAccount, dateRange: DateRange, config: YahooReportDataConfig): Promise<AsyncDataResponse> {
+  async reportData(account: YahooAccount, dateRange: DateRange, config: YahooGeminiReportDataConfig): Promise<AsyncDataResponse> {
     if (!(config.type in yahooReportTypeName)) {
       throw new Error('Report type: ' + config.type + ' is unknown');
     }
@@ -233,7 +235,7 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
       jobs.push({jobId: job.jobId, advertiserId: reportEntitiesChunk[0]});
     }));
 
-    return new AsyncDataResponse(jobs);
+    return new DataResponse([], jobs.map(j=>new AsyncComplexResponse(j)));
   }
 
   async queries(account: YahooAccount) {
@@ -241,7 +243,7 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
 
     const configs: any[] = advertisers.map(a => ({account_id: a.id}));
 
-    const tasks: Dictionary<Omit<YahooReportDataConfig, keyof ReportDataConfig>[]> = {};
+    const tasks: Dictionary<Omit<YahooGeminiReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(k => tasks[k] = configs);
 
     return tasks;

@@ -25,7 +25,7 @@ type LinkedInCompaniesType =
   | 'video'
   | 'posts';
 
-interface LinkedInCompaniesReportDataConfig extends ReportDataConfig {
+export interface LinkedInCompaniesReportDataConfig extends ReportDataConfig {
   type: LinkedInCompaniesType;
   company_urn: string;
   page?: any;
@@ -224,8 +224,8 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
   }
 
   async request(path: string, token: Token, type: string, otherParams: any = {}, useStringParams: boolean = false): Promise<DataResponse> {
-    const url = useStringParams ? this.provider.config.apiUrl + path : this.provider.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
-    const headers: any = type === 'ugc' || type === 'ugc_paging' ? {
+    const url = useStringParams ? this.provider.config.apiUrl + path : this.provider.config.apiUrl + path + '?' + this.provider.queryString(otherParams);
+    const headers: any = type === 'ugc' ? {
       'authorization': 'Bearer ' + token.access_token,
       'x-restli-protocol-version': '2.0.0'
     } : {'authorization': 'Bearer ' + token.access_token};
@@ -258,7 +258,6 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         }
         break;
       case 'ugc':
-      case 'ugc_paging':
         link = json.paging.links.find((l: any) => l.rel === 'next');
         if (link) { // weird share pagination
           const newPath = link.href.split('?')[1];

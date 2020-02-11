@@ -169,7 +169,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   }
 
   async request(path: string, token: Token, type: string, otherParams: any = {}, useStringParams: boolean = false): Promise<any> {
-    const reqUrl = this.provider.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
+    const reqUrl = this.provider.config.apiUrl + path + '?' + this.provider.queryString(otherParams);
     const headers = {'authorization': 'Bearer ' + token.access_token};
 
     console.info('requesting LinkedIn Ads', reqUrl, token.access_token, type, otherParams, headers);

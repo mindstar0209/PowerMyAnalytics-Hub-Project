@@ -1,8 +1,5 @@
-import {
-  LinkedInCompaniesConnector,
-  LinkedInCompaniesReportDataConfig
-} from './connectors/linkedin/linkedin.companies.connector';
 import {AccountsService} from './services/accounts.service';
+import {LinkedInAdsConnector, LinkedInAdsReportDataConfig} from './connectors/linkedin/linkedin.ads.connector';
 
 const MockExpressResponse = require('mock-express-response');
 const MockExpressRequest = require('mock-express-request');
@@ -42,14 +39,17 @@ async function main() {
 
 
   console.log('1')
-  const connector = new LinkedInCompaniesConnector();
+  const connector = new LinkedInAdsConnector();
   const accountSnapshot = await AccountsService.accountRef('linkedin-GCT-4Fj2RS').get();
-  const account = await  connector.provider.getAccount(accountSnapshot);
+  const account = await connector.provider.getAccount(accountSnapshot);
   const dateRange = {
     start: new Date('2020-02-09'),
-    end: new Date('2020-02-10'),
+    end: new Date('2020-02-11'),
   };
-  const config: LinkedInCompaniesReportDataConfig = {"type":"posts","company_urn":"urn:li:organization:2868832"} as LinkedInCompaniesReportDataConfig;
+  const config: LinkedInAdsReportDataConfig = {
+    'type': 'member_company',
+    'account_urn': 'urn:li:sponsoredAccount:11795655'
+  };
   console.log('res', await connector.syncData(account, dateRange, config));
   console.log('Infinity')
 

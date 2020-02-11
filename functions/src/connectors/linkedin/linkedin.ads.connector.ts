@@ -43,7 +43,7 @@ type LinkedInAdsType =
 const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'share', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company'];
 const linkedInAdsByCampaignTypes: LinkedInAdsType[] = ['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns'];
 
-interface LinkedInAdsReportDataConfig extends ReportDataConfig {
+export interface LinkedInAdsReportDataConfig extends ReportDataConfig {
   type: LinkedInAdsType;
   account_urn: string;
   campaign_urn?: string;
@@ -169,7 +169,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   }
 
   async request(path: string, token: Token, type: string, otherParams: any = {}, useStringParams: boolean = false): Promise<any> {
-    const reqUrl = this.provider.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
+    const reqUrl = this.provider.config.apiUrl + path + '?' + this.provider.queryString(otherParams);
     const headers = {'authorization': 'Bearer ' + token.access_token};
 
     console.info('requesting LinkedIn Ads', reqUrl, token.access_token, type, otherParams, headers);
@@ -365,7 +365,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
       case 'MEMBER_COMPANY':
       case 'MEMBER_COMPANY_CAMPAIGNS':
-        res = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
+        req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
           projection: '(*,elements(*(*,pivotValue~(*))))'
         });

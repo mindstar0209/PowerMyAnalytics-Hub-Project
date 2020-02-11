@@ -1,3 +1,6 @@
+import {AccountsService} from './services/accounts.service';
+import {YahooGeminiConnector, YahooGeminiReportDataConfig} from './connectors/yahoo/yahoo.gemini.connector';
+
 const MockExpressResponse = require('mock-express-response');
 const MockExpressRequest = require('mock-express-request');
 
@@ -32,7 +35,6 @@ const mockRes = new MockExpressResponse({
 mockRes.send = (text: any) => console.log('Response', text);
 mockRes.json = (json: any) => console.log('Response', json);
 
-
 async function main() {
 
   /** Account Profile **/
@@ -40,6 +42,19 @@ async function main() {
   // const accountSnapshot = await AccountsService.accountRef('bing-34004352').get();
   // const account = await provider.getAccount(accountSnapshot);
   // console.log(await provider.account(account.token));
+
+  console.log('1')
+  const connector = new YahooGeminiConnector();
+  const accountSnapshot = await AccountsService.accountRef('yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI').get();
+  const account = await connector.provider.getAccount(accountSnapshot);
+  const dateRange = {
+    start: new Date('2020-02-09'),
+    end: new Date('2020-02-11'),
+  };
+  const config: YahooGeminiReportDataConfig = {'type': 'performance', 'account_id': '33748'};
+  console.log('res', await connector.syncData(account, dateRange, config));
+  console.log('Infinity')
+
 
   /** Account Config **/
   // const connector = new BingConnector();

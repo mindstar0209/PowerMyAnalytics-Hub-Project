@@ -24,6 +24,8 @@ if (!projectId) {
   throw new Error('Must set GCLOUD_PROJECT');
 }
 
+console.debug('Current Project:', projectId);
+
 admin.initializeApp({
   projectId,
   databaseURL: `https://${projectId}.firebaseio.com`,
@@ -33,8 +35,9 @@ admin.initializeApp({
 const tasksBucket = admin.storage().bucket(getConfigParameter('storage.tasks_bucket'));
 const defaultBucket = admin.storage().bucket();
 
-// const functionsURL = `http://localhost:5000/pma-auth-dev/us-central1/`;
-const functionsURL = `https://us-central1-${projectId}.cloudfunctions.net/`;
+const functionsURL = process.env.FIREBASE_CONFIG ?
+  `https://us-central1-${projectId}.cloudfunctions.net/` :
+  `http://localhost:5000/${projectId}/us-central1/`;
 
 
 export {admin, tasksBucket, functionsURL, defaultBucket};

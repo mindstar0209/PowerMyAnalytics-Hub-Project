@@ -23,7 +23,7 @@ export class QuickBooksOAuthProvider extends ConnectorGrantOAuthProvider<QuickBo
     if (grantType === 'authorization_code' && !('realmId' in extra.query)) {
       throw new Error('connection error');
     }
-    const token: oauth2.Token = await super.getAccessToken(code, grantType, extra);
+    const token = (await super.getAccessToken(code, grantType, extra)).token;
 
     switch (grantType) { // store realmId in token (basically for the first profile request)
       case 'authorization_code':
@@ -83,8 +83,8 @@ export class QuickBooksOAuthProvider extends ConnectorGrantOAuthProvider<QuickBo
 
   async account(token: oauth2.Token) {
     const account = await this.request('v1/openid_connect/userinfo', token, 'profile');
-    const company = await this.request(`v3/company/${token.realmId}/companyinfo/${token.realmId}`, token, 'company');
     const realmId = token.realmId;
+    const company = await this.request(`v3/company/${realmId}/companyinfo/${realmId}`, token, 'company');
 
     return {
       id: realmId,

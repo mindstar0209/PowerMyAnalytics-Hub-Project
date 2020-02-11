@@ -141,7 +141,7 @@
       "platforms",
       "top_content"
     ],
-    "label": "CPA",
+    "label": "CPA Clicks",
     "description": "The average CPA Clicks - Cost Per Action from Clicks",
     "formula": "SUM(spent)/SUM(conversions_from_clicks)",
     "dataType": "NUMBER",
@@ -160,7 +160,7 @@
       "platforms",
       "top_content"
     ],
-    "label": "CPA",
+    "label": "CPA Views",
     "description": "The average CPA Views - Cost Per Action from Views",
     "formula": "SUM(spent)/SUM(conversions_from_views)",
     "dataType": "NUMBER",

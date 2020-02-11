@@ -8,39 +8,70 @@ import {ProviderAccountDocument} from './base/account.document';
 import {ConfigItem} from '../../../shared/types/connector';
 import {ConnectorsList} from './index';
 import {SchemaItem} from '../utils/schema-maker/schema-maker';
-import {toShortISO} from '../../../shared/utils/date/date';
+import {sql} from '../services/sql-database/sql-database.service';
 import {DateRange} from '../../../shared/interfaces/date-range';
+import {toShortISO} from '../../../shared/utils/date/date';
 
 const connectorInstances: Dictionary<DataConnector> = {};
 ConnectorsList.forEach(c => connectorInstances[c.type] = c);
 
-const connectors: [string, DataConnector][] = [
-  // // ['facebook-1580411788887233', connectorInstances.facebook_ads],
+// const stagingConnectors: [string, DataConnector][] = [
+//   // ['facebook-1580411788887233', connectorInstances.facebook_ads],
+//   ['facebook-1580411788887233', connectorInstances.facebook_pages],
+//   ['facebook-1580411788887233', connectorInstances.facebook_instagram],
+//   ['bing-94001157', connectorInstances.bing],
+//   ['mailchimp-33369841', connectorInstances.mailchimp],
+//   ['google-106704500769375433954', connectorInstances.google_mybusiness],
+//   ['criteo-38696', connectorInstances.criteo],
+//   ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart],
+//   ['pinterest-611434224318275624', connectorInstances.pinterest],
+//   ['shareasale-66636', connectorInstances.shareasale],
+//   ['perfectaudience-rob@oboagency-com', connectorInstances.perfectaudience],
+//   //   new AdRollConnector(),
+//   ['cartstack-k5FZY15K', connectorInstances.cartstack],
+//   ['paypal-orders_api1-greekinternetmarket-com', connectorInstances.paypal],
+//   ['twitter-1057843424', connectorInstances.twitter_analytics],
+//   ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo],
+//   //   new QuickBooksConnector(),
+//   ['outbrain-morgan-jones@powermyanalytics-com', connectorInstances.outbrain],
+//   //   new SnapchatConnector(),
+//   ['linkedin-wMONms-B47', connectorInstances.linkedin_companies],
+//   ['linkedin-wMONms-B47', connectorInstances.linkedin_ads],
+//   //   new EbayConnector(),
+//   //   new HubSpotConnector(),
+//   ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
+//   ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola]
+// ];
+
+const productionConnectors: [string, DataConnector][] = [
+  // ['facebook-1580411788887233', connectorInstances.facebook_ads], // TODO insights DMA
   // ['facebook-1580411788887233', connectorInstances.facebook_pages],
   // ['facebook-1580411788887233', connectorInstances.facebook_instagram],
-  ['bing-94001157', connectorInstances.bing],
-  // ['mailchimp-33369841', connectorInstances.mailchimp],
-  // ['google-106704500769375433954', connectorInstances.google_mybusiness],
-  // ['criteo-38696', connectorInstances.criteo],
+  // ['bing-94001157', connectorInstances.bing],
+  // ['mailchimp-70467269', connectorInstances.mailchimp],
+  // ['google-108261413761964836678', connectorInstances.google_mybusiness],
+  ['criteo-38696', connectorInstances.criteo],
   // ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart],
-  // ['pinterest-611434224318275624', connectorInstances.pinterest],
-  // ['shareasale-66636', connectorInstances.shareasale],
-  // ['perfectaudience-rob@oboagency-com', connectorInstances.perfectaudience],
-  // //   new AdRollConnector(),
+  // ['pinterest-652107358452877733', connectorInstances.pinterest],
+  // ['shareasale-29056', connectorInstances.shareasale],
+  // ['perfectaudience-powermyanalytics@gmail-com', connectorInstances.perfectaudience],
+  // //  new AdRollConnector(),
   // ['cartstack-k5FZY15K', connectorInstances.cartstack],
   // ['paypal-orders_api1-greekinternetmarket-com', connectorInstances.paypal],
   // ['twitter-1057843424', connectorInstances.twitter_analytics],
-  // ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo],
-  // //   new QuickBooksConnector(),
+  ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo_gemini],
+  // ['quickbooks-193514843891314', connectorInstances.quickbooks],
   // ['outbrain-morgan-jones@powermyanalytics-com', connectorInstances.outbrain],
-  // //   new SnapchatConnector(),
-  // ['linkedin-wMONms-B47', connectorInstances.linkedin_companies],
-  // ['linkedin-wMONms-B47', connectorInstances.linkedin_ads],
-  // //   new EbayConnector(),
-  // //   new HubSpotConnector(),
-  // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
-  // ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola]
+  // ['snapchat-d7648645-61d6-4332-9692-8bd7f44505aa', connectorInstances.snapchat],
+  ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
+  ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
+  // ['ebay-greekinternetmarket', connectorInstances.ebay],
+  ['hubspot-4792868', connectorInstances.hubspot],
+  // // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
+  ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola]
 ];
+
+const connectors = productionConnectors;
 
 describe('Connectors', function () {
   this.timeout(20000);
@@ -53,6 +84,10 @@ describe('Connectors', function () {
 
   connectors.forEach(([accountId, connector]: [string, DataConnector]) => {
     let account: ProviderAccountDocument;
+    if(!connector) {
+      throw new Error(accountId + " Not assigned to correct connector");
+    }
+
     describe(connector.title, () => {
       it('Connector reportTypes should be defined', () => {
         expect(connector.reportTypes.length).toBeGreaterThan(0);
@@ -219,83 +254,82 @@ describe('Connectors', function () {
           });
         }
 
-        // @ts-ignore
         after(() => {
-          // describe(connector.title + ' DB Indexes', function () {
-          //   const TablesWithIndexes = connector.reportTypes.filter(t => !connector.dontFetch.has(t));
-          //
-          //   TablesWithIndexes.forEach(type => {
-          //     describe(type, () => {
-          //       let indexSets: Set<any>[];
-          //
-          //       // function - returns true if sets equal
-          //       const indexExists = (f: any[]) => indexSets.some((s: Set<any>) => {
-          //         const union = new Set([...Array.from(s), ...f]);
-          //         return union.size === s.size && union.size === f.length;
-          //       });
-          //
-          //       const table = connector.type + '_' + type;
-          //
-          //       before(async () => {
-          //         const indexes = await sql.query(`SHOW INDEX FROM ${table}`);
-          //
-          //         // grouping indexes
-          //         const mapIndexes: Dictionary<Set<any>> = {};
-          //         indexes.forEach(element => {
-          //           if (element.Non_unique) {
-          //             if (!(element.Key_name in mapIndexes)) {
-          //               mapIndexes[element.Key_name] = new Set();
-          //             }
-          //             mapIndexes[element.Key_name].add(element.Column_name)
-          //           }
-          //         });
-          //
-          //         indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
-          //       });
-          //
-          //       const fields = Object.keys(queries[type][0]);
-          //
-          //       it(`Should include index of fields: ${fields.join(', ')}`, async () => {
-          //         const exists = indexExists(fields);
-          //         if (!exists) {
-          //           console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE`);
-          //         }
-          //         expect(exists).toBeTruthy();
-          //       });
-          //
-          //       if (!connector.dateRangeInvariant.has(type)) {
-          //         it(`Should include index of fields: ${fields.join(', ')} + ${connector.dateColumn}`, async () => {
-          //           const indexFields = [...fields, connector.dateColumn];
-          //           const exists = indexExists(indexFields);
-          //           if (!exists) {
-          //             console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE`);
-          //           }
-          //           expect(exists).toBeTruthy();
-          //         });
-          //       }
-          //
-          //       const joinKey = (name: string, obj: any) => {
-          //         if (obj.extra) {
-          //           Object.keys(obj.extra).forEach(n => joinKey(n, obj.extra[n]));
-          //         }
-          //
-          //         if (name === type) {
-          //           it(`Should include index of fields: ${obj.keys.join(', ')} because of join`, async () => {
-          //             const exists = indexExists(obj.keys);
-          //             if (!exists) {
-          //               console.warn(`CREATE INDEX ${obj.keys.join('__')} ON ${table}(${obj.keys.join(',')}) USING BTREE`);
-          //             }
-          //             expect(exists).toBeTruthy();
-          //           });
-          //         }
-          //       };
-          //
-          //       Object.keys(connector.tablesJoin).forEach(t => {
-          //         Object.keys(connector.tablesJoin[t]).forEach(n => joinKey(n, connector.tablesJoin[t][n]));
-          //       })
-          //     });
-          //   });
-          // });
+          describe(connector.title + ' DB Indexes', function () {
+            const TablesWithIndexes = connector.reportTypes.filter(t => !connector.dontFetch.has(t));
+
+            TablesWithIndexes.forEach(type => {
+              describe(type, () => {
+                let indexSets: Set<any>[];
+
+                // function - returns true if sets equal
+                const indexExists = (f: any[]) => indexSets.some((s: Set<any>) => {
+                  const union = new Set([...Array.from(s), ...f]);
+                  return union.size === s.size && union.size === f.length;
+                });
+
+                const table = connector.type + '_' + type;
+
+                before(async () => {
+                  const indexes = await sql.query(`SHOW INDEX FROM ${table}`);
+
+                  // grouping indexes
+                  const mapIndexes: Dictionary<Set<any>> = {};
+                  indexes.forEach(element => {
+                    if (element.Non_unique) {
+                      if (!(element.Key_name in mapIndexes)) {
+                        mapIndexes[element.Key_name] = new Set();
+                      }
+                      mapIndexes[element.Key_name].add(element.Column_name)
+                    }
+                  });
+
+                  indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
+                });
+
+                const fields = Object.keys(queries[type][0]);
+
+                it(`Should include index of fields: ${fields.join(', ')}`, async () => {
+                  const exists = indexExists(fields);
+                  if (!exists) {
+                    console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE;`);
+                  }
+                  expect(exists).toBeTruthy();
+                });
+
+                if (!connector.dateRangeInvariant.has(type)) {
+                  it(`Should include index of fields: ${fields.join(', ')} + ${connector.dateColumn}`, async () => {
+                    const indexFields = [...fields, connector.dateColumn];
+                    const exists = indexExists(indexFields);
+                    if (!exists) {
+                      console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
+                    }
+                    expect(exists).toBeTruthy();
+                  });
+                }
+
+                const joinKey = (name: string, obj: any) => {
+                  if (obj.extra) {
+                    Object.keys(obj.extra).forEach(n => joinKey(n, obj.extra[n]));
+                  }
+
+                  if (name === type) {
+                    it(`Should include index of fields: ${obj.keys.join(', ')} because of join`, async () => {
+                      const exists = indexExists(obj.keys);
+                      if (!exists) {
+                        console.warn(`CREATE INDEX ${obj.keys.join('__')} ON ${table}(${obj.keys.join(',')}) USING BTREE;`);
+                      }
+                      expect(exists).toBeTruthy();
+                    });
+                  }
+                };
+
+                Object.keys(connector.tablesJoin).forEach(t => {
+                  Object.keys(connector.tablesJoin[t]).forEach(n => joinKey(n, connector.tablesJoin[t][n]));
+                })
+              });
+            });
+          });
         })
       });
 

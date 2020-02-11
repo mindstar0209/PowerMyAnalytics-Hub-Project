@@ -168,7 +168,7 @@ export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, 
   }
 
   async account(token: oauth2.Token) {
-    const accountReq = await this.xmlRequest(token.access_token, 'profile');
+    const accountReq = await this.xmlRequest(token, 'profile');
 
     // remove all appearances of .text in json object
     this.xmlobj2json(accountReq);

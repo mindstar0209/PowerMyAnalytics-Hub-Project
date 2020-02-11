@@ -35,6 +35,7 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 async function main() {
 
+
   /** Account Config **/
   // const connector = new BingConnector();
   // const accountSnapshot = await AccountsService.accountRef('bing-94001157').get();

@@ -73,7 +73,7 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
   };
 
   constructor() {
-    super('yahoo', new YahooOAuthProvider());
+    super('yahoo_gemini', new YahooOAuthProvider());
   }
 
   async advertisers(token: Token): Promise<YahooGeminiSubAccount[]> {

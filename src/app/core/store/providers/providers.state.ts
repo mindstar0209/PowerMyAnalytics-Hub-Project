@@ -9,7 +9,7 @@ import {ConfigItem} from '../../../../../shared/types/connector';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {interval, Observable} from 'rxjs';
-import {catchError, delay, filter, first, map, skipWhile, switchMap, takeUntil, takeWhile, tap} from 'rxjs/operators';
+import {catchError, filter, first, switchMap, tap} from 'rxjs/operators';
 import {HttpErrorResponse} from '@angular/common/http';
 
 export interface ProvidersStateModel {
@@ -72,8 +72,10 @@ export class ConnectorsProvidersState implements NgxsOnInit {
         // Open popup window
         const height = 500;
         const width = 500;
-        const left = (window.innerWidth / 2) - (width / 2);
-        const top = (window.innerHeight / 2) - (height / 2);
+        const left = (window.innerWidth - width) / 2;
+        const top = (window.innerHeight - height) / 2;
+        console.log(uri);
+        console.log('width=' + width + ', height=' + height + ', top=' + top + ', left=' + left);
         const w = window.open(uri, 'oauth', 'width=' + width + ', height=' + height + ', top=' + top + ', left=' + left);
 
         return interval(100).pipe(

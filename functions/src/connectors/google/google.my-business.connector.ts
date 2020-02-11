@@ -17,7 +17,7 @@ type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
 
 interface GoogleMyBusinessReportDataConfig extends ReportDataConfig {
   type: GoogleMyBusinessType;
-  accountId: string;
+  account_id: string;
 }
 
 export interface GoogleMyBusinessAccounts {
@@ -43,7 +43,7 @@ export interface GoogleMyBusinessAccountsLocations {
 export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleMyBusinessReportDataConfig> {
   title = 'Google My Business';
 
-  configMainKey = 'accountId';
+  configMainKey = 'account_id';
 
   dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations']);
   dateRangeExclusive = new Set<GoogleMyBusinessType>(['insights']);
@@ -102,7 +102,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
 
     return [{
       type: 'SELECT_SINGLE',
-      name: 'accountId',
+      name: 'account_id',
       displayName: 'Account',
       helpText: 'Select the account you want to report on',
       options: reducedAccounts.map(a => ({
@@ -146,7 +146,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
       throw new BadRequestError('Account has no Google My Business accounts');
     }
 
-    const myBusinessAccount = account.myBusinessAccounts.find(a => a.id === config.accountId);
+    const myBusinessAccount = account.myBusinessAccounts.find(a => a.id === config.account_id);
     if (!myBusinessAccount || !myBusinessAccount.locations) {
       throw new BadRequestError('Your connected account has no locations to report on');
     }
@@ -157,7 +157,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
 
     switch (config.type) {
       case 'locations':
-        report = await this.accountLocations(config.accountId, account.token);
+        report = await this.accountLocations(config.account_id, account.token);
 
         const reportsData = report.map(datum => ({
           location_id: datum.name,
@@ -209,7 +209,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
               }
             }
           };
-          const insights = await this.client.request(config.accountId + '/locations:reportInsights', account.token, body, 'POST');
+          const insights = await this.client.request(config.account_id + '/locations:reportInsights', account.token, body, 'POST');
 
           if (!('locationMetrics' in insights)) {
             return []
@@ -260,13 +260,13 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
     }
   }
 
-  async queries(account: GoogleAccount): Promise<{ [key: string]: { accountId: string }[] }> {
+  async queries(account: GoogleAccount): Promise<{ [key: string]: { account_id: string }[] }> {
     const accounts = account.myBusinessAccounts;
     if (!accounts) {
       return {};
     }
 
-    const configs = accounts.map(a => ({accountId: a.id}));
+    const configs = accounts.map(a => ({account_id: a.id}));
 
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

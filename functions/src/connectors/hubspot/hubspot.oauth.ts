@@ -72,6 +72,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
       id: String(access.hub_id),
       name: owner.firstName + ' ' + owner.lastName + ' - ' + access.hub_domain,
       email: owner.email,
+      photoURL: null,
       domain: access.hub_domain,
       scopes: access.scopes,
       ...owner

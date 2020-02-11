@@ -232,8 +232,7 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
 
 
   const specialSchema: any[] = loadFileOrDefault(path.resolve(__dirname, 'schema/' + connector.type + '.json'), []);
-  console.log(path.resolve(__dirname, 'schema/' + connector.type + '.json'));
-  console.log(specialSchema);
+
   specialSchema.forEach(c => {
     const colMetadata = c.name in metadata ? metadata[c.name] : {};
     if (colMetadata.label) {

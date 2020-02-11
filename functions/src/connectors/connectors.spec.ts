@@ -59,14 +59,14 @@ const productionConnectors: [string, DataConnector][] = [
   // ['cartstack-k5FZY15K', connectorInstances.cartstack],
   // ['paypal-orders_api1-greekinternetmarket-com', connectorInstances.paypal],
   // ['twitter-1057843424', connectorInstances.twitter_analytics],
-  ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo_gemini],
+  // ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo_gemini],
   // ['quickbooks-193514843891314', connectorInstances.quickbooks],
   // ['outbrain-morgan-jones@powermyanalytics-com', connectorInstances.outbrain],
   // ['snapchat-d7648645-61d6-4332-9692-8bd7f44505aa', connectorInstances.snapchat],
-  ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
-  ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
+  // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
+  // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
   // ['ebay-greekinternetmarket', connectorInstances.ebay],
-  ['hubspot-4792868', connectorInstances.hubspot],
+  //   //   new HubSpotConnector(),
   // // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
   ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola]
 ];

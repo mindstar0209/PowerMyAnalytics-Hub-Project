@@ -47,6 +47,7 @@ export class AppComponent implements OnInit {
           this.loaderDialog = this.dialog.open(MatSpinner, {panelClass: 'app-loader-dialog'});
         } else {
           this.loaderDialog.close();
+          delete this.loaderDialog;
         }
       })
     ).subscribe();

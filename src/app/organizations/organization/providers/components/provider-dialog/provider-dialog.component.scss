@@ -1,9 +1,26 @@
 @import "variables";
+@import "breakpoints";
 
 
 ::ng-deep .provider-dialog mat-dialog-container {
   overflow: initial;
   background-color: mat-color($mat-blue-gray, 50);
+
+  @include media-breakpoint-down(sm) {
+    transform: none;
+    width: 100vw;
+    left: 0;
+    /* right: 0; */
+    position: absolute;
+    height: 100vh;
+    border-radius: 0;
+    top: 0;
+
+    #logo {
+      position: initial;
+      margin-top: -44px;
+    }
+  }
 }
 
 #logo {

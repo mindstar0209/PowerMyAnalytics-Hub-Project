@@ -2,6 +2,7 @@ import {Inject, Injectable, InjectionToken, ModuleWithProviders, NgModule} from 
 import {AngularFireAnalytics} from '@angular/fire/analytics';
 import {NGXS_PLUGINS, NgxsPlugin} from '@ngxs/store';
 import {pick} from 'lodash';
+import {AuthService} from '@core/services/auth/auth.service';
 
 export const NGXS_INTERCEPTOR_PLUGIN_OPTIONS = new InjectionToken('NGXS_INTERCEPTOR_PLUGIN_OPTIONS');
 
@@ -15,9 +16,9 @@ export class InterceptorPlugin implements NgxsPlugin {
     '[Forms] Update Form Errors',
     '[Forms] Update Form Status',
     '[Forms] Update Form Value',
-    '[Router] Navigate',
+    // '[Router] Navigate',
     '[Router] RouterCancel',
-    '[Router] RouterNavigation',
+    // '[Router] RouterNavigation',
     '[Router] RouterDataResolved'
   ];
 
@@ -37,6 +38,9 @@ export class InterceptorPlugin implements NgxsPlugin {
     const params = this.getEventParams(action, type);
 
     if (!this.ignoredActions.includes(type)) {
+      if (type === 'Router'){
+        // Add user.uid to params.
+      }
       this.analytics.logEvent(type, params)
         // .then(() => console.debug('logEvent', {type, params}))
         .catch(err => console.error(err));

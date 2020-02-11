@@ -5,7 +5,7 @@ export interface AdRollAuthenticationConfig extends GrantAuthenticationConfig {
   graphQLUrl: string;
 }
 
-// TODO change redirectUri when going live (only 1 per app)
+// new app (only 1 redirectUri per app - production)
 // https://developers.nextroll.com/user/me/apps
 export const adrollAuthenticationConfig: AdRollAuthenticationConfig = {
   clientId: 'HdXmiY8Ata0JVF2YGAjuL731KqpHv6E0',

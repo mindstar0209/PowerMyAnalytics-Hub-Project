@@ -1,6 +1,3 @@
-import {AccountsService} from './services/accounts.service';
-import {FacebookAdsConnector, FacebookAdsReportDataConfig} from './connectors/facebook/facebook_ads.connector';
-
 const MockExpressResponse = require('mock-express-response');
 const MockExpressRequest = require('mock-express-request');
 
@@ -36,21 +33,6 @@ mockRes.send = (text: any) => console.log('Response', text);
 mockRes.json = (json: any) => console.log('Response', json);
 
 async function main() {
-
-  const connector = new FacebookAdsConnector();
-  const accountSnapshot = await AccountsService.accountRef('facebook-1580411788887233').get();
-  const account = await connector.provider.getAccount(accountSnapshot);
-
-  const dateRange = {
-    start: new Date('2020-02-09'),
-    end: new Date('2020-02-11'),
-  };
-  const config: FacebookAdsReportDataConfig = {
-    'type': 'insights_dma',
-    'account': 'act_38746196',
-    'action_attribution_windows': ''
-  } as FacebookAdsReportDataConfig;
-  await connector.syncData(account, dateRange, config);
 
   /** Account Profile **/
   // const provider = new MicrosoftOAuthProvider();

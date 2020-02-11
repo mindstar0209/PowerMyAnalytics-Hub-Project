@@ -25,6 +25,7 @@
   "app.logsDialog.logsTable.account.accountConnected": "Account was connected",
   "app.logsDialog.logsTable.account.organizationRemoved": "Organization was removed",
   "app.logsDialog.logsTable.account.usageUpdated": "Account usage was updated for {{usageKey}}",
+  "app.logsDialog.logsTable.tokenRefreshFailed": "Access token failed to refresh! If this repeats, please re-authenticate your account.",
   "app.logsDialog.logsTable.account.tokenRefreshed": "Access token was successfully refreshed",
   "app.logsDialog.logsTable.gaImport.created": "Google Analytics Import was created",
   "app.logsDialog.logsTable.gaImport.taskStarted": "Initiated Google Analytics Import Task - from {{start}} until {{end}}",

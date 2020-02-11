@@ -222,6 +222,10 @@ class DataConnector extends OAuthDataConnectorIMP {
         .setName(def.label)
         .setDescription(def.description);
 
+      if (def.formula) {
+        field.setFormula(def.formula);
+      }
+
       if (def.semantics && def.semantics.semanticType) {
         //  IMAGE may only be used for calculated fields.
         if (def.semantics.semanticType === 'IMAGE') {

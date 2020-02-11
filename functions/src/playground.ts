@@ -1,5 +1,5 @@
 import {AccountsService} from './services/accounts.service';
-import {YahooGeminiConnector, YahooGeminiReportDataConfig} from './connectors/yahoo/yahoo.gemini.connector';
+import {FacebookAdsConnector, FacebookAdsReportDataConfig} from './connectors/facebook/facebook_ads.connector';
 
 const MockExpressResponse = require('mock-express-response');
 const MockExpressRequest = require('mock-express-request');
@@ -37,24 +37,26 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 async function main() {
 
+  const connector = new FacebookAdsConnector();
+  const accountSnapshot = await AccountsService.accountRef('facebook-1580411788887233').get();
+  const account = await connector.provider.getAccount(accountSnapshot);
+
+  const dateRange = {
+    start: new Date('2020-02-09'),
+    end: new Date('2020-02-11'),
+  };
+  const config: FacebookAdsReportDataConfig = {
+    'type': 'insights_dma',
+    'account': 'act_38746196',
+    'action_attribution_windows': ''
+  } as FacebookAdsReportDataConfig;
+  await connector.syncData(account, dateRange, config);
+
   /** Account Profile **/
   // const provider = new MicrosoftOAuthProvider();
   // const accountSnapshot = await AccountsService.accountRef('bing-34004352').get();
   // const account = await provider.getAccount(accountSnapshot);
   // console.log(await provider.account(account.token));
-
-  console.log('1')
-  const connector = new YahooGeminiConnector();
-  const accountSnapshot = await AccountsService.accountRef('yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI').get();
-  const account = await connector.provider.getAccount(accountSnapshot);
-  const dateRange = {
-    start: new Date('2020-02-09'),
-    end: new Date('2020-02-11'),
-  };
-  const config: YahooGeminiReportDataConfig = {'type': 'performance', 'account_id': '33748'};
-  console.log('res', await connector.syncData(account, dateRange, config));
-  console.log('Infinity')
-
 
   /** Account Config **/
   // const connector = new BingConnector();

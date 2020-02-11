@@ -138,8 +138,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   // Synchronize the process of asynchronous report by creating the report, polling its status, and finally downloading it
-  async syncData(account: T, dateRange: DateRange, config: S): Promise<any[]> {
-    const report: DataResponse = await this.reportData(account, dateRange, config);
+  async syncData(account: T, dateRange: DateRange, config: S, asyncData?: any): Promise<any[]> {
+    const report: DataResponse = asyncData ?
+      await this.syncAsyncReportData(account, dateRange, config, asyncData) :
+      await this.reportData(account, dateRange, config);
 
     // For debugging help
     if (Array.isArray(report)) {
@@ -150,24 +152,17 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       return report.data;
     }
 
-    let data: any[] = report.data;
-
-    await Promise.all(report.extras.map(async extra => {
+    const extraData: any[][] = await Promise.all(report.extras.map(async extra => {
       if (extra instanceof AsyncComplexResponse) {
-        const asyncReport = await this.syncAsyncReportData(account, dateRange, config, extra.data);
-        if (asyncReport.extras.length > 0) {
-          throw new Error('TODO handle extra async responses');
-        }
-        data = data.concat(asyncReport.data);
+        return this.syncData(account, dateRange, config, extra.data);
       } else if (extra instanceof PaginationComplexResponse) {
-        const paginatedReport = await this.syncData(account, dateRange, {...config, page: extra.page});
-        data = data.concat(paginatedReport);
+        return this.syncData(account, dateRange, {...config, page: extra.page}, asyncData);
       } else {
         throw new ServerError('Unhandled async response type');
       }
     }));
 
-    return data;
+    return report.data.concat(...extraData);
   }
 
   // Some information regarding the accounts the user has connected with a given organization

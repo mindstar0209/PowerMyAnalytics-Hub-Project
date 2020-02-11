@@ -3,11 +3,11 @@
 import * as expect from 'expect';
 import {DataConnector} from './base/base.connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
-import {AccountsService} from '../services/accounts.service';
-import {ProviderAccountDocument} from './base/account.document';
-import {ConfigItem} from '../../../shared/types/connector';
 import {ConnectorsList} from './index';
 import {SchemaItem} from '../utils/schema-maker/schema-maker';
+import {ProviderAccountDocument} from './base/account.document';
+import {AccountsService} from '../services/accounts.service';
+import {ConfigItem} from '../../../shared/types/connector';
 import {sql} from '../services/sql-database/sql-database.service';
 import {DateRange} from '../../../shared/interfaces/date-range';
 import {toShortISO} from '../../../shared/utils/date/date';
@@ -44,7 +44,7 @@ ConnectorsList.forEach(c => connectorInstances[c.type] = c);
 // ];
 
 const productionConnectors: [string, DataConnector][] = [
-  // ['facebook-1580411788887233', connectorInstances.facebook_ads], // TODO insights DMA
+  ['facebook-1580411788887233', connectorInstances.facebook_ads], // TODO insights DMA
   // ['facebook-1580411788887233', connectorInstances.facebook_pages],
   // ['facebook-1580411788887233', connectorInstances.facebook_instagram],
   // ['bing-94001157', connectorInstances.bing],
@@ -66,9 +66,9 @@ const productionConnectors: [string, DataConnector][] = [
   // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
   // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
   // ['ebay-greekinternetmarket', connectorInstances.ebay],
-  //   //   new HubSpotConnector(),
-  // // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
-  ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola]
+  // //   new HubSpotConnector(),
+  // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
+  // ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola]
 ];
 
 const connectors = productionConnectors;
@@ -186,6 +186,7 @@ describe('Connectors', function () {
           });
         });
 
+
         it('Schema shouldn\'t have two columns with the same name', () => {
           expect(schema).toBeDefined();
 
@@ -257,6 +258,7 @@ describe('Connectors', function () {
         // @ts-ignore
         after(() => {
           describe(connector.title + ' DB Indexes', function () {
+            this.timeout(10000);
             const TablesWithIndexes = connector.reportTypes.filter(t => !connector.dontFetch.has(t));
 
             TablesWithIndexes.forEach(type => {

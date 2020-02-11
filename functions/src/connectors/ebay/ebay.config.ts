@@ -6,7 +6,7 @@ export interface EbayAuthenticationConfig extends GrantAuthenticationConfig {
   xmlApiUrl: string;
 }
 
-// TODO change redirectUri when going live (only 1 per app)
+// only 1 redirectUri per app - production
 // https://developer.ebay.com/my/keys
 export const ebayAuthenticationConfig: EbayAuthenticationConfig = {
   clientId: 'PMAIndus-Analytic-PRD-f246ab013-d26ccdf5',
@@ -16,7 +16,7 @@ export const ebayAuthenticationConfig: EbayAuthenticationConfig = {
   authorizationHost: 'https://auth.ebay.com/oauth2/',
   authorizationPath: 'authorize',
   authScope: 'https://api.ebay.com/oauth/api_scope https://api.ebay.com/oauth/api_scope/sell.marketing.readonly https://api.ebay.com/oauth/api_scope/sell.marketing https://api.ebay.com/oauth/api_scope/sell.inventory.readonly https://api.ebay.com/oauth/api_scope/sell.inventory https://api.ebay.com/oauth/api_scope/sell.account.readonly https://api.ebay.com/oauth/api_scope/sell.account https://api.ebay.com/oauth/api_scope/sell.fulfillment.readonly https://api.ebay.com/oauth/api_scope/sell.fulfillment https://api.ebay.com/oauth/api_scope/sell.analytics.readonly',
-  redirectUri: 'PMA_Industries_-PMAIndus-Analyt-oeearg', // User Tokens -> RuName (eBay Redirect URL name)
+  redirectUri: 'PMA_Industries_-PMAIndus-Analyt-uuozuy', // User Tokens -> RuName (eBay Redirect URL name)
   apiUrl: 'https://api.ebay.com/',
   xmlApiUrl: 'https://api.ebay.com/ws/api.dll',
 };

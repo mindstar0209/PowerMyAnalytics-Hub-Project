@@ -11,7 +11,7 @@ import * as url from 'url';
 
 type PerfectAudienceType = 'campaigns' | 'ads' | 'ad_data';
 
-interface PerfectAudienceReportDataConfig extends ReportDataConfig {
+export interface PerfectAudienceReportDataConfig extends ReportDataConfig {
   type: PerfectAudienceType;
   site_id: string;
 }

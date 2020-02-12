@@ -1,3 +1,9 @@
+import {AccountsService} from './services/accounts.service';
+import {
+  PerfectAudienceConnector,
+  PerfectAudienceReportDataConfig
+} from './connectors/perfectaudience/perfectaudience.connector';
+
 const MockExpressResponse = require('mock-express-response');
 const MockExpressRequest = require('mock-express-request');
 
@@ -33,6 +39,17 @@ mockRes.send = (text: any) => console.log('Response', text);
 mockRes.json = (json: any) => console.log('Response', json);
 
 async function main() {
+
+  const connector = new PerfectAudienceConnector();
+  const accountSnapshot = await AccountsService.accountRef('perfectaudience-powermyanalytics@gmail-com').get();
+  const account = await connector.provider.getAccount(accountSnapshot);
+
+  const dateRange = {
+    start: new Date('2020-01-01'),
+    end: new Date('2020-01-27'),
+  };
+  const config: PerfectAudienceReportDataConfig = {'type': 'ads', 'site_id': '5ac7c744eae0ded29e0000dd'};
+  console.log(await connector.syncData(account, dateRange, config));
 
   /** Account Profile **/
   // const provider = new MicrosoftOAuthProvider();

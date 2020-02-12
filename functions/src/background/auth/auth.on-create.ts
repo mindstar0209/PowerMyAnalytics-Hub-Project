@@ -6,6 +6,7 @@ import {UsersService} from '../../services/users.service';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ProvidersList} from '../../connectors';
+import {events} from '../../services/events/events';
 
 export class OnCreateAuth {
 
@@ -18,7 +19,10 @@ export class OnCreateAuth {
    * Initialize event
    */
   async init() {
-    // TODO make sure this event is unique
+    // Reinforce uniqueness of event
+    if (!events.isUnique(this.user.uid)) {
+      return;
+    }
 
     const oldUser = await this.getOldUser();
 

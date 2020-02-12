@@ -12,15 +12,16 @@ export class ResetError {
 
 export class DisplayError {
   static readonly type = '[App] Display Error';
+  static readonly eventParams = ['message']
 
   public message: string;
 
   constructor(public error: any) {
     console.error(error);
-  
+
     if (error.error && error.error.message) {
       this.message = error.error.message;
-    } else if (typeof error.message === "string") {
+    } else if (typeof error.message === 'string') {
       this.message = error.message;
     } else {
       this.message = error;

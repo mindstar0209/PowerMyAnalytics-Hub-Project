@@ -422,8 +422,9 @@ export class Tasker {
       days = Math.max(days, minDays);
     }
 
+    // Because today isn't over yet, lets get data up to yesterday
     const end = new Date();
-    end.setHours(0, 0, 0, 0);
+    end.setHours(0, 0, 0, -1);
 
     return {
       start: new Date(end.getTime() - days * dayTime),

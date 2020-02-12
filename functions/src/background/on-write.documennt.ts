@@ -2,6 +2,7 @@ import {diff} from 'deep-object-diff';
 import {Change, EventContext} from 'firebase-functions';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {isEqual, omit, pick} from 'lodash';
+import {events} from '../services/events/events';
 
 interface UpdateTrigger {
   description: string;
@@ -20,6 +21,11 @@ export abstract class OnWriteDocument {
 
   init(snapshot: Change<DocumentSnapshot>, context: EventContext) {
     // TODO make sure this event is unique
+    // Reinforce uniqueness of event
+    if (!events.isUnique(context.eventId)) {
+      return;
+    }
+
     this.snapshot = snapshot;
     this.context = context;
 

@@ -54,6 +54,7 @@ export class DataConnectorReport {
   liveRanges: DateRange[] = [];
 
   constructor(private connector: DataConnector, private params: ReportRequestParams, private organization: FirebaseFirestore.DocumentSnapshot, private req?: express.Request) {
+    // TODO remove these checks after deploying all connectors
     if ('organizationId' in this.params.config) {
       delete this.params.config.organizationId;
     }

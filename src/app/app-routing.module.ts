@@ -21,14 +21,13 @@ const redirectUnauthorizedToLogin = (route: ActivatedRouteSnapshot) => {
   );
 };
 
+const loginRoute =   {
+  loadChildren: () => import('./home/home.module').then(mod => mod.HomeModule),
+  canActivate: [AngularFireAuthGuard],
+  data: {authGuardPipe: () => redirectLoggedInTo(['organizations'])}
+};
 
 const routes: Routes = [
-  {
-    path: '',
-    loadChildren: () => import('./home/home.module').then(mod => mod.HomeModule),
-    canActivate: [AngularFireAuthGuard],
-    data: {authGuardPipe: () => redirectLoggedInTo(['organizations'])}
-  },
   {
     path: 'organizations',
     loadChildren: () => import('./organizations/organizations.module').then(mod => mod.OrganizationsModule),
@@ -38,7 +37,15 @@ const routes: Routes = [
   {
     path: 'products',
     loadChildren: () => import('./products/products.module').then(mod => mod.ProductsModule)
-  }
+  },
+  {
+    path: '',
+    ...loginRoute
+  },
+  {
+    path: ':type',
+    ...loginRoute
+  },
 ];
 
 @NgModule({

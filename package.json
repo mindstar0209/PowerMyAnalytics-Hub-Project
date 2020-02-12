@@ -16,7 +16,6 @@
     "i18n:extract": "transloco-keys-manager extract",
     "i18n:find": "transloco-keys-manager find",
     "watch:functions": "tsc --project functions/tsconfig.json -w",
-    "serve:functions": "firebase serve --only=functions",
     "---buffer1--": "",
     "environment:staging": "set GCLOUD_PROJECT=pma-auth-dev && firebase use default",
     "serve:functions:staging": "npm run environment:staging && firebase serve -P default --only=functions",

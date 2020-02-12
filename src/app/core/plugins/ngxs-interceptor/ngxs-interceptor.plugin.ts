@@ -38,9 +38,6 @@ export class InterceptorPlugin implements NgxsPlugin {
     const params = this.getEventParams(action, type);
 
     if (!this.ignoredActions.includes(type)) {
-      if (type === 'Router'){
-        // Add user.uid to params.
-      }
       this.analytics.logEvent(type, params)
         // .then(() => console.debug('logEvent', {type, params}))
         .catch(err => console.error(err));
@@ -55,7 +52,7 @@ export class InterceptorPlugin implements NgxsPlugin {
    */
   private getEventParams(action, type) {
     if (type.includes('[Router]')) {
-      return pick(action.event, ['id', 'url', 'urlAfterRedirects']);
+      return pick(action.event, ['user_id', 'id', 'url', 'urlAfterRedirects']);
     }
 
     if (action.constructor.eventParams) {

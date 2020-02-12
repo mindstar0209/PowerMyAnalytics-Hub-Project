@@ -2,7 +2,6 @@ import * as express from 'express';
 import * as functions from 'firebase-functions';
 import {OAuth2} from 'oauth';
 import * as oauth2 from 'simple-oauth2';
-import {Token} from 'simple-oauth2';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {AccountsService} from '../../services/accounts.service';
 import {AuthorizationError, CodedError, ServerError} from '../../utils/errors/errors';
@@ -143,7 +142,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     return this.getTokenByData(account);
   }
 
-  private static formatExpiresAt(token: Token) {
+  private static formatExpiresAt(token: oauth2.Token) {
     if (token.expires_at) {
       if (!(token.expires_at instanceof Date)) {
         token.expires_at = token.expires_at.toDate();

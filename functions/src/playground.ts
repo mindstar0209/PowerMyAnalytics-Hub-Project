@@ -1,9 +1,3 @@
-import {AccountsService} from './services/accounts.service';
-import {
-  GoogleMyBusinessConnector,
-  GoogleMyBusinessReportDataConfig
-} from './connectors/google/google.my-business.connector';
-
 const MockExpressResponse = require('mock-express-response');
 const MockExpressRequest = require('mock-express-request');
 
@@ -40,28 +34,17 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 async function main() {
 
-
-  console.log('1')
-  const connector = new GoogleMyBusinessConnector();
-  const accountSnapshot = await AccountsService.accountRef('google-108261413761964836678').get();
-  const account = await connector.provider.getAccount(accountSnapshot);
-  const dateRange = {
-    start: new Date('2020-02-09'),
-    end: new Date('2020-02-11'),
-  };
-  const config: GoogleMyBusinessReportDataConfig = {
-    'type': 'locations',
-    'account_id': 'accounts/108261413761964836678'
-  } as GoogleMyBusinessReportDataConfig;
-  console.log('res', await connector.syncData(account, dateRange, config));
-  console.log('Infinity')
-
+  /** Account Profile **/
+  // const provider = new MicrosoftOAuthProvider();
+  // const accountSnapshot = await AccountsService.accountRef('bing-34004352').get();
+  // const account = await provider.getAccount(accountSnapshot);
+  // console.log(await provider.account(account.token));
 
   /** Account Config **/
   // const connector = new BingConnector();
   // const accountSnapshot = await AccountsService.accountRef('bing-94001157').get();
   // const account = await connector.provider.getAccount(accountSnapshot);
-  // await new BingConnector().accountConfig(account)
+  // await new BingConnector().accountConfig(account);
 
   /** Run Template Tests Locally **/
   // const connectors = Array.from(ConnectorsList).filter(c => c.type === 'walmart');

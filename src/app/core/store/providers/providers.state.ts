@@ -89,7 +89,7 @@ export class ConnectorsProvidersState implements NgxsOnInit {
           tap(() => dispatch(StopLoading))
         )
       }),
-      catchError((error) => dispatch(new DisplayError(error)))
+      catchError((error) => dispatch([new DisplayError(error), StopLoading]))
     );
   }
 

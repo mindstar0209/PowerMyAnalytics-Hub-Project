@@ -52,7 +52,7 @@ class DataConnector extends OAuthDataConnectorIMP {
   isAdminUser() {
     try {
       const email: string = Session.getEffectiveUser().getEmail();
-      return email.indexOf('@powermyanalytics.com') > -1 || email.indexOf('@ecomiq.com') > -1 || email === 'amitmoryossef@gmail.com';
+      return email.indexOf('@powermyanalytics.com') > -1 || email.indexOf('@ecomiq.com') > -1 || email === 'amitmoryossef@gmail.com' || email === 'michi.miara@gmail.com';
     } catch (e) {
       // Might fail with unknown error if no access to effective user
       console.error('isAdminUser', e);

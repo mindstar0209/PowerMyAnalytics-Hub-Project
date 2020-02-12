@@ -201,6 +201,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   getReqConfig(req: express.Request) {
     let config;
+
     try {
       config = JSON.parse(req.query.config);
     } catch (e) {
@@ -209,10 +210,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     if (this.configMainKey && !(this.configMainKey in config)) {
       throw new InvalidConfigRequestError('Missing \'' + this.configMainKey + '\'');
-    }
-
-    if (Object.keys(config).length === 0) {
-      throw new InvalidConfigRequestError();
     }
 
     return config;

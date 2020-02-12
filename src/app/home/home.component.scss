@@ -2,8 +2,14 @@
   align-items: center;
   justify-content: center;
   height: calc(100% - 166px);
-}
 
-app-sign-in-with-google {
-  width: 200px;
+
+  h6 {
+    margin: 0;
+  }
+
+  app-sign-in-with-google {
+    width: 200px;
+  }
+
 }

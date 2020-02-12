@@ -48,13 +48,13 @@ export const bingReportTypes: { [key: string]: string[] } = {
   ProductDimensionPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignStatus', 'AdGroupName', 'AdGroupId', 'AdId', 'CurrencyCode', 'DeviceType', 'Language', 'MerchantProductId', 'Title', 'Condition', 'Brand', 'Price', 'ProductType1', 'ProductType2', 'ProductType3', 'ProductType4', 'ProductType5', 'ProductCategory1', 'ProductCategory2', 'ProductCategory3', 'ProductCategory4', 'ProductCategory5', 'Impressions', 'Clicks', 'Spend', 'Conversions', 'Revenue', 'CountryOfSale', 'TopVsOther', 'BidStrategyType'],
   AdExtensionDetailReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignStatus', 'AdGroupName', 'AdGroupId', 'AdId', 'AdTitle', 'AdExtensionType', 'AdExtensionTypeId', 'AdExtensionId', 'AdExtensionVersion', 'AdExtensionPropertyValue', 'Impressions', 'DeviceType', 'DeviceOS', 'Clicks', 'Conversions', 'Spend', 'BidMatchType', 'DeliveredMatchType', 'Network', 'TopVsOther', 'Assists', 'Revenue', 'AdStatus'],
   DSAAutoTargetPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignStatus', 'AdGroupName', 'AdGroupId', 'AdGroupStatus', 'AdDistribution', 'Language', 'Network', 'TopVsOther', 'DeviceType', 'DeviceOS', 'BidStrategyType', 'DynamicAdTargetId', 'DynamicAdTarget', 'DynamicAdTargetStatus', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'Assists', 'Revenue'],
-  CampaignPerformanceReport: ['TimePeriod', 'CampaignId', 'Clicks', 'Spend', 'Impressions'], // "assist table" for calculating Goals fields
+  CampaignPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'Clicks', 'Spend', 'Impressions'], // "assist table" for calculating Goals fields
 };
 
 export const bingReportTypesRequiredFields: { [key: string]: string[] } = {
   SearchQueryPerformanceReport: ['SearchQuery'],
   KeywordPerformanceReport: ['CampaignStatus'], // Minimal dimension to drill down
-  AdGroupPerformanceReport: ['CampaignStatus'], // Minimal dimension to drill down
+  AdGroupPerformanceReport: ['CampaignStatus', 'Impressions'], // Minimal dimension to drill down, and a measurement column (at least one is required
   AdPerformanceReport: ['CampaignStatus'], // Minimal dimension to drill down
   GoalsAndFunnelsReport: ['Goal', 'Conversions'],
   ProductDimensionPerformanceReport: ['MerchantProductId', 'Conversions'],

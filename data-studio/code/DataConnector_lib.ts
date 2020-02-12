@@ -112,7 +112,8 @@ class DataConnector extends OAuthDataConnectorIMP {
   organizationConfig(config: Config) {
     const field = config.newSelectSingle()
       .setId('organizationId')
-      .setName('Organization')
+      .setName('PMA Organization')
+      .setHelpText("Use Organizations to group data sources, team members and billing for different properties within your Power My Analytics data hub.  For example, advertising agencies use this feature to organize clients and give corresponding team members access.")
       .setIsDynamic(true);
 
     const organizations = this.makeRequest('http-organizations/');
@@ -124,7 +125,7 @@ class DataConnector extends OAuthDataConnectorIMP {
   accountsConfig(config: Config, organizationId: string) {
     const field = config.newSelectSingle()
       .setId('accountId')
-      .setName('Account')
+      .setName('Personal Account')
       .setIsDynamic(true);
 
     const accounts = this.makeRequest(`http-organizations/${organizationId}/accounts/${this.provider}`);
@@ -269,16 +270,20 @@ class DataConnector extends OAuthDataConnectorIMP {
   }
 
   buildDataURL(config: any, start: string, end: string, fields: string[]): string {
-    let url = 'connectors-' + this.endpoint + '-report';
-    url += '?config=' + encodeURIComponent(JSON.stringify(config));
-    url += '&start=' + encodeURIComponent(start) + '&end=' + encodeURIComponent(end);
-    url += '&fields=' + fields.join(',');
+    let url = 'connectors-' + this.endpoint + '-report?a=';
     if ('organizationId' in config) {
       url += '&organizationId=' + config.organizationId;
+      delete config.organizationId;
     }
     if ('accountId' in config) {
       url += '&accountId=' + config.accountId;
+      delete config.accountId;
     }
+
+    url += '&config=' + encodeURIComponent(JSON.stringify(config));
+    url += '&start=' + encodeURIComponent(start) + '&end=' + encodeURIComponent(end);
+    url += '&fields=' + fields.join(',');
+
 
     return url;
   }

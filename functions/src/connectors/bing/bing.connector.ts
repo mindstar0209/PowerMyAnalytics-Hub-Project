@@ -16,19 +16,19 @@ import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 
 type BingType =
   'search'
-  | 'keywords'
+  | 'campaigns'
   | 'adgroups'
+  | 'keywords'
   | 'ads'
   | 'goals'
   | 'products'
   | 'adextension'
   | 'dsa'
-  | 'campaigns'
   | 'competition';
 
 export interface BingReportDataConfig extends ReportDataConfig {
   type: BingType;
-  account: number;
+  account: string;
 }
 
 export interface BingSubAccount {
@@ -45,7 +45,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   dateColumn = 'TimePeriod';
 
   dontFetch = new Set(['competition']);
-  tablesPriority = ['adgroups', 'keywords', 'search'];
+  tablesPriority = ['campaigns', 'adgroups', 'keywords', 'search'];
   tablesJoin = {
     goals: {
       campaigns: {
@@ -109,7 +109,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   }
 
   // Create a report with bing
-  async requestReport(token: Token, accountId: number, start: Date, end: Date, reportType = 'SearchQueryPerformanceReport', fields?: string[]) {
+  async requestReport(token: Token, accountId: string, start: Date, end: Date, reportType = 'SearchQueryPerformanceReport', fields?: string[]) {
     console.info('requestReport', token, reportType, accountId, start, end);
     const client = await soap.createClientAsync(bingAuthenticationConfig.api.report);
     client.addSoapHeader({
@@ -154,7 +154,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return client.SubmitGenerateReportAsync(reportRequest);
   }
 
-  async requestCompetitionReport(token: Token, accountId: number, start: Date, end: Date, fields?: string[]) {
+  async requestCompetitionReport(token: Token, accountId: string, start: Date, end: Date, fields?: string[]) {
     console.info('Insights Request (competition)', token, accountId, start, end);
 
     const client = await soap.createClientAsync(bingAuthenticationConfig.api.adInsight);

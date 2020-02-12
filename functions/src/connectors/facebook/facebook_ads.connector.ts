@@ -143,7 +143,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       {
         type: 'SELECT_SINGLE',
         name: this.configMainKey,
-        displayName: 'Account',
+        displayName: 'Ads Account',
         helpText: 'Select the account you want to report on',
         options: adAccounts.map(a => ({
           label: (a.business ? a.business.name : a.business_name) + ' - ' + a.name,

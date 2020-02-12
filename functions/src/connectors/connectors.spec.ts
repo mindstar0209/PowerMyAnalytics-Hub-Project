@@ -44,31 +44,31 @@ ConnectorsList.forEach(c => connectorInstances[c.type] = c);
 // ];
 
 const productionConnectors: [string, DataConnector][] = [
-  // ['facebook-1580411788887233', connectorInstances.facebook_ads],
-  // ['facebook-1580411788887233', connectorInstances.facebook_pages],
-  // ['facebook-1580411788887233', connectorInstances.facebook_instagram],
-  // ['bing-94001157', connectorInstances.bing],
-  // ['mailchimp-70467269', connectorInstances.mailchimp],
-  ['google-108261413761964836678', connectorInstances.google_mybusiness],
-  // ['criteo-38696', connectorInstances.criteo],
-  // ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart],
-  // ['pinterest-652107358452877733', connectorInstances.pinterest],
-  // ['shareasale-29056', connectorInstances.shareasale],
-  // ['perfectaudience-powermyanalytics@gmail-com', connectorInstances.perfectaudience],
-  // //  new AdRollConnector(),
-  // ['cartstack-k5FZY15K', connectorInstances.cartstack],
-  // ['paypal-orders_api1-greekinternetmarket-com', connectorInstances.paypal],
-  // ['twitter-1057843424', connectorInstances.twitter_analytics],
-  // ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo_gemini],
-  ['quickbooks-193514843891314', connectorInstances.quickbooks],
-  // ['outbrain-morgan-jones@powermyanalytics-com', connectorInstances.outbrain],
-  // ['snapchat-d7648645-61d6-4332-9692-8bd7f44505aa', connectorInstances.snapchat],
-  // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
-  // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
-  // ['ebay-greekinternetmarket', connectorInstances.ebay],
-  // //   new HubSpotConnector(),
-  // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
-  // ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola]
+  // // ['facebook-1580411788887233', connectorInstances.facebook_ads],
+  // // ['facebook-1580411788887233', connectorInstances.facebook_pages],
+  // // ['facebook-1580411788887233', connectorInstances.facebook_instagram],
+  ['bing-94001157', connectorInstances.bing],
+  // // ['mailchimp-70467269', connectorInstances.mailchimp],
+  // ['google-108261413761964836678', connectorInstances.google_mybusiness],
+  // // ['criteo-38696', connectorInstances.criteo],
+  // // ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart],
+  // // ['pinterest-652107358452877733', connectorInstances.pinterest],
+  // // ['shareasale-29056', connectorInstances.shareasale],
+  // // ['perfectaudience-powermyanalytics@gmail-com', connectorInstances.perfectaudience],
+  // // //  new AdRollConnector(),
+  // // ['cartstack-k5FZY15K', connectorInstances.cartstack],
+  // // ['paypal-orders_api1-greekinternetmarket-com', connectorInstances.paypal],
+  // // ['twitter-1057843424', connectorInstances.twitter_analytics],
+  // // ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo_gemini],
+  // ['quickbooks-193514843891314', connectorInstances.quickbooks],
+  // // ['outbrain-morgan-jones@powermyanalytics-com', connectorInstances.outbrain],
+  // // ['snapchat-d7648645-61d6-4332-9692-8bd7f44505aa', connectorInstances.snapchat],
+  // // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
+  // // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
+  // // ['ebay-greekinternetmarket', connectorInstances.ebay],
+  // // //   new HubSpotConnector(),
+  // // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
+  // // ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola]
 ];
 
 const connectors = productionConnectors;
@@ -93,7 +93,7 @@ describe('Connectors', function () {
         expect(connector.reportTypes.length).toBeGreaterThan(0);
       });
 
-      it('Should get access token from account ID', async () => {
+      it('Should get account from account ID', async () => {
         const accountSnapshot = await AccountsService.accountRef(accountId).get();
         account = await connector.provider.getAccount(accountSnapshot);
       });
@@ -158,7 +158,18 @@ describe('Connectors', function () {
           });
         }
 
-        // TODO get account after config is done
+        it('Config should not include accountId / organizationId', () => {
+          expect(config).toBeDefined();
+
+          const names = new Set(config.map(c => c.name));
+          expect(names.has("accountId")).toBeFalsy();
+          expect(names.has("organizationId")).toBeFalsy();
+        });
+
+        it('Should re-get account from account ID', async () => {
+          const accountSnapshot = await AccountsService.accountRef(accountId).get();
+          account = await connector.provider.getAccount(accountSnapshot);
+        });
       });
 
       describe('Schema', function () {

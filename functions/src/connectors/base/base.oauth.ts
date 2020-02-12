@@ -2,6 +2,7 @@ import * as express from 'express';
 import * as functions from 'firebase-functions';
 import {OAuth2} from 'oauth';
 import * as oauth2 from 'simple-oauth2';
+import {Token} from 'simple-oauth2';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {AccountsService} from '../../services/accounts.service';
 import {AuthorizationError, CodedError, ServerError} from '../../utils/errors/errors';
@@ -142,10 +143,19 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     return this.getTokenByData(account);
   }
 
-  async getTokenByData(account: T) {
-    if (account.token.expires_at && !(account.token.expires_at instanceof Date)) {
-      account.token.expires_at = account.token.expires_at.toDate();
+  private static formatExpiresAt(token: Token) {
+    if (token.expires_at) {
+      if (!(token.expires_at instanceof Date)) {
+        token.expires_at = token.expires_at.toDate();
+      }
+      if (typeof token.expires_at === 'string') {
+        token.expires_at = new Date(token.expires_at);
+      }
     }
+  }
+
+  async getTokenByData(account: T) {
+    ConnectorOAuthProvider.formatExpiresAt(account.token);
     let token = this.simpleOAuth2Client.accessToken.create(account.token);
 
     if (this.isTokenExpired(token)) {
@@ -177,9 +187,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
         const newAccountRef = AccountsService.accountRef(this.id(account));
         const newAccountSnapshot = await newAccountRef.get();
         const newAccount = newAccountSnapshot.data() as T;
-        if (newAccount.token.expires_at) {
-          newAccount.token.expires_at = newAccount.token.expires_at.toDate();
-        }
+        ConnectorOAuthProvider.formatExpiresAt(newAccount.token);
 
         token = this.simpleOAuth2Client.accessToken.create(newAccount.token);
 
@@ -237,7 +245,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     });
   }
 
-  protected abstract getAccessToken(code: any, grantType: GRANT_TYPE, account?:ProviderAccount): Promise<oauth2.AccessToken>;
+  protected abstract getAccessToken(code: any, grantType: GRANT_TYPE, account?: ProviderAccount): Promise<oauth2.AccessToken>;
 
   abstract tokenRequest(req: express.Request, res: express.Response): Promise<void>;
 

@@ -1,5 +1,5 @@
 import {AccountsService} from './services/accounts.service';
-import {YahooGeminiConnector, YahooGeminiReportDataConfig} from './connectors/yahoo/yahoo.gemini.connector';
+import {PinterestConnector, PinterestReportDataConfig} from './connectors/pinterest/pinterest.connector';
 
 const MockExpressResponse = require('mock-express-response');
 const MockExpressRequest = require('mock-express-request');
@@ -39,14 +39,14 @@ async function main() {
 
 
   console.log('1')
-  const connector = new YahooGeminiConnector();
-  const accountSnapshot = await AccountsService.accountRef('yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI').get();
+  const connector = new PinterestConnector();
+  const accountSnapshot = await AccountsService.accountRef('pinterest-19070135830581614').get();
   const account = await connector.provider.getAccount(accountSnapshot);
   const dateRange = {
     start: new Date('2020-02-09'),
     end: new Date('2020-02-11'),
   };
-  const config: YahooGeminiReportDataConfig = {'type': 'performance', 'account_id': '33748'};
+  const config: PinterestReportDataConfig = {'type': 'pins'} as PinterestReportDataConfig;
   console.log('res', await connector.syncData(account, dateRange, config));
   console.log('Infinity')
 

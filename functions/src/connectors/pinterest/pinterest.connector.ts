@@ -12,7 +12,7 @@ const pinterestFields = {
   boards: ['id', 'name', 'url', 'description', 'image', 'privacy', 'created_at', 'counts', 'reason']
 };
 
-interface PinterestReportDataConfig extends ReportDataConfig {
+export interface PinterestReportDataConfig extends ReportDataConfig {
   type: PinterestType;
   page?: string;
 }

@@ -398,16 +398,18 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
         fields = subsetFields(insightsFields, config.fields);
 
-        return new AsyncDataResponse(await this.provider.asyncRequest(config.account + '/insights', account.token, fields, {
+        const req = await this.provider.asyncRequest(config.account + '/insights', account.token, fields, {
           action_attribution_windows: windows,
-          level: this.insightsLevel(fields),
-          time_increment: this.timeIncrement(fields),
+          level: this.insightsLevel(config.fields || fields),
+          time_increment: this.timeIncrement(config.fields || fields),
           time_range: {
             since: toShortISO(start),
             until: toShortISO(end)
           },
           breakdowns: adsInsightsBreakdowns[config.type]
-        }));
+        });
+
+        return new AsyncDataResponse(req);
 
       case 'creatives':
         fields = subsetFields(creativesFields, config.fields);

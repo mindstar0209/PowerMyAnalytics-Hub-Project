@@ -78,6 +78,11 @@ export class ConnectorsProvidersState implements NgxsOnInit {
         console.log('width=' + width + ', height=' + height + ', top=' + top + ', left=' + left);
         const w = window.open(uri, 'oauth', 'width=' + width + ', height=' + height + ', top=' + top + ', left=' + left);
 
+        if (!w || w.closed || typeof w.closed == 'undefined') {
+          //POPUP BLOCKED
+          throw new Error('Your browser have blocked the authentication popup window. For instructions, go to https://support.google.com/chrome/answer/95472');
+        }
+
         return interval(100).pipe(
           filter(() => w && w.closed),
           first(),

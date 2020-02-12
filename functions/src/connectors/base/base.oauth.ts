@@ -21,6 +21,7 @@ import {DataResponse} from './data-response/data-response';
 import {NotificationsService} from '../../services/notifications/notifications.service';
 import {LogsService} from '../../services/logs/logs.service';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
+import {ProviderAccount} from '../../../../shared/types/account';
 
 export interface oAuth2Config {
   clientId: string;
@@ -156,9 +157,9 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
 
       try {
         if (token.token.credentials) {
-          token = await this.getAccessToken(token.token.credentials, 'client_credentials');
+          token = await this.getAccessToken(token.token.credentials, 'client_credentials', account);
         } else {
-          token = await this.getAccessToken(token.token.refresh_token, 'refresh_token');
+          token = await this.getAccessToken(token.token.refresh_token, 'refresh_token', account);
         }
 
         // await gaEvent(userKey, {category: this.serviceName, action: `Refreshed access token`}); TODO
@@ -236,7 +237,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     });
   }
 
-  protected abstract getAccessToken(code: any, grantType: GRANT_TYPE): Promise<oauth2.AccessToken>;
+  protected abstract getAccessToken(code: any, grantType: GRANT_TYPE, account?:ProviderAccount): Promise<oauth2.AccessToken>;
 
   abstract tokenRequest(req: express.Request, res: express.Response): Promise<void>;
 

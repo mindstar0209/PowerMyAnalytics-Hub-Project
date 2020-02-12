@@ -1,5 +1,8 @@
 import {AccountsService} from './services/accounts.service';
-import {PinterestConnector, PinterestReportDataConfig} from './connectors/pinterest/pinterest.connector';
+import {
+  GoogleMyBusinessConnector,
+  GoogleMyBusinessReportDataConfig
+} from './connectors/google/google.my-business.connector';
 
 const MockExpressResponse = require('mock-express-response');
 const MockExpressRequest = require('mock-express-request');
@@ -39,14 +42,17 @@ async function main() {
 
 
   console.log('1')
-  const connector = new PinterestConnector();
-  const accountSnapshot = await AccountsService.accountRef('pinterest-19070135830581614').get();
+  const connector = new GoogleMyBusinessConnector();
+  const accountSnapshot = await AccountsService.accountRef('google-108261413761964836678').get();
   const account = await connector.provider.getAccount(accountSnapshot);
   const dateRange = {
     start: new Date('2020-02-09'),
     end: new Date('2020-02-11'),
   };
-  const config: PinterestReportDataConfig = {'type': 'pins'} as PinterestReportDataConfig;
+  const config: GoogleMyBusinessReportDataConfig = {
+    'type': 'locations',
+    'account_id': 'accounts/108261413761964836678'
+  } as GoogleMyBusinessReportDataConfig;
   console.log('res', await connector.syncData(account, dateRange, config));
   console.log('Infinity')
 

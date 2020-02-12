@@ -15,7 +15,7 @@ import * as moment from 'moment-timezone';
 
 type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
 
-interface GoogleMyBusinessReportDataConfig extends ReportDataConfig {
+export interface GoogleMyBusinessReportDataConfig extends ReportDataConfig {
   type: GoogleMyBusinessType;
   account_id: string;
 }

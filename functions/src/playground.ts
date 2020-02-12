@@ -1,3 +1,6 @@
+import {AccountsService} from './services/accounts.service';
+import {GoogleMyBusinessConnector} from './connectors/google/google.my-business.connector';
+
 const MockExpressResponse = require('mock-express-response');
 const MockExpressRequest = require('mock-express-request');
 
@@ -33,6 +36,10 @@ mockRes.send = (text: any) => console.log('Response', text);
 mockRes.json = (json: any) => console.log('Response', json);
 
 async function main() {
+
+  const connector = new GoogleMyBusinessConnector();
+  const accountSnapshot = await AccountsService.accountRef('google-100369494734555415588').get();
+  await connector.provider.getAccount(accountSnapshot);
 
   /** Account Profile **/
   // const provider = new MicrosoftOAuthProvider();

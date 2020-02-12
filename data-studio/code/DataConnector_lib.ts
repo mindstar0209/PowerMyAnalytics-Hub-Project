@@ -72,7 +72,7 @@ class DataConnector extends OAuthDataConnectorIMP {
       .throwException();
   }
 
-  makeRequest(endpoint, oldVersion = false) {
+  makeRequest(endpoint, resetAuth = true, oldVersion = false) {
     const token = this.getOAuthService().getAccessToken();
     Logger.log('Requesting', endpoint, token);
     const fullUrl = (oldVersion ? this.oldBackend : this.backend) + endpoint;
@@ -90,7 +90,7 @@ class DataConnector extends OAuthDataConnectorIMP {
 
     const resCode = response.getResponseCode();
 
-    if (resCode === 401) {
+    if (resetAuth && resCode === 401) {
       this.resetAuth();
     }
 
@@ -99,7 +99,7 @@ class DataConnector extends OAuthDataConnectorIMP {
       if (resCode === 408) {
         err = 'Timeout: The request has timed out. Please try again later.';
       }
-      if (resCode === 401) {
+      if (resetAuth && resCode === 401) {
         err = 'Please click "REFRESH AUTHENTICATION" and reauthenticate with Power My Analytics';
       }
       err = err || 'Request failed! Please contact PMA for support.';
@@ -331,7 +331,7 @@ class DataConnector extends OAuthDataConnectorIMP {
     const end = request.dateRange.endDate;
     const fieldNames = request.fields.map((field) => field.name);
 
-    const response = this.makeRequest(this.buildDataURL(config, start, end, fieldNames), oldVersion);
+    const response = this.makeRequest(this.buildDataURL(config, start, end, fieldNames), false, oldVersion);
 
     const data = response.data;
     const schema = response.schema;

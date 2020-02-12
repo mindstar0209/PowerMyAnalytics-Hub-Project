@@ -2,7 +2,7 @@ export type complexDataResponse = AsyncComplexResponse | PaginationComplexRespon
 
 export class DataResponse {
   constructor(public data: any[], public extras: complexDataResponse[] = []) {
-    console.info('Created DataResponse', this.data.length || this.data, extras);
+    console.info('Created DataResponse', this.data.length || JSON.stringify(this.data), extras);
   }
 }
 

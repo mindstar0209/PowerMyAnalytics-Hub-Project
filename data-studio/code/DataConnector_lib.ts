@@ -113,7 +113,7 @@ class DataConnector extends OAuthDataConnectorIMP {
     const field = config.newSelectSingle()
       .setId('organizationId')
       .setName('PMA Organization')
-      .setHelpText("Use Organizations to group data sources, team members and billing for different properties within your Power My Analytics data hub.  For example, advertising agencies use this feature to organize clients and give corresponding team members access.")
+      .setHelpText('Use Organizations to group data sources, team members and billing for different properties within your Power My Analytics data hub.  For example, advertising agencies use this feature to organize clients and give corresponding team members access.')
       .setIsDynamic(true);
 
     const organizations = this.makeRequest('http-organizations/');
@@ -309,6 +309,9 @@ class DataConnector extends OAuthDataConnectorIMP {
                 val = val.substr(0, 10).split('-').join('')
               } else if (field.semantics.semanticType == 'YEAR_MONTH_DAY_HOUR') {
                 val = val.substr(0, 13).split('-').join('').replace('T', '').replace(/ /, '')
+                if (val.length === 8) {
+                  val += '00';
+                }
               }
             }
         }

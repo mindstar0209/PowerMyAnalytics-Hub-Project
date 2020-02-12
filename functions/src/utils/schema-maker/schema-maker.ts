@@ -140,7 +140,7 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
       const label = colMetadata.label ? colMetadata.label : (labelName + ' ' + readableName(sc)).trim();
 
       const column = type === 'date' ? 'DATE_FORMAT(`' + name + '`, "%Y%m%d") as ' + name :
-        (type === 'datetime' ? 'DATE_FORMAT(`' + name + '`, "%Y%m%d%h") as `' + name + '`' : '`' + name + '`');
+        (type === 'datetime' ? 'DATE_FORMAT(`' + name + '`, "%Y%m%d%H") as `' + name + '`' : '`' + name + '`');
       const o: any = {
         name: adjustedName,
         tables: tableNames,

@@ -6,7 +6,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 
 type PayPalType = 'balance' | 'transactions';
 
-interface PayPalReportDataConfig extends ReportDataConfig {
+export interface PayPalReportDataConfig extends ReportDataConfig {
   type: PayPalType;
 }
 

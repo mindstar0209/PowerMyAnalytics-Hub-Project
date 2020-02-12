@@ -11,5 +11,69 @@
       "semanticType": "YEAR_MONTH_DAY",
       "semanticGroup": "DATETIME"
     }
+  },
+  {
+    "name": "ctr",
+    "tables": [
+      "campaigns",
+      "ads"
+    ],
+    "label": "CTR",
+    "description": "CTR=Clicks/Impressions",
+    "dataType": "NUMBER",
+    "formula": "SUM(clicks)/SUM(impressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "cpc",
+    "tables": [
+      "campaigns",
+      "ads"
+    ],
+    "label": "CPC",
+    "description": "The CPC, determined by Cost divided by Clicks.",
+    "formula": "SUM(costs)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "cpm",
+    "tables": [
+      "campaigns",
+      "ads"
+    ],
+    "label": "CPM",
+    "description": "CPM=1000 x (Costs/Impressions)",
+    "dataType": "NUMBER",
+    "formula": "1000*SUM(costs)/SUM(impressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "conversion_rate",
+    "tables": [
+      "campaigns",
+      "ads"
+    ],
+    "label": "Conversion Rate",
+    "description": "The number of conversions divided by the number of clicks.",
+    "formula": "SUM(conversions)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
   }
 ]

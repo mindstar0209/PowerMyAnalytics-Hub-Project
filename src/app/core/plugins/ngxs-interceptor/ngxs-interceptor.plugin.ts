@@ -2,13 +2,12 @@ import {Inject, Injectable, InjectionToken, ModuleWithProviders, NgModule} from 
 import {AngularFireAnalytics} from '@angular/fire/analytics';
 import {NGXS_PLUGINS, NgxsPlugin} from '@ngxs/store';
 import {pick} from 'lodash';
-import {AuthService} from '@core/services/auth/auth.service';
+import {AngularFireAuth} from '@angular/fire/auth';
 
 export const NGXS_INTERCEPTOR_PLUGIN_OPTIONS = new InjectionToken('NGXS_INTERCEPTOR_PLUGIN_OPTIONS');
 
 @Injectable()
 export class InterceptorPlugin implements NgxsPlugin {
-
   private ignoredActions = [
     '@@INIT',
     '@@UPDATE_STATE',
@@ -24,6 +23,7 @@ export class InterceptorPlugin implements NgxsPlugin {
 
   constructor(@Inject(NGXS_INTERCEPTOR_PLUGIN_OPTIONS)
               private options: any,
+              private afAuth: AngularFireAuth,
               private analytics: AngularFireAnalytics) {
   }
 
@@ -34,11 +34,17 @@ export class InterceptorPlugin implements NgxsPlugin {
    * @param next
    */
   handle(before, action, next) {
+    const currentUid = before.auth && before.auth.isLoggedIn && before.auth.user ? before.auth.user.uid : undefined;
+    const currentOrganizationId = before.organizations && before.organizations.selectedId ? before.organizations.selectedId : undefined;
+
+    // Identifying variables for user and organization
+    const extraParams = {currentUid, currentOrganizationId};
+
     const type = action.type || action.constructor.type;
     const params = this.getEventParams(action, type);
 
     if (!this.ignoredActions.includes(type)) {
-      this.analytics.logEvent(type, params)
+      this.analytics.logEvent(type, {...extraParams, ...params})
         // .then(() => console.debug('logEvent', {type, params}))
         .catch(err => console.error(err));
     }
@@ -59,7 +65,7 @@ export class InterceptorPlugin implements NgxsPlugin {
       return pick(action, action.constructor.eventParams);
     }
 
-    return;
+    return {};
   }
 }
 

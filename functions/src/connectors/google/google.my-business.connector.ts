@@ -94,7 +94,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
       reducedAccounts = await Promise.all(accounts.map(async a => {
         const locations = await this.accountLocations(a.name, account.token);
         const locationsNames = locations ? locations.map(l => l.name) : [];
-        return {id: a.name, name: a.accountName, locations: locationsNames};
+        return {id: a.name, name: a.accountName || 'Unknown', locations: locationsNames};
       }));
 
       await AccountsService.update(this.provider.id(account), {myBusinessAccounts: reducedAccounts});
@@ -106,7 +106,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
       displayName: 'Account',
       helpText: 'Select the account you want to report on',
       options: reducedAccounts.map(a => ({
-        label: `${a.name} (${a.locations ? a.locations.length : '0'} locations)`,
+        label: `${a.name} (${a.locations.length} locations)`,
         value: a.id
       }))
     }]

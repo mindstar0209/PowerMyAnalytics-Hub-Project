@@ -254,7 +254,7 @@ export class DataConnectorReport {
 
     const usageKey = this.connector.configMainKey ?
       escapeDBString(this.params.config[this.connector.configMainKey]) :
-      accountId;
+      escapeDBString(this.account.id);
 
     const today = toShortISO(new Date());
     if (usage[usageKey] !== today) {

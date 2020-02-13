@@ -73,7 +73,7 @@ export interface TaskManager {
 
   postRun(task: Task, managerRef: admin.database.Reference, tracker?: number): Promise<InitialTask<any>[]>;
 
-  getTasks(timeOffset: number | null, days?: number): Promise<InitialTask[]>;
+  getTasks(timeOffset: number | null, days?: number, subType?: string): Promise<InitialTask[]>;
 }
 
 export class Tasker {
@@ -440,7 +440,7 @@ export class Tasker {
       throw new ServerError('No runner of this type exists');
     }
 
-    const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r => r.getTasks(timeOffset, days)));
+    const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r => r.getTasks(timeOffset, days, subType)));
     const allTasks = groupedTasks.reduce((a, b) => a.concat(b), []);
     const tasks = allTasks.filter(task => !subType || task.subType === subType);
     if (allTasks.length > 0 && tasks.length === 0) {

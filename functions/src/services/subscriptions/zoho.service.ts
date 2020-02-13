@@ -61,7 +61,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       status: subscription.status,
       planType: 'monthly', // TODO generalize?
       nextBilling: {
-        amount: subscription.amount,
+        amount: subscription.amount || 0,
         date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
       }
     };
@@ -174,10 +174,14 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       addon_code: (billing.planType + '_volume').toUpperCase(),
       quantity: Math.max(volume, 1)
     };
+    console.log({volumeAddon});
+
     const addonsArray: ZohoSubscriptionAddon[] = Object.keys(addons).map(k => ({
       addon_code: k,
       quantity: addons[k]
     }));
+    console.log({addonsArray});
+
 
     const updateBody: any = {
       end_of_term: currentSubscription.status !== 'trial',

@@ -131,7 +131,7 @@ export class SQLDatabaseService {
           }
 
           if (isNaN(newDatum[c]) || newDatum[c] > Number.MAX_SAFE_INTEGER) {
-            console.error(`You should consider changing '${table} - ${c}' to be a text field - Number is not parsable`);
+            console.error(`You should consider changing '${table} - ${c}' to be a text field - Number is not parsable - ${datum[c]}`);
             newDatum[c] = datum[c];
             type = modifications[c] = tableSchema[c] = 'TEXT';
           }

@@ -144,11 +144,10 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
 
   private static formatExpiresAt(token: oauth2.Token) {
     if (token.expires_at) {
-      if (!(token.expires_at instanceof Date)) {
-        token.expires_at = token.expires_at.toDate();
-      }
       if (typeof token.expires_at === 'string') {
         token.expires_at = new Date(token.expires_at);
+      } else if (!(token.expires_at instanceof Date)) {
+        token.expires_at = token.expires_at.toDate();
       }
     }
   }

@@ -3,17 +3,34 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {CriteoAuthenticationConfig, criteoAuthenticationConfig} from './criteo.config';
 import fetch from 'node-fetch';
 import {AuthorizationError} from '../../utils/errors/errors';
-import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields} from '../base/base.oauth.credentials';
+import {ConfigItem} from '../../../../shared/types/connector';
 
 export interface CriteoAccount extends ProviderAccountDocument {
   advertisers?: { id: string, name: string }[];
 }
 
-
 export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<CriteoAccount, CriteoAuthenticationConfig> {
   title = 'Criteo';
   color = {base: '#FB9816', contrast: 'white'};
 
+  credentialsInfo: ConfigItem[] = [
+    {
+      type: 'INFO_LIST',
+      name: 'criteoInstructions',
+      displayName: 'Create a dedicated API user with its own set of client_id and client_secret',
+      options: [
+        {label: 'Go To Criteo Management Center', value: 'https://marketing.criteo.com'},
+        {
+          label: 'Go To SETTINGS -> Team and then CREATE API USER (API User - REST API): Enter your email, Select role \'Business Manager\'.',
+          value: ''
+        },
+        {label: 'Use API USER\'s Client ID and Client Secret as an input.', value: ''}
+      ]
+    }
+  ];
+
+  credentialsFields: ConfigItem[] = this.credentialsInfo.concat(defaultCredentialsFields);
 
   constructor() {
     super('criteo', criteoAuthenticationConfig);

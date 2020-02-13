@@ -21,6 +21,19 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
 
   credentialsFields: ConfigItem[] = [
     {
+      type: 'INFO_LIST',
+      name: 'outbrainInstructions',
+      displayName: 'Obtain your API Token',
+      options: [
+        {label: 'For using Outbrain API register for the beta plan.', value: ''},
+        {label: 'Registration link', value: 'http://developer.outbrain.com/amplify-api/register-for-private-beta-plan/'},
+        {label: 'Then try to generate token via web interface using email and password (If you can\'t see Amplify API Token form, this means that your email doesn\'t have access to the Amplify API).', value: ''},
+        {label: 'Generating token link', value: 'http://developer.outbrain.com/amplify-api/register-for-private-beta-plan/'},
+        {label: 'Be careful, every user have only 2 attempts to connect every hour (Outbrain\'s limit).', value: ''},
+        {label: 'Use your Outbrain email and password as an input.', value: ''}
+      ]
+    },
+    {
       type: 'TEXTINPUT',
       name: 'email',
       displayName: 'Email',

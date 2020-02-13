@@ -16,6 +16,17 @@ export class CartStackOAuthProvider extends ConnectorCredentialsOAuthProvider<Ca
 
   credentialsFields: ConfigItem[] = [
     {
+      type: 'INFO_LIST',
+      name: 'cartstackInstructions',
+      displayName: 'Obtain your encrypted Site ID and API Key',
+      options: [
+        {label: 'Go To account setup page', value: 'https://admin.cartstack.com/setup'},
+        {label: 'Click on the "Site ID / API Key" button on the right sidebar of the settings page.', value: ''},
+        {label: 'From here you can copy the Site ID and generate a new API key.', value: ''},
+        {label: 'Use them as an input.', value: ''}
+      ]
+    },
+    {
       type: 'TEXTINPUT',
       name: 'siteId',
       displayName: 'Site ID',

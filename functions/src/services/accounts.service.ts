@@ -102,6 +102,6 @@ export class AccountsService {
       return [];
     }
 
-    return accountsSnapshot.docs.map(doc => Object.assign(doc.data(), {id: doc.id})) as ProviderAccount[];
+    return accountsSnapshot.docs.map(doc => doc.data()) as ProviderAccount[];
   }
 }

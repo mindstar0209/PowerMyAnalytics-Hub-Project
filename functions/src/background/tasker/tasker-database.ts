@@ -144,7 +144,7 @@ export class TaskerSQLDatabase implements TaskManager {
   /**
    * What tasks should run at a given time offset?
    */
-  async getTasks(timeOffset: number | null, days?: number): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, days?: number, subType?: string): Promise<InitialTask[]> {
     return [];
   }
 }

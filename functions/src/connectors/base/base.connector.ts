@@ -193,7 +193,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
           options.sort((a, b) => a.label.toLowerCase() > b.label.toLowerCase() ? 1 : -1);
           break;
       }
-      item.parameterControl = {allowOverride: true};
+      if (item.type !== 'INFO_LIST' && item.type !== 'INFO') {
+        item.parameterControl = {allowOverride: true};
+      }
     }
 
     res.json(config);
@@ -407,7 +409,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     return {
-      refId: account.id,
+      refId: this.provider.id(account),
       collection: this.tasksCollection,
       type: this.type,
       priority: false,
@@ -508,12 +510,16 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
       isQueryUsed = (query: Dictionary): boolean => {
         // For connectors with a main key
-        if (this.configMainKey && escapeDBString(query[this.configMainKey]) in usage) {
-          return true;
+        if (this.configMainKey) {
+          if (!query[this.configMainKey]) {
+            console.error(this.configMainKey, 'missing in queries', this.type);
+          } else if (escapeDBString(query[this.configMainKey]) in usage) {
+            return true;
+          }
         }
 
         // For connectors where only the main account is used
-        return account.id in usage;
+        return escapeDBString(account.id) in usage;
       };
     }
 
@@ -541,7 +547,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What tasks should run at a given time offset?
    */
-  async getTasks(timeOffset: number | null, days?: number): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, days?: number, subType?: string): Promise<InitialTask[]> {
     const configOffset = 22 * 60;
 
     if (timeOffset !== 0 && timeOffset !== configOffset && timeOffset !== null) {
@@ -551,7 +557,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const accounts: T[] = await AccountsService.listByProvider(this.provider.type) as T[];
 
     // Run config tasks 10pm
-    if (timeOffset === configOffset) {
+    if (timeOffset === configOffset || subType === 'config') {
       return accounts.map(account => this.getConfigTask(account))
     }
 

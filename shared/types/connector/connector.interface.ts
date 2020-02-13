@@ -22,7 +22,7 @@ export interface ActionableConfigItem {
 }
 
 export interface InfoListConfigItem {
-  type: 'INFO_LIST',
+  type: 'INFO_LIST';
   name: string;
   displayName: string;
   options?: { label: string, value: string }[];

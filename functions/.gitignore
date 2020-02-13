@@ -7,3 +7,5 @@ typings/
 
 node_modules/
 /firebase-debug.log
+
+!deploy-functions.js

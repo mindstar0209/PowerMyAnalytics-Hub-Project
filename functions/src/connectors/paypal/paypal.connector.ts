@@ -114,7 +114,7 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
             const details = await this.provider.request('GetTransactionDetails', account.token, 'transactionDetails', {
               TransactionID: t.transaction_ID
             });
-            return this.buildDataTransactionDetails(t, details);
+            return this.buildDataTransactionDetails(t, details.data);
           } else return [t];
         }));
 

@@ -18,6 +18,16 @@ export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<S
 
   credentialsFields: ConfigItem[] = [
     {
+      type: 'INFO_LIST',
+      name: 'shareasaleInstructions',
+      displayName: 'Obtain your API Keys',
+      options: [
+        {label: 'Go To Merchant API', value: 'https://account.shareasale.com/m-apiips.cfm'},
+        {label: 'Select "Require IP address match only for version 1.1 and lower" and click "Update Settings".', value: ''},
+        {label: 'Use your Token, API Secret and Merchant ID as an input.', value: ''}
+      ]
+    },
+    {
       type: 'TEXTINPUT',
       name: 'token',
       displayName: 'Token',

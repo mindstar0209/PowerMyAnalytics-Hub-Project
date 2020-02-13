@@ -23,7 +23,7 @@ export class ConfigFormComponent implements OnInit {
   }
 
   isField(field) {
-    return !this.integration || !field.integrations || !(this.integration in field.integrations) || field.integrations[this.integration];
+    return (!this.integration || !field.integrations || !(this.integration in field.integrations) || field.integrations[this.integration]) && field.type !== 'INFO_LIST';
   }
 
   public noWhitespaceValidator(control: FormControl) {

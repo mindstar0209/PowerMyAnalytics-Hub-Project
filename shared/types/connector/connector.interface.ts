@@ -26,6 +26,7 @@ export interface InfoListConfigItem {
   name: string;
   displayName: string;
   options?: { label: string, value: string }[];
+  parameterControl?: any;
 }
 
 export type ConfigItem = ActionableConfigItem | InfoListConfigItem;

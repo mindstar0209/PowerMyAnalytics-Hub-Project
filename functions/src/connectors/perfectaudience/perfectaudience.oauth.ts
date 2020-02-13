@@ -20,6 +20,14 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
 
   credentialsFields: ConfigItem[] = [
     {
+      type: 'INFO_LIST',
+      name: 'perfectaudienceInstructions',
+      displayName: 'Obtain your API Token',
+      options: [
+        {label: 'Use your Perfect Audience email and password as an input.', value: ''}
+      ]
+    },
+    {
       type: 'TEXTINPUT',
       name: 'email',
       displayName: 'Email',

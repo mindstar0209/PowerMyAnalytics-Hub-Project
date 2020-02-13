@@ -17,7 +17,29 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
   title = 'Walmart';
   color = {base: '#DAA520', contrast: 'white'};
 
-  credentialsFields: ConfigItem[] = defaultCredentialsFields.concat([
+  credentialsInfo: ConfigItem[] = [
+    {
+      type: 'INFO_LIST',
+      name: 'walmartInstructions',
+      displayName: 'Obtain your Client ID and Client Secret',
+      options: [
+        {label: 'Log into the Developer Center.', value: ''},
+        {label: 'Go To  API\'s Keys Page', value: 'https://developer.walmart.com/#/generateKey'},
+        {label: 'Retrieve Client ID and Client Secret', value: ''},
+        {
+          label: 'The Client ID/Client Secret is not the same as Consumer ID/Private Key used in the old authentication method.',
+          value: ''
+        },
+        {label: 'Use them as an input.', value: ''},
+        {
+          label: 'Note: We are in process to become a Walmart Solution Provider. Until then only walmart clients with old Client ID/Secret can log our system.',
+          value: ''
+        }
+      ]
+    }
+  ];
+
+  credentialsFields: ConfigItem[] = this.credentialsInfo.concat(defaultCredentialsFields).concat([
     {
       type: 'TEXTINPUT',
       name: 'name',

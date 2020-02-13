@@ -19,6 +19,15 @@ export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPa
 
   credentialsFields: ConfigItem[] = [
     {
+      type: 'INFO_LIST',
+      name: 'paypalInstructions',
+      displayName: 'Obtain your API Credentials',
+      options: [
+        {label: 'How to find my API Credentials', value: 'https://developer.paypal.com/docs/classic/api/apiCredentials/#create-api-certificates'},
+        {label: 'Use your API Credentials as an input.', value: ''}
+      ]
+    },
+    {
       type: 'TEXTINPUT',
       name: 'apiUsername',
       displayName: 'API Username',

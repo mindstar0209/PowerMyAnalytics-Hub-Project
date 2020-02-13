@@ -4,7 +4,7 @@
 
 export const environment = {
   production: false,
-  apiEndpoint: 'http://127.0.0.1:5000/power-my-analytics/us-central1',
+  apiEndpoint: 'http://127.0.0.1:5000/pma-auth-dev/us-central1',
   firebase: {
     apiKey: 'AIzaSyDkHaaYVA1M87-6sTDS5bAgsE4wXTVzNWs',
     authDomain: 'pma-auth-dev.firebaseapp.com',

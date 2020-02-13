@@ -11,7 +11,7 @@ export interface Connector {
   };
 }
 
-export interface ConfigItem {
+export interface ActionableConfigItem {
   type: 'TEXTINPUT' | 'TEXTAREA' | 'SELECT_SINGLE' | 'SELECT_MULTIPLE' | 'CHECKBOX' | 'INFO';
   name: string;
   displayName: string;
@@ -20,3 +20,12 @@ export interface ConfigItem {
   integrations?: { [key: string]: boolean };
   parameterControl?: { allowOverride: boolean };
 }
+
+export interface InfoListConfigItem {
+  type: 'INFO_LIST',
+  name: string;
+  displayName: string;
+  options?: { label: string, value: string }[];
+}
+
+export type ConfigItem = ActionableConfigItem | InfoListConfigItem;

@@ -21,6 +21,15 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
 
   credentialsFields: ConfigItem[] = [
     {
+      type: 'INFO_LIST',
+      name: 'amazonmwsInstructions',
+      displayName: 'Obtain your API Keys',
+      options: [
+        {label: 'How to find my API keys', value: 'https://www.powermyanalytics.com/configure/ai-includes2/Amazon.com_Sales_and_Cost_Data_Import-Obtaining_API_Keys_Version_2.9.pdf'},
+        {label: 'Use your API keys as an input.', value: ''}
+      ]
+    },
+    {
       type: 'TEXTINPUT',
       name: 'sellerId',
       displayName: 'Seller ID',

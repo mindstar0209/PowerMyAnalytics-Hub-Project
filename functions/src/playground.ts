@@ -1,5 +1,5 @@
 import {AccountsService} from './services/accounts.service';
-import {GoogleMyBusinessConnector} from './connectors/google/google.my-business.connector';
+import {PayPalConnector, PayPalReportDataConfig} from './connectors/paypal/paypal.connector';
 
 const MockExpressResponse = require('mock-express-response');
 const MockExpressRequest = require('mock-express-request');
@@ -37,9 +37,16 @@ mockRes.json = (json: any) => console.log('Response', json);
 
 async function main() {
 
-  const connector = new GoogleMyBusinessConnector();
-  const accountSnapshot = await AccountsService.accountRef('google-100369494734555415588').get();
-  await connector.provider.getAccount(accountSnapshot);
+  const connector = new PayPalConnector();
+  const accountSnapshot = await AccountsService.accountRef('paypal-orders_api1-greekinternetmarket-com').get();
+  const account = await connector.provider.getAccount(accountSnapshot);
+
+  const dateRange = {
+    start: new Date('2020-01-16'),
+    end: new Date('2020-02-12'),
+  };
+  const config: PayPalReportDataConfig = {'type': 'transactions'};
+  console.log(await connector.syncData(account, dateRange, config));
 
   /** Account Profile **/
   // const provider = new MicrosoftOAuthProvider();

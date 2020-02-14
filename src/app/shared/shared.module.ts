@@ -50,6 +50,7 @@ import {IconComponent} from './components/icon/icon.component';
 import {faDatabase} from '@fortawesome/pro-solid-svg-icons/faDatabase';
 import {faTimesSquare} from '@fortawesome/pro-solid-svg-icons/faTimesSquare';
 import {MatTooltipModule} from '@angular/material/tooltip';
+import {faCloudUpload} from '@fortawesome/pro-solid-svg-icons/faCloudUpload';
 
 const sharedPipes = [
   UserPipe,
@@ -87,22 +88,22 @@ const sharedComponents = [
     PageTitleComponent,
     ConfigFormComponent
   ],
-    imports: [
-        CommonModule,
-        TranslocoModule,
-        MatDialogModule,
-        MatButtonModule,
-        MatProgressBarModule,
-        MatRippleModule,
-        FontAwesomeModule,
-        NgxsModule.forFeature([LogsState]),
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
-        ReactiveFormsModule,
-        MatSnackBarModule,
-        MatTooltipModule
-    ],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    MatDialogModule,
+    MatButtonModule,
+    MatProgressBarModule,
+    MatRippleModule,
+    FontAwesomeModule,
+    NgxsModule.forFeature([LogsState]),
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    ReactiveFormsModule,
+    MatSnackBarModule,
+    MatTooltipModule
+  ],
   providers: [
     ...sharedPipes,
   ]
@@ -112,7 +113,8 @@ export class SharedModule {
     const brandIcons = [faLinkedinIn, faTwitter, faFacebookF];
     const lightIcons = [falChevronDown, faTimes];
     const regularIcons = [faSearch];
-    const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faPlus, faCheckCircle, faInfoCircle, faDatabase, faTimesSquare];
+    const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faPlus, faCheckCircle, faInfoCircle,
+      faDatabase, faTimesSquare, faCloudUpload];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

@@ -8,9 +8,20 @@ import {connectorsFunctions, importerFunctions, taskerFunctions} from './connect
 import {onWriteAccount} from './background/account/account.on-write';
 import {thirdPartyHTTP} from './http/3rd-party/auth';
 import {subscriptionService} from './services/subscriptions/zoho.service';
+import * as functions from 'firebase-functions';
 
 
 module.exports = {
+  test: functions.https.onRequest((req, res) => {
+    console.log({
+      start: '2020-01-01',
+      end: '2020-10-10'
+    });
+
+    console.log({query: req.query});
+    console.log(req);
+    res.send('');
+  }),
   auth: {
     onCreate: onCreateAuth
   },

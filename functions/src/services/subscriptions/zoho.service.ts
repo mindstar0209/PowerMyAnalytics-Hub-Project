@@ -140,14 +140,23 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const zohoSubscription = await this.get(billing.subscriptionId, organizationSnapshot);
 
     try {
+      if(zohoSubscription.status === "live") {
+        throw new CodedError(107410, "Subscription downgrades aren't permitted through Hosted pages.")
+      }
+
       const {hostedpage} = await this.request<ZohoHostedPageResponse>('hostedpages/updatesubscription', 'POST', {
         subscription_id: billing.subscriptionId,
         auto_collect: true,
-        addons: zohoSubscription.addons.map(a => ({addon_code: a.addon_code, quantity: a.quantity}))
+        plan: {
+          plan_code: this.config.planCode[billing.planType],
+          trial_days: zohoSubscription.trial_remaining_days || 0
+        },
+        addons: zohoSubscription.addons.map(a => ({addon_code: a.addon_code, quantity: a.quantity})),
       });
       return hostedpage.url;
     } catch (e) {
-      if (e.code === 26005) {
+      if (e.code === 26005 ||
+         e.code === 107410) { // Subscription downgrades aren't permitted through Hosted pages.
         const {hostedpage} = await this.request<ZohoHostedPageResponse>('hostedpages/updatecard', 'POST', {
           subscription_id: billing.subscriptionId,
           auto_collect: true,

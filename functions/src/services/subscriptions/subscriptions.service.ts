@@ -52,7 +52,7 @@ export abstract class SubscriptionsService {
       if (!(groupedName in grouped)) {
         grouped[groupedName] = 0;
       }
-      grouped[groupedName] = Math.max(grouped[groupedName], grouped[connectorKey]);
+      grouped[groupedName] = Math.max(grouped[groupedName], addons[connectorKey]);
     });
 
     const volume = Object.keys(grouped).map(k => grouped[k]).reduce((a, b) => a + b, 0);

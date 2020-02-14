@@ -11,10 +11,10 @@ export interface PayPalReportDataConfig extends ReportDataConfig {
 }
 
 export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthProvider, PayPalReportDataConfig> {
-  // TODO make balance lifetime again after fix the account_id DB issue (- or .)
-  // lifetimeReporting: any = {
-  //   balance: ['date', [this.mainKey]]
-  // };
+  lifetimeReporting: any = {
+    balance: ['date', [this.mainKey]]
+  };
+
   dateRangeExclusive = new Set<PayPalType>(['transactions']);
 
   dataStudioConfig = {

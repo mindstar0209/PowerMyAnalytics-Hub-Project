@@ -1,0 +1,21 @@
+<button mat-menu-item>Last 24 hours</button>
+<button mat-menu-item>Last 7 days</button>
+<button mat-menu-item>Last 31 days</button>
+<button [matMenuTriggerFor]="dateTimeMenu" mat-menu-item>Custom</button>
+<mat-menu class="date-range-menu" #dateTimeMenu yPosition="above">
+  <form (click)="preventClose($event)">
+    <mat-form-field>
+      <mat-label>From</mat-label>
+      <input matInput [matDatepicker]="from" disabled />
+      <mat-datepicker-toggle matSuffix [for]="from"></mat-datepicker-toggle>
+      <mat-datepicker #from [disabled]="false"></mat-datepicker>
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>To</mat-label>
+      <input matInput [matDatepicker]="to" disabled />
+      <mat-datepicker-toggle matSuffix [for]="to"></mat-datepicker-toggle>
+      <mat-datepicker #to [disabled]="false"></mat-datepicker>
+    </mat-form-field>
+  </form>
+</mat-menu>

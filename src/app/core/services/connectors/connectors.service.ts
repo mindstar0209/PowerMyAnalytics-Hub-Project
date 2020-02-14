@@ -49,6 +49,6 @@ export class ConnectorsService extends BaseService {
 
   getTemplateHistoricStatuses(days: number = 7) {
     const after = new Date(Date.now() - dayTime * days);
-    return this.logs.list([], ['templateError'], after);
+    return this.logs.list([], ['templateError'], after, 1000);
   }
 }

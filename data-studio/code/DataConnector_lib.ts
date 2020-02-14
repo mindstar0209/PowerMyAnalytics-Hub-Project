@@ -113,7 +113,7 @@ class DataConnector extends OAuthDataConnectorIMP {
     const field = config.newSelectSingle()
       .setId('organizationId')
       .setName('PMA Organization')
-      .setHelpText('Use Organizations to group data sources, team members and billing for different properties within your Power My Analytics data hub.  For example, advertising agencies use this feature to organize clients and give corresponding team members access.')
+      .setHelpText('Group data sources, team members and billing')
       .setIsDynamic(true);
 
     const organizations = this.makeRequest('http-organizations/');
@@ -125,7 +125,8 @@ class DataConnector extends OAuthDataConnectorIMP {
   accountsConfig(config: Config, organizationId: string) {
     const field = config.newSelectSingle()
       .setId('accountId')
-      .setName('Personal Account')
+      .setName('User Account')
+      .setHelpText('Data source account login or ID for import')
       .setIsDynamic(true);
 
     const accounts = this.makeRequest(`http-organizations/${organizationId}/accounts/${this.provider}`);
@@ -164,6 +165,16 @@ class DataConnector extends OAuthDataConnectorIMP {
     });
   }
 
+  configText(config) {
+    config.newInfo()
+      .setId('text1')
+      .setText('Select or create a PMA Organization to group data sources, team members and billing within your Power My Analytics data hub.  For more information, visit https://support.powermyanalytics.com/portal/kb/articles/organizations.');
+
+    config.newInfo()
+      .setId('text2')
+      .setText('Then, select a User Account for this data source with access to the desired data for import.');
+  }
+
   getConfig(request) {
     if (!this.isAuthValid()) {
       this.resetAuth();
@@ -172,6 +183,8 @@ class DataConnector extends OAuthDataConnectorIMP {
 
     const params = request.configParams || {};
     const config: Config = this.instance.getConfig();
+
+    this.configText(config);
 
     this.organizationConfig(config);
     if ('organizationId' in params) {

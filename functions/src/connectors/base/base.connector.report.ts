@@ -7,7 +7,7 @@ import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 import {intersect} from '../../utils/intersect/intersect';
 import {ProviderAccountDocument} from './account.document';
 import {isSubObject} from '../../utils/is-sub-object/is-sub-object';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 import {AccountsService} from '../../services/accounts.service';
 import {sql, SQLDatabaseService} from '../../services/sql-database/sql-database.service';
@@ -137,7 +137,7 @@ export class DataConnectorReport {
   extraParameters(): Dictionary<string | number> {
     const extra: Dictionary<string | number> = {};
 
-    if(this.coverage) {
+    if (this.coverage) {
       extra.MinDate = toShortISO(this.coverage.start);
       extra.MaxDate = toShortISO(this.coverage.end);
     }
@@ -419,7 +419,8 @@ export class DataConnectorReport {
             return true;
           }
           const date = new Date(d[this.connector.dateColumn]);
-          return date >= range.start && date <= range.end
+          const end = Math.abs(Date.now() - range.end.getTime()) < hourTime ? new Date() : range.end;
+          return date >= range.start && date <= end;
         });
       }))
     );

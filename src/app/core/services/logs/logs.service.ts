@@ -15,7 +15,7 @@ export class LogsService extends BaseService {
     super();
   }
 
-  list(entityPaths: string[], types?: string[], after?: Date): Observable<EntityLogModel[]> {
+  list(entityPaths: string[], types?: string[], after?: Date, limit: number=100): Observable<EntityLogModel[]> {
     const entityRefs = entityPaths.map(entityPath => this.afs.doc(entityPath).ref);
     return this.afs.collection('logs', ref => {
       let q: any = ref;
@@ -29,7 +29,7 @@ export class LogsService extends BaseService {
         q = q.where('createdAt', '>', after);
       }
 
-      return q.orderBy('createdAt', 'desc').limit(100);
+      return q.orderBy('createdAt', 'desc').limit(limit);
     }).valueChanges().pipe(
       map((logs: EntityLogDocument[]) => logs.map(this.transformer.transform))
     )

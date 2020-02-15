@@ -5,12 +5,13 @@ import {ServerError} from '../errors/errors';
 const rsa = new NodeRSA(EncryptionKey);
 
 export function encrypt(src: string) {
-  return rsa.encryptPrivate(src, 'base64');
+  return String(rsa.encryptPrivate(src, 'hex'));
 }
 
 export function decrypt(key: string) {
+  const buffer = Buffer.from(key, 'hex');
   try {
-    return rsa.decryptPublic(key).toString();
+    return rsa.decryptPublic(buffer).toString();
   } catch (e) {
     throw new ServerError('Decryption failed')
   }

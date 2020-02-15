@@ -99,7 +99,7 @@ export class Tasker {
     });
   }
 
-  private async addRunsFromQueue(limit = 50) {
+  private async addRunsFromQueue(limit = 100) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();
@@ -270,11 +270,7 @@ export class Tasker {
   }
 
   async onRunsFinished() {
-    console.log('DO NOTHING');
-
-    // Resolve any weird race condition that might have happened
-    // await this.lock.unlock();
-    // return this.addRunsFromQueue();
+    return this.addRunsFromQueue();
   }
 
   async onRunFinished(snapshot: DataSnapshot, context: EventContext) {
@@ -370,7 +366,7 @@ export class Tasker {
     // First validate that there are indeed running tasks
     const runSnapshot = await this.runRef.once('value');
     if (!runSnapshot.exists()) {
-      return Promise.resolve();
+      return this.addRunsFromQueue();
     }
     const run: { [key: string]: Task } = runSnapshot.val();
 

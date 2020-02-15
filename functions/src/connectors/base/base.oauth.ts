@@ -22,6 +22,7 @@ import {NotificationsService} from '../../services/notifications/notifications.s
 import {LogsService} from '../../services/logs/logs.service';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {ProviderAccount} from '../../../../shared/types/account';
+import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
 
 export interface oAuth2Config {
   clientId: string;
@@ -45,7 +46,7 @@ export interface AuthenticationConfig {
 export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument = ProviderAccountDocument, R extends AuthenticationConfig = AuthenticationConfig> {
   // Provider meta-data
   abstract readonly title: string;
-  abstract readonly color: { base: string, contrast: string, text?: string };
+  abstract readonly color: ConnectorColor;
   readonly logoName: string = this.type + '/' + this.type;
 
   // Define the authorization type this connector has

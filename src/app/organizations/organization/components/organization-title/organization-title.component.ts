@@ -33,4 +33,13 @@ export class OrganizationTitleComponent implements OnInit {
     ]);
   }
 
+  statusColor(status: string) {
+    if (status === 'live') {
+      return 'primary';
+    }
+    if (status === 'canceled' || status === 'trial_expired') {
+      return 'warn';
+    }
+    return 'accent';
+  }
 }

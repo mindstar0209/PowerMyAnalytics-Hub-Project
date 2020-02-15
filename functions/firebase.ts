@@ -32,7 +32,11 @@ admin.initializeApp({
   storageBucket: `${projectId}.appspot.com`
 });
 
-const tasksBucket = admin.storage().bucket(getConfigParameter('storage.tasks_bucket'));
+const tasksBucketName = getConfigParameter('storage.tasks_bucket');
+console.debug('Tasks Bucket Name:', tasksBucketName);
+
+
+const tasksBucket = admin.storage().bucket(tasksBucketName);
 const defaultBucket = admin.storage().bucket();
 
 const functionsURL = process.env.FIREBASE_CONFIG ?

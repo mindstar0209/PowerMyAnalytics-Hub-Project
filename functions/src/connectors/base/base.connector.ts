@@ -30,6 +30,7 @@ import {cloneDeep} from 'lodash';
 import {tasksBucket} from '../../../firebase';
 import {DataConnectorTemplateTester} from './base.connector.template-tester';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
+import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -67,7 +68,7 @@ export interface DataStudioConfig {
 export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>, S extends ReportDataConfig = ReportDataConfig> implements TaskManager {
   // Connector Metadata
   readonly title: string = this.provider.title; // Title of the connector (e.g. Facebook Ads)
-  color: { base: string, contrast: string, text?: string } = this.provider.color;
+  color: ConnectorColor = this.provider.color;
   logoName: string = this.provider.logoName;
   public readonly dataStudioType: string = this.type; // Type for data studio, for connectors like instagram_ads
 
@@ -342,12 +343,16 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     const report = await this.runDataTask(task, account);
     if (report.data.length > 0) {
-      // Save data to file
       const data = report.data;
       if (this.tasksIncludeQuery) {
         data.forEach(d => Object.assign(d, task.query));
       }
 
+      // Add freshness date
+      const now = new Date();
+      data.forEach(d => d.dataFreshness = now);
+
+      // Save data to file
       const file = tasksBucket.file(task.tracker + '/' + uuid() + '.json');
       await file.save(JSON.stringify(data), {gzip: true});
     }

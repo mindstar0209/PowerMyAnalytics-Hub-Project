@@ -138,10 +138,11 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
   async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
     const zohoSubscription = await this.get(billing.subscriptionId, organizationSnapshot);
+    const billingUrl = SubscriptionsService.paymentURL(organizationSnapshot);
 
     try {
-      if(zohoSubscription.status === "live") {
-        throw new CodedError(107410, "Subscription downgrades aren't permitted through Hosted pages.")
+      if (zohoSubscription.status === 'live') {
+        throw new CodedError(107410, 'Subscription downgrades aren\'t permitted through Hosted pages.')
       }
 
       const {hostedpage} = await this.request<ZohoHostedPageResponse>('hostedpages/updatesubscription', 'POST', {
@@ -152,14 +153,16 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
           trial_days: zohoSubscription.trial_remaining_days || 0
         },
         addons: zohoSubscription.addons.map(a => ({addon_code: a.addon_code, quantity: a.quantity})),
+        redirect_url: billingUrl
       });
       return hostedpage.url;
     } catch (e) {
       if (e.code === 26005 ||
-         e.code === 107410) { // Subscription downgrades aren't permitted through Hosted pages.
+        e.code === 107410) { // Subscription downgrades aren't permitted through Hosted pages.
         const {hostedpage} = await this.request<ZohoHostedPageResponse>('hostedpages/updatecard', 'POST', {
           subscription_id: billing.subscriptionId,
           auto_collect: true,
+          redirect_url: billingUrl
         });
         return hostedpage.url;
       }

@@ -153,6 +153,15 @@ export class DataConnectorReport {
 
   async requestSchema(): Promise<SchemaItem[]> {
     const schema = await this.connector.schema(this.req);
+
+    // Check for deprecated fields
+    const schemaFieldNames = new Set(schema.map(field => field.name));
+    this.params.fields.forEach(name => {
+      if (!schemaFieldNames.has(name)) {
+        throw new BadRequestError(`Requested field "${name}" not found, and was probably deprecated.`);
+      }
+    });
+
     return schema.filter(field => this.params.fields.has(field.name))
   }
 
@@ -361,7 +370,11 @@ export class DataConnectorReport {
 
   async getMainData(columns: string[]) {
     const cachePromise = this.getCachedData(columns);
-    const livePromise = this.getLiveData(columns);
+    const livePromise = this.getLiveData(columns).then(data => {
+      const now = new Date();
+      data.forEach(d => d.dataFreshness = now);
+      return data;
+    });
 
     let data: any[][] = await Promise.all([livePromise, cachePromise]);
     data = data.reduce((a, b) => a.concat(b), []);

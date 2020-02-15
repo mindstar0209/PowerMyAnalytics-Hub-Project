@@ -56,6 +56,10 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
     this.dataSource.paginator.firstPage();
   }
 
+  strContains(str1: string, str2: string) {
+    return str1.toLowerCase().indexOf(str2) > -1;
+  }
+
   /**
    * TODO docs
    */
@@ -66,6 +70,9 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
         this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.sort;
         this.dataSource.sortingDataAccessor = this.getSortingDataAccessor(organization);
+        this.dataSource.filterPredicate =
+          (user: PublicUserData, filter: string) =>
+            this.strContains(user.displayName, filter) || this.strContains(user.email, filter) || this.strContains(organization.users[user.uid], filter);
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();

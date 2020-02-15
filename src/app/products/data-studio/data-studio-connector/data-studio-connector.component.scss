@@ -5,10 +5,15 @@
 
 app-picture {
   width: 40px;
+  height: 40px;
+
   background: white;
   padding: 16px;
   border-radius: 50%;
   margin-right: 16px;
+
+  display: flex;
+  align-items: center;
 }
 
 img {

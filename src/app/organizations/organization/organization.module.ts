@@ -17,6 +17,7 @@ import {OrganizationNameDialogComponent} from './components/organization-name-di
 import {OrganizationTitleComponent} from './components/organization-title/organization-title.component';
 import {OrganizationRoutingModule} from './organization-routing.module';
 import {OrganizationComponent} from './organization.component';
+import {MatChipsModule} from '@angular/material/chips';
 
 
 @NgModule({
@@ -25,24 +26,25 @@ import {OrganizationComponent} from './organization.component';
     OrganizationTitleComponent, // TODO Change to OrganizationNameComponent
     OrganizationNameDialogComponent
   ],
-  imports: [
-    CommonModule,
-    SharedModule,
-    OrganizationRoutingModule,
-    TranslocoModule,
-    MatButtonModule,
-    MatDialogModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatProgressSpinnerModule,
-    MatMenuModule,
-    MatTabsModule,
-    MatSnackBarModule,
-    MatSelectModule,
-    MatTooltipModule,
-    FormsModule,
-    ReactiveFormsModule,
-  ],
+    imports: [
+        CommonModule,
+        SharedModule,
+        OrganizationRoutingModule,
+        TranslocoModule,
+        MatButtonModule,
+        MatDialogModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatProgressSpinnerModule,
+        MatMenuModule,
+        MatTabsModule,
+        MatSnackBarModule,
+        MatSelectModule,
+        MatTooltipModule,
+        FormsModule,
+        ReactiveFormsModule,
+        MatChipsModule,
+    ],
 })
 export class OrganizationModule {
 }

@@ -68,14 +68,13 @@ export class ConnectorsProvidersState implements NgxsOnInit {
     dispatch(StartLoading);
 
     return this.service.getRedirectUri(providerType, organizationId).pipe(
+      first(),
       switchMap(({uri}) => {
         // Open popup window
         const height = 500;
         const width = 500;
         const left = (window.innerWidth - width) / 2;
         const top = (window.innerHeight - height) / 2;
-        console.log(uri);
-        console.log('width=' + width + ', height=' + height + ', top=' + top + ', left=' + left);
         const w = window.open(uri, 'oauth', 'width=' + width + ', height=' + height + ', top=' + top + ', left=' + left);
 
         if (!w || w.closed || typeof w.closed == 'undefined') {

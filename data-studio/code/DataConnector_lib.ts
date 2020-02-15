@@ -76,10 +76,18 @@ class DataConnector extends OAuthDataConnectorIMP {
     const token = this.getOAuthService().getAccessToken();
     Logger.log('Requesting', endpoint, token);
     const fullUrl = (oldVersion ? this.oldBackend : this.backend) + endpoint;
-    const response = UrlFetchApp.fetch(fullUrl, {
-      headers: {Authorization: 'Bearer ' + token},
-      muteHttpExceptions: true
-    });
+
+    let response;
+    try {
+      response = UrlFetchApp.fetch(fullUrl, {
+        headers: {Authorization: 'Bearer ' + token},
+        muteHttpExceptions: true
+      });
+    } catch (e) {
+      Logger.log(e);
+      this.throwError(e.message, 'There was a problem with UrlFetchApp:fetch');
+      return;
+    }
 
     const text = response.getContentText();
     let json;
@@ -147,7 +155,8 @@ class DataConnector extends OAuthDataConnectorIMP {
           config.newTextInput()
             .setId(def.name)
             .setName(def.displayName)
-            .setHelpText(def.helpText);
+            .setHelpText(def.helpText)
+            .setAllowOverride(def.parameterControl && def.parameterControl.allowOverride);
           break;
         case 'SELECT_SINGLE':
           const field = config.newSelectSingle()

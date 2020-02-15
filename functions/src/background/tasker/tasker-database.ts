@@ -48,7 +48,9 @@ export class TaskerSQLDatabase implements TaskManager {
   private async getAllTrackerData(tracker: string): Promise<{ files: File[], filesData: any[] }> {
     const query = {directory: tracker};
     const [files]: File[][] = await tasksBucket.getFiles(query);
-    const filesText = await Promise.all(files.map(async ({name}) => String(await tasksBucket.file(name).download())));
+    const fileNames = files.map(({name}) => name);
+    console.log('File names', fileNames);
+    const filesText = await Promise.all(fileNames.map(async (name) => String(await tasksBucket.file(name).download())));
 
     const filesJson = filesText.map(text => JSON.parse(text));
     filesJson.forEach(json => {

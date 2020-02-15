@@ -1,4 +1,5 @@
 const fs = require('fs');
+const PImage = require('pureimage');
 const execSync = require('child_process').execSync;
 
 const CODE_DIR = "code/";
@@ -20,6 +21,19 @@ const DIR = "upload/";
 
 if (!fs.existsSync(DIR)) {
   fs.mkdirSync(DIR);
+}
+
+async function createLogo(type, colors) {
+  const img = await PImage.decodePNGFromStream(fs.createReadStream("logo.png"));
+  const ctx = img.getContext('2d');
+  const w = img.width / colors.length;
+  colors.forEach((color, i) => {
+    ctx.fillStyle = color;
+    const h = 5;
+    ctx.fillRect(i * w, img.height - h, w, h);
+  });
+
+  return PImage.encodePNGToStream(img, fs.createWriteStream('../src/assets/images/connectors/' + type + '.png'));
 }
 
 function fixAppsScriptConfig(file, connector, templateId) {
@@ -65,47 +79,56 @@ function fixAppsScriptConfig(file, connector, templateId) {
 }
 
 
+async function main() {
 // 0. List all connectors and apps script ids
-const connectors = require('../functions/lib/functions/src/connectors').ConnectorsList//.filter(c => c.type === "facebook_ads");
+  const connectors = require('../functions/lib/functions/src/connectors').ConnectorsList//.filter(c => c.type === "bing");
 
-for (let connector of connectors) {
-  const CDIR = DIR + connector.type + "/";
+  for (let connector of connectors) {
+    const CDIR = DIR + connector.type + "/";
 
-  const studioConfig = connector.dataStudioConfig;
-  const scriptId = studioConfig.appsScriptId;
-  const templateId = studioConfig.templateId;
+    const studioConfig = connector.dataStudioConfig;
+    const scriptId = studioConfig.appsScriptId;
+    const templateId = studioConfig.templateId;
 
-  console.log(connector.title, `https://script.google.com/d/${scriptId}/edit`);
+    console.log(connector.title, `https://script.google.com/d/${scriptId}/edit`);
 
-  // 1. Open new directory
-  if (fs.existsSync(CDIR)) {
-    execSync("rmdir " + CDIR.replace(/\//g, "\\") + " /s /q");
+    const colors = connector.color.iconColors || [connector.color.base];
+    await createLogo(connector.type, colors);
+
+    // // 1. Open new directory
+    // if (fs.existsSync(CDIR)) {
+    //   execSync("rmdir " + CDIR.replace(/\//g, "\\") + " /s /q");
+    // }
+    // fs.mkdirSync(CDIR);
+    //
+    // // 2. create .clasp.json
+    // fs.writeFileSync(CDIR + ".clasp.json", JSON.stringify({scriptId}));
+    //
+    // // 3. clasp pull
+    // execSync("clasp pull", {cwd: CDIR});
+    //
+    // // 4. auto generate appsscript.json / modify
+    // const configFile = CDIR + "appsscript.json";
+    // fixAppsScriptConfig(configFile, connector, templateId);
+    //
+    // // 5. copy all js files from code directory
+    // for (let file of jsFiles) {
+    //   fs.copyFileSync(CODE_DIR + file, CDIR + file);
+    // }
+    //
+    // const CodeFile = CDIR + "Code.js";
+    // const content = String(fs.readFileSync(CodeFile));
+    // const header = 'connector || new DataConnectorIMP("' + connector.dataStudioType + '", "' + connector.provider.type + '")';
+    // fs.writeFileSync(CodeFile, content.replace("REPLACE_THIS", header));
+    //
+    // // 6. clasp push
+    // execSync("clasp push -f", {cwd: CDIR});
   }
-  fs.mkdirSync(CDIR);
-
-  // 2. create .clasp.json
-  fs.writeFileSync(CDIR + ".clasp.json", JSON.stringify({scriptId}));
-
-  // 3. clasp pull
-  execSync("clasp pull", {cwd: CDIR});
-
-  // 4. auto generate appsscript.json / modify
-  const configFile = CDIR + "appsscript.json";
-  fixAppsScriptConfig(configFile, connector, templateId);
-
-  // 5. copy all js files from code directory
-  for (let file of jsFiles) {
-    fs.copyFileSync(CODE_DIR + file, CDIR + file);
-  }
-
-  const CodeFile = CDIR + "Code.js";
-  const content = String(fs.readFileSync(CodeFile));
-  const header = 'connector || new DataConnectorIMP("' + connector.dataStudioType + '", "' + connector.provider.type + '")';
-  fs.writeFileSync(CodeFile, content.replace("REPLACE_THIS", header));
-
-  // 6. clasp push
-  execSync("clasp push -f", {cwd: CDIR});
 }
 
-
-process.exit();
+main()
+  .then(() => process.exit(0))
+  .catch((e) => {
+    console.error(e);
+    process.exit(1)
+  });

@@ -1,10 +1,8 @@
 import {ProviderAccountDocument} from './account.document';
 import {GRANT_TYPE, OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
 import * as express from 'express';
-import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import * as oauth2 from 'simple-oauth2';
-import * as crypto from 'crypto';
 import * as cors from 'cors';
 import {authMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddleware, permissionMiddleware} from '../../http/middlewares/organization.middleware';
@@ -17,6 +15,8 @@ import {NotFoundError, ServerError} from '../../utils/errors/errors';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {functionsURL} from '../../../firebase';
+import * as uuid from 'uuid/v4';
+import {decrypt, encrypt} from '../../utils/encryption/encryption';
 
 
 export interface GrantAuthenticationConfig extends AuthenticationConfig {
@@ -58,7 +58,7 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
 
     if (grantType === 'authorization_code') {
       if (extra.cookies.state !== extra.query.state) {
-        console.error('State validation failed', extra.query);
+        console.error('State validation failed', extra.query, extra.cookies);
         throw new Error('State validation failed');
       }
       details.redirect_uri = this.redirectUri;
@@ -89,7 +89,7 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
 
   getState(organizationId: string, res: express.Response) {
     // Get state or create if doesn't exists
-    const state = encrypt(organizationId) + ':' + crypto.randomBytes(4).toString('hex');
+    const state = encrypt(organizationId) + ':' + uuid();
     console.info('Setting verification state:', state);
 
     res.cookie('state', state.toString(), {maxAge: 3600 * 1000});

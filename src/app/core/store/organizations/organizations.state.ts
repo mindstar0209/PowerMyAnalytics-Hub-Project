@@ -185,7 +185,8 @@ export class OrganizationsState implements NgxsOnInit {
     const organization = OrganizationsState.selected(getState());
 
     try {
-      return of(await this.service.removeConnection(organization.id, accountId));
+      await this.service.removeConnection(organization.id, accountId);
+      return of(true);
     } catch (e) {
       dispatch(new DisplayError(e));
     }

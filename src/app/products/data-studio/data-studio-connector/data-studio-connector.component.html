@@ -8,7 +8,9 @@
         </div>
       </app-page-title>
 
-      <div class="container-vertical">
+      <div class="container-vertical" *transloco="let t; read: 'organizations.organization.integrations.google-data-studio.connector'">
+        <p>{{connector.description || t('description', connector)}}</p>
+
         <mat-tab-group *ngIf="files; else loadingConnectors" (selectedTabChange)="tabChanged($event)">
           <mat-tab *ngFor="let file of files" [label]="file.title">
             <img [src]="file.src"/>

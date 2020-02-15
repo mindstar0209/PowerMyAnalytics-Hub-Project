@@ -1,8 +1,11 @@
+import {ConnectorColor} from '../../interfaces/connector-color';
+
 export interface Connector {
   type: string;
   provider: string;
   title: string;
-  color: { base: string, contrast: string, text?: string };
+  description?: string;
+  color: ConnectorColor;
   logoName: string;
   integrations: {
     dataStudio: string;

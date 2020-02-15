@@ -15,7 +15,7 @@ export interface EbayAccount extends ProviderAccountDocument {
 
 export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, EbayAuthenticationConfig> {
   title = 'eBay';
-  color = {base: '#b62020', contrast: 'white'};
+  color = {base: '#b62020', contrast: 'white', iconColors: ['#E53238', '#0064D2', '#F5AF02', '#86B817']};
 
   constructor() {
     super('ebay', ebayAuthenticationConfig);

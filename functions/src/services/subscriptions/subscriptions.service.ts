@@ -23,8 +23,12 @@ export abstract class SubscriptionsService {
 
   abstract async getInvoice(req: express.Request, res: express.Response): Promise<void>;
 
+  static billingURL(organization: FirebaseFirestore.DocumentSnapshot): string {
+    return `https://hub.powermyanalytics.com/organizations/${organization.id}/billing`;
+  }
+
   static paymentURL(organization: FirebaseFirestore.DocumentSnapshot): string {
-    return `https://hub.powermyanalytics.com/organizations/${organization.id}/billing?manage`
+    return `${SubscriptionsService.billingURL(organization)}?manage`;
   }
 
   abstract async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<string>;

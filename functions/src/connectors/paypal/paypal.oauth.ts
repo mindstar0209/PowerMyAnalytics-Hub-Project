@@ -15,7 +15,7 @@ export type PayPalAccount = ProviderAccountDocument;
 
 export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPalAccount, PayPalAuthenticationConfig> {
   title = 'PayPal';
-  color = {base: '#003087', contrast: 'white'};
+  color = {base: '#003087', contrast: 'white', iconColors: ['#00457C', '#0079C1']};
 
   credentialsFields: ConfigItem[] = [
     {

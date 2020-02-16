@@ -9,6 +9,8 @@ import {ProviderAccountDocument} from './base/account.document';
 import {AccountsService} from '../services/accounts.service';
 import {ConfigItem} from '../../../shared/types/connector';
 import {sql} from '../services/sql-database/sql-database.service';
+import {DateRange} from '../../../shared/interfaces/date-range';
+import {toShortISO} from '../../../shared/utils/date/date';
 
 const connectorInstances: Dictionary<DataConnector> = {};
 ConnectorsList.forEach(c => connectorInstances[c.type] = c);
@@ -42,9 +44,9 @@ ConnectorsList.forEach(c => connectorInstances[c.type] = c);
 // ];
 
 const productionConnectors: [string, DataConnector][] = [
-  // // ['facebook-1580411788887233', connectorInstances.facebook_ads],
-  // // ['facebook-1580411788887233', connectorInstances.facebook_pages],
-  // // ['facebook-1580411788887233', connectorInstances.facebook_instagram],
+  ['facebook-1580411788887233', connectorInstances.facebook_ads],
+  // ['facebook-1788733877929724', connectorInstances.facebook_pages],
+  ['facebook-1788733877929724', connectorInstances.facebook_instagram],
   // ['bing-94001157', connectorInstances.bing],
   // // ['mailchimp-70467269', connectorInstances.mailchimp],
   // ['google-108261413761964836678', connectorInstances.google_mybusiness],
@@ -65,7 +67,7 @@ const productionConnectors: [string, DataConnector][] = [
   // // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
   // // ['ebay-greekinternetmarket', connectorInstances.ebay],
   // // //   new HubSpotConnector(),
-  ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
+  // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
   // // ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola]
 ];
 
@@ -347,40 +349,40 @@ describe('Connectors', function () {
         })
       });
 
-      // describe('Sync Data', function () {
-      //   this.timeout(600000);
-      //
-      //   const start = new Date();
-      //   start.setDate(start.getDate() - 2);
-      //   const dateRange: DateRange = {start, end: new Date()};
-      //
-      //   connector.reportTypes.forEach(type => {
-      //     it(`Should '${type}' with all fields work`, async () => {
-      //       expect(queries).toBeDefined();
-      //       expect(queries[type].length).toBeGreaterThan(0);
-      //
-      //       const config = {type, ...queries[type][0]};
-      //
-      //       const reportType = connector.constructor.name.replace('Connector', 'ReportDataConfig')
-      //       console.log(`
-      //             const connector = new ${connector.constructor.name}();
-      //             const accountSnapshot = await AccountsService.accountRef('${accountId}').get();
-      //             const account = await  connector.provider.getAccount(accountSnapshot);
-      //
-      //             const dateRange = {
-      //               start: new Date('${toShortISO(dateRange.start)}'),
-      //               end: new Date('${toShortISO(dateRange.end)}'),
-      //             };
-      //             const config: ${reportType} = ${JSON.stringify(config)} as ${reportType};
-      //             await connector.syncData(account, dateRange, config);
-      //             `);
-      //
-      //       const data = await connector.syncData(account, dateRange, config);
-      //       expect(Array.isArray(data)).toBeTruthy();
-      //     });
-      //
-      //   });
-      // });
+      describe('Sync Data', function () {
+        this.timeout(600000);
+
+        const start = new Date();
+        start.setDate(start.getDate() - 2);
+        const dateRange: DateRange = {start, end: new Date()};
+
+        connector.reportTypes.forEach(type => {
+          it(`Should '${type}' with all fields work`, async () => {
+            expect(queries).toBeDefined();
+            expect(queries[type].length).toBeGreaterThan(0);
+
+            const config = {type, ...queries[type][0]};
+
+            const reportType = connector.constructor.name.replace('Connector', 'ReportDataConfig')
+            console.log(`
+                  const connector = new ${connector.constructor.name}();
+                  const accountSnapshot = await AccountsService.accountRef('${accountId}').get();
+                  const account = await  connector.provider.getAccount(accountSnapshot);
+
+                  const dateRange = {
+                    start: new Date('${toShortISO(dateRange.start)}'),
+                    end: new Date('${toShortISO(dateRange.end)}'),
+                  };
+                  const config: ${reportType} = ${JSON.stringify(config)} as ${reportType};
+                  await connector.syncData(account, dateRange, config);
+                  `);
+
+            const data = await connector.syncData(account, dateRange, config);
+            expect(Array.isArray(data)).toBeTruthy();
+          });
+
+        });
+      });
     });
   });
 });

@@ -55,6 +55,10 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     inventory_events_FBA: Infinity // lifetime - don't split ever
   };
   dateRangeExclusive = new Set<AmazonMWSType>(['fees', 'orders', 'returns', 'returns_FBA', 'feedback']);
+  // overrideQueryDays = {
+  //   inventory_events_FBA: 5 * 365 // 5 years
+  // };
+  // and change dateRangeSensitive to 365 - if Morgan wants
 
   tablesPriority = ['orders'];
   tablesJoin = {
@@ -83,6 +87,11 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     inventory_FBA: {
       estimated_fee_FBA: {
         keys: ['sku']
+      }
+    },
+    excess_inventory_FBA: {
+      inventory_FBA: {
+        keys: ['sku', 'marketplace_id']
       }
     }
   };

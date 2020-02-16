@@ -37,7 +37,7 @@ export interface TaboolaSubAccount {
 export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuthProvider, TaboolaReportDataConfig> {
   configMainKey = 'account_id';
 
-  // dontFetch = new Set(['summary_countries', 'summary_sites', 'summary_platforms', 'top_content']); // TODO
+  dontFetch = new Set<TaboolaType>(['summary_countries', 'summary_sites', 'summary_platforms', 'top_content']);
   dateRangeInvariant = new Set<TaboolaType>(['campaigns']);
   tablesPriority = ['summary_campaigns'];
   tablesJoin = {

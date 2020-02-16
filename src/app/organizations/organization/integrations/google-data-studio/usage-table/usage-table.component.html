@@ -1,0 +1,81 @@
+<div *transloco="let t; read: 'organizations.organization.integrations.google-data-studio.table'">
+  <table mat-table [dataSource]="dataSource" matSort matSortActive="lastUsed" matSortDirection="desc">
+    <!-- Connector Column -->
+    <ng-container matColumnDef="connector">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('connector') }}</th>
+      <td mat-cell *matCellDef="let usage">
+        <app-picture *ngIf="connectors$ | async as connectors"
+                     [srcset]="connectors.entities[usage.connector]?.logoPath"
+                     [alt]="connectors.entities[usage.connector]?.title"
+                     [matTooltip]="connectors.entities[usage.connector]?.title"
+                     [formats]="['png']"></app-picture>
+      </td>
+    </ng-container>
+
+    <!-- Account Column -->
+    <ng-container matColumnDef="account">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('account') }}</th>
+      <td mat-cell *matCellDef="let usage">
+        <app-table-user-cell [userData]="usage.account"></app-table-user-cell>
+      </td>
+    </ng-container>
+
+    <!-- Profile Column -->
+    <ng-container matColumnDef="usageKey">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('usageKey') }}</th>
+      <td mat-cell *matCellDef="let usage">{{ usage.usageKey }}</td>
+    </ng-container>
+
+    <!-- Time Column -->
+    <ng-container matColumnDef="lastUsed">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('lastUsed') }}</th>
+      <td mat-cell *matCellDef="let usage">{{ usage.lastUsed | date }}</td>
+    </ng-container>
+
+    <!-- Actions column -->
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>{{ t('actions') }}</th>
+      <td mat-cell *matCellDef="let usage">
+        <!--        &lt;!&ndash; View GA View Button &ndash;&gt;-->
+        <!--        <button mat-icon-button [matTooltip]="t('actions.openGAView')" (click)="openGAView(imp)">-->
+        <!--          <app-icon [name]="'google-analytics'"></app-icon>-->
+        <!--        </button>-->
+
+        <!--        &lt;!&ndash; View GA Dataset Button &ndash;&gt;-->
+        <!--        <button mat-icon-button [matTooltip]="t('actions.openGADataSource')" (click)="openGADataSource(imp)">-->
+        <!--          <fa-icon [icon]="['fas', 'database']"></fa-icon>-->
+        <!--        </button>-->
+
+        <!--        &lt;!&ndash; Backfill import &ndash;&gt;-->
+        <!--        <button mat-icon-button [matTooltip]="t('actions.backfillImport')" [matMenuTriggerFor]="backfillMenu">-->
+        <!--          <fa-icon [icon]="['fas', 'cloud-upload']"></fa-icon>-->
+        <!--        </button>-->
+        <!--        <mat-menu #backfillMenu="matMenu" xPosition="before">-->
+        <!--          <app-backfill-menu></app-backfill-menu>-->
+        <!--        </mat-menu>-->
+
+        <!--        &lt;!&ndash; View Logs Button &ndash;&gt;-->
+        <!--        <button mat-icon-button [matTooltip]="'actions.viewLogs' | transloco"-->
+        <!--                [routerLink]="" [queryParams]="{'logs': 'gaImports/' + imp.id}" [queryParamsHandling]="'merge'">-->
+        <!--          <fa-icon [icon]="['fas', 'print-search']"></fa-icon>-->
+        <!--        </button>-->
+
+        <!--        &lt;!&ndash; Edit Button &ndash;&gt;-->
+        <!--        <button mat-icon-button [matTooltip]="t('actions.edit')"-->
+        <!--                [routerLink]="" [queryParams]="{'importId': imp.id}">-->
+        <!--          <fa-icon [icon]="['fas', 'edit']"></fa-icon>-->
+        <!--        </button>-->
+
+        <!--        &lt;!&ndash; Remove Button &ndash;&gt;-->
+        <!--        <button mat-icon-button color="warn" [matTooltip]="t('actions.remove')" (click)="remove(imp.id)">-->
+        <!--          <fa-icon [icon]="['fas', 'trash']"></fa-icon>-->
+        <!--        </button>-->
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns" id="table-columns"></tr>
+    <tr mat-row *matRowDef="let log; columns: displayedColumns;"></tr>
+  </table>
+
+  <mat-paginator [pageSizeOptions]="[25, 100]"></mat-paginator>
+</div>

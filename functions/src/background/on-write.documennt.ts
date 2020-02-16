@@ -44,8 +44,6 @@ export abstract class OnWriteDocument {
     const beforeData = snapshot.before.data();
     const afterData = snapshot.after.data();
 
-    const onUpdate = !isEqual(omit(beforeData, this.ignoreTriggerFields), omit(afterData, this.ignoreTriggerFields));
-
     if (onCreate) {
       console.log(`[${this.entity} Created]`, {snapshot: afterData, context});
       return this.onCreate();
@@ -55,6 +53,8 @@ export abstract class OnWriteDocument {
       console.log(`[${this.entity} Deleted]`, {snapshot: beforeData, context});
       return this.onDelete();
     }
+
+    const onUpdate = !isEqual(omit(beforeData, this.ignoreTriggerFields), omit(afterData, this.ignoreTriggerFields));
 
     if (onUpdate) {
       console.log(`[${this.entity} Updated]`, {difference: diff(beforeData!, afterData!), context});

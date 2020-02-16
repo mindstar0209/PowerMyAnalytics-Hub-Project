@@ -19,7 +19,7 @@ export class InstagramAdsConnector extends FacebookAdsConnector {
     templateId: '1UiOY7SItD0FLppK6GNYDILYAuYQ8lObN'
   };
 
-  async getSingleTask(account: FacebookAccount, dateRange: DateRange, subType: string, query: any): Promise<InitialTask> {
+  getSingleTask(account: FacebookAccount, dateRange: DateRange, subType: string, query: any): any {
     throw new ServerError('Really shouldn\'t get here, instagram ads shouldn\'t have tasks')
   }
 

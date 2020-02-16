@@ -5,6 +5,10 @@ import {OnWriteDocument} from '../on-write.documennt';
 import {OrganizationDocumentConnection} from '../../../../shared/types/organization';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
 import {admin} from '../../../firebase';
+import {ConnectorsList, tasker} from '../../connectors';
+import {ServerError} from '../../utils/errors/errors';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {InitialTask} from '../tasker/tasker';
 
 class OnWriteAccount extends OnWriteDocument {
   protected entity = 'Account';
@@ -16,6 +20,61 @@ class OnWriteAccount extends OnWriteDocument {
       handler: this.onUpdateOrganizations.bind(this)
     }
   ];
+
+  private getAccountConnectors(account: ProviderAccountDocument) {
+    const connectors = ConnectorsList.filter(p => p.provider.type === account.type);
+    if (connectors.length === 0) {
+      throw new ServerError('Missing connectors with provider for account type');
+    }
+    return connectors;
+  }
+
+  async onCreate(): Promise<any> {
+    const account: ProviderAccountDocument = this.snapshot.after.data() as ProviderAccountDocument;
+
+    const tasks = this.getAccountConnectors(account).map(c => c.getConfigTask(account, true));
+
+    return tasker.create(tasks, false, true);
+  }
+
+  async onUpdate(): Promise<any> {
+    const before: ProviderAccountDocument = this.snapshot.before.data() as ProviderAccountDocument;
+    const after: ProviderAccountDocument = this.snapshot.after.data() as ProviderAccountDocument;
+
+    const tasks: InitialTask[] = [];
+
+    const now = new Date();
+
+    await Promise.all(this.getAccountConnectors(after).map(async connector => {
+      // Check if there are any new tasks to run, from this change.
+      const beforeQueries: Dictionary<any[]> = await connector.queries(before) as Dictionary<any[]>;
+      const afterQueries: Dictionary<any[]> = await connector.queries(after) as Dictionary<any[]>;
+
+      const queryKey = (obj: any) => Object.keys(obj).map(k => obj[k]).join('@@');
+
+      Object.keys(afterQueries).forEach(type => {
+        // Only create tasks for date invariant / lifetime reporting types
+        if (connector.dontFetch.has(type) || (!connector.dateRangeInvariant.has(type) && !(type in connector.lifetimeReporting))) {
+          return;
+        }
+
+        const beforeTasks = new Set();
+        if (type in beforeQueries) {
+          beforeQueries[type].forEach(q => beforeTasks.add(queryKey(q)));
+        }
+        afterQueries[type].forEach(q => {
+          const k = queryKey(q);
+          if (!beforeTasks.has(k)) {
+            tasks.push(connector.getSingleTask(after, {start: now, end: now}, type, q));
+          }
+        });
+      });
+    }));
+
+    console.log('Account update triggered', tasks.length, 'tasks');
+
+    return tasker.create(tasks);
+  }
 
   /**
    * When an organization is added to an account

@@ -389,7 +389,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return tasks;
   }
 
-  async getSingleTask(account: T, dateRange: DateRange, subType: string, query: any): Promise<InitialTask> {
+  getSingleTask(account: T, dateRange: DateRange, subType: string, query: any): InitialTask {
     // dateRange should be immutable
     const dates: DateRange = {
       start: new Date(dateRange.start),
@@ -426,70 +426,17 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
   }
 
-  // async profileChange(change, context) {
-  //   if (!change.after.exists()) {
-  //     return null;
-  //   }
-  //
-  //   console.log('Event', change.before.exists() ? 'Created' : 'Updated');
-  //   console.log('userKey', context.params.userKey);
-  //   console.log('accountId', context.params.accountId);
-  //
-  //   const tasks = {};
-  //
-  //   // If this is the creation of the profile
-  //   if (!change.before.exists()) {
-  //     // Config task:
-  //     tasks[['-new', this.serviceName, 'config', context.params.accountId].join('-')] = {
-  //       userKey: context.params.userKey,
-  //       accountId: context.params.accountId,
-  //       type: this.serviceName,
-  //       subType: 'config'
-  //     }
-  //   }
-  //
-  //   // In any case, check if there are any new tasks to run, from this change.
-  //   const beforeQueries = this.queries(change.before.exists() ? change.before.val() : {});
-  //   const afterQueries = this.queries(change.after.val());
-  //
-  //   const queryKey = (obj) => Object.keys(obj).map(k => obj[k]).join('@@');
-  //
-  //   Object.keys(afterQueries).forEach(type => {
-  //     if (this.dontFetch.has(type)) {
-  //       return;
-  //     }
-  //     const beforeTasks = new Set();
-  //     if (type in beforeQueries) {
-  //       beforeQueries[type].forEach(q => beforeTasks.add(queryKey(q)));
-  //     }
-  //     afterQueries[type].forEach(q => {
-  //       const k = queryKey(q);
-  //       if (!beforeTasks.has(k)) {
-  //         tasks[['-new', this.serviceName, type, md5(k)].join('-')] = {
-  //           userKey: context.params.userKey,
-  //           accountId: context.params.accountId,
-  //           type: this.serviceName,
-  //           subType: type,
-  //           query: q
-  //         }
-  //       }
-  //     });
-  //   });
-  //
-  //   return this.privateTasker.createTasks(tasks, this.first_cron_days);
-  // }
-
   /**
    * What is the config task for a given account
    */
-  getConfigTask(account: T): InitialTask {
+  getConfigTask(account: T, priority=false): InitialTask {
     const now = new Date();
 
     return {
       refId: this.provider.id(account),
       collection: 'accounts',
       type: this.type,
-      priority: false,
+      priority,
       subType: 'config',
       query: {},
       dates: {start: now, end: now, exclusive: false}
@@ -528,12 +475,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       };
     }
 
-    const getTasks: Promise<InitialTask>[] = Object.entries(queries)
+    const tasks: InitialTask[] = Object.entries(queries)
       .map(([key, values]): [S['type'], Omit<S, keyof ReportDataConfig>[]] => [key, (values as any[]).filter(isQueryUsed)])
       .map(([key, values]) => values.map(value => this.getSingleTask(account, dateRange, key, value)))
       .reduce((a, b) => a.concat(b), []);
-
-    const tasks = await Promise.all(getTasks);
 
     if (!this.dateRangeSensitive) {
       return tasks;

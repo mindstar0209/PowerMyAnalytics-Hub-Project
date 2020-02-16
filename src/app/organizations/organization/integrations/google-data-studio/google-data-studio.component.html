@@ -6,13 +6,13 @@
              [matTooltip]="'organizations.organization.integrations.google-data-studio.description' | transloco"></fa-icon>
   </h6>
 
-  <div *ngIf="connectorsState$ | async as connectors">
-    <mat-progress-bar *ngIf="!connectors.isInitialized" mode="indeterminate"></mat-progress-bar>
-
-    <section id="providers-grid">
-      <div *ngFor="let connector of connectors.collection" (click)="openDataStudio(connector)">
-        <app-provider-card [provider]="connector" [counter]="{}"></app-provider-card>
-      </div>
-    </section>
+  <div *ngIf="connectorsState$ | async as connectors; else loadingConnectors">
+    <ng-container *ngIf="connectors.isInitialized; else loadingConnectors">
+      <app-usage-table [usage]="usage$ | async"></app-usage-table>
+    </ng-container>
   </div>
+
+  <ng-template #loadingConnectors>
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  </ng-template>
 </div>

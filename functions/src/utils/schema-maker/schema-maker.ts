@@ -70,6 +70,11 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
       row['DATA_TYPE'] = 'double';
     }
 
+    if (['varchar', 'text'].indexOf(row['DATA_TYPE'].toLowerCase()) > -1) {
+      row['DATA_TYPE'] = 'text';
+    }
+
+
     const column = row['COLUMN_NAME'] + '|' + row['DATA_TYPE'];
     if (row['EXTRA'] !== 'auto_increment') {
       if (!(table in tables)) {

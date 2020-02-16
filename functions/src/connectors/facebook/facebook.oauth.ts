@@ -10,6 +10,8 @@ import {FacebookAdAccount} from './facebook_ads.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import * as crypto from 'crypto';
+
 
 export interface FacebookAccount extends ProviderAccountDocument {
   pages?: FacebookPage[];
@@ -93,8 +95,11 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       throw new Error('When specifying after date column, make sure to include a since date');
     }
 
-    const url = this.buildURL(path, fields, otherParams, after);
     const accessToken = token.access_token;
+
+    otherParams.appsecret_proof = crypto.createHmac('sha256', this.config.clientSecret).update(accessToken).digest('hex');
+
+    const url = this.buildURL(path, fields, otherParams, after);
 
     console.info('Requesting Facebook', url, accessToken);
     const res = await fetch(url, {headers: {'authorization': 'Bearer ' + accessToken}});

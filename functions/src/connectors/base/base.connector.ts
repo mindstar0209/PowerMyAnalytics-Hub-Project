@@ -486,7 +486,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const now = new Date();
 
     return {
-      refId: account.id,
+      refId: this.provider.id(account),
       collection: 'accounts',
       type: this.type,
       priority: false,

@@ -370,10 +370,10 @@ export class DataConnectorReport {
 
   async getMainData(columns: string[]) {
     const cachePromise = this.getCachedData(columns);
-    const livePromise = this.getLiveData(columns).then(data => {
+    const livePromise = this.getLiveData(columns).then(liveData => {
       const now = new Date();
-      data.forEach(d => d.dataFreshness = now);
-      return data;
+      liveData.forEach(d => d.dataFreshness = now);
+      return liveData;
     });
 
     let data: any[][] = await Promise.all([livePromise, cachePromise]);

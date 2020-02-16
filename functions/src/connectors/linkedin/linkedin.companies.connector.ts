@@ -434,7 +434,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
       case 'posts':
         // get posts data (without metrics)
-        req = await this.request(config.page || '/v2/ugcPosts', account.token, 'ugc', {
+        req = await this.request(config.page ? `/v2/ugcPosts?${config.page}` : '/v2/ugcPosts', account.token, 'ugc', {
           q: 'authors',
           authors: `List(${config.company_urn})`,
           count: 100
@@ -444,7 +444,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         // get metrics by shares
         const postsIds = res.map((post: any) => post.id);
         // got timeout with 960 ids in one time - so chunkArray
-        metrics = await Promise.all(chunkArray(postsIds, 100).map(async ids => {
+        metrics = await Promise.all(chunkArray(postsIds, 50).map(async ids => {
           const metricsReq = await this.request('/v2/socialActions', account.token, 'share_socialActions', {
             ids,
           });
@@ -480,7 +480,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         return new DataResponse(report, req.extras);
       case 'video':
         // get video data (without metrics)
-        req = await this.request(config.page || '/v2/ugcPosts', account.token, 'ugc', {
+        req = await this.request(config.page ? `/v2/ugcPosts?${config.page}` : '/v2/ugcPosts', account.token, 'ugc', {
           q: 'authors',
           authors: `List(${config.company_urn})`,
           count: 100

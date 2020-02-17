@@ -24,6 +24,9 @@ if (!projectId) {
   throw new Error('Must set GCLOUD_PROJECT');
 }
 
+export enum Environment {production, staging}
+export const environment: Environment = projectId === 'power-my-analytics' ? Environment.production : Environment.staging;
+
 console.debug('Current Project:', projectId);
 
 admin.initializeApp({

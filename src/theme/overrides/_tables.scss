@@ -1,8 +1,12 @@
 @import "variables";
 
 table[mat-table] {
-  border-radius: 8px;
   width: 100%;
+}
+
+.table-wrapper {
+  border-radius: 8px;
+  overflow: hidden;
 }
 
 #table-columns {

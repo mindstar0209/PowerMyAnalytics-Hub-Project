@@ -20,7 +20,7 @@ export class AuthNavItemsComponent implements OnInit {
   }
 
   signInWithGoogle() {
-    this.store.dispatch(SignInWithGoogle);
+    this.store.dispatch(new SignInWithGoogle(true));
   }
 
   signOut() {

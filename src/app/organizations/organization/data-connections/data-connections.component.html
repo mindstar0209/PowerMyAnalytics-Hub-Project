@@ -1,0 +1,18 @@
+<div class="container-vertical">
+  <h6>
+    {{'organizations.organization.tabs.data-connections.title' | transloco}}
+    <fa-icon [icon]="['fas', 'info-circle']"
+             [matTooltipPosition]="'right'" [matTooltipClass]="'large-wide-tooltip'"
+             [matTooltip]="'organizations.organization.data-connections.description' | transloco"></fa-icon>
+  </h6>
+
+  <div *ngIf="connectorsState$ | async as connectors; else loadingConnectors">
+    <ng-container *ngIf="connectors.isInitialized; else loadingConnectors">
+      <app-usage-table [usage]="usage$ | async"></app-usage-table>
+    </ng-container>
+  </div>
+
+  <ng-template #loadingConnectors>
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  </ng-template>
+</div>

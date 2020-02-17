@@ -6,14 +6,10 @@ import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {RouterModule} from '@angular/router';
 import {TranslocoModule} from '@ngneat/transloco';
 import {MatTooltipModule} from '@angular/material/tooltip';
-import {UsageTableComponent} from './usage-table/usage-table.component';
-import {MatTableModule} from '@angular/material/table';
-import {MatSortModule} from '@angular/material/sort';
-import {MatPaginatorModule} from '@angular/material/paginator';
 
 
 @NgModule({
-  declarations: [GoogleDataStudioComponent, UsageTableComponent],
+  declarations: [GoogleDataStudioComponent],
   imports: [
     CommonModule,
     SharedModule,
@@ -23,10 +19,7 @@ import {MatPaginatorModule} from '@angular/material/paginator';
       component: GoogleDataStudioComponent
     }]),
     TranslocoModule,
-    MatTooltipModule,
-    MatTableModule,
-    MatSortModule,
-    MatPaginatorModule
+    MatTooltipModule
   ]
 })
 export class GoogleDataStudioModule {

@@ -33,6 +33,10 @@ export class OrganizationsService extends BaseService {
     return this.afs.collection<OrganizationDocument>('organizations').doc(organizationId);
   }
 
+  update(organizationId: string, data: any) {
+    return this.ref(organizationId).update(data);
+  }
+
   /**
    * Listen to a stream of user's organizations
    */

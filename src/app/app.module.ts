@@ -20,6 +20,7 @@ import {MatPaginatorModule} from '@angular/material/paginator';
 import { LogsTableComponent } from './components/logs-dialog/logs-table/logs-table.component';
 import {MatSortModule} from '@angular/material/sort';
 import { SignInWithGoogleComponent } from './components/nav/auth-nav-items/sign-in-with-google/sign-in-with-google.component';
+import { GetStartedComponent } from './components/get-started/get-started.component';
 
 @NgModule({
   declarations: [
@@ -30,7 +31,8 @@ import { SignInWithGoogleComponent } from './components/nav/auth-nav-items/sign-
     StaticNavItemsComponent,
     NotificationsComponent,
     LogsDialogComponent,
-    LogsTableComponent
+    LogsTableComponent,
+    GetStartedComponent
   ],
   imports: [
     AppRoutingModule,

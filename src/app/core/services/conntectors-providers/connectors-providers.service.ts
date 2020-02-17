@@ -7,6 +7,8 @@ import {first, map} from 'rxjs/operators';
 import {ConnectorProvider, ConnectorProviderModel} from '../../../../../shared/types/connector-provider';
 import {ConfigItem} from '../../../../../shared/types/connector';
 import {Observable} from 'rxjs';
+import {OrganizationsService} from '@core/services/organizations/organizations.service';
+import * as firebase from 'firebase/app';
 
 @Injectable({
   providedIn: 'root'
@@ -14,7 +16,9 @@ import {Observable} from 'rxjs';
 export class ConnectorsProvidersService extends BaseService {
 
 
-  constructor(private http: HttpClient, private transformer: ConnectorsProviderPipe) {
+  constructor(private http: HttpClient,
+              private transformer: ConnectorsProviderPipe,
+              private organizations: OrganizationsService) {
     super();
   }
 
@@ -50,5 +54,11 @@ export class ConnectorsProvidersService extends BaseService {
   getFields(type: string): Promise<ConfigItem[]> {
     const requestUrl = environment.apiEndpoint + `/connectors-${type}-fields`;
     return this.http.get(requestUrl).pipe(first()).toPromise() as Promise<ConfigItem[]>;
+  }
+
+  removeUsage(organizationId: string, accountId: string, connector: string, usageKey: string): Promise<void> {
+    const path = ['connections', accountId, 'usage', connector, usageKey].join('.');
+    console.log('Path', path);
+    return this.organizations.update(organizationId, {[path]: firebase.firestore.FieldValue.delete()});
   }
 }

@@ -1,14 +1,14 @@
 import {Injectable} from '@angular/core';
 import {ConnectorsProvidersService} from '@core/services/conntectors-providers/connectors-providers.service';
 import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
-import {AddProviderCredentialsAccount, FetchProviderCredentialsFields, FetchProviders, OpenConnectorInDataStudio, OpenOAuthWindow} from '@store/providers/providers.actions';
+import {AddProviderCredentialsAccount, FetchProviderCredentialsFields, FetchProviders, OpenConnectorInDataStudio, OpenOAuthWindow, RemoveAccountUsage} from '@store/providers/providers.actions';
 import {keyBy} from 'lodash';
 import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
 import {ConnectorProviderModel} from '../../../../../shared/types/connector-provider';
 import {ConfigItem} from '../../../../../shared/types/connector';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
-import {interval, Observable} from 'rxjs';
+import {interval, Observable, of} from 'rxjs';
 import {catchError, filter, first, switchMap, tap} from 'rxjs/operators';
 import {HttpErrorResponse} from '@angular/common/http';
 
@@ -123,6 +123,15 @@ export class ConnectorsProvidersState implements NgxsOnInit {
     }
 
     return patchState({credentialsFields: fields});
+  }
+
+  /**
+   * Remove usage for given path
+   */
+  @Action(RemoveAccountUsage)
+  removeUsage({patchState, dispatch}: StateContext<ProvidersStateModel>, {organizationId, accountId, connector, usageKey}: RemoveAccountUsage) {
+
+    return of(this.service.removeUsage(organizationId, accountId, connector, usageKey));
   }
 
   /**

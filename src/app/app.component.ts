@@ -22,6 +22,8 @@ export class AppComponent implements OnInit {
 
   @Select(state => state.app.isLoading) isLoading$: Observable<boolean>;
   @Select(state => state.app.error) error$: Observable<string>;
+  @Select(state => state.auth) auth$: Observable<any>;
+  @Select(state => Boolean(state.auth.isInitialized && !state.auth.isLoggedIn)) isLoggedOut$: Observable<boolean>;
 
   loaderDialog: MatDialogRef<MatProgressSpinner>;
 

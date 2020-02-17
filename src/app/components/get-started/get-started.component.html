@@ -1,0 +1,16 @@
+<ng-container *transloco="let t; read: 'app.get-started'">
+
+  <div class="container-vertical">
+    <h2>{{t('title')}}</h2>
+    <p>{{t('description')}}</p>
+
+    <div class="buttons">
+      <a mat-flat-button id="pricing-button" href="https://www.powermyanalytics.com/pricing/" target="_blank">
+        {{t('buttons.pricing')}}
+      </a>
+      <a mat-stroked-button id="demo-button" href="https://www.powermyanalytics.com/contact/demo/" target="_blank">
+        {{t('buttons.demo')}}
+      </a>
+    </div>
+  </div>
+</ng-container>

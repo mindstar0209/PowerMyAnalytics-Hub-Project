@@ -27,11 +27,17 @@ export class RemoveProviderAccount {
   }
 }
 
-
 export class FetchProviderCredentialsFields {
   static readonly type = '[Providers] Fetch Provider Credentials Fields';
 
   constructor(public providerType: string) {
+  }
+}
+
+export class RemoveAccountUsage {
+  static readonly type = '[Providers] Remove Account Usage';
+
+  constructor(public organizationId: string, public accountId: string, public connector: string, public usageKey: string) {
   }
 }
 

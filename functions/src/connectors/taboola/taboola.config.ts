@@ -15,5 +15,6 @@ export const taboolaAuthenticationConfig: TaboolaAuthenticationConfig = {
 export const taboolaBreakdowns: TypedDictionary<TaboolaType, string> = {
   summary_countries: 'country_breakdown',
   summary_sites: 'site_breakdown',
-  summary_platforms: 'platform_breakdown'
+  summary_platforms: 'platform_breakdown',
+  summary_audience: 'user_segment_breakdown'
 };

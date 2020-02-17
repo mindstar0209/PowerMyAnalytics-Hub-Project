@@ -19,6 +19,7 @@ export type TaboolaType =
   | 'summary_countries'
   | 'summary_sites'
   | 'summary_platforms'
+  | 'summary_audience'
   | 'top_content';
 
 export interface TaboolaReportDataConfig extends ReportDataConfig {
@@ -37,7 +38,7 @@ export interface TaboolaSubAccount {
 export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuthProvider, TaboolaReportDataConfig> {
   configMainKey = 'account_id';
 
-  dontFetch = new Set<TaboolaType>(['summary_countries', 'summary_sites', 'summary_platforms', 'top_content']);
+  dontFetch = new Set<TaboolaType>(['summary_countries', 'summary_sites', 'summary_platforms', 'summary_audience', 'top_content']);
   dateRangeInvariant = new Set<TaboolaType>(['campaigns']);
   tablesPriority = ['summary_campaigns'];
   tablesJoin = {
@@ -73,7 +74,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     templateId: '' // TODO
   };
 
-  reportTypes: TaboolaType[] = ['summary_campaigns', 'summary_countries', 'summary_sites', 'summary_platforms', 'top_content'];
+  reportTypes: TaboolaType[] = ['summary_campaigns', 'summary_countries', 'summary_sites', 'summary_platforms', 'summary_audience', 'top_content'];
 
   constructor() {
     super('taboola', new TaboolaOAuthProvider());
@@ -204,6 +205,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
       case 'summary_countries':
       case 'summary_sites':
       case 'summary_platforms':
+      case 'summary_audience':
         // account level data - non daily
         res = await this.provider.request(`/${config.account_id}/reports/campaign-summary/dimensions/${taboolaBreakdowns[config.type]}`, account.token, otherParams);
 
@@ -212,10 +214,13 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
 
           datum.conversions = datum.cpa_actions_num;
           delete datum.cpa_actions_num;
-          datum.conversions_from_clicks = datum.cpa_actions_num_from_clicks;
-          delete datum.cpa_actions_num_from_clicks;
-          datum.conversions_from_views = datum.cpa_actions_num_from_views;
-          delete datum.cpa_actions_num_from_views;
+
+          if (config.type !== 'summary_audience') {
+            datum.conversions_from_clicks = datum.cpa_actions_num_from_clicks;
+            delete datum.cpa_actions_num_from_clicks;
+            datum.conversions_from_views = datum.cpa_actions_num_from_views;
+            delete datum.cpa_actions_num_from_views;
+          }
 
           return datum;
         });

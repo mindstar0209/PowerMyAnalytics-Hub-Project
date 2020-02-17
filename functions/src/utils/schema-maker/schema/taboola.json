@@ -2,10 +2,11 @@
   {
     "name": "ctr",
     "tables": [
-      "campaigns",
-      "countries",
-      "sites",
-      "platforms",
+      "summary_campaigns",
+      "summary_countries",
+      "summary_sites",
+      "summary_platforms",
+      "summary_audience",
       "top_content"
     ],
     "label": "CTR",
@@ -21,10 +22,11 @@
   {
     "name": "vctr",
     "tables": [
-      "campaigns",
-      "countries",
-      "sites",
-      "platforms",
+      "summary_campaigns",
+      "summary_countries",
+      "summary_sites",
+      "summary_platforms",
+      "summary_audience",
       "top_content"
     ],
     "label": "VCTR",
@@ -40,10 +42,10 @@
   {
     "name": "roas",
     "tables": [
-      "campaigns",
-      "countries",
-      "sites",
-      "platforms",
+      "summary_campaigns",
+      "summary_countries",
+      "summary_sites",
+      "summary_platforms",
       "top_content"
     ],
     "label": "ROAS",
@@ -59,10 +61,11 @@
   {
     "name": "cpm",
     "tables": [
-      "campaigns",
-      "countries",
-      "sites",
-      "platforms",
+      "summary_campaigns",
+      "summary_countries",
+      "summary_sites",
+      "summary_platforms",
+      "summary_audience",
       "top_content"
     ],
     "label": "CPM",
@@ -78,10 +81,11 @@
   {
     "name": "vcpm",
     "tables": [
-      "campaigns",
-      "countries",
-      "sites",
-      "platforms",
+      "summary_campaigns",
+      "summary_countries",
+      "summary_sites",
+      "summary_platforms",
+      "summary_audience",
       "top_content"
     ],
     "label": "VCPM",
@@ -97,10 +101,11 @@
   {
     "name": "cpc",
     "tables": [
-      "campaigns",
-      "countries",
-      "sites",
-      "platforms",
+      "summary_campaigns",
+      "summary_countries",
+      "summary_sites",
+      "summary_platforms",
+      "summary_audience",
       "top_content"
     ],
     "label": "CPC",
@@ -116,10 +121,11 @@
   {
     "name": "cpa",
     "tables": [
-      "campaigns",
-      "countries",
-      "sites",
-      "platforms",
+      "summary_campaigns",
+      "summary_countries",
+      "summary_sites",
+      "summary_platforms",
+      "summary_audience",
       "top_content"
     ],
     "label": "CPA",
@@ -135,10 +141,10 @@
   {
     "name": "cpa_clicks",
     "tables": [
-      "campaigns",
-      "countries",
-      "sites",
-      "platforms",
+      "summary_campaigns",
+      "summary_countries",
+      "summary_sites",
+      "summary_platforms",
       "top_content"
     ],
     "label": "CPA Clicks",
@@ -154,10 +160,10 @@
   {
     "name": "cpa_views",
     "tables": [
-      "campaigns",
-      "countries",
-      "sites",
-      "platforms",
+      "summary_campaigns",
+      "summary_countries",
+      "summary_sites",
+      "summary_platforms",
       "top_content"
     ],
     "label": "CPA Views",
@@ -173,10 +179,11 @@
   {
     "name": "cpa_conversion_rate",
     "tables": [
-      "campaigns",
-      "countries",
-      "sites",
-      "platforms",
+      "summary_campaigns",
+      "summary_countries",
+      "summary_sites",
+      "summary_platforms",
+      "summary_audience",
       "top_content"
     ],
     "label": "Conversion Rate",
@@ -192,10 +199,10 @@
   {
     "name": "cpa_conversion_rate_clicks",
     "tables": [
-      "campaigns",
-      "countries",
-      "sites",
-      "platforms",
+      "summary_campaigns",
+      "summary_countries",
+      "summary_sites",
+      "summary_platforms",
       "top_content"
     ],
     "label": "Conversion Rate Clicks",
@@ -211,10 +218,10 @@
   {
     "name": "cpa_conversion_rate_views",
     "tables": [
-      "campaigns",
-      "countries",
-      "sites",
-      "platforms",
+      "summary_campaigns",
+      "summary_countries",
+      "summary_sites",
+      "summary_platforms",
       "top_content"
     ],
     "label": "Conversion Rate Views",

@@ -70,8 +70,8 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
 
   dataStudioConfig = {
     appsScriptId: '1XsvnAhnp7l3X5Ie4A3YrybTtkLCgB46ISYDcjQBXkb54g7T3JsOjtSGl',
-    deploymentId: '', // TODO
-    templateId: '' // TODO
+    deploymentId: 'AKfycbz4NefnulCw90uuptalLGof2RYfsxKj1jArYGC6SAcYfuD-Slgz_3AjvY5XnW_YZCY',
+    templateId: '6887acce-f08a-4d5b-b7df-08604821b425'
   };
 
   reportTypes: TaboolaType[] = ['summary_campaigns', 'summary_countries', 'summary_sites', 'summary_platforms', 'summary_audience', 'top_content'];

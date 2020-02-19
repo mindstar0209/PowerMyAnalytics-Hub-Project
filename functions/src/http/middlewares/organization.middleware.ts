@@ -4,7 +4,7 @@ import {OrganizationsService} from '../../services/organizations/organizations.s
 import {UserRole} from '../../../../shared/types/user';
 import {OrganizationDocumentBilling} from '../../../../shared/types/organization';
 import {ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
-import {SubscriptionExpiredError} from '../../utils/errors/errors';
+import {EntityNotFoundError, SubscriptionExpiredError} from '../../utils/errors/errors';
 
 /**
  * Organization middleware when passing organization ID
@@ -22,8 +22,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
   const snapshot = await OrganizationsService.organizationRef(organizationId).get();
 
   if (!snapshot.exists) {
-    res.status(404).send({entity: 'organization'});
-    return;
+    throw new EntityNotFoundError('organization');
   }
 
   req.organizationSnapshot = snapshot;

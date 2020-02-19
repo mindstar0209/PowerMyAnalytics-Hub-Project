@@ -61,6 +61,12 @@ export class NotFoundError extends Error {
   code = 404;
 }
 
+export class EntityNotFoundError extends NotFoundError {
+  constructor(public entity: string) {
+    super(entity + ' not found');
+  }
+}
+
 export class ServerError extends Error {
   code = 500;
 }

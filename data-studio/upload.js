@@ -95,34 +95,34 @@ async function main() {
     const colors = connector.color.iconColors || [connector.color.base];
     await createLogo(connector.type, colors);
 
-    // // 1. Open new directory
-    // if (fs.existsSync(CDIR)) {
-    //   execSync("rmdir " + CDIR.replace(/\//g, "\\") + " /s /q");
-    // }
-    // fs.mkdirSync(CDIR);
-    //
-    // // 2. create .clasp.json
-    // fs.writeFileSync(CDIR + ".clasp.json", JSON.stringify({scriptId}));
-    //
-    // // 3. clasp pull
-    // execSync("clasp pull", {cwd: CDIR});
-    //
-    // // 4. auto generate appsscript.json / modify
-    // const configFile = CDIR + "appsscript.json";
-    // fixAppsScriptConfig(configFile, connector, templateId);
-    //
-    // // 5. copy all js files from code directory
-    // for (let file of jsFiles) {
-    //   fs.copyFileSync(CODE_DIR + file, CDIR + file);
-    // }
-    //
-    // const CodeFile = CDIR + "Code.js";
-    // const content = String(fs.readFileSync(CodeFile));
-    // const header = 'connector || new DataConnectorIMP("' + connector.dataStudioType + '", "' + connector.provider.type + '")';
-    // fs.writeFileSync(CodeFile, content.replace("REPLACE_THIS", header));
-    //
-    // // 6. clasp push
-    // execSync("clasp push -f", {cwd: CDIR});
+    // 1. Open new directory
+    if (fs.existsSync(CDIR)) {
+      execSync("rmdir " + CDIR.replace(/\//g, "\\") + " /s /q");
+    }
+    fs.mkdirSync(CDIR);
+
+    // 2. create .clasp.json
+    fs.writeFileSync(CDIR + ".clasp.json", JSON.stringify({scriptId}));
+
+    // 3. clasp pull
+    execSync("clasp pull", {cwd: CDIR});
+
+    // 4. auto generate appsscript.json / modify
+    const configFile = CDIR + "appsscript.json";
+    fixAppsScriptConfig(configFile, connector, templateId);
+
+    // 5. copy all js files from code directory
+    for (let file of jsFiles) {
+      fs.copyFileSync(CODE_DIR + file, CDIR + file);
+    }
+
+    const CodeFile = CDIR + "Code.js";
+    const content = String(fs.readFileSync(CodeFile));
+    const header = 'connector || new DataConnectorIMP("' + connector.dataStudioType + '", "' + connector.provider.type + '")';
+    fs.writeFileSync(CodeFile, content.replace("REPLACE_THIS", header));
+
+    // 6. clasp push
+    execSync("clasp push -f", {cwd: CDIR});
   }
 }
 

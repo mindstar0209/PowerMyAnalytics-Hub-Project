@@ -14,7 +14,7 @@ export const errorMiddleware: ErrorRequestHandler = async (e, req, res, next) =>
   const message = 'message' in e ? e.message : e;
 
   const code = e.code && e.code > 200 && e.code < 600 ? e.code : 500;
-  res.status(code).json({message});
+  res.status(code).json(e.entity ? {entity: e.entity} : {message});
 
   next();
 };

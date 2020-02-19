@@ -1,0 +1,56 @@
+import * as cors from 'cors';
+import * as express from 'express';
+import * as functions from 'firebase-functions';
+import {errorMiddleware} from '../middlewares/error.middleware';
+import {anyAuthMiddleware} from '../middlewares/auth.middleware';
+import {organizationMiddleware} from '../middlewares/organization.middleware';
+import {accountMiddleware} from '../middlewares/account.middleware';
+import {BadRequestError, EntityNotFoundError} from '../../utils/errors/errors';
+import {ConnectorsList, tasker} from '../../connectors';
+import {ProviderAccountDocument} from '../../connectors/base/account.document';
+import {InitialTask} from '../../background/tasker/tasker';
+import {toShortISO} from '../../../../shared/utils/date/date';
+
+const app = express();
+
+app.use(cors({origin: true, credentials: true})); // Automatically allow cross-origin requests
+app.use(anyAuthMiddleware); // Add authorization
+app.use(organizationMiddleware); // Add organization
+app.use(accountMiddleware); // Add account
+
+app.get('/backfill', async (req: express.Request, res: express.Response) => {
+  const connector = req.query.connector;
+  const usageKey = req.query.usageKey;
+  const start = req.query.start;
+  const end = req.query.end;
+
+  if (!connector || !usageKey || !start || !end) {
+    throw new BadRequestError('Must send `connector`, `usageKey`, `start`, `end` parameters');
+  }
+
+  const connectorObj = ConnectorsList.find(c => c.type === connector);
+  if (!connectorObj) {
+    throw new EntityNotFoundError('connector');
+  }
+
+  const dateRange = {
+    start: new Date(start),
+    end: new Date(end)
+  };
+
+  let account: ProviderAccountDocument = req.accountSnapshot.data() as ProviderAccountDocument;
+  account.usage = {[connector]: {[usageKey]: toShortISO(new Date())}};
+
+  const tasks: InitialTask[] = await connectorObj.getAccountTasks(account, dateRange);
+
+  await tasker.create(tasks);
+
+  res.status(201).json({
+    message: `Successfully created ${tasks.length} backfill tasks`
+  })
+});
+
+app.use(errorMiddleware); // Handle errors
+
+// Expose Express API as a single Cloud Function:
+export const accountsHttp = functions.https.onRequest(app);

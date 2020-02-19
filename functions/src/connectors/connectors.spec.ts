@@ -64,7 +64,7 @@ const productionConnectors: [string, DataConnector][] = [
   ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
   ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
   ['ebay-greekinternetmarket', connectorInstances.ebay],
-  //   new HubSpotConnector(),
+    // new HubSpotConnector(),
   ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
   ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola]
 ];
@@ -266,85 +266,104 @@ describe('Connectors', function () {
         }
 
         // @ts-ignore
-        after(() => {
-          describe(connector.title + ' DB Indexes', function () {
-            this.timeout(10000);
-            const TablesWithIndexes = connector.reportTypes.filter(t => !connector.dontFetch.has(t));
+        describe(connector.title + ' DB Indexes', function () {
+          this.timeout(10000);
+          const TablesWithIndexes = connector.reportTypes.filter(t => !connector.dontFetch.has(t));
 
-            TablesWithIndexes.forEach(type => {
-              describe(type, () => {
-                let indexSets: Set<any>[];
+          TablesWithIndexes.forEach(type => {
+            describe(type, () => {
+              let indexSets: Set<any>[];
 
-                // function - returns true if sets equal
-                const indexExists = (f: any[]) => indexSets.some((s: Set<any>) => {
-                  const union = new Set([...Array.from(s), ...f]);
-                  return union.size === s.size && union.size === f.length;
-                });
+              // function - returns true if sets equal
+              const indexExists = (f: any[]) => indexSets.some((s: Set<any>) => {
+                const union = new Set([...Array.from(s), ...f]);
+                return union.size === s.size && union.size === f.length;
+              });
 
-                const table = connector.type + '_' + type;
+              const table = connector.type + '_' + type;
 
-                // @ts-ignore
-                before(async () => {
-                  const indexes = await sql.query(`SHOW INDEX FROM ${table}`);
+              let fields: string[];
+              // @ts-ignore
+              before(async () => {
+                const indexes = await sql.query(`SHOW INDEX FROM ${table}`);
 
-                  // grouping indexes
-                  const mapIndexes: Dictionary<Set<any>> = {};
-                  indexes.forEach(element => {
-                    if (element.Non_unique) {
-                      if (!(element.Key_name in mapIndexes)) {
-                        mapIndexes[element.Key_name] = new Set();
-                      }
-                      mapIndexes[element.Key_name].add(element.Column_name)
+                // grouping indexes
+                const mapIndexes: Dictionary<Set<any>> = {};
+                indexes.forEach(element => {
+                  if (element.Non_unique) {
+                    if (!(element.Key_name in mapIndexes)) {
+                      mapIndexes[element.Key_name] = new Set();
                     }
-                  });
-
-                  indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
+                    mapIndexes[element.Key_name].add(element.Column_name)
+                  }
                 });
 
-                const fields = Object.keys(queries[type][0]);
+                indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
 
-                it(`Should include index of fields: ${fields.join(', ')}`, async () => {
-                  const exists = indexExists(fields);
+                if(queries && queries[type].length > 0) {
+                  fields = Object.keys(queries[type][0]);
+                }
+              });
+
+              it(`Should include index of query fields`, async () => {
+                expect(fields).toBeDefined();
+
+                const exists = indexExists(fields);
+                if (!exists) {
+                  console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE;`);
+                }
+                expect(exists).toBeTruthy();
+              });
+
+              if (!connector.dateRangeInvariant.has(type)) {
+                it(`Should include index of query fields + ${connector.dateColumn}`, async () => {
+                  expect(fields).toBeDefined();
+
+                  const indexFields = [...fields, connector.dateColumn];
+                  const exists = indexExists(indexFields);
                   if (!exists) {
-                    console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE;`);
+                    console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
                   }
                   expect(exists).toBeTruthy();
                 });
+              }
 
-                if (!connector.dateRangeInvariant.has(type)) {
-                  it(`Should include index of fields: ${fields.join(', ')} + ${connector.dateColumn}`, async () => {
-                    const indexFields = [...fields, connector.dateColumn];
-                    const exists = indexExists(indexFields);
+              if (type in connector.lifetimeReporting) {
+                const lifetimeFields = connector.lifetimeReporting[type][1].concat([connector.lifetimeReporting[type][0]]);
+                it(`Should lifetime reporting include index of query fields + ${lifetimeFields.join(", ")}`, async () => {
+                  expect(fields).toBeDefined();
+
+                  const indexFields = Array.from(new Set([...fields, ...lifetimeFields]));
+                  const exists = indexExists(indexFields);
+                  if (!exists) {
+                    console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
+                  }
+                  expect(exists).toBeTruthy();
+                });
+              }
+
+              const joinKey = (name: string, obj: any) => {
+                if (obj.extra) {
+                  Object.keys(obj.extra).forEach(n => joinKey(n, obj.extra[n]));
+                }
+
+                if (name === type) {
+                  it(`Should include index of fields: ${obj.keys.join(', ')} because of join`, async () => {
+                    const exists = indexExists(obj.keys);
                     if (!exists) {
-                      console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
+                      console.warn(`CREATE INDEX ${obj.keys.join('__')} ON ${table}(${obj.keys.join(',')}) USING BTREE;`);
                     }
                     expect(exists).toBeTruthy();
                   });
                 }
+              };
 
-                const joinKey = (name: string, obj: any) => {
-                  if (obj.extra) {
-                    Object.keys(obj.extra).forEach(n => joinKey(n, obj.extra[n]));
-                  }
-
-                  if (name === type) {
-                    it(`Should include index of fields: ${obj.keys.join(', ')} because of join`, async () => {
-                      const exists = indexExists(obj.keys);
-                      if (!exists) {
-                        console.warn(`CREATE INDEX ${obj.keys.join('__')} ON ${table}(${obj.keys.join(',')}) USING BTREE;`);
-                      }
-                      expect(exists).toBeTruthy();
-                    });
-                  }
-                };
-
-                Object.keys(connector.tablesJoin).forEach(t => {
-                  Object.keys(connector.tablesJoin[t]).forEach(n => joinKey(n, connector.tablesJoin[t][n]));
-                })
-              });
+              Object.keys(connector.tablesJoin).forEach(t => {
+                Object.keys(connector.tablesJoin[t]).forEach(n => joinKey(n, connector.tablesJoin[t][n]));
+              })
             });
           });
-        })
+        });
       });
 
       // describe('Sync Data', function () {

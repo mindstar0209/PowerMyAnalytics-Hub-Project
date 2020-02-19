@@ -138,7 +138,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
   async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
     const zohoSubscription = await this.get(billing.subscriptionId, organizationSnapshot);
-    const billingUrl = SubscriptionsService.paymentURL(organizationSnapshot);
+    const billingUrl = SubscriptionsService.billingURL(organizationSnapshot);
 
     try {
       if (zohoSubscription.status === 'live') {

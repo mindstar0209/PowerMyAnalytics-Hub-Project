@@ -13,7 +13,7 @@ import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {snapchatBreakdownFields, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
 import {Request} from 'express';
-import {hourTime} from '../../../../shared/utils/date/date';
+import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 
 type SnapchatType =
@@ -264,7 +264,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
           delete stats.conversion_purchases_value;
 
           report.push({
-            date: datum.start_time,
+            date: toShortISO(datum.start_time),
             ad_id: ad.id,
             spend,
             conversion_purchases_value,

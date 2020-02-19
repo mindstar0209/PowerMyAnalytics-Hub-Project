@@ -14,13 +14,19 @@ export const timeZoneOffset = new Date().getTimezoneOffset();
 // Returns a date in ISO 8601 format YYYY-mm-dd
 type ShortISOFormat = 'day' | 'month';
 
-export function toShortISO(date: Date, format: ShortISOFormat = 'day'): string {
-  if (!(date instanceof Date)) {
-    throw new ServerError('toShortISO date is not a Date object');
+export function toShortISO(date: Date | string, format: ShortISOFormat = 'day'): string {
+  let dateString = date;
+
+  if (typeof date !== 'string') {
+    if (date instanceof Date) {
+      dateString = date.toISOString();
+    } else {
+      throw new ServerError('toShortISO date is not a Date object');
+    }
   }
 
   const limit = format === 'day' ? 10 : 7;
-  return date.toISOString().substr(0, limit);
+  return (dateString as string).substr(0, limit);
 }
 
 export function dateRangeToStringRange(dates: DateRange<any>): DateRange<string> {

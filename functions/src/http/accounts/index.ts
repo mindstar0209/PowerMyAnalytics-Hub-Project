@@ -38,7 +38,7 @@ app.get('/backfill', async (req: express.Request, res: express.Response) => {
     end: new Date(end)
   };
 
-  let account: ProviderAccountDocument = req.accountSnapshot.data() as ProviderAccountDocument;
+  const account: ProviderAccountDocument = req.accountSnapshot.data() as ProviderAccountDocument;
   account.usage = {[connector]: {[usageKey]: toShortISO(new Date())}};
 
   const tasks: InitialTask[] = await connectorObj.getAccountTasks(account, dateRange);

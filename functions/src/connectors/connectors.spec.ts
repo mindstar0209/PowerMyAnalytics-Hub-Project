@@ -276,7 +276,7 @@ describe('Connectors', function () {
 
               // function - returns true if sets equal
               const indexExists = (f: any[]) => indexSets.some((s: Set<any>) => {
-                const union = new Set([...Array.from(s), ...f]);
+                const union = new Set([...Array.from(s), ...f].map(s => s.toLowerCase()));
                 return union.size === s.size && union.size === f.length;
               });
 

@@ -446,16 +446,16 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
 
         return new DataResponse(report, req.extras);
       case 'stats': // stats in ads level. join with tables campaigns and adsquads to get other levels
-        // find relevant campaigns
-        campaignsToReport = campaigns.filter(c => !c.changed // ACTIVE campaigns
-          || (new Date(c.changed) <= dateRange.end && new Date(c.changed) >= dateRange.start) // moved to PAUSED during the date range
-          || (new Date(c.changed) > dateRange.end && new Date(c.start) < dateRange.end) // move to PAUSED after, but there is a chance that it was ACTIVE during the date range
-        ).map(c => c.campaign_id);
-        if (!campaignsToReport.length) {
-          return new DataResponse([]);
-        }
+        // find relevant campaigns TODO remove filter? get some data, remove if tasker can take it.
+        // campaignsToReport = campaigns.filter(c => !c.changed // ACTIVE campaigns
+        //   || (new Date(c.changed) <= dateRange.end && new Date(c.changed) >= dateRange.start) // moved to PAUSED during the date range
+        //   || (new Date(c.changed) > dateRange.end && new Date(c.start) < dateRange.end) // move to PAUSED after, but there is a chance that it was ACTIVE during the date range
+        // ).map(c => c.campaign_id);
+        // if (!campaignsToReport.length) {
+        //   return new DataResponse([]);
+        // }
 
-        data = await Promise.all(campaignsToReport.map(async campaign => {
+        data = await Promise.all(campaigns.map(c => c.campaign_id).map(async campaign => {
           req = await this.provider.request(`campaigns/${campaign}/stats`, account.token, 'stats', {
             breakdown: 'ad', // TODO we can dynamically change the breakdown depends on fields
             granularity: 'DAY', // TODO we can dynamically change the granularity if date is not requested

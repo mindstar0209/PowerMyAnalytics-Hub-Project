@@ -2,7 +2,7 @@ import {pick} from 'lodash';
 import {admin} from '../../firebase';
 import {PublicUserData} from '../../../shared/types/user';
 import * as uuid from 'uuid/v4';
-import {NotFoundError} from '../utils/errors/errors';
+import {EntityNotFoundError} from '../utils/errors/errors';
 
 export class UsersService {
   static collection = admin.firestore().collection('users');
@@ -36,7 +36,7 @@ export class UsersService {
 
 
     if (query.docs.length === 0) {
-      throw new NotFoundError('Couldn\'t find user with email ' + email);
+      throw new EntityNotFoundError('user');
     }
 
     return query.docs[0];

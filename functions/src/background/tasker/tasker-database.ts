@@ -45,9 +45,18 @@ export class TaskerSQLDatabase implements TaskManager {
     return this.runnersByType[type];
   }
 
-  private async getAllTrackerData(tracker: string): Promise<{ files: File[], filesData: any[] }> {
-    const query = {directory: tracker};
-    const [files]: File[][] = await tasksBucket.getFiles(query);
+  private async getAllTrackerData(tracker: string): Promise<{ files: File[], filesData: any[], isNext: boolean }> {
+    const MAX_PAGE = 100;
+
+    const query = {directory: tracker, maxResults: MAX_PAGE+1};
+    let [files]: File[][] = await tasksBucket.getFiles(query);
+
+    const isNext = files.length > MAX_PAGE;
+    if (isNext) {
+      console.log('Batching only 100 files');
+      files = files.slice(0, MAX_PAGE);
+    }
+
     const fileNames = files.map(({name}) => name);
     console.log('File names', fileNames);
     const filesText = await Promise.all(fileNames.map(async (name) => String(await tasksBucket.file(name).download())));
@@ -66,7 +75,7 @@ export class TaskerSQLDatabase implements TaskManager {
       }
     });
 
-    return {files, filesData: data};
+    return {files, filesData: data, isNext};
   }
 
   getDeletionDateRange(task: Task, data: Dictionary[], runner: DataConnector): DateRange {
@@ -95,7 +104,7 @@ export class TaskerSQLDatabase implements TaskManager {
     }
 
     const runner = this.getRunner(query.type);
-    const {files, filesData} = await this.getAllTrackerData(tracker);
+    const {files, filesData, isNext} = await this.getAllTrackerData(tracker);
 
     if (filesData.length === 0) {
       return [];
@@ -104,9 +113,10 @@ export class TaskerSQLDatabase implements TaskManager {
     const table = query.type + '_' + query.subType;
     const data = await sql.formatDataByTable(table, filesData);
 
+    const auxDelete = !task.auxiliary || task.auxiliary.delete;
 
     // Only delete if not forced otherwise
-    if (!runner.noOverride.has(task.subType)) {
+    if (!runner.noOverride.has(task.subType) && !auxDelete) {
       const dateRange = this.getDeletionDateRange(query, data, runner);
 
       try {
@@ -130,10 +140,16 @@ export class TaskerSQLDatabase implements TaskManager {
 
     console.log('Deleting files');
     await Promise.all(files.map(f => f.delete()));
-    console.log('Deleting tracker');
-    await admin.database().ref().child(tracker).remove();
 
-    return []; // No new tasks
+
+    if(isNext) {
+      task.auxiliary = {delete: false};
+      return [task];
+    } else {
+      console.log('Deleting tracker');
+      await admin.database().ref().child(tracker).remove();
+      return []; // No new tasks
+    }
   }
 
   /**

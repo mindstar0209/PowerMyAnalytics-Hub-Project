@@ -11,7 +11,15 @@ export function encrypt(src: string) {
 export function decrypt(key: string) {
   const buffer = Buffer.from(key, 'hex');
   try {
-    return rsa.decryptPublic(buffer).toString();
+    return rsa.decryptPublic(buffer).toString() || decryptOld(key);
+  } catch (e) {
+    return decryptOld(key);
+  }
+}
+
+function decryptOld(key: string) {
+  try {
+    return rsa.decryptPublic(key).toString();
   } catch (e) {
     throw new ServerError('Decryption failed')
   }

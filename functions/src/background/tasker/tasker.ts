@@ -12,15 +12,24 @@ import {ServerError, TryAgainSoonResetAsyncError, UnrecoverableError} from '../.
 import {EventContext} from 'firebase-functions/lib/cloud-functions';
 import {DataSnapshot} from 'firebase-functions/lib/providers/database';
 import {LogsService} from '../../services/logs/logs.service';
+import {errorMiddleware} from '../../http/middlewares/error.middleware';
 
 
 export class TaskerLock {
   ref: admin.database.Reference = admin.database().ref().child('tasks').child('lock');
 
+  memoryLocked = false;
+
   lock() {
+    if (this.memoryLocked) {
+      throw new Error('Lock exists');
+    }
+    this.memoryLocked = true;
+
     return new Promise(async (resolve, reject) => {
       await this.ref.transaction((lock) => {
         if (lock) {
+          this.memoryLocked = false;
           reject(new Error('Lock exists'));
           return; // Abort transaction
         }
@@ -31,6 +40,7 @@ export class TaskerLock {
   }
 
   unlock() {
+    this.memoryLocked = false;
     return this.ref.remove();
   }
 }
@@ -55,11 +65,13 @@ export interface Task extends InitialTask<string> {
   auxiliary?: {
     async?: any;
     page?: any;
+    delete?: boolean;
   };
   dates: DateRange<string>;
   failed?: number;
   time: number;
   errors?: string[];
+  taskId?: string;
 }
 
 export interface TaskManager {
@@ -99,7 +111,7 @@ export class Tasker {
     });
   }
 
-  private async addRunsFromQueue(limit = 100) {
+  private async addRunsFromQueue(limit = 50) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();
@@ -111,7 +123,7 @@ export class Tasker {
     // Check how many are currently running
     const runSnapshot = await this.runRef.once('value');
     const runCurrentAmount = limit - (runSnapshot.exists() ? Object.keys(runSnapshot.val()).length : 0);
-    if (runCurrentAmount <= 0) {
+    if (runCurrentAmount <= limit / 10) { // Create tasks 10% at a time
       return this.lock.unlock();
     }
 
@@ -156,6 +168,16 @@ export class Tasker {
     return this.lock.unlock();
   }
 
+  async onQueueCreate() {
+    // Only create tasks if nothing is currently running
+    const runSnapshot = await this.runRef.limitToFirst(1).once('value');
+    if (runSnapshot.exists()) {
+      return;
+    }
+
+    return this.addRunsFromQueue();
+  }
+
   async addRunsFromFailed(resetFailed = false) {
     const failedSnapshot = await this.failedRef.once('value');
     if (!failedSnapshot.exists()) {
@@ -184,7 +206,6 @@ export class Tasker {
             const trackerRef = this.trackerRef.child(v.tracker);
             promises.push(trackerRef.transaction(value => value + dateRanges.length - 1));
           }
-          // TODO add (dateRanges.length -1) to tracker
         } else {
           tasks.push(v);
         }
@@ -206,7 +227,7 @@ export class Tasker {
     return this.runnersByType[type];
   }
 
-  async execTask(task: Task) {
+  async execTask(taskId: string, task: Task) {
     const runner: TaskManager = this.getRunner(task.type);
 
     // Pre task
@@ -214,6 +235,9 @@ export class Tasker {
 
     const extraTasks: Task[] = await runner.run(task);
     if (extraTasks.length > 0) {
+      extraTasks.filter(t => t.taskId).forEach(t => delete t.taskId);
+      extraTasks[0].taskId = taskId;
+
       // Creating additional tasks
       await this.create(extraTasks);
     }
@@ -231,7 +255,7 @@ export class Tasker {
     console.log('Found task', task);
 
     try {
-      await this.execTask(task);
+      await this.execTask(context.params.taskId, task);
     } catch (e) {
       console.error(e);
 
@@ -269,10 +293,6 @@ export class Tasker {
     return snapshot.ref.remove();
   }
 
-  async onRunsFinished() {
-    return this.addRunsFromQueue();
-  }
-
   async onRunFinished(snapshot: DataSnapshot, context: EventContext) {
     const task: Task = snapshot.val();
 
@@ -286,11 +306,15 @@ export class Tasker {
       });
     }
 
+    const queueExists = (await this.queueRef.limitToFirst(1).once('value')).exists();
+    const runExists = (await this.runRef.limitToFirst(1).once('value')).exists();
+
     const runner: TaskManager = this.getRunner(task.type);
     const tasks = await runner.postRun(task, this.manageRef.child(task.type), tracker);
     await this.create(tasks);
 
-    return this.addRunsFromQueue();
+    // To avoid collision between this function and onQueueCreate
+    return queueExists || runExists ? this.addRunsFromQueue() : null;
   }
 
   taskID(task: Task): string {
@@ -355,7 +379,7 @@ export class Tasker {
 
     for (const chunk of chunkArray(tasks, 100)) {
       const tasksChunk: { [key: string]: any } = {};
-      chunk.forEach(task => tasksChunk[this.taskID(task)] = Object.assign({time: Date.now()}, task));
+      chunk.forEach(task => tasksChunk[task.taskId || this.taskID(task)] = Object.assign({time: Date.now()}, task));
       await this.queueRef.update(tasksChunk);
     }
 
@@ -428,7 +452,7 @@ export class Tasker {
     };
   }
 
-  async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number) {
+  async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, refId?: string) {
     const timeOffset = overrideOffset ? null : new Date().getHours() * 60;
 
     const runners = this.runners.filter(task => !type || task.type === type);
@@ -438,9 +462,13 @@ export class Tasker {
 
     const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r => r.getTasks(timeOffset, days, subType)));
     const allTasks = groupedTasks.reduce((a, b) => a.concat(b), []);
-    const tasks = allTasks.filter(task => !subType || task.subType === subType);
+    let tasks = allTasks.filter(task => !subType || task.subType === subType);
     if (allTasks.length > 0 && tasks.length === 0) {
       throw new ServerError('No tasks with this subType exists');
+    }
+    if (refId) {
+      console.log('Filtering by refId', refId);
+      tasks = tasks.filter(task => task.refId === refId);
     }
 
     return this.create(tasks, true);
@@ -450,9 +478,18 @@ export class Tasker {
     const type = req.query.type || undefined;
     const subType = req.query.subType || undefined;
     const days = req.query.days ? Number(req.query.days) : undefined;
+    const refId = req.query.refId || undefined;
 
-    const tasksNumber = await this.cronCreateTasks(true, type, subType, days);
+    const tasksNumber = await this.cronCreateTasks(true, type, subType, days, refId);
     res.json({message: 'Successfully created ' + tasksNumber + ' tasks'});
+  }
+
+  exportManualCreateApp() {
+    const app = express();
+    app.get('/', this.manualCronCreateTasks.bind(this));
+    app.use(errorMiddleware); // Handle errors
+
+    return app;
   }
 
   exports() {
@@ -466,11 +503,10 @@ export class Tasker {
       reset: functions.https.onRequest(this.resetTasker.bind(this)),
       cronRemoveTimedoutRuns: functions.pubsub.schedule('every 5 minutes').timeZone('Europe/London').onRun(this.removeTimedoutRuns.bind(this)),
 
-      onQueueCreate: functions.database.ref('tasks/queue').onCreate(() => this.addRunsFromQueue()),
-      onRunsFinish: functions.database.ref('tasks/run').onDelete(() => this.onRunsFinished()),
+      onQueueCreate: functions.database.ref('tasks/queue').onCreate(() => this.onQueueCreate()),
 
       cron: functions.runWith(opts).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.cronCreateTasks()),
-      manualCreate: functions.runWith(opts).https.onRequest(this.manualCronCreateTasks.bind(this)),
+      manualCreate: functions.runWith(opts).https.onRequest(this.exportManualCreateApp()),
 
       onRun: functions.runWith(opts).database.ref('tasks/run/{taskId}').onCreate(this.onRun.bind(this)),
       onRunFinish: functions.database.ref('tasks/run/{taskId}').onDelete(this.onRunFinished.bind(this)),

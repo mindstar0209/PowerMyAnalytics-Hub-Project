@@ -141,6 +141,11 @@ class DataConnector extends OAuthDataConnectorIMP {
     accounts.forEach(({id, displayName}: { id: string, displayName: string }) => {
       field.addOption(config.newOptionBuilder().setLabel(displayName).setValue(id));
     });
+
+    if (accounts.length === 0) {
+      this.resetAuth();
+      this.throwError('You must reconnect');
+    }
   }
 
   accountConfig(config: Config, organizationId: string, accountId: string) {

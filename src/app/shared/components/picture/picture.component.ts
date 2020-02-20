@@ -1,4 +1,4 @@
-import {Component, Input, OnInit} from '@angular/core';
+import {Component, ElementRef, Input, OnInit, ViewChild} from '@angular/core';
 
 @Component({
   selector: 'app-picture',
@@ -6,6 +6,7 @@ import {Component, Input, OnInit} from '@angular/core';
   styleUrls: ['./picture.component.scss']
 })
 export class PictureComponent implements OnInit {
+  @ViewChild('picture') pictureEl: ElementRef;
 
   @Input() srcset: string;
   @Input() encapsulate: string = 'width';
@@ -19,7 +20,7 @@ export class PictureComponent implements OnInit {
   ngOnInit() {
   }
 
-  presentImage(event) {
-    event.path[1].classList.remove('loading');
+  presentImage() {
+    this.pictureEl.nativeElement.classList.remove('loading');
   }
 }

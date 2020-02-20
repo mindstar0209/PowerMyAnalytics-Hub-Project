@@ -5,6 +5,7 @@ const sqlTypeToJavascriptType = {
   date: 'DATE',
   text: 'TEXT',
   varchar: 'TEXT',
+  enum: 'TEXT',
   int: 'INTEGER',
   bigint: 'INTEGER',
   double: 'DOUBLE',

@@ -414,7 +414,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     return {
-      refId: this.provider.id(account),
+      refId: this.tasksCollection === 'accounts' ? this.provider.id(account) : account.id,
       collection: this.tasksCollection,
       type: this.type,
       priority: false,
@@ -429,7 +429,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What is the config task for a given account
    */
-  getConfigTask(account: T, priority=false): InitialTask {
+  getConfigTask(account: T, priority = false): InitialTask {
     const now = new Date();
 
     return {

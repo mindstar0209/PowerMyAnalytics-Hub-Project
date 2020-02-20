@@ -13,6 +13,7 @@ import * as url from 'url';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap} from './linkedin.config';
 import * as util from 'util';
+import {chunkArray} from '../../utils/chunk-array/chunk-array';
 
 type LinkedInAdsType =
   'company'
@@ -439,8 +440,11 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         // geo resolver id to name - https://docs.microsoft.com/en-us/linkedin/shared/references/v2/standardized-data/locations/geo#supported-methods
         const geoIds = new Set<string>();
         res.forEach((datum: any) => geoIds.add(datum.pivotValue.split(':')[3]));
-        const geo = await this.request('/v2/geo?ids=' + `List(${[...geoIds].join(',')})`, account.token, 'geo', {}, true);
-        const geoResolver = geo.results;
+
+        const geoResolver = (await Promise.all(chunkArray([...geoIds], 150).map(async geoIdsChunk => {
+          const geo = await this.request('/v2/geo?ids=' + `List(${geoIdsChunk.join(',')})`, account.token, 'geo', {}, true);
+          return geo.results;
+        }))).reduce((a, o) => Object.assign(a, o), {});
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);

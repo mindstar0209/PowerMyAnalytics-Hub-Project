@@ -378,6 +378,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           datum[typeCampaigns || config.type] = datum['pivotValue~'] ? datum['pivotValue~'].localizedName : datum.pivotValue;
           delete datum['pivotValue~'];
           delete datum.pivotValue;
+          if (datum['pivotValue!']) { // in case of decoration error (member_company will be the company URN
+            delete datum['pivotValue!'];
+          }
 
           return {
             date,

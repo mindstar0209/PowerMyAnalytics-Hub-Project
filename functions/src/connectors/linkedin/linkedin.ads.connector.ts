@@ -169,8 +169,11 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   }
 
   async request(path: string, token: Token, type: string, otherParams: any = {}, useStringParams: boolean = false): Promise<any> {
-    const reqUrl = this.provider.config.apiUrl + path + '?' + this.provider.queryString(otherParams);
-    const headers = {'authorization': 'Bearer ' + token.access_token};
+    const reqUrl = useStringParams ? this.provider.config.apiUrl + path : this.provider.config.apiUrl + path + '?' + this.provider.queryString(otherParams);
+    const headers: any = type === 'geo' ? {
+      'authorization': 'Bearer ' + token.access_token,
+      'X-Restli-Protocol-Version': '2.0.0'
+    } : {'authorization': 'Bearer ' + token.access_token};
 
     console.info('requesting LinkedIn Ads', reqUrl, token.access_token, type, otherParams, headers);
 
@@ -429,15 +432,22 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'MEMBER_REGION_CAMPAIGNS':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
-          projection: '(*,elements(*(*,pivotValue~(name))))'
+          pivot: otherParams.pivot + '_V2'
         });
         res = req.elements;
 
+        // geo resolver id to name - https://docs.microsoft.com/en-us/linkedin/shared/references/v2/standardized-data/locations/geo#supported-methods
+        const geoIds = new Set<string>();
+        res.forEach((datum: any) => geoIds.add(datum.pivotValue.split(':')[3]));
+        const geo = await this.request('/v2/geo?ids=' + `List(${[...geoIds].join(',')})`, account.token, 'geo', {}, true);
+        const geoResolver = geo.results;
+
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          datum[typeCampaigns || config.type] = datum['pivotValue~'].name.value;
+
+          datum[typeCampaigns || config.type] = geoResolver[datum.pivotValue.split(':')[3]].defaultLocalizedName.value;
+
           delete datum.dateRange;
-          delete datum['pivotValue~'];
           delete datum.pivotValues;
 
           return {

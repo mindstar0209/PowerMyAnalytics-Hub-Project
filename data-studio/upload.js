@@ -48,7 +48,7 @@ function fixAppsScriptConfig(file, connector, templateId) {
   }
   configContent.dataStudio = Object.assign(configContent.dataStudio, {
     name: connector.title,
-    logoUrl: 'https://auth.powermyanalytics.com/assets/logos/' + connector.provider.type + '.png', // TODO
+    logoUrl: 'https://hub.powermyanalytics.com/assets/images/connectors/' + connector.type + '.png',
     company: "Power My Analytics",
     companyUrl: "https://www.powermyanalytics.com",
     addonUrl: "https://hub.powermyanalytics.com/products/data-studio/" + connector.type,
@@ -90,10 +90,10 @@ async function main() {
     const scriptId = studioConfig.appsScriptId;
     const templateId = studioConfig.templateId;
 
-    console.log(connector.title, `https://script.google.com/d/${scriptId}/edit`);
+    console.log(connector.title, `https://script.google.com/a/powermyanalytics.com/d/${scriptId}/edit`);
 
-    const colors = connector.color.iconColors || [connector.color.base];
-    await createLogo(connector.type, colors);
+    // const colors = connector.color.iconColors || [connector.color.base];
+    // await createLogo(connector.type, colors);
 
     // 1. Open new directory
     if (fs.existsSync(CDIR)) {

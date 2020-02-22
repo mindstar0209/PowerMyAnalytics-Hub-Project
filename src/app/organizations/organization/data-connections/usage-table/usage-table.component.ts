@@ -23,7 +23,7 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
 
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
 
-  displayedColumns: string[] = ['connector', 'account', 'usageKey', 'lastUsed', 'actions'];
+  displayedColumns: string[] = ['connector', 'account', 'usageName', 'lastUsed', 'actions'];
   dataSource: MatTableDataSource<ConnectorUsage>;
 
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;

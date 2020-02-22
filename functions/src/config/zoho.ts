@@ -17,8 +17,8 @@ export const zohoSubscriptionsServiceConfig: ZohoSubscriptionsServiceConfig = {
   organizationId: '58318612',
   planCode: {
     monthly: 'AI-DC-02',
-    yearly: 'AI-DC-03',
-    agency: 'TODO'
+    agency: 'AI-DC-02',
+    yearly: 'AI-DC-03'
   },
   paymentAddon: 'ACCOUNTS'
 };

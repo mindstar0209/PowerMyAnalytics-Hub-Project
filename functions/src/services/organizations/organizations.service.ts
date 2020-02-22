@@ -67,12 +67,17 @@ export class OrganizationsService {
   /**
    * Update usage for account, connector and usage key
    */
-  static async updateUsage(id: string, accountId: string, type: string, usageKey: string, date: string): Promise<any> {
-    const usagePath = `connections.${accountId}.usage.${type}.${usageKey}`;
+  static async updateUsage(id: string, accountId: string, type: string, usageKey: string, usageName: string|null, date: string): Promise<any> {
+    const usageKeyPath = `connections.${accountId}.usage.${type}.${usageKey}`;
+    const usageNamePath = `connections.${accountId}.usageNames.${type}.${usageKey}`;
     const ref = OrganizationsService.organizationRef(id);
 
+
     return Promise.all([
-      this.update(id, {[usagePath]: date}),
+      this.update(id, {
+        [usageKeyPath]: date,
+        [usageNamePath]: usageName,
+      }),
       LogsService.log(ref, 'organization.usageUpdated', {type, usageKey, date})
     ]);
   }

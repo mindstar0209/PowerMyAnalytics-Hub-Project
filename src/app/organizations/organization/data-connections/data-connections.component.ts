@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {Select} from '@ngxs/store';
 import {Observable} from 'rxjs';
@@ -16,6 +16,7 @@ export interface ConnectorUsage {
   connector: string;
   lastUsed: Date;
   usageKey: string;
+  usageName: string | null;
 }
 
 @Component({
@@ -23,7 +24,7 @@ export interface ConnectorUsage {
   templateUrl: './data-connections.component.html',
   styleUrls: ['./data-connections.component.scss']
 })
-export class DataConnectionsComponent  extends BaseComponent implements OnInit {
+export class DataConnectionsComponent extends BaseComponent implements OnInit {
 
   @Select(state => state.connectors) connectorsState$: Observable<ConnectorsStateModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
@@ -48,15 +49,18 @@ export class DataConnectionsComponent  extends BaseComponent implements OnInit {
                 provider: connection.type,
                 connector,
                 lastUsed: new Date(date),
-                usageKey: k
-              })
+                usageKey: k,
+                usageName: connection.usageNames && connector in connection.usageNames ? connection.usageNames[connector][k] : null
             })
-          });
+          })
         });
+      });
 
-        return connections;
-      })
-    )
+    return connections;
   }
+
+)
+)
+}
 
 }

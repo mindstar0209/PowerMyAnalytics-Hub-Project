@@ -1,5 +1,6 @@
 import {OrganizationsStateModel} from '@store/organizations/organizations.state';
 import {UserRole} from '../../../../../shared/types/user';
+import {OrganizationBillingPlanType} from '../../../../../shared/types/organization';
 
 export class StreamOrganizations {
   static readonly type = '[Organizations] Stream Organizations Data';
@@ -51,13 +52,13 @@ export class ChangeOrganizationMemberRole {
   }
 }
 
-export class SearchOrganizationMember {
-  static readonly type = '[Organizations] Search Member';
-  static readonly eventParams = ['query'];
+export class ChangeOrganizationBillingType {
+  static readonly type = '[Organizations] Change Billing Type';
 
-  constructor(public query: string) {
+  constructor(public billingType: OrganizationBillingPlanType) {
   }
 }
+
 
 export class ListOrganizationInvoices {
   static readonly type = '[Organizations] List Invoices';

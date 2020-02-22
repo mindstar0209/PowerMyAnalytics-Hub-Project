@@ -93,6 +93,10 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return result[0].AccountsInfo.AccountInfo;
   }
 
+  private adAccountName(adAccount: BingSubAccount) {
+    return adAccount.Name + ' (' + adAccount.Number + ')'
+  }
+
   async accountConfig(account: BingAccount): Promise<ConfigItem[]> {
     const accounts = await this.getAccounts(account.token);
     const activeAccounts = accounts.filter(a => a.AccountLifeCycleStatus === 'Active');
@@ -104,8 +108,18 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       name: 'account',
       displayName: 'Account',
       helpText: 'Select the account you want to report on',
-      options: activeAccounts.map(a => ({label: a.Name + ' (' + a.Number + ')', value: a.Id}))
+      options: activeAccounts.map(a => ({label: this.adAccountName(a), value: a.Id}))
     }]
+  }
+
+  getConfigName(account: BingAccount, config: any) {
+    const accounts = account.activeAccounts || [];
+    const adAccount = accounts.find(a => a.Id === config[this.configMainKey]);
+    if (!adAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.adAccountName(adAccount);
   }
 
   // Create a report with bing

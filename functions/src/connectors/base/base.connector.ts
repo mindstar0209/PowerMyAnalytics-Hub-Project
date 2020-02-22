@@ -218,6 +218,14 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return config;
   }
 
+  getConfigName(account: T, config: any): string|null {
+    if (!this.configMainKey) {
+      return null; // No need to save the name if its the main account
+    }
+
+    return 'UNKNOWN'
+  }
+
   async schema(req?: express.Request, ttl: number = hourTime): Promise<SchemaItem[]> {
     const lang = req ? (req.query.lang ? req.query.lang.split('-')[0].split(' ')[0] : DEFAULT_LANG) : DEFAULT_LANG;
     return cachedMethod<SchemaItem[]>(this.type + '-schema-' + lang, async () => createSchema(this, lang), ttl);

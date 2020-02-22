@@ -66,7 +66,6 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
               private dialogRef: MatDialogRef<ImportDialogComponent>,
               private store: Store) {
     super();
-    console.log(this.timesOfDay);
 
     this.importId = this.data.importId;
   }

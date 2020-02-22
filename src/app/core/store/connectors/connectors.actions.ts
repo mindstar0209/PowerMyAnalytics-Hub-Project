@@ -9,3 +9,12 @@ export class SyncTemplateStatuses {
 export class StopSyncTemplateStatuses {
   static readonly type = '[Connectors] Stop Sync Template Statuses Data';
 }
+
+
+export class BackfillEntity {
+  static readonly type = '[Connectors] Backfill Entity';
+
+  constructor(public accountId: string, public connector: string, public usageKey: string, public start: Date, public end: Date) {
+  }
+}
+

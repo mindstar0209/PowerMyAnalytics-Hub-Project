@@ -138,8 +138,12 @@ class DataConnector extends OAuthDataConnectorIMP {
       .setIsDynamic(true);
 
     const accounts = this.makeRequest(`http-organizations/${organizationId}/accounts/${this.provider}`);
-    accounts.forEach(({id, displayName}: { id: string, displayName: string }) => {
-      field.addOption(config.newOptionBuilder().setLabel(displayName).setValue(id));
+    accounts.forEach(({id, displayName, email}: { id: string, displayName: string, email?: string }) => {
+      let name = displayName;
+      if (email) {
+        name += ' (' + email + ')'
+      }
+      field.addOption(config.newOptionBuilder().setLabel(name).setValue(id));
     });
 
     if (accounts.length === 0) {

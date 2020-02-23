@@ -7,6 +7,7 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {LinkedInCompaniesSubAccount} from './linkedin.companies.connector';
 import {LinkedInAdsSubAccount} from './linkedin.ads.connector';
 import {NotificationsService} from '../../services/notifications/notifications.service';
+import {AuthorizationError} from '../../utils/errors/errors';
 
 export interface LinkedInAccount extends ProviderAccountDocument {
   accounts?: LinkedInAdsSubAccount[];
@@ -54,6 +55,9 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
 
     if ('serviceErrorCode' in json) {
       console.error(json);
+      if (json.serviceErrorCode === 65601) {
+        throw new AuthorizationError(json.message);
+      }
       throw new Error(json.message);
     }
 

@@ -25,7 +25,10 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       name: 'amazonmwsInstructions',
       displayName: 'Obtain your API Keys',
       options: [
-        {label: 'How to find my API keys', value: 'https://www.powermyanalytics.com/configure/ai-includes2/Amazon.com_Sales_and_Cost_Data_Import-Obtaining_API_Keys_Version_2.9.pdf'},
+        {
+          label: 'How to find my API keys',
+          value: 'https://www.powermyanalytics.com/configure/ai-includes2/Amazon.com_Sales_and_Cost_Data_Import-Obtaining_API_Keys_Version_2.9.pdf'
+        },
         {label: 'Use your API keys as an input.', value: ''}
       ]
     },
@@ -122,7 +125,8 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       });
     } catch (e) {
       if (e.Message.indexOf('exceeding limit of 17 per 5 minutes') > -1 || // creating report request limit
-        type === 'reports' && method === 'submit' && (e.Code === 'RequestThrottled' || e.Message === 'Request is throttled')) { // creating report failed because of throttling
+        type === 'reports' && method === 'submit' && (e.Code === 'RequestThrottled' || e.Message === 'Request is throttled') || // creating report failed because of throttling
+        e.Message.indexOf('An error occurred with our connection to AmazonMws') > -1) {
         throw new TryAgainSoonError(e.Message);
       }
       console.error(e);

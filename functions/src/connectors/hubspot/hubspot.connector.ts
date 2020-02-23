@@ -211,21 +211,31 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         });
         const contacts = (req.data as any).contacts;
 
-        report = contacts.map((c: any) => c.properties).map((datum: any) => {
-          const fixed: any = {};
-          const custom: any = {};
-          Object.keys(datum).forEach(key => {
-            // date is in timestamp or ' '
-            fixed[key] = key.indexOf('date') > -1 || key.indexOf('timestamp') > -1 ? datum[key].value ? new Date(Number(datum[key].value)) : null : datum[key].value;
+        report = contacts.map((c: any) => {
+          const propertiesA = Array.isArray(c.properties) ? c.properties : [c.properties];
+          const propertiesAA = propertiesA.map((datum: any) => {
+            const fixed: any = {};
+            const custom: any = {};
+            Object.keys(datum).forEach(key => {
+              // date is in timestamp or ' '
+              fixed[key] = key.indexOf('date') > -1 || key.indexOf('timestamp') > -1 ? datum[key].value ? new Date(Number(datum[key].value)) : null : datum[key].value;
 
-            if (properties.custom.find((f: any) => f.name === key)) { // collect custom properties
-              custom[key] = fixed[key];
-              delete fixed[key];
-            }
+              if (properties.custom.find((f: any) => f.name === key)) { // collect custom properties
+                custom[key] = fixed[key];
+                delete fixed[key];
+              }
+            });
+
+            fixed.custom = JSON.stringify(custom);
+            return fixed;
           });
 
-          fixed.custom = JSON.stringify(custom);
-          return fixed;
+          return {
+            vid: c.vid,
+            addedAt: new Date(c.addedAt),
+            vid_email: c['identity-profiles'][0].identities.find((e: any) => e.type === 'EMAIL').value,
+            ...propertiesAA[0]
+          }
         });
 
         return new DataResponse(report, req.extras);

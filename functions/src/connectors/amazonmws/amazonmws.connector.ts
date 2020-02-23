@@ -531,10 +531,19 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
     const tasks: Dictionary<Omit<AmazonMWSReportDataConfig, keyof ReportDataConfig>[]> = {};
     amazonMWSTypes.forEach(t => tasks[t] = configs);
-    amazonMWSListingsTypes.forEach(t => tasks[t] = marketplaces.map(c => ({
-      [this.mainKey]: account.id,
-      marketplace_id: c
-    }))); // single marketplace per request
+
+    const isSupported = (m: string, t: string) => {
+      const s = amazonMWSMarketplaces[m].unSupportedReports;
+      return !s || !s.has(t)
+    };
+
+    amazonMWSListingsTypes.forEach(t => tasks[t] = marketplaces
+      .filter(m => isSupported(m, t))
+      .map(c => ({
+        [this.mainKey]: account.id,
+        marketplace_id: c
+      }))
+    ); // single marketplace per request
 
     return tasks;
   }

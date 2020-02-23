@@ -126,7 +126,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
         throw new TryAgainSoonError(e.Message);
       }
       console.error(e);
-      if (e.Code === 'AccessDenied') {
+      if (e.OriginalError.Code === 'AccessDenied') {
         throw new AuthorizationError(e.Message)
       }
       throw new Error(e.Code + ' - ' + e.Message);

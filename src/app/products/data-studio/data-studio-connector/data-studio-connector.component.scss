@@ -3,7 +3,7 @@
   align-items: center;
 }
 
-app-picture {
+app-picture.logo {
   width: 40px;
   height: 40px;
 
@@ -16,6 +16,10 @@ app-picture {
   align-items: center;
 }
 
-img {
+.screenshot {
+  min-height: 640px;
   width: 100%;
+  padding: 0;
+  display: flex;
+  align-items: center;
 }

@@ -3,6 +3,7 @@ import {MailChimpAuthenticationConfig, mailChimpAuthenticationConfig} from './ma
 import fetch from 'node-fetch';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
+import {AuthorizationError, CodedError} from '../../utils/errors/errors';
 
 export interface MailChimpAccount extends ProviderAccountDocument {
   metadata: {
@@ -29,6 +30,15 @@ export class MailChimpOAuthProvider extends ConnectorGrantOAuthProvider<MailChim
       headers: {'Authorization': 'OAuth ' + token.access_token}
     });
     const metadata = await res.json();
+
+    if (metadata.error) {
+      if (metadata.error === 'invalid_token') {
+        throw new AuthorizationError(metadata.error_description);
+      } else {
+        throw new CodedError(res.status, metadata.error + ' - ' + metadata.error_description);
+      }
+    }
+
     const account: Partial<MailChimpAccount> = {
       id: metadata.user_id,
       name: metadata.accountname,

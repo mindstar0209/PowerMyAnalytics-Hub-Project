@@ -8,11 +8,12 @@ import * as functions from 'firebase-functions';
 import * as md5 from 'js-md5';
 import * as express from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {ServerError, TryAgainSoonResetAsyncError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, ServerError, TryAgainSoonResetAsyncError, UnrecoverableError} from '../../utils/errors/errors';
 import {EventContext} from 'firebase-functions/lib/cloud-functions';
 import {DataSnapshot} from 'firebase-functions/lib/providers/database';
 import {LogsService} from '../../services/logs/logs.service';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
+import {AccountsService} from '../../services/accounts.service';
 
 
 export class TaskerLock {
@@ -282,6 +283,11 @@ export class Tasker {
             permanent: Boolean(e.permanent),
             error: String(e)
           });
+        }
+
+        // If authorization error in config, don't run any future tasks until user logs in
+        if (e instanceof AuthorizationError && task.collection === 'accounts' && task.subType === "config") {
+          await AccountsService.update(task.refId, {'token.invalid': true});
         }
 
         const failedRef = e.permanent ? this.unrecoverableRef : this.failedRef;

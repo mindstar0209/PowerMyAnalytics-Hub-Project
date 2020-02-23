@@ -218,7 +218,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return config;
   }
 
-  getConfigName(account: T, config: any): string|null {
+  getConfigName(account: T, config: any): string | null {
     if (!this.configMainKey) {
       return null; // No need to save the name if its the main account
     }
@@ -514,14 +514,16 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     const accounts: T[] = await AccountsService.listByProvider(this.provider.type) as T[];
 
+    const activeAccounts = accounts.filter(account => !account.token.invalid);
+
     // Run config tasks 10pm
     if (timeOffset === configOffset || subType === 'config') {
-      return accounts.map(account => this.getConfigTask(account))
+      return activeAccounts.map(account => this.getConfigTask(account))
     }
 
     const dateRange = Tasker.taskDateRange(days, this.minTaskDays);
 
-    const allTasks: InitialTask[][] = await Promise.all(accounts.map(account => this.getAccountTasks(account, dateRange)));
+    const allTasks: InitialTask[][] = await Promise.all(activeAccounts.map(account => this.getAccountTasks(account, dateRange)));
 
     return allTasks.reduce((a, b) => a.concat(b), []);
   }

@@ -127,7 +127,7 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
         const destination_url = datum[dUrlPath];
         const utm: any = {};
         // destination_url not always contains utm data. utm_source is required
-        if (destination_url.indexOf('utm') > -1) {
+        if (destination_url && destination_url.indexOf('utm') > -1) {
           const params = new url.URLSearchParams(url.parse(destination_url).query || undefined);
           utm.source = params.get('utm_source');
           utm.medium = params.get('utm_medium');

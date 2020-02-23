@@ -8,18 +8,18 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {criteoDimensions, criteoMetrics, criteoRequiredFields, fieldsToCriteoMetrics} from './criteo.config';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {ConfigItem} from '../../../../shared/types/connector';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export type CriteoType = 'campaigns';
 
 interface CriteoReportDataConfig extends ReportDataConfig {
   type: CriteoType;
-  account_id: string;
+  account_id: number;
 }
 
 export interface CriteoSubAccount {
-  id: string;
+  id: number;
   name: string;
 }
 
@@ -64,7 +64,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
 
   getConfigName(account: CriteoAccount, config: any) {
     const accounts = account.advertisers || [];
-    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
+    const adAccount = accounts.find(a => a.id === Number(config[this.configMainKey]));
     if (!adAccount) {
       return super.getConfigName(account, config);
     }

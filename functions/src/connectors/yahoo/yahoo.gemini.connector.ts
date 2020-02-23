@@ -88,7 +88,7 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
 
   getConfigName(account: YahooAccount, config: any) {
     const accounts = account.advertisers || [];
-    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
+    const adAccount = accounts.find(a => a.id === Number(config[this.configMainKey]));
     if (!adAccount) {
       return super.getConfigName(account, config);
     }

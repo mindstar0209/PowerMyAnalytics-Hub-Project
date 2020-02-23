@@ -6,13 +6,15 @@ import {Component, ElementRef, Input, OnInit, ViewChild} from '@angular/core';
   styleUrls: ['./picture.component.scss']
 })
 export class PictureComponent implements OnInit {
-  @ViewChild('picture') pictureEl: ElementRef;
-
   @Input() srcset: string;
+  @Input() src: string;
   @Input() encapsulate: string = 'width';
   @Input() formats: string[] = ['png', 'webp'];
   @Input() external = false;
+  @Input() showSpinner = false;
   @Input() alt = 'picture';
+
+  loading: boolean = true;
 
   constructor() {
   }
@@ -21,6 +23,6 @@ export class PictureComponent implements OnInit {
   }
 
   presentImage() {
-    this.pictureEl.nativeElement.classList.remove('loading');
+    this.loading = false;
   }
 }

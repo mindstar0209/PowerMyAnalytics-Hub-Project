@@ -1,5 +1,4 @@
 /// <reference path="../http/type.d.ts" />
-
 import * as expect from 'expect';
 import {DataConnector} from './base/base.connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
@@ -64,7 +63,7 @@ const productionConnectors: [string, DataConnector][] = [
   ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
   ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
   ['ebay-greekinternetmarket', connectorInstances.ebay],
-    // new HubSpotConnector(),
+  // new HubSpotConnector(),
   ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
   ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola]
 ];
@@ -300,7 +299,7 @@ describe('Connectors', function () {
 
                 indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
 
-                if(queries && queries[type].length > 0) {
+                if (queries && queries[type].length > 0) {
                   fields = Object.keys(queries[type][0]);
                 }
               });
@@ -330,7 +329,7 @@ describe('Connectors', function () {
 
               if (type in connector.lifetimeReporting) {
                 const lifetimeFields = connector.lifetimeReporting[type][1].concat([connector.lifetimeReporting[type][0]]);
-                it(`Should lifetime reporting include index of query fields + ${lifetimeFields.join(", ")}`, async () => {
+                it(`Should lifetime reporting include index of query fields + ${lifetimeFields.join(', ')}`, async () => {
                   expect(fields).toBeDefined();
 
                   const indexFields = Array.from(new Set([...fields, ...lifetimeFields]));

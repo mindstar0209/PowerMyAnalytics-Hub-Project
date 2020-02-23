@@ -1,13 +1,15 @@
 import {Component, OnInit} from '@angular/core';
-import {Select} from '@ngxs/store';
+import {Select, Store} from '@ngxs/store';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable} from 'rxjs';
-import {OrganizationModel} from '../../../../../../shared/types/organization';
+import {OrganizationBillingPlanType, OrganizationModel} from '../../../../../../shared/types/organization';
 import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
 import {ActivatedRoute, Router} from '@angular/router';
 import {MatDialog} from '@angular/material/dialog';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {ManageBillingComponent} from '../manage-billing/manage-billing.component';
+import {UserModel} from '../../../../../../shared/types/user';
+import {ChangeOrganizationBillingType} from '@store/organizations/organizations.actions';
 
 @Component({
   selector: 'app-billing-management',
@@ -17,8 +19,11 @@ import {ManageBillingComponent} from '../manage-billing/manage-billing.component
 export class BillingManagementComponent extends BaseComponent implements OnInit {
 
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(state => state.auth.user) user$: Observable<UserModel>;
 
-  constructor(private router: Router, private route: ActivatedRoute, private dialog: MatDialog) {
+  planTypes: OrganizationBillingPlanType[] = ['monthly', 'agency', 'yearly'];
+
+  constructor(private router: Router, private route: ActivatedRoute, private dialog: MatDialog, private store: Store) {
     super();
   }
 
@@ -45,6 +50,10 @@ export class BillingManagementComponent extends BaseComponent implements OnInit 
       tap(() => this.router.navigate([])),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
+
+  setPlanType(type: OrganizationBillingPlanType) {
+    this.store.dispatch(new ChangeOrganizationBillingType(type))
   }
 
 }

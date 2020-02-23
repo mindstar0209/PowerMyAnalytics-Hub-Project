@@ -133,6 +133,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     return windows;
   }
 
+  private adAccountName(adAccount: any) {
+    return (adAccount.business ? adAccount.business.name : adAccount.business_name) + ' - ' + adAccount.name;
+  }
+
   async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
     const adAccounts = await this.getAdAccounts(account.token);
     const windows = this.buildAttributionWindows();
@@ -146,7 +150,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         displayName: 'Ads Account',
         helpText: 'Select the account you want to report on',
         options: adAccounts.map(a => ({
-          label: (a.business ? a.business.name : a.business_name) + ' - ' + a.name,
+          label: this.adAccountName(a),
           value: a.id
         }))
       }, {
@@ -160,6 +164,16 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         options: Object.entries(windows).map(([value, label]) => ({label: label, value}))
       }
     ];
+  }
+
+  getConfigName(account: FacebookAccount, config: any) {
+    const adAccounts = account.accounts || [];
+    const adAccount = adAccounts.find(a => a.id === config[this.configMainKey]);
+    if(!adAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.adAccountName(adAccount);
   }
 
   async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {

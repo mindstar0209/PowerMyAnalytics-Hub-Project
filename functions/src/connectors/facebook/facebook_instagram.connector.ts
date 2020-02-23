@@ -26,8 +26,6 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
   noOverride = new Set(['stories']);
   dontFetch = new Set(['hashtags']);
 
-  // billServiceName = 'instagram_pages'; // TODO reconsider when doing billing
-
   lifetimeReporting: any = {
     account_lifetime: [this.dateColumn, [this.configMainKey]]
   };

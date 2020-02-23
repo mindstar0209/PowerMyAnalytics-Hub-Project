@@ -31,6 +31,7 @@ export interface OrganizationConnection<Time = Date> {
   type: string;
   data: PublicOrganizationConnectionData;
   usage: { [key: string]: { [key: string]: Time } };
+  usageNames?: { [key: string]: { [key: string]: string } };
   createdAt: Time;
 }
 

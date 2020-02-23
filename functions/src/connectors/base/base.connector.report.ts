@@ -265,10 +265,12 @@ export class DataConnectorReport {
       escapeDBString(this.params.config[this.connector.configMainKey]) :
       escapeDBString(this.account.id);
 
+    const usageName = this.connector.getConfigName(this.account, this.params.config);
+
     const today = toShortISO(new Date());
     if (usage[usageKey] !== today) {
       return Promise.all([
-        OrganizationsService.updateUsage(this.organization.id, accountId, this.connector.type, usageKey, today),
+        OrganizationsService.updateUsage(this.organization.id, accountId, this.connector.type, usageKey, usageName, today),
         AccountsService.updateUsage(accountId, this.connector.type, usageKey, today)
       ]);
     }

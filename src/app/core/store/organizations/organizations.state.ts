@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Selector, State, StateContext} from '@ngxs/store';
-import {ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations} from '@store/organizations/organizations.actions';
+import {ChangeOrganizationBillingType, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {of} from 'rxjs';
 import {catchError, map, tap} from 'rxjs/operators';
@@ -152,16 +152,21 @@ export class OrganizationsState implements NgxsOnInit {
     }
   }
 
-  /**
-   * TODO docs
-   * @param getState OrganizationsStateModel
-   * @param uid string
-   * @param role UserRole
-   */
+
   @Action(ChangeOrganizationMemberRole)
   async changeMemberRole({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid, role}: ChangeOrganizationMemberRole) {
     try {
       return await this.service.changeRole(getState().selectedId, uid, role);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+
+  @Action(ChangeOrganizationBillingType)
+  async changeOrganizationBillingType({getState, dispatch}: StateContext<OrganizationsStateModel>, {billingType}: ChangeOrganizationBillingType) {
+    try {
+      return await this.service.changeBillingType(getState().selectedId, billingType);
     } catch (e) {
       dispatch(new DisplayError(e));
     }

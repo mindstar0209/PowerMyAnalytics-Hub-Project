@@ -6,6 +6,7 @@ import {AccountsService} from '../../services/accounts.service';
 import {LogsService} from '../../services/logs/logs.service';
 import {UsersService} from '../../services/users.service';
 import {subscriptionService} from '../../services/subscriptions/zoho.service';
+import {OrganizationDocumentBilling} from '../../../../shared/types/organization';
 
 class OnWriteOrganization extends OnWriteDocument {
   protected entity = 'Organization';
@@ -16,6 +17,7 @@ class OnWriteOrganization extends OnWriteDocument {
     {description: 'On Removed Users', fields: ['users'], handler: this.handleRemovedUsers.bind(this)},
     {description: 'On Removed Connection', fields: ['connections'], handler: this.handleRemovedConnections.bind(this)},
     {description: 'On Usage Changed', fields: ['connections'], handler: this.handleChangedUsage.bind(this)},
+    {description: 'On Billing Changed', fields: ['billing'], handler: this.handleBillingUsage.bind(this)},
   ];
 
   async onCreate(): Promise<any> {
@@ -91,6 +93,20 @@ class OnWriteOrganization extends OnWriteDocument {
    * TODO docs
    */
   async handleChangedUsage() {
+    return subscriptionService.updateForOrganization(this.snapshot.after);
+  }
+
+  /**
+   * TODO docs
+   */
+  async handleBillingUsage() {
+    const beforeBilling: OrganizationDocumentBilling = this.snapshot.before.get('billing');
+    const afterBilling: OrganizationDocumentBilling = this.snapshot.after.get('billing');
+
+    if(beforeBilling.planType === afterBilling.planType) {
+      return;
+    }
+
     return subscriptionService.updateForOrganization(this.snapshot.after);
   }
 }

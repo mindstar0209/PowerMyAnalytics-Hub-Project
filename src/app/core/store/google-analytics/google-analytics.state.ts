@@ -283,7 +283,6 @@ export class GoogleAnalyticsState implements NgxsOnInit {
 
     let connectorConfig;
     try {
-      console.log(type, organizationId, accountId);
       connectorConfig = await this.connectorsService.getConfig(type, organizationId, accountId);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)))

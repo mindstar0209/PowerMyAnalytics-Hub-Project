@@ -1,23 +1,25 @@
-<button mat-menu-item>Last 24 hours</button>
-<button mat-menu-item>Last 7 days</button>
-<button mat-menu-item>Last 31 days</button>
-<button [matMenuTriggerFor]="dateTimeMenu" mat-menu-item>Custom</button>
-<mat-menu class="date-range-menu" #dateTimeMenu yPosition="above">
-  <form (click)="preventClose($event)">
-    <mat-form-field>
-      <mat-label>From</mat-label>
-      <input matInput [matDatepicker]="from" disabled [min]="minDate" [max]="maxDate" />
-      <mat-datepicker-toggle matSuffix [for]="from"></mat-datepicker-toggle>
-      <mat-datepicker #from [disabled]="false"></mat-datepicker>
-    </mat-form-field>
+<ng-container *transloco="let t; read: 'app.backfill-menu'">
+  <button mat-menu-item (click)="backfillDays(1)">{{t('1day')}}</button>
+  <button mat-menu-item (click)="backfillDays(7)">{{t('7days')}}</button>
+  <button mat-menu-item (click)="backfillDays(31)">{{t('31days')}}</button>
+  <button [matMenuTriggerFor]="dateTimeMenu" mat-menu-item>{{t('custom')}}</button>
+  <mat-menu class="date-range-menu" #dateTimeMenu yPosition="above">
+    <form (click)="preventClose($event)" [formGroup]="form">
+      <mat-form-field>
+        <mat-label>{{t('custom.startDate')}}</mat-label>
+        <input matInput [matDatepicker]="from" [min]="minDate" disabled [max]="maxDate" formControlName="start"/>
+        <mat-datepicker-toggle matSuffix [for]="from"></mat-datepicker-toggle>
+        <mat-datepicker #from [disabled]="false"></mat-datepicker>
+      </mat-form-field>
 
-    <mat-form-field>
-      <mat-label>To</mat-label>
-      <input matInput [matDatepicker]="to" disabled [min]="minDate" [max]="maxDate"  />
-      <mat-datepicker-toggle matSuffix [for]="to"></mat-datepicker-toggle>
-      <mat-datepicker #to [disabled]="false"></mat-datepicker>
-    </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{t('custom.endDate')}}</mat-label>
+        <input matInput [matDatepicker]="to" [min]="minDate" disabled [max]="maxDate" formControlName="end"/>
+        <mat-datepicker-toggle matSuffix [for]="to"></mat-datepicker-toggle>
+        <mat-datepicker #to [disabled]="false"></mat-datepicker>
+      </mat-form-field>
 
-    <button mat-button>Backfill Data</button>
-  </form>
-</mat-menu>
+      <button mat-raised-button [disabled]="!form.valid" (click)="backfillForm($event)">{{t('custom.submit')}}</button>
+    </form>
+  </mat-menu>
+</ng-container>

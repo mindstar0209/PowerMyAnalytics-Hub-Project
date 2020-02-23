@@ -3,7 +3,7 @@ import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
 import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionAddon, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
-import {OrganizationBilling, OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
+import {OrganizationBilling, OrganizationBillingPlanType, OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Request, Response} from 'express';
@@ -53,13 +53,13 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return json as unknown as T;
   }
 
-  private createBilling(subscription: ZohoSubscription): Omit<OrganizationBilling, 'lastBilling'> {
+  private createBilling(subscription: ZohoSubscription, planType: OrganizationBillingPlanType): Omit<OrganizationBilling, 'lastBilling'> {
     return {
       provider: this.provider,
       customerId: <string>subscription.customer.customer_id,
       subscriptionId: subscription.subscription_id,
       status: subscription.status,
-      planType: 'monthly', // TODO generalize?
+      planType: planType,
       nextBilling: {
         amount: subscription.amount || 0,
         date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
@@ -99,8 +99,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     // Create the subscription
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions', 'POST', body);
-    const billing = this.createBilling(subscription) as OrganizationModelBilling;
-    billing.planType = 'monthly';
+    const billing = this.createBilling(subscription, 'monthly') as OrganizationModelBilling;
     billing.lastBilling = {
       amount: 0,
       date: new Date()
@@ -113,7 +112,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     const updateBody = {
       billing: {
-        ...this.createBilling(subscription),
+        ...this.createBilling(subscription, currentBilling.planType),
         lastBilling: {
           amount: currentBilling.lastBilling.amount,
           date: subscription.last_billing_at ? new Date(subscription.last_billing_at) : currentBilling.lastBilling.date

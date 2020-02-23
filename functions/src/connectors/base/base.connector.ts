@@ -218,6 +218,14 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return config;
   }
 
+  getConfigName(account: T, config: any): string|null {
+    if (!this.configMainKey) {
+      return null; // No need to save the name if its the main account
+    }
+
+    return 'UNKNOWN'
+  }
+
   async schema(req?: express.Request, ttl: number = hourTime): Promise<SchemaItem[]> {
     const lang = req ? (req.query.lang ? req.query.lang.split('-')[0].split(' ')[0] : DEFAULT_LANG) : DEFAULT_LANG;
     return cachedMethod<SchemaItem[]>(this.type + '-schema-' + lang, async () => createSchema(this, lang), ttl);
@@ -414,7 +422,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     return {
-      refId: this.provider.id(account),
+      refId: this.tasksCollection === 'accounts' ? this.provider.id(account) : account.id,
       collection: this.tasksCollection,
       type: this.type,
       priority: false,
@@ -429,7 +437,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What is the config task for a given account
    */
-  getConfigTask(account: T, priority=false): InitialTask {
+  getConfigTask(account: T, priority = false): InitialTask {
     const now = new Date();
 
     return {

@@ -70,7 +70,7 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
       row['DATA_TYPE'] = 'double';
     }
 
-    if (['varchar', 'text', 'enum'].indexOf(row['DATA_TYPE'].toLowerCase()) > -1) {
+    if (['char', 'varchar', 'text', 'enum'].indexOf(row['DATA_TYPE'].toLowerCase()) > -1) {
       row['DATA_TYPE'] = 'text';
     }
 

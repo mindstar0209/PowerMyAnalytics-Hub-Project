@@ -8,7 +8,7 @@ import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
 import * as firebase from 'firebase/app';
 import {Observable, of} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
-import {OrganizationDocument, OrganizationModel} from '../../../../../shared/types/organization';
+import {OrganizationBillingPlanType, OrganizationDocument, OrganizationModel} from '../../../../../shared/types/organization';
 import {UserRole} from '../../../../../shared/types/user';
 import {ProviderAccountClientDocument} from '../../../../../shared/types/account';
 import {ZohoInvoice} from '../../../../../shared/interfaces/zoho-subscriptions.interface';
@@ -122,6 +122,17 @@ export class OrganizationsService extends BaseService {
   changeRole(organizationId: string, uid: string, role: UserRole) {
     return this.ref(organizationId).update({
       [`users.${uid}`]: role
+    });
+  }
+
+  /**
+   * Change billing type
+   * @param organizationId string
+   * @param billingType string
+   */
+  changeBillingType(organizationId: string, billingType: OrganizationBillingPlanType) {
+    return this.ref(organizationId).update({
+      [`billing.planType`]: billingType
     });
   }
 

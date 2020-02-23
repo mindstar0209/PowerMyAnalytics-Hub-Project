@@ -6,5 +6,6 @@ export interface UserDocument extends BaseDocument {
   email: string;
   photoURL: string;
   apiToken: string;
+  isAdmin?: boolean;
   organizations: Array<firebase.firestore.DocumentReference>;
 }

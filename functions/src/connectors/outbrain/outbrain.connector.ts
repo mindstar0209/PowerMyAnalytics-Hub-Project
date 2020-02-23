@@ -82,6 +82,20 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     );
   }
 
+  private adAccountName(adAccount: OutbrainSubAccount) {
+    return adAccount.name
+  }
+
+  getConfigName(account: OutbrainAccount, config: any) {
+    const accounts = account.marketers || [];
+    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
+    if (!adAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.adAccountName(adAccount);
+  }
+
   async accountConfig(account: OutbrainAccount): Promise<ConfigItem[]> {
     const marketers: OutbrainSubAccount[] = await this.marketers(account.token);
     await AccountsService.update(this.provider.id(account), {marketers});
@@ -91,7 +105,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
       name: this.configMainKey,
       displayName: 'Marketers',
       helpText: 'Select the marketer you want to report on',
-      options: marketers.map(a => ({label: a.name, value: a.id}))
+      options: marketers.map(a => ({label: this.adAccountName(a), value: a.id}))
     }]
   }
 

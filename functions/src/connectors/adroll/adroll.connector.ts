@@ -8,7 +8,13 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {AdRollAccount, AdRollOAuthProvider} from './adroll.oauth';
 import * as url from 'url';
-import {adrollDomainMetrics, adrollDomainRequiredFields, adrollFields, adrollMetrics, adrollRequiredFields} from './adroll.config';
+import {
+  adrollDomainMetrics,
+  adrollDomainRequiredFields,
+  adrollFields,
+  adrollMetrics,
+  adrollRequiredFields
+} from './adroll.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {Request} from 'express';
 import {SchemaItem} from '../../utils/schema-maker/schema-maker';
@@ -68,6 +74,20 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
     return res.map((a: any) => ({name: a.name, eid: a.eid, currency: a.currency}));
   }
 
+  private adAccountName(adAccount: AdRollSubAccount) {
+    return adAccount.name + ' (' + adAccount.eid + ')'
+  }
+
+  getConfigName(account: AdRollAccount, config: any) {
+    const accounts = account.advertisables || [];
+    const adAccount = accounts.find(a => a.eid === config[this.configMainKey]);
+    if (!adAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.adAccountName(adAccount);
+  }
+
   async accountConfig(account: AdRollAccount): Promise<ConfigItem[]> {
     const advertisables = await this.advertisables(account.token);
     await AccountsService.update(this.provider.id(account), {advertisables});
@@ -77,7 +97,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
       name: 'eid',
       displayName: 'Advertisables',
       helpText: 'Select the advertisable you want to report on',
-      options: advertisables.map(a => ({label: a.name + ' (' + a.eid + ')', value: a.eid}))
+      options: advertisables.map(a => ({label: this.adAccountName(a), value: a.eid}))
     }]
   }
 

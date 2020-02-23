@@ -5,9 +5,10 @@ import fetch from 'node-fetch';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields} from '../base/base.oauth.credentials';
 import {ConfigItem} from '../../../../shared/types/connector';
+import {CriteoSubAccount} from './criteo.connector';
 
 export interface CriteoAccount extends ProviderAccountDocument {
-  advertisers?: { id: string, name: string }[];
+  advertisers?: CriteoSubAccount[];
 }
 
 export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<CriteoAccount, CriteoAuthenticationConfig> {

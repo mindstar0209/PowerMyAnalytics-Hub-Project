@@ -141,6 +141,20 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     return reducedAccounts.map(a => ({...a, campaigns: campaigns[a.urn] || null}))
   }
 
+  private adAccountName(adAccount: LinkedInAdsSubAccount) {
+    return adAccount.name + ' (' + adAccount.id + ')'
+  }
+
+  getConfigName(account: LinkedInAccount, config: any) {
+    const accounts = account.accounts || [];
+    const adAccount = accounts.find(a => a.urn === config[this.configMainKey]);
+    if (!adAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.adAccountName(adAccount);
+  }
+
   async accountConfig(account: LinkedInAccount): Promise<ConfigItem[]> {
     const accounts = await this.accounts(account.token);
     await AccountsService.update(this.provider.id(account), {accounts});
@@ -150,7 +164,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       name: 'account_urn',
       displayName: 'Accounts',
       helpText: 'Select the account you want to report on',
-      options: accounts.map(a => ({label: a.name + ' (' + a.id + ')', value: a.urn}))
+      options: accounts.map(a => ({label: this.adAccountName(a), value: a.urn}))
     }]
   }
 

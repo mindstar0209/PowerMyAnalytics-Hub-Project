@@ -5,13 +5,13 @@ import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials'
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {perfectAudienceAuthenticationConfig, PerfectAudienceAuthenticationConfig} from './perfectaudience.config';
-import {PerfectAudienceSite} from './perfectaudience.connector';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {DataResponse} from '../base/data-response/data-response';
+import {PerfectAudienceSubAccount} from './perfectaudience.connector';
 
 export interface PerfectAudienceAccount extends ProviderAccountDocument {
-  sites?: PerfectAudienceSite[];
+  sites?: PerfectAudienceSubAccount[];
 }
 
 export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvider<PerfectAudienceAccount, PerfectAudienceAuthenticationConfig> {

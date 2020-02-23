@@ -3,15 +3,12 @@ import {GoogleAuthenticationConfig, googleAuthenticationConfig} from './google.c
 import {GoogleAPIClient} from './google.helper';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
+import {GoogleMyBusinessSubAccount} from './google.my-business.connector';
 
 export interface GoogleAccount extends ProviderAccountDocument {
   metadata: any;
 
-  myBusinessAccounts?: {
-    id: string,
-    name: string,
-    locations: string[]
-  }[];
+  myBusinessAccounts?: GoogleMyBusinessSubAccount[];
 }
 
 export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccount, GoogleAuthenticationConfig> {

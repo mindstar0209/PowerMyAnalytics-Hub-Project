@@ -11,7 +11,12 @@ import {AccountsService} from '../../services/accounts.service';
 import * as moment from 'moment-timezone';
 import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {snapchatBreakdownFields, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
+import {
+  snapchatBreakdownFields,
+  snapchatBreakdownMetrics,
+  snapchatConversionMetrics,
+  snapchatCoreMetrics
+} from './snapchat.config';
 import {Request} from 'express';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {SchemaItem} from '../../utils/schema-maker/schema-maker';
@@ -210,6 +215,20 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     return accounts.reduce((a: SnapchatSubAccount[], b: SnapchatSubAccount[]) => a.concat(b), []);
   }
 
+  private adAccountName(adAccount: SnapchatSubAccount) {
+    return `${adAccount.name} - ${adAccount.organization_name} (${adAccount.campaigns ? adAccount.campaigns.length : 0} campaigns)`
+  }
+
+  getConfigName(account: SnapchatAccount, config: any) {
+    const accounts = account.adAccounts || [];
+    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
+    if (!adAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.adAccountName(adAccount);
+  }
+
   async accountConfig(account: AdRollAccount): Promise<ConfigItem[]> {
     const adAccounts = await this.accounts(account.token);
 
@@ -244,7 +263,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       displayName: 'Ad Accounts',
       helpText: 'Select the ad account you want to report on',
       options: reducedAdAccounts.filter(a => a.campaigns.length > 0).map(a => ({
-        label: `${a.name} - ${a.organization_name} (${a.campaigns.length} campaigns)`,
+        label: this.adAccountName(a),
         value: a.id
       }))
     }]

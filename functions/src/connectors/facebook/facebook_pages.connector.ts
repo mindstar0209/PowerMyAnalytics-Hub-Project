@@ -58,6 +58,20 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     return res.data;
   }
 
+  private adAccountName(adAccount: FacebookPage) {
+    return adAccount.name
+  }
+
+  getConfigName(account: FacebookAccount, config: any) {
+    const accounts = account.pages || [];
+    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
+    if (!adAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.adAccountName(adAccount);
+  }
+
   async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
     const pages = await this.getPages(account.token);
 
@@ -68,7 +82,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
       name: this.configMainKey,
       displayName: 'Page',
       helpText: 'Select the page account you want to report on',
-      options: pages.map(p => ({label: p.name, value: p.id}))
+      options: pages.map(p => ({label: this.adAccountName(p), value: p.id}))
     }];
   }
 

@@ -119,6 +119,20 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     }))
   }
 
+  private adAccountName(adAccount: TaboolaSubAccount) {
+    return adAccount.name + ' (' + adAccount.id + ')'
+  }
+
+  getConfigName(account: TaboolaAccount, config: any) {
+    const accounts = account.accounts || [];
+    const adAccount = accounts.find(a => a.account_id === config[this.configMainKey]);
+    if (!adAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.adAccountName(adAccount);
+  }
+
   async accountConfig(account: TaboolaAccount): Promise<ConfigItem[]> {
     const accounts = await this.accounts(account.token);
     await AccountsService.update(this.provider.id(account), {accounts});
@@ -128,7 +142,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
       name: this.configMainKey,
       displayName: 'Accounts',
       helpText: 'Select the account you want to report on',
-      options: accounts.map(a => ({label: a.name + ' (' + a.id + ')', value: a.account_id}))
+      options: accounts.map(a => ({label: this.adAccountName(a), value: a.account_id}))
     }]
   }
 

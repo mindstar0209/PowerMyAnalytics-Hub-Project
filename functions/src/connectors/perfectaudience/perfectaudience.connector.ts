@@ -16,7 +16,7 @@ export interface PerfectAudienceReportDataConfig extends ReportDataConfig {
   site_id: string;
 }
 
-export interface PerfectAudienceSite {
+export interface PerfectAudienceSubAccount {
   id: string;
   name: string;
   url: string;
@@ -66,7 +66,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
     super('perfectaudience', new PerfectAudienceOAuthProvider());
   }
 
-  async sites(token: Token): Promise<PerfectAudienceSite[]> {
+  async sites(token: Token): Promise<PerfectAudienceSubAccount[]> {
     const req = await this.provider.request('sites', token, 'report');
     const res = req.data as any;
 
@@ -79,6 +79,20 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
     });
   }
 
+  private adAccountName(adAccount: PerfectAudienceSubAccount) {
+    return adAccount.name + ' (' + adAccount.url + ')'
+  }
+
+  getConfigName(account: PerfectAudienceAccount, config: any) {
+    const accounts = account.sites || [];
+    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
+    if (!adAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.adAccountName(adAccount);
+  }
+
   async accountConfig(account: CriteoAccount): Promise<ConfigItem[]> {
     const sites: any[] = await this.sites(account.token);
     await AccountsService.update(this.provider.id(account), {sites});
@@ -88,7 +102,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
       name: this.configMainKey,
       displayName: 'Sites',
       helpText: 'Select the site you want to report on',
-      options: sites.map(a => ({label: a.name + ' (' + a.url + ')', value: a.id}))
+      options: sites.map(a => ({label: this.adAccountName(a), value: a.id}))
     }]
   }
 

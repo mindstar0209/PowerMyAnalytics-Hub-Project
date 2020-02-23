@@ -25,6 +25,12 @@ export interface GoogleMyBusinessAccounts {
   name: string;
 }
 
+export interface GoogleMyBusinessSubAccount {
+  id: string;
+  name: string;
+  locations: string[];
+}
+
 export interface GoogleMyBusinessAccountsLocations {
   name: string;
   locationName: string;
@@ -85,6 +91,20 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
     return res.locations || [];
   }
 
+  private adAccountName(adAccount: GoogleMyBusinessSubAccount) {
+    return `${adAccount.name} (${adAccount.locations.length} locations)`
+  }
+
+  getConfigName(account: GoogleAccount, config: any) {
+    const accounts = account.myBusinessAccounts || [];
+    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
+    if (!adAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.adAccountName(adAccount);
+  }
+
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
     let reducedAccounts = account.myBusinessAccounts;
     if (!reducedAccounts) {
@@ -106,7 +126,7 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
       displayName: 'Account',
       helpText: 'Select the account you want to report on',
       options: reducedAccounts.map(a => ({
-        label: `${a.name} (${a.locations.length} locations)`,
+        label: this.adAccountName(a),
         value: a.id
       }))
     }]

@@ -83,6 +83,20 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     });
   }
 
+  private adAccountName(adAccount: LinkedInCompaniesSubAccount) {
+    return `${adAccount.name} (${adAccount.urn.split(':')[2]} - ${adAccount.id})`
+  }
+
+  getConfigName(account: LinkedInAccount, config: any) {
+    const accounts = account.companies || [];
+    const adAccount = accounts.find(a => a.urn === config[this.configMainKey]);
+    if (!adAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.adAccountName(adAccount);
+  }
+
   async accountConfig(account: LinkedInAccount): Promise<ConfigItem[]> {
     const companies = await this.companies(account.token);
     await AccountsService.update(this.provider.id(account), {companies});
@@ -92,7 +106,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
       name: 'company_urn',
       displayName: 'Company',
       helpText: 'Select the company you want to report on',
-      options: companies.map(a => ({label: `${a.name} (${a.urn.split(':')[2]} - ${a.id})`, value: a.urn}))
+      options: companies.map(a => ({label: this.adAccountName(a), value: a.urn}))
     }]
   }
 

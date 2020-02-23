@@ -18,6 +18,11 @@ interface CriteoReportDataConfig extends ReportDataConfig {
   account_id: string;
 }
 
+export interface CriteoSubAccount {
+  id: string;
+  name: string;
+}
+
 export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthProvider, CriteoReportDataConfig> {
   configMainKey = 'account_id';
 
@@ -45,12 +50,26 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     super('criteo', new CriteoOAuthProvider());
   }
 
-  async advertisers(token: Token) {
+  async advertisers(token: Token): Promise<CriteoSubAccount[]> {
     const advertisers: any[] = await this.provider.request('v1/portfolio', token, 'advertisers');
     return advertisers.map(a => ({
       id: a.advertiserId,
       name: a.advertiserName
     }));
+  }
+
+  private adAccountName(adAccount: CriteoSubAccount) {
+    return adAccount.name + ' (' + adAccount.id + ')'
+  }
+
+  getConfigName(account: CriteoAccount, config: any) {
+    const accounts = account.advertisers || [];
+    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
+    if (!adAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.adAccountName(adAccount);
   }
 
   async accountConfig(account: CriteoAccount): Promise<ConfigItem[]> {
@@ -62,7 +81,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
       name: this.configMainKey,
       displayName: 'Advertiser',
       helpText: 'Select the Advertiser you want to report on',
-      options: advertisers.map(a => ({label: a.name + ' (' + a.id + ')', value: a.id}))
+      options: advertisers.map(a => ({label: this.adAccountName(a), value: a.id}))
     }]
   }
 

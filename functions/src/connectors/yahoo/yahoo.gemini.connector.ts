@@ -82,6 +82,20 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
     return advertisers.response;
   }
 
+  private adAccountName(adAccount: YahooGeminiSubAccount) {
+    return adAccount.advertiserName + ' (' + adAccount.id + ')'
+  }
+
+  getConfigName(account: YahooAccount, config: any) {
+    const accounts = account.advertisers || [];
+    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
+    if (!adAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.adAccountName(adAccount);
+  }
+
   async accountConfig(account: YahooAccount): Promise<ConfigItem[]> {
     const accounts = await this.advertisers(account.token);
     const activeAccounts = accounts.filter(a => a.status === 'ACTIVE');
@@ -93,7 +107,7 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
       name: 'account_id',
       displayName: 'Advertiser',
       helpText: 'Select the advertiser you want to report on',
-      options: activeAccounts.map(a => ({label: a.advertiserName + ' (' + a.id + ')', value: String(a.id)}))
+      options: activeAccounts.map(a => ({label: this.adAccountName(a), value: String(a.id)}))
     }]
   }
 
@@ -140,7 +154,6 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
   }
 
   async asyncReportStatus(account: YahooAccount, dateRange: DateRange, config: any, reportInfo: { jobId: string, advertiserId: string }) {
-    console.log('reportInfo', reportInfo)
     const res = await this.provider.request(`/v2/rest/reports/custom/${reportInfo.jobId}`, account.token, 'reportStatus', 'GET', null, {
       advertiserId: reportInfo.advertiserId
     });
@@ -235,7 +248,7 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
       jobs.push({jobId: job.jobId, advertiserId: reportEntitiesChunk[0]});
     }));
 
-    return new DataResponse([], jobs.map(j=>new AsyncComplexResponse(j)));
+    return new DataResponse([], jobs.map(j => new AsyncComplexResponse(j)));
   }
 
   async queries(account: YahooAccount) {

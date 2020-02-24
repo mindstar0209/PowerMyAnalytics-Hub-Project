@@ -168,7 +168,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
           createdEndDate: end,
           limit: 200
         };
-        req = await this.provider.request(path, account.token, 'orders', 'GET', otherParams);
+        req = await this.provider.request(path, account.token, 'orders', 'GET', otherParams, Boolean(config.page));
         res = req.data as any;
         report = this.buildDataOrders(res);
 
@@ -180,7 +180,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
           returnCreationEndDate: end,
           limit: 200
         };
-        req = await this.provider.request(path, account.token, 'returns', 'GET', otherParams);
+        req = await this.provider.request(path, account.token, 'returns', 'GET', otherParams, Boolean(config.page));
         res = req.data as any;
         report = this.buildDataReturns(res);
 

@@ -346,11 +346,19 @@ export class DataConnectorReport {
           .concat(joinKeys);
         const uniqueSubSchemaNames = Array.from(new Set(subSchemaNames)).join(', ');
 
-        const where = SQLDatabaseService.buildWhereFromKeys(data.map(d => {
+        let where = SQLDatabaseService.buildWhereFromKeys(data.map(d => {
           const o: Dictionary = {};
           joinKeysNames.forEach((k, i) => o[joinKeys[i]] = d[k]);
           return o;
         }));
+
+        // join filters
+        if (tablesJoin[t].filters) {
+          console.log('join use filters');
+          (tablesJoin[t].filters as string[][]).forEach(([column, condition, value]) => {
+            where = '(' + where + ')' + ' AND `' + this.connector.type + '_' + t + '`.`' + column + '`' + condition + '\'' + value + '\''
+          });
+        }
 
         const index: Dictionary = {};
         const indexKey = (obj: Dictionary) => joinKeysNames.map(k => obj[k]).join('-');

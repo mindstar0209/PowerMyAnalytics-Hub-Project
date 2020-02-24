@@ -232,7 +232,6 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           return fixed;
         });
 
-        console.log(report)
         return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply type');

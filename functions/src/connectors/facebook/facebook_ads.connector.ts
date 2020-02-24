@@ -277,8 +277,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     return 'account'
   }
 
-  timeIncrement(fields: string[]): number | string {
-    if (fields.indexOf(this.dateColumn) > -1) {
+  timeIncrement(fields?: string[]): number | string {
+    if (!fields || fields.indexOf(this.dateColumn) > -1) {
       return 1;
     }
 
@@ -415,7 +415,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         const req = await this.provider.asyncRequest(config.account + '/insights', account.token, fields, {
           action_attribution_windows: windows,
           level: this.insightsLevel(config.fields || fields),
-          time_increment: this.timeIncrement(config.fields || fields),
+          time_increment: this.timeIncrement(config.fields),
           time_range: {
             since: toShortISO(start),
             until: toShortISO(end)

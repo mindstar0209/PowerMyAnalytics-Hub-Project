@@ -1,5 +1,5 @@
 {
   "storage": {
-    "tasks_bucket": "tasks-bucket"
+    "tasks_bucket": "tasks-data-production"
   }
 }

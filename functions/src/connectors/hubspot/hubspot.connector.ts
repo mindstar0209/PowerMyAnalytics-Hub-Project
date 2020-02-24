@@ -16,6 +16,12 @@ export interface HubSpotReportDataConfig extends ReportDataConfig {
   page?: any;
 }
 
+export interface HubSpotCustomProperty {
+  description: string,
+  label: string,
+  name: string
+}
+
 export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuthProvider> {
   lifetimeReporting: any = {
     lists: ['date', ['list_id']],
@@ -41,7 +47,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     const schema = await super.schema(req, ttl);
 
     if (req && 'accountSnapshot' in req) {
-      const customProperties: { name: string, label: string, description: string }[] = (req as any).accountSnapshot.get('customproperties') || [];
+      const customProperties: HubSpotCustomProperty[] = (req as any).accountSnapshot.get('customproperties') || [];
 
       const customTables = ['contacts'];
       customProperties.forEach(property => {
@@ -63,6 +69,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     return schema;
   }
 
+  // get all contact properties, include custom hubspot properties (account uniques)
   async properties(token: Token): Promise<{ default: any[], custom: any[] }> {
     const propertiesReq = await this.provider.request('properties/v1/contacts/properties', token, 'contacts');
     const properties = propertiesReq.data as any;
@@ -195,49 +202,37 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         return new DataResponse(report);
       case 'contacts': // lifetime
-        // get all contact properties, include custom hubspot properties (account uniques)
-        const properties = await this.properties(account.token);
-
-        // properties.default.forEach(p => console.log(p))
-        // TODO remove limited default fields when error of "memory limit exceeded" solved
-        properties.default = ['hs_object_id', 'firstname', 'lastname', 'email', 'mobilephone', 'createdate', 'hubspot_owner_id', 'lifecyclestage', 'hs_email_delivered', 'hs_email_open', 'hs_email_click', 'hs_email_bounce', 'country', 'satate', 'ip_country_code', 'ip_state_code', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_lead_status'].map(p => (({name: p})));
+        // TODO use all default fields when error of "memory limit exceeded" solved (make live request or store default properties somewhere)
+        const defaultproperties = ['hs_object_id', 'firstname', 'lastname', 'email', 'mobilephone', 'createdate', 'hubspot_owner_id', 'lifecyclestage', 'hs_email_delivered', 'hs_email_open', 'hs_email_click', 'hs_email_bounce', 'country', 'satate', 'ip_country_code', 'ip_state_code', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_lead_status'].map(p => (({name: p})));
+        const customproperties = account.customproperties || [];
+        const properties = defaultproperties.concat(customproperties);
 
         req = await this.provider.request('contacts/v1/lists/all/contacts/all/', account.token, 'contacts', {
           count: 100,
-          property: properties.default.map((p: any) => p.name)
-            .concat(properties.custom.map((p: any) => p.name)),
+          property: properties.map((p: any) => p.name),
           // propertyMode: 'value_and_history',
           ...config.page
         });
         const contacts = (req.data as any).contacts;
 
-        report = contacts.map((c: any) => {
-          const propertiesA = Array.isArray(c.properties) ? c.properties : [c.properties];
-          const propertiesAA = propertiesA.map((datum: any) => {
-            const fixed: any = {};
-            const custom: any = {};
-            Object.keys(datum).forEach(key => {
-              // date is in timestamp or ' '
-              fixed[key] = key.indexOf('date') > -1 || key.indexOf('timestamp') > -1 ? datum[key].value ? new Date(Number(datum[key].value)) : null : datum[key].value;
+        report = contacts.map((c: any) => c.properties).map((datum: any) => {
+          const fixed: any = {};
+          const custom: any = {};
+          Object.keys(datum).forEach(key => {
+            // date is in timestamp or ' '
+            fixed[key] = key.indexOf('date') > -1 || key.indexOf('timestamp') > -1 ? datum[key].value ? new Date(Number(datum[key].value)) : null : datum[key].value;
 
-              if (properties.custom.find((f: any) => f.name === key)) { // collect custom properties
-                custom[key] = fixed[key];
-                delete fixed[key];
-              }
-            });
-
-            fixed.custom = JSON.stringify(custom);
-            return fixed;
+            if (customproperties.find(f => f.name === key)) { // collect custom properties
+              custom[key] = fixed[key];
+              delete fixed[key];
+            }
           });
 
-          return {
-            vid: c.vid,
-            addedAt: new Date(c.addedAt),
-            vid_email: c['identity-profiles'][0].identities.find((e: any) => e.type === 'EMAIL').value,
-            ...propertiesAA[0]
-          }
+          fixed.custom = JSON.stringify(custom);
+          return fixed;
         });
 
+        console.log(report)
         return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply type');

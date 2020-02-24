@@ -262,6 +262,14 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     throw new Error('asyncReportData is not implemented  in the provider');
   }
 
+  queryString(obj: any) {
+    // In node 10 can be replaced with "String(new URLSearchParams(obj))"
+    return Object.keys(obj).reduce((a, k) => {
+      const values: any[] = Array.isArray(obj[k]) ? obj[k] : [obj[k]];
+      return values.reduce((b, v) => b.concat([k + '=' + encodeURIComponent(v)]), a);
+    }, []).join('&')
+  }
+
   exportToken() {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests

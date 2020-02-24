@@ -37,14 +37,6 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
     return data;
   }
 
-  queryString(obj: any) {
-    // In node 10 can be replaced with "String(new URLSearchParams(obj))"
-    return Object.keys(obj).reduce((a, k) => {
-      const values: any[] = Array.isArray(obj[k]) ? obj[k] : [obj[k]];
-      return values.reduce((b, v) => b.concat([k + '=' + encodeURIComponent(v)]), a);
-    }, []).join('&')
-  }
-
   async request(path: string, token: Token, type: string, otherParams: any = {}, useStringParams: boolean = false): Promise<DataResponse> {
     const url = this.config.apiUrl + path + '?' + this.queryString(otherParams);
 

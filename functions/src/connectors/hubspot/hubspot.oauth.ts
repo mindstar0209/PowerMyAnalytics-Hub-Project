@@ -4,8 +4,11 @@ import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {hubspotAuthenticationConfig, HubSpotAuthenticationConfig} from './hubspot.config';
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {HubSpotCustomProperty} from './hubspot.connector';
 
-export type HubSpotAccount = ProviderAccountDocument;
+export interface HubSpotAccount extends ProviderAccountDocument {
+  customproperties?: HubSpotCustomProperty[];
+}
 
 export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAccount, HubSpotAuthenticationConfig> {
   title = 'HubSpot';
@@ -16,7 +19,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
   }
 
   async request(path: string, token: Token, type: string, otherParams: any = {}): Promise<DataResponse> {
-    const url = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
+    const url = this.config.apiUrl + path + '?' + this.queryString(otherParams);
     const headers = {
       'authorization': 'Bearer ' + token.access_token,
       'Accept': 'application/json'

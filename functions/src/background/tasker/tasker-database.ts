@@ -46,9 +46,9 @@ export class TaskerSQLDatabase implements TaskManager {
   }
 
   private async getAllTrackerData(tracker: string): Promise<{ files: File[], filesData: any[], isNext: boolean }> {
-    const MAX_PAGE = 100;
+    const MAX_PAGE = 50;
 
-    const query = {directory: tracker, maxResults: MAX_PAGE+1};
+    const query = {directory: tracker, maxResults: MAX_PAGE + 1};
     let [files]: File[][] = await tasksBucket.getFiles(query);
 
     const isNext = files.length > MAX_PAGE;
@@ -113,7 +113,7 @@ export class TaskerSQLDatabase implements TaskManager {
     const table = query.type + '_' + query.subType;
     const data = await sql.formatDataByTable(table, filesData);
 
-    const auxDelete = !task.auxiliary || !task.auxiliary.delete;
+    const auxDelete = !task.auxiliary || task.auxiliary.delete !== false;
 
     // Only delete if not forced otherwise
     if (!runner.noOverride.has(task.subType) && auxDelete) {
@@ -142,7 +142,7 @@ export class TaskerSQLDatabase implements TaskManager {
     await Promise.all(files.map(f => f.delete()));
 
 
-    if(isNext) {
+    if (isNext) {
       task.auxiliary = {delete: false};
       return [task];
     } else {

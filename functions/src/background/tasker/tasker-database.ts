@@ -113,10 +113,10 @@ export class TaskerSQLDatabase implements TaskManager {
     const table = query.type + '_' + query.subType;
     const data = await sql.formatDataByTable(table, filesData);
 
-    const auxDelete = !task.auxiliary || task.auxiliary.delete;
+    const auxDelete = !task.auxiliary || !task.auxiliary.delete;
 
     // Only delete if not forced otherwise
-    if (!runner.noOverride.has(task.subType) && !auxDelete) {
+    if (!runner.noOverride.has(task.subType) && auxDelete) {
       const dateRange = this.getDeletionDateRange(query, data, runner);
 
       try {

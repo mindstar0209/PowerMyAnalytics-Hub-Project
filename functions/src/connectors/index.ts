@@ -137,7 +137,7 @@ export const importer = new GoogleAnalyticsImporter(ConnectorsList);
 export const importerFunctions: any = importer.exports();
 
 const connectorRunners: DataConnector[] = [...ConnectorsList, importer];
-const taskerSQLDatabase = new TaskerSQLDatabase(connectorRunners);
+export const taskerSQLDatabase = new TaskerSQLDatabase(connectorRunners);
 
 const taskRunners: TaskManager[] = [...connectorRunners, taskerSQLDatabase];
 export const tasker = new Tasker(taskRunners);

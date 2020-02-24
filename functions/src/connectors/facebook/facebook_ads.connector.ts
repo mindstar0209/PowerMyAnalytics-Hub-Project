@@ -169,7 +169,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   getConfigName(account: FacebookAccount, config: any) {
     const adAccounts = account.accounts || [];
     const adAccount = adAccounts.find(a => a.id === config[this.configMainKey]);
-    if(!adAccount) {
+    if (!adAccount) {
       return super.getConfigName(account, config);
     }
 
@@ -277,9 +277,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     return 'account'
   }
 
-  timeIncrement(fields?: string[]): number | string {
-    if (!fields || fields.indexOf(this.dateColumn) > -1) {
-      return 1;
+  timeIncrement(fields?: string[]): string {
+    if (!fields || fields.indexOf(this.dateColumn) > -1 || fields.indexOf('date_start') > -1) {
+      return '1';
     }
 
     if (fields.indexOf('month') > -1) {
@@ -415,7 +415,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         const req = await this.provider.asyncRequest(config.account + '/insights', account.token, fields, {
           action_attribution_windows: windows,
           level: this.insightsLevel(config.fields || fields),
-          time_increment: this.timeIncrement(config.fields),
+          time_increment: this.timeIncrement(config.fields || fields),
           time_range: {
             since: toShortISO(start),
             until: toShortISO(end)

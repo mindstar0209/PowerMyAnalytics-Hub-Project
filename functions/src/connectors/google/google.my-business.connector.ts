@@ -261,11 +261,15 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
 
         return new DataResponse(report);
       case 'reviews':
-        const promises = locations.map(location =>
-          // request and add the location info to the response
-          this.client.request(location + '/reviews', account.token).then(r => ({...r, location})));
-        // only reports with r.reviews (assert {} empty reports)
-        const reviewsReports = (await Promise.all(promises)).filter((r: any) => r.reviews);
+        const reviewsReports = (await Promise.all(locations.map(async location => {
+          try {
+            // request and add the location info to the response
+            const locationReviews = await this.client.request(location + '/reviews', account.token);
+            return {...locationReviews, location}
+          } catch (e) { // deal with removed locations when config is not up to date - error "Requested entity was not found"
+            console.error(e);
+          }
+        }))).filter(Boolean).filter((r: any) => r.reviews);
 
         report = reviewsReports.map((r: any) => r.reviews.filter(Boolean).map((datum: any) => {
           datum.location_id = r.location; // for join

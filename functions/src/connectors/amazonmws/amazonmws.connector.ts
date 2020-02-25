@@ -443,12 +443,12 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           PostedBefore: dateRange.end.toISOString().substr(0, 10)
         };
 
-        req = await this.provider.request(account.token, 'finances', 'search', {
+        // don't use async pagination because of the next page token expires after 10 minutes (we can't control it in tasker)
+        res = await this.provider.requestSync(account.token, 'finances', 'search', {
           Version: '2015-05-01',
-          Action: config.page ? 'ListFinancialEventsByNextToken' : 'ListFinancialEvents',
+          Action: 'ListFinancialEvents',
           ...otherParams
         });
-        res = req.data as any;
 
         if (!res) {
           return new DataResponse([]);
@@ -456,7 +456,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
         report = this.buildDataFees(res);
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report);
     }
 
     // async reports section

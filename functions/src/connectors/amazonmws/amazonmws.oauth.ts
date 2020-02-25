@@ -91,8 +91,15 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
     let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
     let data: any[] = [];
     while (pagination) {
-      if (pagination.page && type === 'sellers') {
-        otherParams.Action = 'ListMarketplaceParticipationsByNextToken';
+      if (pagination.page) {
+        switch(type){
+          case 'sellers':
+            otherParams.Action = 'ListMarketplaceParticipationsByNextToken';
+            break;
+          case 'finances':
+            otherParams.Action = 'ListFinancialEventsByNextToken';
+            break;
+        }
         otherParams.NextToken = pagination.page;
       }
 

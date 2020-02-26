@@ -21,9 +21,8 @@ export class SQLDatabaseService {
       const now = Date.now();
       this.db.query(rawSql, values, function (err: MysqlError | null, res?: any) {
         // @ts-ignore - yes, `this` refers to the `function`, not the class.
-        console.info('SQL Executed', this.sql);
+        console.info('SQL Executed (truncated)', this.sql.slice(0, 1000));
         console.info('SQL Took', (Date.now() - now) / 1000, 'seconds');
-
 
         if (err) {
           if (retryErrors.has(err.code)) {
@@ -46,7 +45,7 @@ export class SQLDatabaseService {
       return Promise.resolve({});
     }
 
-    console.log("Inserting", list.length);
+    console.log('Inserting', list.length);
 
     const keys = '`' + Object.keys(list[0]).join('`, `') + '`';
     const values = list.map(o => Object.keys(o).map(k => o[k]));
@@ -113,9 +112,10 @@ export class SQLDatabaseService {
 
   async formatDataByTable(table: string, data: Dictionary[]): Promise<Dictionary[]> {
     const tableSchema = await this.getTableSchema(table, data);
+    console.log('Get table schema done');
 
     const modifications: Dictionary = {};
-    const newData = data.map(datum => {
+    const newData = data.map((datum, i) => {
       const newDatum: Dictionary = {};
 
       Object.keys(tableSchema).forEach(c => {
@@ -163,6 +163,8 @@ export class SQLDatabaseService {
       return newDatum;
     });
 
+    console.log('Done formatting data');
+
     // Modify changed columns
     await Promise.all(Object.keys(modifications).map(c => {
       const query = SQLGenerator.modifyColumn(table, c, modifications[c]);
@@ -184,7 +186,13 @@ export class SQLDatabaseService {
     columns.forEach(c => s[c.COLUMN_NAME] = SQLGenerator.sqlTypeToJavascriptType(c.DATA_TYPE));
 
     let newColumns = false;
-    const allKeys = [...new Set(sampleData.map(Object.keys).reduce((a, b) => a.concat(b), []))];
+
+    // Fast way to make sure we have all of the keys in one set
+    const allKeysSet: Set<string> = new Set<string>();
+    sampleData.map(o => Object.keys(o).forEach(k => allKeysSet.add(k)));
+    const allKeys: string[] = [...allKeysSet];
+
+
     await Promise.all(allKeys.map(async key => {
       if (!(key in s) && key.length <= 63) {
         console.warn('Table', table, 'Does not include', key, 'but data does');

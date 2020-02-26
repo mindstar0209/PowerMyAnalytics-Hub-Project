@@ -80,10 +80,11 @@ export class NotificationsService {
     })));
   }
 
-  static notifyAccountTokenExpired(accountRef: FirebaseFirestore.DocumentReference, provider: string) {
+  static notifyAccountTokenExpired(accountRef: FirebaseFirestore.DocumentReference, provider: string, organizations?: FirebaseFirestore.DocumentReference[]) {
     return admin.firestore().collection('notifications').add({
       type: NotificationType.AccountTokenExpired,
       to: accountRef,
+      cc: organizations || [],
       provider: provider,
       createdAt: new Date(),
       updatedAt: new Date(),

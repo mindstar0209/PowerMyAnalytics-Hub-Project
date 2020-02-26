@@ -110,6 +110,8 @@ export class TaskerSQLDatabase implements TaskManager {
       return [];
     }
 
+    console.log('Got all files data');
+
     const table = query.type + '_' + query.subType;
     const data = await sql.formatDataByTable(table, filesData);
 

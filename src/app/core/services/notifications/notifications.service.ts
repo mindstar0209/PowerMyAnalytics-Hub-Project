@@ -9,8 +9,8 @@ import {filter, map, switchMap} from 'rxjs/operators';
 import {WithId} from '../../../../../shared/interfaces/with-id';
 import {NotificationAction, NotificationDocument, NotificationModel} from '../../../../../shared/types/notification';
 import {UserModel} from '../../../../../shared/types/user';
-import {orderBy} from 'lodash';
 import {Select} from '@ngxs/store';
+import {orderBy} from 'lodash';
 
 @Injectable({
   providedIn: 'root'
@@ -28,19 +28,35 @@ export class NotificationsService {
    */
   notifications$: Observable<NotificationModel[]> = combineLatest([this.auth.user$, this.organizationId$]).pipe(
     filter(([user, organizationId]) => Boolean(user)),
-    switchMap(([user, organizationId]) => this.afs
-      .collection<NotificationDocument>('notifications', this.queryByUserOrganization(user, organizationId))
-      .valueChanges({idField: 'id'})
-      .pipe(
-        map(collection => this.transformCollection(collection)),
-        map(models => orderBy(models, ['updatedAt'], ['desc']))
-      )
-    ),
+    switchMap(([user, organizationId]) => this.getNotifications(user, organizationId)),
   );
 
   constructor(private auth: AuthService,
               private afs: AngularFirestore,
               private notificationPipe: NotificationPipe) {
+  }
+
+  getNotifications(user: UserModel, organizationId: string) {
+    const refs = this.getRelevantRefs(user, organizationId);
+
+    const queries = [
+      this.afs.collection<NotificationDocument>('notifications', (ref: CollectionReference) => ref
+        .where('to', 'in', refs)
+        .limit(NotificationsService.MAX_LIMIT))
+        .valueChanges({idField: 'id'})
+        .pipe(map(collection => this.transformCollection(collection))),
+      // TODO
+      // this.afs.collection<NotificationDocument>('notifications', (ref: CollectionReference) => ref
+      //   .where('cc', 'array-contains-any', refs)
+      //   .limit(NotificationsService.MAX_LIMIT))
+      //   .valueChanges({idField: 'id'})
+      //   .pipe(map(collection => this.transformCollection(collection)))
+    ];
+
+    return combineLatest(queries).pipe(
+      map((responses) => [].concat(...responses)),
+      map(models => orderBy(models, ['updatedAt'], ['desc']))
+    );
   }
 
   /**
@@ -69,15 +85,12 @@ export class NotificationsService {
     return Promise.all(promises);
   }
 
-  private queryByUserOrganization(user: UserModel, organizationId: string) {
+  private getRelevantRefs(user: UserModel, organizationId: string) {
     const refs = [this.afs.doc(`users/${user.uid}`).ref];
     if (organizationId) {
       refs.push(this.afs.doc(`organizations/${organizationId}`).ref);
     }
-
-    return (ref: CollectionReference) => ref
-      .where('to', 'in', refs)
-      .limit(NotificationsService.MAX_LIMIT);
+    return refs;
   }
 
   /**

@@ -21,7 +21,7 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import {createSchema, DEFAULT_LANG, SchemaItem} from '../../utils/schema-maker/schema-maker';
-import {BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './base.connector.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
@@ -31,6 +31,8 @@ import {tasksBucket} from '../../../firebase';
 import {DataConnectorTemplateTester} from './base.connector.template-tester';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
+import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {NotificationsService} from '../../services/notifications/notifications.service';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -334,6 +336,19 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return newTask;
   }
 
+  async runConfigTask(task: Task, account: T) {
+    try {
+      await this.accountConfig(account);
+    } catch(e) {
+      // If authorization error in config, don't run any future tasks until user logs in
+      if (e instanceof AuthorizationError) {
+        await AccountsService.update(task.refId, {'token.invalid': true});
+        await NotificationsService.notifyAccountTokenExpired(AccountsService.accountRef(task.refId), this.title, account.organizations);
+      }
+    }
+    return [];
+  }
+
   /**
    * Run a single task
    */
@@ -346,8 +361,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const account: T = await this.provider.getAccount(snapshot);
 
     if (task.subType === 'config') {
-      await this.accountConfig(account);
-      return [];
+      return this.runConfigTask(task, account);
     }
 
     const report = await this.runDataTask(task, account);
@@ -361,9 +375,15 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       const now = new Date();
       data.forEach(d => d.dataFreshness = now);
 
-      // Save data to file
-      const file = tasksBucket.file(task.tracker + '/' + uuid() + '.json');
-      await file.save(JSON.stringify(data), {gzip: true});
+      console.log('Saving data to file');
+      const chunks = chunkArray(data, 10000);
+      console.log('Chunks', chunks.length);
+      for (const chunk of chunks) {
+        // Save data to file
+        console.log('Saving chunk');
+        const file = tasksBucket.file(task.tracker + '/' + uuid() + '.json');
+        await file.save(JSON.stringify(chunk), {gzip: true});
+      }
     }
 
     return report.extras.map(e => this.mutateTask(task, e))

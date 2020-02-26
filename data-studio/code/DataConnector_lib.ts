@@ -304,11 +304,11 @@ class DataConnector extends OAuthDataConnectorIMP {
     let url = 'connectors-' + this.endpoint + '-report?a=';
     if ('organizationId' in config) {
       url += '&organizationId=' + config.organizationId;
-      delete config.organizationId;
+      // delete config.organizationId;
     }
     if ('accountId' in config) {
       url += '&accountId=' + config.accountId;
-      delete config.accountId;
+      // delete config.accountId;
     }
 
     url += '&config=' + encodeURIComponent(JSON.stringify(config));

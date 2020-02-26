@@ -31,6 +31,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
   };
   tablesPriority = ['account', 'account_lifetime', 'media', 'stories', 'hashtags'];
 
+  dateRangeSensitive = {media: Infinity};
   overrideQueryDays = {media: 365};
 
   dataStudioConfig = {

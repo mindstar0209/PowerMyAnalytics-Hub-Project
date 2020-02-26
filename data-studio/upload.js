@@ -81,7 +81,7 @@ function fixAppsScriptConfig(file, connector, templateId) {
 
 async function main() {
 // 0. List all connectors and apps script ids
-  const connectors = require('../functions/lib/functions/src/connectors').ConnectorsList//.filter(c => c.type === "bing");
+  const connectors = require('../functions/lib/functions/src/connectors').ConnectorsList.filter(c => c.type === "amazonmws");
 
   for (let connector of connectors) {
     const CDIR = DIR + connector.type + "/";

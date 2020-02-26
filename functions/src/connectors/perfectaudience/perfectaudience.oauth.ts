@@ -104,7 +104,8 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
 
     const res = await fetch(url, {
       headers: {
-        'authorization': token.access_token
+        'authorization': token.access_token,
+        'accept': 'application/json'
       }
     });
 

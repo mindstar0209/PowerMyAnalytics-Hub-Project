@@ -83,7 +83,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
   'A2EUQ1WTGCTBG2': {
     name: 'Canada',
     region: 'na',
-    format: 'YYYY-MM-DD',
+    format: 'YYYY-DD-MM', // CA date example '25/02/20'
     apiUrl: 'mws.amazonservices.ca',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   },

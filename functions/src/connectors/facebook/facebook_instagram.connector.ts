@@ -8,7 +8,6 @@ import {instagramFields, instagramMetrics} from './facebook.config';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_pages.connector';
-import {OrganizationConnection} from '../../../../shared/types/organization';
 import {DataResponse} from '../base/data-response/data-response';
 
 export type FacebookInstagramType = 'media' | 'stories' | 'account_lifetime' | 'account_daily' | 'hashtags';
@@ -46,12 +45,15 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     super('facebook_instagram');
   }
 
-  info(connections: OrganizationConnection[]) {
-    return super.info(connections).concat([{
+  info(account: FacebookAccount) {
+    const info = super.info(account);
+    const instagramInfo: ConfigItem[] = [{
       type: 'INFO',
       name: 'info',
-      text: 'Note: If you do not see your Instagram account in the list, or the list is blank, please confirm you have linked your Instagram account to the Facebook page by following this guide: https://help.instagram.com/356902681064399'
-    }]);
+      displayName: 'Note: If you do not see your Instagram account in the list, or the list is blank, please confirm you have linked your Instagram account to the Facebook page by following this guide: https://help.instagram.com/356902681064399'
+    }];
+
+    return info.concat(instagramInfo);
   }
 
   async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {

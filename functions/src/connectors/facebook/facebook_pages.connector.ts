@@ -54,8 +54,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
   async getPages(token: Token): Promise<FacebookPage[]> {
     const pagesFields = ['page_id', 'username', 'name', 'access_token', 'instagram_business_account'];
-    const res = await this.provider.request('me/accounts', token, pagesFields, {limit: 1000});
-    return res.data;
+    return this.provider.requestSync('me/accounts', token, pagesFields, {limit: 300});
   }
 
   private adAccountName(adAccount: FacebookPage) {

@@ -2,7 +2,6 @@ import {InitialTask, Task, Tasker, TaskManager} from '../../background/tasker/ta
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {ConnectorOAuthProvider} from './base.oauth';
-import {OrganizationConnection} from '../../../../shared/types/organization';
 import {ProviderAccountDocument} from './account.document';
 import {ConfigItem} from '../../../../shared/types/connector';
 import * as express from 'express';
@@ -171,14 +170,16 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   // Some information regarding the accounts the user has connected with a given organization
-  info(connections: OrganizationConnection[]) {
-    const paragraphs = [
-      `Data Studio connectors can currently only handle queries that take less than 6 minutes to run, so we cache your latest data daily! If you specify a date range not covered by the data we cache, we trigger a live data request that relies on the 3rd-party APIs availability.`,
-      `Logged into ${this.title} with ${connections.length} user accounts: ${connections.map(c => c.data.displayName + ` (${c.data.email})`).join(', ')}.`,
-      // `To add more/manage ${this.title} user accounts, visit ${this.provider.redirectUri}.`
-    ];
+  info(account: T): ConfigItem[] {
+    // const paragraphs = [
+    //   `Data Studio connectors can currently only handle queries that take less than 6 minutes to run, so we cache your latest data daily! If you specify a date range not covered by the data we cache, we trigger a live data request that relies on the 3rd-party APIs availability.`,
+    //   `Logged into ${this.title} with ${connections.length} user accounts: ${connections.map(c => c.data.displayName + ` (${c.data.email})`).join(', ')}.`,
+    //   // `To add more/manage ${this.title} user accounts, visit ${this.provider.redirectUri}.`
+    // ];
+    //
+    // return paragraphs.map(p => ({type: 'INFO', name: 'info', text: p}));
 
-    return paragraphs.map(p => ({type: 'INFO', name: 'info', text: p}));
+    return [];
   }
 
   // Get parameters for interface config for an account
@@ -203,7 +204,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       }
     }
 
-    res.json(config);
+    res.json(this.info(account).concat(config));
   }
 
   getReqConfig(req: express.Request) {

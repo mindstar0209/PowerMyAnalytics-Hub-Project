@@ -132,7 +132,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       });
     } catch (e) {
       if (e.Message.indexOf('exceeding limit of 17 per 5 minutes') > -1 || // creating report request limit
-        type === 'reports' && method === 'submit' && (e.Code === 'RequestThrottled' || e.Message === 'Request is throttled') || // creating report failed because of throttling
+        type === 'reports' && method === 'submit' && (e.Code === 'RequestThrottled' || e.Message === 'Request is throttled' || e.Message.indexOf('You exceeded your quota') > -1) || // creating report failed because of throttling
         e.Message.indexOf('An error occurred with our connection to AmazonMws') > -1) {
         throw new TryAgainSoonError(e.Message);
       }

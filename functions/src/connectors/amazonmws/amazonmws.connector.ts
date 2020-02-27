@@ -12,6 +12,7 @@ import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {amazonMWSinventoryDictionary, amazonMWSMarketplaces} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
+import {UnrecoverableError} from '../../utils/errors/errors';
 
 type AmazonMWSType =
   'fees'
@@ -374,7 +375,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       });
       const res = req.data as any;
 
-      if (res.HasNext === 'true') { // TODO handle pagination when we will got a case
+      if (res.HasNext === 'true') { // when request reports in batch - currently we don't do that
         throw new Error('Investigate async pagination');
       }
 
@@ -387,7 +388,10 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       }
     } catch (error) {
       console.error(error);
-      if (error.Code === 'RequestThrottled' || error.message.indexOf('RequestThrottled') > -1 || error.message.indexOf('Request is throttled') > -1) {
+      if (error.Code === 'RequestThrottled'
+        || error.message.indexOf('RequestThrottled') > -1
+        || error.message.indexOf('Request is throttled') > -1
+        || error.message.indexOf('You exceeded your quota') > -1) {
         return false;
       }
       throw new Error('Report Polling error - ' + error.message);

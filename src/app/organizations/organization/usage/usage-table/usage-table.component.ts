@@ -6,7 +6,7 @@ import {Observable, of} from 'rxjs';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {MatPaginator} from '@angular/material/paginator';
-import {ConnectorUsage} from '../data-connections.component';
+import {ConnectorUsage} from '../usage.component';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {MatDialog} from '@angular/material/dialog';
@@ -89,7 +89,7 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
   }
 
   private notifyUsageRemoved(usage: ConnectorUsage) {
-    const translationPath = 'organizations.organization.data-connections.successfullyRemoved';
+    const translationPath = 'organizations.organization.usage.successfullyRemoved';
     const translation = this.transloco.translate(translationPath, usage);
 
     return this.snackBar.open(translation, null, {duration: 3000});

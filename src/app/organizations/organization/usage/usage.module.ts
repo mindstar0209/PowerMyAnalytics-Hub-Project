@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DataConnectionsComponent } from './data-connections.component';
+import { UsageComponent } from './usage.component';
 import {FontAwesomeModule} from '@fortawesome/angular-fontawesome';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {TranslocoModule} from '@ngneat/transloco';
@@ -17,7 +17,7 @@ import {MatButtonModule} from '@angular/material/button';
 
 
 @NgModule({
-  declarations: [DataConnectionsComponent, UsageTableComponent],
+  declarations: [UsageComponent, UsageTableComponent],
   imports: [
     CommonModule,
     FontAwesomeModule,
@@ -26,7 +26,7 @@ import {MatButtonModule} from '@angular/material/button';
     MatProgressBarModule,
     RouterModule.forChild([{
       path: '',
-      component: DataConnectionsComponent
+      component: UsageComponent
     }]),
     MatPaginatorModule,
     MatTableModule,
@@ -37,4 +37,4 @@ import {MatButtonModule} from '@angular/material/button';
     MatButtonModule,
   ]
 })
-export class DataConnectionsModule { }
+export class UsageModule { }

@@ -213,8 +213,6 @@ export class DataConnectorReport {
 
   async getQueries(): Promise<any[]> {
     const queries: TypedDictionary<string, any[]> = await this.connector.queries(this.account);
-    console.log(this.account);
-    console.log(queries);
 
     if (!(this.type in queries)) {
       throw new ServerError(`Report type ${this.type} is not in queries [${Object.keys(queries)}]`);
@@ -268,10 +266,11 @@ export class DataConnectorReport {
     const usageName = this.connector.getConfigName(this.account, this.params.config);
 
     const today = toShortISO(new Date());
-    if (usage[usageKey] !== today) {
+
+    if (usage[this.connector.type][usageKey] !== today) {
       return Promise.all([
         OrganizationsService.updateUsage(this.organization.id, accountId, this.connector.type, usageKey, usageName, today),
-        AccountsService.updateUsage(accountId, this.connector.type, usageKey, today)
+        AccountsService.updateUsage(accountId, this.connector.type, usageKey, usageName, today)
       ]);
     }
   }

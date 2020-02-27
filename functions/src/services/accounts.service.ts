@@ -32,13 +32,13 @@ export class AccountsService {
   /**
    * Update usage for account and usage key
    */
-  static async updateUsage(id: string, type: string, usageKey: string, date: string): Promise<any> {
+  static async updateUsage(id: string, type: string, usageKey: string, usageName: string | null, date: string): Promise<any> {
     const usagePath = `usage.${type}.${usageKey}`;
     const ref = AccountsService.accountRef(id);
 
     return Promise.all([
       this.update(id, {[usagePath]: date}),
-      LogsService.log(ref, 'account.usageUpdated', {usageKey, date})
+      LogsService.log(ref, 'account.usageUpdated', {usageKey, usageName, date})
     ]);
   }
 

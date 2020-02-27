@@ -1,9 +1,9 @@
 <div class="container-vertical">
   <h6>
-    {{'organizations.organization.tabs.data-connections.title' | transloco}}
+    {{'organizations.organization.tabs.usage.title' | transloco}}
     <fa-icon [icon]="['fas', 'info-circle']"
              [matTooltipPosition]="'right'" [matTooltipClass]="'large-wide-tooltip'"
-             [matTooltip]="'organizations.organization.data-connections.description' | transloco"></fa-icon>
+             [matTooltip]="'organizations.organization.usage.description' | transloco"></fa-icon>
   </h6>
 
   <div *ngIf="connectorsState$ | async as connectors; else loadingConnectors">

@@ -8,6 +8,8 @@ interface ConfigField {
 
   setName(name: string): ConfigField;
 
+  setText(text: string): ConfigField;
+
   setHelpText(helpText: string): ConfigField;
 
   setPlaceholder(placeholder: string): ConfigField;
@@ -34,6 +36,8 @@ interface Config {
   newSelectSingle(): ConfigField;
 
   newTextInput(): ConfigField;
+
+  newInfo(): ConfigField;
 
   newOptionBuilder(): ConfigFieldOption;
 
@@ -158,7 +162,9 @@ class DataConnector extends OAuthDataConnectorIMP {
     definitions.forEach(def => {
       switch (def.type) {
         case 'INFO':
-          // TODO
+          config.newInfo()
+            .setId(def.name)
+            .setText(def.displayName);
           break;
         case 'TEXTINPUT':
           config.newTextInput()
@@ -183,7 +189,7 @@ class DataConnector extends OAuthDataConnectorIMP {
     });
   }
 
-  configText(config) {
+  configText(config: Config) {
     config.newInfo()
       .setId('text1')
       .setText('Select or create a PMA Organization to group data sources, team members and billing within your Power My Analytics data hub.  For more information, visit https://support.powermyanalytics.com/portal/kb/articles/organizations.');

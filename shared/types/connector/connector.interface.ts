@@ -18,7 +18,7 @@ export interface ActionableConfigItem {
   type: 'TEXTINPUT' | 'TEXTAREA' | 'SELECT_SINGLE' | 'SELECT_MULTIPLE' | 'CHECKBOX' | 'INFO';
   name: string;
   displayName: string;
-  helpText: string;
+  helpText?: string;
   options?: { label: string, value: string }[]; // for SELECT_SINGLE, SELECT_MULTIPLE
   integrations?: { [key: string]: boolean };
   parameterControl?: { allowOverride: boolean };

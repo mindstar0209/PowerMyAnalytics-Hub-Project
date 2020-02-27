@@ -89,6 +89,20 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
     return url;
   }
 
+  async requestSync(path: string, token: Token, fields: string[] = [], otherParams: any = {}, exclusive = false, after?: string, afterDate?: string): Promise<any[]> {
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse({limit: otherParams.limit, after});
+    let data: any[] = [];
+    while (pagination) {
+      otherParams.limit = pagination.page.limit;
+      const response: DataResponse = await this.request(path, token, fields, otherParams, exclusive, pagination.page.after, afterDate);
+      data = data.concat(response.data);
+
+      pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
+    }
+
+    return data;
+  }
+
   async request(path: string, token: Token, fields: string[] = [], otherParams: any = {}, exclusive = false, after?: string, afterDate?: string): Promise<DataResponse> {
     // after_date is only used because Instagram media doesn't support since & after.
     if (afterDate && !otherParams.since) {

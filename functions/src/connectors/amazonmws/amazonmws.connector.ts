@@ -344,12 +344,12 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
         res.data.forEach((event: any) => {
           if (!(event.sku in data)) {
-            data[event.sku] = {date, product_name: event['product-name']}
+            data[event.sku] = {date, sku: event.sku, product_name: event['product-name']}
           }
-          data[event.sku][event.disposition] = data[event.sku][event.disposition] ? data[event.sku][event.disposition] + Number(event.quantity) : Number(event.quantity);
+          data[event.sku][event.disposition] = (data[event.sku][event.disposition] || 0) + Number(event.quantity);
         });
 
-        return Object.keys(data).map(sku => ({sku, ...data[sku]}));
+        return Object.values(data);
 
       case '_GET_EXCESS_INVENTORY_DATA_': // excess_inventory_FBA
         return res.data.map((datum: any) => {
@@ -421,6 +421,11 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   async reportData(account: AmazonMWSAccount, dateRange: DateRange, config: AmazonMWSReportDataConfig): Promise<DataResponse> {
     const today = new Date();
 
+    // no live report live requests because of the Throttling issue
+    if (config.fields) {
+      return new DataResponse([]);
+    }
+
     let req: DataResponse, res: any, report: any[];
     // sync data section
     switch (config.type) {
@@ -445,12 +450,12 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           PostedBefore: dateRange.end.toISOString().substr(0, 10)
         };
 
-        // don't use async pagination because of the next page token expires after 10 minutes (we can't control it in tasker)
-        res = await this.provider.requestSync(account.token, 'finances', 'search', {
+        req = await this.provider.requestSync(account.token, 'finances', 'search', {
           Version: '2015-05-01',
-          Action: 'ListFinancialEvents',
+          Action: config.page ? 'ListFinancialEventsByNextToken' : 'ListFinancialEvents',
           ...otherParams
         });
+        res = req.data as any;
 
         if (!res) {
           return new DataResponse([]);
@@ -458,7 +463,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
         report = this.buildDataFees(res);
 
-        return new DataResponse(report);
+        return new DataResponse(report, req.extras);
     }
 
     // async reports section
@@ -478,11 +483,6 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
     if (!(config.type in reportTypeName)) {
       throw new Error('Report type: ' + config.type + ' is unknown');
-    }
-
-    // no live report live requests because of the Throttling issue
-    if (config.fields) {
-      return new DataResponse([]);
     }
 
     if (config.type === 'inventory_events_FBA') { // enforce lifetime report, stupid Amazon founded 1994-07-05

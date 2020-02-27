@@ -344,12 +344,12 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
         res.data.forEach((event: any) => {
           if (!(event.sku in data)) {
-            data[event.sku] = {date, product_name: event['product-name']}
+            data[event.sku] = {date, sku: event.sku, product_name: event['product-name']}
           }
-          data[event.sku][event.disposition] = data[event.sku][event.disposition] ? data[event.sku][event.disposition] + Number(event.quantity) : Number(event.quantity);
+          data[event.sku][event.disposition] = (data[event.sku][event.disposition] || 0) + Number(event.quantity);
         });
 
-        return Object.keys(data).map(sku => ({sku, ...data[sku]}));
+        return Object.values(data);
 
       case '_GET_EXCESS_INVENTORY_DATA_': // excess_inventory_FBA
         return res.data.map((datum: any) => {

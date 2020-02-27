@@ -60,14 +60,3 @@ export const anyAuthMiddleware: RequestHandler = async (req, res, next) => {
     await authMiddleware(req, res, next);
   }
 };
-
-/**
- * Optional authentication middleware that tries both jwt and firebase
- */
-export const optionalAuthMiddleware: RequestHandler = async (req, res, next) => {
-  try {
-    await anyAuthMiddleware(req, res, next);
-  } catch (e) {
-    next()
-  }
-};

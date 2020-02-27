@@ -108,6 +108,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       if (d.customconversions) {
         d.customconversions.data.forEach(({id, name}) => d.custom[id] = name);
       }
+      delete d.customconversions;
     });
 
     return adAccounts;
@@ -186,31 +187,34 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       }
     });
 
+
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
       const relevantAccountId = config[this.configMainKey];
       console.log('relevantAccountId', relevantAccountId);
 
-      const fbAccounts = (req as any).accountSnapshot.get('accounts') || [];
-      const fbAccount = fbAccounts.filter(({id}: any) => id === relevantAccountId);
+      const fbAccounts = req.accountSnapshot.get('accounts') || [];
+      const fbAccount = fbAccounts.find(({id}: any) => id === relevantAccountId);
       if (!fbAccount) {
         throw new BadRequestError('You seem to not have access to this facebook account');
       }
 
-      if (fbAccount.customconversions) {
-        console.log('customConversions', fbAccount.customconversions);
+      console.log(fbAccount);
+
+      if (fbAccount.custom) {
+        console.log('custom', fbAccount.custom);
 
         const customTables = ['insights', 'insights_age_gender', 'insights_country', 'insights_dma', 'insights_impression_device', 'insights_region'];
         const customSchema = [
           ['actions', 'Action'],
           ['cost_per_action_type', 'Cost-per-Action']
         ];
-        Object.keys(fbAccount.customconversions).forEach(convId => {
+        Object.keys(fbAccount.custom).forEach(convId => {
           customSchema.forEach(([field, name]) => {
             schema.push({
               name: field + '_' + convId,
               tables: customTables,
-              label: name + ' - ' + fbAccount.customconversions[convId] + ' (' + customTables.join(', ') + ')',
+              label: name + ' - ' + fbAccount.custom[convId] + ' (' + customTables.join(', ') + ')',
               description: '',
               dataType: 'NUMBER',
               formula: `CAST(REGEXP_EXTRACT(custom, '${field}_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER)`,

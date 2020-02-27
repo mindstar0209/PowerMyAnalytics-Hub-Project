@@ -8,7 +8,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import * as express from 'express';
 import * as compression from 'compression';
 import * as cors from 'cors';
-import {anyAuthMiddleware, optionalAuthMiddleware} from '../../http/middlewares/auth.middleware';
+import {anyAuthMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddleware} from '../../http/middlewares/organization.middleware';
 import * as functions from 'firebase-functions';
 import {accountMiddleware} from '../../http/middlewares/account.middleware';
@@ -33,6 +33,7 @@ import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {NotificationsService} from '../../services/notifications/notifications.service';
+import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -339,7 +340,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   async runConfigTask(task: Task, account: T) {
     try {
       await this.accountConfig(account);
-    } catch(e) {
+    } catch (e) {
       // If authorization error in config, don't run any future tasks until user logs in
       if (e instanceof AuthorizationError) {
         await AccountsService.update(task.refId, {'token.invalid': true});
@@ -565,7 +566,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   exportSchema() {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
-    app.use(optionalAuthMiddleware);  // Add authorization if exists
+    app.use(optionalMiddleware(anyAuthMiddleware));  // Add authorization if exists
+    app.use(optionalMiddleware(organizationMiddleware));  // Add organization if exists
+    app.use(optionalMiddleware(accountMiddleware));  // Add account if exists
     app.use(pageViewMiddleware(this.type + '/schema', 'Schema ' + this.title)); // Track Page View
     app.get('/', this.schemaRequest.bind(this));
     app.use(errorMiddleware); // Handle errors

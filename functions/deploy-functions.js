@@ -19,7 +19,7 @@ function flatten(obj) {
 
 // const project = process.env.GCLOUD_PROJECT === "power-my-analytics" ? "production": "default";
 const project = "production";
-const functionNames = Object.keys(flatten(functions)).filter(n => n.indexOf('instagram.config') > -1);
+const functionNames = Object.keys(flatten(functions)).filter(n => n.indexOf('template') > -1);
 
 console.log(functionNames.length, "Functions in total");
 

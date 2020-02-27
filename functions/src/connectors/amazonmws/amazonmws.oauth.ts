@@ -78,21 +78,24 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
   }
 
   async userMarketplaces(token: oauth2.Token) {
-    const marketplacesRes: any = await this.requestSync(token, 'sellers', 'search', {
+    const marketplacesReq: DataResponse = await this.requestSync(token, 'sellers', 'search', {
       Version: '2011-07-01',
       Action: 'ListMarketplaceParticipations'
     });
+    const marketplacesRes = marketplacesReq.data as any;
 
     return subsetFields(marketplacesRes.map((m: any) => m.MarketplaceId), Object.keys(amazonMWSMarketplaces));
   }
 
   // support regular pagination for non-report entities
-  async requestSync(token: oauth2.Token, type: string, method: string, otherParams: any = {}): Promise<any[]> {
+  async requestSync(token: oauth2.Token, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
     let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
+    const started = Date.now();
+
     let data: any[] = [];
     while (pagination) {
       if (pagination.page) {
-        switch(type){
+        switch (type) {
           case 'sellers':
             otherParams.Action = 'ListMarketplaceParticipationsByNextToken';
             break;
@@ -103,13 +106,29 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
         otherParams.NextToken = pagination.page;
       }
 
-      const req: DataResponse = await this.request(token, type, method, otherParams);
+      let req: DataResponse;
+      try {
+        if ((Date.now() - started) / 1000 / 60 > 6) { // run sync 6 minutes and then create new run
+          console.log('in before timeout');
+          return new DataResponse(data, [new PaginationComplexResponse(pagination.page)])
+        }
+
+        req = await this.request(token, type, method, otherParams);
+
+      } catch (e) {
+        if (e instanceof TryAgainSoonError) {
+          console.log('in tryAgainSoon');
+          return new DataResponse(data, [new PaginationComplexResponse(pagination.page)])
+        }
+        throw e;
+      }
+
       data = data.concat(req.data);
 
       pagination = req.extras.length > 0 ? req.extras[0] as PaginationComplexResponse : null;
     }
 
-    return data;
+    return new DataResponse(data);
   }
 
   async request(token: oauth2.Token, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
@@ -132,7 +151,8 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       });
     } catch (e) {
       if (e.Message.indexOf('exceeding limit of 17 per 5 minutes') > -1 || // creating report request limit
-        type === 'reports' && method === 'submit' && (e.Code === 'RequestThrottled' || e.Message === 'Request is throttled' || e.Message.indexOf('You exceeded your quota') > -1) || // creating report failed because of throttling
+        (type === 'reports' && method === 'submit' && (e.Code === 'RequestThrottled' || e.Message === 'Request is throttled' || e.Message.indexOf('You exceeded your quota') > -1)) || // creating report failed because of throttling
+        (type === 'finances' && method === 'search' && (e.Code === 'RequestThrottled' || e.Message === 'Request is throttled' || e.Message.indexOf('You exceeded your quota') > -1)) ||
         e.Message.indexOf('An error occurred with our connection to AmazonMws') > -1) {
         throw new TryAgainSoonError(e.Message);
       }

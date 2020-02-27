@@ -1,6 +1,6 @@
 import {Request, RequestHandler} from 'express';
 import {admin} from '../../../firebase';
-import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
+import {AuthorizationError} from '../../utils/errors/errors';
 
 const getAuthToken = (req: Request) => {
   const authHeader = req.headers.authorization;
@@ -9,7 +9,7 @@ const getAuthToken = (req: Request) => {
     return authHeader.split(' ')[1]
   }
 
-  throw new BadRequestError('No valid authorization header');
+  throw new AuthorizationError('No valid authorization header');
 };
 
 /**

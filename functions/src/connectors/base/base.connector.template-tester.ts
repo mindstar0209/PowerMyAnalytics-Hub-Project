@@ -1,7 +1,7 @@
 import {DataConnector} from './base.connector';
 import {BoundingBox, Browser, ElementHandle, launch, Page} from 'puppeteer';
 import {wait} from '../../../../shared/utils/wait/wait';
-import {admin, defaultBucket} from '../../../firebase';
+import {admin, defaultBucket, environment, Environment} from '../../../firebase';
 import * as functions from 'firebase-functions';
 import {RuntimeOptions} from 'firebase-functions/lib/function-configuration';
 import {NotificationsService} from '../../services/notifications/notifications.service';
@@ -115,6 +115,11 @@ export class DataConnectorTemplateTester {
   }
 
   async test() {
+    if (environment === Environment.staging) {
+      console.warn('Skipping in staging environment');
+      return;
+    }
+
     const systemNotificationUsersSnapshot = await admin.database().ref().child('systemNotifications').once('value');
     const systemNotificationUsers: string[] = systemNotificationUsersSnapshot.exists() ? systemNotificationUsersSnapshot.val() : [];
 

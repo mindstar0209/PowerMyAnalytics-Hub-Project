@@ -12,7 +12,6 @@ import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {amazonMWSinventoryDictionary, amazonMWSMarketplaces} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
-import {UnrecoverableError} from '../../utils/errors/errors';
 
 type AmazonMWSType =
   'fees'

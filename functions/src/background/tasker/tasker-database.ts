@@ -82,8 +82,8 @@ export class TaskerSQLDatabase implements TaskManager {
     if (!runner.dateRangeInvariant.has(task.subType)) {
       const dates = data.map(d => new Date(d[runner.dateColumn]).getTime());
       return {
-        start: new Date(Math.min(...dates)),
-        end: new Date(Math.max(...dates))
+        start: new Date(dates.reduce((a, b) => Math.min(a,b), Infinity)), // Min date - Math.min causes call stack exceeded
+        end: new Date(dates.reduce((a, b) => Math.max(a,b), -Infinity)), // Max date - Math.max causes call stack exceeded
       };
     } else {
       return {

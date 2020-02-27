@@ -12,6 +12,7 @@ import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {amazonMWSinventoryDictionary, amazonMWSMarketplaces} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
+import {UnrecoverableError} from '../../utils/errors/errors';
 
 type AmazonMWSType =
   'fees'
@@ -366,25 +367,13 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   }
 
   async asyncReportStatus(account: AmazonMWSAccount, dateRange: DateRange, config: any, reportInfo: any) {
+    let req: DataResponse;
     try {
-      const req = await this.provider.request(account.token, 'reports', 'search', {
+      req = await this.provider.request(account.token, 'reports', 'search', {
         Version: '2009-01-01',
         Action: 'GetReportRequestList',
         'ReportRequestIdList.Id.1': reportInfo
       });
-      const res = req.data as any;
-
-      if (res.HasNext === 'true') { // when request reports in batch - currently we don't do that
-        throw new Error('Investigate async pagination');
-      }
-
-      const reportStatus = res.ReportRequestInfo;
-      if (reportStatus.ReportProcessingStatus === '_DONE_' || reportStatus.ReportProcessingStatus === '_DONE_NO_DATA_') {
-        return reportStatus;
-      }
-      if (reportStatus.ReportProcessingStatus === '_CANCELLED_') {
-        throw new Error('Report Cancelled');
-      }
     } catch (error) {
       console.error(error);
       if (error.Code === 'RequestThrottled'
@@ -393,7 +382,17 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         || error.message.indexOf('You exceeded your quota') > -1) {
         return false;
       }
-      throw new Error('Report Polling error - ' + error.message);
+      throw error;
+    }
+
+    const res = req.data as any;
+
+    const reportStatus = res.ReportRequestInfo;
+    if (reportStatus.ReportProcessingStatus === '_DONE_' || reportStatus.ReportProcessingStatus === '_DONE_NO_DATA_') {
+      return reportStatus;
+    }
+    if (reportStatus.ReportProcessingStatus === '_CANCELLED_') {
+      throw new UnrecoverableError('Report Cancelled');
     }
 
     return false;

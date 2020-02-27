@@ -35,10 +35,6 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
     const handlingAmount = Number(details.SHIPHANDLEAMOUNT) ? details.SHIPHANDLEAMOUNT : 0;
     const insuranceAmount = Number(details.INSURANCEAMOUNT) ? details.INSURANCEAMOUNT : 0;
 
-    // TODO maybe the formula is wrong (have only shippingAmount data)
-    const denominator = Number(details.AMT) - (salesTax + shippingAmount + handlingAmount + insuranceAmount);
-    let ratio;
-
     const dimensions: any = {
       order_date: details.ORDERTIME,
       toEmailAddress: details.RECEIVEREMAIL,
@@ -60,10 +56,19 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
     }
 
     const items = [];
-    let counter = 0;
 
+    let counter = 0, sum = 0;
+    // sum of items amount for ratio calc
     while (details['L_AMT' + counter]) {
-      ratio = details['L_AMT' + counter] / denominator;
+      sum += Number(details['L_AMT' + counter]);
+      counter++;
+    }
+
+    let ratio;
+
+    counter = 0;
+    while (details['L_AMT' + counter]) {
+      ratio = details['L_AMT' + counter] / sum;
       items.push({
         ...t,
         ...dimensions,

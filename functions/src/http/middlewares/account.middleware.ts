@@ -6,8 +6,6 @@ import {BadRequestError, NotFoundError, ServerError} from '../../utils/errors/er
  * Organization middleware when passing organization ID
  */
 export const accountMiddleware: RequestHandler = async (req, res, next) => {
-  console.log("accountMiddleware");
-
   if (!req.organizationSnapshot) {
     throw new ServerError('Must use organizationMiddleware before accountMiddleware');
   }

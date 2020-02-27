@@ -67,6 +67,12 @@ export class EntityNotFoundError extends NotFoundError {
   }
 }
 
+export class MissingParamError extends BadRequestError {
+  constructor(public param: string) {
+    super(param + ' parameter missing');
+  }
+}
+
 export class ServerError extends Error {
   code = 500;
 }

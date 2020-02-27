@@ -55,14 +55,15 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
   }
 
   async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
-    const config = await super.accountConfig(account);
+    return super.accountConfig(account);
 
-    return config.concat([{
-      type: 'TEXTINPUT',
-      name: 'hashtag',
-      displayName: 'Hashtag Search',
-      helpText: 'What Hashtag would you like to report on?'
-    }]);
+
+    // return config.concat([{
+    //   type: 'TEXTINPUT',
+    //   name: 'hashtag',
+    //   displayName: 'Hashtag Search',
+    //   helpText: 'What Hashtag would you like to report on?'
+    // }]);
   }
 
 

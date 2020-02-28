@@ -73,7 +73,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         keys: ['amazon_order_id']
       },
       returns_FBA: {
-        keys: ['amazon_order_id']
+        keys: ['amazon_order_id', 'sku']
       },
       fees: {
         keys: ['amazon_order_id', 'sku'],

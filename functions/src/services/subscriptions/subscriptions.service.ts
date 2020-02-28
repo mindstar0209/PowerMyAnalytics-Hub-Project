@@ -61,7 +61,14 @@ export abstract class SubscriptionsService {
 
     const volume = Object.keys(grouped).map(k => grouped[k]).reduce((a, b) => a + b, 0);
 
-    return this.update(organization, volume, {...addons, ...grouped});
+    const allAddons = {...addons, ...grouped};
+    Object.keys(allAddons).forEach(k => {
+      if (allAddons[k] === 0) {
+        delete allAddons[k];
+      }
+    });
+
+    return this.update(organization, volume, allAddons);
   }
 
   exportWebhook() {

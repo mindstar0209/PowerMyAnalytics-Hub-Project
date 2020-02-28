@@ -39,24 +39,15 @@ export class NotificationsService {
   getNotifications(user: UserModel, organizationId: string) {
     const refs = this.getRelevantRefs(user, organizationId);
 
-    const queries = [
-      this.afs.collection<NotificationDocument>('notifications', (ref: CollectionReference) => ref
-        .where('to', 'in', refs)
-        .limit(NotificationsService.MAX_LIMIT))
-        .valueChanges({idField: 'id'})
-        .pipe(map(collection => this.transformCollection(collection))),
-      // TODO
-      // this.afs.collection<NotificationDocument>('notifications', (ref: CollectionReference) => ref
-      //   .where('cc', 'array-contains-any', refs)
-      //   .limit(NotificationsService.MAX_LIMIT))
-      //   .valueChanges({idField: 'id'})
-      //   .pipe(map(collection => this.transformCollection(collection)))
-    ];
 
-    return combineLatest(queries).pipe(
-      map((responses) => [].concat(...responses)),
-      map(models => orderBy(models, ['updatedAt'], ['desc']))
-    );
+    return this.afs.collection<NotificationDocument>('notifications', (ref: CollectionReference) => ref
+      .where('to', 'array-contains-any', refs)
+      .limit(NotificationsService.MAX_LIMIT))
+      .valueChanges({idField: 'id'})
+      .pipe(
+        map(collection => this.transformCollection(collection)),
+        map(models => orderBy(models, ['updatedAt'], ['desc']))
+      );
   }
 
   /**

@@ -274,9 +274,9 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
             return null;
           }
 
-          datum.amount = Number(datum.subt_nat_amount);
+          datum.Amount = Number(datum.subt_nat_amount);
           delete datum.subt_nat_amount;
-          datum.balance = Number(datum.rbal_nat_amount);
+          datum.Balance = Number(datum.rbal_nat_amount);
           delete datum.rbal_nat_amount;
 
           return {

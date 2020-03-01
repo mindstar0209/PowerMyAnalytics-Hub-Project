@@ -6,6 +6,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import * as moment from 'moment-timezone';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {DataResponse} from '../base/data-response/data-response';
+import {quickbooksDictionary} from './quickbooks.config';
 
 type QuickBooksType =
   'account_list'
@@ -16,7 +17,7 @@ type QuickBooksType =
   | 'cash_flow'
   | 'invoice_list';
 
-interface QuickBooksReportDataConfig extends ReportDataConfig {
+export interface QuickBooksReportDataConfig extends ReportDataConfig {
   type: QuickBooksType;
 }
 
@@ -112,10 +113,14 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
     if (!columns) {
       res.Columns.Column.shift();
       // bad colName in this table
-      if (type === 'a_r_aging_summary') {
-        resColumns = res.Columns.Column.map((c: any) => (c.ColTitle.replace(/ - /g, '_')).replace(/ /g, '_'));
-      } else {
+      if (type === 'a_r_aging_summary') { // TODO we may just use static array of the fields names instead of translation
         resColumns = res.Columns.Column.map((c: any) => c.ColTitle);
+        if (resColumns.indexOf('Current') < 0) { // translate
+          resColumns = resColumns.map((c: string) => quickbooksDictionary[c] || c);
+        }
+        resColumns = resColumns.map((c: any) => (c.replace(/ - /g, '_')).replace(/ /g, '_'));
+      } else {
+        resColumns = res.Columns.Column.map((c: any) => c.MetaData.find((meta: any) => meta.Name === 'ColKey').Value);
       }
     }
 
@@ -183,8 +188,6 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
 
         // no id - all row is the key...
         report = this.buildDataSummary(res, config.type).map(datum => {
-          datum.detail_type = datum['Detail type'];
-          delete datum['Detail type'];
           return {
             date: new Date(),
             row_id: md5(datum.name + realmId),
@@ -271,23 +274,8 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
             return null;
           }
 
-          const Memo_Description = datum['Memo/Description'];
-          delete datum['Memo/Description'];
-          const transaction_type = datum['Transaction Type'];
-          delete datum['Transaction Type'];
-
-          datum.Amount = Number(datum.Amount);
-          datum.Balance = Number(datum.Balance);
-
-          if (datum['#']) { // bad field name
-            datum.NumberSign = datum['#'];
-            delete datum['#'];
-          }
-
           return {
             date: tryDate,
-            Memo_Description,
-            transaction_type,
             ...datum
           }
         }).filter(datum => datum !== null);

@@ -1,4 +1,5 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface QuickBooksAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
@@ -19,4 +20,11 @@ export const quickbooksAuthenticationConfig: QuickBooksAuthenticationConfig = {
   apiUrl: 'https://quickbooks.api.intuit.com/',
   profileUrl: 'https://accounts.platform.intuit.com/',
   defaultMinorversion: 38
+};
+
+
+export const quickbooksDictionary: Dictionary<string> = {
+  // Portuguese
+  'Atual': 'Current',
+  '91 e acima': '91 and over',
 };

@@ -111,7 +111,7 @@ export class Tasker {
     });
   }
 
-  private async addRunsFromQueue(limit = 50) {
+  private async addRunsFromQueue(limit = 300) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();
@@ -236,7 +236,12 @@ export class Tasker {
     const extraTasks: Task[] = await runner.run(task);
     if (extraTasks.length > 0) {
       extraTasks.filter(t => t.taskId).forEach(t => delete t.taskId);
-      extraTasks[0].taskId = taskId;
+      // Async tasks for the first time should go to end of queue
+      const isPreviousAsync = task.auxiliary && task.auxiliary.async;
+      const isNextAsync = extraTasks[0].auxiliary && extraTasks[0].auxiliary.async;
+
+      const newTaskPrefix = (!isPreviousAsync && isNextAsync) ? 'zzzz-' : '';
+      extraTasks[0].taskId = newTaskPrefix + taskId;
 
       // Creating additional tasks
       await this.create(extraTasks);
@@ -258,6 +263,7 @@ export class Tasker {
       await this.execTask(context.params.taskId, task);
     } catch (e) {
       console.error(e);
+      task.time = Date.now(); // Set last change time
 
       // Log error
       if (!task.errors) {

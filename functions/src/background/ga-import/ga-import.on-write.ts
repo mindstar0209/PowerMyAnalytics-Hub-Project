@@ -32,7 +32,7 @@ export class OnWriteGAImport extends OnWriteDocument {
   async initialBackfill() {
     console.log('Creating initial backfill');
     const tasks = await importer.initialTasks(this.snapshot.after);
-    return tasker.create(tasks)
+    return tasker.create(tasks.map(t => ({...t, priority: true})));
   }
 
   async logCreation() {

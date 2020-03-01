@@ -47,8 +47,10 @@ export class SQLDatabaseService {
 
     console.log('Inserting', list.length);
 
-    const keys = '`' + Object.keys(list[0]).join('`, `') + '`';
-    const values = list.map(o => Object.keys(o).map(k => o[k]));
+    const allKeys = this.getAllKeys(list);
+
+    const keys = '`' + allKeys.join('`, `') + '`';
+    const values = list.map(o => allKeys.map(k => k in o ? o[k] : null));
 
     return this.query('INSERT INTO `' + table + '` (' + keys + ') VALUES ? ', [values]);
   }
@@ -175,6 +177,13 @@ export class SQLDatabaseService {
     return newData;
   }
 
+  private getAllKeys(data: Dictionary[]): string[] {
+    // Fast way to make sure we have all of the keys in one set
+    const allKeysSet: Set<string> = new Set<string>();
+    data.map(o => Object.keys(o).forEach(k => allKeysSet.add(k)));
+    return [...allKeysSet]
+  }
+
   async getTableSchema(table: string, sampleData: Dictionary[]): Promise<Dictionary<string>> {
     let columns = await this.getTableColumns(table);
     if (columns.length === 0) { // If no such table exists, create it
@@ -187,11 +196,7 @@ export class SQLDatabaseService {
 
     let newColumns = false;
 
-    // Fast way to make sure we have all of the keys in one set
-    const allKeysSet: Set<string> = new Set<string>();
-    sampleData.map(o => Object.keys(o).forEach(k => allKeysSet.add(k)));
-    const allKeys: string[] = [...allKeysSet];
-
+    const allKeys = this.getAllKeys(sampleData);
 
     await Promise.all(allKeys.map(async key => {
       if (!(key in s) && key.length <= 63) {

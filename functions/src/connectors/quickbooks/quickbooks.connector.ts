@@ -274,6 +274,11 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
             return null;
           }
 
+          datum.amount = Number(datum.subt_nat_amount);
+          delete datum.subt_nat_amount;
+          datum.balance = Number(datum.rbal_nat_amount);
+          delete datum.rbal_nat_amount;
+
           return {
             date: tryDate,
             ...datum
@@ -311,10 +316,10 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
             } else {
               const qboReport: any[] = response.QueryResponse.Invoice.map((datum: any) => ({
                 date: datum.MetaData.CreateTime,
-                transaction_type: 'Invoice',
-                num: datum.DocNumber, /* invoice_id */
+                txn_type: 'Invoice',
+                doc_num: datum.DocNumber, /* invoice_id */
                 name: datum.CustomerRef.name,
-                memo_description: datum.PrivateNote,
+                memo: datum.PrivateNote,
                 dueDate: datum.DueDate,
                 amount: datum.TotalAmt,
                 open_balance: datum.Balance

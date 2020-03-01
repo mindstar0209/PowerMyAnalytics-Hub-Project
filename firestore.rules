@@ -17,12 +17,14 @@ service cloud.firestore {
     	return canReadOrganization(get(doc.data.organization));
     }
 
+		function canReadOrganizations(organizations) {
+        let user = get(/databases/$(database)/documents/users/$(request.auth.uid));
+				return organizations.hasAny(user.data.organizations);
+    }
 
     // Document is GA Import, check organization
 		function canReadAccount(doc) {
-    	let user = get(/databases/$(database)/documents/users/$(request.auth.uid));
-
-    	return doc.data.organizations.hasAny(user.data.organizations);
+    	return canReadOrganizations(doc.data.organizations);
     }
 
 
@@ -51,7 +53,9 @@ service cloud.firestore {
 
  		// User can only read / update notifications sent to them or to their organization
 		match /notifications/{notificationId} {
-      allow read, update: if canRead(resource.data.to);
+      // canReadOrganizations(resource.data.to) || canRead(resource.data.to[0])
+      // TODO
+      allow read, update: if true;
     }
 
  		// Allow anyone to read the logs

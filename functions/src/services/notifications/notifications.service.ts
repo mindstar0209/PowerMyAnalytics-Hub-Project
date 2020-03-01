@@ -17,7 +17,7 @@ export class NotificationsService {
                         role: UserRole) {
     return admin.firestore().collection('notifications').add({
       type: NotificationType.Invitation,
-      to: user.ref,
+      to: [user.ref],
       organization: organization.ref,
       organizationData: OrganizationsService.getPublicData(organization),
       user: user.ref,
@@ -35,7 +35,7 @@ export class NotificationsService {
   static notifyGeneric(ref: FirebaseFirestore.DocumentReference, message: string) {
     return admin.firestore().collection('notifications').add({
       type: NotificationType.Generic,
-      to: ref,
+      to: [ref],
       message: message,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -47,7 +47,7 @@ export class NotificationsService {
     return admin.firestore().collection('notifications').add({
       ...data,
       type: NotificationType.InvitationDismissal,
-      to: data.organization,
+      to: [data.organization],
       createdAt: new Date(),
       updatedAt: new Date()
     });
@@ -57,7 +57,7 @@ export class NotificationsService {
                        user: FirebaseFirestore.DocumentSnapshot) {
     return admin.firestore().collection('notifications').add({
       type: NotificationType.Removal,
-      to: user.ref,
+      to: [user.ref],
       organization: organization.ref,
       organizationData: OrganizationsService.getPublicData(organization),
       user: user.ref,
@@ -71,7 +71,7 @@ export class NotificationsService {
   static notifyTemplateError(users: string[], title: string, type: string, page: number, errors: number) {
     return Promise.all(users.map(uid => admin.firestore().collection('notifications').add({
       type: NotificationType.DataStudioTemplateError,
-      to: UsersService.userRef(uid),
+      to: [UsersService.userRef(uid)],
       connector: {title, type},
       page,
       errors,
@@ -80,11 +80,10 @@ export class NotificationsService {
     })));
   }
 
-  static notifyAccountTokenExpired(accountRef: FirebaseFirestore.DocumentReference, provider: string, organizations?: FirebaseFirestore.DocumentReference[]) {
+  static notifyAccountTokenExpired(accountRef: FirebaseFirestore.DocumentReference, provider: string, organizations: FirebaseFirestore.DocumentReference[]) {
     return admin.firestore().collection('notifications').add({
       type: NotificationType.AccountTokenExpired,
-      to: accountRef,
-      cc: organizations || [],
+      to: organizations,
       provider: provider,
       createdAt: new Date(),
       updatedAt: new Date(),

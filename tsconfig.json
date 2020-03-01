@@ -29,5 +29,11 @@
   "angularCompilerOptions": {
     "fullTemplateTypeCheck": true,
     "strictInjectionParameters": true
-  }
+  },
+  "files": [
+    "functions/src/http/type.d.ts"
+  ],
+  "types": [
+    "functions/src/http/type.d.ts"
+  ]
 }

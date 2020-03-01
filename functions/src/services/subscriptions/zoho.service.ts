@@ -170,6 +170,10 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     }
   }
 
+  private async updateScheduledChanges(organization: admin.firestore.DocumentSnapshot) {
+    // TODO
+  }
+
   async update(organization: admin.firestore.DocumentSnapshot, volume: number, addons: { [key: string]: number }): Promise<any> {
     // Get subscription information
     const billing = <OrganizationDocumentBilling>organization.get('billing');
@@ -193,7 +197,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     }));
     console.log({addonsArray});
 
-
     const updateBody: any = {
       end_of_term: currentSubscription.status !== 'trial',
       plan: {
@@ -209,6 +212,12 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     // Update subscription with new addons
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + billing.subscriptionId, 'PUT', updateBody);
+
+    // Update scheduled changes
+    if(updateBody.end_of_term) {
+      await this.updateScheduledChanges(organization)
+    }
+
     return subscription;
   }
 
@@ -231,6 +240,15 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
 
     const invoices = await this.request<ZohoInvoicesResponse>('invoices/?subscription_id=' + billing.subscriptionId, 'GET', undefined, 'invoices');
+
+    // Update last billing amount
+    const lastPaidInvoice = invoices.invoices.find(invoice => invoice.status === 'paid');
+    if (lastPaidInvoice) {
+      if (billing.lastBilling.amount !== lastPaidInvoice.total) {
+        await OrganizationsService.update(req.organizationSnapshot.id, {'billing.lastBilling.amount': lastPaidInvoice.total})
+      }
+    }
+
     res.json(invoices.invoices);
 
   }

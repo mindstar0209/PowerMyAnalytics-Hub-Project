@@ -9,6 +9,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_pages.connector';
 import {DataResponse} from '../base/data-response/data-response';
+import {Environment, environment} from '../../../firebase';
 
 export type FacebookInstagramType = 'media' | 'stories' | 'account_lifetime' | 'account_daily' | 'hashtags';
 
@@ -26,7 +27,8 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
   dontFetch = new Set(['hashtags']);
 
   lifetimeReporting: any = {
-    account_lifetime: [this.dateColumn, [this.configMainKey]]
+    account_lifetime: [this.dateColumn, [this.configMainKey]],
+    stories: [this.dateColumn, ['media_id']] // Only show a story once
   };
   tablesPriority = ['account', 'account_lifetime', 'media', 'stories', 'hashtags'];
 
@@ -57,15 +59,18 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
   }
 
   async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
-    return super.accountConfig(account);
+    const config = await super.accountConfig(account);
 
+    if(environment === Environment.staging) {
+      return config.concat([{
+        type: 'TEXTINPUT',
+        name: 'hashtag',
+        displayName: 'Hashtag Search',
+        helpText: 'What Hashtag would you like to report on?'
+      }]);
+    }
 
-    // return config.concat([{
-    //   type: 'TEXTINPUT',
-    //   name: 'hashtag',
-    //   displayName: 'Hashtag Search',
-    //   helpText: 'What Hashtag would you like to report on?'
-    // }]);
+    return config;
   }
 
 

@@ -1,4 +1,5 @@
-declare var importOAuthDataConnector;
+declare const importOAuthDataConnector;
+
 var OAuthDataConnectorIMP = OAuthDataConnectorIMP || importOAuthDataConnector();
 
 declare const DataStudioApp, Session, UrlFetchApp;
@@ -227,8 +228,8 @@ class DataConnector extends OAuthDataConnectorIMP {
 
 
   getSchema(request) {
-    const params = request.configParams || {};
-    const definitions = this.makeRequest(`connectors-${this.endpoint}-schema?config=${encodeURIComponent(JSON.stringify(params))}`);
+    const config = request.configParams || {};
+    const definitions = this.makeRequest(`connectors-${this.endpoint}-schema?${this.createURLConfigParams(config).join("&")}`);
 
     const fields = this.instance.getFields();
     const types = this.instance.FieldType;
@@ -306,18 +307,29 @@ class DataConnector extends OAuthDataConnectorIMP {
     }
   }
 
-  buildDataURL(config: any, start: string, end: string, fields: string[]): string {
-    let url = 'connectors-' + this.endpoint + '-report?a=';
+  createURLConfigParams(config: any) {
+    const params = [];
+
     if ('organizationId' in config) {
-      url += '&organizationId=' + config.organizationId;
+      params.push('organizationId=' + config.organizationId);
       // delete config.organizationId;
     }
+
     if ('accountId' in config) {
-      url += '&accountId=' + config.accountId;
-      // delete config.accountId;
+      params.push('accountId=' + config.accountId);
+      // delete config.organizationId;
     }
 
-    url += '&config=' + encodeURIComponent(JSON.stringify(config));
+    params.push('config=' + encodeURIComponent(JSON.stringify(config)));
+
+    return params;
+  }
+
+  buildDataURL(config: any, start: string, end: string, fields: string[]): string {
+    let url = 'connectors-' + this.endpoint + '-report?';
+
+    url += this.createURLConfigParams(config).join("&");
+
     url += '&start=' + encodeURIComponent(start) + '&end=' + encodeURIComponent(end);
     url += '&fields=' + fields.join(',');
 
@@ -361,7 +373,7 @@ class DataConnector extends OAuthDataConnectorIMP {
   getVData(request, oldVersion = false) { // Returns the tabular data for the given request.
     const config = request.configParams || {};
     if (!request.dateRange) {
-      connector.throwError('Request made with no date range.', JSON.stringify(request));
+      this.throwError('Request made with no date range.', JSON.stringify(request));
     }
 
     const start = request.dateRange.startDate;

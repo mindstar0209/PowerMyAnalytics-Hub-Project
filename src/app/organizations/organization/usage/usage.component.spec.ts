@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { DataConnectionsComponent } from './data-connections.component';
+import { UsageComponent } from './usage.component';
 
 describe('DataConnectionsComponent', () => {
-  let component: DataConnectionsComponent;
-  let fixture: ComponentFixture<DataConnectionsComponent>;
+  let component: UsageComponent;
+  let fixture: ComponentFixture<UsageComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ DataConnectionsComponent ]
+      declarations: [ UsageComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(DataConnectionsComponent);
+    fixture = TestBed.createComponent(UsageComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

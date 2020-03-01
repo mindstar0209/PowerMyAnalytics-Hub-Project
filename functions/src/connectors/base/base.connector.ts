@@ -345,7 +345,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       // If authorization error in config, don't run any future tasks until user logs in
       if (e instanceof AuthorizationError) {
         await AccountsService.update(task.refId, {'token.invalid': true});
-        await NotificationsService.notifyAccountTokenExpired(AccountsService.accountRef(task.refId), this.title, account.organizations);
+        await NotificationsService.notifyAccountTokenExpired(AccountsService.accountRef(task.refId), this.title, account.organizations || []);
       }
     }
     return [];

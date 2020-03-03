@@ -10,6 +10,7 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {OutbrainSubAccount} from './outbrain.connector';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {monthTime} from '../../../../shared/utils/date/date';
+import {TooManyRequestsError} from '../../utils/errors/errors';
 
 export interface OutbrainAccount extends ProviderAccountDocument {
   marketers?: OutbrainSubAccount[];
@@ -107,7 +108,7 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
     if (!res.ok) {
       console.error(json);
       if (res.status === 429) { // Number of Reports requests for Marketer exceeded rate limit - 10 report requests per minute
-        throw new Error(json.message + 'Please wait 1 minute and retry. If it didn\'t help please ask as to backfill your data');
+        throw new TooManyRequestsError(json.message + ' Please wait 1 minute and retry. If it didn\'t help please ask as to backfill your data');
       }
       if ('errorMessage' in json) {
         throw new Error(json.errorMessage + ' - ' + json.moreInfo);

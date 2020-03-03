@@ -17,7 +17,7 @@ export type OutbrainType =
   | 'performance_platforms'
   | 'performance_geo';
 
-interface OutbrainReportDataConfig extends ReportDataConfig {
+export interface OutbrainReportDataConfig extends ReportDataConfig {
   type: OutbrainType;
   marketer_id: string;
   page?: number;
@@ -226,6 +226,11 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
           break;
         default:
           throw new Error('Must supply type');
+      }
+
+      // because of rate limit, prevent live request for today (break the report because of ~14 components)
+      if (config.fields && config.type === 'performance' && start === end && start === toShortISO(new Date())) {
+        return new DataResponse([]);
       }
 
       req = await this.provider.request(`reports/marketers/${config.marketer_id}/campaigns/${endpoint}`, account.token, 'report', otherParams);

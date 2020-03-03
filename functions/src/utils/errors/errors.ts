@@ -17,6 +17,10 @@ export class TryAgainSoonResetAsyncError extends TemporaryError {
   }
 }
 
+export class TooManyRequestsError extends TemporaryError {
+  code = 429;
+}
+
 export class UnrecoverableError extends Error {
   permanent = true;
 }

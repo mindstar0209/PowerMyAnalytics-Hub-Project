@@ -5,6 +5,7 @@ import {hubspotAuthenticationConfig, HubSpotAuthenticationConfig} from './hubspo
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {HubSpotCustomProperty} from './hubspot.connector';
+import {UnrecoverableError} from '../../utils/errors/errors';
 
 export interface HubSpotAccount extends ProviderAccountDocument {
   customproperties?: HubSpotCustomProperty[];
@@ -32,6 +33,10 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
 
     if ('status' in json && json.status === 'error') {
       console.error(json);
+      if (json.message.indexOf('does not have proper permissions!') > -1 ||
+        json.message.indexOf('Insufficient scopes') > -1) {
+        throw new UnrecoverableError('user\'s hubspot plan don\'t have access to this report');
+      }
       throw new Error(json.message);
     }
 

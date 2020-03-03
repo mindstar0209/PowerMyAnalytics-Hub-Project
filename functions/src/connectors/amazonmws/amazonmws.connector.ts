@@ -45,7 +45,6 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     inventory_FBA: ['date', ['sku', 'marketplace_id']],
     estimated_fee_FBA: ['date', ['sku']],
     age_FBA: ['date', ['sku', 'marketplace_id']],
-    inventory_events_FBA: ['date', ['sku', 'account_id']],
     excess_inventory_FBA: ['date', ['sku', 'marketplace_id']],
   };
 
@@ -56,10 +55,6 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     inventory_events_FBA: Infinity // lifetime - don't split ever
   };
   dateRangeExclusive = new Set<AmazonMWSType>(['fees', 'orders', 'returns', 'returns_FBA', 'feedback']);
-  // overrideQueryDays = {
-  //   inventory_events_FBA: 5 * 365 // 5 years
-  // };
-  // and change dateRangeSensitive to 365 - if Morgan wants
 
   tablesPriority = ['orders'];
   tablesJoin = {
@@ -340,16 +335,20 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
       case '_GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA_': // inventory_events_FBA
         const data: Dictionary<any> = {};
-        date = res.data[0]['snapshot-date'].substr(0, 10);
 
         res.data.forEach((event: any) => {
+          const eventDate = event['snapshot-date'].substr(0, 10);
           if (!(event.sku in data)) {
-            data[event.sku] = {date, sku: event.sku, product_name: event['product-name']}
+            data[event.sku] = {};
           }
-          data[event.sku][event.disposition] = (data[event.sku][event.disposition] || 0) + Number(event.quantity);
+          if (!(eventDate in data[event.sku])) {
+            data[event.sku][eventDate] = {date: eventDate, sku: event.sku, product_name: event['product-name']}
+          }
+          data[event.sku][eventDate][event.disposition] = (data[event.sku][eventDate][event.disposition] || 0) + Number(event.quantity);
         });
 
-        return Object.values(data);
+        return Object.values(data).map(datum => Object.values(datum))
+          .reduce((a: any[], b: any[]) => a.concat(b), []);
 
       case '_GET_EXCESS_INVENTORY_DATA_': // excess_inventory_FBA
         return res.data.map((datum: any) => {
@@ -483,10 +482,6 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
     if (!(config.type in reportTypeName)) {
       throw new Error('Report type: ' + config.type + ' is unknown');
-    }
-
-    if (config.type === 'inventory_events_FBA') { // enforce lifetime report, stupid Amazon founded 1994-07-05
-      dateRange.start = new Date('1994-07-05');
     }
 
     if (amazonMWSListingsTypes.indexOf(config.type) > -1) { // if Listings report - only 1 marketplace per report. supported by queries.

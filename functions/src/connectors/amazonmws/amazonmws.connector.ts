@@ -52,7 +52,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     fees: 180,
     returns: 60,
     orders: 30,
-    inventory_events_FBA: Infinity // lifetime - don't split ever
+    inventory_events_FBA: 60 // no limit by amazon, just to prevent timeout...
   };
   dateRangeExclusive = new Set<AmazonMWSType>(['fees', 'orders', 'returns', 'returns_FBA', 'feedback']);
 

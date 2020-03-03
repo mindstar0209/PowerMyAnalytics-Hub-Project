@@ -108,7 +108,7 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
     if (!res.ok) {
       console.error(json);
       if (res.status === 429) { // Number of Reports requests for Marketer exceeded rate limit - 10 report requests per minute
-        throw new TooManyRequestsError(json.message + ' Please wait 1 minute and retry. If it didn\'t help please ask us to backfill your data');
+        throw new TooManyRequestsError(json.message + ' Please wait 1 minute and retry. If it didn\'t help please backfill this date range');
       }
       if ('errorMessage' in json) {
         throw new Error(json.errorMessage + ' - ' + json.moreInfo);

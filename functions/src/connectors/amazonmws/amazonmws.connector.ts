@@ -487,13 +487,15 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       throw new Error('Report type: ' + config.type + ' is unknown');
     }
 
+    const params = config.type === 'returns' ? {StartDate: dateRange.start, EndDate: dateRange.end} : {};
     if (amazonMWSListingsTypes.indexOf(config.type) > -1) { // if Listings report - only 1 marketplace per report. supported by queries.
       if (config.marketplace_id) {
         req = await this.provider.request(account.token, 'reports', 'submit', {
           Version: '2009-01-01',
           Action: 'RequestReport',
           ReportType: reportTypeName[config.type],
-          'MarketplaceIdList.Id.1': config.marketplace_id
+          'MarketplaceIdList.Id.1': config.marketplace_id,
+          ...params // returns report date range
         });
       } else {
         throw new Error('Listings report must have marketplace_id')

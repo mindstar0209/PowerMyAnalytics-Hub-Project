@@ -21,6 +21,10 @@
     ],
     "rewrites": [
       {
+        "source": "/invites/**",
+        "dynamicLinks": true
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }

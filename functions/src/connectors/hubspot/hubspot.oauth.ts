@@ -5,7 +5,7 @@ import {hubspotAuthenticationConfig, HubSpotAuthenticationConfig} from './hubspo
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {HubSpotCustomProperty} from './hubspot.connector';
-import {AuthorizationError} from '../../utils/errors/errors';
+import {AuthorizationError, TryAgainSoonError} from '../../utils/errors/errors';
 
 export interface HubSpotAccount extends ProviderAccountDocument {
   customproperties?: HubSpotCustomProperty[];
@@ -29,7 +29,13 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     console.info('requesting HubSpot', url, token.access_token, type, otherParams, headers);
 
     const res = await fetch(url, {headers});
-    const json = await res.json();
+    let json;
+    try {
+      json = await res.json();
+    } catch (e) {
+      console.error(e);
+      throw new TryAgainSoonError('could not parse json, got html')
+    }
 
     if ('status' in json && json.status === 'error') {
       console.error(json);

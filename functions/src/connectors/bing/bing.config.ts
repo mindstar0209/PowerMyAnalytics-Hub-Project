@@ -9,18 +9,19 @@ export interface BingAuthenticationConfig extends GrantAuthenticationConfig {
   }
 }
 
+// only 1 redirectUri per app - production
 // https://portal.azure.com/#blade/Microsoft_AAD_RegisteredApps/ApplicationMenuBlade/Overview/appId/c081c11e-c2c9-450e-bad4-fea150a64623/isMSAApp/true
 export const bingAuthenticationConfig: BingAuthenticationConfig = {
   clientId: 'c081c11e-c2c9-450e-bad4-fea150a64623',
   clientSecret: 'fjHORAX008@[gyvqbFZ22*#',
-  tokenHost: 'https://login.live.com/',
-  tokenPath: 'oauth20_token.srf',
-  authorizationPath: 'oauth20_authorize.srf',
-  authScope: 'bingads.manage',
+  tokenHost: 'https://login.microsoftonline.com/common/oauth2/v2.0/',
+  tokenPath: 'token',
+  authorizationPath: 'authorize',
+  authScope: 'https://ads.microsoft.com/ads.manage',
   devToken: 'HWB8TMP331',
   api: {
-    customer: 'https://clientcenter.api.bingads.microsoft.com/Api/CustomerManagement/v12/CustomerManagementService.svc?singleWsdl',
-    report: 'https://api.bingads.microsoft.com/Api/Advertiser/Reporting/v12/ReportingService.svc?singleWsdl',
+    customer: 'https://clientcenter.api.bingads.microsoft.com/Api/CustomerManagement/v13/CustomerManagementService.svc?singleWsdl',
+    report: 'https://api.bingads.microsoft.com/Api/Advertiser/Reporting/v13/ReportingService.svc?singleWsdl',
     adInsight: 'https://adinsight.api.bingads.microsoft.com/Api/Advertiser/AdInsight/v13/AdInsightService.svc?singleWsdl'
   }
 };

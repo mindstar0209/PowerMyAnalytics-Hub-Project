@@ -9,6 +9,7 @@ import {OutbrainAccount, OutbrainOAuthProvider} from './outbrain.oauth';
 import * as url from 'url';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
+import * as moment from 'moment-timezone';
 
 export type OutbrainType =
   'campaigns'
@@ -228,8 +229,9 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
           throw new Error('Must supply type');
       }
 
-      // because of rate limit, prevent live request for today (break the report because of ~14 components)
-      if (config.fields && config.type === 'performance' && start === end && start === toShortISO(new Date())) {
+      // because of rate limit, prevent live request for today and yesterday (break the report because of ~14 components)
+      const diff: boolean = Boolean((moment(new Date()).diff(moment(new Date(dateRange.start)), 'hours') + 1) < 48);
+      if (config.fields && config.type === 'performance' && diff) {
         return new DataResponse([]);
       }
 

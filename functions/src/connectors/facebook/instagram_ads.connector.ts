@@ -8,7 +8,7 @@ import {ServerError} from '../../utils/errors/errors';
 export class InstagramAdsConnector extends FacebookAdsConnector {
   title = 'Instagram Ads';
   logoName = 'instagram/instagram';
-  color = {base: '#E1306C', contrast: 'white'};
+  color = {base: '#E1306C', contrast: 'white', iconColors: ['#515BD4', '#8134AF', '#DD2A7B', '#FEDA77', '#F58529']};
 
   type = 'facebook_instagram_ads';
   dataStudioType = 'facebook_ads';

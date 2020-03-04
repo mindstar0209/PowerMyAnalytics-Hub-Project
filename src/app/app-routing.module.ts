@@ -39,6 +39,10 @@ const routes: Routes = [
     loadChildren: () => import('./products/products.module').then(mod => mod.ProductsModule)
   },
   {
+    path: 'plans',
+    loadChildren: () => import('./plans/plans.module').then(mod => mod.PlansModule)
+  },
+  {
     path: '',
     ...loginRoute
   },

@@ -26,12 +26,24 @@ if (!fs.existsSync(DIR)) {
 async function createLogo(type, colors) {
   const img = await PImage.decodePNGFromStream(fs.createReadStream("logo.png"));
   const ctx = img.getContext('2d');
-  const w = img.width / colors.length;
-  colors.forEach((color, i) => {
-    ctx.fillStyle = color;
-    const h = 5;
-    ctx.fillRect(i * w, img.height - h, w, h);
-  });
+
+  const h = 5;
+
+  if (type.indexOf("instagram") > -1 && false) {
+    const bbox = [0, img.height - h, img.width, h];
+    const grad = ctx.createLinearGradient(...bbox);
+    colors.forEach((color, i) => {
+      grad.addColorStop(i / (colors.length - 1), color)
+    });
+    ctx.fillStyle = grad;
+    ctx.fillRect(...bbox);
+  } else {
+    const w = img.width / colors.length;
+    colors.forEach((color, i) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(i * w, img.height - h, w, h);
+    });
+  }
 
   return PImage.encodePNGToStream(img, fs.createWriteStream('../src/assets/images/connectors/' + type + '.png'));
 }
@@ -81,7 +93,7 @@ function fixAppsScriptConfig(file, connector, templateId) {
 
 async function main() {
 // 0. List all connectors and apps script ids
-  const connectors = require('../functions/lib/functions/src/connectors').ConnectorsList.filter(c => c.type === "facebook_ads");
+  const connectors = require('../functions/lib/functions/src/connectors').ConnectorsList.filter(c => c.type === "facebook_instagram");
 
   for (let connector of connectors) {
     const CDIR = DIR + connector.type + "/";
@@ -92,37 +104,37 @@ async function main() {
 
     console.log(connector.title, `https://script.google.com/a/powermyanalytics.com/d/${scriptId}/edit`);
 
-    // const colors = connector.color.iconColors || [connector.color.base];
-    // await createLogo(connector.type, colors);
+    const colors = connector.color.iconColors || [connector.color.base];
+    await createLogo(connector.type, colors);
 
-    // 1. Open new directory
-    if (fs.existsSync(CDIR)) {
-      execSync("rmdir " + CDIR.replace(/\//g, "\\") + " /s /q");
-    }
-    fs.mkdirSync(CDIR);
-
-    // 2. create .clasp.json
-    fs.writeFileSync(CDIR + ".clasp.json", JSON.stringify({scriptId}));
-
-    // 3. clasp pull
-    execSync("clasp pull", {cwd: CDIR});
-
-    // 4. auto generate appsscript.json / modify
-    const configFile = CDIR + "appsscript.json";
-    fixAppsScriptConfig(configFile, connector, templateId);
-
-    // 5. copy all js files from code directory
-    for (let file of jsFiles) {
-      fs.copyFileSync(CODE_DIR + file, CDIR + file);
-    }
-
-    const CodeFile = CDIR + "Code.js";
-    const content = String(fs.readFileSync(CodeFile));
-    const header = 'connector || new DataConnectorIMP("' + connector.dataStudioType + '", "' + connector.provider.type + '")';
-    fs.writeFileSync(CodeFile, content.replace("REPLACE_THIS", header));
-
-    // 6. clasp push
-    execSync("clasp push -f", {cwd: CDIR});
+    // // 1. Open new directory
+    // if (fs.existsSync(CDIR)) {
+    //   execSync("rmdir " + CDIR.replace(/\//g, "\\") + " /s /q");
+    // }
+    // fs.mkdirSync(CDIR);
+    //
+    // // 2. create .clasp.json
+    // fs.writeFileSync(CDIR + ".clasp.json", JSON.stringify({scriptId}));
+    //
+    // // 3. clasp pull
+    // execSync("clasp pull", {cwd: CDIR});
+    //
+    // // 4. auto generate appsscript.json / modify
+    // const configFile = CDIR + "appsscript.json";
+    // fixAppsScriptConfig(configFile, connector, templateId);
+    //
+    // // 5. copy all js files from code directory
+    // for (let file of jsFiles) {
+    //   fs.copyFileSync(CODE_DIR + file, CDIR + file);
+    // }
+    //
+    // const CodeFile = CDIR + "Code.js";
+    // const content = String(fs.readFileSync(CodeFile));
+    // const header = 'connector || new DataConnectorIMP("' + connector.dataStudioType + '", "' + connector.provider.type + '")';
+    // fs.writeFileSync(CodeFile, content.replace("REPLACE_THIS", header));
+    //
+    // // 6. clasp push
+    // execSync("clasp push -f", {cwd: CDIR});
   }
 }
 

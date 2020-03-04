@@ -27,8 +27,8 @@ type AmazonMWSType =
   | 'inventory_FBA'
   | 'age_FBA'
   | 'excess_inventory_FBA';
-const amazonMWSTypes: AmazonMWSType[] = ['fees', 'orders', 'estimated_fee_FBA', 'returns', 'returns_FBA', 'feedback', 'inventory_events_FBA'];
-const amazonMWSListingsTypes: AmazonMWSType[] = ['inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA'];
+const amazonMWSTypes: AmazonMWSType[] = ['fees', 'orders', 'estimated_fee_FBA', 'returns_FBA', 'feedback', 'inventory_events_FBA'];
+const amazonMWSListingsTypes: AmazonMWSType[] = ['inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA', 'returns'];
 
 export interface AmazonMWSReportDataConfig extends ReportDataConfig {
   type: AmazonMWSType;
@@ -233,6 +233,9 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       case '_GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE_': // returns
         return res.data.map((datum: any) => {
           const fixed = fixKeysName(datum);
+
+          fixed.marketplace_name = marketplaceName;
+
           fixed.amazon_order_id = fixed.Order_ID;
           delete fixed.Order_ID;
           fixed.asin = fixed.ASIN;

@@ -9,6 +9,8 @@ import {ConnectorsList, tasker} from '../../connectors';
 import {ServerError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {InitialTask} from '../tasker/tasker';
+import {monthTime} from '../../../../shared/utils/date/date';
+import {DateRange} from '../../../../shared/interfaces/date-range';
 
 class OnWriteAccount extends OnWriteDocument {
   protected entity = 'Account';
@@ -32,7 +34,18 @@ class OnWriteAccount extends OnWriteDocument {
   async onCreate(): Promise<any> {
     const account: ProviderAccountDocument = this.snapshot.after.data() as ProviderAccountDocument;
 
-    const tasks = this.getAccountConnectors(account).map(c => c.getConfigTask(account, true));
+    const connectors = this.getAccountConnectors(account);
+    let tasks = connectors.map(c => c.getConfigTask(account, true));
+
+    // Add account tasks for accounts with no config
+    await Promise.all(connectors.filter(c => !c.configMainKey).map(async c => {
+      const defaultDateRange: DateRange = {
+        start: new Date(Date.now() - monthTime),
+        end: new Date()
+      };
+
+      tasks = tasks.concat(await c.getAccountTasks(account, defaultDateRange, false));
+    }));
 
     return tasker.create(tasks, false, true);
   }

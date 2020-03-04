@@ -111,7 +111,7 @@ export class Tasker {
     });
   }
 
-  private async addRunsFromQueue(limit = 300) {
+  private async addRunsFromQueue(limit = 100) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();

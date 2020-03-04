@@ -1,6 +1,8 @@
 <div class="container-vertical" *transloco="let t; read: 'organizations.organization.integrations.api'">
   <p class="page-description">{{ t('description') }}</p>
 
+  <h4><a href="https://app.swaggerhub.com/apis/AmitMY/PowerMyAnalytics/1.0.0" target="_blank">Experimental Swagger Link</a></h4>
+
   <div *ngIf="userState$ | async as user">
     <h2>{{ t('yourKey') }}</h2>
     <h1>{{user.apiToken}}</h1>
@@ -16,7 +18,6 @@
       <div *ngFor="let endpoint of endpoints">
         <h4>{{endpoint.title}}</h4>
         <code>{{endpoint.type}} {{endpoint.url}}</code>
-
       </div>
     </div>
   </div>

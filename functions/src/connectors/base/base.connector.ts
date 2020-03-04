@@ -271,7 +271,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   async reportRequest(req: express.Request, res: express.Response) {
-    console.info('Reproduce', {url: req.url, authorization: req.headers.authorization});
+    console.info({url: req.url, authorization: req.headers.authorization});
     const report = new DataConnectorReport(this, this.reportRequestParams(req), req.organizationSnapshot, req);
     await report.init(req.accountSnapshot);
     const json = await report.get();
@@ -606,7 +606,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       schema: this.exportSchema(),
       report: this.exportReport(),
       template: this.templateTester.exports()
-      // profileChange: functions.database.ref('users/{userKey}/accounts/' + this.baseServiceName + '/{accountId}/').onWrite(this.profileChange.bind(this))
     };
   }
 }

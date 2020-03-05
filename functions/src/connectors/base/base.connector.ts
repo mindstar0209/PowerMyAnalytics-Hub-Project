@@ -435,8 +435,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     // If the date range doesn't matter, set it to today
-    if (this.dateRangeInvariant.has(subType)) {
-      dates.start = dates.end;
+    if (this.dateRangeInvariant.has(subType) || subType in this.lifetimeReporting) {
+      dates.end = dates.start = new Date();
     }
 
     // If every day we have the same number of days, override

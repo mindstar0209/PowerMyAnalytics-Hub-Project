@@ -111,7 +111,7 @@ export class Tasker {
     });
   }
 
-  private async addRunsFromQueue(limit = 100) {
+  private async addRunsFromQueue(limit = 50) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();
@@ -155,7 +155,7 @@ export class Tasker {
       tasks[tId].time = Date.now(); // Update time to now, so we can track how long it was sitting in run (timeouts)
 
       // If task is asynchronous, wait before polling
-      const waitTime = 'auxiliary' in task && 'async' in task.auxiliary ? task.waitTime : 0;
+      const waitTime = task.waitTime || 0;
 
       promises.push(wait(waitTime).then(() => Promise.all([
         this.queueRef.child(tId).remove(),

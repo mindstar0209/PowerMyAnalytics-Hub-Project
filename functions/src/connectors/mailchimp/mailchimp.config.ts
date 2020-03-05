@@ -15,3 +15,7 @@ export const mailChimpAuthenticationConfig: MailChimpAuthenticationConfig = {
   metadataPath: 'metadata'
 };
 
+export const mailchimpEmailCredentials = {
+  dc: "us9",
+  token: "18f1bd2cc686852b88ca29dc5be4c4b5-us9"
+};

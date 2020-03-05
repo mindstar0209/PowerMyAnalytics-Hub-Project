@@ -67,7 +67,7 @@ export class OrganizationsService {
   /**
    * Update usage for account, connector and usage key
    */
-  static async updateUsage(id: string, accountId: string, type: string, usageKey: string, usageName: string|null, date: string): Promise<any> {
+  static async updateUsage(id: string, accountId: string, type: string, usageKey: string, usageName: string | null, date: string): Promise<any> {
     const usageKeyPath = `connections.${accountId}.usage.${type}.${usageKey}`;
     const usageNamePath = `connections.${accountId}.usageNames.${type}.${usageKey}`;
     const ref = OrganizationsService.organizationRef(id);
@@ -123,25 +123,6 @@ export class OrganizationsService {
     return OrganizationsService.collection.doc(id);
   }
 
-  /**
-   * TODO docs
-   * @param user FirebaseFirestore.DocumentSnapshot
-   * @param organization FirebaseFirestore.DocumentSnapshot
-   * @param role UserRole
-   */
-  static async inviteMember(organization: FirebaseFirestore.DocumentSnapshot,
-                            user: FirebaseFirestore.DocumentSnapshot,
-                            role: UserRole): Promise<any[]> {
-    const userData = user.data();
-
-    return Promise.all([
-      NotificationsService.sendInvitation(organization, user, role),
-      LogsService.log(organization.ref, 'organization.userInvited', {
-        email: userData ? userData.email : null,
-        role
-      })
-    ]);
-  }
 
   /**
    * TODO docs
@@ -150,15 +131,21 @@ export class OrganizationsService {
    * @param role UserRole
    */
   static async addMember(organization: FirebaseFirestore.DocumentReference,
-                         user: FirebaseFirestore.DocumentReference,
+                         user: FirebaseFirestore.DocumentReference | string,
                          role: UserRole) {
 
     // Get the user data
-    const userSnapshot = await user.get();
-    const userData: UserDocument = userSnapshot.data() as UserDocument;
+    let userData: UserDocument | null = null, uid: string;
+    if (typeof user === 'string') {
+      uid = user;
+    } else {
+      uid = user.id;
+      const userSnapshot = await user.get();
+      userData = userSnapshot.data() as UserDocument;
+    }
 
     return Promise.all([
-      organization.update({[`users.${user.id}`]: role}),
+      organization.update({[`users.${uid}`]: role}),
       LogsService.log(organization, 'organization.memberAdded', {
         email: userData ? userData.email : null,
         role

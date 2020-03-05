@@ -1,7 +1,7 @@
 import {InitialTask, Task, TaskManager} from './tasker';
 import * as admin from 'firebase-admin';
 import {tasksBucket} from '../../../firebase';
-import {UnrecoverableError} from '../../utils/errors/errors';
+import {CodedError, UnrecoverableError} from '../../utils/errors/errors';
 import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataConnector} from '../../connectors/base/base.connector';
@@ -82,8 +82,8 @@ export class TaskerSQLDatabase implements TaskManager {
     if (!runner.dateRangeInvariant.has(task.subType)) {
       const dates = data.map(d => new Date(d[runner.dateColumn]).getTime());
       return {
-        start: new Date(dates.reduce((a, b) => Math.min(a,b), Infinity)), // Min date - Math.min causes call stack exceeded
-        end: new Date(dates.reduce((a, b) => Math.max(a,b), -Infinity)), // Max date - Math.max causes call stack exceeded
+        start: new Date(dates.reduce((a, b) => Math.min(a, b), Infinity)), // Min date - Math.min causes call stack exceeded
+        end: new Date(dates.reduce((a, b) => Math.max(a, b), -Infinity)), // Max date - Math.max causes call stack exceeded
       };
     } else {
       return {
@@ -136,6 +136,12 @@ export class TaskerSQLDatabase implements TaskManager {
       await sql.insert(table, data);
       console.log('Updated the database');
     } catch (e) {
+      if (e.code === 'ER_DATA_TOO_LONG') {
+        const -field = e.message.split('\'')[1];
+        const maxLength = data.map(d => String(d[field]).length).reduce((a, b) => Math.max(a, b), 0);
+        throw new CodedError(e.code, e.message + ' - Max length found - ' + maxLength);
+      }
+
       console.error('Could not update the database');
       throw e;
     }

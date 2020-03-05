@@ -137,7 +137,7 @@ export class TaskerSQLDatabase implements TaskManager {
       console.log('Updated the database');
     } catch (e) {
       if (e.code === 'ER_DATA_TOO_LONG') {
-        const -field = e.message.split('\'')[1];
+        const field = e.message.split('\'')[1];
         const maxLength = data.map(d => String(d[field]).length).reduce((a, b) => Math.max(a, b), 0);
         throw new CodedError(e.code, e.message + ' - Max length found - ' + maxLength);
       }

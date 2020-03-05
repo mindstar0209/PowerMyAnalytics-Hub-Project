@@ -27,8 +27,8 @@ type AmazonMWSType =
   | 'inventory_FBA'
   | 'age_FBA'
   | 'excess_inventory_FBA';
-const amazonMWSTypes: AmazonMWSType[] = ['fees', 'orders', 'estimated_fee_FBA', 'returns_FBA', 'feedback', 'inventory_events_FBA'];
-const amazonMWSListingsTypes: AmazonMWSType[] = ['inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA', 'returns'];
+const amazonMWSTypes: AmazonMWSType[] = ['fees', 'orders', 'returns', 'estimated_fee_FBA', 'returns_FBA', 'feedback', 'inventory_events_FBA'];
+const amazonMWSListingsTypes: AmazonMWSType[] = ['inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA'];
 
 export interface AmazonMWSReportDataConfig extends ReportDataConfig {
   type: AmazonMWSType;
@@ -233,9 +233,6 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       case '_GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE_': // returns
         return res.data.map((datum: any) => {
           const fixed = fixKeysName(datum);
-
-          fixed.marketplace_name = marketplaceName;
-
           fixed.amazon_order_id = fixed.Order_ID;
           delete fixed.Order_ID;
           fixed.asin = fixed.ASIN;
@@ -487,15 +484,21 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       throw new Error('Report type: ' + config.type + ' is unknown');
     }
 
-    const params = config.type === 'returns' ? {StartDate: dateRange.start, EndDate: dateRange.end} : {};
+    let params: any = {};
+    if (config.type === 'returns') {
+      const marketplaces = account.marketplaces || [];
+      marketplaces.forEach((m, index) => {
+        params[`MarketplaceIdList.Id.${index + 1}`] = m;
+      })
+    }
+
     if (amazonMWSListingsTypes.indexOf(config.type) > -1) { // if Listings report - only 1 marketplace per report. supported by queries.
       if (config.marketplace_id) {
         req = await this.provider.request(account.token, 'reports', 'submit', {
           Version: '2009-01-01',
           Action: 'RequestReport',
           ReportType: reportTypeName[config.type],
-          'MarketplaceIdList.Id.1': config.marketplace_id,
-          ...params // returns report date range
+          'MarketplaceIdList.Id.1': config.marketplace_id
         });
       } else {
         throw new Error('Listings report must have marketplace_id')
@@ -507,6 +510,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         ReportType: reportTypeName[config.type],
         StartDate: dateRange.start,
         EndDate: dateRange.end,
+        ...params // returns report date range
       });
     }
 

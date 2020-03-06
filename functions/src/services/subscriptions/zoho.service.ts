@@ -7,6 +7,7 @@ import {OrganizationBilling, OrganizationBillingPlanType, OrganizationDocumentBi
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Request, Response} from 'express';
+import {analytics} from "firebase";
 
 export class ZohoSubscriptionsService extends SubscriptionsService {
 
@@ -222,7 +223,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 
   async webhook(req: Request, res: Response) {
-    console.log('Zoho Webhook', req.body);
+    console.log('Zoho Webhook', JSON.stringify(req.body));
 
     const subscription = req.body.subscription;
     if (!subscription) {
@@ -232,6 +233,23 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const subscriptionId = subscription.subscription_id;
     const organization = await OrganizationsService.getBySubscriptionId(subscriptionId);
     await this.updateOrganizationBilling(subscription, organization);
+
+    // Send to Analytics.
+    const planCode = subscription.plan.plan_code;
+
+    if(planCode && ( ['AI-DC-02','AI-DC-03'].indexOf(planCode) > -1 ) ){
+      const eventParams = {
+        'zoho_subscription_id': subscriptionId,
+        'zoho_plan_code': planCode,
+        'hub_organization_id': (organization.id) ? organization.id: 'undefined',
+        'zoho_customer_id': (subscription.customer.customer_id) ? subscription.customer.customer_id: 'undefined',
+        'zoho_subscription_status': (subscription.status) ? subscription.status: 'undefined',
+        'zoho_subscription_amount': (subscription.amount) ? subscription.amount: '0',
+      };
+      analytics().logEvent('[Zoho] Update Subscription', eventParams);
+    }else{
+      console.log("skip analytics tracking for plan " + planCode)
+    }
 
     res.send('').status(201);
   }

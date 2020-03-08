@@ -56,11 +56,15 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
   protected getAccessToken(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
     const details: any = {grant_type: grantType};
 
+    if (!code) {
+      throw new ServerError('Code not supplied');
+    }
+
     if (grantType === 'authorization_code') {
-      if (extra.cookies.state !== extra.query.state) {
-        console.error('State validation failed', extra.query, extra.cookies);
-        throw new Error('State validation failed');
-      }
+      // if (extra.cookies.state !== extra.query.state) {
+      //   console.error('State validation failed', extra.query, extra.cookies);
+      //   throw new Error('State validation failed');
+      // }
       details.redirect_uri = this.redirectUri;
     }
 
@@ -68,8 +72,15 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
   }
 
   async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
-    if (req.query.code && !req.cookies.state) {
-      throw new ServerError('State cookie not set or expired. Maybe you took too long to authorize. Please try again. If you are using Safari, try a different browser.');
+    console.log(req.cookies.state);
+    console.log(req.query.state);
+    if (!req.cookies.state) {
+      console.warn('State cookie not set');
+      if (req.query.state) { // For people that didn't manage to set cookie
+        req.cookies.state = req.query.state;
+      } else {
+        throw new ServerError('State cookie not set or expired. Maybe you took too long to authorize. Please try again.');
+      }
     }
 
     // Try to decrypt the organization ID from the state cookie

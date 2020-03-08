@@ -56,8 +56,8 @@ export class ForbiddenError extends Error {
 }
 
 export class SubscriptionExpiredError extends ForbiddenError {
-  constructor() {
-    super('Your subscription has expired! Please proceed to payment in order to continue using our integrations');
+  constructor(subscriptionId: string) {
+    super(`Your subscription has expired! Please proceed to payment in order to continue using our integrations. (Your subscription ID is ${subscriptionId})`);
   }
 }
 

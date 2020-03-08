@@ -152,15 +152,18 @@ export class Tasker {
       counter[task.type][task.subType] += 1;
 
       tasks[tId] = task;
-      tasks[tId].time = Date.now(); // Update time to now, so we can track how long it was sitting in run (timeouts)
 
       // If task is asynchronous, wait before polling
-      const waitTime = task.waitTime || 0;
+      const waitTime = 'auxiliary' in task && 'async' in task.auxiliary ? task.waitTime : 0;
 
-      promises.push(wait(waitTime).then(() => Promise.all([
-        this.queueRef.child(tId).remove(),
-        this.runRef.child(tId).set(task)
-      ])));
+      promises.push(wait(waitTime).then(() => {
+        tasks[tId].time = Date.now(); // Update time to now, so we can track how long it was sitting in run (timeouts)
+
+        return Promise.all([
+          this.queueRef.child(tId).remove(),
+          this.runRef.child(tId).set(task)
+        ])
+      }));
     });
     promises.push(this.counterRef.set(counter));
     await Promise.all(promises);

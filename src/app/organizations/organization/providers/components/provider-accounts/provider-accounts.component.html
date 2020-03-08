@@ -9,18 +9,18 @@
       </td>
     </ng-container>
 
-    <!-- Creation Date column -->
-    <ng-container matColumnDef="createdAt">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.createdAt') }}</th>
-      <td mat-cell *matCellDef="let account">
-        {{ account.createdAt | date: 'longDate' }}
-      </td>
-    </ng-container>
+<!--    &lt;!&ndash; Creation Date column &ndash;&gt;-->
+<!--    <ng-container matColumnDef="createdAt">-->
+<!--      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.createdAt') }}</th>-->
+<!--      <td mat-cell *matCellDef="let account">-->
+<!--        {{ account.createdAt | date: 'longDate' }}-->
+<!--      </td>-->
+<!--    </ng-container>-->
 
     <!-- Actions column -->
-    <ng-container matColumnDef="actions">
-      <th mat-header-cell *matHeaderCellDef>{{ t('columns.actions') }}</th>
-      <td mat-cell *matCellDef="let account">
+    <ng-container matColumnDef="integrations">
+      <th mat-header-cell *matHeaderCellDef>{{ t('columns.integrations') }}</th>
+      <td mat-cell *matCellDef="let account" class="integrations">
 
         <ng-container *ngIf="relevantConnectors$ | async as connectors">
           <!-- Open Data Studio -->
@@ -47,7 +47,13 @@
         <button mat-icon-button [matTooltip]="t('actions.createGAImport')" (click)="navigateToNewGAImport()">
           <app-icon [name]="'google-analytics'"></app-icon>
         </button>
+      </td>
+    </ng-container>
 
+    <!-- Actions column -->
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef>{{ t('columns.actions') }}</th>
+      <td mat-cell *matCellDef="let account">
         <!-- View Logs Button -->
         <button mat-icon-button [matTooltip]="'actions.viewLogs' | transloco"
                 [routerLink]="" [queryParams]="{'logs': 'accounts/'+account.id}" [queryParamsHandling]="'merge'">

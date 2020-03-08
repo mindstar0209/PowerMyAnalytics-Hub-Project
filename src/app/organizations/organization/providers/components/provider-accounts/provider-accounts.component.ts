@@ -30,7 +30,8 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
   @Input() provider: ConnectorProvider;
 
   dataSource: MatTableDataSource<OrganizationModelConnection>;
-  displayedColumns: string[] = ['connections', 'createdAt', 'actions'];
+  // displayedColumns: string[] = ['connections', 'createdAt', 'actions'];
+  displayedColumns: string[] = ['connections', 'integrations', 'actions'];
 
   @Input()
   set connections(value: OrganizationModelConnection[]) {

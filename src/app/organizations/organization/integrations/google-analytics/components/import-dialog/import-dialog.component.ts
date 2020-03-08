@@ -6,13 +6,12 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {combineLatest, Observable} from 'rxjs';
 import {OrganizationModel, OrganizationModelConnection} from '../../../../../../../../shared/types/organization';
-import {dayMinutes, offsetLabel, timeZoneOffset} from '../../../../../../../../shared/utils/date/date';
+import {offsetLabel} from '../../../../../../../../shared/utils/date/date';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, ResetGAImportForm, UpdateGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
 import {GoogleAnalyticsStateModel} from '@store/google-analytics/google-analytics.state';
 import {distinctUntilChanged, filter, first, map, startWith, takeUntil, tap, withLatestFrom} from 'rxjs/operators';
 import {OpenOAuthWindow} from '@store/providers/providers.actions';
-import {DocumentReference} from '@angular/fire/firestore';
 
 
 interface DialogData {
@@ -189,6 +188,15 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
 
   offsetLabel(offset: number) {
     return offsetLabel(offset);
+  }
+
+  connectionLabel(connection: OrganizationModelConnection) {
+    let label = connection.data.displayName;
+    if (connection.data.email) {
+      label += ` (${connection.data.email})`
+    }
+
+    return label;
   }
 
   addGoogleAccount() {

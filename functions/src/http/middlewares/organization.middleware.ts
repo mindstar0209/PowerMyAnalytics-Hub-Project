@@ -21,6 +21,8 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
     throw new MissingParamError('organization');
   }
 
+  console.log('organizationId', organizationId);
+
   const snapshot = await OrganizationsService.organizationRef(organizationId).get();
 
   if (!snapshot.exists) {
@@ -33,7 +35,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
   if (checkSubscription) {
     const billing = snapshot.get('billing') as OrganizationDocumentBilling;
     if (!ZohoSubscriptionsService.isActive(billing.status)) {
-      throw new SubscriptionExpiredError();
+      throw new SubscriptionExpiredError(billing.subscriptionId);
     }
   }
 

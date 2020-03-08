@@ -16,6 +16,10 @@ export const mailChimpAuthenticationConfig: MailChimpAuthenticationConfig = {
 };
 
 export const mailchimpEmailCredentials = {
-  dc: "us9",
-  token: "18f1bd2cc686852b88ca29dc5be4c4b5-us9"
+  token: "e1l1Z3QUtHZKPly9rwAoHg",
+  from: {
+    email: "contactus@powermyanalytics.com",
+    name: "Power My Analytics"
+  }
+
 };

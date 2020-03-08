@@ -106,8 +106,8 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
-    let reducedAccounts = account.myBusinessAccounts;
-    if (!reducedAccounts) {
+    let reducedAccounts;
+    try {
       const accounts = await this.accounts(account.token);
 
       // update database with accounts relevant data
@@ -116,9 +116,15 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
         const locationsNames = locations ? locations.map(l => l.name) : [];
         return {id: a.name, name: a.accountName || 'Unknown', locations: locationsNames};
       }));
+    } catch (e) {
+      reducedAccounts = account.myBusinessAccounts; // fetching failed, try to take from DB
 
-      await AccountsService.update(this.provider.id(account), {myBusinessAccounts: reducedAccounts});
+      if (!reducedAccounts) {
+        throw new Error('Failed in fetching google my business config')
+      }
     }
+
+    await AccountsService.update(this.provider.id(account), {myBusinessAccounts: reducedAccounts});
 
     return [{
       type: 'SELECT_SINGLE',

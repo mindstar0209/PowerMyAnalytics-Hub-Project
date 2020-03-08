@@ -2,8 +2,21 @@ import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
-import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionAddon, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
-import {OrganizationBilling, OrganizationBillingPlanType, OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
+import {
+  ZohoCustomersResponse,
+  ZohoHostedPageResponse,
+  ZohoInvoicesResponse,
+  ZohoResponse,
+  ZohoSubscription,
+  ZohoSubscriptionAddon,
+  ZohoSubscriptionResponse
+} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {
+  OrganizationBilling,
+  OrganizationBillingPlanType,
+  OrganizationDocumentBilling,
+  OrganizationModelBilling
+} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Request, Response} from 'express';
@@ -215,7 +228,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + billing.subscriptionId, 'PUT', updateBody);
 
     // Update scheduled changes
-    if(updateBody.end_of_term) {
+    if (updateBody.end_of_term) {
       await this.updateScheduledChanges(organization)
     }
 
@@ -235,22 +248,15 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     await this.updateOrganizationBilling(subscription, organization);
 
     // Send to Analytics.
-    const planCode = subscription.plan.plan_code;
-
-    if(planCode && ( ['AI-DC-02','AI-DC-03'].indexOf(planCode) > -1 ) ){
-      const eventParams = {
-        'zoho_subscription_id': subscriptionId,
-        'zoho_plan_code': planCode,
-        'hub_organization_id': (organization.id) ? organization.id: 'undefined',
-        'zoho_customer_id': (subscription.customer.customer_id) ? subscription.customer.customer_id: 'undefined',
-        'zoho_subscription_status': (subscription.status) ? subscription.status: 'undefined',
-        'zoho_subscription_amount': (subscription.amount) ? subscription.amount: '0',
-      };
-      analytics().logEvent('[Zoho] Update Subscription', eventParams);
-    }else{
-      console.log("skip analytics tracking for plan " + planCode)
-    }
-
+    const eventParams = {
+      'zoho_subscription_id': subscriptionId,
+      'zoho_plan_code': (subscription.plan.plan_code) ? subscription.plan.plan_code : 'undefined',
+      'hub_organization_id': (organization.id) ? organization.id : 'undefined',
+      'zoho_customer_id': (subscription.customer.customer_id) ? subscription.customer.customer_id : 'undefined',
+      'zoho_subscription_status': (subscription.status) ? subscription.status : 'undefined',
+      'zoho_subscription_amount': (subscription.amount) ? subscription.amount : '0',
+    };
+    analytics().logEvent('[Zoho] Update Subscription', eventParams);
     res.send('').status(201);
   }
 

@@ -27,7 +27,7 @@ type AmazonMWSType =
   | 'inventory_FBA'
   | 'age_FBA'
   | 'excess_inventory_FBA';
-const amazonMWSTypes: AmazonMWSType[] = ['fees', 'orders', 'estimated_fee_FBA', 'returns', 'returns_FBA', 'feedback', 'inventory_events_FBA'];
+const amazonMWSTypes: AmazonMWSType[] = ['fees', 'orders', 'returns', 'estimated_fee_FBA', 'returns_FBA', 'feedback', 'inventory_events_FBA'];
 const amazonMWSListingsTypes: AmazonMWSType[] = ['inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA'];
 
 export interface AmazonMWSReportDataConfig extends ReportDataConfig {
@@ -484,6 +484,14 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       throw new Error('Report type: ' + config.type + ' is unknown');
     }
 
+    let params: any = {};
+    if (config.type === 'returns') {
+      const marketplaces = account.marketplaces || [];
+      marketplaces.forEach((m, index) => {
+        params[`MarketplaceIdList.Id.${index + 1}`] = m;
+      })
+    }
+
     if (amazonMWSListingsTypes.indexOf(config.type) > -1) { // if Listings report - only 1 marketplace per report. supported by queries.
       if (config.marketplace_id) {
         req = await this.provider.request(account.token, 'reports', 'submit', {
@@ -502,6 +510,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         ReportType: reportTypeName[config.type],
         StartDate: dateRange.start,
         EndDate: dateRange.end,
+        ...params // returns report date range
       });
     }
 

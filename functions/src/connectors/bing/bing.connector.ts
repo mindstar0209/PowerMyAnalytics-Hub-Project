@@ -335,6 +335,16 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
           return datum;
         });
       }
+      if (config.type === 'goals') { // fix names to deprecated names (V13 to V12 names)
+        data = data.map(datum => {
+          datum.Conversions = datum.AllConversions;
+          delete datum.AllConversions;
+          datum.Revenue = datum.AllRevenue;
+          delete datum.AllRevenue;
+
+          return datum;
+        });
+      }
 
       return new DataResponse(data);
     } else {

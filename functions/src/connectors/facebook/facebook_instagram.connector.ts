@@ -21,7 +21,7 @@ export interface FacebookInstagramReportDataConfig extends Omit<FacebookPagesRep
 export class FacebookInstagramConnector extends FacebookPagesConnector {
   title = 'Instagram';
   logoName = 'instagram/instagram';
-  color = {base: '#E1306C', contrast: 'white'};
+  color = {base: '#E1306C', contrast: 'white', iconColors: ['#515BD4', '#8134AF', '#DD2A7B', '#FEDA77', '#F58529']};
 
   noOverride = new Set(['stories']);
   dontFetch = new Set(['hashtags']);
@@ -61,7 +61,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
   async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
     const config = await super.accountConfig(account);
 
-    if(environment === Environment.staging) {
+    if (environment === Environment.staging) {
       return config.concat([{
         type: 'TEXTINPUT',
         name: 'hashtag',

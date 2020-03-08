@@ -271,7 +271,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   async reportRequest(req: express.Request, res: express.Response) {
-    console.info('Reproduce', {url: req.url, authorization: req.headers.authorization});
+    console.info({url: req.url, authorization: req.headers.authorization});
     const report = new DataConnectorReport(this, this.reportRequestParams(req), req.organizationSnapshot, req);
     await report.init(req.accountSnapshot);
     const json = await report.get();
@@ -435,8 +435,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     // If the date range doesn't matter, set it to today
-    if (this.dateRangeInvariant.has(subType)) {
-      dates.start = dates.end;
+    if (this.dateRangeInvariant.has(subType) || subType in this.lifetimeReporting) {
+      dates.end = dates.start = new Date();
     }
 
     // If every day we have the same number of days, override
@@ -606,7 +606,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       schema: this.exportSchema(),
       report: this.exportReport(),
       template: this.templateTester.exports()
-      // profileChange: functions.database.ref('users/{userKey}/accounts/' + this.baseServiceName + '/{accountId}/').onWrite(this.profileChange.bind(this))
     };
   }
 }

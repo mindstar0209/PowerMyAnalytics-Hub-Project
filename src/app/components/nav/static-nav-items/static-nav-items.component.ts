@@ -26,8 +26,8 @@ export class StaticNavItemsComponent implements OnInit {
       href: '/',
     },
     {
-      title: 'pricing',
-      href: 'https://www.powermyanalytics.com/pricing/',
+      title: 'plans',
+      href: '/plans',
     },
     {
       title: 'support',

@@ -26,12 +26,24 @@ if (!fs.existsSync(DIR)) {
 async function createLogo(type, colors) {
   const img = await PImage.decodePNGFromStream(fs.createReadStream("logo.png"));
   const ctx = img.getContext('2d');
-  const w = img.width / colors.length;
-  colors.forEach((color, i) => {
-    ctx.fillStyle = color;
-    const h = 5;
-    ctx.fillRect(i * w, img.height - h, w, h);
-  });
+
+  const h = 5;
+
+  if (type.indexOf("instagram") > -1 && false) {
+    const bbox = [0, img.height - h, img.width, h];
+    const grad = ctx.createLinearGradient(...bbox);
+    colors.forEach((color, i) => {
+      grad.addColorStop(i / (colors.length - 1), color)
+    });
+    ctx.fillStyle = grad;
+    ctx.fillRect(...bbox);
+  } else {
+    const w = img.width / colors.length;
+    colors.forEach((color, i) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(i * w, img.height - h, w, h);
+    });
+  }
 
   return PImage.encodePNGToStream(img, fs.createWriteStream('../src/assets/images/connectors/' + type + '.png'));
 }
@@ -81,7 +93,7 @@ function fixAppsScriptConfig(file, connector, templateId) {
 
 async function main() {
 // 0. List all connectors and apps script ids
-  const connectors = require('../functions/lib/functions/src/connectors').ConnectorsList.filter(c => c.type === "facebook_ads");
+  const connectors = require('../functions/lib/functions/src/connectors').ConnectorsList //.filter(c => c.type === "facebook_instagram");
 
   for (let connector of connectors) {
     const CDIR = DIR + connector.type + "/";

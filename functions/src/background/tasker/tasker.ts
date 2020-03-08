@@ -8,7 +8,7 @@ import * as functions from 'firebase-functions';
 import * as md5 from 'js-md5';
 import * as express from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {ServerError, TryAgainSoonResetAsyncError, UnrecoverableError} from '../../utils/errors/errors';
+import {ServerError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {EventContext} from 'firebase-functions/lib/cloud-functions';
 import {DataSnapshot} from 'firebase-functions/lib/providers/database';
 import {LogsService} from '../../services/logs/logs.service';
@@ -111,7 +111,7 @@ export class Tasker {
     });
   }
 
-  private async addRunsFromQueue(limit = 300) {
+  private async addRunsFromQueue(limit = 50) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();
@@ -155,7 +155,7 @@ export class Tasker {
       tasks[tId].time = Date.now(); // Update time to now, so we can track how long it was sitting in run (timeouts)
 
       // If task is asynchronous, wait before polling
-      const waitTime = 'auxiliary' in task && 'async' in task.auxiliary ? task.waitTime : 0;
+      const waitTime = task.waitTime || 0;
 
       promises.push(wait(waitTime).then(() => Promise.all([
         this.queueRef.child(tId).remove(),
@@ -272,8 +272,8 @@ export class Tasker {
       task.errors.unshift(e.message ? e.message : 'UNKNOWN');
 
       if (e.temporary) { // Reset Temporary Errors
-        if (e instanceof TryAgainSoonResetAsyncError) {
-          if (task.auxiliary && task.auxiliary.async) {
+        if (e instanceof TryAgainSoonResetAuxiliaryError) {
+          if (task.auxiliary) {
             delete task.auxiliary;
           }
         }

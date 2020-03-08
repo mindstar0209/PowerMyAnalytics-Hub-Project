@@ -7,6 +7,7 @@ import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ProvidersList} from '../../connectors';
 import {events} from '../../services/events/events';
+import {InvitationsService} from '../../services/invitations.service';
 
 export class OnCreateAuth {
 
@@ -26,8 +27,8 @@ export class OnCreateAuth {
 
     const oldUser = await this.getOldUser();
 
-    const organization: FirebaseFirestore.DocumentReference = await OrganizationsService.createForUser(this.user, oldUser);
-    await this.registerUserWithOrganization(organization, Boolean(oldUser), oldUser ? oldUser.token : null);
+    const organizations: FirebaseFirestore.DocumentReference[] = await this.getUserOrganizations(this.user, oldUser);
+    await this.registerUserWithOrganizations(organizations, Boolean(oldUser), oldUser ? oldUser.token : null);
 
     // Migrate old accounts
     if (oldUser && oldUser.accounts) {
@@ -36,13 +37,31 @@ export class OnCreateAuth {
           const provider = ProvidersList.find(p => p.type === k);
           if (provider) {
             await Promise.all(Object.values(accounts).map((account: any) =>
-              provider.createAccount(organization.id, account.token)));
+              Promise.all(organizations.map(org => provider.createAccount(org.id, account.token)))));
           } else {
             console.warn('Couldn\'t migrate unknown provider', k);
           }
         }
       }));
     }
+  }
+
+  async getUserOrganizations(user: admin.auth.UserRecord, oldUser?: any): Promise<FirebaseFirestore.DocumentReference[]> {
+    // Check if user has invitations
+    const userInvitations = await InvitationsService.listForEmail(user.email);
+    if (userInvitations.length > 0) {
+      // Add the new user as a member
+      await Promise.all(userInvitations.map(invite => {
+        const organization = OrganizationsService.organizationRef(invite.organizationId);
+        return OrganizationsService.addMember(organization, user.uid, invite.role);
+      }));
+
+      return userInvitations.map(invite => OrganizationsService.organizationRef(invite.organizationId));
+    }
+
+    // If no invites, create a new organization
+    const org = await OrganizationsService.createForUser(this.user, oldUser);
+    return [org];
   }
 
   async getOldUser() {
@@ -58,9 +77,9 @@ export class OnCreateAuth {
   /**
    * Create a new document for the user and add its initial organization
    */
-  private registerUserWithOrganization(organization: admin.firestore.DocumentReference, isMigrated: boolean, apiToken?: string) {
+  private registerUserWithOrganizations(organizations: admin.firestore.DocumentReference[], isMigrated: boolean, apiToken?: string) {
     const additionalProps: Dictionary = {
-      organizations: [organization],
+      organizations: organizations,
       isMigrated
     };
     if (apiToken) {

@@ -3,7 +3,7 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {facebookAuthenticationConfig, FacebookAuthenticationConfig} from './facebook.config';
 import fetch from 'node-fetch';
-import {AuthorizationError, NoAccountError, TryAgainSoonResetAsyncError} from '../../utils/errors/errors';
+import {AuthorizationError, NoAccountError, TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {FacebookPage} from './facebook_pages.connector';
 import {FacebookAdAccount} from './facebook_ads.connector';
@@ -62,7 +62,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       return true;
     }
     if (status.async_status === 'Job Failed') {
-      throw new TryAgainSoonResetAsyncError();
+      throw new TryAgainSoonResetAuxiliaryError();
     }
 
     return false;

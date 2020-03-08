@@ -4,6 +4,7 @@ import {UsersService} from '../../services/users.service';
 import {OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection} from '../../../../shared/types/organization';
 import {admin} from '../../../firebase';
 import {subscriptionService} from '../../services/subscriptions/zoho.service';
+import {InvitationsService} from '../../services/invitations.service';
 
 export class OrganizationsController {
 
@@ -15,15 +16,22 @@ export class OrganizationsController {
    * @param res
    */
   static async invite(req: Request, res: Response) {
-    const user = await UsersService.getByEmail(req.body.email);
     const organization = req.organizationSnapshot;
     const role = req.body.role;
 
-    if (req.organizationSnapshot.get('users')[user.id]) {
-      return res.status(400).send({message: 'user_already_exists'});
-    }
+    try { // Does the user exist?
+      const user = await UsersService.getByEmail(req.body.email);
 
-    await OrganizationsService.inviteMember(organization, user, role);
+      if (req.organizationSnapshot.get('users')[user.id]) {
+        return res.status(400).send({message: 'user_already_exists'});
+      }
+
+      await InvitationsService.inviteNotification(organization, user, role);
+    } catch (e) { // If user doesn't exist
+      await InvitationsService.createInvitation(organization.id, req.body.email, role);
+    } finally {
+      await InvitationsService.inviteEmail(organization, req.body.email);
+    }
 
     return res.sendStatus(204);
   }
@@ -42,7 +50,7 @@ export class OrganizationsController {
     }
 
     const docs = importsSnapshot.docs.map(doc => Object.assign(OrganizationsService.getPublicData(doc), {id: doc.id}));
-    return res.json(docs.map((d) => ({name: "New Organization", ...d})));
+    return res.json(docs.map((d) => ({name: 'New Organization', ...d})));
   }
 
 

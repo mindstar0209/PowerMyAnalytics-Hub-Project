@@ -2,11 +2,25 @@ import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
-import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionAddon, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
-import {OrganizationBilling, OrganizationBillingPlanType, OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
+import {
+  ZohoCustomersResponse,
+  ZohoHostedPageResponse,
+  ZohoInvoicesResponse,
+  ZohoResponse,
+  ZohoSubscription,
+  ZohoSubscriptionAddon,
+  ZohoSubscriptionResponse
+} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {
+  OrganizationBilling,
+  OrganizationBillingPlanType,
+  OrganizationDocumentBilling,
+  OrganizationModelBilling
+} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Request, Response} from 'express';
+import {analytics} from "firebase";
 
 export class ZohoSubscriptionsService extends SubscriptionsService {
 
@@ -223,12 +237,11 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     // Update subscription with new addons
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + billing.subscriptionId, 'PUT', updateBody);
-
     return subscription;
   }
 
   async webhook(req: Request, res: Response) {
-    console.log('Zoho Webhook', req.body);
+    console.log('Zoho Webhook', JSON.stringify(req.body));
 
     const subscription = req.body.subscription;
     if (!subscription) {
@@ -239,6 +252,16 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const organization = await OrganizationsService.getBySubscriptionId(subscriptionId);
     await this.updateOrganizationBilling(subscription, organization);
 
+    // Send to Analytics.
+    const eventParams = {
+      'zoho_subscription_id': subscriptionId,
+      'zoho_plan_code': (subscription.plan.plan_code) ? subscription.plan.plan_code : 'undefined',
+      'hub_organization_id': (organization.id) ? organization.id : 'undefined',
+      'zoho_customer_id': (subscription.customer.customer_id) ? subscription.customer.customer_id : 'undefined',
+      'zoho_subscription_status': (subscription.status) ? subscription.status : 'undefined',
+      'zoho_subscription_amount': (subscription.amount) ? subscription.amount : '0',
+    };
+    analytics().logEvent('[Zoho] Update Subscription', eventParams);
     res.send('').status(201);
   }
 

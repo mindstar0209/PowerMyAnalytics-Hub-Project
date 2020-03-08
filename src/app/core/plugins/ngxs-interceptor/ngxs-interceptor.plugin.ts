@@ -38,7 +38,7 @@ export class InterceptorPlugin implements NgxsPlugin {
     const currentOrganizationId = before.organizations && before.organizations.selectedId ? before.organizations.selectedId : undefined;
 
     // Identifying variables for user and organization
-    const extraParams = {currentUid, currentOrganizationId};
+    const extraParams = {hub_user_id: currentUid, hub_organization_id: currentOrganizationId};
 
     const type = action.type || action.constructor.type;
     const params = this.getEventParams(action, type);

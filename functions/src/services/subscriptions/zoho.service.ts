@@ -20,7 +20,7 @@ import {
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Request, Response} from 'express';
-import {analytics} from "firebase";
+// import {analytics} from "firebase";
 
 export class ZohoSubscriptionsService extends SubscriptionsService {
 
@@ -253,15 +253,15 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     await this.updateOrganizationBilling(subscription, organization);
 
     // Send to Analytics.
-    const eventParams = {
-      'zoho_subscription_id': subscriptionId,
-      'zoho_plan_code': (subscription.plan.plan_code) ? subscription.plan.plan_code : 'undefined',
-      'hub_organization_id': (organization.id) ? organization.id : 'undefined',
-      'zoho_customer_id': (subscription.customer.customer_id) ? subscription.customer.customer_id : 'undefined',
-      'zoho_subscription_status': (subscription.status) ? subscription.status : 'undefined',
-      'zoho_subscription_amount': (subscription.amount) ? subscription.amount : '0',
-    };
-    analytics().logEvent('[Zoho] Update Subscription', eventParams);
+    // const eventParams = {
+    //   'zoho_subscription_id': subscriptionId,
+    //   'zoho_plan_code': (subscription.plan.plan_code) ? subscription.plan.plan_code : 'undefined',
+    //   'hub_organization_id': (organization.id) ? organization.id : 'undefined',
+    //   'zoho_customer_id': (subscription.customer.customer_id) ? subscription.customer.customer_id : 'undefined',
+    //   'zoho_subscription_status': (subscription.status) ? subscription.status : 'undefined',
+    //   'zoho_subscription_amount': (subscription.amount) ? subscription.amount : '0',
+    // };
+    // analytics().logEvent('[Zoho] Update Subscription', eventParams);
     res.send('').status(201);
   }
 

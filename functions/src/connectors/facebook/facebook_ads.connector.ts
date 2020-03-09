@@ -191,7 +191,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
       const relevantAccountId = config[this.configMainKey];
-      console.log('relevantAccountId', relevantAccountId);
 
       const fbAccounts = req.accountSnapshot.get('accounts') || [];
       const fbAccount = fbAccounts.find(({id}: any) => id === relevantAccountId);
@@ -209,21 +208,27 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           ['actions', 'Action'],
           ['cost_per_action_type', 'Cost-per-Action']
         ];
+        const ids = new Set();
         Object.keys(fbAccount.custom).forEach(convId => {
-          customSchema.forEach(([field, name]) => {
-            schema.push({
-              name: field + '_' + convId,
-              tables: customTables,
-              label: name + ' - ' + fbAccount.custom[convId] + ' (' + customTables.join(', ') + ')',
-              description: '',
-              dataType: 'NUMBER',
-              formula: `CAST(REGEXP_EXTRACT(custom, '${field}_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER)`,
-              semantics: {
-                conceptType: 'METRIC',
-                semanticGroup: 'NUMERIC'
-              }
+          if (!ids.has(convId)) {
+            ids.add(convId);
+            customSchema.forEach(([field, name]) => {
+              schema.push({
+                name: field + '_' + convId,
+                tables: customTables,
+                label: name + ' - ' + fbAccount.custom[convId] + ' (' + customTables.join(', ') + ')',
+                description: '',
+                dataType: 'NUMBER',
+                formula: `CAST(REGEXP_EXTRACT(custom, '${field}_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER)`,
+                semantics: {
+                  conceptType: 'METRIC',
+                  semanticGroup: 'NUMERIC'
+                }
+              });
             });
-          });
+          } else {
+            console.error('Duplicate conversion ID. Impossible situation');
+          }
         });
       }
     }

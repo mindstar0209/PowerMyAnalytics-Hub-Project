@@ -4,13 +4,13 @@ import {UserRole} from '../../../shared/types/user';
 import {NotificationsService} from './notifications/notifications.service';
 import {mailchimpEmailCredentials} from '../connectors/mailchimp/mailchimp.config';
 
-const Mailchimp = require('mailchimp-api-v3');
+const mandrill = require('mandrill-api/mandrill');
 
 export class InvitationsService {
 
   private static collection = admin.firestore().collection('invitations');
 
-  private static mailClient = new Mailchimp(mailchimpEmailCredentials.token + '-' + mailchimpEmailCredentials.dc);
+  private static mailClient = new mandrill.Mandrill(mailchimpEmailCredentials.token);
 
   /**
    * Get account reference by id
@@ -42,9 +42,31 @@ export class InvitationsService {
   }
 
   static async inviteEmail(organization: FirebaseFirestore.DocumentSnapshot, email: string) {
-    return; // TODO
-    // @ts-ignore
-    InvitationsService.mailClient.post('campaigns/3130649/actions/send', {})
+    const templateName = 'Organization Invitation';
+    const organizationName = organization.get('name');
+    const templateContent = [{'organization': organizationName}];
+
+    const message = {
+      merge: true,
+      merge_language: 'mailchimp',
+      subject: organizationName + ' Invited you to Power My Analytics',
+      from_email: mailchimpEmailCredentials.from.email,
+      from_name: mailchimpEmailCredentials.from.name,
+      to: [{
+        email: email,
+        type: 'to'
+      }]
+    }
+
+
+    await new Promise((resolve, reject) => {
+      this.mailClient.messages.sendTemplate({
+        template_name: templateName,
+        template_content: templateContent,
+        async: false,
+        message
+      }, resolve, reject);
+    });
   }
 
   static async listForEmail(email?: string) {

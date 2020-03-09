@@ -63,7 +63,7 @@ const productionConnectors: [string, DataConnector][] = [
   ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
   ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
   ['ebay-greekinternetmarket', connectorInstances.ebay],
-  // new HubSpotConnector(),
+  ['hubspot-6242788', connectorInstances.hubspot],
   ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
   ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola]
 ];

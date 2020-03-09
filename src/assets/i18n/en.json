@@ -113,6 +113,7 @@
   "organizations.organization.members.title": "Members",
   "organizations.organization.members.roles": "Role(s)",
   "organizations.organization.providers.accounts.columns.connections": "Connections",
+  "organizations.organization.providers.accounts.columns.integrations": "Integrations",
   "organizations.organization.providers.accounts.columns.createdAt": "Connected At",
   "organizations.organization.providers.accounts.columns.actions": "Actions",
   "organizations.organization.integrations.ga.imports.actions.edit": "Edit Import",

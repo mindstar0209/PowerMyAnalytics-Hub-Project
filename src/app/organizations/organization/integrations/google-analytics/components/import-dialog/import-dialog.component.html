@@ -70,9 +70,9 @@
                 <mat-option *ngFor="let account of googleAnalytics.import.gaDataSources"
                             [value]="account.id">{{account.name}}</mat-option>
               </mat-select>
-              <mat-error *ngIf="form.get('ga.dataSourceId').errors?.required">
-                {{ 'forms.errors.required' | transloco }}
-              </mat-error>
+              <!-- <mat-error *ngIf="form.get('ga.dataSourceId').errors?.required">-->
+              <!--   {{ 'forms.errors.required' | transloco }}-->
+              <!-- </mat-error>-->
               <a href="https://support.powermyanalytics.com/portal/kb/articles/data-import-data-sets" target="_blank"
                  id="data-source-help">
                 How to setup data imports?
@@ -124,7 +124,7 @@
                   <mat-label>{{t('form.connector.accountId')}}</mat-label>
                   <mat-select formControlName="accountId">
                     <mat-option *ngFor="let connection of connections"
-                                [value]="connection.id">{{connection.data.displayName}}</mat-option>
+                                [value]="connection.id">{{connectionLabel(connection)}}</mat-option>
                   </mat-select>
                   <mat-error *ngIf="form.get('connector.accountId').errors?.required">
                     {{ 'forms.errors.required' | transloco }}

@@ -26,8 +26,10 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     orders: {
       inventory: {
         keys: ['product_id']
-      },
-      line_items: {
+      }
+    },
+    line_items: {
+      orders: {
         keys: ['order_id']
       }
     }
@@ -75,6 +77,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           delete o.totalShippingPriceSet;
           delete o.totalPriceSet;
 
+          o.refunded_amount = o.refunds.map((t: any) => t.totalRefundedSet.shopMoney.amount).reduce((a: string, b: string) => Number(a) + Number(b), 0);
+          delete o.refunds;
+
           o.tags = o.tags.join(', ');
           o.payment_method = o.paymentGatewayNames.join(', ');
           delete o.paymentGatewayNames;
@@ -103,8 +108,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
           datum.taxes = datum.taxLines.map((t: any) => t.priceSet.shopMoney.amount).reduce((a: string, b: string) => Number(a) + Number(b), 0);
           delete datum.taxLines;
-          datum.refunded_amount = datum.refunds.map((t: any) => t.totalRefundedSet.shopMoney.amount).reduce((a: string, b: string) => Number(a) + Number(b), 0);
-          delete datum.refunds;
 
           datum.line_item_discount = datum.totalDiscountSet.shopMoney.amount;
           delete datum.totalDiscountSet;

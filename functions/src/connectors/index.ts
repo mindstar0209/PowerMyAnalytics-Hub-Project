@@ -52,6 +52,8 @@ import {AmazonMWSConnector} from './amazonmws/amazonmws.connector';
 import {TaboolaOAuthProvider} from './taboola/taboola.oauth';
 import {TaboolaConnector} from './taboola/taboola.connector';
 import {Environment, environment} from '../../firebase';
+import {ShopifyConnector} from './shopify/shopify.connector';
+import {ShopifyOAuthProvider} from './shopify/shopify.oauth';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -76,6 +78,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new HubSpotOAuthProvider(),
   new AmazonMWSOAuthProvider(),
   new TaboolaOAuthProvider(),
+  new ShopifyOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -105,12 +108,13 @@ export const ConnectorsList: DataConnector[] = [
   new HubSpotConnector(),
   new AmazonMWSConnector(),
   new TaboolaConnector(),
+  new ShopifyConnector(),
 ];
 
 // for staging
 if (environment === Environment.staging) {
-  ConnectorsList.push(new TaboolaConnector());
-  ProvidersList.push(new TaboolaOAuthProvider());
+  ProvidersList.push(new ShopifyOAuthProvider());
+  ConnectorsList.push(new ShopifyConnector());
 }
 
 export const connectorsFunctions: any = {};

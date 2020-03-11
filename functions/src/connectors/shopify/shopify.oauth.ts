@@ -1,0 +1,102 @@
+import * as oauth2 from 'simple-oauth2';
+import {ProviderAccountDocument} from '../base/account.document';
+import fetch from 'node-fetch';
+import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
+import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {ShopifyAuthenticationConfig, shopifyAuthenticationConfig} from './shopify.config';
+import {GraphQLClient} from 'graphql-request';
+
+export type ShopifyAccount = ProviderAccountDocument;
+
+export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<ShopifyAccount, ShopifyAuthenticationConfig> {
+  title = 'Shopify';
+  color = {base: '#92B558', contrast: 'white'};
+
+  credentialsFields: ConfigItem[] = [
+    {
+      type: 'INFO_LIST',
+      name: 'shopifyInstructions',
+      displayName: 'Obtain your Shop ID and your Admin API Password',
+      options: [
+        {label: 'Go To Shopify admin Apps', value: 'https://www.shopify.com/admin/apps'},
+        {label: 'Click Manage private apps, near the bottom of the page.', value: ''},
+        {label: 'Create a new private app.', value: ''},
+        {label: 'You\'ll see your API key and password in the Admin API section.', value: ''},
+        {label: 'Shop ID is your hostname, This is the first thing that you see in your private Shopify URL, For example - https://hostname.myshopify.com/admin/apps/private/12345', value: ''},
+        {label: 'Use your Shop ID and Admin API Password as an input.', value: ''}
+        ]
+    },
+    {
+      type: 'TEXTINPUT',
+      name: 'shop_id',
+      displayName: 'Shop ID',
+      helpText: 'Your Shop ID (hostname)'
+    }, {
+      type: 'TEXTINPUT',
+      name: 'admin_api_password',
+      displayName: 'Admin API Password',
+      helpText: 'Your Admin API Password'
+    }
+  ];
+
+  constructor() {
+    super('shopify', shopifyAuthenticationConfig);
+  }
+
+  async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
+    const token = {
+      shop_id: code.shop_id, // hostname
+      admin_api_password: code.admin_api_password
+    };
+
+    return this.simpleOAuth2Client.accessToken.create(token);
+  }
+
+  async request(path: string, token: oauth2.Token, otherParams: any = {}) {
+    const url = this.config.apiUrl + token.shop_id + path + '?' + new URLSearchParams(otherParams);
+
+    console.info('requesting Shopify', url, token, otherParams);
+
+    const res = await fetch(url, {
+      headers: {
+        'x-shopify-access-token': token.admin_api_password
+      }
+    });
+
+    const json = await res.json();
+
+    if ('errors' in json) {
+      console.error(json);
+      throw new Error(json.errors);
+    }
+
+    return json;
+  }
+
+  async requestReport(token: oauth2.Token, query: string) {
+    console.info('Request Shopify report', token, query);
+    const graphQLClient = new GraphQLClient(`${this.config.graphQLendpoint}${token.shop_id}.myshopify.com/admin/api/2019-10/graphql.json`, {
+      headers: {
+        'x-shopify-access-token': token.admin_api_password,
+      },
+    });
+
+    return await graphQLClient.request(query);
+  }
+
+  async account(token: oauth2.Token) {
+    const req = await this.request('.myshopify.com/admin/api/2019-10/shop.json', token);
+    const res = req.shop;
+
+    return {
+      id: res.id,
+      name: res.name,
+      email: res.email,
+      photoURL: null,
+      currency: res.currency, // TODO schema
+      plan_name: res.plan_name,
+      timezone: res.iana_timezone
+    };
+  }
+}

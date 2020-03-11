@@ -1,7 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
+import {AsyncDataResponse, DataResponse, MultiReportDataResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
 import {TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
@@ -26,6 +26,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     orders: {
       inventory: {
         keys: ['product_id']
+      },
+      line_items: {
+        keys: ['order_id']
       }
     }
   };
@@ -37,30 +40,40 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   };
 
   reportTypes: ShopifyType[] = ['orders', 'inventory'];
+  multiReportTypeMap: Dictionary<ShopifyType> = {
+    line_items: 'orders', // orders report feed both orders and line_items tables
+  };
 
   constructor() {
     super('shopify', new ShopifyOAuthProvider());
   }
 
-  buildData(res: any[], type: ShopifyType) {
+  buildData(res: any[], type: ShopifyType): DataResponse | MultiReportDataResponse {
     const today = new Date();
 
     switch (type) {
       case 'inventory':
-        return res.map(datum => {
+        const inventory: any[] = res.map(datum => {
           datum.date = today;
           datum.product_id = datum.id;
           delete datum.id;
 
           return datum;
         });
+        return new DataResponse(inventory);
       case 'orders':
         // JSONL contains lines of Orders and separate lines for the LineItems
-        const orders: Dictionary = {}; // map orders by id
-        res.filter(line => !line.__parentId).forEach(o => {
+        const orders: Dictionary = res.filter(line => !line.__parentId).map(o => {
           o.date = o.createdAt;
           o.order_id = o.id;
           delete o.id;
+
+          o.order_discount_amount = o.cartDiscountAmountSet ? Number(o.cartDiscountAmountSet.shopMoney.amount) : 0;
+          o.order_shipping_amount = Number(o.totalShippingPriceSet.shopMoney.amount);
+          o.order_total_amount = Number(o.totalPriceSet.shopMoney.amount);
+          delete o.cartDiscountAmountSet;
+          delete o.totalShippingPriceSet;
+          delete o.totalPriceSet;
 
           o.tags = o.tags.join(', ');
           o.payment_method = o.paymentGatewayNames.join(', ');
@@ -81,23 +94,12 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         });
 
         // return line items with the order data
-        return res.filter(line => line.__parentId).map(lineItem => {
-          const datum = {...orders[lineItem.__parentId], ...lineItem};
+        const line_items: any[] = res.filter(line => line.__parentId).map(datum => {
           datum.line_item_id = datum.id;
           delete datum.id;
+          datum.order_id = datum.__parentId;
           delete datum.__parentId;
-
-          const shippingAmount = Number(datum.totalShippingPriceSet.shopMoney.amount);
-          const orderAmount = Number(datum.totalPriceSet.shopMoney.amount);
-          const lineItemAmount = Number(datum.originalTotalSet.shopMoney.amount);
-
-          const ratio = lineItemAmount / (orderAmount - shippingAmount);
-          datum.discount_amount = datum.cartDiscountAmountSet ? Number(datum.cartDiscountAmountSet.shopMoney.amount) * ratio : 0;
-          datum.shipping_amount = shippingAmount * ratio;
-          datum.total_amount = orderAmount * ratio;
-          delete datum.cartDiscountAmountSet;
-          delete datum.totalShippingPriceSet;
-          delete datum.totalPriceSet;
+          datum.date = orders[datum.order_id].date;
 
           datum.taxes = datum.taxLines.map((t: any) => t.priceSet.shopMoney.amount).reduce((a: string, b: string) => Number(a) + Number(b), 0);
           delete datum.taxLines;
@@ -106,11 +108,13 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
           datum.line_item_discount = datum.totalDiscountSet.shopMoney.amount;
           delete datum.totalDiscountSet;
-          datum.line_item_amount = lineItemAmount;
+          datum.line_item_amount = Number(datum.originalTotalSet.shopMoney.amount);
           delete datum.originalTotalSet;
 
           return datum;
         });
+
+        return new MultiReportDataResponse({orders: Object.values(orders), line_items});
     }
   }
 
@@ -152,9 +156,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     const content = t.split('\n').filter(rows => Boolean(rows)).map(row => JSON.parse(row));
     console.info('done downloading');
 
-    const report = this.buildData(content, config.type);
-
-    return new DataResponse(report);
+    return this.buildData(content, config.type);
   }
 
   async reportData(account: ShopifyAccount, dateRange: DateRange, config: ShopifyReportDataConfig): Promise<DataResponse> {

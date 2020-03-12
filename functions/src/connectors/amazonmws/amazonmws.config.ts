@@ -148,6 +148,13 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'YYYY-MM-DD',
     apiUrl: 'mws-eu.amazonservices.com',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
+  },
+  'A1805IZSGTT6HS': {
+    name: 'Netherlands',
+    region: 'eu',
+    format: 'YYYY-MM-DD',
+    apiUrl: 'mws-eu.amazonservices.com',
+    unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   }
 };
 

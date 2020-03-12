@@ -52,7 +52,6 @@ import {AmazonMWSConnector} from './amazonmws/amazonmws.connector';
 import {TaboolaOAuthProvider} from './taboola/taboola.oauth';
 import {TaboolaConnector} from './taboola/taboola.connector';
 import {Environment, environment} from '../../firebase';
-import {CredentialsInputConnector} from './credentials/credentials.connector';
 import {CredentialsInputOAuthProvider} from './credentials/credentials.oauth';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
@@ -112,7 +111,6 @@ export const ConnectorsList: DataConnector[] = [
 // for staging
 if (environment === Environment.staging) {
   ProvidersList.push(new CredentialsInputOAuthProvider());
-  ConnectorsList.push(new CredentialsInputConnector());
 }
 
 export const connectorsFunctions: any = {};

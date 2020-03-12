@@ -18,7 +18,8 @@ export class ConfigFormComponent implements OnInit {
 
   ngOnInit() {
     this.fields.filter(this.isField.bind(this)).forEach(field => {
-      this.form.registerControl(field.name, new FormControl(null, [Validators.required, this.noWhitespaceValidator]));
+      const defaultValue = field.type === 'CHECKBOX' ? field.default || false : null;
+      this.form.registerControl(field.name, new FormControl(defaultValue, [Validators.required, this.noWhitespaceValidator]));
     });
   }
 
@@ -27,6 +28,9 @@ export class ConfigFormComponent implements OnInit {
   }
 
   public noWhitespaceValidator(control: FormControl) {
+    if (typeof control.value !== 'string') {
+      return null;
+    }
     const value = control.value || '';
     const isWhitespace = value.trim().length !== value.length;
     return isWhitespace ? {'whitespace': true} : null;

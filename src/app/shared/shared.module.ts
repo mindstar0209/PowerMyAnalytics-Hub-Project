@@ -52,6 +52,7 @@ import {faTimesSquare} from '@fortawesome/pro-solid-svg-icons/faTimesSquare';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {faCloudUpload} from '@fortawesome/pro-solid-svg-icons/faCloudUpload';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 
 const sharedPipes = [
   UserPipe,
@@ -89,23 +90,24 @@ const sharedComponents = [
     PageTitleComponent,
     ConfigFormComponent
   ],
-    imports: [
-        CommonModule,
-        TranslocoModule,
-        MatDialogModule,
-        MatButtonModule,
-        MatProgressBarModule,
-        MatRippleModule,
-        FontAwesomeModule,
-        NgxsModule.forFeature([LogsState]),
-        MatFormFieldModule,
-        MatInputModule,
-        MatSelectModule,
-        ReactiveFormsModule,
-        MatSnackBarModule,
-        MatTooltipModule,
-        MatProgressSpinnerModule
-    ],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    MatDialogModule,
+    MatButtonModule,
+    MatProgressBarModule,
+    MatRippleModule,
+    FontAwesomeModule,
+    NgxsModule.forFeature([LogsState]),
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    ReactiveFormsModule,
+    MatSnackBarModule,
+    MatTooltipModule,
+    MatProgressSpinnerModule,
+    MatSlideToggleModule,
+  ],
   providers: [
     ...sharedPipes,
   ]

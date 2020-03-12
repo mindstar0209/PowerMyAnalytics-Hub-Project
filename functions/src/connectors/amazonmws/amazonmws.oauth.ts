@@ -11,6 +11,7 @@ import * as MwsApi from 'amazon-mws';
 
 export interface AmazonMWSAccount extends ProviderAccountDocument {
   marketplaces?: string[];
+  isFBA?: string;
 }
 
 export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<AmazonMWSAccount, AmazonMWSAuthenticationConfig> {
@@ -55,7 +56,14 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       name: 'name',
       displayName: 'Name',
       helpText: 'Give account a nickname'
-    }
+    },
+    {
+      type: 'CHECKBOX', // Can't use checkbox https://github.com/angular/components/issues/7891
+      name: 'isFBA',
+      displayName: 'Using FBA',
+      helpText: 'Is using Fulfillment By Amazon services',
+      default: true
+    },
   ];
 
   constructor() {
@@ -69,7 +77,8 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       seller_id: code.sellerId,
       mws_auth_token: code.mwsAuthToken,
       marketplace: code.marketplace, // default marketplace - require for knowing the url of the dummy request
-      name: code.name
+      name: code.name,
+      isFBA: code.isFBA
     };
 
     await this.userMarketplaces(token); // dummy for checking keys

@@ -19,6 +19,7 @@ export interface ActionableConfigItem {
   name: string;
   displayName: string;
   helpText?: string;
+  default?: any;
   options?: { label: string, value: string }[]; // for SELECT_SINGLE, SELECT_MULTIPLE
   integrations?: { [key: string]: boolean };
   parameterControl?: { allowOverride: boolean };

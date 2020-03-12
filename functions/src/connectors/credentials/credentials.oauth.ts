@@ -21,7 +21,7 @@ export class CredentialsInputOAuthProvider extends ConnectorCredentialsOAuthProv
   ]);
 
   constructor() {
-    super('credentialsinput', credentialsInputAuthenticationConfig);
+    super('credentials', credentialsInputAuthenticationConfig);
   }
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {

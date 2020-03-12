@@ -203,7 +203,8 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       id: token.seller_id,
       name: token.name,
       email: null,
-      photoURL: null
+      photoURL: null,
+      isFBA: token.isFBA
     }
   }
 }

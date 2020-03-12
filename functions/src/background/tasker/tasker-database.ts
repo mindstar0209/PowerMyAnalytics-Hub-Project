@@ -46,14 +46,14 @@ export class TaskerSQLDatabase implements TaskManager {
   }
 
   private async getAllTrackerData(tracker: string): Promise<{ files: File[], filesData: any[], isNext: boolean }> {
-    const MAX_PAGE = 50;
+    const MAX_PAGE = 10;
 
     const query = {directory: tracker, maxResults: MAX_PAGE + 1};
     let [files]: File[][] = await tasksBucket.getFiles(query);
 
     const isNext = files.length > MAX_PAGE;
     if (isNext) {
-      console.log('Batching only 100 files');
+      console.log(`Batching only ${MAX_PAGE} files`);
       files = files.slice(0, MAX_PAGE);
     }
 
@@ -170,7 +170,7 @@ export class TaskerSQLDatabase implements TaskManager {
   /**
    * What tasks should run at a given time offset?
    */
-  async getTasks(timeOffset: number | null, days?: number, subType?: string): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string): Promise<InitialTask[]> {
     return [];
   }
 }

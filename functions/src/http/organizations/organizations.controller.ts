@@ -62,14 +62,16 @@ export class OrganizationsController {
   static async listAccounts(req: Request, res: Response) {
     const organization = req.organizationSnapshot.data() as OrganizationDocument;
 
-    const accounts: OrganizationDocumentConnection[] = Array.from(new Map(Object.entries(organization.connections)).values());
+    let accounts: OrganizationDocumentConnection[] = Array.from(new Map(Object.entries(organization.connections)).values());
 
-    const relevantAccounts = accounts.filter(a => a.type === req.params.provider).map(a => ({
+    if (req.params.provider) {
+      accounts = accounts.filter(a => a.type === req.params.provider);
+    }
+
+    return res.json(accounts.map(a => ({
       ...a.data,
       id: a.ref.id
-    }));
-
-    return res.json(relevantAccounts);
+    })));
   }
 
   /**

@@ -193,7 +193,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
   connectionLabel(connection: OrganizationModelConnection) {
     let label = connection.data.displayName;
     if (connection.data.email) {
-      label += ` (${connection.data.email})`
+      label += ` (${connection.data.email})`;
     }
 
     return label;

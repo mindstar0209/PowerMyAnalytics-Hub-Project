@@ -15,7 +15,7 @@ app.use(anyAuthMiddleware); // Add authorization
 app.get('/', OrganizationsController.list);
 app.post('/:organizationId/invite', OrganizationsHandlers.invite, OrganizationsController.invite);
 app.get('/:organizationId/billing', OrganizationsHandlers.manageBilling, OrganizationsController.manageBilling);
-app.get('/:organizationId/invoices', OrganizationsHandlers.getInvoices, subscriptionService.getInvoices.bind(subscriptionService));
+app.get('/:organizationId/invoices', OrganizationsHandlers.getInvoices, subscriptionService.getInvoicesRequest.bind(subscriptionService));
 app.get('/:organizationId/invoices/:invoiceId', OrganizationsHandlers.getInvoices, subscriptionService.getInvoice.bind(subscriptionService));
 app.get('/:organizationId/accounts/:provider', OrganizationsHandlers.listAccounts, OrganizationsController.listAccounts);
 

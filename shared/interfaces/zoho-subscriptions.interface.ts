@@ -20,6 +20,7 @@ export interface ZohoSubscription {
   amount: number;
   last_billing_at: string;
   next_billing_at: string;
+  end_of_term: boolean;
   plan: {
     plan_code: string;
   };

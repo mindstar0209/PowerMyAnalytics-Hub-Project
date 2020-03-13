@@ -17,7 +17,8 @@ class OnWriteOrganization extends OnWriteDocument {
     {description: 'On Removed Users', fields: ['users'], handler: this.handleRemovedUsers.bind(this)},
     {description: 'On Removed Connection', fields: ['connections'], handler: this.handleRemovedConnections.bind(this)},
     {description: 'On Usage Changed', fields: ['connections'], handler: this.handleChangedUsage.bind(this)},
-    {description: 'On Billing Changed', fields: ['billing'], handler: this.handleBillingUsage.bind(this)},
+    {description: 'On Billing Changed', fields: ['billing'], handler: this.handleBillingChange.bind(this)},
+    {description: 'On Details Changed', fields: ['details'], handler: this.handleDetailsChange.bind(this)},
   ];
 
   async onCreate(): Promise<any> {
@@ -99,7 +100,14 @@ class OnWriteOrganization extends OnWriteDocument {
   /**
    * TODO docs
    */
-  async handleBillingUsage() {
+  async handleDetailsChange() {
+    return subscriptionService.updateOrganizationDetails(this.snapshot.after);
+  }
+
+  /**
+   * TODO docs
+   */
+  async handleBillingChange() {
     const beforeBilling: OrganizationDocumentBilling = this.snapshot.before.get('billing');
     const afterBilling: OrganizationDocumentBilling = this.snapshot.after.get('billing');
 

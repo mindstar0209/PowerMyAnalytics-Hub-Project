@@ -19,9 +19,11 @@ export abstract class SubscriptionsService {
 
   abstract async webhook(req: express.Request, res: express.Response): Promise<void>;
 
-  abstract async getInvoices(req: express.Request, res: express.Response): Promise<void>;
+  abstract async getInvoicesRequest(req: express.Request, res: express.Response): Promise<void>;
 
   abstract async getInvoice(req: express.Request, res: express.Response): Promise<void>;
+
+  abstract async updateOrganizationDetails(organization: FirebaseFirestore.DocumentSnapshot): Promise<void>;
 
   static billingURL(organization: FirebaseFirestore.DocumentSnapshot): string {
     return `https://hub.powermyanalytics.com/organizations/${organization.id}/billing`;

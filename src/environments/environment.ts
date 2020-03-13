@@ -2,35 +2,35 @@
 // `ng build --prod` replaces `environment.ts` with `environment.prod.ts`.
 // The list of file replacements can be found in `angular.json`.
 
-export const environment = {
-  production: false,
-  apiEndpoint: 'http://127.0.0.1:5000/power-my-analytics/us-central1',
-  firebase: {
-    apiKey: "AIzaSyAf9M-DtkkSoOk5n2vHsXgEDQPpVP_m--s",
-    authDomain: "power-my-analytics.firebaseapp.com",
-    databaseURL: "https://power-my-analytics.firebaseio.com",
-    projectId: "power-my-analytics",
-    storageBucket: "power-my-analytics.appspot.com",
-    messagingSenderId: "256696640167",
-    appId: "1:256696640167:web:ca4768653e874b08ef3182",
-    measurementId: "G-1EF54TQWLX"
-  }
-};
-
 // export const environment = {
 //   production: false,
-//   apiEndpoint: 'http://127.0.0.1:5000/pma-auth-dev/us-central1',
+//   apiEndpoint: 'http://127.0.0.1:5000/power-my-analytics/us-central1',
 //   firebase: {
-//     apiKey: 'AIzaSyDkHaaYVA1M87-6sTDS5bAgsE4wXTVzNWs',
-//     authDomain: 'pma-auth-dev.firebaseapp.com',
-//     databaseURL: 'https://pma-auth-dev.firebaseio.com',
-//     projectId: 'pma-auth-dev',
-//     storageBucket: 'pma-auth-dev.appspot.com',
-//     messagingSenderId: '584386727065',
-//     appId: '1:584386727065:web:7c1f7265357b6d2f7fbc08',
-//     measurementId: 'G-JEWPCJ5NTD'
+//     apiKey: "AIzaSyAf9M-DtkkSoOk5n2vHsXgEDQPpVP_m--s",
+//     authDomain: "power-my-analytics.firebaseapp.com",
+//     databaseURL: "https://power-my-analytics.firebaseio.com",
+//     projectId: "power-my-analytics",
+//     storageBucket: "power-my-analytics.appspot.com",
+//     messagingSenderId: "256696640167",
+//     appId: "1:256696640167:web:ca4768653e874b08ef3182",
+//     measurementId: "G-1EF54TQWLX"
 //   }
 // };
+
+export const environment = {
+  production: false,
+  apiEndpoint: 'http://127.0.0.1:5000/pma-auth-dev/us-central1',
+  firebase: {
+    apiKey: 'AIzaSyDkHaaYVA1M87-6sTDS5bAgsE4wXTVzNWs',
+    authDomain: 'pma-auth-dev.firebaseapp.com',
+    databaseURL: 'https://pma-auth-dev.firebaseio.com',
+    projectId: 'pma-auth-dev',
+    storageBucket: 'pma-auth-dev.appspot.com',
+    messagingSenderId: '584386727065',
+    appId: '1:584386727065:web:7c1f7265357b6d2f7fbc08',
+    measurementId: 'G-JEWPCJ5NTD'
+  }
+};
 
 /*
  * For easier debugging in development mode, you can import the following file

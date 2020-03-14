@@ -44,7 +44,13 @@ export class InvitationsService {
   static async inviteEmail(organization: FirebaseFirestore.DocumentSnapshot, email: string) {
     const templateName = 'Organization Invitation';
     const organizationName = organization.get('name');
-    const templateContent = [{'organization': organizationName}];
+    // Assuming usersData[0] is always the owner.
+    const organizationOwnerName = organization.get('usersData')[0].displayName ? organization.get('usersData')[0].displayName : organization.get('usersData')[0].email;
+    const templateContent = [{
+      'organization': organizationName,
+      'organization_name': organizationName,
+      'organization_owner': organizationOwnerName
+    }];
 
     const message = {
       merge: true,
@@ -56,7 +62,7 @@ export class InvitationsService {
         email: email,
         type: 'to'
       }]
-    }
+    };
 
 
     await new Promise((resolve, reject) => {

@@ -38,8 +38,9 @@ export interface FacebookAdsReportDataConfig extends ReportDataConfig {
   account: string;
   action_attribution_windows?: string;
   page?: {
-    limit?: number,
-    after?: string
+    limit?: number;
+    after?: string;
+    getStorySpec?: boolean;
   }
 }
 
@@ -210,25 +211,21 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         ];
         const ids = new Set();
         Object.keys(fbAccount.custom).forEach(convId => {
-          if (!ids.has(convId)) {
-            ids.add(convId);
-            customSchema.forEach(([field, name]) => {
-              schema.push({
-                name: field + '_' + convId,
-                tables: customTables,
-                label: name + ' - ' + fbAccount.custom[convId] + ' (' + customTables.join(', ') + ')',
-                description: '',
-                dataType: 'NUMBER',
-                formula: `CAST(REGEXP_EXTRACT(custom, '${field}_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER)`,
-                semantics: {
-                  conceptType: 'METRIC',
-                  semanticGroup: 'NUMERIC'
-                }
-              });
+          ids.add(convId);
+          customSchema.forEach(([field, name]) => {
+            schema.push({
+              name: field + '_' + convId,
+              tables: customTables,
+              label: name + ' - ' + fbAccount.custom[convId] + ' (' + customTables.join(', ') + ')',
+              description: '',
+              dataType: 'NUMBER',
+              formula: `CAST(REGEXP_EXTRACT(custom, '${field}_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER)`,
+              semantics: {
+                conceptType: 'METRIC',
+                semanticGroup: 'NUMERIC'
+              }
             });
-          } else {
-            console.error('Duplicate conversion ID. Impossible situation');
-          }
+          });
         });
       }
     }
@@ -306,8 +303,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     if (d.asset_feed_spec) {
       if (d.asset_feed_spec.link_urls) {
         d.asset_feed_spec.link_urls.forEach(({website_url}: any) => {
-          d.website_url = (d.website_url ? d.website_url + ', ' : '') + website_url;
-          allParams.push(new url.URLSearchParams(url.parse(website_url).query as string));
+          if(website_url) {
+            d.website_url = (d.website_url ? d.website_url + ', ' : '') + website_url;
+            allParams.push(new url.URLSearchParams(url.parse(website_url).query as string));
+          }
         });
       }
       delete d.asset_feed_spec;
@@ -436,6 +435,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
       case 'creatives':
         fields = subsetFields(creativesFields, config.fields);
+        if(!config.page || !config.page.getStorySpec) {
+          // Add UTM for object story spec
+          fields.push('object_story_spec.fields(video_data.fields(call_to_action.fields(value.fields(link))))');
+        }
         const creatives = await this.provider.request(config.account + '/adcreatives', account.token, fields, {limit}, false, after);
         const creativesData = creatives.data.map((d: any) => {
           if (d.id) {

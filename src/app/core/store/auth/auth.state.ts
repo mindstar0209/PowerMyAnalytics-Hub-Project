@@ -98,7 +98,9 @@ export class AuthState implements NgxsOnInit {
   @Action(SignOut)
   async signOut() {
     await this.auth.signOut();
-    return this.router.navigate(['/']);
+
+    // Properly refresh the page to avoid issues between users
+    return (window as any).location = '/';
   }
 
   /**

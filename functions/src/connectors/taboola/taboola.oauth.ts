@@ -58,9 +58,12 @@ export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<Tabo
 
     const json = await res.json();
 
-    if ('http_status' in json) {
+    if (!res.ok) {
       console.error(json);
-      throw new Error(json.http_status + ' - ' + json.message);
+      if ('http_status' in json) {
+        throw new Error(json.http_status + ' - ' + json.message);
+      }
+      throw new Error('Unknown error, check log for response');
     }
 
     return json;

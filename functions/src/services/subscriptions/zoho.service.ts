@@ -2,24 +2,12 @@ import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
-import {
-  ZohoCustomersResponse,
-  ZohoHostedPageResponse,
-  ZohoInvoicesResponse,
-  ZohoResponse,
-  ZohoSubscription,
-  ZohoSubscriptionAddon,
-  ZohoSubscriptionResponse
-} from '../../../../shared/interfaces/zoho-subscriptions.interface';
-import {
-  OrganizationBilling,
-  OrganizationBillingPlanType,
-  OrganizationDocumentBilling,
-  OrganizationModelBilling
-} from '../../../../shared/types/organization';
+import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionAddon, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {OrganizationBilling, OrganizationBillingPlanType, OrganizationDocumentBilling, OrganizationModelBilling, OrganizationModelBillingDetails} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Request, Response} from 'express';
+
 // import {analytics} from "firebase";
 
 export class ZohoSubscriptionsService extends SubscriptionsService {
@@ -121,6 +109,45 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return billing;
   }
 
+  async updateOrganizationDetails(organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
+    const billing: OrganizationModelBilling = organizationSnapshot.get('billing');
+
+    const details: OrganizationModelBillingDetails = organizationSnapshot.get('details');
+    const address = {
+      billing_address: {
+        street: details.streetAddress,
+        city: details.city,
+        state: details.state,
+        zip: details.zip,
+        country: details.country,
+      }
+    };
+
+    // Update Customer
+    await this.request(`customers/${billing.customerId}`, 'PUT', {
+      phone: details.phoneNumber,
+      company_name: organizationSnapshot.get('name'),
+      // website: details.website,
+      ...address,
+      custom_fields: [
+        {label: 'VAT #', value: details.VAT}
+      ]
+    });
+
+    // Update Invoices
+    const invoices = await this.getInvoices(organizationSnapshot);
+    await Promise.all(invoices.map(async invoice => {
+      await this.request(`invoices/${invoice.invoice_id}/address`, 'PUT', address);
+
+      // Delete cached PDF
+      const filePath = `invoices/${invoice.invoice_id}.pdf`;
+      const file = defaultBucket.file(filePath);
+      const [exists] = await file.exists();
+      if (exists) {
+        await file.delete();
+      }
+    }));
+  }
 
   private async getScheduledChangesAmount(subscriptionId: string) {
     try {
@@ -134,9 +161,11 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   private async updateOrganizationBilling(subscription: ZohoSubscription, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
     const currentBilling: OrganizationDocumentBilling = organizationSnapshot.get('billing');
 
-    const scheduledAmount = await this.getScheduledChangesAmount(subscription.subscription_id);
-    if (scheduledAmount) {
-      subscription.amount = scheduledAmount;
+    if (subscription.end_of_term) {
+      const scheduledAmount = await this.getScheduledChangesAmount(subscription.subscription_id);
+      if (scheduledAmount) {
+        subscription.amount = scheduledAmount;
+      }
     }
 
     const updateBody = {
@@ -262,23 +291,31 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     //   'zoho_subscription_amount': (subscription.amount) ? subscription.amount : '0',
     // };
     // analytics().logEvent('[Zoho] Update Subscription', eventParams);
+
     res.send('').status(201);
   }
 
-  async getInvoices(req: Request, res: Response) {
+  async getInvoices(organizationSnapshot: admin.firestore.DocumentSnapshot): Promise<ZohoInvoice[]> {
+    const billing: OrganizationDocumentBilling = organizationSnapshot.get('billing');
+
+    const {invoices} = await this.request<ZohoInvoicesResponse>('invoices/?subscription_id=' + billing.subscriptionId, 'GET', undefined, 'invoices');
+    return invoices;
+  }
+
+  async getInvoicesRequest(req: Request, res: Response) {
     const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
 
-    const invoices = await this.request<ZohoInvoicesResponse>('invoices/?subscription_id=' + billing.subscriptionId, 'GET', undefined, 'invoices');
+    const invoices = await this.getInvoices(req.organizationSnapshot);
 
     // Update last billing amount
-    const lastPaidInvoice = invoices.invoices.find(invoice => invoice.status === 'paid');
+    const lastPaidInvoice = invoices.find(invoice => invoice.status === 'paid');
     if (lastPaidInvoice) {
       if (billing.lastBilling.amount !== lastPaidInvoice.total) {
         await OrganizationsService.update(req.organizationSnapshot.id, {'billing.lastBilling.amount': lastPaidInvoice.total})
       }
     }
 
-    res.json(invoices.invoices);
+    res.json(invoices);
 
   }
 

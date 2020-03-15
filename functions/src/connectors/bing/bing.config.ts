@@ -17,7 +17,7 @@ export const bingAuthenticationConfig: BingAuthenticationConfig = {
   tokenHost: 'https://login.microsoftonline.com/common/oauth2/v2.0/',
   tokenPath: 'token',
   authorizationPath: 'authorize',
-  authScope: 'https://ads.microsoft.com/ads.manage',
+  authScope: 'https://ads.microsoft.com/ads.manage offline_access',
   devToken: 'HWB8TMP331',
   api: {
     customer: 'https://clientcenter.api.bingads.microsoft.com/Api/CustomerManagement/v13/CustomerManagementService.svc?singleWsdl',

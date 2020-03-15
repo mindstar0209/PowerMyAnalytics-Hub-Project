@@ -533,6 +533,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   async queries(account: AmazonMWSAccount): Promise<Dictionary<any[]>> {
     const marketplaces = account.marketplaces || [];
 
+    const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)
+
     const configs = [{[this.mainKey]: account.id}];
 
     const tasks: Dictionary<Omit<AmazonMWSReportDataConfig, keyof ReportDataConfig>[]> = {};
@@ -550,6 +552,15 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         marketplace_id: c
       }))
     ); // single marketplace per request
+
+    // filter out FBA reports for non-FBA sellers
+    if (!isFBA) {
+      Object.keys(tasks).forEach(key => {
+        if (key.indexOf('FBA') > -1) {
+          delete tasks[key];
+        }
+      })
+    }
 
     return tasks;
   }

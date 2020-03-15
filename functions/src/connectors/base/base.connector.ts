@@ -543,7 +543,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What tasks should run at a given time offset?
    */
-  async getTasks(timeOffset: number | null, days?: number, subType?: string): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string): Promise<InitialTask[]> {
     const configOffset = 22 * 60;
 
     if (timeOffset !== 0 && timeOffset !== configOffset && timeOffset !== null) {
@@ -559,7 +559,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       return activeAccounts.map(account => this.getConfigTask(account))
     }
 
-    const dateRange = Tasker.taskDateRange(days, this.minTaskDays);
+    const dateRange = Tasker.taskDateRange(days, from, this.minTaskDays);
 
     const allTasks: InitialTask[][] = await Promise.all(activeAccounts.map(account => this.getAccountTasks(account, dateRange)));
 

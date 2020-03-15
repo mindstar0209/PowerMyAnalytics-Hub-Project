@@ -27,7 +27,7 @@ export class InstagramAdsConnector extends FacebookAdsConnector {
     return {};
   }
 
-  async getTasks(timeOffset: number | null, days?: number, subType?: string): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string): Promise<InitialTask[]> {
     return [];
   }
 

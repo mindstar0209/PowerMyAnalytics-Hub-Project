@@ -11,7 +11,7 @@ import {InvitationsService} from '../../services/invitations.service';
 
 export class OnCreateAuth {
 
-  static migrateableAccountsProviders = new Set(['cartstack', 'amazonmws', 'paypal', 'shareasale', 'criteo']);
+  static migrateableAccountsProviders = new Set(['facebook', 'cartstack', 'amazonmws', 'paypal', 'shareasale', 'criteo']);
 
   constructor(private user: UserRecord) {
   }

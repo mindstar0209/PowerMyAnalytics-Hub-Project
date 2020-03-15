@@ -13,8 +13,20 @@ export interface OrganizationModelBilling extends OrganizationBilling<Date> {
 export interface OrganizationModelConnection extends WithId<OrganizationConnection<Date>> {
 }
 
+export interface OrganizationModelBillingDetails {
+  streetAddress: string;
+  city: string;
+  state: string;
+  country: string;
+  zip: string;
+  phoneNumber: string;
+  VAT: string;
+  website: string;
+}
+
 export interface OrganizationModel extends BaseModel, WithId<Omit<Organization<Date>, 'connections'>> {
   connections: Map<string, OrganizationModelConnection>;
+  details: OrganizationModelBillingDetails;
   billing: OrganizationModelBilling;
   usage: Dictionary<Dictionary<string>>;
 }

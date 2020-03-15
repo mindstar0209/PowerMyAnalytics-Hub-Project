@@ -15,6 +15,9 @@ import { InvoiceHistoryComponent } from './invoice-history/invoice-history.compo
 import {MatListModule} from '@angular/material/list';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatSelectModule} from '@angular/material/select';
+import { BillingDetailsComponent } from './billing-details/billing-details.component';
+import {MatInputModule} from '@angular/material/input';
+import {ReactiveFormsModule} from '@angular/forms';
 
 
 @NgModule({
@@ -22,7 +25,8 @@ import {MatSelectModule} from '@angular/material/select';
     BillingComponent,
     BillingManagementComponent,
     ManageBillingComponent,
-    InvoiceHistoryComponent
+    InvoiceHistoryComponent,
+    BillingDetailsComponent
   ],
   imports: [
     CommonModule,
@@ -35,7 +39,9 @@ import {MatSelectModule} from '@angular/material/select';
     MatButtonModule,
     MatListModule,
     MatFormFieldModule,
-    MatSelectModule
+    MatSelectModule,
+    MatInputModule,
+    ReactiveFormsModule
   ]
 })
 export class BillingModule {

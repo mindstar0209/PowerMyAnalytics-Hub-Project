@@ -85,7 +85,7 @@ export interface TaskManager {
 
   postRun(task: Task, managerRef: admin.database.Reference, tracker?: number): Promise<InitialTask<any>[]>;
 
-  getTasks(timeOffset: number | null, days?: number, subType?: string): Promise<InitialTask[]>;
+  getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string): Promise<InitialTask[]>;
 }
 
 export class Tasker {
@@ -445,10 +445,18 @@ export class Tasker {
     return 2 * (date.getDate() === 1 ? 31 : (date.getDay() === 1 ? 7 : 1));
   }
 
-  static taskDateRange(days_?: number, minDays?: number): DateRange {
+  static taskDateRange(days_?: number, from?: Date, minDays?: number): DateRange {
     let days = days_ || Tasker.taskDaysByDate();
     if (minDays) {
       days = Math.max(days, minDays);
+    }
+
+    // If specified from date
+    if (from) {
+      return {
+        start: from,
+        end: new Date(from.getTime() + days * dayTime)
+      }
     }
 
     // Because today isn't over yet, lets get data up to yesterday
@@ -461,7 +469,7 @@ export class Tasker {
     };
   }
 
-  async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, refId?: string) {
+  async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, from?: Date, refId?: string) {
     const timeOffset = overrideOffset ? null : new Date().getHours() * 60;
 
     const runners = this.runners.filter(task => !type || task.type === type);
@@ -469,7 +477,7 @@ export class Tasker {
       throw new ServerError('No runner of this type exists');
     }
 
-    const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r => r.getTasks(timeOffset, days, subType)));
+    const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r => r.getTasks(timeOffset, days, from, subType)));
     const allTasks = groupedTasks.reduce((a, b) => a.concat(b), []);
     let tasks = allTasks.filter(task => !subType || task.subType === subType);
     if (allTasks.length > 0 && tasks.length === 0) {
@@ -487,9 +495,10 @@ export class Tasker {
     const type = req.query.type || undefined;
     const subType = req.query.subType || undefined;
     const days = req.query.days ? Number(req.query.days) : undefined;
+    const from = req.query.from ? new Date(req.query.from) : undefined;
     const refId = req.query.refId || undefined;
 
-    const tasksNumber = await this.cronCreateTasks(true, type, subType, days, refId);
+    const tasksNumber = await this.cronCreateTasks(true, type, subType, days, from, refId);
     res.json({message: 'Successfully created ' + tasksNumber + ' tasks'});
   }
 

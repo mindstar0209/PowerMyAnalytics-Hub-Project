@@ -52,6 +52,7 @@ import {AmazonMWSConnector} from './amazonmws/amazonmws.connector';
 import {TaboolaOAuthProvider} from './taboola/taboola.oauth';
 import {TaboolaConnector} from './taboola/taboola.connector';
 import {Environment, environment} from '../../firebase';
+import {CredentialsInputOAuthProvider} from './credentials/credentials.oauth';
 import {ShopifyConnector} from './shopify/shopify.connector';
 import {ShopifyOAuthProvider} from './shopify/shopify.oauth';
 
@@ -113,8 +114,7 @@ export const ConnectorsList: DataConnector[] = [
 
 // for staging
 if (environment === Environment.staging) {
-  ProvidersList.push(new ShopifyOAuthProvider());
-  ConnectorsList.push(new ShopifyConnector());
+  ProvidersList.push(new CredentialsInputOAuthProvider());
 }
 
 export const connectorsFunctions: any = {};

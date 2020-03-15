@@ -484,7 +484,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       throw new Error('Report type: ' + config.type + ' is unknown');
     }
 
-    let params: any = {};
+    const params: any = {};
     if (config.type === 'returns') {
       const marketplaces = account.marketplaces || [];
       marketplaces.forEach((m, index) => {

@@ -54,7 +54,7 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
   }
 
   async request(path: string, token: oauth2.Token, otherParams: any = {}) {
-    const url = this.config.apiUrl + token.shop_id + path + '?' + new URLSearchParams(otherParams);
+    const url = 'https://' + token.shop_id + path + '?' + new URLSearchParams(otherParams);
 
     console.info('requesting Shopify', url, token, otherParams);
 
@@ -76,7 +76,7 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
 
   async requestReport(token: oauth2.Token, query: string) {
     console.info('Request Shopify report', token, query);
-    const graphQLClient = new GraphQLClient(`${this.config.graphQLendpoint}${token.shop_id}.myshopify.com/admin/api/2019-10/graphql.json`, {
+    const graphQLClient = new GraphQLClient(`https://${token.shop_id}.myshopify.com/admin/api/2019-10/graphql.json`, {
       headers: {
         'x-shopify-access-token': token.admin_api_password,
       },

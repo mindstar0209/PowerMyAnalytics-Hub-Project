@@ -36,7 +36,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   };
 
   dataStudioConfig = {
-    appsScriptId: '17aZbo-8iwOWfFuiANKM7tHsdM7Ss-tkLrEv5F-r3MUjMzjEqk48pc-T0', // TODO
+    appsScriptId: '1mdeiD4MdcsUSKtlTUvqRAC_8egV1TlkmaAtnU748YlcvkzJORP58HzSL',
     deploymentId: 'AKfycbwR8jy5ilri4LENMrSIXPfc6rN7UNs4KXU4NfkAQISnY0XyAhFa3-CAFVz7GtOwOvg', // TODO
     templateId: '1jYGZCvii6-DmOZ5OgW8Ib-FB6L0WFZSN' // TODO
   };
@@ -123,18 +123,18 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
   async asyncReportStatus(account: ShopifyAccount, dateRange: DateRange, config: any, reportInfo: any) {
     const query = `{
-  currentBulkOperation {
-    id
-    status
-    errorCode
-    createdAt
-    completedAt
-    objectCount
-    fileSize
-    url
-    partialDataUrl
-  }
-}`;
+      currentBulkOperation {
+        id
+        status
+        errorCode
+        createdAt
+        completedAt
+        objectCount
+        fileSize
+        url
+        partialDataUrl
+      }
+    }`;
 
     const req = await this.provider.requestReport(account.token, query);
 
@@ -175,182 +175,218 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     switch (config.type) {
       case 'orders':
         query = `
-orders(query: "created_at:>${start} created_at:<${end}") {
-    edges {
-      node {
-        tags
-        cancelledAt
-        cancelReason
-        paymentGatewayNames
-        shippingLine {
-          title
-        }
-        shippingAddress {
-          address1
-          address2
-          city
-          zip
-          provinceCode
-          province
-          phone
-          name
-          formattedArea
-          countryCodeV2
-          countryCode
-          country
-          company
-        }
-        cartDiscountAmountSet {
-          shopMoney {
-            amount
-            currencyCode
-          }
-        }
-        channel {
-          name
-        }
-        customer {
-          lastName
-          firstName
-          email
-        }
-        currencyCode
-        createdAt
-        confirmed
-        closedAt
-        customerAcceptsMarketing
-        closed
-        clientIp
-        discountCode
-        customerJourney {
-          customerOrderIndex
-          firstVisit {
-           source
-           sourceType
-           utmParameters {
-              campaign
-              content
-              medium
-              source
-              term
-           }
-            referrerUrl
-            referralCode
-            landingPage
-          }
-          lastVisit {
-            source
-            sourceType
-            utmParameters {
-              campaign
-              content
-              medium
-              source
-              term
+     orders(query:'created_at:>${start} created_at:<${end}')
+      {
+        edges
+        {
+          node
+          {
+            tags
+            cancelledAt
+            cancelReason
+            paymentGatewayNames
+            shippingLine
+            {
+              title
             }
-            referrerUrl
-            referralCode
-            landingPage
-          }
-        }
-        displayFinancialStatus
-        displayFulfillmentStatus
-        email
-        fulfillable
-        hasTimelineComment
-        fullyPaid
-        id
-        lineItems {
-          edges {
-            node {
-              fulfillmentStatus
-              requiresShipping
-              taxable
-              quantity
-              refundableQuantity
-              product {
-                id
-                title
-                vendor
-                productType
+            shippingAddress
+            {
+              address1
+              address2
+              city
+              zip
+              provinceCode
+              province
+              phone
+              name
+              formattedArea
+              countryCodeV2
+              countryCode
+              country
+              company
+            }
+            cartDiscountAmountSet
+            {
+              shopMoney
+              {
+                amount
+                currencyCode
               }
-              unfulfilledQuantity
-              sku
-              id
-              originalTotalSet {
-                shopMoney {
-                  amount
+            }
+            channel
+            {
+              name
+            }
+            customer
+            {
+              lastName
+              firstName
+              email
+            }
+            currencyCode
+            createdAt
+            confirmed
+            closedAt
+            customerAcceptsMarketing
+            closed
+            clientIp
+            discountCode
+            customerJourney
+            {
+              customerOrderIndex
+              firstVisit
+              {
+                source
+                sourceType
+                utmParameters
+                {
+                  campaign
+                  content
+                  medium
+                  source
+                  term
                 }
+                referrerUrl
+                referralCode
+                landingPage
               }
-              totalDiscountSet {
-                shopMoney {
-                  amount
+              lastVisit
+              {
+                source
+                sourceType
+                utmParameters
+                {
+                  campaign
+                  content
+                  medium
+                  source
+                  term
                 }
+                referrerUrl
+                referralCode
+                landingPage
               }
-              taxLines {
-                title
-                priceSet {
-                  shopMoney {
-                    amount
+            }
+            displayFinancialStatus
+            displayFulfillmentStatus
+            email
+            fulfillable
+            hasTimelineComment
+            fullyPaid
+            id
+            lineItems
+            {
+              edges
+              {
+                node
+                {
+                  fulfillmentStatus
+                  requiresShipping
+                  taxable
+                  quantity
+                  refundableQuantity
+                  product
+                  {
+                    id
+                    title
+                    vendor
+                    productType
+                  }
+                  unfulfilledQuantity
+                  sku
+                  id
+                  originalTotalSet
+                  {
+                    shopMoney
+                    {
+                      amount
+                    }
+                  }
+                  totalDiscountSet
+                  {
+                    shopMoney
+                    {
+                      amount
+                    }
+                  }
+                  taxLines
+                  {
+                    title
+                    priceSet
+                    {
+                      shopMoney
+                      {
+                        amount
+                      }
+                    }
                   }
                 }
               }
             }
-          }
-        }
-        name
-        note
-        riskLevel
-        restockable
-        requiresShipping
-        refundable
-        presentmentCurrencyCode
-        unpaid
-        updatedAt
-        totalPriceSet {
-          shopMoney {
-            amount
-          }
-        }
-        totalShippingPriceSet {
-          shopMoney {
-            amount
-          }
-        }
-        refunds {
-          totalRefundedSet {
-            shopMoney {
-              amount
+            name
+            note
+            riskLevel
+            restockable
+            requiresShipping
+            refundable
+            presentmentCurrencyCode
+            unpaid
+            updatedAt
+            totalPriceSet
+            {
+              shopMoney
+              {
+                amount
+              }
+            }
+            totalShippingPriceSet
+            {
+              shopMoney
+              {
+                amount
+              }
+            }
+            refunds
+            {
+              totalRefundedSet
+              {
+                shopMoney
+                {
+                  amount
+                }
+              }
             }
           }
         }
       }
-    }
-  }`;
-
+    `;
         break;
       case 'inventory':
         query = `
-  products {
-    edges {
-      node {
-        createdAt
-        description
-        featuredImage {
-          originalSrc
+     products
+      {
+        edges
+        {
+          node
+          {
+            createdAt
+            description
+            featuredImage
+            {
+              originalSrc
+            }
+            handle
+            id
+            onlineStoreUrl
+            productType
+            publishedAt
+            title
+            totalInventory
+            updatedAt
+          }
         }
-        handle
-        id
-        onlineStoreUrl
-        productType
-        publishedAt
-        title
-        totalInventory
-        updatedAt
       }
-    }
-  }
-`;
+    `;
         break;
 
       default:
@@ -358,24 +394,23 @@ orders(query: "created_at:>${start} created_at:<${end}") {
     }
 
     const createAsyncQuery = `mutation {
-  bulkOperationRunQuery(
-   query: """ 
-   {
-   ${query}
-   } 
-   """
-  ) {
-    bulkOperation {
-      id
-      status
-    }
-    userErrors {
-      field
-      message
-    }
-  }
-}
-`;
+      bulkOperationRunQuery(
+       query: """ 
+       {
+        ${query}
+       } 
+       """
+       ) {
+        bulkOperation {
+          id
+          status
+        }
+        userErrors {
+          field
+          message
+        }
+      }
+    }`;
 
     res = await this.provider.requestReport(account.token, createAsyncQuery);
 

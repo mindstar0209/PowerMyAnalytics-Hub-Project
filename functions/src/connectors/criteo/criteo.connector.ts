@@ -13,7 +13,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export type CriteoType = 'campaigns';
 
-interface CriteoReportDataConfig extends ReportDataConfig {
+export interface CriteoReportDataConfig extends ReportDataConfig {
   type: CriteoType;
   account_id: number;
 }

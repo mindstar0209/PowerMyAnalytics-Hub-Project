@@ -14,5 +14,5 @@ export async function cachedMethod<R = any>(name: string, method: Function, ttl 
     cachedObj.ttl = now + ttl;
   }
 
-  return cachedObj.value;
+  return JSON.parse(JSON.stringify(cachedObj.value)); // Passing by reference can cause issues
 }

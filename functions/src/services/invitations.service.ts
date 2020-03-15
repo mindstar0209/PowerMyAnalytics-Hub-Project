@@ -23,7 +23,8 @@ export class InvitationsService {
     return InvitationsService.collection.add({
       organizationId: organizationId,
       email,
-      role
+      role,
+      createdAt: new Date()
     });
   }
 

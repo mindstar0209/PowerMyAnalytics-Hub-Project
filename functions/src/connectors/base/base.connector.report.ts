@@ -452,7 +452,7 @@ export class DataConnectorReport {
       return data.reduce((a, b) => a.concat(b), []).reduce((a, b) => a.concat(b), []);
     } catch (e) {
       if (e.code && e.code > 0) {
-        console.warn('Live data error!', e);
+        console.error('Live data error!', e);
         throw e;
       } else {
         console.error('Live data error!', e);

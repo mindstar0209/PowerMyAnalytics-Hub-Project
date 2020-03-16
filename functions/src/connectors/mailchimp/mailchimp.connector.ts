@@ -101,7 +101,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
       return new DataResponse([]);
     }
 
-    const timezone = account.timezone; // TODO run account for all clients to update timezone
+    const timezone = account.timezone;
     const client = MailChimpOAuthProvider.getClient(account);
 
     // For lifetime reports, this is "Today"

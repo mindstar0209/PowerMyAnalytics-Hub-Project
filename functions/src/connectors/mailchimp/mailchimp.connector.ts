@@ -101,6 +101,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
       return new DataResponse([]);
     }
 
+    const timezone = account.timezone; // TODO run account for all clients to update timezone
     const client = MailChimpOAuthProvider.getClient(account);
 
     // For lifetime reports, this is "Today"
@@ -127,10 +128,10 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
               recipient_count: c.opens.open_rate ? Math.round(c.opens.unique_opens / c.opens.open_rate) : 0
             },
             ...c,
-            send_time: new Date(c.send_time)
+            send_time: c.send_time !== '' ? new Date(c.send_time) : null
           }
         });
-        return new DataResponse(reportsData, reports.extras);
+        return new DataResponse(reportsData, reports.extras, timezone);
 
       case 'automations':
         const automations = await this.provider.request(client, '/automations?exclude_fields=automations._links,_links,total_items', 1000, 'automations', config.page || 0);
@@ -162,16 +163,17 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
           delete c.workflow_id; // Just another name for automation id
           const automation_emails_sent = c.emails_sent;
           delete c.emails_sent;
+          delete c._links;
           return {
             automation_id: config.automation_id,
             email_id,
             day,
             ...c,
             automation_emails_sent,
-            send_time: new Date(c.send_time)
+            send_time: c.send_time !== '' ? new Date(c.send_time) : null,
           };
         });
-        return new DataResponse(eReportData, eReport.extras);
+        return new DataResponse(eReportData, eReport.extras, timezone);
 
       default:
         throw new Error('Must supply valid report type');

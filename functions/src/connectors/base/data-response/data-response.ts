@@ -1,8 +1,30 @@
+import * as moment from 'moment-timezone';
+
 export type complexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
 
 export class DataResponse {
-  constructor(public data: any[], public extras: complexDataResponse[] = []) {
+  constructor(public data: any[], public extras: complexDataResponse[] = [], timezone?: string) {
     console.info('Created DataResponse', this.data.length || 'Object', extras);
+
+    if (timezone) {
+      this.fixDateData(data, timezone);
+    }
+  }
+
+  fixDateData(data: any, timezone: string) {
+    if (Array.isArray(data)) {
+      data.forEach(datum => {
+        this.fixDateData(datum, timezone);
+      })
+    } else {
+      Object.keys(data).forEach(key => {
+        if (data[key] instanceof Date) {
+          data[key] = moment.tz(data[key], timezone).format().substr(0,19); // convert + trim the timezone info
+        } else if (data[key] && typeof data[key] === 'object') {
+          this.fixDateData(data[key], timezone);
+        }
+      })
+    }
   }
 }
 

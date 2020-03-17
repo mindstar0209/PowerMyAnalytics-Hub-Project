@@ -13,10 +13,11 @@ interface MailchimpEntity {
   name: string;
 }
 
-type MailChimpType = 'lists' | 'campaigns' | 'unsubscribes' | 'automations' | 'automation_emails';
+type MailChimpType = 'lists' | 'list_growth' | 'campaigns' | 'unsubscribes' | 'automations' | 'automation_emails';
 
 export interface MailChimpReportDataConfig extends ReportDataConfig {
   type: MailChimpType;
+  list_id?: string;
   campaign_id?: string;
   automation_id?: string;
 }
@@ -26,8 +27,8 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
   title = 'Mailchimp Analytics';
 
   dateColumn = 'day';
-
-  reportTypes: MailChimpType[] = ['campaigns', 'lists', 'unsubscribes', 'automations', 'automation_emails'];
+  
+  reportTypes: MailChimpType[] = ['campaigns', 'lists', 'list_growth', 'unsubscribes', 'automations', 'automation_emails'];
 
   lifetimeReporting: any = {
     campaigns: ['send_time', ['campaign_id']],
@@ -39,6 +40,8 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
 
   tasksIncludeQuery = false;
   dateRangeSensitive = false;
+  dateRangeInvariant = new Set<MailChimpType>(['list_growth']);
+
 
   dataStudioConfig = {
     appsScriptId: '1J-pSSV5KDmKBqdUPRTMTdT-iVBNyhsBh4mOnvld59C7RTYwwCQyZzLEk',
@@ -116,6 +119,19 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
           return {...c, day, list_id};
         });
         return new DataResponse(listsData, lists.extras);
+      case 'list_growth':
+        const growth = await this.request(client, '/lists/' + config.list_id + '/growth-history?exclude_fields=history._links', 1000, 'history', config.page || 0);
+
+        // get list name
+        const list = account.lists ? account.lists.find(l => l.id === config.list_id) : undefined;
+        const listName = list ? list.name : undefined;
+
+        const growthData = growth.data.map((c: any) => {
+          c.month = c.month.split('-').join('');
+          c.list_name = listName;
+          return c;
+        });
+        return new DataResponse(growthData, growth.extras);
       case 'campaigns':
         const reports = await this.provider.request(client, '/reports?exclude_fields=reports._links,reports.timeseries,_links,total_items', 1000, 'reports', config.page || 0);
         const reportsData = reports.data.map((c: any) => {
@@ -201,6 +217,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
       lists: lists.length > 0 ? [{list_id: lists.map(c => c.id)}] : [],
       campaigns: campaigns.length > 0 ? [{campaign_id: campaigns.map(c => c.id)}] : [],
       automations: automations.length > 0 ? [{automation_id: automations.map(c => c.id)}] : [],
+      list_growth: lists.map(c => ({list_id: c.id})),
       unsubscribes: campaigns.map(c => ({campaign_id: c.id})),
       automation_emails: automations.map(a => ({automation_id: a.id})),
     };

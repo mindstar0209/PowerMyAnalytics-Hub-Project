@@ -55,7 +55,7 @@ export class InvitationsService {
     const message = {
       merge: true,
       merge_language: 'mailchimp',
-      subject: organizationName + ' Invited you to Power My Analytics',
+      subject: organizationOwnerName + ' added you as a team member to \'' + organizationName + '\'',
       from_email: mailchimpEmailCredentials.from.email,
       from_name: mailchimpEmailCredentials.from.name,
       to: [{

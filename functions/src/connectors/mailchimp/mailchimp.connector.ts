@@ -27,7 +27,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
   title = 'Mailchimp Analytics';
 
   dateColumn = 'day';
-  
+
   reportTypes: MailChimpType[] = ['campaigns', 'lists', 'list_growth', 'unsubscribes', 'automations', 'automation_emails'];
 
   lifetimeReporting: any = {
@@ -120,7 +120,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
         });
         return new DataResponse(listsData, lists.extras);
       case 'list_growth':
-        const growth = await this.request(client, '/lists/' + config.list_id + '/growth-history?exclude_fields=history._links', 1000, 'history', config.page || 0);
+        const growth = await this.provider.request(client, '/lists/' + config.list_id + '/growth-history?exclude_fields=history._links', 1000, 'history', config.page || 0);
 
         // get list name
         const list = account.lists ? account.lists.find(l => l.id === config.list_id) : undefined;

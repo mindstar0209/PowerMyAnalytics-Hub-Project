@@ -40,10 +40,8 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
   };
 
   tasksIncludeQuery = false;
-
-  dontFetch = new Set<MailChimpType>(['list_growth']);
-
   dateRangeSensitive = false;
+  dateRangeInvariant = new Set<MailChimpType>(['list_growth']);
 
   reportTypes: MailChimpType[] = ['campaigns', 'lists', 'list_growth', 'unsubscribes', 'automations', 'automation_emails'];
 
@@ -140,7 +138,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
 
 
   async reportData(account: MailChimpAccount, dateRange: DateRange, config: MailChimpReportDataConfig) {
-    if (config.type !== 'list_growth' && 'fields' in config) {
+    if ('fields' in config) {
       return new DataResponse([]);
     }
 
@@ -165,13 +163,12 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
         const list = account.lists ? account.lists.find(l => l.id === config.list_id) : undefined;
         const listName = list ? list.name : undefined;
 
-        const grothData = growth.data.map((c: any) => {
-          c.day = c.month + '-01';
+        const growthData = growth.data.map((c: any) => {
           c.month = c.month.split('-').join('');
           c.list_name = listName;
           return c;
         });
-        return new DataResponse(grothData, growth.extras);
+        return new DataResponse(growthData, growth.extras);
       case 'campaigns':
         const reports = await this.request(client, '/reports?exclude_fields=reports._links,reports.timeseries,_links,total_items', 1000, 'reports', config.page || 0);
         const reportsData = reports.data.map((c: any) => {

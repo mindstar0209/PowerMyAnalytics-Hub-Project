@@ -140,7 +140,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
 
 
   async reportData(account: MailChimpAccount, dateRange: DateRange, config: MailChimpReportDataConfig) {
-    if ('fields' in config) {
+    if (config.type !== 'list_growth' && 'fields' in config) {
       return new DataResponse([]);
     }
 

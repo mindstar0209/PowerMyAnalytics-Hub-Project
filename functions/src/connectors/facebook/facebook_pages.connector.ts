@@ -154,17 +154,24 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         return new DataResponse(this.buildMetricsResponse(insights.data, config.page_id, 'day'));
 
       case 'posts':
+        if (config.fields) {
+          return new DataResponse([]);
+        }
+
         metrics = subsetFields(postMetrics, config.fields);
         fields = subsetFields(postFields, config.fields, ['created_time']);
         if (metrics.length > 0) {
           fields.push('insights.metric(' + metrics.join(',') + ').period(lifetime)');
         }
-        if (!config.fields || config.fields.indexOf('comments') > -1) {
-          fields.push('comments.limit(0).summary(true)');
-        }
-        if (!config.fields || config.fields.some(s => s.startsWith('post_utm_'))) {
-          fields.push('attachments{unshimmed_url}');
-        }
+        // TODO show when live
+        // if (!config.fields || config.fields.indexOf('comments') > -1) {
+        //   fields.push('comments.limit(0).summary(true)');
+        // }
+        // if (!config.fields || config.fields.some(s => s.startsWith('post_utm_'))) {
+        //   fields.push('attachments{unshimmed_url}');
+        // }
+        fields.push('comments.limit(0).summary(true)');
+        fields.push('attachments{unshimmed_url}');
 
         const params = {
           limit: 100, // Must not exceed 100!

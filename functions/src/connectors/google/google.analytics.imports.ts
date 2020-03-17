@@ -309,9 +309,12 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const accountSnapshot = await AccountsService.accountRef(config.connector.accountId).get();
     const organizationSnapshot = await config.organization.get();
     const data = await this.getConnectorData(connector, accountSnapshot, organizationSnapshot, dateRange, schemaFields, config.connector.config);
+
+
     if (data.length === 0) {
       return new DataResponse([]);
     }
+
     const gaData = this.formatDataAsGA(data, gaFieldsObj, config);
     const groupedReducedData = this.groupMainGAData(gaData); // Reduce and group data to compare with view summary
 

@@ -26,6 +26,11 @@ export class OrganizationsService {
   static async createForUser(user: admin.auth.UserRecord, oldUser?: any) {
     let billing: OrganizationBilling;
     if (oldUser && oldUser.zoho && ZohoSubscriptionsService.isActive(oldUser.zoho.data.status)) {
+      let nextBilling = new Date(oldUser.zoho.data.next_billing_at);
+      if(isNaN(nextBilling as any)) {
+        nextBilling = new Date()
+      }
+
       billing = {
         provider: 'zoho',
         customerId: oldUser.zoho.customerId,
@@ -38,7 +43,7 @@ export class OrganizationsService {
         },
         nextBilling: {
           amount: oldUser.zoho.data.cost || 0,
-          date: new Date(oldUser.zoho.data.next_billing_at)
+          date: nextBilling
         }
       }
     } else {

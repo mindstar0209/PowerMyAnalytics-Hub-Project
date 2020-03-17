@@ -204,7 +204,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       name: token.name,
       email: null,
       photoURL: null,
-      isFBA: token.isFBA
+      isFBA: token.isFBA === undefined ? true : token.isFBA // Checking undefined for v2 users
     }
   }
 }

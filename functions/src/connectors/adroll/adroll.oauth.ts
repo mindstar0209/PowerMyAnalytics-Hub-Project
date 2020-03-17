@@ -50,7 +50,10 @@ export class AdRollOAuthProvider extends ConnectorGrantOAuthProvider<AdRollAccou
       json = await graphQLClient.request(query);
     } catch (e) {
       console.error(e);
-      throw new Error(e.response.errors[0].message);
+      if (e.response.errors) {
+        throw new Error(e.response.errors[0].message);
+      }
+      throw new Error(e.response.error);
     }
 
     return new DataResponse(json);

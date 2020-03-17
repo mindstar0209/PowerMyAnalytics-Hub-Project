@@ -9,8 +9,8 @@ import {base64encode} from '../../utils/base64/base64';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {OutbrainSubAccount} from './outbrain.connector';
 import {ConfigItem} from '../../../../shared/types/connector';
-import {monthTime} from '../../../../shared/utils/date/date';
-import {TooManyRequestsError} from '../../utils/errors/errors';
+import {dayTime} from '../../../../shared/utils/date/date';
+import {AuthorizationError, TooManyRequestsError} from '../../utils/errors/errors';
 
 export interface OutbrainAccount extends ProviderAccountDocument {
   marketers?: OutbrainSubAccount[];
@@ -27,9 +27,18 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
       displayName: 'Obtain your API Token',
       options: [
         {label: 'For using Outbrain API register for the beta plan.', value: ''},
-        {label: 'Registration link', value: 'http://developer.outbrain.com/amplify-api/register-for-private-beta-plan/'},
-        {label: 'Then try to generate token via web interface using email and password (If you can\'t see Amplify API Token form, this means that your email doesn\'t have access to the Amplify API).', value: ''},
-        {label: 'Generating token link', value: 'http://developer.outbrain.com/amplify-api/register-for-private-beta-plan/'},
+        {
+          label: 'Registration link',
+          value: 'http://developer.outbrain.com/amplify-api/register-for-private-beta-plan/'
+        },
+        {
+          label: 'Then try to generate token via web interface using email and password (If you can\'t see Amplify API Token form, this means that your email doesn\'t have access to the Amplify API).',
+          value: ''
+        },
+        {
+          label: 'Generating token link',
+          value: 'http://developer.outbrain.com/amplify-api/register-for-private-beta-plan/'
+        },
         {label: 'Be careful, every user have only 2 attempts to connect every hour (Outbrain\'s limit).', value: ''},
         {label: 'Use your Outbrain email and password as an input.', value: ''}
       ]
@@ -82,8 +91,8 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
       access_token: json['OB-TOKEN-V1']
     };
 
-    token.expires_in = monthTime / 1000; // 30 days
-    token.expires_at = new Date(Date.now() + monthTime);
+    token.expires_in = (20 * dayTime) / 1000; // token expire after 30 days
+    token.expires_at = new Date(Date.now() + (20 * dayTime));
     token.credentials = {
       email: code.email,
       encryptedPassword: code.encryptedPassword ? code.encryptedPassword : encrypt(code.password)
@@ -111,6 +120,9 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
         throw new TooManyRequestsError(json.message + ' Please wait 1 minute and retry. If it didn\'t help please backfill this date range');
       }
       if ('errorMessage' in json) {
+        if (json.errorMessage === 'Unauthorized') {
+          throw new AuthorizationError(json.moreInfo)
+        }
         throw new Error(json.errorMessage + ' - ' + json.moreInfo);
       }
       throw new Error(JSON.stringify(json));

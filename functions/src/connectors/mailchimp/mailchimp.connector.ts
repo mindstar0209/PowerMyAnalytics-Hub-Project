@@ -256,7 +256,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
       lists: lists.length > 0 ? [{list_id: lists.map(c => c.id)}] : [],
       campaigns: campaigns.length > 0 ? [{campaign_id: campaigns.map(c => c.id)}] : [],
       automations: automations.length > 0 ? [{automation_id: automations.map(c => c.id)}] : [],
-      list_growth: campaigns.map(c => ({list_id: c.id})),
+      list_growth: lists.map(c => ({list_id: c.id})),
       unsubscribes: campaigns.map(c => ({campaign_id: c.id})),
       automation_emails: automations.map(a => ({automation_id: a.id})),
     };

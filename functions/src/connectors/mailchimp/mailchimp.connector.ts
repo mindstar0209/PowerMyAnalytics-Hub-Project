@@ -128,7 +128,9 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
 
         const growthData = growth.data.map((c: any) => {
           c.month = c.month.split('-').join('');
-          c.list_name = listName;
+          c.name = listName;
+          c.stats_member_count = c.subscribed;
+          delete c.subscribed;
           return c;
         });
         return new DataResponse(growthData, growth.extras);

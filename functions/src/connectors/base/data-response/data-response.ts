@@ -1,4 +1,5 @@
 import * as moment from 'moment-timezone';
+import {dayTime} from '../../../../../shared/utils/date/date';
 
 export type complexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
 
@@ -18,8 +19,8 @@ export class DataResponse {
       })
     } else {
       Object.keys(data).forEach(key => {
-        if (data[key] instanceof Date) {
-          data[key] = moment.tz(data[key], timezone).format().substr(0,19); // convert + trim the timezone info
+        if (data[key] instanceof Date && data[key].getTime() % dayTime !== 0) { // we want to convert DATETIME but not DATE
+          data[key] = moment.tz(data[key], timezone).format().substr(0, 19); // convert + trim the timezone info
         } else if (data[key] && typeof data[key] === 'object') {
           this.fixDateData(data[key], timezone);
         }

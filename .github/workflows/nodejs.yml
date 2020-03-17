@@ -13,7 +13,6 @@ jobs:
       uses: actions/setup-node@v1
       with:
         node-version: '10.x' # Firebase version
-    - run: cd functions
-    - run: npm install
-    - run: npm run lint
-    - run: tsc .
+    - run: cd functions && npm install
+    - run: cd functions && npm run lint
+    - run: cd functions && tsc .

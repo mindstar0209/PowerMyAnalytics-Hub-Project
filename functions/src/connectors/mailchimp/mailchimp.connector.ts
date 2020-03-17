@@ -1,15 +1,12 @@
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {MailChimpAccount, MailChimpOAuthProvider} from './mailchimp.oauth';
-import {AuthorizationError} from '../../utils/errors/errors';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {toShortISO, yearTime} from '../../../../shared/utils/date/date';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
-
-const Mailchimp = require('mailchimp-api-v3');
 
 interface MailchimpEntity {
   id: string;
@@ -25,11 +22,13 @@ export interface MailChimpReportDataConfig extends ReportDataConfig {
   automation_id?: string;
 }
 
-export class MailChimpConnector extends DataConnector<MailChimpAccount> {
+export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChimpOAuthProvider> {
   type = 'mailchimp';
   title = 'Mailchimp Analytics';
 
   dateColumn = 'day';
+  
+  reportTypes: MailChimpType[] = ['campaigns', 'lists', 'list_growth', 'unsubscribes', 'automations', 'automation_emails'];
 
   lifetimeReporting: any = {
     campaigns: ['send_time', ['campaign_id']],
@@ -40,12 +39,9 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
   };
 
   tasksIncludeQuery = false;
-
-  dontFetch = new Set<MailChimpType>(['list_growth']);
-
   dateRangeSensitive = false;
+  dateRangeInvariant = new Set<MailChimpType>(['list_growth']);
 
-  reportTypes: MailChimpType[] = ['campaigns', 'lists', 'list_growth', 'unsubscribes', 'automations', 'automation_emails'];
 
   dataStudioConfig = {
     appsScriptId: '1J-pSSV5KDmKBqdUPRTMTdT-iVBNyhsBh4mOnvld59C7RTYwwCQyZzLEk',
@@ -57,53 +53,17 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
     super('mailchimp', new MailChimpOAuthProvider());
   }
 
-  private static getClient(account: MailChimpAccount) {
-    console.info('Mailchimp Client Created', account);
-    return new Mailchimp(account.token.access_token + '-' + account.metadata.dc);
-  }
-
   private async requestSync(client: any, path: string, count: number | null = null, objectName?: string): Promise<any[]> {
     let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
     let data: any[] = [];
     while (pagination) {
-      const response: DataResponse = await this.request(client, path, count, objectName, pagination.page);
+      const response: DataResponse = await this.provider.request(client, path, count, objectName, pagination.page);
       data = data.concat(response.data);
 
       pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
     }
 
     return data;
-  }
-
-  private async request(client: any, path: string, count: number | null = null, objectName?: string, offset = 0): Promise<DataResponse> {
-    let newPath = path;
-    if (count) {
-      newPath += newPath.includes('?') ? '&' : '?';
-      newPath += 'count=' + count;
-      if (offset) {
-        newPath += '&offset=' + offset;
-      }
-    }
-
-    console.info('Mailchimp Request', newPath);
-
-    try {
-      const data = await client.get({path: newPath});
-      const extras = [];
-
-      if (objectName && count && data[objectName].length === count) {
-        extras.push(new PaginationComplexResponse(offset + count));
-      }
-      return new DataResponse(objectName ? data[objectName] : data, extras);
-    } catch (e) {
-      console.error(e);
-      if (e.status === 401 ||
-        e.status === 403) { // User Disabled, Permissions
-        throw new AuthorizationError(`${e.title} - ${e.detail}`);
-      } else {
-        throw e;
-      }
-    }
   }
 
   async getLists(client: any): Promise<MailchimpEntity[]> {
@@ -125,7 +85,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
   async accountConfig(account: MailChimpAccount): Promise<ConfigItem[]> {
     const config = super.accountConfig(account);
 
-    const client = MailChimpConnector.getClient(account);
+    const client = MailChimpOAuthProvider.getClient(account);
 
     const [lists, campaigns, automations] = await Promise.all([
       this.getLists(client),
@@ -140,18 +100,19 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
 
 
   async reportData(account: MailChimpAccount, dateRange: DateRange, config: MailChimpReportDataConfig) {
-    if (config.type !== 'list_growth' && 'fields' in config) {
+    if ('fields' in config) {
       return new DataResponse([]);
     }
 
-    const client = MailChimpConnector.getClient(account);
+    const timezone = account.timezone;
+    const client = MailChimpOAuthProvider.getClient(account);
 
     // For lifetime reports, this is "Today"
     const day: string = toShortISO(new Date());
 
     switch (config.type) {
       case 'lists':
-        const lists = await this.request(client, '/lists?exclude_fields=lists._links,_links,total_items', 1000, 'lists', config.page || 0);
+        const lists = await this.provider.request(client, '/lists?exclude_fields=lists._links,_links,total_items', 1000, 'lists', config.page || 0);
         const listsData = lists.data.map((c: any) => {
           const list_id = c.id;
           delete c.id;
@@ -165,15 +126,14 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
         const list = account.lists ? account.lists.find(l => l.id === config.list_id) : undefined;
         const listName = list ? list.name : undefined;
 
-        const grothData = growth.data.map((c: any) => {
-          c.day = c.month + '-01';
+        const growthData = growth.data.map((c: any) => {
           c.month = c.month.split('-').join('');
           c.list_name = listName;
           return c;
         });
-        return new DataResponse(grothData, growth.extras);
+        return new DataResponse(growthData, growth.extras);
       case 'campaigns':
-        const reports = await this.request(client, '/reports?exclude_fields=reports._links,reports.timeseries,_links,total_items', 1000, 'reports', config.page || 0);
+        const reports = await this.provider.request(client, '/reports?exclude_fields=reports._links,reports.timeseries,_links,total_items', 1000, 'reports', config.page || 0);
         const reportsData = reports.data.map((c: any) => {
           const campaign_id = c.id;
           delete c.id;
@@ -184,13 +144,13 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
               recipient_count: c.opens.open_rate ? Math.round(c.opens.unique_opens / c.opens.open_rate) : 0
             },
             ...c,
-            send_time: new Date(c.send_time)
+            send_time: c.send_time !== '' ? new Date(c.send_time) : null
           }
         });
-        return new DataResponse(reportsData, reports.extras);
+        return new DataResponse(reportsData, reports.extras, timezone);
 
       case 'automations':
-        const automations = await this.request(client, '/automations?exclude_fields=automations._links,_links,total_items', 1000, 'automations', config.page || 0);
+        const automations = await this.provider.request(client, '/automations?exclude_fields=automations._links,_links,total_items', 1000, 'automations', config.page || 0);
         const automationsData = automations.data.map((c: any) => {
           const automation_id = c.id;
           delete c.id;
@@ -201,7 +161,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
         return new DataResponse(automationsData, automations.extras);
 
       case 'unsubscribes':
-        const uReport = await this.request(client, 'reports/' + config.campaign_id + '/unsubscribed', 1000, 'unsubscribes', config.page || 0);
+        const uReport = await this.provider.request(client, 'reports/' + config.campaign_id + '/unsubscribed', 1000, 'unsubscribes', config.page || 0);
         const uReportData = uReport.data.map((u: any) => ({
           campaign_id: u.campaign_id,
           day: u.timestamp.substr(0, 10),
@@ -212,23 +172,24 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount> {
         return new DataResponse(uReportData, uReport.extras);
 
       case 'automation_emails':
-        const eReport = await this.request(client, 'automations/' + config.automation_id + '/emails', 1000, 'emails', config.page || 0);
+        const eReport = await this.provider.request(client, 'automations/' + config.automation_id + '/emails', 1000, 'emails', config.page || 0);
         const eReportData = eReport.data.map((c: any) => {
           const email_id = c.id;
           delete c.id;
           delete c.workflow_id; // Just another name for automation id
           const automation_emails_sent = c.emails_sent;
           delete c.emails_sent;
+          delete c._links;
           return {
             automation_id: config.automation_id,
             email_id,
             day,
             ...c,
             automation_emails_sent,
-            send_time: new Date(c.send_time)
+            send_time: c.send_time !== '' ? new Date(c.send_time) : null,
           };
         });
-        return new DataResponse(eReportData, eReport.extras);
+        return new DataResponse(eReportData, eReport.extras, timezone);
 
       default:
         throw new Error('Must supply valid report type');

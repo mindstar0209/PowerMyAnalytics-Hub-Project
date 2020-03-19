@@ -41,21 +41,20 @@ export class InvitationsService {
     ]);
   }
 
-  static async inviteEmail(organization: FirebaseFirestore.DocumentSnapshot, email: string) {
+  static async inviteEmail(organization: FirebaseFirestore.DocumentSnapshot, inviterUser: FirebaseFirestore.DocumentSnapshot , email: string) {
     const templateName = 'Organization Invitation';
     const organizationName = organization.get('name');
-    // Assuming usersData[0] is always the owner.
-    const organizationOwnerName = organization.get('usersData')[0].displayName ? organization.get('usersData')[0].displayName : organization.get('usersData')[0].email;
+    const inviterName = inviterUser.get('displayName');
     const templateContent = [{
       'organization': organizationName,
       'organization_name': organizationName,
-      'organization_owner': organizationOwnerName
+      'inviter_name': inviterName
     }];
 
     const message = {
       merge: true,
       merge_language: 'mailchimp',
-      subject: organizationOwnerName + ' added you as a team member to \'' + organizationName + '\'',
+      subject: inviterName + ' added you as a team member to \'' + organizationName + '\'',
       from_email: mailchimpEmailCredentials.from.email,
       from_name: mailchimpEmailCredentials.from.name,
       to: [{

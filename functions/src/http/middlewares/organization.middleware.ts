@@ -1,6 +1,7 @@
 import {RequestHandler} from 'express';
 import {Role, RoleAction} from '../../utils/permission/role';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
+import {UsersService} from '../../services/users.service';
 import {UserRole} from '../../../../shared/types/user';
 import {OrganizationDocumentBilling} from '../../../../shared/types/organization';
 import {ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
@@ -21,15 +22,18 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
     throw new MissingParamError('organization');
   }
 
-  console.log('organizationId', organizationId);
-
   const snapshot = await OrganizationsService.organizationRef(organizationId).get();
-
   if (!snapshot.exists) {
     throw new EntityNotFoundError('organization');
   }
 
+  const userSnapshot = await UsersService.userRef(req.uid).get();
+  if (!userSnapshot.exists) {
+    throw new EntityNotFoundError('organization user');
+  }
+
   req.organizationSnapshot = snapshot;
+  req.userSnapshot = userSnapshot;
 
   // Check if billing is active
   if (checkSubscription) {

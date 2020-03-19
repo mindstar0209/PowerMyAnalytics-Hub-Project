@@ -161,6 +161,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         return this.syncData(account, dateRange, config, extra.data);
       } else if (extra instanceof PaginationComplexResponse) {
         return this.syncData(account, dateRange, {...config, page: extra.page}, asyncData);
+      } else if (extra instanceof DateSplitComplexResponse) {
+        return this.syncData(account, {...dateRange, start: extra.start, end: extra.end}, config, asyncData);
       } else {
         throw new ServerError('Unhandled async response type');
       }

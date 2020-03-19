@@ -223,13 +223,18 @@ describe('Connectors', function () {
         it('Schema shouldn\'t have two columns with the same label', () => {
           expect(schema).toBeDefined();
 
+          let duplicates = false;
           schema.forEach((col, i) => {
             schema.forEach((col2, j) => {
               if (j > i) {
-                expect(col.label).not.toEqual(col2.label);
+                if(col.label === col2.label) {
+                  duplicates = true;
+                  console.error(col.label, col.name, col2.name);
+                }
               }
             });
           });
+          expect(duplicates).toBeFalsy();
         });
       });
 

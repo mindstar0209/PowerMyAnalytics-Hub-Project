@@ -53,6 +53,7 @@ import {TaboolaOAuthProvider} from './taboola/taboola.oauth';
 import {TaboolaConnector} from './taboola/taboola.connector';
 import {Environment, environment} from '../../firebase';
 import {CredentialsInputOAuthProvider} from './credentials/credentials.oauth';
+import {QuoraOAuthProvider} from './quora/quora.oauth';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -77,6 +78,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new HubSpotOAuthProvider(),
   new AmazonMWSOAuthProvider(),
   new TaboolaOAuthProvider(),
+  new QuoraOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [

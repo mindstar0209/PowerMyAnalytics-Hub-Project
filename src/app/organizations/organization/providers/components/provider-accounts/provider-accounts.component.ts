@@ -33,6 +33,8 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
   // displayedColumns: string[] = ['connections', 'createdAt', 'actions'];
   displayedColumns: string[] = ['connections', 'integrations', 'actions'];
 
+  supportsGoogleAnalytics: boolean = false;
+
   @Input()
   set connections(value: OrganizationModelConnection[]) {
     this.dataSource = new MatTableDataSource<OrganizationModelConnection>(value);
@@ -54,6 +56,9 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
     this.relevantConnectors$ = this.connectors$.pipe(
       filter(state => state && state.isInitialized),
       map((state: ConnectorsStateModel) => state.collection.filter(c => c.provider === this.provider.type)),
+      tap((connectors: ConnectorModel[]) => {
+        this.supportsGoogleAnalytics = Boolean(connectors.find(c => c.integrations.googleAnalytics));
+      }),
       takeUntil(this.ngUnsubscribe)
     );
   }

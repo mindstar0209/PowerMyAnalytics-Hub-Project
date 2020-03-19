@@ -12,9 +12,17 @@ jobs:
         with:
           node-version: 10.x
 
-      - name: Lint and Build
+      - name: Install dependencies
         working-directory: functions
         run: |
           npm install
+
+      - name: Lint
+        working-directory: functions
+        run: |
           npm run lint
+
+      - name: Build
+        working-directory: functions
+        run: |
           tsc .

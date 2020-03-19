@@ -1,6 +1,9 @@
 :host {
   display: block;
   width: 100%;
+  max-height: calc(100vh - 400px);
+  min-height: 200px;
+  overflow-y: scroll;
 }
 
 fa-icon {

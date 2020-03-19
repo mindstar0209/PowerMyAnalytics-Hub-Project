@@ -50,6 +50,8 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
   configMainKey = 'account_id';
   dateColumn = 'Day';
 
+  isCurrencySupported = true;
+
   tablesPriority = ['performance'];
   reportTypes: YahooType[] = ['performance', 'carousel_ad_engagement', 'site_performance', 'audience_segment', 'keyword_performance', 'search_performance', 'conversions', 'domain_performance'];
 

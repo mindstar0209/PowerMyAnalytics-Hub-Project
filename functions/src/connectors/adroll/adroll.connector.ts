@@ -38,6 +38,8 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
 
   configMainKey = 'eid';
 
+  isCurrencySupported = true;
+
   dateRangeSensitive = 3; // try dateSensitive because of error 'something went wrong'
   dateRangeExclusive = new Set<AdRollType>(['advertisables', 'campaigns', 'ads', 'domain']);
   tablesPriority = ['advertisables', 'campaigns', 'ads', 'domain']; // for fast scorecards calculating

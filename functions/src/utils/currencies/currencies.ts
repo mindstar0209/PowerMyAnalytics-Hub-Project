@@ -6,6 +6,11 @@ export interface Currency {
 }
 
 export const currencies: Dictionary<Currency> = {
+  '': {name: 'US Dollar', symbol: '$'},
+  'EUR': {name: 'Euro', symbol: '€'},
+  'GBP': {name: 'British Pound Sterling', symbol: '£'},
+  'ILS': {name: 'Israeli New Shekel', symbol: '₪'},
+
   'AED': {name: 'United Arab Emirates Dirham', symbol: 'dh'},
   'ALL': {name: 'Albanian Lek', symbol: 'Lek'},
   'ARS': {name: 'Argentine Pesos', symbol: '$'},
@@ -26,13 +31,10 @@ export const currencies: Dictionary<Currency> = {
   'DOP': {name: 'Dominican Peso', symbol: 'RD$'},
   'EGP': {name: 'Egyptian Pound', symbol: '£'},
   'ETB': {name: 'Ethiopian Birr', symbol: 'Birr'},
-  'EUR': {name: 'Euro', symbol: '€'},
-  'GBP': {name: 'British Pound Sterling', symbol: '£'},
   'HKD': {name: 'Hong Kong Dollar', symbol: '$'},
   'HRK': {name: 'Croatian Kuna', symbol: 'kn'},
   'HUF': {name: 'Hungarian Forint', symbol: 'Ft'},
   'IDR': {name: 'Indonesian Rupiah', symbol: 'Rp'},
-  'ILS': {name: 'Israeli New Shekel', symbol: '₪'},
   'INR': {name: 'Indian Rupee', symbol: '₹'},
   'IRR': {name: 'Iranian Rial', symbol: 'Rial'},
   'ISK': {name: 'Icelandic Krona', symbol: 'kr'},

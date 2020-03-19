@@ -90,6 +90,7 @@ describe('Cache Live Ranges', () => {
 
   it('No overlap to the left should only return live', () => {
     const ranges = cacheLiveRange({start: D2, end: D3}, {start: D0, end: D1});
+    console.log(ranges);
 
     expect(ranges[0].length).toBe(0);
     expect(ranges[1].length).toBe(1);

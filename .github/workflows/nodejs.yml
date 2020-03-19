@@ -11,8 +11,9 @@ jobs:
     - uses: actions/checkout@v2
     - name: Use Node.js
       uses: actions/setup-node@v1
+      working-directory: ./functions
       with:
         node-version: '10.x' # Firebase version
-    - run: cd functions && npm install
-    - run: cd functions && npm run lint
-    - run: cd functions && tsc .
+    - run: npm install
+    - run: npm run lint
+    - run: tsc .

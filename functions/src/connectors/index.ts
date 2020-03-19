@@ -55,6 +55,7 @@ import {Environment, environment} from '../../firebase';
 import {CredentialsInputOAuthProvider} from './credentials/credentials.oauth';
 import {CampaignMonitorOAuthProvider} from './campaignmonitor/campaignmonitor.oauth';
 import {QuoraOAuthProvider} from './quora/quora.oauth';
+import {CampaignMonitorConnector} from './campaignmonitor/campaignmonitor.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -110,6 +111,7 @@ export const ConnectorsList: DataConnector[] = [
   new HubSpotConnector(),
   new AmazonMWSConnector(),
   new TaboolaConnector(),
+  new CampaignMonitorConnector(),
 ];
 
 // for staging

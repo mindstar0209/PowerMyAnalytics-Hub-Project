@@ -21,6 +21,7 @@ import { LogsTableComponent } from './components/logs-dialog/logs-table/logs-tab
 import {MatSortModule} from '@angular/material/sort';
 import { SignInWithGoogleComponent } from './components/nav/auth-nav-items/sign-in-with-google/sign-in-with-google.component';
 import { GetStartedComponent } from './components/get-started/get-started.component';
+import {MatTooltipModule} from '@angular/material/tooltip';
 
 @NgModule({
   declarations: [
@@ -34,20 +35,21 @@ import { GetStartedComponent } from './components/get-started/get-started.compon
     LogsTableComponent,
     GetStartedComponent
   ],
-  imports: [
-    AppRoutingModule,
-    MatToolbarModule,
-    MatButtonModule,
-    MatProgressSpinnerModule,
-    MatProgressBarModule,
-    MatMenuModule,
-    SharedModule,
-    CoreModule,
-    MatBadgeModule,
-    MatTableModule,
-    MatPaginatorModule,
-    MatSortModule
-  ],
+    imports: [
+        AppRoutingModule,
+        MatToolbarModule,
+        MatButtonModule,
+        MatProgressSpinnerModule,
+        MatProgressBarModule,
+        MatMenuModule,
+        SharedModule,
+        CoreModule,
+        MatBadgeModule,
+        MatTableModule,
+        MatPaginatorModule,
+        MatSortModule,
+        MatTooltipModule
+    ],
   exports: [
     AuthNavItemsComponent
   ],

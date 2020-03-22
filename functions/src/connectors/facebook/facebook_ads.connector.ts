@@ -50,6 +50,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
   configMainKey = 'account';
 
+  isCurrencySupported = true;
+
   dontFetch = new Set<FacebookAdsType>(['insights_age_gender', 'insights_country', 'insights_dma', 'insights_impression_device', 'insights_region']);
   dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads']);
   tablesPriority = ['insights', 'insights_placement'];

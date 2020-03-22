@@ -183,7 +183,11 @@
     "name": "contactToCustomerRate",
     "tables": [
       "sources",
-      "utm_campaigns"
+      "utm_campaigns",
+      "utm_source",
+      "utm_medium",
+      "utm_content",
+      "utm_term"
     ],
     "label": "Contact To Customer Rate",
     "description": "The contact to customer rate, determined by customers divided by contacts.",
@@ -199,7 +203,11 @@
     "name": "timePerSession",
     "tables": [
       "sources",
-      "utm_campaigns"
+      "utm_campaigns",
+      "utm_source",
+      "utm_medium",
+      "utm_content",
+      "utm_term"
     ],
     "label": "Time Per Session",
     "description": "The Time Per Session, determined by time divided by visits.",
@@ -215,7 +223,11 @@
     "name": "pageviewsPerSession",
     "tables": [
       "sources",
-      "utm_campaigns"
+      "utm_campaigns",
+      "utm_source",
+      "utm_medium",
+      "utm_content",
+      "utm_term"
     ],
     "label": "Pageviews Per Session",
     "description": "The pageviews per session, determined by rawViews divided by visits.",
@@ -231,7 +243,11 @@
     "name": "bounceRate",
     "tables": [
       "sources",
-      "utm_campaigns"
+      "utm_campaigns",
+      "utm_source",
+      "utm_medium",
+      "utm_content",
+      "utm_term"
     ],
     "label": "Bounce Rate",
     "description": "The bounce rate, determined by bounces divided by visits.",
@@ -247,7 +263,11 @@
     "name": "newVisitorSessionRate",
     "tables": [
       "sources",
-      "utm_campaigns"
+      "utm_campaigns",
+      "utm_source",
+      "utm_medium",
+      "utm_content",
+      "utm_term"
     ],
     "label": "New Visitor Session Rate",
     "description": "The new visitor session rate, determined by visitors divided by visits.",
@@ -278,7 +298,11 @@
     "name": "contactsPerPageview",
     "tables": [
       "sources",
-      "utm_campaigns"
+      "utm_campaigns",
+      "utm_source",
+      "utm_medium",
+      "utm_content",
+      "utm_term"
     ],
     "label": "Contacts Per Pageview",
     "description": "The contacts per pageview, determined by contacts divided by rawViews.",
@@ -294,7 +318,11 @@
     "name": "sessionToContactRate",
     "tables": [
       "sources",
-      "utm_campaigns"
+      "utm_campaigns",
+      "utm_source",
+      "utm_medium",
+      "utm_content",
+      "utm_term"
     ],
     "label": "Session To Contact Rate",
     "description": "The session to contact rate, determined by contacts divided by visits.",
@@ -310,7 +338,11 @@
     "name": "customersPerPageview",
     "tables": [
       "sources",
-      "utm_campaigns"
+      "utm_campaigns",
+      "utm_source",
+      "utm_medium",
+      "utm_content",
+      "utm_term"
     ],
     "label": "Customers Per Pageview",
     "description": "The customers per pageview, determined by customers divided by rawViews.",
@@ -326,7 +358,11 @@
     "name": "leadsPerView",
     "tables": [
       "sources",
-      "utm_campaigns"
+      "utm_campaigns",
+      "utm_source",
+      "utm_medium",
+      "utm_content",
+      "utm_term"
     ],
     "label": "Leads Per View",
     "description": "The leads per view, determined by leads divided by rawViews.",

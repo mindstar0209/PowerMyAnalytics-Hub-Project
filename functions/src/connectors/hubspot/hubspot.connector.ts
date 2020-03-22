@@ -40,7 +40,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     geo: ['date', ['country']]
   };
 
-  dontFetch = new Set<HubSpotType>(['utm_campaign']);
+  dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term']);
 
   dateRangeInvariant = new Set(['contacts']);
 

@@ -26,6 +26,8 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
   type = 'mailchimp';
   title = 'Mailchimp Analytics';
 
+  isCurrencySupported = true;
+
   dateColumn = 'day';
 
   reportTypes: MailChimpType[] = ['campaigns', 'lists', 'list_growth', 'unsubscribes', 'automations', 'automation_emails'];

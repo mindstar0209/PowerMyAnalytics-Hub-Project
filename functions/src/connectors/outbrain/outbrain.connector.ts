@@ -31,6 +31,9 @@ export interface OutbrainSubAccount {
 
 export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOAuthProvider, OutbrainReportDataConfig> {
   configMainKey = 'marketer_id';
+
+  isCurrencySupported = true;
+
   firstCronDays = 365;
 
   tablesPriority = ['performance'];

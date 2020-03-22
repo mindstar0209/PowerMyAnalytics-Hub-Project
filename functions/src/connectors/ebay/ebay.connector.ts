@@ -16,6 +16,8 @@ export interface EbayReportDataConfig extends ReportDataConfig {
 export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider> {
   mainKey = 'ebayId';
 
+  isCurrencySupported = true;
+
   firstCronDays = 90;
 
   dateRangeSensitive = 59; // Can only query 90 day at a time, but decrease to 60 because of traffic_day add 30 days to dateRange.start

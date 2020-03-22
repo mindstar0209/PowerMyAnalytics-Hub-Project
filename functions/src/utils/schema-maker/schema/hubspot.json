@@ -182,7 +182,8 @@
   {
     "name": "contactToCustomerRate",
     "tables": [
-      "sources"
+      "sources",
+      "utm_campaigns"
     ],
     "label": "Contact To Customer Rate",
     "description": "The contact to customer rate, determined by customers divided by contacts.",
@@ -197,7 +198,8 @@
   {
     "name": "timePerSession",
     "tables": [
-      "sources"
+      "sources",
+      "utm_campaigns"
     ],
     "label": "Time Per Session",
     "description": "The Time Per Session, determined by time divided by visits.",
@@ -212,7 +214,8 @@
   {
     "name": "pageviewsPerSession",
     "tables": [
-      "sources"
+      "sources",
+      "utm_campaigns"
     ],
     "label": "Pageviews Per Session",
     "description": "The pageviews per session, determined by rawViews divided by visits.",
@@ -227,7 +230,8 @@
   {
     "name": "bounceRate",
     "tables": [
-      "sources"
+      "sources",
+      "utm_campaigns"
     ],
     "label": "Bounce Rate",
     "description": "The bounce rate, determined by bounces divided by visits.",
@@ -242,7 +246,8 @@
   {
     "name": "newVisitorSessionRate",
     "tables": [
-      "sources"
+      "sources",
+      "utm_campaigns"
     ],
     "label": "New Visitor Session Rate",
     "description": "The new visitor session rate, determined by visitors divided by visits.",
@@ -272,7 +277,8 @@
   {
     "name": "contactsPerPageview",
     "tables": [
-      "sources"
+      "sources",
+      "utm_campaigns"
     ],
     "label": "Contacts Per Pageview",
     "description": "The contacts per pageview, determined by contacts divided by rawViews.",
@@ -287,7 +293,8 @@
   {
     "name": "sessionToContactRate",
     "tables": [
-      "sources"
+      "sources",
+      "utm_campaigns"
     ],
     "label": "Session To Contact Rate",
     "description": "The session to contact rate, determined by contacts divided by visits.",
@@ -302,7 +309,8 @@
   {
     "name": "customersPerPageview",
     "tables": [
-      "sources"
+      "sources",
+      "utm_campaigns"
     ],
     "label": "Customers Per Pageview",
     "description": "The customers per pageview, determined by customers divided by rawViews.",
@@ -317,7 +325,8 @@
   {
     "name": "leadsPerView",
     "tables": [
-      "sources"
+      "sources",
+      "utm_campaigns"
     ],
     "label": "Leads Per View",
     "description": "The leads per view, determined by leads divided by rawViews.",

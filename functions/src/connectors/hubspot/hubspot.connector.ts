@@ -33,6 +33,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
   dateRangeInvariant = new Set(['contacts']);
 
+  tablesPriority: HubSpotType[] = ['sources'];
+
   dataStudioConfig = {
     appsScriptId: '1cjLWwVnL0VrEB8ZgNdaAH4nK1Oa1Jz5i-NN4_j_Ns_MXiybG4z5fbnYE',
     deploymentId: 'AKfycbxChM73nXmLYWEIk5QcfLY-tKlmYtBo0xOGTHumDhx6c7wANjiwxoVF1cXn3wxV_V64',

@@ -33,6 +33,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
   dateRangeInvariant = new Set(['contacts']);
 
+  tablesPriority: HubSpotType[] = ['sources'];
+
   dataStudioConfig = {
     appsScriptId: '1cjLWwVnL0VrEB8ZgNdaAH4nK1Oa1Jz5i-NN4_j_Ns_MXiybG4z5fbnYE',
     deploymentId: 'AKfycbxChM73nXmLYWEIk5QcfLY-tKlmYtBo0xOGTHumDhx6c7wANjiwxoVF1cXn3wxV_V64',
@@ -109,7 +111,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   }
 
   async reportData(account: HubSpotAccount, dateRange: DateRange, config: HubSpotReportDataConfig): Promise<AsyncDataResponse> {
-    const start = toShortISO(dateRange.start).split('-').join('');
+    const dateStart = toShortISO(dateRange.start);
+    const start = dateStart.split('-').join('');
     const end = toShortISO(dateRange.end).split('-').join('');
 
     const today = toShortISO(new Date());
@@ -211,7 +214,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         res = (req.data as any).breakdowns;
 
         report = res.map((datum: any) => {
-          datum.date = today;
+          datum.date = dateStart;
 
           datum.utm_campaign = datum.breakdown;
           delete datum.breakdown;

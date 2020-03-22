@@ -9,7 +9,7 @@ import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 
-type HubSpotType = 'lists' | 'emails_stats' | 'sources' | 'landing_pages' | 'geo' | 'contacts';
+type HubSpotType = 'lists' | 'emails_stats' | 'sources' | 'landing_pages' | 'geo' | 'utm_campaign' | 'contacts';
 
 export interface HubSpotReportDataConfig extends ReportDataConfig {
   type: HubSpotType;
@@ -29,6 +29,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     geo: ['date', ['country']]
   };
 
+  // dontFetch = new Set<HubSpotType>(['utm_campaign']);
+
   dateRangeInvariant = new Set(['contacts']);
 
   dataStudioConfig = {
@@ -37,7 +39,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     templateId: '1yPWXmknd4vHk8e5PqNxXa_HGBNL6k8qW'
   };
 
-  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'contacts'];
+  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'contacts'];
 
   constructor() {
     super('hubspot', new HubSpotOAuthProvider());
@@ -199,6 +201,23 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         res = req.data as any;
 
         report = this.buildData(res);
+
+        return new DataResponse(report);
+      case 'utm_campaign':
+        req = await this.provider.request('analytics/v2/reports/utm-campaigns/total', account.token, 'analytics', {
+          start,
+          end
+        });
+        res = (req.data as any).breakdowns;
+
+        report = res.map((datum: any) => {
+          datum.date = today;
+
+          datum.utm_campaign = datum.breakdown;
+          delete datum.breakdown;
+
+          return datum;
+        });
 
         return new DataResponse(report);
       case 'contacts': // lifetime

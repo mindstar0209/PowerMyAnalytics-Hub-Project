@@ -27,7 +27,6 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     };
 
     console.info('requesting HubSpot', url, token.access_token, type, otherParams, headers);
-
     const res = await fetch(url, {headers});
     let json;
     try {

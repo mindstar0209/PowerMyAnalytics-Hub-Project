@@ -20,23 +20,10 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import {createSchema, DEFAULT_LANG, SchemaItem} from '../../utils/schema-maker/schema-maker';
-import {
-  AuthorizationError,
-  BadRequestError,
-  InvalidConfigRequestError,
-  ServerError,
-  TryAgainSoonError,
-  UnrecoverableError
-} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './base.connector.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {
-  AsyncComplexResponse,
-  complexDataResponse,
-  DataResponse,
-  DateSplitComplexResponse,
-  PaginationComplexResponse
-} from './data-response/data-response';
+import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
 import {tasksBucket} from '../../../firebase';
@@ -223,14 +210,15 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         displayName: 'Currency',
         helpText: 'Select the currency symbol that you want to show in the report. If not found and Data Studio support it, please inform us. Be aware, this is not a conversion.',
         options: Object.keys(currencies).map(key => ({
-          label: `${key} - ${currencies[key].name} (${currencies[key].symbol})`,
+          label: `${key || 'USD'} - ${currencies[key].name} (${currencies[key].symbol})`,
           value: key
-        }))
+        })),
+        parameterControl: {allowOverride: false}
       }]);
     }
 
     for (const item of config) {
-      if (item.type !== 'INFO_LIST' && item.type !== 'INFO') {
+      if (item.type !== 'INFO_LIST' && item.type !== 'INFO' && !item.parameterControl) {
         item.parameterControl = {allowOverride: true};
       }
     }
@@ -293,6 +281,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     const config = this.getReqConfig(req);
+
+    if ('currency' in config) {
+      delete config.currency;
+    }
 
     // Date range
     const start = new Date(req.query.start);

@@ -67,6 +67,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
   configMainKey = 'account_urn';
 
+  isCurrencySupported = true;
+
   useRequestedConfig = false; // TODO - Amit
 
   tablesPriority = ['campaign', 'creative', 'account', 'company', 'share', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company']; // Non-Demographic tables first

@@ -9,7 +9,18 @@ import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 
-type HubSpotType = 'lists' | 'emails_stats' | 'sources' | 'landing_pages' | 'geo' | 'utm_campaign' | 'contacts';
+type HubSpotType =
+  'lists'
+  | 'emails_stats'
+  | 'sources'
+  | 'landing_pages'
+  | 'geo'
+  | 'utm_campaign'
+  | 'utm_source'
+  | 'utm_medium'
+  | 'utm_content'
+  | 'utm_term'
+  | 'contacts';
 
 export interface HubSpotReportDataConfig extends ReportDataConfig {
   type: HubSpotType;
@@ -41,7 +52,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     templateId: '1yPWXmknd4vHk8e5PqNxXa_HGBNL6k8qW'
   };
 
-  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'contacts'];
+  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'contacts'];
 
   constructor() {
     super('hubspot', new HubSpotOAuthProvider());
@@ -207,7 +218,12 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         return new DataResponse(report);
       case 'utm_campaign':
-        req = await this.provider.request('analytics/v2/reports/utm-campaigns/total', account.token, 'analytics', {
+      case 'utm_source':
+      case 'utm_medium':
+      case 'utm_content':
+      case 'utm_term':
+        const type = config.type.split('_')[1];
+        req = await this.provider.request(`analytics/v2/reports/utm-${type}s/total`, account.token, 'analytics', {
           start,
           end
         });
@@ -216,7 +232,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         report = res.map((datum: any) => {
           datum.date = dateStart;
 
-          datum.utm_campaign = datum.breakdown;
+          datum[config.type] = datum.breakdown;
           delete datum.breakdown;
 
           return datum;

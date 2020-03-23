@@ -26,6 +26,8 @@ export interface CriteoSubAccount {
 export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthProvider, CriteoReportDataConfig> {
   configMainKey = 'account_id';
 
+  isCurrencySupported = true;
+
   minTaskDays = 4; // Criteo data changes after some time
 
   googleAnalyticsConfig = {

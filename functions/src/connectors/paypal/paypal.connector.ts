@@ -11,6 +11,8 @@ export interface PayPalReportDataConfig extends ReportDataConfig {
 }
 
 export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthProvider, PayPalReportDataConfig> {
+  isCurrencySupported = true;
+
   lifetimeReporting: any = {
     balance: ['date', [this.mainKey]]
   };

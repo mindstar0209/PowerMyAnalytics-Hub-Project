@@ -37,6 +37,8 @@ export interface AmazonMWSReportDataConfig extends ReportDataConfig {
 }
 
 export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMWSOAuthProvider, AmazonMWSReportDataConfig> {
+  isCurrencySupported = true;
+
   asyncPollingWait = 45000; // Maximum request quota - 10 requests, Restore rate - One request every 45 seconds, Hourly request quota - 80 requests per hour
 
   lifetimeReporting: any = {

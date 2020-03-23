@@ -44,6 +44,8 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   configMainKey = 'account';
   dateColumn = 'TimePeriod';
 
+  isCurrencySupported = true;
+
   dontFetch = new Set(['competition']);
   tablesPriority = ['campaigns', 'adgroups', 'keywords', 'search'];
   tablesJoin = {

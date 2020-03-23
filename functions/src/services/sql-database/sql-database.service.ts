@@ -15,14 +15,16 @@ export class SQLDatabaseService {
     this.db = mysqlCreatePool(this.config);
   }
 
-  query(rawSql: string, values: any[][] = []): Promise<any[]> {
+  query(rawSql: string, values: any[][] = [], log: boolean = true): Promise<any[]> {
     const that = this;
     return new Promise((resolve, reject) => {
       const now = Date.now();
       this.db.query(rawSql, values, function (err: MysqlError | null, res?: any) {
-        // @ts-ignore - yes, `this` refers to the `function`, not the class.
-        console.info('SQL Executed (truncated)', this.sql.slice(0, 1000));
-        console.info('SQL Took', (Date.now() - now) / 1000, 'seconds');
+        if(log) {
+          // @ts-ignore - yes, `this` refers to the `function`, not the class.
+          console.info('SQL Executed (truncated)', this.sql.slice(0, 1000));
+          console.info('SQL Took', (Date.now() - now) / 1000, 'seconds');
+        }
 
         if (err) {
           if (retryErrors.has(err.code)) {

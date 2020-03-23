@@ -1,7 +1,6 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {BadRequestError} from '../../utils/errors/errors';
 import {Request} from 'express';
@@ -10,6 +9,7 @@ import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 import {CampaignMonitorAccount, CampaignMonitorOAuthProvider} from './campaignmonitor.oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 type CampaignMonitorType = 'lists' | 'campaigns';
 
@@ -140,10 +140,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
       name: this.configMainKey,
       displayName: 'Clients',
       helpText: 'Select the client you want to report on',
-      options: clients.map(a => ({
-        label: this.accountName(a),
-        value: a.id
-      }))
+      options: clients.map(a => ({label: this.accountName(a), value: a.id}))
     }]
   }
 
@@ -182,10 +179,11 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
   async queries(account: CampaignMonitorAccount) {
     const clients = account.clients || [];
 
-    const configs = clients.map(a => ({client_id: a.id}));
-
     const tasks: Dictionary<Omit<CampaignMonitorReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
+    tasks.lists = clients.map(client => (client.lists || []).map(l => ({list_id: l.id, client_id: client.id})))
+      .reduce((a: any[], b: any[]) => a.concat(b), []);
+    tasks.campaigns = clients.map(client => (client.campaigns || []).map(l => ({campaign_id: l.id, client_id: client.id})))
+      .reduce((a: any[], b: any[]) => a.concat(b), []);
 
     return tasks;
   }

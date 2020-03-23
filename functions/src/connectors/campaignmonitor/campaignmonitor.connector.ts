@@ -49,7 +49,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
   };
 
   dataStudioConfig = {
-    appsScriptId: '1ot7Vz9_u-udvcEKbmUMdhpxS-5jHqiZlaT9RTf_B9ZoKaLxLwwWTUAMJ', // TODO
+    appsScriptId: '12K2mvK67UXnetAujqwE5wHbEa92H0RKR-IZcEKR3qoAtiKF8J7VY3LIn',
     deploymentId: 'AKfycby4GYbWLHFffVCJemsBODSnz2aCHycxK2Vgx66K7nCuXbSArUFanWAGzWui0ZAxHqLA', // TODO
     templateId: '8e08939a-774c-4c79-a3ce-cbed63be65a0' // TODO
   };

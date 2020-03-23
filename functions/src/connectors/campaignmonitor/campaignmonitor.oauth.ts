@@ -2,23 +2,23 @@ import {Token} from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import fetch from 'node-fetch';
-import {DataResponse} from '../base/data-response/data-response';
 import {campaignMonitorAuthenticationConfig, CampaignMonitorAuthenticationConfig} from './campaignmonitor.config';
+import {CampaignMonitorSubAccount} from './campaignmonitor.connector';
 
 export interface CampaignMonitorAccount extends ProviderAccountDocument {
-  // clients?: CampaignMonitorSubAccount[];
+  clients?: CampaignMonitorSubAccount[];
 }
 
 export class CampaignMonitorOAuthProvider extends ConnectorGrantOAuthProvider<CampaignMonitorAccount, CampaignMonitorAuthenticationConfig> {
   title = 'Campaign Monitor WIP';
-  color = {base: '#7856ff', contrast: 'black'};
+  color = {base: '#7856ff', contrast: 'white'};
 
   constructor() {
     super('campaignmonitor', campaignMonitorAuthenticationConfig);
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}, isPaging: boolean = false): Promise<DataResponse> {
-    const reqUrl = isPaging ? path : this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
+  async request(path: string, token: Token, type: string, otherParams: any = {}) {
+    const reqUrl = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
     console.info('Requesting Campaign Monitor', reqUrl, token, type, otherParams);
 
@@ -31,15 +31,14 @@ export class CampaignMonitorOAuthProvider extends ConnectorGrantOAuthProvider<Ca
       throw new Error(json.Code + ': ' + json.Message);
     }
 
-    return new DataResponse(json);
+    return json;
   }
 
   async account(token: Token) {
     const primaryReq = await this.request('primarycontact.json', token, 'profile');
-    const primaryEmail = (primaryReq.data as any).EmailAddress;
+    const primaryEmail = primaryReq.EmailAddress;
 
-    const primaryDetailsReq = await this.request('admins.json', token, 'profile', {email: primaryEmail});
-    const primaryDetails = primaryDetailsReq.data as any;
+    const primaryDetails = await this.request('admins.json', token, 'profile', {email: primaryEmail});
 
     return {
       id: primaryEmail,

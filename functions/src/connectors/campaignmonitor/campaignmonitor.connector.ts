@@ -3,7 +3,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
-import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
+import {BadRequestError} from '../../utils/errors/errors';
 import {Request} from 'express';
 import {hourTime} from '../../../../shared/utils/date/date';
 import {SchemaItem} from '../../utils/schema-maker/schema-maker';
@@ -16,6 +16,8 @@ type CampaignMonitorType = 'lists' | 'campaigns';
 export interface CampaignMonitorReportDataConfig extends ReportDataConfig {
   type: CampaignMonitorType;
   client_id: string;
+  list_id?: string;
+  campaign_id?: string;
 }
 
 export interface CampaignMonitorSubAccount {
@@ -146,21 +148,19 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
   }
 
   async reportData(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorReportDataConfig): Promise<DataResponse> {
-    const client = (account.clients || []).find(a => a.id === config.client_id);
-    if (!client) {
-      throw new UnrecoverableError('Ad account not found')
-    }
+    const today = new Date();
 
-    // array of account's campaigns
-    const campaigns = client.campaigns;
-    if (!campaigns) {
-      throw new BadRequestError('Your connected account has no campaigns to report on');
-    }
+    // const currentClient = account.clients ? account.clients.find(c=>c.id===config.client_id) : undefined;
 
     let res: any, report: any[];
-    res = 0;
-    console.log(res)
     switch (config.type) {
+      case 'lists':
+        // query one list
+        res = await this.provider.request(`lists/${config.list_id}/stats.json`, account.token, 'lists');
+        res.date = today;
+        // res.list_name = currentClient.lists ? currentClient.lists.find(c=>c.id===config.list_id)
+        report = [res];
+        return new DataResponse(report);
       case 'campaigns':
         report = [];
         return new DataResponse(report);

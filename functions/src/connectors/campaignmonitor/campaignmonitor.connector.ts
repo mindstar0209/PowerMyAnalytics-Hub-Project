@@ -150,7 +150,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
   async reportData(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorReportDataConfig): Promise<DataResponse> {
     const today = new Date();
 
-    // const currentClient = account.clients ? account.clients.find(c=>c.id===config.client_id) : undefined;
+    const currentClient = account.clients ? account.clients.find(c => c.id === config.client_id) : undefined;
 
     let res: any, report: any[];
     switch (config.type) {
@@ -158,11 +158,21 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
         // query one list
         res = await this.provider.request(`lists/${config.list_id}/stats.json`, account.token, 'lists');
         res.date = today;
-        // res.list_name = currentClient.lists ? currentClient.lists.find(c=>c.id===config.list_id)
+
+        const currentList = currentClient ? (currentClient.lists || []).find(c => c.id === config.list_id) : undefined;
+        res.list_name = currentList ? currentList.name : undefined;
+
         report = [res];
         return new DataResponse(report);
       case 'campaigns':
-        report = [];
+        // query one campaign
+        res = await this.provider.request(`campaigns/${config.campaign_id}/summary.json`, account.token, 'campaigns');
+        res.date = today;
+
+        const currentCampaign = currentClient ? (currentClient.campaigns || []).find(c => c.id === config.campaign_id) : undefined;
+        res.campaign_name = currentCampaign ? currentCampaign.name : undefined;
+
+        report = [res];
         return new DataResponse(report);
       default:
         throw new Error('Must supply type');

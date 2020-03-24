@@ -169,6 +169,8 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
         const currentCampaign = currentClient ? (currentClient.campaigns || []).find(c => c.id === config.campaign_id) : undefined;
         res.campaign_name = currentCampaign ? currentCampaign.name : undefined;
 
+        delete res.WebVersionTextURL;
+
         report = [res];
         return new DataResponse(report);
       default:

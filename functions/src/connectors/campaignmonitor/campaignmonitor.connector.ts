@@ -50,7 +50,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
 
   dataStudioConfig = {
     appsScriptId: '12K2mvK67UXnetAujqwE5wHbEa92H0RKR-IZcEKR3qoAtiKF8J7VY3LIn',
-    deploymentId: 'AKfycby4GYbWLHFffVCJemsBODSnz2aCHycxK2Vgx66K7nCuXbSArUFanWAGzWui0ZAxHqLA', // TODO
+    deploymentId: 'AKfycbwJgid2aNUaxO2xXgnSG3AJa12mwELAhDSdBg2rQw', // TODO
     templateId: '8e08939a-774c-4c79-a3ce-cbed63be65a0' // TODO
   };
 
@@ -168,6 +168,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
 
         const currentCampaign = currentClient ? (currentClient.campaigns || []).find(c => c.id === config.campaign_id) : undefined;
         res.campaign_name = currentCampaign ? currentCampaign.name : undefined;
+        res.sent_date = currentCampaign ? currentCampaign.sent_date : undefined;
 
         delete res.WebVersionTextURL;
 

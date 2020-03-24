@@ -9,9 +9,9 @@ export interface CampaignMonitorAuthenticationConfig extends GrantAuthentication
 export const campaignMonitorAuthenticationConfig: CampaignMonitorAuthenticationConfig = {
   clientId: '119459',
   clientSecret: 'tLC1f303Js67z4n7Z9A2QK0GpYZ5LQpdp50E8022235Yrt7lVz7F8x263l71K4LsLbL5y03026KU7Ki4',
-  tokenHost: 'https://api.createsend.com/oauth',
-  tokenPath: '/token',
-  authorizationPath: ' ',
+  tokenHost: 'https://api.createsend.com/',
+  tokenPath: 'oauth/token',
+  authorizationPath: 'oauth',
   authScope: 'ViewReports,ViewSubscribersInReports,ViewTransactional',
   apiUrl: 'https://api.createsend.com/api/v3.2/'
 };

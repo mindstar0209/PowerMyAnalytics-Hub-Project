@@ -14,6 +14,7 @@ export interface OrganizationModelConnection extends WithId<OrganizationConnecti
 }
 
 export interface OrganizationModelBillingDetails {
+  companyName: string;
   streetAddress: string;
   city: string;
   state: string;

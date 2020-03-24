@@ -36,8 +36,13 @@ export class OnCreateAuth {
         if (OnCreateAuth.migrateableAccountsProviders.has(k)) {
           const provider = ProvidersList.find(p => p.type === k);
           if (provider) {
-            await Promise.all(Object.values(accounts).map((account: any) =>
-              Promise.all(organizations.map(org => provider.createAccount(org.id, account.token)))));
+            try {
+              await Promise.all(Object.values(accounts).map((account: any) =>
+                Promise.all(organizations.map(org => provider.createAccount(org.id, account.token)))));
+            } catch (e) {
+              console.error('Couldn\'t migrate account to new organization');
+              console.error(e);
+            }
           } else {
             console.warn('Couldn\'t migrate unknown provider', k);
           }

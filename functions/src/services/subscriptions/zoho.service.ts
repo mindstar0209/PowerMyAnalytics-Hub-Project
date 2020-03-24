@@ -126,7 +126,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     // Update Customer
     await this.request(`customers/${billing.customerId}`, 'PUT', {
       phone: details.phoneNumber,
-      company_name: organizationSnapshot.get('name'),
+      company_name: details.companyName || organizationSnapshot.get('name'),
       // website: details.website,
       ...address,
       custom_fields: [

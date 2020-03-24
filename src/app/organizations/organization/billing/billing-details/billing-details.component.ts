@@ -16,27 +16,27 @@ import {UpdateOrganizationBillingDetails} from '@store/organizations/organizatio
 export class BillingDetailsComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
-  fields = ['streetAddress', 'city', 'state', 'country', 'zip', 'phoneNumber', 'VAT'];//, 'website'];
+  fields = ['companyName', 'streetAddress', 'city', 'state', 'country', 'zip', 'phoneNumber', 'VAT'];
 
   constructor(private store: Store) {
     super();
+
+    this.fields.forEach(field => {
+      this.form.registerControl(field, new FormControl(''));
+    });
   }
 
   form: FormGroup = new FormGroup({});
   @Input() integration: string = null;
 
   ngOnInit() {
-    this.fields.forEach(field => {
-      this.form.registerControl(field, new FormControl(''));
-    });
-
     // Listen to value from organization model
     this.organization$.pipe(
       filter(Boolean),
       map((organization: OrganizationModel) => organization.details),
       distinctUntilChanged(),
       filter(Boolean),
-      tap(details => this.form.setValue(details)),
+      tap(details => this.form.patchValue(details)),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }

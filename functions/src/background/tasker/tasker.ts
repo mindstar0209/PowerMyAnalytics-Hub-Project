@@ -497,7 +497,7 @@ export class Tasker {
     const days = req.query.days ? Number(req.query.days) : undefined;
     const from = req.query.from ? new Date(req.query.from) : undefined;
     const refId = req.query.refId || undefined;
-    const isUsage = !req.query.noUsage || !refId;
+    const isUsage = !('noUsage' in req.query) || !refId;
 
     const tasksNumber = await this.cronCreateTasks(true, type, subType, days, from, refId, isUsage);
     res.json({message: 'Successfully created ' + tasksNumber + ' tasks'});

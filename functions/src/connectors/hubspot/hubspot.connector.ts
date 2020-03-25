@@ -67,7 +67,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       const customTables = ['contacts'];
       customProperties.forEach(property => {
         schema.push({
-          'name': property.name,
+          'name': "custom_property_" + property.name,
           'tables': customTables,
           'label': `${property.label} (${customTables.join(',')})`,
           'description': property.description,

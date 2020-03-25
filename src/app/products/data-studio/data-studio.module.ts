@@ -13,22 +13,24 @@ import {MatTabsModule} from '@angular/material/tabs';
 import { DowntimeStatusComponent } from './downtime-status/downtime-status.component';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatButtonModule} from '@angular/material/button';
+import {MatMenuModule} from '@angular/material/menu';
 
 
 
 @NgModule({
   declarations: [DataStudioComponent, DataStudioConnectorComponent, DowntimeStatusComponent],
-  imports: [
-    CommonModule,
-    DataStudioProductRoutingModule,
-    NgxsModule.forFeature([ConnectorsState]),
-    MatProgressBarModule,
-    SharedModule,
-    TranslocoModule,
-    AngularFireStorageModule,
-    MatTabsModule,
-    MatTooltipModule,
-    MatButtonModule
-  ]
+    imports: [
+        CommonModule,
+        DataStudioProductRoutingModule,
+        NgxsModule.forFeature([ConnectorsState]),
+        MatProgressBarModule,
+        SharedModule,
+        TranslocoModule,
+        AngularFireStorageModule,
+        MatTabsModule,
+        MatTooltipModule,
+        MatButtonModule,
+        MatMenuModule
+    ]
 })
 export class DataStudioProductModule { }

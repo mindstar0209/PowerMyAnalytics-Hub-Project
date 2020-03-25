@@ -186,6 +186,7 @@
   "products.data-studio.downtime-status.title": "Downtime Status",
   "products.data-studio.downtime-status.description": "Downtime Status is designed to monitor the uptime of the templates. Each template is checked hourly for errors, which we show for the last 7 days, including the last known status. If you are experiencing any problem not mentioned here, please contact our support staff.",
   "products.data-studio.downtime-status.lastVerified": "Last verified on {{date}}",
+  "products.data-studio.downtime-status.page": "Page {{page}}",
   "app.nav.menu.products.title": "Products",
   "app.nav.menu.products.children.dataStudio": "Data Studio Connectors",
   "app.nav.menu.products.children.googleAnalytics": "Analytics Importer",

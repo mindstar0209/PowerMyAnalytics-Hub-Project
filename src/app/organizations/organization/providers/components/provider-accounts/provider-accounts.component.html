@@ -44,7 +44,7 @@
         </ng-container>
 
         <!-- Make a GA import -->
-        <button mat-icon-button [matTooltip]="t('actions.createGAImport')" (click)="navigateToNewGAImport()"
+        <button mat-icon-button [matTooltip]="t('actions.createGAImport')" (click)="navigateToNewGAImport(account)"
                 *ngIf="supportsGoogleAnalytics">
           <app-icon [name]="'google-analytics'"></app-icon>
         </button>

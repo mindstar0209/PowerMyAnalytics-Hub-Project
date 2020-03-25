@@ -123,9 +123,15 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
     this.store.dispatch(new OpenConnectorInDataStudio(connector));
   }
 
-  navigateToNewGAImport() {
+  navigateToNewGAImport(account: OrganizationModelConnection) {
     const organizationId = this.store.selectSnapshot(store => store.organizations.selectedId);
     this.dialogRef.close();
-    return this.router.navigate(['organizations', organizationId, 'integrations', 'google-analytics'], {queryParams: {'new-import': ''}});
+    return this.router.navigate(['organizations', organizationId, 'integrations', 'google-analytics'], {
+      queryParams: {
+        'new-import': '',
+        accountId: account.id,
+        type: account.type
+      }
+    });
   }
 }

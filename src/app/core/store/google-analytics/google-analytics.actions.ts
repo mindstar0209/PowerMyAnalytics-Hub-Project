@@ -74,10 +74,17 @@ export class UpdateGoogleAnalyticsImport {
   }
 }
 
-
 export class RemoveGoogleAnalyticsImport {
   static readonly type = '[Google Analytics] Delete Import';
 
   constructor(public importId: string) {
+  }
+}
+
+export class ChangeGoogleAnalyticsImportField {
+  static readonly type = '[Google Analytics] Change Google Analytics Import Field';
+  static readonly eventParams = ['field', 'value'];
+
+  constructor(public field: string, public value: any) {
   }
 }

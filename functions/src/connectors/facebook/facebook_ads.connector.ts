@@ -101,10 +101,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
 
   async getAdAccounts(token: Token): Promise<FacebookAdAccount[]> {
-    const accountsFields = ['name', 'account_id', 'business', 'business_name', 'customconversions.fields(id,name)'];
-    const res = await this.provider.request('me/adaccounts', token, accountsFields, {limit: 1000});
+    const accountsFields = ['name', 'account_id', 'business', 'business_name', 'customconversions.fields(id,name).limit(1000)'];
+    const adAccounts: FacebookAdAccount[] = await this.provider.requestSync('me/adaccounts', token, accountsFields, {limit: 1000});
 
-    const adAccounts: FacebookAdAccount[] = res.data;
     // Build custom conversions for account
     adAccounts.forEach(d => {
       d.custom = {};
@@ -305,7 +304,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     if (d.asset_feed_spec) {
       if (d.asset_feed_spec.link_urls) {
         d.asset_feed_spec.link_urls.forEach(({website_url}: any) => {
-          if(website_url) {
+          if (website_url) {
             d.website_url = (d.website_url ? d.website_url + ', ' : '') + website_url;
             allParams.push(new url.URLSearchParams(url.parse(website_url).query as string));
           }
@@ -437,7 +436,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
       case 'creatives':
         fields = subsetFields(creativesFields, config.fields);
-        if(!config.page || !config.page.getStorySpec) {
+        if (!config.page || !config.page.getStorySpec) {
           // Add UTM for object story spec
           fields.push('object_story_spec.fields(video_data.fields(call_to_action.fields(value.fields(link))))');
         }

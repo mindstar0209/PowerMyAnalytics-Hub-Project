@@ -8,10 +8,11 @@ import {combineLatest, Observable} from 'rxjs';
 import {OrganizationModel, OrganizationModelConnection} from '../../../../../../../../shared/types/organization';
 import {offsetLabel} from '../../../../../../../../shared/utils/date/date';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
-import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, ResetGAImportForm, UpdateGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
+import {ChangeGoogleAnalyticsImportField, CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, ResetGAImportForm, UpdateGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
 import {GoogleAnalyticsStateModel} from '@store/google-analytics/google-analytics.state';
 import {distinctUntilChanged, filter, first, map, startWith, takeUntil, tap, withLatestFrom} from 'rxjs/operators';
 import {OpenOAuthWindow} from '@store/providers/providers.actions';
+import {ConnectorModel} from '../../../../../../../../shared/types/connector/connector.model';
 
 
 interface DialogData {
@@ -32,6 +33,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
   @Select(state => state.googleAnalytics) googleAnalytics$: Observable<GoogleAnalyticsStateModel>;
 
   connections$: Observable<OrganizationModelConnection[]>;
+  availableConnectors$: Observable<ConnectorModel[]>;
 
   /**
    * Array of times of day in local time compared to UTC
@@ -161,6 +163,20 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
+    this.availableConnectors$ = combineLatest([this.organization$, this.connectors$]).pipe(
+      filter(([organization, connectorsState]) => Boolean(organization && connectorsState)),
+      map(([organization, connectorsState]: [OrganizationModel, ConnectorsStateModel]) => {
+        const types = new Set(Array.from(organization.connections.values()).map(c => c.type));
+        return connectorsState.collection.filter(connector => types.has(connector.type));
+      }),
+      tap(connectors => {
+        if (connectors.length === 1) {
+          this.form.get('connector.type').setValue(connectors[0].type);
+        }
+      }),
+      startWith([])
+    );
+
     this.connections$ = combineLatest([this.organization$, connectorType.valueChanges, this.connectors$]).pipe(
       filter(([_, type, connectorsState]) => type in connectorsState.entities),
       // Get provider type form connector type
@@ -179,11 +195,31 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
         this.store.dispatch(new InitializeGAImportConnectorConfig(accountId, organization.id))),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+
+
+    // Listen to all changes and log them
+    this.listenToChanges(this.form);
   }
 
   ngOnDestroy() {
     super.ngOnDestroy();
     this.store.dispatch(new ResetGAImportForm());
+  }
+
+  listenToChanges(formGroup: FormGroup, prevText: string = '') {
+    Object.entries(formGroup.controls).forEach(([key, formCtrl]) => {
+      if (formCtrl instanceof FormGroup) {
+        this.listenToChanges(formCtrl, prevText + key + '.')
+      } else {
+        formCtrl.valueChanges.pipe(
+          tap((value) => {
+            this.log(prevText + key, value);
+          }),
+          takeUntil(this.ngUnsubscribe)
+        ).subscribe()
+      }
+    });
+    console.error(formGroup.controls)
   }
 
   offsetLabel(offset: number) {
@@ -202,6 +238,10 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
   addGoogleAccount() {
     const organizationId = this.store.snapshot().organizations.selectedId;
     this.store.dispatch(new OpenOAuthWindow('google', organizationId));
+  }
+
+  log(field: string, value: any) {
+    this.store.dispatch(new ChangeGoogleAnalyticsImportField(field, value))
   }
 
   submit() {

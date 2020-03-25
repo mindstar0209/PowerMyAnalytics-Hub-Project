@@ -17,6 +17,7 @@ export class OrganizationsController {
    */
   static async invite(req: Request, res: Response) {
     const organization = req.organizationSnapshot;
+    const inviter = req.userSnapshot;
     const role = req.body.role;
 
     try { // Does the user exist?
@@ -30,7 +31,7 @@ export class OrganizationsController {
     } catch (e) { // If user doesn't exist
       await InvitationsService.createInvitation(organization.id, req.body.email, role);
     } finally {
-      await InvitationsService.inviteEmail(organization, req.body.email);
+      await InvitationsService.inviteEmail(organization, inviter, req.body.email);
     }
 
     return res.sendStatus(204);

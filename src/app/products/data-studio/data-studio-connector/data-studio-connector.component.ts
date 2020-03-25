@@ -9,6 +9,7 @@ import {AngularFireStorage} from '@angular/fire/storage';
 
 interface TemplateImage {
   ref: any;
+  number: number;
   title: string;
   metadata?: any;
   src?: string;
@@ -57,9 +58,11 @@ export class DataStudioConnectorComponent extends BaseComponent implements OnIni
     this.files = await Promise.all(list.items.map(async item => {
       return {
         ref: item,
+        number: Number(item.name.split('.')[0]),
         title: item.name.replace('.png', '')
       }
     }));
+    this.files.sort((a, b) => a.number > b.number ? 1 : -1);
     this.tabChanged({index: 0});
   }
 }

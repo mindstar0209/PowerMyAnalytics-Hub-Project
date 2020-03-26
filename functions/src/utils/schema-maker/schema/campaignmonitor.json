@@ -1,0 +1,107 @@
+[
+  {
+    "name": "Arrived",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Arrived",
+    "description": "",
+    "formula": "Recipients - Bounced",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "NotOpened",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Not Opened",
+    "description": "",
+    "formula": "Arrived - UniqueOpened",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "Open_Rate",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Open Rate",
+    "description": "The open rate, determined by email unique opens divided by email arrived.",
+    "formula": "SUM(UniqueOpened)/SUM(Arrived)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "Click_Rate",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Click Rate",
+    "description": "The click through rate, determined by email clicks divided by email unique opens.",
+    "formula": "SUM(Clicks)/SUM(UniqueOpened)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "Bounce_Rate",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Bounce Rate",
+    "description": "The bounce rate, determined by email bounces divided by email sent.",
+    "formula": "SUM(Bounced)/SUM(Recipients)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "Unsubscribed_Rate",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Unsubscribed Rate",
+    "description": "The unsubscribed rate, determined by email unsubscribed divided by email arrived.",
+    "formula": "SUM(Unsubscribed)/SUM(Arrived)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "Spam_Rate",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Spam Rate",
+    "description": "The spam rate, determined by email spam complaints divided by email arrived.",
+    "formula": "SUM(SpamComplaints)/SUM(Arrived)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  }
+]

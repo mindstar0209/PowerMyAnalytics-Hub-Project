@@ -2,7 +2,7 @@ import {Token} from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {CriteoAuthenticationConfig, criteoAuthenticationConfig} from './criteo.config';
 import fetch from 'node-fetch';
-import {AuthorizationError} from '../../utils/errors/errors';
+import {AuthorizationError, TryAgainSoonError} from '../../utils/errors/errors';
 import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields} from '../base/base.oauth.credentials';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {CriteoSubAccount} from './criteo.connector';
@@ -43,14 +43,23 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
     console.info('requesting Criteo', url, token.access_token, type, method, body, other_params);
 
 
-    const res = await fetch(url, {
-      headers: {
-        'authorization': 'Bearer ' + token.access_token,
-        'content-type': 'application/json'
-      },
-      body: JSON.stringify(body),
-      method
-    });
+    let res;
+    try {
+      res = await fetch(url, {
+        headers: {
+          'authorization': 'Bearer ' + token.access_token,
+          'content-type': 'application/json'
+        },
+        body: JSON.stringify(body),
+        method
+      });
+    } catch (e) {
+      console.error(e);
+      if (e.errno === 'ECONNRESET') { // try to catch fetch econnreset TODO Amit try again live
+        throw new TryAgainSoonError('fetch error, econnreset')
+      }
+      throw new Error('Investigate unknown fetch error');
+    }
 
     // Must trim before parsing for `type=='report'`
     const json = JSON.parse(((await res.text()).trim()));

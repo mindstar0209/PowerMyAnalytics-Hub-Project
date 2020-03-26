@@ -19,10 +19,20 @@
           <span [routerLink]="'../' + connector.type"> {{connector.title}}</span>
         </td>
         <td *ngFor="let day of days">
-          <fa-icon [icon]="['fas', 'times-square']" class="historic"
-                   *ngFor="let log of getByTime(connector.type, day)"
-                   [style.left]="getLogOffset(log) + '%'"
-                   [matTooltip]="log.createdAt | date: 'shortTime'"></fa-icon>
+          <ng-container *ngFor="let log of getByTime(connector.type, day)">
+            <fa-icon [icon]="['fas', 'times-square']" class="historic"
+                     [matMenuTriggerFor]="errorMenu"
+                     [style.left]="getLogOffset(log) + '%'"
+                     [matTooltip]="log.createdAt | date: 'shortTime'"></fa-icon>
+            <mat-menu #errorMenu>
+              <div class="error-menu">
+                <ng-container *ngFor="let page of log.params.pages; let i = index">
+                  <h6>{{'products.data-studio.downtime-status.page' | transloco: ({page: page})}}</h6>
+                  <p *ngIf="log.params.messages" class="error-message">{{log.params.messages[i]}}</p>
+                </ng-container>
+              </div>
+            </mat-menu>
+          </ng-container>
 
           <div *ngIf="day === days[days.length-1] && connectors.templateStatus[connector.type]" class="current-status">
             <fa-icon [icon]="['fas', 'check-circle']"
@@ -38,3 +48,4 @@
     </ng-template>
   </div>
 </div>
+

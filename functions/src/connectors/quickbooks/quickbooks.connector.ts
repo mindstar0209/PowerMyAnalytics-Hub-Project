@@ -141,7 +141,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
       } else {
         if (!('Summary' in row)) {
           // name
-          const name = row.ColData[0].value;
+          const firstCol = row.ColData[0].value;
 
           resColumns.forEach((column: string, index: number) => {
             const colIndex = index + 1;
@@ -150,7 +150,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
 
           data.push({
             ...level,
-            name,
+            firstCol,
             ...datum
           });
         }
@@ -188,11 +188,13 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
 
         // no id - all row is the key...
         report = this.buildDataSummary(res, config.type).map(datum => {
-          return {
-            date: new Date(),
-            row_id: md5(datum.name + realmId),
-            ...datum
-          }
+          datum.date = new Date();
+          datum.row_id = md5(datum.name + realmId);
+
+          datum.name = datum.firstCol;
+          delete datum.firstCol;
+
+          return datum;
         });
 
         return new DataResponse(report);
@@ -245,11 +247,13 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
           if (this.isEmpty(res)) return [];
 
           return this.buildDataSummary(res, config.type).map(datum => {
-            return {
-              date: date,
-              row_id: md5(datum.name + realmId),
-              ...datum
-            }
+            datum.date = new Date();
+            datum.row_id = md5(datum.name + realmId);
+
+            datum.name = datum.firstCol;
+            delete datum.firstCol;
+
+            return datum;
           });
         }))).reduce((a, b) => a.concat(b), []);
 
@@ -266,24 +270,16 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
 
         // no id - all row is the key...
         report = this.buildDataSummary(res, config.type).map(datum => {
-          let tryDate;
-          try {
-            tryDate = new Date(datum.name).toISOString().substr(0, 10);
-            delete datum.name;
-          } catch (e) { // remove rows that are not actual memo with a date
-            return null;
-          }
+          datum.date = datum.firstCol;
+          delete datum.firstCol;
 
           datum.Amount = Number(datum.subt_nat_amount);
           delete datum.subt_nat_amount;
           datum.Balance = Number(datum.rbal_nat_amount);
           delete datum.rbal_nat_amount;
 
-          return {
-            date: tryDate,
-            ...datum
-          }
-        }).filter(datum => datum !== null);
+          return datum;
+        });
 
         return new DataResponse(report);
       // if 'Cash at beginning of period' required - available in 'Total' report only

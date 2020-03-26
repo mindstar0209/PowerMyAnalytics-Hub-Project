@@ -26,7 +26,7 @@ class OnWriteAccount extends OnWriteDocument {
   private getAccountConnectors(account: ProviderAccountDocument) {
     const connectors = ConnectorsList.filter(p => p.provider.type === account.type);
     if (connectors.length === 0) {
-      throw new ServerError('Missing connectors with provider for account type');
+      throw new ServerError(`Missing connectors with provider for account type '${account.type}'`);
     }
     return connectors;
   }

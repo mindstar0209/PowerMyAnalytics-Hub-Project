@@ -3,7 +3,7 @@ import {AccountsService} from '../../services/accounts.service';
 import {BadRequestError, NotFoundError, ServerError} from '../../utils/errors/errors';
 
 /**
- * Organization middleware when passing organization ID
+ * Account middleware when passing account ID
  */
 export const accountMiddleware: RequestHandler = async (req, res, next) => {
   if (!req.organizationSnapshot) {

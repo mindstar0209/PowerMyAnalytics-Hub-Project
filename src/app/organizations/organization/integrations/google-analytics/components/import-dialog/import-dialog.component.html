@@ -98,44 +98,42 @@
           </mat-step>
 
           <mat-step [label]="t('form.connector')" formGroupName="connector" [stepControl]="form.get('connector')">
-            <ng-container *ngIf="connectors$ | async as connectors">
-              <ng-container *ngIf="connectors.isInitialized; else loadingConnectors">
-                <!-- Choose connector -->
-                <mat-form-field
-                  [matTooltip]="t('form.tooltips.connector.type')"
-                  [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-label>{{t('form.connector.type')}}</mat-label>
-                  <mat-select formControlName="type">
-                    <ng-container *ngFor="let connector of connectors.collection">
-                      <mat-option *ngIf="connector.integrations.googleAnalytics" [value]="connector.type">
-                        {{connector.title}}
-                      </mat-option>
-                    </ng-container>
-                  </mat-select>
-                  <mat-error *ngIf="form.get('connector.type').errors?.required">
-                    {{ 'forms.errors.required' | transloco }}
-                  </mat-error>
-                </mat-form-field>
+            <ng-container *ngIf="availableConnectors$ | async as connectors">
+              <!-- Choose connector -->
+              <mat-form-field
+                [matTooltip]="t('form.tooltips.connector.type')"
+                [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">
+                <mat-label>{{t('form.connector.type')}}</mat-label>
+                <mat-select formControlName="type">
+                  <ng-container *ngFor="let connector of connectors">
+                    <mat-option *ngIf="connector.integrations.googleAnalytics" [value]="connector.type">
+                      {{connector.title}}
+                    </mat-option>
+                  </ng-container>
+                </mat-select>
+                <mat-error *ngIf="form.get('connector.type').errors?.required">
+                  {{ 'forms.errors.required' | transloco }}
+                </mat-error>
+              </mat-form-field>
 
-                <!-- Choose account -->
-                <mat-form-field *ngIf="connections$ | async as connections"
-                                [matTooltip]="t('form.tooltips.connector.accountId')"
-                                [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-label>{{t('form.connector.accountId')}}</mat-label>
-                  <mat-select formControlName="accountId">
-                    <mat-option *ngFor="let connection of connections"
-                                [value]="connection.id">{{connectionLabel(connection)}}</mat-option>
-                  </mat-select>
-                  <mat-error *ngIf="form.get('connector.accountId').errors?.required">
-                    {{ 'forms.errors.required' | transloco }}
-                  </mat-error>
-                </mat-form-field>
+              <!-- Choose account -->
+              <mat-form-field *ngIf="connections$ | async as connections"
+                              [matTooltip]="t('form.tooltips.connector.accountId')"
+                              [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">
+                <mat-label>{{t('form.connector.accountId')}}</mat-label>
+                <mat-select formControlName="accountId">
+                  <mat-option *ngFor="let connection of connections"
+                              [value]="connection.id">{{connectionLabel(connection)}}</mat-option>
+                </mat-select>
+                <mat-error *ngIf="form.get('connector.accountId').errors?.required">
+                  {{ 'forms.errors.required' | transloco }}
+                </mat-error>
+              </mat-form-field>
 
-                <app-config-form *ngIf="googleAnalytics.import.connectorConfig"
-                                 [fields]="googleAnalytics.import.connectorConfig"
-                                 [integration]="'ga'"
-                                 [form]="configGroup"></app-config-form>
-              </ng-container>
+              <app-config-form *ngIf="googleAnalytics.import.connectorConfig"
+                               [fields]="googleAnalytics.import.connectorConfig"
+                               [integration]="'ga'"
+                               [form]="configGroup"></app-config-form>
 
               <ng-template #loadingConnectors>
                 <mat-progress-bar mode="indeterminate"></mat-progress-bar>

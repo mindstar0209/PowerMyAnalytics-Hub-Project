@@ -46,6 +46,7 @@ import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {NotificationsService} from '../../services/notifications/notifications.service';
 import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
+import {currencies} from '../../utils/currencies/currencies';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -91,6 +92,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly configMainKey?: string; // What is the main field in the config
   readonly mainKey: string = 'account_id';
   readonly dateColumn: string = 'date';
+
+  readonly isCurrencySupported: boolean = false; // Which connectors can edit the currency symbol during config
 
   protected readonly tasksCollection: string = 'accounts';
 
@@ -174,6 +177,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         return this.syncData(account, dateRange, config, extra.data);
       } else if (extra instanceof PaginationComplexResponse) {
         return this.syncData(account, dateRange, {...config, page: extra.page}, asyncData);
+      } else if (extra instanceof DateSplitComplexResponse) {
+        return this.syncData(account, {...dateRange, start: extra.start, end: extra.end}, config, asyncData);
       } else {
         throw new ServerError('Unhandled async response type');
       }
@@ -203,16 +208,30 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   async accountConfigRequest(req: express.Request, res: express.Response) {
     const account: T = await this.provider.getAccount(req.accountSnapshot);
-    const config: ConfigItem[] = await this.accountConfig(account);
+    let config: ConfigItem[] = await this.accountConfig(account);
+    for (const item of config) {
+      if (item.type === 'SELECT_SINGLE') {
+        const options = item.options || [];
+        options.sort((a, b) => a.label.toLowerCase() > b.label.toLowerCase() ? 1 : -1);
+      }
+    }
+
+    if (this.isCurrencySupported) {
+      config = config.concat([{
+        type: 'SELECT_SINGLE',
+        name: 'currency',
+        displayName: 'Currency',
+        helpText: 'Select the currency symbol that you want to show in the report. If not found and Data Studio support it, please inform us. Be aware, this is not a conversion.',
+        options: Object.keys(currencies).map(key => ({
+          label: `${key || 'USD'} - ${currencies[key].name} (${currencies[key].symbol})`,
+          value: key
+        })),
+        parameterControl: {allowOverride: false}
+      }]);
+    }
 
     for (const item of config) {
-      switch (item.type) {
-        case 'SELECT_SINGLE':
-          const options = item.options || [];
-          options.sort((a, b) => a.label.toLowerCase() > b.label.toLowerCase() ? 1 : -1);
-          break;
-      }
-      if (item.type !== 'INFO_LIST' && item.type !== 'INFO') {
+      if (item.type !== 'INFO_LIST' && item.type !== 'INFO' && !item.parameterControl) {
         item.parameterControl = {allowOverride: true};
       }
     }
@@ -250,12 +269,23 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   async schemaRequest(req: express.Request, res: express.Response) {
+    let config: Dictionary = {};
     // Validate sent config
     if (req.query.config) {
-      this.getReqConfig(req);
+      config = this.getReqConfig(req);
     }
 
-    res.json(await this.schema(req));
+    const schema = await this.schema(req);
+
+    if (config.currency) {
+      schema.forEach(f => {
+        if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
+          f.semantics.semanticType = `CURRENCY_${config.currency}`
+        }
+      });
+    }
+
+    res.json(schema);
   }
 
   reportRequestParams(req: express.Request): ReportRequestParams {
@@ -264,6 +294,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     const config = this.getReqConfig(req);
+
+    if ('currency' in config) {
+      delete config.currency;
+    }
 
     // Date range
     const start = new Date(req.query.start);
@@ -541,7 +575,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What tasks should run at a given time offset?
    */
-  async getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
     const configOffset = 22 * 60;
 
     if (timeOffset !== 0 && timeOffset !== configOffset && timeOffset !== null) {
@@ -559,7 +593,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     const dateRange = Tasker.taskDateRange(days, from, this.minTaskDays);
 
-    const allTasks: InitialTask[][] = await Promise.all(activeAccounts.map(account => this.getAccountTasks(account, dateRange)));
+    const allTasks: InitialTask[][] = await Promise.all(activeAccounts.map(account => this.getAccountTasks(account, dateRange, isUsage)));
 
     return allTasks.reduce((a, b) => a.concat(b), []);
   }

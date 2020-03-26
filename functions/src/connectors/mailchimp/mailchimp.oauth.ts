@@ -4,12 +4,16 @@ import fetch from 'node-fetch';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {AuthorizationError, CodedError} from '../../utils/errors/errors';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+
+const Mailchimp = require('mailchimp-api-v3');
 
 export interface MailChimpAccount extends ProviderAccountDocument {
   metadata: {
     dc: string;
     role: string;
   };
+  timezone: string;
 
   lists?: any[];
   campaigns?: any[];
@@ -23,6 +27,42 @@ export class MailChimpOAuthProvider extends ConnectorGrantOAuthProvider<MailChim
 
   constructor() {
     super('mailchimp', mailChimpAuthenticationConfig);
+  }
+
+  static getClient(account: MailChimpAccount) {
+    console.info('Mailchimp Client Created', account);
+    return new Mailchimp(account.token.access_token + '-' + account.metadata.dc);
+  }
+
+  async request(client: any, path: string, count: number | null = null, objectName?: string, offset = 0): Promise<DataResponse> {
+    let newPath = path;
+    if (count) {
+      newPath += newPath.includes('?') ? '&' : '?';
+      newPath += 'count=' + count;
+      if (offset) {
+        newPath += '&offset=' + offset;
+      }
+    }
+
+    console.info('Mailchimp Request', newPath);
+
+    try {
+      const data = await client.get({path: newPath});
+      const extras = [];
+
+      if (objectName && count && data[objectName].length === count) {
+        extras.push(new PaginationComplexResponse(offset + count));
+      }
+      return new DataResponse(objectName ? data[objectName] : data, extras);
+    } catch (e) {
+      console.error(e);
+      if (e.status === 401 ||
+        e.status === 403) { // User Disabled, Permissions
+        throw new AuthorizationError(`${e.title} - ${e.detail}`);
+      } else {
+        throw e;
+      }
+    }
   }
 
   async account(token: Token) {
@@ -46,6 +86,11 @@ export class MailChimpOAuthProvider extends ConnectorGrantOAuthProvider<MailChim
       photoURL: metadata.login && metadata.login.avatar ? metadata.login.avatar : null,
       metadata
     };
+
+    // ask for timezone
+    const client = MailChimpOAuthProvider.getClient({...account as MailChimpAccount, token});
+    const root = await this.request(client, '/');
+    account.timezone = (root.data as any).account_timezone;
 
     return account as MailChimpAccount;
   }

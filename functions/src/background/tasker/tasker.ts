@@ -85,7 +85,7 @@ export interface TaskManager {
 
   postRun(task: Task, managerRef: admin.database.Reference, tracker?: number): Promise<InitialTask<any>[]>;
 
-  getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string): Promise<InitialTask[]>;
+  getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]>;
 }
 
 export class Tasker {
@@ -469,7 +469,7 @@ export class Tasker {
     };
   }
 
-  async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, from?: Date, refId?: string) {
+  async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, from?: Date, refId?: string, isUsage?: boolean) {
     const timeOffset = overrideOffset ? null : new Date().getHours() * 60;
 
     const runners = this.runners.filter(task => !type || task.type === type);
@@ -477,7 +477,7 @@ export class Tasker {
       throw new ServerError('No runner of this type exists');
     }
 
-    const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r => r.getTasks(timeOffset, days, from, subType)));
+    const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r => r.getTasks(timeOffset, days, from, subType, isUsage)));
     const allTasks = groupedTasks.reduce((a, b) => a.concat(b), []);
     let tasks = allTasks.filter(task => !subType || task.subType === subType);
     if (allTasks.length > 0 && tasks.length === 0) {
@@ -497,8 +497,9 @@ export class Tasker {
     const days = req.query.days ? Number(req.query.days) : undefined;
     const from = req.query.from ? new Date(req.query.from) : undefined;
     const refId = req.query.refId || undefined;
+    const isUsage = !('noUsage' in req.query) || !refId;
 
-    const tasksNumber = await this.cronCreateTasks(true, type, subType, days, from, refId);
+    const tasksNumber = await this.cronCreateTasks(true, type, subType, days, from, refId, isUsage);
     res.json({message: 'Successfully created ' + tasksNumber + ' tasks'});
   }
 

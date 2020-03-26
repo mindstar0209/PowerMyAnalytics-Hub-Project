@@ -169,6 +169,10 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
         return splitLimit(); // Media Posted Before Business Account Conversion, reducing limit
       } else if (json.error.code === 401) {
         throw new NoAccountError(this.type);
+      } else if (json.error.code === 100 && json.error.error_subcode === 2446211) {
+        console.warn('Retrying without story-spec');
+        const nextPage = {limit: otherParams.limit, after: after || null, getStorySpec: false};
+        return new DataResponse([], [new PaginationComplexResponse(nextPage)])
       }
 
       console.error(url); // Requests are parallel, need to know which one crashed

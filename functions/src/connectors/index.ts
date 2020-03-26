@@ -53,6 +53,9 @@ import {TaboolaOAuthProvider} from './taboola/taboola.oauth';
 import {TaboolaConnector} from './taboola/taboola.connector';
 import {Environment, environment} from '../../firebase';
 import {CredentialsInputOAuthProvider} from './credentials/credentials.oauth';
+import {CampaignMonitorOAuthProvider} from './campaignmonitor/campaignmonitor.oauth';
+import {QuoraOAuthProvider} from './quora/quora.oauth';
+import {CampaignMonitorConnector} from './campaignmonitor/campaignmonitor.connector';
 import {ShopifyConnector} from './shopify/shopify.connector';
 import {ShopifyOAuthProvider} from './shopify/shopify.oauth';
 
@@ -79,7 +82,9 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new HubSpotOAuthProvider(),
   new AmazonMWSOAuthProvider(),
   new TaboolaOAuthProvider(),
+  new CampaignMonitorOAuthProvider(),
   new ShopifyOAuthProvider(),
+  new QuoraOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -109,6 +114,7 @@ export const ConnectorsList: DataConnector[] = [
   new HubSpotConnector(),
   new AmazonMWSConnector(),
   new TaboolaConnector(),
+  new CampaignMonitorConnector(),
   new ShopifyConnector(),
 ];
 

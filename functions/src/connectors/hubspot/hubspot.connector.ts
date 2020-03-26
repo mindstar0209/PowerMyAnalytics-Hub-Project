@@ -9,7 +9,18 @@ import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 
-type HubSpotType = 'lists' | 'emails_stats' | 'sources' | 'landing_pages' | 'geo' | 'contacts';
+type HubSpotType =
+  'lists'
+  | 'emails_stats'
+  | 'sources'
+  | 'landing_pages'
+  | 'geo'
+  | 'utm_campaign'
+  | 'utm_source'
+  | 'utm_medium'
+  | 'utm_content'
+  | 'utm_term'
+  | 'contacts';
 
 export interface HubSpotReportDataConfig extends ReportDataConfig {
   type: HubSpotType;
@@ -29,7 +40,11 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     geo: ['date', ['country']]
   };
 
+  dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term']);
+
   dateRangeInvariant = new Set(['contacts']);
+
+  tablesPriority: HubSpotType[] = ['sources'];
 
   dataStudioConfig = {
     appsScriptId: '1cjLWwVnL0VrEB8ZgNdaAH4nK1Oa1Jz5i-NN4_j_Ns_MXiybG4z5fbnYE',
@@ -37,7 +52,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     templateId: '1yPWXmknd4vHk8e5PqNxXa_HGBNL6k8qW'
   };
 
-  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'contacts'];
+  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'contacts'];
 
   constructor() {
     super('hubspot', new HubSpotOAuthProvider());
@@ -52,7 +67,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       const customTables = ['contacts'];
       customProperties.forEach(property => {
         schema.push({
-          'name': property.name,
+          'name': "custom_property_" + property.name,
           'tables': customTables,
           'label': `${property.label} (${customTables.join(',')})`,
           'description': property.description,
@@ -107,7 +122,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   }
 
   async reportData(account: HubSpotAccount, dateRange: DateRange, config: HubSpotReportDataConfig): Promise<AsyncDataResponse> {
-    const start = toShortISO(dateRange.start).split('-').join('');
+    const dateStart = toShortISO(dateRange.start);
+    const start = dateStart.split('-').join('');
     const end = toShortISO(dateRange.end).split('-').join('');
 
     const today = toShortISO(new Date());
@@ -199,6 +215,28 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         res = req.data as any;
 
         report = this.buildData(res);
+
+        return new DataResponse(report);
+      case 'utm_campaign':
+      case 'utm_source':
+      case 'utm_medium':
+      case 'utm_content':
+      case 'utm_term':
+        const type = config.type.split('_')[1];
+        req = await this.provider.request(`analytics/v2/reports/utm-${type}s/total`, account.token, 'analytics', {
+          start,
+          end
+        });
+        res = (req.data as any).breakdowns;
+
+        report = res.map((datum: any) => {
+          datum.date = dateStart;
+
+          datum[config.type] = datum.breakdown;
+          delete datum.breakdown;
+
+          return datum;
+        });
 
         return new DataResponse(report);
       case 'contacts': // lifetime

@@ -23,7 +23,8 @@ export class InvitationsService {
     return InvitationsService.collection.add({
       organizationId: organizationId,
       email,
-      role
+      role,
+      createdAt: new Date()
     });
   }
 
@@ -41,22 +42,27 @@ export class InvitationsService {
     ]);
   }
 
-  static async inviteEmail(organization: FirebaseFirestore.DocumentSnapshot, email: string) {
+  static async inviteEmail(organization: FirebaseFirestore.DocumentSnapshot, inviterUser: FirebaseFirestore.DocumentSnapshot , email: string) {
     const templateName = 'Organization Invitation';
     const organizationName = organization.get('name');
-    const templateContent = [{'organization': organizationName}];
+    const inviterName = inviterUser.get('displayName');
+    const templateContent = [{
+      'organization': organizationName,
+      'organization_name': organizationName,
+      'inviter_name': inviterName
+    }];
 
     const message = {
       merge: true,
       merge_language: 'mailchimp',
-      subject: organizationName + ' Invited you to Power My Analytics',
+      subject: inviterName + ' added you as a team member to \'' + organizationName + '\'',
       from_email: mailchimpEmailCredentials.from.email,
       from_name: mailchimpEmailCredentials.from.name,
       to: [{
         email: email,
         type: 'to'
       }]
-    }
+    };
 
 
     await new Promise((resolve, reject) => {

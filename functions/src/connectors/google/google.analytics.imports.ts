@@ -309,9 +309,12 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const accountSnapshot = await AccountsService.accountRef(config.connector.accountId).get();
     const organizationSnapshot = await config.organization.get();
     const data = await this.getConnectorData(connector, accountSnapshot, organizationSnapshot, dateRange, schemaFields, config.connector.config);
+
+
     if (data.length === 0) {
       return new DataResponse([]);
     }
+
     const gaData = this.formatDataAsGA(data, gaFieldsObj, config);
     const groupedReducedData = this.groupMainGAData(gaData); // Reduce and group data to compare with view summary
 
@@ -361,7 +364,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   /**
    * What tasks should run at a given time offset?
    */
-  async getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
     const imports: GoogleAnalyticsImportDocument[] = await GaImportsService.listByOffset(timeOffset);
     console.log('GA Imports in offset', timeOffset, '=', imports.length);
 

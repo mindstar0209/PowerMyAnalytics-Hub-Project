@@ -56,11 +56,22 @@ export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<Tabo
       }
     });
 
-    const json = await res.json();
+    let json;
+    if (!res.ok) {
+      const text = await res.text();
+      try {
+        json = JSON.parse(text);
+      } catch (e) {
+        throw new Error('Unknown error: ' + text);
+      }
 
-    if ('http_status' in json) {
       console.error(json);
-      throw new Error(json.http_status + ' - ' + json.message);
+      if ('http_status' in json) {
+        throw new Error(json.http_status + ' - ' + json.message);
+      }
+      throw new Error('Unknown error, check log for response');
+    } else {
+      json = await res.json();
     }
 
     return json;

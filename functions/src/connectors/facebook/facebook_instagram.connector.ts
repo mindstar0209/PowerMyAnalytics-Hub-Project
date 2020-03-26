@@ -32,7 +32,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
   };
   tablesPriority = ['account', 'account_lifetime', 'media', 'stories', 'hashtags'];
 
-  dateRangeSensitive = {media: Infinity};
+  dateRangeSensitive = {media: Infinity, account_daily: 30};
   overrideQueryDays = {media: 365};
 
   dataStudioConfig = {
@@ -74,7 +74,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
   }
 
 
-  async reportData(account: FacebookAccount, dateRange: DateRange, config: { type: string, page_id: string, hashtag?: string, fields?: string[] }): Promise<DataResponse> {
+  async reportData(account: FacebookAccount, dateRange: DateRange, config: { type: string, page_id: string,page?: any, hashtag?: string, fields?: string[] }): Promise<DataResponse> {
     const {start, end} = dateRange;
     const token = this.getPageToken(account, config.page_id);
 
@@ -98,7 +98,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     let fields: string[] = [], metrics: string[], endPoint = '';
 
     const otherParams: Dictionary<any> = {
-      limit: 100, // Must not exceed 100!
+      limit: (config.page && config.page.limit) || 100, // Must not exceed 100!
       since: toShortISO(start),
       until: toShortISO(end)
     };
@@ -185,7 +185,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
       case 'account_daily':
         const dailyData = this.buildMetricsResponse(insights.data, config.page_id, 'day', false);
-        return new DataResponse(dailyData);
+        return new DataResponse(dailyData, insights.extras);
     }
   }
 

@@ -11,7 +11,7 @@ import * as cookieParser from 'cookie-parser';
 import * as functions from 'firebase-functions';
 import {AuthenticationConfig, ConnectorOAuthProvider} from './base.oauth';
 import {OAuth2} from 'oauth';
-import {NotFoundError, ServerError} from '../../utils/errors/errors';
+import {BadRequestError, NotFoundError, ServerError} from '../../utils/errors/errors';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {functionsURL} from '../../../firebase';
@@ -74,6 +74,10 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
   async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
     console.log(req.cookies.state);
     console.log(req.query.state);
+
+    if (req.query.error) {
+      throw new BadRequestError(req.query.error + ' - ' + req.query.error_description);
+    }
     if (!req.cookies.state) {
       console.warn('State cookie not set');
       if (req.query.state) { // For people that didn't manage to set cookie

@@ -30,7 +30,12 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     },
     line_items: {
       orders: {
-        keys: ['order_id']
+        keys: ['order_id'],
+        extra: {
+          inventory: {
+            keys: ['product_id']
+          }
+        }
       }
     }
   };

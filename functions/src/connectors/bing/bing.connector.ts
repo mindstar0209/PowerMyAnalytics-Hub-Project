@@ -48,7 +48,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   isCurrencySupported = true;
 
   dontFetch = new Set(['competition']);
-  tablesPriority = ['campaigns', 'adgroups', 'keywords', 'search'];
+  tablesPriority = ['campaigns', 'adgroups', 'ads', 'keywords', 'search'];
   tablesJoin = {
     goals: {
       campaigns: {
@@ -386,9 +386,11 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
     mainData.forEach(row => {
       const rowIndex = index(row);
-      campaignDataMap[rowIndex].Spend -= row.Spend;
-      campaignDataMap[rowIndex].Clicks -= row.Clicks;
-      campaignDataMap[rowIndex].Impressions -= row.Impressions;
+      if(rowIndex in campaignDataMap) {
+        campaignDataMap[rowIndex].Spend -= row.Spend;
+        campaignDataMap[rowIndex].Clicks -= row.Clicks;
+        campaignDataMap[rowIndex].Impressions -= row.Impressions;
+      }
     });
 
     return campaignData;

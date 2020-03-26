@@ -213,7 +213,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
           label: `${key || 'USD'} - ${currencies[key].name} (${currencies[key].symbol})`,
           value: key
         })),
-        parameterControl: {allowOverride: false}
+        parameterControl: {allowOverride: false},
+        integrations: {
+          ga: false
+        }
       }]);
     }
 
@@ -345,11 +348,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
           throw new TryAgainSoonError('Report is not ready yet')
         }
 
-        return await this.asyncReportData(account, dates, dataConfig, task.auxiliary.async, reportStatus);
+        return this.asyncReportData(account, dates, dataConfig, task.auxiliary.async, reportStatus);
       }
     }
 
-    return await this.reportData(account, dates, dataConfig);
+    return this.reportData(account, dates, dataConfig);
   }
 
   mutateTask(task: Task, extra: complexDataResponse): Task {
@@ -437,6 +440,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         query: task,
       }]
     }
+    return [];
+  }
+
+  async getAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
     return [];
   }
 

@@ -1,13 +1,13 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {AsyncDataResponse, DataResponse, MultiReportDataResponse} from '../base/data-response/data-response';
+import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
 import {TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
-type ShopifyType = 'orders' | 'inventory';
+type ShopifyType = 'orders' | 'line_items' | 'inventory';
 
 export interface ShopifyReportDataConfig extends ReportDataConfig {
   type: ShopifyType;
@@ -20,7 +20,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     inventory: ['date', ['product_id']]
   };
 
-  dateRangeExclusive = new Set<ShopifyType>(['orders']);
+  dateRangeExclusive = new Set<ShopifyType>(['orders', 'line_items']);
 
   tablesJoin = {
     orders: {
@@ -41,31 +41,29 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     templateId: '1jYGZCvii6-DmOZ5OgW8Ib-FB6L0WFZSN' // TODO
   };
 
-  reportTypes: ShopifyType[] = ['orders', 'inventory'];
-  multiReportTypeMap: Dictionary<ShopifyType> = {
-    line_items: 'orders', // orders report feed both orders and line_items tables
-  };
+  reportTypes: ShopifyType[] = ['orders', 'line_items', 'inventory'];
 
   constructor() {
     super('shopify', new ShopifyOAuthProvider());
   }
 
-  buildData(res: any[], type: ShopifyType): DataResponse | MultiReportDataResponse {
+  buildData(res: any[], type: ShopifyType) {
     const today = new Date();
 
     switch (type) {
       case 'inventory':
-        const inventory: any[] = res.map(datum => {
+        return res.map(datum => {
           datum.date = today;
           datum.product_id = datum.id;
           delete datum.id;
 
           return datum;
         });
-        return new DataResponse(inventory);
       case 'orders':
+      case 'line_items':
         // JSONL contains lines of Orders and separate lines for the LineItems
-        const orders: Dictionary = res.filter(line => !line.__parentId).map(o => {
+        const orders: Dictionary = {}; // map orders by id
+        res.filter(line => !line.__parentId).forEach(o => {
           o.date = o.createdAt;
           o.order_id = o.id;
           delete o.id;
@@ -73,9 +71,11 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           o.order_discount_amount = o.cartDiscountAmountSet ? Number(o.cartDiscountAmountSet.shopMoney.amount) : 0;
           o.order_shipping_amount = Number(o.totalShippingPriceSet.shopMoney.amount);
           o.order_total_amount = Number(o.totalPriceSet.shopMoney.amount);
+          o.order_taxes = Number(o.totalTaxSet.shopMoney.amount);
           delete o.cartDiscountAmountSet;
           delete o.totalShippingPriceSet;
           delete o.totalPriceSet;
+          delete o.totalTaxSet;
 
           o.refunded_amount = o.refunds.map((t: any) => t.totalRefundedSet.shopMoney.amount).reduce((a: string, b: string) => Number(a) + Number(b), 0);
           delete o.refunds;
@@ -98,15 +98,19 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           orders[o.order_id] = o;
         });
 
-        // return line items with the order data
-        const line_items: any[] = res.filter(line => line.__parentId).map(datum => {
+        if (type === 'orders') {
+          return Object.values(orders);
+        }
+
+        // return line items data only
+        return res.filter(line => line.__parentId).map(datum => {
           datum.line_item_id = datum.id;
           delete datum.id;
           datum.order_id = datum.__parentId;
           delete datum.__parentId;
           datum.date = orders[datum.order_id].date;
 
-          datum.taxes = datum.taxLines.map((t: any) => t.priceSet.shopMoney.amount).reduce((a: string, b: string) => Number(a) + Number(b), 0);
+          datum.line_item_taxes = datum.taxLines.map((t: any) => t.priceSet.shopMoney.amount).reduce((a: string, b: string) => Number(a) + Number(b), 0);
           delete datum.taxLines;
 
           datum.line_item_discount = datum.totalDiscountSet.shopMoney.amount;
@@ -116,8 +120,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
           return datum;
         });
-
-        return new MultiReportDataResponse({orders: Object.values(orders), line_items});
     }
   }
 
@@ -159,7 +161,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     const content = t.split('\n').filter(rows => Boolean(rows)).map(row => JSON.parse(row));
     console.info('done downloading');
 
-    return this.buildData(content, config.type);
+    const report = this.buildData(content, config.type);
+
+    return new DataResponse(report);
   }
 
   async reportData(account: ShopifyAccount, dateRange: DateRange, config: ShopifyReportDataConfig): Promise<DataResponse> {
@@ -174,8 +178,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     let query, res;
     switch (config.type) {
       case 'orders':
+      case 'line_items':
         query = `
-     orders(query:'created_at:>${start} created_at:<${end}')
+     orders(query:"created_at:>${start} created_at:<${end}")
       {
         edges
         {
@@ -346,6 +351,13 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
                 amount
               }
             }
+            totalTaxSet 
+            {
+              shopMoney 
+              {
+               amount
+              }
+            }
             refunds
             {
               totalRefundedSet
@@ -422,7 +434,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       if (message.indexOf('A bulk operation for this app and shop is already in progress') > -1) { // only one bulk report aloud at a time
         throw new TryAgainSoonError(message);
       } else {
-        throw new Error('Investigate report creation failed' + message)
+        throw new Error('Investigate report creation failed: ' + message)
       }
     }
   }

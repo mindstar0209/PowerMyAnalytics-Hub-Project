@@ -1,18 +1,9 @@
-import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
 
 export type complexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
 
 export class DataResponse {
   constructor(public data: any[], public extras: complexDataResponse[] = []) {
     console.info('Created DataResponse', this.data.length || 'Object', extras);
-  }
-}
-
-export class MultiReportDataResponse {
-  constructor(public data: Dictionary<any[]>, public extras: complexDataResponse[] = []) {
-    const lengths: Dictionary<number> = {};
-    Object.keys(data).forEach(key => lengths[key] = data[key].length);
-    console.info('Created MultiReport DataResponse', lengths, extras);
   }
 }
 

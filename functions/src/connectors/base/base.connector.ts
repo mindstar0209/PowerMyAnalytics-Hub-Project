@@ -35,7 +35,6 @@ import {
   complexDataResponse,
   DataResponse,
   DateSplitComplexResponse,
-  MultiReportDataResponse,
   PaginationComplexResponse
 } from './data-response/data-response';
 import * as uuid from 'uuid/v4';
@@ -119,7 +118,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   abstract readonly dataStudioConfig: DataStudioConfig;
 
   readonly reportTypes: S['type'][] = [];
-  readonly multiReportTypeMap: Dictionary<S['type']> = {};
 
   readonly templateTester: DataConnectorTemplateTester = new DataConnectorTemplateTester(this);
 
@@ -136,7 +134,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   // Download the asynchronous report detailed in `reportInfo` and `reportStatus`
-  async asyncReportData(account: T, dateRange: DateRange, config: S, reportInfo: any, reportStatus: any): Promise<DataResponse | MultiReportDataResponse> {
+  async asyncReportData(account: T, dateRange: DateRange, config: S, reportInfo: any, reportStatus: any): Promise<DataResponse> {
     return this.provider.asyncReportData(account, dateRange, config, reportInfo, reportStatus);
   }
 

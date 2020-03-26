@@ -65,10 +65,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           return datum;
         });
       case 'orders':
-      case 'line_items':
-        // JSONL contains lines of Orders and separate lines for the LineItems
-        const orders: Dictionary = {}; // map orders by id
-        res.filter(line => !line.__parentId).forEach(o => {
+        return res.map(o => {
           o.date = o.createdAt;
           o.order_id = o.id;
           delete o.id;
@@ -82,7 +79,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           delete o.totalPriceSet;
           delete o.totalTaxSet;
 
-          o.refunded_amount = o.refunds.map((t: any) => t.totalRefundedSet.shopMoney.amount).reduce((a: string, b: string) => Number(a) + Number(b), 0);
+          o.order_refunded_amount = o.refunds.map((t: any) => t.totalRefundedSet.shopMoney.amount).reduce((a: string, b: string) => Number(a) + Number(b), 0);
           delete o.refunds;
 
           o.tags = o.tags.join(', ');
@@ -100,20 +97,23 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
             o.referrer_source = o.customerJourney.lastVisit.sourceType ? o.customerJourney.lastVisit.sourceType : o.customerJourney.lastVisit.source === 'direct' ? o.referrer_source : 'Unknown';
           }
 
-          orders[o.order_id] = o;
+          return o;
         });
 
-        if (type === 'orders') {
-          return Object.values(orders);
-        }
+      case 'line_items':
+        // JSONL contains lines of Orders and separate lines for the LineItems (line item contains _parentID)
+        const orderDate: Dictionary = {}; // map of order and it create date
+        res.filter(line => !line.__parentId).forEach(o => {
+          orderDate[o.id] = o.createdAt;
+        });
 
-        // return line items data only
+        // filter only LineItems from JSONL
         return res.filter(line => line.__parentId).map(datum => {
           datum.line_item_id = datum.id;
           delete datum.id;
           datum.order_id = datum.__parentId;
           delete datum.__parentId;
-          datum.date = orders[datum.order_id].date;
+          datum.date = orderDate[datum.order_id];
 
           datum.line_item_taxes = datum.taxLines.map((t: any) => t.priceSet.shopMoney.amount).reduce((a: string, b: string) => Number(a) + Number(b), 0);
           delete datum.taxLines;
@@ -180,17 +180,13 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       return new DataResponse([]);
     }
 
-    let query, res;
+    let query, innerQuery, res;
     switch (config.type) {
       case 'orders':
       case 'line_items':
-        query = `
-     orders(query:"created_at:>${start} created_at:<${end}")
-      {
-        edges
-        {
-          node
-          {
+        switch (config.type) {
+          case 'orders':
+            innerQuery = `
             tags
             cancelledAt
             cancelReason
@@ -220,7 +216,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
               shopMoney
               {
                 amount
-                currencyCode
               }
             }
             channel
@@ -234,7 +229,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
               email
             }
             currencyCode
-            createdAt
             confirmed
             closedAt
             customerAcceptsMarketing
@@ -283,7 +277,50 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
             fulfillable
             hasTimelineComment
             fullyPaid
-            id
+            name
+            note
+            riskLevel
+            restockable
+            requiresShipping
+            refundable
+            presentmentCurrencyCode
+            unpaid
+            updatedAt
+            totalPriceSet
+            {
+              shopMoney
+              {
+                amount
+              }
+            }
+            totalShippingPriceSet
+            {
+              shopMoney
+              {
+                amount
+              }
+            }
+            totalTaxSet 
+            {
+              shopMoney 
+              {
+               amount
+              }
+            }
+            refunds
+            {
+              totalRefundedSet
+              {
+                shopMoney
+                {
+                  amount
+                }
+              }
+            }
+            `;
+            break;
+          case 'line_items':
+            innerQuery = `
             lineItems
             {
               edges
@@ -333,46 +370,20 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
                 }
               }
             }
-            name
-            note
-            riskLevel
-            restockable
-            requiresShipping
-            refundable
-            presentmentCurrencyCode
-            unpaid
-            updatedAt
-            totalPriceSet
-            {
-              shopMoney
-              {
-                amount
-              }
-            }
-            totalShippingPriceSet
-            {
-              shopMoney
-              {
-                amount
-              }
-            }
-            totalTaxSet 
-            {
-              shopMoney 
-              {
-               amount
-              }
-            }
-            refunds
-            {
-              totalRefundedSet
-              {
-                shopMoney
-                {
-                  amount
-                }
-              }
-            }
+            `;
+            break;
+        }
+
+        query = `
+     orders(query:"created_at:>${start} created_at:<${end}")
+      {
+        edges
+        {
+          node
+          {
+            id
+            createdAt
+            ${innerQuery}
           }
         }
       }

@@ -94,7 +94,7 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
       name: res.name,
       email: res.email,
       photoURL: null,
-      currency: res.currency, // TODO schema
+      currency: res.currency,
       plan_name: res.plan_name,
       timezone: res.iana_timezone
     };

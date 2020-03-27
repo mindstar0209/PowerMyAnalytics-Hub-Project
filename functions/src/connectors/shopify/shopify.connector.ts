@@ -1,11 +1,14 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
 import {TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {ordersInnerQuery} from './shopify.config';
+import {Request} from 'express';
+import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 
 type ShopifyType = 'orders' | 'line_items' | 'inventory';
 
@@ -50,6 +53,22 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
   constructor() {
     super('shopify', new ShopifyOAuthProvider());
+  }
+
+  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> { // TODO check schema works
+    const schema = await super.schema(req, ttl);
+
+    if (req && 'accountSnapshot' in req) {
+      const currency = (req as any).accountSnapshot.get('currency') || 'USD';
+
+      schema.forEach(f => {
+        if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
+          f.semantics.semanticType = `CURRENCY_${currency}`
+        }
+      });
+    }
+
+    return schema;
   }
 
   buildData(res: any[], type: ShopifyType) {
@@ -180,200 +199,10 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       return new DataResponse([]);
     }
 
-    let query, innerQuery, res;
+    let query, res;
     switch (config.type) {
       case 'orders':
       case 'line_items':
-        switch (config.type) {
-          case 'orders':
-            innerQuery = `
-            tags
-            cancelledAt
-            cancelReason
-            paymentGatewayNames
-            shippingLine
-            {
-              title
-            }
-            shippingAddress
-            {
-              address1
-              address2
-              city
-              zip
-              provinceCode
-              province
-              phone
-              name
-              formattedArea
-              countryCodeV2
-              countryCode
-              country
-              company
-            }
-            cartDiscountAmountSet
-            {
-              shopMoney
-              {
-                amount
-              }
-            }
-            channel
-            {
-              name
-            }
-            customer
-            {
-              lastName
-              firstName
-              email
-            }
-            currencyCode
-            confirmed
-            closedAt
-            customerAcceptsMarketing
-            closed
-            clientIp
-            discountCode
-            customerJourney
-            {
-              customerOrderIndex
-              firstVisit
-              {
-                source
-                sourceType
-                utmParameters
-                {
-                  campaign
-                  content
-                  medium
-                  source
-                  term
-                }
-                referrerUrl
-                referralCode
-                landingPage
-              }
-              lastVisit
-              {
-                source
-                sourceType
-                utmParameters
-                {
-                  campaign
-                  content
-                  medium
-                  source
-                  term
-                }
-                referrerUrl
-                referralCode
-                landingPage
-              }
-            }
-            displayFinancialStatus
-            displayFulfillmentStatus
-            email
-            fulfillable
-            hasTimelineComment
-            fullyPaid
-            name
-            note
-            riskLevel
-            restockable
-            requiresShipping
-            refundable
-            presentmentCurrencyCode
-            unpaid
-            updatedAt
-            totalPriceSet
-            {
-              shopMoney
-              {
-                amount
-              }
-            }
-            totalShippingPriceSet
-            {
-              shopMoney
-              {
-                amount
-              }
-            }
-            totalTaxSet 
-            {
-              shopMoney 
-              {
-               amount
-              }
-            }
-            refunds
-            {
-              totalRefundedSet
-              {
-                shopMoney
-                {
-                  amount
-                }
-              }
-            }
-            `;
-            break;
-          case 'line_items':
-            innerQuery = `
-            lineItems
-            {
-              edges
-              {
-                node
-                {
-                  fulfillmentStatus
-                  requiresShipping
-                  taxable
-                  quantity
-                  refundableQuantity
-                  product
-                  {
-                    id
-                    title
-                    vendor
-                    productType
-                  }
-                  unfulfilledQuantity
-                  sku
-                  id
-                  originalTotalSet
-                  {
-                    shopMoney
-                    {
-                      amount
-                    }
-                  }
-                  totalDiscountSet
-                  {
-                    shopMoney
-                    {
-                      amount
-                    }
-                  }
-                  taxLines
-                  {
-                    title
-                    priceSet
-                    {
-                      shopMoney
-                      {
-                        amount
-                      }
-                    }
-                  }
-                }
-              }
-            }
-            `;
-            break;
-        }
-
         query = `
      orders(query:"created_at:>${start} created_at:<${end}")
       {
@@ -383,7 +212,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           {
             id
             createdAt
-            ${innerQuery}
+            ${ordersInnerQuery[config.type]}
           }
         }
       }

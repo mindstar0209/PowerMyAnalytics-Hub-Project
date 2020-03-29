@@ -1,14 +1,16 @@
 import * as ua from 'universal-analytics'
+import {GoogleAnalyticsConfig} from './ga.config';
 
 export class Analytics {
   static visitor(userId: string | null, organizationId: string | null): ua.Visitor {
     const uid = userId || '';
-    const visitor = ua('UA-18249409-1', uid, { // TODO use the same ga id as the client
+    const visitor = ua(GoogleAnalyticsConfig.accountId, uid, { // TODO use the same ga id as the client
       https: true,
       uid
     });
-    visitor.set('cd9', userId);
-    // TODO track organizationId
+    visitor.set('cd9', userId); // TODO remove?
+    visitor.set('hub_user_id', userId);
+    visitor.set('hub_organization_id', organizationId);
     return visitor;
   }
 

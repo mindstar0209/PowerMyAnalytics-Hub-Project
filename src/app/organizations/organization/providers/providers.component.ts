@@ -1,15 +1,16 @@
 import {Component, OnInit} from '@angular/core';
 import {MatDialog} from '@angular/material/dialog';
 import {ActivatedRoute, Router} from '@angular/router';
-import {Select} from '@ngxs/store';
+import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {ProvidersStateModel} from '@store/providers/providers.state';
 import {Observable} from 'rxjs';
-import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
+import {distinctUntilChanged, filter, first, map, takeUntil, tap} from 'rxjs/operators';
 import {ProviderType} from '../../../../../shared/types/connector-provider';
 import {OrganizationModel} from '../../../../../shared/types/organization';
 import {ProviderDialogComponent} from './components/provider-dialog/provider-dialog.component';
+import {RedirectThirdParty} from '@store/auth/auth.actions';
 
 @Component({
   selector: 'app-connectors',
@@ -23,12 +24,13 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
 
   accountsCounter = {};
 
-  constructor(private router: Router, private route: ActivatedRoute, private dialog: MatDialog) {
+  constructor(private router: Router, private route: ActivatedRoute, private dialog: MatDialog, private store: Store) {
     super();
   }
 
   ngOnInit() {
     this.onQueryParams();
+    this.redirectThirdParty();
 
     // Initialize counter
     this.organization$.pipe(
@@ -56,6 +58,15 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
       filter(Boolean),
       tap((provider: ProviderType) => this.openProviderDialog(provider)),
       takeUntil((this.ngUnsubscribe))
+    ).subscribe();
+  }
+
+  private redirectThirdParty() {
+    this.route.queryParams.pipe(
+      first(),
+      filter(params => params.redirect_uri && params.state && !params.scope),
+      tap((params) => this.store.dispatch(new RedirectThirdParty(params.redirect_uri, params.state))),
+      takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }
 

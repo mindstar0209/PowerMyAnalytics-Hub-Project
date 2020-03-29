@@ -1,11 +1,11 @@
 import {Component, Inject, OnInit} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog';
-import {Action, Select, Store} from '@ngxs/store';
+import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {FetchProviderCredentialsFields, OpenOAuthWindow} from '@store/providers/providers.actions';
 import {Observable} from 'rxjs';
-import {distinctUntilChanged, filter, first, map, switchMap, switchMapTo, takeUntil, tap, withLatestFrom} from 'rxjs/operators';
+import {filter, first, map, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {OrganizationModel, OrganizationModelConnection} from '../../../../../../../shared/types/organization';
 import {ConnectorProviderModel, ProviderType} from '../../../../../../../shared/types/connector-provider';
 import {OAUTH_TYPES} from '../../../../../../../shared/interfaces/oauth';
@@ -62,13 +62,11 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
   private redirectThirdParty() {
     this.route.queryParams.pipe(
       first(),
-      filter(params => params.redirect_uri && params.state),
+      filter(params => params.redirect_uri && params.state && params.scope),
       switchMap(params => {
         return this.connections$.pipe(
           filter(connections => connections.length > 0),
-          tap(() => {
-            this.store.dispatch(new RedirectThirdParty(params.redirect_uri, params.state));
-          }),
+          tap(() => this.store.dispatch(new RedirectThirdParty(params.redirect_uri, params.state))),
         )
       }),
       takeUntil(this.ngUnsubscribe)

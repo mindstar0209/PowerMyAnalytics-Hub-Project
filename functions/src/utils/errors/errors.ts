@@ -56,8 +56,10 @@ export class ForbiddenError extends Error {
 }
 
 export class SubscriptionExpiredError extends ForbiddenError {
-  constructor(subscriptionId: string) {
-    super(`Your subscription has expired! Please proceed to payment in order to continue using our integrations. (Your subscription ID is ${subscriptionId})`);
+  constructor(subscriptionId: string, organizationId: string, userEmail: string) {
+    super(`Your subscription has expired!
+    Please proceed to https://hub.powermyanalytics.com/organizations/${organizationId}/billing in order to continue using our service.
+    (Your subscription ID is ${subscriptionId} and your email is ${userEmail})`);
   }
 }
 

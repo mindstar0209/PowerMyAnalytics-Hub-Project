@@ -29,7 +29,6 @@ export class DataResponse {
   }
 }
 
-
 export class AsyncComplexResponse {
   constructor(public data: any) {
   }

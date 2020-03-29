@@ -4,9 +4,10 @@ import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {QuoraAuthenticationConfig, quoraAuthenticationConfig} from './quora.config';
 import fetch from 'node-fetch';
 import {DataResponse} from '../base/data-response/data-response';
+import {QuoraSubAccount} from './quora.connector';
 
 export interface QuoraAccount extends ProviderAccountDocument {
-  // accounts?: QuoraSubAccount[];
+  accounts?: QuoraSubAccount[];
 }
 
 export class QuoraOAuthProvider extends ConnectorGrantOAuthProvider<QuoraAccount, QuoraAuthenticationConfig> {

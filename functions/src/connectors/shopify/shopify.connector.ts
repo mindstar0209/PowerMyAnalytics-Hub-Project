@@ -90,7 +90,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           delete o.id;
 
           o.order_discount_amount = o.cartDiscountAmountSet ? Number(o.cartDiscountAmountSet.shopMoney.amount) : 0;
-          o.order_shipping_amount = Number(o.totalShippingPriceSet.shopMoney.amount);
+          o.order_shipping_amount = o.totalShippingPriceSet ? Number(o.totalShippingPriceSet.shopMoney.amount) : 0;
           o.order_total_amount = Number(o.totalPriceSet.shopMoney.amount);
           o.order_taxes = Number(o.totalTaxSet.shopMoney.amount);
           delete o.cartDiscountAmountSet;
@@ -176,7 +176,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   }
 
   async asyncReportData(account: ShopifyAccount, dateRange: DateRange, config: ShopifyReportDataConfig, reportInfo: any, reportStatus: any) {
-    if (reportInfo.status === 'COMPLETED' && !reportStatus.url) {  // done no data
+    if (reportStatus.status === 'COMPLETED' && !reportStatus.url) {  // done no data
       return new DataResponse([]);
     }
 

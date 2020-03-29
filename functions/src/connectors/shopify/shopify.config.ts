@@ -1,8 +1,7 @@
 import {CredentialsAuthenticationConfig} from '../base/base.oauth.credentials';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
-export interface ShopifyAuthenticationConfig extends CredentialsAuthenticationConfig {
-}
+export type ShopifyAuthenticationConfig = CredentialsAuthenticationConfig;
 
 export const shopifyAuthenticationConfig: ShopifyAuthenticationConfig = {
   tokenHost: 'https://host',

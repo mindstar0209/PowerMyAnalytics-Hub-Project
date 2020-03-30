@@ -35,7 +35,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
   if (checkSubscription) {
     const billing = snapshot.get('billing') as OrganizationDocumentBilling;
     if (!ZohoSubscriptionsService.isActive(billing.status)) {
-      throw new SubscriptionExpiredError(billing.subscriptionId);
+      throw new SubscriptionExpiredError(billing.subscriptionId, organizationId, req.userSnapshot.get('email'));
     }
   }
 

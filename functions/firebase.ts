@@ -3,7 +3,29 @@ import * as functions from 'firebase-functions';
 import {ServerError} from './src/utils/errors/errors';
 
 
+const projectId = process.env.GCLOUD_PROJECT;
+if (!projectId) {
+  throw new Error('Must set GCLOUD_PROJECT');
+}
+
+export enum Environment {production, staging}
+
+export const environment: Environment = projectId === 'power-my-analytics' ? Environment.production : Environment.staging;
+
+console.debug('Current Project:', projectId);
+
+admin.initializeApp({
+  projectId,
+  databaseURL: `https://${projectId}.firebaseio.com`,
+  storageBucket: `${projectId}.appspot.com`
+});
+
 const config = functions.config();
+if (!('storage' in config)) { // TODO using this for local environment. weird...
+  config.storage = {tasks_bucket: 'tasks-data-production'};
+}
+
+console.log('Config', config);
 
 function getConfigParameter(path: string): string {
   let obj = config;
@@ -18,22 +40,6 @@ function getConfigParameter(path: string): string {
 
   return String(obj);
 }
-
-const projectId = process.env.GCLOUD_PROJECT;
-if (!projectId) {
-  throw new Error('Must set GCLOUD_PROJECT');
-}
-
-export enum Environment {production, staging}
-export const environment: Environment = projectId === 'power-my-analytics' ? Environment.production : Environment.staging;
-
-console.debug('Current Project:', projectId);
-
-admin.initializeApp({
-  projectId,
-  databaseURL: `https://${projectId}.firebaseio.com`,
-  storageBucket: `${projectId}.appspot.com`
-});
 
 const tasksBucketName = getConfigParameter('storage.tasks_bucket');
 console.debug('Tasks Bucket Name:', tasksBucketName);

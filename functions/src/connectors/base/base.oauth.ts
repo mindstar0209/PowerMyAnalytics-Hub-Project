@@ -219,7 +219,11 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
 
         if (e) {
           if (typeof e.data === 'string') {
-            e.data = JSON.parse(e.data);
+            try {
+              e.data = JSON.parse(e.data);
+            } catch (jsonError) {
+              console.warn('Failed to parse JSON error');
+            }
           }
 
           if (e.statusCode && e.data.error_description) {

@@ -1,22 +1,17 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
-import {AdRollAccount} from '../adroll/adroll.oauth';
-import {AccountsService} from '../../services/accounts.service';
 import {QuoraAccount, QuoraOAuthProvider} from './quora.oauth';
+import {AccountsService} from '../../services/accounts.service';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {hourTime} from '../../../../shared/utils/date/date';
+import {SchemaItem} from '../../utils/schema-maker/schema-maker';
+import {Request} from 'express';
+import {BadRequestError} from '../../utils/errors/errors';
 
-type QuoraType =
-  'campaigns'
-  | 'adsquads'
-  | 'ads'
-  | 'creatives'
-  | 'stats'
-  | 'stats_geo'
-  | 'stats_gender'
-  | 'stats_age_bucket';
+type QuoraType = 'daily' | 'non_daily';
 
 export interface QuoraReportDataConfig extends ReportDataConfig {
   type: QuoraType;
@@ -25,104 +20,23 @@ export interface QuoraReportDataConfig extends ReportDataConfig {
 }
 
 export interface QuoraSubAccount {
-  // advertiser_organization_id: string;
-  // agency_representing_client: boolean;
-  // billing_center_id: string;
-  // billing_type: string;
-  // campaigns?: SnapchatAccountsCampaign[];
-  // client_paying_invoices: boolean;
-  // created_at: Date;
-  // currency: string;
-  // funding_source_ids: string[];
   id: string;
   name: string;
-  // organization_id: string;
-  // organization_name: string;
-  // status: string;
-  // timezone: string;
-  // type: string;
-  // updated_at: Date;
+  campaigns?: QuoraAccountsCampaign[];
+  currency: string;
 }
 
 export interface QuoraAccountsCampaign {
-  campaign_id: string;
-  changed: Date;
-  start: Date;
+  id: string;
+  name: string;
 }
 
 export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvider> {
   configMainKey = 'account_id';
 
-  dateRangeInvariant = new Set(['campaigns', 'adsquads', 'ads', 'creatives']);
-  dateRangeExclusive = new Set(['stats']);
+  // dontFetch = new Set(['non_daily']);
 
-  tablesPriority = ['campaigns', 'adsquads', 'ads', 'stats'];
-  tablesJoin = {
-    stats: {
-      ads: {
-        keys: ['ad_id'],
-        extra: {
-          adsquads: {
-            keys: ['ad_squad_id'],
-            extra: {
-              campaigns: {
-                keys: ['campaign_id']
-              }
-            }
-          },
-          creatives: {
-            keys: ['creative_id']
-          }
-        }
-      }
-    },
-    ads: {
-      adsquads: {
-        keys: ['ad_squad_id'],
-        extra: {
-          campaigns: {
-            keys: ['campaign_id']
-          }
-        }
-      },
-      creatives: {
-        keys: ['creative_id']
-      }
-    },
-    adsquads: {
-      campaigns: {
-        keys: ['campaign_id']
-      }
-    },
-    stats_geo: {
-      campaigns: {
-        keys: ['campaign_id']
-      }
-    },
-    stats_gender: {
-      campaigns: {
-        keys: ['campaign_id']
-      }
-    },
-    stats_age_bucket: {
-      campaigns: {
-        keys: ['campaign_id']
-      }
-    }
-  };
-
-  googleAnalyticsConfig = {
-    date: [this.dateColumn],
-    source: ['utm_source'],
-    medium: ['utm_medium'],
-    campaign: ['utm_campaign', 'campaign_name'],
-    adContent: ['utm_content', 'ad_squad_name'],
-    keyword: ['utm_term'],
-    adDestinationUrl: ['destination_url'],
-    adCost: ['spend'],
-    adClicks: ['swipes'],
-    impressions: ['impressions']
-  };
+  tablesPriority = ['daily', 'non_daily'];
 
   dataStudioConfig = {
     appsScriptId: '1ot7Vz9_u-udvcEKbmUMdhpxS-5jHqiZlaT9RTf_B9ZoKaLxLwwWTUAMJ', // TODO
@@ -130,70 +44,96 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
     templateId: '8e08939a-774c-4c79-a3ce-cbed63be65a0' // TODO
   };
 
-  reportTypes: QuoraType[] = ['campaigns', 'adsquads', 'ads', 'creatives', 'stats', 'stats_geo', 'stats_gender', 'stats_age_bucket'];
+  reportTypes: QuoraType[] = ['daily', 'non_daily'];
 
   constructor() {
     super('quora', new QuoraOAuthProvider());
   }
 
-  // async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {
-  //   const schema = await super.schema(req, ttl);
-  //
-  //   if (req && 'accountSnapshot' in req) {
-  //     const config = this.getReqConfig(req);
-  //     const relevantAccountId = config[this.configMainKey];
-  //     console.log('relevantAccountId', relevantAccountId);
-  //
-  //     const accounts = (req as any).accountSnapshot.get('adAccounts') || [];
-  //     const account = accounts.filter(({id}: any) => id === relevantAccountId);
-  //     if (!account) {
-  //       throw new BadRequestError('You seem to not have access to this snapchat account');
-  //     }
-  //
-  //     const currency = account.currency || 'USD';
-  //
-  //     schema.forEach(f => {
-  //       if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-  //         f.semantics.semanticType = `CURRENCY_${currency}`
-  //       }
-  //     });
-  //   }
-  //
-  //   return schema;
-  // }
+  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, ttl);
 
-  async accounts(token: Token): Promise<QuoraSubAccount[]> {
-    return [];
+    if (req && 'accountSnapshot' in req) {
+      const config = this.getReqConfig(req);
+      const relevantAccountId = config[this.configMainKey];
+      console.log('relevantAccountId', relevantAccountId);
+
+      const accounts = (req as any).accountSnapshot.get('accounts') || [];
+      const account = accounts.filter(({id}: any) => id === relevantAccountId);
+      if (!account) {
+        throw new BadRequestError('You seem to not have access to this quora account');
+      }
+
+      const currency = account.currency || 'USD';
+
+      schema.forEach(f => {
+        if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
+          f.semantics.semanticType = `CURRENCY_${currency}`
+        }
+      });
+    }
+
+    return schema;
   }
 
-  private adAccountName(adAccount: QuoraSubAccount) {
-    return `${adAccount.name}`
+  async getCampaigns(account_id: string, token: Token): Promise<QuoraAccountsCampaign[]> {
+    const res = await this.provider.requestSync(`accounts/${account_id}`, token, 'campaigns', {
+      fields: 'campaignId,campaignName', // TODO make const of campaign fields for reporting
+      level: 'CAMPAIGN'
+    });
+
+    return res.map((c: any) => ({id: c.campaignId, name: c.campaignName}));
+  }
+
+  async accounts(token: Token): Promise<QuoraSubAccount[]> {
+    const accountsReq = await this.provider.request(`accounts/`, token, 'accounts');
+    const accounts = (accountsReq.data as any).data;
+
+    const accountsDetails = await Promise.all(accounts.map(async (account: any) => {
+      const currencyReq = await this.provider.request(`accounts/${account.accountId}`, token, 'accountCurrency', {
+        fields: 'accountCurrency',
+        level: 'ACCOUNT'
+      });
+      const currency = (currencyReq.data as any).data[0].accountCurrency;
+
+      const campaigns = await this.getCampaigns(account.accountId, token);
+
+      return {
+        id: account.accountId,
+        name: account.accountName,
+        campaigns,
+        currency: currency,
+      }
+    }));
+
+    return accountsDetails as QuoraSubAccount[];
+  }
+
+  private accountName(account: QuoraSubAccount) {
+    return `${account.name} (${account.campaigns ? account.campaigns.length : 0} campaigns)`
   }
 
   getConfigName(account: QuoraAccount, config: any) {
-    const accounts = account.accounts || [];
+    const accounts: QuoraSubAccount[] = account.accounts || [];
     const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
     if (!adAccount) {
       return super.getConfigName(account, config);
     }
 
-    return this.adAccountName(account);
+    return this.accountName(adAccount);
   }
 
-  async accountConfig(account: AdRollAccount): Promise<ConfigItem[]> {
-    const adAccounts = await this.accounts(account.token);
+  async accountConfig(account: QuoraAccount): Promise<ConfigItem[]> {
+    const accounts = await this.accounts(account.token);
 
     // update database with ad accounts with list of campaigns ids
-    await AccountsService.update(this.provider.id(account), {adAccounts: adAccounts});
+    await AccountsService.update(this.provider.id(account), {accounts});
     return [{
       type: 'SELECT_SINGLE',
       name: this.configMainKey,
-      displayName: 'Ad Accounts',
-      helpText: 'Select the ad account you want to report on',
-      options: adAccounts.map(a => ({
-        label: this.adAccountName(a),
-        value: a.id
-      }))
+      displayName: 'Accounts',
+      helpText: 'Select the account you want to report on',
+      options: accounts.map(a => ({label: this.accountName(a), value: a.id}))
     }]
   }
 
@@ -205,7 +145,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
 
     let req: DataResponse, res: any, report: any[];
     switch (config.type) {
-      case 'campaigns':
+      case 'daily':
         req = await this.provider.request(config.page || `accounts/`, account.token, 'campaigns');
         res = (req.data as any);
 

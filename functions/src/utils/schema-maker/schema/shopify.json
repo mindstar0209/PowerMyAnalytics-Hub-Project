@@ -11,5 +11,43 @@
       "semanticType": "YEAR_MONTH_DAY",
       "semanticGroup": "DATETIME"
     }
+  },
+  {
+    "name": "is_returning_customer_readable",
+    "tables": [
+      "orders"
+    ],
+    "label": "Readable Is Returning Customer",
+    "description": "readable is returning customer",
+    "dataType": "STRING",
+    "formula": "CASE  WHEN is_returning_customer = 1 THEN \"Returning\"  ELSE \"First-time\" END"
+  },
+  {
+    "name": "order_net_amount",
+    "tables": [
+      "orders"
+    ],
+    "label": "Order Net Amount",
+    "description": "Order Net Amount = Order Total - Order Tax - Order Shipping Price",
+    "dataType": "NUMBER",
+    "formula": "order_total_amount - order_tax_amount - order_shipping_amount",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "order_gross_amount",
+    "tables": [
+      "orders"
+    ],
+    "label": "Order Gross Amount",
+    "description": "Order Gross Amount = Order Net + Order Discounts + Order Refunds",
+    "dataType": "NUMBER",
+    "formula": "order_net_amount + order_discount_amount + order_refunded_amount",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
   }
 ]

@@ -17,10 +17,11 @@ export const quoraAuthenticationConfig: QuoraAuthenticationConfig = {
   apiUrl: 'https://api.quora.com/ads/v0/'
 };
 
-export const QuoraFields: Dictionary<string[]> = { // allowed fields by the query level
+export const quoraRequiredFields = ['conversions']; // must be conversions because we always ask for conversionTypes
+export const quoraFields: Dictionary<string[]> = { // allowed fields by the query level
   CAMPAIGN: ['campaignId', 'campaignName', 'status', 'dailyBudget', 'lifetimeBudget'],
   AD_SET: ['adSetId', 'adSetName', 'bidAmount'],
   AD: ['adId', 'adName', 'landingURL'],
 };
-export const QuoraMetrics = ['clicks', 'conversions', 'impressions', 'spend'];
-export const QuoraConversionMetrics = ['Generic', 'AppInstall', 'Purchase', 'GenerateLead', 'CompleteRegistration', 'AddPaymentInfo', 'AddToCart', 'AddToWishlist', 'InitiateCheckout', 'Search'];
+export const quoraMetrics = ['clicks', 'conversions', 'impressions', 'spend'];
+export const quoraConversionMetrics = ['Generic', 'AppInstall', 'Purchase', 'GenerateLead', 'CompleteRegistration', 'AddPaymentInfo', 'AddToCart', 'AddToWishlist', 'InitiateCheckout', 'Search'];

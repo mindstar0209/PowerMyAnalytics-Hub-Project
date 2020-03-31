@@ -10,7 +10,8 @@ import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 import {Request} from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
-import {QuoraConversionMetrics, QuoraMetrics} from './quora.config';
+import {quoraConversionMetrics, quoraMetrics, quoraRequiredFields} from './quora.config';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
 type QuoraType = 'daily' | 'non_daily';
 
@@ -147,6 +148,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
       endDate: end
     };
 
+    let fields;
     let req: DataResponse, res: any, report: any[];
     switch (config.type) {
       case 'daily':
@@ -154,18 +156,37 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
           otherParams.granularity = 'DAY'; // if undefined it 'TOTAL'
         }
 
+        fields = subsetFields(quoraMetrics, config.fields, quoraRequiredFields);
+
         req = await this.provider.request(config.page || `accounts/${config.account_id}`, account.token, 'campaigns', {
           level: 'ACCOUNT',
-          fields: QuoraMetrics.join(','),
-          conversionTypes: QuoraConversionMetrics.join(','),
+          fields: fields.join(','),
+          conversionTypes: quoraConversionMetrics.join(','),
           ...otherParams
         }, Boolean(config.page));
         res = (req.data as any).data;
 
         report = res.map((datum: any) => {
-          datum.date = datum.startDate || start; // when non-daily use start
+          datum.date = datum.startDate || start; // use start when non-daily
           delete datum.startDate;
           delete datum.endDate;
+
+          return datum;
+        });
+
+        return new DataResponse(report, req.extras);
+      case 'non_daily':
+        // TODO
+        req = await this.provider.request(config.page || `accounts/${config.account_id}`, account.token, 'campaigns', {
+          level: 'ACCOUNT',
+          fields: quoraMetrics.join(','),
+          conversionTypes: quoraConversionMetrics.join(','),
+          ...otherParams
+        }, Boolean(config.page));
+        res = (req.data as any).data;
+
+        report = res.map((datum: any) => {
+          datum.date = start; // TODO remove after dontFetch
 
           return datum;
         });

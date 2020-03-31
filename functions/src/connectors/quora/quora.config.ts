@@ -1,4 +1,5 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface QuoraAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
@@ -15,3 +16,11 @@ export const quoraAuthenticationConfig: QuoraAuthenticationConfig = {
   authScope: 'ads_read',
   apiUrl: 'https://api.quora.com/ads/v0/'
 };
+
+export const QuoraFields: Dictionary<string[]> = { // allowed fields by the query level
+  CAMPAIGN: ['campaignId', 'campaignName', 'status', 'dailyBudget', 'lifetimeBudget'],
+  AD_SET: ['adSetId', 'adSetName', 'bidAmount'],
+  AD: ['adId', 'adName', 'landingURL'],
+};
+export const QuoraMetrics = ['clicks', 'conversions', 'impressions', 'spend'];
+export const QuoraConversionMetrics = ['Generic', 'AppInstall', 'Purchase', 'GenerateLead', 'CompleteRegistration', 'AddPaymentInfo', 'AddToCart', 'AddToWishlist', 'InitiateCheckout', 'Search'];

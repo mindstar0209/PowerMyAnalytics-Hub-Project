@@ -6,10 +6,11 @@ import {DataResponse} from '../base/data-response/data-response';
 import {QuoraAccount, QuoraOAuthProvider} from './quora.oauth';
 import {AccountsService} from '../../services/accounts.service';
 import {ConfigItem} from '../../../../shared/types/connector';
-import {hourTime} from '../../../../shared/utils/date/date';
+import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 import {Request} from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
+import {QuoraConversionMetrics, QuoraMetrics} from './quora.config';
 
 type QuoraType = 'daily' | 'non_daily';
 
@@ -78,8 +79,8 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
 
   async getCampaigns(account_id: string, token: Token): Promise<QuoraAccountsCampaign[]> {
     const res = await this.provider.requestSync(`accounts/${account_id}`, token, 'campaigns', {
-      fields: 'campaignId,campaignName', // TODO make const of campaign fields for reporting
-      level: 'CAMPAIGN'
+      level: 'CAMPAIGN',
+      fields: 'campaignId,campaignName' // TODO make const of campaign fields for reporting
     });
 
     return res.map((c: any) => ({id: c.campaignId, name: c.campaignName}));
@@ -91,8 +92,8 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
 
     const accountsDetails = await Promise.all(accounts.map(async (account: any) => {
       const currencyReq = await this.provider.request(`accounts/${account.accountId}`, token, 'accountCurrency', {
-        fields: 'accountCurrency',
-        level: 'ACCOUNT'
+        level: 'ACCOUNT',
+        fields: 'accountCurrency'
       });
       const currency = (currencyReq.data as any).data[0].accountCurrency;
 
@@ -138,16 +139,36 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
   }
 
   async reportData(account: QuoraAccount, dateRange: DateRange, config: QuoraReportDataConfig): Promise<DataResponse> {
-    // const start = toShortISO(dateRange.start);
-    // const end = toShortISO(dateRange.end);
+    const start = toShortISO(dateRange.start);
+    const end = toShortISO(dateRange.end);
+
+    const otherParams: any = {
+      startDate: start,
+      endDate: end
+    };
 
     let req: DataResponse, res: any, report: any[];
     switch (config.type) {
       case 'daily':
-        req = await this.provider.request(config.page || `accounts/`, account.token, 'campaigns');
-        res = (req.data as any);
+        if ((!config.fields) || (config.fields && config.fields.includes('date'))) {
+          otherParams.granularity = 'DAY'; // if undefined it 'TOTAL'
+        }
 
-        report = res;
+        req = await this.provider.request(config.page || `accounts/${config.account_id}`, account.token, 'campaigns', {
+          level: 'ACCOUNT',
+          fields: QuoraMetrics.join(','),
+          conversionTypes: QuoraConversionMetrics.join(','),
+          ...otherParams
+        }, Boolean(config.page));
+        res = (req.data as any).data;
+
+        report = res.map((datum: any) => {
+          datum.date = datum.startDate || start; // when non-daily use start
+          delete datum.startDate;
+          delete datum.endDate;
+
+          return datum;
+        });
 
         return new DataResponse(report, req.extras);
       default:

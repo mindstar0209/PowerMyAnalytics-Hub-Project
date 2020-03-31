@@ -263,6 +263,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         }
 
         data = res.GetMyeBaySellingResponse.ActiveList.ItemArray.Item;
+        data = Array.isArray(data) ? data : [data]; // if one item
 
         // remove all appearances of .text in data array (array of json objects)
         data.forEach((d: any) => this.provider.xmlobj2json(d));

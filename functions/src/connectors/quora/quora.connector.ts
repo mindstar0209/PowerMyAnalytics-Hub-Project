@@ -138,10 +138,8 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
   }
 
   async reportData(account: QuoraAccount, dateRange: DateRange, config: QuoraReportDataConfig): Promise<DataResponse> {
-    // use adAccount timezone
-    // const timezone = adAccount.timezone;
-    // const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).format();
-    // const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).format();
+    // const start = toShortISO(dateRange.start);
+    // const end = toShortISO(dateRange.end);
 
     let req: DataResponse, res: any, report: any[];
     switch (config.type) {

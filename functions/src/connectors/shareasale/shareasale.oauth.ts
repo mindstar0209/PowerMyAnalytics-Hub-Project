@@ -99,6 +99,9 @@ export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<S
       if (csv.indexOf('Invalid Account') !== -1) {
         throw new AuthorizationError(csv);
       }
+      if (csv.indexOf('Error Code 4014') !== -1) {
+        throw new Error('Max Monthly API requests reached');
+      }
       throw new Error(csv);
     }
 

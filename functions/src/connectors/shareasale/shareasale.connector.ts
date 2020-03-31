@@ -16,6 +16,12 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
   lifetimeReporting: any = {
     balance: ['date', [this.mainKey]]
   };
+
+  dateRangeSensitive = { // limit of 200 reports oer month. no limit on the date range
+    transactions: Infinity,
+    progress: Infinity
+  };
+
   googleAnalyticsConfig = {
     date: [this.dateColumn],
     adCost: ['ga_cost'],

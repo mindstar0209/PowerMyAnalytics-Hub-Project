@@ -10,8 +10,8 @@ export interface YahooAccount extends ProviderAccountDocument {
 }
 
 export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount, YahooAuthenticationConfig> {
-  title = 'Yahoo';
-  color = {base: '#430297', contrast: 'white'};
+  title = 'Verizon Media';
+  color = {base: '#111111', contrast: 'white'};
 
   constructor() {
     super('yahoo', yahooAuthenticationConfig);

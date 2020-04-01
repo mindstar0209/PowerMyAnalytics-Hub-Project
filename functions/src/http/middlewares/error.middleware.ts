@@ -11,10 +11,12 @@ export const errorMiddleware: ErrorRequestHandler = async (e, req, res, next) =>
     console.error('errorMiddleware', e);
   }
 
+  const executionId = req.header('function-execution-id');
+
   const message = 'message' in e ? e.message : e;
 
   const code = e.code && e.code > 200 && e.code < 600 ? e.code : 500;
-  res.status(code).json(e.entity ? {entity: e.entity} : {message});
+  res.status(code).json(e.entity ? {entity: e.entity, executionId} : {message, executionId});
 
   next();
 };

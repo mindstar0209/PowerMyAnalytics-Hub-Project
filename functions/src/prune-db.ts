@@ -3,6 +3,8 @@ import {monthTime, toShortISO} from '../../shared/utils/date/date';
 
 const skipTables = new Set([
   // dontFetch tables
+  'adroll_domain',
+
   'facebook_ads_insights_age_gender',
   'facebook_ads_insights_country',
   'facebook_ads_insights_dma',
@@ -11,13 +13,20 @@ const skipTables = new Set([
   'facebook_ads_insights_region',
 
   // Already done
+  'adroll_ads',
+  'adroll_advertisables', // ALTER TABLE adroll_advertisables DROP `influencedRevenue`
+  'adroll_campaigns', // ALTER TABLE adroll_campaigns DROP `influencedRevenue`
   'facebook_ads_ads',
+
+  // Skip for now
+  'facebook_ads_creatives',
+  'bing_adextension'
 ]);
 
 const dateThreshold = toShortISO(new Date(Date.now() - monthTime * 2));
 
 async function main() {
-  const tablesRows = await sql.query(`SELECT table_name FROM information_schema.tables WHERE table_name LIKE 'facebook_ads_%' AND table_type = 'base table' AND table_schema='${sql.database}'`);
+  const tablesRows = await sql.query(`SELECT table_name FROM information_schema.tables WHERE table_name NOT LIKE 'amazon_%' AND table_type = 'base table' AND table_schema='${sql.database}'`);
 
 
   for (const row of tablesRows) {
@@ -32,9 +41,9 @@ async function main() {
 
     const zeroColumns: string[] = [];
     for(const c of columns) {
-      if(c !== "child_attachments" && c !== "story_video_link") { // TODO Fix problem with these columns
-        continue;
-      }
+      // if(c !== "child_attachments" && c !== "story_video_link") { // TODO Fix problem with these columns
+      //   continue;
+      // }
 
       process.stdout.write("Running " + c + "... ");
 

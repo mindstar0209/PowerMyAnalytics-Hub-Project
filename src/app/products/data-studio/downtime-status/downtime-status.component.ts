@@ -56,6 +56,14 @@ export class DowntimeStatusComponent extends BaseComponent implements OnInit {
     return this.logBuckets[connector].filter(log => log.createdAt.getDate() === day);
   }
 
+  getExecutionId(message: string) {
+    const match = message.match(/"executionId":"(.*?)"/);
+    if (!match) {
+      return null;
+    }
+    return match[1];
+  }
+
   getLogOffset(log: EntityLogModel) {
     const now = new Date();
     const denominator = now.getDate() === log.createdAt.getDate() ? now.getHours() + (now.getMinutes() / 60) : 24;

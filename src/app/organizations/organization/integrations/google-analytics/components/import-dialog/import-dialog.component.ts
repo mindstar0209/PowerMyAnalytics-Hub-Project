@@ -167,7 +167,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
       filter(([organization, connectorsState]) => Boolean(organization && connectorsState)),
       map(([organization, connectorsState]: [OrganizationModel, ConnectorsStateModel]) => {
         const types = new Set(Array.from(organization.connections.values()).map(c => c.type));
-        return connectorsState.collection.filter(connector => types.has(connector.type));
+        return connectorsState.collection.filter(connector => types.has(connector.provider));
       }),
       tap(connectors => {
         if (connectors.length === 1) {

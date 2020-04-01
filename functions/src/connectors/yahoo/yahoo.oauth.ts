@@ -61,12 +61,12 @@ export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount
       format: 'json'
     });
     const account = accountReq.profile;
-    const image = account.image.imageUrl;
+    const image = account.image ? account.image.imageUrl : undefined;
     return {
       id: account.guid,
       name: account.nickname,
       email: null, // no email in profile
-      photoURL: image.indexOf('default') > -1 ? null : image // don't store photoURL if it the default one (https://s.yimg.com/ag/images/default_user_profile_pic_192sq.jpg)
+      photoURL: image ? image.indexOf('default') > -1 ? null : image : null // don't store photoURL if it the default one (https://s.yimg.com/ag/images/default_user_profile_pic_192sq.jpg)
     };
   }
 }

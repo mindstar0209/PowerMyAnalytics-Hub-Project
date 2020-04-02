@@ -3,7 +3,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
-import {TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ordersInnerQuery} from './shopify.config';
@@ -151,7 +151,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
   async asyncReportStatus(account: ShopifyAccount, dateRange: DateRange, config: any, reportInfo: any) {
     const query = `{
-      currentBulkOperation {
+      node(id: "${reportInfo}") {
+        ... on BulkOperation {
         id
         status
         errorCode
@@ -161,12 +162,13 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         fileSize
         url
         partialDataUrl
+        }
       }
     }`;
 
     const req = await this.provider.requestReport(account.token, query);
 
-    const reportStatus = req.currentBulkOperation;
+    const reportStatus = req.node;
     if (reportStatus.status === 'COMPLETED') {
       return reportStatus;
     }
@@ -178,10 +180,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   }
 
   async asyncReportData(account: ShopifyAccount, dateRange: DateRange, config: ShopifyReportDataConfig, reportInfo: any, reportStatus: any) {
-    if (reportStatus.id !== reportInfo) { // remove after adding management (status query the current bulkOp, not by id)
-      throw new TryAgainSoonResetAuxiliaryError('collision of 2 reports, reset task');
-    }
-
     if (reportStatus.status === 'COMPLETED' && !reportStatus.url) {  // done no data
       return new DataResponse([]);
     }

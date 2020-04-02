@@ -25,6 +25,10 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     inventory: ['date', ['product_id']]
   };
 
+  dateRangeSensitive = {
+    orders: Infinity,
+    line_items: Infinity
+  };
   dateRangeExclusive = new Set<ShopifyType>(['orders', 'line_items']);
 
   tablesJoin = {

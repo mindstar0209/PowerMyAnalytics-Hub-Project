@@ -58,7 +58,7 @@ export class MicrosoftOAuthProvider extends ConnectorGrantOAuthProvider<BingAcco
 
     let name = account.Name ? (account.Name.FirstName + ' ' + account.Name.LastName) : account.UserName;
     if (account.CustomerId) { // try get company name as account name
-      name = await this.companyNameRequest(token.access_token, account.CustomerId);
+      name = `${await this.companyNameRequest(token.access_token, account.CustomerId)} - ${name}`;
     }
 
     return {

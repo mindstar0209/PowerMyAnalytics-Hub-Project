@@ -56,6 +56,15 @@ export class DowntimeStatusComponent extends BaseComponent implements OnInit {
     return this.logBuckets[connector].filter(log => log.createdAt.getDate() === day);
   }
 
+  logColor(log: EntityLogModel) {
+    if (!log.params.messages) {
+      return 'orange'
+    }
+
+    const message = log.params.messages.join('');
+    return message.indexOf('"executionId"') > -1 ? 'red' : 'orange';
+  }
+
   getExecutionId(message: string) {
     const match = message.match(/"executionId":"(.*?)"/);
     if (!match) {

@@ -21,6 +21,7 @@
         <td *ngFor="let day of days">
           <ng-container *ngFor="let log of getByTime(connector.type, day)">
             <fa-icon [icon]="['fas', 'times-square']" class="historic"
+                     [style.color]="logColor(log)"
                      [matMenuTriggerFor]="errorMenu"
                      [style.left]="getLogOffset(log) + '%'"
                      [matTooltip]="log.createdAt | date: 'shortTime'"></fa-icon>

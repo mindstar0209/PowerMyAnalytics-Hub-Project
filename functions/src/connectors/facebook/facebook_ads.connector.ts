@@ -182,14 +182,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {
     const schema = await super.schema(req, ttl);
 
-    const costName = 'cost_per_action_type_';
-    schema.forEach(f => {
-      if (f.name.startsWith(costName)) {
-        f.formula = 'SUM(spend)/SUM(actions_' + f.name.replace(costName, '') + ')'
-      }
-    });
-
-
+    // Add custom conversions
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
       const relevantAccountId = config[this.configMainKey];
@@ -206,32 +199,80 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         console.log('custom', fbAccount.custom);
 
         const customTables = ['insights', 'insights_age_gender', 'insights_country', 'insights_dma', 'insights_impression_device', 'insights_region'];
-        const customSchema = [
-          ['actions', 'Action'],
-          ['cost_per_action_type', 'Cost-per-Action']
-        ];
-        const ids = new Set();
         Object.keys(fbAccount.custom).forEach(convId => {
-          ids.add(convId);
-          customSchema.forEach(([field, name]) => {
-            schema.push({
-              name: field + '_' + convId,
-              tables: customTables,
-              label: name + ' - ' + fbAccount.custom[convId] + ' (' + customTables.join(', ') + ')',
-              description: '',
-              dataType: 'NUMBER',
-              formula: `CAST(REGEXP_EXTRACT(custom, '${field}_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER)`,
-              semantics: {
-                conceptType: 'METRIC',
-                semanticGroup: 'NUMERIC'
-              }
-            });
+          schema.push({
+            name: 'actions_' + convId,
+            tables: customTables,
+            label: 'Custom Action - ' + fbAccount.custom[convId] + ' (' + customTables.join(', ') + ')',
+            description: '',
+            dataType: 'NUMBER',
+            formula: `CAST(REGEXP_EXTRACT(custom, 'actions_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER)`,
+            semantics: {
+              conceptType: 'METRIC',
+              semanticGroup: 'NUMERIC'
+            }
           });
         });
       }
     }
 
-    return schema;
+    // Create a dictionary
+    const schemaDict: Dictionary<SchemaItem> = {};
+    schema.forEach(item => schemaDict[item.name] = item);
+
+    const addCostPerItem = (name: string, item: SchemaItem) => {
+      schemaDict[name] = {
+        name: name,
+        tables: item.tables,
+        label: 'Cost per ' + item.label,
+        description: 'Cost per ' + item.description,
+        dataType: 'NUMBER',
+        formula: `SUM(spend)/SUM(${item.name})`,
+        semantics: {
+          conceptType: 'METRIC',
+          semanticGroup: 'CURRENCY',
+          semanticType: 'CURRENCY_USD'
+        }
+      };
+    };
+
+    // Add actions cost
+    Object.entries(schemaDict).forEach(([k, item]) => {
+      ['actions', 'unique_actions'].forEach(type => {
+        if (k.startsWith(type + '_')) {
+          const costName = `cost_per_${type.slice(0, -1)}_type_` + k.slice(type.length + 1);
+          addCostPerItem(costName, item);
+        }
+      });
+    });
+
+    // Other cost_per fields
+    Object.entries(schemaDict).forEach(([k, item]) => {
+      if (k.startsWith('cost_per_') && !item.formula) {
+        let name = k.slice(9);
+        if (name === 'outbound_click_outbound_click') name = 'outbound_clicks_outbound_click';
+        if (name === 'unique_outbound_click_outbound_click') name = 'unique_outbound_clicks_outbound_click';
+        if (name === 'thruplay_video_view') name = 'video_thruplay_watched_actions_video_view';
+        if (name === '10_sec_video_view_video_view') name = 'video_10_sec_watched_actions_video_view';
+
+        const nameS = name + 's';
+
+        let otherItem = null;
+        if (name in schemaDict) {
+          otherItem = schemaDict[name];
+        } else if (nameS in schemaDict) {
+          otherItem = schemaDict[nameS];
+        } else {
+          console.error('Couldn\'t find a match for', k, name);
+        }
+
+        if (otherItem) {
+          addCostPerItem(k, otherItem);
+        }
+      }
+    });
+
+    return Object.values(schemaDict);
   }
 
 

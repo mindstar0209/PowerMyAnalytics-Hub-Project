@@ -164,7 +164,8 @@
     "formula": "SUM(spend)/SUM(results)",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC"
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
     }
   },
   {
@@ -229,44 +230,4 @@
       "semanticType": "PERCENT"
     }
   },
-  {
-    "name": "cost_per_outbound_click_outbound_click",
-    "tables": [
-      "insights",
-      "insights_age_gender",
-      "insights_country",
-      "insights_dma",
-      "insights_impression_device",
-      "insights_placement",
-      "insights_region"
-    ],
-    "label": "Cost Per Outbound Click",
-    "description": "The average cost for each outbound click",
-    "dataType": "NUMBER",
-    "formula": "SUM(spend)/SUM(outbound_clicks_outbound_click)",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC"
-    }
-  },
-  {
-    "name": "cost_per_unique_outbound_click_outbound_click",
-    "tables": [
-      "insights",
-      "insights_age_gender",
-      "insights_country",
-      "insights_dma",
-      "insights_impression_device",
-      "insights_placement",
-      "insights_region"
-    ],
-    "label": "Cost Per Unique Outbound Click",
-    "description": "The average cost for each unique outbound click (estimated)",
-    "dataType": "NUMBER",
-    "formula": "SUM(spend)/SUM(unique_outbound_clicks_outbound_click)",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC"
-    }
-  }
 ]

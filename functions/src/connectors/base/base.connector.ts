@@ -626,8 +626,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   exportReport() {
     const opts: functions.RuntimeOptions = {
-      timeoutSeconds: 300,
-      memory: '2GB'
+      timeoutSeconds: 60,
+      memory: '1GB'
     };
 
     return functions.runWith(opts).https.onRequest(this.exportReportApp())

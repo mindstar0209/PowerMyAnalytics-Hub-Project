@@ -3,7 +3,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
-import {TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
+import {TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ordersInnerQuery} from './shopify.config';
@@ -57,7 +57,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     super('shopify', new ShopifyOAuthProvider());
   }
 
-  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> { // TODO check schema works
+  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {
     const schema = await super.schema(req, ttl);
 
     if (req && 'accountSnapshot' in req) {
@@ -178,6 +178,10 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   }
 
   async asyncReportData(account: ShopifyAccount, dateRange: DateRange, config: ShopifyReportDataConfig, reportInfo: any, reportStatus: any) {
+    if (reportStatus.id !== reportInfo) { // remove after adding management (status query the current bulkOp, not by id)
+      throw new TryAgainSoonResetAuxiliaryError('collision of 2 reports, reset task');
+    }
+
     if (reportStatus.status === 'COMPLETED' && !reportStatus.url) {  // done no data
       return new DataResponse([]);
     }

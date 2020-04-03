@@ -244,7 +244,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     return this.rows2dict(sumObjectsMetrics(reducedGroupedData, GAMetricFields.map(m => 'ga:' + m)), GAMainDimensionsFields);
   }
 
-  async uploadData(config: GoogleAnalyticsReportDataConfig, dateRange: DateRange, data: Dictionary[], token: Token) {
+  async uploadData(connector: DataConnector, config: GoogleAnalyticsReportDataConfig, dateRange: DateRange, data: Dictionary[], token: Token) {
     data.forEach(datum => {
       datum[GAImportField] = config.id;
       datum['ga:importBehavior'] = 'OVERWRITE';
@@ -261,7 +261,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
 
     const contentType = 'application/octet-stream';
     const metadata = {
-      title: `PowerMyAnalytics - ${config.id} - ${toShortISO(dateRange.start)} - ${toShortISO(dateRange.end)}.csv`,
+      title: `PowerMyAnalytics - ${connector.title} - ${toShortISO(dateRange.start)} - ${toShortISO(dateRange.end)}.csv`,
       mimeType: contentType
     };
 
@@ -336,7 +336,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     }));
 
     const groupedData = sumObjectsMetrics(resetData.concat(gaData), GAMetricFields.map(m => 'ga:' + m));
-    const uploadRes = await this.uploadData(config, dateRange, groupedData, account.token);
+    const uploadRes = await this.uploadData(connector, config, dateRange, groupedData, account.token);
 
     return new AsyncDataResponse(uploadRes.id);
   }

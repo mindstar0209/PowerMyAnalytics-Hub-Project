@@ -221,10 +221,12 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     schema.forEach(item => schemaDict[item.name] = item);
 
     const addCostPerItem = (name: string, item: SchemaItem) => {
+      const itemLabel = item.label.split('(');
+      itemLabel[Math.max(0, itemLabel.length - 2)] += '| cost per ';
       schemaDict[name] = {
         name: name,
         tables: item.tables,
-        label: 'Cost per ' + item.label,
+        label: itemLabel.join('('),
         description: 'Cost per ' + item.description,
         dataType: 'NUMBER',
         formula: `SUM(spend)/SUM(${item.name})`,

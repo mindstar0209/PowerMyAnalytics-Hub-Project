@@ -66,7 +66,7 @@ export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount
       id: account.guid,
       name: account.nickname,
       email: null, // no email in profile
-      photoURL: image ? image.indexOf('default') > -1 ? null : image : null // don't store photoURL if it the default one (https://s.yimg.com/ag/images/default_user_profile_pic_192sq.jpg)
+      photoURL: image ? (image.indexOf('default') > -1 ? null : image) : null // don't store photoURL if it the default one (https://s.yimg.com/ag/images/default_user_profile_pic_192sq.jpg)
     };
   }
 }

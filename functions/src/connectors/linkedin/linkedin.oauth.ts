@@ -40,7 +40,7 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
   async request(path: string, token: Token, type: string, otherParams: any = {}, useStringParams: boolean = false): Promise<DataResponse> {
     const url = this.config.apiUrl + path + '?' + this.queryString(otherParams);
 
-    console.log('requesting LinkedIn', url, token, type, otherParams);
+    console.info('requesting LinkedIn', url, token, type, otherParams);
 
     const res = await fetch(url, {headers: {'authorization': 'Bearer ' + token.access_token}});
     const json = await res.json();

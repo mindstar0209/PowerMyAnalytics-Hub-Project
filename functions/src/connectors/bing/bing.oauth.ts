@@ -54,7 +54,7 @@ export class MicrosoftOAuthProvider extends ConnectorGrantOAuthProvider<BingAcco
 
   async account(token: Token) {
     const account = await this.accountRequest(token.access_token);
-    console.log('Bing account', account);
+    console.info('Bing account', account);
 
     let name = account.Name ? (account.Name.FirstName + ' ' + account.Name.LastName) : account.UserName;
     if (account.CustomerId) { // try get company name as account name

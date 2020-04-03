@@ -192,7 +192,10 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const report = new DataConnectorReport(connector, params, organizationSnapshot);
     await report.init(accountSnapshot);
 
-    return (await report.get()).data.filter(d => Object.keys(d).length > 0);
+    const mainData = (await report.get()).data.filter(d => Object.keys(d).length > 0);
+    const auxData = await connector.getAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData);
+
+    return mainData.concat(auxData);
   }
 
   formatDataAsGA(data: any[], gaFieldsObj: GoogleAnalyticsConnectorConfig, config: GoogleAnalyticsReportDataConfig) {
@@ -304,12 +307,11 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const connector: DataConnector = this.getConnector(config.connector.type);
 
     const {gaFieldsObj, gaFieldNames, schemaFields} = this.getGAFields(connector);
-    const gaSummaryData = await this.getGASummaryData(config.id, config.ga.profileId, dateRange, account);
 
+    const gaSummaryData = await this.getGASummaryData(config.id, config.ga.profileId, dateRange, account);
     const accountSnapshot = await AccountsService.accountRef(config.connector.accountId).get();
     const organizationSnapshot = await config.organization.get();
     const data = await this.getConnectorData(connector, accountSnapshot, organizationSnapshot, dateRange, schemaFields, config.connector.config);
-
 
     if (data.length === 0) {
       return new DataResponse([]);

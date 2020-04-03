@@ -8,7 +8,7 @@ export const errorMiddleware: ErrorRequestHandler = async (e, req, res, next) =>
   if (e.code && typeof e.code === 'number' && e.code > 0) {
     console.error('errorMiddleware', 'Error to client', e.message, e.code);
   } else {
-    console.error('errorMiddleware', e);
+    console.error(e);
   }
 
   const executionId = req.header('function-execution-id');

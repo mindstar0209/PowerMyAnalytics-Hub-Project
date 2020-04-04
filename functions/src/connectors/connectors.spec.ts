@@ -190,20 +190,20 @@ describe('Connectors', function () {
               name.includes('cpm') ||
               name.includes('cost') ||
               name.includes('revenue') ||
-              name.includes('spend') ||
+              (name.includes('spend') && !name.includes('suspended') && !name.includes('pending')) ||
               name.includes('spent') ||
               name.includes('cpa') ||
               name.includes('price') ||
               (name.includes('fee') && !name.includes('feet') && !name.includes('feedback') && !name.includes('feed'))) {
-              item.tables.forEach(table => {
-                if (item.column) {
-                  // TODO make sure column is DOUBLE not INT
+              if (item.column) {
+                // TODO make sure column is DOUBLE not INT
+                item.tables.forEach(table => {
                   console.error('ALTER TABLE `' + connector.type + '_' + table + '` CHANGE ' + item.column + ' ' + item.column + ' DOUBLE NULL DEFAULT NULL COMMENT "currency";');
-                } else {
-                  console.warn('Item Should be Currency?', JSON.stringify(item))
-                }
-                allGood = false;
-              });
+                });
+              } else {
+                console.warn('Item Should be Currency?', JSON.stringify(item))
+              }
+              allGood = false;
             }
           }
 

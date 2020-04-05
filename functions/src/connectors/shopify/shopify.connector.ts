@@ -172,7 +172,11 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     const req = await this.provider.requestReport(account.token, query);
 
+    if (!req.node) {
+      throw new UnrecoverableError('report status return as null');
+    }
     const reportStatus = req.node;
+
     if (reportStatus.status === 'COMPLETED') {
       return reportStatus;
     }

@@ -451,7 +451,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         req = await this.request(config.page ? `/v2/ugcPosts?${config.page}` : '/v2/ugcPosts', account.token, 'ugc', {
           q: 'authors',
           authors: `List(${config.company_urn})`,
-          count: 100
+          count: 50 // socialActionsReq of more then 50 entities got 500 error
         }, Boolean(config.page));
         res = (req.data as any).elements;
 

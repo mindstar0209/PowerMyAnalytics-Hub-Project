@@ -192,7 +192,10 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const report = new DataConnectorReport(connector, params, organizationSnapshot);
     await report.init(accountSnapshot);
 
-    return (await report.get()).data.filter(d => Object.keys(d).length > 0);
+    const mainData = (await report.get()).data.filter(d => Object.keys(d).length > 0);
+    const auxData = await connector.getAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData);
+
+    return mainData.concat(auxData);
   }
 
   formatDataAsGA(data: any[], gaFieldsObj: GoogleAnalyticsConnectorConfig, config: GoogleAnalyticsReportDataConfig) {
@@ -241,7 +244,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     return this.rows2dict(sumObjectsMetrics(reducedGroupedData, GAMetricFields.map(m => 'ga:' + m)), GAMainDimensionsFields);
   }
 
-  async uploadData(config: GoogleAnalyticsReportDataConfig, dateRange: DateRange, data: Dictionary[], token: Token) {
+  async uploadData(connector: DataConnector, config: GoogleAnalyticsReportDataConfig, dateRange: DateRange, data: Dictionary[], token: Token) {
     data.forEach(datum => {
       datum[GAImportField] = config.id;
       datum['ga:importBehavior'] = 'OVERWRITE';
@@ -258,7 +261,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
 
     const contentType = 'application/octet-stream';
     const metadata = {
-      title: `PowerMyAnalytics - ${config.id} - ${toShortISO(dateRange.start)} - ${toShortISO(dateRange.end)}.csv`,
+      title: `PowerMyAnalytics - ${connector.title} - ${toShortISO(dateRange.start)} - ${toShortISO(dateRange.end)}.csv`,
       mimeType: contentType
     };
 
@@ -304,12 +307,11 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const connector: DataConnector = this.getConnector(config.connector.type);
 
     const {gaFieldsObj, gaFieldNames, schemaFields} = this.getGAFields(connector);
-    const gaSummaryData = await this.getGASummaryData(config.id, config.ga.profileId, dateRange, account);
 
+    const gaSummaryData = await this.getGASummaryData(config.id, config.ga.profileId, dateRange, account);
     const accountSnapshot = await AccountsService.accountRef(config.connector.accountId).get();
     const organizationSnapshot = await config.organization.get();
     const data = await this.getConnectorData(connector, accountSnapshot, organizationSnapshot, dateRange, schemaFields, config.connector.config);
-
 
     if (data.length === 0) {
       return new DataResponse([]);
@@ -334,7 +336,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     }));
 
     const groupedData = sumObjectsMetrics(resetData.concat(gaData), GAMetricFields.map(m => 'ga:' + m));
-    const uploadRes = await this.uploadData(config, dateRange, groupedData, account.token);
+    const uploadRes = await this.uploadData(connector, config, dateRange, groupedData, account.token);
 
     return new AsyncDataResponse(uploadRes.id);
   }

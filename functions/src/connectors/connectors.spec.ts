@@ -1,5 +1,4 @@
 /// <reference path="../http/type.d.ts" />
-
 import * as expect from 'expect';
 import {DataConnector} from './base/base.connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
@@ -7,8 +6,6 @@ import {ConnectorsList} from './index';
 import {SchemaItem} from '../utils/schema-maker/schema-maker';
 import {ProviderAccountDocument} from './base/account.document';
 import {AccountsService} from '../services/accounts.service';
-import {ConfigItem} from '../../../shared/types/connector';
-import {sql} from '../services/sql-database/sql-database.service';
 
 const connectorInstances: Dictionary<DataConnector> = {};
 ConnectorsList.forEach(c => connectorInstances[c.type] = c);
@@ -139,36 +136,36 @@ describe('Connectors', function () {
       });
 
 
-      let config: ConfigItem[];
-      describe('Config', () => {
-        it('Should get config', async () => {
-          config = await connector.accountConfig(account);
-          expect(Array.isArray(config)).toBeTruthy();
-        });
-
-        const cmk = connector.configMainKey;
-        if (cmk) {
-          it('Config should match configMainKey', () => {
-            expect(config).toBeDefined();
-
-            const names = new Set(config.map(c => c.name));
-            expect(names.has(cmk)).toBeTruthy();
-          });
-        }
-
-        it('Config should not include accountId / organizationId', () => {
-          expect(config).toBeDefined();
-
-          const names = new Set(config.map(c => c.name));
-          expect(names.has('accountId')).toBeFalsy();
-          expect(names.has('organizationId')).toBeFalsy();
-        });
-
-        it('Should re-get account from account ID', async () => {
-          const accountSnapshot = await AccountsService.accountRef(accountId).get();
-          account = await connector.provider.getAccount(accountSnapshot);
-        });
-      });
+      // let config: ConfigItem[];
+      // describe('Config', () => {
+      //   it('Should get config', async () => {
+      //     config = await connector.accountConfig(account);
+      //     expect(Array.isArray(config)).toBeTruthy();
+      //   });
+      //
+      //   const cmk = connector.configMainKey;
+      //   if (cmk) {
+      //     it('Config should match configMainKey', () => {
+      //       expect(config).toBeDefined();
+      //
+      //       const names = new Set(config.map(c => c.name));
+      //       expect(names.has(cmk)).toBeTruthy();
+      //     });
+      //   }
+      //
+      //   it('Config should not include accountId / organizationId', () => {
+      //     expect(config).toBeDefined();
+      //
+      //     const names = new Set(config.map(c => c.name));
+      //     expect(names.has('accountId')).toBeFalsy();
+      //     expect(names.has('organizationId')).toBeFalsy();
+      //   });
+      //
+      //   it('Should re-get account from account ID', async () => {
+      //     const accountSnapshot = await AccountsService.accountRef(accountId).get();
+      //     account = await connector.provider.getAccount(accountSnapshot);
+      //   });
+      // });
 
       describe('Schema', function () {
         let schema: SchemaItem[];
@@ -177,199 +174,236 @@ describe('Connectors', function () {
           expect(Array.isArray(schema)).toBeTruthy();
         });
 
-        it('Schema fields should have tables array', () => {
+        it('Should log if there are any fields that should be currency', () => {
           expect(schema).toBeDefined();
 
-          schema.forEach(c => {
-            expect(Array.isArray(c.tables)).toBeTruthy();
-          });
-        });
+          let allGood = true;
 
-        const schemaColumnPattern = /^[a-zA-Z0-9_]*$/;
+          for (let item of schema) {
+            if (item.dataType !== 'NUMBER' || (item.semantics && item.semantics.semanticGroup === 'CURRENCY')) {
+              continue;
+            }
 
-        it('Schema column name shouldn\'t have special characters', () => {
-          expect(schema).toBeDefined();
+            const name = item.name.toLowerCase();
 
-          schema.forEach(col => {
-            expect(col.name).toMatch(schemaColumnPattern);
-          });
-        });
-
-
-        it('Schema shouldn\'t have two columns with the same name', () => {
-          expect(schema).toBeDefined();
-
-          schema.forEach((col, i) => {
-            schema.forEach((col2, j) => {
-              if (j > i) {
-                if (col.name === col2.name) {
-                  console.error(col.tables);
-                  console.error(col2.tables);
-                }
-                expect(col.name).not.toEqual(col2.name);
+            if (name.includes('cpc') ||
+              name.includes('cpm') ||
+              name.includes('cost') ||
+              name.includes('revenue') ||
+              (name.includes('spend') && !name.includes('suspended') && !name.includes('pending')) ||
+              name.includes('spent') ||
+              name.includes('cpa') ||
+              name.includes('price') ||
+              (name.includes('fee') && !name.includes('feet') && !name.includes('feedback') && !name.includes('feed'))) {
+              if (item.column) {
+                // TODO make sure column is DOUBLE not INT
+                item.tables.forEach(table => {
+                  console.error('ALTER TABLE `' + connector.type + '_' + table + '` CHANGE ' + item.column + ' ' + item.column + ' DOUBLE NULL DEFAULT NULL COMMENT "currency";');
+                });
+              } else {
+                console.warn('Item Should be Currency?', JSON.stringify(item))
               }
-            });
-          });
+              allGood = false;
+            }
+          }
 
-          schema.forEach((col, i) => {
-            schema.forEach((col2, j) => {
-              if (j > i) {
-                expect(col.name).not.toEqual(col2.name);
-              }
-            });
-          });
+          expect(allGood).toBeTruthy();
         });
 
-        it('Schema shouldn\'t have two columns with the same label', () => {
-          expect(schema).toBeDefined();
 
-          let duplicates = false;
-          schema.forEach((col, i) => {
-            schema.forEach((col2, j) => {
-              if (j > i) {
-                if(col.label === col2.label) {
-                  duplicates = true;
-                  console.error(col.label, col.name, col2.name);
-                }
-              }
-            });
-          });
-          expect(duplicates).toBeFalsy();
-        });
+        // it('Schema fields should have tables array', () => {
+        //   expect(schema).toBeDefined();
+        //
+        //   schema.forEach(c => {
+        //     expect(Array.isArray(c.tables)).toBeTruthy();
+        //   });
+        // });
+        //
+        // const schemaColumnPattern = /^[a-zA-Z0-9_]*$/;
+        //
+        // it('Schema column name shouldn\'t have special characters', () => {
+        //   expect(schema).toBeDefined();
+        //
+        //   schema.forEach(col => {
+        //     expect(col.name).toMatch(schemaColumnPattern);
+        //   });
+        // });
+        //
+        //
+        // it('Schema shouldn\'t have two columns with the same name', () => {
+        //   expect(schema).toBeDefined();
+        //
+        //   schema.forEach((col, i) => {
+        //     schema.forEach((col2, j) => {
+        //       if (j > i) {
+        //         if (col.name === col2.name) {
+        //           console.error(col.tables);
+        //           console.error(col2.tables);
+        //         }
+        //         expect(col.name).not.toEqual(col2.name);
+        //       }
+        //     });
+        //   });
+        //
+        //   schema.forEach((col, i) => {
+        //     schema.forEach((col2, j) => {
+        //       if (j > i) {
+        //         expect(col.name).not.toEqual(col2.name);
+        //       }
+        //     });
+        //   });
+        // });
+        //
+        // it('Schema shouldn\'t have two columns with the same label', () => {
+        //   expect(schema).toBeDefined();
+        //
+        //   let duplicates = false;
+        //   schema.forEach((col, i) => {
+        //     schema.forEach((col2, j) => {
+        //       if (j > i) {
+        //         if(col.label === col2.label) {
+        //           duplicates = true;
+        //           console.error(col.label, col.name, col2.name);
+        //         }
+        //       }
+        //     });
+        //   });
+        //   expect(duplicates).toBeFalsy();
+        // });
       });
 
-      let queries: Dictionary<any[]>;
-      describe('Queries', () => {
-        it('Should get queries from account', async () => {
-          expect(account).toBeDefined();
-          queries = await connector.queries(account) as Dictionary<any[]>;
-          expect(Object.keys(queries).length).toBeGreaterThan(0);
-        });
-
-        it('Queries should have a value', () => {
-          expect(queries).toBeDefined();
-
-          Object.values(queries).forEach((vals: any[]) => {
-            expect(vals.length).toBeGreaterThan(0);
-            vals.forEach(v => {
-              expect(Object.keys(v).length).toBeGreaterThan(0);
-            })
-          });
-        });
-
-        const cmk = connector.configMainKey;
-        if (cmk) {
-          it('Queries should use config main key', () => {
-            expect(queries).toBeDefined();
-
-            Object.values(queries).forEach((vals: any[]) => {
-              vals.forEach(v => {
-                expect(v).toHaveProperty(cmk);
-              })
-            });
-          });
-        }
-
-        // @ts-ignore
-        describe(connector.title + ' DB Indexes', function () {
-          this.timeout(10000);
-          const TablesWithIndexes = connector.reportTypes.filter(t => !connector.dontFetch.has(t));
-
-          TablesWithIndexes.forEach(type => {
-            describe(type, () => {
-              let indexSets: Set<any>[];
-
-              // function - returns true if sets equal
-              const indexExists = (f: any[]) => indexSets.some((s: Set<any>) => {
-                const union = new Set([...Array.from(s), ...f].map(s => s.toLowerCase()));
-                return union.size === s.size && union.size === f.length;
-              });
-
-              const table = connector.type + '_' + type;
-
-              let fields: string[];
-              // @ts-ignore
-              before(async () => {
-                const indexes = await sql.query(`SHOW INDEX FROM ${table}`);
-
-                // grouping indexes
-                const mapIndexes: Dictionary<Set<any>> = {};
-                indexes.forEach(element => {
-                  if (element.Non_unique) {
-                    if (!(element.Key_name in mapIndexes)) {
-                      mapIndexes[element.Key_name] = new Set();
-                    }
-                    mapIndexes[element.Key_name].add(element.Column_name)
-                  }
-                });
-
-                indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
-
-                if (queries && queries[type].length > 0) {
-                  fields = Object.keys(queries[type][0]);
-                }
-              });
-
-              it(`Should include index of query fields`, async () => {
-                expect(fields).toBeDefined();
-
-                const exists = indexExists(fields);
-                if (!exists) {
-                  console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE;`);
-                }
-                expect(exists).toBeTruthy();
-              });
-
-              if (!connector.dateRangeInvariant.has(type)) {
-                it(`Should include index of query fields + ${connector.dateColumn}`, async () => {
-                  expect(fields).toBeDefined();
-
-                  const indexFields = [...fields, connector.dateColumn];
-                  const exists = indexExists(indexFields);
-                  if (!exists) {
-                    console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
-                  }
-                  expect(exists).toBeTruthy();
-                });
-              }
-
-              if (type in connector.lifetimeReporting) {
-                const lifetimeFields = connector.lifetimeReporting[type][1].concat([connector.lifetimeReporting[type][0]]);
-                it(`Should lifetime reporting include index of query fields + ${lifetimeFields.join(', ')}`, async () => {
-                  expect(fields).toBeDefined();
-
-                  const indexFields = Array.from(new Set([...fields, ...lifetimeFields]));
-                  const exists = indexExists(indexFields);
-                  if (!exists) {
-                    console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
-                  }
-                  expect(exists).toBeTruthy();
-                });
-              }
-
-              const joinKey = (name: string, obj: any) => {
-                if (obj.extra) {
-                  Object.keys(obj.extra).forEach(n => joinKey(n, obj.extra[n]));
-                }
-
-                if (name === type) {
-                  it(`Should include index of fields: ${obj.keys.join(', ')} because of join`, async () => {
-                    const exists = indexExists(obj.keys);
-                    if (!exists) {
-                      console.warn(`CREATE INDEX ${obj.keys.join('__')} ON ${table}(${obj.keys.join(',')}) USING BTREE;`);
-                    }
-                    expect(exists).toBeTruthy();
-                  });
-                }
-              };
-
-              Object.keys(connector.tablesJoin).forEach(t => {
-                Object.keys(connector.tablesJoin[t]).forEach(n => joinKey(n, connector.tablesJoin[t][n]));
-              })
-            });
-          });
-        });
-      });
+      // let queries: Dictionary<any[]>;
+      // describe('Queries', () => {
+      //   it('Should get queries from account', async () => {
+      //     expect(account).toBeDefined();
+      //     queries = await connector.queries(account) as Dictionary<any[]>;
+      //     expect(Object.keys(queries).length).toBeGreaterThan(0);
+      //   });
+      //
+      //   it('Queries should have a value', () => {
+      //     expect(queries).toBeDefined();
+      //
+      //     Object.values(queries).forEach((vals: any[]) => {
+      //       expect(vals.length).toBeGreaterThan(0);
+      //       vals.forEach(v => {
+      //         expect(Object.keys(v).length).toBeGreaterThan(0);
+      //       })
+      //     });
+      //   });
+      //
+      //   const cmk = connector.configMainKey;
+      //   if (cmk) {
+      //     it('Queries should use config main key', () => {
+      //       expect(queries).toBeDefined();
+      //
+      //       Object.values(queries).forEach((vals: any[]) => {
+      //         vals.forEach(v => {
+      //           expect(v).toHaveProperty(cmk);
+      //         })
+      //       });
+      //     });
+      //   }
+      //
+      //   // @ts-ignore
+      //   describe(connector.title + ' DB Indexes', function () {
+      //     this.timeout(10000);
+      //     const TablesWithIndexes = connector.reportTypes.filter(t => !connector.dontFetch.has(t));
+      //
+      //     TablesWithIndexes.forEach(type => {
+      //       describe(type, () => {
+      //         let indexSets: Set<any>[];
+      //
+      //         // function - returns true if sets equal
+      //         const indexExists = (f: any[]) => indexSets.some((s: Set<any>) => {
+      //           const union = new Set([...Array.from(s), ...f].map(s => s.toLowerCase()));
+      //           return union.size === s.size && union.size === f.length;
+      //         });
+      //
+      //         const table = connector.type + '_' + type;
+      //
+      //         let fields: string[];
+      //         // @ts-ignore
+      //         before(async () => {
+      //           const indexes = await sql.query(`SHOW INDEX FROM ${table}`);
+      //
+      //           // grouping indexes
+      //           const mapIndexes: Dictionary<Set<any>> = {};
+      //           indexes.forEach(element => {
+      //             if (element.Non_unique) {
+      //               if (!(element.Key_name in mapIndexes)) {
+      //                 mapIndexes[element.Key_name] = new Set();
+      //               }
+      //               mapIndexes[element.Key_name].add(element.Column_name)
+      //             }
+      //           });
+      //
+      //           indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
+      //
+      //           if (queries && queries[type].length > 0) {
+      //             fields = Object.keys(queries[type][0]);
+      //           }
+      //         });
+      //
+      //         it(`Should include index of query fields`, async () => {
+      //           expect(fields).toBeDefined();
+      //
+      //           const exists = indexExists(fields);
+      //           if (!exists) {
+      //             console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE;`);
+      //           }
+      //           expect(exists).toBeTruthy();
+      //         });
+      //
+      //         if (!connector.dateRangeInvariant.has(type)) {
+      //           it(`Should include index of query fields + ${connector.dateColumn}`, async () => {
+      //             expect(fields).toBeDefined();
+      //
+      //             const indexFields = [...fields, connector.dateColumn];
+      //             const exists = indexExists(indexFields);
+      //             if (!exists) {
+      //               console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
+      //             }
+      //             expect(exists).toBeTruthy();
+      //           });
+      //         }
+      //
+      //         if (type in connector.lifetimeReporting) {
+      //           const lifetimeFields = connector.lifetimeReporting[type][1].concat([connector.lifetimeReporting[type][0]]);
+      //           it(`Should lifetime reporting include index of query fields + ${lifetimeFields.join(', ')}`, async () => {
+      //             expect(fields).toBeDefined();
+      //
+      //             const indexFields = Array.from(new Set([...fields, ...lifetimeFields]));
+      //             const exists = indexExists(indexFields);
+      //             if (!exists) {
+      //               console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
+      //             }
+      //             expect(exists).toBeTruthy();
+      //           });
+      //         }
+      //
+      //         const joinKey = (name: string, obj: any) => {
+      //           if (obj.extra) {
+      //             Object.keys(obj.extra).forEach(n => joinKey(n, obj.extra[n]));
+      //           }
+      //
+      //           if (name === type) {
+      //             it(`Should include index of fields: ${obj.keys.join(', ')} because of join`, async () => {
+      //               const exists = indexExists(obj.keys);
+      //               if (!exists) {
+      //                 console.warn(`CREATE INDEX ${obj.keys.join('__')} ON ${table}(${obj.keys.join(',')}) USING BTREE;`);
+      //               }
+      //               expect(exists).toBeTruthy();
+      //             });
+      //           }
+      //         };
+      //
+      //         Object.keys(connector.tablesJoin).forEach(t => {
+      //           Object.keys(connector.tablesJoin[t]).forEach(n => joinKey(n, connector.tablesJoin[t][n]));
+      //         })
+      //       });
+      //     });
+      //   });
+      // });
 
       // describe('Sync Data', function () {
       //   this.timeout(600000);

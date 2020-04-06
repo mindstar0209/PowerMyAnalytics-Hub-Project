@@ -82,7 +82,8 @@
     "formula": "SUM(billed_charge_local_micro_USD)/SUM(results)",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC"
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
     }
   },
   {

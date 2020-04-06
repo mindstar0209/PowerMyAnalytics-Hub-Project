@@ -2,6 +2,16 @@
 
 <div class="container-vertical">
   <p class="page-description">{{ 'products.data-studio.downtime-status.description' | transloco }}</p>
+  <ul>
+    <li>
+      <fa-icon [icon]="['fas', 'times-square']" [style.color]="'red'"></fa-icon>
+      We can trace this error to the PowerMyAnalytics backend
+    </li>
+    <li>
+      <fa-icon [icon]="['fas', 'times-square']" [style.color]="'orange'"></fa-icon>
+      Error is outside of the scope of PowerMyAnalytics
+    </li>
+  </ul>
   <div *ngIf="connectorsState$ | async as connectors">
 
     <table *ngIf="connectors.isInitialized; else loadConnectors">

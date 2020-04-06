@@ -211,8 +211,8 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   protected async requestToken(client: OAuth2, code: any, details: any, grantType: GRANT_TYPE): Promise<oauth2.AccessToken> {
     return new Promise((resolve, reject) => {
 
-      console.log({code})
-      console.log({details})
+      console.info({code})
+      console.info({details})
 
       client.getOAuthAccessToken(code, details, (e, access, refresh, oauth_result) => {
         console.info('getOAuthAccessToken', {access, refresh, oauth_result});

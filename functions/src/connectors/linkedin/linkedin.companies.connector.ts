@@ -253,6 +253,9 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
       if (json.status === 401) {
         throw new AuthorizationError(json.message);
       }
+      if (type === 'posts_share' && json.status === 404 && json.message === 'Unable to get activityIds from any of the given shares. Either the shares/ugcPosts do not have corresponding activities or the organizational entity did not post them.') {
+        return new DataResponse([]);
+      }
       throw new Error(json.status + ' - ' + json.message);
     }
 
@@ -468,7 +471,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             organizationalEntity: config.company_urn,
             shares
           });
-          sharesResults = (sharesReq.data as any).elements;
+          sharesResults = (sharesReq.data as any).elements || []; // if 404 error (handle in request method)
         }
         const sharesResultsMap: Dictionary = {};
         sharesResults.forEach((s: any) => sharesResultsMap[s.share] = s.totalShareStatistics);

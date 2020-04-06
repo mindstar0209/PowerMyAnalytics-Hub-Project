@@ -270,16 +270,20 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
 
         // no id - all row is the key...
         report = this.buildDataSummary(res, config.type).map(datum => {
+          if (!(/^\d{4}-\d{2}-\d{2}$/.test(datum.firstCol))) { // in some cases it is not a date
+            return null;
+          }
+
           datum.date = datum.firstCol;
           delete datum.firstCol;
 
-          datum.Amount = Number(datum.subt_nat_amount);
-          delete datum.subt_nat_amount;
-          datum.Balance = Number(datum.rbal_nat_amount);
-          delete datum.rbal_nat_amount;
+          datum.Amount = Number(datum.subt_nat_home_amount);
+          delete datum.subt_nat_home_amount;
+          datum.Balance = Number(datum.rbal_nat_home_amount);
+          delete datum.rbal_nat_home_amount;
 
           return datum;
-        });
+        }).filter(Boolean);
 
         return new DataResponse(report);
       // if 'Cash at beginning of period' required - available in 'Total' report only

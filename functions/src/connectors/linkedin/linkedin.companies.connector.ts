@@ -45,7 +45,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     lifetime_follower: ['date', ['company_urn']],
     lifetime_page: ['date', ['company_urn']],
     lifetime_share: ['date', ['company_urn']],
-    posts: ['date', ['ugc_urn']]
+    posts: ['date', ['ugc_urn']] // actually this table behave as dateInvariant
   };
 
   tablesPriority = ['daily_share', 'daily_follower', 'daily_page'];

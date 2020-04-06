@@ -177,7 +177,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     }
     const reportStatus = req.node;
 
-    console.log(reportStatus)
     if (reportStatus.status === 'COMPLETED') {
       return reportStatus;
     }

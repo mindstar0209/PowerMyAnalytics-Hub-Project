@@ -45,5 +45,22 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "ctr",
+    "tables": [
+      "daily_share",
+      "lifetime_share",
+      "posts"
+    ],
+    "label": "Click through Rate",
+    "description": "The Click through Rate is clicks over impressions.",
+    "formula": "SUM(clickCount)/SUM(impressionCount)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
   }
 ]

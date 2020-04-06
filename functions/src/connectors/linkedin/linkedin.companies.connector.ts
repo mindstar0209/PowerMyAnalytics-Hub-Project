@@ -456,16 +456,20 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         }, Boolean(config.page));
         res = (req.data as any).elements;
 
+        if (res.length === 0) {
+          return new DataResponse([]);
+        }
+
         // get shares statistics https://docs.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/share-statistics#retrieve-statistics-for-specific-shares
         const shares = res.filter((post: any) => post.id.split(':')[2] === 'share').map((post: any) => post.id);
         let sharesResults = [];
-        if (shares) {
-          req = await this.request('/v2/organizationalEntityShareStatistics', account.token, 'posts_share', {
+        if (shares.length > 0) {
+          const sharesReq = await this.request('/v2/organizationalEntityShareStatistics', account.token, 'posts_share', {
             q: 'organizationalEntity',
             organizationalEntity: config.company_urn,
             shares
           });
-          sharesResults = (req.data as any).elements;
+          sharesResults = (sharesReq.data as any).elements;
         }
         const sharesResultsMap: Dictionary = {};
         sharesResults.forEach((s: any) => sharesResultsMap[s.share] = s.totalShareStatistics);
@@ -473,13 +477,13 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         // get ugcPosts statistics https://docs.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/share-statistics#retrieve-statistics-for-specific-ugc-posts
         const ugcPosts = res.filter((post: any) => post.id.split(':')[2] === 'ugcPost').map((post: any) => post.id);
         let ugcResults = [];
-        if (shares) {
-          req = await this.request('/v2/organizationalEntityShareStatistics', account.token, 'posts_ugc', {
+        if (ugcResults.length > 0) {
+          const ugcReq = await this.request('/v2/organizationalEntityShareStatistics', account.token, 'posts_ugc', {
             q: 'organizationalEntity',
             organizationalEntity: config.company_urn,
             ugcPosts
           });
-          ugcResults = (req.data as any).elements;
+          ugcResults = (ugcReq.data as any).elements;
         }
         const ugcResultsMap: Dictionary = {};
         ugcResults.forEach((s: any) => ugcResultsMap[s.ugcPost] = s.totalShareStatistics);
@@ -488,10 +492,10 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
         // get socialActions metrics https://docs.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/network-update-social-actions#batch_get-summary-of-social-actions
         const ids = res.map((post: any) => post.id);
-        req = await this.request('/v2/socialActions', account.token, 'share_socialActions', {
+        const socialActionsReq = await this.request('/v2/socialActions', account.token, 'share_socialActions', {
           ids,
         });
-        const socialActionsMap: Dictionary = (req.data as any).results;
+        const socialActionsMap: Dictionary = (socialActionsReq.data as any).results;
 
         report = res.map((datum: any) => {
           // post main media

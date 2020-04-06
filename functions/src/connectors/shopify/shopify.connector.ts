@@ -3,7 +3,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
-import {TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
+import {TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ordersInnerQuery} from './shopify.config';
@@ -177,11 +177,15 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     }
     const reportStatus = req.node;
 
+    console.log(reportStatus)
     if (reportStatus.status === 'COMPLETED') {
       return reportStatus;
     }
     if (reportStatus.status === 'CANCELLED') {
       throw new UnrecoverableError('Report Cancelled');
+    }
+    if (reportStatus.status === 'FAILED' || reportStatus.status === 'EXPIRED') {
+      throw new TryAgainSoonResetAuxiliaryError(reportStatus.errorCode);
     }
 
     return false;

@@ -184,7 +184,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       throw new UnrecoverableError('Report Cancelled');
     }
     if (reportStatus.status === 'FAILED' || reportStatus.status === 'EXPIRED') {
-      throw new TryAgainSoonResetAuxiliaryError(reportStatus.errorCode);
+      throw new TryAgainSoonResetAuxiliaryError(reportStatus.status + ' - ' + reportStatus.errorCode);
     }
 
     return false;

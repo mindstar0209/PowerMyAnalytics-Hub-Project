@@ -135,7 +135,9 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
 
   isTokenExpired(token: oauth2.Token) {
     // Expired and not a long-lived token
-    return token.expired() && token.token.expires_in > 0;
+    return token.token.expires_at &&
+      (token.token.expires_at.getTime() - 10 * 1000) < Date.now() &&
+      token.token.expires_in > 0;
   }
 
   async getToken(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {

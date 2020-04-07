@@ -24,6 +24,7 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
         {label: 'Create a new private app.', value: ''},
         {label: 'You\'ll see your API key and password in the Admin API section.', value: ''},
         {label: 'Shop ID is your hostname, This is the first thing that you see in your private Shopify URL, For example - https://hostname.myshopify.com/admin/apps/private/12345', value: ''},
+        {label: 'Edit ADMIN API PERMISSIONS. Go to \'Review disabled Admin API permissions\', Grant Read Access for read_products, read_orders and read_customers', value: ''},
         {label: 'Use your Shop ID and Admin API Password as an input.', value: ''}
         ]
     },

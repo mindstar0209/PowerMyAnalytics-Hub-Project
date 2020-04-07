@@ -4,7 +4,7 @@ import fetch from 'node-fetch';
 import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
-import {ShopifyAuthenticationConfig, shopifyAuthenticationConfig} from './shopify.config';
+import {ShopifyAuthenticationConfig, shopifyAuthenticationConfig, shopifyScopes} from './shopify.config';
 import {GraphQLClient} from 'graphql-request';
 
 export type ShopifyAccount = ProviderAccountDocument;
@@ -23,10 +23,16 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
         {label: 'Click Manage private apps, near the bottom of the page.', value: ''},
         {label: 'Create a new private app.', value: ''},
         {label: 'You\'ll see your API key and password in the Admin API section.', value: ''},
-        {label: 'Shop ID is your hostname, This is the first thing that you see in your private Shopify URL, For example - https://hostname.myshopify.com/admin/apps/private/12345', value: ''},
-        {label: 'Edit ADMIN API PERMISSIONS. Go to \'Review disabled Admin API permissions\', Grant Read Access for read_products, read_orders and read_customers', value: ''},
+        {
+          label: 'Shop ID is your hostname, This is the first thing that you see in your private Shopify URL, For example - https://hostname.myshopify.com/admin/apps/private/12345',
+          value: ''
+        },
+        {
+          label: 'Edit ADMIN API PERMISSIONS. Go to \'Review disabled Admin API permissions\', Grant Read Access for read_products, read_orders and read_customers',
+          value: ''
+        },
         {label: 'Use your Shop ID and Admin API Password as an input.', value: ''}
-        ]
+      ]
     },
     {
       type: 'TEXTINPUT',
@@ -50,6 +56,21 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
       shop_id: code.shop_id, // hostname
       admin_api_password: code.admin_api_password
     };
+
+    // check if the client defined proper permissions
+    const scopesReq = await this.request('.myshopify.com/admin/oauth/access_scopes.json', token);
+    const scopes = new Set(scopesReq.access_scopes.map((s: any) => s.handle));
+
+    const missingScopes: string[] = [];
+    shopifyScopes.forEach(s => {
+      if (!scopes.has(s)) {
+        missingScopes.push(s);
+      }
+    });
+
+    if (missingScopes.length > 0) {
+      throw new Error(`Please edit app permissions. Scopes required: ${missingScopes.join(',')}`)
+    }
 
     return this.simpleOAuth2Client.accessToken.create(token);
   }

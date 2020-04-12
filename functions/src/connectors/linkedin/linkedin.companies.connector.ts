@@ -219,11 +219,6 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
       delete j.totalPageStatistics.clicks.desktopCustomButtonClickCounts;
       j.totalPageStatistics.clicks.desktopCustomButtonClickCounts = desktopClick;
 
-      // views
-      const metrics = j.totalPageStatistics.views;
-      Object.keys(metrics).forEach(key => {
-        metrics[key].total = metrics[key].pageViews + metrics[key].uniquePageViews;
-      });
       return j;
     });
   }

@@ -10,7 +10,7 @@ export interface QuoraAccount extends ProviderAccountDocument {
 }
 
 export class QuoraOAuthProvider extends ConnectorGrantOAuthProvider<QuoraAccount, QuoraAuthenticationConfig> {
-  title = 'Quora WIP';
+  title = 'Quora (Beta)';
   color = {base: '#b92b27', contrast: 'black'};
 
   constructor() {

@@ -3,6 +3,7 @@ import {OrganizationsService} from '../organizations/organizations.service';
 import {UsersService} from '../users.service';
 import {UserRole} from '../../../../shared/types/user';
 import {InvitationNotificationDocument, NotificationType} from '../../../../shared/types/notification';
+import {ConnectorOAuthProvider} from '../../connectors/base/base.oauth';
 
 export class NotificationsService {
 
@@ -80,11 +81,15 @@ export class NotificationsService {
     })));
   }
 
-  static notifyAccountTokenExpired(accountRef: FirebaseFirestore.DocumentReference, provider: string, organizations: FirebaseFirestore.DocumentReference[]) {
+  static notifyAccountTokenExpired(accountRef: FirebaseFirestore.DocumentReference, provider: ConnectorOAuthProvider, name: string, organizations: FirebaseFirestore.DocumentReference[]) {
     return admin.firestore().collection('notifications').add({
       type: NotificationType.AccountTokenExpired,
       to: organizations,
-      provider: provider,
+      provider: {
+        type: provider.type,
+        title: provider.title
+      },
+      name: name,
       createdAt: new Date(),
       updatedAt: new Date(),
     });

@@ -6,9 +6,10 @@ import {MarkNotificationsAsRead, PatchNotificationStatus} from '@store/notificat
 import {NotificationsState, NotificationsStateModel} from '@store/notifications/notifications.state';
 import {Observable} from 'rxjs';
 import {takeUntil, tap} from 'rxjs/operators';
-import {NotificationAction, NotificationModel} from '../../../../../shared/types/notification';
+import {NotificationAction, NotificationModel, NotificationType} from '../../../../../shared/types/notification';
 import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
 import {flatten} from '../../../../../shared/utils/flatten/flatten';
+import {Router} from '@angular/router';
 
 @Component({
   selector: 'app-notifications',
@@ -21,7 +22,7 @@ export class NotificationsComponent extends BaseComponent implements AfterViewIn
   @Select(state => state.notifications) notificationsState$: Observable<NotificationsStateModel>;
   @ViewChild(MatMenu) menu;
 
-  constructor(private store: Store) {
+  constructor(private store: Store, private router: Router) {
     super();
   }
 
@@ -29,8 +30,19 @@ export class NotificationsComponent extends BaseComponent implements AfterViewIn
     this.onCloseMenu();
   }
 
-  dispatch(notification: NotificationModel, action: NotificationAction) {
+  async dispatch(notification: NotificationModel, action: NotificationAction) {
     this.store.dispatch(new PatchNotificationStatus(notification, action));
+
+    if (notification.type === NotificationType.AccountTokenExpired) {
+      if (action === NotificationAction.View) {
+        const organizationId = this.store.snapshot().organizations.selectedId;
+        await this.router.navigate(['organizations', organizationId, 'providers'], {
+          queryParams: {
+            provider: notification.provider.type
+          }
+        });
+      }
+    }
   }
 
   flatten(notification: NotificationModel): Dictionary {

@@ -169,11 +169,12 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
         return splitLimit(); // Media Posted Before Business Account Conversion, reducing limit
       } else if (json.error.code === 401) {
         throw new NoAccountError(this.type);
-      } else if (json.error.code === 100 && json.error.error_subcode === 2446211) {
-        console.warn('Retrying without story-spec');
-        const nextPage = {limit: otherParams.limit, after: after || null, getStorySpec: false};
-        return new DataResponse([], [new PaginationComplexResponse(nextPage)])
       }
+      // else if (json.error.code === 100 && json.error.error_subcode === 2446211) { // OLD ERROR THAT FACEBOOK FIXED
+      //   console.warn('Retrying without story-spec');
+      //   const nextPage = {limit: otherParams.limit, after: after || null, getStorySpec: false};
+      //   return new DataResponse([], [new PaginationComplexResponse(nextPage)])
+      // }
 
       console.error(url); // Requests are parallel, need to know which one crashed
       console.error(json.error);
@@ -213,7 +214,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       id: account.id,
       name: account.name,
       email: account.email || null,
-      photoURL: account.picture ? account.picture.data ? account.picture.data.url || null : null : null
+      photoURL: `https://graph.facebook.com/${account.id}/picture?type=small`
     };
   }
 }

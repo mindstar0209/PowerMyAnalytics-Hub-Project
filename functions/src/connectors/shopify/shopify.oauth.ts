@@ -10,7 +10,7 @@ import {GraphQLClient} from 'graphql-request';
 export type ShopifyAccount = ProviderAccountDocument;
 
 export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<ShopifyAccount, ShopifyAuthenticationConfig> {
-  title = 'Shopify';
+  title = 'Shopify (Beta)';
   color = {base: '#92B558', contrast: 'white'};
 
   credentialsFields: ConfigItem[] = [

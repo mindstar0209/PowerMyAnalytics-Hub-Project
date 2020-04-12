@@ -194,7 +194,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
 
         if (this.isTokenExpired(token)) {
           await LogsService.log(newAccountRef, 'tokenRefreshFailed');
-          await NotificationsService.notifyAccountTokenExpired(newAccountRef, this.title, account.organizations || []);
+          await NotificationsService.notifyAccountTokenExpired(newAccountRef, this, account.name,account.organizations || []);
           throw new AuthorizationError('Access Token Expired, could not refresh');
         }
       }

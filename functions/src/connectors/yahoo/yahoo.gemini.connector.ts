@@ -8,12 +8,12 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncComplexResponse, AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {YahooAccount, YahooOAuthProvider} from './yahoo.oauth';
-import {TryAgainSoonError} from '../../utils/errors/errors';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {yahooReportTypeName, yahooReportTypes, yahooReportTypesRequiredFields} from './yahoo.config';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
 
 type YahooType =
   'performance'
@@ -165,7 +165,7 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
       return reportStatus;
     }
     if (reportStatus.status === 'submitted') {
-      throw new TryAgainSoonError(reportStatus.jobResponse);
+      throw new TryAgainSoonResetAuxiliaryError(reportStatus.jobResponse);
     }
     if (reportStatus.status === 'failed') {
       throw new Error(reportStatus.jobResponse);

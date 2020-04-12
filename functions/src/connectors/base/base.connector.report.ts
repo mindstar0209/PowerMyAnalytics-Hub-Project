@@ -362,6 +362,12 @@ export class DataConnectorReport {
           joinKeysNames.forEach((k, i) => o[joinKeys[i]] = d[k]);
           return o;
         });
+
+        if(joinObjs.length > 2000) {
+          // TODO figure out a better solution
+          return;
+        }
+
         let where = SQLDatabaseService.buildWhereFromKeys(joinObjs);
 
         // join filters

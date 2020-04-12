@@ -23,6 +23,9 @@ export class NotificationPipe extends DocumentPipe<NotificationDocument, Notific
         {value: NotificationAction.Decline},
         {value: NotificationAction.Accept, primary: true},
       ],
+      [NotificationType.AccountTokenExpired]: [
+        {value: NotificationAction.View, primary: true},
+      ],
     }[doc.type];
 
     return transformed;

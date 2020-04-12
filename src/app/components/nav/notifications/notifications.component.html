@@ -27,15 +27,13 @@
                  [class.new]="!notification.hasRead">
 
               <!-- Notification type -->
-              <div class="type">{{ notification.type | titlecase }}</div>
+              <div class="type">{{ t(notification.type + '.title') }}</div>
 
               <!-- Notification timestamp -->
               <div class="timestamp">{{ notification.createdAt | date }}</div>
 
               <!-- Notification content-->
-              <div class="content">
-                {{ t('contents.' + notification.type, flatten(notification)) }}
-              </div>
+              <div class="content">{{ t(notification.type + '.contents', flatten(notification)) }}</div>
 
               <!-- Notification actions -->
               <div *ngIf="notification.actions" class="actions">

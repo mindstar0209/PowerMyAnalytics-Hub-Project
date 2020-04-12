@@ -219,7 +219,6 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
         ).subscribe()
       }
     });
-    console.error(formGroup.controls)
   }
 
   offsetLabel(offset: number) {

@@ -6,8 +6,8 @@
   <ng-container *ngIf="organization$ | async as organization; else loadingOrganization">
     <ng-container *transloco="let t; read: 'organizations.organization.integrations.ga.dialogs.import'">
       <form [formGroup]="form" ngxsForm="googleAnalytics.import.settingsForm">
-        <mat-vertical-stepper><!--linear-->
-          <mat-step [label]="t('form.googleAccount')" [stepControl]="form.get('account')">
+        <mat-vertical-stepper>
+          <mat-step [label]="t('form.googleAccount')" [stepControl]="form.get('account')" [errorMessage]="t('stepError')">
             <!-- Select Google Account -->
             <mat-form-field
               [matTooltip]="t('form.tooltips.googleAccount')"
@@ -25,7 +25,8 @@
             <button mat-raised-button (click)="addGoogleAccount()">Add Another Google Account</button>
           </mat-step>
 
-          <mat-step [label]="t('form.gaAccount')" formGroupName="ga" [stepControl]="form.get('ga')">
+          <mat-step [label]="t('form.gaAccount')" formGroupName="ga" [stepControl]="form.get('ga')"
+                    [errorMessage]="t('stepError')">
             <!-- Select Google Analytics Account -->
             <mat-form-field>
               <mat-label>
@@ -97,7 +98,7 @@
             </mat-form-field>
           </mat-step>
 
-          <mat-step [label]="t('form.connector')" formGroupName="connector" [stepControl]="form.get('connector')">
+          <mat-step [label]="t('form.connector')" formGroupName="connector" [stepControl]="form.get('connector')" [errorMessage]="t('stepError')">
             <ng-container *ngIf="availableConnectors$ | async as connectors">
               <!-- Choose connector -->
               <mat-form-field
@@ -141,8 +142,7 @@
             </ng-container>
           </mat-step>
 
-          <mat-step [label]="t('form.settings')" formGroupName="settings" [stepControl]="form.get('settings')">
-
+          <mat-step [label]="t('form.settings')" formGroupName="settings" [stepControl]="form.get('settings')" [errorMessage]="t('stepError')">
             <!-- Choose timeOffset -->
             <mat-form-field
               [matTooltip]="t('form.tooltips.settings.timeOffset')"

@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, HostBinding, OnInit} from '@angular/core';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {distinctUntilChanged, filter, first, map, tap} from 'rxjs/operators';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -20,6 +20,8 @@ import {RedirectAfterSignIn} from '@store/auth/auth.actions';
 export class AppComponent implements OnInit {
   title = 'pma';
 
+  @HostBinding('class') routeClass = '';
+
   @Select(state => state.app.isLoading) isLoading$: Observable<boolean>;
   @Select(state => state.app.error) error$: Observable<string>;
   @Select(state => state.auth) auth$: Observable<any>;
@@ -29,6 +31,7 @@ export class AppComponent implements OnInit {
 
   constructor(private router: Router,
               private route: ActivatedRoute,
+              private activatedRoute: ActivatedRoute,
               private snackBar: MatSnackBar,
               private dialog: MatDialog,
               private store: Store) {
@@ -39,6 +42,13 @@ export class AppComponent implements OnInit {
     this.manageLoading();
     this.manageAppErrors();
     this.manageAfterLoginRedirect();
+    this.manageRouteClass();
+  }
+
+  manageRouteClass() {
+    this.router.events.subscribe(val => {
+      this.routeClass = window.location.pathname.replace(/\//, "_");
+    });
   }
 
   manageLoading() {

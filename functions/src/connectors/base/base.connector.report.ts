@@ -76,6 +76,7 @@ export class DataConnectorReport {
       this.table = this.connector.type + '_' + this.type;
 
       this.queries = await this.getQueries();
+      console.log('queries', this.queries);
 
       await this.updateUserUsage();
 
@@ -232,9 +233,12 @@ export class DataConnectorReport {
 
     const cmk: string | undefined = this.connector.configMainKey;
     if (cmk) {
-      const qs = qType.filter(q => q[cmk] === config[cmk]);
+      const qs = qType.filter(q => config[cmk].has(q[cmk]));
       if (qs.length > 0) {
-        return qs.map(q => Object.assign(q, config));
+        const configWithoutMain = JSON.parse(JSON.stringify(config));
+        delete configWithoutMain[cmk];
+
+        return qs.map(q => Object.assign(q, configWithoutMain));
       }
       throw new ServerError(`No queries for report type ${this.type} with config-main-key ${cmk}`);
     }
@@ -259,20 +263,28 @@ export class DataConnectorReport {
       usage[this.connector.type] = {};
     }
 
-    const usageKey = this.connector.configMainKey ?
-      escapeDBString(this.params.config[this.connector.configMainKey]) :
-      escapeDBString(this.account.id);
-
-    const usageName = this.connector.getConfigName(this.account, this.params.config);
+    const newUsages: Dictionary<string | null> = {};
+    const cmk = this.connector.configMainKey;
+    if (cmk) { // First case, when there is a main config key
+      this.params.config[cmk].forEach((mainVal: string) => {
+        newUsages[escapeDBString(mainVal)] = this.connector.getConfigName(this.account, {
+          ...this.params.config, [cmk]: mainVal
+        });
+      });
+    } else { // Second case, when no main config key
+      newUsages[escapeDBString(this.account.id)] = this.connector.getConfigName(this.account, this.params.config);
+    }
 
     const today = toShortISO(new Date());
 
-    if (usage[this.connector.type][usageKey] !== today) {
-      return Promise.all([
-        OrganizationsService.updateUsage(this.organization.id, accountId, this.connector.type, usageKey, usageName, today),
-        AccountsService.updateUsage(accountId, this.connector.type, usageKey, usageName, today)
-      ]);
-    }
+    return Promise.all(Object.entries(newUsages).map(async ([usageKey, usageName]) => {
+      if (usage[this.connector.type][usageKey] !== today) {
+        await Promise.all([
+          OrganizationsService.updateUsage(this.organization.id, accountId, this.connector.type, usageKey, usageName, today),
+          AccountsService.updateUsage(accountId, this.connector.type, usageKey, usageName, today)
+        ]);
+      }
+    }));
   }
 
 
@@ -345,11 +357,12 @@ export class DataConnectorReport {
           .concat(joinKeys);
         const uniqueSubSchemaNames = Array.from(new Set(subSchemaNames)).join(', ');
 
-        let where = SQLDatabaseService.buildWhereFromKeys(data.map(d => {
+        const joinObjs: any[] = data.map(d => {
           const o: Dictionary = {};
           joinKeysNames.forEach((k, i) => o[joinKeys[i]] = d[k]);
           return o;
-        }));
+        });
+        let where = SQLDatabaseService.buildWhereFromKeys(joinObjs);
 
         // join filters
         if (tablesJoin[t].filters) {
@@ -404,7 +417,7 @@ export class DataConnectorReport {
 
     const where = SQLDatabaseService.buildWhereFromKeys(this.queries);
 
-    const fields = '`' + columns.join('`, `') + '`';
+    const fields = columns.map(c => '`a`.`' + c + '`').join(', ');
 
     let query: string;
     if (this.lifetimeReporting) {

@@ -384,12 +384,14 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       campaignDataMap[index(row)] = row
     });
 
+    const metrics = ['Spend', 'Clicks', 'Impressions'];
     mainData.forEach(row => {
       const rowIndex = index(row);
-      if(rowIndex in campaignDataMap) {
-        campaignDataMap[rowIndex].Spend -= row.Spend;
-        campaignDataMap[rowIndex].Clicks -= row.Clicks;
-        campaignDataMap[rowIndex].Impressions -= row.Impressions;
+      if (rowIndex in campaignDataMap) {
+        for (const metric of metrics) {
+          // Because of rounding errors in subtraction, number can finalize as negative (close to zero)
+          campaignDataMap[rowIndex][metric] = Math.max(0, campaignDataMap[rowIndex][metric] - row[metric]);
+        }
       }
     });
 

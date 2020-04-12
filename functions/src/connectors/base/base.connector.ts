@@ -20,7 +20,7 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import {createSchema, DEFAULT_LANG, SchemaItem} from '../../utils/schema-maker/schema-maker';
-import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './base.connector.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
@@ -136,7 +136,17 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       console.info('Polling report', reportInfo);
 
       account = await this.provider.getAccountByData(account_); // Refresh token if needed
-      reportStatus = await this.asyncReportStatus(account, dateRange, config, reportInfo);
+      try {
+        reportStatus = await this.asyncReportStatus(account, dateRange, config, reportInfo);
+      } catch (e) {
+        // In case of reset task, go into a recursion loop
+        if (e instanceof TryAgainSoonResetAuxiliaryError) {
+          return new DataResponse(await this.syncData(account, dateRange, config));
+        }
+        if (!(e instanceof TryAgainSoonError)) {
+          throw e;
+        }
+      }
     } while (!reportStatus);
 
     console.info('Getting Report Data', reportStatus);
@@ -238,8 +248,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       throw new BadRequestError('Must include a valid JSON config');
     }
 
-    if (this.configMainKey && !(this.configMainKey in config)) {
-      throw new InvalidConfigRequestError('Missing \'' + this.configMainKey + '\'');
+    if (this.configMainKey) {
+      if (!(this.configMainKey in config)) {
+        throw new InvalidConfigRequestError('Missing \'' + this.configMainKey + '\'');
+      }
+      config[this.configMainKey] = new Set(config[this.configMainKey].split(','));
     }
 
     return config;
@@ -299,11 +312,16 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     const fields: Set<string> = new Set(req.query.fields.split(','));
 
+    const options = 'options' in req.query ? JSON.parse(req.query.options) : {};
+
     return {
       dateRange: {start, end},
       fields,
       config,
-      options: {} // TODO options
+      options: {
+        ...options,
+        aggregate: 'aggregate' in req.query
+      }
     };
   }
 
@@ -382,7 +400,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       // If authorization error in config, don't run any future tasks until user logs in
       if (e instanceof AuthorizationError) {
         await AccountsService.update(task.refId, {'token.invalid': true});
-        await NotificationsService.notifyAccountTokenExpired(AccountsService.accountRef(task.refId), this.title, account.organizations || []);
+        await NotificationsService.notifyAccountTokenExpired(AccountsService.accountRef(task.refId), this.provider,  account.name,account.organizations || []);
+      } else {
+        throw e;
       }
     }
     return [];

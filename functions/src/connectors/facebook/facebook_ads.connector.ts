@@ -40,7 +40,6 @@ export interface FacebookAdsReportDataConfig extends ReportDataConfig {
   page?: {
     limit?: number;
     after?: string;
-    getStorySpec?: boolean;
   }
 }
 
@@ -185,35 +184,36 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     // Add custom conversions
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
-      const relevantAccountId = config[this.configMainKey];
+      const relevantAccountIds = config[this.configMainKey] as Set<string>;
 
-      const fbAccounts = req.accountSnapshot.get('accounts') || [];
-      const fbAccount = fbAccounts.find(({id}: any) => id === relevantAccountId);
-      if (!fbAccount) {
-        throw new BadRequestError('You seem to not have access to this facebook account');
+      const allFbAccounts = req.accountSnapshot.get('accounts') || [];
+      const fbAccounts = allFbAccounts.filter(({id}: any) => relevantAccountIds.has(id));
+      if (fbAccounts.length < relevantAccountIds.size) {
+        throw new BadRequestError('You seem to not have access to one or more of these facebook accounts');
       }
 
-      console.log(fbAccount);
+      fbAccounts.forEach((fbAccount: FacebookAdAccount) => {
+        if (fbAccount.custom) {
+          console.log('custom', fbAccount.custom);
 
-      if (fbAccount.custom) {
-        console.log('custom', fbAccount.custom);
-
-        const customTables = ['insights', 'insights_age_gender', 'insights_country', 'insights_dma', 'insights_impression_device', 'insights_region'];
-        Object.keys(fbAccount.custom).forEach(convId => {
-          schema.push({
-            name: 'actions_' + convId,
-            tables: customTables,
-            label: 'Custom Action - ' + fbAccount.custom[convId] + ' (' + customTables.join(', ') + ')',
-            description: '',
-            dataType: 'NUMBER',
-            formula: `CAST(REGEXP_EXTRACT(custom, 'actions_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER)`,
-            semantics: {
-              conceptType: 'METRIC',
-              semanticGroup: 'NUMERIC'
-            }
+          const customTables = ['insights', 'insights_age_gender', 'insights_country', 'insights_dma', 'insights_impression_device', 'insights_region'];
+          Object.keys(fbAccount.custom).forEach(convId => {
+            schema.push({
+              name: 'actions_' + convId,
+              tables: customTables,
+              label: fbAccount.custom[convId] + ' (' + customTables.join(', ') + ')',
+              description: '',
+              dataType: 'NUMBER',
+              formula: `CAST(REGEXP_EXTRACT(custom, 'actions_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER)`,
+              semantics: {
+                conceptType: 'METRIC',
+                semanticGroup: 'NUMERIC'
+              }
+            });
           });
-        });
-      }
+        }
+      });
+
     }
 
     // Create a dictionary
@@ -221,12 +221,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     schema.forEach(item => schemaDict[item.name] = item);
 
     const addCostPerItem = (name: string, item: SchemaItem) => {
-      const itemLabel = item.label.split('(');
-      itemLabel[Math.max(0, itemLabel.length - 2)] += '| cost per ';
       schemaDict[name] = {
         name: name,
         tables: item.tables,
-        label: itemLabel.join('('),
+        label: 'Cost per ' + item.label,
         description: 'Cost per ' + item.description,
         dataType: 'NUMBER',
         formula: `SUM(spend)/SUM(${item.name})`,
@@ -479,10 +477,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
       case 'creatives':
         fields = subsetFields(creativesFields, config.fields);
-        if (!config.page || !config.page.getStorySpec) {
-          // Add UTM for object story spec
-          fields.push('object_story_spec.fields(video_data.fields(call_to_action.fields(value.fields(link))))');
-        }
         const creatives = await this.provider.request(config.account + '/adcreatives', account.token, fields, {limit}, false, after);
         const creativesData = creatives.data.map((d: any) => {
           if (d.id) {

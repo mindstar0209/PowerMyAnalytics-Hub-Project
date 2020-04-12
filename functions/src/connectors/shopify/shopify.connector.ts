@@ -32,19 +32,12 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   dateRangeExclusive = new Set<ShopifyType>(['orders', 'line_items']);
 
   tablesJoin = {
-    orders: {
-      inventory: {
-        keys: ['product_id']
-      }
-    },
     line_items: {
       orders: {
         keys: ['order_id'],
-        extra: {
-          inventory: {
-            keys: ['product_id']
-          }
-        }
+      },
+      inventory: {
+        keys: ['product_id']
       }
     }
   };
@@ -267,10 +260,10 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     const createAsyncQuery = `mutation {
       bulkOperationRunQuery(
-       query: """ 
+       query: """
        {
         ${query}
-       } 
+       }
        """
        ) {
         bulkOperation {

@@ -157,7 +157,7 @@ export class DataConnectorTemplateTester {
     console.log(this.connector.type, pagesNames.length, 'Pages', JSON.stringify(pagesNames));
 
     // Delete existing screenshots that are no longer relevant
-    let [files]: File[][] = await defaultBucket.getFiles({directory: `screenshots/${this.connector.type}`});
+    const [files]: File[][] = await defaultBucket.getFiles({directory: `screenshots/${this.connector.type}`});
     await Promise.all(files.map(async file => {
       const split = (file.name.split('/').pop() as string).split(".");
       const number = Number(split[0]);

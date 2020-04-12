@@ -57,7 +57,7 @@ export class SQLDatabaseService {
     return this.query('INSERT INTO `' + table + '` (' + keys + ') VALUES ? ', [values]);
   }
 
-  static buildWhere(obj: any) { // TODO types
+  static buildWhere(obj: any) {
     return Object.keys(obj)
       .map(k => {
         if (Array.isArray(obj[k])) {

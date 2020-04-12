@@ -1,0 +1,336 @@
+import {DataConnector} from '../base.connector';
+import {DateRange} from '../../../../../shared/interfaces/date-range';
+import * as express from 'express';
+import {BadRequestError, ServerError} from '../../../utils/errors/errors';
+import {Dictionary, TypedDictionary} from '../../../../../shared/interfaces/dictionary.interface';
+import {SchemaItem} from '../../../utils/schema-maker/schema-maker';
+import {intersect} from '../../../utils/intersect/intersect';
+import {ProviderAccountDocument} from '../account.document';
+import {flatten} from '../../../../../shared/utils/flatten/flatten';
+import {dmaName2Code} from '../../../utils/dma/dma';
+import {sumObjectsMetrics} from '../../../utils/sub-objects/sum-objects';
+import {ReportQuery} from './base.query';
+import {OrganizationDocumentBilling} from '../../../../../shared/types/organization';
+import {ZohoSubscriptionsService} from '../../../services/subscriptions/zoho.service';
+
+export interface ReportRequestParams {
+  dateRange: DateRange,
+  fields: Set<string>,
+  config: any,
+  options: {
+    aggregate?: boolean;
+    orderBy?: string;
+    descending?: boolean;
+    limit?: number;
+  }
+}
+
+export class DataConnectorReport {
+
+
+  schema: SchemaItem[] = [];
+  reqSchema: SchemaItem[] = []; // Filter to fields we can request
+  collectionColumn: string | null = null;
+
+  type: string = '';
+  table: string = '';
+
+  account: ProviderAccountDocument = {} as ProviderAccountDocument;
+  queries: ReportQuery[] = [];
+
+  lifetimeReporting: boolean = false;
+  forcedLive: boolean = false;
+  isDateInvariant: boolean = false;
+
+  constructor(public connector: DataConnector, public params: ReportRequestParams, public organization: FirebaseFirestore.DocumentSnapshot, private req?: express.Request) {
+    // TODO remove these checks after deploying all connectors
+    if ('organizationId' in this.params.config) {
+      delete this.params.config.organizationId;
+    }
+
+    if ('accountId' in this.params.config) {
+      delete this.params.config.accountId;
+    }
+  }
+
+  async init(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {
+    this.schema = await this.requestSchema();
+    this.reqSchema = this.schema.filter(field => field.requestColumn);
+    this.collectionColumn = this.verifyCollectionColumns(); // What collection is requested if any
+
+    this.type = this.schemaType();
+    this.account = await this.connector.provider.getAccount(accountSnapshot);
+
+    if (this.type) { // If this report is not just predefined schema fields like subscription ID
+      this.table = this.connector.type + '_' + this.type;
+
+      this.queries = await this.initQueries();
+
+      await this.updateUserUsage();
+
+      await this.initCoverage();
+    }
+  }
+
+  async initQueries(): Promise<ReportQuery[]> {
+    const queries: TypedDictionary<string, any[]> = await this.connector.queries(this.account);
+
+    if (!(this.type in queries)) {
+      throw new ServerError(`Report type ${this.type} is not in queries [${Object.keys(queries)}]`);
+    }
+
+    const qType: Dictionary[] = queries[this.type] as Dictionary[];
+    if (qType.length === 0) {
+      throw new ServerError(`No queries for report type ${this.type}`);
+    }
+
+    const config = this.params.config;
+
+    // const typeQueries = qType.filter(q => isSubObject(config, q) || isSubObject(q, config));
+    // if (typeQueries.length > 0) {
+    //   return typeQueries.map(q => new ReportQuery(this, q));
+    // }
+
+    const cmk: string | undefined = this.connector.configMainKey;
+    if (cmk) {
+      const qs = qType.filter(q => config[cmk].has(q[cmk]));
+      if (qs.length > 0) {
+        const configWithoutMain = JSON.parse(JSON.stringify(config));
+        delete configWithoutMain[cmk];
+
+        return qs.map(q => new ReportQuery(this, Object.assign(q, configWithoutMain)));
+      }
+      throw new ServerError(`No queries for report type ${this.type} with config-main-key ${cmk}`);
+    }
+
+    return qType.map(q => new ReportQuery(this, q));
+  }
+
+  async initCoverage() {
+    // Check time travel / live
+    const isDateSegmented = Boolean(this.schema.find(c => c.name === this.connector.dateColumn));
+    this.lifetimeReporting = !isDateSegmented && this.type in this.connector.lifetimeReporting;
+    this.forcedLive = this.schema.some(c => c.live);
+    this.isDateInvariant = this.connector.dateRangeInvariant.has(this.type);
+
+    // Init coverage for all queries
+    await Promise.all(this.queries.map(q => q.initCoverage()));
+  }
+
+  async get(): Promise<{ data: any[], schema: SchemaItem[] }> {
+    let data = await this.getData();
+    data = this.formatData(data);
+
+    // Aggregate data
+    if (this.params.options.aggregate) {
+      const metrics = this.schema.filter(f => f.semantics && f.semantics.conceptType === 'METRIC').map(f => f.name);
+      data = sumObjectsMetrics(data, metrics);
+      console.info('Aggregated data', data.length, 'rows');
+    }
+
+    // Order By
+    const orderBy = this.params.options.orderBy;
+    if (orderBy) {
+      const asc = this.params.options.descending ? -1 : 1;
+      data.sort((a, b) => a[orderBy] > b[orderBy] ? asc : -asc);
+    }
+
+    // Limit data
+    const limit = this.params.options.limit;
+    if (limit) {
+      data = data.slice(0, limit);
+    }
+
+    return {data, schema: this.schema};
+  }
+
+  async requestSchema(): Promise<SchemaItem[]> {
+    const schema = await this.connector.schema(this.req);
+
+    // Check for deprecated fields
+    const schemaFieldNames = new Set(schema.map(field => field.name));
+    this.params.fields.forEach(name => {
+      if (!schemaFieldNames.has(name)) {
+        throw new BadRequestError(`Requested field "${name}" not found, and was probably deprecated.`);
+      }
+    });
+
+    return schema.filter(field => this.params.fields.has(field.name))
+  }
+
+  sharedTables(tables: string[][]) {
+    const possible: string[] | null = tables.reduce(intersect, null);
+    if (!possible || possible.length === 0) {
+      throw new BadRequestError('Can\'t mix and match fields from different tables');
+    }
+    console.log('Possible tables', possible);
+    possible.sort((a, b) => 100 / this.connector.tablesPriority.indexOf(a) > 100 / this.connector.tablesPriority.indexOf(b) ? -1 : 1);
+    return possible[0];
+  }
+
+  schemaType(): string {
+    console.info('Looking for possible tables');
+
+    if (this.reqSchema.length === 0) {
+      console.log('No specific type');
+      return '';
+    }
+
+    try {
+      return this.sharedTables(this.reqSchema.map(f => f.tables));
+    } catch (e) {
+      return this.sharedTables(this.reqSchema.map(f => f.tables.concat(f.join || [])));
+    }
+  }
+
+  verifyCollectionColumns(): string | null {
+    const collectionSchema = this.reqSchema.filter(s => s.collection);
+    const isCollectionMode = collectionSchema.length > 0;
+
+    if (isCollectionMode) {
+      const collectionUniqueColumns: string[] = [...new Set(collectionSchema.map(s => String(s.requestColumn)))];
+      if (collectionUniqueColumns.length > 1) {
+        throw new BadRequestError('Can only have one unique collection per request.');
+      }
+      const collectionColumn = collectionUniqueColumns[0];
+
+      if (this.reqSchema.some(s => s.requestColumn !== collectionColumn && s.semantics && s.semantics.conceptType === 'METRIC')) {
+        throw new BadRequestError('Can only have dimensions in a request with a collection, not metrics.');
+      }
+
+      return collectionColumn;
+    }
+
+    return null;
+  }
+
+  async updateUserUsage() {
+    const accountId = this.connector.provider.id(this.account);
+
+    const connections = this.organization.get('connections');
+    if (!connections) {
+      throw new ServerError('Organization has no connections');
+    }
+    const accountConnection = connections[accountId];
+    if (!accountConnection) {
+      throw new ServerError('Organization has no connection to this account');
+    }
+
+    const usage = accountConnection.usage || {};
+    if (!(this.connector.type in usage)) {
+      usage[this.connector.type] = {};
+    }
+
+    return Promise.all(this.queries.map(q => q.updateUserUsage(accountId, usage[this.connector.type])));
+  }
+
+  extraReportParameters(): Dictionary<string | number> {
+    const extra: Dictionary<string | number> = {};
+
+    if (this.req && this.req.organizationSnapshot) {
+      const billing = this.req.organizationSnapshot.get('billing') as OrganizationDocumentBilling;
+      extra.Subscription = billing.subscriptionId.slice(-7);
+      extra.Trial = ZohoSubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
+      extra.Payment = ZohoSubscriptionsService.paymentURL(this.req.organizationSnapshot);
+    }
+    return extra
+  }
+
+  async getData() {
+    const extra = this.extraReportParameters();
+
+    if (this.reqSchema.length === 0 || this.params.dateRange.end < this.params.dateRange.start) {
+      return [extra]; // Just the columns we can show the user
+    }
+
+    // Separate between main table schema and join tables
+    const mainTableSchema = this.reqSchema.filter(f => f.tables.indexOf(this.type) > -1);
+    const mainColumnNames = mainTableSchema.map(c => String(c.requestColumn));
+
+    const tablesJoin = this.connector.tablesJoin[this.type];
+
+    // Add columns for join
+    const joinTablesSchema = this.reqSchema.filter(f => f.join && f.join.indexOf(this.type) > -1);
+    if (joinTablesSchema.length > 0) {
+      if (!tablesJoin) {
+        throw new ServerError('Needs to join tables, but no join is specified');
+      }
+      Object.keys(tablesJoin).forEach(c => tablesJoin[c].keys.forEach(f => mainColumnNames.push(f)));
+    }
+
+    const uniqueMainColumnNames = Array.from(new Set(mainColumnNames));
+
+    const joinedData = await Promise.all(this.queries.map(q => q.getData(uniqueMainColumnNames, joinTablesSchema)));
+    const data = await this.getCollectionData(joinedData.reduce((a,b) => a.concat(b), []));
+
+    return data.map(d => Object.assign(d, extra));
+  }
+
+  async getCollectionData(data: any[]) {
+    const collectionColumn = this.collectionColumn;
+    if (collectionColumn) {
+      console.info('Collection by', collectionColumn);
+      return data.map(datum => {
+        if (!datum[collectionColumn]) {
+          datum[collectionColumn] = '{"": null}';
+        }
+        const collection = JSON.parse(datum[collectionColumn]);
+        return Object.keys(collection).map((key) => ({
+          ...datum,
+          [collectionColumn + '_key']: key,
+          [collectionColumn + '_value']: collection[key],
+        }));
+      }).reduce((a, b) => a.concat(b), []);
+    }
+
+    return data;
+  }
+
+
+  formatData(data: any[]): any[] {
+    const uniqueFieldNames = new Set(this.schema.map(f => f.name));
+    // Filter out the response for smaller payload
+    return data.map(d => {
+      const newObj = flatten(d);
+      Object.keys(newObj).forEach(k => {
+        if (k.indexOf('.') > -1) {
+          newObj[k.split('.').join('__')] = newObj[k];
+          delete newObj[k];
+        }
+      });
+
+      const newD: Dictionary = {};
+      uniqueFieldNames.forEach(c => newD[c] = newObj[c] || null);
+      // Treat types correctly
+      this.schema.forEach(f => {
+        if (typeof newD[f.name] === 'string' && f.dataType === 'NUMBER') {
+          newD[f.name] = Number(newD[f.name].replace(',', ''))
+        }
+        if (f.dataType === 'STRING' && newD[f.name] === null) {
+          newD[f.name] = '';
+        }
+        if (f.dataType === 'NUMBER' && newD[f.name] === null) {
+          newD[f.name] = 0;
+        }
+
+        if (f.semantics && f.semantics.semanticType === 'METRO_CODE') {
+          if (!newD[f.name]) {
+            const fullFieldName = f.name.split('_');
+            fullFieldName.pop();
+            newD[f.name] = newObj[fullFieldName.join('_')];
+          }
+
+          newD[f.name] = String(dmaName2Code(newD[f.name]))
+        }
+      });
+
+      this.params.fields.forEach((f: string) => {
+        if (!(f in newD)) {
+          newD[f] = null;
+        }
+      });
+
+      return newD;
+    });
+  }
+}

@@ -24,7 +24,7 @@ import {DataConnector, GoogleAnalyticsConnectorConfig, ReportDataConfig} from '.
 import {UnrecoverableError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AccountsService} from '../../services/accounts.service';
-import {DataConnectorReport, ReportRequestParams} from '../base/base.connector.report';
+import {DataConnectorReport, ReportRequestParams} from '../base/report/base.report';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {sumObjectsMetrics} from '../../utils/sub-objects/sum-objects';
 import {Token} from 'simple-oauth2';

@@ -13,7 +13,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
-import {DataConnectorReport, ReportRequestParams} from '../base/base.connector.report';
+import {DataConnectorReport, ReportRequestParams} from '../base/report/base.report';
 
 type BingType =
   'search'

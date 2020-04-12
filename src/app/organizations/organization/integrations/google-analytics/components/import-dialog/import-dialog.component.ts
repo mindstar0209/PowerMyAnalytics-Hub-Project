@@ -83,10 +83,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
     }
   }
 
-  ngOnInit() {
-    this.store.dispatch(new InitializeGAImport(this.data.importId));
-
-    // Initialize Form
+  updateFormFromStore() {
     this.googleAnalytics$.pipe(
       filter(state => state.isImportInitialized),
       first(),
@@ -94,8 +91,9 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
       tap(model => this.form.patchValue(model)),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
 
-
+  manageFormEnabledDisabled() {
     this.googleAnalytics$.pipe(
       tap((analytics) => {
         const account = this.form.get('account');
@@ -106,13 +104,17 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
 
         this.enableDisable(this.form.get('ga.accountId'), !analytics.import.gaAccounts);
         this.enableDisable(this.form.get('ga.webPropertyId'), !analytics.import.gaProperties);
+        console.log(analytics.import.gaProperties);
+
         this.enableDisable(this.form.get('ga.dataSourceId'), !analytics.import.gaDataSources || !analytics.import.gaProfiles);
         this.enableDisable(this.form.get('ga.profileId'), !analytics.import.gaFilteredProfiles);
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
 
-    // Listen to Google Account change
+  formFieldsChange() {
+// Listen to Google Account change
     this.form.get('account').valueChanges.pipe(
       filter(Boolean),
       distinctUntilChanged(),
@@ -128,12 +130,15 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
+
+    const accountId$ = this.form.get('ga.accountId').valueChanges;
+    const webPropertyId$ = this.form.get('ga.webPropertyId').valueChanges;
+
     // Listen to Google Analytics Web Property change
-    this.form.get('ga.webPropertyId').valueChanges.pipe(
-      filter(Boolean),
+    combineLatest([accountId$, webPropertyId$]).pipe(
+      filter(([accountId, webPropertyId]) => Boolean(accountId && webPropertyId)),
       distinctUntilChanged(),
-      tap((gaWebPropertyId: string) => {
-        const gaAccountId = this.form.get('ga.accountId').value;
+      tap(([gaAccountId, gaWebPropertyId]) => {
         this.store.dispatch(new FetchGADataSources(gaAccountId, gaWebPropertyId));
         this.store.dispatch(new FetchGAProfiles(gaAccountId, gaWebPropertyId));
       }),
@@ -147,12 +152,18 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
       tap((gaDataSourceId: string) => this.store.dispatch(new FilterGAProfiles(gaDataSourceId))),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
+
+  ngOnInit() {
+    this.updateFormFromStore();
+    this.manageFormEnabledDisabled();
+    this.formFieldsChange();
+
+    this.store.dispatch(new InitializeGAImport(this.data.importId));
 
 
     const connectorType = this.form.get('connector.type');
     const connectorAccount = this.form.get('connector.accountId');
-
-    // Listen to connector type changed to filter accounts
 
 
     // Listen to Connector type changed

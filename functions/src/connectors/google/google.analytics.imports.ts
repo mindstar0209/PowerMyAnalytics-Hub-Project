@@ -188,6 +188,11 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   }
 
   private async getConnectorData(connector: DataConnector, accountSnapshot: FirebaseFirestore.DocumentSnapshot, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any): Promise<any[]> {
+    if (connector.configMainKey) { // Create set of multiple config main key
+      config[connector.configMainKey] = Array.isArray(config[connector.configMainKey]) ?
+        new Set(config[connector.configMainKey]) : // If array, make set
+        new Set(config[connector.configMainKey].split(',')); // Otherwise string, make set of split
+    }
     const params: ReportRequestParams = {dateRange, fields, config, options: {}};
     const report = new DataConnectorReport(connector, params, organizationSnapshot);
     await report.init(accountSnapshot);

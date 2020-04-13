@@ -44,9 +44,12 @@ export class InterceptorPlugin implements NgxsPlugin {
     const params = this.getEventParams(action, type);
 
     if (!this.ignoredActions.includes(type)) {
-      this.analytics.logEvent(type, {...extraParams, ...params})
-        // .then(() => console.debug('logEvent', {type, params}))
-        .catch(err => console.error(err));
+      setTimeout(() => { // Log request might get higher priority than others. This forces it to happen after.
+        this.analytics.logEvent(type, {...extraParams, ...params})
+          // .then(() => console.debug('logEvent', {type, params}))
+          .catch(err => console.error(err));
+      }, 0);
+
     }
     return next(before, action);
   }

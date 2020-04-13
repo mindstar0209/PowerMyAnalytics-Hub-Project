@@ -147,7 +147,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     return [
       {
-        type: 'SELECT_SINGLE',
+        type: 'SELECT_MULTIPLE',
         name: this.configMainKey,
         displayName: 'Ads Account',
         helpText: 'Select the account you want to report on',

@@ -23,6 +23,11 @@
                         [value]="option.value">{{option.label}}</mat-option>
           </mat-select>
 
+          <mat-select *ngSwitchCase="'SELECT_MULTIPLE'" [formControlName]="field.name" [placeholder]="field.helpText">
+            <mat-option *ngFor="let option of field.options"
+                        [value]="option.value">{{option.label}}</mat-option>
+          </mat-select>
+
           <mat-select *ngSwitchCase="'CHECKBOX'" [formControlName]="field.name" [placeholder]="field.helpText">
             <mat-option [value]="true">Yes</mat-option>
             <mat-option [value]="false">No</mat-option>

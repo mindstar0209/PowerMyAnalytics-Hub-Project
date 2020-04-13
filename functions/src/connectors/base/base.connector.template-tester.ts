@@ -7,6 +7,7 @@ import {RuntimeOptions} from 'firebase-functions/lib/function-configuration';
 import {NotificationsService} from '../../services/notifications/notifications.service';
 import {LogsService} from '../../services/logs/logs.service';
 import {File} from '@google-cloud/storage/build/src/file';
+import {ConnectorsList} from '../index';
 
 class ScreenshotError extends Error {
   constructor(public page: number, public errors: number, public text: string) {
@@ -159,7 +160,7 @@ export class DataConnectorTemplateTester {
     // Delete existing screenshots that are no longer relevant
     const [files]: File[][] = await defaultBucket.getFiles({directory: `screenshots/${this.connector.type}`});
     await Promise.all(files.map(async file => {
-      const split = (file.name.split('/').pop() as string).split(".");
+      const split = (file.name.split('/').pop() as string).split('.');
       const number = Number(split[0]);
       split.pop();
       split.shift();
@@ -230,6 +231,9 @@ export class DataConnectorTemplateTester {
       memory: '2GB' // Chrome takes lots of memory
     };
 
-    return functions.runWith(options).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.test())
+    const index = ConnectorsList.indexOf(this.connector);
+    const atMinute = (index === -1 ? 0 : index) % 60;
+
+    return functions.runWith(options).pubsub.schedule(atMinute + ' * * * *').timeZone('Europe/London').onRun(() => this.test())
   }
 }

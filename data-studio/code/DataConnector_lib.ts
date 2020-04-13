@@ -35,6 +35,7 @@ interface Config {
   setIsSteppedConfig(b: boolean): Config;
 
   newSelectSingle(): ConfigField;
+  newSelectMultiple(): ConfigField;
 
   newTextInput(): ConfigField;
 
@@ -175,8 +176,9 @@ class DataConnector extends OAuthDataConnectorIMP {
             .setAllowOverride(def.parameterControl && def.parameterControl.allowOverride);
           break;
         case 'SELECT_SINGLE':
-          const field = config.newSelectSingle()
-            .setId(def.name)
+        case 'SELECT_MULTIPLE':
+          const field = def.type === 'SELECT_SINGLE' ? config.newSelectSingle() : config.newSelectMultiple();
+          field.setId(def.name)
             .setName(def.displayName)
             .setHelpText(def.helpText)
             .setAllowOverride(def.parameterControl && def.parameterControl.allowOverride);

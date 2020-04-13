@@ -207,7 +207,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const account: T = await this.provider.getAccount(req.accountSnapshot);
     let config: ConfigItem[] = await this.accountConfig(account);
     for (const item of config) {
-      if (item.type === 'SELECT_SINGLE') {
+      if (item.type === 'SELECT_SINGLE' || item.type === 'SELECT_MULTIPLE') {
         const options = item.options || [];
         options.sort((a, b) => a.label.toLowerCase() > b.label.toLowerCase() ? 1 : -1);
       }

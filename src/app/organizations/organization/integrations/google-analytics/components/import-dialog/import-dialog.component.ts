@@ -62,6 +62,9 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
     }),
   });
 
+  // AB Test
+  isLinearABTest = window['gaLinear'] || false;
+
 
   constructor(@Inject(MAT_DIALOG_DATA) private data: DialogData,
               private dialogRef: MatDialogRef<ImportDialogComponent>,

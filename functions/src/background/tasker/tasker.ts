@@ -8,7 +8,7 @@ import * as functions from 'firebase-functions';
 import * as md5 from 'js-md5';
 import * as express from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {ServerError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {EventContext} from 'firebase-functions/lib/cloud-functions';
 import {DataSnapshot} from 'firebase-functions/lib/providers/database';
 import {LogsService} from '../../services/logs/logs.service';
@@ -69,6 +69,7 @@ export interface Task extends InitialTask<string> {
   };
   dates: DateRange<string>;
   failed?: number;
+  tries?: number;
   time: number;
   errors?: string[];
   taskId?: string;
@@ -278,7 +279,11 @@ export class Tasker {
         if (e instanceof TryAgainSoonResetAuxiliaryError) {
           if (task.auxiliary) {
             delete task.auxiliary;
+            delete task.tries;
           }
+        } else if (e instanceof TryAgainSoonError) {
+          task.errors.shift(); // Remove the error string
+          task.tries = (task.tries || 0) + 1
         }
 
         console.log('Temporary error, back to queue');

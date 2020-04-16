@@ -328,7 +328,8 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const filePath = `invoices/${req.params.invoiceId}.pdf`;
     const file = defaultBucket.file(filePath);
 
-    const [exists] = await file.exists();
+    // const [exists] = await file.exists(); // TODO perhaps make this more reliable by listening to when an invoice changes
+    const exists = false;
 
     if (!exists) {
       // As the Zoho page can't be embedded, lets save the HTML

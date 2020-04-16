@@ -191,7 +191,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     if (connector.configMainKey) { // Create set of multiple config main key
       config[connector.configMainKey] = Array.isArray(config[connector.configMainKey]) ?
         new Set(config[connector.configMainKey]) : // If array, make set
-        new Set(config[connector.configMainKey].split(',')); // Otherwise string, make set of split
+        new Set([config[connector.configMainKey]]); // Otherwise string, make set of single value
     }
     const params: ReportRequestParams = {dateRange, fields, config, options: {}};
     const report = new DataConnectorReport(connector, params, organizationSnapshot);
@@ -313,7 +313,6 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
 
     const {gaFieldsObj, gaFieldNames, schemaFields} = this.getGAFields(connector);
 
-    const gaSummaryData = await this.getGASummaryData(config.id, config.ga.profileId, dateRange, account);
     const accountSnapshot = await AccountsService.accountRef(config.connector.accountId).get();
     const organizationSnapshot = await config.organization.get();
     const data = await this.getConnectorData(connector, accountSnapshot, organizationSnapshot, dateRange, schemaFields, config.connector.config);
@@ -321,6 +320,9 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     if (data.length === 0) {
       return new DataResponse([]);
     }
+
+    // Get GA Data after connector data, to avoid quotas from GA if no data
+    const gaSummaryData = await this.getGASummaryData(config.id, config.ga.profileId, dateRange, account);
 
     const gaData = this.formatDataAsGA(data, gaFieldsObj, config);
     const groupedReducedData = this.groupMainGAData(gaData); // Reduce and group data to compare with view summary

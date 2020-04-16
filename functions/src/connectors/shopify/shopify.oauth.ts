@@ -24,7 +24,7 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
         {label: 'Create a new private app.', value: ''},
         {label: 'You\'ll see your API key and password in the Admin API section.', value: ''},
         {
-          label: 'Shop ID is your hostname, This is the first thing that you see in your private Shopify URL, For example - https://hostname.myshopify.com/admin/apps/private/12345',
+          label: 'Shop ID is your hostname, This is the first thing that you see in your private Shopify URL, As in - https://hostname.myshopify.com/admin/apps/private/12345',
           value: ''
         },
         {

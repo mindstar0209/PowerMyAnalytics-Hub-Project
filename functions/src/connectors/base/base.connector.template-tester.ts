@@ -7,7 +7,7 @@ import {RuntimeOptions} from 'firebase-functions/lib/function-configuration';
 import {NotificationsService} from '../../services/notifications/notifications.service';
 import {LogsService} from '../../services/logs/logs.service';
 import {File} from '@google-cloud/storage/build/src/file';
-import {ConnectorsList} from '../index';
+// import {ConnectorsList} from '../index';
 
 class ScreenshotError extends Error {
   constructor(public page: number, public errors: number, public text: string) {
@@ -231,8 +231,9 @@ export class DataConnectorTemplateTester {
       memory: '2GB' // Chrome takes lots of memory
     };
 
-    const index = ConnectorsList.indexOf(this.connector);
-    const atMinute = (index === -1 ? 0 : index) % 60;
+    // const index = ConnectorsList.indexOf(this.connector);
+    // const atMinute = (index === -1 ? 0 : index) % 60;
+    const atMinute = 0;
 
     return functions.runWith(options).pubsub.schedule(atMinute + ' * * * *').timeZone('Europe/London').onRun(() => this.test())
   }

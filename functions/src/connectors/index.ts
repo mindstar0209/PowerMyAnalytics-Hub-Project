@@ -1,6 +1,6 @@
-import {BingConnector} from './bing/bing.connector';
 import {MicrosoftOAuthProvider} from './bing/bing.oauth';
 import {MailChimpConnector} from './mailchimp/mailchimp.connector';
+import {BingConnector} from './bing/bing.connector';
 import {MailChimpOAuthProvider} from './mailchimp/mailchimp.oauth';
 import {ConnectorOAuthProvider} from './base/base.oauth';
 import {DataConnector} from './base/base.connector';

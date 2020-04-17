@@ -97,7 +97,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   }
 
   private adAccountName(adAccount: BingSubAccount) {
-    return adAccount.Name + ' (' + adAccount.Number + ')'
+    return adAccount.Name + ' (' + adAccount.Number + ')';
   }
 
   async accountConfig(account: BingAccount): Promise<ConfigItem[]> {

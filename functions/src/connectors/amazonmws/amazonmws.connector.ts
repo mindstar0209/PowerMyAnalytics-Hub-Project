@@ -4,7 +4,6 @@ import {dayTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {AmazonMWSAccount, AmazonMWSOAuthProvider} from './amazonmws.oauth';
-import {BingAccount} from '../bing/bing.oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
@@ -106,10 +105,15 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     super('amazonmws', new AmazonMWSOAuthProvider());
   }
 
-  async accountConfig(account: BingAccount): Promise<ConfigItem[]> {
-    const marketplaces = await this.provider.userMarketplaces(account.token);
-    await AccountsService.update(this.provider.id(account), {marketplaces});
-
+  async accountConfig(account: AmazonMWSAccount): Promise<ConfigItem[]> {
+    try {
+      const marketplaces = await this.provider.userMarketplaces(account.token);
+      await AccountsService.update(this.provider.id(account), {marketplaces});
+    } catch (e) {
+      if (!account.marketplaces) {
+        throw e;
+      }
+    }
     return super.accountConfig(account);
   }
 

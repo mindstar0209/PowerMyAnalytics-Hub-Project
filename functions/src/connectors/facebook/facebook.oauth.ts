@@ -11,6 +11,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import * as crypto from 'crypto';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 
 export interface FacebookAccount extends ProviderAccountDocument {
@@ -62,6 +63,9 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       return true;
     }
     if (status.async_status === 'Job Failed') {
+      if(toShortISO(dateRange.start) !== toShortISO(dateRange.end)) {
+        throw new Error("Timeout");
+      }
       throw new TryAgainSoonResetAuxiliaryError();
     }
 

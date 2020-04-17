@@ -273,7 +273,7 @@ export class Tasker {
       if (!task.errors) {
         task.errors = [];
       }
-      task.errors.unshift(`${e.message ? e.message : 'UNKNOWN'} (${context.eventId})`);
+      task.errors.unshift(e.message ? e.message : 'UNKNOWN');
 
       if (e.temporary) { // Reset Temporary Errors
         if (e instanceof TryAgainSoonResetAuxiliaryError) {

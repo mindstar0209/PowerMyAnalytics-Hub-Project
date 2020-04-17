@@ -8,6 +8,9 @@ import {BadRequestError, CodedError, ServerError} from '../../utils/errors/error
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Request, Response} from 'express';
 
+
+const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
+
 // import {analytics} from "firebase";
 
 export class ZohoSubscriptionsService extends SubscriptionsService {
@@ -272,7 +275,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   async webhook(req: Request, res: Response) {
     console.log('Zoho Webhook', JSON.stringify(req.body));
 
-    const subscription = req.body.subscription;
+    const subscription: ZohoSubscription = req.body.subscription;
     if (!subscription) {
       throw new ServerError('No subscription for event')
     }
@@ -280,6 +283,17 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const subscriptionId = subscription.subscription_id;
     const organization = await OrganizationsService.getBySubscriptionId(subscriptionId);
     await this.updateOrganizationBilling(subscription, organization);
+
+    if (dunningStatuses.has(subscription.status) && subscription.card) {
+      const invoices = await this.getInvoices(organization);
+      await Promise.all(invoices.map(async inv => {
+        if (dunningStatuses.has(inv.status)) {
+          console.log('Collecting invoice', inv);
+          await this.request(`/invoices/${inv.invoice_id}/collect`, 'POST');
+        }
+      }));
+    }
+
 
     // Send to Analytics.
     // const eventParams = {

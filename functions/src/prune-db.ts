@@ -28,7 +28,8 @@ const skipTables = new Set([
 const dateThreshold = toShortISO(new Date(Date.now() - monthTime));
 
 async function main() {
-  const tablesRows = await sql.query(`SELECT table_name FROM information_schema.tables WHERE table_name NOT LIKE 'amazon_%' AND table_name LIKE 'facebook_ads_insights%' AND table_type = 'base table' AND table_schema='${sql.database}'`);
+  //  table_name NOT LIKE 'amazon_%' AND
+  const tablesRows = await sql.query(`SELECT table_name FROM information_schema.tables WHERE table_name LIKE 'amazonmws_orders%' AND table_type = 'base table' AND table_schema='${sql.database}'`);
 
   // const tableNames = tablesRows.map(row => row.table_name);
   // console.log("ANALYZE TABLE " + tableNames.join(", "));
@@ -58,6 +59,7 @@ async function main() {
       const query = `SELECT 1 FROM ${table} WHERE \`${c}\` IS NOT NULL AND dataFreshness > '${dateThreshold}' ORDER BY \`id\` DESC LIMIT 1`;
       const rows = await sql.query(query, undefined, false);
       if(rows.length === 0) {
+        process.stdout.write(" x ");
         zeroColumns.push(c);
       }
       console.log("Done");

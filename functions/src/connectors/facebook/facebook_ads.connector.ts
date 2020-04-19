@@ -5,7 +5,7 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {adsFields, adsInsightsBreakdowns, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents} from './facebook.config';
+import {adsFields, availableBreakdowns, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents} from './facebook.config';
 import {hourTime, toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -28,9 +28,8 @@ export interface FacebookAdAccount {
   business_name?: string;
 }
 
-type FacebookAdsType = 'insights' | 'insights_age_gender' | 'insights_country' | 'insights_dma' | 'insights_placement'
-  | 'insights_impression_device' | 'insights_region' | 'pixels_list' | 'pixels_data' | 'creatives' | 'ads';
-const attributionReportTypes: FacebookAdsType[] = ['insights', 'insights_placement', 'insights_age_gender', 'insights_country', 'insights_dma', 'insights_impression_device', 'insights_region'];
+type FacebookAdsType = 'insights' | 'pixels_list' | 'pixels_data' | 'creatives' | 'ads';
+const attributionReportTypes: FacebookAdsType[] = ['insights'];
 const accountReportTypes: FacebookAdsType[] = ['pixels_list', 'pixels_data', 'creatives', 'ads'];
 
 export interface FacebookAdsReportDataConfig extends ReportDataConfig {
@@ -51,9 +50,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
   isCurrencySupported = true;
 
-  dontFetch = new Set<FacebookAdsType>(['insights_age_gender', 'insights_country', 'insights_dma', 'insights_impression_device', 'insights_region']);
   dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads']);
-  tablesPriority = ['insights', 'insights_placement'];
+  tablesPriority = ['insights'];
 
   tablesJoin = {
     insights: {
@@ -196,7 +194,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         if (fbAccount.custom) {
           console.log('custom', fbAccount.custom);
 
-          const customTables = ['insights', 'insights_age_gender', 'insights_country', 'insights_dma', 'insights_impression_device', 'insights_region'];
+          const customTables = ['insights'];
           Object.keys(fbAccount.custom).forEach(convId => {
             schema.push({
               name: 'actions_' + convId,
@@ -286,12 +284,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     switch (config.type) {
       case 'insights':
-      case 'insights_age_gender':
-      case 'insights_country':
-      case 'insights_dma':
-      case 'insights_impression_device':
-      case 'insights_region':
-      case 'insights_placement':
         const windows = config.action_attribution_windows.split(',');
 
         const builtData = req.data
@@ -436,12 +428,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     let pixels, fields;
     switch (config.type) {
       case 'insights':
-      case 'insights_age_gender':
-      case 'insights_country':
-      case 'insights_dma':
-      case 'insights_impression_device':
-      case 'insights_region':
-      case 'insights_placement':
         if (config.fields && config.fields.indexOf('custom') > -1) {
           config.fields.push('actions');
           config.fields.push('action_values');
@@ -461,6 +447,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         const windows = config.action_attribution_windows.split(',');
 
         fields = subsetFields(insightsFields, config.fields);
+        const breakdowns = config.fields ? config.fields.filter(f => availableBreakdowns.has(f)) : ['publisher_platform'];
 
         const req = await this.provider.asyncRequest(config.account + '/insights', account.token, fields, {
           action_attribution_windows: windows,
@@ -470,7 +457,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             since: toShortISO(start),
             until: toShortISO(end)
           },
-          breakdowns: adsInsightsBreakdowns[config.type]
+          breakdowns: breakdowns.join(',')
         });
 
         return new AsyncDataResponse(req);

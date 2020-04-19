@@ -6,13 +6,6 @@ const skipTables = new Set([
   'adroll_domain',
   'amazon_asins',
 
-  'facebook_ads_insights_age_gender',
-  'facebook_ads_insights_country',
-  'facebook_ads_insights_dma',
-  'facebook_ads_insights_impression_device',
-  'facebook_ads_insights_age_gender',
-  'facebook_ads_insights_region',
-
   // Already done
   'adroll_ads',
   'adroll_advertisables', // ALTER TABLE adroll_advertisables DROP `influencedRevenue`

@@ -6,13 +6,7 @@
   {
     "name": "cpc",
     "tables": [
-      "insights",
-      "insights_age_gender",
-      "insights_country",
-      "insights_dma",
-      "insights_impression_device",
-      "insights_placement",
-      "insights_region"
+      "insights"
     ],
     "label": "CPC (All)",
     "description": "CPC=Cost/Clicks",
@@ -27,13 +21,7 @@
   {
     "name": "cpm",
     "tables": [
-      "insights",
-      "insights_age_gender",
-      "insights_country",
-      "insights_dma",
-      "insights_impression_device",
-      "insights_placement",
-      "insights_region"
+      "insights"
     ],
     "label": "CPM",
     "description": "CPM=1000*Cost/Impressions",
@@ -48,13 +36,7 @@
   {
     "name": "ctr",
     "tables": [
-      "insights",
-      "insights_age_gender",
-      "insights_country",
-      "insights_dma",
-      "insights_impression_device",
-      "insights_placement",
-      "insights_region"
+      "insights"
     ],
     "label": "CTR (All)",
     "description": "CTR=Clicks/Impressions",
@@ -69,13 +51,7 @@
   {
     "name": "website_ctr_link_click",
     "tables": [
-      "insights",
-      "insights_age_gender",
-      "insights_country",
-      "insights_dma",
-      "insights_impression_device",
-      "insights_placement",
-      "insights_region"
+      "insights"
     ],
     "label": "CTR (Link Click-Through Rate)",
     "description": "CTR=Clicks/Impressions",
@@ -90,13 +66,7 @@
   {
     "name": "frequency",
     "tables": [
-      "insights",
-      "insights_age_gender",
-      "insights_country",
-      "insights_dma",
-      "insights_impression_device",
-      "insights_placement",
-      "insights_region"
+      "insights"
     ],
     "label": "Frequency",
     "description": "Frequency=Impressions/Reach",
@@ -110,13 +80,7 @@
   {
     "name": "conversions",
     "tables": [
-      "insights",
-      "insights_age_gender",
-      "insights_country",
-      "insights_dma",
-      "insights_impression_device",
-      "insights_placement",
-      "insights_region"
+      "insights"
     ],
     "label": "Conversions",
     "description": "Conversions = Online Conversions + Offline Conversions",
@@ -130,13 +94,7 @@
   {
     "name": "results",
     "tables": [
-      "insights",
-      "insights_age_gender",
-      "insights_country",
-      "insights_dma",
-      "insights_impression_device",
-      "insights_placement",
-      "insights_region"
+      "insights"
     ],
     "label": "Results",
     "description": "Results is calculated depending on the objective",
@@ -150,13 +108,7 @@
   {
     "name": "cost_per_result",
     "tables": [
-      "insights",
-      "insights_age_gender",
-      "insights_country",
-      "insights_dma",
-      "insights_impression_device",
-      "insights_placement",
-      "insights_region"
+      "insights"
     ],
     "label": "Cost per Result",
     "description": "Amount Spent / Results",
@@ -171,12 +123,7 @@
   {
     "name": "website_purchase_roas_offsite_conversion__fb_pixel_purchase",
     "tables": [
-      "insights",
-      "insights_age_gender",
-      "insights_country",
-      "insights_impression_device",
-      "insights_placement",
-      "insights_region"
+      "insights"
     ],
     "label": "ROAS",
     "description": "The total return on ad spend from website purchases. This is based on the value of all conversions recorded by the Facebook pixel on your website and attributed to your ads.",
@@ -191,13 +138,7 @@
   {
     "name": "outbound_clicks_ctr_outbound_click",
     "tables": [
-      "insights",
-      "insights_age_gender",
-      "insights_country",
-      "insights_dma",
-      "insights_impression_device",
-      "insights_placement",
-      "insights_region"
+      "insights"
     ],
     "label": "Outbound Clicks CTR",
     "description": "The percentage of times people saw your ad and performed an outbound click.",
@@ -212,13 +153,7 @@
   {
     "name": "unique_outbound_clicks_ctr_outbound_click",
     "tables": [
-      "insights",
-      "insights_age_gender",
-      "insights_country",
-      "insights_dma",
-      "insights_impression_device",
-      "insights_placement",
-      "insights_region"
+      "insights"
     ],
     "label": "Unique Outbound Clicks CTR",
     "description": "The percentage of times people click on outbound links. Unique means that a person clicking multiple times is only counted once.",

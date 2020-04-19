@@ -42,5 +42,20 @@
       "conceptType": "DIMENSION",
       "semanticType": "TEXT"
     }
+  },
+  {
+    "name": "post_reactions_total_lifetime",
+    "tables": [
+      "posts"
+    ],
+    "label": "Total Post Reactions",
+    "description": "Total reactions of a post.",
+    "formula": "post_reactions_like_total_lifetime + post_reactions_love_total_lifetime + post_reactions_wow_total_lifetime + post_reactions_haha_total_lifetime + post_reactions_sorry_total_lifetime + post_reactions_anger_total_lifetime",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

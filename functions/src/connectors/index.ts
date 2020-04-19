@@ -123,6 +123,9 @@ if (environment === Environment.staging) {
   ProvidersList.push(new CredentialsInputOAuthProvider());
 }
 
+// Set template tester times
+ConnectorsList.forEach((c: DataConnector, i) => c.templateTester.setMinutes(i));
+
 export const connectorsFunctions: any = {};
 
 // Add providers authentication functions

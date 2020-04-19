@@ -34,6 +34,12 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
   dateRangeSensitive = {media: Infinity, account_daily: 30};
   overrideQueryDays = {media: 365};
+  taskTimes = {
+    0: null, // Midnight
+    360: new Set(['stories']),  // 6am
+    720: new Set(['stories']), // 12pm
+    1080: new Set(['stories']), // 6pm
+  };
 
   dataStudioConfig = {
     appsScriptId: '13U-PGM6CuGsl5ib6h-Fo7YwB1eW--wS-xWp9pjt56VN7JvTll-13-T67',

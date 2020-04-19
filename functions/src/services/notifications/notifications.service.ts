@@ -1,9 +1,9 @@
 import {admin} from '../../../firebase';
 import {OrganizationsService} from '../organizations/organizations.service';
-import {UsersService} from '../users.service';
 import {UserRole} from '../../../../shared/types/user';
 import {InvitationNotificationDocument, NotificationType} from '../../../../shared/types/notification';
 import {ConnectorOAuthProvider} from '../../connectors/base/base.oauth';
+import {UsersService} from '../users.service';
 
 export class NotificationsService {
 

@@ -6,7 +6,7 @@ import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoices
 import {OrganizationBilling, OrganizationBillingPlanType, OrganizationDocumentBilling, OrganizationModelBilling, OrganizationModelBillingDetails} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
-import {Request, Response} from 'express';
+import * as express from 'express';
 
 
 const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
@@ -272,7 +272,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return subscription;
   }
 
-  async webhook(req: Request, res: Response) {
+  async webhook(req: express.Request, res: express.Response) {
     console.log('Zoho Webhook', JSON.stringify(req.body));
 
     const subscription: ZohoSubscription = req.body.subscription;
@@ -316,7 +316,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return invoices;
   }
 
-  async getInvoicesRequest(req: Request, res: Response) {
+  async getInvoicesRequest(req: express.Request, res: express.Response) {
     const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
 
     const invoices = await this.getInvoices(req.organizationSnapshot);
@@ -333,7 +333,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
   }
 
-  async getInvoice(req: Request, res: Response) {
+  async getInvoice(req: express.Request, res: express.Response) {
     const invoiceId = req.params.invoiceId;
     if (!invoiceId) {
       throw new BadRequestError('No invoiceId for request');

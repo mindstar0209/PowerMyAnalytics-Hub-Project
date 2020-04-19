@@ -13,7 +13,7 @@ import * as functions from 'firebase-functions';
 import {accountMiddleware} from '../../http/middlewares/account.middleware';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
-import * as admin from 'firebase-admin';
+import * as adminTypes from 'firebase-admin';
 import {AccountsService} from '../../services/accounts.service';
 import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
@@ -26,7 +26,7 @@ import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
-import {tasksBucket} from '../../../firebase';
+import {admin, tasksBucket} from '../../../firebase';
 import {DataConnectorTemplateTester} from './base.connector.template-tester';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
@@ -97,6 +97,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   readonly firstCronDays: number = 31;
   protected readonly minTaskDays: number = 2;
+  protected readonly taskTimes: Dictionary<null | Set<string>> = {0: null};
 
   tablesPriority: string[] = []; // Left-to-right priority of table to fetch from, given fields exist in multiple tables
   tablesJoin: Dictionary<ExtraTablesJoin> = {}; // An object, keyed with the MAIN report table, valued with another object keyed with the OTHER tables, valued with an array of join keys
@@ -336,14 +337,14 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * Can we run a given task currently?
    */
-  async canRun(task: Task, managerRef: admin.database.Reference): Promise<boolean> {
+  async canRun(task: Task, managerRef: adminTypes.database.Reference): Promise<boolean> {
     return true;
   }
 
   /**
    * What should happen before a task is executed, to lock other tasks from getting in
    */
-  async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
+  async preRun(task: Task, managerRef: adminTypes.database.Reference): Promise<void> {
     return;
   }
 
@@ -400,7 +401,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       // If authorization error in config, don't run any future tasks until user logs in
       if (e instanceof AuthorizationError) {
         await AccountsService.update(task.refId, {'token.invalid': true});
-        await NotificationsService.notifyAccountTokenExpired(AccountsService.accountRef(task.refId), this.provider,  account.name,account.organizations || []);
+        await NotificationsService.notifyAccountTokenExpired(AccountsService.accountRef(task.refId), this.provider, account.name, account.organizations || []);
       } else {
         throw e;
       }
@@ -592,7 +593,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   async getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
     const configOffset = 22 * 60;
 
-    if (timeOffset !== 0 && timeOffset !== configOffset && timeOffset !== null) {
+    if (timeOffset !== null && !(timeOffset in this.taskTimes) && timeOffset !== configOffset) {
       return [];
     }
 
@@ -608,8 +609,15 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const dateRange = Tasker.taskDateRange(days, from, this.minTaskDays);
 
     const allTasks: InitialTask[][] = await Promise.all(activeAccounts.map(account => this.getAccountTasks(account, dateRange, isUsage)));
+    const tasks = allTasks.reduce((a, b) => a.concat(b), []);
+    if (timeOffset !== null && timeOffset in this.taskTimes) {
+      const taskTypes = this.taskTimes[timeOffset];
+      if (taskTypes !== null) {
+        return tasks.filter(task => !task.subType || taskTypes.has(task.subType));
+      }
+    }
 
-    return allTasks.reduce((a, b) => a.concat(b), []);
+    return tasks;
   }
 
 

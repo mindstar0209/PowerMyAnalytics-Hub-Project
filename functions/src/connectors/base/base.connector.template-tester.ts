@@ -7,7 +7,6 @@ import {RuntimeOptions} from 'firebase-functions/lib/function-configuration';
 import {NotificationsService} from '../../services/notifications/notifications.service';
 import {LogsService} from '../../services/logs/logs.service';
 import {File} from '@google-cloud/storage/build/src/file';
-// import {ConnectorsList} from '../index';
 
 class ScreenshotError extends Error {
   constructor(public page: number, public errors: number, public text: string) {
@@ -19,6 +18,7 @@ export class DataConnectorTemplateTester {
   pageDim = 1920;
   maxConcurrent = 4; // Tested to not crash anything
   maxRetries = 3;
+  atMinute = 0;
 
   style = `
     page-navigation, header-zone, .dataUpdateInfo {display: none;}
@@ -28,6 +28,10 @@ export class DataConnectorTemplateTester {
   `;
 
   constructor(private connector: DataConnector) {
+  }
+
+  setMinutes(atMinute: number) {
+    this.atMinute = atMinute;
   }
 
   openBrowser(): Promise<Browser> {
@@ -231,10 +235,6 @@ export class DataConnectorTemplateTester {
       memory: '2GB' // Chrome takes lots of memory
     };
 
-    // const index = ConnectorsList.indexOf(this.connector);
-    // const atMinute = (index === -1 ? 0 : index) % 60;
-    const atMinute = 0;
-
-    return functions.runWith(options).pubsub.schedule(atMinute + ' * * * *').timeZone('Europe/London').onRun(() => this.test())
+    return functions.runWith(options).pubsub.schedule(this.atMinute + ' * * * *').timeZone('Europe/London').onRun(() => this.test())
   }
 }

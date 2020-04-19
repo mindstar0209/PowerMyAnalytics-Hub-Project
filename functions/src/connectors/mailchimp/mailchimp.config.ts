@@ -21,5 +21,6 @@ export const mailchimpEmailCredentials = {
     email: "contactus@powermyanalytics.com",
     name: "Power My Analytics"
   }
-
 };
+
+export const mailchimpListRates = ['avg_sub_rate', 'avg_unsub_rate', 'target_sub_rate', 'open_rate', 'click_rate'];

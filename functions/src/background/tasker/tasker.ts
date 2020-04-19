@@ -476,6 +476,7 @@ export class Tasker {
 
   async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, from?: Date, refId?: string, isUsage?: boolean) {
     const timeOffset = overrideOffset ? null : new Date().getHours() * 60;
+    console.log('Creating tasks at offset', timeOffset);
 
     const runners = this.runners.filter(task => !type || task.type === type);
     if (runners.length === 0) {

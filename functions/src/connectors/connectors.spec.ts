@@ -1,5 +1,4 @@
 /// <reference path="../http/type.d.ts" />
-
 import * as expect from 'expect';
 import {DataConnector} from './base/base.connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
@@ -207,6 +206,33 @@ describe('Connectors', function () {
                 });
               } else {
                 console.warn('Item Should be Currency?', JSON.stringify(item))
+              }
+              allGood = false;
+            }
+          }
+
+          expect(allGood).toBeTruthy();
+        });
+
+        it('Should log if there are any fields that should be percent', () => {
+          expect(schema).toBeDefined();
+
+          let allGood = true;
+
+          for (let item of schema) {
+            if (item.dataType !== 'NUMBER' || (item.semantics && item.semantics.semanticType === 'PERCENT')) {
+              continue;
+            }
+
+            const name = item.name.toLowerCase();
+
+            if (name.includes('rate')) {
+              if (item.column) {
+                item.tables.forEach(table => {
+                  console.error('ALTER TABLE `' + connector.type + '_' + table + '` CHANGE ' + item.column + ' ' + item.column + ' DOUBLE NULL DEFAULT NULL COMMENT "percent";');
+                });
+              } else {
+                console.warn('Item Should be percent?', JSON.stringify(item))
               }
               allGood = false;
             }

@@ -98,7 +98,12 @@ export class DataConnectorReport {
         const configWithoutMain = JSON.parse(JSON.stringify(config));
         delete configWithoutMain[cmk];
 
-        return qs.map(q => new ReportQuery(this, Object.assign(q, configWithoutMain)));
+        return qs.map(q => {
+          const newConfig: Dictionary = {};
+          Object.keys(q).forEach(k => newConfig[k] = config[k] || q[k]);
+          newConfig[cmk] = q[cmk];
+          return new ReportQuery(this, newConfig);
+        });
       }
       throw new ServerError(`No queries for report type ${this.type} with config-main-key ${cmk}`);
     }

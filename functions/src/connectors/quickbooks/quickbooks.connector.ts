@@ -186,8 +186,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
             open_balance: TotalBalance * rate
           };
         case 'GroupLineDetail':
-          return this.buildDataInvoiceLines(line['GroupLineDetail'].Line, invoiceDimensions, TotalAmount, TotalBalance) // recursive call
-            .reduce((a: any[], b: any[]) => a.concat(b), []);
+          return this.buildDataInvoiceLines(line['GroupLineDetail'].Line, invoiceDimensions, TotalAmount, TotalBalance); // recursive call
         case 'DescriptionOnly':
           return {
             ...invoiceDimensions,
@@ -201,7 +200,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         default:
           return null;
       }
-    }).filter(Boolean);
+    }).filter(Boolean).reduce((a: any[], b: any[]) => a.concat(b), []);
   }
 
   buildDataInvoices(res: any[]) {

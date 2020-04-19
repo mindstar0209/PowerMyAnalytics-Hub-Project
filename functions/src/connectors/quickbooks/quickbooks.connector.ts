@@ -165,6 +165,63 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
     return data;
   }
 
+  buildDataInvoiceLines(lines: any[], invoiceDimensions: any, TotalAmount: number, TotalBalance: number): any[] {
+    return lines.map((line: any) => {
+      const lineAmount = line.Amount || 0;
+      const rate = lineAmount / TotalAmount;
+
+      switch (line.DetailType) {
+        case 'SalesItemLineDetail':
+          const itemDimensions = line['SalesItemLineDetail'];
+          return {
+            ...invoiceDimensions,
+            line_num: line.LineNum, /* invoice_line_id */
+            description: line.Description,
+
+            item: itemDimensions.ItemRef ? itemDimensions.ItemRef.name || itemDimensions.ItemRef.value : undefined, // product name
+            qty: itemDimensions.Qty, // product quantity
+            rate: itemDimensions.UnitPrice, // product unit price
+
+            amount: lineAmount,
+            open_balance: TotalBalance * rate
+          };
+        case 'GroupLineDetail':
+          return this.buildDataInvoiceLines(line['GroupLineDetail'].Line, invoiceDimensions, TotalAmount, TotalBalance) // recursive call
+            .reduce((a: any[], b: any[]) => a.concat(b), []);
+        case 'DescriptionOnly':
+          return {
+            ...invoiceDimensions,
+            line_num: line.LineNum, /* invoice_line_id */
+            description: line.Description,
+
+            amount: lineAmount,
+            open_balance: TotalBalance * rate
+          };
+        // case 'DiscountLineDetail': (wait for example/use case)
+        default:
+          return null;
+      }
+    }).filter(Boolean);
+  }
+
+  buildDataInvoices(res: any[]) {
+    return res.map((datum: any) => {
+      const invoiceDimensions = {
+        date: datum.MetaData.CreateTime,
+        txn_type: 'Invoice',
+        doc_num: datum.DocNumber, /* invoice_id */
+        name: datum.CustomerRef.name,
+        memo: datum.PrivateNote,
+        dueDate: datum.DueDate,
+      };
+
+      const TotalAmount = datum.TotalAmt; // invoice total amount
+      const TotalBalance = datum.Balance; // invoice open balance
+
+      return this.buildDataInvoiceLines(datum.Line, invoiceDimensions, TotalAmount, TotalBalance);
+    }).reduce((a: any[], b: any[]) => a.concat(b), []);
+  }
+
   isEmpty(res: any) {
     return res.Header.Option.find((a: any) => a.Name === 'NoReportData').Value === 'true';
   }
@@ -314,16 +371,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
             if (!('Invoice' in response.QueryResponse)) {
               resolve([]);
             } else {
-              const qboReport: any[] = response.QueryResponse.Invoice.map((datum: any) => ({
-                date: datum.MetaData.CreateTime,
-                txn_type: 'Invoice',
-                doc_num: datum.DocNumber, /* invoice_id */
-                name: datum.CustomerRef.name,
-                memo: datum.PrivateNote,
-                dueDate: datum.DueDate,
-                amount: datum.TotalAmt,
-                open_balance: datum.Balance
-              }));
+              const qboReport: any[] = this.buildDataInvoices(response.QueryResponse.Invoice);
               resolve(qboReport);
             }
           });

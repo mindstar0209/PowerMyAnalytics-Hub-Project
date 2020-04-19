@@ -29,6 +29,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
     a_r_aging_summary: ['date', ['row_id']],
     balance: ['date', ['row_id']]
   };
+  tablesPriority = ['invoice_list'];
 
   dataStudioConfig = {
     appsScriptId: '1zLgMBHEoM3iHVwstRBjTAngxh05FRmyZ3yHTchu9R5DJPYTucaPCKgLz',

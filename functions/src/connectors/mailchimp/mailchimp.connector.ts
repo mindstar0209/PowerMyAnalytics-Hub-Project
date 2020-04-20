@@ -146,10 +146,10 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
           const campaign_id = c.id;
           delete c.id;
 
-          c.list_stats.sub_rate = c.list_stats.sub_rate / 100;
-          c.list_stats.unsub_rate = c.list_stats.unsub_rate / 100;
-          c.list_stats.open_rate = c.list_stats.open_rate / 100;
-          c.list_stats.click_rate = c.list_stats.click_rate / 100;
+          c.list_stats.sub_rate /= 100;
+          c.list_stats.unsub_rate /= 100;
+          c.list_stats.open_rate /= 100;
+          c.list_stats.click_rate /= 100;
 
           return {
             campaign_id,

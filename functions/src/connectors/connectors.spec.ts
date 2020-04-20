@@ -1,4 +1,3 @@
-/// <reference path="../http/type.d.ts" />
 import * as expect from 'expect';
 import {DataConnector} from './base/base.connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
@@ -155,6 +154,17 @@ describe('Connectors', function () {
             const names = new Set(config.map(c => c.name));
             expect(names.has(cmk)).toBeTruthy();
           });
+
+          it('Config mainKey should not have commas', () => {
+            expect(config).toBeDefined();
+
+            const mainItem: ConfigItem | undefined = config.find(c => c.name === cmk);
+            if(mainItem && (mainItem.type === "SELECT_SINGLE" || mainItem.type === "SELECT_MULTIPLE")) {
+              for(const option of mainItem.options as any[]) {
+                expect(String(option.value).indexOf(",")).toBe(-1);
+              }
+            }
+          });
         }
 
         it('Config should not include accountId / organizationId', () => {
@@ -184,13 +194,13 @@ describe('Connectors', function () {
           let allGood = true;
 
           for (let item of schema) {
-            if (item.dataType !== 'NUMBER' || (item.semantics && item.semantics.semanticGroup === 'CURRENCY')) {
+            if (item.dataType !== 'NUMBER' || (item.semantics && (item.semantics.semanticType === 'PERCENT' || item.semantics.semanticGroup === 'CURRENCY'))) {
               continue;
             }
 
             const name = item.name.toLowerCase();
 
-            if (name.includes('cpc') ||
+            if ((name.includes('cpc') ||
               name.includes('cpm') ||
               name.includes('cost') ||
               name.includes('revenue') ||
@@ -198,7 +208,8 @@ describe('Connectors', function () {
               name.includes('spent') ||
               name.includes('cpa') ||
               name.includes('price') ||
-              (name.includes('fee') && !name.includes('feet') && !name.includes('feedback') && !name.includes('feed'))) {
+              (name.includes('fee') && !name.includes('feet') && !name.includes('feedback') && !name.includes('feed'))) &&
+              !(name.includes('numerator') || name.includes('denominator'))) {
               if (item.column) {
                 // TODO make sure column is DOUBLE not INT
                 item.tables.forEach(table => {
@@ -220,13 +231,13 @@ describe('Connectors', function () {
           let allGood = true;
 
           for (let item of schema) {
-            if (item.dataType !== 'NUMBER' || (item.semantics && item.semantics.semanticType === 'PERCENT')) {
+            if (item.dataType !== 'NUMBER' || (item.semantics && (item.semantics.semanticType === 'PERCENT' || item.semantics.semanticGroup === 'CURRENCY'))) {
               continue;
             }
 
             const name = item.name.toLowerCase();
 
-            if (name.includes('rate')) {
+            if (name.includes('rate') && !name.includes('generated')) {
               if (item.column) {
                 item.tables.forEach(table => {
                   console.error('ALTER TABLE `' + connector.type + '_' + table + '` CHANGE ' + item.column + ' ' + item.column + ' DOUBLE NULL DEFAULT NULL COMMENT "percent";');

@@ -5,7 +5,7 @@ import {MailChimpOAuthProvider} from './mailchimp/mailchimp.oauth';
 import {ConnectorOAuthProvider} from './base/base.oauth';
 import {DataConnector} from './base/base.connector';
 import {GoogleOAuthProvider} from './google/google.oauth';
-import {GoogleMyBusinessConnector} from './google/google.my-business.connector';
+import {GoogleMybusinessConnector} from './google/google.mybusiness.connector';
 import {GoogleAnalyticsImporter} from './google/google.analytics.imports';
 import {CriteoOAuthProvider} from './criteo/criteo.oauth';
 import {CriteoConnector} from './criteo/criteo.connector';
@@ -96,7 +96,7 @@ export const ConnectorsList: DataConnector[] = [
   new AmazonMWSConnector(),
   new LinkedInCompaniesConnector(),
   new LinkedInAdsConnector(),
-  new GoogleMyBusinessConnector(),
+  new GoogleMybusinessConnector(),
   new AdRollConnector(),
   new MailChimpConnector(),
   new TwitterConnector(),

@@ -85,22 +85,16 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
 
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
-      const relevantAccountId = config[this.configMainKey];
-      console.log('relevantAccountId', relevantAccountId);
+      const relevantAccountIds = config[this.configMainKey] as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
 
-      const accounts = (req as any).accountSnapshot.get('accounts') || [];
-      const account = accounts.filter(({account_id}: any) => account_id === relevantAccountId);
-      if (!account) {
-        throw new BadRequestError('You seem to not have access to this taboola account');
+      const allAccounts: TaboolaSubAccount[] = (req as any).accountSnapshot.get('accounts') || [];
+      const accounts = allAccounts.filter(({account_id}: any) => relevantAccountIds.has(account_id));
+      if (accounts.length < relevantAccountIds.size) {
+        throw new BadRequestError('You seem to not have access to one or more of these taboola accounts');
       }
 
-      const currency = account.currency || 'USD';
-
-      schema.forEach(f => {
-        if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-          f.semantics.semanticType = `CURRENCY_${currency}`
-        }
-      });
+      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
     }
 
     return schema;

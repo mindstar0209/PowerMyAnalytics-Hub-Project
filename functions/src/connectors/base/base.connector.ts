@@ -267,6 +267,28 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return 'UNKNOWN'
   }
 
+  // Updates the schema currency fields to be in the account's currency
+  accountSchemaCurrency(schema: SchemaItem[], currencyOptions: (string | undefined)[]) {
+    const strCurrencies = currencyOptions.filter(Boolean);
+
+    let currency: string;
+    if (strCurrencies.length === 0) {
+      currency = 'USD';
+    } else {
+      const currencySet = [...new Set(strCurrencies)];
+      if (currencySet.length !== 1) {
+        throw new BadRequestError(`You have selected at least 2 accounts with different currencies (${currencySet.join(',')})`)
+      }
+      currency = currencySet[0] as string;
+    }
+
+    schema.forEach(f => {
+      if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
+        f.semantics.semanticType = `CURRENCY_${currency}`
+      }
+    });
+  }
+
   async schema(req?: express.Request, ttl: number = hourTime): Promise<SchemaItem[]> {
     const lang = req ? (req.query.lang ? req.query.lang.split('-')[0].split(' ')[0] : DEFAULT_LANG) : DEFAULT_LANG;
     return cachedMethod<SchemaItem[]>(this.type + '-schema-' + lang, async () => createSchema(this, lang), ttl);

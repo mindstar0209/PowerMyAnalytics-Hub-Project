@@ -3,7 +3,7 @@ import {GoogleAuthenticationConfig, googleAuthenticationConfig} from './google.c
 import {GoogleAPIClient} from './google.helper';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
-import {GoogleMyBusinessSubAccount} from './google.my-business.connector';
+import {GoogleMyBusinessSubAccount} from './google.mybusiness.connector';
 
 export interface GoogleAccount extends ProviderAccountDocument {
   metadata: any;

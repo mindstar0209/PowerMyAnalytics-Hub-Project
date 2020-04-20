@@ -58,13 +58,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     const schema = await super.schema(req, ttl);
 
     if (req && 'accountSnapshot' in req) {
-      const currency = (req as any).accountSnapshot.get('currency') || 'USD';
+      const currency = (req as any).accountSnapshot.get('currency');
 
-      schema.forEach(f => {
-        if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-          f.semantics.semanticType = `CURRENCY_${currency}`
-        }
-      });
+      this.accountSchemaCurrency(schema, [currency]);
     }
 
     return schema;

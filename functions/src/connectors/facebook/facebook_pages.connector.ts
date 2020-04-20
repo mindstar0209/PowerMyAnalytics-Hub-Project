@@ -77,7 +77,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     await AccountsService.update(this.provider.id(account), {pages});
 
     return [{
-      type: 'SELECT_SINGLE',
+      type: 'SELECT_MULTIPLE',
       name: this.configMainKey,
       displayName: 'Page',
       helpText: 'Select the page account you want to report on',

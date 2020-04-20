@@ -331,13 +331,69 @@ export class Tasker {
     return queueExists || runExists ? this.addRunsFromQueue() : null;
   }
 
-  taskID(task: Task): string {
+  randomTaskPrefix() {
+    return Math.random().toString(36).substring(2, 6)
+  }
+
+  taskID(task: Task, prefixSuggestion?: string): string {
     // MD5 returns "input is invalid type" if given undefined
     const queryString = md5(JSON.stringify(task.query || ''));
     const dateString = md5(JSON.stringify(task.dates));
-    const prefix = task.priority ? '-priority' : Math.random().toString(36).substring(2, 6);
+    const prefix = task.priority ? '-priority' : prefixSuggestion || this.randomTaskPrefix();
 
     return [prefix, task.type, task.subType, queryString, dateString].join('-');
+  }
+
+  // This spreads the tasks as much as possible, by task type and task refId
+  setTasksIds(tasks: InitialTask<any>[]) {
+    const prefixes = new Array(tasks.length).fill(0).map(_ => this.randomTaskPrefix()).sort();
+    const buckets: Dictionary<Set<InitialTask<any>>> = {};
+    tasks.forEach(task => {
+      const refId = task.refId || '';
+      if (!(refId in buckets)) {
+        buckets[refId] = new Set();
+      }
+      buckets[refId].add(task);
+    });
+
+    const refs = Object.keys(buckets);
+    const refBuckets: Dictionary<Set<string>> = {};
+    refs.forEach(ref => {
+      const type = buckets[ref].values().next().value.type;
+      if (!(type in refBuckets)) {
+        refBuckets[type] = new Set();
+      }
+      refBuckets[type].add(ref);
+    });
+
+    // First flat the references to be as far as possible
+    const flatRefs: string[] = [];
+    while (flatRefs.length < Object.keys(buckets).length) {
+      Object.entries(refBuckets).forEach(([type, ids]) => {
+        for (const ref of ids) {
+          flatRefs.push(ref);
+          ids.delete(ref);
+          break;
+        }
+      });
+    }
+
+    // For each ref, take up to 1 task, repeat until done
+    const flatTasks: Task[] = [];
+    while (flatTasks.length < tasks.length) {
+      flatRefs.forEach(ref => {
+        for (const task of buckets[ref]) {
+          flatTasks.push(task as Task);
+          buckets[ref].delete(task);
+          break;
+        }
+      });
+    }
+
+    for (let i = 0; i < tasks.length; i++) {
+      // Some tasks already have `taskId`, because of pagination / async, do not overwrite
+      flatTasks[i].taskId = flatTasks[i].taskId || this.taskID(flatTasks[i], prefixes[i]);
+    }
   }
 
   // Do not update all tasks at once: Error: trigger_payload_too_large
@@ -354,7 +410,6 @@ export class Tasker {
 
 
     if (track) {
-      // TODO change this to a batch write https://firebase.google.com/docs/firestore/manage-data/transactions
       // Create trackers
       if (batchTracker) {
         await this.trackerRef.transaction(trackerVal => {
@@ -391,9 +446,11 @@ export class Tasker {
       }
     }
 
+    this.setTasksIds(tasks);
+
     for (const chunk of chunkArray(tasks, 100)) {
       const tasksChunk: { [key: string]: any } = {};
-      chunk.forEach(task => tasksChunk[task.taskId || this.taskID(task)] = Object.assign({time: Date.now()}, task));
+      chunk.forEach(task => tasksChunk[task.taskId] = Object.assign({time: Date.now()}, task));
       await this.queueRef.update(tasksChunk);
     }
 

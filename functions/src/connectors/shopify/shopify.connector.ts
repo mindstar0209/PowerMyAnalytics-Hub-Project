@@ -45,7 +45,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   dataStudioConfig = {
     appsScriptId: '1mdeiD4MdcsUSKtlTUvqRAC_8egV1TlkmaAtnU748YlcvkzJORP58HzSL',
     deploymentId: 'AKfycbxV0--B1PTl6TuPsnqJ7RaZl9P09FlT7OQ7Isbq38Na3hjhkNEhypDG1wgTgoWPTKQ',
-    templateId: '93358a40-0697-40d4-8894-d96a430dac3b' // TODO
+    templateId: '79685db1-66ac-4dd6-a71a-c216ac399476'
   };
 
   reportTypes: ShopifyType[] = ['orders', 'line_items', 'inventory'];

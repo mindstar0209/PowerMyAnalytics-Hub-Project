@@ -11,7 +11,6 @@ const skipTables = new Set([
   'adroll_advertisables', // ALTER TABLE adroll_advertisables DROP `influencedRevenue`
   'adroll_campaigns', // ALTER TABLE adroll_campaigns DROP `influencedRevenue`
   'facebook_ads_ads',
-  'facebook_ads_insights_placement',
 
   // Skip for now
   'facebook_ads_creatives',

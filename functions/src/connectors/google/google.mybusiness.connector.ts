@@ -296,11 +296,11 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       return {};
     }
 
-    // const configs = accounts.map(a => ({account_id: a.id}));
-    const configs = accounts.map(a => a.locations.map(l => ({
-      account_id: a.id,
-      location_id: l
-    }))).reduce((a, b) => a.concat(b), []);
+    const configs = accounts.map(a => ({account_id: a.id}));
+    // const configs = accounts.map(a => a.locations.map(l => ({
+    //   account_id: a.id,
+    //   location_id: l
+    // }))).reduce((a, b) => a.concat(b), []);
 
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

@@ -123,10 +123,12 @@ export class Tasker {
 
     // Check how many are currently running
     const runSnapshot = await this.runRef.once('value');
-    const runCurrentAmount = limit - (runSnapshot.exists() ? Object.keys(runSnapshot.val()).length : 0);
+    const runAmount = runSnapshot.exists() ? Object.keys(runSnapshot.val()).length : 0;
+    const runCurrentAmount = limit - runAmount;
     if (runCurrentAmount <= limit / 10) { // Create tasks 10% at a time
       return this.lock.unlock();
     }
+    console.log('Add to queue', runCurrentAmount, 'currently running', runAmount);
 
     // Make sure queue isn't empty
     const queueSnapshot = await this.queueRef.limitToFirst(runCurrentAmount).once('value'); // Get up to `limit` tasks
@@ -346,54 +348,43 @@ export class Tasker {
 
   // This spreads the tasks as much as possible, by task type and task refId
   setTasksIds(tasks: InitialTask<any>[]) {
-    const prefixes = new Array(tasks.length).fill(0).map(_ => this.randomTaskPrefix()).sort();
-    const buckets: Dictionary<Set<InitialTask<any>>> = {};
+    const typeBuckets: Dictionary<Set<InitialTask>> = {};
     tasks.forEach(task => {
-      const refId = task.refId || '';
-      if (!(refId in buckets)) {
-        buckets[refId] = new Set();
+      if (!(task.type in typeBuckets)) {
+        typeBuckets[task.type] = new Set();
       }
-      buckets[refId].add(task);
+      typeBuckets[task.type].add(task);
     });
 
-    const refs = Object.keys(buckets);
-    const refBuckets: Dictionary<Set<string>> = {};
-    refs.forEach(ref => {
-      const type = buckets[ref].values().next().value.type;
-      if (!(type in refBuckets)) {
-        refBuckets[type] = new Set();
+    Object.entries(typeBuckets).forEach(([type, tasksSet]) => {
+      const buckets: Dictionary<Set<InitialTask<any>>> = {};
+      tasksSet.forEach(task => {
+        const refId = task.refId || '';
+        if (!(refId in buckets)) {
+          buckets[refId] = new Set();
+        }
+        buckets[refId].add(task);
+      });
+
+      const flatTasks: Task[] = [];
+      while (flatTasks.length < tasksSet.size) {
+        console.log(type, 'progress', flatTasks.length, '/', tasks.length);
+
+        Object.keys(buckets).forEach(ref => {
+          for (const task of buckets[ref]) {
+            flatTasks.push(task as Task);
+            buckets[ref].delete(task);
+            break;
+          }
+        });
       }
-      refBuckets[type].add(ref);
+
+      flatTasks.forEach((task, i) => {
+        const placement = i / flatTasks.length;
+        const prefix = placement.toString(36).substring(2, 6);
+        task.taskId = task.taskId || this.taskID(task, prefix);
+      });
     });
-
-    // First flat the references to be as far as possible
-    const flatRefs: string[] = [];
-    while (flatRefs.length < Object.keys(buckets).length) {
-      Object.entries(refBuckets).forEach(([type, ids]) => {
-        for (const ref of ids) {
-          flatRefs.push(ref);
-          ids.delete(ref);
-          break;
-        }
-      });
-    }
-
-    // For each ref, take up to 1 task, repeat until done
-    const flatTasks: Task[] = [];
-    while (flatTasks.length < tasks.length) {
-      flatRefs.forEach(ref => {
-        for (const task of buckets[ref]) {
-          flatTasks.push(task as Task);
-          buckets[ref].delete(task);
-          break;
-        }
-      });
-    }
-
-    for (let i = 0; i < tasks.length; i++) {
-      // Some tasks already have `taskId`, because of pagination / async, do not overwrite
-      flatTasks[i].taskId = flatTasks[i].taskId || this.taskID(flatTasks[i], prefixes[i]);
-    }
   }
 
   // Do not update all tasks at once: Error: trigger_payload_too_large
@@ -531,11 +522,14 @@ export class Tasker {
     };
   }
 
-  async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, from?: Date, refId?: string, isUsage?: boolean) {
+  async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, from?: Date, refId?: string, isUsage?: boolean, except?: string[]) {
     const timeOffset = overrideOffset ? null : new Date().getHours() * 60;
     console.log('Creating tasks at offset', timeOffset);
 
-    const runners = this.runners.filter(task => !type || task.type === type);
+    let runners = this.runners.filter(task => !type || task.type === type);
+    if (except && except.length > 0) {
+      runners = runners.filter(task => except.indexOf(task.type) === -1);
+    }
     if (runners.length === 0) {
       throw new ServerError('No runner of this type exists');
     }
@@ -560,9 +554,10 @@ export class Tasker {
     const days = req.query.days ? Number(req.query.days) : undefined;
     const from = req.query.from ? new Date(req.query.from) : undefined;
     const refId = req.query.refId || undefined;
+    const except = (req.query.except || '').split(',');
     const isUsage = !('noUsage' in req.query) || !refId;
 
-    const tasksNumber = await this.cronCreateTasks(true, type, subType, days, from, refId, isUsage);
+    const tasksNumber = await this.cronCreateTasks(true, type, subType, days, from, refId, isUsage, except);
     res.json({message: 'Successfully created ' + tasksNumber + ' tasks'});
   }
 

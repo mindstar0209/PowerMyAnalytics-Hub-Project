@@ -30,6 +30,21 @@
     }
   },
   {
+    "name": "Campaigns_Sent",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Campaigns Sent",
+    "description": "The number of email campaigns sent to recipients.",
+    "formula": "COUNT(campaign_id)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
     "name": "Open_Rate",
     "tables": [
       "campaigns"
@@ -45,12 +60,42 @@
     }
   },
   {
+    "name": "Delivery_Rate",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Delivery Rate",
+    "description": "The delivery rate, determined by email arrived divided by email sent.",
+    "formula": "SUM(Arrived)/SUM(Recipients)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
     "name": "Click_Rate",
     "tables": [
       "campaigns"
     ],
     "label": "Click Rate",
-    "description": "The click through rate, determined by email clicks divided by email unique opens.",
+    "description": "The click through rate, determined by email clicks divided by email delivered.",
+    "formula": "SUM(Clicks)/SUM(Arrived)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "CTOR",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "CTOR",
+    "description": "The click-to-open rate, determined by email clicks divided by email unique opens.",
     "formula": "SUM(Clicks)/SUM(UniqueOpened)",
     "dataType": "NUMBER",
     "semantics": {

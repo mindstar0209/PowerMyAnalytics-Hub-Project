@@ -13,6 +13,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
+import {DataConnectorReport, ReportRequestParams} from '../base/report/base.report';
 
 type BingType =
   'search'
@@ -47,7 +48,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   isCurrencySupported = true;
 
   dontFetch = new Set(['competition']);
-  tablesPriority = ['campaigns', 'adgroups', 'keywords', 'search'];
+  tablesPriority = ['campaigns', 'adgroups', 'ads', 'keywords', 'search'];
   tablesJoin = {
     goals: {
       campaigns: {
@@ -96,7 +97,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   }
 
   private adAccountName(adAccount: BingSubAccount) {
-    return adAccount.Name + ' (' + adAccount.Number + ')'
+    return adAccount.Name + ' (' + adAccount.Number + ')';
   }
 
   async accountConfig(account: BingAccount): Promise<ConfigItem[]> {
@@ -353,6 +354,48 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       console.info('Report has no data');
       return new DataResponse([]);
     }
+  }
+
+  async getAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
+    const newFields: Set<string> = new Set(fields);
+    newFields.delete('Keyword');
+    newFields.delete('SearchQuery');
+
+    // Get campaigns data
+    const params: ReportRequestParams = {dateRange, fields: newFields, config, options: {aggregate: true}};
+    const report = new DataConnectorReport(this, params, organizationSnapshot);
+    await report.init(accountSnapshot);
+    const campaignData = (await report.get()).data;
+
+    // Get dimensions set
+    const dimensions: Set<string> = new Set(newFields);
+    dimensions.delete('Spend');
+    dimensions.delete('Clicks');
+    dimensions.delete('Impressions');
+    const dimensionsArr = Array.from(dimensions);
+
+    const index = (row: Dictionary) => dimensionsArr.map(d => row[d] || 'null').join('_');
+
+    // Index the campaigns data
+    const campaignDataMap: Dictionary = {};
+    campaignData.forEach(row => {
+      row.Keyword = null;
+      row.SearchQuery = null;
+      campaignDataMap[index(row)] = row
+    });
+
+    const metrics = ['Spend', 'Clicks', 'Impressions'];
+    mainData.forEach(row => {
+      const rowIndex = index(row);
+      if (rowIndex in campaignDataMap) {
+        for (const metric of metrics) {
+          // Because of rounding errors in subtraction, number can finalize as negative (close to zero)
+          campaignDataMap[rowIndex][metric] = Math.max(0, campaignDataMap[rowIndex][metric] - row[metric]);
+        }
+      }
+    });
+
+    return campaignData;
   }
 
   async queries(account: BingAccount) {

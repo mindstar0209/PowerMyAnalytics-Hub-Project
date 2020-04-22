@@ -3,7 +3,7 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {facebookAuthenticationConfig, FacebookAuthenticationConfig} from './facebook.config';
 import fetch from 'node-fetch';
-import {AuthorizationError, NoAccountError, TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, NoAccountError, TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {FacebookPage} from './facebook_pages.connector';
 import {FacebookAdAccount} from './facebook_ads.connector';
@@ -11,6 +11,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import * as crypto from 'crypto';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 
 export interface FacebookAccount extends ProviderAccountDocument {
@@ -49,6 +50,10 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
           json.error.code === 190) { // Error validating access token: The session has been invalidated because the user changed their password or Facebook has changed the session for security reasons.
           throw new AuthorizationError(json.error.message);
         }
+        if (json.error.code === 100 && json.error.message.indexOf('Current combination of data breakdown columns') > -1) { // (#100) Current combination of data breakdown columns (action_type, age, country, gender) is invalid
+          throw new BadRequestError(json.error.message + '. You can find the list of supported breakdown combinations in https://developers.facebook.com/docs/marketing-api/insights/breakdowns');
+        }
+
         throw new Error(json.error.message);
       }
     }
@@ -62,6 +67,9 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       return true;
     }
     if (status.async_status === 'Job Failed') {
+      if (toShortISO(dateRange.start) !== toShortISO(dateRange.end)) {
+        throw new Error('Timeout');
+      }
       throw new TryAgainSoonResetAuxiliaryError();
     }
 
@@ -151,7 +159,6 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       if (json.error.code === 1 || // Please reduce the amount of data you're asking for, then retry your request
         (json.error.code === 100 && json.error.error_subcode === 1504016) ||  // Time range too long
         (json.error.code === 100 && json.error.message === '(#100) There cannot be more than 30 days (2592000 s) between since and until.')) {
-
         const rSince = otherParams.time_range ? otherParams.time_range.since : otherParams.since;
         const rUntil = otherParams.time_range ? otherParams.time_range.until : otherParams.until;
 
@@ -169,11 +176,13 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
         return splitLimit(); // Media Posted Before Business Account Conversion, reducing limit
       } else if (json.error.code === 401) {
         throw new NoAccountError(this.type);
-      } else if (json.error.code === 100 && json.error.error_subcode === 2446211) {
-        console.warn('Retrying without story-spec');
-        const nextPage = {limit: otherParams.limit, after: after || null, getStorySpec: false};
-        return new DataResponse([], [new PaginationComplexResponse(nextPage)])
       }
+
+      // else if (json.error.code === 100 && json.error.error_subcode === 2446211) { // OLD ERROR THAT FACEBOOK FIXED
+      //   console.warn('Retrying without story-spec');
+      //   const nextPage = {limit: otherParams.limit, after: after || null, getStorySpec: false};
+      //   return new DataResponse([], [new PaginationComplexResponse(nextPage)])
+      // }
 
       console.error(url); // Requests are parallel, need to know which one crashed
       console.error(json.error);
@@ -213,7 +222,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       id: account.id,
       name: account.name,
       email: account.email || null,
-      photoURL: account.picture ? account.picture.data ? account.picture.data.url || null : null : null
+      photoURL: `https://graph.facebook.com/${account.id}/picture?type=small`
     };
   }
 }

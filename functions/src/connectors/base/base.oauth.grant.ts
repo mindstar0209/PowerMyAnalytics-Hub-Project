@@ -79,11 +79,13 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
       throw new BadRequestError(req.query.error + ' - ' + req.query.error_description);
     }
     if (!req.cookies.state) {
-      console.warn('State cookie not set');
       if (req.query.state) { // For people that didn't manage to set cookie
         req.cookies.state = req.query.state;
       } else {
-        throw new ServerError('State cookie not set or expired. Maybe you took too long to authorize. Please try again.');
+        console.warn('State cookie not set');
+        const supportURL = "https://support.powermyanalytics.com/portal/kb/articles/error-state-cookie-not-set-or-expired-maybe-you-took-too-long-to-authorize-please-try-again";
+        res.send(`Note: It seems like you have disabled cookies in your browser. Please see this article for how to enable cookies: <a href="${supportURL}">${supportURL}</a>`);
+        return;
       }
     }
 

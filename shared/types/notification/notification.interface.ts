@@ -41,6 +41,15 @@ export interface DataStudioTemplateErrorNotification extends Notification {
   errors: number;
 }
 
+export interface AccountTokenExpiredNotification extends Notification {
+  type: NotificationType.AccountTokenExpired;
+  name: string;
+  provider: {
+    type: string;
+    title: string;
+  };
+}
+
 export interface Notification {
   type: string;
   to: firebase.firestore.DocumentReference;

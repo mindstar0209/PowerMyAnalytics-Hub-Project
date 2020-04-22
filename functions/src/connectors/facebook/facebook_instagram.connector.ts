@@ -19,7 +19,7 @@ export interface FacebookInstagramReportDataConfig extends Omit<FacebookPagesRep
 }
 
 export class FacebookInstagramConnector extends FacebookPagesConnector {
-  title = 'Instagram';
+  title = 'Instagram Insights';
   logoName = 'instagram/instagram';
   color = {base: '#E1306C', contrast: 'white', iconColors: ['#515BD4', '#8134AF', '#DD2A7B', '#FEDA77', '#F58529']};
 
@@ -34,10 +34,16 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
   dateRangeSensitive = {media: Infinity, account_daily: 30};
   overrideQueryDays = {media: 365};
+  taskTimes = {
+    0: null, // Midnight
+    360: new Set(['stories']),  // 6am
+    720: new Set(['stories']), // 12pm
+    1080: new Set(['stories']), // 6pm
+  };
 
   dataStudioConfig = {
     appsScriptId: '13U-PGM6CuGsl5ib6h-Fo7YwB1eW--wS-xWp9pjt56VN7JvTll-13-T67',
-    deploymentId: 'ydSIUIGX0O5gbU7Y0qbdG43B7F7XgRju8YVYz9_uNPHOjcmiSQ7uDH_76l3rY4gy',
+    deploymentId: 'AKfycby-ydSIUIGX0O5gbU7Y0qbdG43B7F7XgRju8YVYz9_uNPHOjcmiSQ7uDH_76l3rY4gy',
     templateId: '10aFOG09vycMtpuvMrlxnt1WIOup3-iL8'
   };
 
@@ -144,7 +150,8 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
     const exclusive = this.dateRangeExclusive.has(config.type);
     const afterDate = config.type === 'media' ? 'timestamp' : undefined;
-    const insights = await this.provider.request(businessAccountId + '/' + endPoint, token, fields, otherParams, exclusive, undefined, afterDate);
+    const after = (config.page && config.page.after) || undefined;
+    const insights = await this.provider.request(businessAccountId + '/' + endPoint, token, fields, otherParams, exclusive, after, afterDate);
 
     switch (config.type) {
       case 'media':
@@ -164,7 +171,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
           delete obj.id;
           return obj;
         });
-        return new DataResponse(insightsData);
+        return new DataResponse(insightsData, insights.extras);
 
       case 'account_lifetime':
         const today = toShortISO(new Date());

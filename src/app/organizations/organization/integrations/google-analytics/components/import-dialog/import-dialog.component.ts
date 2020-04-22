@@ -8,10 +8,11 @@ import {combineLatest, Observable} from 'rxjs';
 import {OrganizationModel, OrganizationModelConnection} from '../../../../../../../../shared/types/organization';
 import {offsetLabel} from '../../../../../../../../shared/utils/date/date';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
-import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, ResetGAImportForm, UpdateGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
+import {ChangeGoogleAnalyticsImportField, CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, ResetGAImportForm, UpdateGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
 import {GoogleAnalyticsStateModel} from '@store/google-analytics/google-analytics.state';
 import {distinctUntilChanged, filter, first, map, startWith, takeUntil, tap, withLatestFrom} from 'rxjs/operators';
 import {OpenOAuthWindow} from '@store/providers/providers.actions';
+import {ConnectorModel} from '../../../../../../../../shared/types/connector/connector.model';
 
 
 interface DialogData {
@@ -32,6 +33,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
   @Select(state => state.googleAnalytics) googleAnalytics$: Observable<GoogleAnalyticsStateModel>;
 
   connections$: Observable<OrganizationModelConnection[]>;
+  availableConnectors$: Observable<ConnectorModel[]>;
 
   /**
    * Array of times of day in local time compared to UTC
@@ -60,6 +62,9 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
     }),
   });
 
+  // AB Test
+  isLinearABTest = window['gaLinear'] || false;
+
 
   constructor(@Inject(MAT_DIALOG_DATA) private data: DialogData,
               private dialogRef: MatDialogRef<ImportDialogComponent>,
@@ -81,10 +86,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
     }
   }
 
-  ngOnInit() {
-    this.store.dispatch(new InitializeGAImport(this.data.importId));
-
-    // Initialize Form
+  updateFormFromStore() {
     this.googleAnalytics$.pipe(
       filter(state => state.isImportInitialized),
       first(),
@@ -92,8 +94,9 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
       tap(model => this.form.patchValue(model)),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
 
-
+  manageFormEnabledDisabled() {
     this.googleAnalytics$.pipe(
       tap((analytics) => {
         const account = this.form.get('account');
@@ -104,13 +107,17 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
 
         this.enableDisable(this.form.get('ga.accountId'), !analytics.import.gaAccounts);
         this.enableDisable(this.form.get('ga.webPropertyId'), !analytics.import.gaProperties);
+        console.log(analytics.import.gaProperties);
+
         this.enableDisable(this.form.get('ga.dataSourceId'), !analytics.import.gaDataSources || !analytics.import.gaProfiles);
         this.enableDisable(this.form.get('ga.profileId'), !analytics.import.gaFilteredProfiles);
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
 
-    // Listen to Google Account change
+  formFieldsChange() {
+// Listen to Google Account change
     this.form.get('account').valueChanges.pipe(
       filter(Boolean),
       distinctUntilChanged(),
@@ -126,12 +133,15 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
+
+    const accountId$ = this.form.get('ga.accountId').valueChanges;
+    const webPropertyId$ = this.form.get('ga.webPropertyId').valueChanges;
+
     // Listen to Google Analytics Web Property change
-    this.form.get('ga.webPropertyId').valueChanges.pipe(
-      filter(Boolean),
+    combineLatest([accountId$, webPropertyId$]).pipe(
+      filter(([accountId, webPropertyId]) => Boolean(accountId && webPropertyId)),
       distinctUntilChanged(),
-      tap((gaWebPropertyId: string) => {
-        const gaAccountId = this.form.get('ga.accountId').value;
+      tap(([gaAccountId, gaWebPropertyId]) => {
         this.store.dispatch(new FetchGADataSources(gaAccountId, gaWebPropertyId));
         this.store.dispatch(new FetchGAProfiles(gaAccountId, gaWebPropertyId));
       }),
@@ -145,12 +155,18 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
       tap((gaDataSourceId: string) => this.store.dispatch(new FilterGAProfiles(gaDataSourceId))),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
+
+  ngOnInit() {
+    this.updateFormFromStore();
+    this.manageFormEnabledDisabled();
+    this.formFieldsChange();
+
+    this.store.dispatch(new InitializeGAImport(this.data.importId));
 
 
     const connectorType = this.form.get('connector.type');
     const connectorAccount = this.form.get('connector.accountId');
-
-    // Listen to connector type changed to filter accounts
 
 
     // Listen to Connector type changed
@@ -160,6 +176,20 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
       // tap(() => connectorAccount.reset()), // Reset connector account ID // TODO not do on edit
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+
+    this.availableConnectors$ = combineLatest([this.organization$, this.connectors$]).pipe(
+      filter(([organization, connectorsState]) => Boolean(organization && connectorsState)),
+      map(([organization, connectorsState]: [OrganizationModel, ConnectorsStateModel]) => {
+        const types = new Set(Array.from(organization.connections.values()).map(c => c.type));
+        return connectorsState.collection.filter(connector => types.has(connector.provider));
+      }),
+      tap(connectors => {
+        if (connectors.length === 1) {
+          this.form.get('connector.type').setValue(connectors[0].type);
+        }
+      }),
+      startWith([])
+    );
 
     this.connections$ = combineLatest([this.organization$, connectorType.valueChanges, this.connectors$]).pipe(
       filter(([_, type, connectorsState]) => type in connectorsState.entities),
@@ -179,11 +209,30 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
         this.store.dispatch(new InitializeGAImportConnectorConfig(accountId, organization.id))),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+
+
+    // Listen to all changes and log them
+    this.listenToChanges(this.form);
   }
 
   ngOnDestroy() {
     super.ngOnDestroy();
     this.store.dispatch(new ResetGAImportForm());
+  }
+
+  listenToChanges(formGroup: FormGroup, prevText: string = '') {
+    Object.entries(formGroup.controls).forEach(([key, formCtrl]) => {
+      if (formCtrl instanceof FormGroup) {
+        this.listenToChanges(formCtrl, prevText + key + '.')
+      } else {
+        formCtrl.valueChanges.pipe(
+          tap((value) => {
+            this.log(prevText + key, value);
+          }),
+          takeUntil(this.ngUnsubscribe)
+        ).subscribe()
+      }
+    });
   }
 
   offsetLabel(offset: number) {
@@ -202,6 +251,10 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
   addGoogleAccount() {
     const organizationId = this.store.snapshot().organizations.selectedId;
     this.store.dispatch(new OpenOAuthWindow('google', organizationId));
+  }
+
+  log(field: string, value: any) {
+    this.store.dispatch(new ChangeGoogleAnalyticsImportField(field, value))
   }
 
   submit() {

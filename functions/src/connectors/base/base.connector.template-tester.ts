@@ -6,9 +6,10 @@ import * as functions from 'firebase-functions';
 import {RuntimeOptions} from 'firebase-functions/lib/function-configuration';
 import {NotificationsService} from '../../services/notifications/notifications.service';
 import {LogsService} from '../../services/logs/logs.service';
+import {File} from '@google-cloud/storage/build/src/file';
 
 class ScreenshotError extends Error {
-  constructor(public page: number, public errors: number) {
+  constructor(public page: number, public errors: number, public text: string) {
     super('Page ' + page + '; ' + errors + ' Errors');
   }
 }
@@ -17,6 +18,7 @@ export class DataConnectorTemplateTester {
   pageDim = 1920;
   maxConcurrent = 4; // Tested to not crash anything
   maxRetries = 3;
+  atMinute = 0;
 
   style = `
     page-navigation, header-zone, .dataUpdateInfo {display: none;}
@@ -26,6 +28,10 @@ export class DataConnectorTemplateTester {
   `;
 
   constructor(private connector: DataConnector) {
+  }
+
+  setMinutes(atMinute: number) {
+    this.atMinute = atMinute;
   }
 
   openBrowser(): Promise<Browser> {
@@ -98,11 +104,27 @@ export class DataConnectorTemplateTester {
 
     await page.addStyleTag({content: this.style});
 
-    await wait(30000); // Max time for any data studio request
-    const numberOfErrors = (await page.$$('.error')).length;
+    // Wait until loading is over
+    while (true) {
+      await wait(1000);
+      const isHidden = await page.$eval(`mat-progress-bar`, loader => loader.hasAttribute('hidden'))
+      if (isHidden) {
+        break;
+      }
+    }
+
+    const errorElements = await page.$$('.error');
+    const numberOfErrors = errorElements.length;
     if (numberOfErrors > 0) {
+      await page.$eval(`.wrench-error-icon, .triangle-error-icon`, icon => (icon as any).click()); // Click on the error
+
+      // Get error text
+      const paragraphs = await page.$$('.apps-script-message-dialog p, .errorDialog p');
+      const errorText: string = (await Promise.all(paragraphs.map(async p => this.getInnerText(p)))).join('\n\n');
+
       await page.close();
-      throw new ScreenshotError(i + 1, numberOfErrors);
+
+      throw new ScreenshotError(i + 1, numberOfErrors, errorText);
     }
 
     const base64 = await page.screenshot({encoding: 'base64', clip: await this.getReportBBOX(page)});
@@ -112,6 +134,10 @@ export class DataConnectorTemplateTester {
     await file.save(buffer);
 
     return page.close();
+  }
+
+  async getInnerText(el: ElementHandle) {
+    return (await (await el.getProperty('textContent')).jsonValue() as string).trim()
   }
 
   async test() {
@@ -129,15 +155,28 @@ export class DataConnectorTemplateTester {
     // Get available pages
     await wait(1000); // Wait for nav to exist
     const navPages = await template.$$('.page-name'); // Get a list of all pages
-    const pagesNames: string[] = await Promise.all(navPages.map(async pageEl => (await (await pageEl.getProperty('textContent')).jsonValue() as string).trim()));
+    const pagesNames: string[] = await Promise.all(navPages.map(async pageEl => this.getInnerText(pageEl)));
 
     await template.close();
 
     console.log(this.connector.type, pagesNames.length, 'Pages', JSON.stringify(pagesNames));
 
-    // TODO make sure to empty the directory
+    // Delete existing screenshots that are no longer relevant
+    const [files]: File[][] = await defaultBucket.getFiles({directory: `screenshots/${this.connector.type}`});
+    await Promise.all(files.map(async file => {
+      const split = (file.name.split('/').pop() as string).split('.');
+      const number = Number(split[0]);
+      split.pop();
+      split.shift();
+      const title = split.join('.').trim();
+      if (number > pagesNames.length || pagesNames[number - 1] !== title) {
+        console.log('Deleting', file.name);
+        await file.delete();
+      }
+    }));
 
     const errorPages: number[] = [];
+    const errorMessages: string[] = [];
 
     const pageIndexes: number[] = navPages.map((pageEl, i) => i);
 
@@ -155,11 +194,13 @@ export class DataConnectorTemplateTester {
           break;
         } catch (e) {
           console.log(e.message);
+          console.log(e.text);
           if (retires > 0) {
             retires--;
             console.log('Retrying page', i + 1, '.', retires, 'more retry left');
           } else {
             errorPages.push(i + 1);
+            errorMessages.push(e.text);
             await NotificationsService.notifyTemplateError(systemNotificationUsers, this.connector.title, this.connector.type, i + 1, e.errors);
             break;
           }
@@ -177,7 +218,11 @@ export class DataConnectorTemplateTester {
     // Update Log with error
     if (errorPages.length > 0) {
       const reference = admin.firestore().collection('connectors').doc(this.connector.type);
-      await LogsService.log(reference, 'templateError', {connector: this.connector.type, pages: errorPages});
+      await LogsService.log(reference, 'templateError', {
+        connector: this.connector.type,
+        pages: errorPages,
+        messages: errorMessages
+      });
     }
 
 
@@ -190,6 +235,6 @@ export class DataConnectorTemplateTester {
       memory: '2GB' // Chrome takes lots of memory
     };
 
-    return functions.runWith(options).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.test())
+    return functions.runWith(options).pubsub.schedule(this.atMinute + ' * * * *').timeZone('Europe/London').onRun(() => this.test())
   }
 }

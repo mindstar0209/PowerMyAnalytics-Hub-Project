@@ -6,8 +6,8 @@
   <ng-container *ngIf="organization$ | async as organization; else loadingOrganization">
     <ng-container *transloco="let t; read: 'organizations.organization.integrations.ga.dialogs.import'">
       <form [formGroup]="form" ngxsForm="googleAnalytics.import.settingsForm">
-        <mat-vertical-stepper><!--linear-->
-          <mat-step [label]="t('form.googleAccount')" [stepControl]="form.get('account')">
+        <mat-vertical-stepper [linear]="isLinearABTest">
+          <mat-step [label]="t('form.googleAccount')" [stepControl]="form.get('account')" [errorMessage]="t('stepError')">
             <!-- Select Google Account -->
             <mat-form-field
               [matTooltip]="t('form.tooltips.googleAccount')"
@@ -25,7 +25,8 @@
             <button mat-raised-button (click)="addGoogleAccount()">Add Another Google Account</button>
           </mat-step>
 
-          <mat-step [label]="t('form.gaAccount')" formGroupName="ga" [stepControl]="form.get('ga')">
+          <mat-step [label]="t('form.gaAccount')" formGroupName="ga" [stepControl]="form.get('ga')"
+                    [errorMessage]="t('stepError')">
             <!-- Select Google Analytics Account -->
             <mat-form-field>
               <mat-label>
@@ -97,45 +98,43 @@
             </mat-form-field>
           </mat-step>
 
-          <mat-step [label]="t('form.connector')" formGroupName="connector" [stepControl]="form.get('connector')">
-            <ng-container *ngIf="connectors$ | async as connectors">
-              <ng-container *ngIf="connectors.isInitialized; else loadingConnectors">
-                <!-- Choose connector -->
-                <mat-form-field
-                  [matTooltip]="t('form.tooltips.connector.type')"
-                  [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-label>{{t('form.connector.type')}}</mat-label>
-                  <mat-select formControlName="type">
-                    <ng-container *ngFor="let connector of connectors.collection">
-                      <mat-option *ngIf="connector.integrations.googleAnalytics" [value]="connector.type">
-                        {{connector.title}}
-                      </mat-option>
-                    </ng-container>
-                  </mat-select>
-                  <mat-error *ngIf="form.get('connector.type').errors?.required">
-                    {{ 'forms.errors.required' | transloco }}
-                  </mat-error>
-                </mat-form-field>
+          <mat-step [label]="t('form.connector')" formGroupName="connector" [stepControl]="form.get('connector')" [errorMessage]="t('stepError')">
+            <ng-container *ngIf="availableConnectors$ | async as connectors">
+              <!-- Choose connector -->
+              <mat-form-field
+                [matTooltip]="t('form.tooltips.connector.type')"
+                [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">
+                <mat-label>{{t('form.connector.type')}}</mat-label>
+                <mat-select formControlName="type">
+                  <ng-container *ngFor="let connector of connectors">
+                    <mat-option *ngIf="connector.integrations.googleAnalytics" [value]="connector.type">
+                      {{connector.title}}
+                    </mat-option>
+                  </ng-container>
+                </mat-select>
+                <mat-error *ngIf="form.get('connector.type').errors?.required">
+                  {{ 'forms.errors.required' | transloco }}
+                </mat-error>
+              </mat-form-field>
 
-                <!-- Choose account -->
-                <mat-form-field *ngIf="connections$ | async as connections"
-                                [matTooltip]="t('form.tooltips.connector.accountId')"
-                                [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">
-                  <mat-label>{{t('form.connector.accountId')}}</mat-label>
-                  <mat-select formControlName="accountId">
-                    <mat-option *ngFor="let connection of connections"
-                                [value]="connection.id">{{connectionLabel(connection)}}</mat-option>
-                  </mat-select>
-                  <mat-error *ngIf="form.get('connector.accountId').errors?.required">
-                    {{ 'forms.errors.required' | transloco }}
-                  </mat-error>
-                </mat-form-field>
+              <!-- Choose account -->
+              <mat-form-field *ngIf="connections$ | async as connections"
+                              [matTooltip]="t('form.tooltips.connector.accountId')"
+                              [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">
+                <mat-label>{{t('form.connector.accountId')}}</mat-label>
+                <mat-select formControlName="accountId">
+                  <mat-option *ngFor="let connection of connections"
+                              [value]="connection.id">{{connectionLabel(connection)}}</mat-option>
+                </mat-select>
+                <mat-error *ngIf="form.get('connector.accountId').errors?.required">
+                  {{ 'forms.errors.required' | transloco }}
+                </mat-error>
+              </mat-form-field>
 
-                <app-config-form *ngIf="googleAnalytics.import.connectorConfig"
-                                 [fields]="googleAnalytics.import.connectorConfig"
-                                 [integration]="'ga'"
-                                 [form]="configGroup"></app-config-form>
-              </ng-container>
+              <app-config-form *ngIf="googleAnalytics.import.connectorConfig"
+                               [fields]="googleAnalytics.import.connectorConfig"
+                               [integration]="'ga'"
+                               [form]="configGroup"></app-config-form>
 
               <ng-template #loadingConnectors>
                 <mat-progress-bar mode="indeterminate"></mat-progress-bar>
@@ -143,8 +142,7 @@
             </ng-container>
           </mat-step>
 
-          <mat-step [label]="t('form.settings')" formGroupName="settings" [stepControl]="form.get('settings')">
-
+          <mat-step [label]="t('form.settings')" formGroupName="settings" [stepControl]="form.get('settings')" [errorMessage]="t('stepError')">
             <!-- Choose timeOffset -->
             <mat-form-field
               [matTooltip]="t('form.tooltips.settings.timeOffset')"

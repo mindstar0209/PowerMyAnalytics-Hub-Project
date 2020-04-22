@@ -128,6 +128,38 @@
     }
   },
   {
+    "name": "bounceRate",
+    "tables": [
+      "ads",
+      "advertisables",
+      "campaigns"
+    ],
+    "label": "Bounce Rate",
+    "dataType": "NUMBER",
+    "formula": "SUM(bouncedVisitors)/SUM(newVisitors)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "videoCompletionRate",
+    "tables": [
+      "ads",
+      "advertisables",
+      "campaigns"
+    ],
+    "label": "video Completion Rate",
+    "dataType": "NUMBER",
+    "formula": "SUM(videoHundredPercent)/SUM(videoImpressions)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
     "name": "domain_cpm",
     "tables": [
       "domain"

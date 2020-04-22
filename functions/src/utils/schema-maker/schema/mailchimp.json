@@ -30,6 +30,21 @@
     }
   },
   {
+    "name": "clicks_click_rate",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Click Rate",
+    "description": "Click Rate = Total Unique Clicks / Unique Opens",
+    "dataType": "NUMBER",
+    "formula": "SUM(clicks_unique_clicks) / SUM(opens_unique_opens)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMBER",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
     "name": "report_summary_open_rate",
     "tables": [
       "mailchimp_automations",

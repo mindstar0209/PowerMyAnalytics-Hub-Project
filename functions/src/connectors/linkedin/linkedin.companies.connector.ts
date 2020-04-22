@@ -3,7 +3,6 @@ import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
@@ -46,8 +45,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     lifetime_follower: ['date', ['company_urn']],
     lifetime_page: ['date', ['company_urn']],
     lifetime_share: ['date', ['company_urn']],
-    posts: ['date', ['ugc_urn']],
-    video: ['date', ['ugc_urn']]
+    posts: ['date', ['ugc_urn']] // actually this table behave as dateInvariant
   };
 
   tablesPriority = ['daily_share', 'daily_follower', 'daily_page'];
@@ -221,11 +219,6 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
       delete j.totalPageStatistics.clicks.desktopCustomButtonClickCounts;
       j.totalPageStatistics.clicks.desktopCustomButtonClickCounts = desktopClick;
 
-      // views
-      const metrics = j.totalPageStatistics.views;
-      Object.keys(metrics).forEach(key => {
-        metrics[key].total = metrics[key].pageViews + metrics[key].uniquePageViews;
-      });
       return j;
     });
   }
@@ -255,6 +248,9 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
       if (json.status === 401) {
         throw new AuthorizationError(json.message);
       }
+      if (type === 'posts_share' && json.status === 404 && json.message === 'Unable to get activityIds from any of the given shares. Either the shares/ugcPosts do not have corresponding activities or the organizational entity did not post them.') {
+        return new DataResponse([]);
+      }
       throw new Error(json.status + ' - ' + json.message);
     }
 
@@ -278,6 +274,8 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
           extras.push(new PaginationComplexResponse(newPath));
         }
         break;
+      case 'posts_share':
+      case 'posts_ugc':
       case 'share_socialActions':
       case 'ugc_videoAnalytics':
         break;
@@ -447,25 +445,54 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         }
 
       case 'posts':
-        // get posts data (without metrics)
+        // get posts (without metrics)
         req = await this.request(config.page ? `/v2/ugcPosts?${config.page}` : '/v2/ugcPosts', account.token, 'ugc', {
           q: 'authors',
           authors: `List(${config.company_urn})`,
-          count: 100
+          count: 50 // socialActionsReq of more then 50 entities got 500 error
         }, Boolean(config.page));
         res = (req.data as any).elements;
 
-        // get metrics by shares
-        const postsIds = res.map((post: any) => post.id);
-        // got timeout with 960 ids in one time - so chunkArray
-        metrics = await Promise.all(chunkArray(postsIds, 50).map(async ids => {
-          const metricsReq = await this.request('/v2/socialActions', account.token, 'share_socialActions', {
-            ids,
-          });
-          return (metricsReq.data as any).results;
-        }));
+        if (res.length === 0) {
+          return new DataResponse([]);
+        }
 
-        const postsMetrics = metrics.reduce((a, o) => Object.assign(a, o), {});
+        // get shares statistics https://docs.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/share-statistics#retrieve-statistics-for-specific-shares
+        const shares = res.filter((post: any) => post.id.split(':')[2] === 'share').map((post: any) => post.id);
+        let sharesResults = [];
+        if (shares.length > 0) {
+          const sharesReq = await this.request('/v2/organizationalEntityShareStatistics', account.token, 'posts_share', {
+            q: 'organizationalEntity',
+            organizationalEntity: config.company_urn,
+            shares
+          });
+          sharesResults = (sharesReq.data as any).elements || []; // if 404 error (handle in request method)
+        }
+        const sharesResultsMap: Dictionary = {};
+        sharesResults.forEach((s: any) => sharesResultsMap[s.share] = s.totalShareStatistics);
+
+        // get ugcPosts statistics https://docs.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/share-statistics#retrieve-statistics-for-specific-ugc-posts
+        const ugcPosts = res.filter((post: any) => post.id.split(':')[2] === 'ugcPost').map((post: any) => post.id);
+        let ugcResults = [];
+        if (ugcResults.length > 0) {
+          const ugcReq = await this.request('/v2/organizationalEntityShareStatistics', account.token, 'posts_ugc', {
+            q: 'organizationalEntity',
+            organizationalEntity: config.company_urn,
+            ugcPosts
+          });
+          ugcResults = (ugcReq.data as any).elements;
+        }
+        const ugcResultsMap: Dictionary = {};
+        ugcResults.forEach((s: any) => ugcResultsMap[s.ugcPost] = s.totalShareStatistics);
+
+        const statisticsMap: Dictionary = {...sharesResultsMap, ...ugcResultsMap};
+
+        // get socialActions metrics https://docs.microsoft.com/en-us/linkedin/marketing/integrations/community-management/shares/network-update-social-actions#batch_get-summary-of-social-actions
+        const ids = res.map((post: any) => post.id);
+        const socialActionsReq = await this.request('/v2/socialActions', account.token, 'share_socialActions', {
+          ids,
+        });
+        const socialActionsMap: Dictionary = (socialActionsReq.data as any).results;
 
         report = res.map((datum: any) => {
           // post main media
@@ -487,7 +514,8 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             shareMediaCategory: datum.specificContent['com.linkedin.ugc.ShareContent'].shareMediaCategory,
             main_media_url,
             main_media_image,
-            metrics: postsMetrics[datum.id]
+            metrics: socialActionsMap[datum.id],
+            ...statisticsMap[datum.id]
           }
         });
 

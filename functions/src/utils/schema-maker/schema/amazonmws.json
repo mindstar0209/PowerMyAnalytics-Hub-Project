@@ -23,7 +23,8 @@
     "formula": "item_price + item_tax + shipping_price + shipping_tax",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC"
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
     }
   },
   {
@@ -47,7 +48,8 @@
     "formula": "CASE  WHEN category = \"ItemFees\" THEN amount ELSE 0 END",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC"
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
     }
   },
   {

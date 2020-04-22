@@ -46,7 +46,7 @@ export interface GoogleMyBusinessAccountsLocations {
   }
 }
 
-export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleMyBusinessReportDataConfig> {
+export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleMyBusinessReportDataConfig> {
   title = 'Google My Business';
 
   configMainKey = 'account_id';
@@ -297,6 +297,10 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
     }
 
     const configs = accounts.map(a => ({account_id: a.id}));
+    // const configs = accounts.map(a => a.locations.map(l => ({
+    //   account_id: a.id,
+    //   location_id: l
+    // }))).reduce((a, b) => a.concat(b), []);
 
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

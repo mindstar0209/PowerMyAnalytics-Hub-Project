@@ -164,7 +164,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         // move that code out when we will know all the marketplaces Site names (in traffic listing too).
         if (ebayMarketplacesMap[account.site]) {
           marketplace = ebayMarketplacesMap[account.site];
-        } else throw new Error('Investigate new marketplace ' + account.site);
+        } else return new DataResponse([]);
 
         req = await this.provider.request('sell/analytics/v1/traffic_report', account.token, config.type, {
           filter: `marketplace_ids:{${marketplace}},date_range:[${start}..${end}]`,
@@ -218,7 +218,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         // report listing by day (only end date) - request listing report per day
         if (ebayMarketplacesMap[account.site]) {
           marketplace = ebayMarketplacesMap[account.site];
-        } else throw new Error('Investigate new marketplace ' + account.site);
+        } else return new DataResponse([]);
 
         req = await this.provider.request('sell/analytics/v1/traffic_report', account.token, config.type, {
           filter: `marketplace_ids:{${marketplace}},date_range:[${end}..${end}]`,
@@ -263,6 +263,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         }
 
         data = res.GetMyeBaySellingResponse.ActiveList.ItemArray.Item;
+        data = Array.isArray(data) ? data : [data]; // if one item it not an array
 
         // remove all appearances of .text in data array (array of json objects)
         data.forEach((d: any) => this.provider.xmlobj2json(d));

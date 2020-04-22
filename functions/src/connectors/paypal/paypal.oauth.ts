@@ -23,7 +23,10 @@ export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPa
       name: 'paypalInstructions',
       displayName: 'Obtain your API Credentials',
       options: [
-        {label: 'How to find my API Credentials', value: 'https://developer.paypal.com/docs/classic/api/apiCredentials/#create-api-certificates'},
+        {
+          label: 'How to find my API Credentials',
+          value: 'https://developer.paypal.com/docs/classic/api/apiCredentials/#create-api-certificates'
+        },
         {label: 'Use your API Credentials as an input.', value: ''}
       ]
     },
@@ -122,18 +125,42 @@ export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPa
           exclusive: true
         };
 
+        let reports;
         if (canSplitDateRange(dateRange)) {
           const dateRanges = equallySplitDateRange(dateRange);
 
           console.info('Data limit reached. Splitting request by date', dateRanges);
 
-          const reports = await Promise.all(dateRanges.map(({start, end}) =>
+          reports = await Promise.all(dateRanges.map(({start, end}) =>
             this.request(path, token, type, {
               StartDate: start.toISOString().substr(0, 10) + 'T00:00:00Z',
               EndDate: end.toISOString().substr(0, 10) + 'T00:00:00Z'
             })));
 
           return new DataResponse(reports.map(r => r.data).reduce((a, b) => a.concat(b), []));
+        } else { // split the date itself
+          const startTime = new Date(dateRange.start).getTime();
+          const endTime = new Date(dateRange.end).getTime();
+          const diff = endTime - startTime;
+          if (diff >= 2000) {
+            const mid = new Date(startTime + diff / 2).toISOString().split('.')[0] + 'Z';
+
+            console.info('Data limit reached. Splitting the day itself', dateRange.start, mid, dateRange.end);
+
+            reports = await Promise.all([
+              this.request(path, token, type, {
+                StartDate: dateRange.start,
+                EndDate: mid
+              }),
+              this.request(path, token, type, {
+                StartDate: mid,
+                EndDate: dateRange.end
+              })]);
+
+            return new DataResponse(reports.map(r => r.data).reduce((a, b) => a.concat(b), []));
+          } else {
+            throw new Error('Can\'t split less then 2 seconds');
+          }
         }
       } else {
         return new DataResponse(this.buildDataTransactions(json));

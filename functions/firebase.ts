@@ -3,7 +3,30 @@ import * as functions from 'firebase-functions';
 import {ServerError} from './src/utils/errors/errors';
 
 
+const projectId = process.env.GCLOUD_PROJECT;
+if (!projectId) {
+  throw new Error('Must set GCLOUD_PROJECT');
+}
+
+export enum Environment {production, staging}
+
+export const environment: Environment = projectId === 'power-my-analytics' ? Environment.production : Environment.staging;
+
+console.debug('Current Project:', projectId);
+
+admin.initializeApp({
+  projectId,
+  databaseURL: `https://${projectId}.firebaseio.com`,
+  storageBucket: `${projectId}.appspot.com`
+});
+
+
 const config = functions.config();
+if (!('storage' in config)) { // TODO using this for local environment. weird...
+  config.storage = {tasks_bucket: 'tasks-data-production'};
+}
+
+console.log('Config', config);
 
 function getConfigParameter(path: string): string {
   let obj = config;
@@ -19,33 +42,15 @@ function getConfigParameter(path: string): string {
   return String(obj);
 }
 
-const projectId = process.env.GCLOUD_PROJECT;
-if (!projectId) {
-  throw new Error('Must set GCLOUD_PROJECT');
-}
-
-export enum Environment {production, staging}
-export const environment: Environment = projectId === 'power-my-analytics' ? Environment.production : Environment.staging;
-
-console.debug('Current Project:', projectId);
-
-admin.initializeApp({
-  projectId,
-  databaseURL: `https://${projectId}.firebaseio.com`,
-  storageBucket: `${projectId}.appspot.com`
-});
-
 const tasksBucketName = getConfigParameter('storage.tasks_bucket');
 console.debug('Tasks Bucket Name:', tasksBucketName);
 
 
-const tasksBucket = admin.storage().bucket(tasksBucketName);
-const defaultBucket = admin.storage().bucket();
+export const tasksBucket = admin.storage().bucket(tasksBucketName);
+export const defaultBucket = admin.storage().bucket();
 
-const functionsURL = process.env.FIREBASE_CONFIG ?
+export const functionsURL = process.env.FIREBASE_CONFIG ?
   `https://us-central1-${projectId}.cloudfunctions.net/` :
   `http://localhost:5000/${projectId}/us-central1/`;
 
-
-export {admin, tasksBucket, functionsURL, defaultBucket};
-
+export {admin};

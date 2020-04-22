@@ -6,7 +6,10 @@ import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoices
 import {OrganizationBilling, OrganizationBillingPlanType, OrganizationDocumentBilling, OrganizationModelBilling, OrganizationModelBillingDetails} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
-import {Request, Response} from 'express';
+import * as express from 'express';
+
+
+const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
 
 // import {analytics} from "firebase";
 
@@ -269,10 +272,10 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return subscription;
   }
 
-  async webhook(req: Request, res: Response) {
+  async webhook(req: express.Request, res: express.Response) {
     console.log('Zoho Webhook', JSON.stringify(req.body));
 
-    const subscription = req.body.subscription;
+    const subscription: ZohoSubscription = req.body.subscription;
     if (!subscription) {
       throw new ServerError('No subscription for event')
     }
@@ -280,6 +283,17 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const subscriptionId = subscription.subscription_id;
     const organization = await OrganizationsService.getBySubscriptionId(subscriptionId);
     await this.updateOrganizationBilling(subscription, organization);
+
+    if (dunningStatuses.has(subscription.status) && subscription.card) {
+      const invoices = await this.getInvoices(organization);
+      await Promise.all(invoices.map(async inv => {
+        if (dunningStatuses.has(inv.status)) {
+          console.log('Collecting invoice', inv);
+          await this.request(`/invoices/${inv.invoice_id}/collect`, 'POST');
+        }
+      }));
+    }
+
 
     // Send to Analytics.
     // const eventParams = {
@@ -302,7 +316,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return invoices;
   }
 
-  async getInvoicesRequest(req: Request, res: Response) {
+  async getInvoicesRequest(req: express.Request, res: express.Response) {
     const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
 
     const invoices = await this.getInvoices(req.organizationSnapshot);
@@ -319,7 +333,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
   }
 
-  async getInvoice(req: Request, res: Response) {
+  async getInvoice(req: express.Request, res: express.Response) {
     const invoiceId = req.params.invoiceId;
     if (!invoiceId) {
       throw new BadRequestError('No invoiceId for request');
@@ -328,7 +342,8 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const filePath = `invoices/${req.params.invoiceId}.pdf`;
     const file = defaultBucket.file(filePath);
 
-    const [exists] = await file.exists();
+    // const [exists] = await file.exists(); // TODO perhaps make this more reliable by listening to when an invoice changes
+    const exists = false;
 
     if (!exists) {
       // As the Zoho page can't be embedded, lets save the HTML

@@ -50,8 +50,8 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
 
   dataStudioConfig = {
     appsScriptId: '12K2mvK67UXnetAujqwE5wHbEa92H0RKR-IZcEKR3qoAtiKF8J7VY3LIn',
-    deploymentId: 'AKfycbwJgid2aNUaxO2xXgnSG3AJa12mwELAhDSdBg2rQw', // TODO
-    templateId: '8e08939a-774c-4c79-a3ce-cbed63be65a0' // TODO
+    deploymentId: 'AKfycbw0Kwc6VRuxbGKhTOgWWRZ9cKgJ7_dw-w741ya-gfDCxknWBYyIq0hr7tN2bCJqxnI',
+    templateId: '15jGZ7kFxf_BU8zVS9LdrcTm4evL8gxy1'
   };
 
   reportTypes: CampaignMonitorType[] = ['lists', 'campaigns'];
@@ -65,22 +65,16 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
 
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
-      const relevantAccountId = config[this.configMainKey];
-      console.log('relevantAccountId', relevantAccountId);
+      const relevantAccountIds = config[this.configMainKey] as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
 
-      const accounts = (req as any).accountSnapshot.get('clients') || [];
-      const account = accounts.filter(({id}: any) => id === relevantAccountId);
-      if (!account) {
-        throw new BadRequestError('You seem to not have access to this campaign monitor client');
+      const allAccounts: CampaignMonitorSubAccount[] = (req as any).accountSnapshot.get('clients') || [];
+      const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
+      if (accounts.length < relevantAccountIds.size) {
+        throw new BadRequestError('You seem to not have access to one or more of these campaign monitor accounts');
       }
 
-      const currency = account.currency || 'USD';
-
-      schema.forEach(f => {
-        if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-          f.semantics.semanticType = `CURRENCY_${currency}`
-        }
-      });
+      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
     }
 
     return schema;

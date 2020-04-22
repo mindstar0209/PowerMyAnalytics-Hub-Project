@@ -1,5 +1,3 @@
-/// <reference path="../http/type.d.ts" />
-
 import * as expect from 'expect';
 import {DataConnector} from './base/base.connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
@@ -46,27 +44,30 @@ const productionConnectors: [string, DataConnector][] = [
   ['facebook-1788733877929724', connectorInstances.facebook_pages],
   ['facebook-1580411788887233', connectorInstances.facebook_instagram],
   ['bing-94001157', connectorInstances.bing],
-  ['mailchimp-70467269', connectorInstances.mailchimp],
-  ['google-108261413761964836678', connectorInstances.google_mybusiness],
-  ['criteo-38696', connectorInstances.criteo],
-  ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart],
-  ['pinterest-652107358452877733', connectorInstances.pinterest],
-  ['shareasale-29056', connectorInstances.shareasale],
-  ['perfectaudience-powermyanalytics@gmail-com', connectorInstances.perfectaudience],
-  ['adroll-FNRPOM7QYVADDFMZCR4L32', connectorInstances.adroll],
-  ['cartstack-k5FZY15K', connectorInstances.cartstack],
-  ['paypal-orders_api1-greekinternetmarket-com', connectorInstances.paypal],
-  ['twitter-1057843424', connectorInstances.twitter_analytics],
-  ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo_gemini],
-  ['quickbooks-193514843891314', connectorInstances.quickbooks],
-  ['outbrain-morgan-jones@powermyanalytics-com', connectorInstances.outbrain],
-  ['snapchat-d7648645-61d6-4332-9692-8bd7f44505aa', connectorInstances.snapchat],
+  ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
   ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
   ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
-  ['ebay-greekinternetmarket', connectorInstances.ebay],
+  ['google-108261413761964836678', connectorInstances.google_mybusiness],
+  ['adroll-FNRPOM7QYVADDFMZCR4L32', connectorInstances.adroll],
+  ['mailchimp-70467269', connectorInstances.mailchimp],
+  ['twitter-1057843424', connectorInstances.twitter_analytics],
   ['hubspot-6242788', connectorInstances.hubspot],
-  ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
-  ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola]
+  ['criteo-38696', connectorInstances.criteo],
+  ['pinterest-652107358452877733', connectorInstances.pinterest],
+  ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo_gemini],
+  ['ebay-greekinternetmarket', connectorInstances.ebay],
+  ['snapchat-d7648645-61d6-4332-9692-8bd7f44505aa', connectorInstances.snapchat],
+  ['shopify-6502219812', connectorInstances.shopify],
+  ['paypal-orders_api1-greekinternetmarket-com', connectorInstances.paypal],
+  ['outbrain-morgan-jones@powermyanalytics-com', connectorInstances.outbrain],
+  ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart],
+  ['quickbooks-193514843891314', connectorInstances.quickbooks],
+  ['perfectaudience-powermyanalytics@gmail-com', connectorInstances.perfectaudience],
+  ['shareasale-29056', connectorInstances.shareasale],
+  ['cartstack-k5FZY15K', connectorInstances.cartstack],
+  ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola],
+  ['campaignmonitor-ilja-van-dam@kennislink-nl', connectorInstances.campaignmonitor],
+  // ['', connectorInstances.quora],
 ];
 
 const connectors = productionConnectors;
@@ -138,7 +139,6 @@ describe('Connectors', function () {
         });
       });
 
-
       let config: ConfigItem[];
       describe('Config', () => {
         it('Should get config', async () => {
@@ -153,6 +153,17 @@ describe('Connectors', function () {
 
             const names = new Set(config.map(c => c.name));
             expect(names.has(cmk)).toBeTruthy();
+          });
+
+          it('Config mainKey should not have commas', () => {
+            expect(config).toBeDefined();
+
+            const mainItem: ConfigItem | undefined = config.find(c => c.name === cmk);
+            if(mainItem && (mainItem.type === "SELECT_SINGLE" || mainItem.type === "SELECT_MULTIPLE")) {
+              for(const option of mainItem.options as any[]) {
+                expect(String(option.value).indexOf(",")).toBe(-1);
+              }
+            }
           });
         }
 
@@ -176,6 +187,71 @@ describe('Connectors', function () {
           schema = await connector.schema(undefined, -1);
           expect(Array.isArray(schema)).toBeTruthy();
         });
+
+        it('Should log if there are any fields that should be currency', () => {
+          expect(schema).toBeDefined();
+
+          let allGood = true;
+
+          for (let item of schema) {
+            if (item.dataType !== 'NUMBER' || (item.semantics && (item.semantics.semanticType === 'PERCENT' || item.semantics.semanticGroup === 'CURRENCY'))) {
+              continue;
+            }
+
+            const name = item.name.toLowerCase();
+
+            if ((name.includes('cpc') ||
+              name.includes('cpm') ||
+              name.includes('cost') ||
+              name.includes('revenue') ||
+              (name.includes('spend') && !name.includes('suspended') && !name.includes('pending')) ||
+              name.includes('spent') ||
+              name.includes('cpa') ||
+              name.includes('price') ||
+              (name.includes('fee') && !name.includes('feet') && !name.includes('feedback') && !name.includes('feed'))) &&
+              !(name.includes('numerator') || name.includes('denominator'))) {
+              if (item.column) {
+                // TODO make sure column is DOUBLE not INT
+                item.tables.forEach(table => {
+                  console.error('ALTER TABLE `' + connector.type + '_' + table + '` CHANGE ' + item.column + ' ' + item.column + ' DOUBLE NULL DEFAULT NULL COMMENT "currency";');
+                });
+              } else {
+                console.warn('Item Should be Currency?', JSON.stringify(item))
+              }
+              allGood = false;
+            }
+          }
+
+          expect(allGood).toBeTruthy();
+        });
+
+        it('Should log if there are any fields that should be percent', () => {
+          expect(schema).toBeDefined();
+
+          let allGood = true;
+
+          for (let item of schema) {
+            if (item.dataType !== 'NUMBER' || (item.semantics && (item.semantics.semanticType === 'PERCENT' || item.semantics.semanticGroup === 'CURRENCY'))) {
+              continue;
+            }
+
+            const name = item.name.toLowerCase();
+
+            if (name.includes('rate') && !name.includes('generated')) {
+              if (item.column) {
+                item.tables.forEach(table => {
+                  console.error('ALTER TABLE `' + connector.type + '_' + table + '` CHANGE ' + item.column + ' ' + item.column + ' DOUBLE NULL DEFAULT NULL COMMENT "percent";');
+                });
+              } else {
+                console.warn('Item Should be percent?', JSON.stringify(item))
+              }
+              allGood = false;
+            }
+          }
+
+          expect(allGood).toBeTruthy();
+        });
+
 
         it('Schema fields should have tables array', () => {
           expect(schema).toBeDefined();

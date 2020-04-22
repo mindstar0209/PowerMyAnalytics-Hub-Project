@@ -18,6 +18,28 @@ export class MicrosoftOAuthProvider extends ConnectorGrantOAuthProvider<BingAcco
     super('bing', bingAuthenticationConfig);
   }
 
+  async companyNameRequest(token: string, customerId: string) {
+    console.info('companyNameRequest', token);
+    const client = await soap.createClientAsync(bingAuthenticationConfig.api.customer);
+    client.addSoapHeader({
+      'tns:AuthenticationToken': token,
+      'tns:DeveloperToken': bingAuthenticationConfig.devToken
+    });
+
+    const res = await client.SearchCustomersAsync({
+      Predicates: [{
+        Predicate: {
+          Field: 'CustomerId',
+          Operator: 'Equals',
+          Value: customerId
+        }
+      }],
+      PageInfo: {Index: 0, Size: 1000}
+    });
+
+    return res[0].Customers.Customer[0].Name;
+  }
+
   async accountRequest(token: string) {
     console.info('accountRequest', token);
     const client = await soap.createClientAsync(bingAuthenticationConfig.api.customer);
@@ -32,11 +54,16 @@ export class MicrosoftOAuthProvider extends ConnectorGrantOAuthProvider<BingAcco
 
   async account(token: Token) {
     const account = await this.accountRequest(token.access_token);
-    console.log('Bing account', account);
+    console.info('Bing account', account);
+
+    let name = account.Name ? (account.Name.FirstName + ' ' + account.Name.LastName) : account.UserName;
+    if (account.CustomerId) { // try get company name as account name
+      name = `${await this.companyNameRequest(token.access_token, account.CustomerId)} - ${name}`;
+    }
 
     return {
       id: account.Id,
-      name: account.Name ? (account.Name.FirstName + ' ' + account.Name.LastName) : account.UserName,
+      name,
       email: account.ContactInfo && account.ContactInfo.Email ? account.ContactInfo.Email : account.UserName,
       photoURL: null
     };

@@ -12,5 +12,50 @@
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC"
     }
+  },
+  {
+    "name": "page_fans_age_day_key_formula",
+    "tables": [
+      "pages"
+    ],
+    "label": "Page Fans by Age Key",
+    "formula": "REGEXP_EXTRACT(page_fans_gender_age_day_key, '\\\\.(.*)')",
+    "description": "Page fans Age Key",
+    "dataType": "STRING",
+    "collection": true,
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "TEXT"
+    }
+  },
+  {
+    "name": "page_fans_gender_day_key_formula",
+    "tables": [
+      "pages"
+    ],
+    "label": "Page Fans by Gender Key",
+    "formula": "REGEXP_EXTRACT(page_fans_gender_age_day_key, '(.*)\\\\.')",
+    "description": "Page fans Gender Key",
+    "dataType": "STRING",
+    "collection": true,
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "TEXT"
+    }
+  },
+  {
+    "name": "post_reactions_total_lifetime",
+    "tables": [
+      "posts"
+    ],
+    "label": "Total Post Reactions",
+    "description": "Total reactions of a post.",
+    "formula": "post_reactions_like_total_lifetime + post_reactions_love_total_lifetime + post_reactions_wow_total_lifetime + post_reactions_haha_total_lifetime + post_reactions_sorry_total_lifetime + post_reactions_anger_total_lifetime",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

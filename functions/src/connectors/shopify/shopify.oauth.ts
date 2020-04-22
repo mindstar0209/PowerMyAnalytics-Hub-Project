@@ -18,28 +18,24 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
     {
       type: 'INFO_LIST',
       name: 'shopifyInstructions',
-      displayName: 'Obtain your Shop ID and your Admin API Password',
+      displayName: 'Obtain your Admin API Password',
       options: [
         {label: 'Go To Shopify admin Apps', value: 'https://www.shopify.com/admin/apps'},
-        {label: 'Click Manage private apps, near the bottom of the page.', value: ''},
+        {label: 'Click on \'Manage private apps\'.', value: ''},
         {label: 'Create a new private app.', value: ''},
         {label: 'You\'ll see your API key and password in the Admin API section.', value: ''},
-        {
-          label: 'Shop ID is your hostname, This is the first thing that you see in your private Shopify URL, As in - https://hostname.myshopify.com/admin/apps/private/12345',
-          value: ''
-        },
         {
           label: 'Edit ADMIN API PERMISSIONS. Go to \'Review disabled Admin API permissions\', Grant Read Access for read_products, read_orders and read_customers',
           value: ''
         },
-        {label: 'Use your Shop ID and Admin API Password as an input.', value: ''}
+        {label: 'Use your Store address and Admin API Password as an input.', value: ''}
       ]
     },
     {
       type: 'TEXTINPUT',
       name: 'shop_id',
-      displayName: 'Shop ID',
-      helpText: 'Your Shop ID (hostname)'
+      displayName: 'Store address',
+      helpText: 'myshop.myshopify.com'
     }, {
       type: 'TEXTINPUT',
       name: 'admin_api_password',
@@ -53,8 +49,8 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
   }
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
-    const token = {
-      shop_id: code.shop_id, // hostname
+    const token: any = {
+      shop_id: code.shop_id.split('.')[0],
       admin_api_password: code.admin_api_password
     };
 
@@ -73,6 +69,7 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
       throw new Error(`Please edit app permissions. Scopes required: ${missingScopes.join(',')}`)
     }
 
+    token.scopes = [...scopes]; // store user scopes
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 

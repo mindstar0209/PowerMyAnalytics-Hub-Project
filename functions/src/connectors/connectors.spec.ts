@@ -159,9 +159,9 @@ describe('Connectors', function () {
             expect(config).toBeDefined();
 
             const mainItem: ConfigItem | undefined = config.find(c => c.name === cmk);
-            if(mainItem && (mainItem.type === "SELECT_SINGLE" || mainItem.type === "SELECT_MULTIPLE")) {
-              for(const option of mainItem.options as any[]) {
-                expect(String(option.value).indexOf(",")).toBe(-1);
+            if (mainItem && (mainItem.type === 'SELECT_SINGLE' || mainItem.type === 'SELECT_MULTIPLE')) {
+              for (const option of mainItem.options as any[]) {
+                expect(String(option.value).indexOf(',')).toBe(-1);
               }
             }
           });
@@ -303,7 +303,7 @@ describe('Connectors', function () {
           schema.forEach((col, i) => {
             schema.forEach((col2, j) => {
               if (j > i) {
-                if(col.label === col2.label) {
+                if (col.label === col2.label) {
                   duplicates = true;
                   console.error(col.label, col.name, col2.name);
                 }
@@ -315,10 +315,10 @@ describe('Connectors', function () {
       });
 
       let queries: Dictionary<any[]>;
-      describe('Queries', () => {
+      describe('Report Queries', () => {
         it('Should get queries from account', async () => {
           expect(account).toBeDefined();
-          queries = await connector.queries(account) as Dictionary<any[]>;
+          queries = await connector.reportQueries(account) as Dictionary<any[]>;
           expect(Object.keys(queries).length).toBeGreaterThan(0);
         });
 

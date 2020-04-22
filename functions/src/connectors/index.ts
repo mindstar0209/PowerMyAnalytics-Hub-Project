@@ -58,6 +58,7 @@ import {QuoraOAuthProvider} from './quora/quora.oauth';
 import {CampaignMonitorConnector} from './campaignmonitor/campaignmonitor.connector';
 import {ShopifyConnector} from './shopify/shopify.connector';
 import {ShopifyOAuthProvider} from './shopify/shopify.oauth';
+import {StripeOAuthProvider} from './stripe/stripe.oauth';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -85,6 +86,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new TaboolaOAuthProvider(),
   new CampaignMonitorOAuthProvider(),
   new QuoraOAuthProvider(),
+  new StripeOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [

@@ -4,7 +4,10 @@ import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import fetch from 'node-fetch';
 import {stripeAuthenticationConfig, StripeAuthenticationConfig} from './stripe.config';
 
-export type StripeAccount = ProviderAccountDocument;
+export interface StripeAccount extends ProviderAccountDocument {
+  currency: string;
+  timezone: string;
+}
 
 export class StripeOAuthProvider extends ConnectorGrantOAuthProvider<StripeAccount, StripeAuthenticationConfig> {
   title = 'Stripe (Beta)';
@@ -38,7 +41,7 @@ export class StripeOAuthProvider extends ConnectorGrantOAuthProvider<StripeAccou
       id: account.id,
       name: account.settings.dashboard.display_name,
       email: account.email,
-      photoURL: null,
+      photoURL: null, // TODO use account.settings.branding.logo - id that we generate link to
       currency: account.default_currency.toUpperCase(),
       timezone: account.settings.dashboard.timezone
     }

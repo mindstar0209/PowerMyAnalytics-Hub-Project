@@ -4,12 +4,11 @@ export interface StripeAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
 }
 
-// client id - https://dashboard.stripe.com/settings/applications
-// client secret - https://dashboard.stripe.com/apikeys
-// TODO change app keys to Morgan account (now under Amichay.miara account, because user can't "connect" to his own app)
+// client id - https://dashboard.stripe.com/settings/applications (Integration -> Live mode client ID)
+// client secret - https://dashboard.stripe.com/apikeys (Standard keys -> Secret key)
 export const stripeAuthenticationConfig: StripeAuthenticationConfig = {
-  clientId: 'ca_G3BCAGVqehb3yFMkcz6qNIGLuW6WGVJC',
-  clientSecret: 'sk_live_hwdjf2nHFG0mDO6rEIWphcdW003X3oAYpC',
+  clientId: 'ca_GyBMKPslgAEbyzJVFveQTTql1iXrjAh0',
+  clientSecret: 'sk_live_YIgJIEtnkOhI2ppiNE0DrNgG004uo8JCqY',
   tokenHost: 'https://connect.stripe.com/oauth/',
   tokenPath: 'token',
   authorizationPath: 'authorize',

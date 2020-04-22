@@ -7,7 +7,7 @@ import {stripeAuthenticationConfig, StripeAuthenticationConfig} from './stripe.c
 export type StripeAccount = ProviderAccountDocument;
 
 export class StripeOAuthProvider extends ConnectorGrantOAuthProvider<StripeAccount, StripeAuthenticationConfig> {
-  title = 'Stripe WIP';
+  title = 'Stripe (Beta)';
   color = {base: '#6772e5', contrast: 'white'};
 
   constructor() {

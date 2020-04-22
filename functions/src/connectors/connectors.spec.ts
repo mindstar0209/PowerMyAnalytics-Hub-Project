@@ -1,3 +1,5 @@
+/// <reference path="../http/type.d.ts" />
+
 import * as expect from 'expect';
 import {DataConnector} from './base/base.connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';

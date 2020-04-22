@@ -75,6 +75,9 @@ export class DataConnectorReport {
   async initQueries(): Promise<ReportQuery[]> {
     const queries: TypedDictionary<string, any[]> = await this.connector.queries(this.account);
 
+    console.log("queries", queries);
+    console.log("config", this.params.config);
+
     if (!(this.type in queries)) {
       throw new ServerError(`Report type ${this.type} is not in queries [${Object.keys(queries)}]`);
     }
@@ -93,7 +96,7 @@ export class DataConnectorReport {
 
     const cmk: string | undefined = this.connector.configMainKey;
     if (cmk) {
-      const qs = qType.filter(q => config[cmk].has(q[cmk]));
+      const qs = qType.filter(q => config[cmk].has(String(q[cmk])));
       if (qs.length > 0) {
         const configWithoutMain = JSON.parse(JSON.stringify(config));
         delete configWithoutMain[cmk];

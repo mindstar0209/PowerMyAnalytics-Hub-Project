@@ -1,14 +1,18 @@
 import fetch from 'node-fetch';
 import {Token} from 'simple-oauth2';
 import {CodedError} from '../../utils/errors/errors';
+import {wait} from '../../../../shared/utils/wait/wait';
 
 export class GoogleAPIClient {
   constructor(private apiUrl: string) {
   }
 
-  async request(path: string, token: Token, body = null, method = 'GET'): Promise<any> {
+  async request(path: string, token: Token, body = null, method = 'GET', backoffPower = -1): Promise<any> {
     const url = path.startsWith('http') ? path : this.apiUrl + path;
 
+    if (backoffPower > -1) {
+      await wait((Math.pow(2, backoffPower) + Math.random()) * 1000); //Exponential backoff as per google spec https://developers.google.com/analytics/devguides/reporting/core/v3/errors#backoff
+    }
     console.info('Requesting Google', url, token.access_token, JSON.stringify(body), method);
 
     let res;
@@ -47,6 +51,15 @@ export class GoogleAPIClient {
 
     if ('error' in json) {
       console.log('Errored in', url);
+      if (Array.isArray(json.error.errors) && json.error.errors.length > 0) {
+        const reason = json.error.errors[0].reason;
+        if (reason === 'userRateLimitExceeded' && backoffPower <= 4) { // Try again
+          console.warn('Retrying -', json.error.message);
+          return this.request(path, token, body, method, backoffPower + 1);
+        }
+        json.error.message += `(${json.error.errors[0].reason})`;
+      }
+      console.log(json.error);
       throw new CodedError(json.error.code, json.error.message);
     }
 

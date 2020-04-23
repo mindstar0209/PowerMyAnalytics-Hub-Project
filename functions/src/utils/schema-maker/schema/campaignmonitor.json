@@ -150,20 +150,35 @@
     }
   },
   {
+    "name": "active_journey_ids",
+    "tables": [
+      "automations"
+    ],
+    "label": "Active Journey Ids",
+    "description": "The number of active journey ids.",
+    "formula": "CASE  WHEN journey_status = \"Active\" THEN journey_id ELSE NULL END",
+    "dataType": "STRING",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "TEXT"
+    }
+  },
+  {
     "name": "active_journeys",
     "tables": [
       "automations"
     ],
     "label": "Active Journeys",
     "description": "The number of active automations.",
-    "formula": "COUNT_DISTINCT(CASE  WHEN journey_status = \"Active\" THEN journey_id ELSE \"\" END) - 1",
+    "formula": "COUNT_DISTINCT(active_journey_ids)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT"
+      "semanticType": "NUMBER"
     }
-  },{
+  },
+  {
   "name": "automation_Arrived",
   "tables": [
     "automations"

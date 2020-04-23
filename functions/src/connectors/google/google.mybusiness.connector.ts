@@ -117,6 +117,8 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         return {id: a.name, name: a.accountName || 'Unknown', locations: locationsNames};
       }));
     } catch (e) {
+      console.error(e);
+
       reducedAccounts = account.myBusinessAccounts; // fetching failed, try to take from DB
 
       if (!reducedAccounts) {

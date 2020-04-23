@@ -1,12 +1,15 @@
 import {Injectable} from '@angular/core';
 import {AuthService} from '@core/services/auth/auth.service';
 import {Navigate} from '@ngxs/router-plugin';
-import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
-import {PatchStreamedAuth, RedirectAfterSignIn, RedirectThirdParty, SignInWithGoogle, SignOut, StreamAuth} from '@store/auth/auth.actions';
-import {filter, first, tap} from 'rxjs/operators';
+import {Action, NgxsOnInit, State, StateContext, Store} from '@ngxs/store';
+import {PatchStreamedAuth, RedirectAfterSignIn, RedirectThirdParty, SignInWithGoogle, SignOut, StreamAuth, UserSignUp} from '@store/auth/auth.actions';
+import {filter, first, map, tap} from 'rxjs/operators';
 import {UserModel} from '../../../../../shared/types/user';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
-import {Router} from '@angular/router';
+import {AngularFireAuth} from '@angular/fire/auth';
+import {OrganizationModel} from '../../../../../shared/types/organization';
+import {CreatedOrganization} from '@store/organizations/organizations.actions';
+import {OrganizationsState, OrganizationsStateModel} from '@store/organizations/organizations.state';
 
 export interface AuthStateModel {
   isInitialized: boolean;
@@ -27,7 +30,7 @@ const initialState: AuthStateModel = {
 })
 export class AuthState implements NgxsOnInit {
 
-  constructor(private auth: AuthService, private router: Router) {
+  constructor(private afAuth: AngularFireAuth, private auth: AuthService, private store: Store) {
   }
 
   /**
@@ -36,6 +39,18 @@ export class AuthState implements NgxsOnInit {
    */
   ngxsOnInit({dispatch}: StateContext<AuthStateModel>) {
     dispatch(StreamAuth);
+    this.checkRedirectResults(dispatch).then();
+  }
+
+  async checkRedirectResults(dispatch: StateContext<AuthStateModel>['dispatch']) {
+    try {
+      const credentials = await this.afAuth.auth.getRedirectResult();
+      if (credentials.additionalUserInfo && credentials.additionalUserInfo.isNewUser) {
+        dispatch(UserSignUp);
+      }
+    } catch (e) {
+      new DisplayError(e);
+    }
   }
 
   /**
@@ -55,10 +70,17 @@ export class AuthState implements NgxsOnInit {
    * Open a popup to sign in with Google Provider.
    */
   @Action(SignInWithGoogle)
-  async signInWithGoogle({dispatch}: StateContext<AuthStateModel>, {isPopup}: SignInWithGoogle) {
+  async signInWithGoogle({dispatch, patchState}: StateContext<AuthStateModel>, {isPopup}: SignInWithGoogle) {
     try {
       dispatch(StartLoading);
       await this.auth.signInWithGoogle(isPopup);
+
+      // Check if this is a sign up event
+      const firebaseUser = this.afAuth.auth.currentUser;
+      if (firebaseUser.metadata.creationTime === firebaseUser.metadata.lastSignInTime) {
+        dispatch(UserSignUp);
+      }
+
       dispatch(RedirectAfterSignIn);
     } catch (e) {
       if (e.code !== 'auth/popup-closed-by-user') {
@@ -87,6 +109,23 @@ export class AuthState implements NgxsOnInit {
 
         if (afterLogin) {
           sessionStorage.removeItem('afterLogin');
+        }
+      })
+    ).subscribe();
+  }
+
+  /**
+   * Listen to user sign up action
+   */
+  @Action(UserSignUp)
+  signUp({dispatch}: StateContext<OrganizationsStateModel>) {
+    this.store.select(state => state).pipe(
+      map(state => state.organizations && OrganizationsState.selected(state.organizations)),
+      filter(Boolean),
+      first(),
+      tap((organization: OrganizationModel) => {
+        if (Object.keys(organization.users).length === 1) {
+          dispatch(CreatedOrganization)
         }
       })
     ).subscribe();

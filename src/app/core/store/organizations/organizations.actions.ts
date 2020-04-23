@@ -1,7 +1,6 @@
 import {OrganizationsStateModel} from '@store/organizations/organizations.state';
 import {UserRole} from '../../../../../shared/types/user';
 import {OrganizationBillingPlanType, OrganizationModelBillingDetails} from '../../../../../shared/types/organization';
-import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
 
 export class StreamOrganizations {
   static readonly type = '[Organizations] Stream Organizations Data';
@@ -19,6 +18,13 @@ export class SelectOrganization {
   static readonly eventParams = ['selectedId'];
 
   constructor(public selectedId: string) {
+  }
+}
+
+export class CreatedOrganization {
+  static readonly type = '[Organizations] Created';
+
+  constructor() {
   }
 }
 

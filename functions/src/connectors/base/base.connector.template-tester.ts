@@ -102,7 +102,9 @@ export class DataConnectorTemplateTester {
       await page.$eval(`page-item:nth-of-type(${i + 1})`, nav => (nav.children[0] as any).click())
     }
 
+    console.log('Page', i+1, 'URL', page.url());
     await page.addStyleTag({content: this.style});
+
 
     // Wait until loading is over
     while (true) {
@@ -114,6 +116,7 @@ export class DataConnectorTemplateTester {
     }
 
     const errorElements = await page.$$('.error');
+
     const numberOfErrors = errorElements.length;
     if (numberOfErrors > 0) {
       await page.$eval(`.wrench-error-icon, .triangle-error-icon`, icon => (icon as any).click()); // Click on the error

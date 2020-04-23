@@ -75,9 +75,6 @@ export class DataConnectorReport {
   async initQueries(): Promise<ReportQuery[]> {
     const queries: TypedDictionary<string, any[]> = await this.connector.queries(this.account);
 
-    console.log("queries", queries);
-    console.log("config", this.params.config);
-
     if (!(this.type in queries)) {
       throw new ServerError(`Report type ${this.type} is not in queries [${Object.keys(queries)}]`);
     }
@@ -269,7 +266,7 @@ export class DataConnectorReport {
     const uniqueMainColumnNames = Array.from(new Set(mainColumnNames));
 
     const joinedData = await Promise.all(this.queries.map(q => q.getData(uniqueMainColumnNames, joinTablesSchema)));
-    const data = await this.getCollectionData(joinedData.reduce((a,b) => a.concat(b), []));
+    const data = await this.getCollectionData(joinedData.reduce((a, b) => a.concat(b), []));
 
     return data.map(d => Object.assign(d, extra));
   }
@@ -328,7 +325,7 @@ export class DataConnectorReport {
             newD[f.name] = newObj[fullFieldName.join('_')];
           }
 
-          newD[f.name] = String(dmaName2Code(newD[f.name]))
+          newD[f.name] = String(dmaName2Code(newD[f.name] || '0'))
         }
       });
 

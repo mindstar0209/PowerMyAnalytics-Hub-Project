@@ -284,15 +284,18 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const organization = await OrganizationsService.getBySubscriptionId(subscriptionId);
     await this.updateOrganizationBilling(subscription, organization);
 
+    // Collect invoices of dunning users when adding a credit card
     if (dunningStatuses.has(subscription.status) && subscription.card) {
       const invoices = await this.getInvoices(organization);
       await Promise.all(invoices.map(async inv => {
         if (dunningStatuses.has(inv.status)) {
-          console.log('Collecting invoice', inv);
+          console.log('Collecting ibusiness_management voice', inv);
           await this.request(`/invoices/${inv.invoice_id}/collect`, 'POST');
         }
       }));
     }
+
+
 
 
     // Send to Analytics.

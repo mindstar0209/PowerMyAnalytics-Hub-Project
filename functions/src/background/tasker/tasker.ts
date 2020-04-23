@@ -184,13 +184,21 @@ export class Tasker {
     return this.addRunsFromQueue();
   }
 
-  async addRunsFromFailed(resetFailed = false) {
+  async addRunsFromFailed(resetFailed = false, type?: string) {
     const failedSnapshot = await this.failedRef.once('value');
     if (!failedSnapshot.exists()) {
       return Promise.resolve();
     }
 
     const failed: Dictionary<Task> = failedSnapshot.val();
+    if (type) {
+      Object.entries(failed).forEach(([k, v]: [string, Task]) => {
+        if (v.type !== type) {
+          delete failed[k];
+        }
+      });
+    }
+
     const tasks: Task[] = [];
     const promises: Promise<any>[] = [];
     Object.keys(failed)
@@ -479,7 +487,7 @@ export class Tasker {
 
 
   async resetFailedTasks(req: express.Request, res: express.Response) {
-    await this.addRunsFromFailed(true);
+    await this.addRunsFromFailed(true, req.query.type);
     res.json({message: 'Successfully reset failed tasks'});
   }
 

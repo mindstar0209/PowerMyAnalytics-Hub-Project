@@ -449,6 +449,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         fields = subsetFields(insightsFields, config.fields);
         const breakdowns = config.fields ? config.fields.filter(f => availableBreakdowns.has(f)) : ['publisher_platform'];
 
+        // Breakdown constraint.
+        if(breakdowns.indexOf('platform_position') > -1 && breakdowns.indexOf('publisher_platform') === -1) {
+          breakdowns.push('publisher_platform');
+        }
+
         const req = await this.provider.asyncRequest(config.account + '/insights', account.token, fields, {
           action_attribution_windows: windows,
           level: this.insightsLevel(config.fields || fields),

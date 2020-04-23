@@ -81,7 +81,8 @@ class DataConnector extends OAuthDataConnectorIMP {
   makeRequest(endpoint, resetAuth = true, oldVersion = false) {
     const token = this.getOAuthService().getAccessToken();
     Logger.log('Requesting', endpoint, token);
-    const fullUrl = (oldVersion ? this.oldBackend : this.backend) + endpoint;
+    const separator = endpoint.indexOf("?") > -1 ? "&" : "?";
+    const fullUrl = (oldVersion ? this.oldBackend : this.backend) + endpoint + separator + "source=google_data_studio";
 
     let response;
     try {

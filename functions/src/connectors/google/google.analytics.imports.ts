@@ -349,8 +349,6 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
       };
     }));
 
-    process.exit();
-
     const groupedData = sumObjectsMetrics(resetData.concat(gaData), GAMetricFields.map(m => 'ga:' + m));
     const uploadRes = await this.uploadData(connector, config, dateRange, groupedData, account.token);
 

@@ -53,7 +53,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
   lifetimeReporting: any = {
     lists: ['date', ['list_id']],
     campaigns: ['date', ['campaign_id']],
-    journeys: ['date', ['automation_email_id']],
+    automations: ['date', ['automation_email_id']],
   };
 
   dataStudioConfig = {

@@ -148,5 +148,154 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
     }
+  },
+  {
+    "name": "active_journeys",
+    "tables": [
+      "automations"
+    ],
+    "label": "Active Journeys",
+    "description": "The number of active automations.",
+    "formula": "COUNT_DISTINCT(CASE  WHEN journey_status = \"Active\" THEN journey_id ELSE \"\" END) - 1",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },{
+  "name": "automation_Arrived",
+  "tables": [
+    "automations"
+  ],
+  "label": "Automation Arrived",
+  "description": "",
+  "formula": "automation_Sent - automation_Bounced",
+  "dataType": "NUMBER",
+  "semantics": {
+    "conceptType": "METRIC",
+    "semanticGroup": "NUMERIC",
+    "semanticType": "NUMBER"
+  }
+},
+  {
+    "name": "automation_NotOpened",
+    "tables": [
+      "automations"
+    ],
+    "label": "Automation Not Opened",
+    "description": "",
+    "formula": "automation_Arrived - automation_UniqueOpened",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "Emails_Sent",
+    "tables": [
+      "automations"
+    ],
+    "label": "Emails Sent",
+    "description": "The number of automation emails sent.",
+    "formula": "COUNT(automation_email_id)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "automation_Open_Rate",
+    "tables": [
+      "automations"
+    ],
+    "label": "Automation Open Rate",
+    "description": "The open rate, determined by email unique opens divided by email arrived.",
+    "formula": "SUM(automation_UniqueOpened)/SUM(automation_Arrived)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "automation_Delivery_Rate",
+    "tables": [
+      "automations"
+    ],
+    "label": "Automation Delivery Rate",
+    "description": "The delivery rate, determined by email arrived divided by email sent.",
+    "formula": "SUM(automation_Arrived)/SUM(automation_Sent)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "automation_Click_Rate",
+    "tables": [
+      "automations"
+    ],
+    "label": "Automation Click Rate",
+    "description": "The click through rate, determined by email clicks divided by email delivered.",
+    "formula": "SUM(automation_Clicked)/SUM(automation_Arrived)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "automation_CTOR",
+    "tables": [
+      "automations"
+    ],
+    "label": "Automation CTOR",
+    "description": "The click-to-open rate, determined by email clicks divided by email unique opens.",
+    "formula": "SUM(automation_Clicked)/SUM(automation_UniqueOpened)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "automation_Bounce_Rate",
+    "tables": [
+      "automations"
+    ],
+    "label": "Automation Bounce Rate",
+    "description": "The bounce rate, determined by email bounces divided by email sent.",
+    "formula": "SUM(automation_Bounced)/SUM(automation_Sent)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "automation_Unsubscribed_Rate",
+    "tables": [
+      "automations"
+    ],
+    "label": "Automation Unsubscribed Rate",
+    "description": "The unsubscribed rate, determined by email unsubscribed divided by email arrived.",
+    "formula": "SUM(automation_Unsubscribed)/SUM(automation_Arrived)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
   }
 ]

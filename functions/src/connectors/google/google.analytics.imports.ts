@@ -30,6 +30,7 @@ import {sumObjectsMetrics} from '../../utils/sub-objects/sum-objects';
 import {Token} from 'simple-oauth2';
 import {isEqual} from 'lodash';
 import {Parser as JSONParser} from 'json2csv';
+import {concurrentPromises} from '../../utils/promise-concurrent/promise-concurrent';
 
 
 export interface GoogleAnalyticsAccounts {
@@ -321,6 +322,9 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
       return new DataResponse([]);
     }
 
+    console.log('Got data', data.length);
+    console.log('making 1 ga request');
+
     // Get GA Data after connector data, to avoid quotas from GA if no data
     const gaSummaryData = await this.getGASummaryData(config.id, config.ga.profileId, dateRange, account);
 
@@ -331,16 +335,21 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     GAMetricFields.forEach(m => zeroMetrics['ga:' + m] = 0);
 
     const resetData: Dictionary[] = [];
-    await Promise.all(Object.entries(gaSummaryData).map(async ([k, v]: [string, Dictionary]) => {
-      if (!(k in groupedReducedData) || !isEqual(groupedReducedData[k], v)) {
+    const summaryDifferences = Object.entries(gaSummaryData).filter(([k, v]: [string, Dictionary]) => !(k in groupedReducedData) || !isEqual(groupedReducedData[k], v));
+    console.log('Summary length', Object.keys(gaSummaryData).length)
+    console.log('Summary difference length', summaryDifferences.length);
+    await concurrentPromises(10, summaryDifferences.map(([k, v]: [string, Dictionary]) => {
+      return async () => {
         const dimensions = gaFieldNames.filter(f => GAMainDimensionsFields.indexOf(f) === -1 && GAMetricFields.indexOf(f) === -1);
         const filter = GAMainDimensionsFields.map(d => 'ga:' + d).map(d => d + '==' + v[d]);
         const viewData = await this.getViewData(config.id, config.ga.profileId, dateRange, account.token, dimensions, GAMetricFields, filter);
         viewData.forEach((row: Dictionary) => {
           resetData.push({...v, ...row, ...zeroMetrics});
         });
-      }
+      };
     }));
+
+    process.exit();
 
     const groupedData = sumObjectsMetrics(resetData.concat(gaData), GAMetricFields.map(m => 'ga:' + m));
     const uploadRes = await this.uploadData(connector, config, dateRange, groupedData, account.token);

@@ -20,7 +20,7 @@ jobs:
       - name: Lint
         working-directory: functions
         run: |
-          tslint --project tsconfig.json
+          npm run lint
 
       - name: Build
         working-directory: functions

@@ -11,7 +11,9 @@ export class GoogleAPIClient {
     const url = path.startsWith('http') ? path : this.apiUrl + path;
 
     if (backoffPower > -1) {
-      await wait((Math.pow(2, backoffPower) + Math.random()) * 1000); //Exponential backoff as per google spec https://developers.google.com/analytics/devguides/reporting/core/v3/errors#backoff
+      const waitSeconds = Math.pow(2, backoffPower) + Math.random();
+      console.log('Waiting', waitSeconds, 'seconds');
+      await wait(Math.round(waitSeconds * 1000)); //Exponential backoff as per google spec https://developers.google.com/analytics/devguides/reporting/core/v3/errors#backoff
     }
     console.info('Requesting Google', url, token.access_token, JSON.stringify(body), method);
 

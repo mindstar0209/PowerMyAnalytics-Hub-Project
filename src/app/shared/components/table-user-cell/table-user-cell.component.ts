@@ -11,4 +11,11 @@ export class TableUserCellComponent {
   @Input() userData: PublicUserData;
 
   defaultPhotoURL: string = 'assets/images/default-avatar.png';
+
+  get img() {
+    if (this.userData && this.userData.photoURL) {
+      return this.userData.photoURL.replace('http://', 'https://');
+    }
+    return this.defaultPhotoURL;
+  }
 }

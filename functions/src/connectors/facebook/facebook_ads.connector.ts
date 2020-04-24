@@ -97,20 +97,31 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   }
 
 
-  async getAdAccounts(token: Token): Promise<FacebookAdAccount[]> {
-    const accountsFields = ['name', 'account_id', 'business', 'business_name', 'customconversions.fields(id,name).limit(1000)'];
-    const adAccounts: FacebookAdAccount[] = await this.provider.requestSync('me/adaccounts', token, accountsFields, {limit: 1000});
+  async getAdAccounts(token: Token, businessFields = true): Promise<FacebookAdAccount[]> {
+    const accountsFields = ['name', 'account_id', 'customconversions.fields(id,name).limit(1000)'];
+    if (businessFields) {
+      accountsFields.push('business');
+      accountsFields.push('business_name');
+    }
+    try {
+      const adAccounts: FacebookAdAccount[] = await this.provider.requestSync('me/adaccounts', token, accountsFields, {limit: 1000});
 
-    // Build custom conversions for account
-    adAccounts.forEach(d => {
-      d.custom = {};
-      if (d.customconversions) {
-        d.customconversions.data.forEach(({id, name}) => d.custom[id] = name);
+      // Build custom conversions for account
+      adAccounts.forEach(d => {
+        d.custom = {};
+        if (d.customconversions) {
+          d.customconversions.data.forEach(({id, name}) => d.custom[id] = name);
+        }
+        delete d.customconversions;
+      });
+
+      return adAccounts;
+    } catch (e) {
+      if (e.message.indexOf('business_management') && businessFields) {
+        return this.getAdAccounts(token, false);
       }
-      delete d.customconversions;
-    });
-
-    return adAccounts;
+      throw e;
+    }
   }
 
   buildAttributionWindows() {
@@ -134,7 +145,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   }
 
   private adAccountName(adAccount: any) {
-    return (adAccount.business ? adAccount.business.name : adAccount.business_name) + ' - ' + adAccount.name;
+    return (adAccount.business ? adAccount.business.name : (adAccount.business_name || '')) + ' - ' + adAccount.name;
   }
 
   async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
@@ -450,7 +461,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         const breakdowns = config.fields ? config.fields.filter(f => availableBreakdowns.has(f)) : ['publisher_platform'];
 
         // Breakdown constraint.
-        if(breakdowns.indexOf('platform_position') > -1 && breakdowns.indexOf('publisher_platform') === -1) {
+        if (breakdowns.indexOf('platform_position') > -1 && breakdowns.indexOf('publisher_platform') === -1) {
           breakdowns.push('publisher_platform');
         }
 

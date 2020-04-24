@@ -1,0 +1,11 @@
+{
+  "name": "Power My Analytics",
+  "short_name": "PMA",
+  "theme_color": "#fb8c00",
+  "background_color": "#00537B",
+  "display": "standalone",
+  "scope": "./",
+  "start_url": "./",
+  "icons": [
+  ]
+}

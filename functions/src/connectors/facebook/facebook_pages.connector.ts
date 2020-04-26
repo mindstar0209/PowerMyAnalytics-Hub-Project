@@ -38,7 +38,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
   dateRangeExclusive = new Set(['posts', 'videos']);
 
-  overrideQueryDays: Dictionary<number> = {posts: 365};
+  overrideQueryDays: Dictionary<number> = {posts: 365, videos: 365};
 
   dataStudioConfig = {
     appsScriptId: '1sqtIPqQlgKbc41VrQ5g7r7LJjg9tfjLnJXWSEfjP21YrJIO71MovYslF',

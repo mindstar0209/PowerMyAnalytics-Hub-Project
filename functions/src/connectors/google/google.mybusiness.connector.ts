@@ -106,6 +106,10 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
+    if (account.token.scope.indexOf('https://www.googleapis.com/auth/business.manage') === -1) {
+      return [];
+    }
+
     let reducedAccounts;
     try {
       const accounts = await this.accounts(account.token);

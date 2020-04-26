@@ -92,7 +92,16 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       'tns:DeveloperToken': bingAuthenticationConfig.devToken
     });
 
-    const result = await client.GetAccountsInfoAsync();
+    let result;
+    try {
+      result = await client.GetAccountsInfoAsync();
+    } catch(e){
+      console.error(JSON.stringify(e));
+      if (JSON.stringify(e).indexOf('The specified customer life cycle status is invalid or not supported') > -1) {
+        throw new AuthorizationError('The specified customer life cycle status is invalid or not supported')
+      }
+      throw new Error('Could not get Bing config');
+    }
     return result[0].AccountsInfo.AccountInfo;
   }
 

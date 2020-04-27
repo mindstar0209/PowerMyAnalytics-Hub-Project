@@ -71,5 +71,20 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "cost_per_install",
+    "tables": [
+      "performance"
+    ],
+    "label": "Cost Per Install",
+    "description": "The cost per install value.",
+    "formula": "SUM(Spend)/SUM(Installs)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
   }
 ]

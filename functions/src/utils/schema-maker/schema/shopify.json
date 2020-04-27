@@ -109,5 +109,20 @@
       "conceptType": "DIMENSION",
       "semanticType": "TEXT"
     }
+  },
+  {
+    "name": "num_of_customers",
+    "tables": [
+      "orders"
+    ],
+    "label": "Number Of Customers",
+    "description": "The number of customers.",
+    "formula": "COUNT_DISTINCT(customer_id)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

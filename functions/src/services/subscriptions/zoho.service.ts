@@ -272,6 +272,13 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return subscription;
   }
 
+  async cancel(req: express.Request, res: express.Response) {
+    const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
+    const {subscription} = await this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel`, 'POST');
+    await this.updateOrganizationBilling(subscription, req.organizationSnapshot);
+    res.status(201).send('');
+  }
+
   async webhook(req: express.Request, res: express.Response) {
     console.log('Zoho Webhook', JSON.stringify(req.body));
 
@@ -294,8 +301,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         }
       }));
     }
-
-
 
 
     // Send to Analytics.

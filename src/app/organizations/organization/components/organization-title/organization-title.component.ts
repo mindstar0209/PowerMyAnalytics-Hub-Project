@@ -1,4 +1,4 @@
-import {Component, Input} from '@angular/core';
+import {Component, HostListener, Input, OnDestroy} from '@angular/core';
 import {Navigate} from '@ngxs/router-plugin';
 import {Select, Store} from '@ngxs/store';
 import {SelectOrganization, SetOrganizationName} from '@store/organizations/organizations.actions';
@@ -12,7 +12,7 @@ import {FormBuilder, Validators} from '@angular/forms';
   templateUrl: './organization-title.component.html',
   styleUrls: ['./organization-title.component.scss']
 })
-export class OrganizationTitleComponent {
+export class OrganizationTitleComponent implements OnDestroy {
 
   orgNameControl = this.formBuilder.control('', [Validators.required]);
 
@@ -21,6 +21,7 @@ export class OrganizationTitleComponent {
   @Select(OrganizationsState.list) organizations$: Observable<OrganizationModel[]>;
 
   isEdit = false;
+  boundWindowClick = this.onWindowClick.bind(this);
 
   constructor(private store: Store, private formBuilder: FormBuilder) {
   }
@@ -37,6 +38,30 @@ export class OrganizationTitleComponent {
 
   toggleEdit() {
     this.isEdit = !this.isEdit;
+
+    if (this.isEdit) { // Add event listeners
+      window.addEventListener('click', this.boundWindowClick);
+    } else {
+      window.removeEventListener('click', this.boundWindowClick);
+    }
+  }
+
+  @HostListener('click', ['$event'])
+  onClick(e: MouseEvent) {
+    if(this.isEdit) {
+      e.stopPropagation();
+    }
+  }
+
+  onWindowClick() {
+    this.toggleEdit();
+    this.orgNameControl.setValue(this.organization.name);
+  }
+
+  ngOnDestroy(): void {
+    if(this.isEdit) {
+      this.toggleEdit();
+    }
   }
 
   setOrganizationName() {
@@ -58,7 +83,7 @@ export class OrganizationTitleComponent {
     if (status === 'live') {
       return 'primary';
     }
-    if (status === 'canceled' || status === 'trial_expired') {
+    if (status === 'cancelled' || status === 'trial_expired') {
       return 'warn';
     }
     return 'accent';

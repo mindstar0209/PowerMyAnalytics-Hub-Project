@@ -238,15 +238,11 @@ export class ReportQuery {
     const mainQuery = this.getMainDataQuery(columns);
     mainQuery.join = mainQuery.join || '';
 
-    console.log("AMIT")
-    console.log(columns)
-    console.log(this.report.reqSchema)
-
     const schemaDict: Dictionary<SchemaItem> = {};
     this.report.schema.forEach(s => schemaDict[s.name] = s);
 
     mainQuery.group = columns
-      .filter(c => !(c in schemaDict) || schemaDict[c].semantics?.conceptType === "DIMENSION")
+      .filter(c => !(c in schemaDict) || (schemaDict[c].semantics && (schemaDict[c].semantics as any).conceptType === "DIMENSION"))
       .map(c => '`a`.`' + c + '`').join(', ');
 
     const subRequests = this.minimumSchemaTables(Object.keys(this.tablesJoin), schema);

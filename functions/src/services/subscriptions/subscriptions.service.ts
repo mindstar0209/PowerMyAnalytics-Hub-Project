@@ -4,6 +4,9 @@ import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import * as functions from 'firebase-functions';
 import * as express from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {anyAuthMiddleware} from '../../http/middlewares/auth.middleware';
+import {organizationMiddleware} from '../../http/middlewares/organization.middleware';
+import * as cors from 'cors';
 
 export abstract class SubscriptionsService {
   constructor(protected provider: string) {
@@ -18,6 +21,7 @@ export abstract class SubscriptionsService {
   abstract async update(organization: admin.firestore.DocumentSnapshot, volume: number, addons: { [key: string]: number }): Promise<any>;
 
   abstract async webhook(req: express.Request, res: express.Response): Promise<void>;
+  abstract async cancel(req: express.Request, res: express.Response): Promise<void>;
 
   abstract async getInvoicesRequest(req: express.Request, res: express.Response): Promise<void>;
 
@@ -80,10 +84,20 @@ export abstract class SubscriptionsService {
     return functions.https.onRequest(app)
   }
 
+  exportCancel() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(anyAuthMiddleware);
+    app.use(organizationMiddleware);
+    app.get('/', this.cancel.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app)
+  }
 
   exports() {
     return {
-      webhook: this.exportWebhook()
+      webhook: this.exportWebhook(),
+      cancel: this.exportCancel(),
     };
   }
 }

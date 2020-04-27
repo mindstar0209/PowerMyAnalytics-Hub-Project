@@ -10,7 +10,8 @@
             </mat-select>
           </mat-form-field>
         </ng-container>
-        <ng-container *ngIf="!user.isAdmin">{{ t('title', {planType: t('planType.' + billing.planType)}) }}</ng-container>
+        <ng-container
+          *ngIf="!user.isAdmin">{{ t('title', {planType: t('planType.' + billing.planType)}) }}</ng-container>
         - {{t("status." + billing.status)}}
       </h6>
 
@@ -36,7 +37,7 @@
             </ng-container>
           </div>
 
-          <div class="padding-16 align-center">
+          <div class="padding-16 align-center" id="buttons-group">
             <button mat-button [matTooltip]="'actions.viewLogs' | transloco"
                     [routerLink]="" [queryParams]="{'logs': 'organizations/' + organization.id}"
                     [queryParamsHandling]="'merge'">
@@ -45,6 +46,9 @@
             <button mat-stroked-button [routerLink]="" [queryParams]="{'manage': ''}"
                     [queryParamsHandling]="'merge'">
               {{ t('manage') }}
+            </button>
+            <button mat-flat-button (click)="cancelPlan()" color="warn" *ngIf="billing.status !== 'cancelled'">
+              {{ t('cancel') }}
             </button>
           </div>
         </mat-card-content>

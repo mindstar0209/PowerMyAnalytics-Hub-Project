@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Selector, State, StateContext, Store} from '@ngxs/store';
-import {ChangeOrganizationBillingType, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingType, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {of} from 'rxjs';
 import {catchError, map, tap} from 'rxjs/operators';
@@ -238,5 +238,22 @@ export class OrganizationsState implements NgxsOnInit {
     } catch (e) {
       dispatch(new DisplayError(e));
     }
+  }
+
+  /**
+   * Remove usage for given path
+   */
+  @Action(CancelPlan)
+  async cancelPlan({getState, dispatch}: StateContext<OrganizationsStateModel>) {
+    const {selectedId} = getState();
+
+    let cancellation;
+    try {
+      cancellation = await this.service.cancelPlan(selectedId);
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+    }
+
+    return of(cancellation);
   }
 }

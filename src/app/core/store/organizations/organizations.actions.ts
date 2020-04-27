@@ -91,3 +91,10 @@ export class FetchOrganizationBillingUrl {
   constructor() {
   }
 }
+
+export class CancelPlan {
+  static readonly type = '[Organizations] Cancel Plan';
+
+  constructor() {
+  }
+}

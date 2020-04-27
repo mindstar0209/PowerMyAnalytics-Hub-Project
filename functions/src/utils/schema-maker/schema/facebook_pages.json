@@ -57,5 +57,20 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "total_video_view_total_minutes_lifetime",
+    "tables": [
+      "videos"
+    ],
+    "label": "Minutes Viewed",
+    "description": "Total number of minutes viewed.",
+    "formula": "total_video_view_total_time_lifetime/60000",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

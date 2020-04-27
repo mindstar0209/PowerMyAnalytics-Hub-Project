@@ -12,6 +12,7 @@ import {OrganizationBillingPlanType, OrganizationDocument, OrganizationModel, Or
 import {UserRole} from '../../../../../shared/types/user';
 import {ZohoInvoice} from '../../../../../shared/interfaces/zoho-subscriptions.interface';
 import {AngularFireStorage} from '@angular/fire/storage';
+import {wait} from '../../../../../shared/utils/wait/wait';
 
 @Injectable({
   providedIn: 'root'
@@ -173,5 +174,12 @@ export class OrganizationsService extends BaseService {
    */
   private queryByUser(user): QueryFn {
     return ref => ref.where(`users.${user.uid}`, '>', '');
+  }
+
+  /**
+   * Makes a request to cancel the subscription
+   */
+  cancelPlan(organizationId: string) {
+    return this.http.get<any>(environment.apiEndpoint + `/subscriptions-cancel?organizationId=` + organizationId).pipe(first()).toPromise()
   }
 }

@@ -224,17 +224,29 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
       case 'videos':
         fields = subsetFields(videoFields, config.fields, ['created_time', 'video_insights']);
 
+        if (!config.fields || config.fields.indexOf('comments') > -1) {
+          fields.push('comments.limit(0).summary(true)');
+        }
+        if (!config.fields || config.fields.indexOf('likes') > -1) {
+          fields.push('likes.limit(0).summary(true)');
+        }
+
         insights = await this.provider.request(config.page_id + '/videos', token, fields, {
           limit: 100, // Must not exceed 100!
           since: toShortISO(start),
           until: toShortISO(end)
         });
         insights = insights.data.map((d: any) => {
+          const comments = d.comments ? d.comments.summary.total_count : null;
+          const likes = d.likes ? d.likes.summary.total_count : null;
+
           let obj = {
             page_id: config.page_id,
             video_id: d.id,
             date: d.created_time.substr(0, 10),
             ...d,
+            comments,
+            likes
           };
           if (obj.video_insights) {
             obj = {...obj, ...this.buildLifetimeInsights(d.video_insights.data)};

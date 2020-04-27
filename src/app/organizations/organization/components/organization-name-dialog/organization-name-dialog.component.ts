@@ -1,10 +1,12 @@
 import {Component} from '@angular/core';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialogRef} from '@angular/material/dialog';
-import {Store} from '@ngxs/store';
+import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {SetOrganizationName} from '@store/organizations/organizations.actions';
-import {takeUntil} from 'rxjs/operators';
+import {takeUntil, tap} from 'rxjs/operators';
+import {Observable} from 'rxjs';
+import {UserModel} from '../../../../../../shared/types/user';
 
 @Component({
   selector: 'app-organization-name-dialog',
@@ -12,6 +14,7 @@ import {takeUntil} from 'rxjs/operators';
   styleUrls: ['./organization-name-dialog.component.scss']
 })
 export class OrganizationNameDialogComponent extends BaseComponent {
+  @Select(state => state.auth.user) user$: Observable<UserModel>;
 
   isLoading: boolean = false;
 
@@ -21,8 +24,18 @@ export class OrganizationNameDialogComponent extends BaseComponent {
     })
   });
 
-  constructor(private store: Store, private dialogRef: MatDialogRef<OrganizationNameDialogComponent>) {
+  constructor(private store: Store,
+              private dialogRef: MatDialogRef<OrganizationNameDialogComponent>) {
     super();
+  }
+
+  ngOnInit() {
+    this.user$.pipe(
+      tap(user => {
+        this.form.patchValue({name: `${user.displayName}'s Hub`});
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe()
   }
 
   submit() {

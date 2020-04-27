@@ -10,7 +10,7 @@ type EbayType = 'orders' | 'profiles' | 'traffic_day' | 'traffic_listing' | 'ite
 
 export interface EbayReportDataConfig extends ReportDataConfig {
   type: EbayType;
-  page?: string;
+  page?: string | number;
 }
 
 export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider> {
@@ -79,7 +79,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         end = new Date(dateRange.end).toISOString();
 
         // request orders
-        req = await this.provider.request(config.page || 'sell/fulfillment/v1/order', account.token, config.type, {
+        req = await this.provider.request(config.page as string || 'sell/fulfillment/v1/order', account.token, config.type, {
           limit: 1000,
           filter: `creationdate:[${start}..${end}]`
         }, Boolean(config.page));
@@ -255,8 +255,9 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
 
         return new DataResponse(report);
       case 'items':
-        // GetMyeBaySelling, maybe will need pagination
-        res = await this.provider.xmlRequest(account.token, config.type);
+        // GetMyeBaySelling
+        req = await this.provider.xmlRequest(account.token, config.type, config.page as number);
+        res = req.data as any;
 
         if (!res.GetMyeBaySellingResponse.ActiveList) {
           return new DataResponse([]);
@@ -270,7 +271,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
 
         report = data.map((item: any) => ({
           date: toShortISO(today),
-          ...item
+          ...item // TODO items and variations
         }));
 
         return new DataResponse(report);

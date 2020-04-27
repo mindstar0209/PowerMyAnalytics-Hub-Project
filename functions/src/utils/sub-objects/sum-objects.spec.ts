@@ -1,5 +1,5 @@
 import * as expect from 'expect';
-import {sumObjects, sumObjectsMetrics} from './sum-objects';
+import {calcFormula, sumObjects, sumObjectsMetrics} from './sum-objects';
 
 describe('Sum objects', () => {
   it(`Sum object with empty first object`, () => {
@@ -50,5 +50,79 @@ describe('Sum objects by Metrics', () => {
     expect(sums[0]).toEqual({d1: 'some text', d2: 'nothing', m1: 4, m2: 6});
     expect(sums[1]).toEqual({d1: 'some text', m1: 5, m2: 6});
     expect(sums[2]).toEqual({d2: 'some text', m1: 0, m2: 15});
+  });
+});
+
+
+describe('Calculated Formulas', () => {
+  const dimensions = {
+    date: '2020040113',
+    age_gender: 'age.gender',
+    fName: "A",
+    lName: "B"
+  };
+
+  const data = [
+    {cost: 1, clicks: 1, costLong: 2},
+    {cost: 0, clicks: 2, costLong: 1},
+    {cost: 2, clicks: 1, costLong: 3}
+  ];
+  const sums = {cost: 3, clicks: 4, costLong: 6};
+
+  it('Should Replace longer key first', () => {
+    const costLong = calcFormula(dimensions, data, sums, 'costLong');
+    expect(costLong).toEqual(6);
+  });
+
+  it('Should calculate sums', () => {
+    const cpc = calcFormula(dimensions, data, sums, 'SUM(cost)/SUM(clicks)');
+    expect(cpc).toEqual(3 / 4);
+  });
+
+  it('Should calculate sums with balanced parenthesis', () => {
+    const cpc = calcFormula(dimensions, data, sums, 'SUM(cost + (cost + (cost)))');
+    expect(cpc).toEqual(9);
+  });
+
+  it('Should calculate count', () => {
+    const count = calcFormula(dimensions, data, sums, 'COUNT(cost)');
+    expect(count).toEqual(3);
+  });
+
+  it('Should calculate distinct count', () => {
+    const countDistinct = calcFormula(dimensions, data, sums, 'COUNT_DISTINCT(clicks)');
+    expect(countDistinct).toEqual(2);
+  });
+
+  it('Should calculate max', () => {
+    const max = calcFormula(dimensions, data, sums, 'MAX(clicks)');
+    expect(max).toEqual(2);
+  });
+
+  it('Should change date format', () => {
+    const max = calcFormula(dimensions, data, sums, 'TODATE(date, "%Y%m%d%H", "%Y%m%d")');
+    expect(max).toEqual("20200401");
+  });
+
+  it('Should get regex value', () => {
+    const max = calcFormula(dimensions, data, sums, "REGEXP_EXTRACT(age_gender, '\\\\.(.*)')");
+    expect(max).toEqual("gender");
+  });
+
+  it('Should concatenate dimensions', () => {
+    const name1 = calcFormula(dimensions, data, sums, "CONCAT(fName, CONCAT(' ', lName))");
+    expect(name1).toEqual("A B");
+    const name2 = calcFormula(dimensions, data, sums, "CONCAT(CONCAT(fName, ' '), lName)");
+    expect(name2).toEqual("A B");
+  });
+
+  it('Should sum each datum separately', () => {
+    const max = calcFormula(dimensions, data, sums, "cost + clicks");
+    expect(max).toEqual(7);
+  });
+
+  it('Should calculate recursive formulas MAX', () => {
+    const max = calcFormula(dimensions, data, sums, "MAX(cost + clicks)");
+    expect(max).toEqual(3);
   });
 });

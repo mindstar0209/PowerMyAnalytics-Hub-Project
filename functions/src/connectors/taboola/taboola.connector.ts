@@ -74,7 +74,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     templateId: '6887acce-f08a-4d5b-b7df-08604821b425'
   };
 
-  reportTypes: TaboolaType[] = ['summary_campaigns', 'summary_countries', 'summary_sites', 'summary_platforms', 'summary_audience', 'top_content'];
+  reportTypes: TaboolaType[] = ['campaigns', 'summary_campaigns', 'summary_countries', 'summary_sites', 'summary_platforms', 'summary_audience', 'top_content'];
 
   constructor() {
     super('taboola', new TaboolaOAuthProvider());
@@ -158,7 +158,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
           const utm: any = {};
           const tracking_code = datum.tracking_code;
           // destination_url not always contains utm data. utm_source is required
-          if (tracking_code.indexOf('utm_source') > -1) {
+          if (tracking_code && tracking_code.indexOf('utm_source') > -1) {
             const params = new url.URLSearchParams(tracking_code);
             utm.source = params.get('utm_source');
             utm.medium = params.get('utm_medium');

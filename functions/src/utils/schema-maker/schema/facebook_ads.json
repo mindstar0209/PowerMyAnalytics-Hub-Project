@@ -1,7 +1,7 @@
 [
   {
     "name": "account",
-    "remove": true
+    "hide": true
   },
   {
     "name": "cpc",

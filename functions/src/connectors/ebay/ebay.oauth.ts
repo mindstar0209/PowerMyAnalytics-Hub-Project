@@ -156,7 +156,6 @@ export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, 
 
     const text = await res.text();
 
-    console.log(text)
     json = JSON.parse(convert.xml2json(text, {
       compact: true,
       nativeType: true,
@@ -169,7 +168,7 @@ export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, 
       // pagination
       const extras = [];
       const totalPages = json.GetMyeBaySellingResponse.ActiveList.PaginationResult.TotalNumberOfPages.text;
-      if (totalPages > page) {
+      if (page < totalPages && page < 125) { // limit of 125 pages (200 per page) or 25,000 items (all). pages after 125 are not returned.
         extras.push(new PaginationComplexResponse(page + 1));
       }
 

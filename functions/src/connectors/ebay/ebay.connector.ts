@@ -6,7 +6,7 @@ import {EbayAccount, EbayOAuthProvider} from './ebay.oauth';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {ebayMarketplacesMap, ebayTrafficMetrics} from './ebay.config';
 
-type EbayType = 'orders' | 'profiles' | 'traffic_day' | 'traffic_listing' | 'items';
+type EbayType = 'orders' | 'profiles' | 'traffic_day' | 'traffic_listing' | 'items' | 'item_variations';
 
 export interface EbayReportDataConfig extends ReportDataConfig {
   type: EbayType;
@@ -24,10 +24,18 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
 
   lifetimeReporting: any = {
     items: ['date', ['ItemID']],
+    item_variations: ['date', ['ItemID', 'variation']],
     profiles: ['date', ['ebayId']]
   };
 
-  tablesPriority = ['traffic_day'];
+  tablesPriority = ['traffic_day', 'items'];
+  tablesJoin = {
+    item_variations: {
+      items: {
+        keys: ['ItemID']
+      }
+    }
+  };
 
   dataStudioConfig = {
     appsScriptId: '1CCxHmpX0ZkwIbfQMuv13g-LIotDtwIt6kcTR-f48t6XCHLrObxGtZYE0',
@@ -35,7 +43,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
     templateId: '1R84PEZHmtT09YQQ-gbVfT-EDxOaWMeBG'
   };
 
-  reportTypes: EbayType[] = ['orders', 'profiles', 'traffic_day', 'traffic_listing', 'items'];
+  reportTypes: EbayType[] = ['orders', 'profiles', 'traffic_day', 'traffic_listing', 'items', 'item_variations'];
 
   constructor() {
     super('ebay', new EbayOAuthProvider());
@@ -255,8 +263,9 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
 
         return new DataResponse(report);
       case 'items':
+      case 'item_variations':
         // GetMyeBaySelling
-        req = await this.provider.xmlRequest(account.token, config.type, config.page as number);
+        req = await this.provider.xmlRequest(account.token, 'items', config.page as number);
         res = req.data as any;
 
         if (!res.GetMyeBaySellingResponse.ActiveList) {
@@ -269,10 +278,42 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         // remove all appearances of .text in data array (array of json objects)
         data.forEach((d: any) => this.provider.xmlobj2json(d));
 
-        report = data.map((item: any) => ({
-          date: toShortISO(today),
-          ...item // TODO items and variations
-        }));
+        if (config.type === 'items') {
+          report = data.map((item: any) => {
+            item.date = toShortISO(today);
+
+            delete item.Variations;
+            delete item.SellerProfiles;
+
+            return item;
+          });
+        } else { // config.type is item_variations
+          report = data.map((item: any) => {
+            if (!item.Variations) {
+              return {
+                date: toShortISO(today),
+                ItemID: item.ItemID
+              }
+            } else {
+              let variations = item.Variations.Variation;
+              variations = Array.isArray(variations) ? variations : [variations]; // if one variation
+
+              return variations.map((variation: any) => {
+                variation.date = toShortISO(today);
+                variation.ItemID = item.ItemID;
+
+                variation.QuantityAvailable = variation.Quantity - variation.SellingStatus.QuantitySold;
+
+                variation.SellingStatus_CurrentPrice = variation.StartPrice;
+                variation.variation = variation.VariationSpecifics.NameValueList.Name + ': ' + variation.VariationSpecifics.NameValueList.Value;
+                delete variation.VariationSpecifics;
+                delete variation.VariationTitle;
+
+                return variation;
+              });
+            }
+          }).reduce((a: any[], b: any[]) => a.concat(b), []);
+        }
 
         return new DataResponse(report);
       default:

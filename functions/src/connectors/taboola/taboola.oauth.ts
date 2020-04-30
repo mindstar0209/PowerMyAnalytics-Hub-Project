@@ -5,6 +5,7 @@ import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials'
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {TaboolaAuthenticationConfig, taboolaAuthenticationConfig} from './taboola.config';
 import {TaboolaSubAccount} from './taboola.connector';
+import {UnrecoverableError} from '../../utils/errors/errors';
 
 export interface TaboolaAccount extends ProviderAccountDocument {
   accounts?: TaboolaSubAccount[];
@@ -67,7 +68,11 @@ export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<Tabo
 
       console.error(json);
       if ('http_status' in json) {
-        throw new Error(json.http_status + ' - ' + json.message);
+        const errorMessage = json.http_status + ' - ' + json.message;
+        if (json.http_status === 404 && json.message === 'Resource not found') {
+          throw new UnrecoverableError(errorMessage)
+        }
+        throw new Error(errorMessage);
       }
       throw new Error('Unknown error, check log for response');
     } else {

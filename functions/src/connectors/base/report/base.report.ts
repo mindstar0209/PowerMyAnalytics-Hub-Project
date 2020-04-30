@@ -129,7 +129,10 @@ export class DataConnectorReport {
     // Aggregate data
     if (this.params.options.aggregate) {
       const metrics = this.schema.filter(f => f.semantics && f.semantics.conceptType === 'METRIC').map(f => f.name);
-      data = sumObjectsMetrics(data, metrics);
+      const formulas: Dictionary<string> = {};
+      this.schema.filter(s => s.formula).forEach(s => formulas[s.name] = s.formula as string);
+
+      data = sumObjectsMetrics(data, metrics, formulas);
       console.info('Aggregated data', data.length, 'rows');
     }
 
@@ -159,6 +162,19 @@ export class DataConnectorReport {
         throw new BadRequestError(`Requested field "${name}" not found, and was probably deprecated.`);
       }
     });
+
+    if (this.params.options.aggregate) {
+      const requestedSchema = schema.filter(field => this.params.fields.has(field.name));
+      let formulas = '';
+      requestedSchema.filter(s => s.formula).forEach(s => formulas += s.formula);
+      if (formulas.length > 0) {
+        for (const field of schemaFieldNames) {
+          if (formulas.indexOf(field) > -1) {
+            this.params.fields.add(field);
+          }
+        }
+      }
+    }
 
     return schema.filter(field => this.params.fields.has(field.name))
   }

@@ -60,7 +60,7 @@ export class SQLDatabaseService {
   static buildWhere(obj: any, table?: string) {
     return Object.keys(obj)
       .map(k => {
-        const col = table ? `\`${table}\`.\`${k}\`` : `\`${k}\``;
+        const col = table ? `\`${table}\`.\`${k}\`` : k;
         if (Array.isArray(obj[k])) {
           return k + ' IN (\'' + obj[k].join('\',\'') + '\')';
         }

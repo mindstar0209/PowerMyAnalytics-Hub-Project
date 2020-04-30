@@ -9,6 +9,7 @@ import {ProviderAccountDocument} from './base/account.document';
 import {AccountsService} from '../services/accounts.service';
 import {ConfigItem} from '../../../shared/types/connector';
 import {sql} from '../services/sql-database/sql-database.service';
+import {calcFormula} from '../utils/sub-objects/sum-objects';
 
 const connectorInstances: Dictionary<DataConnector> = {};
 ConnectorsList.forEach(c => connectorInstances[c.type] = c);
@@ -42,32 +43,32 @@ ConnectorsList.forEach(c => connectorInstances[c.type] = c);
 // ];
 
 const productionConnectors: [string, DataConnector][] = [
-  // ['facebook-1580411788887233', connectorInstances.facebook_ads],
-  // ['facebook-1788733877929724', connectorInstances.facebook_pages],
-  // ['facebook-1580411788887233', connectorInstances.facebook_instagram],
-  // ['bing-94001157', connectorInstances.bing],
-  // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
-  // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
-  // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
-  // ['google-108261413761964836678', connectorInstances.google_mybusiness],
-  // ['adroll-FNRPOM7QYVADDFMZCR4L32', connectorInstances.adroll],
-  // ['mailchimp-70467269', connectorInstances.mailchimp],
-  // ['twitter-1057843424', connectorInstances.twitter_analytics],
-  // ['hubspot-6242788', connectorInstances.hubspot],
-  // ['criteo-38696', connectorInstances.criteo],
-  // ['pinterest-652107358452877733', connectorInstances.pinterest],
-  // ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo_gemini],
-  // ['ebay-greekinternetmarket', connectorInstances.ebay],
-  // ['snapchat-d7648645-61d6-4332-9692-8bd7f44505aa', connectorInstances.snapchat],
-  // ['shopify-6502219812', connectorInstances.shopify],
-  // ['paypal-orders_api1-greekinternetmarket-com', connectorInstances.paypal],
-  // ['outbrain-morgan-jones@powermyanalytics-com', connectorInstances.outbrain],
-  // ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart],
-  // ['quickbooks-193514843891314', connectorInstances.quickbooks],
-  // ['perfectaudience-powermyanalytics@gmail-com', connectorInstances.perfectaudience],
-  // ['shareasale-29056', connectorInstances.shareasale],
-  // ['cartstack-k5FZY15K', connectorInstances.cartstack],
-  // ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola],
+  ['facebook-1580411788887233', connectorInstances.facebook_ads],
+  ['facebook-1788733877929724', connectorInstances.facebook_pages],
+  ['facebook-1580411788887233', connectorInstances.facebook_instagram],
+  ['bing-94001157', connectorInstances.bing],
+  ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
+  ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
+  ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
+  ['google-108261413761964836678', connectorInstances.google_mybusiness],
+  ['adroll-FNRPOM7QYVADDFMZCR4L32', connectorInstances.adroll],
+  ['mailchimp-70467269', connectorInstances.mailchimp],
+  ['twitter-1057843424', connectorInstances.twitter_analytics],
+  ['hubspot-6242788', connectorInstances.hubspot],
+  ['criteo-38696', connectorInstances.criteo],
+  ['pinterest-652107358452877733', connectorInstances.pinterest],
+  ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo_gemini],
+  ['ebay-greekinternetmarket', connectorInstances.ebay],
+  ['snapchat-d7648645-61d6-4332-9692-8bd7f44505aa', connectorInstances.snapchat],
+  ['shopify-6502219812', connectorInstances.shopify],
+  ['paypal-orders_api1-greekinternetmarket-com', connectorInstances.paypal],
+  ['outbrain-morgan-jones@powermyanalytics-com', connectorInstances.outbrain],
+  ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart],
+  ['quickbooks-193514843891314', connectorInstances.quickbooks],
+  ['perfectaudience-powermyanalytics@gmail-com', connectorInstances.perfectaudience],
+  ['shareasale-29056', connectorInstances.shareasale],
+  ['cartstack-k5FZY15K', connectorInstances.cartstack],
+  ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola],
   ['campaignmonitor-software@ginmon-de', connectorInstances.campaignmonitor],
   // ['', connectorInstances.quora],
 ];
@@ -161,9 +162,9 @@ describe('Connectors', function () {
             expect(config).toBeDefined();
 
             const mainItem: ConfigItem | undefined = config.find(c => c.name === cmk);
-            if(mainItem && (mainItem.type === "SELECT_SINGLE" || mainItem.type === "SELECT_MULTIPLE")) {
-              for(const option of mainItem.options as any[]) {
-                expect(String(option.value).indexOf(",")).toBe(-1);
+            if (mainItem && (mainItem.type === 'SELECT_SINGLE' || mainItem.type === 'SELECT_MULTIPLE')) {
+              for (const option of mainItem.options as any[]) {
+                expect(String(option.value).indexOf(',')).toBe(-1);
               }
             }
           });
@@ -305,7 +306,7 @@ describe('Connectors', function () {
           schema.forEach((col, i) => {
             schema.forEach((col2, j) => {
               if (j > i) {
-                if(col.label === col2.label) {
+                if (col.label === col2.label) {
                   duplicates = true;
                   console.error(col.label, col.name, col2.name);
                 }
@@ -313,6 +314,43 @@ describe('Connectors', function () {
             });
           });
           expect(duplicates).toBeFalsy();
+        });
+
+        it('Schema formulas should be calculable', () => {
+          expect(schema).toBeDefined();
+
+          // Build fake data
+          const fakeData: Dictionary = {};
+          schema.forEach(s => {
+            if (s.semantics) {
+              if(s.semantics.conceptType === 'DIMENSION') {
+                if(s.semantics.semanticType === "YEAR_MONTH_DAY") {
+                  fakeData[s.name] = "20200101";
+                } else if(s.semantics.semanticType === "YEAR_MONTH_DAY_HOUR") {
+                  fakeData[s.name] = "2020010116";
+                } else {
+                  fakeData[s.name] = "test.test";
+                }
+              } else {
+                fakeData[s.name] = 1;
+
+              }
+            } else {
+              fakeData[s.name] = 1;
+            }
+          });
+
+          let didFail = false;
+
+          for (const s of schema.filter(s => s.formula)) {
+            try {
+              calcFormula(fakeData, [fakeData], fakeData, s.formula as string);
+            } catch (e) {
+              console.error(s.formula, e);
+              didFail = true;
+            }
+          }
+          expect(didFail).toBeFalsy();
         });
       });
 

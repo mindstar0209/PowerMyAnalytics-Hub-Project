@@ -205,6 +205,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     let query, res;
     switch (config.type) {
+      // TODO multi tables report will help here
       case 'orders':
       case 'line_items':
         query = `

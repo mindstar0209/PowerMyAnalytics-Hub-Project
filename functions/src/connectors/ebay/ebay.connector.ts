@@ -262,6 +262,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         });
 
         return new DataResponse(report);
+      // TODO multi tables report will help here
       case 'items':
       case 'item_variations':
         // GetMyeBaySelling
@@ -273,7 +274,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         }
 
         data = res.GetMyeBaySellingResponse.ActiveList.ItemArray.Item;
-        data = Array.isArray(data) ? data : [data]; // if one item it not an array
+        data = Array.isArray(data) ? data : [data]; // if single item it not an array
 
         // remove all appearances of .text in data array (array of json objects)
         data.forEach((d: any) => this.provider.xmlobj2json(d));
@@ -292,11 +293,16 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
             if (!item.Variations) {
               return {
                 date: toShortISO(today),
-                ItemID: item.ItemID
+                ItemID: item.ItemID,
+                SKU: item.SKU,
+
+                // add item metrics for join
+                QuantityAvailable: item.QuantityAvailable,
+                WatchCount: item.WatchCount
               }
             } else {
               let variations = item.Variations.Variation;
-              variations = Array.isArray(variations) ? variations : [variations]; // if one variation
+              variations = Array.isArray(variations) ? variations : [variations]; // if single variation
 
               return variations.map((variation: any) => {
                 variation.date = toShortISO(today);

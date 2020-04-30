@@ -334,10 +334,18 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
           datum.date = datum.firstCol;
           delete datum.firstCol;
 
-          datum.Amount = Number(datum.subt_nat_home_amount);
+          // different amount/balance field depend on the company settings (MultiCurrency, NonTracking)
+          datum.Amount = Number(datum.subt_nat_amount || datum.subt_nat_home_amount || datum.subt_nat_amount_nt || datum.subt_nat_home_amount_nt);
+          datum.Balance = Number(datum.rbal_nat_amount || datum.rbal_nat_home_amount || datum.rbal_nat_amount_nt || datum.rbal_nat_home_amount_nt);
+          delete datum.subt_nat_amount;
           delete datum.subt_nat_home_amount;
-          datum.Balance = Number(datum.rbal_nat_home_amount);
+          delete datum.subt_nat_amount_nt;
+          delete datum.subt_nat_home_amount_nt;
+          delete datum.rbal_nat_amount;
           delete datum.rbal_nat_home_amount;
+          delete datum.rbal_nat_amount_nt;
+          delete datum.rbal_nat_home_amount_nt;
+
 
           return datum;
         }).filter(Boolean);

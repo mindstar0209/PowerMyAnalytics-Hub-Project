@@ -254,7 +254,7 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
     }
   });
   const colNames = new Set(specialSchema.map(c => c.name));
-  columns = columns.filter(c => !colNames.has(c.name)).concat(specialSchema.filter(c => !c.hide));
+  columns = columns.filter(c => !colNames.has(c.name)).concat(specialSchema).filter(c => !c.hide);
 
   // Metadata from Database
   const columnsObject: Dictionary = {};

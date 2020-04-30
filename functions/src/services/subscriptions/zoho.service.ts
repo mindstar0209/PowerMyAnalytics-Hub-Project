@@ -30,7 +30,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   /**
    * Makes a general request to Zoho Subscriptions
    */
-  async request<T = ZohoResponse>(endPoint: string, method = 'GET', body: any = undefined, paginate?: string, page: number = 1): Promise<T> {
+  async request<T = ZohoResponse>(endPoint: string, method = 'GET', body: any = undefined, paginate?: string, page: number = 1, retries: number = 5): Promise<T> {
     console.info('Requesting ZOHO', endPoint, method, body, paginate, page);
 
     let url = this.config.api + endPoint;
@@ -45,6 +45,9 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     const json: ZohoResponse = await res.json();
     if (json.code !== 0) {
+      if (json.code === 1000 && retries) { // The requested action could not be completed. Please try again.
+        return this.request<T>(endPoint, method, body, paginate, page, retries - 1);
+      }
       throw new CodedError(json.code, method + ' ' + endPoint + ' - ' + json.message);
     }
 

@@ -158,7 +158,7 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
       if (comments[c].includes('live')) {
         o.live = true;
       }
-      if (comments[c].includes('hide')) {
+      if (comments[c].includes('hide')) { // Hides the field from the resulting schema
         o.hide = true;
       }
       if (comments[c].includes('collection')) {

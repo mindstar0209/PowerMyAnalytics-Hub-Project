@@ -65,7 +65,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     adContent: ['DestinationUrl_utm_content', 'AdGroupName'],
     keyword: ['DestinationUrl_utm_term', 'Keyword'],
     adMatchedQuery: ['SearchQuery'],
-    adDestinationUrl: ['DestinationUrl'],
+    adDestinationUrl: ['FinalUrl', 'DestinationUrl'],
     adCost: ['Spend'],
     adClicks: ['Clicks'],
     impressions: ['Impressions']
@@ -95,7 +95,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     let result;
     try {
       result = await client.GetAccountsInfoAsync();
-    } catch(e){
+    } catch (e) {
       console.error(JSON.stringify(e));
       if (JSON.stringify(e).indexOf('The specified customer life cycle status is invalid or not supported') > -1) {
         throw new AuthorizationError('The specified customer life cycle status is invalid or not supported')
@@ -111,7 +111,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
   async accountConfig(account: BingAccount): Promise<ConfigItem[]> {
     const accounts = await this.getAccounts(account.token);
-    const activeAccounts = accounts.filter(a => a.AccountLifeCycleStatus === 'Active');
+    const activeAccounts = accounts; //.filter(a => a.AccountLifeCycleStatus === 'Active');
 
     await AccountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});
 

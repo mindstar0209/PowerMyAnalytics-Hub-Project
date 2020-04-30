@@ -283,41 +283,32 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
           report = data.map((item: any) => {
             item.date = toShortISO(today);
 
+            if (item.Variations) {
+              item.isVariations = true; // flag for filtering in template
+            }
             delete item.Variations;
             delete item.SellerProfiles;
 
             return item;
           });
         } else { // config.type is item_variations
-          report = data.map((item: any) => {
-            if (!item.Variations) {
-              return {
-                date: toShortISO(today),
-                ItemID: item.ItemID,
-                SKU: item.SKU,
+          report = data.filter((item: any) => item.Variations).map((item: any) => {
+            let variations = item.Variations.Variation;
+            variations = Array.isArray(variations) ? variations : [variations]; // if single variation
 
-                // add item metrics for join
-                QuantityAvailable: item.QuantityAvailable,
-                WatchCount: item.WatchCount
-              }
-            } else {
-              let variations = item.Variations.Variation;
-              variations = Array.isArray(variations) ? variations : [variations]; // if single variation
+            return variations.map((variation: any) => {
+              variation.date = toShortISO(today);
+              variation.ItemID = item.ItemID;
 
-              return variations.map((variation: any) => {
-                variation.date = toShortISO(today);
-                variation.ItemID = item.ItemID;
+              variation.QuantityAvailable = variation.Quantity - variation.SellingStatus.QuantitySold;
 
-                variation.QuantityAvailable = variation.Quantity - variation.SellingStatus.QuantitySold;
+              variation.SellingStatus_CurrentPrice = variation.StartPrice;
+              variation.variation = variation.VariationSpecifics.NameValueList.Name + ': ' + variation.VariationSpecifics.NameValueList.Value;
+              delete variation.VariationSpecifics;
+              delete variation.VariationTitle;
 
-                variation.SellingStatus_CurrentPrice = variation.StartPrice;
-                variation.variation = variation.VariationSpecifics.NameValueList.Name + ': ' + variation.VariationSpecifics.NameValueList.Value;
-                delete variation.VariationSpecifics;
-                delete variation.VariationTitle;
-
-                return variation;
-              });
-            }
+              return variation;
+            });
           }).reduce((a: any[], b: any[]) => a.concat(b), []);
         }
 

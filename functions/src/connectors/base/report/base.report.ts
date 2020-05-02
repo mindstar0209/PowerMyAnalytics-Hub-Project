@@ -81,6 +81,9 @@ export class DataConnectorReport {
 
     const qType: Dictionary[] = queries[this.type] as Dictionary[];
     if (qType.length === 0) {
+      if (this.connector.optionalQueries.has(this.type)) {
+        return [];
+      }
       throw new ServerError(`No queries for report type ${this.type}`);
     }
 
@@ -250,7 +253,7 @@ export class DataConnectorReport {
 
     if (this.req && this.req.organizationSnapshot) {
       const billing = this.req.organizationSnapshot.get('billing') as OrganizationDocumentBilling;
-      extra.Subscription = billing.subscriptionId.slice(-7);
+      extra.Subscription = billing.subscriptionId.slice(-8);
       extra.Trial = ZohoSubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
       extra.Payment = ZohoSubscriptionsService.paymentURL(this.req.organizationSnapshot);
     }

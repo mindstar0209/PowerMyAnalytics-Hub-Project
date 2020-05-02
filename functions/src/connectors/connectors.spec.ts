@@ -1,5 +1,4 @@
 /// <reference path="../http/type.d.ts" />
-
 import * as expect from 'expect';
 import {DataConnector} from './base/base.connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
@@ -364,8 +363,6 @@ describe('Connectors', function () {
 
         it('Queries should have a value', () => {
           expect(queries).toBeDefined();
-
-          console.log(queries);
 
           Object.values(queries).forEach((vals: any[]) => {
             expect(vals.length).toBeGreaterThan(0);

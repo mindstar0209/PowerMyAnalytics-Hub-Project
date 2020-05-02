@@ -214,6 +214,10 @@ export class Tasker {
           const dateRanges = equallySplitDateRange(v.dates);
           console.log('Failed because of timeout. Trying to split into two tasks', dateRanges);
 
+          if (v.auxiliary && v.auxiliary.async && !v.auxiliary.page) {
+            delete v.auxiliary;
+          }
+
           dateRanges.forEach((dates: DateRange) => tasks.push({...v, dates: dateRangeToStringRange(dates)}));
 
           if (v.tracker) {
@@ -503,7 +507,7 @@ export class Tasker {
 
   static taskDaysByDate(): number {
     const date = new Date();
-    return 2 * (date.getDate() === 1 ? 31 : (date.getDay() === 1 ? 7 : 1));
+    return 2 * (date.getDate() === 1 ? 30 : (date.getDay() === 1 ? 7 : 1));
   }
 
   static taskDateRange(days_?: number, from?: Date, minDays?: number): DateRange {

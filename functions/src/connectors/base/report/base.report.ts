@@ -64,7 +64,16 @@ export class DataConnectorReport {
     if (this.type) { // If this report is not just predefined schema fields like subscription ID
       this.table = this.connector.type + '_' + this.type;
 
-      this.queries = await this.initQueries();
+      // Get queries if exist and not optional
+      try {
+        this.queries = await this.initQueries();
+      } catch (e) {
+        if (this.connector.optionalQueries.has(this.type)) {
+          this.queries = [];
+        } else {
+          throw e;
+        }
+      }
 
       await this.updateUserUsage();
 
@@ -81,9 +90,6 @@ export class DataConnectorReport {
 
     const qType: Dictionary[] = queries[this.type] as Dictionary[];
     if (qType.length === 0) {
-      if (this.connector.optionalQueries.has(this.type)) {
-        return [];
-      }
       throw new ServerError(`No queries for report type ${this.type}`);
     }
 

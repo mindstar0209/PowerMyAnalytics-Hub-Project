@@ -158,6 +158,9 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
       if (comments[c].includes('live')) {
         o.live = true;
       }
+      if (comments[c].includes('hide')) { // Hides the field from the resulting schema
+        o.hide = true;
+      }
       if (comments[c].includes('collection')) {
         o.collection = true;
       }
@@ -237,7 +240,6 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
 
 
   const specialSchema: any[] = loadFileOrDefault(path.resolve(__dirname, 'schema/' + connector.type + '.json'), []);
-
   specialSchema.forEach(c => {
     const colMetadata = c.name in metadata ? metadata[c.name] : {};
     if (colMetadata.label) {
@@ -252,7 +254,7 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
     }
   });
   const colNames = new Set(specialSchema.map(c => c.name));
-  columns = columns.filter(c => !colNames.has(c.name)).concat(specialSchema.filter(c => !c.remove));
+  columns = columns.filter(c => !colNames.has(c.name)).concat(specialSchema).filter(c => !c.hide);
 
   // Metadata from Database
   const columnsObject: Dictionary = {};

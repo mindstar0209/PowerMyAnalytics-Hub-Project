@@ -24,6 +24,7 @@ export interface ZohoSubscription {
   plan: {
     plan_code: string;
   };
+  card?: any;
   addons: ZohoSubscriptionAddon[];
   custom_fields: Array<{
     label: string;
@@ -39,7 +40,7 @@ export interface ZohoInvoice {
   total: number;
   currency_code: string;
   created_time: string;
-  status: 'paid' | 'invoiced' | 'open';
+  status: 'paid' | 'invoiced' | 'open' | 'unpaid' | 'dunning' | 'overdue' | 'partiallypaid';
 }
 
 export interface ZohoResponse {

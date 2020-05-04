@@ -1,19 +1,31 @@
 <ng-container *ngIf="organization.name">
-  <span>{{ organization.name }}</span>
-  <button mat-icon-button [matMenuTriggerFor]="menu">
-    <fa-icon [icon]="['fal', 'chevron-down']"></fa-icon>
-  </button>
+  <ng-container *ngIf="isEdit">
+    <form (submit)="setOrganizationName()">
+      <mat-form-field id="org-title">
+        <input matInput [formControl]="orgNameControl" [value]="organization.name" />
+      </mat-form-field>
+      <button mat-raised-button (click)="setOrganizationName()" [disabled]="!orgNameControl.valid">Save</button>
+    </form>
 
-  <mat-menu #menu="matMenu" xPosition="before">
-    <ng-container *ngFor="let organization of organizations$ | async">
-      <button mat-menu-item (click)="switchOrganization(organization)">
-        {{ organization.name }}
-        <mat-chip [color]="statusColor(organization.billing.status)" selected>
-          {{ 'organizations.organization.billing.status.' + organization.billing.status | transloco}}
-        </mat-chip>
-      </button>
-    </ng-container>
-  </mat-menu>
+
+  </ng-container>
+  <ng-container *ngIf="!isEdit">
+    <span (click)="toggleEdit()">{{organization.name}}</span>
+    <button mat-icon-button [matMenuTriggerFor]="menu">
+      <fa-icon [icon]="['fal', 'chevron-down']"></fa-icon>
+    </button>
+
+    <mat-menu #menu="matMenu" xPosition="before">
+      <ng-container *ngFor="let organization of organizations$ | async">
+        <button mat-menu-item (click)="switchOrganization(organization)">
+          {{ organization.name }}
+          <mat-chip [color]="statusColor(organization.billing.status)" selected>
+            {{ 'organizations.organization.billing.status.' + organization.billing.status | transloco}}
+          </mat-chip>
+        </button>
+      </ng-container>
+    </mat-menu>
+  </ng-container>
 </ng-container>
 
 <ng-container *ngIf="!organization.name">

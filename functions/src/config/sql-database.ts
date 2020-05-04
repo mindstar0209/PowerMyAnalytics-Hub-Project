@@ -13,7 +13,7 @@ export const DatabaseServiceConfig: DatabaseServiceConfigModel = {
   database: 'pma', // process.env.GCLOUD_PROJECT === 'pma-auth-dev' ? 'pma-dev' : 'pma',
   user: 'firebase',
   password: 'zp329j6lyztcdcqq',
-  connectionLimit: 1,
+  connectionLimit: 10, // Per cloud function, this might be too many.
   connectTimeout: 60000,
   charset: 'utf8mb4_unicode_ci'
 };

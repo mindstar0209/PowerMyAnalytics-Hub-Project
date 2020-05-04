@@ -44,3 +44,7 @@ mat-card {
   background-color: mat-color($app-primary, 500, 0.08);
   color: mat-color($app-primary);
 }
+
+#buttons-group button {
+  margin: 0 4px;
+}

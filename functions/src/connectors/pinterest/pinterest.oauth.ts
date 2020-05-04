@@ -3,7 +3,7 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {pinterestAuthenticationConfig, PinterestAuthenticationConfig} from './pinterest.config';
 import fetch from 'node-fetch';
-import {AuthorizationError} from '../../utils/errors/errors';
+import {AuthorizationError, TooManyRequestsError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 
 export type PinterestAccount = ProviderAccountDocument;
@@ -30,8 +30,11 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
         const error = json.errors[0];
         throw new Error(error.code + ': ' + error.message);
       } else {
-        if (json.code === 3) {
+        if (json.code === 3 || json.code === 2) {
           throw new AuthorizationError();
+        }
+        if(json.message === "You have exceeded your rate limit. Try again later.") {
+          throw new TooManyRequestsError(json.message);
         }
         console.error('json', json);
         console.error('res headers', res.headers);

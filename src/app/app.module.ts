@@ -17,11 +17,12 @@ import {LogsDialogComponent} from './components/logs-dialog/logs-dialog.componen
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatTableModule} from '@angular/material/table';
 import {MatPaginatorModule} from '@angular/material/paginator';
-import { LogsTableComponent } from './components/logs-dialog/logs-table/logs-table.component';
+import {LogsTableComponent} from './components/logs-dialog/logs-table/logs-table.component';
 import {MatSortModule} from '@angular/material/sort';
-import { SignInWithGoogleComponent } from './components/nav/auth-nav-items/sign-in-with-google/sign-in-with-google.component';
-import { GetStartedComponent } from './components/get-started/get-started.component';
+import {GetStartedComponent} from './components/get-started/get-started.component';
 import {MatTooltipModule} from '@angular/material/tooltip';
+import {ServiceWorkerModule} from '@angular/service-worker';
+import {environment} from '@environments/environment';
 
 @NgModule({
   declarations: [
@@ -35,21 +36,22 @@ import {MatTooltipModule} from '@angular/material/tooltip';
     LogsTableComponent,
     GetStartedComponent
   ],
-    imports: [
-        AppRoutingModule,
-        MatToolbarModule,
-        MatButtonModule,
-        MatProgressSpinnerModule,
-        MatProgressBarModule,
-        MatMenuModule,
-        SharedModule,
-        CoreModule,
-        MatBadgeModule,
-        MatTableModule,
-        MatPaginatorModule,
-        MatSortModule,
-        MatTooltipModule
-    ],
+  imports: [
+    AppRoutingModule,
+    MatToolbarModule,
+    MatButtonModule,
+    MatProgressSpinnerModule,
+    MatProgressBarModule,
+    MatMenuModule,
+    SharedModule,
+    CoreModule,
+    MatBadgeModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatSortModule,
+    MatTooltipModule,
+    ServiceWorkerModule.register('ngsw-worker.js', {enabled: environment.production})
+  ],
   exports: [
     AuthNavItemsComponent
   ],

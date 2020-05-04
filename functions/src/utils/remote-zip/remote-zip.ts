@@ -5,6 +5,7 @@ import * as yauzl from 'yauzl';
 import * as zlib from 'zlib';
 import * as promisify from 'util.promisify';
 import {Readable} from 'stream';
+import {ServerError} from '../errors/errors';
 
 export class RemoteUnZipper {
   path: string;
@@ -36,7 +37,11 @@ export class RemoteUnZipper {
     })
   }
 
-  async load(): Promise<string> {
+  async load(retries: number = 5): Promise<string> {
+    if (retries < 0) {
+      throw new ServerError('Failed to open ZIP file, even after retries');
+    }
+
     console.log('RemoteUnZipper', 'Loading', this.url, 'To', this.path);
 
     await this.readFile();
@@ -47,7 +52,18 @@ export class RemoteUnZipper {
     }
 
     // Note! Don't change to Yauzl-promise, it doesn't find entries
-    const zipFile = await promisify(yauzl.open as any)(this.path, {lazyEntries: true}) as yauzl.ZipFile;
+    let zipFile: any;
+
+    try {
+      zipFile = await promisify(yauzl.open as any)(this.path, {lazyEntries: true}) as yauzl.ZipFile;
+    } catch (e) {
+      if (e.message === 'end of central directory record signature not found') {
+        console.warn('Retrying opening zip file', e.message);
+        return this.load(retries - 1);
+      } else {
+        throw e;
+      }
+    }
 
     // Note! Don't use then, this is NOT a promise
     zipFile.readEntry();

@@ -5,7 +5,7 @@ import {GoogleAPIClient} from './google.helper';
 import {googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {BadRequestError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {dayTime} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {ConfigItem} from '../../../../shared/types/connector';
@@ -46,7 +46,7 @@ export interface GoogleMyBusinessAccountsLocations {
   }
 }
 
-export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleMyBusinessReportDataConfig> {
+export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleMyBusinessReportDataConfig> {
   title = 'Google My Business';
 
   configMainKey = 'account_id';
@@ -106,6 +106,10 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
+    if (account.token.scope.indexOf('https://www.googleapis.com/auth/business.manage') === -1) {
+      throw new AuthorizationError('Missing Business Management scope');
+    }
+
     let reducedAccounts;
     try {
       const accounts = await this.accounts(account.token);
@@ -117,6 +121,8 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
         return {id: a.name, name: a.accountName || 'Unknown', locations: locationsNames};
       }));
     } catch (e) {
+      console.error(e);
+
       reducedAccounts = account.myBusinessAccounts; // fetching failed, try to take from DB
 
       if (!reducedAccounts) {
@@ -297,6 +303,10 @@ export class GoogleMyBusinessConnector extends DataConnector<GoogleAccount, Goog
     }
 
     const configs = accounts.map(a => ({account_id: a.id}));
+    // const configs = accounts.map(a => a.locations.map(l => ({
+    //   account_id: a.id,
+    //   location_id: l
+    // }))).reduce((a, b) => a.concat(b), []);
 
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

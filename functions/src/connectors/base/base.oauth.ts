@@ -135,7 +135,9 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
 
   isTokenExpired(token: oauth2.Token) {
     // Expired and not a long-lived token
-    return token.expired() && token.token.expires_in > 0;
+    return token.token.expires_at &&
+      (token.token.expires_at.getTime() - 10 * 1000) < Date.now() &&
+      token.token.expires_in > 0;
   }
 
   async getToken(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {
@@ -192,7 +194,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
 
         if (this.isTokenExpired(token)) {
           await LogsService.log(newAccountRef, 'tokenRefreshFailed');
-          await NotificationsService.notifyAccountTokenExpired(newAccountRef, this.title, account.organizations || []);
+          await NotificationsService.notifyAccountTokenExpired(newAccountRef, this, account.name,account.organizations || []);
           throw new AuthorizationError('Access Token Expired, could not refresh');
         }
       }
@@ -211,8 +213,8 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   protected async requestToken(client: OAuth2, code: any, details: any, grantType: GRANT_TYPE): Promise<oauth2.AccessToken> {
     return new Promise((resolve, reject) => {
 
-      console.log({code})
-      console.log({details})
+      console.info({code})
+      console.info({details})
 
       client.getOAuthAccessToken(code, details, (e, access, refresh, oauth_result) => {
         console.info('getOAuthAccessToken', {access, refresh, oauth_result});

@@ -13,20 +13,20 @@ import * as functions from 'firebase-functions';
 import {accountMiddleware} from '../../http/middlewares/account.middleware';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
-import * as admin from 'firebase-admin';
+import * as adminTypes from 'firebase-admin';
 import {AccountsService} from '../../services/accounts.service';
 import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import {createSchema, DEFAULT_LANG, SchemaItem} from '../../utils/schema-maker/schema-maker';
-import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
-import {DataConnectorReport, ReportRequestParams} from './base.connector.report';
+import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {DataConnectorReport, ReportRequestParams} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
-import {tasksBucket} from '../../../firebase';
+import {admin, tasksBucket} from '../../../firebase';
 import {DataConnectorTemplateTester} from './base.connector.template-tester';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
@@ -97,17 +97,19 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   readonly firstCronDays: number = 31;
   protected readonly minTaskDays: number = 2;
+  protected readonly taskTimes: Dictionary<null | Set<string>> = {0: null};
 
   tablesPriority: string[] = []; // Left-to-right priority of table to fetch from, given fields exist in multiple tables
   tablesJoin: Dictionary<ExtraTablesJoin> = {}; // An object, keyed with the MAIN report table, valued with another object keyed with the OTHER tables, valued with an array of join keys
 
-  readonly asyncPollingWait: number = 2000; // For asynchronous tasks, how long to wait between polling
+  readonly asyncPollingWait: number = 1000; // For asynchronous tasks, how long to wait between polling
 
   readonly googleAnalyticsConfig?: GoogleAnalyticsConnectorConfig; // Mapping of fields for Google Analytics Imports
 
   abstract readonly dataStudioConfig: DataStudioConfig;
 
   readonly reportTypes: S['type'][] = [];
+  readonly optionalQueries: Set<string> = new Set();
 
   readonly templateTester: DataConnectorTemplateTester = new DataConnectorTemplateTester(this);
 
@@ -136,7 +138,17 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       console.info('Polling report', reportInfo);
 
       account = await this.provider.getAccountByData(account_); // Refresh token if needed
-      reportStatus = await this.asyncReportStatus(account, dateRange, config, reportInfo);
+      try {
+        reportStatus = await this.asyncReportStatus(account, dateRange, config, reportInfo);
+      } catch (e) {
+        // In case of reset task, go into a recursion loop
+        if (e instanceof TryAgainSoonResetAuxiliaryError) {
+          return new DataResponse(await this.syncData(account, dateRange, config));
+        }
+        if (!(e instanceof TryAgainSoonError)) {
+          throw e;
+        }
+      }
     } while (!reportStatus);
 
     console.info('Getting Report Data', reportStatus);
@@ -197,7 +209,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const account: T = await this.provider.getAccount(req.accountSnapshot);
     let config: ConfigItem[] = await this.accountConfig(account);
     for (const item of config) {
-      if (item.type === 'SELECT_SINGLE') {
+      if (item.type === 'SELECT_SINGLE' || item.type === 'SELECT_MULTIPLE') {
         const options = item.options || [];
         options.sort((a, b) => a.label.toLowerCase() > b.label.toLowerCase() ? 1 : -1);
       }
@@ -213,7 +225,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
           label: `${key || 'USD'} - ${currencies[key].name} (${currencies[key].symbol})`,
           value: key
         })),
-        parameterControl: {allowOverride: false}
+        parameterControl: {allowOverride: false},
+        integrations: {
+          ga: false
+        }
       }]);
     }
 
@@ -235,8 +250,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       throw new BadRequestError('Must include a valid JSON config');
     }
 
-    if (this.configMainKey && !(this.configMainKey in config)) {
-      throw new InvalidConfigRequestError('Missing \'' + this.configMainKey + '\'');
+    if (this.configMainKey) {
+      if (!(this.configMainKey in config)) {
+        throw new InvalidConfigRequestError('Missing \'' + this.configMainKey + '\'');
+      }
+      config[this.configMainKey] = new Set(config[this.configMainKey].split(','));
     }
 
     return config;
@@ -248,6 +266,28 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     return 'UNKNOWN'
+  }
+
+  // Updates the schema currency fields to be in the account's currency
+  accountSchemaCurrency(schema: SchemaItem[], currencyOptions: (string | undefined)[]) {
+    const strCurrencies = currencyOptions.filter(Boolean);
+
+    let currency: string;
+    if (strCurrencies.length === 0) {
+      currency = 'USD';
+    } else {
+      const currencySet = [...new Set(strCurrencies)];
+      if (currencySet.length !== 1) {
+        throw new BadRequestError(`You have selected at least 2 accounts with different currencies (${currencySet.join(',')})`)
+      }
+      currency = currencySet[0] as string;
+    }
+
+    schema.forEach(f => {
+      if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
+        f.semantics.semanticType = `CURRENCY_${currency}`
+      }
+    });
   }
 
   async schema(req?: express.Request, ttl: number = hourTime): Promise<SchemaItem[]> {
@@ -296,11 +336,16 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     const fields: Set<string> = new Set(req.query.fields.split(','));
 
+    const options = 'options' in req.query ? JSON.parse(req.query.options) : {};
+
     return {
       dateRange: {start, end},
       fields,
       config,
-      options: {} // TODO options
+      options: {
+        ...options,
+        aggregate: 'aggregate' in req.query
+      }
     };
   }
 
@@ -315,14 +360,14 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * Can we run a given task currently?
    */
-  async canRun(task: Task, managerRef: admin.database.Reference): Promise<boolean> {
+  async canRun(task: Task, managerRef: adminTypes.database.Reference): Promise<boolean> {
     return true;
   }
 
   /**
    * What should happen before a task is executed, to lock other tasks from getting in
    */
-  async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
+  async preRun(task: Task, managerRef: adminTypes.database.Reference): Promise<void> {
     return;
   }
 
@@ -345,11 +390,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
           throw new TryAgainSoonError('Report is not ready yet')
         }
 
-        return await this.asyncReportData(account, dates, dataConfig, task.auxiliary.async, reportStatus);
+        return this.asyncReportData(account, dates, dataConfig, task.auxiliary.async, reportStatus);
       }
     }
 
-    return await this.reportData(account, dates, dataConfig);
+    return this.reportData(account, dates, dataConfig);
   }
 
   mutateTask(task: Task, extra: complexDataResponse): Task {
@@ -379,7 +424,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       // If authorization error in config, don't run any future tasks until user logs in
       if (e instanceof AuthorizationError) {
         await AccountsService.update(task.refId, {'token.invalid': true});
-        await NotificationsService.notifyAccountTokenExpired(AccountsService.accountRef(task.refId), this.title, account.organizations || []);
+        await NotificationsService.notifyAccountTokenExpired(AccountsService.accountRef(task.refId), this.provider, account.name, account.organizations || []);
+      } else {
+        throw e;
       }
     }
     return [];
@@ -437,6 +484,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         query: task,
       }]
     }
+    return [];
+  }
+
+  async getAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
     return [];
   }
 
@@ -565,7 +616,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   async getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
     const configOffset = 22 * 60;
 
-    if (timeOffset !== 0 && timeOffset !== configOffset && timeOffset !== null) {
+    if (timeOffset !== null && !(timeOffset in this.taskTimes) && timeOffset !== configOffset) {
       return [];
     }
 
@@ -581,8 +632,15 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const dateRange = Tasker.taskDateRange(days, from, this.minTaskDays);
 
     const allTasks: InitialTask[][] = await Promise.all(activeAccounts.map(account => this.getAccountTasks(account, dateRange, isUsage)));
+    const tasks = allTasks.reduce((a, b) => a.concat(b), []);
+    if (timeOffset !== null && timeOffset in this.taskTimes) {
+      const taskTypes = this.taskTimes[timeOffset];
+      if (taskTypes !== null) {
+        return tasks.filter(task => !task.subType || taskTypes.has(task.subType));
+      }
+    }
 
-    return allTasks.reduce((a, b) => a.concat(b), []);
+    return tasks;
   }
 
 
@@ -626,8 +684,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   exportReport() {
     const opts: functions.RuntimeOptions = {
-      timeoutSeconds: 300,
-      memory: '2GB'
+      timeoutSeconds: 60,
+      memory: '1GB'
     };
 
     return functions.runWith(opts).https.onRequest(this.exportReportApp())

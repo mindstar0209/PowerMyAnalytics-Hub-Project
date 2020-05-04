@@ -19,8 +19,8 @@ export class SQLDatabaseService {
     const that = this;
     return new Promise((resolve, reject) => {
       const now = Date.now();
-      this.db.query(rawSql, values, function (err: MysqlError | null, res?: any) {
-        if(log) {
+      this.db.query({sql: rawSql, values}, function (err: MysqlError | null, res?: any) {
+        if (log) {
           // @ts-ignore - yes, `this` refers to the `function`, not the class.
           console.info('SQL Executed (truncated)', this.sql.slice(0, 1000));
           console.info('SQL Took', (Date.now() - now) / 1000, 'seconds');
@@ -57,17 +57,18 @@ export class SQLDatabaseService {
     return this.query('INSERT INTO `' + table + '` (' + keys + ') VALUES ? ', [values]);
   }
 
-  static buildWhere(obj: any) { // TODO types
+  static buildWhere(obj: any, table?: string) {
     return Object.keys(obj)
       .map(k => {
+        const col = table ? `\`${table}\`.\`${k}\`` : k;
         if (Array.isArray(obj[k])) {
           return k + ' IN (\'' + obj[k].join('\',\'') + '\')';
         }
 
-        const mainWhere = k + '=' + (typeof obj[k] === 'string' ? '\'' + obj[k] + '\'' : obj[k]);
+        const mainWhere = col + '=' + (typeof obj[k] === 'string' ? '\'' + obj[k] + '\'' : obj[k]);
 
         if (!obj[k]) {
-          return `(${mainWhere} OR ${k} IS NULL)`
+          return `(${mainWhere} OR ${col} IS NULL)`
         }
 
         return mainWhere;
@@ -75,7 +76,7 @@ export class SQLDatabaseService {
   }
 
   static buildWhereFromKeys(keys: any[]) {
-    return '(' + Array.from(new Set(keys.map(SQLDatabaseService.buildWhere))).join(') OR (') + ')'
+    return '(' + Array.from(new Set(keys.map((k) => SQLDatabaseService.buildWhere(k)))).join(') OR (') + ')'
   }
 
   remove(table: string, obj: Dictionary, additionalWhere?: string) {

@@ -1,11 +1,11 @@
-import {BingConnector} from './bing/bing.connector';
 import {MicrosoftOAuthProvider} from './bing/bing.oauth';
 import {MailChimpConnector} from './mailchimp/mailchimp.connector';
+import {BingConnector} from './bing/bing.connector';
 import {MailChimpOAuthProvider} from './mailchimp/mailchimp.oauth';
 import {ConnectorOAuthProvider} from './base/base.oauth';
 import {DataConnector} from './base/base.connector';
 import {GoogleOAuthProvider} from './google/google.oauth';
-import {GoogleMyBusinessConnector} from './google/google.my-business.connector';
+import {GoogleMybusinessConnector} from './google/google.mybusiness.connector';
 import {GoogleAnalyticsImporter} from './google/google.analytics.imports';
 import {CriteoOAuthProvider} from './criteo/criteo.oauth';
 import {CriteoConnector} from './criteo/criteo.connector';
@@ -58,34 +58,36 @@ import {QuoraOAuthProvider} from './quora/quora.oauth';
 import {CampaignMonitorConnector} from './campaignmonitor/campaignmonitor.connector';
 import {ShopifyConnector} from './shopify/shopify.connector';
 import {ShopifyOAuthProvider} from './shopify/shopify.oauth';
+import {StripeOAuthProvider} from './stripe/stripe.oauth';
 import {QuoraConnector} from './quora/quora.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
   new MicrosoftOAuthProvider(),
-  new MailChimpOAuthProvider(),
-  new GoogleOAuthProvider(),
-  new CriteoOAuthProvider(),
-  new WalmartOAuthProvider(),
-  new PinterestOAuthProvider(),
-  new ShareASaleOAuthProvider(),
-  new PerfectAudienceOAuthProvider(),
-  new AdRollOAuthProvider(),
-  new CartStackOAuthProvider(),
-  new PayPalOAuthProvider(),
-  new TwitterOAuthProvider(),
-  new YahooOAuthProvider(),
-  new QuickBooksOAuthProvider(),
-  new OutbrainOAuthProvider(),
-  new SnapchatOAuthProvider(),
-  new LinkedInOAuthProvider(),
-  new EbayOAuthProvider(),
-  new HubSpotOAuthProvider(),
   new AmazonMWSOAuthProvider(),
+  new LinkedInOAuthProvider(),
+  new GoogleOAuthProvider(),
+  new AdRollOAuthProvider(),
+  new MailChimpOAuthProvider(),
+  new TwitterOAuthProvider(),
+  new HubSpotOAuthProvider(),
+  new CriteoOAuthProvider(),
+  new PinterestOAuthProvider(),
+  new YahooOAuthProvider(),
+  new EbayOAuthProvider(),
+  new SnapchatOAuthProvider(),
+  new ShopifyOAuthProvider(),
+  new PayPalOAuthProvider(),
+  new OutbrainOAuthProvider(),
+  new WalmartOAuthProvider(),
+  new QuickBooksOAuthProvider(),
+  new PerfectAudienceOAuthProvider(),
+  new ShareASaleOAuthProvider(),
+  new CartStackOAuthProvider(),
   new TaboolaOAuthProvider(),
   new CampaignMonitorOAuthProvider(),
-  new ShopifyOAuthProvider(),
   new QuoraOAuthProvider(),
+  new StripeOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -94,29 +96,29 @@ export const ConnectorsList: DataConnector[] = [
   new InstagramAdsConnector(),
   new FacebookInstagramConnector(),
   new BingConnector(),
-  new MailChimpConnector(),
-  new GoogleMyBusinessConnector(),
-  new CriteoConnector(),
-  new WalmartConnector(),
-  new PinterestConnector(),
-  new ShareASaleConnector(),
-  new PerfectAudienceConnector(),
-  new AdRollConnector(),
-  new CartStackConnector(),
-  new PayPalConnector(),
-  new TwitterConnector(),
-  new YahooGeminiConnector(),
-  new QuickBooksConnector(),
-  new OutbrainConnector(),
-  new SnapchatConnector(),
+  new AmazonMWSConnector(),
   new LinkedInCompaniesConnector(),
   new LinkedInAdsConnector(),
-  new EbayConnector(),
+  new GoogleMybusinessConnector(),
+  new AdRollConnector(),
+  new MailChimpConnector(),
+  new TwitterConnector(),
   new HubSpotConnector(),
-  new AmazonMWSConnector(),
+  new CriteoConnector(),
+  new PinterestConnector(),
+  new YahooGeminiConnector(),
+  new EbayConnector(),
+  new SnapchatConnector(),
+  new ShopifyConnector(),
+  new PayPalConnector(),
+  new OutbrainConnector(),
+  new WalmartConnector(),
+  new QuickBooksConnector(),
+  new PerfectAudienceConnector(),
+  new ShareASaleConnector(),
+  new CartStackConnector(),
   new TaboolaConnector(),
   new CampaignMonitorConnector(),
-  new ShopifyConnector(),
   new QuoraConnector(),
 ];
 
@@ -124,6 +126,9 @@ export const ConnectorsList: DataConnector[] = [
 if (environment === Environment.staging) {
   ProvidersList.push(new CredentialsInputOAuthProvider());
 }
+
+// Set template tester times
+ConnectorsList.forEach((c: DataConnector, i) => c.templateTester.setMinutes(i));
 
 export const connectorsFunctions: any = {};
 

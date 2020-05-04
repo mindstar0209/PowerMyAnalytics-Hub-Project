@@ -108,22 +108,16 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
 
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
-      const relevantAccountId = config[this.configMainKey];
-      console.log('relevantAccountId', relevantAccountId);
+      const relevantAccountIds = config[this.configMainKey] as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
 
-      const accounts = (req as any).accountSnapshot.get('advertisables') || [];
-      const account = accounts.filter(({eid}: any) => eid === relevantAccountId);
-      if (!account) {
-        throw new BadRequestError('You seem to not have access to this adroll account');
+      const allAccounts: AdRollSubAccount[] = (req as any).accountSnapshot.get('advertisables') || [];
+      const accounts = allAccounts.filter(({eid}: any) => relevantAccountIds.has(eid));
+      if (accounts.length < relevantAccountIds.size) {
+        throw new BadRequestError('You seem to not have access to one or more of these adroll accounts');
       }
 
-      const currency = account.currency || 'USD';
-
-      schema.forEach(f => {
-        if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-          f.semantics.semanticType = `CURRENCY_${currency}`
-        }
-      });
+      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
     }
 
     return schema;

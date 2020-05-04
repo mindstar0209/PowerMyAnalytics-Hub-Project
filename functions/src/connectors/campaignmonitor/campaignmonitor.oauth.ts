@@ -10,7 +10,7 @@ export interface CampaignMonitorAccount extends ProviderAccountDocument {
 }
 
 export class CampaignMonitorOAuthProvider extends ConnectorGrantOAuthProvider<CampaignMonitorAccount, CampaignMonitorAuthenticationConfig> {
-  title = 'Campaign Monitor';
+  title = 'Campaign Monitor (Beta)';
   color = {base: '#7856ff', contrast: 'white'};
 
   constructor() {

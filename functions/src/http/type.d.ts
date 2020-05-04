@@ -1,12 +1,11 @@
 // tslint:disable-next-line:no-namespace
 declare namespace Express {
-
   export interface Request {
     userSnapshot: FirebaseFirestore.DocumentSnapshot;
     organizationSnapshot: FirebaseFirestore.DocumentSnapshot;
     accountSnapshot: FirebaseFirestore.DocumentSnapshot;
     authToken: string;
-    authId: import('../../firebase').admin.auth.DecodedIdToken;
+    authId: import('firebase-admin').auth.DecodedIdToken;
     uid: string;
   }
 

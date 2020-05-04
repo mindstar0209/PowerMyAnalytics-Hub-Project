@@ -52,7 +52,7 @@ export class AuthService {
   signInWithGoogle(isPopup: boolean): Promise<any> {
     const googleAuth = new auth.GoogleAuthProvider();
 
-    if(isPopup) {
+    if (isPopup) {
       return this.afAuth.auth.signInWithPopup(googleAuth);
     }
 

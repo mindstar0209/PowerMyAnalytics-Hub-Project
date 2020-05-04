@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
-import {Action, NgxsOnInit, Selector, State, StateContext} from '@ngxs/store';
-import {ChangeOrganizationBillingType, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
+import {Action, NgxsOnInit, Selector, State, StateContext, Store} from '@ngxs/store';
+import {CancelPlan, ChangeOrganizationBillingType, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {of} from 'rxjs';
 import {catchError, map, tap} from 'rxjs/operators';
@@ -45,7 +45,7 @@ const initialState: OrganizationsStateModel = {
 })
 export class OrganizationsState implements NgxsOnInit {
 
-  constructor(private service: OrganizationsService, private httpErrorsService: HttpErrorsService) {
+  constructor(private service: OrganizationsService, private store: Store, private httpErrorsService: HttpErrorsService) {
     //
   }
 
@@ -54,7 +54,7 @@ export class OrganizationsState implements NgxsOnInit {
    */
   @Selector()
   static selected(state: OrganizationsStateModel) {
-    return state.entities ? state.entities[state.selectedId] : undefined;
+    return (state && state.entities) ? state.entities[state.selectedId] : undefined;
   }
 
   /**
@@ -238,5 +238,22 @@ export class OrganizationsState implements NgxsOnInit {
     } catch (e) {
       dispatch(new DisplayError(e));
     }
+  }
+
+  /**
+   * Remove usage for given path
+   */
+  @Action(CancelPlan)
+  async cancelPlan({getState, dispatch}: StateContext<OrganizationsStateModel>) {
+    const {selectedId} = getState();
+
+    let cancellation;
+    try {
+      cancellation = await this.service.cancelPlan(selectedId);
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+    }
+
+    return of(cancellation);
   }
 }

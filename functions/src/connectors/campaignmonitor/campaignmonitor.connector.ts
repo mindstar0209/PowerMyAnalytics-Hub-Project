@@ -11,13 +11,14 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
-type CampaignMonitorType = 'lists' | 'campaigns';
+type CampaignMonitorType = 'lists' | 'campaigns' | 'automations';
 
 export interface CampaignMonitorReportDataConfig extends ReportDataConfig {
   type: CampaignMonitorType;
   client_id: string;
   list_id?: string;
   campaign_id?: string;
+  journey_id?: string;
 }
 
 export interface CampaignMonitorSubAccount {
@@ -25,6 +26,7 @@ export interface CampaignMonitorSubAccount {
   name: string;
   lists?: CampaignMonitorAccountsList[];
   campaigns?: CampaignMonitorAccountsCampaign[];
+  journeys?: CampaignMonitorAccountsJourney[];
   currency: string;
   // timezone: string; not in normal form, investigate if needed
 }
@@ -40,21 +42,28 @@ export interface CampaignMonitorAccountsCampaign {
   sent_date: string;
 }
 
+export interface CampaignMonitorAccountsJourney {
+  id: string;
+  name: string;
+}
+
 export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccount, CampaignMonitorOAuthProvider> {
   configMainKey = 'client_id';
 
   lifetimeReporting: any = {
     lists: ['date', ['list_id']],
     campaigns: ['date', ['campaign_id']],
+    automations: ['date', ['automation_email_id']],
   };
 
   dataStudioConfig = {
     appsScriptId: '12K2mvK67UXnetAujqwE5wHbEa92H0RKR-IZcEKR3qoAtiKF8J7VY3LIn',
     deploymentId: 'AKfycbw0Kwc6VRuxbGKhTOgWWRZ9cKgJ7_dw-w741ya-gfDCxknWBYyIq0hr7tN2bCJqxnI',
-    templateId: '15jGZ7kFxf_BU8zVS9LdrcTm4evL8gxy1'
+    templateId: '1kfClYFsZT3wtIkB5hDq7v4nM6VNRtb-d'
   };
 
-  reportTypes: CampaignMonitorType[] = ['lists', 'campaigns'];
+  reportTypes: CampaignMonitorType[] = ['lists', 'campaigns', 'automations'];
+  optionalQueries = new Set(['automations']);
 
   constructor() {
     super('campaignmonitor', new CampaignMonitorOAuthProvider());
@@ -65,22 +74,16 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
 
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
-      const relevantAccountId = config[this.configMainKey];
-      console.log('relevantAccountId', relevantAccountId);
+      const relevantAccountIds = config[this.configMainKey] as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
 
-      const accounts = (req as any).accountSnapshot.get('clients') || [];
-      const account = accounts.filter(({id}: any) => id === relevantAccountId);
-      if (!account) {
-        throw new BadRequestError('You seem to not have access to this campaign monitor client');
+      const allAccounts: CampaignMonitorSubAccount[] = (req as any).accountSnapshot.get('clients') || [];
+      const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
+      if (accounts.length < relevantAccountIds.size) {
+        throw new BadRequestError('You seem to not have access to one or more of these campaign monitor accounts');
       }
 
-      const currency = account.currency || 'USD';
-
-      schema.forEach(f => {
-        if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-          f.semantics.semanticType = `CURRENCY_${currency}`
-        }
-      });
+      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
     }
 
     return schema;
@@ -96,6 +99,11 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
     return res.map((c: any) => ({id: c.CampaignID, name: c.Name, sent_date: c.SentDate}));
   }
 
+  async getJourneys(client_id: string, token: Token): Promise<CampaignMonitorAccountsJourney[]> {
+    const res = await this.provider.request(`clients/${client_id}/journeys.json`, token, 'journeys');
+    return res.map((a: any) => ({id: a.JourneyID, name: a.Name}));
+  }
+
   async clients(token: Token): Promise<CampaignMonitorSubAccount[]> {
     const clients = await this.provider.request(`clients.json`, token, 'clients');
 
@@ -104,12 +112,14 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
 
       const lists = await this.getLists(client.ClientID, token);
       const campaigns = await this.getCampaigns(client.ClientID, token);
+      const journeys = await this.getJourneys(client.ClientID, token);
 
       return {
         id: client.ClientID,
         name: client.Name,
         lists,
         campaigns,
+        journeys,
         currency: details.BillingDetails.Currency,
       }
     }));
@@ -174,6 +184,30 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
 
         report = [res];
         return new DataResponse(report);
+      case 'automations':
+        // query one journey
+        res = await this.provider.request(`journeys/${config.journey_id}.json`, account.token, 'automations');
+
+        const journeyDimensions = {
+          journey_name: res.Name,
+          journey_status: res.Status,
+          journey_trigger_type: res.TriggerType
+        };
+
+        report = res.Emails.map((e: any) => {
+          e.email_id = e.EmailID;
+          delete e.EmailID;
+          e.email_name = e.Name;
+          delete e.Name;
+
+          return {
+            date: today,
+            automation: e,
+            ...journeyDimensions
+          }
+        });
+
+        return new DataResponse(report);
       default:
         throw new Error('Must supply type');
     }
@@ -185,7 +219,15 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
     const tasks: Dictionary<Omit<CampaignMonitorReportDataConfig, keyof ReportDataConfig>[]> = {};
     tasks.lists = clients.map(client => (client.lists || []).map(l => ({list_id: l.id, client_id: client.id})))
       .reduce((a: any[], b: any[]) => a.concat(b), []);
-    tasks.campaigns = clients.map(client => (client.campaigns || []).map(l => ({campaign_id: l.id, client_id: client.id})))
+    tasks.campaigns = clients.map(client => (client.campaigns || []).map(l => ({
+      campaign_id: l.id,
+      client_id: client.id
+    })))
+      .reduce((a: any[], b: any[]) => a.concat(b), []);
+    tasks.automations = clients.map(client => (client.journeys || []).map(l => ({
+      journey_id: l.id,
+      client_id: client.id
+    })))
       .reduce((a: any[], b: any[]) => a.concat(b), []);
 
     return tasks;

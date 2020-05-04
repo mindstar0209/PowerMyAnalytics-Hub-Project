@@ -130,7 +130,6 @@ export class ConnectorsProvidersState implements NgxsOnInit {
    */
   @Action(RemoveAccountUsage)
   removeUsage({patchState, dispatch}: StateContext<ProvidersStateModel>, {organizationId, accountId, connector, usageKey}: RemoveAccountUsage) {
-
     return of(this.service.removeUsage(organizationId, accountId, connector, usageKey));
   }
 

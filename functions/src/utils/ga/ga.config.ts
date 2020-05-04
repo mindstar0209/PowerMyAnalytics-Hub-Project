@@ -1,6 +1,6 @@
 import {Environment, environment} from '../../../firebase';
 const GoogleAnalyticsConfigProduction = {
-  accountId: 'G-1EF54TQWLX'
+  accountId: 'UA-18249409-1'
 };
 const GoogleAnalyticsConfigStaging = {
   accountId: 'UA-18249409-1'

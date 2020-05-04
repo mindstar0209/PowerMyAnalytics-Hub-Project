@@ -38,7 +38,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
   dateRangeExclusive = new Set(['posts', 'videos']);
 
-  overrideQueryDays: Dictionary<number> = {posts: 365};
+  overrideQueryDays: Dictionary<number> = {posts: 365, videos: 365};
 
   dataStudioConfig = {
     appsScriptId: '1sqtIPqQlgKbc41VrQ5g7r7LJjg9tfjLnJXWSEfjP21YrJIO71MovYslF',
@@ -57,18 +57,18 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     return this.provider.requestSync('me/accounts', token, pagesFields, {limit: 300});
   }
 
-  private adAccountName(adAccount: FacebookPage) {
-    return adAccount.name
+  private pageName(page: FacebookPage) {
+    return page.name
   }
 
   getConfigName(account: FacebookAccount, config: any) {
-    const accounts = account.pages || [];
-    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
-    if (!adAccount) {
+    const pages = account.pages || [];
+    const page = pages.find(a => a.id === config[this.configMainKey]);
+    if (!page) {
       return super.getConfigName(account, config);
     }
 
-    return this.adAccountName(adAccount);
+    return this.pageName(page);
   }
 
   async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
@@ -77,11 +77,11 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     await AccountsService.update(this.provider.id(account), {pages});
 
     return [{
-      type: 'SELECT_SINGLE',
+      type: 'SELECT_MULTIPLE',
       name: this.configMainKey,
       displayName: 'Page',
       helpText: 'Select the page account you want to report on',
-      options: pages.map(p => ({label: this.adAccountName(p), value: p.id}))
+      options: pages.map(p => ({label: this.pageName(p), value: p.id}))
     }];
   }
 
@@ -224,17 +224,29 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
       case 'videos':
         fields = subsetFields(videoFields, config.fields, ['created_time', 'video_insights']);
 
+        if (!config.fields || config.fields.indexOf('comments') > -1) {
+          fields.push('comments.limit(0).summary(true)');
+        }
+        if (!config.fields || config.fields.indexOf('likes') > -1) {
+          fields.push('likes.limit(0).summary(true)');
+        }
+
         insights = await this.provider.request(config.page_id + '/videos', token, fields, {
           limit: 100, // Must not exceed 100!
           since: toShortISO(start),
           until: toShortISO(end)
         });
         insights = insights.data.map((d: any) => {
+          const comments = d.comments ? d.comments.summary.total_count : null;
+          const likes = d.likes ? d.likes.summary.total_count : null;
+
           let obj = {
             page_id: config.page_id,
             video_id: d.id,
             date: d.created_time.substr(0, 10),
             ...d,
+            comments,
+            likes
           };
           if (obj.video_insights) {
             obj = {...obj, ...this.buildLifetimeInsights(d.video_insights.data)};

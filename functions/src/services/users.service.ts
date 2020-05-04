@@ -1,8 +1,8 @@
 import {pick} from 'lodash';
-import {admin} from '../../firebase';
 import {PublicUserData} from '../../../shared/types/user';
 import * as uuid from 'uuid/v4';
 import {EntityNotFoundError} from '../utils/errors/errors';
+import {admin} from '../../firebase';
 
 export class UsersService {
   static collection = admin.firestore().collection('users');

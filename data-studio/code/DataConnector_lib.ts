@@ -35,6 +35,7 @@ interface Config {
   setIsSteppedConfig(b: boolean): Config;
 
   newSelectSingle(): ConfigField;
+  newSelectMultiple(): ConfigField;
 
   newTextInput(): ConfigField;
 
@@ -80,7 +81,8 @@ class DataConnector extends OAuthDataConnectorIMP {
   makeRequest(endpoint, resetAuth = true, oldVersion = false) {
     const token = this.getOAuthService().getAccessToken();
     Logger.log('Requesting', endpoint, token);
-    const fullUrl = (oldVersion ? this.oldBackend : this.backend) + endpoint;
+    const separator = endpoint.indexOf("?") > -1 ? "&" : "?";
+    const fullUrl = (oldVersion ? this.oldBackend : this.backend) + endpoint + separator + "source=google_data_studio";
 
     let response;
     try {
@@ -175,8 +177,9 @@ class DataConnector extends OAuthDataConnectorIMP {
             .setAllowOverride(def.parameterControl && def.parameterControl.allowOverride);
           break;
         case 'SELECT_SINGLE':
-          const field = config.newSelectSingle()
-            .setId(def.name)
+        case 'SELECT_MULTIPLE':
+          const field = def.type === 'SELECT_SINGLE' ? config.newSelectSingle() : config.newSelectMultiple();
+          field.setId(def.name)
             .setName(def.displayName)
             .setHelpText(def.helpText)
             .setAllowOverride(def.parameterControl && def.parameterControl.allowOverride);

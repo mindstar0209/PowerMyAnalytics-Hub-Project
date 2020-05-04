@@ -74,7 +74,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     templateId: '6887acce-f08a-4d5b-b7df-08604821b425'
   };
 
-  reportTypes: TaboolaType[] = ['summary_campaigns', 'summary_countries', 'summary_sites', 'summary_platforms', 'summary_audience', 'top_content'];
+  reportTypes: TaboolaType[] = ['campaigns', 'summary_campaigns', 'summary_countries', 'summary_sites', 'summary_platforms', 'summary_audience', 'top_content'];
 
   constructor() {
     super('taboola', new TaboolaOAuthProvider());
@@ -85,22 +85,16 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
 
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
-      const relevantAccountId = config[this.configMainKey];
-      console.log('relevantAccountId', relevantAccountId);
+      const relevantAccountIds = config[this.configMainKey] as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
 
-      const accounts = (req as any).accountSnapshot.get('accounts') || [];
-      const account = accounts.filter(({account_id}: any) => account_id === relevantAccountId);
-      if (!account) {
-        throw new BadRequestError('You seem to not have access to this taboola account');
+      const allAccounts: TaboolaSubAccount[] = (req as any).accountSnapshot.get('accounts') || [];
+      const accounts = allAccounts.filter(({account_id}: any) => relevantAccountIds.has(account_id));
+      if (accounts.length < relevantAccountIds.size) {
+        throw new BadRequestError('You seem to not have access to one or more of these taboola accounts');
       }
 
-      const currency = account.currency || 'USD';
-
-      schema.forEach(f => {
-        if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-          f.semantics.semanticType = `CURRENCY_${currency}`
-        }
-      });
+      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
     }
 
     return schema;
@@ -164,7 +158,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
           const utm: any = {};
           const tracking_code = datum.tracking_code;
           // destination_url not always contains utm data. utm_source is required
-          if (tracking_code.indexOf('utm_source') > -1) {
+          if (tracking_code && tracking_code.indexOf('utm_source') > -1) {
             const params = new url.URLSearchParams(tracking_code);
             utm.source = params.get('utm_source');
             utm.medium = params.get('utm_medium');

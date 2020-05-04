@@ -8,6 +8,7 @@ export const shopifyAuthenticationConfig: ShopifyAuthenticationConfig = {
   tokenPath: '-'
 };
 
+export const shopifyScopes = ['read_products', 'read_orders', 'read_customers']; // scopes for our reports
 export const ordersInnerQuery: Dictionary = {
   orders: `
             tags
@@ -18,6 +19,23 @@ export const ordersInnerQuery: Dictionary = {
             {
               title
             }
+            billingAddress
+            {
+              address1
+              address2
+              city
+              zip
+              provinceCode
+              province
+              phone
+              name
+              formattedArea
+              countryCodeV2
+              countryCode
+              country
+              company
+            }
+            billingAddressMatchesShippingAddress
             shippingAddress
             {
               address1
@@ -47,6 +65,7 @@ export const ordersInnerQuery: Dictionary = {
             }
             customer
             {
+              id
               lastName
               firstName
               email

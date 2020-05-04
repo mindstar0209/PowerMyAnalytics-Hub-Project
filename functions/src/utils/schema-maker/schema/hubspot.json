@@ -431,7 +431,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER"
+      "semanticType": "PERCENT"
     }
   },
   {
@@ -446,7 +446,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER"
+      "semanticType": "PERCENT"
     }
   }
 ]

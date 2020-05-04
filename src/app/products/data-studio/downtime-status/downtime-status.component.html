@@ -2,6 +2,16 @@
 
 <div class="container-vertical">
   <p class="page-description">{{ 'products.data-studio.downtime-status.description' | transloco }}</p>
+  <ul>
+    <li>
+      <fa-icon [icon]="['fas', 'times-square']" [style.color]="'red'"></fa-icon>
+      We can trace this error to the PowerMyAnalytics backend
+    </li>
+    <li>
+      <fa-icon [icon]="['fas', 'times-square']" [style.color]="'orange'"></fa-icon>
+      Error is outside of the scope of PowerMyAnalytics
+    </li>
+  </ul>
   <div *ngIf="connectorsState$ | async as connectors">
 
     <table *ngIf="connectors.isInitialized; else loadConnectors">
@@ -21,6 +31,7 @@
         <td *ngFor="let day of days">
           <ng-container *ngFor="let log of getByTime(connector.type, day)">
             <fa-icon [icon]="['fas', 'times-square']" class="historic"
+                     [style.color]="logColor(log)"
                      [matMenuTriggerFor]="errorMenu"
                      [style.left]="getLogOffset(log) + '%'"
                      [matTooltip]="log.createdAt | date: 'shortTime'"></fa-icon>
@@ -28,7 +39,17 @@
               <div class="error-menu">
                 <ng-container *ngFor="let page of log.params.pages; let i = index">
                   <h6>{{'products.data-studio.downtime-status.page' | transloco: ({page: page})}}</h6>
-                  <p *ngIf="log.params.messages" class="error-message">{{log.params.messages[i]}}</p>
+                  <p *ngIf="log.params.messages" class="error-message">
+                    {{log.params.messages[i]}}
+                    <ng-container *ngIf="getExecutionId(log.params.messages[i]) as execId">
+                      <br/>
+                      <br/>
+                      <a
+                        [href]="'https://console.firebase.google.com/u/0/project/power-my-analytics/functions/logs?search=labels.execution_id%20%3D%20%22'+execId+'%22'">
+                        Execution Log
+                      </a>
+                    </ng-container>
+                  </p>
                 </ng-container>
               </div>
             </mat-menu>

@@ -12,6 +12,10 @@ export class SignInWithGoogle {
   }
 }
 
+export class UserSignUp {
+  static readonly type = '[Auth] Sign Up';
+}
+
 export class RedirectAfterSignIn {
   static readonly type = '[Auth] Redirect After Sign In';
 

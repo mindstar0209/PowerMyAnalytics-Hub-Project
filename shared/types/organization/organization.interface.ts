@@ -1,6 +1,6 @@
-import { PublicUserData, UserRole } from '../user';
+import {PublicUserData, UserRole} from '../user';
 
-export type OrganizationBillingStatus = 'live' | 'trial' | 'cancelled' | 'trial_expired';
+export type OrganizationBillingStatus = 'live' | 'trial' | 'cancelled' | 'trial_expired' | 'dunning' | 'unpaid';
 export type OrganizationBillingPlanType = 'monthly' | 'yearly' | 'agency';
 export type PublicOrganizationConnectionData = PublicUserData;
 
@@ -14,7 +14,7 @@ export interface OrganizationUsers {
 
 export interface OrganizationBillingEvent<Time = Date> {
   amount: number;
-  date: Time|null;
+  date: Time | null;
 }
 
 export interface OrganizationBilling<Time = Date> {

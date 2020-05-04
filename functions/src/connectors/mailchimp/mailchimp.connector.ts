@@ -6,7 +6,8 @@ import {toShortISO, yearTime} from '../../../../shared/utils/date/date';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Task} from '../../background/tasker/tasker';
-import * as admin from 'firebase-admin';
+import * as adminTypes from 'firebase-admin';
+import {mailchimpListRates} from './mailchimp.config';
 
 interface MailchimpEntity {
   id: string;
@@ -31,6 +32,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
   dateColumn = 'day';
 
   reportTypes: MailChimpType[] = ['campaigns', 'lists', 'list_growth', 'unsubscribes', 'automations', 'automation_emails'];
+  optionalQueries = new Set(['unsubscribes']);
 
   lifetimeReporting: any = {
     campaigns: ['send_time', ['campaign_id']],
@@ -118,6 +120,9 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
         const listsData = lists.data.map((c: any) => {
           const list_id = c.id;
           delete c.id;
+          if ('stats' in c) { // Divide rates by 100
+            mailchimpListRates.filter(n => c[n]).forEach(n => c[n] /= 100);
+          }
           return {...c, day, list_id};
         });
         return new DataResponse(listsData, lists.extras);
@@ -141,6 +146,14 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
         const reportsData = reports.data.map((c: any) => {
           const campaign_id = c.id;
           delete c.id;
+
+          if (c.list_stats) {
+            c.list_stats.sub_rate /= 100;
+            c.list_stats.unsub_rate /= 100;
+            c.list_stats.open_rate /= 100;
+            c.list_stats.click_rate /= 100;
+          }
+
           return {
             campaign_id,
             day,
@@ -200,13 +213,13 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     }
   }
 
-  async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
+  async preRun(task: Task, managerRef: adminTypes.database.Reference): Promise<void> {
     const counterRef = managerRef.child(task.refId);
     await counterRef.transaction(c => (c || 0) + 1);
     return super.preRun(task, managerRef);
   }
 
-  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
+  async postRun(task: Task, managerRef: adminTypes.database.Reference, tracker?: number) {
     const counterRef = managerRef.child(task.refId);
     await counterRef.transaction(c => Math.max((c || 0) - 1, 0) || null);
     return super.postRun(task, managerRef, tracker);

@@ -25,22 +25,19 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     inventory: ['date', ['product_id']]
   };
 
+  dateRangeSensitive = {
+    orders: Infinity,
+    line_items: Infinity
+  };
   dateRangeExclusive = new Set<ShopifyType>(['orders', 'line_items']);
 
   tablesJoin = {
-    orders: {
-      inventory: {
-        keys: ['product_id']
-      }
-    },
     line_items: {
       orders: {
         keys: ['order_id'],
-        extra: {
-          inventory: {
-            keys: ['product_id']
-          }
-        }
+      },
+      inventory: {
+        keys: ['product_id']
       }
     }
   };
@@ -48,7 +45,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   dataStudioConfig = {
     appsScriptId: '1mdeiD4MdcsUSKtlTUvqRAC_8egV1TlkmaAtnU748YlcvkzJORP58HzSL',
     deploymentId: 'AKfycbxV0--B1PTl6TuPsnqJ7RaZl9P09FlT7OQ7Isbq38Na3hjhkNEhypDG1wgTgoWPTKQ',
-    templateId: '93358a40-0697-40d4-8894-d96a430dac3b' // TODO
+    templateId: 'a44b5019-283f-4670-9b47-0c5f9c86bff1'
   };
 
   reportTypes: ShopifyType[] = ['orders', 'line_items', 'inventory'];
@@ -57,17 +54,13 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     super('shopify', new ShopifyOAuthProvider());
   }
 
-  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> { // TODO check schema works
+  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {
     const schema = await super.schema(req, ttl);
 
     if (req && 'accountSnapshot' in req) {
-      const currency = (req as any).accountSnapshot.get('currency') || 'USD';
+      const currency = (req as any).accountSnapshot.get('currency');
 
-      schema.forEach(f => {
-        if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-          f.semantics.semanticType = `CURRENCY_${currency}`
-        }
-      });
+      this.accountSchemaCurrency(schema, [currency]);
     }
 
     return schema;
@@ -151,7 +144,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
   async asyncReportStatus(account: ShopifyAccount, dateRange: DateRange, config: any, reportInfo: any) {
     const query = `{
-      currentBulkOperation {
+      node(id: "${reportInfo}") {
+        ... on BulkOperation {
         id
         status
         errorCode
@@ -161,17 +155,25 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         fileSize
         url
         partialDataUrl
+        }
       }
     }`;
 
     const req = await this.provider.requestReport(account.token, query);
 
-    const reportStatus = req.currentBulkOperation;
+    if (!req.node) {
+      throw new UnrecoverableError('report status return as null');
+    }
+    const reportStatus = req.node;
+
     if (reportStatus.status === 'COMPLETED') {
       return reportStatus;
     }
     if (reportStatus.status === 'CANCELLED') {
       throw new UnrecoverableError('Report Cancelled');
+    }
+    if (reportStatus.status === 'FAILED' || reportStatus.status === 'EXPIRED') {
+      throw new UnrecoverableError(reportStatus.status + ' - ' + reportStatus.errorCode);
     }
 
     return false;
@@ -203,6 +205,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     let query, res;
     switch (config.type) {
+      // TODO multi tables report will help here
       case 'orders':
       case 'line_items':
         query = `
@@ -254,10 +257,10 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     const createAsyncQuery = `mutation {
       bulkOperationRunQuery(
-       query: """ 
+       query: """
        {
         ${query}
-       } 
+       }
        """
        ) {
         bulkOperation {

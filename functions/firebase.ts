@@ -20,6 +20,7 @@ admin.initializeApp({
   storageBucket: `${projectId}.appspot.com`
 });
 
+
 const config = functions.config();
 if (!('storage' in config)) { // TODO using this for local environment. weird...
   config.storage = {tasks_bucket: 'tasks-data-production'};
@@ -45,13 +46,11 @@ const tasksBucketName = getConfigParameter('storage.tasks_bucket');
 console.debug('Tasks Bucket Name:', tasksBucketName);
 
 
-const tasksBucket = admin.storage().bucket(tasksBucketName);
-const defaultBucket = admin.storage().bucket();
+export const tasksBucket = admin.storage().bucket(tasksBucketName);
+export const defaultBucket = admin.storage().bucket();
 
-const functionsURL = process.env.FIREBASE_CONFIG ?
+export const functionsURL = process.env.FIREBASE_CONFIG ?
   `https://us-central1-${projectId}.cloudfunctions.net/` :
   `http://localhost:5000/${projectId}/us-central1/`;
 
-
-export {admin, tasksBucket, functionsURL, defaultBucket};
-
+export {admin};

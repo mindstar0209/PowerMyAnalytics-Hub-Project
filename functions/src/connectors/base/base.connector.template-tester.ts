@@ -18,6 +18,7 @@ export class DataConnectorTemplateTester {
   pageDim = 1920;
   maxConcurrent = 4; // Tested to not crash anything
   maxRetries = 3;
+  atMinute = 0;
 
   style = `
     page-navigation, header-zone, .dataUpdateInfo {display: none;}
@@ -27,6 +28,10 @@ export class DataConnectorTemplateTester {
   `;
 
   constructor(private connector: DataConnector) {
+  }
+
+  setMinutes(atMinute: number) {
+    this.atMinute = atMinute;
   }
 
   openBrowser(): Promise<Browser> {
@@ -97,7 +102,9 @@ export class DataConnectorTemplateTester {
       await page.$eval(`page-item:nth-of-type(${i + 1})`, nav => (nav.children[0] as any).click())
     }
 
+    console.log('Page', i+1, 'URL', page.url());
     await page.addStyleTag({content: this.style});
+
 
     // Wait until loading is over
     while (true) {
@@ -109,6 +116,7 @@ export class DataConnectorTemplateTester {
     }
 
     const errorElements = await page.$$('.error');
+
     const numberOfErrors = errorElements.length;
     if (numberOfErrors > 0) {
       await page.$eval(`.wrench-error-icon, .triangle-error-icon`, icon => (icon as any).click()); // Click on the error
@@ -157,9 +165,9 @@ export class DataConnectorTemplateTester {
     console.log(this.connector.type, pagesNames.length, 'Pages', JSON.stringify(pagesNames));
 
     // Delete existing screenshots that are no longer relevant
-    let [files]: File[][] = await defaultBucket.getFiles({directory: `screenshots/${this.connector.type}`});
+    const [files]: File[][] = await defaultBucket.getFiles({directory: `screenshots/${this.connector.type}`});
     await Promise.all(files.map(async file => {
-      const split = (file.name.split('/').pop() as string).split(".");
+      const split = (file.name.split('/').pop() as string).split('.');
       const number = Number(split[0]);
       split.pop();
       split.shift();
@@ -230,6 +238,6 @@ export class DataConnectorTemplateTester {
       memory: '2GB' // Chrome takes lots of memory
     };
 
-    return functions.runWith(options).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.test())
+    return functions.runWith(options).pubsub.schedule(this.atMinute + ' * * * *').timeZone('Europe/London').onRun(() => this.test())
   }
 }

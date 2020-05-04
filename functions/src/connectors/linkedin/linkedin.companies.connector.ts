@@ -49,7 +49,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     posts: ['date', ['ugc_urn']] // actually this table behave as dateInvariant
   };
 
-  // dontFetch = new Set<LinkedInCompaniesType>(['period_page']);
+  dontFetch = new Set<LinkedInCompaniesType>(['period_page']);
   dateRangeExclusive = new Set<LinkedInCompaniesType>(['daily_follower', 'daily_page', 'daily_share']);
 
   tablesPriority = ['daily_share', 'daily_follower', 'daily_page'];

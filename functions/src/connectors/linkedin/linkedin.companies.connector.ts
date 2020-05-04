@@ -255,7 +255,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
       j.totalPageStatistics.clicks.desktopCustomButtonClickCounts = desktopClicks;
 
       totalClicks.total = mobileClicks.total + desktopClicks.total;
-      j.totalPageStatistics.clicks.totals = totalClicks;
+      j.totalPageStatistics.clicks.totalCustomButtonClickCounts = totalClicks;
 
       return j;
     });

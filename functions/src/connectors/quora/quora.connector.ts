@@ -41,7 +41,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
   tablesPriority = ['daily', 'non_daily'];
 
   dataStudioConfig = {
-    appsScriptId: '1ot7Vz9_u-udvcEKbmUMdhpxS-5jHqiZlaT9RTf_B9ZoKaLxLwwWTUAMJ', // TODO
+    appsScriptId: '1v3fVU7w_MV661U3kzf_OEqA04njCtKvLTJm5fqdVZDXMqn2TWtUbDvFw',
     deploymentId: 'AKfycby4GYbWLHFffVCJemsBODSnz2aCHycxK2Vgx66K7nCuXbSArUFanWAGzWui0ZAxHqLA', // TODO
     templateId: '8e08939a-774c-4c79-a3ce-cbed63be65a0' // TODO
   };

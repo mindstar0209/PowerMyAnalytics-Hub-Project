@@ -210,14 +210,28 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
   buildPagesDailyData(pageDailyRes: any[]) {
     return pageDailyRes.map(j => {
       // clicks
-      const mobileClicks: any = {};
-      j.totalPageStatistics.clicks.mobileCustomButtonClickCounts.forEach((e: any) => mobileClicks[e.customButtonType] = e.clicks);
+      const totalClicks: any = {};
+
+      const mobileClicks: any = {total: 0};
+      j.totalPageStatistics.clicks.mobileCustomButtonClickCounts.forEach((e: any) => {
+        mobileClicks[e.customButtonType] = e.clicks;
+        mobileClicks.total += e.clicks;
+        totalClicks[e.customButtonType] = e.clicks;
+      });
       delete j.totalPageStatistics.clicks.mobileCustomButtonClickCounts;
       j.totalPageStatistics.clicks.mobileCustomButtonClickCounts = mobileClicks;
-      const desktopClick: any = {};
-      j.totalPageStatistics.clicks.desktopCustomButtonClickCounts.forEach((e: any) => desktopClick[e.customButtonType] = e.clicks);
+
+      const desktopClicks: any = {total: 0};
+      j.totalPageStatistics.clicks.desktopCustomButtonClickCounts.forEach((e: any) => {
+        desktopClicks[e.customButtonType] = e.clicks;
+        desktopClicks.total += e.clicks;
+        totalClicks[e.customButtonType] += e.clicks; // defined in the mobile clicks section
+      });
       delete j.totalPageStatistics.clicks.desktopCustomButtonClickCounts;
-      j.totalPageStatistics.clicks.desktopCustomButtonClickCounts = desktopClick;
+      j.totalPageStatistics.clicks.desktopCustomButtonClickCounts = desktopClicks;
+
+      totalClicks.total = mobileClicks.total + desktopClicks.total;
+      j.totalPageStatistics.clicks.totals = totalClicks;
 
       return j;
     });

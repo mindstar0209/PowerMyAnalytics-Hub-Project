@@ -109,6 +109,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   abstract readonly dataStudioConfig: DataStudioConfig;
 
   readonly reportTypes: S['type'][] = [];
+  readonly optionalQueries: Set<string> = new Set();
 
   readonly templateTester: DataConnectorTemplateTester = new DataConnectorTemplateTester(this);
 

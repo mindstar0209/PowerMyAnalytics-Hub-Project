@@ -64,7 +64,16 @@ export class DataConnectorReport {
     if (this.type) { // If this report is not just predefined schema fields like subscription ID
       this.table = this.connector.type + '_' + this.type;
 
-      this.queries = await this.initQueries();
+      // Get queries if exist and not optional
+      try {
+        this.queries = await this.initQueries();
+      } catch (e) {
+        if (this.connector.optionalQueries.has(this.type)) {
+          this.queries = [];
+        } else {
+          throw e;
+        }
+      }
 
       await this.updateUserUsage();
 
@@ -250,7 +259,7 @@ export class DataConnectorReport {
 
     if (this.req && this.req.organizationSnapshot) {
       const billing = this.req.organizationSnapshot.get('billing') as OrganizationDocumentBilling;
-      extra.Subscription = billing.subscriptionId.slice(-7);
+      extra.Subscription = billing.subscriptionId.slice(-8);
       extra.Trial = ZohoSubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
       extra.Payment = ZohoSubscriptionsService.paymentURL(this.req.organizationSnapshot);
     }

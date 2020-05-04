@@ -70,6 +70,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       if (toShortISO(dateRange.start) !== toShortISO(dateRange.end)) {
         throw new Error('Timeout');
       }
+
       throw new TryAgainSoonResetAuxiliaryError();
     }
 

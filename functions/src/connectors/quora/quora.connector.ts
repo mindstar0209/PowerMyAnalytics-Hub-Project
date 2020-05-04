@@ -36,7 +36,7 @@ export interface QuoraAccountsCampaign {
 export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvider> {
   configMainKey = 'account_id';
 
-  // dontFetch = new Set(['non_daily']);
+  dontFetch = new Set(['non_daily']);
 
   tablesPriority = ['daily', 'non_daily'];
 

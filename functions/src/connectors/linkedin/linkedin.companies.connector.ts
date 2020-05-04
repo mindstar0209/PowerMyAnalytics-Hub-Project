@@ -20,6 +20,7 @@ type LinkedInCompaniesType =
   | 'daily_follower'
   | 'daily_page'
   | 'daily_share'
+  | 'period_page'
   | 'share'
   | 'video'
   | 'posts';
@@ -48,8 +49,10 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     posts: ['date', ['ugc_urn']] // actually this table behave as dateInvariant
   };
 
-  tablesPriority = ['daily_share', 'daily_follower', 'daily_page'];
+  // dontFetch = new Set<LinkedInCompaniesType>(['period_page']);
   dateRangeExclusive = new Set<LinkedInCompaniesType>(['daily_follower', 'daily_page', 'daily_share']);
+
+  tablesPriority = ['daily_share', 'daily_follower', 'daily_page'];
 
   dataStudioConfig = {
     appsScriptId: '1IhSoKPGEUrpjCrKQqF_qN0mn5Gdpnz7sSd9D5Cn1yqupHE9FSGXVAQUm',
@@ -57,7 +60,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     templateId: '1Ewno7ZHl-6lRpF3kzIPA_i41tDUQzYjM'
   };
 
-  reportTypes: LinkedInCompaniesType[] = ['lifetime_follower', 'lifetime_page', 'lifetime_share', 'daily_follower', 'daily_page', 'daily_share', 'posts', 'video'];
+  reportTypes: LinkedInCompaniesType[] = ['lifetime_follower', 'lifetime_page', 'lifetime_share', 'daily_follower', 'daily_page', 'daily_share', 'period_page', 'posts', 'video'];
 
   constructor() {
     super('linkedin_companies', new LinkedInOAuthProvider());
@@ -160,7 +163,27 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     return data;
   }
 
-  buildPagesData(pageResponse: any[], type: string, dictionary?: any) {
+  async buildPagesData(res: any, token: Token) {
+    let data: any, entitiesDictionary;
+
+    data = {};
+    await Promise.all(Object.keys(LinkedInCompaniesPage).map(async type => {
+      const {name, map} = LinkedInCompaniesPage[type];
+      if (type in res) {
+        entitiesDictionary = await cachedMethod(map, () => this.dictionary(token, map));
+        if (type === 'totalPageStatistics') {
+          data[type] = res[type];
+          this.pageViewsRemove(data[type].views);
+        } else {
+          data[type] = this.buildPagesDemographic(res[type], name, entitiesDictionary);
+        }
+      }
+    }));
+
+    return data;
+  }
+
+  buildPagesDemographic(pageResponse: any[], type: string, dictionary?: any) {
     const viewsData: any = {};
     const clicksData: any = {};
     pageResponse.forEach(entity => {
@@ -341,19 +364,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             });
             res = (req.data as any).elements[0];
 
-            data = {};
-            await Promise.all(Object.keys(LinkedInCompaniesPage).map(async type => {
-              const {name, map} = LinkedInCompaniesPage[type];
-              if (type in res) {
-                entitiesDictionary = await cachedMethod(map, () => this.dictionary(account.token, map));
-                if (type === 'totalPageStatistics') {
-                  data[type] = res[type];
-                  this.pageViewsRemove(data[type].views);
-                } else {
-                  data[type] = this.buildPagesData(res[type], name, entitiesDictionary);
-                }
-              }
-            }));
+            data = await this.buildPagesData(res, account.token);
             break;
           case 'lifetime_share':
             req = await this.request('/v2/organizationalEntityShareStatistics', account.token, 'lifetime_share', {
@@ -374,6 +385,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         return new DataResponse(report);
       case 'daily_follower':
       case 'daily_page':
+      case 'period_page':
       case 'daily_share':
         // can fetch daily only 12 months back from today
         const earliest = new Date(today.getTime() - 365 * dayTime);
@@ -433,6 +445,24 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
                 ...datum.totalPageStatistics
               }
             });
+
+            return new DataResponse(report);
+          case 'period_page':
+            req = await this.request('/v2/organizationPageStatistics', account.token, 'period_page', {
+              q: 'organization',
+              organization: config.company_urn,
+              'timeIntervals.timeRange.start': dateRange.start.getTime(),
+              'timeIntervals.timeRange.end': dateRange.end.getTime()
+            });
+            res = (req.data as any).elements[0];
+
+            data = await this.buildPagesData(res, account.token);
+
+            report = [{
+              company_urn: config.company_urn,
+              date: toShortISO(dateRange.start) + ' 00:00:00',
+              ...data
+            }];
 
             return new DataResponse(report);
           case 'daily_share':

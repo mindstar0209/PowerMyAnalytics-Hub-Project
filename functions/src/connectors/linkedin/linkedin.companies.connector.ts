@@ -461,7 +461,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             report = [{
               company_urn: config.company_urn,
               date: toShortISO(dateRange.start) + ' 00:00:00',
-              ...data
+              period: data
             }];
 
             return new DataResponse(report);

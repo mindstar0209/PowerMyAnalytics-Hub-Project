@@ -12,6 +12,7 @@ import {cachedMethod} from '../../utils/cached-method/cached-method';
 import fetch from 'node-fetch';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {flatten} from '../../../../shared/utils/flatten/flatten';
 
 type LinkedInCompaniesType =
   'lifetime_follower'
@@ -458,11 +459,11 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
             data = await this.buildPagesData(res, account.token);
 
-            report = [{
+            report = [ flatten({ // flatten for collections flat path (data is live - not from db - not flat)
               company_urn: config.company_urn,
               date: dateRange.start,
               period: data
-            }];
+            })];
 
             return new DataResponse(report);
           case 'daily_share':

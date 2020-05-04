@@ -19,7 +19,8 @@ export const quoraAuthenticationConfig: QuoraAuthenticationConfig = {
 
 export const quoraRequiredFields = ['conversions']; // must be conversions because we always ask for conversionTypes
 export const quoraFields: Dictionary<string[]> = { // allowed fields by the query level
-  CAMPAIGN: ['campaignId', 'campaignName', 'status', 'dailyBudget', 'lifetimeBudget'],
+  ACCOUNT: ['accountId', 'accountName', 'accountCurrency'],
+  CAMPAIGN: ['campaignId', 'campaignName', 'status'], //, 'dailyBudget', 'lifetimeBudget'],
   AD_SET: ['adSetId', 'adSetName', 'bidAmount'],
   AD: ['adId', 'adName', 'landingURL'],
 };

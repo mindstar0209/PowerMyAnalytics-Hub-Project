@@ -10,7 +10,7 @@ import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 import {Request} from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
-import {quoraConversionMetrics, quoraMetrics, quoraRequiredFields} from './quora.config';
+import {quoraConversionMetrics, quoraFields, quoraMetrics, quoraRequiredFields} from './quora.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
 type QuoraType = 'daily' | 'non_daily';
@@ -171,27 +171,41 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
           delete datum.startDate;
           delete datum.endDate;
 
+          if (datum.spend) { // quora spend are in local currency, in units of one ten-thousandth of the local base currency
+            datum.spend /= 10000;
+          }
+
           return datum;
         });
 
         return new DataResponse(report, req.extras);
       case 'non_daily':
-        // TODO
+        // TODO identify the level
         req = await this.provider.request(config.page || `accounts/${config.account_id}`, account.token, 'campaigns', {
-          level: 'ACCOUNT',
-          fields: quoraMetrics.join(','),
+          level: 'AD',
+          fields: quoraMetrics.concat(quoraFields['ACCOUNT']).concat(quoraFields['CAMPAIGN']).concat(quoraFields['AD_SET']).concat(quoraFields['AD']).join(','),
           conversionTypes: quoraConversionMetrics.join(','),
           ...otherParams
         }, Boolean(config.page));
         res = (req.data as any).data;
+        // TODO make badRequest error on bad field combinations
 
         report = res.map((datum: any) => {
           datum.date = start; // TODO remove after dontFetch
+
+          if (datum.spend) { // quora spend are in local currency, in units of one ten-thousandth of the local base currency
+            datum.spend /= 10000;
+          }
+          if (datum.bidAmount) { // TODO make array of currency fields an run fix on them
+            datum.bidAmount /= 10000;
+          }
 
           return datum;
         });
 
         return new DataResponse(report, req.extras);
+        // TODO make formula cpc, ctr and conversionRate (for all types)
+        // TODO filter formulas from the fields in the request
       default:
         throw new Error('Must supply type');
     }

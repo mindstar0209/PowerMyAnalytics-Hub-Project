@@ -48,8 +48,8 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
 
   dataStudioConfig = {
     appsScriptId: '1v3fVU7w_MV661U3kzf_OEqA04njCtKvLTJm5fqdVZDXMqn2TWtUbDvFw',
-    deploymentId: 'AKfycby4GYbWLHFffVCJemsBODSnz2aCHycxK2Vgx66K7nCuXbSArUFanWAGzWui0ZAxHqLA', // TODO
-    templateId: '8e08939a-774c-4c79-a3ce-cbed63be65a0' // TODO
+    deploymentId: 'AKfycbyIMmFN8Wq6L8cYOsxBmiTQN8iOcqHfIHmPQRvXXWm69e3WCcf_p1DEjc-oAtv7udFr',
+    templateId: '825b6975-5c7a-4f80-b4d9-2981e33647ca' // TODO
   };
 
   reportTypes: QuoraType[] = ['daily', 'non_daily'];

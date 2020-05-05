@@ -5,6 +5,7 @@ import {QuoraAuthenticationConfig, quoraAuthenticationConfig} from './quora.conf
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {QuoraSubAccount} from './quora.connector';
+import {BadRequestError} from '../../utils/errors/errors';
 
 export interface QuoraAccount extends ProviderAccountDocument {
   accounts?: QuoraSubAccount[];
@@ -42,7 +43,11 @@ export class QuoraOAuthProvider extends ConnectorGrantOAuthProvider<QuoraAccount
 
     if (!res.ok) {
       console.error(json);
-      throw new Error(json.code + ': ' + json.message);
+      const message = json.error.message;
+      if(message.indexOf('Invalid fields')> -1){
+        throw new BadRequestError(message);
+      }
+      throw new Error(message);
     }
 
     // pagination

@@ -18,6 +18,7 @@ import {
   quoraRequiredFields
 } from './quora.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import * as url from "url";
 
 type QuoraType = 'daily' | 'non_daily';
 
@@ -211,7 +212,22 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
 
           this.fixCurrencyFields(datum, quoraCurrencyFields);
 
-          return datum;
+          const utm: any = {};
+          const landingURL = datum.landingURL;
+          // destination_url not always contains utm data. utm_source is required
+          if (landingURL && landingURL.indexOf('utm_source') > -1) {
+            const params = new url.URLSearchParams(url.parse(landingURL).query || undefined);
+            utm.source = params.get('utm_source');
+            utm.medium = params.get('utm_medium');
+            utm.campaign = params.get('utm_campaign');
+            utm.content = params.get('utm_content');
+            utm.term = params.get('utm_term');
+          }
+
+          return {
+            ...datum,
+            utm
+          };
         });
 
         return new DataResponse(report, req.extras);

@@ -63,22 +63,16 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
 
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
-      const relevantAccountId = config[this.configMainKey];
-      console.log('relevantAccountId', relevantAccountId);
+      const relevantAccountIds = config[this.configMainKey] as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
 
-      const accounts = (req as any).accountSnapshot.get('accounts') || [];
-      const account = accounts.filter(({id}: any) => id === relevantAccountId);
-      if (!account) {
-        throw new BadRequestError('You seem to not have access to this quora account');
+      const allAccounts: QuoraSubAccount[] = (req as any).accountSnapshot.get('accounts') || [];
+      const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
+      if (accounts.length < relevantAccountIds.size) {
+        throw new BadRequestError('You seem to not have access to one or more of these quora accounts');
       }
 
-      const currency = account.currency || 'USD';
-
-      schema.forEach(f => {
-        if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-          f.semantics.semanticType = `CURRENCY_${currency}`
-        }
-      });
+      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
     }
 
     return schema;
@@ -87,7 +81,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
   async getCampaigns(account_id: string, token: Token): Promise<QuoraAccountsCampaign[]> {
     const res = await this.provider.requestSync(`accounts/${account_id}`, token, 'campaigns', {
       level: 'CAMPAIGN',
-      fields: 'campaignId,campaignName' // TODO make const of campaign fields for reporting
+      fields: 'campaignId,campaignName'
     });
 
     return res.map((c: any) => ({id: c.campaignId, name: c.campaignName}));
@@ -202,7 +196,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
 
         return new DataResponse(report, req.extras);
       case 'non_daily':
-        fields = subsetFields(quoraMetrics.concat(quoraFields['CAMPAIGN']).concat(quoraFields['AD_SET']).concat(quoraFields['AD']), config.fields, quoraRequiredFields);
+        fields = subsetFields(quoraMetrics.concat(Object.values(quoraFields).reduce((a, b) => a.concat(b), [])), config.fields, quoraRequiredFields);
 
         req = await this.provider.request(config.page || `accounts/${config.account_id}`, account.token, 'campaigns', {
           level: this.reportLevel(fields),
@@ -221,7 +215,6 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
         });
 
         return new DataResponse(report, req.extras);
-      // TODO make formula cpc, ctr and conversionRate (for all types)
       default:
         throw new Error('Must supply type');
     }

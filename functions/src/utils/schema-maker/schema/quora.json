@@ -1,0 +1,157 @@
+[
+  {
+    "name": "CTR",
+    "tables": true,
+    "label": "CTR",
+    "description": "The CTR, determined by Clicks divided by Impressions.",
+    "formula": "SUM(clicks)/SUM(impressions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "CPC",
+    "tables": true,
+    "label": "CPC",
+    "description": "The CPC, determined by Spend divided by Clicks.",
+    "formula": "SUM(spend)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "conversionRate_Generic",
+    "tables": true,
+    "label": "Conversion Rate Generic",
+    "description": "The number of Generic Conversions divided by the number of Clicks.",
+    "formula": "SUM(conversions_Generic)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "conversionRate_AppInstall",
+    "tables": true,
+    "label": "Conversion Rate AppInstall",
+    "description": "The number of AppInstall Conversions divided by the number of Clicks.",
+    "formula": "SUM(conversions_AppInstall)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "conversionRate_Purchase",
+    "tables": true,
+    "label": "Conversion Rate Purchase",
+    "description": "The number of Purchase Conversions divided by the number of Clicks.",
+    "formula": "SUM(conversions_Purchase)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "conversionRate_GenerateLead",
+    "tables": true,
+    "label": "Conversion Rate GenerateLead",
+    "description": "The number of GenerateLead Conversions divided by the number of Clicks.",
+    "formula": "SUM(conversions_GenerateLead)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "conversionRate_CompleteRegistration",
+    "tables": true,
+    "label": "Conversion Rate CompleteRegistration",
+    "description": "The number of CompleteRegistration Conversions divided by the number of Clicks.",
+    "formula": "SUM(conversions_CompleteRegistration)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "conversionRate_AddPaymentInfo",
+    "tables": true,
+    "label": "Conversion Rate AddPaymentInfo",
+    "description": "The number of AddPaymentInfo Conversions divided by the number of Clicks.",
+    "formula": "SUM(conversions_AddPaymentInfo)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "conversionRate_AddToCart",
+    "tables": true,
+    "label": "Conversion Rate AddToCart",
+    "description": "The number of AddToCart Conversions divided by the number of Clicks.",
+    "formula": "SUM(conversions_AddToCart)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "conversionRate_AddToWishlist",
+    "tables": true,
+    "label": "Conversion Rate AddToWishlist",
+    "description": "The number of Generic AddToWishlist divided by the number of Clicks.",
+    "formula": "SUM(conversions_AddToWishlist)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "conversionRate_InitiateCheckout",
+    "tables": true,
+    "label": "Conversion Rate InitiateCheckout",
+    "description": "The number of InitiateCheckout Conversions divided by the number of Clicks.",
+    "formula": "SUM(conversions_InitiateCheckout)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "conversionRate_Search",
+    "tables": true,
+    "label": "Conversion Rate Search",
+    "description": "The number of Search Conversions divided by the number of Clicks.",
+    "formula": "SUM(conversions_Search)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  }
+]

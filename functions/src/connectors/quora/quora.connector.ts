@@ -101,7 +101,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
       const campaigns = await this.getCampaigns(account.accountId, token);
 
       return {
-        id: account.accountId,
+        id: String(account.accountId),
         name: account.accountName,
         campaigns,
         currency: currency,

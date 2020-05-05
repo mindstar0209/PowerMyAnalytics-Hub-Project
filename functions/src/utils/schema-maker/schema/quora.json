@@ -153,5 +153,125 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
     }
+  },
+  {
+    "name": "cost_per_conversion_Generic",
+    "tables": true,
+    "label": "Cost Per Conversion Generic",
+    "description": "The Spend divided by the number of Generic Conversions.",
+    "formula": "SUM(spend)/SUM(conversions_Generic)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "cost_per_conversion_AppInstall",
+    "tables": true,
+    "label": "Cost Per Conversion AppInstall",
+    "description": "The Spend divided by the number of AppInstall Conversions.",
+    "formula": "SUM(spend)/SUM(conversions_AppInstall)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "cost_per_conversion_Purchase",
+    "tables": true,
+    "label": "Cost Per Conversion Purchase",
+    "description": "The Spend divided by the number of Purchase Conversions.",
+    "formula": "SUM(spend)/SUM(conversions_Purchase)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "cost_per_conversion_GenerateLead",
+    "tables": true,
+    "label": "Cost Per Conversion GenerateLead",
+    "description": "The Spend divided by the number of GenerateLead Conversions.",
+    "formula": "SUM(spend)/SUM(conversions_GenerateLead)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "cost_per_conversion_CompleteRegistration",
+    "tables": true,
+    "label": "Cost Per Conversion CompleteRegistration",
+    "description": "The Spend divided by the number of CompleteRegistration Conversions.",
+    "formula": "SUM(spend)/SUM(conversions_CompleteRegistration)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "cost_per_conversion_AddPaymentInfo",
+    "tables": true,
+    "label": "Cost Per Conversion AddPaymentInfo",
+    "description": "The Spend divided by the number of AddPaymentInfo Conversions.",
+    "formula": "SUM(spend)/SUM(conversions_AddPaymentInfo)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "cost_per_conversion_AddToCart",
+    "tables": true,
+    "label": "Cost Per Conversion AddToCart",
+    "description": "The Spend divided by the number of AddToCart Conversions.",
+    "formula": "SUM(spend)/SUM(conversions_AddToCart)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "cost_per_conversion_AddToWishlist",
+    "tables": true,
+    "label": "Cost Per Conversion AddToWishlist",
+    "description": "The Spend divided by the number of Generic AddToWishlist.",
+    "formula": "SUM(spend)/SUM(conversions_AddToWishlist)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "cost_per_conversion_InitiateCheckout",
+    "tables": true,
+    "label": "Cost Per Conversion InitiateCheckout",
+    "description": "The Spend divided by the number of InitiateCheckout Conversions.",
+    "formula": "SUM(spend)/SUM(conversions_InitiateCheckout)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "cost_per_conversion_Search",
+    "tables": true,
+    "label": "Cost Per Conversion Search",
+    "description": "The Spend divided by the number of Search Conversions.",
+    "formula": "SUM(spend)/SUM(conversions_Search)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
   }
 ]

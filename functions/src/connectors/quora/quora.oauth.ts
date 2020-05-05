@@ -3,10 +3,12 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {QuoraAuthenticationConfig, quoraAuthenticationConfig} from './quora.config';
 import fetch from 'node-fetch';
-import {DataResponse} from '../base/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {QuoraSubAccount} from './quora.connector';
+import {BadRequestError} from '../../utils/errors/errors';
 
 export interface QuoraAccount extends ProviderAccountDocument {
-  // accounts?: QuoraSubAccount[];
+  accounts?: QuoraSubAccount[];
 }
 
 export class QuoraOAuthProvider extends ConnectorGrantOAuthProvider<QuoraAccount, QuoraAuthenticationConfig> {
@@ -17,8 +19,21 @@ export class QuoraOAuthProvider extends ConnectorGrantOAuthProvider<QuoraAccount
     super('quora', quoraAuthenticationConfig);
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}): Promise<DataResponse> {
-    const reqUrl = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
+  async requestSync(path: string, token: Token, type: string, otherParams: any = {}): Promise<any[]> {
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(undefined);
+    let data: any[] = [];
+    while (pagination) {
+      const response: DataResponse = await this.request(pagination.page || path, token, type, otherParams, Boolean(pagination.page));
+      data = data.concat((response.data as any).data);
+
+      pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
+    }
+
+    return data;
+  }
+
+  async request(path: string, token: Token, type: string, otherParams: any = {}, isPaging: boolean = false): Promise<DataResponse> {
+    const reqUrl = isPaging ? path : this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
     console.info('Requesting Quora', reqUrl, token, type, otherParams);
 
@@ -28,10 +43,21 @@ export class QuoraOAuthProvider extends ConnectorGrantOAuthProvider<QuoraAccount
 
     if (!res.ok) {
       console.error(json);
-      throw new Error(json.code + ': ' + json.message);
+      const message = json.error.message;
+      if(message.indexOf('Invalid fields')> -1){
+        throw new BadRequestError(message);
+      }
+      throw new Error(message);
     }
 
-    return new DataResponse(json);
+    // pagination
+    const extras = [];
+    if (json.paging && json.paging.next) {
+      console.log('in pagination');
+      extras.push(new PaginationComplexResponse(json.paging.next));
+    }
+
+    return new DataResponse(json, extras);
   }
 
   async account(token: Token) {

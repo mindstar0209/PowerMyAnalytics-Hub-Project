@@ -32,6 +32,8 @@ import {isEqual} from 'lodash';
 import {Parser as JSONParser} from 'json2csv';
 import {concurrentPromises} from '../../utils/promise-concurrent/promise-concurrent';
 
+// const fs = require('fs')
+
 
 export interface GoogleAnalyticsAccounts {
   id: string;
@@ -199,7 +201,9 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     await report.init(accountSnapshot);
 
     const mainData = (await report.get()).data.filter(d => Object.keys(d).length > 0);
+    // fs.writeFileSync('bing-main.json',JSON.stringify((mainData)))
     const auxData = await connector.getAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData);
+    // fs.writeFileSync('bing-debug/202004/main-data-concat.json',JSON.stringify(mainData.concat(auxData) ) )
 
     return mainData.concat(auxData);
   }
@@ -328,8 +332,11 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     // Get GA Data after connector data, to avoid quotas from GA if no data
     const gaSummaryData = await this.getGASummaryData(config.id, config.ga.profileId, dateRange, account);
 
+    // fs.writeFileSync('bing.json',JSON.stringify(data));
     const gaData = this.formatDataAsGA(data, gaFieldsObj, config);
+    // fs.writeFileSync('bing-ga.json',JSON.stringify(gaData));
     const groupedReducedData = this.groupMainGAData(gaData); // Reduce and group data to compare with view summary
+    // fs.writeFileSync('bing-reduced.json',JSON.stringify((groupedReducedData)))
 
     const zeroMetrics: Dictionary = {};
     GAMetricFields.forEach(m => zeroMetrics['ga:' + m] = 0);

@@ -12,6 +12,7 @@ import {sumObjectsMetrics} from '../../../utils/sub-objects/sum-objects';
 import {ReportQuery} from './base.query';
 import {OrganizationDocumentBilling} from '../../../../../shared/types/organization';
 import {ZohoSubscriptionsService} from '../../../services/subscriptions/zoho.service';
+// const fs = require('fs');
 
 export interface ReportRequestParams {
   dateRange: DateRange,
@@ -132,7 +133,9 @@ export class DataConnectorReport {
       const formulas: Dictionary<string> = {};
       this.schema.filter(s => s.formula).forEach(s => formulas[s.name] = s.formula as string);
 
+      //fs.writeFileSync('bing-pre-aggregated.json',JSON.stringify(data))
       data = sumObjectsMetrics(data, metrics, formulas);
+      //fs.writeFileSync('bing-aggregated.json',JSON.stringify(data))
       console.info('Aggregated data', data.length, 'rows');
     }
 

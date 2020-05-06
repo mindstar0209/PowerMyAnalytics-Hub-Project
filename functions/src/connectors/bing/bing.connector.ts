@@ -14,6 +14,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from '../base/report/base.report';
+// const fs = require('fs')
 
 type BingType =
   'search'
@@ -364,11 +365,29 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       return new DataResponse([]);
     }
   }
-
   async getAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
+    // newFields.delete('Keyword');
+    // newFields.delete('SearchQuery');
+    // fs.writeFileSync('bing-debug/202004/main-data.json',JSON.stringify(mainData))
+    const dimensionsToIgnore = ['SearchQuery']
+    const data1 = await this.getCustomAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData, dimensionsToIgnore);
+    // fs.writeFileSync('bing-debug/202004/data-1.json',JSON.stringify(data1))
+
+    dimensionsToIgnore.push('Keyword')
+    let data2 = await this.getCustomAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData.concat(data1), dimensionsToIgnore);
+    // Remove the auto-tag summary row because we already got that data in data1. Without removing this row we duplicate all auto-tagged impressions
+    // that contain a keyword.  This seems to be a peculiarity with the API.
+    // data2 = data2.filter(row => row[this.googleAnalyticsConfig.keyword[0]].toString() === '{KeyWord}')
+    data2 = data2.filter(row => row[this.googleAnalyticsConfig.keyword[0]] !== '{KeyWord}')
+    // fs.writeFileSync('bing-debug/202004/data-2.json',JSON.stringify(data2))
+
+    // fs.writeFileSync('bing-debug/202004/data-1-concat.json',JSON.stringify(data1.concat(data2)))
+    return data1.concat(data2)
+  }
+
+  async getCustomAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[], dimensionsToIgnore: string[] ): Promise<Dictionary[]> {
     const newFields: Set<string> = new Set(fields);
-    newFields.delete('Keyword');
-    newFields.delete('SearchQuery');
+    dimensionsToIgnore.forEach(dim => newFields.delete(dim))
 
     // Get campaigns data
     const params: ReportRequestParams = {dateRange, fields: newFields, config, options: {aggregate: true}};
@@ -388,8 +407,9 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     // Index the campaigns data
     const campaignDataMap: Dictionary = {};
     campaignData.forEach(row => {
-      row.Keyword = null;
-      row.SearchQuery = null;
+      dimensionsToIgnore.forEach(dim => row[dim] = null)
+      // row.Keyword = null;
+      // row.SearchQuery = null;
       campaignDataMap[index(row)] = row
     });
 

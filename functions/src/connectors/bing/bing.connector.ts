@@ -65,7 +65,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     adContent: ['DestinationUrl_utm_content', 'AdGroupName'],
     keyword: ['DestinationUrl_utm_term', 'Keyword'],
     adMatchedQuery: ['SearchQuery'],
-    adDestinationUrl: ['FinalUrl', 'DestinationUrl'],
+    adDestinationUrl: ['DestinationUrl'],
     adCost: ['Spend'],
     adClicks: ['Clicks'],
     impressions: ['Impressions']

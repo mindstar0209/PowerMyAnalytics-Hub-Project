@@ -32,9 +32,6 @@ import {isEqual} from 'lodash';
 import {Parser as JSONParser} from 'json2csv';
 import {concurrentPromises} from '../../utils/promise-concurrent/promise-concurrent';
 
-// const fs = require('fs')
-
-
 export interface GoogleAnalyticsAccounts {
   id: string;
   name: string;
@@ -201,9 +198,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     await report.init(accountSnapshot);
 
     const mainData = (await report.get()).data.filter(d => Object.keys(d).length > 0);
-    // fs.writeFileSync('bing-main.json',JSON.stringify((mainData)))
     const auxData = await connector.getAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData);
-    // fs.writeFileSync('bing-debug/202004/main-data-concat.json',JSON.stringify(mainData.concat(auxData) ) )
 
     return mainData.concat(auxData);
   }

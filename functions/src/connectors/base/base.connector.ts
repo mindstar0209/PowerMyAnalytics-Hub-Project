@@ -505,6 +505,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return tasks;
   }
 
+  // What reports exist for this connector
+  async reportQueries(account: T): Promise<TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>> {
+    return this.queries(account);
+  }
+
   getSingleTask(account: T, dateRange: DateRange, subType: string, query: any): InitialTask {
     // dateRange should be immutable
     const dates: DateRange = {

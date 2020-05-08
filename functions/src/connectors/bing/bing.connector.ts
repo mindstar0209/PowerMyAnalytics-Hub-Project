@@ -52,6 +52,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   tablesJoin = {
     search: {
       keywords: {
+        canUseQuery: true,
         keys: ['TimePeriod', 'KeywordId']
       }
     },
@@ -70,7 +71,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     adContent: ['DestinationUrl_utm_content', 'AdGroupName'],
     keyword: ['DestinationUrl_utm_term', 'Keyword'],
     adMatchedQuery: ['SearchQuery'],
-    adDestinationUrl: ['DestinationUrl', 'FinalURL'],
+    adDestinationUrl: ['DestinationUrl', 'FinalUrl'],
     adCost: ['Spend'],
     adClicks: ['Clicks'],
     impressions: ['Impressions']

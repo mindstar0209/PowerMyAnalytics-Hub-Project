@@ -52,6 +52,7 @@ export interface GoogleAnalyticsConnectorConfig {
 export interface ExtraTablesJoin {
   [key: string]: {
     keys: string[],
+    canUseQuery?: boolean;
     filters?: string[][],
     extra?: ExtraTablesJoin
   }

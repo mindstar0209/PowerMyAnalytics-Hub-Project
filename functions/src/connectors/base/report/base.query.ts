@@ -120,7 +120,7 @@ export class ReportQuery {
     if (this.report.lifetimeReporting) {
       console.info('Lifetime Reporting', this.report.lifetimeReporting);
       const [travelColumn, groupKeysArray] = this.report.connector.lifetimeReporting[this.report.type];
-      const groupKeys = groupKeysArray.join(',');
+      const groupKeys = ['a.id'].concat(groupKeysArray).join(', ');
       const innerSelect = `SELECT MAX(id) as id FROM ${this.report.table} a WHERE (${where}) AND (${dateWhere(travelColumn)}) GROUP BY ${groupKeys}`;
       return {
         select: `SELECT ${fields}`,
@@ -242,8 +242,8 @@ export class ReportQuery {
     this.report.schema.forEach(s => schemaDict[s.name] = s);
 
     mainQuery.group = columns
-      .filter(c => !(c in schemaDict) || (schemaDict[c].semantics && (schemaDict[c].semantics as any).conceptType === "DIMENSION"))
-      .map(c => '`a`.`' + c + '`').join(', ');
+      .filter(c => !(c in schemaDict) || (schemaDict[c].semantics && (schemaDict[c].semantics as any).conceptType === 'DIMENSION'))
+      .map(c => '`a`.`' + c + '`').concat(['a.id']).join(', ');
 
     const subRequests = this.minimumSchemaTables(Object.keys(this.tablesJoin), schema);
     Object.keys(subRequests).map(async t => {
@@ -272,7 +272,10 @@ export class ReportQuery {
           joinKeysNames.forEach((k, i) => o[joinKeys[i]] = d[k]);
           return o;
         });
-        let where = SQLDatabaseService.buildWhereFromKeys(joinObjs);
+
+        let where = joinObjs.length > 500 && this.tablesJoin[t].canUseQuery ?
+          SQLDatabaseService.buildWhereFromKeys([this.query]) :
+          SQLDatabaseService.buildWhereFromKeys(joinObjs);
 
         // join filters
         if (this.tablesJoin[t].filters) {
@@ -285,7 +288,9 @@ export class ReportQuery {
         const index: Dictionary = {};
         const indexKey = (obj: Dictionary) => joinKeysNames.map(k => obj[k]).join('-');
 
+        console.log(`SELECT ${uniqueSubSchemaNames} FROM ${this.report.connector.type}_${t} ${extraJoins} WHERE ${where}`);
         const rows = await sql.query(`SELECT ${uniqueSubSchemaNames} FROM ${this.report.connector.type}_${t} ${extraJoins} WHERE ${where}`);
+
         rows.forEach(row => index[indexKey(row)] = row);
 
         data.forEach(d => {
@@ -333,7 +338,7 @@ export class ReportQuery {
     return tables;
   }
 
-  sqlJoinKeys(type1: string|null, type2: string, keys: string[], filters?: string[][]) {
+  sqlJoinKeys(type1: string | null, type2: string, keys: string[], filters?: string[][]) {
     const t1 = type1 ? `${this.report.connector.type}_${type1}` : 'a';
 
     let onStr = keys.map((k: string) => `${t1}.${k} = ${this.report.connector.type}_${type2}.${k}`).join(' AND ');

@@ -5,7 +5,7 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {adsFields, availableActionBreakdowns, availableBreakdowns, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents} from './facebook.config';
+import {adsFields, availableActionBreakdowns, availableBreakdowns, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
 import {hourTime, toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -75,9 +75,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     date: [this.dateColumn],
     source: ['utm_source'],
     medium: ['utm_medium'],
-    campaign: ['utm_campaign', 'campaign_name'],
-    adContent: ['utm_content', 'adset_name'],
-    keyword: ['utm_term'],
+    campaign: ['utm_campaign', 'campaign_name', 'campaign_id'],
+    adContent: ['utm_content', 'adset_name', 'adset_id'],
+    keyword: ['utm_term', 'ad_name', 'ad_id'],
     adDestinationUrl: ['link_url'],
     adCost: ['spend'],
     adClicks: ['clicks'],
@@ -383,6 +383,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         const link = d.object_story_spec.video_data.call_to_action.value.link;
         if (link) {
           d.story_video_link = link;
+
           allParams.push(new url.URLSearchParams(url.parse(link).query as string));
         }
       }
@@ -395,6 +396,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     }
 
     d.utm = this.provider.urlParamsUTM(allParams);
+    return d.utm;
   }
 
   async getPixels(account: string, token: Token, fields: string[] = []) {
@@ -564,6 +566,21 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       default:
         throw new Error('Must supply valid report type');
     }
+  }
+
+  async formatReportData(data: Dictionary[]) {
+    // Fix UTM variables like {{campaign.name}}
+    return data.map(datum => {
+      utmFields.filter(field => datum[field]).forEach(field => {
+        Object.entries(utmVariableMapping).forEach(([k, v]) => {
+          const varName = `{{${k}}}`;
+          if (datum[field].indexOf(varName) > -1 && v in datum) {
+            datum[field] = datum[field].replace(varName, datum[v]);
+          }
+        });
+      });
+      return datum;
+    });
   }
 
 

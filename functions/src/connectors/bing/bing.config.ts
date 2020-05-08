@@ -41,8 +41,8 @@ export const bingReportTypeName: { [key: string]: string } = {
 };
 
 export const bingReportTypes: { [key: string]: string[] } = {
-  SearchQueryPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'AdGroupName', 'AdGroupId', 'AdId', 'AdType', 'DestinationUrl', 'BidMatchType', 'DeliveredMatchType', 'CampaignStatus', 'AdStatus', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'SearchQuery', 'Keyword', 'Conversions', 'Language', 'Network', 'TopVsOther', 'DeviceType', 'DeviceOS', 'Assists', 'Revenue', 'AccountStatus', 'AdGroupStatus', 'KeywordStatus', 'CampaignType', 'CustomerId', 'CustomerName'],
-  KeywordPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'AdGroupName', 'AdGroupId', 'Keyword', 'AdId', 'AdType', 'DestinationUrl', 'CurrentMaxCpc', 'CurrencyCode', 'DeliveredMatchType', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'BidMatchType', 'DeviceType', 'QualityScore', 'ExpectedCtr', 'AdRelevance', 'LandingPageExperience', 'Language', 'HistoricalQualityScore', 'HistoricalExpectedCtr', 'HistoricalAdRelevance', 'HistoricalLandingPageExperience', 'QualityImpact', 'CampaignStatus', 'AccountStatus', 'AdGroupStatus', 'KeywordStatus', 'Network', 'TopVsOther', 'DeviceOS', 'Assists', 'Revenue', 'FinalUrl', 'BidStrategyType', 'MainlineBid', 'FirstPageBid'],
+  SearchQueryPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'AdGroupName', 'AdGroupId', 'AdId', 'KeywordId', 'AdType', 'DestinationUrl', 'BidMatchType', 'DeliveredMatchType', 'CampaignStatus', 'AdStatus', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'SearchQuery', 'Keyword', 'Conversions', 'Language', 'Network', 'TopVsOther', 'DeviceType', 'DeviceOS', 'Assists', 'Revenue', 'AccountStatus', 'AdGroupStatus', 'KeywordStatus', 'CampaignType', 'CustomerId', 'CustomerName'],
+  KeywordPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'AdGroupName', 'AdGroupId', 'Keyword', 'KeywordId', 'AdId', 'AdType', 'DestinationUrl', 'CurrentMaxCpc', 'CurrencyCode', 'DeliveredMatchType', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'BidMatchType', 'DeviceType', 'QualityScore', 'ExpectedCtr', 'AdRelevance', 'LandingPageExperience', 'Language', 'HistoricalQualityScore', 'HistoricalExpectedCtr', 'HistoricalAdRelevance', 'HistoricalLandingPageExperience', 'QualityImpact', 'CampaignStatus', 'AccountStatus', 'AdGroupStatus', 'KeywordStatus', 'Network', 'TopVsOther', 'DeviceOS', 'Assists', 'Revenue', 'FinalUrl', 'BidStrategyType', 'MainlineBid', 'FirstPageBid'],
   AdGroupPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignType', 'AdGroupName', 'AdGroupId', 'CurrencyCode', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'DeviceType', 'Language', 'QualityScore', 'ExpectedCtr', 'AdRelevance', 'LandingPageExperience', 'HistoricalQualityScore', 'HistoricalExpectedCtr', 'HistoricalAdRelevance', 'HistoricalLandingPageExperience', 'PhoneCalls', 'PhoneImpressions', 'Network', 'DeliveredMatchType', 'Assists', 'Revenue', 'AccountStatus', 'CampaignStatus', 'CustomerId', 'CustomerName', 'TopVsOther', 'BidMatchType', 'DeviceOS'],
   AdPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignType', 'AdGroupName', 'AdGroupId', 'AdId', 'AdTitle', 'AdDescription', 'AdDescription2', 'AdType', 'DestinationUrl', 'CurrencyCode', 'DeliveredMatchType', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'BidMatchType', 'DeviceType', 'Language', 'CampaignStatus', 'AccountStatus', 'AdGroupStatus', 'Network', 'TopVsOther', 'DeviceOS', 'Assists', 'Revenue', 'FinalUrl', 'DisplayUrl', 'AdStatus', 'Headline'],
   GoalsAndFunnelsReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignStatus', 'AdGroupName', 'AdGroupId', 'Keyword', 'Goal', 'GoalId', 'GoalType', 'Assists', 'DeviceType', 'DeviceOS', 'AllConversions', 'AllRevenue'],
@@ -66,3 +66,20 @@ export const bingReportTypesRequiredFields: { [key: string]: string[] } = {
 
 export const performanceStatisticsFields = ['ImpressionSharePercent', 'ClickSharePercent', 'ImpressionLostToBudgetPercent', 'ImpressionLostToRankPercent', 'ExactMatchImpressionSharePercent', 'AbsoluteTopImpressionSharePercent']; // fields that I didn't succeed to fetch: 'TopImpressionShareLostToRankPercent', 'TopImpressionShareLostToBudgetPercent', 'AbsoluteTopImpressionShareLostToRankPercent', 'AbsoluteTopImpressionShareLostToBudgetPercent', 'TopImpressionSharePercent'
 export const removeWhenUsePerformanceStatisticsFields = new Set(['TopVsOther', 'BidMatchType', 'DeviceOS']);
+
+export const urlVariables = {
+  // For google analytics
+  Campaign: 'CampaignName',
+  AdGroup: 'AdGroupName',
+  Keyword: 'Keyword',
+  QueryString: 'SearchQuery',
+
+  // For other
+  MatchType: 'BidMatchType',
+  device: 'DeviceType',
+  CampaignId: 'CampaignId',
+  AdGroupId: 'AdGroupId',
+  AdId: 'AdId',
+  Network: 'Network',
+  KeywordId: 'KeywordId',
+};

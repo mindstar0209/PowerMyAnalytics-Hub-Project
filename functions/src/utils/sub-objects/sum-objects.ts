@@ -148,8 +148,9 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], formulas?: Dict
       });
     }
 
-
-    Object.keys(sum).filter(c => !isNaN(sum[c])).forEach(c => sum[c] = Number(sum[c].toFixed(5)));
+    Object.keys(sum)
+      .filter(c => typeof sum[c] === 'number' && !isNaN(sum[c]))
+      .forEach(c => sum[c] = Number(sum[c].toFixed(5)));
     final.push({...d.original, ...sum});
   });
 

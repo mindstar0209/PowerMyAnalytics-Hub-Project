@@ -18,6 +18,7 @@ type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
 export interface GoogleMyBusinessReportDataConfig extends ReportDataConfig {
   type: GoogleMyBusinessType;
   account_id: string;
+  location_id?: string;
 }
 
 export interface GoogleMyBusinessAccounts {
@@ -28,7 +29,7 @@ export interface GoogleMyBusinessAccounts {
 export interface GoogleMyBusinessSubAccount {
   id: string;
   name: string;
-  locations: string[];
+  locations: Dictionary<string>;
 }
 
 export interface GoogleMyBusinessAccountsLocations {
@@ -49,7 +50,7 @@ export interface GoogleMyBusinessAccountsLocations {
 export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleMyBusinessReportDataConfig> {
   title = 'Google My Business';
 
-  configMainKey = 'account_id';
+  configMainKey = 'location_id';
 
   dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations']);
   dateRangeExclusive = new Set<GoogleMyBusinessType>(['insights']);
@@ -91,18 +92,23 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     return res.locations || [];
   }
 
-  private adAccountName(adAccount: GoogleMyBusinessSubAccount) {
-    return `${adAccount.name} (${adAccount.locations.length} locations)`
+  private locationName(adAccount: GoogleMyBusinessSubAccount, locationName: string) {
+    return `${locationName} (${adAccount.name})`
   }
 
   getConfigName(account: GoogleAccount, config: any) {
     const accounts = account.myBusinessAccounts || [];
-    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
+    const adAccount = accounts.find(a => a.id === config.account_id);
     if (!adAccount) {
       return super.getConfigName(account, config);
     }
 
-    return this.adAccountName(adAccount);
+    const locationName = adAccount.locations[config[this.configMainKey]];
+    if (!locationName) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.locationName(adAccount, locationName);
   }
 
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
@@ -117,8 +123,11 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       // update database with accounts relevant data
       reducedAccounts = await Promise.all(accounts.map(async a => {
         const locations = await this.accountLocations(a.name, account.token);
-        const locationsNames = locations ? locations.map(l => l.name) : [];
-        return {id: a.name, name: a.accountName || 'Unknown', locations: locationsNames};
+
+        const locationsMap: Dictionary = {};
+        locations.forEach(l => locationsMap[l.name] = l.locationName);
+
+        return {id: a.name, name: a.accountName || 'Unknown', locations: locationsMap};
       }));
     } catch (e) {
       console.error(e);
@@ -133,14 +142,16 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     await AccountsService.update(this.provider.id(account), {myBusinessAccounts: reducedAccounts});
 
     return [{
-      type: 'SELECT_SINGLE',
-      name: 'account_id',
-      displayName: 'Account',
-      helpText: 'Select the account you want to report on',
-      options: reducedAccounts.map(a => ({
-        label: this.adAccountName(a),
-        value: a.id
-      }))
+      type: 'SELECT_MULTIPLE',
+      name: 'location_id',
+      displayName: 'Locations',
+      helpText: 'Select the locations you want to report on',
+      options: reducedAccounts.map(a => {
+        return Object.keys(a.locations).map(l => ({
+          label: this.locationName(a, a.locations[l]),
+          value: l
+        }))
+      }).reduce((a, b) => a.concat(b), [])
     }]
   }
 
@@ -178,12 +189,16 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       throw new BadRequestError('Account has no Google My Business accounts');
     }
 
-    const myBusinessAccount = account.myBusinessAccounts.find(a => a.id === config.account_id);
-    if (!myBusinessAccount || !myBusinessAccount.locations) {
-      throw new BadRequestError('Your connected account has no locations to report on');
+    let locations: string[];
+    if (config.location_id) {
+      locations = [config.location_id];
+    } else {
+      const myBusinessAccount = account.myBusinessAccounts.find(a => a.id === config.account_id);
+      if (!myBusinessAccount || !myBusinessAccount.locations) {
+        throw new BadRequestError('Your connected account has no locations to report on');
+      }
+      locations = Object.keys(myBusinessAccount.locations);
     }
-    const locations = myBusinessAccount.locations;
-
 
     let report;
 
@@ -303,10 +318,23 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     }
 
     const configs = accounts.map(a => ({account_id: a.id}));
-    // const configs = accounts.map(a => a.locations.map(l => ({
-    //   account_id: a.id,
-    //   location_id: l
-    // }))).reduce((a, b) => a.concat(b), []);
+
+    const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
+    this.reportTypes.forEach(t => tasks[t] = configs);
+
+    return tasks;
+  }
+
+  async reportQueries(account: GoogleAccount): Promise<{ [key: string]: { account_id: string, location_id?: string }[] }> {
+    const accounts = account.myBusinessAccounts;
+    if (!accounts) {
+      return {};
+    }
+
+    const configs = accounts.map(a => Object.keys(a.locations).map(l => ({
+      account_id: a.id,
+      location_id: l
+    }))).reduce((a, b) => a.concat(b), []);
 
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

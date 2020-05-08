@@ -354,10 +354,10 @@ describe('Connectors', function () {
       });
 
       let queries: Dictionary<any[]>;
-      describe('Queries', () => {
+      describe('Report Queries', () => {
         it('Should get queries from account', async () => {
           expect(account).toBeDefined();
-          queries = await connector.queries(account) as Dictionary<any[]>;
+          queries = await connector.reportQueries(account) as Dictionary<any[]>;
           expect(Object.keys(queries).length).toBeGreaterThan(0);
         });
 

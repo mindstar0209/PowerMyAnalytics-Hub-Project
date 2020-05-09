@@ -53,7 +53,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     search: {
       keywords: {
         canUseQuery: true,
-        keys: ['TimePeriod', 'KeywordId']
+        keys: ['KeywordId']
       }
     },
     goals: {
@@ -156,11 +156,6 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
     let requestFields = subsetFields(bingReportTypes[reportType], fields, requiredFields);
 
-    // Add Final URL if supported by the endpoint
-    if (requestFields.indexOf('DestinationUrl') > -1 && requestFields.indexOf('FinalUrl') === -1 && bingReportTypes[reportType].indexOf('FinalUrl') > -1) {
-      requiredFields.push('FinalUrl');
-    }
-
 
     if (reportType === 'AdGroupPerformanceReport' && fields) {
       const impressionShareRequestFields = subsetFields(performanceStatisticsFields, fields);
@@ -173,6 +168,15 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       }
     }
 
+    // Add Final URL if supported by the endpoint
+    if (requestFields.indexOf('DestinationUrl') > -1 && requestFields.indexOf('FinalUrl') === -1 && bingReportTypes[reportType].indexOf('FinalUrl') > -1) {
+      requiredFields.push('FinalUrl');
+    }
+    if (requestFields.indexOf('FinalUrl') > -1) {
+      requiredFields.push('FinalUrlSuffix');
+    }
+
+    console.log("Fields", requiredFields)
 
     const reportRequest = {
       ReportRequest: {
@@ -358,6 +362,10 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
         if (datum.AveragePosition) { // AveragePosition to formula
           datum.FullPosition = Math.round(datum.AveragePosition * datum.Impressions);
+        }
+
+        if (datum.FinalUrl && datum.FinalUrlSuffix) {
+          datum.FinalUrl += '?' + datum.FinalUrlSuffix;
         }
 
         return datum;

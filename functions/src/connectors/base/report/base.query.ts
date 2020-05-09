@@ -107,12 +107,17 @@ export class ReportQuery {
     return data;
   }
 
+  dateWhere(col: string, all = false, table="a") {
+    if (this.report.isDateInvariant) {
+      return '1 = 1';
+    }
+
+    const dateRanges = all ? [this.report.params.dateRange] : this.cachedRanges;
+
+    return '(' + dateRanges.map(({start, end}) => `${table}.${col} BETWEEN "${toShortISO(start)}" AND "${toShortISO(end)} 23:59:59"`).join(') OR (') + ')';
+  }
+
   getMainDataQuery(columns: string[]): CachedDataQuery {
-    const dateWhere = (col: string) => this.report.isDateInvariant ?
-      '1 = 1' :
-      '(' + this.cachedRanges.map(({start, end}) => `a.${col} BETWEEN "${toShortISO(start)}" AND "${toShortISO(end)} 23:59:59"`).join(') OR (') + ')';
-
-
     const where = SQLDatabaseService.buildWhere(this.query, 'a');
 
     const fields = columns.map(c => '`a`.`' + c + '`').join(', ');
@@ -121,7 +126,7 @@ export class ReportQuery {
       console.info('Lifetime Reporting', this.report.lifetimeReporting);
       const [travelColumn, groupKeysArray] = this.report.connector.lifetimeReporting[this.report.type];
       const groupKeys = ['a.id'].concat(groupKeysArray).join(', ');
-      const innerSelect = `SELECT MAX(id) as id FROM ${this.report.table} a WHERE (${where}) AND (${dateWhere(travelColumn)}) GROUP BY ${groupKeys}`;
+      const innerSelect = `SELECT MAX(id) as id FROM ${this.report.table} a WHERE (${where}) AND ${this.dateWhere(travelColumn)} GROUP BY ${groupKeys}`;
       return {
         select: `SELECT ${fields}`,
         from: `FROM ${this.report.table} a`,
@@ -131,7 +136,7 @@ export class ReportQuery {
       return {
         select: `SELECT ${fields}`,
         from: `FROM ${this.report.table} a`,
-        where: `(${where}) AND (${dateWhere(this.report.connector.dateColumn)})`
+        where: `(${where}) AND ${this.dateWhere(this.report.connector.dateColumn)}`
       };
     }
   }
@@ -273,8 +278,10 @@ export class ReportQuery {
           return o;
         });
 
+        const table = `${this.report.connector.type}_${t}`;
+
         let where = joinObjs.length > 500 && this.tablesJoin[t].canUseQuery ?
-          SQLDatabaseService.buildWhereFromKeys([this.query]) :
+          SQLDatabaseService.buildWhereFromKeys([this.query]) + ' AND ' + this.dateWhere(this.report.connector.dateColumn, true, table) :
           SQLDatabaseService.buildWhereFromKeys(joinObjs);
 
         // join filters
@@ -288,8 +295,9 @@ export class ReportQuery {
         const index: Dictionary = {};
         const indexKey = (obj: Dictionary) => joinKeysNames.map(k => obj[k]).join('-');
 
-        console.log(`SELECT ${uniqueSubSchemaNames} FROM ${this.report.connector.type}_${t} ${extraJoins} WHERE ${where}`);
-        const rows = await sql.query(`SELECT ${uniqueSubSchemaNames} FROM ${this.report.connector.type}_${t} ${extraJoins} WHERE ${where}`);
+        const groupBy = joinKeysNames.map(k => `\`${table}\`.\`${k}\``).join(",");
+
+        const rows = await sql.query(`SELECT ${uniqueSubSchemaNames} FROM ${table} ${extraJoins} WHERE ${where} GROUP BY ${groupBy}`);
 
         rows.forEach(row => index[indexKey(row)] = row);
 
@@ -297,6 +305,8 @@ export class ReportQuery {
           const joined = index[indexKey(d)];
           if (joined) {
             Object.keys(joined).forEach(k => d[k] = joined[k]);
+          } else {
+            // console.log("missing", d.KeywordId, d.TimePeriod)
           }
         });
       }));

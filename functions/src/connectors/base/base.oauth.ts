@@ -284,7 +284,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
       app.use(organizationMiddleware); // Validate organization
       app.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
     }
-    app.use(pageViewMiddleware(this.type + '/token', 'Token ' + this.title)); // Track Page View
+    app.use(pageViewMiddleware(this.type , 'token', 'Token ' + this.title)); // Track Page View
     app.use(cookieParser()); // Add cookies
     app.get('/', this.tokenRequest.bind(this));
     app.use(errorMiddleware); // Handle errors

@@ -9,6 +9,7 @@ import {AuthorizationError, TryAgainSoonError} from '../../utils/errors/errors';
 
 export interface HubSpotAccount extends ProviderAccountDocument {
   customproperties?: HubSpotCustomProperty[];
+  scopes: string[];
 }
 
 export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAccount, HubSpotAuthenticationConfig> {

@@ -8,6 +8,7 @@ import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {SchemaItem} from '../../utils/schema-maker/schema-maker';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 type HubSpotType =
   'lists'
@@ -20,6 +21,7 @@ type HubSpotType =
   | 'utm_medium'
   | 'utm_content'
   | 'utm_term'
+  | 'forms'
   | 'contacts';
 
 export interface HubSpotReportDataConfig extends ReportDataConfig {
@@ -40,7 +42,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     geo: ['date', ['country']]
   };
 
-  dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term']);
+  dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms']);
 
   dateRangeInvariant = new Set(['contacts']);
 
@@ -52,7 +54,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     templateId: '1yPWXmknd4vHk8e5PqNxXa_HGBNL6k8qW'
   };
 
-  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'contacts'];
+  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'contacts'];
 
   constructor() {
     super('hubspot', new HubSpotOAuthProvider());
@@ -67,7 +69,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       const customTables = ['contacts'];
       customProperties.forEach(property => {
         schema.push({
-          'name': "custom_property_" + property.name,
+          'name': 'custom_property_' + property.name,
           'tables': customTables,
           'label': `${property.label} (${customTables.join(',')})`,
           'description': property.description,
@@ -239,7 +241,45 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         });
 
         return new DataResponse(report);
-      case 'contacts': // lifetime
+      case 'forms':
+        req = await this.provider.request(`analytics/v2/reports/forms/total`, account.token, 'analytics', {
+          start,
+          end
+        });
+        res = (req.data as any).breakdowns;
+
+        // get form dimensions (can become dateRangeInv table if live request will make problems)
+        const formsDimensionsMap: Dictionary = {};
+        // new scope "forms" added (2020-05-10). old users that not have this scope will get only form_id without dimensions
+        if (account.scopes.includes('forms')) {
+          const formsReq = await this.provider.request(`forms/v2/forms`, account.token, 'forms');
+          const formsRes = formsReq.data;
+          formsRes.forEach(form => {
+            formsDimensionsMap[form.guid] = {
+              form_name: form.name,
+              form_type: form.formType,
+              // campaign_id: form.campaignGuid,
+            }
+          });
+        }
+
+        report = res.map((datum: any) => {
+          datum.date = dateStart;
+
+          datum.form_id = datum.breakdown;
+          delete datum.breakdown;
+          delete datum.mappedBreakdown;
+
+          return {
+            ...datum,
+            ...formsDimensionsMap[datum.form_id]
+          };
+        });
+
+        return new DataResponse(report);
+      case
+      'contacts'
+      : // lifetime
         // TODO use all default fields when error of "memory limit exceeded" solved (make live request or store default properties somewhere)
         const defaultproperties = ['hs_object_id', 'firstname', 'lastname', 'email', 'mobilephone', 'createdate', 'hubspot_owner_id', 'lifecyclestage', 'hs_email_delivered', 'hs_email_open', 'hs_email_click', 'hs_email_bounce', 'country', 'satate', 'ip_country_code', 'ip_state_code', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_lead_status'].map(p => (({name: p})));
         const customproperties = account.customproperties || [];

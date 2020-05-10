@@ -75,6 +75,7 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
 
   // Check date
   let match = formulaRegex.TODATE.exec(f);
+  formulaRegex.TODATE.lastIndex = 0; // Reset Regex
   if (match) {
     const dim = calcFormula(dimensions, data, sum, match[1]);
     return f.replace(match[0], moment(dim, fixDateFormat(match[2])).format(fixDateFormat(match[3])));
@@ -83,6 +84,7 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
   // TODO make TODATE, REGEXP, CONCAT work recursively
   // Check RegExp
   match = formulaRegex.REGEXP_EXTRACT.exec(f);
+  formulaRegex.REGEXP_EXTRACT.lastIndex = 0; // Reset Regex
   if (match) {
     const val = calcFormula(dimensions, data, sum, match[1]);
     const reg = match[2].replace(/\\\\/g, '\\');

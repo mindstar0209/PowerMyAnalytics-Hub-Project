@@ -107,12 +107,17 @@ export class ReportQuery {
     return data;
   }
 
+  dateWhere(col: string, all = false, table="a") {
+    if (this.report.isDateInvariant) {
+      return '1 = 1';
+    }
+
+    const dateRanges = all ? [this.report.params.dateRange] : this.cachedRanges;
+
+    return '(' + dateRanges.map(({start, end}) => `${table}.${col} BETWEEN "${toShortISO(start)}" AND "${toShortISO(end)} 23:59:59"`).join(') OR (') + ')';
+  }
+
   getMainDataQuery(columns: string[]): CachedDataQuery {
-    const dateWhere = (col: string) => this.report.isDateInvariant ?
-      '1 = 1' :
-      '(' + this.cachedRanges.map(({start, end}) => `a.${col} BETWEEN "${toShortISO(start)}" AND "${toShortISO(end)} 23:59:59"`).join(') OR (') + ')';
-
-
     const where = SQLDatabaseService.buildWhere(this.query, 'a');
 
     const fields = columns.map(c => '`a`.`' + c + '`').join(', ');
@@ -120,8 +125,8 @@ export class ReportQuery {
     if (this.report.lifetimeReporting) {
       console.info('Lifetime Reporting', this.report.lifetimeReporting);
       const [travelColumn, groupKeysArray] = this.report.connector.lifetimeReporting[this.report.type];
-      const groupKeys = groupKeysArray.join(',');
-      const innerSelect = `SELECT MAX(id) as id FROM ${this.report.table} a WHERE (${where}) AND (${dateWhere(travelColumn)}) GROUP BY ${groupKeys}`;
+      const groupKeys = ['a.id'].concat(groupKeysArray).join(', ');
+      const innerSelect = `SELECT MAX(id) as id FROM ${this.report.table} a WHERE (${where}) AND ${this.dateWhere(travelColumn)} GROUP BY ${groupKeys}`;
       return {
         select: `SELECT ${fields}`,
         from: `FROM ${this.report.table} a`,
@@ -131,7 +136,7 @@ export class ReportQuery {
       return {
         select: `SELECT ${fields}`,
         from: `FROM ${this.report.table} a`,
-        where: `(${where}) AND (${dateWhere(this.report.connector.dateColumn)})`
+        where: `(${where}) AND ${this.dateWhere(this.report.connector.dateColumn)}`
       };
     }
   }
@@ -242,8 +247,8 @@ export class ReportQuery {
     this.report.schema.forEach(s => schemaDict[s.name] = s);
 
     mainQuery.group = columns
-      .filter(c => !(c in schemaDict) || (schemaDict[c].semantics && (schemaDict[c].semantics as any).conceptType === "DIMENSION"))
-      .map(c => '`a`.`' + c + '`').join(', ');
+      .filter(c => !(c in schemaDict) || (schemaDict[c].semantics && (schemaDict[c].semantics as any).conceptType === 'DIMENSION'))
+      .map(c => '`a`.`' + c + '`').concat(['a.id']).join(', ');
 
     const subRequests = this.minimumSchemaTables(Object.keys(this.tablesJoin), schema);
     Object.keys(subRequests).map(async t => {
@@ -272,7 +277,12 @@ export class ReportQuery {
           joinKeysNames.forEach((k, i) => o[joinKeys[i]] = d[k]);
           return o;
         });
-        let where = SQLDatabaseService.buildWhereFromKeys(joinObjs);
+
+        const table = `${this.report.connector.type}_${t}`;
+
+        let where = joinObjs.length > 500 && this.tablesJoin[t].canUseQuery ?
+          SQLDatabaseService.buildWhereFromKeys([this.query]) + ' AND ' + this.dateWhere(this.report.connector.dateColumn, true, table) :
+          SQLDatabaseService.buildWhereFromKeys(joinObjs);
 
         // join filters
         if (this.tablesJoin[t].filters) {
@@ -285,13 +295,18 @@ export class ReportQuery {
         const index: Dictionary = {};
         const indexKey = (obj: Dictionary) => joinKeysNames.map(k => obj[k]).join('-');
 
-        const rows = await sql.query(`SELECT ${uniqueSubSchemaNames} FROM ${this.report.connector.type}_${t} ${extraJoins} WHERE ${where}`);
+        const groupBy = joinKeysNames.map(k => `\`${table}\`.\`${k}\``).join(",");
+
+        const rows = await sql.query(`SELECT ${uniqueSubSchemaNames} FROM ${table} ${extraJoins} WHERE ${where} GROUP BY ${groupBy}`);
+
         rows.forEach(row => index[indexKey(row)] = row);
 
         data.forEach(d => {
           const joined = index[indexKey(d)];
           if (joined) {
             Object.keys(joined).forEach(k => d[k] = joined[k]);
+          } else {
+            // console.log("missing", d.KeywordId, d.TimePeriod)
           }
         });
       }));
@@ -333,7 +348,7 @@ export class ReportQuery {
     return tables;
   }
 
-  sqlJoinKeys(type1: string|null, type2: string, keys: string[], filters?: string[][]) {
+  sqlJoinKeys(type1: string | null, type2: string, keys: string[], filters?: string[][]) {
     const t1 = type1 ? `${this.report.connector.type}_${type1}` : 'a';
 
     let onStr = keys.map((k: string) => `${t1}.${k} = ${this.report.connector.type}_${type2}.${k}`).join(' AND ');

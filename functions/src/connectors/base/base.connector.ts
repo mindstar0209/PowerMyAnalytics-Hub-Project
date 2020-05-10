@@ -52,6 +52,7 @@ export interface GoogleAnalyticsConnectorConfig {
 export interface ExtraTablesJoin {
   [key: string]: {
     keys: string[],
+    canUseQuery?: boolean;
     filters?: string[][],
     extra?: ExtraTablesJoin
   }
@@ -487,6 +488,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return [];
   }
 
+  async formatReportData(data: Dictionary[]): Promise<Dictionary[]> {
+    return data;
+  }
+
   async getAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
     return [];
   }
@@ -503,6 +508,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
+  }
+
+  // What reports exist for this connector
+  async reportQueries(account: T): Promise<TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>> {
+    return this.queries(account);
   }
 
   getSingleTask(account: T, dateRange: DateRange, subType: string, query: any): InitialTask {

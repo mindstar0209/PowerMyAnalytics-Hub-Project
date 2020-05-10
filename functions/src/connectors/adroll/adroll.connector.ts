@@ -8,13 +8,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {AdRollAccount, AdRollOAuthProvider} from './adroll.oauth';
 import * as url from 'url';
-import {
-  adrollDomainMetrics,
-  adrollDomainRequiredFields,
-  adrollFields,
-  adrollMetrics,
-  adrollRequiredFields
-} from './adroll.config';
+import {adrollDomainMetrics, adrollDomainRequiredFields, adrollFields, adrollMetrics, adrollRequiredFields} from './adroll.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {Request} from 'express';
 import {SchemaItem} from '../../utils/schema-maker/schema-maker';
@@ -51,7 +45,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
     medium: ['utm_medium'],
     campaign: ['utm_campaign', 'campaign_name'],
     adContent: ['utm_content', 'adgroup_name'],
-    keyword: ['utm_term'],
+    // keyword: ['utm_term'], // No utm term in DB so far...
     adDestinationUrl: ['destination_url'],
     adCost: ['cost'],
     adClicks: ['clicks'],

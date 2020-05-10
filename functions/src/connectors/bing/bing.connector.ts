@@ -1,5 +1,5 @@
 import * as soap from 'soap';
-import {bingAuthenticationConfig, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields} from './bing.config';
+import {bingAuthenticationConfig, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables} from './bing.config';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
@@ -50,6 +50,12 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   dontFetch = new Set(['competition']);
   tablesPriority = ['campaigns', 'adgroups', 'ads', 'keywords', 'search'];
   tablesJoin = {
+    search: {
+      keywords: {
+        canUseQuery: true,
+        keys: ['KeywordId']
+      }
+    },
     goals: {
       campaigns: {
         keys: ['CampaignId']
@@ -65,7 +71,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     adContent: ['DestinationUrl_utm_content', 'AdGroupName'],
     keyword: ['DestinationUrl_utm_term', 'Keyword'],
     adMatchedQuery: ['SearchQuery'],
-    adDestinationUrl: ['DestinationUrl'],
+    adDestinationUrl: ['DestinationUrl', 'FinalUrl'],
     adCost: ['Spend'],
     adClicks: ['Clicks'],
     impressions: ['Impressions']
@@ -150,6 +156,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
     let requestFields = subsetFields(bingReportTypes[reportType], fields, requiredFields);
 
+
     if (reportType === 'AdGroupPerformanceReport' && fields) {
       const impressionShareRequestFields = subsetFields(performanceStatisticsFields, fields);
       if (impressionShareRequestFields.length > 0) {
@@ -161,6 +168,15 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       }
     }
 
+    // Add Final URL if supported by the endpoint
+    if (requestFields.indexOf('DestinationUrl') > -1 && requestFields.indexOf('FinalUrl') === -1 && bingReportTypes[reportType].indexOf('FinalUrl') > -1) {
+      requiredFields.push('FinalUrl');
+    }
+    if (requestFields.indexOf('FinalUrl') > -1) {
+      requiredFields.push('FinalUrlSuffix');
+    }
+
+    console.log("Fields", requiredFields)
 
     const reportRequest = {
       ReportRequest: {
@@ -310,28 +326,46 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return false;
   }
 
+  attachUtmParameters(datum: Dictionary): Dictionary {
+    let dUrl: string = datum.DestinationUrl || datum.FinalUrl;
+    if (dUrl) {
+      if (!dUrl.startsWith('http')) {
+        dUrl = 'http://' + dUrl;
+      }
+
+      // Replace URL variables parameters
+      Object.entries(urlVariables).forEach(([k, v]) => {
+        const kName = `{${k}}`;
+        if (v in datum && dUrl.indexOf(kName) > -1) {
+          dUrl = dUrl.replace(kName, encodeURIComponent(datum[v]));
+        }
+      });
+
+      const params = new url.URLSearchParams(url.parse(dUrl).query as string);
+      datum.DestinationUrl_utm_source = params.get('utm_source');
+      datum.DestinationUrl_utm_medium = params.get('utm_medium');
+      datum.DestinationUrl_utm_campaign = params.get('utm_campaign');
+      datum.DestinationUrl_utm_content = params.get('utm_content');
+      datum.DestinationUrl_utm_term = params.get('utm_term');
+    }
+
+    return datum;
+  }
+
   async asyncReportData(account: BingAccount, dateRange: DateRange, config: any, reportInfo: string, reportStatus: any) {
     if (reportStatus.ReportDownloadUrl) {
       let data: any[];
       let fileContent: string = await new RemoteUnZipper(reportStatus.ReportDownloadUrl).load();
       fileContent = fileContent.replace(/\r\n/g, '\n').split('\n').slice(10, -3).join('\n');
       data = CSV2JSON(fileContent).map((datum: any) => {
-        if (datum.DestinationUrl) {
-          let dUrl = datum.DestinationUrl;
-          if (!dUrl.startsWith('http')) {
-            dUrl = 'http://' + dUrl;
-          }
-
-          const params = new url.URLSearchParams(url.parse(dUrl).query as string);
-          datum.DestinationUrl_utm_source = params.get('utm_source');
-          datum.DestinationUrl_utm_medium = params.get('utm_medium');
-          datum.DestinationUrl_utm_campaign = params.get('utm_campaign');
-          datum.DestinationUrl_utm_content = params.get('utm_content');
-          datum.DestinationUrl_utm_term = params.get('utm_term');
-        }
+        this.attachUtmParameters(datum);
 
         if (datum.AveragePosition) { // AveragePosition to formula
           datum.FullPosition = Math.round(datum.AveragePosition * datum.Impressions);
+        }
+
+        if (datum.FinalUrl && datum.FinalUrlSuffix) {
+          datum.FinalUrl += '?' + datum.FinalUrlSuffix;
         }
 
         return datum;
@@ -363,6 +397,10 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       console.info('Report has no data');
       return new DataResponse([]);
     }
+  }
+
+  async formatReportData(data: Dictionary[]) {
+    return data.map(datum => this.attachUtmParameters(datum));
   }
 
   async getAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {

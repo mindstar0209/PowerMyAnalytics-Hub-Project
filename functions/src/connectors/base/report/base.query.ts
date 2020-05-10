@@ -125,7 +125,7 @@ export class ReportQuery {
     if (this.report.lifetimeReporting) {
       console.info('Lifetime Reporting', this.report.lifetimeReporting);
       const [travelColumn, groupKeysArray] = this.report.connector.lifetimeReporting[this.report.type];
-      const groupKeys = ['a.id'].concat(groupKeysArray).join(', ');
+      const groupKeys = groupKeysArray.join(', ');
       const innerSelect = `SELECT MAX(id) as id FROM ${this.report.table} a WHERE (${where}) AND ${this.dateWhere(travelColumn)} GROUP BY ${groupKeys}`;
       return {
         select: `SELECT ${fields}`,

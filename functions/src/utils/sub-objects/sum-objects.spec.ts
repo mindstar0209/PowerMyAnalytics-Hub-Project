@@ -100,8 +100,10 @@ describe('Calculated Formulas', () => {
   });
 
   it('Should change date format', () => {
-    const max = calcFormula(dimensions, data, sums, 'TODATE(date, "%Y%m%d%H", "%Y%m%d")');
-    expect(max).toEqual("20200401");
+    let date = calcFormula(dimensions, data, sums, 'TODATE(date, "%Y%m%d%H", "%Y%m%d")');
+    expect(date).toEqual("20200401");
+    date = calcFormula(dimensions, data, sums, 'TODATE(date, \'%Y%m%d%H\', \'%Y%m%d\')');
+    expect(date).toEqual("20200401");
   });
 
   it('Should get regex value', () => {

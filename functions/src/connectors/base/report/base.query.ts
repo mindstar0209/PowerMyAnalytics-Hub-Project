@@ -107,7 +107,7 @@ export class ReportQuery {
     return data;
   }
 
-  dateWhere(col: string, all = false, table="a") {
+  dateWhere(col: string, all = false, table = 'a') {
     if (this.report.isDateInvariant) {
       return '1 = 1';
     }
@@ -280,7 +280,7 @@ export class ReportQuery {
 
         const table = `${this.report.connector.type}_${t}`;
 
-        let where = joinObjs.length > 500 && this.tablesJoin[t].canUseQuery ?
+        let where = this.tablesJoin[t].canUseQuery ?
           SQLDatabaseService.buildWhereFromKeys([this.query]) + ' AND ' + this.dateWhere(this.report.connector.dateColumn, true, table) :
           SQLDatabaseService.buildWhereFromKeys(joinObjs);
 
@@ -295,7 +295,7 @@ export class ReportQuery {
         const index: Dictionary = {};
         const indexKey = (obj: Dictionary) => joinKeysNames.map(k => obj[k]).join('-');
 
-        const groupBy = joinKeysNames.map(k => `\`${table}\`.\`${k}\``).join(",");
+        const groupBy = joinKeysNames.map(k => `\`${table}\`.\`${k}\``).join(',');
 
         const rows = await sql.query(`SELECT ${uniqueSubSchemaNames} FROM ${table} ${extraJoins} WHERE ${where} GROUP BY ${groupBy}`);
 

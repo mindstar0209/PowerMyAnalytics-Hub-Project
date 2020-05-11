@@ -115,7 +115,6 @@ export const ordersInnerQuery: Dictionary = {
             }
             displayFinancialStatus
             displayFulfillmentStatus
-            email
             fulfillable
             hasTimelineComment
             fullyPaid

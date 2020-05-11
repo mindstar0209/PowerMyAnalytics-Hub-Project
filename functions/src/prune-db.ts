@@ -21,7 +21,7 @@ const dateThreshold = toShortISO(new Date(Date.now() - monthTime));
 
 async function main() {
   //  table_name NOT LIKE 'amazon_%' AND
-  const tablesRows = await sql.query(`SELECT table_name FROM information_schema.tables WHERE table_name LIKE 'amazonmws_orders%' AND table_type = 'base table' AND table_schema='${sql.database}'`);
+  const tablesRows = await sql.query(`SELECT table_name FROM information_schema.tables WHERE table_name LIKE 'facebook_pages_%' AND table_type = 'base table' AND table_schema='${sql.database}'`);
 
   // const tableNames = tablesRows.map(row => row.table_name);
   // console.log("ANALYZE TABLE " + tableNames.join(", "));

@@ -120,7 +120,10 @@ export class ReportQuery {
   getMainDataQuery(columns: string[]): CachedDataQuery {
     const where = SQLDatabaseService.buildWhere(this.query, 'a');
 
-    const fields = columns.map(c => '`a`.`' + c + '`').join(', ');
+    const schemaMap: Dictionary<SchemaItem> = {};
+    this.report.schema.forEach(f => schemaMap[String(f.requestColumn)] = f);
+
+    const fields = columns.map(c => schemaMap[c].customSql || ('`a`.`' + c + '`')).join(', ');
 
     if (this.report.lifetimeReporting) {
       console.info('Lifetime Reporting', this.report.lifetimeReporting);

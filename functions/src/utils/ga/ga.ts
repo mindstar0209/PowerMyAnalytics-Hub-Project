@@ -18,13 +18,15 @@ export class Analytics {
       cd2: organizationId
     }
     // If no document path in extraParams then set to home page.
-    if( !('dp' in options) )  options.dp = '/';
+    if (!('dp' in options)) {
+      options.dp = '/';
+    }
 
     const visitor = Analytics.visitor(userId);
 
     return new Promise((resolve, reject) => {
       try {
-        visitor.event(event.category, event.action, event.label || '', event.value || '', options,(err) => {
+        visitor.event(event.category, event.action, event.label || '', event.value || '', options, (err) => {
           if (err) {
             throw err;
           } else {
@@ -54,7 +56,7 @@ export class Analytics {
 
     return new Promise((resolve, reject) => {
       try {
-        visitor.pageview( options, (err) => {
+        visitor.pageview(options, (err) => {
           if (err) {
             throw err;
           } else {

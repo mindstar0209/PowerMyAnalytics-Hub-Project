@@ -4,11 +4,11 @@ import {Analytics} from '../../utils/ga/ga';
 /**
  * Track virtual Pageviews
  */
-export const pageViewMiddleware = (type: string, action: string, title: string ): RequestHandler => {
+export const pageViewMiddleware = (type: string, action: string, title: string): RequestHandler => {
   return async (req, res, next) => {
     const userId = req.uid || null;
     const organizationId = req.organizationSnapshot ? req.organizationSnapshot.ref.id : null;
-    const source = req.query.source? req.query.source: 'api';
+    const source = req.query.source ? req.query.source : 'api';
     const path = /vp/ + source + '/' + type + '/' + action;
     const extraParams = {cd7: source};
 

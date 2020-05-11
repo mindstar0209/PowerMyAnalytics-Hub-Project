@@ -1,4 +1,5 @@
 import {Environment, environment} from '../../../firebase';
+
 const GoogleAnalyticsConfigProduction = {
   visitorOptions: {
     tid: 'UA-18249409-10',
@@ -10,12 +11,12 @@ const GoogleAnalyticsConfigProduction = {
 };
 
 const GoogleAnalyticsConfigStaging = {
-  visitorOptions:{
+  visitorOptions: {
     tid: 'UA-18249409-10',
     https: true
   },
-  hitOptions:{
+  hitOptions: {
     dh: 'staging.powermyanalytics.com'
   }
 };
-export const GoogleAnalyticsConfig = environment === Environment.production ? GoogleAnalyticsConfigProduction: GoogleAnalyticsConfigStaging;
+export const GoogleAnalyticsConfig = environment === Environment.production ? GoogleAnalyticsConfigProduction : GoogleAnalyticsConfigStaging;

@@ -29,7 +29,7 @@ export class DataStudioAuth {
   exportToken() {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
-    app.use(pageViewMiddleware('3rd-party','supply-token','Supply 3rd Party Token')); // Track Page View
+    app.use(pageViewMiddleware('3rd-party', 'supply-token', 'Supply 3rd Party Token')); // Track Page View
     app.post('/', this.tokenRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
 

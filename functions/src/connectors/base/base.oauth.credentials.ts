@@ -64,7 +64,7 @@ export abstract class ConnectorCredentialsOAuthProvider<T extends ProviderAccoun
   exportFields() {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
-    app.use(pageViewMiddleware(this.type + '/fields', 'Fields ' + this.title)); // Track Page View
+    app.use(pageViewMiddleware(this.type, 'fields', 'Fields ' + this.title)); // Track Page View
     app.get('/', this.credentialsFieldsRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
     return functions.https.onRequest(app)

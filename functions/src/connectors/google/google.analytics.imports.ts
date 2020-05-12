@@ -201,7 +201,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const mainData = (await report.get()).data.filter(d => Object.keys(d).length > 0);
     const auxData = await connector.getAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData);
 
-    return connector.formatReportData(mainData.concat(auxData));
+    return mainData.concat(auxData);
   }
 
   formatDataAsGA(data: any[], gaFieldsObj: GoogleAnalyticsConnectorConfig, config: GoogleAnalyticsReportDataConfig) {

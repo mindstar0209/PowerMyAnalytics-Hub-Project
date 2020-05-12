@@ -478,9 +478,9 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         //   return new DataResponse([]);
         // }
 
-        granularity = 'TOTAL';
-        if (config.fields && config.fields.includes('date')) {
-          granularity = 'DAY';
+        granularity = 'DAY';
+        if (config.fields && !(config.fields.includes('date'))) {
+          granularity = 'TOTAL';
         }
 
         const otherParams: any = {

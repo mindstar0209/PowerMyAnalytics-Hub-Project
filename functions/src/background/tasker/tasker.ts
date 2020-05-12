@@ -92,7 +92,7 @@ export interface TaskManager {
 export class Tasker {
   lock: TaskerLock = new TaskerLock();
 
-  private readonly splitTaskErrors = new Set(['Timeout', 'Maximum call stack size exceeded']);
+  private readonly splitTaskErrors = new Set(['Timeout', 'Maximum call stack size exceeded','Something went wrong']);
 
   readonly tasksRef: admin.database.Reference = admin.database().ref().child('tasks');
 

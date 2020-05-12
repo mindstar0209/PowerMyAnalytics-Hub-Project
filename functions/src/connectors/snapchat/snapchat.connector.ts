@@ -286,24 +286,6 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     return report;
   }
 
-  buildDataAdAccount(res: any, granularity: string) {
-    const report: any[] = [];
-
-    const data = granularity === 'DAY' ? res.timeseries_stats[0].timeseries_stat.timeseries : [res.total_stats[0].total_stat];
-    data.forEach((datum: any) => {
-      const stats = datum.stats;
-      stats.spend = stats.spend ? stats.spend / 1000000 : null;
-      stats.conversion_purchases_value = stats.conversion_purchases_value ? stats.conversion_purchases_value / 1000000 : null;
-
-      report.push({
-        date: toShortISO(datum.start_time),
-        ...stats
-      })
-    });
-
-    return report;
-  }
-
   buildDataLifetime(res: any[]) {
     const report: any[] = [];
     res.forEach(campaign => {
@@ -490,24 +472,15 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
           fields: subsetFields(snapchatCoreMetrics.concat(snapchatConversionMetrics), config.fields).join(',')
         };
 
-        if (config.fields && !(config.fields.includes('ad_id'))) { // live requests opt - adAccount level report
-          req = await this.provider.request(`adaccounts/${config.ad_account}/stats`, account.token, 'stats', {
+        data = await Promise.all(campaigns.map(c => c.campaign_id).map(async campaign => {
+          req = await this.provider.request(`campaigns/${campaign}/stats`, account.token, 'stats', {
+            breakdown: 'ad', // TODO we can dynamically change the breakdown depends on fields
             ...otherParams
           });
-          data = req.data as any;
+          return req.data as any;
+        }));
 
-          report = this.buildDataAdAccount(data, granularity);
-        } else { // ad level report
-          data = await Promise.all(campaigns.map(c => c.campaign_id).map(async campaign => {
-            req = await this.provider.request(`campaigns/${campaign}/stats`, account.token, 'stats', {
-              breakdown: 'ad', // TODO we can dynamically change the breakdown depends on fields
-              ...otherParams
-            });
-            return req.data as any;
-          }));
-
-          report = this.buildData(data, granularity);
-        }
+        report = this.buildData(data, granularity);
 
         return new DataResponse(report);
       // lifetime - in campaign level

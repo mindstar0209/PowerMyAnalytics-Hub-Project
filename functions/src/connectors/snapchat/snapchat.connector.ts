@@ -271,8 +271,8 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         const data = ad.timeseries;
         data.forEach((datum: any) => {
           const stats = datum.stats;
-          const spend = stats.spend / 1000000;
-          const conversion_purchases_value = stats.conversion_purchases_value / 1000000;
+          const spend = stats.spend ? stats.spend / 1000000 : null;
+          const conversion_purchases_value = stats.conversion_purchases_value ? stats.conversion_purchases_value / 1000000 : null;
           delete stats.spend;
           delete stats.conversion_purchases_value;
 

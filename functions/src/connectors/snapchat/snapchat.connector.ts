@@ -271,19 +271,32 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         const data = ad.timeseries;
         data.forEach((datum: any) => {
           const stats = datum.stats;
-          const spend = stats.spend ? stats.spend / 1000000 : null;
-          const conversion_purchases_value = stats.conversion_purchases_value ? stats.conversion_purchases_value / 1000000 : null;
-          delete stats.spend;
-          delete stats.conversion_purchases_value;
+          stats.spend = stats.spend ? stats.spend / 1000000 : null;
+          stats.conversion_purchases_value = stats.conversion_purchases_value ? stats.conversion_purchases_value / 1000000 : null;
 
           report.push({
             date: toShortISO(datum.start_time),
             ad_id: ad.id,
-            spend,
-            conversion_purchases_value,
             ...stats
           })
         })
+      })
+    });
+
+    return report;
+  }
+
+  buildDataAdAccount(res: any) {
+    const report: any[] = [];
+    const data = res.timeseries_stats[0].timeseries_stat.timeseries;
+    data.forEach((datum: any) => {
+      const stats = datum.stats;
+      stats.spend = stats.spend ? stats.spend / 1000000 : null;
+      stats.conversion_purchases_value = stats.conversion_purchases_value ? stats.conversion_purchases_value / 1000000 : null;
+
+      report.push({
+        date: toShortISO(datum.start_time),
+        ...stats
       })
     });
 
@@ -296,13 +309,11 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       const campaign_id = campaign.lifetime_stats[0].lifetime_stat.id;
       const data = campaign.lifetime_stats[0].lifetime_stat.dimension_stats;
       data.forEach((datum: any) => {
-        const spend = datum.spend / 1000000;
-        delete datum.spend;
+        datum.spend = datum.spend / 1000000;
 
         report.push({
           date: new Date(),
           campaign_id,
-          spend,
           ...datum
         })
       })
@@ -320,13 +331,11 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         datum.country = datum.country.toUpperCase();
         datum.region = `${datum.country}-${datum.region.toUpperCase()}`;
 
-        const spend = datum.spend / 1000000;
-        delete datum.spend;
+        datum.spend = datum.spend / 1000000;
 
         report.push({
           date: new Date(),
           campaign_id,
-          spend,
           ...datum
         })
       })
@@ -468,18 +477,32 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         //   return new DataResponse([]);
         // }
 
-        data = await Promise.all(campaigns.map(c => c.campaign_id).map(async campaign => {
-          req = await this.provider.request(`campaigns/${campaign}/stats`, account.token, 'stats', {
-            breakdown: 'ad', // TODO we can dynamically change the breakdown depends on fields
-            granularity: 'DAY', // TODO we can dynamically change the granularity if date is not requested
-            start_time: start,
-            end_time: end,
-            fields: subsetFields(snapchatCoreMetrics.concat(snapchatConversionMetrics), config.fields).join(',')
-          });
-          return req.data as any;
-        }));
+        const otherParams: any = {
+          start_time: start,
+          end_time: end,
+          fields: subsetFields(snapchatCoreMetrics.concat(snapchatConversionMetrics), config.fields).join(',')
+        };
 
-        report = this.buildData(data);
+        if (config.fields && !(config.fields.includes('ad_id'))) { // use ad account level
+          req = await this.provider.request(`adaccounts/${config.ad_account}/stats`, account.token, 'stats', {
+            granularity: 'DAY',
+            ...otherParams
+          });
+          data = req.data as any;
+
+          report = this.buildDataAdAccount(data);
+        } else {
+          data = await Promise.all(campaigns.map(c => c.campaign_id).map(async campaign => {
+            req = await this.provider.request(`campaigns/${campaign}/stats`, account.token, 'stats', {
+              breakdown: 'ad', // TODO we can dynamically change the breakdown depends on fields
+              granularity: 'DAY', // TODO we can dynamically change the granularity if date is not requested
+              ...otherParams
+            });
+            return req.data as any;
+          }));
+
+          report = this.buildData(data);
+        }
 
         return new DataResponse(report);
       // lifetime - in campaign level

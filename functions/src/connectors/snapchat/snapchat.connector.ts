@@ -263,12 +263,12 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     }]
   }
 
-  buildData(res: any[]) {
+  buildData(res: any[], granularity: string) {
     const report: any[] = [];
     res.forEach(resByCampaign => {
-      const resByAd = resByCampaign.timeseries_stats[0].timeseries_stat.breakdown_stats.ad;
+      const resByAd = granularity === 'DAY' ? resByCampaign.timeseries_stats[0].timeseries_stat.breakdown_stats.ad : resByCampaign.total_stats[0].total_stat.breakdown_stats.ad;
       resByAd.forEach((ad: any) => {
-        const data = ad.timeseries;
+        const data = granularity === 'DAY' ? ad.timeseries : [ad];
         data.forEach((datum: any) => {
           const stats = datum.stats;
           stats.spend = stats.spend ? stats.spend / 1000000 : null;
@@ -286,9 +286,10 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     return report;
   }
 
-  buildDataAdAccount(res: any) {
+  buildDataAdAccount(res: any, granularity: string) {
     const report: any[] = [];
-    const data = res.timeseries_stats[0].timeseries_stat.timeseries;
+
+    const data = granularity === 'DAY' ? res.timeseries_stats[0].timeseries_stat.timeseries : [res.total_stats[0].total_stat];
     data.forEach((datum: any) => {
       const stats = datum.stats;
       stats.spend = stats.spend ? stats.spend / 1000000 : null;
@@ -361,7 +362,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).format();
     const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).format();
 
-    let req: DataResponse, res: any, report: any[], data: any[], campaignsToReport;
+    let req: DataResponse, res: any, report: any[], data: any[], campaignsToReport, granularity: 'DAY' | 'TOTAL';
     switch (config.type) {
       case 'campaigns':
         req = await this.provider.request(config.page || `adaccounts/${config.ad_account}/campaigns`, account.token, 'campaigns', {
@@ -477,31 +478,35 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         //   return new DataResponse([]);
         // }
 
+        granularity = 'TOTAL';
+        if (config.fields && config.fields.includes('date')) {
+          granularity = 'DAY';
+        }
+
         const otherParams: any = {
+          granularity,
           start_time: start,
           end_time: end,
           fields: subsetFields(snapchatCoreMetrics.concat(snapchatConversionMetrics), config.fields).join(',')
         };
 
-        if (config.fields && !(config.fields.includes('ad_id'))) { // use ad account level
+        if (config.fields && !(config.fields.includes('ad_id'))) { // live requests opt - adAccount level report
           req = await this.provider.request(`adaccounts/${config.ad_account}/stats`, account.token, 'stats', {
-            granularity: 'DAY',
             ...otherParams
           });
           data = req.data as any;
 
-          report = this.buildDataAdAccount(data);
-        } else {
+          report = this.buildDataAdAccount(data, granularity);
+        } else { // ad level report
           data = await Promise.all(campaigns.map(c => c.campaign_id).map(async campaign => {
             req = await this.provider.request(`campaigns/${campaign}/stats`, account.token, 'stats', {
               breakdown: 'ad', // TODO we can dynamically change the breakdown depends on fields
-              granularity: 'DAY', // TODO we can dynamically change the granularity if date is not requested
               ...otherParams
             });
             return req.data as any;
           }));
 
-          report = this.buildData(data);
+          report = this.buildData(data, granularity);
         }
 
         return new DataResponse(report);

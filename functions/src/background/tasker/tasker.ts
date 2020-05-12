@@ -413,29 +413,42 @@ export class Tasker {
 
 
     if (track) {
+      let isBatchTracker = batchTracker;
+
       // Create trackers
-      if (batchTracker) {
-        await this.trackerRef.transaction(trackerVal => {
-          const tracker = trackerVal || {};
-          tasks.forEach((task: InitialTask) => {
-            if (task.tracker) {
-              const paths = task.tracker.split('/');
-              let path = tracker;
-              paths.forEach((p, i) => {
-                if (i === paths.length - 1) {
-                  path[p] = (path[p] || 0) + 1;
-                } else {
-                  if (!(p in path)) {
-                    path[p] = {};
+      if (isBatchTracker) {
+        console.log("Running batched tracker transaction");
+        try {
+          await this.trackerRef.transaction(trackerVal => {
+            const tracker = trackerVal || {};
+            tasks.forEach((task: InitialTask) => {
+              if (task.tracker) {
+                const paths = task.tracker.split('/');
+                let path = tracker;
+                paths.forEach((p, i) => {
+                  if (i === paths.length - 1) {
+                    path[p] = (path[p] || 0) + 1;
+                  } else {
+                    if (!(p in path)) {
+                      path[p] = {};
+                    }
+                    path = path[p];
                   }
-                  path = path[p];
-                }
-              });
-            }
+                });
+              }
+            });
+            return tracker;
           });
-          return tracker;
-        });
-      } else { // Only update the current trackers, to avoid conflicts
+        } catch(e) {
+          console.error(e);
+          console.log("Tracking mode individual");
+          isBatchTracker = false;
+        }
+      }
+
+      if(!isBatchTracker) { // Only update the current trackers, to avoid conflicts
+        console.log("Running individual tracker transactions");
+
         const toUpdate: Dictionary<number> = {};
         tasks.forEach(task => {
           if (task.tracker) {
@@ -449,8 +462,10 @@ export class Tasker {
       }
     }
 
+    console.log("Setting task IDs");
     this.setTasksIds(tasks);
 
+    console.log("Creating chunks");
     for (const chunk of chunkArray(tasks, 100)) {
       const tasksChunk: { [key: string]: any } = {};
       chunk.forEach(task => tasksChunk[task.taskId] = Object.assign({time: Date.now()}, task));
@@ -556,6 +571,17 @@ export class Tasker {
       console.log('Filtering by refId', refId);
       tasks = tasks.filter(task => task.refId === refId);
     }
+
+    const taskTypes: Dictionary<number> = {};
+    tasks.forEach(task => {
+      const t = task.type + '_' + task.subType;
+      if (!(t in taskTypes)) {
+        taskTypes[t] = 0;
+      }
+      taskTypes[t] += 1;
+    });
+
+    console.log("Creating", taskTypes);
 
     return this.create(tasks, true);
   }

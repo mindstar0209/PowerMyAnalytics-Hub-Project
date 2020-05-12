@@ -68,16 +68,18 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
       const customTables = ['contacts'];
       customProperties.forEach(property => {
+        const colName = 'custom_property_' + property.name;
         schema.push({
-          'name': 'custom_property_' + property.name,
-          'tables': customTables,
-          'label': `${property.label} (${customTables.join(',')})`,
-          'description': property.description,
-          'dataType': 'STRING',
-          'formula': `REGEXP_EXTRACT(custom, '${property.name}":"(.*?)"')`,
-          'semantics': {
-            'conceptType': 'DIMENSION',
-            'semanticType': 'TEXT'
+          name: colName,
+          tables: customTables,
+          label: `${property.label} (${customTables.join(',')})`,
+          description: property.description,
+          dataType: 'STRING',
+          requestColumn: colName,
+          customSql: `TRIM('"' FROM JSON_EXTRACT(\`custom\`, '$.${property.name}')) AS ${colName}`,
+          semantics: {
+            conceptType: 'DIMENSION',
+            semanticType: 'TEXT'
           }
         });
       });

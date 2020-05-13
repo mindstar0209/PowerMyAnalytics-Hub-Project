@@ -145,6 +145,9 @@ export class DataConnectorReport {
       console.info('Aggregated data', data.length, 'rows');
     }
 
+    // Format data by connector rules
+    data = await this.connector.formatReportData(data);
+
     // Order By
     const orderBy = this.params.options.orderBy;
     if (orderBy) {

@@ -1,27 +1,32 @@
 import * as ua from 'universal-analytics'
 import {GoogleAnalyticsConfig} from './ga.config';
+import {Dictionary} from "../../../../shared/interfaces/dictionary.interface";
 
 export class Analytics {
-  static visitor(userId: string | null, organizationId: string | null): ua.Visitor {
+  static visitor(userId: string | null): ua.Visitor {
     const uid = userId || '';
-    const visitor = ua(GoogleAnalyticsConfig.accountId, uid, { // TODO use the same ga id as the client
-      https: true,
-      uid
-    });
-    visitor.set('cd9', userId); // TODO remove?
-    visitor.set('hub_user_id', userId);
-    visitor.set('hub_organization_id', organizationId);
-    return visitor;
+    const params: ua.VisitorOptions = {...GoogleAnalyticsConfig.visitorOptions, uid}
+    return ua(params);
   }
 
-  static event(userId: string | null, organizationId: string, event: { action: string, category: string, label?: string, value?: number }) {
+  static event(userId: string | null, organizationId: string, event: { action: string, category: string, label?: string, value?: number }, extraParams?: Dictionary<string>) {
     console.info('Tracking GA event', userId, organizationId, event);
+    const options: ua.EventParams = {
+      ...GoogleAnalyticsConfig.hitOptions,
+      ...extraParams,
+      cd1: userId,
+      cd2: organizationId
+    }
+    // If no document path in extraParams then set to home page.
+    if (!('dp' in options)) {
+      options.dp = '/';
+    }
 
-    const visitor = Analytics.visitor(userId, organizationId);
+    const visitor = Analytics.visitor(userId);
 
     return new Promise((resolve, reject) => {
       try {
-        visitor.event(event.category, event.action, event.label || '', event.value || '', (err) => {
+        visitor.event(event.category, event.action, event.label || '', event.value || '', options, (err) => {
           if (err) {
             throw err;
           } else {
@@ -36,14 +41,22 @@ export class Analytics {
   }
 
 
-  static pageView(userId: string | null, organizationId: string | null, page: { path: string, title: string }) {
-    console.info('Tracking GA page', userId, organizationId, page);
+  static pageView(userId: string | null, organizationId: string | null, page: { path: string, title: string }, extraParams?: Dictionary<string>) {
+    const options: ua.PageviewParams = {
+      ...GoogleAnalyticsConfig.hitOptions,
+      ...extraParams,
+      dp: page.path,
+      dt: page.title,
+      cd1: userId,
+      cd2: organizationId
+    }
+    console.info('Tracking GA page', options);
 
-    const visitor = Analytics.visitor(userId, organizationId);
+    const visitor = Analytics.visitor(userId);
 
     return new Promise((resolve, reject) => {
       try {
-        visitor.pageview('/vp/' + page.path, 'https://auth.powermyanalytics.com/', page.title, (err) => {
+        visitor.pageview(options, (err) => {
           if (err) {
             throw err;
           } else {
@@ -61,7 +74,7 @@ export class Analytics {
   static error(userId: string, organizationId: string, category: string, message: string, fatal: boolean = true) {
     console.info('Tracking GA error', userId, organizationId, message, fatal);
 
-    const visitor = Analytics.visitor(userId, organizationId);
+    const visitor = Analytics.visitor(userId);
 
     return Promise.all([
       Analytics.event(userId, organizationId, {

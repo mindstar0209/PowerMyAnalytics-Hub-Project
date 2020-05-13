@@ -134,7 +134,7 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(authMiddleware); // Add authorization
     app.use(organizationMiddleware); // Validate organization
-    app.use(pageViewMiddleware(this.type + '/redirect', 'Redirect ' + this.title)); // Track Page View
+    app.use(pageViewMiddleware(this.type, 'redirect', 'Redirect ' + this.title)); // Track Page View
     app.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
     app.use(cookieParser()); // Add cookies
     app.get('/', this.redirect.bind(this));

@@ -659,7 +659,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(anyAuthMiddleware); // Add authorization
     app.use(organizationMiddleware); // Validate organization
-    app.use(pageViewMiddleware(this.type + '/config', 'Config ' + this.title)); // Track Page View
+    app.use(pageViewMiddleware(this.type, 'config', 'Config ' + this.title)); // Track Page View
     app.use(accountMiddleware); // Validate account
     app.get('/', this.accountConfigRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
@@ -672,7 +672,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     app.use(optionalMiddleware(anyAuthMiddleware));  // Add authorization if exists
     app.use(optionalMiddleware(organizationMiddleware));  // Add organization if exists
     app.use(optionalMiddleware(accountMiddleware));  // Add account if exists
-    app.use(pageViewMiddleware(this.type + '/schema', 'Schema ' + this.title)); // Track Page View
+    app.use(pageViewMiddleware(this.type, 'schema', 'Schema ' + this.title)); // Track Page View
     app.get('/', this.schemaRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
     return functions.https.onRequest(app)
@@ -684,7 +684,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     app.use(compression()); // Compress the report output
     app.use(anyAuthMiddleware); // Add authorization
     app.use(organizationMiddleware); // Validate organization
-    app.use(pageViewMiddleware(this.type + '/report', 'Report ' + this.title)); // Track Page View
+    app.use(pageViewMiddleware(this.type, 'report', 'Report ' + this.title)); // Track Page View
     app.use(accountMiddleware); // Validate account
     app.get('/', this.reportRequest.bind(this));
     app.use(errorMiddleware); // Handle errors

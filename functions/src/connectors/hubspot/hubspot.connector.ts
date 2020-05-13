@@ -129,7 +129,6 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     return {
       form_name: form.name,
       form_type: form.formType,
-      // campaign_id: form.campaignGuid,
     }
   }
 
@@ -260,8 +259,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         // get form dimensions (can become dateRangeInv table if live request will make problems)
         const formsDimensionsMap: Dictionary = {};
-        // new scope "forms" added (2020-05-10). old users that not have this scope will get only form_id without dimensions
-        if (account.scopes.includes('forms')) {
+        if (account.scopes.includes('forms') && // new scope "forms" added (2020-05-10). old users that not have this scope will get only form_id without dimensions
+          config.fields && (config.fields.includes('form_name') || config.fields.includes('form_type'))) { // query form dimensions only if needed
           const formsReq = await this.provider.request(`forms/v2/forms`, account.token, 'forms');
           const formsRes = formsReq.data;
           formsRes.forEach(form => {

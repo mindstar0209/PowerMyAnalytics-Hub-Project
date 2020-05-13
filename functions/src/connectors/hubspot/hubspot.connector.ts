@@ -125,6 +125,14 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     return report;
   }
 
+  formDimensions(form: any) {
+    return {
+      form_name: form.name,
+      form_type: form.formType,
+      // campaign_id: form.campaignGuid,
+    }
+  }
+
   async reportData(account: HubSpotAccount, dateRange: DateRange, config: HubSpotReportDataConfig): Promise<AsyncDataResponse> {
     const dateStart = toShortISO(dateRange.start);
     const start = dateStart.split('-').join('');
@@ -257,12 +265,15 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           const formsReq = await this.provider.request(`forms/v2/forms`, account.token, 'forms');
           const formsRes = formsReq.data;
           formsRes.forEach(form => {
-            formsDimensionsMap[form.guid] = {
-              form_name: form.name,
-              form_type: form.formType,
-              // campaign_id: form.campaignGuid,
-            }
+            formsDimensionsMap[form.guid] = this.formDimensions(form);
           });
+
+          // not all forms are being retrieved from formsReq endpoint, ask individually. contact hubspot if this solution make problems
+          await Promise.all(res.map((datum: any) => datum.breakdown).filter((f: any) => !formsDimensionsMap[f]).map(async (f: any) => {
+            const formReq = await this.provider.request(`forms/v2/forms/${f}`, account.token, 'form');
+            const formRes = formReq.data;
+            formsDimensionsMap[f] = this.formDimensions(formRes);
+          }));
         }
 
         report = res.map((datum: any) => {

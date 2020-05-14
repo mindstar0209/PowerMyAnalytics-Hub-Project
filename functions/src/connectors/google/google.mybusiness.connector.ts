@@ -36,7 +36,7 @@ export interface GoogleMyBusinessAccountsLocations {
   name: string;
   locationName: string;
   storeCode: string;
-  primaryCategory: string;
+  primaryCategory: any;
   websiteUrl: string;
   metadata: string;
   locationState: {
@@ -125,7 +125,10 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         const locations = await this.accountLocations(a.name, account.token);
 
         const locationsMap: Dictionary = {};
-        locations.forEach(l => locationsMap[l.name] = l.locationName);
+        locations.forEach(l => {
+          const locationId = l.name.split('/')[3];
+          locationsMap[locationId] = l.locationName
+        });
 
         return {id: a.name, name: a.accountName || 'Unknown', locations: locationsMap};
       }));
@@ -141,17 +144,24 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
     await AccountsService.update(this.provider.id(account), {myBusinessAccounts: reducedAccounts});
 
+    const selectAllByAccount: any[] = reducedAccounts.map(a => ({
+        label: `All locations of ${a.name} account (${Object.keys(a.locations).length} locations)`,
+        value: a.id
+    }));
+
+    const selectByLocation: any[] = reducedAccounts.map(a => {
+      return Object.keys(a.locations).map(l => ({
+        label: this.locationName(a, a.locations[l]),
+        value: l
+      }))
+    }).reduce((a, b) => a.concat(b), []);
+
     return [{
       type: 'SELECT_MULTIPLE',
-      name: 'location_id',
+      name: 'location_id', // select 'value' with "account/" in it is an account, otherwise it a location
       displayName: 'Locations',
       helpText: 'Select the locations you want to report on',
-      options: reducedAccounts.map(a => {
-        return Object.keys(a.locations).map(l => ({
-          label: this.locationName(a, a.locations[l]),
-          value: l
-        }))
-      }).reduce((a, b) => a.concat(b), [])
+      options: selectAllByAccount.concat(selectByLocation)
     }]
   }
 
@@ -211,7 +221,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
           location_name: datum.locationName,
           storeCode: datum.storeCode || null,
           isDisabled: datum.locationState.isDisabled || null,
-          primaryCategory: datum.primaryCategory,
+          primaryCategory: datum.primaryCategory.displayName,
           websiteUrl: datum.websiteUrl,
           urls: datum.metadata,
           locationState: datum.locationState,

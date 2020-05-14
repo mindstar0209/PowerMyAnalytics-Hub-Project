@@ -6,7 +6,7 @@ import {ProviderAccount} from '../../../shared/types/account';
 
 export class AccountsService {
 
-  private static collection = admin.firestore().collection('accounts');
+  static collection = admin.firestore().collection('accounts');
 
   /**
    * Get account reference by id
@@ -40,6 +40,13 @@ export class AccountsService {
       this.update(id, {[usagePath]: date}),
       LogsService.log(ref, 'account.usageUpdated', {usageKey, usageName, date})
     ]);
+  }
+
+  /**
+   * Set all usage
+   */
+  static async setUsage(id: string, usage: any): Promise<any> {
+    return this.update(id, {usage});
   }
 
   /**

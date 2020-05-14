@@ -587,10 +587,14 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       }
 
       isQueryUsed = (query: Dictionary): boolean => {
+        if (!account.organizations) {
+          return false;
+        }
         // For connectors with a main key
         if (this.configMainKey) {
           if (!query[this.configMainKey]) {
-            console.error(this.configMainKey, 'missing in queries', this.type);
+            // console.error(this.configMainKey, 'missing in queries', this.type);
+            return true; // TODO get this working for google my business account level
           } else if (escapeDBString(query[this.configMainKey]) in usage) {
             return true;
           }

@@ -1,5 +1,4 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {GoogleAPIClient} from './google.helper';
 import {googleAuthenticationConfig} from './google.config';
@@ -12,6 +11,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import * as moment from 'moment-timezone';
+import {AccountsService} from '../../services/accounts.service';
 
 type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
 
@@ -144,25 +144,35 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
     await AccountsService.update(this.provider.id(account), {myBusinessAccounts: reducedAccounts});
 
-    const selectAllByAccount: any[] = reducedAccounts.map(a => ({
-        label: `All locations of ${a.name} account (${Object.keys(a.locations).length} locations)`,
-        value: a.id
-    }));
-
-    const selectByLocation: any[] = reducedAccounts.map(a => {
-      return Object.keys(a.locations).map(l => ({
-        label: this.locationName(a, a.locations[l]),
-        value: l
-      }))
-    }).reduce((a, b) => a.concat(b), []);
-
-    return [{
-      type: 'SELECT_MULTIPLE',
-      name: 'location_id', // select 'value' with "account/" in it is an account, otherwise it a location
-      displayName: 'Locations',
-      helpText: 'Select the locations you want to report on',
-      options: selectAllByAccount.concat(selectByLocation)
-    }]
+    return [
+      {
+        type: 'SELECT_SINGLE',
+        name: 'account_id',
+        displayName: 'Accounts',
+        helpText: 'Select the account you want to report on',
+        options: reducedAccounts.map(a => ({
+          label: `All locations of ${a.name} account (${Object.keys(a.locations).length} locations)`,
+          value: a.id
+        }))
+      },
+      {
+        type: 'INFO_LIST',
+        name: 'gmbInstructions',
+        displayName: 'Or select multiple individual locations:',
+      },
+      {
+        type: 'SELECT_MULTIPLE',
+        name: 'location_id',
+        displayName: 'Locations',
+        helpText: 'Select the locations you want to report on',
+        options: reducedAccounts.map(a => {
+          return Object.keys(a.locations).map(l => ({
+            label: this.locationName(a, a.locations[l]),
+            value: l
+          }))
+        }).reduce((a, b) => a.concat(b), [])
+      }
+    ]
   }
 
   // Arrange report by days (not by metrics)
@@ -192,6 +202,10 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     });
 
     return Object.keys(dates).map(d => dates[d]);
+  }
+
+  buildLocationPath(accountId: string, locationId: string) {
+    return `${accountId}/locations/${locationId}`
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleMyBusinessReportDataConfig): Promise<DataResponse> {

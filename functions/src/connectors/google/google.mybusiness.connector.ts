@@ -214,7 +214,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     }
 
     let locations: string[];
-    if (config.location_id) {
+    if (config.location_id && config.location_id !== '') { // if location_id is empty string report 'All locations'
       locations = [config.location_id];
     } else {
       const myBusinessAccount = account.myBusinessAccounts.find(a => a.id === config.account_id);

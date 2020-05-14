@@ -59,7 +59,8 @@ export interface LinkedInAdsSubAccount {
   id: number,
   name: string,
   urn: string,
-  campaigns?: LinkedInAdsCampaign[]
+  campaigns?: LinkedInAdsCampaign[],
+  currency: string
 }
 
 export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedInOAuthProvider, LinkedInAdsReportDataConfig> {
@@ -67,7 +68,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
   configMainKey = 'account_urn';
 
-  isCurrencySupported = true;
+  isCurrencySupported = true; // TODO schema, currency is in the account level
 
   useRequestedConfig = false; // TODO - Amit
 
@@ -134,7 +135,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       return {
         urn: `urn:li:sponsoredAccount:${a.id}`,
         id: a.id,
-        name: a.name
+        name: a.name,
+        currency: a.currency
       }
     });
 

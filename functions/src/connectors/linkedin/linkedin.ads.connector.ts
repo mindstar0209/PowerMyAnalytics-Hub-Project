@@ -146,7 +146,10 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     // report 'linkedInAdsByCampaignTypes': accounts campaigns that have ACTIVE status
     const campaigns = await this.campaigns(token, reducedAccounts, 'ACTIVE');
 
-    return reducedAccounts.map(a => ({...a, campaigns: campaigns[a.urn] || null}))
+    return reducedAccounts.map(a => ({
+      ...a,
+      campaigns: (campaigns[a.urn] || []).map(c => ({urn: c.urn, name: c.name})) || null
+    }))
   }
 
   private adAccountName(adAccount: LinkedInAdsSubAccount) {
@@ -166,7 +169,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   async accountConfig(account: LinkedInAccount): Promise<ConfigItem[]> {
     const accounts = await this.accounts(account.token);
     await AccountsService.update(this.provider.id(account), {accounts});
-
+    const util = require('util')
+    console.log(util.inspect(accounts, {showHidden: false, depth: null}))
     return [{
       type: 'SELECT_SINGLE',
       name: 'account_urn',

@@ -355,10 +355,18 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       return {};
     }
 
-    const configs = accounts.map(a => Object.keys(a.locations).map(l => ({
-      account_id: a.id,
-      location_id: l
-    }))).reduce((a, b) => a.concat(b), []);
+    const configs = accounts.map(a => {
+      const locationQueries = Object.keys(a.locations).map(l => ({
+        account_id: a.id,
+        location_id: l
+      }));
+
+      if (locationQueries.length > 0) { // "All locations" report only for accounts with locations
+        locationQueries.push({account_id: a.id, location_id: ''});
+      }
+
+      return locationQueries;
+    }).reduce((a, b) => a.concat(b), []);
 
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

@@ -2,7 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {AuthorizationError} from '../../utils/errors/errors';
+import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -40,8 +40,9 @@ type LinkedInAdsType =
   | 'member_job_function_campaigns'
   | 'member_country_campaigns'
   | 'member_region_campaigns'
-  | 'member_company_campaigns';
-const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'share', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company'];
+  | 'member_company_campaigns'
+  | 'campaign_dimensions';
+const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'share', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'campaign_dimensions'];
 const linkedInAdsByCampaignTypes: LinkedInAdsType[] = ['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns'];
 
 export interface LinkedInAdsReportDataConfig extends ReportDataConfig {
@@ -100,25 +101,27 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     super('linkedin_ads', new LinkedInOAuthProvider());
   }
 
-  //returns array of all accounts campaigns and that have ACTIVE status
-  async campaigns(token: Token, accounts: Array<LinkedInAdsSubAccount>): Promise<Dictionary<LinkedInAdsCampaign[]>> {
+  async campaigns(token: Token, accounts: Array<LinkedInAdsSubAccount>, status?: 'ACTIVE' | 'PAUSED' | 'ARCHIVED' | 'COMPLETED' | 'CANCELED' | 'DRAFT'): Promise<Dictionary<any[]>> {
     const accountsParams: any = {}; // build request accounts params
     accounts.forEach((a, index) => {
       accountsParams[`search.account.values[${index}]`] = a.urn;
     });
 
+    if (status) {
+      accountsParams['search.status.values[0]'] = status;
+    }
+
     const campaigns = await this.provider.requestSync('/v2/adCampaignsV2', token, 'campaigns', {
       q: 'search',
-      'search.status.values[0]': 'ACTIVE',
       ...accountsParams
     });
 
     const campaignByAccount: Dictionary<[{ urn: string, name: string }]> = {};
     campaigns.forEach(campaign => {
       if (campaignByAccount[campaign.account]) {
-        campaignByAccount[campaign.account].push({urn: `urn:li:sponsoredCampaign:${campaign.id}`, name: campaign.name})
+        campaignByAccount[campaign.account].push({urn: `urn:li:sponsoredCampaign:${campaign.id}`, ...campaign})
       } else {
-        campaignByAccount[campaign.account] = [{urn: `urn:li:sponsoredCampaign:${campaign.id}`, name: campaign.name}]
+        campaignByAccount[campaign.account] = [{urn: `urn:li:sponsoredCampaign:${campaign.id}`, ...campaign}]
       }
     });
 
@@ -140,7 +143,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       }
     });
 
-    const campaigns = await this.campaigns(token, reducedAccounts);
+    // report 'linkedInAdsByCampaignTypes': accounts campaigns that have ACTIVE status
+    const campaigns = await this.campaigns(token, reducedAccounts, 'ACTIVE');
 
     return reducedAccounts.map(a => ({...a, campaigns: campaigns[a.urn] || null}))
   }
@@ -257,6 +261,31 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   }
 
   async reportData(account: LinkedInAccount, dateRange: DateRange, config: LinkedInAdsReportDataConfig): Promise<DataResponse> {
+    if (config.type === 'campaign_dimensions') {
+      const adAccount = (account.accounts || []).find(a => a.urn === config.account_urn);
+      if (!adAccount) {
+        throw new UnrecoverableError('Ad account not found')
+      }
+
+      const campaignsReq = await this.campaigns(account.token, [adAccount]);
+      const campaigns = campaignsReq[config.account_urn].map(c => ({
+        campaign_urn: c.urn,
+        campaign_name: c.name,
+
+        created_date: new Date(c.changeAuditStamps.created.time),
+        lastModified_date: new Date(c.changeAuditStamps.lastModified.time),
+
+        totalBudget: c.totalBudget,
+        dailyBudget: c.dailyBudget,
+        unitCost: c.unitCost,
+        costType: c.costType,
+
+        status: c.status,
+        objective: c.objectiveType
+      }));
+
+      return new DataResponse(campaigns);
+    }
     const today = new Date();
     let earliest = null;
 
@@ -488,25 +517,23 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const pivot_name = datum['pivotValue~'].name;
-          const status = datum['pivotValue~'].status;
-          // **test** maybe 'bid' is 'unitCost'
-          const bid = datum['pivotValue~'].unitCost;
-          const objective = datum['pivotValue~'].objectiveType;
+          const campaign_urn = datum.pivotValue;
           const campaignGroup_urn = datum['pivotValue~'].campaignGroup;
           const campaignGroup_name = datum['pivotValue~']['campaignGroup~'].name;
           delete datum.dateRange;
           delete datum['pivotValue~'];
+          delete datum.pivotValue;
           delete datum.pivotValues;
 
           return {
+            campaign_urn,
             campaignGroup_urn,
             campaignGroup_name,
             date,
-            pivot_name,
-            status,
-            bid,
-            objective,
+            // pivot_name, TODO delete also pivotValue from the table
+            // status,
+            // bid,
+            // objective,
             ...datum
           };
         });

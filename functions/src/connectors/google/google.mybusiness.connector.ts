@@ -126,7 +126,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
         const locationsMap: Dictionary = {};
         locations.forEach(l => {
-          const locationId = l.name.split('/')[3];
+          const locationId = this.extractLocationId(l.name);
           locationsMap[locationId] = l.locationName
         });
 
@@ -192,7 +192,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         // add new date if not exist
         if (!(date in dates)) {
           dates[date] = {
-            location_id: locationMetrics.locationName,
+            location_id: this.extractLocationId(locationMetrics.locationName),
             date
           };
         }
@@ -206,6 +206,10 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
   buildLocationPath(accountId: string, locationId: string) {
     return `${accountId}/locations/${locationId}`
+  }
+
+  extractLocationId(locationPath: string) {
+    return locationPath.split('/')[3];
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleMyBusinessReportDataConfig): Promise<DataResponse> {
@@ -231,7 +235,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         report = await this.accountLocations(config.account_id, account.token);
 
         const reportsData = report.map(datum => ({
-          location_id: datum.name,
+          location_id: this.extractLocationId(datum.name),
           location_name: datum.locationName,
           storeCode: datum.storeCode || null,
           isDisabled: datum.locationState.isDisabled || null,
@@ -266,7 +270,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         // 10 locations per request
         const insightsReports = await Promise.all(chunkArray(locations, 10).map(async locationsChunk => {
           const body: any = {
-            locationNames: locationsChunk,
+            locationNames: locationsChunk.map(l => this.buildLocationPath(config.account_id, l)),
             basicRequest: {
               metricRequests: [
                 {
@@ -315,7 +319,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         const reviewsReports = (await Promise.all(locations.map(async location => {
           try {
             // request and add the location info to the response
-            const locationReviews = await this.client.request(location + '/reviews', account.token);
+            const locationReviews = await this.client.request(this.buildLocationPath(config.account_id, location) + '/reviews', account.token);
             return {...locationReviews, location}
           } catch (e) { // deal with removed locations when config is not up to date - error "Requested entity was not found"
             console.error(e);

@@ -123,7 +123,10 @@ export class ReportQuery {
     const schemaMap: Dictionary<SchemaItem> = {};
     this.report.schema.forEach(f => schemaMap[String(f.requestColumn)] = f);
 
-    const fields = columns.map(c => schemaMap[c].customSql || ('`a`.`' + c + '`')).join(', ');
+    const fields = columns
+      .filter(c => c in schemaMap)
+      .map(c => schemaMap[c].customSql || ('`a`.`' + c + '`'))
+      .join(', ');
 
     if (this.report.lifetimeReporting) {
       console.info('Lifetime Reporting', this.report.lifetimeReporting);

@@ -100,21 +100,25 @@ export class DataConnectorReport {
     //   return typeQueries.map(q => new ReportQuery(this, q));
     // }
 
-    const cmk: string | undefined = this.connector.configMainKey;
-    if (cmk) {
-      const qs = qType.filter(q => config[cmk].has(String(q[cmk])));
-      if (qs.length > 0) {
-        const configWithoutMain = JSON.parse(JSON.stringify(config));
-        delete configWithoutMain[cmk];
+    const possibleConfigKeys = [this.connector.configMainKey, this.connector.configSecondaryKey].filter(Boolean) as string[];
+    if (possibleConfigKeys.length > 0) {
+      const getConfigValue = (v: string | Set<string>) => v instanceof Set ? [...v][0] : v;
 
-        return qs.map(q => {
-          const newConfig: Dictionary = {};
-          Object.keys(q).forEach(k => newConfig[k] = config[k] || q[k]);
-          newConfig[cmk] = q[cmk];
-          return new ReportQuery(this, newConfig);
-        });
+      for (let cKey of possibleConfigKeys) {
+        const qs = qType.filter(q => config[cKey].has(String(q[cKey])));
+        if (qs.length > 0) {
+          const configWithoutMain = JSON.parse(JSON.stringify(config));
+          delete configWithoutMain[cKey];
+
+          return qs.map(q => {
+            const newConfig: Dictionary = {};
+            Object.keys(q).forEach(k => newConfig[k] = getConfigValue(config[k]) || q[k]);
+            newConfig[cKey] = q[cKey];
+            return new ReportQuery(this, newConfig);
+          });
+        }
       }
-      throw new ServerError(`No queries for report type ${this.type} with config-main-key ${cmk}`);
+      throw new ServerError(`No queries for report type ${this.type} with config-main-key ${this.connector.configMainKey}`);
     }
 
     return qType.map(q => new ReportQuery(this, q));

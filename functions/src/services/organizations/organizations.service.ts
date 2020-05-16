@@ -76,8 +76,7 @@ export class OrganizationsService {
     const usageKeyPath = `connections.${accountId}.usage.${type}.${usageKey}`;
     const usageNamePath = `connections.${accountId}.usageNames.${type}.${usageKey}`;
     const ref = OrganizationsService.organizationRef(id);
-
-
+    
     return Promise.all([
       this.update(id, {
         [usageKeyPath]: date,

@@ -51,6 +51,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   title = 'Google My Business';
 
   configMainKey = 'location_id';
+  configSecondaryKey = 'account_id';
 
   dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations']);
   dateRangeExclusive = new Set<GoogleMyBusinessType>(['insights']);
@@ -150,15 +151,15 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         name: 'account_id',
         displayName: 'Accounts',
         helpText: 'Select the account you want to report on',
-        options: reducedAccounts.map(a => ({
+        options: [{label: '(Individual locations)', value: ''}].concat(reducedAccounts.map(a => ({
           label: `All locations of ${a.name} account (${Object.keys(a.locations).length} locations)`,
           value: a.id
-        }))
+        })))
       },
       {
-        type: 'INFO_LIST',
-        name: 'gmbInstructions',
-        displayName: 'Or select multiple individual locations:',
+        type: 'INFO',
+        name: 'gmb_instructions',
+        displayName: 'OR select multiple individual locations:',
       },
       {
         type: 'SELECT_MULTIPLE',
@@ -360,16 +361,10 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     }
 
     const configs = accounts.map(a => {
-      const locationQueries = Object.keys(a.locations).map(l => ({
+      return Object.keys(a.locations).map(l => ({
         account_id: a.id,
         location_id: l
       }));
-
-      if (locationQueries.length > 0) { // "All locations" report only for accounts with locations
-        locationQueries.push({account_id: a.id, location_id: ''});
-      }
-
-      return locationQueries;
     }).reduce((a, b) => a.concat(b), []);
 
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};

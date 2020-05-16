@@ -252,10 +252,6 @@ export class ReportQuery {
     const schemaDict: Dictionary<SchemaItem> = {};
     this.report.schema.forEach(s => schemaDict[s.name] = s);
 
-    mainQuery.group = columns
-      .filter(c => !(c in schemaDict) || (schemaDict[c].semantics && (schemaDict[c].semantics as any).conceptType === 'DIMENSION'))
-      .map(c => '`a`.`' + c + '`').concat(['a.id']).join(', ');
-
     const subRequests = this.minimumSchemaTables(Object.keys(this.tablesJoin), schema);
     Object.keys(subRequests).map(async t => {
       const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(t, subRequests[t], false, true);
@@ -264,6 +260,8 @@ export class ReportQuery {
       const keys = this.sqlJoinKeys(null, t, joinKeysNames, this.tablesJoin[t].filters);
       mainQuery.join += ` LEFT JOIN ${this.report.connector.type}_${t} ON ${keys} ` + extraJoins;
     });
+
+    mainQuery.group = 'a.id'; // Only need to group by ID to ensure uniqueness
 
     return sql.query(this.buildQuery(mainQuery));
   }
@@ -340,11 +338,16 @@ export class ReportQuery {
     // This is a heuristic. Checking every combination of tables would be reckless.
     let s = schema.map(f => ({...f, allTables: f.tables.concat(f.join || [])}));
 
+    const priority: Dictionary<number> = {};
+    possible.forEach(t => priority[t] = 1 / this.report.connector.tablesPriority.indexOf(t));
+
     const tables: Dictionary<SchemaItem[]> = {};
     while (s.length > 0) {
       const counter: Dictionary<SchemaItem[]> = {};
       possible.forEach(t => counter[t] = s.filter(f => f.allTables.indexOf(t) > -1));
-      const largest = Object.keys(counter).reduce((a, b) => counter[a].length > counter[b].length ? a : b);
+
+      const largest = Object.keys(counter).reduce((a, b) => counter[a].length >= counter[b].length && priority[a] > priority[b] ? a : b);
+
       if (counter[largest].length === 0) {
         throw new Error('Couldn\'t join tables, missing top-level join')
       }

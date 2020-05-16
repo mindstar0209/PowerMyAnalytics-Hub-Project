@@ -31,6 +31,7 @@ import {Token} from 'simple-oauth2';
 import {isEqual} from 'lodash';
 import {Parser as JSONParser} from 'json2csv';
 import {concurrentPromises} from '../../utils/promise-concurrent/promise-concurrent';
+import * as fs from 'fs';
 
 export interface GoogleAnalyticsAccounts {
   id: string;
@@ -260,9 +261,9 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const utf8 = Buffer.from(csv).toString('utf8');
     const base64Data = Buffer.from(utf8).toString('base64');
 
-    // fs.writeFileSync('upload-test.csv', utf8);
-    // fs.writeFileSync('upload-test.json', JSON.stringify(data));
-    // throw new Error('test');
+    fs.writeFileSync('upload-test.csv', utf8);
+    fs.writeFileSync('upload-test.json', JSON.stringify(data));
+    throw new Error('test');
 
     const contentType = 'application/octet-stream';
     const metadata = {

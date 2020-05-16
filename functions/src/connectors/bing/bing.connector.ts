@@ -51,6 +51,10 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   tablesPriority = ['campaigns', 'adgroups', 'ads', 'keywords', 'search'];
   tablesJoin = {
     search: {
+      ads: {
+        canUseQuery: true,
+        keys: ['AdId']
+      },
       keywords: {
         canUseQuery: true,
         keys: ['KeywordId']
@@ -176,7 +180,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       requiredFields.push('FinalUrlSuffix');
     }
 
-    console.log("Fields", requiredFields)
+    console.log('Fields', requiredFields)
 
     const reportRequest = {
       ReportRequest: {
@@ -404,27 +408,28 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   }
 
   async getAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
-    const dimensionsToIgnore = ['SearchQuery']
-    const data1 = await this.getCustomAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData, dimensionsToIgnore);
+    const dimensionsToIgnore = ['SearchQuery'];
+    // const keywordData = await this.getCustomAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData, dimensionsToIgnore);
+    const keywordData: any[] = [];
 
-    dimensionsToIgnore.push('Keyword')
-    let data2 = await this.getCustomAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData.concat(data1), dimensionsToIgnore);
-    // Remove the auto-tag summary row because we already got that data in data1. Without removing this row we duplicate all auto-tagged impressions
-    // that contain a keyword.  This seems to be a peculiarity with the API.
-    data2 = data2.filter(row => row[this.googleAnalyticsConfig.keyword[0]] !== '{KeyWord}')
+    dimensionsToIgnore.push('Keyword');
+    let adsData = await this.getCustomAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData.concat(keywordData), dimensionsToIgnore);
 
-    return data1.concat(data2)
+    // Filter out all keywords rows - as we only want ad data that does not relate to a Keyword.
+    // adsData = adsData.filter(row => row[this.googleAnalyticsConfig.keyword[0]] !== '{KeyWord}');
+
+    return keywordData.concat(adsData)
   }
 
-  async getCustomAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[], dimensionsToIgnore: string[] ): Promise<Dictionary[]> {
+  async getCustomAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[], dimensionsToIgnore: string[]): Promise<Dictionary[]> {
     const newFields: Set<string> = new Set(fields);
-    dimensionsToIgnore.forEach(dim => newFields.delete(dim))
+    dimensionsToIgnore.forEach(dim => newFields.delete(dim));
 
-    // Get campaigns data
+    // Get data at a different level (depends on fields)
     const params: ReportRequestParams = {dateRange, fields: newFields, config, options: {aggregate: true}};
     const report = new DataConnectorReport(this, params, organizationSnapshot);
     await report.init(accountSnapshot);
-    const campaignData = (await report.get()).data;
+    const levelData = (await report.get()).data;
 
     // Get dimensions set
     const dimensions: Set<string> = new Set(newFields);
@@ -435,25 +440,25 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
     const index = (row: Dictionary) => dimensionsArr.map(d => row[d] || 'null').join('_');
 
-    // Index the campaigns data
-    const campaignDataMap: Dictionary = {};
-    campaignData.forEach(row => {
-      dimensionsToIgnore.forEach(dim => row[dim] = null)
-      campaignDataMap[index(row)] = row
+    // Index the level data
+    const levelDataMap: Dictionary = {};
+    levelData.forEach(row => {
+      dimensionsToIgnore.forEach(dim => row[dim] = null);
+      levelDataMap[index(row)] = row;
     });
 
     const metrics = ['Spend', 'Clicks', 'Impressions'];
     mainData.forEach(row => {
       const rowIndex = index(row);
-      if (rowIndex in campaignDataMap) {
+      if (rowIndex in levelDataMap) {
         for (const metric of metrics) {
           // Because of rounding errors in subtraction, number can finalize as negative (close to zero)
-          campaignDataMap[rowIndex][metric] = Math.max(0, campaignDataMap[rowIndex][metric] - row[metric]);
+          levelDataMap[rowIndex][metric] = Math.max(0, levelDataMap[rowIndex][metric] - row[metric]);
         }
       }
     });
 
-    return campaignData;
+    return levelData;
   }
 
   async queries(account: BingAccount) {

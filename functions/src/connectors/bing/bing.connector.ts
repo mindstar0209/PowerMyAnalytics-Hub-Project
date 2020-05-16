@@ -413,12 +413,9 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     const keywordData: any[] = [];
 
     dimensionsToIgnore.push('Keyword');
-    let adsData = await this.getCustomAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData.concat(keywordData), dimensionsToIgnore);
+    const adsData = await this.getCustomAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData.concat(keywordData), dimensionsToIgnore);
 
-    // Filter out all keywords rows - as we only want ad data that does not relate to a Keyword.
-    // adsData = adsData.filter(row => row[this.googleAnalyticsConfig.keyword[0]] !== '{KeyWord}');
-
-    return keywordData.concat(adsData)
+    return keywordData.concat(adsData);
   }
 
   async getCustomAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[], dimensionsToIgnore: string[]): Promise<Dictionary[]> {

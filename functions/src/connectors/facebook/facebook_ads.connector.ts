@@ -1,4 +1,4 @@
-import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {DataConnector, GoogleAnalyticsConnectorConfig, ReportDataConfig} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
@@ -71,7 +71,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     }
   };
 
-  googleAnalyticsConfig = {
+  googleAnalyticsConfig?: GoogleAnalyticsConnectorConfig = {
     date: [this.dateColumn],
     source: ['utm_source'],
     medium: ['utm_medium'],

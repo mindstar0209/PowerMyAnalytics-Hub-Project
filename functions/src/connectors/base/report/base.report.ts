@@ -106,7 +106,7 @@ export class DataConnectorReport {
     if (possibleConfigKeys.length > 0) {
       const getConfigValue = (v: string | Set<string>) => v instanceof Set ? [...v][0] : v;
 
-      for (let cKey of possibleConfigKeys) {
+      for (const cKey of possibleConfigKeys) {
         const qs = qType.filter(q => config[cKey].has(String(q[cKey])));
         if (qs.length > 0) {
           const configWithoutMain = JSON.parse(JSON.stringify(config));

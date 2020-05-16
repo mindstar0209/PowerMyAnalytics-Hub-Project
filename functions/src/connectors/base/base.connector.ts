@@ -254,7 +254,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     // Config keys should create a set
     const possibleConfigKeys = [this.configMainKey, this.configSecondaryKey].filter(Boolean) as string[];
-    for (let cmk of possibleConfigKeys) {
+    for (const cmk of possibleConfigKeys) {
       if (!(cmk in config)) {
         throw new InvalidConfigRequestError('Missing \'' + cmk + '\'');
       }

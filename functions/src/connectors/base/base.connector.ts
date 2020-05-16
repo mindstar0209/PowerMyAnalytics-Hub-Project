@@ -52,6 +52,7 @@ export interface GoogleAnalyticsConnectorConfig {
 export interface ExtraTablesJoin {
   [key: string]: {
     keys: string[],
+    canUseQuery?: boolean;
     filters?: string[][],
     extra?: ExtraTablesJoin
   }
@@ -77,6 +78,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   public readonly dataStudioType: string = this.type; // Type for data studio, for connectors like instagram_ads
 
   readonly configMainKey?: string; // What is the main field in the config
+  readonly configSecondaryKey?: string; // What is the secondary field in the config? Will replace configMainKey if not defined
   readonly mainKey: string = 'account_id';
   readonly dateColumn: string = 'date';
 
@@ -109,6 +111,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   abstract readonly dataStudioConfig: DataStudioConfig;
 
   readonly reportTypes: S['type'][] = [];
+  readonly optionalQueries: Set<string> = new Set();
 
   readonly templateTester: DataConnectorTemplateTester = new DataConnectorTemplateTester(this);
 
@@ -249,11 +252,13 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       throw new BadRequestError('Must include a valid JSON config');
     }
 
-    if (this.configMainKey) {
-      if (!(this.configMainKey in config)) {
-        throw new InvalidConfigRequestError('Missing \'' + this.configMainKey + '\'');
+    // Config keys should create a set
+    const possibleConfigKeys = [this.configMainKey, this.configSecondaryKey].filter(Boolean) as string[];
+    for (let cmk of possibleConfigKeys) {
+      if (!(cmk in config)) {
+        throw new InvalidConfigRequestError('Missing \'' + cmk + '\'');
       }
-      config[this.configMainKey] = new Set(config[this.configMainKey].split(','));
+      config[cmk] = new Set(config[cmk].split(','));
     }
 
     return config;
@@ -486,6 +491,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return [];
   }
 
+  async formatReportData(data: Dictionary[]): Promise<Dictionary[]> {
+    return data;
+  }
+
   async getAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
     return [];
   }
@@ -502,6 +511,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
+  }
+
+  // What reports exist for this connector
+  async reportQueries(account: T): Promise<TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>> {
+    return this.queries(account);
   }
 
   getSingleTask(account: T, dateRange: DateRange, subType: string, query: any): InitialTask {
@@ -576,10 +590,14 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       }
 
       isQueryUsed = (query: Dictionary): boolean => {
+        if (!account.organizations) {
+          return false;
+        }
         // For connectors with a main key
         if (this.configMainKey) {
           if (!query[this.configMainKey]) {
-            console.error(this.configMainKey, 'missing in queries', this.type);
+            // console.error(this.configMainKey, 'missing in queries', this.type);
+            return true; // TODO get this working for google my business account level
           } else if (escapeDBString(query[this.configMainKey]) in usage) {
             return true;
           }
@@ -648,7 +666,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(anyAuthMiddleware); // Add authorization
     app.use(organizationMiddleware); // Validate organization
-    app.use(pageViewMiddleware(this.type + '/config', 'Config ' + this.title)); // Track Page View
+    app.use(pageViewMiddleware(this.type, 'config', 'Config ' + this.title)); // Track Page View
     app.use(accountMiddleware); // Validate account
     app.get('/', this.accountConfigRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
@@ -661,7 +679,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     app.use(optionalMiddleware(anyAuthMiddleware));  // Add authorization if exists
     app.use(optionalMiddleware(organizationMiddleware));  // Add organization if exists
     app.use(optionalMiddleware(accountMiddleware));  // Add account if exists
-    app.use(pageViewMiddleware(this.type + '/schema', 'Schema ' + this.title)); // Track Page View
+    app.use(pageViewMiddleware(this.type, 'schema', 'Schema ' + this.title)); // Track Page View
     app.get('/', this.schemaRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
     return functions.https.onRequest(app)
@@ -673,7 +691,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     app.use(compression()); // Compress the report output
     app.use(anyAuthMiddleware); // Add authorization
     app.use(organizationMiddleware); // Validate organization
-    app.use(pageViewMiddleware(this.type + '/report', 'Report ' + this.title)); // Track Page View
+    app.use(pageViewMiddleware(this.type, 'report', 'Report ' + this.title)); // Track Page View
     app.use(accountMiddleware); // Validate account
     app.get('/', this.reportRequest.bind(this));
     app.use(errorMiddleware); // Handle errors

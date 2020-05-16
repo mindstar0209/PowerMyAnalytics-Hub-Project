@@ -546,7 +546,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         res = req.elements;
 
         // inMail - collect and fetch inMail creatives data - projection unsupported - 'Unsupported URN domain: li:adInMailContent'
-        const ids = res.filter((a: any) => a['pivotValue~'].type === 'SPONSORED_INMAILS')
+        const ids = res.filter((a: any) => a['pivotValue~'].type === 'SPONSORED_INMAILS' || a['pivotValue~'].type === 'SPONSORED_MESSAGE')
           .map((a: any) => a['pivotValue~'].variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3]);
         let inMail: any = null;
         if (ids.length > 0) {
@@ -593,6 +593,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
               break;
             // no utm data on inMails
             case 'SPONSORED_INMAILS':
+            case 'SPONSORED_MESSAGE':
               entity = inMail[datum['pivotValue~'].variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3]];
               datum.entity_urn = entity.id;
               datum.creative_name = entity.name;
@@ -650,7 +651,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
               break;
             default:
-              // 6 types of ads
+              // 9 types of ads
               console.log(util.inspect(datum, {showHidden: false, depth: null}));
               throw new Error('Need to investigate new type of ads');
           }

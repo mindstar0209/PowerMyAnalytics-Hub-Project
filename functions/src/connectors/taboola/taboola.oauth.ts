@@ -1,10 +1,12 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {TaboolaAuthenticationConfig, taboolaAuthenticationConfig} from './taboola.config';
 import {TaboolaSubAccount} from './taboola.connector';
+import {UnrecoverableError} from '../../utils/errors/errors';
+import {ConfigItem} from '../../../../shared/types/connector';
 
 export interface TaboolaAccount extends ProviderAccountDocument {
   accounts?: TaboolaSubAccount[];
@@ -13,6 +15,16 @@ export interface TaboolaAccount extends ProviderAccountDocument {
 export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<TaboolaAccount, TaboolaAuthenticationConfig> {
   title = 'Taboola';
   color = {base: '#004d99', contrast: 'white'};
+
+  credentialsInfo: ConfigItem[] = [
+    {
+      type: 'INFO_LIST',
+      name: 'taboolaInstructions',
+      displayName: 'Obtain your Client ID and Client Secret from your Taboola contact person',
+    }
+  ];
+
+  credentialsFields: ConfigItem[] = this.credentialsInfo.concat(defaultCredentialsFields);
 
   constructor() {
     super('taboola', taboolaAuthenticationConfig);
@@ -67,7 +79,11 @@ export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<Tabo
 
       console.error(json);
       if ('http_status' in json) {
-        throw new Error(json.http_status + ' - ' + json.message);
+        const errorMessage = json.http_status + ' - ' + json.message;
+        if (json.http_status === 404 && json.message === 'Resource not found') {
+          throw new UnrecoverableError(errorMessage)
+        }
+        throw new Error(errorMessage);
       }
       throw new Error('Unknown error, check log for response');
     } else {

@@ -32,6 +32,8 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
   dateColumn = 'day';
 
   reportTypes: MailChimpType[] = ['campaigns', 'lists', 'list_growth', 'unsubscribes', 'automations', 'automation_emails'];
+  tablesPriority = ['campaigns'];
+  optionalQueries = new Set(['unsubscribes']);
 
   lifetimeReporting: any = {
     campaigns: ['send_time', ['campaign_id']],

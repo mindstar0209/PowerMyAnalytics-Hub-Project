@@ -5,7 +5,7 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {adsFields, availableBreakdowns, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents} from './facebook.config';
+import {adsFields, availableActionBreakdowns, availableBreakdowns, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
 import {hourTime, toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -75,9 +75,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     date: [this.dateColumn],
     source: ['utm_source'],
     medium: ['utm_medium'],
-    campaign: ['utm_campaign', 'campaign_name'],
-    adContent: ['utm_content', 'adset_name'],
-    keyword: ['utm_term'],
+    campaign: ['utm_campaign', 'campaign_name', 'campaign_id'],
+    adContent: ['utm_content', 'adset_name', 'adset_id'],
+    keyword: ['utm_term', 'ad_name', 'ad_id'],
     adDestinationUrl: ['link_url'],
     adCost: ['spend'],
     adClicks: ['clicks'],
@@ -297,8 +297,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       case 'insights':
         const windows = config.action_attribution_windows.split(',');
 
+        const actionBreakdowns = this.getActionBreakdowns(config);
+
         const builtData = req.data
-          .map((d: any) => this.buildAdsData(d, 'action_type', windows, 'value', noneCustomInsights, true))
+          .map((d: any) => this.buildAdsData(d, 'action_type', windows, 'value', noneCustomInsights, true, actionBreakdowns))
+          .reduce((a, b) => a.concat(b), [])
           .map((datum: any) => {
             const d = new Date(datum.date_start);
             return {
@@ -380,6 +383,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         const link = d.object_story_spec.video_data.call_to_action.value.link;
         if (link) {
           d.story_video_link = link;
+
           allParams.push(new url.URLSearchParams(url.parse(link).query as string));
         }
       }
@@ -392,6 +396,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     }
 
     d.utm = this.provider.urlParamsUTM(allParams);
+    return d.utm;
   }
 
   async getPixels(account: string, token: Token, fields: string[] = []) {
@@ -400,14 +405,21 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     return res.data;
   }
 
-  private buildAdsData(datum: any, key: string, valKeys: string[], fallbackVal: any, allowedChildren?: Set<string>, allowNoneCustom = false) {
-    const custom: Dictionary<string> = {};
+  private buildAdsData(datum: any, key: string, valKeys: string[], fallbackVal: any, allowedChildren?: Set<string>, allowNoneCustom = false, breakdowns: string[] = []): any[] {
+    const results: Dictionary = {};
+    const indexKey = breakdowns.length === 0 ? () => '' : (actionObj: any) => breakdowns.map(b => actionObj[b]).join('_');
 
     Object.keys(datum).forEach(k => {
       const v = datum[k];
       if (Array.isArray(v)) {
         v.forEach(o => {
           let value = o[fallbackVal];
+          const iKey = indexKey(o);
+          if (!(iKey in results)) {
+            results[iKey] = {custom: {}};
+            console.log('SADE', o);
+            breakdowns.forEach(b => results[iKey][b] = o[b]);
+          }
 
           const relevantVals = valKeys.filter(val => val in o);
 
@@ -416,16 +428,21 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           }
 
           if ((allowNoneCustom && o[key].indexOf('custom') === -1) || (allowedChildren && allowedChildren.has(o[key]))) {
-            datum[k + '_' + o[key]] = value;
+            results[iKey][k + '_' + o[key]] = value;
           } else {
-            custom[k + '_' + o[key]] = String(value)
+            results[iKey].custom[k + '_' + o[key]] = String(value)
           }
         });
         delete datum[k];
       }
     });
-    datum.custom = JSON.stringify(custom);
-    return datum;
+
+    const resVal = Object.values(results);
+    return resVal.length === 0 ? datum : resVal.map(res => ({...datum, ...res, custom: JSON.stringify(res.custom)}));
+  }
+
+  getActionBreakdowns(config: FacebookAdsReportDataConfig): string[] {
+    return config.fields ? config.fields.filter(f => availableActionBreakdowns.has(f)) : [];
   }
 
   async reportData(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig): Promise<DataResponse> {
@@ -439,15 +456,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     let pixels, fields;
     switch (config.type) {
       case 'insights':
-        if (config.fields && config.fields.indexOf('custom') > -1) {
-          config.fields.push('actions');
-          config.fields.push('action_values');
-          config.fields.push('cost_per_action_type');
-          config.fields.push('cost_per_unique_action_type');
-          config.fields.push('unique_actions');
-        }
-
-        if (config.fields && config.fields.indexOf('results') > -1) {
+        if (config.fields && (config.fields.indexOf('custom') > -1 || config.fields.indexOf('results') > -1)) {
           config.fields.push('actions');
           config.fields.push('action_values');
           config.fields.push('cost_per_action_type');
@@ -458,11 +467,17 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         const windows = config.action_attribution_windows.split(',');
 
         fields = subsetFields(insightsFields, config.fields);
-        const breakdowns = config.fields ? config.fields.filter(f => availableBreakdowns.has(f)) : ['publisher_platform'];
 
+        const breakdowns = config.fields ? config.fields.filter(f => availableBreakdowns.has(f)) : ['publisher_platform'];
         // Breakdown constraint.
         if (breakdowns.indexOf('platform_position') > -1 && breakdowns.indexOf('publisher_platform') === -1) {
           breakdowns.push('publisher_platform');
+        }
+
+        const actionBreakdowns = this.getActionBreakdowns(config);
+        // Breakdown constraint.
+        if (actionBreakdowns.length > 0 && actionBreakdowns.indexOf('action_type') === -1) {
+          actionBreakdowns.push('action_type');
         }
 
         const req = await this.provider.asyncRequest(config.account + '/insights', account.token, fields, {
@@ -473,7 +488,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             since: toShortISO(start),
             until: toShortISO(end)
           },
-          breakdowns: breakdowns.join(',')
+          breakdowns: breakdowns.join(','),
+          action_breakdowns: actionBreakdowns.join(',')
         });
 
         return new AsyncDataResponse(req);
@@ -550,6 +566,21 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       default:
         throw new Error('Must supply valid report type');
     }
+  }
+
+  async formatReportData(data: Dictionary[]) {
+    // Fix UTM variables like {{campaign.name}}
+    return data.map(datum => {
+      utmFields.filter(field => datum[field]).forEach(field => {
+        Object.entries(utmVariableMapping).forEach(([k, v]) => {
+          const varName = `{{${k}}}`;
+          if (datum[field].indexOf(varName) > -1 && v in datum) {
+            datum[field] = datum[field].replace(varName, datum[v]);
+          }
+        });
+      });
+      return datum;
+    });
   }
 
 

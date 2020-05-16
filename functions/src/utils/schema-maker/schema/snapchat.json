@@ -11,5 +11,260 @@
       "semanticType": "YEAR_MONTH_DAY",
       "semanticGroup": "DATETIME"
     }
+  },
+  {
+    "name": "CTR",
+    "tables": [
+      "stats",
+      "stats_age_bucket",
+      "stats_gender",
+      "stats_geo"
+    ],
+    "label": "CTR",
+    "description": "The CTR, determined by Swipes divided by Impressions.",
+    "formula": "SUM(swipes)/SUM(impressions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "CPC",
+    "tables": [
+      "stats",
+      "stats_age_bucket",
+      "stats_gender",
+      "stats_geo"
+    ],
+    "label": "CPC",
+    "description": "The CPC, determined by Cost divided by Swipes.",
+    "formula": "SUM(spend)/SUM(swipes)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "CPM",
+    "tables": [
+      "stats",
+      "stats_age_bucket",
+      "stats_gender",
+      "stats_geo"
+    ],
+    "label": "CPM",
+    "description": "The average CPM - Cost per 1000 Impressions",
+    "formula": "SUM(spend)/SUM(impressions) * 1000",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "conversion_rate_purchases",
+    "tables": [
+      "stats"
+    ],
+    "label": "Conversion Rate Purchases",
+    "description": "The number of Purchases conversions divided by the number of clicks.",
+    "formula": "SUM(conversion_purchases)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "cost_per_conversion_purchases",
+    "tables": [
+      "stats"
+    ],
+    "label": "Cost Per Purchase",
+    "description": "The Cost Per Purchases, determined by Cost divided by Purchases Conversions.",
+    "formula": "SUM(spend)/SUM(conversion_purchases)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "conversion_rate_page_views",
+    "tables": [
+      "stats"
+    ],
+    "label": "Conversion Rate Page Views",
+    "description": "The number of Page Views conversions divided by the number of clicks.",
+    "formula": "SUM(conversion_page_views)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "cost_per_conversion_page_views",
+    "tables": [
+      "stats"
+    ],
+    "label": "Cost Per Page View",
+    "description": "The Cost Per Page Views, determined by Cost divided by Page Views Conversions.",
+    "formula": "SUM(spend)/SUM(conversion_page_views)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "conversion_rate_view_content",
+    "tables": [
+      "stats"
+    ],
+    "label": "Conversion Rate View Content",
+    "description": "The number of View Content conversions divided by the number of clicks.",
+    "formula": "SUM(conversion_view_content)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "cost_per_conversion_view_content",
+    "tables": [
+      "stats"
+    ],
+    "label": "Cost Per View Content",
+    "description": "The Cost Per View Content, determined by Cost divided by View Content Conversions.",
+    "formula": "SUM(spend)/SUM(conversion_view_content)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "conversion_rate_add_cart",
+    "tables": [
+      "stats"
+    ],
+    "label": "Conversion Rate Add Cart",
+    "description": "The number of Add Cart conversions divided by the number of clicks.",
+    "formula": "SUM(conversion_add_cart)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "cost_per_conversion_add_cart",
+    "tables": [
+      "stats"
+    ],
+    "label": "Cost Per Add Cart",
+    "description": "The Cost Per Add Cart, determined by Cost divided by Add Cart Conversions.",
+    "formula": "SUM(spend)/SUM(conversion_add_cart)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "conversion_rate_searches",
+    "tables": [
+      "stats"
+    ],
+    "label": "Conversion Rate Searches",
+    "description": "The number of Searches conversions divided by the number of clicks.",
+    "formula": "SUM(conversion_searches)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "cost_per_conversion_searches",
+    "tables": [
+      "stats"
+    ],
+    "label": "Cost Per Search",
+    "description": "The Cost Per Searches, determined by Cost divided by Searches Conversions.",
+    "formula": "SUM(spend)/SUM(conversion_searches)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "conversion_rate_start_checkout",
+    "tables": [
+      "stats"
+    ],
+    "label": "Conversion Rate Start Checkout",
+    "description": "The number of Start Checkout conversions divided by the number of clicks.",
+    "formula": "SUM(conversion_start_checkout)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "cost_per_conversion_start_checkout",
+    "tables": [
+      "stats"
+    ],
+    "label": "Cost Per Start Checkout",
+    "description": "The Cost Per Start Checkout, determined by Cost divided by Start Checkout Conversions.",
+    "formula": "SUM(spend)/SUM(conversion_start_checkout)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "conversion_rate_sign_ups",
+    "tables": [
+      "stats"
+    ],
+    "label": "Conversion Rate Sign Ups",
+    "description": "The number of Sign Ups conversions divided by the number of clicks.",
+    "formula": "SUM(conversion_sign_ups)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "cost_per_conversion_sign_ups",
+    "tables": [
+      "stats"
+    ],
+    "label": "Cost Per Sign Up",
+    "description": "The Cost Per Sign Ups, determined by Cost divided by Sign Ups Conversions.",
+    "formula": "SUM(spend)/SUM(conversion_sign_ups)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
   }
 ]

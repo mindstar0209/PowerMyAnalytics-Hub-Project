@@ -59,10 +59,11 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
   dataStudioConfig = {
     appsScriptId: '12K2mvK67UXnetAujqwE5wHbEa92H0RKR-IZcEKR3qoAtiKF8J7VY3LIn',
     deploymentId: 'AKfycbw0Kwc6VRuxbGKhTOgWWRZ9cKgJ7_dw-w741ya-gfDCxknWBYyIq0hr7tN2bCJqxnI',
-    templateId: '15jGZ7kFxf_BU8zVS9LdrcTm4evL8gxy1'
+    templateId: '1kfClYFsZT3wtIkB5hDq7v4nM6VNRtb-d'
   };
 
   reportTypes: CampaignMonitorType[] = ['lists', 'campaigns', 'automations'];
+  optionalQueries = new Set(['automations']);
 
   constructor() {
     super('campaignmonitor', new CampaignMonitorOAuthProvider());

@@ -6,11 +6,11 @@ import {EbayAccount, EbayOAuthProvider} from './ebay.oauth';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {ebayMarketplacesMap, ebayTrafficMetrics} from './ebay.config';
 
-type EbayType = 'orders' | 'profiles' | 'traffic_day' | 'traffic_listing' | 'items';
+type EbayType = 'orders' | 'profiles' | 'traffic_day' | 'traffic_listing' | 'items' | 'item_variations';
 
 export interface EbayReportDataConfig extends ReportDataConfig {
   type: EbayType;
-  page?: string;
+  page?: string | number;
 }
 
 export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider> {
@@ -24,10 +24,18 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
 
   lifetimeReporting: any = {
     items: ['date', ['ItemID']],
+    item_variations: ['date', ['ItemID', 'variation']],
     profiles: ['date', ['ebayId']]
   };
 
-  tablesPriority = ['traffic_day'];
+  tablesPriority = ['traffic_day', 'items'];
+  tablesJoin = {
+    item_variations: {
+      items: {
+        keys: ['ItemID']
+      }
+    }
+  };
 
   dataStudioConfig = {
     appsScriptId: '1CCxHmpX0ZkwIbfQMuv13g-LIotDtwIt6kcTR-f48t6XCHLrObxGtZYE0',
@@ -35,7 +43,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
     templateId: '1R84PEZHmtT09YQQ-gbVfT-EDxOaWMeBG'
   };
 
-  reportTypes: EbayType[] = ['orders', 'profiles', 'traffic_day', 'traffic_listing', 'items'];
+  reportTypes: EbayType[] = ['orders', 'profiles', 'traffic_day', 'traffic_listing', 'items', 'item_variations'];
 
   constructor() {
     super('ebay', new EbayOAuthProvider());
@@ -79,7 +87,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         end = new Date(dateRange.end).toISOString();
 
         // request orders
-        req = await this.provider.request(config.page || 'sell/fulfillment/v1/order', account.token, config.type, {
+        req = await this.provider.request(config.page as string || 'sell/fulfillment/v1/order', account.token, config.type, {
           limit: 1000,
           filter: `creationdate:[${start}..${end}]`
         }, Boolean(config.page));
@@ -254,24 +262,55 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         });
 
         return new DataResponse(report);
+      // TODO multi tables report will help here
       case 'items':
-        // GetMyeBaySelling, maybe will need pagination
-        res = await this.provider.xmlRequest(account.token, config.type);
+      case 'item_variations':
+        // GetMyeBaySelling
+        req = await this.provider.xmlRequest(account.token, 'items', config.page as number);
+        res = req.data as any;
 
         if (!res.GetMyeBaySellingResponse.ActiveList) {
           return new DataResponse([]);
         }
 
         data = res.GetMyeBaySellingResponse.ActiveList.ItemArray.Item;
-        data = Array.isArray(data) ? data : [data]; // if one item it not an array
+        data = Array.isArray(data) ? data : [data]; // if single item it not an array
 
         // remove all appearances of .text in data array (array of json objects)
         data.forEach((d: any) => this.provider.xmlobj2json(d));
 
-        report = data.map((item: any) => ({
-          date: toShortISO(today),
-          ...item
-        }));
+        if (config.type === 'items') {
+          report = data.map((item: any) => {
+            item.date = toShortISO(today);
+
+            if (item.Variations) {
+              item.isVariations = true; // flag for filtering in template
+            }
+            delete item.Variations;
+            delete item.SellerProfiles;
+
+            return item;
+          });
+        } else { // config.type is item_variations
+          report = data.filter((item: any) => item.Variations).map((item: any) => {
+            let variations = item.Variations.Variation;
+            variations = Array.isArray(variations) ? variations : [variations]; // if single variation
+
+            return variations.map((variation: any) => {
+              variation.date = toShortISO(today);
+              variation.ItemID = item.ItemID;
+
+              variation.QuantityAvailable = variation.Quantity - variation.SellingStatus.QuantitySold;
+
+              variation.SellingStatus_CurrentPrice = variation.StartPrice;
+              variation.variation = variation.VariationSpecifics.NameValueList.Name + ': ' + variation.VariationSpecifics.NameValueList.Value;
+              delete variation.VariationSpecifics;
+              delete variation.VariationTitle;
+
+              return variation;
+            });
+          }).reduce((a: any[], b: any[]) => a.concat(b), []);
+        }
 
         return new DataResponse(report);
       default:

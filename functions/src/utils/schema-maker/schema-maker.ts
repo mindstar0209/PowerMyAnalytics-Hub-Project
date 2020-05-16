@@ -32,7 +32,7 @@ export interface SchemaItem {
   tables: string[];
   join?: string[];
   requestColumn?: string;
-  column?: string;
+  customSql?: string; // Will run this SQL rather than requestColumn
   label: string;
   description: string;
   dataType: string;
@@ -70,7 +70,7 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
       row['DATA_TYPE'] = 'double';
     }
 
-    if (['char', 'varchar', 'text', 'enum'].indexOf(row['DATA_TYPE'].toLowerCase()) > -1) {
+    if (['char', 'varchar', 'text', 'enum', 'mediumtext'].indexOf(row['DATA_TYPE'].toLowerCase()) > -1) {
       row['DATA_TYPE'] = 'text';
     }
 
@@ -144,19 +144,19 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
 
       const label = colMetadata.label ? colMetadata.label : (labelName + ' ' + readableName(sc)).trim();
 
-      const column = type === 'date' ? 'DATE_FORMAT(`' + name + '`, "%Y%m%d") as ' + name :
-        (type === 'datetime' ? 'DATE_FORMAT(`' + name + '`, "%Y%m%d%H") as `' + name + '`' : '`' + name + '`');
       const o: any = {
         name: adjustedName,
         tables: tableNames,
         requestColumn: name,
-        column,
         label,
         description: colMetadata.description ? colMetadata.description : ((name in columnDescriptions ? columnDescriptions[name] : '') + ' ' + readableName(sc)).trim(),
-        dataType: new Set(['date', 'datetime', 'text', 'varchar']).has(type) ? 'STRING' : 'NUMBER'
+        dataType: new Set(['date', 'datetime', 'text']).has(type) ? 'STRING' : 'NUMBER'
       };
       if (comments[c].includes('live')) {
         o.live = true;
+      }
+      if (comments[c].includes('hide')) { // Hides the field from the resulting schema
+        o.hide = true;
       }
       if (comments[c].includes('collection')) {
         o.collection = true;
@@ -177,10 +177,10 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
           semanticType: 'YEAR_MONTH_DAY_HOUR',
           semanticGroup: 'DATETIME'
         }
-      } else if (type === 'text' || type === 'varchar' || comments[c].includes('dimension')) {
+      } else if (type === 'text' || comments[c].includes('dimension')) {
         o.semantics = {
           conceptType: 'DIMENSION',
-          semanticType: type === 'text' || type === 'varchar' ? 'TEXT' : 'NUMBER'
+          semanticType: type === 'text' ? 'TEXT' : 'NUMBER'
         };
         if (comments[c].includes('month')) {
           o.semantics.semanticType = 'YEAR_MONTH';
@@ -212,7 +212,7 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
           const oCode = JSON.parse(JSON.stringify(o));
           oCode.name += '_code';
           oCode.label = oCode.label + ' Code';
-          oCode.column = o.column + ' as `' + oCode.name + '`';
+          oCode.customSql = '`' + o.name + '` as `' + oCode.name + '`';
           oCode.semantics.semanticType = 'METRO_CODE';
           columns.push(oCode);
         }
@@ -251,7 +251,7 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
     }
   });
   const colNames = new Set(specialSchema.map(c => c.name));
-  columns = columns.filter(c => !colNames.has(c.name)).concat(specialSchema.filter(c => !c.remove));
+  columns = columns.filter(c => !colNames.has(c.name)).concat(specialSchema).filter(c => !c.hide);
 
   // Metadata from Database
   const columnsObject: Dictionary = {};

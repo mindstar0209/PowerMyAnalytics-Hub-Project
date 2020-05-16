@@ -1,5 +1,5 @@
 import {pick} from 'lodash';
-import {OrganizationBilling, OrganizationDocumentConnection} from '../../../../shared/types/organization';
+import {OrganizationBilling, OrganizationDocument, OrganizationDocumentConnection} from '../../../../shared/types/organization';
 import {UserDocument, UserRole} from '../../../../shared/types/user';
 import {admin} from '../../../firebase';
 import {NotificationsService} from '../notifications/notifications.service';
@@ -27,7 +27,7 @@ export class OrganizationsService {
     let billing: OrganizationBilling;
     if (oldUser && oldUser.zoho && ZohoSubscriptionsService.isActive(oldUser.zoho.data.status)) {
       let nextBilling = new Date(oldUser.zoho.data.next_billing_at);
-      if(isNaN(nextBilling as any)) {
+      if (isNaN(nextBilling as any)) {
         nextBilling = new Date()
       }
 
@@ -76,8 +76,7 @@ export class OrganizationsService {
     const usageKeyPath = `connections.${accountId}.usage.${type}.${usageKey}`;
     const usageNamePath = `connections.${accountId}.usageNames.${type}.${usageKey}`;
     const ref = OrganizationsService.organizationRef(id);
-
-
+    
     return Promise.all([
       this.update(id, {
         [usageKeyPath]: date,
@@ -186,6 +185,19 @@ export class OrganizationsService {
     }
 
     return query.docs[0];
+  }
+
+  /**
+   * List all organizations
+   */
+  static async list(): Promise<OrganizationDocument[]> {
+    const query = await OrganizationsService.collection.get();
+
+    if (query.docs.length === 0) {
+      throw new NotFoundError('Couldn\'t find any active organization');
+    }
+
+    return query.docs.map(d => d.data() as OrganizationDocument);
   }
 
 

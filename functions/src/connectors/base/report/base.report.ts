@@ -29,6 +29,7 @@ export interface ReportRequestParams {
 export class DataConnectorReport {
 
 
+  fullSchema: SchemaItem[] = [];
   schema: SchemaItem[] = [];
   reqSchema: SchemaItem[] = []; // Filter to fields we can request
   collectionColumn: string | null = null;
@@ -65,7 +66,16 @@ export class DataConnectorReport {
     if (this.type) { // If this report is not just predefined schema fields like subscription ID
       this.table = this.connector.type + '_' + this.type;
 
-      this.queries = await this.initQueries();
+      // Get queries if exist and not optional
+      try {
+        this.queries = await this.initQueries();
+      } catch (e) {
+        if (this.connector.optionalQueries.has(this.type)) {
+          this.queries = [];
+        } else {
+          throw e;
+        }
+      }
 
       await this.updateUserUsage();
 
@@ -74,7 +84,7 @@ export class DataConnectorReport {
   }
 
   async initQueries(): Promise<ReportQuery[]> {
-    const queries: TypedDictionary<string, any[]> = await this.connector.queries(this.account);
+    const queries: TypedDictionary<string, any[]> = await this.connector.reportQueries(this.account);
 
     if (!(this.type in queries)) {
       throw new ServerError(`Report type ${this.type} is not in queries [${Object.keys(queries)}]`);
@@ -92,21 +102,25 @@ export class DataConnectorReport {
     //   return typeQueries.map(q => new ReportQuery(this, q));
     // }
 
-    const cmk: string | undefined = this.connector.configMainKey;
-    if (cmk) {
-      const qs = qType.filter(q => config[cmk].has(String(q[cmk])));
-      if (qs.length > 0) {
-        const configWithoutMain = JSON.parse(JSON.stringify(config));
-        delete configWithoutMain[cmk];
+    const possibleConfigKeys = [this.connector.configMainKey, this.connector.configSecondaryKey].filter(Boolean) as string[];
+    if (possibleConfigKeys.length > 0) {
+      const getConfigValue = (v: string | Set<string>) => v instanceof Set ? [...v][0] : v;
 
-        return qs.map(q => {
-          const newConfig: Dictionary = {};
-          Object.keys(q).forEach(k => newConfig[k] = config[k] || q[k]);
-          newConfig[cmk] = q[cmk];
-          return new ReportQuery(this, newConfig);
-        });
+      for (let cKey of possibleConfigKeys) {
+        const qs = qType.filter(q => config[cKey].has(String(q[cKey])));
+        if (qs.length > 0) {
+          const configWithoutMain = JSON.parse(JSON.stringify(config));
+          delete configWithoutMain[cKey];
+
+          return qs.map(q => {
+            const newConfig: Dictionary = {};
+            Object.keys(q).forEach(k => newConfig[k] = getConfigValue(config[k]) || q[k]);
+            newConfig[cKey] = q[cKey];
+            return new ReportQuery(this, newConfig);
+          });
+        }
       }
-      throw new ServerError(`No queries for report type ${this.type} with config-main-key ${cmk}`);
+      throw new ServerError(`No queries for report type ${this.type} with config-main-key ${this.connector.configMainKey}`);
     }
 
     return qType.map(q => new ReportQuery(this, q));
@@ -139,6 +153,9 @@ export class DataConnectorReport {
       console.info('Aggregated data', data.length, 'rows');
     }
 
+    // Format data by connector rules
+    data = await this.connector.formatReportData(data);
+
     // Order By
     const orderBy = this.params.options.orderBy;
     if (orderBy) {
@@ -156,10 +173,10 @@ export class DataConnectorReport {
   }
 
   async requestSchema(): Promise<SchemaItem[]> {
-    const schema = await this.connector.schema(this.req);
+    this.fullSchema = await this.connector.schema(this.req);
 
     // Check for deprecated fields
-    const schemaFieldNames = new Set(schema.map(field => field.name));
+    const schemaFieldNames = new Set(this.fullSchema.map(field => field.name));
     this.params.fields.forEach(name => {
       if (!schemaFieldNames.has(name)) {
         throw new BadRequestError(`Requested field "${name}" not found, and was probably deprecated.`);
@@ -167,7 +184,7 @@ export class DataConnectorReport {
     });
 
     if (this.params.options.aggregate) {
-      const requestedSchema = schema.filter(field => this.params.fields.has(field.name));
+      const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name));
       let formulas = '';
       requestedSchema.filter(s => s.formula).forEach(s => formulas += s.formula);
       if (formulas.length > 0) {
@@ -179,7 +196,7 @@ export class DataConnectorReport {
       }
     }
 
-    return schema.filter(field => this.params.fields.has(field.name))
+    return this.fullSchema.filter(field => this.params.fields.has(field.name))
   }
 
   sharedTables(tables: string[][]) {
@@ -253,7 +270,7 @@ export class DataConnectorReport {
 
     if (this.req && this.req.organizationSnapshot) {
       const billing = this.req.organizationSnapshot.get('billing') as OrganizationDocumentBilling;
-      extra.Subscription = billing.subscriptionId.slice(-7);
+      extra.Subscription = billing.subscriptionId.slice(-8);
       extra.Trial = ZohoSubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
       extra.Payment = ZohoSubscriptionsService.paymentURL(this.req.organizationSnapshot);
     }

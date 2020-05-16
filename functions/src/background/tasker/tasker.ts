@@ -92,7 +92,7 @@ export interface TaskManager {
 export class Tasker {
   lock: TaskerLock = new TaskerLock();
 
-  private readonly splitTaskErrors = new Set(['Timeout', 'Maximum call stack size exceeded']);
+  private readonly splitTaskErrors = new Set(['Timeout', 'Maximum call stack size exceeded','Something went wrong']);
 
   readonly tasksRef: admin.database.Reference = admin.database().ref().child('tasks');
 
@@ -213,6 +213,10 @@ export class Tasker {
         if (this.splitTaskErrors.has(lastError) && canSplitDateRange(v.dates)) {
           const dateRanges = equallySplitDateRange(v.dates);
           console.log('Failed because of timeout. Trying to split into two tasks', dateRanges);
+
+          if (v.auxiliary && v.auxiliary.async && !v.auxiliary.page) {
+            delete v.auxiliary;
+          }
 
           dateRanges.forEach((dates: DateRange) => tasks.push({...v, dates: dateRangeToStringRange(dates)}));
 
@@ -409,29 +413,42 @@ export class Tasker {
 
 
     if (track) {
+      let isBatchTracker = batchTracker;
+
       // Create trackers
-      if (batchTracker) {
-        await this.trackerRef.transaction(trackerVal => {
-          const tracker = trackerVal || {};
-          tasks.forEach((task: InitialTask) => {
-            if (task.tracker) {
-              const paths = task.tracker.split('/');
-              let path = tracker;
-              paths.forEach((p, i) => {
-                if (i === paths.length - 1) {
-                  path[p] = (path[p] || 0) + 1;
-                } else {
-                  if (!(p in path)) {
-                    path[p] = {};
+      if (isBatchTracker) {
+        console.log("Running batched tracker transaction");
+        try {
+          await this.trackerRef.transaction(trackerVal => {
+            const tracker = trackerVal || {};
+            tasks.forEach((task: InitialTask) => {
+              if (task.tracker) {
+                const paths = task.tracker.split('/');
+                let path = tracker;
+                paths.forEach((p, i) => {
+                  if (i === paths.length - 1) {
+                    path[p] = (path[p] || 0) + 1;
+                  } else {
+                    if (!(p in path)) {
+                      path[p] = {};
+                    }
+                    path = path[p];
                   }
-                  path = path[p];
-                }
-              });
-            }
+                });
+              }
+            });
+            return tracker;
           });
-          return tracker;
-        });
-      } else { // Only update the current trackers, to avoid conflicts
+        } catch(e) {
+          console.error(e);
+          console.log("Tracking mode individual");
+          isBatchTracker = false;
+        }
+      }
+
+      if(!isBatchTracker) { // Only update the current trackers, to avoid conflicts
+        console.log("Running individual tracker transactions");
+
         const toUpdate: Dictionary<number> = {};
         tasks.forEach(task => {
           if (task.tracker) {
@@ -445,8 +462,10 @@ export class Tasker {
       }
     }
 
+    console.log("Setting task IDs");
     this.setTasksIds(tasks);
 
+    console.log("Creating chunks");
     for (const chunk of chunkArray(tasks, 100)) {
       const tasksChunk: { [key: string]: any } = {};
       chunk.forEach(task => tasksChunk[task.taskId] = Object.assign({time: Date.now()}, task));
@@ -503,7 +522,7 @@ export class Tasker {
 
   static taskDaysByDate(): number {
     const date = new Date();
-    return 2 * (date.getDate() === 1 ? 31 : (date.getDay() === 1 ? 7 : 1));
+    return 2 * (date.getDate() === 1 ? 30 : (date.getDay() === 1 ? 7 : 1));
   }
 
   static taskDateRange(days_?: number, from?: Date, minDays?: number): DateRange {
@@ -552,6 +571,17 @@ export class Tasker {
       console.log('Filtering by refId', refId);
       tasks = tasks.filter(task => task.refId === refId);
     }
+
+    const taskTypes: Dictionary<number> = {};
+    tasks.forEach(task => {
+      const t = task.type + '_' + task.subType;
+      if (!(t in taskTypes)) {
+        taskTypes[t] = 0;
+      }
+      taskTypes[t] += 1;
+    });
+
+    console.log("Creating", taskTypes);
 
     return this.create(tasks, true);
   }

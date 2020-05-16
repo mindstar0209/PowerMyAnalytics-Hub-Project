@@ -75,6 +75,10 @@ export class DataConnectorReport {
         }
       }
 
+      this.queries.forEach(q => {
+        console.log("query", q.query);
+      });
+
       await this.updateUserUsage();
 
       await this.initCoverage();

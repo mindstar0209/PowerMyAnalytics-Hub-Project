@@ -280,7 +280,7 @@ export class ReportQuery {
 
         const joinObjs: any[] = data.map(d => {
           const o: Dictionary = {};
-          joinKeysNames.forEach((k, i) => o[joinKeys[i]] = d[k]);
+          joinKeysNames.forEach((k, i) => o[joinKeys[i]] = d[k] || ''); // prevent
           return o;
         });
 

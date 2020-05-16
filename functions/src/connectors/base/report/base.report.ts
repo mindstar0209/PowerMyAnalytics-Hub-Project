@@ -28,6 +28,7 @@ export interface ReportRequestParams {
 export class DataConnectorReport {
 
 
+  fullSchema: SchemaItem[] = [];
   schema: SchemaItem[] = [];
   reqSchema: SchemaItem[] = []; // Filter to fields we can request
   collectionColumn: string | null = null;
@@ -74,10 +75,6 @@ export class DataConnectorReport {
           throw e;
         }
       }
-
-      this.queries.forEach(q => {
-        console.log("query", q.query);
-      });
 
       await this.updateUserUsage();
 
@@ -173,10 +170,10 @@ export class DataConnectorReport {
   }
 
   async requestSchema(): Promise<SchemaItem[]> {
-    const schema = await this.connector.schema(this.req);
+    this.fullSchema = await this.connector.schema(this.req);
 
     // Check for deprecated fields
-    const schemaFieldNames = new Set(schema.map(field => field.name));
+    const schemaFieldNames = new Set(this.fullSchema.map(field => field.name));
     this.params.fields.forEach(name => {
       if (!schemaFieldNames.has(name)) {
         throw new BadRequestError(`Requested field "${name}" not found, and was probably deprecated.`);
@@ -184,7 +181,7 @@ export class DataConnectorReport {
     });
 
     if (this.params.options.aggregate) {
-      const requestedSchema = schema.filter(field => this.params.fields.has(field.name));
+      const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name));
       let formulas = '';
       requestedSchema.filter(s => s.formula).forEach(s => formulas += s.formula);
       if (formulas.length > 0) {
@@ -196,7 +193,7 @@ export class DataConnectorReport {
       }
     }
 
-    return schema.filter(field => this.params.fields.has(field.name))
+    return this.fullSchema.filter(field => this.params.fields.has(field.name))
   }
 
   sharedTables(tables: string[][]) {

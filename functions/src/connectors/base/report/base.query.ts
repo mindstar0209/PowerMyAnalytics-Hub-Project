@@ -121,7 +121,7 @@ export class ReportQuery {
     const where = SQLDatabaseService.buildWhere(this.query, 'a');
 
     const schemaMap: Dictionary<SchemaItem> = {};
-    this.report.schema.forEach(f => schemaMap[String(f.requestColumn)] = f);
+    this.report.fullSchema.forEach(f => schemaMap[String(f.requestColumn)] = f);
 
     const fields = columns
       .filter(c => c in schemaMap)
@@ -280,7 +280,7 @@ export class ReportQuery {
 
         const joinObjs: any[] = data.map(d => {
           const o: Dictionary = {};
-          joinKeysNames.forEach((k, i) => o[joinKeys[i]] = d[k] || ''); // prevent
+          joinKeysNames.forEach((k, i) => o[joinKeys[i]] = d[k] || ''); // prevent undefined
           return o;
         });
 

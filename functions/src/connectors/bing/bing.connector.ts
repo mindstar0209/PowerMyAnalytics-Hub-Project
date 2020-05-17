@@ -61,7 +61,8 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   isCurrencySupported = true;
 
   dontFetch = new Set(['competition']);
-  tablesPriority = ['campaigns', 'adgroups', 'ads', 'keywords', 'search'];
+  dateRangeInvariant = new Set<BingType>(['campaigns_dimensions', 'adgroups_dimensions', 'ads_dimensions', 'keywords_dimensions']);
+  tablesPriority = ['campaigns_dimensions', 'adgroups_dimensions', 'ads_dimensions', 'keywords_dimensions', 'campaigns', 'adgroups', 'ads', 'keywords', 'search'];
   tablesJoin = {
     search: {
       ads: {

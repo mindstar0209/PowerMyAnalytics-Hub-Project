@@ -1,6 +1,7 @@
 import * as soap from 'soap';
 import {
-  bingAuthenticationConfig, bingDimensionsReportTypeName,
+  bingAuthenticationConfig,
+  bingDimensionsReportTypeName,
   bingReportTypeName,
   bingReportTypes,
   bingReportTypesRequiredFields,
@@ -34,7 +35,10 @@ export type BingType =
   | 'adextension'
   | 'dsa'
   | 'competition'
-  | 'ads_dimensions';
+  | 'campaigns_dimensions'
+  | 'adgroups_dimensions'
+  | 'ads_dimensions'
+  | 'keywords_dimensions';
 
 export interface BingReportDataConfig extends ReportDataConfig {
   type: BingType;
@@ -189,10 +193,13 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       requiredFields.push('FinalUrlSuffix');
     }
 
-    console.log('Fields', requiredFields)
-    console.log('***')
-
-    const actualReportType = bingDimensionsReportTypeName[reportType] || reportType;
+    let actualReportType = reportType; // case performance report
+    const isDimensionsReport = Boolean(bingDimensionsReportTypeName[reportType]);
+    if (isDimensionsReport) {
+      actualReportType = bingDimensionsReportTypeName[reportType]; // case dimensions report
+      start = new Date('1970-01-01');
+      end = new Date();
+    }
 
     const reportRequest = {
       ReportRequest: {
@@ -208,8 +215,11 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
         }
       }
     };
+
     console.log('***')
-    console.log('reportRequest', reportRequest)
+    console.log('requestFields', requestFields)
+    console.log('start', start)
+    console.log('end', end)
     console.log('***')
 
     return client.SubmitGenerateReportAsync(reportRequest);

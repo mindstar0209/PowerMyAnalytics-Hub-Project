@@ -39,13 +39,19 @@ export const bingReportTypeName: TypedDictionary<BingType, string> = {
   dsa: 'DSAAutoTargetPerformanceReport',
   campaigns: 'CampaignPerformanceReport',
 
-  ads_dimensions: 'AdsDimensionsReport', // our name to the report
+  campaigns_dimensions: 'CampaignDimensionsReport',
+  adgroups_dimensions: 'AdGroupDimensionsReport',
+  ads_dimensions: 'AdDimensionsReport',
+  keywords_dimensions: 'KeywordDimensionsReport',
 
   competition: 'GetAuctionInsightData',
 };
 
 export const bingDimensionsReportTypeName: Dictionary<string> = { // backwards map
-  AdsDimensionsReport: 'AdPerformanceReport',
+  CampaignDimensionsReport: 'CampaignPerformanceReport',
+  AdGroupDimensionsReport: 'AdGroupPerformanceReport',
+  AdDimensionsReport: 'AdPerformanceReport',
+  KeywordDimensionsReport: 'KeywordPerformanceReport',
 };
 
 export const bingReportTypes: { [key: string]: string[] } = {
@@ -58,7 +64,11 @@ export const bingReportTypes: { [key: string]: string[] } = {
   AdExtensionDetailReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignStatus', 'AdGroupName', 'AdGroupId', 'AdId', 'AdTitle', 'AdExtensionType', 'AdExtensionTypeId', 'AdExtensionId', 'AdExtensionVersion', 'AdExtensionPropertyValue', 'Impressions', 'DeviceType', 'DeviceOS', 'Clicks', 'Conversions', 'Spend', 'BidMatchType', 'DeliveredMatchType', 'Network', 'TopVsOther', 'Assists', 'Revenue', 'AdStatus'],
   DSAAutoTargetPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignStatus', 'AdGroupName', 'AdGroupId', 'AdGroupStatus', 'AdDistribution', 'Language', 'Network', 'TopVsOther', 'DeviceType', 'DeviceOS', 'BidStrategyType', 'DynamicAdTargetId', 'DynamicAdTarget', 'DynamicAdTargetStatus', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'Assists', 'Revenue'],
   CampaignPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'Clicks', 'Spend', 'Impressions'], // "assist table" for calculating Goals fields
-  AdsDimensionsReport: ['CampaignId', 'CampaignName', 'AdGroupName', 'AdGroupId', 'AdId', 'DestinationUrl', 'FinalUrl','Clicks'],
+
+  CampaignDimensionsReport: ['CampaignId', 'CampaignName', 'Clicks'],
+  AdGroupDimensionsReport: ['CampaignId', 'AdGroupId', 'AdGroupName', 'Clicks'],
+  AdDimensionsReport: ['CampaignId', 'AdGroupId', 'AdId', 'AdTitle', 'Clicks'],
+  KeywordDimensionsReport: ['CampaignId', 'AdGroupId', 'AdId', 'KeywordId', 'Keyword', 'Clicks'],
 };
 
 export const bingReportTypesRequiredFields: { [key: string]: string[] } = {
@@ -71,7 +81,11 @@ export const bingReportTypesRequiredFields: { [key: string]: string[] } = {
   AdExtensionDetailReport: ['AdExtensionId', 'Conversions'],
   DSAAutoTargetPerformanceReport: ['DynamicAdTarget', 'Conversions'],
   CampaignPerformanceReport: ['CampaignId', 'Clicks'],
-  AdsDimensionsReport: ['CampaignId', 'Clicks'],
+
+  CampaignDimensionsReport: ['CampaignId', 'Clicks'],
+  AdGroupDimensionsReport: ['AdGroupId', 'Clicks'],
+  AdDimensionsReport: ['AdId', 'Clicks'],
+  KeywordDimensionsReport: ['KeywordId', 'Clicks'],
 };
 
 export const performanceStatisticsFields = ['ImpressionSharePercent', 'ClickSharePercent', 'ImpressionLostToBudgetPercent', 'ImpressionLostToRankPercent', 'ExactMatchImpressionSharePercent', 'AbsoluteTopImpressionSharePercent']; // fields that I didn't succeed to fetch: 'TopImpressionShareLostToRankPercent', 'TopImpressionShareLostToBudgetPercent', 'AbsoluteTopImpressionShareLostToRankPercent', 'AbsoluteTopImpressionShareLostToBudgetPercent', 'TopImpressionSharePercent'

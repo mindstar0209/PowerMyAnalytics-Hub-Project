@@ -53,14 +53,20 @@ export class GoogleAPIClient {
 
     if ('error' in json) {
       console.log('Errored in', url);
+      let shouldRetry = json.error.code === 429;
       if (Array.isArray(json.error.errors) && json.error.errors.length > 0) {
         const reason = json.error.errors[0].reason;
-        if (reason === 'userRateLimitExceeded' && backoffPower <= 4) { // Try again
-          console.warn('Retrying -', json.error.message);
-          return this.request(path, token, body, method, backoffPower + 1);
+        if (reason === 'userRateLimitExceeded') {
+          shouldRetry = true;
         }
-        json.error.message += `(${json.error.errors[0].reason})`;
+        json.error.message += `(${reason})`;
       }
+
+      if (shouldRetry && backoffPower <= 4) { // Try again
+        console.warn('Retrying -', json.error.message);
+        return this.request(path, token, body, method, backoffPower + 1);
+      }
+
       console.log(json.error);
       throw new CodedError(json.error.code, json.error.message);
     }

@@ -65,13 +65,97 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   tablesPriority = ['campaigns_dimensions', 'adgroups_dimensions', 'ads_dimensions', 'keywords_dimensions', 'campaigns', 'adgroups', 'ads', 'keywords', 'search'];
   tablesJoin = {
     search: {
-      ads: {
-        canUseQuery: true,
+      keywords_dimensions: {
+        keys: ['KeywordId'],
+        extra: {
+          ads_dimensions: {
+            keys: ['AdId'],
+            extra: {
+              adgroups_dimensions: {
+                keys: ['AdGroupId'],
+                extra: {
+                  campaigns_dimensions: {
+                    keys: ['CampaignId'],
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    keywords: {
+      keywords_dimensions: {
+        keys: ['KeywordId']
+      },
+      ads_dimensions: {
+        keys: ['AdId'],
+        extra: {
+          adgroups_dimensions: {
+            keys: ['AdGroupId'],
+            extra: {
+              campaigns_dimensions: {
+                keys: ['CampaignId'],
+              }
+            }
+          }
+        }
+      }
+    },
+    ads: {
+      ads_dimensions: {
         keys: ['AdId']
       },
-      keywords: {
-        canUseQuery: true,
-        keys: ['KeywordId']
+      adgroups_dimensions: {
+        keys: ['AdGroupId'],
+        extra: {
+          campaigns_dimensions: {
+            keys: ['CampaignId'],
+          }
+        }
+      }
+    },
+    adgroups: {
+      adgroups_dimensions: {
+        keys: ['AdGroupId']
+      },
+      campaigns_dimensions: {
+        keys: ['CampaignId'],
+      }
+    },
+    campaigns: {
+      campaigns_dimensions: {
+        keys: ['CampaignId'],
+      }
+    },
+    keywords_dimensions: {
+      ads_dimensions: {
+        keys: ['AdId'],
+        extra: {
+          adgroups_dimensions: {
+            keys: ['AdGroupId'],
+            extra: {
+              campaigns_dimensions: {
+                keys: ['CampaignId'],
+              }
+            }
+          }
+        }
+      }
+    },
+    ads_dimensions: {
+      adgroups_dimensions: {
+        keys: ['AdGroupId'],
+        extra: {
+          campaigns_dimensions: {
+            keys: ['CampaignId'],
+          }
+        }
+      }
+    },
+    adgroups_dimensions: {
+      campaigns_dimensions: {
+        keys: ['CampaignId'],
       }
     },
     goals: {

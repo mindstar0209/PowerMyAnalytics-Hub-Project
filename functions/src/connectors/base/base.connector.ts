@@ -496,8 +496,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return data;
   }
 
-  async getAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
-    return [];
+  async augmentReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
+    return mainData;
   }
 
   // What tasks exist for this connector

@@ -21,6 +21,7 @@ export interface ReportRequestParams {
   fields: Set<string>,
   config: any,
   options: {
+    live?: boolean;
     aggregate?: boolean;
     orderBy?: string;
     descending?: boolean;
@@ -161,7 +162,7 @@ export class DataConnectorReport {
     // Check time travel / live
     const isDateSegmented = Boolean(this.schema.find(c => c.name === this.connector.dateColumn));
     this.lifetimeReporting = !isDateSegmented && this.type in this.connector.lifetimeReporting;
-    this.forcedLive = this.schema.some(c => c.live);
+    this.forcedLive = (this.params.options && this.params.options.live) || this.schema.some(c => c.live);
     this.isDateInvariant = this.connector.dateRangeInvariant.has(this.type);
 
     // Init coverage for all queries

@@ -75,7 +75,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     adContent: ['DestinationUrl_utm_content', 'AdGroupName'],
     keyword: ['DestinationUrl_utm_term', 'Keyword'],
     adMatchedQuery: ['SearchQuery'],
-    adDestinationUrl: ['DestinationUrl', 'FinalUrl'],
+    adDestinationUrl: ['DestinationUrl'], //, 'FinalUrl'],
     adCost: ['Spend'],
     adClicks: ['Clicks'],
     impressions: ['Impressions']
@@ -407,23 +407,17 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return data.map(datum => this.attachUtmParameters(datum));
   }
 
-  async getAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
-    const dimensionsToIgnore = ['SearchQuery'];
-    // const keywordData = await this.getCustomAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData, dimensionsToIgnore);
-    const keywordData: any[] = [];
-
-    dimensionsToIgnore.push('Keyword');
-    const adsData = await this.getCustomAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData.concat(keywordData), dimensionsToIgnore);
-
-    return keywordData.concat(adsData);
+  async augmentReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
+    const dimensionsToIgnore = ['SearchQuery', 'Keyword'];
+    return this.getCustomReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData, dimensionsToIgnore);
   }
 
-  async getCustomAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[], dimensionsToIgnore: string[]): Promise<Dictionary[]> {
+  async getCustomReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[], dimensionsToIgnore: string[]): Promise<Dictionary[]> {
     const newFields: Set<string> = new Set(fields);
     dimensionsToIgnore.forEach(dim => newFields.delete(dim));
 
     // Get data at a different level (depends on fields)
-    const params: ReportRequestParams = {dateRange, fields: newFields, config, options: {aggregate: true}};
+    const params: ReportRequestParams = {dateRange, fields: newFields, config, options: {aggregate: true, live: true}};
     const report = new DataConnectorReport(this, params, organizationSnapshot);
     await report.init(accountSnapshot);
     const levelData = (await report.get()).data;
@@ -445,17 +439,21 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     });
 
     const metrics = ['Spend', 'Clicks', 'Impressions'];
-    mainData.forEach(row => {
+    const rowsToRemove: Set<number> = new Set();
+    mainData.forEach((row, i) => {
       const rowIndex = index(row);
       if (rowIndex in levelDataMap) {
         for (const metric of metrics) {
           // Because of rounding errors in subtraction, number can finalize as negative (close to zero)
-          levelDataMap[rowIndex][metric] = Math.max(0, levelDataMap[rowIndex][metric] - row[metric]);
+          // levelDataMap[rowIndex][metric] = Math.max(0, levelDataMap[rowIndex][metric] - row[metric]);
+          levelDataMap[rowIndex][metric] = levelDataMap[rowIndex][metric] - row[metric];
         }
+      } else {
+        rowsToRemove.add(i);
       }
     });
 
-    return levelData;
+    return mainData.filter((_, i) => !rowsToRemove.has(i)).concat(levelData);
   }
 
   async queries(account: BingAccount) {

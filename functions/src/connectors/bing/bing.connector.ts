@@ -445,8 +445,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       if (rowIndex in levelDataMap) {
         for (const metric of metrics) {
           // Because of rounding errors in subtraction, number can finalize as negative (close to zero)
-          // levelDataMap[rowIndex][metric] = Math.max(0, levelDataMap[rowIndex][metric] - row[metric]);
-          levelDataMap[rowIndex][metric] = levelDataMap[rowIndex][metric] - row[metric];
+          levelDataMap[rowIndex][metric] = Math.max(0, levelDataMap[rowIndex][metric] - row[metric]);
         }
       } else {
         rowsToRemove.add(i);

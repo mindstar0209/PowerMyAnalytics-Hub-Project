@@ -1,5 +1,13 @@
 import * as soap from 'soap';
-import {bingAuthenticationConfig, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables} from './bing.config';
+import {
+  bingAuthenticationConfig, bingDimensionsReportTypeName,
+  bingReportTypeName,
+  bingReportTypes,
+  bingReportTypesRequiredFields,
+  performanceStatisticsFields,
+  removeWhenUsePerformanceStatisticsFields,
+  urlVariables
+} from './bing.config';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
@@ -15,7 +23,7 @@ import {AsyncDataResponse, DataResponse} from '../base/data-response/data-respon
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from '../base/report/base.report';
 
-type BingType =
+export type BingType =
   'search'
   | 'campaigns'
   | 'adgroups'
@@ -25,7 +33,8 @@ type BingType =
   | 'products'
   | 'adextension'
   | 'dsa'
-  | 'competition';
+  | 'competition'
+  | 'ads_dimensions';
 
 export interface BingReportDataConfig extends ReportDataConfig {
   type: BingType;
@@ -181,14 +190,17 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     }
 
     console.log('Fields', requiredFields)
+    console.log('***')
+
+    const actualReportType = bingDimensionsReportTypeName[reportType] || reportType;
 
     const reportRequest = {
       ReportRequest: {
-        attributes: {'xsi:type': reportType + 'Request'},
+        attributes: {'xsi:type': actualReportType + 'Request'},
         Format: 'Csv',
         ReportName: 'KeywordPerfTestReport_0612',
         Aggregation: requestFields.indexOf(this.dateColumn) > -1 ? 'Daily' : 'Summary',
-        Columns: {[reportType + 'Column']: requestFields},
+        Columns: {[actualReportType + 'Column']: requestFields},
         Scope: {AccountIds: [{'q1:long': accountId}]},
         Time: {
           CustomDateRangeEnd: {Day: end.getDate(), Month: end.getMonth() + 1, Year: end.getFullYear()},
@@ -196,6 +208,9 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
         }
       }
     };
+    console.log('***')
+    console.log('reportRequest', reportRequest)
+    console.log('***')
 
     return client.SubmitGenerateReportAsync(reportRequest);
   }

@@ -54,24 +54,28 @@ export class ReportQuery {
   }
 
   async updateUserUsage(accountId: string, usage: Dictionary<string>) {
-    let key: string;
+    let unescapedKeys: string[];
 
     const cmk = this.report.connector.configMainKey;
     if (cmk) { // First case, when there is a main config key
-      key = escapeDBString(this.query[cmk]);
+      unescapedKeys = Array.isArray(this.query[cmk]) ? this.query[cmk] : [this.query[cmk]];
     } else { // Second case, when no main config key
-      key = escapeDBString(this.report.account.id);
+      unescapedKeys = [this.report.account.id];
     }
 
+    const keys: [string, string][] = unescapedKeys.map(k => [k, escapeDBString(k)]);
     const today = toShortISO(new Date());
 
-    if (usage[key] !== today) {
-      const name = this.report.connector.getConfigName(this.report.account, this.query);
+    const changedKeys = keys.filter(([_, k]) => usage[k] !== today);
+    if (changedKeys.length > 0) {
       const type = this.report.connector.type;
+      const names: any[] = changedKeys.map(([k, _]) =>
+        this.report.connector.getConfigName(this.report.account, {...this.query, [String(cmk)]: k}));
+      const escapedKeys = keys.map(([_, k]) => k);
 
       await Promise.all([
-        OrganizationsService.updateUsage(this.report.organization.id, accountId, type, key, name, today),
-        AccountsService.updateUsage(accountId, type, key, name, today),
+        OrganizationsService.updateUsage(this.report.organization.id, accountId, type, escapedKeys, names, today),
+        AccountsService.updateUsage(accountId, type, escapedKeys, names, today),
       ]);
     }
   }

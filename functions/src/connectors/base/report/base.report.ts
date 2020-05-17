@@ -12,6 +12,8 @@ import {sumObjectsMetrics} from '../../../utils/sub-objects/sum-objects';
 import {ReportQuery} from './base.query';
 import {OrganizationDocumentBilling} from '../../../../../shared/types/organization';
 import {ZohoSubscriptionsService} from '../../../services/subscriptions/zoho.service';
+import {flatArrayList} from '../../../utils/flat-array/flat-array';
+
 // const fs = require('fs');
 
 export interface ReportRequestParams {
@@ -19,6 +21,7 @@ export interface ReportRequestParams {
   fields: Set<string>,
   config: any,
   options: {
+    live?: boolean;
     aggregate?: boolean;
     orderBy?: string;
     descending?: boolean;
@@ -97,11 +100,6 @@ export class DataConnectorReport {
 
     const config = this.params.config;
 
-    // const typeQueries = qType.filter(q => isSubObject(config, q) || isSubObject(q, config));
-    // if (typeQueries.length > 0) {
-    //   return typeQueries.map(q => new ReportQuery(this, q));
-    // }
-
     const possibleConfigKeys = [this.connector.configMainKey, this.connector.configSecondaryKey].filter(Boolean) as string[];
     if (possibleConfigKeys.length > 0) {
       const getConfigValue = (v: string | Set<string>) => v instanceof Set ? [...v][0] : v;
@@ -112,7 +110,7 @@ export class DataConnectorReport {
           const configWithoutMain = JSON.parse(JSON.stringify(config));
           delete configWithoutMain[cKey];
 
-          return qs.map(q => {
+          return this.groupQueries(qs).map(q => {
             const newConfig: Dictionary = {};
             Object.keys(q).forEach(k => newConfig[k] = getConfigValue(config[k]) || q[k]);
             newConfig[cKey] = q[cKey];
@@ -123,14 +121,48 @@ export class DataConnectorReport {
       throw new ServerError(`No queries for report type ${this.type} with config-main-key ${this.connector.configMainKey}`);
     }
 
-    return qType.map(q => new ReportQuery(this, q));
+    return this.groupQueries(qType).map(q => new ReportQuery(this, q));
+  }
+
+  groupQueries(queries: Dictionary[]): Dictionary[] {
+    const groupQueries = this.connector.queriesGroupKeys;
+    if (!groupQueries) {
+      return queries;
+    }
+
+    const index = (q: Dictionary) => groupQueries.map(k => q[k]).join('_');
+    const queriesIndex: Dictionary<Dictionary[]> = {};
+    queries.forEach(q => {
+      const idx = index(q);
+      if (!(idx in queriesIndex)) {
+        queriesIndex[idx] = [];
+      }
+      queriesIndex[idx].push(q);
+    });
+
+    return Object.entries(queriesIndex).map(([k, v]) => {
+      const query: Dictionary = {};
+      v.forEach(subQuery => {
+        Object.entries(subQuery).forEach(([qK, qV]) => {
+          if (groupQueries.indexOf(qK) > -1) {
+            query[qK] = qV;
+          } else {
+            if (!(qK in query)) {
+              query[qK] = [];
+            }
+            query[qK].push(qV);
+          }
+        });
+      });
+      return query;
+    });
   }
 
   async initCoverage() {
     // Check time travel / live
     const isDateSegmented = Boolean(this.schema.find(c => c.name === this.connector.dateColumn));
     this.lifetimeReporting = !isDateSegmented && this.type in this.connector.lifetimeReporting;
-    this.forcedLive = this.schema.some(c => c.live);
+    this.forcedLive = (this.params.options && this.params.options.live) || this.schema.some(c => c.live);
     this.isDateInvariant = this.connector.dateRangeInvariant.has(this.type);
 
     // Init coverage for all queries
@@ -303,6 +335,7 @@ export class DataConnectorReport {
 
     const joinedData = await Promise.all(this.queries.map(q => q.getData(uniqueMainColumnNames, joinTablesSchema)));
     const data = await this.getCollectionData(joinedData.reduce((a, b) => a.concat(b), []));
+    console.info('Done Collection');
 
     return data.map(d => Object.assign(d, extra));
   }
@@ -311,7 +344,7 @@ export class DataConnectorReport {
     const collectionColumn = this.collectionColumn;
     if (collectionColumn) {
       console.info('Collection by', collectionColumn);
-      return data.map(datum => {
+      return flatArrayList(data.map(datum => {
         if (!datum[collectionColumn]) {
           datum[collectionColumn] = '{"": null}';
         }
@@ -321,7 +354,7 @@ export class DataConnectorReport {
           [collectionColumn + '_key']: key,
           [collectionColumn + '_value']: collection[key],
         }));
-      }).reduce((a, b) => a.concat(b), []);
+      }));
     }
 
     return data;

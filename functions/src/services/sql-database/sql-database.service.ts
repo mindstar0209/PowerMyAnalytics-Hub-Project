@@ -62,7 +62,7 @@ export class SQLDatabaseService {
       .map(k => {
         const col = table ? `\`${table}\`.\`${k}\`` : k;
         if (Array.isArray(obj[k])) {
-          return k + ' IN (\'' + obj[k].join('\',\'') + '\')';
+          return col + ' IN (\'' + obj[k].join('\',\'') + '\')';
         }
 
         const mainWhere = col + '=' + (typeof obj[k] === 'string' ? '\'' + obj[k] + '\'' : obj[k]);

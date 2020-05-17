@@ -193,14 +193,13 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
         new Set(config[connector.configMainKey].map(String)) : // If array, make set
         new Set([String(config[connector.configMainKey])]); // Otherwise string, make set of single value
     }
-    const params: ReportRequestParams = {dateRange, fields, config, options: {}};
+    const params: ReportRequestParams = {dateRange, fields, config, options: {aggregate: true, live: true}};
     const report = new DataConnectorReport(connector, params, organizationSnapshot);
     await report.init(accountSnapshot);
 
     const mainData = (await report.get()).data.filter(d => Object.keys(d).length > 0);
-    const auxData = await connector.getAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData);
 
-    return mainData.concat(auxData);
+    return connector.augmentReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData);
   }
 
   formatDataAsGA(data: any[], gaFieldsObj: GoogleAnalyticsConnectorConfig, config: GoogleAnalyticsReportDataConfig) {

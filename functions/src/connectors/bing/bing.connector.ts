@@ -381,8 +381,10 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return datum;
   }
 
-  async asyncReportData(account: BingAccount, dateRange: DateRange, config: any, reportInfo: string, reportStatus: any) {
+  async asyncReportData(account: BingAccount, dateRange: DateRange, config: BingReportDataConfig, reportInfo: string, reportStatus: any) {
     if (reportStatus.ReportDownloadUrl) {
+      const isDimensionsReport = Boolean(bingDimensionsReportTypeName[String(bingReportTypeName[config.type])]);
+
       let data: any[];
       let fileContent: string = await new RemoteUnZipper(reportStatus.ReportDownloadUrl).load();
       fileContent = fileContent.replace(/\r\n/g, '\n').split('\n').slice(10, -3).join('\n');
@@ -416,6 +418,13 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
           delete datum.AllConversions;
           datum.Revenue = datum.AllRevenue;
           delete datum.AllRevenue;
+
+          return datum;
+        });
+      }
+      if (isDimensionsReport) { // remove Clicks metric from dimensions tables
+        data = data.map(datum => {
+          delete datum.Clicks;
 
           return datum;
         });

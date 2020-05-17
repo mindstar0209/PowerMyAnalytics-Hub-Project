@@ -240,7 +240,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
           location_name: datum.locationName,
           storeCode: datum.storeCode || null,
           isDisabled: datum.locationState.isDisabled || null,
-          primaryCategory: datum.primaryCategory.displayName,
+          primaryCategory: datum.primaryCategory ? datum.primaryCategory.displayName : null,
           websiteUrl: datum.websiteUrl,
           urls: datum.metadata,
           locationState: datum.locationState,

@@ -19,6 +19,8 @@ app.use(organizationMiddleware); // Add organization
 app.use(accountMiddleware); // Add account
 
 app.get('/backfill', async (req: express.Request, res: express.Response) => {
+  console.info({url: req.url, authorization: req.headers.authorization});
+
   const connector = req.query.connector;
   const usageKey = req.query.usageKey;
   const start = req.query.start;

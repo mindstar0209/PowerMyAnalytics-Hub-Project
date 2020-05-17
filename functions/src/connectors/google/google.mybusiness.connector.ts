@@ -18,7 +18,7 @@ type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
 export interface GoogleMyBusinessReportDataConfig extends ReportDataConfig {
   type: GoogleMyBusinessType;
   account_id: string;
-  location_id?: string;
+  location_id?: string | string[];
 }
 
 export interface GoogleMyBusinessAccounts {
@@ -52,6 +52,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
   configMainKey = 'location_id';
   configSecondaryKey = 'account_id';
+  queriesGroupKeys = ['account_id'];
 
   dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations']);
   dateRangeExclusive = new Set<GoogleMyBusinessType>(['insights']);
@@ -220,7 +221,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
     let locations: string[];
     if (config.location_id && config.location_id !== '') { // if location_id is empty string report 'All locations'
-      locations = [config.location_id];
+      locations = Array.isArray(config.location_id) ? config.location_id : [config.location_id];
     } else {
       const myBusinessAccount = account.myBusinessAccounts.find(a => a.id === config.account_id);
       if (!myBusinessAccount || !myBusinessAccount.locations) {
@@ -253,18 +254,20 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         dateRange.start = new Date(dateRange.start.getTime() - dayTime); // timezone issue
 
         // no data 4 days from today. enforced tasker to not ask for them
-        const latest = new Date(Date.now() - 4 * dayTime);
-        if (!config.fields && dateRange.end > latest) { // shift dates window
-          const diff = moment(new Date(dateRange.end)).diff(moment(new Date(latest)), 'days') + 1;
-          dateRange.start = new Date(dateRange.start.getTime() - diff * dayTime);
+        const latest = new Date(Date.now() - 3 * dayTime);
+        if (dateRange.end > latest) { // shift dates window
           dateRange.end = latest;
+          if(!config.fields) { // Is coming from task
+            const diff = moment(new Date(dateRange.end)).diff(moment(new Date(latest)), 'days') + 1;
+            dateRange.start = new Date(dateRange.start.getTime() - diff * dayTime);
+          }
         }
         // report Maximum start time is 18 months from today
         const earliest = new Date(Date.now() - 30 * 18 * dayTime);
         if (dateRange.start < earliest) {
           dateRange.start = earliest;
         }
-        if (dateRange.start > dateRange.end) {
+        if (new Date(dateRange.start.getTime() + dayTime) > dateRange.end) { // At least one day between start and end
           return new DataResponse([])
         }
 
@@ -354,7 +357,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     return tasks;
   }
 
-  async reportQueries(account: GoogleAccount): Promise<{ [key: string]: { account_id: string, location_id?: string }[] }> {
+  async reportQueries(account: GoogleAccount): Promise<{ [key: string]: { account_id: string, location_id?: string | string[] }[] }> {
     const accounts = account.myBusinessAccounts;
     if (!accounts) {
       return {};

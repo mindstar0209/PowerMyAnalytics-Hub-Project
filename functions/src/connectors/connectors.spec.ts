@@ -1,4 +1,5 @@
 /// <reference path="../http/type.d.ts" />
+
 import * as expect from 'expect';
 import {DataConnector} from './base/base.connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
@@ -45,11 +46,11 @@ const productionConnectors: [string, DataConnector][] = [
   // ['facebook-1580411788887233', connectorInstances.facebook_ads],
   // ['facebook-1788733877929724', connectorInstances.facebook_pages],
   // ['facebook-1580411788887233', connectorInstances.facebook_instagram],
-  // ['bing-94001157', connectorInstances.bing],
+  ['bing-94001157', connectorInstances.bing],
   // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
   // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
   // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
-  ['google-108261413761964836678', connectorInstances.google_mybusiness],
+  // ['google-108261413761964836678', connectorInstances.google_mybusiness],
   // ['adroll-FNRPOM7QYVADDFMZCR4L32', connectorInstances.adroll],
   // ['mailchimp-70467269', connectorInstances.mailchimp],
   // ['twitter-1057843424', connectorInstances.twitter_analytics],
@@ -212,10 +213,10 @@ describe('Connectors', function () {
               name.includes('price') ||
               (name.includes('fee') && !name.includes('feet') && !name.includes('feedback') && !name.includes('feed'))) &&
               !(name.includes('numerator') || name.includes('denominator'))) {
-              if (item.column) {
+              if (item.requestColumn) {
                 // TODO make sure column is DOUBLE not INT
                 item.tables.forEach(table => {
-                  console.error('ALTER TABLE `' + connector.type + '_' + table + '` CHANGE ' + item.column + ' ' + item.column + ' DOUBLE NULL DEFAULT NULL COMMENT "currency";');
+                  console.error('ALTER TABLE `' + connector.type + '_' + table + '` CHANGE ' + item.requestColumn + ' ' + item.requestColumn + ' DOUBLE NULL DEFAULT NULL COMMENT "currency";');
                 });
               } else {
                 console.warn('Item Should be Currency?', JSON.stringify(item))
@@ -240,9 +241,9 @@ describe('Connectors', function () {
             const name = item.name.toLowerCase();
 
             if (name.includes('rate') && !name.includes('generated')) {
-              if (item.column) {
+              if (item.requestColumn) {
                 item.tables.forEach(table => {
-                  console.error('ALTER TABLE `' + connector.type + '_' + table + '` CHANGE ' + item.column + ' ' + item.column + ' DOUBLE NULL DEFAULT NULL COMMENT "percent";');
+                  console.error('ALTER TABLE `' + connector.type + '_' + table + '` CHANGE ' + item.requestColumn + ' ' + item.requestColumn + ' DOUBLE NULL DEFAULT NULL COMMENT "percent";');
                 });
               } else {
                 console.warn('Item Should be percent?', JSON.stringify(item))
@@ -322,13 +323,13 @@ describe('Connectors', function () {
           const fakeData: Dictionary = {};
           schema.forEach(s => {
             if (s.semantics) {
-              if(s.semantics.conceptType === 'DIMENSION') {
-                if(s.semantics.semanticType === "YEAR_MONTH_DAY") {
-                  fakeData[s.name] = "20200101";
-                } else if(s.semantics.semanticType === "YEAR_MONTH_DAY_HOUR") {
-                  fakeData[s.name] = "2020010116";
+              if (s.semantics.conceptType === 'DIMENSION') {
+                if (s.semantics.semanticType === 'YEAR_MONTH_DAY') {
+                  fakeData[s.name] = '20200101';
+                } else if (s.semantics.semanticType === 'YEAR_MONTH_DAY_HOUR') {
+                  fakeData[s.name] = '2020010116';
                 } else {
-                  fakeData[s.name] = "test.test";
+                  fakeData[s.name] = 'test.test';
                 }
               } else {
                 fakeData[s.name] = 1;

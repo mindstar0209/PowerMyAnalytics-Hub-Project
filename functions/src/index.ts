@@ -9,6 +9,7 @@ import {onWriteAccount} from './background/account/account.on-write';
 import {thirdPartyHTTP} from './http/3rd-party/auth';
 import {subscriptionService} from './services/subscriptions/zoho.service';
 import {accountsHttp} from './http/accounts';
+import {cronUpdateAccountUsage} from './background/account/account.cron';
 
 
 module.exports = {
@@ -19,7 +20,8 @@ module.exports = {
     onWrite: onWriteOrganization
   },
   account: {
-    onWrite: onWriteAccount
+    onWrite: onWriteAccount,
+    cronUsage: cronUpdateAccountUsage
   },
   notification: {
     onWrite: onWriteNotification

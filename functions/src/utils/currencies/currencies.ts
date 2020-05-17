@@ -27,7 +27,7 @@ export const currencies: Dictionary<Currency> = {
   'COP': {name: 'Colombian Peso', symbol: '$'},
   'CRC': {name: 'Costa Rican Colon', symbol: '₡'},
   'CZK': {name: 'Czech Koruna', symbol: 'Kč'},
-  'DKK': {name: 'Denish Krone', symbol: 'kr.'},
+  'DKK': {name: 'Danish Krone', symbol: 'kr.'},
   'DOP': {name: 'Dominican Peso', symbol: 'RD$'},
   'EGP': {name: 'Egyptian Pound', symbol: '£'},
   'ETB': {name: 'Ethiopian Birr', symbol: 'Birr'},

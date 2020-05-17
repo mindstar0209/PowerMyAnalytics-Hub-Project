@@ -71,7 +71,7 @@ export const urlVariables = {
   // For google analytics
   Campaign: 'CampaignName',
   AdGroup: 'AdGroupName',
-  Keyword: 'Keyword',
+  KeyWord: 'Keyword',
   QueryString: 'SearchQuery',
 
   // For other

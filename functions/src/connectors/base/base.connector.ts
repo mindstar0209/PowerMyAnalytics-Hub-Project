@@ -78,6 +78,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   public readonly dataStudioType: string = this.type; // Type for data studio, for connectors like instagram_ads
 
   readonly configMainKey?: string; // What is the main field in the config
+  readonly configSecondaryKey?: string; // What is the secondary field in the config? Will replace configMainKey if not defined
   readonly mainKey: string = 'account_id';
   readonly dateColumn: string = 'date';
 
@@ -251,11 +252,13 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       throw new BadRequestError('Must include a valid JSON config');
     }
 
-    if (this.configMainKey) {
-      if (!(this.configMainKey in config)) {
-        throw new InvalidConfigRequestError('Missing \'' + this.configMainKey + '\'');
+    // Config keys should create a set
+    const possibleConfigKeys = [this.configMainKey, this.configSecondaryKey].filter(Boolean) as string[];
+    for (const cmk of possibleConfigKeys) {
+      if (!(cmk in config)) {
+        throw new InvalidConfigRequestError('Missing \'' + cmk + '\'');
       }
-      config[this.configMainKey] = new Set(config[this.configMainKey].split(','));
+      config[cmk] = new Set(config[cmk].split(','));
     }
 
     return config;
@@ -587,10 +590,14 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       }
 
       isQueryUsed = (query: Dictionary): boolean => {
+        if (!account.organizations) {
+          return false;
+        }
         // For connectors with a main key
         if (this.configMainKey) {
           if (!query[this.configMainKey]) {
-            console.error(this.configMainKey, 'missing in queries', this.type);
+            // console.error(this.configMainKey, 'missing in queries', this.type);
+            return true; // TODO get this working for google my business account level
           } else if (escapeDBString(query[this.configMainKey]) in usage) {
             return true;
           }

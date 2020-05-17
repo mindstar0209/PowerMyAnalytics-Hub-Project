@@ -12,6 +12,7 @@ import {sumObjectsMetrics} from '../../../utils/sub-objects/sum-objects';
 import {ReportQuery} from './base.query';
 import {OrganizationDocumentBilling} from '../../../../../shared/types/organization';
 import {ZohoSubscriptionsService} from '../../../services/subscriptions/zoho.service';
+// const fs = require('fs');
 
 export interface ReportRequestParams {
   dateRange: DateRange,
@@ -28,6 +29,7 @@ export interface ReportRequestParams {
 export class DataConnectorReport {
 
 
+  fullSchema: SchemaItem[] = [];
   schema: SchemaItem[] = [];
   reqSchema: SchemaItem[] = []; // Filter to fields we can request
   collectionColumn: string | null = null;
@@ -100,21 +102,25 @@ export class DataConnectorReport {
     //   return typeQueries.map(q => new ReportQuery(this, q));
     // }
 
-    const cmk: string | undefined = this.connector.configMainKey;
-    if (cmk) {
-      const qs = qType.filter(q => config[cmk].has(String(q[cmk])));
-      if (qs.length > 0) {
-        const configWithoutMain = JSON.parse(JSON.stringify(config));
-        delete configWithoutMain[cmk];
+    const possibleConfigKeys = [this.connector.configMainKey, this.connector.configSecondaryKey].filter(Boolean) as string[];
+    if (possibleConfigKeys.length > 0) {
+      const getConfigValue = (v: string | Set<string>) => v instanceof Set ? [...v][0] : v;
 
-        return qs.map(q => {
-          const newConfig: Dictionary = {};
-          Object.keys(q).forEach(k => newConfig[k] = config[k] || q[k]);
-          newConfig[cmk] = q[cmk];
-          return new ReportQuery(this, newConfig);
-        });
+      for (const cKey of possibleConfigKeys) {
+        const qs = qType.filter(q => config[cKey].has(String(q[cKey])));
+        if (qs.length > 0) {
+          const configWithoutMain = JSON.parse(JSON.stringify(config));
+          delete configWithoutMain[cKey];
+
+          return qs.map(q => {
+            const newConfig: Dictionary = {};
+            Object.keys(q).forEach(k => newConfig[k] = getConfigValue(config[k]) || q[k]);
+            newConfig[cKey] = q[cKey];
+            return new ReportQuery(this, newConfig);
+          });
+        }
       }
-      throw new ServerError(`No queries for report type ${this.type} with config-main-key ${cmk}`);
+      throw new ServerError(`No queries for report type ${this.type} with config-main-key ${this.connector.configMainKey}`);
     }
 
     return qType.map(q => new ReportQuery(this, q));
@@ -141,7 +147,9 @@ export class DataConnectorReport {
       const formulas: Dictionary<string> = {};
       this.schema.filter(s => s.formula).forEach(s => formulas[s.name] = s.formula as string);
 
+      //fs.writeFileSync('bing-pre-aggregated.json',JSON.stringify(data))
       data = sumObjectsMetrics(data, metrics, formulas);
+      //fs.writeFileSync('bing-aggregated.json',JSON.stringify(data))
       console.info('Aggregated data', data.length, 'rows');
     }
 
@@ -165,10 +173,10 @@ export class DataConnectorReport {
   }
 
   async requestSchema(): Promise<SchemaItem[]> {
-    const schema = await this.connector.schema(this.req);
+    this.fullSchema = await this.connector.schema(this.req);
 
     // Check for deprecated fields
-    const schemaFieldNames = new Set(schema.map(field => field.name));
+    const schemaFieldNames = new Set(this.fullSchema.map(field => field.name));
     this.params.fields.forEach(name => {
       if (!schemaFieldNames.has(name)) {
         throw new BadRequestError(`Requested field "${name}" not found, and was probably deprecated.`);
@@ -176,7 +184,7 @@ export class DataConnectorReport {
     });
 
     if (this.params.options.aggregate) {
-      const requestedSchema = schema.filter(field => this.params.fields.has(field.name));
+      const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name));
       let formulas = '';
       requestedSchema.filter(s => s.formula).forEach(s => formulas += s.formula);
       if (formulas.length > 0) {
@@ -188,7 +196,7 @@ export class DataConnectorReport {
       }
     }
 
-    return schema.filter(field => this.params.fields.has(field.name))
+    return this.fullSchema.filter(field => this.params.fields.has(field.name))
   }
 
   sharedTables(tables: string[][]) {

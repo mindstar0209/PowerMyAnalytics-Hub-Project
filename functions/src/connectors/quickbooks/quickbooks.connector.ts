@@ -246,10 +246,11 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         // no id - all row is the key...
         report = this.buildDataSummary(res, config.type).map(datum => {
           datum.date = new Date();
-          datum.row_id = md5(datum.name + realmId);
 
           datum.name = datum.firstCol;
           delete datum.firstCol;
+
+          datum.row_id = md5(datum.name + realmId);
 
           return datum;
         });
@@ -305,10 +306,11 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
 
           return this.buildDataSummary(res, config.type).map(datum => {
             datum.date = new Date();
-            datum.row_id = md5(datum.name + realmId);
 
             datum.name = datum.firstCol;
             delete datum.firstCol;
+
+            datum.row_id = md5(datum.name + realmId);
 
             return datum;
           });

@@ -45,11 +45,13 @@ export interface BingSubAccount {
 
 const campaignsDimensionsJoin = {
   canUseQuery: true,
+  isUnique: true,
   keys: ['CampaignId']
 };
 
 const adgroupsDimensionsJoin = {
   canUseQuery: true,
+  isUnique: true,
   keys: ['AdGroupId'],
   extra: {
     campaigns_dimensions: campaignsDimensionsJoin
@@ -58,6 +60,7 @@ const adgroupsDimensionsJoin = {
 
 const adDimensionsJoin = {
   canUseQuery: true,
+  isUnique: true,
   keys: ['AdId'],
   extra: {
     adgroups_dimensions: adgroupsDimensionsJoin
@@ -66,6 +69,7 @@ const adDimensionsJoin = {
 
 const keywordsDimensionsJoin = {
   canUseQuery: true,
+  isUnique: true,
   keys: ['KeywordId']
 };
 

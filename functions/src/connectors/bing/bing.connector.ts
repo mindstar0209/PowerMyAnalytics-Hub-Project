@@ -52,6 +52,35 @@ export interface BingSubAccount {
   AccountLifeCycleStatus: 'Active' | string
 }
 
+const campaignsDimensionsJoin = {
+  canUseQuery: true,
+  keys: ['CampaignId']
+};
+
+const adgroupsDimensionsJoin = {
+  canUseQuery: true,
+  keys: ['AdGroupId'],
+  extra: {
+    campaigns_dimensions: campaignsDimensionsJoin
+  }
+};
+
+const adDimensionsJoin = {
+  canUseQuery: true,
+  keys: ['AdId'],
+  extra: {
+    adgroups_dimensions: adgroupsDimensionsJoin
+  }
+};
+
+const keywordsDimensionsJoin = {
+  canUseQuery: true,
+  keys: ['KeywordId'],
+  extra: {
+    ads_dimensions: adDimensionsJoin
+  }
+};
+
 export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProvider> {
   title = 'Microsoft Ads';
 
@@ -64,104 +93,48 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   dateRangeInvariant = new Set<BingType>(['campaigns_dimensions', 'adgroups_dimensions', 'ads_dimensions', 'keywords_dimensions']);
   tablesPriority = ['campaigns_dimensions', 'adgroups_dimensions', 'ads_dimensions', 'keywords_dimensions', 'campaigns', 'adgroups', 'ads', 'keywords', 'search'];
   tablesJoin = {
-    search: {
-      keywords_dimensions: {
-        keys: ['KeywordId'],
-        extra: {
-          ads_dimensions: {
-            keys: ['AdId'],
-            extra: {
-              adgroups_dimensions: {
-                keys: ['AdGroupId'],
-                extra: {
-                  campaigns_dimensions: {
-                    keys: ['CampaignId'],
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    keywords: {
-      keywords_dimensions: {
-        keys: ['KeywordId']
-      },
-      ads_dimensions: {
-        keys: ['AdId'],
-        extra: {
-          adgroups_dimensions: {
-            keys: ['AdGroupId'],
-            extra: {
-              campaigns_dimensions: {
-                keys: ['CampaignId'],
-              }
-            }
-          }
-        }
-      }
-    },
-    ads: {
-      ads_dimensions: {
-        keys: ['AdId']
-      },
-      adgroups_dimensions: {
-        keys: ['AdGroupId'],
-        extra: {
-          campaigns_dimensions: {
-            keys: ['CampaignId'],
-          }
-        }
-      }
+    campaigns: {
+      campaigns_dimensions: campaignsDimensionsJoin
     },
     adgroups: {
-      adgroups_dimensions: {
-        keys: ['AdGroupId']
-      },
-      campaigns_dimensions: {
-        keys: ['CampaignId'],
-      }
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin
     },
-    campaigns: {
-      campaigns_dimensions: {
-        keys: ['CampaignId'],
-      }
+    ads: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin,
+      ads_dimensions: adDimensionsJoin
     },
-    keywords_dimensions: {
-      ads_dimensions: {
-        keys: ['AdId'],
-        extra: {
-          adgroups_dimensions: {
-            keys: ['AdGroupId'],
-            extra: {
-              campaigns_dimensions: {
-                keys: ['CampaignId'],
-              }
-            }
-          }
-        }
-      }
+    keywords: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin,
+      ads_dimensions: adDimensionsJoin,
+      keywords_dimensions: keywordsDimensionsJoin
     },
-    ads_dimensions: {
-      adgroups_dimensions: {
-        keys: ['AdGroupId'],
-        extra: {
-          campaigns_dimensions: {
-            keys: ['CampaignId'],
-          }
-        }
-      }
-    },
-    adgroups_dimensions: {
-      campaigns_dimensions: {
-        keys: ['CampaignId'],
-      }
+    search: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin,
+      ads_dimensions: adDimensionsJoin,
+      keywords_dimensions: keywordsDimensionsJoin
     },
     goals: {
-      campaigns: {
-        keys: ['CampaignId']
-      }
+      campaigns: campaignsDimensionsJoin,
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin,
+    },
+    products: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin,
+      ads_dimensions: adDimensionsJoin
+    },
+    adextension: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin,
+      ads_dimensions: adDimensionsJoin
+    },
+    dsa: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin
     }
   };
 

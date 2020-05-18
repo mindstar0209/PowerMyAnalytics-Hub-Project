@@ -70,7 +70,7 @@ export const bingReportTypes: { [key: string]: string[] } = {
   CampaignDimensionsReport: ['CampaignId', 'CampaignName', 'CampaignStatus', 'CampaignType', 'Clicks'],
   AdGroupDimensionsReport: ['CampaignId', 'AdGroupId', 'AdGroupName', 'Clicks'],
   AdDimensionsReport: ['CampaignId', 'AdGroupId', 'AdId', 'AdTitle', 'AdStatus', 'AdType', 'AdDescription', 'AdDescription2', 'AdGroupStatus', 'Clicks'], // 'AdGroupStatus' not exist in adgroups report...
-  KeywordDimensionsReport: ['CampaignId', 'AdGroupId', 'AdId', 'KeywordId', 'Keyword', 'KeywordStatus', 'Clicks'],
+  KeywordDimensionsReport: ['KeywordId', 'Keyword', 'KeywordStatus', 'Clicks'],
 };
 
 export const bingReportTypesRequiredFields: { [key: string]: string[] } = {

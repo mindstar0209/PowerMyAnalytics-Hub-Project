@@ -217,8 +217,18 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   }
 
   // Create a report with bing
-  async requestReport(token: Token, accountId: string, start: Date, end: Date, reportType = 'SearchQueryPerformanceReport', fields?: string[]) {
-    console.info('requestReport', token, reportType, accountId, start, end);
+  async requestReport(token: Token, accountId: string, reportStart: Date, reportEnd: Date, reportType = 'SearchQueryPerformanceReport', fields?: string[]) {
+    let start = reportStart;
+    let end = reportEnd;
+    let actualReportType = reportType; // case performance report
+    const isDimensionsReport = Boolean(bingDimensionsReportTypeName[reportType]);
+    if (isDimensionsReport) {
+      actualReportType = bingDimensionsReportTypeName[reportType]; // case dimensions report
+      start = new Date('1970-01-01');
+      end = new Date();
+    }
+    console.info('requestReport', token, actualReportType, accountId, start, end);
+
     const client = await soap.createClientAsync(bingAuthenticationConfig.api.report);
     client.addSoapHeader({
       'tns:AuthenticationToken': token.access_token,
@@ -252,14 +262,6 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       requiredFields.push('FinalUrlSuffix');
     }
 
-    let actualReportType = reportType; // case performance report
-    const isDimensionsReport = Boolean(bingDimensionsReportTypeName[reportType]);
-    if (isDimensionsReport) {
-      actualReportType = bingDimensionsReportTypeName[reportType]; // case dimensions report
-      start = new Date('1970-01-01');
-      end = new Date();
-    }
-
     const reportRequest = {
       ReportRequest: {
         attributes: {'xsi:type': actualReportType + 'Request'},
@@ -274,12 +276,6 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
         }
       }
     };
-
-    console.log('***')
-    console.log('requestFields', requestFields)
-    console.log('start', start)
-    console.log('end', end)
-    console.log('***')
 
     return client.SubmitGenerateReportAsync(reportRequest);
   }

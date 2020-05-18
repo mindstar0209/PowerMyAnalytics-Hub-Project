@@ -1,4 +1,6 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {BingType} from './bing.connector';
 
 export interface BingAuthenticationConfig extends GrantAuthenticationConfig {
   devToken: string;
@@ -26,7 +28,7 @@ export const bingAuthenticationConfig: BingAuthenticationConfig = {
   }
 };
 
-export const bingReportTypeName: { [key: string]: string } = {
+export const bingReportTypeName: TypedDictionary<BingType, string> = {
   search: 'SearchQueryPerformanceReport',
   keywords: 'KeywordPerformanceReport',
   adgroups: 'AdGroupPerformanceReport',
@@ -37,19 +39,39 @@ export const bingReportTypeName: { [key: string]: string } = {
   dsa: 'DSAAutoTargetPerformanceReport',
   campaigns: 'CampaignPerformanceReport',
 
-  competition: 'GetAuctionInsightData'
+  campaigns_dimensions: 'CampaignDimensionsReport',
+  adgroups_dimensions: 'AdGroupDimensionsReport',
+  ads_dimensions: 'AdDimensionsReport',
+  keywords_dimensions: 'KeywordDimensionsReport',
+
+  competition: 'GetAuctionInsightData',
+};
+
+export const bingDimensionsReportTypeName: Dictionary<string> = { // backwards map
+  CampaignDimensionsReport: 'CampaignPerformanceReport',
+  AdGroupDimensionsReport: 'AdGroupPerformanceReport',
+  AdDimensionsReport: 'AdPerformanceReport',
+  KeywordDimensionsReport: 'KeywordPerformanceReport',
 };
 
 export const bingReportTypes: { [key: string]: string[] } = {
-  SearchQueryPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'AdGroupName', 'AdGroupId', 'AdId', 'KeywordId', 'AdType', 'DestinationUrl', 'BidMatchType', 'DeliveredMatchType', 'CampaignStatus', 'AdStatus', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'SearchQuery', 'Keyword', 'Conversions', 'Language', 'Network', 'TopVsOther', 'DeviceType', 'DeviceOS', 'Assists', 'Revenue', 'AccountStatus', 'AdGroupStatus', 'KeywordStatus', 'CampaignType', 'CustomerId', 'CustomerName'],
-  KeywordPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'AdGroupName', 'AdGroupId', 'Keyword', 'KeywordId', 'AdId', 'AdType', 'DestinationUrl', 'CurrentMaxCpc', 'CurrencyCode', 'DeliveredMatchType', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'BidMatchType', 'DeviceType', 'QualityScore', 'ExpectedCtr', 'AdRelevance', 'LandingPageExperience', 'Language', 'HistoricalQualityScore', 'HistoricalExpectedCtr', 'HistoricalAdRelevance', 'HistoricalLandingPageExperience', 'QualityImpact', 'CampaignStatus', 'AccountStatus', 'AdGroupStatus', 'KeywordStatus', 'Network', 'TopVsOther', 'DeviceOS', 'Assists', 'Revenue', 'FinalUrl', 'BidStrategyType', 'MainlineBid', 'FirstPageBid'],
-  AdGroupPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignType', 'AdGroupName', 'AdGroupId', 'CurrencyCode', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'DeviceType', 'Language', 'QualityScore', 'ExpectedCtr', 'AdRelevance', 'LandingPageExperience', 'HistoricalQualityScore', 'HistoricalExpectedCtr', 'HistoricalAdRelevance', 'HistoricalLandingPageExperience', 'PhoneCalls', 'PhoneImpressions', 'Network', 'DeliveredMatchType', 'Assists', 'Revenue', 'AccountStatus', 'CampaignStatus', 'CustomerId', 'CustomerName', 'TopVsOther', 'BidMatchType', 'DeviceOS'],
-  AdPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignType', 'AdGroupName', 'AdGroupId', 'AdId', 'AdTitle', 'AdDescription', 'AdDescription2', 'AdType', 'DestinationUrl', 'CurrencyCode', 'DeliveredMatchType', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'BidMatchType', 'DeviceType', 'Language', 'CampaignStatus', 'AccountStatus', 'AdGroupStatus', 'Network', 'TopVsOther', 'DeviceOS', 'Assists', 'Revenue', 'FinalUrl', 'DisplayUrl', 'AdStatus', 'Headline'],
-  GoalsAndFunnelsReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignStatus', 'AdGroupName', 'AdGroupId', 'Keyword', 'Goal', 'GoalId', 'GoalType', 'Assists', 'DeviceType', 'DeviceOS', 'AllConversions', 'AllRevenue'],
-  ProductDimensionPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignStatus', 'AdGroupName', 'AdGroupId', 'AdId', 'CurrencyCode', 'DeviceType', 'Language', 'MerchantProductId', 'Title', 'Condition', 'Brand', 'Price', 'ProductType1', 'ProductType2', 'ProductType3', 'ProductType4', 'ProductType5', 'ProductCategory1', 'ProductCategory2', 'ProductCategory3', 'ProductCategory4', 'ProductCategory5', 'Impressions', 'Clicks', 'Spend', 'Conversions', 'Revenue', 'CountryOfSale', 'TopVsOther', 'BidStrategyType'],
-  AdExtensionDetailReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignStatus', 'AdGroupName', 'AdGroupId', 'AdId', 'AdTitle', 'AdExtensionType', 'AdExtensionTypeId', 'AdExtensionId', 'AdExtensionVersion', 'AdExtensionPropertyValue', 'Impressions', 'DeviceType', 'DeviceOS', 'Clicks', 'Conversions', 'Spend', 'BidMatchType', 'DeliveredMatchType', 'Network', 'TopVsOther', 'Assists', 'Revenue', 'AdStatus'],
-  DSAAutoTargetPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'CampaignStatus', 'AdGroupName', 'AdGroupId', 'AdGroupStatus', 'AdDistribution', 'Language', 'Network', 'TopVsOther', 'DeviceType', 'DeviceOS', 'BidStrategyType', 'DynamicAdTargetId', 'DynamicAdTarget', 'DynamicAdTargetStatus', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'Assists', 'Revenue'],
-  CampaignPerformanceReport: ['TimePeriod', 'CampaignId', 'CampaignName', 'Clicks', 'Spend', 'Impressions'], // "assist table" for calculating Goals fields
+  // TODO delete deleted dimensions from db after merge
+  SearchQueryPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdId', 'KeywordId', 'DestinationUrl', 'BidMatchType', 'DeliveredMatchType', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'SearchQuery', 'Conversions', 'Language', 'Network', 'TopVsOther', 'DeviceType', 'DeviceOS', 'Assists', 'Revenue', 'CustomerId', 'CustomerName'],
+  KeywordPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdId', 'KeywordId', 'DestinationUrl', 'CurrentMaxCpc', 'CurrencyCode', 'DeliveredMatchType', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'BidMatchType', 'DeviceType', 'QualityScore', 'ExpectedCtr', 'AdRelevance', 'LandingPageExperience', 'Language', 'HistoricalQualityScore', 'HistoricalExpectedCtr', 'HistoricalAdRelevance', 'HistoricalLandingPageExperience', 'QualityImpact', 'Network', 'TopVsOther', 'DeviceOS', 'Assists', 'Revenue', 'FinalUrl', 'BidStrategyType', 'MainlineBid', 'FirstPageBid'],
+  AdGroupPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'CurrencyCode', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'DeviceType', 'Language', 'QualityScore', 'ExpectedCtr', 'AdRelevance', 'LandingPageExperience', 'HistoricalQualityScore', 'HistoricalExpectedCtr', 'HistoricalAdRelevance', 'HistoricalLandingPageExperience', 'PhoneCalls', 'PhoneImpressions', 'Network', 'DeliveredMatchType', 'Assists', 'Revenue', 'CustomerId', 'CustomerName', 'TopVsOther', 'BidMatchType', 'DeviceOS'],
+  AdPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdId', 'DestinationUrl', 'CurrencyCode', 'DeliveredMatchType', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'BidMatchType', 'DeviceType', 'Language', 'Network', 'TopVsOther', 'DeviceOS', 'Assists', 'Revenue', 'FinalUrl', 'DisplayUrl', 'Headline'],
+  GoalsAndFunnelsReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'KeywordId', 'GoalId', 'Goal', 'GoalType', 'Assists', 'DeviceType', 'DeviceOS', 'AllConversions', 'AllRevenue'],
+  ProductDimensionPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdId', 'CurrencyCode', 'DeviceType', 'Language', 'MerchantProductId', 'Title', 'Condition', 'Brand', 'Price', 'ProductType1', 'ProductType2', 'ProductType3', 'ProductType4', 'ProductType5', 'ProductCategory1', 'ProductCategory2', 'ProductCategory3', 'ProductCategory4', 'ProductCategory5', 'Impressions', 'Clicks', 'Spend', 'Conversions', 'Revenue', 'CountryOfSale', 'TopVsOther', 'BidStrategyType'],
+  AdExtensionDetailReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdId', 'AdExtensionType', 'AdExtensionTypeId', 'AdExtensionId', 'AdExtensionVersion', 'AdExtensionPropertyValue', 'Impressions', 'DeviceType', 'DeviceOS', 'Clicks', 'Conversions', 'Spend', 'BidMatchType', 'DeliveredMatchType', 'Network', 'TopVsOther', 'Assists', 'Revenue'],
+  DSAAutoTargetPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdDistribution', 'Language', 'Network', 'TopVsOther', 'DeviceType', 'DeviceOS', 'BidStrategyType', 'DynamicAdTargetId', 'DynamicAdTarget', 'DynamicAdTargetStatus', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'Assists', 'Revenue'],
+  CampaignPerformanceReport: ['TimePeriod', 'CampaignId', 'Clicks', 'Spend', 'Impressions'], // "assist table" for calculating Goals fields
+
+  // TODO what about the rest of the dimensions?
+  // add clicks to the dimensions report. delete clicks after generating report
+  CampaignDimensionsReport: ['CampaignId', 'CampaignName', 'CampaignStatus', 'CampaignType', 'Clicks'],
+  AdGroupDimensionsReport: ['CampaignId', 'AdGroupId', 'AdGroupName', 'AdGroupStatus', 'Clicks'],
+  AdDimensionsReport: ['CampaignId', 'AdGroupId', 'AdId', 'AdTitle', 'AdStatus', 'AdType', 'AdDescription', 'AdDescription2', 'Clicks'],
+  KeywordDimensionsReport: ['CampaignId', 'AdGroupId', 'AdId', 'KeywordId', 'Keyword', 'KeywordStatus', 'Clicks'],
 };
 
 export const bingReportTypesRequiredFields: { [key: string]: string[] } = {
@@ -62,6 +84,11 @@ export const bingReportTypesRequiredFields: { [key: string]: string[] } = {
   AdExtensionDetailReport: ['AdExtensionId', 'Conversions'],
   DSAAutoTargetPerformanceReport: ['DynamicAdTarget', 'Conversions'],
   CampaignPerformanceReport: ['CampaignId', 'Clicks'],
+
+  CampaignDimensionsReport: ['CampaignId', 'Clicks'],
+  AdGroupDimensionsReport: ['AdGroupId', 'Clicks'],
+  AdDimensionsReport: ['AdId', 'Clicks'],
+  KeywordDimensionsReport: ['KeywordId', 'Clicks'],
 };
 
 export const performanceStatisticsFields = ['ImpressionSharePercent', 'ClickSharePercent', 'ImpressionLostToBudgetPercent', 'ImpressionLostToRankPercent', 'ExactMatchImpressionSharePercent', 'AbsoluteTopImpressionSharePercent']; // fields that I didn't succeed to fetch: 'TopImpressionShareLostToRankPercent', 'TopImpressionShareLostToBudgetPercent', 'AbsoluteTopImpressionShareLostToRankPercent', 'AbsoluteTopImpressionShareLostToBudgetPercent', 'TopImpressionSharePercent'

@@ -1,14 +1,5 @@
 import * as soap from 'soap';
-import {
-  bingAuthenticationConfig,
-  bingDimensionsReportTypeName,
-  bingReportTypeName,
-  bingReportTypes,
-  bingReportTypesRequiredFields,
-  performanceStatisticsFields,
-  removeWhenUsePerformanceStatisticsFields,
-  urlVariables
-} from './bing.config';
+import {bingAuthenticationConfig, bingDimensionsReportTypeName, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables} from './bing.config';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
@@ -91,7 +82,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
   dontFetch = new Set(['competition']);
   dateRangeInvariant = new Set<BingType>(['campaigns_dimensions', 'adgroups_dimensions', 'ads_dimensions', 'keywords_dimensions']);
-  tablesPriority = ['campaigns_dimensions', 'adgroups_dimensions', 'ads_dimensions', 'keywords_dimensions', 'campaigns', 'adgroups', 'ads', 'keywords', 'search'];
+  tablesPriority = ['campaigns', 'adgroups', 'ads', 'keywords', 'search', 'keywords_dimensions', 'ads_dimensions', 'adgroups_dimensions', 'campaigns_dimensions'];
   tablesJoin = {
     campaigns: {
       campaigns_dimensions: campaignsDimensionsJoin

@@ -170,7 +170,10 @@ export class ReportQuery {
       return [];
     }
 
-    return sql.query(this.buildQuery(this.getMainDataQuery(columns)));
+    const query = this.buildQuery(this.getMainDataQuery(columns));
+    console.log("Getting main data", query);
+
+    return sql.query(query);
   }
 
   async getLiveData(columns: string[]): Promise<any[]> {
@@ -257,6 +260,7 @@ export class ReportQuery {
     this.report.schema.forEach(s => schemaDict[s.name] = s);
 
     const subRequests = this.minimumSchemaTables(Object.keys(this.tablesJoin), schema);
+
     Object.keys(subRequests).map(async t => {
       const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(t, subRequests[t], false, true);
       mainQuery.select += ', ' + uniqueSubSchemaNames;
@@ -267,7 +271,10 @@ export class ReportQuery {
 
     mainQuery.group = 'a.id'; // Only need to group by ID to ensure uniqueness
 
-    return sql.query(this.buildQuery(mainQuery));
+    const query = this.buildQuery(mainQuery);
+    console.log("getJoinedCachedData", query);
+
+    return sql.query(query);
   }
 
 

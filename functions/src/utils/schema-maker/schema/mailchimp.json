@@ -35,9 +35,9 @@
       "campaigns"
     ],
     "label": "Click Rate",
-    "description": "Click Rate = Total Unique Clicks / Unique Opens",
+    "description": "Click Rate = Total Unique Clicks / Emails Sent",
     "dataType": "NUMBER",
-    "formula": "SUM(clicks_unique_clicks) / SUM(opens_unique_opens)",
+    "formula": "SUM(clicks_unique_clicks) / SUM(emails_sent)",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMBER",

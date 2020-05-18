@@ -417,7 +417,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           const iKey = indexKey(o);
           if (!(iKey in results)) {
             results[iKey] = {custom: {}};
-            console.log('SADE', o);
             breakdowns.forEach(b => results[iKey][b] = o[b]);
           }
 

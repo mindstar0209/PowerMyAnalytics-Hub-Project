@@ -234,7 +234,8 @@ export class ReportQuery {
     const otherTables = new Set(this.getOtherTables(this.tablesJoin[type].extra));
     const subSchemaNames = schema
       .map(c => {
-        const col = '`' + this.report.connector.type + '_' + (c.tables.indexOf(type) > -1 ? type : c.tables.filter(ta => otherTables.has(ta))[0]) + '`.`' + c.requestColumn + '`';
+        const colType = c.tables.indexOf(type) > -1 ? type : c.tables.filter(ta => otherTables.has(ta))[0];
+        const col = '`' + this.report.connector.type + '_' + colType + '`.`' + c.requestColumn + '`';
         if (groupMetrics && c.semantics && c.semantics.conceptType === 'METRIC') {
           return `SUM(${col}) as \`${c.name}\``;
         }
@@ -303,7 +304,7 @@ export class ReportQuery {
         const additionalDateWhere = this.report.connector.dateRangeInvariant.has(t) ? '' : ' AND ' + this.dateWhere(this.report.connector.dateColumn, true, table);
 
         let where = this.tablesJoin[t].canUseQuery ?
-          SQLDatabaseService.buildWhereFromKeys([this.query]) + additionalDateWhere :
+          SQLDatabaseService.buildWhereFromKeys([this.query], table) + additionalDateWhere :
           SQLDatabaseService.buildWhereFromKeys(joinObjs);
 
         // join filters
@@ -317,9 +318,9 @@ export class ReportQuery {
         const index: Dictionary = {};
         const indexKey = (obj: Dictionary) => joinKeysNames.map(k => obj[k]).join('-');
 
-        const groupBy = joinKeysNames.map(k => `\`${table}\`.\`${k}\``).join(',');
+        const isUniqueJoin = this.tablesJoin[t].isUnique ? '' : ` GROUP BY ${joinKeysNames.map(k => `\`${table}\`.\`${k}\``).join(',')}`;
 
-        const rows = await sql.query(`SELECT ${uniqueSubSchemaNames} FROM ${table} ${extraJoins} WHERE ${where} GROUP BY ${groupBy}`);
+        const rows = await sql.query(`SELECT ${uniqueSubSchemaNames} FROM ${table} ${extraJoins} WHERE ${where} ${isUniqueJoin}`);
 
         rows.forEach(row => index[indexKey(row)] = row);
 
@@ -353,6 +354,8 @@ export class ReportQuery {
   }
 
   minimumSchemaTables(possible: string[], schema: any[]): Dictionary<SchemaItem[]> {
+    console.log('Finding minimum tables join for', possible);
+
     // This is a heuristic. Checking every combination of tables would be reckless.
     let s = schema.map(f => ({...f, allTables: f.tables.concat(f.join || [])}));
 

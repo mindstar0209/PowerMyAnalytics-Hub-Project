@@ -224,7 +224,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       start = new Date('1970-01-01');
       end = new Date();
     }
-    console.info('requestReport', token, actualReportType, accountId, start, end);
+    console.info('requestReport', token.access_token, actualReportType, accountId, start, end);
 
     const client = await soap.createClientAsync(bingAuthenticationConfig.api.report);
     client.addSoapHeader({

@@ -170,7 +170,10 @@ export class ReportQuery {
       return [];
     }
 
-    return sql.query(this.buildQuery(this.getMainDataQuery(columns)));
+    const query = this.buildQuery(this.getMainDataQuery(columns));
+    console.log('Getting main data', query);
+
+    return sql.query(query);
   }
 
   async getLiveData(columns: string[]): Promise<any[]> {
@@ -257,6 +260,7 @@ export class ReportQuery {
     this.report.schema.forEach(s => schemaDict[s.name] = s);
 
     const subRequests = this.minimumSchemaTables(Object.keys(this.tablesJoin), schema);
+
     Object.keys(subRequests).map(async t => {
       const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(t, subRequests[t], false, true);
       mainQuery.select += ', ' + uniqueSubSchemaNames;
@@ -265,9 +269,17 @@ export class ReportQuery {
       mainQuery.join += ` LEFT JOIN ${this.report.connector.type}_${t} ON ${keys} ` + extraJoins;
     });
 
-    mainQuery.group = 'a.id'; // Only need to group by ID to ensure uniqueness
 
-    return sql.query(this.buildQuery(mainQuery));
+    // Check if group by is needed by the relation type of the table (many-to-many or many-to-one)
+    const isUniqueJoin = Object.keys(subRequests).map(t => this.tablesJoin[t].isUnique).reduce((a, b) => a && b, true);
+    if (!isUniqueJoin) {
+      mainQuery.group = 'a.id'; // Only need to group by ID to ensure uniqueness
+    }
+
+    const query = this.buildQuery(mainQuery);
+    console.log('getJoinedCachedData', query);
+
+    return sql.query(query);
   }
 
 
@@ -288,8 +300,10 @@ export class ReportQuery {
 
         const table = `${this.report.connector.type}_${t}`;
 
+        const additionalDateWhere = this.report.connector.dateRangeInvariant.has(t) ? '' : ' AND ' + this.dateWhere(this.report.connector.dateColumn, true, table);
+
         let where = this.tablesJoin[t].canUseQuery ?
-          SQLDatabaseService.buildWhereFromKeys([this.query]) + ' AND ' + this.dateWhere(this.report.connector.dateColumn, true, table) :
+          SQLDatabaseService.buildWhereFromKeys([this.query]) + additionalDateWhere :
           SQLDatabaseService.buildWhereFromKeys(joinObjs);
 
         // join filters
@@ -350,9 +364,14 @@ export class ReportQuery {
       const counter: Dictionary<SchemaItem[]> = {};
       possible.forEach(t => counter[t] = s.filter(f => f.allTables.indexOf(t) > -1));
 
-      const largest = Object.keys(counter).reduce((a, b) => counter[a].length >= counter[b].length && priority[a] > priority[b] ? a : b);
+      const largest = Object.keys(counter).reduce((a, b) =>
+        counter[a].length > counter[b].length ? a : // if a is larger than b
+          counter[a].length === counter[b].length && priority[a] > priority[b] ? a : b); // if they are the same, but a has priority, choose a, otherwise b
 
       if (counter[largest].length === 0) {
+        console.error('Current tables', tables);
+        console.error('Counter', counter);
+        console.error('Fields', s.map(f => f.name));
         throw new Error('Couldn\'t join tables, missing top-level join')
       }
       tables[largest] = counter[largest];

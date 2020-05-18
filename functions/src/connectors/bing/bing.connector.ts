@@ -1,14 +1,5 @@
 import * as soap from 'soap';
-import {
-  bingAuthenticationConfig,
-  bingDimensionsReportTypeName,
-  bingReportTypeName,
-  bingReportTypes,
-  bingReportTypesRequiredFields,
-  performanceStatisticsFields,
-  removeWhenUsePerformanceStatisticsFields,
-  urlVariables
-} from './bing.config';
+import {bingAuthenticationConfig, bingDimensionsReportTypeName, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables} from './bing.config';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
@@ -54,11 +45,13 @@ export interface BingSubAccount {
 
 const campaignsDimensionsJoin = {
   canUseQuery: true,
+  isUnique: true,
   keys: ['CampaignId']
 };
 
 const adgroupsDimensionsJoin = {
   canUseQuery: true,
+  isUnique: true,
   keys: ['AdGroupId'],
   extra: {
     campaigns_dimensions: campaignsDimensionsJoin
@@ -67,6 +60,7 @@ const adgroupsDimensionsJoin = {
 
 const adDimensionsJoin = {
   canUseQuery: true,
+  isUnique: true,
   keys: ['AdId'],
   extra: {
     adgroups_dimensions: adgroupsDimensionsJoin
@@ -75,6 +69,7 @@ const adDimensionsJoin = {
 
 const keywordsDimensionsJoin = {
   canUseQuery: true,
+  isUnique: true,
   keys: ['KeywordId']
 };
 

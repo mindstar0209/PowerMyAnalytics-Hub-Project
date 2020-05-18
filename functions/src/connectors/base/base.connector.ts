@@ -53,6 +53,7 @@ export interface ExtraTablesJoin {
   [key: string]: {
     keys: string[],
     canUseQuery?: boolean;
+    isUnique?: boolean;
     filters?: string[][],
     extra?: ExtraTablesJoin
   }

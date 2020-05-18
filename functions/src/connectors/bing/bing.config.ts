@@ -55,7 +55,6 @@ export const bingDimensionsReportTypeName: Dictionary<string> = { // backwards m
 };
 
 export const bingReportTypes: { [key: string]: string[] } = {
-  // TODO delete deleted dimensions from db after merge
   SearchQueryPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdId', 'KeywordId', 'DestinationUrl', 'BidMatchType', 'DeliveredMatchType', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'SearchQuery', 'Conversions', 'Language', 'Network', 'TopVsOther', 'DeviceType', 'DeviceOS', 'Assists', 'Revenue', 'CustomerId', 'CustomerName'],
   KeywordPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdId', 'KeywordId', 'DestinationUrl', 'CurrentMaxCpc', 'CurrencyCode', 'DeliveredMatchType', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'BidMatchType', 'DeviceType', 'QualityScore', 'ExpectedCtr', 'AdRelevance', 'LandingPageExperience', 'Language', 'HistoricalQualityScore', 'HistoricalExpectedCtr', 'HistoricalAdRelevance', 'HistoricalLandingPageExperience', 'QualityImpact', 'Network', 'TopVsOther', 'DeviceOS', 'Assists', 'Revenue', 'FinalUrl', 'BidStrategyType', 'MainlineBid', 'FirstPageBid'],
   AdGroupPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'CurrencyCode', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'DeviceType', 'Language', 'QualityScore', 'ExpectedCtr', 'AdRelevance', 'LandingPageExperience', 'HistoricalQualityScore', 'HistoricalExpectedCtr', 'HistoricalAdRelevance', 'HistoricalLandingPageExperience', 'PhoneCalls', 'PhoneImpressions', 'Network', 'DeliveredMatchType', 'Assists', 'Revenue', 'CustomerId', 'CustomerName', 'TopVsOther', 'BidMatchType', 'DeviceOS'],
@@ -71,7 +70,7 @@ export const bingReportTypes: { [key: string]: string[] } = {
   CampaignDimensionsReport: ['CampaignId', 'CampaignName', 'CampaignStatus', 'CampaignType', 'Clicks'],
   AdGroupDimensionsReport: ['CampaignId', 'AdGroupId', 'AdGroupName', 'Clicks'],
   AdDimensionsReport: ['CampaignId', 'AdGroupId', 'AdId', 'AdTitle', 'AdStatus', 'AdType', 'AdDescription', 'AdDescription2', 'AdGroupStatus', 'Clicks'], // 'AdGroupStatus' not exist in adgroups report...
-  KeywordDimensionsReport: ['CampaignId', 'AdGroupId', 'AdId', 'KeywordId', 'Keyword', 'KeywordStatus', 'Clicks'],
+  KeywordDimensionsReport: ['KeywordId', 'Keyword', 'KeywordStatus', 'Clicks'],
 };
 
 export const bingReportTypesRequiredFields: { [key: string]: string[] } = {

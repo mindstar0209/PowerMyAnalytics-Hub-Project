@@ -66,10 +66,7 @@ const adDimensionsJoin = {
 
 const keywordsDimensionsJoin = {
   canUseQuery: true,
-  keys: ['KeywordId'],
-  extra: {
-    ads_dimensions: adDimensionsJoin
-  }
+  keys: ['KeywordId']
 };
 
 export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProvider> {

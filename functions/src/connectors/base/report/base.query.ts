@@ -171,7 +171,7 @@ export class ReportQuery {
     }
 
     const query = this.buildQuery(this.getMainDataQuery(columns));
-    console.log("Getting main data", query);
+    console.log('Getting main data', query);
 
     return sql.query(query);
   }
@@ -277,7 +277,7 @@ export class ReportQuery {
     }
 
     const query = this.buildQuery(mainQuery);
-    console.log("getJoinedCachedData", query);
+    console.log('getJoinedCachedData', query);
 
     return sql.query(query);
   }
@@ -300,8 +300,10 @@ export class ReportQuery {
 
         const table = `${this.report.connector.type}_${t}`;
 
+        const additionalDateWhere = this.report.connector.dateRangeInvariant.has(t) ? '' : ' AND ' + this.dateWhere(this.report.connector.dateColumn, true, table);
+
         let where = this.tablesJoin[t].canUseQuery ?
-          SQLDatabaseService.buildWhereFromKeys([this.query]) + ' AND ' + this.dateWhere(this.report.connector.dateColumn, true, table) :
+          SQLDatabaseService.buildWhereFromKeys([this.query]) + additionalDateWhere :
           SQLDatabaseService.buildWhereFromKeys(joinObjs);
 
         // join filters
@@ -362,9 +364,14 @@ export class ReportQuery {
       const counter: Dictionary<SchemaItem[]> = {};
       possible.forEach(t => counter[t] = s.filter(f => f.allTables.indexOf(t) > -1));
 
-      const largest = Object.keys(counter).reduce((a, b) => counter[a].length >= counter[b].length && priority[a] > priority[b] ? a : b);
+      const largest = Object.keys(counter).reduce((a, b) =>
+        counter[a].length > counter[b].length ? a : // if a is larger than b
+          counter[a].length === counter[b].length && priority[a] > priority[b] ? a : b); // if they are the same, but a has priority, choose a, otherwise b
 
       if (counter[largest].length === 0) {
+        console.error('Current tables', tables);
+        console.error('Counter', counter);
+        console.error('Fields', s.map(f => f.name));
         throw new Error('Couldn\'t join tables, missing top-level join')
       }
       tables[largest] = counter[largest];

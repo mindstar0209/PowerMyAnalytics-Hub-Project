@@ -121,6 +121,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       campaigns: campaignsDimensionsJoin,
       campaigns_dimensions: campaignsDimensionsJoin,
       adgroups_dimensions: adgroupsDimensionsJoin,
+      keywords_dimensions: keywordsDimensionsJoin,
     },
     products: {
       campaigns_dimensions: campaignsDimensionsJoin,

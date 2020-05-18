@@ -97,6 +97,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly dateRangeSensitive: boolean | number | object = 62; // Maximum gap in a single task
   readonly dateRangeInvariant: Set<S['type']> = new Set(); // Doesn't matter what date range is given
   readonly dateRangeExclusive: Set<S['type']> = new Set(); // Reports that use exclusive date range (doesn't include last day)
+  readonly manualBackfillIgnoreTypes: Set<S['type']> = new Set(); // What report types should not trigger on manual user backfill
   readonly overrideQueryDays: Dictionary<number> = {}; // In days, what is the default we want to query a specific type
 
   readonly firstCronDays: number = 31;
@@ -114,6 +115,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   readonly reportTypes: S['type'][] = [];
   readonly optionalQueries: Set<string> = new Set();
+  readonly noQueriesCustomErrors: TypedDictionary<S['type'], string> = {};
 
   readonly templateTester: DataConnectorTemplateTester = new DataConnectorTemplateTester(this);
 

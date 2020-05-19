@@ -553,7 +553,9 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
           // try get share title
           const title = content.media.length > 0 && content.media[0].title && content.media[0].title.text ? content.media[0].title.text : content.shareCommentary.text;
-          const author_name = datum.created['actor~'] && datum.created['actor~'].localizedFirstNames ? datum.created['actor~'].localizedFirstName + ' ' + datum.created['actor~'].localizedLastName : null;
+
+          const author = datum.created['actor~'];
+          const author_name = author && author.localizedFirstName ? author.localizedFirstName + ' ' + author.localizedLastName : null;
 
           return {
             company_urn: config.company_urn,

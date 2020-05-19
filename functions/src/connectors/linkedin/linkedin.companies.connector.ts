@@ -29,7 +29,7 @@ type LinkedInCompaniesType =
 export interface LinkedInCompaniesReportDataConfig extends ReportDataConfig {
   type: LinkedInCompaniesType;
   company_urn: string;
-  page?: any;
+  page?: number;
 }
 
 export interface LinkedInCompaniesSubAccount {
@@ -268,8 +268,8 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     });
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}, useStringParams: boolean = false): Promise<DataResponse> {
-    const url = useStringParams ? this.provider.config.apiUrl + path : this.provider.config.apiUrl + path + '?' + this.provider.queryString(otherParams);
+  async request(path: string, token: Token, type: string, otherParams: any = {}): Promise<DataResponse> {
+    const url = this.provider.config.apiUrl + path + '?' + this.provider.queryString(otherParams);
     const headers: any = type === 'ugc' ? {
       'authorization': 'Bearer ' + token.access_token,
       'x-restli-protocol-version': '2.0.0'
@@ -307,9 +307,8 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         break;
       case 'ugc':
         link = json.paging.links.find((l: any) => l.rel === 'next');
-        if (link) { // weird share pagination
-          const newPath = link.href.split('?')[1];
-          extras.push(new PaginationComplexResponse(newPath));
+        if (link) { // don't use the link. encoding/decoding problems
+          extras.push(new PaginationComplexResponse(otherParams.start + otherParams.count));
         }
         break;
       case 'posts_share':
@@ -459,7 +458,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
             data = await this.buildPagesData(res, account.token);
 
-            report = [ flatten({ // flatten for collections flat path (data is live - not from db - not flat)
+            report = [flatten({ // flatten for collections flat path (data is live - not from db - not flat)
               company_urn: config.company_urn,
               date: dateRange.start,
               period: data
@@ -491,12 +490,13 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
       case 'posts':
         // get posts (without metrics)
-        req = await this.request(config.page ? `/v2/ugcPosts?${config.page}` : '/v2/ugcPosts', account.token, 'ugc', {
+        req = await this.request('/v2/ugcPosts', account.token, 'ugc', {
           q: 'authors',
           authors: `List(${config.company_urn})`,
           projection: `(*,elements(*(*,created(*,actor~(localizedFirstName,localizedLastName)))))`,
+          start: config.page || 0,
           count: 50 // socialActionsReq of more then 50 entities got 500 error
-        }, Boolean(config.page));
+        });
         res = (req.data as any).elements;
 
         if (res.length === 0) {
@@ -574,11 +574,12 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         return new DataResponse(report, req.extras);
       case 'video':
         // get video data (without metrics)
-        req = await this.request(config.page ? `/v2/ugcPosts?${config.page}` : '/v2/ugcPosts', account.token, 'ugc', {
+        req = await this.request('/v2/ugcPosts', account.token, 'ugc', {
           q: 'authors',
           authors: `List(${config.company_urn})`,
+          start: config.page || 0,
           count: 100
-        }, Boolean(config.page));
+        });
         res = (req.data as any).elements;
 
         const shareVideo = res.filter((element: any) => element.specificContent['com.linkedin.ugc.ShareContent'].shareMediaCategory === 'VIDEO');

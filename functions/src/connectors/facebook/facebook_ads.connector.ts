@@ -5,12 +5,23 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {adsFields, availableActionBreakdowns, availableBreakdowns, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
+import {
+  adsFields,
+  availableActionBreakdowns,
+  availableBreakdowns,
+  creativesFields,
+  insightsFields,
+  noneCustomInsights,
+  pixelsFields,
+  standardEvents,
+  utmFields,
+  utmVariableMapping
+} from './facebook.config';
 import {hourTime, toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
-import {Request} from 'express';
+import * as express from 'express';
 import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 import {BadRequestError} from '../../utils/errors/errors';
 
@@ -187,7 +198,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     return this.adAccountName(adAccount);
   }
 
-  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {
+  async schema(req?: express.Request, ttl: number = hourTime): Promise<SchemaItem[]> {
     const schema = await super.schema(req, ttl);
 
     // Add custom conversions
@@ -195,7 +206,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       const config = this.getReqConfig(req);
       const relevantAccountIds = config[this.configMainKey] as Set<string>;
 
-      const allFbAccounts = req.accountSnapshot.get('accounts') || [];
+      const allFbAccounts = (req as any).accountSnapshot.get('accounts') || [];
       const fbAccounts = allFbAccounts.filter(({id}: any) => relevantAccountIds.has(id));
       if (fbAccounts.length < relevantAccountIds.size) {
         throw new BadRequestError('You seem to not have access to one or more of these facebook accounts');

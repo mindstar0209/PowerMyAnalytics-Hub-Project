@@ -494,6 +494,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         req = await this.request(config.page ? `/v2/ugcPosts?${config.page}` : '/v2/ugcPosts', account.token, 'ugc', {
           q: 'authors',
           authors: `List(${config.company_urn})`,
+          projection: `(*,elements(*(*,created(*,actor~(localizedFirstName,localizedLastName)))))`,
           count: 50 // socialActionsReq of more then 50 entities got 500 error
         }, Boolean(config.page));
         res = (req.data as any).elements;
@@ -542,7 +543,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         report = res.map((datum: any) => {
           // post main media
           const content = datum.specificContent['com.linkedin.ugc.ShareContent'];
-          // console.log('media', media)
+
           let main_media_url = null;
           let main_media_image = null;
           if (content.media.length > 0 && content.media[0].thumbnails.length > 0) {
@@ -550,13 +551,19 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             main_media_image = content.media[0].thumbnails[0].url;
           }
 
+          // try get share title
+          const title = content.media.length > 0 && content.media[0].title ? content.media[0].title.text : content.shareCommentary.text;
+          const author_name = datum.created['actor~'] ? datum.created['actor~'].localizedFirstName + ' ' + datum.created['actor~'].localizedLastName : null;
+
           return {
             company_urn: config.company_urn,
             ugc_urn: datum.id,
             date: new Date(datum.created.time),
             lastModified: new Date(datum.lastModified.time),
-            shareCommentary: datum.specificContent['com.linkedin.ugc.ShareContent'].shareCommentary.text,
-            shareMediaCategory: datum.specificContent['com.linkedin.ugc.ShareContent'].shareMediaCategory,
+            author_name,
+            title,
+            shareCommentary: content.shareCommentary.text,
+            shareMediaCategory: content.shareMediaCategory,
             main_media_url,
             main_media_image,
             metrics: socialActionsMap[datum.id],

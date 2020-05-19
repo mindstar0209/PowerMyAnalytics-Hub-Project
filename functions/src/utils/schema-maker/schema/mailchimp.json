@@ -30,14 +30,29 @@
     }
   },
   {
+    "name": "emails_arrived",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Arrived",
+    "description": "",
+    "formula": "emails_sent - bounces_hard_bounces - bounces_soft_bounces",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
     "name": "clicks_click_rate",
     "tables": [
       "campaigns"
     ],
     "label": "Click Rate",
-    "description": "Click Rate = Total Unique Clicks / Emails Sent",
+    "description": "Click Rate = Total Unique Clicks / Emails Arrived",
     "dataType": "NUMBER",
-    "formula": "SUM(clicks_unique_subscriber_clicks) / SUM(emails_sent)",
+    "formula": "SUM(clicks_unique_subscriber_clicks) / SUM(emails_arrived)",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMBER",

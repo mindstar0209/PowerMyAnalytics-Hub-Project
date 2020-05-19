@@ -55,10 +55,16 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
   dontFetch = new Set<LinkedInCompaniesType>(['period_page']);
   dateRangeExclusive = new Set<LinkedInCompaniesType>(['daily_follower', 'daily_page', 'daily_share']);
 
-  tablesPriority = ['daily_share', 'daily_follower', 'daily_page', 'posts', 'lifetime_video'];
+  tablesPriority = ['daily_share', 'daily_follower', 'daily_page', 'lifetime_video', 'video', 'posts'];
   tablesJoin = {
-    posts: {
-      lifetime_video: {
+    lifetime_video: {
+      posts: {
+        isUnique: true,
+        keys: ['ugc_urn']
+      }
+    },
+    video: {
+      posts: {
         isUnique: true,
         keys: ['ugc_urn']
       }
@@ -641,24 +647,10 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
               return {[video.id]: metricsByDate};
             }))).reduce((a, o) => Object.assign(a, o), {});
 
-
             report = shareVideo.map((v: any) => {
-              const shareCommentary = v.specificContent['com.linkedin.ugc.ShareContent'].shareCommentary;
-              if ('attributes' in shareCommentary) {
-                delete shareCommentary.attributes
-              }
-
-              const dimensions = {
-                ugc_urn: v.id,
-                created: new Date(v.created.time),
-                lastModified: new Date(v.lastModified.time),
-                shareCommentary,
-                shareMediaCategory: v.specificContent['com.linkedin.ugc.ShareContent'].shareMediaCategory
-              };
-
               return Object.keys(shareVideoResMetrics[v.id]).map(date => ({
+                ugc_urn: v.id,
                 date,
-                ...dimensions,
                 metrics: shareVideoResMetrics[v.id][date]
               }));
 

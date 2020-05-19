@@ -75,6 +75,8 @@ export class DataConnectorReport {
       } catch (e) {
         if (this.connector.optionalQueries.has(this.type)) {
           this.queries = [];
+        } else if (this.type in this.connector.noQueriesCustomErrors) {
+          throw new BadRequestError(this.connector.noQueriesCustomErrors[this.type]);
         } else {
           throw e;
         }

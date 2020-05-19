@@ -24,6 +24,7 @@ type LinkedInCompaniesType =
   | 'period_page'
   | 'share'
   | 'video'
+  | 'lifetime_video'
   | 'posts';
 
 export interface LinkedInCompaniesReportDataConfig extends ReportDataConfig {
@@ -47,13 +48,22 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     lifetime_follower: ['date', ['company_urn']],
     lifetime_page: ['date', ['company_urn']],
     lifetime_share: ['date', ['company_urn']],
-    posts: ['date', ['ugc_urn']] // actually this table behave as dateInvariant
+    posts: ['date', ['ugc_urn']], // actually this table behave as dateInvariant
+    lifetime_video: ['date', ['ugc_urn']] // actually this table behave as dateInvariant
   };
 
   dontFetch = new Set<LinkedInCompaniesType>(['period_page']);
   dateRangeExclusive = new Set<LinkedInCompaniesType>(['daily_follower', 'daily_page', 'daily_share']);
 
-  tablesPriority = ['daily_share', 'daily_follower', 'daily_page'];
+  tablesPriority = ['daily_share', 'daily_follower', 'daily_page', 'posts', 'lifetime_video'];
+  tablesJoin = {
+    posts: {
+      lifetime_video: {
+        isUnique: true,
+        keys: ['ugc_urn']
+      }
+    }
+  };
 
   dataStudioConfig = {
     appsScriptId: '1IhSoKPGEUrpjCrKQqF_qN0mn5Gdpnz7sSd9D5Cn1yqupHE9FSGXVAQUm',
@@ -61,7 +71,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     templateId: '1Ewno7ZHl-6lRpF3kzIPA_i41tDUQzYjM'
   };
 
-  reportTypes: LinkedInCompaniesType[] = ['lifetime_follower', 'lifetime_page', 'lifetime_share', 'daily_follower', 'daily_page', 'daily_share', 'period_page', 'posts', 'video'];
+  reportTypes: LinkedInCompaniesType[] = ['lifetime_follower', 'lifetime_page', 'lifetime_share', 'daily_follower', 'daily_page', 'daily_share', 'period_page', 'posts', 'video',  'lifetime_video'];
 
   constructor() {
     super('linkedin_companies', new LinkedInOAuthProvider());
@@ -575,6 +585,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
         return new DataResponse(report, req.extras);
       case 'video':
+      case 'lifetime_video':
         // get video data (without metrics)
         req = await this.request('/v2/ugcPosts', account.token, 'ugc', {
           q: 'authors',
@@ -586,80 +597,115 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
         const shareVideo = res.filter((element: any) => element.specificContent['com.linkedin.ugc.ShareContent'].shareMediaCategory === 'VIDEO');
 
-        const shareVideoResMetrics: any = (await Promise.all(shareVideo.map(async (video: any) => {
-          metrics = (await Promise.all(LinkedInCompaniesVideoMetrics.map(async metric => {
-            let videoMetricArray, videoMetricArrayRes;
-            try {
-              videoMetricArrayRes = await this.request('/v2/videoAnalytics', account.token, 'ugc_videoAnalytics', {
-                q: 'entity',
-                entity: `${video.id}`,
-                type: metric,
-                aggregation: 'DAY',
-                'timeRange.start': dateRange.start.getTime(),
-                'timeRange.end': dateRange.end.getTime()
+        let shareVideoResMetrics: any;
+        switch (config.type) {
+          case 'video': // daily
+            shareVideoResMetrics = (await Promise.all(shareVideo.map(async (video: any) => {
+              metrics = (await Promise.all(LinkedInCompaniesVideoMetrics.map(async metric => {
+                let videoMetricArray, videoMetricArrayRes;
+                try {
+                  videoMetricArrayRes = await this.request('/v2/videoAnalytics', account.token, 'ugc_videoAnalytics', {
+                    q: 'entity',
+                    entity: `${video.id}`,
+                    type: metric,
+                    aggregation: 'DAY',
+                    'timeRange.start': dateRange.start.getTime(),
+                    'timeRange.end': dateRange.end.getTime()
+                  });
+                } catch (e) { // linkedin error in some cases of videos for unknown reason
+                  if (e.message.indexOf('404') > -1) {
+                    return [];
+                  }
+                  throw new Error(e.message);
+                }
+
+                videoMetricArray = (videoMetricArrayRes.data as any).elements;
+                return videoMetricArray.map((m: any) => {
+                  return {
+                    date: new Date(m.timeRange.start).toISOString().substr(0, 10),
+                    metric: {[m['statisticsType']]: m.value}
+                  }
+                })
+              }))).reduce((a, b) => a.concat(b), []);
+
+              // group metrics by date
+              const metricsByDate: Dictionary<any> = {};
+              metrics.forEach((m: any) => {
+                if (metricsByDate[m.date]) {
+                  metricsByDate[m.date] = {...metricsByDate[m.date], ...m.metric};
+                } else {
+                  metricsByDate[m.date] = m.metric;
+                }
               });
-            } catch (e) { // linkedin error in some cases of videos for unknown reason
-              if (e.message.indexOf('404') > -1) {
-                return [];
+
+              return {[video.id]: metricsByDate};
+            }))).reduce((a, o) => Object.assign(a, o), {});
+
+
+            report = shareVideo.map((v: any) => {
+              const shareCommentary = v.specificContent['com.linkedin.ugc.ShareContent'].shareCommentary;
+              if ('attributes' in shareCommentary) {
+                delete shareCommentary.attributes
               }
-              throw new Error(e.message);
+
+              const dimensions = {
+                ugc_urn: v.id,
+                created: new Date(v.created.time),
+                lastModified: new Date(v.lastModified.time),
+                shareCommentary,
+                shareMediaCategory: v.specificContent['com.linkedin.ugc.ShareContent'].shareMediaCategory
+              };
+
+              return Object.keys(shareVideoResMetrics[v.id]).map(date => ({
+                date,
+                ...dimensions,
+                metrics: shareVideoResMetrics[v.id][date]
+              }));
+
+            }).reduce((a: any[], b: any[]) => a.concat(b), []);
+
+            // generate null rows for dates that not in the report
+            if (!config.fields) {
+              const dates = splitDateRange(dateRange, 1).map(d => d.start.toISOString().substr(0, 10));
+              const reportDates = new Set(report.map(datum => datum.date));
+
+              dates.forEach(date => {
+                if (!reportDates.has(date)) {
+                  report.push({date})
+                }
+              });
             }
+            break;
+          case 'lifetime_video': // as in the UI
+            shareVideoResMetrics = (await Promise.all(shareVideo.map(async (video: any) => {
+              metrics = (await Promise.all(LinkedInCompaniesVideoMetrics.map(async (metric: any) => {
+                let videoMetricReq;
+                try {
+                  videoMetricReq = (await this.request('/v2/videoAnalytics', account.token, 'ugc_videoAnalytics', {
+                    q: 'entity',
+                    entity: `${video.id}`,
+                    type: metric
+                  }));
+                } catch (e) { // linkedin error in some cases of videos for unknown reason
+                  if (e.message.indexOf('404') > -1) {
+                    return {};
+                  }
+                  throw new Error(e.message);
+                }
 
-            videoMetricArray = (videoMetricArrayRes.data as any).elements;
-            return videoMetricArray.map((m: any) => {
-              return {
-                date: new Date(m.timeRange.start).toISOString().substr(0, 10),
-                metric: {[m['statisticsType']]: m.value}
-              }
-            })
-          }))).reduce((a, b) => a.concat(b), []);
-
-          // group metrics by date
-          const metricsByDate: Dictionary<any> = {};
-          metrics.forEach((m: any) => {
-            if (metricsByDate[m.date]) {
-              metricsByDate[m.date] = {...metricsByDate[m.date], ...m.metric};
-            } else {
-              metricsByDate[m.date] = m.metric;
-            }
-          });
-
-          return {[video.id]: metricsByDate};
-        }))).reduce((a, o) => Object.assign(a, o), {});
+                const videoMetric = (videoMetricReq.data as any).elements[0];
+                return videoMetric ? {[videoMetric['statisticsType']]: videoMetric.value} : {};
+              }))).reduce((a, o) => Object.assign(a, o), {});
+              return {[video.id]: metrics};
+            }))).reduce((a, o) => Object.assign(a, o), {});
 
 
-        report = shareVideo.map((v: any) => {
-          const shareCommentary = v.specificContent['com.linkedin.ugc.ShareContent'].shareCommentary;
-          if ('attributes' in shareCommentary) {
-            delete shareCommentary.attributes
-          }
-
-          const dimensions = {
-            ugc_urn: v.id,
-            created: new Date(v.created.time),
-            lastModified: new Date(v.lastModified.time),
-            shareCommentary,
-            shareMediaCategory: v.specificContent['com.linkedin.ugc.ShareContent'].shareMediaCategory
-          };
-
-          return Object.keys(shareVideoResMetrics[v.id]).map(date => ({
-            date,
-            ...dimensions,
-            metrics: shareVideoResMetrics[v.id][date]
-          }));
-
-        }).reduce((a: any[], b: any[]) => a.concat(b), []);
-
-        // generate null rows for dates that not in the report
-        if (!config.fields) {
-          const dates = splitDateRange(dateRange, 1).map(d => d.start.toISOString().substr(0, 10));
-          const reportDates = new Set(report.map(datum => datum.date));
-
-          dates.forEach(date => {
-            if (!reportDates.has(date)) {
-              report.push({date})
-            }
-          });
+            report = shareVideo.map((v: any) => ({
+              ugc_urn: v.id,
+              date: new Date(v.created.time),
+              lifetime_metrics: shareVideoResMetrics[v.id]
+            }));
+            break;
         }
 
         return new DataResponse(report, req.extras);

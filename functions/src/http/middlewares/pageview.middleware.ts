@@ -10,7 +10,7 @@ export const pageViewMiddleware = (type: string, action: string, title: string):
     const organizationId = req.organizationSnapshot ? req.organizationSnapshot.ref.id : null;
     const source = req.query.source ? req.query.source : 'api';
     const path = /vp/ + source + '/' + type + '/' + action;
-    const extraParams = {cd7: source};
+    const extraParams = {cd7: type};
 
     // No need to wait for this
     Analytics.pageView(userId, organizationId, {path, title}, extraParams).then().catch();

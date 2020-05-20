@@ -55,17 +55,15 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
   dontFetch = new Set<LinkedInCompaniesType>(['period_page']);
   dateRangeExclusive = new Set<LinkedInCompaniesType>(['daily_follower', 'daily_page', 'daily_share']);
 
-  tablesPriority = ['daily_share', 'daily_follower', 'daily_page', 'lifetime_video', 'video', 'posts'];
+  tablesPriority = ['daily_share', 'daily_follower', 'daily_page', 'posts', 'lifetime_video', 'video'];
   tablesJoin = {
-    lifetime_video: {
-      posts: {
-        isUnique: true,
+    posts: {
+      lifetime_video: {
         keys: ['ugc_urn']
       }
     },
     video: {
       posts: {
-        isUnique: true,
         keys: ['ugc_urn']
       }
     }
@@ -77,7 +75,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     templateId: '1Ewno7ZHl-6lRpF3kzIPA_i41tDUQzYjM'
   };
 
-  reportTypes: LinkedInCompaniesType[] = ['lifetime_follower', 'lifetime_page', 'lifetime_share', 'daily_follower', 'daily_page', 'daily_share', 'period_page', 'posts', 'video',  'lifetime_video'];
+  reportTypes: LinkedInCompaniesType[] = ['lifetime_follower', 'lifetime_page', 'lifetime_share', 'daily_follower', 'daily_page', 'daily_share', 'period_page', 'posts', 'video', 'lifetime_video'];
 
   constructor() {
     super('linkedin_companies', new LinkedInOAuthProvider());

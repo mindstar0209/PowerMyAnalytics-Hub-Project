@@ -781,7 +781,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           delete datum.dateRange;
           delete datum.pivotValues;
           delete datum.pivotValue;
-          delete datum['pivotValue~'];
 
           return {
             date,
@@ -795,7 +794,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'CREATIVE':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
-          projection: '(*,elements(*(*,pivotValue~(variables(*,data(*,campaign~(campaignGroup)))))'
+          projection: '(*,elements(*(*,pivotValue~(campaign~(campaignGroup)))))'
         });
         res = req.elements;
 

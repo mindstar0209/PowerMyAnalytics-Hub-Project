@@ -1,5 +1,4 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
@@ -14,6 +13,7 @@ import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-r
 import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap} from './linkedin.config';
 import * as util from 'util';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {AccountsService} from '../../services/accounts.service';
 
 type LinkedInAdsType =
   'company'
@@ -41,8 +41,8 @@ type LinkedInAdsType =
   | 'member_country_campaigns'
   | 'member_region_campaigns'
   | 'member_company_campaigns'
-  | 'campaign_dimensions';
-const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'share', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'campaign_dimensions'];
+  | 'campaigns_dimensions';
+const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'share', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'campaigns_dimensions'];
 const linkedInAdsByCampaignTypes: LinkedInAdsType[] = ['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns'];
 
 export interface LinkedInAdsReportDataConfig extends ReportDataConfig {
@@ -101,31 +101,19 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     super('linkedin_ads', new LinkedInOAuthProvider());
   }
 
-  async campaigns(token: Token, accounts: Array<LinkedInAdsSubAccount>, status?: 'ACTIVE' | 'PAUSED' | 'ARCHIVED' | 'COMPLETED' | 'CANCELED' | 'DRAFT'): Promise<Dictionary<any[]>> {
-    const accountsParams: any = {}; // build request accounts params
-    accounts.forEach((a, index) => {
-      accountsParams[`search.account.values[${index}]`] = a.urn;
-    });
-
-    if (status) {
-      accountsParams['search.status.values[0]'] = status;
+  async campaigns(token: Token, account_urn: string, status?: 'ACTIVE' | 'PAUSED' | 'ARCHIVED' | 'COMPLETED' | 'CANCELED' | 'DRAFT'): Promise<any[]> {
+    const searchParams: any = {};
+    searchParams[`search.account.values[0]`] = account_urn;
+    if (status) { // if status not defined - fetch them all
+      searchParams['search.status.values[0]'] = status;
     }
 
     const campaigns = await this.provider.requestSync('/v2/adCampaignsV2', token, 'campaigns', {
       q: 'search',
-      ...accountsParams
+      ...searchParams
     });
 
-    const campaignByAccount: Dictionary<[{ urn: string, name: string }]> = {};
-    campaigns.forEach(campaign => {
-      if (campaignByAccount[campaign.account]) {
-        campaignByAccount[campaign.account].push({urn: `urn:li:sponsoredCampaign:${campaign.id}`, ...campaign})
-      } else {
-        campaignByAccount[campaign.account] = [{urn: `urn:li:sponsoredCampaign:${campaign.id}`, ...campaign}]
-      }
-    });
-
-    return campaignByAccount;
+    return campaigns.map(campaign => ({urn: `urn:li:sponsoredCampaign:${campaign.id}`, ...campaign}));
   }
 
   //returns array of accounts URN's and names that have ACTIVE status
@@ -143,12 +131,14 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       }
     });
 
-    // report 'linkedInAdsByCampaignTypes': accounts campaigns that have ACTIVE status
-    const campaigns = await this.campaigns(token, reducedAccounts, 'ACTIVE');
+    return await Promise.all(reducedAccounts.map(async account => {
+      // report 'linkedInAdsByCampaignTypes': accounts campaigns that have ACTIVE status
+      const campaigns = await this.campaigns(token, account.urn, 'ACTIVE');
 
-    return reducedAccounts.map(a => ({
-      ...a,
-      campaigns: (campaigns[a.urn] || []).map(c => ({urn: c.urn, name: c.name})) || null
+      return {
+      ...account,
+        campaigns: campaigns.map(c => ({urn: c.urn, name: c.name}))
+      }
     }))
   }
 
@@ -169,8 +159,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   async accountConfig(account: LinkedInAccount): Promise<ConfigItem[]> {
     const accounts = await this.accounts(account.token);
     await AccountsService.update(this.provider.id(account), {accounts});
-    const util = require('util')
-    console.log(util.inspect(accounts, {showHidden: false, depth: null}))
+
     return [{
       type: 'SELECT_SINGLE',
       name: 'account_urn',
@@ -265,14 +254,14 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   }
 
   async reportData(account: LinkedInAccount, dateRange: DateRange, config: LinkedInAdsReportDataConfig): Promise<DataResponse> {
-    if (config.type === 'campaign_dimensions') {
+    if (config.type === 'campaigns_dimensions') {
       const adAccount = (account.accounts || []).find(a => a.urn === config.account_urn);
       if (!adAccount) {
         throw new UnrecoverableError('Ad account not found')
       }
 
-      const campaignsReq = await this.campaigns(account.token, [adAccount]);
-      const campaigns = campaignsReq[config.account_urn].map(c => ({
+      const campaignsReq = await this.campaigns(account.token, adAccount.urn);
+      const campaigns = campaignsReq.map(c => ({
         campaign_urn: c.urn,
         campaign_name: c.name,
 

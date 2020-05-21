@@ -41,8 +41,9 @@ type LinkedInAdsType =
   | 'member_country_campaigns'
   | 'member_region_campaigns'
   | 'member_company_campaigns'
-  | 'campaigns_dimensions';
-const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'share', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'campaigns_dimensions'];
+  | 'campaigns_dimensions'
+  | 'campaigngroups_dimensions';
+const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'share', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'campaigns_dimensions', 'campaigngroups_dimensions'];
 const linkedInAdsByCampaignTypes: LinkedInAdsType[] = ['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns'];
 
 export interface LinkedInAdsReportDataConfig extends ReportDataConfig {
@@ -101,6 +102,21 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     super('linkedin_ads', new LinkedInOAuthProvider());
   }
 
+  async campaigngroups(token: Token, account_urn: string, status?: 'ACTIVE' | 'ARCHIVED' | 'CANCELED' | 'DRAFT' | 'PAUSED'): Promise<any[]> {
+    const searchParams: any = {};
+    searchParams[`search.account.values[0]`] = account_urn;
+    if (status) { // if status not defined - fetch them all
+      searchParams['search.status.values[0]'] = status;
+    }
+
+    const campaigngroups = await this.provider.requestSync('/v2/adCampaignGroupsV2', token, 'campaigngroups', {
+      q: 'search',
+      ...searchParams
+    });
+
+    return campaigngroups.map(campaigngroup => ({urn: `urn:li:sponsoredCampaignGroup:${campaigngroup.id}`, ...campaigngroup}));
+  }
+
   async campaigns(token: Token, account_urn: string, status?: 'ACTIVE' | 'PAUSED' | 'ARCHIVED' | 'COMPLETED' | 'CANCELED' | 'DRAFT'): Promise<any[]> {
     const searchParams: any = {};
     searchParams[`search.account.values[0]`] = account_urn;
@@ -136,7 +152,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       const campaigns = await this.campaigns(token, account.urn, 'ACTIVE');
 
       return {
-      ...account,
+        ...account,
         campaigns: campaigns.map(c => ({urn: c.urn, name: c.name}))
       }
     }))
@@ -254,31 +270,54 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   }
 
   async reportData(account: LinkedInAccount, dateRange: DateRange, config: LinkedInAdsReportDataConfig): Promise<DataResponse> {
-    if (config.type === 'campaigns_dimensions') {
+    // dimensions tables
+    if (config.type.indexOf('_dimensions') > -1) {
       const adAccount = (account.accounts || []).find(a => a.urn === config.account_urn);
       if (!adAccount) {
         throw new UnrecoverableError('Ad account not found')
       }
 
-      const campaignsReq = await this.campaigns(account.token, adAccount.urn);
-      const campaigns = campaignsReq.map(c => ({
-        campaign_urn: c.urn,
-        campaign_name: c.name,
+      switch (config.type) {
+        case 'campaigns_dimensions':
+          const campaignsReq = await this.campaigns(account.token, adAccount.urn);
+          const campaigns = campaignsReq.map(c => ({
+            campaign: {
+              urn: c.urn,
+              name: c.name,
 
-        created_date: new Date(c.changeAuditStamps.created.time),
-        lastModified_date: new Date(c.changeAuditStamps.lastModified.time),
+              created_date: new Date(c.changeAuditStamps.created.time),
+              lastModified_date: new Date(c.changeAuditStamps.lastModified.time),
 
-        totalBudget: c.totalBudget,
-        dailyBudget: c.dailyBudget,
-        unitCost: c.unitCost,
-        costType: c.costType,
+              totalBudget: c.totalBudget,
+              dailyBudget: c.dailyBudget,
+              unitCost: c.unitCost,
+              costType: c.costType,
 
-        status: c.status,
-        objective: c.objectiveType
-      }));
+              status: c.status,
+              objective: c.objectiveType
+            }
+          }));
 
-      return new DataResponse(campaigns);
+          return new DataResponse(campaigns);
+        case 'campaigngroups_dimensions':
+          const campaigngroupsReq = await this.campaigngroups(account.token, adAccount.urn);
+          const campaigngroups = campaigngroupsReq.map(c => ({
+            campaigngroup: {
+              urn: c.urn,
+              name: c.name,
+
+              created_date: new Date(c.changeAuditStamps.created.time),
+              lastModified_date: new Date(c.changeAuditStamps.lastModified.time),
+
+              status: c.status,
+            }
+          }));
+
+          return new DataResponse(campaigngroups);
+      }
     }
+
+    // reports tables
     const today = new Date();
     let earliest = null;
 

@@ -56,7 +56,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     inventory_events_FBA: 60 // no limit by amazon, just to prevent timeout...
   };
   dateRangeExclusive = new Set<AmazonMWSType>(['fees', 'orders', 'returns', 'returns_FBA', 'feedback']);
-  manualBackfillIgnoreTypes = new Set<AmazonMWSType>([]);
+  manualBackfillIgnoreTypes = new Set<AmazonMWSType>(['estimated_fee_FBA', 'returns', 'returns_FBA', 'feedback', 'inventory_events_FBA', 'inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA']);
   taskTimes = {60: null}; // 1am
 
 

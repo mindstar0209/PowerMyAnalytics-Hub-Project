@@ -1,4 +1,5 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
+import {CampaignMonitorType} from './campaignmonitor.connector';
 
 export interface CampaignMonitorAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
@@ -15,3 +16,5 @@ export const campaignMonitorAuthenticationConfig: CampaignMonitorAuthenticationC
   authScope: 'ViewReports,ViewSubscribersInReports,ViewTransactional',
   apiUrl: 'https://api.createsend.com/api/v3.2/'
 };
+
+export const CampaignMonitorDimensionsReports: CampaignMonitorType[] = ['lists_dimensions', 'campaigns_dimensions', 'automations_dimensions'];

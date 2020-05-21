@@ -32,7 +32,6 @@ import {isEqual} from 'lodash';
 import {Parser as JSONParser} from 'json2csv';
 import {concurrentPromises} from '../../utils/promise-concurrent/promise-concurrent';
 
-
 export interface GoogleAnalyticsAccounts {
   id: string;
   name: string;
@@ -194,14 +193,13 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
         new Set(config[connector.configMainKey].map(String)) : // If array, make set
         new Set([String(config[connector.configMainKey])]); // Otherwise string, make set of single value
     }
-    const params: ReportRequestParams = {dateRange, fields, config, options: {}};
+    const params: ReportRequestParams = {dateRange, fields, config, options: {aggregate: true, live: true}};
     const report = new DataConnectorReport(connector, params, organizationSnapshot);
     await report.init(accountSnapshot);
 
     const mainData = (await report.get()).data.filter(d => Object.keys(d).length > 0);
-    const auxData = await connector.getAuxiliaryReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData);
 
-    return mainData.concat(auxData);
+    return connector.augmentReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData);
   }
 
   formatDataAsGA(data: any[], gaFieldsObj: GoogleAnalyticsConnectorConfig, config: GoogleAnalyticsReportDataConfig) {
@@ -325,11 +323,20 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     console.log('Got data', data.length);
     console.log('making 1 ga request');
 
+    const dimensions = gaFieldNames.filter(f => GAMainDimensionsFields.indexOf(f) === -1 && GAMetricFields.indexOf(f) === -1);
+    // Format data dimensions to not have new lines
+    data.forEach(datum => Object.entries(datum)
+      .filter(([k, v]) => typeof v === 'string' && v.indexOf('\n') > -1)
+      .forEach(([k, v]) => datum[k] = datum[k].replace(/\n/g, ' ')));
+
     // Get GA Data after connector data, to avoid quotas from GA if no data
     const gaSummaryData = await this.getGASummaryData(config.id, config.ga.profileId, dateRange, account);
 
+    // fs.writeFileSync('bing.json',JSON.stringify(data));
     const gaData = this.formatDataAsGA(data, gaFieldsObj, config);
+    // fs.writeFileSync('bing-ga.json',JSON.stringify(gaData));
     const groupedReducedData = this.groupMainGAData(gaData); // Reduce and group data to compare with view summary
+    // fs.writeFileSync('bing-reduced.json',JSON.stringify((groupedReducedData)))
 
     const zeroMetrics: Dictionary = {};
     GAMetricFields.forEach(m => zeroMetrics['ga:' + m] = 0);
@@ -340,7 +347,6 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     console.log('Summary difference length', summaryDifferences.length);
     await concurrentPromises(10, summaryDifferences.map(([k, v]: [string, Dictionary]) => {
       return async () => {
-        const dimensions = gaFieldNames.filter(f => GAMainDimensionsFields.indexOf(f) === -1 && GAMetricFields.indexOf(f) === -1);
         const filter = GAMainDimensionsFields.map(d => 'ga:' + d).map(d => d + '==' + v[d]);
         const viewData = await this.getViewData(config.id, config.ga.profileId, dateRange, account.token, dimensions, GAMetricFields, filter);
         viewData.forEach((row: Dictionary) => {

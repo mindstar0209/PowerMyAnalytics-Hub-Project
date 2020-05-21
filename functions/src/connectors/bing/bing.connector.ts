@@ -1,5 +1,5 @@
 import * as soap from 'soap';
-import {bingAuthenticationConfig, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables} from './bing.config';
+import {bingAuthenticationConfig, bingDimensionsReportTypeName, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables} from './bing.config';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
@@ -15,7 +15,7 @@ import {AsyncDataResponse, DataResponse} from '../base/data-response/data-respon
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from '../base/report/base.report';
 
-type BingType =
+export type BingType =
   'search'
   | 'campaigns'
   | 'adgroups'
@@ -25,7 +25,11 @@ type BingType =
   | 'products'
   | 'adextension'
   | 'dsa'
-  | 'competition';
+  | 'competition'
+  | 'campaigns_dimensions'
+  | 'adgroups_dimensions'
+  | 'ads_dimensions'
+  | 'keywords_dimensions';
 
 export interface BingReportDataConfig extends ReportDataConfig {
   type: BingType;
@@ -39,6 +43,36 @@ export interface BingSubAccount {
   AccountLifeCycleStatus: 'Active' | string
 }
 
+const campaignsDimensionsJoin = {
+  canUseQuery: true,
+  isUnique: true,
+  keys: ['CampaignId']
+};
+
+const adgroupsDimensionsJoin = {
+  canUseQuery: true,
+  isUnique: true,
+  keys: ['AdGroupId'],
+  extra: {
+    campaigns_dimensions: campaignsDimensionsJoin
+  }
+};
+
+const adDimensionsJoin = {
+  canUseQuery: true,
+  isUnique: true,
+  keys: ['AdId'],
+  extra: {
+    adgroups_dimensions: adgroupsDimensionsJoin
+  }
+};
+
+const keywordsDimensionsJoin = {
+  canUseQuery: true,
+  isUnique: true,
+  keys: ['KeywordId']
+};
+
 export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProvider> {
   title = 'Microsoft Ads';
 
@@ -48,18 +82,61 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   isCurrencySupported = true;
 
   dontFetch = new Set(['competition']);
-  tablesPriority = ['campaigns', 'adgroups', 'ads', 'keywords', 'search'];
+  dateRangeInvariant = new Set<BingType>(['campaigns_dimensions', 'adgroups_dimensions', 'ads_dimensions', 'keywords_dimensions']);
+  tablesPriority = [
+    'campaigns', 'adgroups', 'ads', 'keywords', 'search',
+    'goals', 'products', 'adextension', 'dsa', 'competition',
+    'keywords_dimensions', 'ads_dimensions', 'adgroups_dimensions', 'campaigns_dimensions'];
   tablesJoin = {
+    campaigns: {
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    adgroups: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin
+    },
+    ads: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin,
+      ads_dimensions: adDimensionsJoin
+    },
+    keywords: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin,
+      ads_dimensions: adDimensionsJoin,
+      keywords_dimensions: keywordsDimensionsJoin
+    },
     search: {
-      keywords: {
-        canUseQuery: true,
-        keys: ['KeywordId']
-      }
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin,
+      ads_dimensions: adDimensionsJoin,
+      keywords_dimensions: keywordsDimensionsJoin
     },
     goals: {
       campaigns: {
-        keys: ['CampaignId']
-      }
+        canUseQuery: true,
+        keys: ['CampaignId'],
+        extra: {
+          campaigns_dimensions: campaignsDimensionsJoin,
+        }
+      },
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin,
+      keywords_dimensions: keywordsDimensionsJoin,
+    },
+    products: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin,
+      ads_dimensions: adDimensionsJoin
+    },
+    adextension: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin,
+      ads_dimensions: adDimensionsJoin
+    },
+    dsa: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin
     }
   };
 
@@ -71,7 +148,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     adContent: ['DestinationUrl_utm_content', 'AdGroupName'],
     keyword: ['DestinationUrl_utm_term', 'Keyword'],
     adMatchedQuery: ['SearchQuery'],
-    adDestinationUrl: ['DestinationUrl', 'FinalUrl'],
+    adDestinationUrl: ['DestinationUrl'], //, 'FinalUrl'],
     adCost: ['Spend'],
     adClicks: ['Clicks'],
     impressions: ['Impressions']
@@ -141,8 +218,18 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   }
 
   // Create a report with bing
-  async requestReport(token: Token, accountId: string, start: Date, end: Date, reportType = 'SearchQueryPerformanceReport', fields?: string[]) {
-    console.info('requestReport', token, reportType, accountId, start, end);
+  async requestReport(token: Token, accountId: string, reportStart: Date, reportEnd: Date, reportType = 'SearchQueryPerformanceReport', fields?: string[]) {
+    let start = reportStart;
+    let end = reportEnd;
+    let actualReportType = reportType; // case performance report
+    const isDimensionsReport = Boolean(bingDimensionsReportTypeName[reportType]);
+    if (isDimensionsReport) {
+      actualReportType = bingDimensionsReportTypeName[reportType]; // case dimensions report
+      start = new Date('1970-01-01');
+      end = new Date();
+    }
+    console.info('requestReport', token.access_token, actualReportType, accountId, start, end);
+
     const client = await soap.createClientAsync(bingAuthenticationConfig.api.report);
     client.addSoapHeader({
       'tns:AuthenticationToken': token.access_token,
@@ -176,15 +263,13 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       requiredFields.push('FinalUrlSuffix');
     }
 
-    console.log("Fields", requiredFields)
-
     const reportRequest = {
       ReportRequest: {
-        attributes: {'xsi:type': reportType + 'Request'},
+        attributes: {'xsi:type': actualReportType + 'Request'},
         Format: 'Csv',
         ReportName: 'KeywordPerfTestReport_0612',
         Aggregation: requestFields.indexOf(this.dateColumn) > -1 ? 'Daily' : 'Summary',
-        Columns: {[reportType + 'Column']: requestFields},
+        Columns: {[actualReportType + 'Column']: requestFields},
         Scope: {AccountIds: [{'q1:long': accountId}]},
         Time: {
           CustomDateRangeEnd: {Day: end.getDate(), Month: end.getMonth() + 1, Year: end.getFullYear()},
@@ -352,8 +437,10 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return datum;
   }
 
-  async asyncReportData(account: BingAccount, dateRange: DateRange, config: any, reportInfo: string, reportStatus: any) {
+  async asyncReportData(account: BingAccount, dateRange: DateRange, config: BingReportDataConfig, reportInfo: string, reportStatus: any) {
     if (reportStatus.ReportDownloadUrl) {
+      const isDimensionsReport = Boolean(bingDimensionsReportTypeName[String(bingReportTypeName[config.type])]);
+
       let data: any[];
       let fileContent: string = await new RemoteUnZipper(reportStatus.ReportDownloadUrl).load();
       fileContent = fileContent.replace(/\r\n/g, '\n').split('\n').slice(10, -3).join('\n');
@@ -391,6 +478,13 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
           return datum;
         });
       }
+      if (isDimensionsReport) { // remove Clicks metric from dimensions tables
+        data = data.map(datum => {
+          delete datum.Clicks;
+
+          return datum;
+        });
+      }
 
       return new DataResponse(data);
     } else {
@@ -403,16 +497,20 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return data.map(datum => this.attachUtmParameters(datum));
   }
 
-  async getAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
-    const newFields: Set<string> = new Set(fields);
-    newFields.delete('Keyword');
-    newFields.delete('SearchQuery');
+  async augmentReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
+    const dimensionsToIgnore = ['SearchQuery', 'Keyword'];
+    return this.getCustomReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData, dimensionsToIgnore);
+  }
 
-    // Get campaigns data
-    const params: ReportRequestParams = {dateRange, fields: newFields, config, options: {aggregate: true}};
+  async getCustomReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[], dimensionsToIgnore: string[]): Promise<Dictionary[]> {
+    const newFields: Set<string> = new Set(fields);
+    dimensionsToIgnore.forEach(dim => newFields.delete(dim));
+
+    // Get data at a different level (depends on fields)
+    const params: ReportRequestParams = {dateRange, fields: newFields, config, options: {aggregate: true, live: true}};
     const report = new DataConnectorReport(this, params, organizationSnapshot);
     await report.init(accountSnapshot);
-    const campaignData = (await report.get()).data;
+    const levelData = (await report.get()).data;
 
     // Get dimensions set
     const dimensions: Set<string> = new Set(newFields);
@@ -423,26 +521,28 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
     const index = (row: Dictionary) => dimensionsArr.map(d => row[d] || 'null').join('_');
 
-    // Index the campaigns data
-    const campaignDataMap: Dictionary = {};
-    campaignData.forEach(row => {
-      row.Keyword = null;
-      row.SearchQuery = null;
-      campaignDataMap[index(row)] = row
+    // Index the level data
+    const levelDataMap: Dictionary = {};
+    levelData.forEach(row => {
+      dimensionsToIgnore.forEach(dim => row[dim] = null);
+      levelDataMap[index(row)] = row;
     });
 
     const metrics = ['Spend', 'Clicks', 'Impressions'];
-    mainData.forEach(row => {
+    const rowsToRemove: Set<number> = new Set();
+    mainData.forEach((row, i) => {
       const rowIndex = index(row);
-      if (rowIndex in campaignDataMap) {
+      if (rowIndex in levelDataMap) {
         for (const metric of metrics) {
           // Because of rounding errors in subtraction, number can finalize as negative (close to zero)
-          campaignDataMap[rowIndex][metric] = Math.max(0, campaignDataMap[rowIndex][metric] - row[metric]);
+          levelDataMap[rowIndex][metric] = Math.max(0, levelDataMap[rowIndex][metric] - row[metric]);
         }
+      } else {
+        rowsToRemove.add(i);
       }
     });
 
-    return campaignData;
+    return mainData.filter((_, i) => !rowsToRemove.has(i)).concat(levelData);
   }
 
   async queries(account: BingAccount) {

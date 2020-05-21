@@ -52,7 +52,8 @@ export interface GoogleAnalyticsConnectorConfig {
 export interface ExtraTablesJoin {
   [key: string]: {
     keys: string[],
-    canUseQuery?: boolean;
+    canUseQuery?: boolean; // get all without using specifics ids
+    isUnique?: boolean; // 1 row per key in joined table
     filters?: string[][],
     extra?: ExtraTablesJoin
   }
@@ -78,7 +79,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   public readonly dataStudioType: string = this.type; // Type for data studio, for connectors like instagram_ads
 
   readonly configMainKey?: string; // What is the main field in the config
+  readonly configSecondaryKey?: string; // What is the secondary field in the config? Will replace configMainKey if not defined
   readonly mainKey: string = 'account_id';
+  readonly queriesGroupKeys?: string[]; // used to group different queries
   readonly dateColumn: string = 'date';
 
   readonly isCurrencySupported: boolean = false; // Which connectors can edit the currency symbol during config
@@ -94,6 +97,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly dateRangeSensitive: boolean | number | object = 62; // Maximum gap in a single task
   readonly dateRangeInvariant: Set<S['type']> = new Set(); // Doesn't matter what date range is given
   readonly dateRangeExclusive: Set<S['type']> = new Set(); // Reports that use exclusive date range (doesn't include last day)
+  readonly manualBackfillIgnoreTypes: Set<S['type']> = new Set(); // What report types should not trigger on manual user backfill
   readonly overrideQueryDays: Dictionary<number> = {}; // In days, what is the default we want to query a specific type
 
   readonly firstCronDays: number = 31;
@@ -111,6 +115,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   readonly reportTypes: S['type'][] = [];
   readonly optionalQueries: Set<string> = new Set();
+  readonly noQueriesCustomErrors: TypedDictionary<S['type'], string> = {};
 
   readonly templateTester: DataConnectorTemplateTester = new DataConnectorTemplateTester(this);
 
@@ -251,11 +256,13 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       throw new BadRequestError('Must include a valid JSON config');
     }
 
-    if (this.configMainKey) {
-      if (!(this.configMainKey in config)) {
-        throw new InvalidConfigRequestError('Missing \'' + this.configMainKey + '\'');
+    // Config keys should create a set
+    const possibleConfigKeys = [this.configMainKey, this.configSecondaryKey].filter(Boolean) as string[];
+    for (const cmk of possibleConfigKeys) {
+      if (!(cmk in config)) {
+        throw new InvalidConfigRequestError('Missing \'' + cmk + '\'');
       }
-      config[this.configMainKey] = new Set(config[this.configMainKey].split(','));
+      config[cmk] = new Set(config[cmk].split(','));
     }
 
     return config;
@@ -492,8 +499,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return data;
   }
 
-  async getAuxiliaryReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
-    return [];
+  async augmentReportData(organizationSnapshot: FirebaseFirestore.DocumentSnapshot, accountSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any, mainData: Dictionary[]): Promise<Dictionary[]> {
+    return mainData;
   }
 
   // What tasks exist for this connector
@@ -587,10 +594,14 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       }
 
       isQueryUsed = (query: Dictionary): boolean => {
+        if (!account.organizations) {
+          return false;
+        }
         // For connectors with a main key
         if (this.configMainKey) {
           if (!query[this.configMainKey]) {
-            console.error(this.configMainKey, 'missing in queries', this.type);
+            // console.error(this.configMainKey, 'missing in queries', this.type);
+            return true; // TODO get this working for google my business account level
           } else if (escapeDBString(query[this.configMainKey]) in usage) {
             return true;
           }

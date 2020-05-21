@@ -1,5 +1,4 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {GoogleAPIClient} from './google.helper';
 import {googleAuthenticationConfig} from './google.config';
@@ -12,13 +11,14 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import * as moment from 'moment-timezone';
+import {AccountsService} from '../../services/accounts.service';
 
 type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
 
 export interface GoogleMyBusinessReportDataConfig extends ReportDataConfig {
   type: GoogleMyBusinessType;
   account_id: string;
-  location_id?: string;
+  location_id?: string | string[];
 }
 
 export interface GoogleMyBusinessAccounts {
@@ -36,7 +36,7 @@ export interface GoogleMyBusinessAccountsLocations {
   name: string;
   locationName: string;
   storeCode: string;
-  primaryCategory: string;
+  primaryCategory: any;
   websiteUrl: string;
   metadata: string;
   locationState: {
@@ -51,6 +51,8 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   title = 'Google My Business';
 
   configMainKey = 'location_id';
+  configSecondaryKey = 'account_id';
+  queriesGroupKeys = ['account_id'];
 
   dateRangeInvariant = new Set<GoogleMyBusinessType>(['locations']);
   dateRangeExclusive = new Set<GoogleMyBusinessType>(['insights']);
@@ -125,7 +127,10 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         const locations = await this.accountLocations(a.name, account.token);
 
         const locationsMap: Dictionary = {};
-        locations.forEach(l => locationsMap[l.name] = l.locationName);
+        locations.forEach(l => {
+          const locationId = this.extractLocationId(l.name);
+          locationsMap[locationId] = l.locationName
+        });
 
         return {id: a.name, name: a.accountName || 'Unknown', locations: locationsMap};
       }));
@@ -141,18 +146,35 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
     await AccountsService.update(this.provider.id(account), {myBusinessAccounts: reducedAccounts});
 
-    return [{
-      type: 'SELECT_MULTIPLE',
-      name: 'location_id',
-      displayName: 'Locations',
-      helpText: 'Select the locations you want to report on',
-      options: reducedAccounts.map(a => {
-        return Object.keys(a.locations).map(l => ({
-          label: this.locationName(a, a.locations[l]),
-          value: l
-        }))
-      }).reduce((a, b) => a.concat(b), [])
-    }]
+    return [
+      {
+        type: 'SELECT_SINGLE',
+        name: 'account_id',
+        displayName: 'Accounts',
+        helpText: 'Select the account you want to report on',
+        options: [{label: '(Individual locations)', value: ''}].concat(reducedAccounts.map(a => ({
+          label: `All locations of ${a.name} account (${Object.keys(a.locations).length} locations)`,
+          value: a.id
+        })))
+      },
+      {
+        type: 'INFO',
+        name: 'gmb_instructions',
+        displayName: 'OR select multiple individual locations:',
+      },
+      {
+        type: 'SELECT_MULTIPLE',
+        name: 'location_id',
+        displayName: 'Locations',
+        helpText: 'Select the locations you want to report on',
+        options: reducedAccounts.map(a => {
+          return Object.keys(a.locations).map(l => ({
+            label: this.locationName(a, a.locations[l]),
+            value: l
+          }))
+        }).reduce((a, b) => a.concat(b), [])
+      }
+    ]
   }
 
   // Arrange report by days (not by metrics)
@@ -172,7 +194,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         // add new date if not exist
         if (!(date in dates)) {
           dates[date] = {
-            location_id: locationMetrics.locationName,
+            location_id: this.extractLocationId(locationMetrics.locationName),
             date
           };
         }
@@ -184,14 +206,22 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     return Object.keys(dates).map(d => dates[d]);
   }
 
+  buildLocationPath(accountId: string, locationId: string) {
+    return `${accountId}/locations/${locationId}`
+  }
+
+  extractLocationId(locationPath: string) {
+    return locationPath.split('/')[3];
+  }
+
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleMyBusinessReportDataConfig): Promise<DataResponse> {
     if (!account.myBusinessAccounts) {
       throw new BadRequestError('Account has no Google My Business accounts');
     }
 
     let locations: string[];
-    if (config.location_id) {
-      locations = [config.location_id];
+    if (config.location_id && config.location_id !== '') { // if location_id is empty string report 'All locations'
+      locations = Array.isArray(config.location_id) ? config.location_id : [config.location_id];
     } else {
       const myBusinessAccount = account.myBusinessAccounts.find(a => a.id === config.account_id);
       if (!myBusinessAccount || !myBusinessAccount.locations) {
@@ -207,11 +237,11 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         report = await this.accountLocations(config.account_id, account.token);
 
         const reportsData = report.map(datum => ({
-          location_id: datum.name,
+          location_id: this.extractLocationId(datum.name),
           location_name: datum.locationName,
           storeCode: datum.storeCode || null,
           isDisabled: datum.locationState.isDisabled || null,
-          primaryCategory: datum.primaryCategory,
+          primaryCategory: datum.primaryCategory ? datum.primaryCategory.displayName : null,
           websiteUrl: datum.websiteUrl,
           urls: datum.metadata,
           locationState: datum.locationState,
@@ -224,25 +254,27 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         dateRange.start = new Date(dateRange.start.getTime() - dayTime); // timezone issue
 
         // no data 4 days from today. enforced tasker to not ask for them
-        const latest = new Date(Date.now() - 4 * dayTime);
-        if (!config.fields && dateRange.end > latest) { // shift dates window
-          const diff = moment(new Date(dateRange.end)).diff(moment(new Date(latest)), 'days') + 1;
-          dateRange.start = new Date(dateRange.start.getTime() - diff * dayTime);
+        const latest = new Date(Date.now() - 3 * dayTime);
+        if (dateRange.end > latest) { // shift dates window
           dateRange.end = latest;
+          if(!config.fields) { // Is coming from task
+            const diff = moment(new Date(dateRange.end)).diff(moment(new Date(latest)), 'days') + 1;
+            dateRange.start = new Date(dateRange.start.getTime() - diff * dayTime);
+          }
         }
         // report Maximum start time is 18 months from today
         const earliest = new Date(Date.now() - 30 * 18 * dayTime);
         if (dateRange.start < earliest) {
           dateRange.start = earliest;
         }
-        if (dateRange.start > dateRange.end) {
+        if (new Date(dateRange.start.getTime() + dayTime) > dateRange.end) { // At least one day between start and end
           return new DataResponse([])
         }
 
         // 10 locations per request
         const insightsReports = await Promise.all(chunkArray(locations, 10).map(async locationsChunk => {
           const body: any = {
-            locationNames: locationsChunk,
+            locationNames: locationsChunk.map(l => this.buildLocationPath(config.account_id, l)),
             basicRequest: {
               metricRequests: [
                 {
@@ -291,7 +323,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         const reviewsReports = (await Promise.all(locations.map(async location => {
           try {
             // request and add the location info to the response
-            const locationReviews = await this.client.request(location + '/reviews', account.token);
+            const locationReviews = await this.client.request(this.buildLocationPath(config.account_id, location) + '/reviews', account.token);
             return {...locationReviews, location}
           } catch (e) { // deal with removed locations when config is not up to date - error "Requested entity was not found"
             console.error(e);
@@ -325,16 +357,18 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     return tasks;
   }
 
-  async reportQueries(account: GoogleAccount): Promise<{ [key: string]: { account_id: string, location_id?: string }[] }> {
+  async reportQueries(account: GoogleAccount): Promise<{ [key: string]: { account_id: string, location_id?: string | string[] }[] }> {
     const accounts = account.myBusinessAccounts;
     if (!accounts) {
       return {};
     }
 
-    const configs = accounts.map(a => Object.keys(a.locations).map(l => ({
-      account_id: a.id,
-      location_id: l
-    }))).reduce((a, b) => a.concat(b), []);
+    const configs = accounts.map(a => {
+      return Object.keys(a.locations).map(l => ({
+        account_id: a.id,
+        location_id: l
+      }));
+    }).reduce((a, b) => a.concat(b), []);
 
     const tasks: Dictionary<Omit<GoogleMyBusinessReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

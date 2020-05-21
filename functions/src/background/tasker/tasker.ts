@@ -380,8 +380,6 @@ export class Tasker {
 
       const flatTasks: Task[] = [];
       while (flatTasks.length < tasksSet.size) {
-        console.log(type, 'progress', flatTasks.length, '/', tasks.length);
-
         Object.keys(buckets).forEach(ref => {
           for (const task of buckets[ref]) {
             flatTasks.push(task as Task);

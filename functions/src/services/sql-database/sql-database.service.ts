@@ -62,7 +62,7 @@ export class SQLDatabaseService {
       .map(k => {
         const col = table ? `\`${table}\`.\`${k}\`` : k;
         if (Array.isArray(obj[k])) {
-          return k + ' IN (\'' + obj[k].join('\',\'') + '\')';
+          return col + ' IN (\'' + obj[k].join('\',\'') + '\')';
         }
 
         const mainWhere = col + '=' + (typeof obj[k] === 'string' ? '\'' + obj[k] + '\'' : obj[k]);
@@ -75,8 +75,8 @@ export class SQLDatabaseService {
       }).join(' AND ');
   }
 
-  static buildWhereFromKeys(keys: any[]) {
-    return '(' + Array.from(new Set(keys.map((k) => SQLDatabaseService.buildWhere(k)))).join(') OR (') + ')'
+  static buildWhereFromKeys(keys: any[], table?: string) {
+    return '(' + Array.from(new Set(keys.map((k) => SQLDatabaseService.buildWhere(k, table)))).join(') OR (') + ')'
   }
 
   remove(table: string, obj: Dictionary, additionalWhere?: string) {

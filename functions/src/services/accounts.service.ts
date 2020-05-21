@@ -3,10 +3,11 @@ import {OrganizationsService} from './organizations/organizations.service';
 import {Token} from 'simple-oauth2';
 import {LogsService} from './logs/logs.service';
 import {ProviderAccount} from '../../../shared/types/account';
+import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 
 export class AccountsService {
 
-  private static collection = admin.firestore().collection('accounts');
+  static collection = admin.firestore().collection('accounts');
 
   /**
    * Get account reference by id
@@ -32,14 +33,25 @@ export class AccountsService {
   /**
    * Update usage for account and usage key
    */
-  static async updateUsage(id: string, type: string, usageKey: string, usageName: string | null, date: string): Promise<any> {
-    const usagePath = `usage.${type}.${usageKey}`;
+  static async updateUsage(id: string, type: string, usageKeys: string[], usageNames: (string | null)[], date: string): Promise<any> {
+    const updateObj: Dictionary<string> = {};
+    usageKeys.forEach((k, i) => {
+      updateObj[`usage.${type}.${k}`] = date;
+    });
+
     const ref = AccountsService.accountRef(id);
 
     return Promise.all([
-      this.update(id, {[usagePath]: date}),
-      LogsService.log(ref, 'account.usageUpdated', {usageKey, usageName, date})
+      this.update(id, updateObj),
+      LogsService.log(ref, 'account.usageUpdated', {usageKeys, usageNames, date})
     ]);
+  }
+
+  /**
+   * Set all usage
+   */
+  static async setUsage(id: string, usage: any): Promise<any> {
+    return this.update(id, {usage});
   }
 
   /**

@@ -54,24 +54,28 @@ export class ReportQuery {
   }
 
   async updateUserUsage(accountId: string, usage: Dictionary<string>) {
-    let key: string;
+    let unescapedKeys: string[];
 
     const cmk = this.report.connector.configMainKey;
     if (cmk) { // First case, when there is a main config key
-      key = escapeDBString(this.query[cmk]);
+      unescapedKeys = Array.isArray(this.query[cmk]) ? this.query[cmk] : [this.query[cmk]];
     } else { // Second case, when no main config key
-      key = escapeDBString(this.report.account.id);
+      unescapedKeys = [this.report.account.id];
     }
 
+    const keys: [string, string][] = unescapedKeys.map(k => [k, escapeDBString(k)]);
     const today = toShortISO(new Date());
 
-    if (usage[key] !== today) {
-      const name = this.report.connector.getConfigName(this.report.account, this.query);
+    const changedKeys = keys.filter(([_, k]) => usage[k] !== today);
+    if (changedKeys.length > 0) {
       const type = this.report.connector.type;
+      const names: any[] = changedKeys.map(([k, _]) =>
+        this.report.connector.getConfigName(this.report.account, {...this.query, [String(cmk)]: k}));
+      const escapedKeys = keys.map(([_, k]) => k);
 
       await Promise.all([
-        OrganizationsService.updateUsage(this.report.organization.id, accountId, type, key, name, today),
-        AccountsService.updateUsage(accountId, type, key, name, today),
+        OrganizationsService.updateUsage(this.report.organization.id, accountId, type, escapedKeys, names, today),
+        AccountsService.updateUsage(accountId, type, escapedKeys, names, today),
       ]);
     }
   }
@@ -121,9 +125,12 @@ export class ReportQuery {
     const where = SQLDatabaseService.buildWhere(this.query, 'a');
 
     const schemaMap: Dictionary<SchemaItem> = {};
-    this.report.schema.forEach(f => schemaMap[String(f.requestColumn)] = f);
+    this.report.fullSchema.forEach(f => schemaMap[String(f.requestColumn)] = f);
 
-    const fields = columns.map(c => schemaMap[c].customSql || ('`a`.`' + c + '`')).join(', ');
+    const fields = columns
+      .filter(c => c in schemaMap)
+      .map(c => schemaMap[c].customSql || ('`a`.`' + c + '`'))
+      .join(', ');
 
     if (this.report.lifetimeReporting) {
       console.info('Lifetime Reporting', this.report.lifetimeReporting);
@@ -163,7 +170,10 @@ export class ReportQuery {
       return [];
     }
 
-    return sql.query(this.buildQuery(this.getMainDataQuery(columns)));
+    const query = this.buildQuery(this.getMainDataQuery(columns));
+    console.log('Getting main data', query);
+
+    return sql.query(query);
   }
 
   async getLiveData(columns: string[]): Promise<any[]> {
@@ -224,7 +234,8 @@ export class ReportQuery {
     const otherTables = new Set(this.getOtherTables(this.tablesJoin[type].extra));
     const subSchemaNames = schema
       .map(c => {
-        const col = '`' + this.report.connector.type + '_' + (c.tables.indexOf(type) > -1 ? type : c.tables.filter(ta => otherTables.has(ta))[0]) + '`.`' + c.requestColumn + '`';
+        const colType = c.tables.indexOf(type) > -1 ? type : c.tables.filter(ta => otherTables.has(ta))[0];
+        const col = '`' + this.report.connector.type + '_' + colType + '`.`' + c.requestColumn + '`';
         if (groupMetrics && c.semantics && c.semantics.conceptType === 'METRIC') {
           return `SUM(${col}) as \`${c.name}\``;
         }
@@ -249,11 +260,8 @@ export class ReportQuery {
     const schemaDict: Dictionary<SchemaItem> = {};
     this.report.schema.forEach(s => schemaDict[s.name] = s);
 
-    mainQuery.group = columns
-      .filter(c => !(c in schemaDict) || (schemaDict[c].semantics && (schemaDict[c].semantics as any).conceptType === 'DIMENSION'))
-      .map(c => '`a`.`' + c + '`').concat(['a.id']).join(', ');
-
     const subRequests = this.minimumSchemaTables(Object.keys(this.tablesJoin), schema);
+
     Object.keys(subRequests).map(async t => {
       const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(t, subRequests[t], false, true);
       mainQuery.select += ', ' + uniqueSubSchemaNames;
@@ -262,7 +270,17 @@ export class ReportQuery {
       mainQuery.join += ` LEFT JOIN ${this.report.connector.type}_${t} ON ${keys} ` + extraJoins;
     });
 
-    return sql.query(this.buildQuery(mainQuery));
+
+    // Check if group by is needed by the relation type of the table (many-to-many or many-to-one)
+    const isUniqueJoin = Object.keys(subRequests).map(t => this.tablesJoin[t].isUnique).reduce((a, b) => a && b, true);
+    if (!isUniqueJoin) {
+      mainQuery.group = 'a.id'; // Only need to group by ID to ensure uniqueness
+    }
+
+    const query = this.buildQuery(mainQuery);
+    console.log('getJoinedCachedData', query);
+
+    return sql.query(query);
   }
 
 
@@ -277,14 +295,16 @@ export class ReportQuery {
 
         const joinObjs: any[] = data.map(d => {
           const o: Dictionary = {};
-          joinKeysNames.forEach((k, i) => o[joinKeys[i]] = d[k]);
+          joinKeysNames.forEach((k, i) => o[joinKeys[i]] = d[k] || ''); // prevent undefined
           return o;
         });
 
         const table = `${this.report.connector.type}_${t}`;
 
+        const additionalDateWhere = this.report.connector.dateRangeInvariant.has(t) ? '' : ' AND ' + this.dateWhere(this.report.connector.dateColumn, true, table);
+
         let where = this.tablesJoin[t].canUseQuery ?
-          SQLDatabaseService.buildWhereFromKeys([this.query]) + ' AND ' + this.dateWhere(this.report.connector.dateColumn, true, table) :
+          SQLDatabaseService.buildWhereFromKeys([this.query], table) + additionalDateWhere :
           SQLDatabaseService.buildWhereFromKeys(joinObjs);
 
         // join filters
@@ -298,9 +318,9 @@ export class ReportQuery {
         const index: Dictionary = {};
         const indexKey = (obj: Dictionary) => joinKeysNames.map(k => obj[k]).join('-');
 
-        const groupBy = joinKeysNames.map(k => `\`${table}\`.\`${k}\``).join(',');
+        const isUniqueJoin = this.tablesJoin[t].isUnique ? '' : ` GROUP BY ${joinKeysNames.map(k => `\`${table}\`.\`${k}\``).join(',')}`;
 
-        const rows = await sql.query(`SELECT ${uniqueSubSchemaNames} FROM ${table} ${extraJoins} WHERE ${where} GROUP BY ${groupBy}`);
+        const rows = await sql.query(`SELECT ${uniqueSubSchemaNames} FROM ${table} ${extraJoins} WHERE ${where} ${isUniqueJoin}`);
 
         rows.forEach(row => index[indexKey(row)] = row);
 
@@ -334,15 +354,27 @@ export class ReportQuery {
   }
 
   minimumSchemaTables(possible: string[], schema: any[]): Dictionary<SchemaItem[]> {
+    console.log('Finding minimum tables join for', possible);
+
     // This is a heuristic. Checking every combination of tables would be reckless.
     let s = schema.map(f => ({...f, allTables: f.tables.concat(f.join || [])}));
+
+    const priority: Dictionary<number> = {};
+    possible.forEach(t => priority[t] = 1 / this.report.connector.tablesPriority.indexOf(t));
 
     const tables: Dictionary<SchemaItem[]> = {};
     while (s.length > 0) {
       const counter: Dictionary<SchemaItem[]> = {};
       possible.forEach(t => counter[t] = s.filter(f => f.allTables.indexOf(t) > -1));
-      const largest = Object.keys(counter).reduce((a, b) => counter[a].length > counter[b].length ? a : b);
+
+      const largest = Object.keys(counter).reduce((a, b) =>
+        counter[a].length > counter[b].length ? a : // if a is larger than b
+          counter[a].length === counter[b].length && priority[a] > priority[b] ? a : b); // if they are the same, but a has priority, choose a, otherwise b
+
       if (counter[largest].length === 0) {
+        console.error('Current tables', tables);
+        console.error('Counter', counter);
+        console.error('Fields', s.map(f => f.name));
         throw new Error('Couldn\'t join tables, missing top-level join')
       }
       tables[largest] = counter[largest];

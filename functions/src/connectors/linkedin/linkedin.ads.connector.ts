@@ -574,7 +574,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'CREATIVE':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
-          projection: '(*,elements(*(*,pivotValue~(variables(*,data(*,com.linkedin.ads.SponsoredVideoCreativeVariables(*,userGeneratedContentPost~(*)),com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables(*,share~(*)),com.linkedin.ads.SponsoredUpdateCreativeVariables(*,share~(*)))),status,type,campaign~(name,unitCost,objectiveType,campaignGroup~(name))))))'
+          projection: '(*,elements(*(*,pivotValue~(variables(*,data(*,com.linkedin.ads.SponsoredVideoCreativeVariables(*,userGeneratedContentPost~(*)),com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables(*,share~(*)),com.linkedin.ads.SponsoredUpdateCreativeVariables(*,share~(*)),com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables(*,post(*,share~(*))))),status,type,campaign~(name,unitCost,objectiveType,campaignGroup~(name))))))'
         });
         res = req.elements;
 
@@ -683,10 +683,18 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
               datum.text = `${entity.description['com.linkedin.ads.FollowCompanyDescription'] || entity.description.string}, ${entity.headline['com.linkedin.ads.FollowCompanyHeadline']}`;
 
               break;
+
+            case 'SPONSORED_UPDATE_JOB_POSTING':
+              entity = datum['pivotValue~'].variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'].post['share~'];
+              datum.entity_urn = entity.jobPosting;
+              datum.creative_name = entity.subject;
+              datum.text = entity.text.text;
+
+              break;
             default:
               // 9 types of ads
               console.log(util.inspect(datum, {showHidden: false, depth: null}));
-              throw new Error('Need to investigate new type of ads');
+              throw new Error('Need to investigate new type of ads: ' + ad_type);
           }
 
           delete datum.dateRange;

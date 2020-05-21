@@ -1,5 +1,5 @@
 import {pick} from 'lodash';
-import {OrganizationBilling, OrganizationDocumentConnection} from '../../../../shared/types/organization';
+import {OrganizationBilling, OrganizationDocument, OrganizationDocumentConnection} from '../../../../shared/types/organization';
 import {UserDocument, UserRole} from '../../../../shared/types/user';
 import {admin} from '../../../firebase';
 import {NotificationsService} from '../notifications/notifications.service';
@@ -8,6 +8,7 @@ import {UsersService} from '../users.service';
 import {generateOrganizationByUser} from './oragnizations.service.utils';
 import {LogsService} from '../logs/logs.service';
 import {NotFoundError} from '../../utils/errors/errors';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export class OrganizationsService {
   static collection = admin.firestore().collection('organizations');
@@ -27,7 +28,7 @@ export class OrganizationsService {
     let billing: OrganizationBilling;
     if (oldUser && oldUser.zoho && ZohoSubscriptionsService.isActive(oldUser.zoho.data.status)) {
       let nextBilling = new Date(oldUser.zoho.data.next_billing_at);
-      if(isNaN(nextBilling as any)) {
+      if (isNaN(nextBilling as any)) {
         nextBilling = new Date()
       }
 
@@ -72,18 +73,21 @@ export class OrganizationsService {
   /**
    * Update usage for account, connector and usage key
    */
-  static async updateUsage(id: string, accountId: string, type: string, usageKey: string, usageName: string | null, date: string): Promise<any> {
-    const usageKeyPath = `connections.${accountId}.usage.${type}.${usageKey}`;
-    const usageNamePath = `connections.${accountId}.usageNames.${type}.${usageKey}`;
+  static async updateUsage(id: string, accountId: string, type: string, usageKeys: string[], usageNames: (string | null)[], date: string): Promise<any> {
+    const updateObj: Dictionary<string> = {};
+    usageKeys.forEach((k, i) => {
+      updateObj[`connections.${accountId}.usage.${type}.${k}`] = date;
+      const name = usageNames[i];
+      if (name) {
+        updateObj[`connections.${accountId}.usageNames.${type}.${k}`] = name;
+      }
+    });
+
     const ref = OrganizationsService.organizationRef(id);
 
-
     return Promise.all([
-      this.update(id, {
-        [usageKeyPath]: date,
-        [usageNamePath]: usageName,
-      }),
-      LogsService.log(ref, 'organization.usageUpdated', {type, usageKey, date})
+      this.update(id, updateObj),
+      LogsService.log(ref, 'organization.usageUpdated', {type, usageNames, date})
     ]);
   }
 
@@ -186,6 +190,19 @@ export class OrganizationsService {
     }
 
     return query.docs[0];
+  }
+
+  /**
+   * List all organizations
+   */
+  static async list(): Promise<OrganizationDocument[]> {
+    const query = await OrganizationsService.collection.get();
+
+    if (query.docs.length === 0) {
+      throw new NotFoundError('Couldn\'t find any active organization');
+    }
+
+    return query.docs.map(d => d.data() as OrganizationDocument);
   }
 
 

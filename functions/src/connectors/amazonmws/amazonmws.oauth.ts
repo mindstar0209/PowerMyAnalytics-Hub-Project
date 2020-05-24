@@ -64,6 +64,29 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       helpText: 'Is using Fulfillment By Amazon services',
       default: true
     },
+    {
+      type: 'INFO_LIST',
+      name: 'amazonmwsDeveloperKeysInstructions',
+      displayName: 'Optional:',
+    },
+    {
+      type: 'INFO_LIST',
+      name: 'amazonmwsDeveloperKeysInstructions1',
+      displayName: 'Use your own developer AWS access keys',
+    },
+    {
+      type: 'TEXTINPUT',
+      name: 'awsAccessKeyId',
+      displayName: 'AWS Access Key Id',
+      helpText: 'Your AWS Access Key Id',
+      optional: true
+    }, {
+      type: 'TEXTINPUT',
+      name: 'secretKey',
+      displayName: 'Secret Key',
+      helpText: 'Your Secret Key',
+      optional: true
+    },
   ];
 
   constructor() {
@@ -73,12 +96,23 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
     console.info('code', code);
 
+    let usingOwnKeys: Boolean = false;
+    let keys;
+    if (code.awsAccessKeyId !== '' && code.secretKey !== '') {
+      keys = {
+        id: code.awsAccessKeyId,
+        secret: code.secretKey
+      };
+      usingOwnKeys = true;
+    }
+
     const token = {
       seller_id: code.sellerId,
       mws_auth_token: code.mwsAuthToken,
       marketplace: code.marketplace, // default marketplace - require for knowing the url of the dummy request
       name: code.name,
-      isFBA: code.isFBA
+      isFBA: code.isFBA,
+      keys: usingOwnKeys ? keys : null // important for asking "if(token.keys)" to be false
     };
 
     await this.userMarketplaces(token); // dummy for checking keys
@@ -141,15 +175,22 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
   }
 
   async request(token: oauth2.Token, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
-    const pmaAccessKeyId = this.config.pmaKeys[amazonMWSMarketplaces[token.marketplace].region].id;
-    const pmaAccessKeySecret = this.config.pmaKeys[amazonMWSMarketplaces[token.marketplace].region].secret;
+    let keys: any = {};
+    if (token.keys) { // use client own keys
+      keys.id = token.keys.id;
+      keys.secret = token.keys.secret;
+    } else { // use pma keys by region
+      keys.id = this.config.pmaKeys[amazonMWSMarketplaces[token.marketplace].region].id;
+      keys.secret = this.config.pmaKeys[amazonMWSMarketplaces[token.marketplace].region].secret;
+    }
+
     const host = amazonMWSMarketplaces[token.marketplace].apiUrl;
 
     const amazonMws: any = new MwsApi();
-    amazonMws.setApiKey(pmaAccessKeyId, pmaAccessKeySecret);
+    amazonMws.setApiKey(keys.id, keys.secret);
     amazonMws.setHost(host); // set apiURL by marketplace
 
-    console.info('requesting Amazon MWS', host, token, type, method, otherParams);
+    console.info('requesting Amazon MWS', host, token, type, method, otherParams, keys);
 
     let json, data;
     try {

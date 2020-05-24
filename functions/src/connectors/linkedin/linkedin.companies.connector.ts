@@ -7,7 +7,12 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
-import {LinkedInCompaniesFollower, LinkedInCompaniesPage, LinkedInCompaniesVideoMetrics} from './linkedin.config';
+import {
+  LinkedInAdsCompanySizeMap,
+  LinkedInCompaniesFollower,
+  LinkedInCompaniesPage,
+  LinkedInCompaniesVideoMetrics
+} from './linkedin.config';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import fetch from 'node-fetch';
 import {AuthorizationError} from '../../utils/errors/errors';
@@ -154,8 +159,10 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     followerResponse.forEach(entity => {
       // get name by URN (entity[type]) from Dictionary
       let name: string;
-      if (type === 'associationType' || type === 'staffCountRange') {
+      if (type === 'associationType') {
         name = entity[type] ? entity[type] : '';
+      } else if (type === 'staffCountRange') {
+        name = LinkedInAdsCompanySizeMap[entity[type]];
       } else {
         name = dictionary[entity[type]];
       }
@@ -203,7 +210,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     const clicksData: any = {};
     pageResponse.forEach(entity => {
       // get name by URN (entity[type]) from Dictionary
-      const name = type === 'staffCountRange' ? entity[type] : dictionary[entity[type]];
+      const name = type === 'staffCountRange' ? LinkedInAdsCompanySizeMap[entity[type]] : dictionary[entity[type]];
 
       // Views
       Object.keys(entity.pageStatistics.views).forEach(key => {

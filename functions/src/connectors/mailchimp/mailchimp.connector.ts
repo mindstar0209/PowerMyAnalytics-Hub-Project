@@ -157,6 +157,13 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
             c.list_stats.click_rate /= 100;
           }
 
+          let send_time;
+          if (c.send_time.charAt(0) === '-') { // mailchimp-32823450 campaign send time start with '-' #1030
+            send_time = null;
+          } else { // empty send time
+            send_time = c.send_time !== '' ? new Date(c.send_time) : null
+          }
+
           return {
             campaign_id,
             day,
@@ -164,11 +171,11 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
               recipient_count: c.opens.open_rate ? Math.round(c.opens.unique_opens / c.opens.open_rate) : 0
             },
             ...c,
-            send_time: c.send_time !== '' ? new Date(c.send_time) : null
+            send_time
           }
         });
-        return new DataResponse(reportsData, reports.extras, timezone);
 
+        return new DataResponse(reportsData, reports.extras, timezone);
       case 'automations':
         const automations = await this.provider.request(client, '/automations?exclude_fields=automations._links,_links,total_items', 1000, 'automations', config.page || 0);
         const automationsData = automations.data.map((c: any) => {

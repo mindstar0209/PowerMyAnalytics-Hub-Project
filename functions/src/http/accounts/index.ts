@@ -43,7 +43,9 @@ app.get('/backfill', async (req: express.Request, res: express.Response) => {
   const account: ProviderAccountDocument = req.accountSnapshot.data() as ProviderAccountDocument;
   account.usage = {[connector]: {[usageKey]: toShortISO(new Date())}};
 
-  const tasks: InitialTask[] = await connectorObj.getAccountTasks(account, dateRange);
+  let tasks: InitialTask[] = await connectorObj.getAccountTasks(account, dateRange);
+  // Filter out tasks we don't want to run on backfill
+  tasks = tasks.filter(t => !connectorObj.manualBackfillIgnoreTypes.has(String(t.subType)));
 
   await tasker.create(tasks);
 

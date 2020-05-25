@@ -21,7 +21,7 @@
     "@google-cloud/logging": "^7.3.0",
     "@google-cloud/storage": "^4.7.0",
     "@types/util.promisify": "^1.0.3",
-    "amazon-mws": "0.0.25",
+    "amazon-mws": "0.0.26",
     "compression": "^1.7.4",
     "cookie-parser": "^1.4.5",
     "cors": "^2.8.5",

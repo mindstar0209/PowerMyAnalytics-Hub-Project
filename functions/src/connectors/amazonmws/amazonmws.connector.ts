@@ -242,6 +242,11 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       case '_GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE_': // returns
         return res.data.map((datum: any) => {
           const fixed = fixKeysName(datum);
+
+          if (!Boolean(Number(fixed.Return_quantity))) { // getting the name in the quantity field (amazon oder id: 112-9839305-4540205, account: amazonmws-A36V129THKWMHL)
+            throw new Error('return quantity should be a number')
+          }
+
           fixed.amazon_order_id = fixed.Order_ID;
           delete fixed.Order_ID;
           fixed.asin = fixed.ASIN;

@@ -320,7 +320,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     return json;
   }
 
-  utmApdate(datum: any, destinationUrl: string) {
+  utmUpdate(datum: any, destinationUrl: string) {
     datum.destination_url = destinationUrl;
     // destinationUrl not always contains utm data.
     if (destinationUrl) {
@@ -407,7 +407,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                   datum.text = entity.text;
 
                   destinationUrl = c.variables.clickUri;
-                  this.utmApdate(datum, destinationUrl);
+                  this.utmUpdate(datum, destinationUrl);
 
                   break;
                 case 'SPONSORED_STATUS_UPDATE':
@@ -420,7 +420,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                     datum.thumbnail = entity.content.contentEntities[0].thumbnails ? entity.content.contentEntities[0].thumbnails[0].resolvedUrl : null;
 
                     destinationUrl = entity.content.contentEntities[0].entityLocation;
-                    this.utmApdate(datum, destinationUrl);
+                    this.utmUpdate(datum, destinationUrl);
                   }
 
                   break;
@@ -443,7 +443,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                     const landingPage = entityInfo.media[0].landingPage;
                     if (landingPage) {
                       destinationUrl = landingPage.landingPageUrl;
-                      this.utmApdate(datum, destinationUrl);
+                      this.utmUpdate(datum, destinationUrl);
                     }
                   }
 
@@ -458,7 +458,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                   datum.text = entity.text.text;
 
                   destinationUrl = entity.content.contentEntities[0].landingPageUrl;
-                  this.utmApdate(datum, destinationUrl);
+                  this.utmUpdate(datum, destinationUrl);
 
                   break;
                 case 'SPOTLIGHT_V2':
@@ -467,7 +467,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                   datum.text = entity.description;
 
                   destinationUrl = c.variables.clickUri;
-                  this.utmApdate(datum, destinationUrl);
+                  this.utmUpdate(datum, destinationUrl);
 
                   break;
                 case 'JOBS_V2':

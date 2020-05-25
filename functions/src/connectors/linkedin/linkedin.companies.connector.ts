@@ -77,7 +77,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
   dataStudioConfig = {
     appsScriptId: '1IhSoKPGEUrpjCrKQqF_qN0mn5Gdpnz7sSd9D5Cn1yqupHE9FSGXVAQUm',
     deploymentId: 'AKfycbzGZATqdVe5SYkiG4xuzujdfTXiuRHVxnF-p8TouWGM5ZH9x-aVR32u9m0DKTykBUww',
-    templateId: '1Ewno7ZHl-6lRpF3kzIPA_i41tDUQzYjM'
+    templateId: '1a8167ab-da57-4e63-8db4-6dd4b7a842b1'
   };
 
   reportTypes: LinkedInCompaniesType[] = ['lifetime_follower', 'lifetime_page', 'lifetime_share', 'daily_follower', 'daily_page', 'daily_share', 'period_page', 'posts', 'video', 'lifetime_video'];

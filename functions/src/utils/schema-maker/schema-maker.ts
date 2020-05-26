@@ -329,13 +329,16 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
       columns.forEach(c => {
         if (c.tables.indexOf(t) > -1 && c.tables.indexOf(mainTable) === -1) {
           if (!('join' in c)) {
-            c.join = [];
+            c.join = new Set();
           }
-          c.join.push(mainTable);
+          c.join.add(mainTable);
         }
       });
     });
   });
+
+  // Change "join" tables from Set to Array
+  columns.filter(c => c.join).forEach(c => c.join = [...c.join]);
 
   console.info(columns.length, 'grouped columns');
   return columns;

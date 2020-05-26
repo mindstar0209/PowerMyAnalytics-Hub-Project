@@ -199,10 +199,10 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     await AccountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});
 
     return [{
-      type: 'SELECT_SINGLE',
+      type: 'SELECT_MULTIPLE',
       name: 'account',
-      displayName: 'Account',
-      helpText: 'Select the account you want to report on',
+      displayName: 'Accounts',
+      helpText: 'Select the accounts you want to report on',
       options: activeAccounts.map(a => ({label: this.adAccountName(a), value: a.Id}))
     }]
   }

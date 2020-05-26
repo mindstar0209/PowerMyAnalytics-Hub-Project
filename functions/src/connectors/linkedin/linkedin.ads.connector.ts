@@ -21,7 +21,6 @@ const util = require('util');
 type LinkedInAdsType =
   'company'
   | 'account'
-  | 'share'
   | 'campaign'
   | 'creative'
   | 'campaign_group'
@@ -48,7 +47,7 @@ type LinkedInAdsType =
   | 'campaigns_dimensions'
   | 'creatives_dimensions'
   | 'conversions_dimensions';
-const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'share', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions'];
+const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions'];
 const linkedInAdsByCampaignTypes: LinkedInAdsType[] = ['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns'];
 
 export interface LinkedInAdsReportDataConfig extends ReportDataConfig {
@@ -86,10 +85,6 @@ const creativesDimensionsJoin = {
   keys: ['creative_urn']
 };
 
-const sharesDimensionsJoin = {
-  keys: ['share_urn']
-};
-
 const conversionsDimensionsJoin = {
   keys: ['conversion_urn'],
 };
@@ -104,7 +99,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   dontFetch = new Set<LinkedInAdsType>(['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns']);
   dateRangeInvariant = new Set<LinkedInAdsType>(['campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions']);
 
-  tablesPriority = ['account', 'campaign_group', 'campaign', 'creative', 'company', 'share', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company']; // Non-Demographic tables first
+  tablesPriority = ['account', 'campaign_group', 'campaign', 'creative', 'company', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company']; // Non-Demographic tables first
   tablesJoin = {
     campaign_group: {
       campaigngroups_dimensions: campaigngroupsDimensionsJoin
@@ -144,9 +139,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     },
     conversion: {
       conversions_dimensions: conversionsDimensionsJoin
-    },
-    share: { // creatives contains share dimensions
-      creatives_dimensions: sharesDimensionsJoin
     }
   };
 
@@ -599,7 +591,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       // Non-Demographic DAILY: 10 years
       case 'COMPANY':
       case 'ACCOUNT':
-      case 'SHARE':
       case 'CAMPAIGN':
       case 'CREATIVE':
       case 'CAMPAIGN_GROUP':
@@ -676,7 +667,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     let req: any, res: any, report: any[];
     switch (type) {
       case 'ACCOUNT':
-      case 'SHARE':
       case 'CARD_INDEX':
       case 'CONVERSION': // projection unsupported URN domain: lla:llaPartnerConversion use join by 'conversion' instead
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', otherParams);
@@ -685,17 +675,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
 
-          let pivotColumnName: string = config.type;
-          switch (type) {
-            case 'SHARE':
-              pivotColumnName = 'share_urn'; // for shares join
-              break;
-            case 'CONVERSION':
-              pivotColumnName = 'conversion_urn'; // for conversions join
-              break;
-          }
-
-          datum[pivotColumnName] = datum.pivotValue; // TODO change db column pivotValue to account,card_index,conversion_urn,share_urn
+          const pivotColumnName = type === 'CONVERSION' ? 'conversion_urn' : config.type; // for conversions join
+          datum[pivotColumnName] = datum.pivotValue; // TODO change db column pivotValue to account,card_index,conversion_urn
 
           delete datum.dateRange;
           delete datum.pivotValues;
@@ -875,7 +856,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         });
 
         return new DataResponse(report);
-      case 'CREATIVE':
+      case 'CREATIVE': // used for "SHARE" report too (using share_urn dimension
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
           projection: '(*,elements(*(*,pivotValue~(campaign~(campaignGroup)))))'

@@ -383,210 +383,208 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   }
 
   async reportData(account: LinkedInAccount, dateRange: DateRange, config: LinkedInAdsReportDataConfig): Promise<DataResponse> {
+    const adAccount = (account.accounts || []).find(a => a.urn === config.account_urn);
+    if (!adAccount) {
+      throw new UnrecoverableError('Ad account not found')
+    }
+
     // dimensions tables
-    if (config.type.indexOf('_dimensions') > -1) {
-      const adAccount = (account.accounts || []).find(a => a.urn === config.account_urn);
-      if (!adAccount) {
-        throw new UnrecoverableError('Ad account not found')
-      }
+    switch (config.type) {
+      case 'campaigngroups_dimensions':
+        const campaigngroupsReq = await this.campaigngroups(account.token, adAccount.urn);
+        const campaigngroups = campaigngroupsReq.map(c => ({
+          campaigngroup: {
+            urn: c.urn,
+            name: c.name,
 
-      switch (config.type) {
-        case 'campaigngroups_dimensions':
-          const campaigngroupsReq = await this.campaigngroups(account.token, adAccount.urn);
-          const campaigngroups = campaigngroupsReq.map(c => ({
-            campaigngroup: {
-              urn: c.urn,
-              name: c.name,
+            created_date: new Date(c.changeAuditStamps.created.time),
+            lastModified_date: new Date(c.changeAuditStamps.lastModified.time),
 
-              created_date: new Date(c.changeAuditStamps.created.time),
-              lastModified_date: new Date(c.changeAuditStamps.lastModified.time),
+            status: c.status,
+          }
+        }));
 
-              status: c.status,
-            }
-          }));
+        return new DataResponse(campaigngroups);
+      case 'campaigns_dimensions':
+        const campaignsReq = await this.campaigns(account.token, adAccount.urn);
+        const campaigns = campaignsReq.map(c => ({
+          campaigngroup_urn: c.campaignGroup,
+          campaign: {
+            urn: c.urn,
+            name: c.name,
 
-          return new DataResponse(campaigngroups);
-        case 'campaigns_dimensions':
-          const campaignsReq = await this.campaigns(account.token, adAccount.urn);
-          const campaigns = campaignsReq.map(c => ({
-            campaigngroup_urn: c.campaignGroup,
-            campaign: {
-              urn: c.urn,
-              name: c.name,
+            created_date: new Date(c.changeAuditStamps.created.time),
+            lastModified_date: new Date(c.changeAuditStamps.lastModified.time),
 
-              created_date: new Date(c.changeAuditStamps.created.time),
-              lastModified_date: new Date(c.changeAuditStamps.lastModified.time),
+            totalBudget: c.totalBudget,
+            dailyBudget: c.dailyBudget,
+            unitCost: c.unitCost,
+            costType: c.costType,
 
-              totalBudget: c.totalBudget,
-              dailyBudget: c.dailyBudget,
-              unitCost: c.unitCost,
-              costType: c.costType,
+            status: c.status,
+            objective: c.objectiveType
+          }
+        }));
 
-              status: c.status,
-              objective: c.objectiveType
-            }
-          }));
+        return new DataResponse(campaigns);
+      case 'creatives_dimensions':
+        const adAccountCampaigns = adAccount.campaigns || [];
+        const creativesByCampaign = (await Promise.all(adAccountCampaigns.map(async campaign => {
+          const creatives = await this.creatives(account.token, campaign.urn);
 
-          return new DataResponse(campaigns);
-        case 'creatives_dimensions':
-          const adAccountCampaigns = adAccount.campaigns || [];
-          const creativesByCampaign = (await Promise.all(adAccountCampaigns.map(async campaign => {
-            const creatives = await this.creatives(account.token, campaign.urn);
+          // inMail - collect and fetch inMail creatives data - projection unsupported - 'Unsupported URN domain: li:adInMailContent'
+          const ids = creatives.filter(c => c.type === 'SPONSORED_INMAILS' || c.type === 'SPONSORED_MESSAGE').map(c => c.id);
+          let inMail: any = null;
+          if (ids.length > 0) {
+            inMail = (await this.request('/v2/adInMailContentsV2', account.token, 'analytics', {
+              ids
+            })).results;
+          }
 
-            // inMail - collect and fetch inMail creatives data - projection unsupported - 'Unsupported URN domain: li:adInMailContent'
-            const ids = creatives.filter(c => c.type === 'SPONSORED_INMAILS' || c.type === 'SPONSORED_MESSAGE').map(c => c.id);
-            let inMail: any = null;
-            if (ids.length > 0) {
-              inMail = (await this.request('/v2/adInMailContentsV2', account.token, 'analytics', {
-                ids
-              })).results;
-            }
+          let variables, entity, destinationUrl;
+          return creatives.map(c => {
+            const datum: any = {}; // collect creative dimensions
+            switch (c.type) {
+              case 'TEXT_AD':
+                entity = c.variables.data['com.linkedin.ads.TextAdCreativeVariables'];
+                datum.creative_name = entity.title;
+                datum.title = entity.title;
+                datum.text = entity.text;
 
-            let variables, entity, destinationUrl;
-            return creatives.map(c => {
-              const datum: any = {}; // collect creative dimensions
-              switch (c.type) {
-                case 'TEXT_AD':
-                  entity = c.variables.data['com.linkedin.ads.TextAdCreativeVariables'];
-                  datum.creative_name = entity.title;
-                  datum.title = entity.title;
-                  datum.text = entity.text;
+                destinationUrl = c.variables.clickUri;
+                this.utmUpdate(datum, destinationUrl);
 
-                  destinationUrl = c.variables.clickUri;
-                  this.utmUpdate(datum, destinationUrl);
+                break;
+              case 'SPONSORED_STATUS_UPDATE':
+                variables = c.variables.data['com.linkedin.ads.SponsoredUpdateCreativeVariables'];
+                datum.share_urn = variables.share;
 
-                  break;
-                case 'SPONSORED_STATUS_UPDATE':
-                  variables = c.variables.data['com.linkedin.ads.SponsoredUpdateCreativeVariables'];
-                  datum.share_urn = variables.share;
-
-                  entity = variables['share~'];
-                  if (entity) {
-                    datum.creative_name = entity.subject;
-                    datum.title = entity.content.title;
-                    datum.text = entity.text.text;
-                    datum.thumbnail = entity.content.contentEntities[0].thumbnails ? entity.content.contentEntities[0].thumbnails[0].resolvedUrl : null;
-
-                    destinationUrl = entity.content.contentEntities[0].entityLocation;
-                    this.utmUpdate(datum, destinationUrl);
-                  }
-
-                  break;
-                // no utm data on inMails
-                case 'SPONSORED_INMAILS':
-                case 'SPONSORED_MESSAGE':
-                  const creativeId = c.variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3];
-                  entity = inMail[creativeId];
-                  datum.creative_name = entity.name;
-                  datum.title = `${entity.name} - ${entity.subject} (${entity.id})`;
-                  break;
-                case 'SPONSORED_VIDEO':
-                  entity = c.variables.data['com.linkedin.ads.SponsoredVideoCreativeVariables']['userGeneratedContentPost~'];
-                  if (entity) {
-                    const entityInfo = entity.specificContent['com.linkedin.ugc.ShareContent'];
-                    const title = entityInfo.media[0].title ? entityInfo.media[0].title.text : null;
-                    datum.creative_name = title;
-                    datum.title = title;
-                    datum.text = entityInfo.shareCommentary.text;
-
-                    const landingPage = entityInfo.media[0].landingPage;
-                    if (landingPage) {
-                      destinationUrl = landingPage.landingPageUrl;
-                      this.utmUpdate(datum, destinationUrl);
-                    }
-                  }
-
-                  break;
-                // Sponsored Carousel Ad: Displays multiple images in succession in a single ad unit, each with its own description and destination link
-                // we report only the first one - contentEntities[0]
-                case 'SPONSORED_UPDATE_CAROUSEL':
-                  variables = c.variables.data['com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables'];
-                  datum.share_urn = variables.share;
-
-                  entity = variables['share~'];
+                entity = variables['share~'];
+                if (entity) {
                   datum.creative_name = entity.subject;
                   datum.title = entity.content.title;
                   datum.text = entity.text.text;
+                  datum.thumbnail = entity.content.contentEntities[0].thumbnails ? entity.content.contentEntities[0].thumbnails[0].resolvedUrl : null;
 
-                  destinationUrl = entity.content.contentEntities[0].landingPageUrl;
+                  destinationUrl = entity.content.contentEntities[0].entityLocation;
                   this.utmUpdate(datum, destinationUrl);
+                }
 
-                  break;
-                case 'SPOTLIGHT_V2':
-                  entity = c.variables.data['com.linkedin.ads.SpotlightCreativeVariablesV2'];
-                  datum.creative_name = entity.headline;
-                  datum.title = entity.headline;
-                  datum.text = entity.description;
+                break;
+              // no utm data on inMails
+              case 'SPONSORED_INMAILS':
+              case 'SPONSORED_MESSAGE':
+                const creativeId = c.variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3];
+                entity = inMail[creativeId];
+                datum.creative_name = entity.name;
+                datum.title = `${entity.name} - ${entity.subject} (${entity.id})`;
+                break;
+              case 'SPONSORED_VIDEO':
+                entity = c.variables.data['com.linkedin.ads.SponsoredVideoCreativeVariables']['userGeneratedContentPost~'];
+                if (entity) {
+                  const entityInfo = entity.specificContent['com.linkedin.ugc.ShareContent'];
+                  const title = entityInfo.media[0].title ? entityInfo.media[0].title.text : null;
+                  datum.creative_name = title;
+                  datum.title = title;
+                  datum.text = entityInfo.shareCommentary.text;
 
-                  destinationUrl = c.variables.clickUri;
-                  this.utmUpdate(datum, destinationUrl);
+                  const landingPage = entityInfo.media[0].landingPage;
+                  if (landingPage) {
+                    destinationUrl = landingPage.landingPageUrl;
+                    this.utmUpdate(datum, destinationUrl);
+                  }
+                }
 
-                  break;
-                case 'JOBS_V2':
-                  entity = c.variables.data['com.linkedin.ads.JobsCreativeVariablesV2'];
-                  datum.creative_name = entity.companyName;
-                  datum.title = entity.companyName;
-                  datum.text = entity.headline['com.linkedin.ads.JobsHeadline'] ? entity.headline['com.linkedin.ads.JobsHeadline'] : entity.headline.string;
+                break;
+              // Sponsored Carousel Ad: Displays multiple images in succession in a single ad unit, each with its own description and destination link
+              // we report only the first one - contentEntities[0]
+              case 'SPONSORED_UPDATE_CAROUSEL':
+                variables = c.variables.data['com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables'];
+                datum.share_urn = variables.share;
 
-                  break;
-                case 'FOLLOW_COMPANY_V2':
-                  entity = c.variables.data['com.linkedin.ads.FollowCompanyCreativeVariablesV2'];
-                  datum.creative_name = entity.organizationName;
-                  datum.title = entity.organizationName;
-                  datum.text = `${entity.description['com.linkedin.ads.FollowCompanyDescription'] || entity.description.string}, ${entity.headline['com.linkedin.ads.FollowCompanyHeadline']}`;
+                entity = variables['share~'];
+                datum.creative_name = entity.subject;
+                datum.title = entity.content.title;
+                datum.text = entity.text.text;
 
-                  break;
-                case 'SPONSORED_UPDATE_JOB_POSTING':
-                  variables = c.variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'].post;
-                  datum.share_urn = variables.share; // TODO remove entity_urn from creative table
+                destinationUrl = entity.content.contentEntities[0].landingPageUrl;
+                this.utmUpdate(datum, destinationUrl);
 
-                  entity = variables['share~'];
-                  datum.creative_name = entity.subject;
-                  datum.title = entity.subject;
-                  datum.text = entity.text.text;
+                break;
+              case 'SPOTLIGHT_V2':
+                entity = c.variables.data['com.linkedin.ads.SpotlightCreativeVariablesV2'];
+                datum.creative_name = entity.headline;
+                datum.title = entity.headline;
+                datum.text = entity.description;
 
-                  break;
-                default:
-                  // 9 types of ads
-                  console.log(util.inspect(datum, {showHidden: false, depth: null}));
-                  throw new Error('Need to investigate new type of ads: ' + c.type);
-              }
+                destinationUrl = c.variables.clickUri;
+                this.utmUpdate(datum, destinationUrl);
 
-              return {
-                campaign_urn: c.campaign,
-                creative: {
-                  urn: c.urn,
+                break;
+              case 'JOBS_V2':
+                entity = c.variables.data['com.linkedin.ads.JobsCreativeVariablesV2'];
+                datum.creative_name = entity.companyName;
+                datum.title = entity.companyName;
+                datum.text = entity.headline['com.linkedin.ads.JobsHeadline'] ? entity.headline['com.linkedin.ads.JobsHeadline'] : entity.headline.string;
 
-                  created_date: new Date(c.changeAuditStamps.created.time),
-                  lastModified_date: new Date(c.changeAuditStamps.lastModified.time),
+                break;
+              case 'FOLLOW_COMPANY_V2':
+                entity = c.variables.data['com.linkedin.ads.FollowCompanyCreativeVariablesV2'];
+                datum.creative_name = entity.organizationName;
+                datum.title = entity.organizationName;
+                datum.text = `${entity.description['com.linkedin.ads.FollowCompanyDescription'] || entity.description.string}, ${entity.headline['com.linkedin.ads.FollowCompanyHeadline']}`;
 
-                  status: c.status,
-                  type: c.type,
-                },
-                ...datum
-              }
-            });
-          }))).reduce((a, b) => a.concat(b), []);
+                break;
+              case 'SPONSORED_UPDATE_JOB_POSTING':
+                variables = c.variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'].post;
+                datum.share_urn = variables.share; // TODO remove entity_urn from creative table
 
-          return new DataResponse(creativesByCampaign);
-        case 'conversions_dimensions':
-          const conversionsReq = await this.conversions(account.token, adAccount.urn);
+                entity = variables['share~'];
+                datum.creative_name = entity.subject;
+                datum.title = entity.subject;
+                datum.text = entity.text.text;
 
-          const conversions = conversionsReq.map(c => ({
-            conversion: {
-              urn: c.urn,
-              name: c.name,
-
-              created_date: new Date(c.created),
-              lastModified_date: new Date(c.lastModified),
-
-              type: c.type,
-              attributionType: c.attributionType,
+                break;
+              default:
+                // 9 types of ads
+                console.log(util.inspect(datum, {showHidden: false, depth: null}));
+                throw new Error('Need to investigate new type of ads: ' + c.type);
             }
-          }));
 
-          return new DataResponse(conversions);
-      }
+            return {
+              campaign_urn: c.campaign,
+              creative: {
+                urn: c.urn,
+
+                created_date: new Date(c.changeAuditStamps.created.time),
+                lastModified_date: new Date(c.changeAuditStamps.lastModified.time),
+
+                status: c.status,
+                type: c.type,
+              },
+              ...datum
+            }
+          });
+        }))).reduce((a, b) => a.concat(b), []);
+
+        return new DataResponse(creativesByCampaign);
+      case 'conversions_dimensions':
+        const conversionsReq = await this.conversions(account.token, adAccount.urn);
+
+        const conversions = conversionsReq.map(c => ({
+          conversion: {
+            urn: c.urn,
+            name: c.name,
+
+            created_date: new Date(c.created),
+            lastModified_date: new Date(c.lastModified),
+
+            type: c.type,
+            attributionType: c.attributionType,
+          }
+        }));
+
+        return new DataResponse(conversions);
     }
 
     // reports tables

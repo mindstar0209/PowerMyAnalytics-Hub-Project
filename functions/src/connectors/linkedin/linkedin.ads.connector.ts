@@ -547,6 +547,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         });
         res = req.elements;
 
+        console.log(util.inspect(res, {showHidden: false, depth: null}))
+
         // inMail - collect and fetch inMail creatives data - projection unsupported - 'Unsupported URN domain: li:adInMailContent'
         const ids = res.filter((a: any) => a['pivotValue~'].type === 'SPONSORED_INMAILS' || a['pivotValue~'].type === 'SPONSORED_MESSAGE')
           .map((a: any) => a['pivotValue~'].variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3]);

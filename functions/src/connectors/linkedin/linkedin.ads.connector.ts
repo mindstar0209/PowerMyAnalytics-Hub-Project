@@ -97,7 +97,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   useRequestedConfig = false; // TODO - Amit
 
   dontFetch = new Set<LinkedInAdsType>(['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns']);
-  dateRangeInvariant = new Set<LinkedInAdsType>(['campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions']);
+  dateRangeInvariant = new Set<LinkedInAdsType>(['campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions']);
 
   tablesPriority = ['account', 'campaign_group', 'campaign', 'creative', 'company', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company']; // Non-Demographic tables first
   tablesJoin = {

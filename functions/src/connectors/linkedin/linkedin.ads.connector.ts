@@ -13,6 +13,7 @@ import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-r
 import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap} from './linkedin.config';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {AccountsService} from '../../services/accounts.service';
+const util = require('util');
 
 type LinkedInAdsType =
   'company'
@@ -416,10 +417,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
               })).results;
             }
 
-
-            const util = require('util')
-            console.log(util.inspect(creatives, {showHidden: false, depth: null}))
-
             let variables, entity, destinationUrl;
             return creatives.map(c => {
               const datum: any = {}; // collect creative dimensions
@@ -435,9 +432,11 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
                   break;
                 case 'SPONSORED_STATUS_UPDATE':
-                  entity = c.variables.data['com.linkedin.ads.SponsoredUpdateCreativeVariables']['share~'];
+                  variables = c.variables.data['com.linkedin.ads.SponsoredUpdateCreativeVariables'];
+                  datum.share_urn = variables.share;
+
+                  entity = variables['share~'];
                   if (entity) {
-                    datum.entity_urn = entity.id;
                     datum.creative_name = entity.subject;
                     datum.title = entity.content.title;
                     datum.text = entity.text.text;
@@ -451,15 +450,14 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 // no utm data on inMails
                 case 'SPONSORED_INMAILS':
                 case 'SPONSORED_MESSAGE':
-                  entity = inMail[c.variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3]];
-                  datum.entity_urn = entity.id;
+                  const creativeId = c.variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3];
+                  entity = inMail[creativeId];
                   datum.creative_name = entity.name;
                   datum.title = `${entity.name} - ${entity.subject} (${entity.id})`;
                   break;
                 case 'SPONSORED_VIDEO':
                   entity = c.variables.data['com.linkedin.ads.SponsoredVideoCreativeVariables']['userGeneratedContentPost~'];
                   if (entity) {
-                    datum.entity_urn = entity.id;
                     const entityInfo = entity.specificContent['com.linkedin.ugc.ShareContent'];
                     const title = entityInfo.media[0].title ? entityInfo.media[0].title.text : null;
                     datum.creative_name = title;

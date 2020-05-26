@@ -280,7 +280,7 @@
     "label": "Key Results",
     "description": "Results is calculated depending on the objective",
     "dataType": "NUMBER",
-    "formula": "CASE  WHEN objective = \"LEAD_GENERATION\" THEN oneClickLeads WHEN objective = \"WEBSITE_TRAFFIC\" THEN 0  WHEN objective = \"CREATIVE_ENGAGEMENT\" THEN 0 WHEN objective = \"VIDEO_VIEW\" THEN 0 WHEN objective = \"BRAND_AWARENESS\" THEN 0 WHEN objective = \"WEBSITE_CONVERSION\" THEN 0 WHEN objective = \"WEBSITE_VISIT\" THEN landingPageClicks WHEN objective = \"ENGAGEMENT\" THEN totalEngagements WHEN objective = \"JOB_APPLICANT\" THEN 0 ELSE 0 END",
+    "formula": "CASE  WHEN campaign_objective = \"LEAD_GENERATION\" THEN oneClickLeads WHEN campaign_objective = \"WEBSITE_TRAFFIC\" THEN 0  WHEN campaign_objective = \"CREATIVE_ENGAGEMENT\" THEN 0 WHEN campaign_objective = \"VIDEO_VIEW\" THEN 0 WHEN campaign_objective = \"BRAND_AWARENESS\" THEN 0 WHEN campaign_objective = \"WEBSITE_CONVERSION\" THEN 0 WHEN campaign_objective = \"WEBSITE_VISIT\" THEN landingPageClicks WHEN campaign_objective = \"ENGAGEMENT\" THEN totalEngagements WHEN campaign_objective = \"JOB_APPLICANT\" THEN 0 ELSE 0 END",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC"

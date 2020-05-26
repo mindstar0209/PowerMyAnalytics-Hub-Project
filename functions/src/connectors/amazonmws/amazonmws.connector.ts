@@ -8,7 +8,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
-import {amazonMWSinventoryDictionary, amazonMWSMarketplaces} from './amazonmws.config';
+import {amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReturnsDictionary} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
 import {UnrecoverableError} from '../../utils/errors/errors';
@@ -56,7 +56,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     inventory_events_FBA: 60 // no limit by amazon, just to prevent timeout...
   };
   dateRangeExclusive = new Set<AmazonMWSType>(['fees', 'orders', 'returns', 'returns_FBA', 'feedback']);
-  manualBackfillIgnoreTypes = new Set<AmazonMWSType>([]);
+  manualBackfillIgnoreTypes = new Set<AmazonMWSType>(['estimated_fee_FBA', 'returns', 'returns_FBA', 'feedback', 'inventory_events_FBA', 'inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA']);
   taskTimes = {60: null}; // 1am
 
 
@@ -213,7 +213,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
             const translated: any = {};
             Object.keys(datum).forEach(key => {
               const key_ = key.replace(/[^\x00-\x7F]/g, ''); // remove non ascii characters
-              translated[amazonMWSinventoryDictionary[key_] || key] = datum[key]; // translate key name if needed
+              translated[amazonMWSInventoryDictionary[key_] || key] = datum[key]; // translate key name if needed
             });
 
             // fix open_date
@@ -240,8 +240,27 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           return fixed;
         });
       case '_GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE_': // returns
-        return res.data.map((datum: any) => {
+        report = res.data;
+
+        // amazon changed the names of the fields for some users
+        if (report[0]['Item Name']) {
+          report = report.map(datum => {
+            const translated: any = {};
+            Object.keys(datum).forEach(key => {
+              translated[amazonMWSReturnsDictionary[key] || key] = datum[key]; // replace key name if needed
+            });
+
+            return translated;
+          });
+        }
+
+        return report.map((datum: any) => {
           const fixed = fixKeysName(datum);
+
+          if (!Boolean(Number(fixed.Return_quantity))) { // getting the name in the quantity field (amazon oder id: 112-9839305-4540205, account: amazonmws-A36V129THKWMHL)
+            throw new Error('return quantity should be a number')
+          }
+
           fixed.amazon_order_id = fixed.Order_ID;
           delete fixed.Order_ID;
           fixed.asin = fixed.ASIN;

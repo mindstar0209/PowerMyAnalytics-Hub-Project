@@ -18,8 +18,9 @@ export class ConfigFormComponent implements OnInit {
 
   ngOnInit() {
     this.fields.filter(this.isField.bind(this)).forEach(field => {
-      const defaultValue = field.type === 'CHECKBOX' ? field.default || false : null;
-      this.form.registerControl(field.name, new FormControl(defaultValue, [Validators.required, this.noWhitespaceValidator]));
+      const defaultValue = field.type === 'CHECKBOX' ? field.default || false : (field.type === 'TEXTINPUT' ? '' : null);
+      const validators = field.type !== 'INFO_LIST' && field.optional ? [this.noWhitespaceValidator] : [Validators.required, this.noWhitespaceValidator];
+      this.form.registerControl(field.name, new FormControl(defaultValue, validators));
     });
   }
 

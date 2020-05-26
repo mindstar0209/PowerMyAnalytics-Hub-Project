@@ -11,5 +11,50 @@
       "semanticType": "YEAR_MONTH_DAY",
       "semanticGroup": "DATETIME"
     }
+  },
+  {
+    "name": "Income_Amount",
+    "tables": [
+      "profit_loss_detail"
+    ],
+    "label": "Income Amount",
+    "description": "",
+    "dataType": "NUMBER",
+    "formula": "CASE  WHEN level_1 = \"Income\" THEN Amount ELSE 0 END",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "Expenses_Amount",
+    "tables": [
+      "profit_loss_detail"
+    ],
+    "label": "Expenses Amount",
+    "description": "",
+    "dataType": "NUMBER",
+    "formula": "CASE  WHEN level_1 = \"Expenses\" THEN Amount ELSE 0 END",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "Net_Income",
+    "tables": [
+      "profit_loss_detail"
+    ],
+    "label": "Net Income",
+    "description": "",
+    "formula": "Income_Amount - Expenses_Amount",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
   }
 ]

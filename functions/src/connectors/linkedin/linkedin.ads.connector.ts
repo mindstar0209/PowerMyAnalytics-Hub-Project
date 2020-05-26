@@ -420,7 +420,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
             const util = require('util')
             console.log(util.inspect(creatives, {showHidden: false, depth: null}))
 
-            let entity, destinationUrl;
+            let variables, entity, destinationUrl;
             return creatives.map(c => {
               const datum: any = {}; // collect creative dimensions
               switch (c.type) {
@@ -461,7 +461,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                   if (entity) {
                     datum.entity_urn = entity.id;
                     const entityInfo = entity.specificContent['com.linkedin.ugc.ShareContent'];
-                    const title = entityInfo.media[0].title ? entityInfo.media[0].title.text : null
+                    const title = entityInfo.media[0].title ? entityInfo.media[0].title.text : null;
                     datum.creative_name = title;
                     datum.title = title;
                     datum.text = entityInfo.shareCommentary.text;
@@ -477,10 +477,12 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 // Sponsored Carousel Ad: Displays multiple images in succession in a single ad unit, each with its own description and destination link
                 // we report only the first one - contentEntities[0]
                 case 'SPONSORED_UPDATE_CAROUSEL':
-                  entity = c.variables.data['com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables']['share~'];
-                  datum.entity_urn = entity.id;
+                  variables = c.variables.data['com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables'];
+                  datum.share_urn = variables.share;
+
+                  entity = variables['share~'];
                   datum.creative_name = entity.subject;
-                  datum.title = entity.content.contentEntities[0].title;
+                  datum.title = entity.content.title;
                   datum.text = entity.text.text;
 
                   destinationUrl = entity.content.contentEntities[0].landingPageUrl;
@@ -512,10 +514,10 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
                   break;
                 case 'SPONSORED_UPDATE_JOB_POSTING':
-                  const post = c.variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'].post;
-                  datum.share_urn = post.share; // TODO remove entity_urn from creative table
+                  variables = c.variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'].post;
+                  datum.share_urn = variables.share; // TODO remove entity_urn from creative table
 
-                  entity = post['share~'];
+                  entity = variables['share~'];
                   datum.creative_name = entity.subject;
                   datum.title = entity.subject;
                   datum.text = entity.text.text;

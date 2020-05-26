@@ -637,24 +637,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     let req: any, res: any, report: any[];
     switch (type) {
-      case 'SHARE': // **impossible** get SHARE name - not enough permissions
-        // TODO unreachable tables, make unique field for each report
-        req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', otherParams);
-        res = req.elements;
-
-        report = res.map((datum: any) => {
-          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          delete datum.dateRange;
-          delete datum.pivotValues;
-          return {
-            date,
-            ...datum
-          };
-        });
-
-        return new DataResponse(report);
-
       case 'ACCOUNT':
+      case 'SHARE':
       case 'CARD_INDEX':
       case 'CONVERSION': // projection unsupported URN domain: lla:llaPartnerConversion use join by 'conversion' instead
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', otherParams);
@@ -662,8 +646,18 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const pivotColumnName = type === 'CONVERSION' ? 'conversion_urn' : config.type; // for conversions join
-          datum[pivotColumnName] = datum.pivotValue; // TODO change db column pivotValue to account,card_index,conversion_urn
+
+          let pivotColumnName: string = config.type;
+          switch (type) {
+            case 'SHARE':
+              pivotColumnName = 'share_urn'; // for shares join TODO add share urn to creative dimensions report
+              break;
+            case 'CONVERSION':
+              pivotColumnName = 'conversion_urn'; // for conversions join
+              break;
+          }
+
+          datum[pivotColumnName] = datum.pivotValue; // TODO change db column pivotValue to account,card_index,conversion_urn,share_urn
 
           delete datum.dateRange;
           delete datum.pivotValues;

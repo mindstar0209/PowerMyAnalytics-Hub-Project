@@ -512,8 +512,10 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
                   break;
                 case 'SPONSORED_UPDATE_JOB_POSTING':
-                  entity = c.variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'].post['share~'];
-                  datum.entity_urn = entity.jobPosting;
+                  const post = c.variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'].post;
+                  datum.share_urn = post.share; // TODO remove entity_urn from creative table
+
+                  entity = post['share~'];
                   datum.creative_name = entity.subject;
                   datum.title = entity.subject;
                   datum.text = entity.text.text;

@@ -82,6 +82,10 @@ const creativesDimensionsJoin = {
   keys: ['creative_urn']
 };
 
+const sharesDimensionsJoin = {
+  keys: ['share_urn']
+};
+
 const conversionsDimensionsJoin = {
   keys: ['conversion_urn'],
 };
@@ -138,6 +142,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     },
     conversion: {
       conversions_dimensions: conversionsDimensionsJoin
+    },
+    share: { // creatives contains share dimensions
+      creatives_dimensions: sharesDimensionsJoin
     }
   };
 
@@ -398,10 +405,10 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         case 'creatives_dimensions':
           const adAccountCampaigns = adAccount.campaigns || [];
           const creativesByCampaign = (await Promise.all(adAccountCampaigns.map(async campaign => {
-            const creativesReq = await this.creatives(account.token, campaign.urn);
+            const creatives = await this.creatives(account.token, campaign.urn);
 
             // inMail - collect and fetch inMail creatives data - projection unsupported - 'Unsupported URN domain: li:adInMailContent'
-            const ids = creativesReq.filter(c => c.type === 'SPONSORED_INMAILS' || c.type === 'SPONSORED_MESSAGE').map(c => c.id);
+            const ids = creatives.filter(c => c.type === 'SPONSORED_INMAILS' || c.type === 'SPONSORED_MESSAGE').map(c => c.id);
             let inMail: any = null;
             if (ids.length > 0) {
               inMail = (await this.request('/v2/adInMailContentsV2', account.token, 'analytics', {
@@ -411,14 +418,15 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
 
             const util = require('util')
-            console.log(util.inspect(creativesReq, {showHidden: false, depth: null}))
+            console.log(util.inspect(creatives, {showHidden: false, depth: null}))
 
             let entity, destinationUrl;
-            const creatives = creativesReq.map(c => {
+            return creatives.map(c => {
               const datum: any = {}; // collect creative dimensions
               switch (c.type) {
                 case 'TEXT_AD':
                   entity = c.variables.data['com.linkedin.ads.TextAdCreativeVariables'];
+                  datum.creative_name = entity.title;
                   datum.title = entity.title;
                   datum.text = entity.text;
 
@@ -429,8 +437,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 case 'SPONSORED_STATUS_UPDATE':
                   entity = c.variables.data['com.linkedin.ads.SponsoredUpdateCreativeVariables']['share~'];
                   if (entity) {
-                    datum.creative_name = entity.subject;
                     datum.entity_urn = entity.id;
+                    datum.creative_name = entity.subject;
                     datum.title = entity.content.title;
                     datum.text = entity.text.text;
                     datum.thumbnail = entity.content.contentEntities[0].thumbnails ? entity.content.contentEntities[0].thumbnails[0].resolvedUrl : null;
@@ -453,7 +461,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                   if (entity) {
                     datum.entity_urn = entity.id;
                     const entityInfo = entity.specificContent['com.linkedin.ugc.ShareContent'];
-                    datum.title = entityInfo.media[0].title ? entityInfo.media[0].title.text : null;
+                    const title = entityInfo.media[0].title ? entityInfo.media[0].title.text : null
+                    datum.creative_name = title;
+                    datum.title = title;
                     datum.text = entityInfo.shareCommentary.text;
 
                     const landingPage = entityInfo.media[0].landingPage;
@@ -479,6 +489,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                   break;
                 case 'SPOTLIGHT_V2':
                   entity = c.variables.data['com.linkedin.ads.SpotlightCreativeVariablesV2'];
+                  datum.creative_name = entity.headline;
                   datum.title = entity.headline;
                   datum.text = entity.description;
 
@@ -488,12 +499,14 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                   break;
                 case 'JOBS_V2':
                   entity = c.variables.data['com.linkedin.ads.JobsCreativeVariablesV2'];
+                  datum.creative_name = entity.companyName;
                   datum.title = entity.companyName;
                   datum.text = entity.headline['com.linkedin.ads.JobsHeadline'] ? entity.headline['com.linkedin.ads.JobsHeadline'] : entity.headline.string;
 
                   break;
                 case 'FOLLOW_COMPANY_V2':
                   entity = c.variables.data['com.linkedin.ads.FollowCompanyCreativeVariablesV2'];
+                  datum.creative_name = entity.organizationName;
                   datum.title = entity.organizationName;
                   datum.text = `${entity.description['com.linkedin.ads.FollowCompanyDescription'] || entity.description.string}, ${entity.headline['com.linkedin.ads.FollowCompanyHeadline']}`;
 
@@ -502,6 +515,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                   entity = c.variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'].post['share~'];
                   datum.entity_urn = entity.jobPosting;
                   datum.creative_name = entity.subject;
+                  datum.title = entity.subject;
                   datum.text = entity.text.text;
 
                   break;
@@ -525,7 +539,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 ...datum
               }
             });
-            return creatives;
           }))).reduce((a, b) => a.concat(b), []);
 
           return new DataResponse(creativesByCampaign);
@@ -793,7 +806,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const campaign_urn = datum.pivotValue;
+          const campaign_urn = datum.pivotValue; // TODO db rename pivotValue to campaign_urn
           const campaigngroup_urn = datum['pivotValue~'].campaignGroup;
           delete datum.dateRange;
           delete datum.pivotValues;
@@ -805,7 +818,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
             campaigngroup_urn, // TODO change in table from campaignGroup_urn
             // campaignGroup_name,
             date,
-            // pivot_name, TODO delete also pivotValue from the table
+            // pivot_name,
             // status,
             // bid,
             // objective,
@@ -822,7 +835,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const campaigngroup_urn = datum.pivotValue;
+          const campaigngroup_urn = datum.pivotValue; // TODO db rename pivotValue to campaigngroup_urn
 
           delete datum.dateRange;
           delete datum.pivotValues;
@@ -846,7 +859,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const creative_urn = datum.pivotValue;
+          const creative_urn = datum.pivotValue; // TODO db rename pivotValue to creative_urn
           const campaign_urn = datum['pivotValue~'].campaign;
           const campaigngroup_urn = datum['pivotValue~']['campaign~'].campaignGroup;
 
@@ -857,7 +870,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
           return {
             date,
-            // creative_id: datum.pivotValue.split(':')[3], // TODO delete column in db and chang column "pivotValue" to "creative_urn"
+            // creative_id: datum.pivotValue.split(':')[3],
             creative_urn,
             campaign_urn,
             // campaign_name,

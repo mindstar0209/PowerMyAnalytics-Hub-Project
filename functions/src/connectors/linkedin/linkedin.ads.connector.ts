@@ -669,7 +669,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           let pivotColumnName: string = config.type;
           switch (type) {
             case 'SHARE':
-              pivotColumnName = 'share_urn'; // for shares join TODO add share urn to creative dimensions report
+              pivotColumnName = 'share_urn'; // for shares join
               break;
             case 'CONVERSION':
               pivotColumnName = 'conversion_urn'; // for conversions join

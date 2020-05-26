@@ -425,7 +425,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           const creatives = await this.creatives(account.token, campaign.urn);
 
           // inMail - collect and fetch inMail creatives data - projection unsupported - 'Unsupported URN domain: li:adInMailContent'
-          const ids = creatives.filter(c => c.type === 'SPONSORED_INMAILS' || c.type === 'SPONSORED_MESSAGE').map(c => c.id);
+          const ids = creatives.filter(c => c.type === 'SPONSORED_INMAILS' || c.type === 'SPONSORED_MESSAGE')
+            .map(c =>  c.variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3]); // inMail id
           let inMail: any = null;
           if (ids.length > 0) {
             inMail = (await this.request('/v2/adInMailContentsV2', account.token, 'analytics', {
@@ -466,8 +467,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
               // no utm data on inMails
               case 'SPONSORED_INMAILS':
               case 'SPONSORED_MESSAGE':
-                const creativeId = c.variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3];
-                entity = inMail[creativeId];
+                const inMailId = c.variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3];
+                entity = inMail[inMailId];
                 datum.creative_name = entity.name;
                 datum.title = `${entity.name} - ${entity.subject} (${entity.id})`;
                 break;

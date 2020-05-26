@@ -530,7 +530,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 break;
               case 'SPONSORED_UPDATE_JOB_POSTING':
                 variables = c.variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'].post;
-                datum.share_urn = variables.share; // TODO remove entity_urn from creative table
+                datum.share_urn = variables.share;
 
                 entity = variables['share~'];
                 datum.creative_name = entity.subject;
@@ -677,7 +677,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
 
           const pivotColumnName = type === 'CONVERSION' ? 'conversion_urn' : config.type; // for conversions join
-          datum[pivotColumnName] = datum.pivotValue; // TODO change db column pivotValue to account,card_index,conversion_urn
+          datum[pivotColumnName] = datum.pivotValue;
 
           delete datum.dateRange;
           delete datum.pivotValues;
@@ -813,7 +813,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const campaign_urn = datum.pivotValue; // TODO db rename pivotValue to campaign_urn
+          const campaign_urn = datum.pivotValue;
           const campaigngroup_urn = datum['pivotValue~'].campaignGroup;
           delete datum.dateRange;
           delete datum.pivotValues;
@@ -822,13 +822,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
           return {
             campaign_urn,
-            campaigngroup_urn, // TODO change in table from campaignGroup_urn
-            // campaignGroup_name,
+            campaigngroup_urn,
             date,
-            // pivot_name,
-            // status,
-            // bid,
-            // objective,
             ...datum
           };
         });
@@ -842,7 +837,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const campaigngroup_urn = datum.pivotValue; // TODO db rename pivotValue to campaigngroup_urn
+          const campaigngroup_urn = datum.pivotValue;
 
           delete datum.dateRange;
           delete datum.pivotValues;
@@ -851,7 +846,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           return {
             date,
             campaigngroup_urn,
-            // pivot_name, // TODO delete from table
             ...datum
           };
         });
@@ -866,7 +860,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const creative_urn = datum.pivotValue; // TODO db rename pivotValue to creative_urn
+          const creative_urn = datum.pivotValue;
           const campaign_urn = datum['pivotValue~'].campaign;
           const campaigngroup_urn = datum['pivotValue~']['campaign~'].campaignGroup;
 
@@ -877,16 +871,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
           return {
             date,
-            // creative_id: datum.pivotValue.split(':')[3],
             creative_urn,
             campaign_urn,
-            // campaign_name,
-            // objective,
-            campaigngroup_urn, // TODO change in table from campaignGroup_urn
-            // campaignGroup_name,
-            // status,
-            // type: ad_type,
-            // bid,
+            campaigngroup_urn,
             ...datum
           };
         });

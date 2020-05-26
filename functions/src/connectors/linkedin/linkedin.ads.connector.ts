@@ -1,8 +1,8 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
-import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
+import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
+import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
@@ -13,6 +13,9 @@ import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-r
 import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap} from './linkedin.config';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {AccountsService} from '../../services/accounts.service';
+import {Request} from 'express';
+import {SchemaItem} from '../../utils/schema-maker/schema-maker';
+
 const util = require('util');
 
 type LinkedInAdsType =
@@ -96,8 +99,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
   configMainKey = 'account_urn';
 
-  isCurrencySupported = true; // TODO schema, currency is in the account level
-
   useRequestedConfig = false; // TODO - Amit
 
   dontFetch = new Set<LinkedInAdsType>(['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns']);
@@ -172,6 +173,26 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
   constructor() {
     super('linkedin_ads', new LinkedInOAuthProvider());
+  }
+
+  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, ttl);
+
+    if (req && 'accountSnapshot' in req) {
+      const config = this.getReqConfig(req);
+      const relevantAccountIds = config[this.configMainKey] as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
+
+      const allAccounts: LinkedInAdsSubAccount[] = (req as any).accountSnapshot.get('accounts') || [];
+      const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
+      if (accounts.length < relevantAccountIds.size) {
+        throw new BadRequestError('You seem to not have access to one or more of these linkedin ads accounts');
+      }
+
+      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
+    }
+
+    return schema;
   }
 
   async conversions(token: Token, account_urn: string): Promise<any[]> {

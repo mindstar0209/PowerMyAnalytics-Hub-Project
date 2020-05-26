@@ -401,6 +401,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         const campaignsReq = await this.campaigns(account.token, adAccount.urn);
         const campaigns = campaignsReq.map(c => ({
           campaigngroup_urn: c.campaignGroup,
+          objective: c.objectiveType, // keep name as old version
           campaign: {
             urn: c.urn,
             name: c.name,
@@ -413,8 +414,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
             unitCost: c.unitCost,
             costType: c.costType,
 
-            status: c.status,
-            objective: c.objectiveType
+            status: c.status
           }
         }));
 

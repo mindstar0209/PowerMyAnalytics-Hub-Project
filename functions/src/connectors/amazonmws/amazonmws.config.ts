@@ -158,7 +158,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
   }
 };
 
-export const amazonMWSinventoryDictionary: Dictionary<string> = {
+export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'ASIN 1': 'asin1',
 
   // Spanish
@@ -289,4 +289,11 @@ export const amazonMWSinventoryDictionary: Dictionary<string> = {
   'Limite inferiore quantit 5': 'Quantity_Lower_Bound_5', // Limite inferiore quantità 5
   'Prezzo per quantit 5': 'Quantity_Price_5', // Prezzo per quantità 5
   'gruppo-spedizione-venditore': 'merchant_shipping_group',
+};
+
+export const amazonMWSReturnsDictionary: Dictionary<string> = {
+  'Item Name': 'Item name',
+  'Order Amount': 'Order amount',
+  'SafeT Action reason': 'SafeT action reason',
+  'Refunded Amount': 'Refunded amount',
 };

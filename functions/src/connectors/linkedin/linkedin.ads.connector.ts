@@ -345,16 +345,20 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   }
 
   utmUpdate(datum: any, destinationUrl: string) {
+    const utm: any = {};
+
     datum.destination_url = destinationUrl;
     // destinationUrl not always contains utm data.
-    if (destinationUrl) {
+    if (destinationUrl && destinationUrl.indexOf('utm_source') > -1) {
       const params = new url.URLSearchParams(url.parse(destinationUrl).query || undefined);
-      datum.utm_source = params.get('utm_source') || null;
-      datum.utm_medium = params.get('utm_medium') || null;
-      datum.utm_campaign = params.get('utm_campaign') || null;
-      datum.utm_term = params.get('utm_term') || null;
-      datum.utm_content = params.get('utm_content') || null;
+      utm.source = params.get('utm_source');
+      utm.medium = params.get('utm_medium');
+      utm.campaign = params.get('utm_campaign');
+      utm.content = params.get('utm_content');
+      utm.term = params.get('utm_term');
     }
+
+    datum.utm = utm;
   }
 
   async reportData(account: LinkedInAccount, dateRange: DateRange, config: LinkedInAdsReportDataConfig): Promise<DataResponse> {

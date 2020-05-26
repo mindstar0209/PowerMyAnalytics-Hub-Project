@@ -23,8 +23,7 @@
       "member_region_campaigns",
       "member_seniority",
       "member_seniority_campaigns",
-      "serving_location",
-      "share"
+      "serving_location"
     ],
     "label": "CPC (All)",
     "description": "CPC=Cost/Clicks",
@@ -60,8 +59,7 @@
       "member_region_campaigns",
       "member_seniority",
       "member_seniority_campaigns",
-      "serving_location",
-      "share"
+      "serving_location"
     ],
     "label": "CPC (Cost per Company Page Clicks)",
     "description": "CPC=Cost/Clicks",
@@ -125,8 +123,7 @@
       "member_job_title",
       "member_region",
       "member_seniority",
-      "serving_location",
-      "share"
+      "serving_location"
     ],
     "label": "CPC (Cost per One Click Leads)",
     "description": "CPC=Cost/Clicks",
@@ -154,8 +151,7 @@
       "member_job_title",
       "member_region",
       "member_seniority",
-      "serving_location",
-      "share"
+      "serving_location"
     ],
     "label": "CPC (Cost per One Click Lead Form Opens)",
     "description": "CPC=Cost/Clicks",
@@ -191,8 +187,7 @@
       "member_region_campaigns",
       "member_seniority",
       "member_seniority_campaigns",
-      "serving_location",
-      "share"
+      "serving_location"
     ],
     "label": "CPC (Cost per Landing Page Clicks)",
     "description": "CPC=Cost/Clicks",
@@ -228,8 +223,7 @@
       "member_region_campaigns",
       "member_seniority",
       "member_seniority_campaigns",
-      "serving_location",
-      "share"
+      "serving_location"
     ],
     "label": "CPM",
     "description": "CPM=1000*Cost/Impressions",
@@ -265,8 +259,7 @@
       "member_region_campaigns",
       "member_seniority",
       "member_seniority_campaigns",
-      "serving_location",
-      "share"
+      "serving_location"
     ],
     "label": "CTR (All)",
     "description": "CTR=Clicks/Impressions",
@@ -333,8 +326,7 @@
       "member_region_campaigns",
       "member_seniority",
       "member_seniority_campaigns",
-      "serving_location",
-      "share"
+      "serving_location"
     ],
     "label": "Engagement Rate",
     "description": "Engagement Rate=totalEngagements/Impressions",

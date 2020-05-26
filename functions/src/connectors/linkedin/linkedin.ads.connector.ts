@@ -1,9 +1,8 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {AuthorizationError} from '../../utils/errors/errors';
-import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
+import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
+import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
@@ -12,8 +11,12 @@ import fetch from 'node-fetch';
 import * as url from 'url';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap} from './linkedin.config';
-import * as util from 'util';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {AccountsService} from '../../services/accounts.service';
+import {Request} from 'express';
+import {SchemaItem} from '../../utils/schema-maker/schema-maker';
+
+const util = require('util');
 
 type LinkedInAdsType =
   'company'
@@ -40,8 +43,12 @@ type LinkedInAdsType =
   | 'member_job_function_campaigns'
   | 'member_country_campaigns'
   | 'member_region_campaigns'
-  | 'member_company_campaigns';
-const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'share', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company'];
+  | 'member_company_campaigns'
+  | 'campaigngroups_dimensions'
+  | 'campaigns_dimensions'
+  | 'creatives_dimensions'
+  | 'conversions_dimensions';
+const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'share', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions'];
 const linkedInAdsByCampaignTypes: LinkedInAdsType[] = ['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns'];
 
 export interface LinkedInAdsReportDataConfig extends ReportDataConfig {
@@ -52,7 +59,8 @@ export interface LinkedInAdsReportDataConfig extends ReportDataConfig {
 
 export interface LinkedInAdsCampaign {
   name: string,
-  urn: string
+  urn: string,
+  isActive: boolean
 }
 
 export interface LinkedInAdsSubAccount {
@@ -63,17 +71,84 @@ export interface LinkedInAdsSubAccount {
   currency: string
 }
 
+const campaigngroupsDimensionsJoin = {
+  keys: ['campaigngroup_urn'],
+};
+
+const campaignsDimensionsJoin = {
+  keys: ['campaign_urn'],
+  extra: {
+    campaigngroups_dimensions: campaigngroupsDimensionsJoin
+  }
+};
+
+const creativesDimensionsJoin = {
+  keys: ['creative_urn']
+};
+
+const sharesDimensionsJoin = {
+  keys: ['share_urn']
+};
+
+const conversionsDimensionsJoin = {
+  keys: ['conversion_urn'],
+};
+
 export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedInOAuthProvider, LinkedInAdsReportDataConfig> {
   title = 'LinkedIn Ads';
 
   configMainKey = 'account_urn';
 
-  isCurrencySupported = true; // TODO schema, currency is in the account level
-
   useRequestedConfig = false; // TODO - Amit
 
-  tablesPriority = ['campaign', 'creative', 'account', 'company', 'share', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company']; // Non-Demographic tables first
   dontFetch = new Set<LinkedInAdsType>(['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns']);
+  dateRangeInvariant = new Set<LinkedInAdsType>(['campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions']);
+
+  tablesPriority = ['account', 'campaign_group', 'campaign', 'creative', 'company', 'share', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company']; // Non-Demographic tables first
+  tablesJoin = {
+    campaign_group: {
+      campaigngroups_dimensions: campaigngroupsDimensionsJoin
+    },
+    campaign: {
+      campaigngroups_dimensions: campaigngroupsDimensionsJoin,
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    creative: {
+      campaigngroups_dimensions: campaigngroupsDimensionsJoin,
+      campaigns_dimensions: campaignsDimensionsJoin,
+      creatives_dimensions: creativesDimensionsJoin
+    },
+    member_company_size_campaigns: {
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    member_industry_campaigns: {
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    member_seniority_campaigns: {
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    member_job_title_campaigns: {
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    member_job_function_campaigns: {
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    member_country_campaigns: {
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    member_region_campaigns: {
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    member_company_campaigns: {
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    conversion: {
+      conversions_dimensions: conversionsDimensionsJoin
+    },
+    share: { // creatives contains share dimensions
+      creatives_dimensions: sharesDimensionsJoin
+    }
+  };
 
   googleAnalyticsConfig = {
     date: [this.dateColumn],
@@ -100,29 +175,70 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     super('linkedin_ads', new LinkedInOAuthProvider());
   }
 
-  //returns array of all accounts campaigns and that have ACTIVE status
-  async campaigns(token: Token, accounts: Array<LinkedInAdsSubAccount>): Promise<Dictionary<LinkedInAdsCampaign[]>> {
-    const accountsParams: any = {}; // build request accounts params
-    accounts.forEach((a, index) => {
-      accountsParams[`search.account.values[${index}]`] = a.urn;
+  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, ttl);
+
+    if (req && 'accountSnapshot' in req) {
+      const config = this.getReqConfig(req);
+      const relevantAccountIds = config[this.configMainKey] as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
+
+      const allAccounts: LinkedInAdsSubAccount[] = (req as any).accountSnapshot.get('accounts') || [];
+      const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
+      if (accounts.length < relevantAccountIds.size) {
+        throw new BadRequestError('You seem to not have access to one or more of these linkedin ads accounts');
+      }
+
+      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
+    }
+
+    return schema;
+  }
+
+  async conversions(token: Token, account_urn: string): Promise<any[]> {
+    const conversions = await this.provider.requestSync('/v2/conversions', token, 'conversions', {
+      q: 'account',
+      account: account_urn
     });
+
+    return conversions.map(conversion => ({urn: `urn:lla:llaPartnerConversion:${conversion.id}`, ...conversion}));
+  }
+
+  async creatives(token: Token, campaign_urn: string): Promise<any[]> {
+    const searchParams: any = {};
+    searchParams[`search.campaign.values[0]`] = campaign_urn;
+
+    const creatives = await this.provider.requestSync('/v2/adCreativesV2', token, 'creatives', {
+      q: 'search',
+      ...searchParams,
+      projection: '(*,elements(*(*,variables(*,data(*,com.linkedin.ads.SponsoredVideoCreativeVariables(*,userGeneratedContentPost~(*)),com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables(*,share~(*)),com.linkedin.ads.SponsoredUpdateCreativeVariables(*,share~(*)),com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables(*,post(*,share~(*))))))))'
+    });
+
+    return creatives.map(creative => ({urn: `urn:li:sponsoredCreative:${creative.id}`, ...creative}));
+  }
+
+  async campaigngroups(token: Token, account_urn: string): Promise<any[]> {
+    const searchParams: any = {};
+    searchParams[`search.account.values[0]`] = account_urn;
+
+    const campaigngroups = await this.provider.requestSync('/v2/adCampaignGroupsV2', token, 'campaigngroups', {
+      q: 'search',
+      ...searchParams
+    });
+
+    return campaigngroups.map(campaigngroup => ({urn: `urn:li:sponsoredCampaignGroup:${campaigngroup.id}`, ...campaigngroup}));
+  }
+
+  async campaigns(token: Token, account_urn: string): Promise<any[]> {
+    const searchParams: any = {};
+    searchParams[`search.account.values[0]`] = account_urn;
 
     const campaigns = await this.provider.requestSync('/v2/adCampaignsV2', token, 'campaigns', {
       q: 'search',
-      'search.status.values[0]': 'ACTIVE',
-      ...accountsParams
+      ...searchParams
     });
 
-    const campaignByAccount: Dictionary<[{ urn: string, name: string }]> = {};
-    campaigns.forEach(campaign => {
-      if (campaignByAccount[campaign.account]) {
-        campaignByAccount[campaign.account].push({urn: `urn:li:sponsoredCampaign:${campaign.id}`, name: campaign.name})
-      } else {
-        campaignByAccount[campaign.account] = [{urn: `urn:li:sponsoredCampaign:${campaign.id}`, name: campaign.name}]
-      }
-    });
-
-    return campaignByAccount;
+    return campaigns.map(campaign => ({urn: `urn:li:sponsoredCampaign:${campaign.id}`, ...campaign}));
   }
 
   //returns array of accounts URN's and names that have ACTIVE status
@@ -140,9 +256,15 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       }
     });
 
-    const campaigns = await this.campaigns(token, reducedAccounts);
+    return await Promise.all(reducedAccounts.map(async account => {
+      const campaigns = await this.campaigns(token, account.urn);
 
-    return reducedAccounts.map(a => ({...a, campaigns: campaigns[a.urn] || null}))
+      return {
+        ...account,
+        // report 'linkedInAdsByCampaignTypes': accounts campaigns that have ACTIVE status
+        campaigns: campaigns.map(c => ({urn: c.urn, name: c.name, isActive: c.status === 'ACTIVE'}))
+      }
+    }))
   }
 
   private adAccountName(adAccount: LinkedInAdsSubAccount) {
@@ -244,19 +366,228 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   }
 
   utmUpdate(datum: any, destinationUrl: string) {
+    const utm: any = {};
+
     datum.destination_url = destinationUrl;
     // destinationUrl not always contains utm data.
-    if (destinationUrl) {
+    if (destinationUrl && destinationUrl.indexOf('utm_source') > -1) {
       const params = new url.URLSearchParams(url.parse(destinationUrl).query || undefined);
-      datum.utm_source = params.get('utm_source') || null;
-      datum.utm_medium = params.get('utm_medium') || null;
-      datum.utm_campaign = params.get('utm_campaign') || null;
-      datum.utm_term = params.get('utm_term') || null;
-      datum.utm_content = params.get('utm_content') || null;
+      utm.source = params.get('utm_source');
+      utm.medium = params.get('utm_medium');
+      utm.campaign = params.get('utm_campaign');
+      utm.content = params.get('utm_content');
+      utm.term = params.get('utm_term');
     }
+
+    datum.utm = utm;
   }
 
   async reportData(account: LinkedInAccount, dateRange: DateRange, config: LinkedInAdsReportDataConfig): Promise<DataResponse> {
+    const adAccount = (account.accounts || []).find(a => a.urn === config.account_urn);
+    if (!adAccount) {
+      throw new UnrecoverableError('Ad account not found')
+    }
+
+    // dimensions tables
+    switch (config.type) {
+      case 'campaigngroups_dimensions':
+        const campaigngroupsReq = await this.campaigngroups(account.token, adAccount.urn);
+        const campaigngroups = campaigngroupsReq.map(c => ({
+          campaigngroup: {
+            urn: c.urn,
+            name: c.name,
+
+            created_date: new Date(c.changeAuditStamps.created.time),
+            lastModified_date: new Date(c.changeAuditStamps.lastModified.time),
+
+            status: c.status,
+          }
+        }));
+
+        return new DataResponse(campaigngroups);
+      case 'campaigns_dimensions':
+        const campaignsReq = await this.campaigns(account.token, adAccount.urn);
+        const campaigns = campaignsReq.map(c => ({
+          campaigngroup_urn: c.campaignGroup,
+          campaign: {
+            urn: c.urn,
+            name: c.name,
+
+            created_date: new Date(c.changeAuditStamps.created.time),
+            lastModified_date: new Date(c.changeAuditStamps.lastModified.time),
+
+            totalBudget: c.totalBudget,
+            dailyBudget: c.dailyBudget,
+            unitCost: c.unitCost,
+            costType: c.costType,
+
+            status: c.status,
+            objective: c.objectiveType
+          }
+        }));
+
+        return new DataResponse(campaigns);
+      case 'creatives_dimensions':
+        const adAccountCampaigns = adAccount.campaigns || [];
+        const creativesByCampaign = (await Promise.all(adAccountCampaigns.map(async campaign => {
+          const creatives = await this.creatives(account.token, campaign.urn);
+
+          // inMail - collect and fetch inMail creatives data - projection unsupported - 'Unsupported URN domain: li:adInMailContent'
+          const ids = creatives.filter(c => c.type === 'SPONSORED_INMAILS' || c.type === 'SPONSORED_MESSAGE').map(c => c.id);
+          let inMail: any = null;
+          if (ids.length > 0) {
+            inMail = (await this.request('/v2/adInMailContentsV2', account.token, 'analytics', {
+              ids
+            })).results;
+          }
+
+          let variables, entity, destinationUrl;
+          return creatives.map(c => {
+            const datum: any = {}; // collect creative dimensions
+            switch (c.type) {
+              case 'TEXT_AD':
+                entity = c.variables.data['com.linkedin.ads.TextAdCreativeVariables'];
+                datum.creative_name = entity.title;
+                datum.title = entity.title;
+                datum.text = entity.text;
+
+                destinationUrl = c.variables.clickUri;
+                this.utmUpdate(datum, destinationUrl);
+
+                break;
+              case 'SPONSORED_STATUS_UPDATE':
+                variables = c.variables.data['com.linkedin.ads.SponsoredUpdateCreativeVariables'];
+                datum.share_urn = variables.share;
+
+                entity = variables['share~'];
+                if (entity) {
+                  datum.creative_name = entity.subject;
+                  datum.title = entity.content.title;
+                  datum.text = entity.text.text;
+                  datum.thumbnail = entity.content.contentEntities[0].thumbnails ? entity.content.contentEntities[0].thumbnails[0].resolvedUrl : null;
+
+                  destinationUrl = entity.content.contentEntities[0].entityLocation;
+                  this.utmUpdate(datum, destinationUrl);
+                }
+
+                break;
+              // no utm data on inMails
+              case 'SPONSORED_INMAILS':
+              case 'SPONSORED_MESSAGE':
+                const creativeId = c.variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3];
+                entity = inMail[creativeId];
+                datum.creative_name = entity.name;
+                datum.title = `${entity.name} - ${entity.subject} (${entity.id})`;
+                break;
+              case 'SPONSORED_VIDEO':
+                entity = c.variables.data['com.linkedin.ads.SponsoredVideoCreativeVariables']['userGeneratedContentPost~'];
+                if (entity) {
+                  const entityInfo = entity.specificContent['com.linkedin.ugc.ShareContent'];
+                  const title = entityInfo.media[0].title ? entityInfo.media[0].title.text : null;
+                  datum.creative_name = title;
+                  datum.title = title;
+                  datum.text = entityInfo.shareCommentary.text;
+
+                  const landingPage = entityInfo.media[0].landingPage;
+                  if (landingPage) {
+                    destinationUrl = landingPage.landingPageUrl;
+                    this.utmUpdate(datum, destinationUrl);
+                  }
+                }
+
+                break;
+              // Sponsored Carousel Ad: Displays multiple images in succession in a single ad unit, each with its own description and destination link
+              // we report only the first one - contentEntities[0]
+              case 'SPONSORED_UPDATE_CAROUSEL':
+                variables = c.variables.data['com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables'];
+                datum.share_urn = variables.share;
+
+                entity = variables['share~'];
+                datum.creative_name = entity.subject;
+                datum.title = entity.content.title;
+                datum.text = entity.text.text;
+
+                destinationUrl = entity.content.contentEntities[0].landingPageUrl;
+                this.utmUpdate(datum, destinationUrl);
+
+                break;
+              case 'SPOTLIGHT_V2':
+                entity = c.variables.data['com.linkedin.ads.SpotlightCreativeVariablesV2'];
+                datum.creative_name = entity.headline;
+                datum.title = entity.headline;
+                datum.text = entity.description;
+
+                destinationUrl = c.variables.clickUri;
+                this.utmUpdate(datum, destinationUrl);
+
+                break;
+              case 'JOBS_V2':
+                entity = c.variables.data['com.linkedin.ads.JobsCreativeVariablesV2'];
+                datum.creative_name = entity.companyName;
+                datum.title = entity.companyName;
+                datum.text = entity.headline['com.linkedin.ads.JobsHeadline'] ? entity.headline['com.linkedin.ads.JobsHeadline'] : entity.headline.string;
+
+                break;
+              case 'FOLLOW_COMPANY_V2':
+                entity = c.variables.data['com.linkedin.ads.FollowCompanyCreativeVariablesV2'];
+                datum.creative_name = entity.organizationName;
+                datum.title = entity.organizationName;
+                datum.text = `${entity.description['com.linkedin.ads.FollowCompanyDescription'] || entity.description.string}, ${entity.headline['com.linkedin.ads.FollowCompanyHeadline']}`;
+
+                break;
+              case 'SPONSORED_UPDATE_JOB_POSTING':
+                variables = c.variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'].post;
+                datum.share_urn = variables.share; // TODO remove entity_urn from creative table
+
+                entity = variables['share~'];
+                datum.creative_name = entity.subject;
+                datum.title = entity.subject;
+                datum.text = entity.text.text;
+
+                break;
+              default:
+                // 9 types of ads
+                console.log(util.inspect(datum, {showHidden: false, depth: null}));
+                throw new Error('Need to investigate new type of ads: ' + c.type);
+            }
+
+            return {
+              campaign_urn: c.campaign,
+              creative: {
+                urn: c.urn,
+
+                created_date: new Date(c.changeAuditStamps.created.time),
+                lastModified_date: new Date(c.changeAuditStamps.lastModified.time),
+
+                status: c.status,
+                type: c.type,
+              },
+              ...datum
+            }
+          });
+        }))).reduce((a, b) => a.concat(b), []);
+
+        return new DataResponse(creativesByCampaign);
+      case 'conversions_dimensions':
+        const conversionsReq = await this.conversions(account.token, adAccount.urn);
+
+        const conversions = conversionsReq.map(c => ({
+          conversion: {
+            urn: c.urn,
+            name: c.name,
+
+            created_date: new Date(c.created),
+            lastModified_date: new Date(c.lastModified),
+
+            type: c.type,
+            attributionType: c.attributionType,
+          }
+        }));
+
+        return new DataResponse(conversions);
+    }
+
+    // reports tables
     const today = new Date();
     let earliest = null;
 
@@ -328,11 +659,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     };
 
     // build breakdowns by campaigns params
-    let campaign_name: any, typeCampaigns: string, typeCampaignsArray: string[];
+    let typeCampaigns: string;
     if (isCampaigns) {
-      // @ts-ignore
-      campaign_name = account.accounts.find(a => a.urn === config.account_urn).campaigns.find(c => c.urn === config.campaign_urn).name;
-      typeCampaignsArray = type.split('_');
+      const typeCampaignsArray = type.split('_');
       typeCampaignsArray.pop();
       typeCampaigns = typeCampaignsArray.join('_');
 
@@ -344,20 +673,34 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       typeCampaigns = typeCampaigns.toLowerCase();
     }
 
-    let req: any, res: any, report: any[], entity, destinationUrl;
+    let req: any, res: any, report: any[];
     switch (type) {
       case 'ACCOUNT':
-      // **impossible** get SHARE name - not enough permissions
       case 'SHARE':
-      case 'CONVERSION':
       case 'CARD_INDEX':
+      case 'CONVERSION': // projection unsupported URN domain: lla:llaPartnerConversion use join by 'conversion' instead
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', otherParams);
         res = req.elements;
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
+
+          let pivotColumnName: string = config.type;
+          switch (type) {
+            case 'SHARE':
+              pivotColumnName = 'share_urn'; // for shares join
+              break;
+            case 'CONVERSION':
+              pivotColumnName = 'conversion_urn'; // for conversions join
+              break;
+          }
+
+          datum[pivotColumnName] = datum.pivotValue; // TODO change db column pivotValue to account,card_index,conversion_urn,share_urn
+
           delete datum.dateRange;
           delete datum.pivotValues;
+          delete datum.pivotValue;
+
           return {
             date,
             ...datum
@@ -482,31 +825,28 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'CAMPAIGN':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
-          projection: '(*,elements(*(*,pivotValue~(name,status,unitCost,objectiveType,campaignGroup~(name)))))'
+          projection: '(*,elements(*(*,pivotValue~(campaignGroup))))'
         });
         res = req.elements;
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const pivot_name = datum['pivotValue~'].name;
-          const status = datum['pivotValue~'].status;
-          // **test** maybe 'bid' is 'unitCost'
-          const bid = datum['pivotValue~'].unitCost;
-          const objective = datum['pivotValue~'].objectiveType;
-          const campaignGroup_urn = datum['pivotValue~'].campaignGroup;
-          const campaignGroup_name = datum['pivotValue~']['campaignGroup~'].name;
+          const campaign_urn = datum.pivotValue; // TODO db rename pivotValue to campaign_urn
+          const campaigngroup_urn = datum['pivotValue~'].campaignGroup;
           delete datum.dateRange;
-          delete datum['pivotValue~'];
           delete datum.pivotValues;
+          delete datum.pivotValue;
+          delete datum['pivotValue~'];
 
           return {
-            campaignGroup_urn,
-            campaignGroup_name,
+            campaign_urn,
+            campaigngroup_urn, // TODO change in table from campaignGroup_urn
+            // campaignGroup_name,
             date,
-            pivot_name,
-            status,
-            bid,
-            objective,
+            // pivot_name,
+            // status,
+            // bid,
+            // objective,
             ...datum
           };
         });
@@ -515,172 +855,56 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'CAMPAIGN_GROUP':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
-          projection: '(*,elements(*(*,pivotValue~(name))))'
         });
         res = req.elements;
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const pivot_name = datum['pivotValue~'] ? datum['pivotValue~'].name : null;
-          delete datum.dateRange;
-          delete datum['pivotValue~'];
-          delete datum.pivotValues;
+          const campaigngroup_urn = datum.pivotValue; // TODO db rename pivotValue to campaigngroup_urn
 
-          if (datum['pivotValue!']) { // remove error field when can't find the name with the projection
-            delete datum['pivotValue!'];
-          }
+          delete datum.dateRange;
+          delete datum.pivotValues;
+          delete datum.pivotValue;
 
           return {
             date,
-            pivot_name,
+            campaigngroup_urn,
+            // pivot_name, // TODO delete from table
             ...datum
           };
         });
 
         return new DataResponse(report);
-      // TODO handle text ads, now we have only Sponsored Content creatives. there are other types - we will fix when crash
-      // now possible - **impossible** get CREATIVE name - not enough permissions. use 'pivot_data' instead
       case 'CREATIVE':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
-          projection: '(*,elements(*(*,pivotValue~(variables(*,data(*,com.linkedin.ads.SponsoredVideoCreativeVariables(*,userGeneratedContentPost~(*)),com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables(*,share~(*)),com.linkedin.ads.SponsoredUpdateCreativeVariables(*,share~(*)),com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables(*,post(*,share~(*))))),status,type,campaign~(name,unitCost,objectiveType,campaignGroup~(name))))))'
+          projection: '(*,elements(*(*,pivotValue~(campaign~(campaignGroup)))))'
         });
         res = req.elements;
 
-        // inMail - collect and fetch inMail creatives data - projection unsupported - 'Unsupported URN domain: li:adInMailContent'
-        const ids = res.filter((a: any) => a['pivotValue~'].type === 'SPONSORED_INMAILS' || a['pivotValue~'].type === 'SPONSORED_MESSAGE')
-          .map((a: any) => a['pivotValue~'].variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3]);
-        let inMail: any = null;
-        if (ids.length > 0) {
-          inMail = (await this.request('/v2/adInMailContentsV2', account.token, 'analytics', {
-            ids
-          })).results;
-        }
-
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const status = datum['pivotValue~'].status;
+          const creative_urn = datum.pivotValue; // TODO db rename pivotValue to creative_urn
           const campaign_urn = datum['pivotValue~'].campaign;
-          campaign_name = datum['pivotValue~']['campaign~'].name;
-          const objective = datum['pivotValue~']['campaign~'].objectiveType;
-          // **test** maybe 'bid' is 'unitCost'
-          const bid = datum['pivotValue~']['campaign~'].unitCost;
-          const campaignGroup_urn = datum['pivotValue~']['campaign~'].campaignGroup;
-          const campaignGroup_name = datum['pivotValue~']['campaign~']['campaignGroup~'].name;
-
-          const ad_type = datum['pivotValue~'].type;
-          switch (ad_type) {
-            case 'TEXT_AD':
-              entity = datum['pivotValue~'].variables.data['com.linkedin.ads.TextAdCreativeVariables'];
-              datum.title = entity.title;
-              datum.text = entity.text;
-
-              destinationUrl = datum['pivotValue~'].variables.clickUri;
-              this.utmUpdate(datum, destinationUrl);
-
-              break;
-            case 'SPONSORED_STATUS_UPDATE':
-              entity = datum['pivotValue~'].variables.data['com.linkedin.ads.SponsoredUpdateCreativeVariables']['share~'];
-              if (entity) {
-                datum.creative_name = entity.subject;
-                datum.entity_urn = entity.id;
-                datum.title = entity.content.title;
-                datum.text = entity.text.text;
-                datum.thumbnail = entity.content.contentEntities[0].thumbnails ? entity.content.contentEntities[0].thumbnails[0].resolvedUrl : null;
-
-                destinationUrl = entity.content.contentEntities[0].entityLocation;
-                this.utmUpdate(datum, destinationUrl);
-              }
-
-              break;
-            // no utm data on inMails
-            case 'SPONSORED_INMAILS':
-            case 'SPONSORED_MESSAGE':
-              entity = inMail[datum['pivotValue~'].variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3]];
-              datum.entity_urn = entity.id;
-              datum.creative_name = entity.name;
-              datum.title = `${entity.name} - ${entity.subject} (${entity.id})`;
-              break;
-            case 'SPONSORED_VIDEO':
-              entity = datum['pivotValue~'].variables.data['com.linkedin.ads.SponsoredVideoCreativeVariables']['userGeneratedContentPost~'];
-              if (entity) {
-                datum.entity_urn = entity.id;
-                const entityInfo = entity.specificContent['com.linkedin.ugc.ShareContent'];
-                datum.title = entityInfo.media[0].title ? entityInfo.media[0].title.text : null;
-                datum.text = entityInfo.shareCommentary.text;
-
-                const landingPage = entityInfo.media[0].landingPage;
-                if (landingPage) {
-                  destinationUrl = landingPage.landingPageUrl;
-                  this.utmUpdate(datum, destinationUrl);
-                }
-              }
-
-              break;
-            // Sponsored Carousel Ad: Displays multiple images in succession in a single ad unit, each with its own description and destination link
-            // we report only the first one - contentEntities[0]
-            case 'SPONSORED_UPDATE_CAROUSEL':
-              entity = datum['pivotValue~'].variables.data['com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables']['share~'];
-              datum.entity_urn = entity.id;
-              datum.creative_name = entity.subject;
-              datum.title = entity.content.contentEntities[0].title;
-              datum.text = entity.text.text;
-
-              destinationUrl = entity.content.contentEntities[0].landingPageUrl;
-              this.utmUpdate(datum, destinationUrl);
-
-              break;
-            case 'SPOTLIGHT_V2':
-              entity = datum['pivotValue~'].variables.data['com.linkedin.ads.SpotlightCreativeVariablesV2'];
-              datum.title = entity.headline;
-              datum.text = entity.description;
-
-              destinationUrl = datum['pivotValue~'].variables.clickUri;
-              this.utmUpdate(datum, destinationUrl);
-              break;
-
-            case 'JOBS_V2':
-              entity = datum['pivotValue~'].variables.data['com.linkedin.ads.JobsCreativeVariablesV2'];
-              datum.title = entity.companyName;
-              datum.text = entity.headline['com.linkedin.ads.JobsHeadline'] ? entity.headline['com.linkedin.ads.JobsHeadline'] : entity.headline.string;
-
-              break;
-
-            case 'FOLLOW_COMPANY_V2':
-              entity = datum['pivotValue~'].variables.data['com.linkedin.ads.FollowCompanyCreativeVariablesV2'];
-              datum.title = entity.organizationName;
-              datum.text = `${entity.description['com.linkedin.ads.FollowCompanyDescription'] || entity.description.string}, ${entity.headline['com.linkedin.ads.FollowCompanyHeadline']}`;
-
-              break;
-
-            case 'SPONSORED_UPDATE_JOB_POSTING':
-              entity = datum['pivotValue~'].variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'].post['share~'];
-              datum.entity_urn = entity.jobPosting;
-              datum.creative_name = entity.subject;
-              datum.text = entity.text.text;
-
-              break;
-            default:
-              // 9 types of ads
-              console.log(util.inspect(datum, {showHidden: false, depth: null}));
-              throw new Error('Need to investigate new type of ads: ' + ad_type);
-          }
+          const campaigngroup_urn = datum['pivotValue~']['campaign~'].campaignGroup;
 
           delete datum.dateRange;
-          delete datum['pivotValue~'];
           delete datum.pivotValues;
+          delete datum.pivotValue;
+          delete datum['pivotValue~'];
 
           return {
             date,
-            creative_id: datum.pivotValue.split(':')[3],
+            // creative_id: datum.pivotValue.split(':')[3],
+            creative_urn,
             campaign_urn,
-            campaign_name,
-            objective,
-            campaignGroup_urn,
-            campaignGroup_name,
-            status,
-            type: ad_type,
-            bid,
+            // campaign_name,
+            // objective,
+            campaigngroup_urn, // TODO change in table from campaignGroup_urn
+            // campaignGroup_name,
+            // status,
+            // type: ad_type,
+            // bid,
             ...datum
           };
         });
@@ -690,11 +914,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         throw new Error('Must supply type');
     }
 
-    if (isCampaigns) {
-      return new DataResponse(report.map(datum => ({...datum, campaign_name})));
-    } else {
-      return new DataResponse(report);
-    }
+    return new DataResponse(report);
   }
 
   async queries(account: LinkedInAccount): Promise<Dictionary<any[]>> {
@@ -703,7 +923,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     const configs = accounts.map(a => ({account_urn: a.urn}));
     const configsCampaigns = accounts.map(a => {
       if (a.campaigns) {
-        return a.campaigns.map(c => ({account_urn: a.urn, campaign_urn: c.urn}));
+        return a.campaigns.filter(c => c.isActive).map(c => ({account_urn: a.urn, campaign_urn: c.urn}));
       } else {
         return [];
       }

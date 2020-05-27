@@ -131,29 +131,6 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     }]
   }
 
-  // URN String = URN name
-  async dictionary(token: Token, map: string) {
-    const dictionary: any = {};
-    let entities: any[];
-
-    switch (map) {
-      // dictionary path 1
-      case 'seniorities':
-      case 'industries':
-      case 'functions':
-        entities = await this.provider.requestSync(`/v2/${map}`, token, map);
-        entities.forEach((p: any) => dictionary[p['$URN']] = p.name.localized.en_US);
-        break;
-      // dictionary path 2
-      case 'regions':
-      case 'countries':
-        entities = await this.provider.requestSync(`/v2/${map}`, token, map);
-        entities.forEach((p: any) => dictionary[p['$URN']] = p.name.value);
-        break;
-    }
-    return dictionary;
-  }
-
   buildFollowerData(followerResponse: any[], type: string, dictionary?: any) {
     const data: any = {organic: {}, paid: {}, total: {}};
     followerResponse.forEach(entity => {
@@ -192,7 +169,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     await Promise.all(Object.keys(LinkedInCompaniesPage).map(async type => {
       const {name, map} = LinkedInCompaniesPage[type];
       if (type in res) {
-        entitiesDictionary = await cachedMethod(map, () => this.dictionary(token, map));
+        entitiesDictionary = await cachedMethod(map, () => this.provider.dictionary(token, map));
         if (type === 'totalPageStatistics') {
           data[type] = res[type];
           this.pageViewsRemove(data[type].views);
@@ -369,7 +346,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             await Promise.all(Object.keys(LinkedInCompaniesFollower).map(async (type: any) => {
               const {name, map} = LinkedInCompaniesFollower[type];
               if (type in res) {
-                entitiesDictionary = await cachedMethod(map, () => this.dictionary(account.token, map));
+                entitiesDictionary = await cachedMethod(map, () => this.provider.dictionary(account.token, map));
                 data[type] = this.buildFollowerData(res[type], name, entitiesDictionary);
               }
             }));

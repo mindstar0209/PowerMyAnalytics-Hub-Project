@@ -10,11 +10,12 @@ import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
 import fetch from 'node-fetch';
 import * as url from 'url';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
-import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap} from './linkedin.config';
+import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap, LinkedInAdsDictionary} from './linkedin.config';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {AccountsService} from '../../services/accounts.service';
 import {Request} from 'express';
 import {SchemaItem} from '../../utils/schema-maker/schema-maker';
+import {cachedMethod} from '../../utils/cached-method/cached-method';
 
 const util = require('util');
 
@@ -98,7 +99,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
   dontFetch = new Set<LinkedInAdsType>(['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns']);
   dateRangeSensitive = {
-    // campaigns reports always query totals
+    // campaigns reports always query totals (ALL)
     member_company_size_campaigns: Infinity,
     member_industry_campaigns: Infinity,
     member_seniority_campaigns: Infinity,
@@ -755,22 +756,14 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
       case 'COMPANY':
       // error 'too much data' in MEMBER_JOB_TITLE
-      case 'MEMBER_JOB_TITLE':
-      case 'MEMBER_SENIORITY':
-      case 'MEMBER_INDUSTRY':
-      case 'MEMBER_JOB_FUNCTION':
+      case 'MEMBER_JOB_TITLE': // not using cachedMethod on 'titles' because there are more then 22,000 with pagination of 50
       case 'MEMBER_JOB_TITLE_CAMPAIGNS':
-      case 'MEMBER_SENIORITY_CAMPAIGNS':
-      case 'MEMBER_INDUSTRY_CAMPAIGNS':
-      case 'MEMBER_JOB_FUNCTION_CAMPAIGNS':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
           projection: '(*,elements(*(*,pivotValue~(name))))'
         });
         res = req.elements;
 
-        console.log(util.inspect(res, {showHidden: false, depth: null}))
-        console.log('***')
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
           datum[typeCampaigns || config.type] = datum['pivotValue~'] ? datum['pivotValue~'].name.localized.en_US : null;
@@ -781,6 +774,31 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           if (datum['pivotValue!']) { // remove error field when can't find the name with the projection
             delete datum['pivotValue!'];
           }
+
+          return {
+            date,
+            ...datum
+          };
+        });
+        break;
+
+      case 'MEMBER_SENIORITY':
+      case 'MEMBER_INDUSTRY':
+      case 'MEMBER_JOB_FUNCTION':
+      case 'MEMBER_SENIORITY_CAMPAIGNS':
+      case 'MEMBER_INDUSTRY_CAMPAIGNS':
+      case 'MEMBER_JOB_FUNCTION_CAMPAIGNS':
+        req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
+          ...otherParams,
+        });
+        res = req.elements;
+
+        const map = LinkedInAdsDictionary[type];
+        const entitiesDictionary = await cachedMethod(map, () => this.provider.dictionary(account.token, map));
+
+        report = res.map((datum: any) => {
+          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
+          datum[typeCampaigns || config.type] = entitiesDictionary[datum.pivotValue];
 
           return {
             date,

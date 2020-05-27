@@ -97,6 +97,17 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   useRequestedConfig = false; // TODO - Amit
 
   dontFetch = new Set<LinkedInAdsType>(['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns']);
+  dateRangeSensitive = {
+    // campaigns reports always query totals
+    member_company_size_campaigns: Infinity,
+    member_industry_campaigns: Infinity,
+    member_seniority_campaigns: Infinity,
+    member_job_title_campaigns: Infinity,
+    member_job_function_campaigns: Infinity,
+    member_country_campaigns: Infinity,
+    member_region_campaigns: Infinity,
+    member_company_campaigns: Infinity,
+  };
   dateRangeInvariant = new Set<LinkedInAdsType>(['campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions']);
 
   tablesPriority = ['account', 'campaign_group', 'campaign', 'creative', 'company', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company']; // Non-Demographic tables first
@@ -758,6 +769,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         });
         res = req.elements;
 
+        console.log(util.inspect(res, {showHidden: false, depth: null}))
+        console.log('***')
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
           datum[typeCampaigns || config.type] = datum['pivotValue~'] ? datum['pivotValue~'].name.localized.en_US : null;
@@ -889,7 +902,11 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         throw new Error('Must supply type');
     }
 
-    return new DataResponse(report);
+    if (isCampaigns) {
+      return new DataResponse(report.map(datum => ({...datum, campaign_urn: config.campaign_urn})));
+    } else {
+      return new DataResponse(report);
+    }
   }
 
   async queries(account: LinkedInAccount): Promise<Dictionary<any[]>> {

@@ -202,6 +202,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     const creatives = await this.provider.requestSync('/v2/adCreativesV2', token, 'creatives', {
       q: 'search',
+      count: 1000,
       ...searchParams,
       projection: '(*,elements(*(*,variables(*,data(*,com.linkedin.ads.SponsoredVideoCreativeVariables(*,userGeneratedContentPost~(*)),com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables(*,share~(*)),com.linkedin.ads.SponsoredUpdateCreativeVariables(*,share~(*)),com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables(*,post(*,share~(*))))))))'
     });
@@ -215,6 +216,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     const campaigngroups = await this.provider.requestSync('/v2/adCampaignGroupsV2', token, 'campaigngroups', {
       q: 'search',
+      count: 1000,
       ...searchParams
     });
 
@@ -227,6 +229,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     const campaigns = await this.provider.requestSync('/v2/adCampaignsV2', token, 'campaigns', {
       q: 'search',
+      count: 1000,
       ...searchParams
     });
 

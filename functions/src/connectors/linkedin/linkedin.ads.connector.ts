@@ -426,7 +426,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
           // inMail - collect and fetch inMail creatives data - projection unsupported - 'Unsupported URN domain: li:adInMailContent'
           const ids = creatives.filter(c => c.type === 'SPONSORED_INMAILS' || c.type === 'SPONSORED_MESSAGE')
-            .map(c =>  c.variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3]); // inMail id
+            .map(c => c.variables.data['com.linkedin.ads.SponsoredInMailCreativeVariables'].content.split(':')[3]); // inMail id
           let inMail: any = null;
           if (ids.length > 0) {
             inMail = (await this.request('/v2/adInMailContentsV2', account.token, 'analytics', {
@@ -455,11 +455,11 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 entity = variables['share~'];
                 if (entity) {
                   datum.creative_name = entity.subject;
-                  datum.title = entity.content.title;
+                  datum.title = entity.content ? entity.content.title : entity.subject;
                   datum.text = entity.text.text;
-                  datum.thumbnail = entity.content.contentEntities[0].thumbnails ? entity.content.contentEntities[0].thumbnails[0].resolvedUrl : null;
+                  datum.thumbnail = entity.content ? entity.content.contentEntities[0].thumbnails ? entity.content.contentEntities[0].thumbnails[0].resolvedUrl : null : null;
 
-                  destinationUrl = entity.content.contentEntities[0].entityLocation;
+                  destinationUrl = entity.content ? entity.content.contentEntities[0].entityLocation : null;
                   this.utmUpdate(datum, destinationUrl);
                 }
 
@@ -529,13 +529,16 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
                 break;
               case 'SPONSORED_UPDATE_JOB_POSTING':
-                variables = c.variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'].post;
-                datum.share_urn = variables.share;
+                variables = c.variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'];
+                if (variables) { // posts with servingStatus 'UNDER_REVIEW' have no data
+                  variables = variables.post;
+                  datum.share_urn = variables.share;
 
-                entity = variables['share~'];
-                datum.creative_name = entity.subject;
-                datum.title = entity.subject;
-                datum.text = entity.text.text;
+                  entity = variables['share~'];
+                  datum.creative_name = entity.subject;
+                  datum.title = entity.subject;
+                  datum.text = entity.text.text;
+                }
 
                 break;
               default:

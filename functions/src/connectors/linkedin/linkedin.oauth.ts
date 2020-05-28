@@ -22,6 +22,29 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
     super('linkedin', linkedinAuthenticationConfig);
   }
 
+  // URN String = URN name
+  async dictionary(token: Token, map: string) {
+    const dictionary: any = {};
+    let entities: any[];
+
+    switch (map) {
+      // dictionary path 1
+      case 'seniorities':
+      case 'industries':
+      case 'functions':
+        entities = await this.requestSync(`/v2/${map}`, token, map);
+        entities.forEach((p: any) => dictionary[p['$URN']] = p.name.localized.en_US);
+        break;
+      // dictionary path 2
+      case 'regions':
+      case 'countries':
+        entities = await this.requestSync(`/v2/${map}`, token, map);
+        entities.forEach((p: any) => dictionary[p['$URN']] = p.name.value);
+        break;
+    }
+    return dictionary;
+  }
+
   // support regular pagination for non-report entities
   async requestSync(path: string, token: Token, type: string, otherParams: any = {}): Promise<any[]> {
     let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);

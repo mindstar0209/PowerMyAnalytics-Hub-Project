@@ -58,6 +58,15 @@ export const LinkedInCompaniesPage: Dictionary<{ name: string, map: string }> = 
   totalPageStatistics: {name: 'total', map: 'total'}
 };
 
+export const LinkedInAdsDictionary: Dictionary = {
+  MEMBER_SENIORITY: 'seniorities',
+  MEMBER_INDUSTRY: 'industries',
+  MEMBER_JOB_FUNCTION: 'functions',
+  MEMBER_SENIORITY_CAMPAIGNS: 'seniorities',
+  MEMBER_INDUSTRY_CAMPAIGNS: 'industries',
+  MEMBER_JOB_FUNCTION_CAMPAIGNS: 'functions',
+};
+
 // TODO remove after few months from release V3 (2020-05-01)
 // Users that in V2 have Organizations Brand and now have Organizations
 // notify about the change

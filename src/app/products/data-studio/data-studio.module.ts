@@ -14,23 +14,34 @@ import { DowntimeStatusComponent } from './downtime-status/downtime-status.compo
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatButtonModule} from '@angular/material/button';
 import {MatMenuModule} from '@angular/material/menu';
+import { ScreenshotsComponent } from './data-studio-connector/screenshots/screenshots.component';
+import { SchemaComponent } from './data-studio-connector/schema/schema.component';
+import {ConnectorState} from '../../core/store/connector/connector.state';
+import {MatTableModule} from '@angular/material/table';
+import {MatSortModule} from '@angular/material/sort';
+import {MatPaginatorModule} from '@angular/material/paginator';
+import {MatSelectModule} from '@angular/material/select';
 
 
 
 @NgModule({
-  declarations: [DataStudioComponent, DataStudioConnectorComponent, DowntimeStatusComponent],
-    imports: [
-        CommonModule,
-        DataStudioProductRoutingModule,
-        NgxsModule.forFeature([ConnectorsState]),
-        MatProgressBarModule,
-        SharedModule,
-        TranslocoModule,
-        AngularFireStorageModule,
-        MatTabsModule,
-        MatTooltipModule,
-        MatButtonModule,
-        MatMenuModule
-    ]
+  declarations: [DataStudioComponent, DataStudioConnectorComponent, DowntimeStatusComponent, ScreenshotsComponent, SchemaComponent],
+  imports: [
+    CommonModule,
+    DataStudioProductRoutingModule,
+    NgxsModule.forFeature([ConnectorsState, ConnectorState]),
+    MatProgressBarModule,
+    SharedModule,
+    TranslocoModule,
+    AngularFireStorageModule,
+    MatTabsModule,
+    MatTooltipModule,
+    MatButtonModule,
+    MatMenuModule,
+    MatTableModule,
+    MatSortModule,
+    MatPaginatorModule,
+    MatSelectModule
+  ]
 })
 export class DataStudioProductModule { }

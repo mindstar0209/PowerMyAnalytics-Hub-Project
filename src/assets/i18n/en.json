@@ -1,4 +1,11 @@
 {
+  "languages": {
+    "en": "English",
+    "es": "Spanish",
+    "de": "German",
+    "fr": "French",
+    "it": "Italian"
+  },
   "currency": {
     "USD": "$"
   },
@@ -79,6 +86,13 @@
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.settings.defaultMedium": "Set the medium or your traffic (E.g cpc, email, referral)",
   "organizations.organization.integrations.google-data-studio.description": "Select a data connector to integrate with Google Data Studio.",
   "organizations.organization.integrations.google-data-studio.connector.description": "Connect your {{title}} data. Check the use report template option to create an instant demo dashboard and see the most popular metrics and dimensions for this data source. We are the agency preferred connector and known for our US-based, readily available customer service and phone support.",
+  "organizations.organization.integrations.google-data-studio.connector.schema.title": "Available Fields",
+  "organizations.organization.integrations.google-data-studio.connector.schema.columns.label": "Label",
+  "organizations.organization.integrations.google-data-studio.connector.schema.columns.description": "Description",
+  "organizations.organization.integrations.google-data-studio.connector.schema.columns.name": "Code",
+  "organizations.organization.integrations.google-data-studio.connector.schema.columns.type": "Type",
+  "organizations.organization.integrations.google-data-studio.connector.schema.columns.dataType": "Data Type",
+  "organizations.organization.integrations.google-data-studio.connector.schema.columns.tables": "Tables",
   "organizations.organization.integrations.google-analytics.descriptionPreLogin": "Before we can setup your analytics imports you must connect to your Google Analytics account. We ask you for permission to manage your Google Analytics in order to upload data, and verify it is correct day-by-day. You can sign in to more accounts later in the 'Data Sources' tab",
   "organizations.organization.integrations.google-analytics.descriptionPostLogin": "With our Google Analytics Imports integration you can follow your advertisements across the web, and cross correlate all purchases with their original sources.",
   "organizations.organization.integrations.google-sheets.description": "With our Google Sheets integration... TODO",

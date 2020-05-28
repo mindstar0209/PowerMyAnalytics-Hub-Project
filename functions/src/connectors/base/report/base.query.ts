@@ -7,10 +7,10 @@ import {escapeDBString} from '../../../utils/escape-db-string/escape-db-string';
 import {dayTime, toShortISO} from '../../../../../shared/utils/date/date';
 import {OrganizationsService} from '../../../services/organizations/organizations.service';
 import {AccountsService} from '../../../services/accounts.service';
-import {SchemaItem} from '../../../utils/schema-maker/schema-maker';
 import {splitDateRange} from '../../../utils/split-date-range/split-date-range';
 import {ServerError} from '../../../utils/errors/errors';
 import {ExtraTablesJoin} from '../base.connector';
+import {SchemaItem} from '../../../../../shared/types/connector';
 
 interface CachedDataQuery {
   select: string;

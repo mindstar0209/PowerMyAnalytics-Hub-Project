@@ -8,14 +8,14 @@
         </div>
       </app-page-title>
 
-      <div class="container-vertical" *transloco="let t; read: 'organizations.organization.integrations.google-data-studio.connector'">
+      <div class="container-vertical"
+           *transloco="let t; read: 'organizations.organization.integrations.google-data-studio.connector'">
         <p>{{connector.description || t('description', connector)}}</p>
 
-        <mat-tab-group *ngIf="files; else loadingConnectors" (selectedTabChange)="tabChanged($event)">
-          <mat-tab *ngFor="let file of files" [label]="file.title">
-            <app-picture [src]="file.src" [alt]="file.title" [external]="true" [showSpinner]="true" class="screenshot"></app-picture>
-          </mat-tab>
-        </mat-tab-group>
+        <app-screenshots [path]="'screenshots/' + this.type"></app-screenshots>
+
+        <h3>{{t('schema.title')}}</h3>
+        <app-schema [type]="type"></app-schema>
       </div>
 
     </ng-container>

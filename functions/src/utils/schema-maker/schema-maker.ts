@@ -5,6 +5,7 @@ import {DataConnector} from '../../connectors/base/base.connector';
 import {sql} from '../../services/sql-database/sql-database.service';
 import {admin} from '../../../firebase';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {SchemaItem} from '../../../../shared/types/connector';
 
 function loadFileOrDefault(filePath: string, defaultValue: any): any {
   try {
@@ -27,24 +28,7 @@ function listJoinTables(obj: Dictionary) {
 export const DEFAULT_LANG = 'en';
 
 
-export interface SchemaItem {
-  name: string;
-  tables: string[];
-  join?: string[];
-  requestColumn?: string;
-  customSql?: string; // Will run this SQL rather than requestColumn
-  label: string;
-  description: string;
-  dataType: string;
-  collection?: string;
-  live?: boolean,
-  formula?: string,
-  semantics?: {
-    conceptType?: string;
-    semanticType?: string;
-    semanticGroup?: string;
-  }
-}
+
 
 export async function createSchema(connector: DataConnector, language = DEFAULT_LANG): Promise<SchemaItem[]> {
   console.info('Create Schema', {language});

@@ -2,7 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {SnapchatAccount, SnapchatOAuthProvider} from './snapchat.oauth';
@@ -11,15 +11,9 @@ import {AccountsService} from '../../services/accounts.service';
 import * as moment from 'moment-timezone';
 import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {
-  snapchatBreakdownFields,
-  snapchatBreakdownMetrics,
-  snapchatConversionMetrics,
-  snapchatCoreMetrics
-} from './snapchat.config';
+import {snapchatBreakdownFields, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
 import {Request} from 'express';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
-import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 
 type SnapchatType =
   'campaigns'

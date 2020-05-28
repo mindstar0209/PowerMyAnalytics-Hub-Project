@@ -7,9 +7,6 @@ import {ConnectorModel} from '../../../../../shared/types/connector/connector.mo
 import {ConnectorPipe} from '@shared/pipes/connector/connector.pipe';
 import {environment} from '@environments/environment';
 import {AngularFireDatabase} from '@angular/fire/database';
-import {AngularFirestore} from '@angular/fire/firestore';
-import {OrganizationDocument} from '../../../../../shared/types/organization';
-import {EntityLogDocument} from '../../../../../shared/types/logs';
 import {LogsService} from '@core/services/logs/logs.service';
 import {dayTime, toShortISO} from '../../../../../shared/utils/date/date';
 
@@ -41,6 +38,16 @@ export class ConnectorsService extends BaseService {
   getConfig(type: string, organizationId: string, accountId: string) {
     const path = `/${this.connectorEndpoint(type)}-config/?organizationId=${organizationId}&accountId=${accountId}`;
     return this.http.get(environment.apiEndpoint + path).pipe(first()).toPromise();
+  }
+
+  getSchema(type: string) {
+    const path = `/${this.connectorEndpoint(type)}-schema`;
+    return this.http.get(environment.apiEndpoint + path).pipe(first()).toPromise();
+  }
+
+  getSchemaInfo(type: string) {
+    console.log({type})
+    return this.db.object('schema/' + type).valueChanges().pipe(first()).toPromise();
   }
 
   backfill(organizationId: string, accountId: string, connector: string, usageKey: string, start: Date, end: Date) {

@@ -3,7 +3,7 @@ import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
@@ -14,7 +14,6 @@ import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap} from './linkedin.con
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {AccountsService} from '../../services/accounts.service';
 import {Request} from 'express';
-import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 
 const util = require('util');
 
@@ -401,6 +400,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         const campaignsReq = await this.campaigns(account.token, adAccount.urn);
         const campaigns = campaignsReq.map(c => ({
           campaigngroup_urn: c.campaignGroup,
+          objective: c.objectiveType,
           campaign: {
             urn: c.urn,
             name: c.name,
@@ -413,8 +413,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
             unitCost: c.unitCost,
             costType: c.costType,
 
-            status: c.status,
-            objective: c.objectiveType
+            status: c.status
           }
         }));
 

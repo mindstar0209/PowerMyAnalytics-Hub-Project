@@ -35,3 +35,22 @@ export interface InfoListConfigItem {
 }
 
 export type ConfigItem = ActionableConfigItem | InfoListConfigItem;
+
+export interface SchemaItem {
+  name: string;
+  tables: string[];
+  join?: string[];
+  requestColumn?: string;
+  customSql?: string; // Will run this SQL rather than requestColumn
+  label: string;
+  description: string;
+  dataType: string;
+  collection?: string;
+  live?: boolean,
+  formula?: string,
+  semantics?: {
+    conceptType?: string;
+    semanticType?: string;
+    semanticGroup?: string;
+  }
+}

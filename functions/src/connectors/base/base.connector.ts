@@ -3,7 +3,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {ConnectorOAuthProvider} from './base.oauth';
 import {ProviderAccountDocument} from './account.document';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import * as express from 'express';
 import * as compression from 'compression';
 import * as cors from 'cors';
@@ -19,7 +19,7 @@ import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date'
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
-import {createSchema, DEFAULT_LANG, SchemaItem} from '../../utils/schema-maker/schema-maker';
+import {createSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
 import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
@@ -254,6 +254,20 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       config = JSON.parse(req.query.config);
     } catch (e) {
       throw new BadRequestError('Must include a valid JSON config');
+    }
+
+    // Fix key mandatory default value if two keys exist
+    if(this.configSecondaryKey) {
+      const cmk = this.configMainKey as string;
+      if(config[this.configSecondaryKey] && !config[cmk]) {
+        config[cmk] = '';
+      } else  if(!config[this.configSecondaryKey] && config[cmk]) {
+        config[this.configSecondaryKey] = '';
+      }
+    }
+
+    if (this.configSecondaryKey && !config[this.configSecondaryKey]) {
+      config[this.configSecondaryKey] = '';
     }
 
     // Config keys should create a set

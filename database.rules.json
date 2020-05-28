@@ -4,6 +4,9 @@
     ".write": false,
     "templateStatus": {
       ".read": true
+    },
+    "schema": {
+      ".read": true
     }
   }
 }

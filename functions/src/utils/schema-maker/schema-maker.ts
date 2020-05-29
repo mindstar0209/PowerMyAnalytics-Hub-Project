@@ -28,8 +28,6 @@ function listJoinTables(obj: Dictionary) {
 export const DEFAULT_LANG = 'en';
 
 
-
-
 export async function createSchema(connector: DataConnector, language = DEFAULT_LANG): Promise<SchemaItem[]> {
   console.info('Create Schema', {language});
 
@@ -242,11 +240,13 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
   columns.forEach(c => columnsObject[c.name] = c);
 
 
-  const newMetadata: Dictionary<{ label: string, description: string }> = {};
+  const newMetadata: Dictionary<{ label: string, description: string, isHidden: boolean, isAdvanced: boolean }> = {};
   columns.forEach((c: any) => {
     newMetadata[c.name] = {
       label: c.label,
       description: c.description || '',
+      isHidden: c.name in metadata ? ('isHidden' in metadata[c.name] ? Boolean(metadata[c.name].isHidden) : true) : true,
+      isAdvanced: c.name in metadata ? Boolean(metadata[c.name].isAdvanced) : true,
     };
 
     delete c.labelName;

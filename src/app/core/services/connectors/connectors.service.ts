@@ -46,8 +46,12 @@ export class ConnectorsService extends BaseService {
   }
 
   getSchemaInfo(type: string) {
-    console.log({type})
     return this.db.object('schema/' + type).valueChanges().pipe(first()).toPromise();
+  }
+
+  updateSchemaField(type, lang, field, key, value) {
+    console.log('schema/' + type + '/' + lang + '/' + field + '/' + key, value);
+    return this.db.object('schema/' + type + '/' + lang + '/' + field + '/' + key).set(value);
   }
 
   backfill(organizationId: string, accountId: string, connector: string, usageKey: string, start: Date, end: Date) {

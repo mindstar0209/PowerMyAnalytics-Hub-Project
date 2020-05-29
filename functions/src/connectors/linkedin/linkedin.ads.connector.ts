@@ -3,7 +3,7 @@ import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
@@ -14,7 +14,6 @@ import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap, LinkedInAdsDictionar
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {AccountsService} from '../../services/accounts.service';
 import {Request} from 'express';
-import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 
 const util = require('util');

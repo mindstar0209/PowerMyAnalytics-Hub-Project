@@ -6,7 +6,14 @@
       ".read": true
     },
     "schema": {
-      ".read": true
+      ".read": true,
+      "$connector": {
+        "$lang": {
+          "$field": {
+            ".write": true
+          }
+        }
+      }
     }
   }
 }

@@ -11,3 +11,10 @@ export class GetConnectorSchemaInformation {
   constructor(public type: string) {
   }
 }
+
+export class UpdateSchemaField {
+  static readonly type = '[Connector] Update Schema Field';
+
+  constructor(public type: string, public lang: string, public field: string, public key: string, public value: any) {
+  }
+}

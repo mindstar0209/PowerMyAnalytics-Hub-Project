@@ -13,7 +13,7 @@ import {EntityLogModel} from '../../../../../shared/types/logs';
 import {InviteOrganizationMember} from '@store/organizations/organizations.actions';
 import {OrganizationsStateModel} from '@store/organizations/organizations.state';
 import {SchemaItem} from '../../../../../shared/types/connector';
-import {GetConnectorSchema, GetConnectorSchemaInformation} from './connector.actions';
+import {GetConnectorSchema, GetConnectorSchemaInformation, UpdateSchemaField} from './connector.actions';
 
 export interface SchemaInfo {
   [key: string]: {
@@ -45,10 +45,6 @@ export class ConnectorState {
     //
   }
 
-
-  /**
-   * Get a list of available connectors
-   */
   @Action(GetConnectorSchema)
   async getSchema({patchState, dispatch}: StateContext<ConnectorStateModel>, {type}: GetConnectorSchema) {
     patchState({schema: null});
@@ -64,9 +60,6 @@ export class ConnectorState {
     return patchState({schema});
   }
 
-  /**
-   * Get a list of available connectors
-   */
   @Action(GetConnectorSchemaInformation)
   async getSchemaInformation({patchState, dispatch}: StateContext<ConnectorStateModel>, {type}: GetConnectorSchemaInformation) {
     patchState({schemaInfo: null});
@@ -81,5 +74,14 @@ export class ConnectorState {
     }
 
     return patchState({schemaInfo});
+  }
+
+  @Action(UpdateSchemaField)
+  async updateSchemaField({patchState, dispatch}: StateContext<ConnectorStateModel>, {type, lang, field, key, value}: UpdateSchemaField) {
+    try {
+      await this.service.updateSchemaField(type, lang, field, key, value)
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+    }
   }
 }

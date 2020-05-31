@@ -566,7 +566,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             pixel_id: id,
             name: name,
             date: toShortISO(new Date(datum.start_time)),
-            ...this.buildAdsData(datum, 'value', ['count'], 'count', standardEvents),
+            ...this.buildAdsData(datum, 'value', ['count'], 'count', standardEvents)[0],
           }));
         });
 

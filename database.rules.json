@@ -4,6 +4,16 @@
     ".write": false,
     "templateStatus": {
       ".read": true
+    },
+    "schema": {
+      ".read": true,
+      "$connector": {
+        "$lang": {
+          "$field": {
+            ".write": true
+          }
+        }
+      }
     }
   }
 }

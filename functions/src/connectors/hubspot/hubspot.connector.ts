@@ -2,12 +2,11 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
-import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 type HubSpotType =

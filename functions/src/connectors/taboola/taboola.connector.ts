@@ -4,13 +4,12 @@ import {DataResponse} from '../base/data-response/data-response';
 import {TaboolaAccount, TaboolaOAuthProvider} from './taboola.oauth';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {taboolaBreakdowns} from './taboola.config';
 import * as url from 'url';
 import {Request} from 'express';
-import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 import {BadRequestError} from '../../utils/errors/errors';
 
 export type TaboolaType =

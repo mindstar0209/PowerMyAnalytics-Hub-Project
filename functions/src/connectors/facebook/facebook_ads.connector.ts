@@ -2,7 +2,7 @@ import {DataConnector, GoogleAnalyticsConnectorConfig, ReportDataConfig} from '.
 import {AccountsService} from '../../services/accounts.service';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {
@@ -22,7 +22,6 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import * as express from 'express';
-import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 import {BadRequestError} from '../../utils/errors/errors';
 
 export interface FacebookAdAccount {

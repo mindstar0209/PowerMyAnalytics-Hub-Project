@@ -5,20 +5,13 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {QuoraAccount, QuoraOAuthProvider} from './quora.oauth';
 import {AccountsService} from '../../services/accounts.service';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
-import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 import {Request} from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
-import {
-  quoraConversionMetrics,
-  quoraCurrencyFields,
-  quoraFields,
-  quoraMetrics,
-  quoraRequiredFields
-} from './quora.config';
+import {quoraConversionMetrics, quoraCurrencyFields, quoraFields, quoraMetrics, quoraRequiredFields} from './quora.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import * as url from "url";
+import * as url from 'url';
 
 type QuoraType = 'daily' | 'non_daily';
 

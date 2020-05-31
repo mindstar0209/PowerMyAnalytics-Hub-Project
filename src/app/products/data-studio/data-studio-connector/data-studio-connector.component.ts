@@ -7,13 +7,7 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {filter, takeUntil, tap} from 'rxjs/operators';
 import {AngularFireStorage} from '@angular/fire/storage';
 
-interface TemplateImage {
-  ref: any;
-  number: number;
-  title: string;
-  metadata?: any;
-  src?: string;
-}
+
 
 @Component({
   selector: 'app-data-studio-connector',
@@ -25,9 +19,7 @@ export class DataStudioConnectorComponent extends BaseComponent implements OnIni
 
   type = this.route.snapshot.paramMap.get('type');
 
-  files: TemplateImage[];
-
-  constructor(private route: ActivatedRoute, private router: Router, private storage: AngularFireStorage) {
+  constructor(private route: ActivatedRoute, private router: Router) {
     super();
   }
 
@@ -41,28 +33,6 @@ export class DataStudioConnectorComponent extends BaseComponent implements OnIni
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
-
-    this.downloadScreenshots();
   }
 
-  async tabChanged(e: { index: number }) {
-    const file = this.files[e.index];
-    if (!file.src) {
-      file.src = await file.ref.getDownloadURL();
-    }
-  }
-
-  async downloadScreenshots() {
-    const ref = this.storage.storage.ref('screenshots/' + this.type);
-    const list = await ref.list();
-    this.files = await Promise.all(list.items.map(async item => {
-      return {
-        ref: item,
-        number: Number(item.name.split('.')[0]),
-        title: item.name.replace('.png', '')
-      }
-    }));
-    this.files.sort((a, b) => a.number > b.number ? 1 : -1);
-    this.tabChanged({index: 0});
-  }
 }

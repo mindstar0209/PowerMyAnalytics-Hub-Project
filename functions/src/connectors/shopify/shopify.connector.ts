@@ -8,7 +8,7 @@ import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ordersInnerQuery} from './shopify.config';
 import {Request} from 'express';
-import {SchemaItem} from '../../utils/schema-maker/schema-maker';
+import {SchemaItem} from '../../../../shared/types/connector';
 
 type ShopifyType = 'orders' | 'line_items' | 'inventory';
 

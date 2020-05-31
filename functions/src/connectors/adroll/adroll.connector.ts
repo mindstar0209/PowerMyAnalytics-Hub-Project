@@ -3,7 +3,7 @@ import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {AdRollAccount, AdRollOAuthProvider} from './adroll.oauth';
@@ -11,7 +11,6 @@ import * as url from 'url';
 import {adrollDomainMetrics, adrollDomainRequiredFields, adrollFields, adrollMetrics, adrollRequiredFields} from './adroll.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {Request} from 'express';
-import {SchemaItem} from '../../utils/schema-maker/schema-maker';
 import {BadRequestError} from '../../utils/errors/errors';
 
 type AdRollType = 'advertisables' | 'campaigns' | 'ads' | 'domain';

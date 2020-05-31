@@ -5,6 +5,7 @@ import {DataConnector} from '../../connectors/base/base.connector';
 import {sql} from '../../services/sql-database/sql-database.service';
 import {admin} from '../../../firebase';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {SchemaItem} from '../../../../shared/types/connector';
 
 function loadFileOrDefault(filePath: string, defaultValue: any): any {
   try {
@@ -26,25 +27,6 @@ function listJoinTables(obj: Dictionary) {
 
 export const DEFAULT_LANG = 'en';
 
-
-export interface SchemaItem {
-  name: string;
-  tables: string[];
-  join?: string[];
-  requestColumn?: string;
-  customSql?: string; // Will run this SQL rather than requestColumn
-  label: string;
-  description: string;
-  dataType: string;
-  collection?: string;
-  live?: boolean,
-  formula?: string,
-  semantics?: {
-    conceptType?: string;
-    semanticType?: string;
-    semanticGroup?: string;
-  }
-}
 
 export async function createSchema(connector: DataConnector, language = DEFAULT_LANG): Promise<SchemaItem[]> {
   console.info('Create Schema', {language});
@@ -258,11 +240,13 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
   columns.forEach(c => columnsObject[c.name] = c);
 
 
-  const newMetadata: Dictionary<{ label: string, description: string }> = {};
+  const newMetadata: Dictionary<{ label: string, description: string, isHidden: boolean, isAdvanced: boolean }> = {};
   columns.forEach((c: any) => {
     newMetadata[c.name] = {
       label: c.label,
       description: c.description || '',
+      isHidden: c.name in metadata ? ('isHidden' in metadata[c.name] ? Boolean(metadata[c.name].isHidden) : true) : true,
+      isAdvanced: c.name in metadata ? Boolean(metadata[c.name].isAdvanced) : true,
     };
 
     delete c.labelName;

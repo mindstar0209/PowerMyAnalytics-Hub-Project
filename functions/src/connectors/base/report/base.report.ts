@@ -3,7 +3,6 @@ import {DateRange} from '../../../../../shared/interfaces/date-range';
 import * as express from 'express';
 import {BadRequestError, ServerError} from '../../../utils/errors/errors';
 import {Dictionary, TypedDictionary} from '../../../../../shared/interfaces/dictionary.interface';
-import {SchemaItem} from '../../../utils/schema-maker/schema-maker';
 import {intersect} from '../../../utils/intersect/intersect';
 import {ProviderAccountDocument} from '../account.document';
 import {flatten} from '../../../../../shared/utils/flatten/flatten';
@@ -13,6 +12,7 @@ import {ReportQuery} from './base.query';
 import {OrganizationDocumentBilling} from '../../../../../shared/types/organization';
 import {ZohoSubscriptionsService} from '../../../services/subscriptions/zoho.service';
 import {flatArrayList} from '../../../utils/flat-array/flat-array';
+import {SchemaItem} from '../../../../../shared/types/connector';
 
 // const fs = require('fs');
 

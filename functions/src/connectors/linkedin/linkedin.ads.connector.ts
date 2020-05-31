@@ -556,9 +556,11 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 }
 
                 break;
+              case 'UNSUPPORTED': // weird. unsupported but with status active.
+                break; // no data in the creative
               default:
                 // 9 types of ads
-                console.log(util.inspect(datum, {showHidden: false, depth: null}));
+                console.log(util.inspect(c, {showHidden: false, depth: null}));
                 throw new Error('Need to investigate new type of ads: ' + c.type);
             }
 

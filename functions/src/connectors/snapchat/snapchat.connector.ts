@@ -11,19 +11,25 @@ import {AccountsService} from '../../services/accounts.service';
 import * as moment from 'moment-timezone';
 import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {snapchatBreakdownFields, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
+import {
+  snapchatBreakdownConversionMetrics,
+  snapchatBreakdownDimensions,
+  snapchatBreakdownMetrics,
+  snapchatConversionMetrics,
+  snapchatCoreMetrics
+} from './snapchat.config';
 import {Request} from 'express';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 
-type SnapchatType =
+export type SnapchatType =
   'campaigns'
   | 'adsquads'
   | 'ads'
   | 'creatives'
   | 'stats'
-  | 'stats_geo'
-  | 'stats_gender'
-  | 'stats_age_bucket';
+  | 'stats_country'
+  | 'stats_region'
+  | 'stats_gender_age_bucket';
 
 export interface SnapchatReportDataConfig extends ReportDataConfig {
   type: SnapchatType;
@@ -60,25 +66,20 @@ export interface SnapchatAccountsCampaign {
 export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOAuthProvider> {
   configMainKey = 'ad_account';
 
-  lifetimeReporting: any = {
-    stats_geo: ['date', ['campaign_id', 'country', 'region']],
-    stats_gender: ['date', ['campaign_id', 'gender']],
-    stats_age_bucket: ['date', ['campaign_id', 'age_bucket']]
-  };
-
+  // dontFetch = new Set<SnapchatType>(['stats_country', 'stats_region', 'stats_gender_age_bucket']); // TODO uncomment
   dateRangeSensitive = {
     campaigns: null,
     adsquads: null,
     ads: null,
     stats: 31,
-    stats_geo: null,
-    stats_gender: null,
-    stats_age_bucket: null
+    stats_country: Infinity, // total by date range. don't split.
+    stats_region: Infinity,
+    stats_gender_age_bucket: Infinity
   };
   dateRangeInvariant = new Set(['campaigns', 'adsquads', 'ads', 'creatives']);
-  dateRangeExclusive = new Set(['stats']);
+  dateRangeExclusive = new Set(['stats', 'stats_country', 'stats_region', 'stats_gender_age_bucket']);
 
-  tablesPriority = ['campaigns', 'adsquads', 'ads', 'stats'];
+  tablesPriority = ['stats', 'stats_country', 'stats_region', 'stats_gender_age_bucket', 'campaigns', 'adsquads', 'ads', 'creatives'];
   tablesJoin = {
     stats: {
       ads: {
@@ -116,17 +117,17 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         keys: ['campaign_id']
       }
     },
-    stats_geo: {
+    stats_country: {
       campaigns: {
         keys: ['campaign_id']
       }
     },
-    stats_gender: {
+    stats_region: {
       campaigns: {
         keys: ['campaign_id']
       }
     },
-    stats_age_bucket: {
+    stats_gender_age_bucket: {
       campaigns: {
         keys: ['campaign_id']
       }
@@ -152,7 +153,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     templateId: '8e08939a-774c-4c79-a3ce-cbed63be65a0'
   };
 
-  reportTypes: SnapchatType[] = ['campaigns', 'adsquads', 'ads', 'creatives', 'stats', 'stats_geo', 'stats_gender', 'stats_age_bucket'];
+  reportTypes: SnapchatType[] = ['campaigns', 'adsquads', 'ads', 'creatives', 'stats', 'stats_country', 'stats_region', 'stats_gender_age_bucket'];
 
   constructor() {
     super('snapchat', new SnapchatOAuthProvider());
@@ -280,38 +281,27 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     return report;
   }
 
-  buildDataLifetime(res: any[]) {
+  buildDataTotal(res: any, type: SnapchatType) {
+    const date = toShortISO(res.start_time);
     const report: any[] = [];
-    res.forEach(campaign => {
-      const campaign_id = campaign.lifetime_stats[0].lifetime_stat.id;
-      const data = campaign.lifetime_stats[0].lifetime_stat.dimension_stats;
+    res.breakdown_stats.campaign.forEach((campaign: any) => {
+      const campaign_id = campaign.id;
+      const data = campaign.dimension_stats;
       data.forEach((datum: any) => {
-        datum.spend = datum.spend / 1000000;
-
-        report.push({
-          date: new Date(),
-          campaign_id,
-          ...datum
-        })
-      })
-    });
-
-    return report;
-  }
-
-  buildDataGeoLifetime(res: any[]) {
-    const report: any[] = [];
-    res.forEach(campaign => {
-      const campaign_id = campaign.lifetime_stats[0].lifetime_stat.id;
-      const data = campaign.lifetime_stats[0].lifetime_stat.dimension_stats;
-      data.forEach((datum: any) => {
-        datum.country = datum.country.toUpperCase();
-        datum.region = `${datum.country}-${datum.region.toUpperCase()}`;
+        switch (type) {
+          case 'stats_country':
+            datum.country = datum.country.toUpperCase();
+            break;
+          case 'stats_region':
+            datum.region = datum.region.toUpperCase();
+            break;
+        }
 
         datum.spend = datum.spend / 1000000;
+        datum.conversion_purchases_value = datum.conversion_purchases_value / 1000000;
 
         report.push({
-          date: new Date(),
+          date,
           campaign_id,
           ...datum
         })
@@ -338,7 +328,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).format();
     const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).format();
 
-    let req: DataResponse, res: any, report: any[], data: any[], campaignsToReport, granularity: 'DAY' | 'TOTAL';
+    let req: DataResponse, res: any, report: any[], data: any[], granularity: 'DAY' | 'TOTAL';
     switch (config.type) {
       case 'campaigns':
         req = await this.provider.request(config.page || `adaccounts/${config.ad_account}/campaigns`, account.token, 'campaigns', {
@@ -477,27 +467,21 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         report = this.buildData(data, granularity);
 
         return new DataResponse(report);
-      // lifetime - in campaign level
-      case 'stats_geo':
-      case 'stats_gender':
-      case 'stats_age_bucket':
-        // find relevant campaigns - ACTIVE campaigns only
-        campaignsToReport = campaigns.filter(c => !c.changed).map(c => c.campaign_id);
-        if (!campaignsToReport.length) {
-          return new DataResponse([]);
-        }
+      // Total by date range - in campaign level
+      case 'stats_country':
+      case 'stats_region':
+      case 'stats_gender_age_bucket':
+        req = await this.provider.request(`adaccounts/${config.ad_account}/stats`, account.token, 'stats', {
+          granularity: 'TOTAL',
+          breakdown: 'campaign',
+          report_dimension: snapchatBreakdownDimensions[config.type],
+          start_time: start,
+          end_time: end,
+          fields: subsetFields(snapchatBreakdownMetrics.concat(snapchatBreakdownConversionMetrics), config.fields).join(',')
+        });
+        res = (req.data as any).total_stats[0].total_stat;
 
-        data = await Promise.all(campaignsToReport.map(async campaign => {
-          req = await this.provider.request(`campaigns/${campaign}/stats`, account.token, 'stats', {
-            // breakdown: 'ad',
-            granularity: 'LIFETIME',
-            ...snapchatBreakdownFields[config.type],
-            fields: subsetFields(snapchatBreakdownMetrics, config.fields).join(',')
-          });
-          return req.data as any;
-        }));
-
-        report = config.type === 'stats_geo' ? this.buildDataGeoLifetime(data) : this.buildDataLifetime(data);
+        report = this.buildDataTotal(res, config.type);
 
         return new DataResponse(report);
       default:

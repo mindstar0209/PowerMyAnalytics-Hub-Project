@@ -1,5 +1,6 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {SnapchatType} from './snapchat.connector';
 
 export interface SnapchatAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
@@ -17,11 +18,12 @@ export const snapchatAuthenticationConfig: SnapchatAuthenticationConfig = {
   apiUrl: 'https://adsapi.snapchat.com/v1/'
 };
 
-export const snapchatCoreMetrics = ['impressions', 'swipes', 'view_time_millis', 'screen_time_millis', 'quartile_1', 'quartile_2', 'quartile_3', 'view_completion', 'spend', 'video_views'];
+export const snapchatCoreMetrics = ['impressions', 'swipes', 'view_time_millis', 'screen_time_millis', 'quartile_1', 'quartile_2', 'quartile_3', 'view_completion', 'spend', 'video_views', 'attachment_quartile_1','attachment_quartile_2','attachment_quartile_3','attachment_view_completion','attachment_total_view_time_millis','attachment_video_views','story_opens','story_completes','shares','saves','total_installs'];
 export const snapchatConversionMetrics = ['conversion_purchases', 'conversion_purchases_value', 'conversion_save', 'conversion_start_checkout', 'conversion_add_cart', 'conversion_view_content', 'conversion_add_billing', 'conversion_sign_ups', 'conversion_searches', 'conversion_level_completes', 'conversion_app_opens', 'conversion_page_views', 'conversion_subscribe', 'conversion_ad_click', 'conversion_ad_view', 'conversion_complete_tutorial', 'conversion_invite', 'conversion_login', 'conversion_share', 'conversion_reserve', 'conversion_achievement_unlocked', 'conversion_add_to_wishlist', 'conversion_spend_credits', 'conversion_rate', 'conversion_start_trial', 'conversion_list_view', 'custom_event_1', 'custom_event_2', 'custom_event_3', 'custom_event_4', 'custom_event_5'];
-export const snapchatBreakdownMetrics = ['impressions', 'impression_composition', 'uniques', 'unique_composition', 'spend', 'swipes'];
-export const snapchatBreakdownFields: Dictionary<{ dimension: string, pivots: string }> = {
-  stats_geo: {dimension: 'GEO', pivots: 'country,region'},
-  stats_gender: {dimension: 'DEMO', pivots: 'gender'},
-  stats_age_bucket: {dimension: 'DEMO', pivots: 'age_bucket'}
+export const snapchatBreakdownMetrics = ['impressions', 'swipes', 'quartile_1', 'quartile_2', 'quartile_3', 'view_completion', 'spend', 'video_views', 'attachment_quartile_1','attachment_quartile_2','attachment_quartile_3','attachment_view_completion','attachment_total_view_time_millis','attachment_video_views','story_opens','story_completes','shares','saves','total_installs'];
+export const snapchatBreakdownConversionMetrics = ['conversion_purchases','conversion_purchases_value','conversion_save','conversion_start_checkout','conversion_add_cart','conversion_view_content','conversion_add_billing','conversion_sign_ups','conversion_searches','conversion_level_completes','conversion_app_opens','conversion_page_views'];
+export const snapchatBreakdownDimensions: TypedDictionary<SnapchatType, string> = {
+  stats_country: 'country',
+  stats_region: 'region',
+  stats_gender_age_bucket: 'gender,age'
 };

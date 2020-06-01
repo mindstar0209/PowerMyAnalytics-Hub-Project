@@ -223,7 +223,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
 
     // update database with ad accounts with list of campaigns ids
     const reducedAdAccounts = await Promise.all(adAccounts.map(async a => {
-      let campaigns;
+      let campaigns; // TODO we currently don't use campaigns. remove if make problems
       try {
         campaigns = await this.provider.requestSync(`adaccounts/${a.id}/campaigns`, account.token, 'campaigns', {
           limit: 1000
@@ -316,13 +316,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       throw new UnrecoverableError('Ad account not found')
     }
 
-    // array of account's campaigns
-    const campaigns = adAccount.campaigns;
-    if (!campaigns) {
-      throw new BadRequestError('Your connected account has no campaigns to report on');
-    }
-
-    // use adAccount timezone
+    // use adAccount timezone (API demands)
     const timezone = adAccount.timezone;
     const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).format();
     const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).format();

@@ -619,7 +619,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'CARD_INDEX':
         earliest = new Date(today.getTime() - 365 * 10 * dayTime);
         break;
-      // Demographic DAILY: 6 month
+      // Demographic DAILY: 6 months TODO can be 2 years when live without date - but can mess our data if some of it is from db daily
       case 'MEMBER_COMPANY_SIZE':
       case 'MEMBER_INDUSTRY':
       case 'MEMBER_SENIORITY':
@@ -630,7 +630,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'MEMBER_COMPANY':
         earliest = new Date(today.getTime() - 181 * dayTime);
         break;
-      // Demographic ALL Live: 2 years
+      // Demographic ALL Live: 6 months TODO can be 2 years but in monthly boundaries - may throw readable error
       case 'MEMBER_COMPANY_SIZE_CAMPAIGNS':
       case 'MEMBER_INDUSTRY_CAMPAIGNS':
       case 'MEMBER_SENIORITY_CAMPAIGNS':
@@ -684,31 +684,11 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       typeCampaigns = typeCampaigns.toLowerCase();
     }
 
-    let req: any, res: any, report: any[];
+    let req: any, res: any, report: any[], pivotValue;
     switch (type) {
       case 'ACCOUNT':
       case 'CARD_INDEX':
       case 'CONVERSION': // projection unsupported URN domain: lla:llaPartnerConversion use join by 'conversion' instead
-        req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', otherParams);
-        res = req.elements;
-
-        report = res.map((datum: any) => {
-          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-
-          const pivotColumnName = type === 'CONVERSION' ? 'conversion_urn' : config.type; // for conversions join
-          datum[pivotColumnName] = datum.pivotValue;
-
-          delete datum.dateRange;
-          delete datum.pivotValues;
-          delete datum.pivotValue;
-
-          return {
-            date,
-            ...datum
-          };
-        });
-
-        return new DataResponse(report);
       case 'SERVING_LOCATION':
       case 'MEMBER_COMPANY_SIZE':
       case 'MEMBER_COMPANY_SIZE_CAMPAIGNS':
@@ -717,36 +697,56 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
+
+          let pivotColumnName, pivotColumnValue;
+          switch (type) {
+            case 'CONVERSION':
+              pivotColumnName = 'conversion_urn'; // for conversions join
+              pivotColumnValue = datum.pivotValues[0];
+              break;
+            case 'MEMBER_COMPANY_SIZE':
+            case 'MEMBER_COMPANY_SIZE_CAMPAIGNS':
+              pivotColumnName = typeCampaigns || config.type;
+              pivotColumnValue = LinkedInAdsCompanySizeMap[datum.pivotValues[0]];
+              break;
+            default:
+              pivotColumnName = config.type;
+              pivotColumnValue = datum.pivotValues[0];
+          }
+          datum[pivotColumnName] = pivotColumnValue;
+
           delete datum.dateRange;
           delete datum.pivotValues;
-          datum[typeCampaigns || config.type] = type === 'MEMBER_COMPANY_SIZE_CAMPAIGNS' || 'MEMBER_COMPANY_SIZE' ? LinkedInAdsCompanySizeMap[datum.pivotValue] : datum.pivotValue;
-          delete datum.pivotValue;
 
           return {
             date,
             ...datum
           };
         });
-        break;
+
+        return new DataResponse(report);
 
       case 'MEMBER_COMPANY':
       case 'MEMBER_COMPANY_CAMPAIGNS':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
-          projection: '(*,elements(*(*,pivotValue~(*))))'
+          projection: '(*,elements(*(*,pivotValues*~(*))))'
         });
         res = req.elements;
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          delete datum.dateRange;
+
+          pivotValue = datum['pivotValues~'][0];
           delete datum.pivotValues;
-          datum[typeCampaigns || config.type] = datum['pivotValue~'] ? datum['pivotValue~'].localizedName : datum.pivotValue;
-          delete datum['pivotValue~'];
-          delete datum.pivotValue;
-          if (datum['pivotValue!']) { // in case of decoration error (member_company will be the company URN
-            delete datum['pivotValue!'];
-          }
+          datum[typeCampaigns || config.type] = pivotValue ? pivotValue.localizedName : datum.pivotValues[0];
+
+          delete datum.dateRange;
+          delete datum['pivotValues~'];
+          delete datum.pivotValues;
+          // if (datum['pivotValues!']) { // in case of decoration error (member_company will be the company URN
+          //   delete datum['pivotValues!'];
+          // }
 
           return {
             date,
@@ -761,19 +761,21 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'MEMBER_JOB_TITLE_CAMPAIGNS':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
-          projection: '(*,elements(*(*,pivotValue~(name))))'
+          projection: '(*,elements(*(*,pivotValues*~(name))))'
         });
         res = req.elements;
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          datum[typeCampaigns || config.type] = datum['pivotValue~'] ? datum['pivotValue~'].name.localized.en_US : null;
-          delete datum.dateRange;
-          delete datum['pivotValue~'];
-          delete datum.pivotValues;
 
-          if (datum['pivotValue!']) { // remove error field when can't find the name with the projection
-            delete datum['pivotValue!'];
+          pivotValue = datum['pivotValues~'][0];
+          datum[typeCampaigns || config.type] = pivotValue ? pivotValue.name.localized.en_US : null;
+          delete datum.dateRange;
+          delete datum.pivotValues;
+          delete datum['pivotValues~'];
+
+          if (datum['pivotValues!']) { // remove error field when can't find the name with the projection
+            delete datum['pivotValues!'];
           }
 
           return {
@@ -799,7 +801,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          datum[typeCampaigns || config.type] = entitiesDictionary[datum.pivotValue];
+          datum[typeCampaigns || config.type] = entitiesDictionary[datum.pivotValues[0]];
 
           return {
             date,
@@ -820,7 +822,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
         // geo resolver id to name - https://docs.microsoft.com/en-us/linkedin/shared/references/v2/standardized-data/locations/geo#supported-methods
         const geoIds = new Set<string>();
-        res.forEach((datum: any) => geoIds.add(datum.pivotValue.split(':')[3]));
+        res.forEach((datum: any) => geoIds.add(datum.pivotValues[0].split(':')[3]));
 
         const geoResolver = (await Promise.all(chunkArray([...geoIds], 150).map(async geoIdsChunk => {
           const geo = await this.request('/v2/geo?ids=' + `List(${geoIdsChunk.join(',')})`, account.token, 'geo', {}, true);
@@ -830,7 +832,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
 
-          datum[typeCampaigns || config.type] = geoResolver[datum.pivotValue.split(':')[3]].defaultLocalizedName.value;
+          datum[typeCampaigns || config.type] = geoResolver[datum.pivotValues[0].split(':')[3]].defaultLocalizedName.value;
 
           delete datum.dateRange;
           delete datum.pivotValues;
@@ -845,18 +847,20 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'CAMPAIGN':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
-          projection: '(*,elements(*(*,pivotValue~(campaignGroup))))'
+          projection: '(*,elements(*(*,pivotValues*~(campaignGroup))))'
         });
         res = req.elements;
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const campaign_urn = datum.pivotValue;
-          const campaigngroup_urn = datum['pivotValue~'].campaignGroup;
+
+          const campaign_urn = datum.pivotValues[0];
+
+          pivotValue = datum['pivotValues~'][0];
+          const campaigngroup_urn = pivotValue.campaignGroup;
           delete datum.dateRange;
           delete datum.pivotValues;
-          delete datum.pivotValue;
-          delete datum['pivotValue~'];
+          delete datum['pivotValues~'];
 
           return {
             campaign_urn,
@@ -875,11 +879,10 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const campaigngroup_urn = datum.pivotValue;
+          const campaigngroup_urn = datum.pivotValues[0];
 
           delete datum.dateRange;
           delete datum.pivotValues;
-          delete datum.pivotValue;
 
           return {
             date,
@@ -892,20 +895,22 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'CREATIVE': // used for "SHARE" report too (using share_urn dimension
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
-          projection: '(*,elements(*(*,pivotValue~(campaign~(campaignGroup)))))'
+          projection: '(*,elements(*(*,pivotValues*~(campaign~(campaignGroup)))))'
         });
         res = req.elements;
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const creative_urn = datum.pivotValue;
-          const campaign_urn = datum['pivotValue~'].campaign;
-          const campaigngroup_urn = datum['pivotValue~']['campaign~'].campaignGroup;
+
+          const creative_urn = datum.pivotValues[0];
+
+          pivotValue = datum['pivotValues~'][0];
+          const campaign_urn = pivotValue.campaign;
+          const campaigngroup_urn = pivotValue['campaign~'].campaignGroup;
 
           delete datum.dateRange;
           delete datum.pivotValues;
-          delete datum.pivotValue;
-          delete datum['pivotValue~'];
+          delete datum['pivotValues~'];
 
           return {
             date,

@@ -24,7 +24,12 @@ export const linkedinAuthenticationConfig: LinkedInAuthenticationConfig = {
 };
 
 // LinkedIn Ads
+export const LinkedInAdsMetrics = ['actionClicks','adUnitClicks', 'approximateUniqueImpressions','clicks', 'commentLikes','comments','companyPageClicks', 'costInLocalCurrency','externalWebsiteConversions','externalWebsitePostClickConversions', 'externalWebsitePostViewConversions','follows','fullScreenPlays', 'impressions','landingPageClicks','leadGenerationMailContactInfoShares', 'leadGenerationMailInterestedClicks','likes','oneClickLeadFormOpens', 'oneClickLeads','opens','otherEngagements', 'reactions','sends', 'shares','textUrlClicks', 'totalEngagements','videoCompletions','videoFirstQuartileCompletions', 'videoMidpointCompletions','videoStarts', 'videoThirdQuartileCompletions','videoViews','viralClicks', 'viralCommentLikes','viralComments', 'viralCompanyPageClicks','viralExternalWebsiteConversions', 'viralExternalWebsitePostClickConversions','viralExternalWebsitePostViewConversions', 'viralFollows','viralFullScreenPlays', 'viralImpressions','viralLandingPageClicks', 'viralLikes','viralOneClickLeadFormOpens', 'viralOneClickLeads','viralOtherEngagements', 'viralReactions','viralShares', 'viralTotalEngagements','viralVideoCompletions', 'viralVideoFirstQuartileCompletions','viralVideoMidpointCompletions', 'viralVideoStarts','viralVideoThirdQuartileCompletions', 'viralVideoViews'];
+export const LinkedInAdsNonDemographicMetrics = ['conversionValueInLocalCurrency', 'cardImpressions', 'cardClicks', 'viralCardImpressions', 'viralCardClicks'];
+export const LinkedInAdsRequiredFields = ['dateRange', 'pivotValues'];
+
 export const LinkedInAdsCampaignType = ['TEXT_AD', 'SPONSORED_UPDATES', 'SPONSORED_INMAILS', 'DYNAMIC'];
+
 export const LinkedInAdsCompanySizeMap: Dictionary<string> = {
   SIZE_1: '1',
   SIZE_2_TO_10: '2-10',
@@ -35,6 +40,14 @@ export const LinkedInAdsCompanySizeMap: Dictionary<string> = {
   SIZE_1001_TO_5000: '1,001-5,000',
   SIZE_5001_TO_10000: '5,001-10,000',
   SIZE_10001_OR_MORE: '10,001+'
+};
+export const LinkedInAdsDictionary: Dictionary = {
+  MEMBER_SENIORITY: 'seniorities',
+  MEMBER_INDUSTRY: 'industries',
+  MEMBER_JOB_FUNCTION: 'functions',
+  MEMBER_SENIORITY_CAMPAIGNS: 'seniorities',
+  MEMBER_INDUSTRY_CAMPAIGNS: 'industries',
+  MEMBER_JOB_FUNCTION_CAMPAIGNS: 'functions',
 };
 
 // LinkedIn Companies
@@ -56,15 +69,6 @@ export const LinkedInCompaniesPage: Dictionary<{ name: string, map: string }> = 
   pageStatisticsByFunction: {name: 'function', map: 'functions'},
   pageStatisticsByCountry: {name: 'country', map: 'countries'},
   totalPageStatistics: {name: 'total', map: 'total'}
-};
-
-export const LinkedInAdsDictionary: Dictionary = {
-  MEMBER_SENIORITY: 'seniorities',
-  MEMBER_INDUSTRY: 'industries',
-  MEMBER_JOB_FUNCTION: 'functions',
-  MEMBER_SENIORITY_CAMPAIGNS: 'seniorities',
-  MEMBER_INDUSTRY_CAMPAIGNS: 'industries',
-  MEMBER_JOB_FUNCTION_CAMPAIGNS: 'functions',
 };
 
 // TODO remove after few months from release V3 (2020-05-01)

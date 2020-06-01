@@ -7,7 +7,6 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {SnapchatAccount, SnapchatOAuthProvider} from './snapchat.oauth';
 import {AdRollAccount} from '../adroll/adroll.oauth';
-import {AccountsService} from '../../services/accounts.service';
 import * as moment from 'moment-timezone';
 import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
@@ -20,6 +19,7 @@ import {
 } from './snapchat.config';
 import {Request} from 'express';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {AccountsService} from '../../services/accounts.service';
 
 export type SnapchatType =
   'campaigns'
@@ -42,7 +42,6 @@ export interface SnapchatSubAccount {
   agency_representing_client: boolean;
   billing_center_id: string;
   billing_type: string;
-  campaigns?: SnapchatAccountsCampaign[];
   client_paying_invoices: boolean;
   created_at: Date;
   currency: string;
@@ -55,12 +54,6 @@ export interface SnapchatSubAccount {
   timezone: string;
   type: string;
   updated_at: Date;
-}
-
-export interface SnapchatAccountsCampaign {
-  campaign_id: string;
-  changed: Date;
-  start: Date;
 }
 
 export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOAuthProvider> {
@@ -205,7 +198,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
   }
 
   private adAccountName(adAccount: SnapchatSubAccount) {
-    return `${adAccount.name} - ${adAccount.organization_name} (${adAccount.campaigns ? adAccount.campaigns.length : 0} campaigns)`
+    return `${adAccount.name} - ${adAccount.organization_name}`
   }
 
   getConfigName(account: SnapchatAccount, config: any) {
@@ -221,37 +214,13 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
   async accountConfig(account: AdRollAccount): Promise<ConfigItem[]> {
     const adAccounts = await this.accounts(account.token);
 
-    // update database with ad accounts with list of campaigns ids
-    const reducedAdAccounts = await Promise.all(adAccounts.map(async a => {
-      let campaigns; // TODO we currently don't use campaigns. remove if make problems
-      try {
-        campaigns = await this.provider.requestSync(`adaccounts/${a.id}/campaigns`, account.token, 'campaigns', {
-          limit: 1000
-        });
-      } catch (e) { // weird error for some adAccounts
-        console.error(e);
-        console.error(a.id)
-      }
-
-      // ACTIVE campaigns get null in dates params
-      const reducedCampaigns = campaigns ? campaigns.map(c => {
-        return c.campaign.status === 'PAUSED' ? {
-          campaign_id: c.campaign.id,
-          changed: c.campaign.updated_at,
-          start: c.campaign.start_time
-        } : {campaign_id: c.campaign.id, changed: null, start: null};
-      }) : [];
-
-      return {...a, campaigns: reducedCampaigns};
-    }));
-
-    await AccountsService.update(this.provider.id(account), {adAccounts: reducedAdAccounts});
+    await AccountsService.update(this.provider.id(account), {adAccounts});
     return [{
       type: 'SELECT_SINGLE',
       name: this.configMainKey,
       displayName: 'Ad Accounts',
       helpText: 'Select the ad account you want to report on',
-      options: reducedAdAccounts.filter(a => a.campaigns.length > 0).map(a => ({
+      options: adAccounts.map(a => ({
         label: this.adAccountName(a),
         value: a.id
       }))

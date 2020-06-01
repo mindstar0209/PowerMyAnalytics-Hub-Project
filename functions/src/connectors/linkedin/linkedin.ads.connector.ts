@@ -18,7 +18,7 @@ import {cachedMethod} from '../../utils/cached-method/cached-method';
 
 const util = require('util');
 
-type LinkedInAdsType =
+export type LinkedInAdsType =
   'company'
   | 'account'
   | 'campaign'
@@ -607,38 +607,38 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     const type = (config.type as any).toUpperCase();
     // data availability
-    switch (type) {
+    switch (config.type) {
       // Non-Demographic DAILY: 10 years
-      case 'COMPANY':
-      case 'ACCOUNT':
-      case 'CAMPAIGN':
-      case 'CREATIVE':
-      case 'CAMPAIGN_GROUP':
-      case 'CONVERSION':
-      case 'SERVING_LOCATION':
-      case 'CARD_INDEX':
+      case 'company':
+      case 'account':
+      case 'campaign':
+      case 'creative':
+      case 'campaign_group':
+      case 'conversion':
+      case 'serving_location':
+      case 'card_index':
         earliest = new Date(today.getTime() - 365 * 10 * dayTime);
         break;
       // Demographic DAILY: 6 months TODO can be 2 years when live without date - but can mess our data if some of it is from db daily
-      case 'MEMBER_COMPANY_SIZE':
-      case 'MEMBER_INDUSTRY':
-      case 'MEMBER_SENIORITY':
-      case 'MEMBER_JOB_TITLE':
-      case 'MEMBER_JOB_FUNCTION':
-      case 'MEMBER_COUNTRY':
-      case 'MEMBER_REGION':
-      case 'MEMBER_COMPANY':
+      case 'member_company_size':
+      case 'member_industry':
+      case 'member_seniority':
+      case 'member_job_title':
+      case 'member_job_function':
+      case 'member_country':
+      case 'member_region':
+      case 'member_company':
         earliest = new Date(today.getTime() - 181 * dayTime);
         break;
       // Demographic ALL Live: 6 months TODO can be 2 years but in monthly boundaries - may throw readable error
-      case 'MEMBER_COMPANY_SIZE_CAMPAIGNS':
-      case 'MEMBER_INDUSTRY_CAMPAIGNS':
-      case 'MEMBER_SENIORITY_CAMPAIGNS':
-      case 'MEMBER_JOB_TITLE_CAMPAIGNS':
-      case 'MEMBER_JOB_FUNCTION_CAMPAIGNS':
-      case 'MEMBER_COUNTRY_CAMPAIGNS':
-      case 'MEMBER_REGION_CAMPAIGNS':
-      case 'MEMBER_COMPANY_CAMPAIGNS':
+      case 'member_company_size_campaigns':
+      case 'member_industry_campaigns':
+      case 'member_seniority_campaigns':
+      case 'member_job_title_campaigns':
+      case 'member_job_function_campaigns':
+      case 'member_country_campaigns':
+      case 'member_region_campaigns':
+      case 'member_company_campaigns':
         isCampaigns = true;
         earliest = new Date(today.getTime() - 365 * 2 * dayTime);
         break;
@@ -685,13 +685,13 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     }
 
     let req: any, res: any, report: any[], pivotValue;
-    switch (type) {
-      case 'ACCOUNT':
-      case 'CARD_INDEX':
-      case 'CONVERSION': // projection unsupported URN domain: lla:llaPartnerConversion use join by 'conversion' instead
-      case 'SERVING_LOCATION':
-      case 'MEMBER_COMPANY_SIZE':
-      case 'MEMBER_COMPANY_SIZE_CAMPAIGNS':
+    switch (config.type) {
+      case 'account':
+      case 'card_index':
+      case 'conversion': // projection unsupported URN domain: lla:llaPartnerConversion use join by 'conversion' instead
+      case 'serving_location':
+      case 'member_company_size':
+      case 'member_company_size_campaigns':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', otherParams);
         res = req.elements;
 
@@ -699,13 +699,13 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
 
           let pivotColumnName, pivotColumnValue;
-          switch (type) {
-            case 'CONVERSION':
+          switch (config.type) {
+            case 'conversion':
               pivotColumnName = 'conversion_urn'; // for conversions join
               pivotColumnValue = datum.pivotValues[0];
               break;
-            case 'MEMBER_COMPANY_SIZE':
-            case 'MEMBER_COMPANY_SIZE_CAMPAIGNS':
+            case 'member_company_size':
+            case 'member_company_size_campaigns':
               pivotColumnName = typeCampaigns || config.type;
               pivotColumnValue = LinkedInAdsCompanySizeMap[datum.pivotValues[0]];
               break;
@@ -726,8 +726,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
         return new DataResponse(report);
 
-      case 'MEMBER_COMPANY':
-      case 'MEMBER_COMPANY_CAMPAIGNS':
+      case 'member_company':
+      case 'member_company_campaigns':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
           projection: '(*,elements(*(*,pivotValues*~(*))))'
@@ -755,10 +755,10 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         });
         break;
 
-      case 'COMPANY':
+      case 'company':
       // error 'too much data' in MEMBER_JOB_TITLE
-      case 'MEMBER_JOB_TITLE': // not using cachedMethod on 'titles' because there are more then 22,000 with pagination of 50
-      case 'MEMBER_JOB_TITLE_CAMPAIGNS':
+      case 'member_job_title': // not using cachedMethod on 'titles' because there are more then 22,000 with pagination of 50
+      case 'member_job_title_campaigns':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
           projection: '(*,elements(*(*,pivotValues*~(name))))'
@@ -785,23 +785,26 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         });
         break;
 
-      case 'MEMBER_SENIORITY':
-      case 'MEMBER_INDUSTRY':
-      case 'MEMBER_JOB_FUNCTION':
-      case 'MEMBER_SENIORITY_CAMPAIGNS':
-      case 'MEMBER_INDUSTRY_CAMPAIGNS':
-      case 'MEMBER_JOB_FUNCTION_CAMPAIGNS':
+      case 'member_industry':
+      case 'member_seniority':
+      case 'member_job_function':
+      case 'member_industry_campaigns':
+      case 'member_seniority_campaigns':
+      case 'member_job_function_campaigns':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
         });
         res = req.elements;
 
-        const map = LinkedInAdsDictionary[type];
+        const map = LinkedInAdsDictionary[config.type] || '';
         const entitiesDictionary = await cachedMethod(map, () => this.provider.dictionary(account.token, map));
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
           datum[typeCampaigns || config.type] = entitiesDictionary[datum.pivotValues[0]];
+
+          delete datum.dateRange; // TODO delete from tables
+          delete datum.pivotValues;
 
           return {
             date,
@@ -810,10 +813,10 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         });
         break;
 
-      case 'MEMBER_COUNTRY':
-      case 'MEMBER_REGION':
-      case 'MEMBER_COUNTRY_CAMPAIGNS':
-      case 'MEMBER_REGION_CAMPAIGNS':
+      case 'member_country':
+      case 'member_region':
+      case 'member_country_campaigns':
+      case 'member_region_campaigns':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
           pivot: otherParams.pivot + '_V2'
@@ -844,7 +847,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         });
         break;
 
-      case 'CAMPAIGN':
+      case 'campaign':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
           projection: '(*,elements(*(*,pivotValues*~(campaignGroup))))'
@@ -871,7 +874,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         });
 
         return new DataResponse(report);
-      case 'CAMPAIGN_GROUP':
+      case 'campaign_group':
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
         });
@@ -892,7 +895,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         });
 
         return new DataResponse(report);
-      case 'CREATIVE': // used for "SHARE" report too (using share_urn dimension
+      case 'creative': // used for "SHARE" report too (using share_urn dimension
         req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
           ...otherParams,
           projection: '(*,elements(*(*,pivotValues*~(campaign~(campaignGroup)))))'

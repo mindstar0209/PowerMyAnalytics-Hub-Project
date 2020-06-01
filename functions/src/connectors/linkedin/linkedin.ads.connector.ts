@@ -2,7 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {dayTime, hourTime} from '../../../../shared/utils/date/date';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
@@ -901,19 +901,12 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       }
     }
 
-    const start = toShortISO(dateRange.start).split('-');
-    const end = toShortISO(dateRange.end).split('-');
-
     const otherParams: any = {
       q: 'analytics',
       pivot: type,
       timeGranularity: 'DAILY',
-      'dateRange.start.day': start[2],
-      'dateRange.start.month': start[1],
-      'dateRange.start.year': start[0],
-      'dateRange.end.day': end[2],
-      'dateRange.end.month': end[1],
-      'dateRange.end.year': end[0],
+      ...this.dateFormat(dateRange.start, 'start'),
+      ...this.dateFormat(dateRange.end, 'end'),
       accounts: [config.account_urn]
     };
 

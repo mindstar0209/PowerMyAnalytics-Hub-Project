@@ -258,22 +258,21 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     }]
   }
 
-  buildData(res: any[], granularity: string) {
+  buildData(res: any, granularity: string) {
     const report: any[] = [];
-    res.forEach(resByCampaign => {
-      const resByAd = granularity === 'DAY' ? resByCampaign.timeseries_stats[0].timeseries_stat.breakdown_stats.ad : resByCampaign.total_stats[0].total_stat.breakdown_stats.ad;
-      resByAd.forEach((ad: any) => {
-        const data = granularity === 'DAY' ? ad.timeseries : [ad];
-        data.forEach((datum: any) => {
-          const stats = datum.stats;
-          stats.spend = stats.spend ? stats.spend / 1000000 : null;
-          stats.conversion_purchases_value = stats.conversion_purchases_value ? stats.conversion_purchases_value / 1000000 : null;
+    const resByAd = granularity === 'DAY' ? res.timeseries_stats[0].timeseries_stat.breakdown_stats.ad : res.total_stats[0].total_stat.breakdown_stats.ad;
+    resByAd.forEach((ad: any) => {
+      const data = granularity === 'DAY' ? ad.timeseries : [ad];
+      data.forEach((datum: any) => {
+        const stats = datum.stats;
 
-          report.push({
-            date: toShortISO(datum.start_time),
-            ad_id: ad.id,
-            ...stats
-          })
+        stats.spend = stats.spend ? stats.spend / 1000000 : null;
+        stats.conversion_purchases_value = stats.conversion_purchases_value ? stats.conversion_purchases_value / 1000000 : null;
+
+        report.push({
+          date: toShortISO(datum.start_time),
+          ad_id: ad.id,
+          ...stats
         })
       })
     });
@@ -297,8 +296,8 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
             break;
         }
 
-        datum.spend = datum.spend / 1000000;
-        datum.conversion_purchases_value = datum.conversion_purchases_value / 1000000;
+        datum.spend = datum.spend ? datum.spend / 1000000 : null;
+        datum.conversion_purchases_value = datum.conversion_purchases_value ? datum.conversion_purchases_value / 1000000 : null;
 
         report.push({
           date,
@@ -328,7 +327,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).format();
     const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).format();
 
-    let req: DataResponse, res: any, report: any[], data: any[], granularity: 'DAY' | 'TOTAL';
+    let req: DataResponse, res: any, report: any[];
     switch (config.type) {
       case 'campaigns':
         req = await this.provider.request(config.page || `adaccounts/${config.ad_account}/campaigns`, account.token, 'campaigns', {
@@ -434,37 +433,20 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         });
 
         return new DataResponse(report, req.extras);
-      case 'stats': // stats in ads level. join with tables campaigns and adsquads to get other levels
-        // find relevant campaigns TODO remove filter? get some data, remove if tasker can take it.
-        // campaignsToReport = campaigns.filter(c => !c.changed // ACTIVE campaigns
-        //   || (new Date(c.changed) <= dateRange.end && new Date(c.changed) >= dateRange.start) // moved to PAUSED during the date range
-        //   || (new Date(c.changed) > dateRange.end && new Date(c.start) < dateRange.end) // move to PAUSED after, but there is a chance that it was ACTIVE during the date range
-        // ).map(c => c.campaign_id);
-        // if (!campaignsToReport.length) {
-        //   return new DataResponse([]);
-        // }
+      // stats in ads level. join with tables campaigns and adsquads to get other levels
+      case 'stats':
+        const granularity = (config.fields && !(config.fields.includes('date'))) ? 'TOTAL' : 'DAY';
 
-        granularity = 'DAY';
-        if (config.fields && !(config.fields.includes('date'))) {
-          granularity = 'TOTAL';
-        }
-
-        const otherParams: any = {
+        req = await this.provider.request(`adaccounts/${config.ad_account}/stats`, account.token, 'stats', {
           granularity,
+          breakdown: 'ad',
           start_time: start,
           end_time: end,
           fields: subsetFields(snapchatCoreMetrics.concat(snapchatConversionMetrics), config.fields).join(',')
-        };
+        });
+        res = req.data as any;
 
-        data = await Promise.all(campaigns.map(c => c.campaign_id).map(async campaign => {
-          req = await this.provider.request(`campaigns/${campaign}/stats`, account.token, 'stats', {
-            breakdown: 'ad', // TODO we can dynamically change the breakdown depends on fields
-            ...otherParams
-          });
-          return req.data as any;
-        }));
-
-        report = this.buildData(data, granularity);
+        report = this.buildData(res, granularity);
 
         return new DataResponse(report);
       // Total by date range - in campaign level

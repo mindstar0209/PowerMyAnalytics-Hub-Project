@@ -516,7 +516,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
           datum[typeCampaigns || type] = entitiesDictionary[datum.pivotValues[0]];
 
-          delete datum.dateRange; // TODO delete from tables
+          delete datum.dateRange; // TODO delete from tables. also delete 'pivot' from all tables
           delete datum.pivotValues;
 
           return {

@@ -31,6 +31,22 @@ export const LinkedInAdsRequiredFields = ['dateRange', 'pivotValues'];
 
 export const LinkedInAdsCampaignType = ['TEXT_AD', 'SPONSORED_UPDATES', 'SPONSORED_INMAILS', 'DYNAMIC'];
 
+export const LinkedInAdsReportKey: TypedDictionary<LinkedInAdsType, string> = {
+  campaign: 'campaign_urn',
+  creative: 'creative_urn',
+  campaign_group: 'campaigngroup_urn',
+  conversion: 'conversion_urn',
+};
+
+export const LinkedInAdsDictionary: TypedDictionary<LinkedInAdsType, string> = {
+  member_industry: 'industries',
+  member_industry_campaigns: 'industries',
+  member_seniority: 'seniorities',
+  member_seniority_campaigns: 'seniorities',
+  member_job_function: 'functions',
+  member_job_function_campaigns: 'functions',
+};
+
 export const LinkedInAdsCompanySizeMap: Dictionary<string> = {
   SIZE_1: '1',
   SIZE_2_TO_10: '2-10',
@@ -41,14 +57,6 @@ export const LinkedInAdsCompanySizeMap: Dictionary<string> = {
   SIZE_1001_TO_5000: '1,001-5,000',
   SIZE_5001_TO_10000: '5,001-10,000',
   SIZE_10001_OR_MORE: '10,001+'
-};
-export const LinkedInAdsDictionary: TypedDictionary<LinkedInAdsType, string> = {
-  member_industry: 'industries',
-  member_industry_campaigns: 'industries',
-  member_seniority: 'seniorities',
-  member_seniority_campaigns: 'seniorities',
-  member_job_function: 'functions',
-  member_job_function_campaigns: 'functions',
 };
 
 // LinkedIn Companies

@@ -10,11 +10,20 @@ import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
 import fetch from 'node-fetch';
 import * as url from 'url';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
-import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap, LinkedInAdsDictionary} from './linkedin.config';
+import {
+  LinkedInAdsCampaignType,
+  LinkedInAdsCompanySizeMap,
+  LinkedInAdsDictionary,
+  LinkedInAdsMetrics,
+  LinkedInAdsNonDemographicMetrics,
+  LinkedInAdsReportKey,
+  LinkedInAdsRequiredFields
+} from './linkedin.config';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {AccountsService} from '../../services/accounts.service';
 import {Request} from 'express';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
 const util = require('util');
 
@@ -388,9 +397,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     datum.utm = utm;
   }
 
-  async reportDataByFields(token: Token, config: LinkedInAdsReportDataConfig, otherParams: any, typeCampaigns?: string): Promise<any[]> {
+  async reportDataByFields(token: Token, type: LinkedInAdsType, otherParams: any, typeCampaigns?: string): Promise<any[]> {
     let req: any, res: any, report: any[], pivotValue;
-    switch (config.type) {
+    switch (type) {
       case 'account':
       case 'card_index':
       case 'conversion': // projection unsupported URN domain: lla:llaPartnerConversion use join by 'conversion' instead
@@ -404,18 +413,18 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
 
           let pivotColumnName, pivotColumnValue;
-          switch (config.type) {
+          switch (type) {
             case 'conversion':
               pivotColumnName = 'conversion_urn'; // for conversions join
               pivotColumnValue = datum.pivotValues[0];
               break;
             case 'member_company_size':
             case 'member_company_size_campaigns':
-              pivotColumnName = typeCampaigns || config.type;
+              pivotColumnName = typeCampaigns || type;
               pivotColumnValue = LinkedInAdsCompanySizeMap[datum.pivotValues[0]];
               break;
             default:
-              pivotColumnName = config.type;
+              pivotColumnName = type;
               pivotColumnValue = datum.pivotValues[0];
           }
           datum[pivotColumnName] = pivotColumnValue;
@@ -443,7 +452,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
           pivotValue = datum['pivotValues~'][0];
           delete datum.pivotValues;
-          datum[typeCampaigns || config.type] = pivotValue ? pivotValue.localizedName : datum.pivotValues[0];
+          datum[typeCampaigns || type] = pivotValue ? pivotValue.localizedName : datum.pivotValues[0];
 
           delete datum.dateRange;
           delete datum['pivotValues~'];
@@ -473,7 +482,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
 
           pivotValue = datum['pivotValues~'][0];
-          datum[typeCampaigns || config.type] = pivotValue ? pivotValue.name.localized.en_US : null;
+          datum[typeCampaigns || type] = pivotValue ? pivotValue.name.localized.en_US : null;
           delete datum.dateRange;
           delete datum.pivotValues;
           delete datum['pivotValues~'];
@@ -500,12 +509,12 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         });
         res = req.elements;
 
-        const map = LinkedInAdsDictionary[config.type] || '';
+        const map = LinkedInAdsDictionary[type] || '';
         const entitiesDictionary = await cachedMethod(map, () => this.provider.dictionary(token, map));
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          datum[typeCampaigns || config.type] = entitiesDictionary[datum.pivotValues[0]];
+          datum[typeCampaigns || type] = entitiesDictionary[datum.pivotValues[0]];
 
           delete datum.dateRange; // TODO delete from tables
           delete datum.pivotValues;
@@ -539,7 +548,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
 
-          datum[typeCampaigns || config.type] = geoResolver[datum.pivotValues[0].split(':')[3]].defaultLocalizedName.value;
+          datum[typeCampaigns || type] = geoResolver[datum.pivotValues[0].split(':')[3]].defaultLocalizedName.value;
 
           delete datum.dateRange;
           delete datum.pivotValues;
@@ -634,6 +643,24 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     }
 
     return report;
+  }
+
+  buildData(data: any[][], indexFields: string[]): any[] {
+    const results: Dictionary = {};
+    const indexKey = (datum: any) => indexFields.map(i => datum[i]).join('_');
+
+    data.forEach(d => {
+      d.forEach(o => {
+        const iKey = indexKey(o);
+        if (!(iKey in results)) {
+          results[iKey] = o;
+        } else {
+          results[iKey] = {...results[iKey], ...o};
+        }
+      });
+    });
+
+    return Object.values(results);
   }
 
   async reportData(account: LinkedInAccount, dateRange: DateRange, config: LinkedInAdsReportDataConfig): Promise<DataResponse> {
@@ -854,6 +881,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     let isCampaigns = false;
 
     const type = (config.type as any).toUpperCase();
+
+    let availableFields: string[] = LinkedInAdsMetrics;
+
     // data availability
     switch (config.type) {
       // Non-Demographic DAILY: 10 years
@@ -866,6 +896,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'serving_location':
       case 'card_index':
         earliest = new Date(today.getTime() - 365 * 10 * dayTime);
+        availableFields = availableFields.concat(LinkedInAdsNonDemographicMetrics);
         break;
       // Demographic DAILY: 6 months TODO can be 2 years when live without date - but can mess our data if some of it is from db daily
       case 'member_company_size':
@@ -911,7 +942,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     };
 
     // build breakdowns by campaigns params
-    let typeCampaigns = null;
+    let typeCampaigns: any = null;
     if (isCampaigns) {
       const typeCampaignsArray = type.split('_');
       typeCampaignsArray.pop();
@@ -925,8 +956,19 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       typeCampaigns = typeCampaigns.toLowerCase();
     }
 
+    const requestFields = subsetFields(availableFields, config.fields);
+
+    const indexFields = ['date'];
+    indexFields.push(typeCampaigns || LinkedInAdsReportKey[config.type] || config.type);
+
     // split report to 15 fields per request (dateRang + PivotValues + 13 metrics)
-    const report = await this.reportDataByFields(account.token, config, otherParams, typeCampaigns);
+    const data: any[][] = await Promise.all(chunkArray(requestFields, 13).map(async fieldsChunk => {
+      otherParams.fields = fieldsChunk.concat(LinkedInAdsRequiredFields).join(',');
+
+      return await this.reportDataByFields(account.token, config.type, otherParams, typeCampaigns);
+    }));
+
+    const report = this.buildData(data, indexFields);
 
     if (isCampaigns) {
       return new DataResponse(report.map(datum => ({...datum, campaign_urn: config.campaign_urn})));

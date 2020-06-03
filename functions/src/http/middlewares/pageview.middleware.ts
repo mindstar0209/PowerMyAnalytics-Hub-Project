@@ -9,7 +9,7 @@ export const pageViewMiddleware = (type: string, action: string, title: string):
     const userId = req.uid || null;
     const organizationId = req.organizationSnapshot ? req.organizationSnapshot.ref.id : null;
     const source = req.query.source ? req.query.source : 'api';
-    const path = /vp/ + source + '/' + type + '/' + action;
+    const path = /vp/ + source + '/' + action;
     const extraParams = {cd7: type};
 
     // No need to wait for this

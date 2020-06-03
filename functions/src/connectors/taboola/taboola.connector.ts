@@ -26,12 +26,10 @@ export interface TaboolaReportDataConfig extends ReportDataConfig {
   account_id: string;
 }
 
+// because of firebase size limit - id,name,type removed. account_id is actually the name in lowercase (superuser of 17589 accounts)
 export interface TaboolaSubAccount {
-  id: number;
-  name: string;
   account_id: string;
   currency: string;
-  type: string;
 }
 
 export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuthProvider, TaboolaReportDataConfig> {
@@ -104,16 +102,13 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     const accounts = accountsReq.results;
 
     return accounts.map((a: any) => ({
-      id: a.id,
-      name: a.name,
       account_id: a.account_id,
       currency: a.currency,
-      type: a.type
     }))
   }
 
   private adAccountName(adAccount: TaboolaSubAccount) {
-    return adAccount.name + ' (' + adAccount.id + ')'
+    return adAccount.account_id
   }
 
   getConfigName(account: TaboolaAccount, config: any) {

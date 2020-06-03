@@ -26,7 +26,7 @@ export interface TaboolaReportDataConfig extends ReportDataConfig {
   account_id: string;
 }
 
-// because of firebase size limit - id,name,type removed. account_id is actually the name in lowercase (superuser of 17589 accounts)
+// because of firebase size limit - id,name,type removed. account_id is actually the name in lowercase (superuser of 16589 accounts)
 export interface TaboolaSubAccount {
   account_id: string;
   currency: string;

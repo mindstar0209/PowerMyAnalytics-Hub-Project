@@ -2,7 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {dayTime, hourTime} from '../../../../shared/utils/date/date';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
@@ -10,15 +10,24 @@ import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
 import fetch from 'node-fetch';
 import * as url from 'url';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
-import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap, LinkedInAdsDictionary} from './linkedin.config';
+import {
+  LinkedInAdsCampaignType,
+  LinkedInAdsCompanySizeMap,
+  LinkedInAdsDictionary,
+  LinkedInAdsMetrics,
+  LinkedInAdsNonDemographicMetrics,
+  LinkedInAdsReportKey,
+  LinkedInAdsRequiredFields
+} from './linkedin.config';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {AccountsService} from '../../services/accounts.service';
 import {Request} from 'express';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
 const util = require('util');
 
-type LinkedInAdsType =
+export type LinkedInAdsType =
   'company'
   | 'account'
   | 'campaign'
@@ -388,6 +397,272 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     datum.utm = utm;
   }
 
+  async reportDataByFields(token: Token, type: LinkedInAdsType, otherParams: any, typeCampaigns?: string): Promise<any[]> {
+    let req: any, res: any, report: any[], pivotValue;
+    switch (type) {
+      case 'account':
+      case 'card_index':
+      case 'conversion': // projection unsupported URN domain: lla:llaPartnerConversion use join by 'conversion' instead
+      case 'serving_location':
+      case 'member_company_size':
+      case 'member_company_size_campaigns':
+        req = await this.request('/v2/adAnalyticsV2', token, 'analytics', otherParams);
+        res = req.elements;
+
+        report = res.map((datum: any) => {
+          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
+
+          let pivotColumnName, pivotColumnValue;
+          switch (type) {
+            case 'conversion':
+              pivotColumnName = 'conversion_urn'; // for conversions join
+              pivotColumnValue = datum.pivotValues[0];
+              break;
+            case 'member_company_size':
+            case 'member_company_size_campaigns':
+              pivotColumnName = typeCampaigns || type;
+              pivotColumnValue = LinkedInAdsCompanySizeMap[datum.pivotValues[0]];
+              break;
+            default:
+              pivotColumnName = type;
+              pivotColumnValue = datum.pivotValues[0];
+          }
+          datum[pivotColumnName] = pivotColumnValue;
+
+          delete datum.dateRange;
+          delete datum.pivotValues;
+
+          return {
+            date,
+            ...datum
+          };
+        });
+        break;
+
+      case 'member_company':
+      case 'member_company_campaigns':
+        req = await this.request('/v2/adAnalyticsV2', token, 'analytics', {
+          ...otherParams,
+          projection: '(*,elements(*(*,pivotValues*~(*))))'
+        });
+        res = req.elements;
+
+        report = res.map((datum: any) => {
+          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
+
+          pivotValue = datum['pivotValues~'][0];
+          delete datum.pivotValues;
+          datum[typeCampaigns || type] = pivotValue ? pivotValue.localizedName : datum.pivotValues[0];
+
+          delete datum.dateRange;
+          delete datum['pivotValues~'];
+          delete datum.pivotValues;
+          // if (datum['pivotValues!']) { // in case of decoration error (member_company will be the company URN
+          //   delete datum['pivotValues!'];
+          // }
+
+          return {
+            date,
+            ...datum
+          };
+        });
+        break;
+
+      case 'company':
+      // error 'too much data' in MEMBER_JOB_TITLE
+      case 'member_job_title': // not using cachedMethod on 'titles' because there are more then 22,000 with pagination of 50
+      case 'member_job_title_campaigns':
+        req = await this.request('/v2/adAnalyticsV2', token, 'analytics', {
+          ...otherParams,
+          projection: '(*,elements(*(*,pivotValues*~(name))))'
+        });
+        res = req.elements;
+
+        report = res.map((datum: any) => {
+          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
+
+          pivotValue = datum['pivotValues~'][0];
+          datum[typeCampaigns || type] = pivotValue ? pivotValue.name.localized.en_US : null;
+          delete datum.dateRange;
+          delete datum.pivotValues;
+          delete datum['pivotValues~'];
+
+          if (datum['pivotValues!']) { // remove error field when can't find the name with the projection
+            delete datum['pivotValues!'];
+          }
+
+          return {
+            date,
+            ...datum
+          };
+        });
+        break;
+
+      case 'member_industry':
+      case 'member_seniority':
+      case 'member_job_function':
+      case 'member_industry_campaigns':
+      case 'member_seniority_campaigns':
+      case 'member_job_function_campaigns':
+        req = await this.request('/v2/adAnalyticsV2', token, 'analytics', {
+          ...otherParams,
+        });
+        res = req.elements;
+
+        const map = LinkedInAdsDictionary[type] || '';
+        const entitiesDictionary = await cachedMethod(map, () => this.provider.dictionary(token, map));
+
+        report = res.map((datum: any) => {
+          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
+          datum[typeCampaigns || type] = entitiesDictionary[datum.pivotValues[0]];
+
+          delete datum.dateRange; // TODO delete from tables. also delete 'pivot' from all tables
+          delete datum.pivotValues;
+
+          return {
+            date,
+            ...datum
+          };
+        });
+        break;
+
+      case 'member_country':
+      case 'member_region':
+      case 'member_country_campaigns':
+      case 'member_region_campaigns':
+        req = await this.request('/v2/adAnalyticsV2', token, 'analytics', {
+          ...otherParams,
+          pivot: otherParams.pivot + '_V2'
+        });
+        res = req.elements;
+
+        // geo resolver id to name - https://docs.microsoft.com/en-us/linkedin/shared/references/v2/standardized-data/locations/geo#supported-methods
+        const geoIds = new Set<string>();
+        res.forEach((datum: any) => geoIds.add(datum.pivotValues[0].split(':')[3]));
+
+        const geoResolver = (await Promise.all(chunkArray([...geoIds], 150).map(async geoIdsChunk => {
+          const geo = await this.request('/v2/geo?ids=' + `List(${geoIdsChunk.join(',')})`, token, 'geo', {}, true);
+          return geo.results;
+        }))).reduce((a, o) => Object.assign(a, o), {});
+
+        report = res.map((datum: any) => {
+          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
+
+          datum[typeCampaigns || type] = geoResolver[datum.pivotValues[0].split(':')[3]].defaultLocalizedName.value;
+
+          delete datum.dateRange;
+          delete datum.pivotValues;
+
+          return {
+            date,
+            ...datum
+          };
+        });
+        break;
+
+      case 'campaign':
+        req = await this.request('/v2/adAnalyticsV2', token, 'analytics', {
+          ...otherParams,
+          projection: '(*,elements(*(*,pivotValues*~(campaignGroup))))'
+        });
+        res = req.elements;
+
+        report = res.map((datum: any) => {
+          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
+
+          const campaign_urn = datum.pivotValues[0];
+
+          pivotValue = datum['pivotValues~'][0];
+          const campaigngroup_urn = pivotValue.campaignGroup;
+          delete datum.dateRange;
+          delete datum.pivotValues;
+          delete datum['pivotValues~'];
+
+          return {
+            campaign_urn,
+            campaigngroup_urn,
+            date,
+            ...datum
+          };
+        });
+        break;
+
+      case 'campaign_group':
+        req = await this.request('/v2/adAnalyticsV2', token, 'analytics', {
+          ...otherParams,
+        });
+        res = req.elements;
+
+        report = res.map((datum: any) => {
+          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
+          const campaigngroup_urn = datum.pivotValues[0];
+
+          delete datum.dateRange;
+          delete datum.pivotValues;
+
+          return {
+            date,
+            campaigngroup_urn,
+            ...datum
+          };
+        });
+        break;
+
+      case 'creative': // used for "SHARE" report too (using share_urn dimension
+        req = await this.request('/v2/adAnalyticsV2', token, 'analytics', {
+          ...otherParams,
+          projection: '(*,elements(*(*,pivotValues*~(campaign~(campaignGroup)))))'
+        });
+        res = req.elements;
+
+        report = res.map((datum: any) => {
+          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
+
+          const creative_urn = datum.pivotValues[0];
+
+          pivotValue = datum['pivotValues~'][0];
+          const campaign_urn = pivotValue.campaign;
+          const campaigngroup_urn = pivotValue['campaign~'].campaignGroup;
+
+          delete datum.dateRange;
+          delete datum.pivotValues;
+          delete datum['pivotValues~'];
+
+          return {
+            date,
+            creative_urn,
+            campaign_urn,
+            campaigngroup_urn,
+            ...datum
+          };
+        });
+        break;
+
+      default:
+        throw new Error('Must supply type');
+    }
+
+    return report;
+  }
+
+  buildData(data: any[][], indexFields: string[]): any[] {
+    const results: Dictionary = {};
+    const indexKey = (datum: any) => indexFields.map(i => datum[i]).join('_');
+
+    data.forEach(d => {
+      d.forEach(o => {
+        const iKey = indexKey(o);
+        if (!(iKey in results)) {
+          results[iKey] = o;
+        } else {
+          results[iKey] = {...results[iKey], ...o};
+        }
+      });
+    });
+
+    return Object.values(results);
+  }
+
   async reportData(account: LinkedInAccount, dateRange: DateRange, config: LinkedInAdsReportDataConfig): Promise<DataResponse> {
     const adAccount = (account.accounts || []).find(a => a.urn === config.account_urn);
     if (!adAccount) {
@@ -606,39 +881,43 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     let isCampaigns = false;
 
     const type = (config.type as any).toUpperCase();
+
+    let availableFields: string[] = LinkedInAdsMetrics;
+
     // data availability
-    switch (type) {
+    switch (config.type) {
       // Non-Demographic DAILY: 10 years
-      case 'COMPANY':
-      case 'ACCOUNT':
-      case 'CAMPAIGN':
-      case 'CREATIVE':
-      case 'CAMPAIGN_GROUP':
-      case 'CONVERSION':
-      case 'SERVING_LOCATION':
-      case 'CARD_INDEX':
+      case 'company':
+      case 'account':
+      case 'campaign':
+      case 'creative':
+      case 'campaign_group':
+      case 'conversion':
+      case 'serving_location':
+      case 'card_index':
         earliest = new Date(today.getTime() - 365 * 10 * dayTime);
+        availableFields = availableFields.concat(LinkedInAdsNonDemographicMetrics);
         break;
-      // Demographic DAILY: 6 month
-      case 'MEMBER_COMPANY_SIZE':
-      case 'MEMBER_INDUSTRY':
-      case 'MEMBER_SENIORITY':
-      case 'MEMBER_JOB_TITLE':
-      case 'MEMBER_JOB_FUNCTION':
-      case 'MEMBER_COUNTRY':
-      case 'MEMBER_REGION':
-      case 'MEMBER_COMPANY':
+      // Demographic DAILY: 6 months TODO can be 2 years when live without date - but can mess our data if some of it is from db daily
+      case 'member_company_size':
+      case 'member_industry':
+      case 'member_seniority':
+      case 'member_job_title':
+      case 'member_job_function':
+      case 'member_country':
+      case 'member_region':
+      case 'member_company':
         earliest = new Date(today.getTime() - 181 * dayTime);
         break;
-      // Demographic ALL Live: 2 years
-      case 'MEMBER_COMPANY_SIZE_CAMPAIGNS':
-      case 'MEMBER_INDUSTRY_CAMPAIGNS':
-      case 'MEMBER_SENIORITY_CAMPAIGNS':
-      case 'MEMBER_JOB_TITLE_CAMPAIGNS':
-      case 'MEMBER_JOB_FUNCTION_CAMPAIGNS':
-      case 'MEMBER_COUNTRY_CAMPAIGNS':
-      case 'MEMBER_REGION_CAMPAIGNS':
-      case 'MEMBER_COMPANY_CAMPAIGNS':
+      // Demographic ALL Live: 6 months TODO can be 2 years but in monthly boundaries - may throw readable error
+      case 'member_company_size_campaigns':
+      case 'member_industry_campaigns':
+      case 'member_seniority_campaigns':
+      case 'member_job_title_campaigns':
+      case 'member_job_function_campaigns':
+      case 'member_country_campaigns':
+      case 'member_region_campaigns':
+      case 'member_company_campaigns':
         isCampaigns = true;
         earliest = new Date(today.getTime() - 365 * 2 * dayTime);
         break;
@@ -653,24 +932,17 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       }
     }
 
-    const start = toShortISO(dateRange.start).split('-');
-    const end = toShortISO(dateRange.end).split('-');
-
     const otherParams: any = {
       q: 'analytics',
       pivot: type,
       timeGranularity: 'DAILY',
-      'dateRange.start.day': start[2],
-      'dateRange.start.month': start[1],
-      'dateRange.start.year': start[0],
-      'dateRange.end.day': end[2],
-      'dateRange.end.month': end[1],
-      'dateRange.end.year': end[0],
+      ...this.dateFormat(dateRange.start, 'start'),
+      ...this.dateFormat(dateRange.end, 'end'),
       accounts: [config.account_urn]
     };
 
     // build breakdowns by campaigns params
-    let typeCampaigns: string;
+    let typeCampaigns: any = null;
     if (isCampaigns) {
       const typeCampaignsArray = type.split('_');
       typeCampaignsArray.pop();
@@ -684,242 +956,19 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       typeCampaigns = typeCampaigns.toLowerCase();
     }
 
-    let req: any, res: any, report: any[];
-    switch (type) {
-      case 'ACCOUNT':
-      case 'CARD_INDEX':
-      case 'CONVERSION': // projection unsupported URN domain: lla:llaPartnerConversion use join by 'conversion' instead
-        req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', otherParams);
-        res = req.elements;
+    const requestFields = subsetFields(availableFields, config.fields);
 
-        report = res.map((datum: any) => {
-          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
+    const indexFields = ['date'];
+    indexFields.push(typeCampaigns || LinkedInAdsReportKey[config.type] || config.type);
 
-          const pivotColumnName = type === 'CONVERSION' ? 'conversion_urn' : config.type; // for conversions join
-          datum[pivotColumnName] = datum.pivotValue;
+    // split report to 15 fields per request (dateRang + PivotValues + 13 metrics)
+    const data: any[][] = await Promise.all(chunkArray(requestFields, 13).map(async fieldsChunk => {
+      otherParams.fields = fieldsChunk.concat(LinkedInAdsRequiredFields).join(',');
 
-          delete datum.dateRange;
-          delete datum.pivotValues;
-          delete datum.pivotValue;
+      return await this.reportDataByFields(account.token, config.type, otherParams, typeCampaigns);
+    }));
 
-          return {
-            date,
-            ...datum
-          };
-        });
-
-        return new DataResponse(report);
-      case 'SERVING_LOCATION':
-      case 'MEMBER_COMPANY_SIZE':
-      case 'MEMBER_COMPANY_SIZE_CAMPAIGNS':
-        req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', otherParams);
-        res = req.elements;
-
-        report = res.map((datum: any) => {
-          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          delete datum.dateRange;
-          delete datum.pivotValues;
-          datum[typeCampaigns || config.type] = type === 'MEMBER_COMPANY_SIZE_CAMPAIGNS' || 'MEMBER_COMPANY_SIZE' ? LinkedInAdsCompanySizeMap[datum.pivotValue] : datum.pivotValue;
-          delete datum.pivotValue;
-
-          return {
-            date,
-            ...datum
-          };
-        });
-        break;
-
-      case 'MEMBER_COMPANY':
-      case 'MEMBER_COMPANY_CAMPAIGNS':
-        req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
-          ...otherParams,
-          projection: '(*,elements(*(*,pivotValue~(*))))'
-        });
-        res = req.elements;
-
-        report = res.map((datum: any) => {
-          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          delete datum.dateRange;
-          delete datum.pivotValues;
-          datum[typeCampaigns || config.type] = datum['pivotValue~'] ? datum['pivotValue~'].localizedName : datum.pivotValue;
-          delete datum['pivotValue~'];
-          delete datum.pivotValue;
-          if (datum['pivotValue!']) { // in case of decoration error (member_company will be the company URN
-            delete datum['pivotValue!'];
-          }
-
-          return {
-            date,
-            ...datum
-          };
-        });
-        break;
-
-      case 'COMPANY':
-      // error 'too much data' in MEMBER_JOB_TITLE
-      case 'MEMBER_JOB_TITLE': // not using cachedMethod on 'titles' because there are more then 22,000 with pagination of 50
-      case 'MEMBER_JOB_TITLE_CAMPAIGNS':
-        req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
-          ...otherParams,
-          projection: '(*,elements(*(*,pivotValue~(name))))'
-        });
-        res = req.elements;
-
-        report = res.map((datum: any) => {
-          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          datum[typeCampaigns || config.type] = datum['pivotValue~'] ? datum['pivotValue~'].name.localized.en_US : null;
-          delete datum.dateRange;
-          delete datum['pivotValue~'];
-          delete datum.pivotValues;
-
-          if (datum['pivotValue!']) { // remove error field when can't find the name with the projection
-            delete datum['pivotValue!'];
-          }
-
-          return {
-            date,
-            ...datum
-          };
-        });
-        break;
-
-      case 'MEMBER_SENIORITY':
-      case 'MEMBER_INDUSTRY':
-      case 'MEMBER_JOB_FUNCTION':
-      case 'MEMBER_SENIORITY_CAMPAIGNS':
-      case 'MEMBER_INDUSTRY_CAMPAIGNS':
-      case 'MEMBER_JOB_FUNCTION_CAMPAIGNS':
-        req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
-          ...otherParams,
-        });
-        res = req.elements;
-
-        const map = LinkedInAdsDictionary[type];
-        const entitiesDictionary = await cachedMethod(map, () => this.provider.dictionary(account.token, map));
-
-        report = res.map((datum: any) => {
-          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          datum[typeCampaigns || config.type] = entitiesDictionary[datum.pivotValue];
-
-          return {
-            date,
-            ...datum
-          };
-        });
-        break;
-
-      case 'MEMBER_COUNTRY':
-      case 'MEMBER_REGION':
-      case 'MEMBER_COUNTRY_CAMPAIGNS':
-      case 'MEMBER_REGION_CAMPAIGNS':
-        req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
-          ...otherParams,
-          pivot: otherParams.pivot + '_V2'
-        });
-        res = req.elements;
-
-        // geo resolver id to name - https://docs.microsoft.com/en-us/linkedin/shared/references/v2/standardized-data/locations/geo#supported-methods
-        const geoIds = new Set<string>();
-        res.forEach((datum: any) => geoIds.add(datum.pivotValue.split(':')[3]));
-
-        const geoResolver = (await Promise.all(chunkArray([...geoIds], 150).map(async geoIdsChunk => {
-          const geo = await this.request('/v2/geo?ids=' + `List(${geoIdsChunk.join(',')})`, account.token, 'geo', {}, true);
-          return geo.results;
-        }))).reduce((a, o) => Object.assign(a, o), {});
-
-        report = res.map((datum: any) => {
-          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-
-          datum[typeCampaigns || config.type] = geoResolver[datum.pivotValue.split(':')[3]].defaultLocalizedName.value;
-
-          delete datum.dateRange;
-          delete datum.pivotValues;
-
-          return {
-            date,
-            ...datum
-          };
-        });
-        break;
-
-      case 'CAMPAIGN':
-        req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
-          ...otherParams,
-          projection: '(*,elements(*(*,pivotValue~(campaignGroup))))'
-        });
-        res = req.elements;
-
-        report = res.map((datum: any) => {
-          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const campaign_urn = datum.pivotValue;
-          const campaigngroup_urn = datum['pivotValue~'].campaignGroup;
-          delete datum.dateRange;
-          delete datum.pivotValues;
-          delete datum.pivotValue;
-          delete datum['pivotValue~'];
-
-          return {
-            campaign_urn,
-            campaigngroup_urn,
-            date,
-            ...datum
-          };
-        });
-
-        return new DataResponse(report);
-      case 'CAMPAIGN_GROUP':
-        req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
-          ...otherParams,
-        });
-        res = req.elements;
-
-        report = res.map((datum: any) => {
-          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const campaigngroup_urn = datum.pivotValue;
-
-          delete datum.dateRange;
-          delete datum.pivotValues;
-          delete datum.pivotValue;
-
-          return {
-            date,
-            campaigngroup_urn,
-            ...datum
-          };
-        });
-
-        return new DataResponse(report);
-      case 'CREATIVE': // used for "SHARE" report too (using share_urn dimension
-        req = await this.request('/v2/adAnalyticsV2', account.token, 'analytics', {
-          ...otherParams,
-          projection: '(*,elements(*(*,pivotValue~(campaign~(campaignGroup)))))'
-        });
-        res = req.elements;
-
-        report = res.map((datum: any) => {
-          const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          const creative_urn = datum.pivotValue;
-          const campaign_urn = datum['pivotValue~'].campaign;
-          const campaigngroup_urn = datum['pivotValue~']['campaign~'].campaignGroup;
-
-          delete datum.dateRange;
-          delete datum.pivotValues;
-          delete datum.pivotValue;
-          delete datum['pivotValue~'];
-
-          return {
-            date,
-            creative_urn,
-            campaign_urn,
-            campaigngroup_urn,
-            ...datum
-          };
-        });
-
-        return new DataResponse(report);
-      default:
-        throw new Error('Must supply type');
-    }
+    const report = this.buildData(data, indexFields);
 
     if (isCampaigns) {
       return new DataResponse(report.map(datum => ({...datum, campaign_urn: config.campaign_urn})));

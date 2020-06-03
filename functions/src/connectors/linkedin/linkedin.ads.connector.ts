@@ -678,6 +678,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
             urn: c.urn,
             name: c.name,
 
+            start_date: new Date(c.runSchedule.start),
+            end_date: c.runSchedule.end ? new Date(c.runSchedule.end) : null,
+
             created_date: new Date(c.changeAuditStamps.created.time),
             lastModified_date: new Date(c.changeAuditStamps.lastModified.time),
 
@@ -694,6 +697,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           campaign: {
             urn: c.urn,
             name: c.name,
+
+            start_date: new Date(c.runSchedule.start),
+            end_date: c.runSchedule.end ? new Date(c.runSchedule.end) : null,
 
             created_date: new Date(c.changeAuditStamps.created.time),
             lastModified_date: new Date(c.changeAuditStamps.lastModified.time),

@@ -559,6 +559,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             ugc_urn: datum.id,
             date: new Date(datum.created.time),
             lastModified: new Date(datum.lastModified.time),
+            firstPublishedAt: new Date(datum.firstPublishedAt),
             author_name,
             title,
             shareCommentary: content.shareCommentary.text,

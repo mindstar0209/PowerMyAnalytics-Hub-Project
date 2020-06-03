@@ -27,7 +27,6 @@ type LinkedInCompaniesType =
   | 'daily_page'
   | 'daily_share'
   | 'period_page'
-  | 'share'
   | 'video'
   | 'lifetime_video'
   | 'posts';

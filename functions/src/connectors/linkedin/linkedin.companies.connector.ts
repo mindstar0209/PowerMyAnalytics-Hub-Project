@@ -27,7 +27,6 @@ type LinkedInCompaniesType =
   | 'daily_page'
   | 'daily_share'
   | 'period_page'
-  | 'share'
   | 'video'
   | 'lifetime_video'
   | 'posts';
@@ -518,7 +517,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         // get ugcPosts statistics https://docs.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/share-statistics#retrieve-statistics-for-specific-ugc-posts
         const ugcPosts = res.filter((post: any) => post.id.split(':')[2] === 'ugcPost').map((post: any) => post.id);
         let ugcResults = [];
-        if (ugcResults.length > 0) {
+        if (ugcPosts.length > 0) {
           const ugcReq = await this.request('/v2/organizationalEntityShareStatistics', account.token, 'posts_ugc', {
             q: 'organizationalEntity',
             organizationalEntity: config.company_urn,
@@ -560,6 +559,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             ugc_urn: datum.id,
             date: new Date(datum.created.time),
             lastModified: new Date(datum.lastModified.time),
+            firstPublishedAt: new Date(datum.firstPublishedAt),
             author_name,
             title,
             shareCommentary: content.shareCommentary.text,
@@ -571,6 +571,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
           }
         });
 
+        report.map(r=>console.log(r))
         return new DataResponse(report, req.extras);
       case 'video':
       case 'lifetime_video':

@@ -16,9 +16,9 @@
     "name": "CTR",
     "tables": [
       "stats",
-      "stats_age_bucket",
-      "stats_gender",
-      "stats_geo"
+      "stats_country",
+      "stats_region",
+      "stats_gender_age_bucket"
     ],
     "label": "CTR",
     "description": "The CTR, determined by Swipes divided by Impressions.",
@@ -34,9 +34,9 @@
     "name": "CPC",
     "tables": [
       "stats",
-      "stats_age_bucket",
-      "stats_gender",
-      "stats_geo"
+      "stats_country",
+      "stats_region",
+      "stats_gender_age_bucket"
     ],
     "label": "CPC",
     "description": "The CPC, determined by Cost divided by Swipes.",
@@ -51,9 +51,9 @@
     "name": "CPM",
     "tables": [
       "stats",
-      "stats_age_bucket",
-      "stats_gender",
-      "stats_geo"
+      "stats_country",
+      "stats_region",
+      "stats_gender_age_bucket"
     ],
     "label": "CPM",
     "description": "The average CPM - Cost per 1000 Impressions",
@@ -70,8 +70,8 @@
       "stats"
     ],
     "label": "Conversion Rate Purchases",
-    "description": "The number of Purchases conversions divided by the number of clicks.",
-    "formula": "SUM(conversion_purchases)/SUM(clicks)",
+    "description": "The number of Purchases conversions divided by the number of swipes.",
+    "formula": "SUM(conversion_purchases)/SUM(swipes)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -99,8 +99,8 @@
       "stats"
     ],
     "label": "Conversion Rate Page Views",
-    "description": "The number of Page Views conversions divided by the number of clicks.",
-    "formula": "SUM(conversion_page_views)/SUM(clicks)",
+    "description": "The number of Page Views conversions divided by the number of swipes.",
+    "formula": "SUM(conversion_page_views)/SUM(swipes)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -128,8 +128,8 @@
       "stats"
     ],
     "label": "Conversion Rate View Content",
-    "description": "The number of View Content conversions divided by the number of clicks.",
-    "formula": "SUM(conversion_view_content)/SUM(clicks)",
+    "description": "The number of View Content conversions divided by the number of swipes.",
+    "formula": "SUM(conversion_view_content)/SUM(swipes)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -157,8 +157,8 @@
       "stats"
     ],
     "label": "Conversion Rate Add Cart",
-    "description": "The number of Add Cart conversions divided by the number of clicks.",
-    "formula": "SUM(conversion_add_cart)/SUM(clicks)",
+    "description": "The number of Add Cart conversions divided by the number of swipes.",
+    "formula": "SUM(conversion_add_cart)/SUM(swipes)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -186,8 +186,8 @@
       "stats"
     ],
     "label": "Conversion Rate Searches",
-    "description": "The number of Searches conversions divided by the number of clicks.",
-    "formula": "SUM(conversion_searches)/SUM(clicks)",
+    "description": "The number of Searches conversions divided by the number of swipes.",
+    "formula": "SUM(conversion_searches)/SUM(swipes)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -215,8 +215,8 @@
       "stats"
     ],
     "label": "Conversion Rate Start Checkout",
-    "description": "The number of Start Checkout conversions divided by the number of clicks.",
-    "formula": "SUM(conversion_start_checkout)/SUM(clicks)",
+    "description": "The number of Start Checkout conversions divided by the number of swipes.",
+    "formula": "SUM(conversion_start_checkout)/SUM(swipes)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -244,8 +244,8 @@
       "stats"
     ],
     "label": "Conversion Rate Sign Ups",
-    "description": "The number of Sign Ups conversions divided by the number of clicks.",
-    "formula": "SUM(conversion_sign_ups)/SUM(clicks)",
+    "description": "The number of Sign Ups conversions divided by the number of swipes.",
+    "formula": "SUM(conversion_sign_ups)/SUM(swipes)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

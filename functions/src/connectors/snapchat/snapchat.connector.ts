@@ -59,7 +59,7 @@ export interface SnapchatSubAccount {
 export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOAuthProvider> {
   configMainKey = 'ad_account';
 
-  // dontFetch = new Set<SnapchatType>(['stats_country', 'stats_region', 'stats_gender_age_bucket']); // TODO uncomment
+  dontFetch = new Set<SnapchatType>(['stats_country', 'stats_region', 'stats_gender_age_bucket']);
   dateRangeSensitive = {
     campaigns: null,
     adsquads: null,

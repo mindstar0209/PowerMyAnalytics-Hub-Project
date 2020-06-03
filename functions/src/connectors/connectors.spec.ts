@@ -3,10 +3,9 @@ import * as expect from 'expect';
 import {DataConnector} from './base/base.connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 import {ConnectorsList} from './index';
-import {SchemaItem} from '../utils/schema-maker/schema-maker';
 import {ProviderAccountDocument} from './base/account.document';
 import {AccountsService} from '../services/accounts.service';
-import {ConfigItem} from '../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../shared/types/connector';
 import {sql} from '../services/sql-database/sql-database.service';
 import {calcFormula} from '../utils/sub-objects/sum-objects';
 
@@ -48,7 +47,7 @@ const productionConnectors: [string, DataConnector][] = [
   // ['bing-94001157', connectorInstances.bing],
   // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
   // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
-  ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
+  // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
   // ['google-108261413761964836678', connectorInstances.google_mybusiness],
   // ['adroll-FNRPOM7QYVADDFMZCR4L32', connectorInstances.adroll],
   // ['mailchimp-70467269', connectorInstances.mailchimp],
@@ -58,7 +57,7 @@ const productionConnectors: [string, DataConnector][] = [
   // ['pinterest-652107358452877733', connectorInstances.pinterest],
   // ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo_gemini],
   // ['ebay-greekinternetmarket', connectorInstances.ebay],
-  // ['snapchat-d7648645-61d6-4332-9692-8bd7f44505aa', connectorInstances.snapchat],
+  ['snapchat-d7648645-61d6-4332-9692-8bd7f44505aa', connectorInstances.snapchat],
   // ['shopify-6502219812', connectorInstances.shopify],
   // ['paypal-orders_api1-greekinternetmarket-com', connectorInstances.paypal],
   // ['outbrain-morgan-jones@powermyanalytics-com', connectorInstances.outbrain],
@@ -190,6 +189,7 @@ describe('Connectors', function () {
           expect(Array.isArray(schema)).toBeTruthy();
         });
 
+
         it('Should log if there are any fields that should be currency', () => {
           expect(schema).toBeDefined();
 
@@ -214,7 +214,7 @@ describe('Connectors', function () {
               !(name.includes('numerator') || name.includes('denominator'))) {
               if (item.requestColumn) {
                 // TODO make sure column is DOUBLE not INT
-                item.tables.forEach(table => {
+                item.tables.forEach((table: any) => {
                   console.error('ALTER TABLE `' + connector.type + '_' + table + '` CHANGE ' + item.requestColumn + ' ' + item.requestColumn + ' DOUBLE NULL DEFAULT NULL COMMENT "currency";');
                 });
               } else {
@@ -241,7 +241,7 @@ describe('Connectors', function () {
 
             if (name.includes('rate') && !name.includes('generated')) {
               if (item.requestColumn) {
-                item.tables.forEach(table => {
+                item.tables.forEach((table: any) => {
                   console.error('ALTER TABLE `' + connector.type + '_' + table + '` CHANGE ' + item.requestColumn + ' ' + item.requestColumn + ' DOUBLE NULL DEFAULT NULL COMMENT "percent";');
                 });
               } else {

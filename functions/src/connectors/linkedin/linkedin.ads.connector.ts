@@ -76,6 +76,7 @@ export interface LinkedInAdsSubAccount {
   name: string,
   urn: string,
   campaigns?: LinkedInAdsCampaign[],
+  reference: string, // the company urn that the ads account belong to
   currency: string
 }
 
@@ -267,6 +268,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         urn: `urn:li:sponsoredAccount:${a.id}`,
         id: a.id,
         name: a.name,
+        reference: a.reference,
         currency: a.currency
       }
     });
@@ -788,6 +790,10 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
               case 'SPONSORED_UPDATE_CAROUSEL':
                 variables = c.variables.data['com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables'];
                 datum.share_urn = variables.share;
+
+                if (variables['share!']) { // Resource level throttle DAY limit for calls to this resource is reached
+                  throw new Error(variables['share!'].message)
+                }
 
                 entity = variables['share~'];
                 datum.creative_name = entity.subject;

@@ -791,6 +791,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 variables = c.variables.data['com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables'];
                 datum.share_urn = variables.share;
 
+                // issue #1081
                 if (variables['share!']) { // Resource level throttle DAY limit for calls to this resource is reached
                   throw new Error(variables['share!'].message)
                 }

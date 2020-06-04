@@ -525,7 +525,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
               ugcPosts
             });
             ugcResults = (ugcReq.data as any).elements;
-          } catch (e) {
+          } catch (e) { // instead of return an empty array they are throwing an error...
             if (!(e.message === '404 - Unable to get activityIds from any of the given shares. Either the shares/ugcPosts do not have corresponding activities or the organizational entity did not post them.')){
               throw new Error(e);
             }

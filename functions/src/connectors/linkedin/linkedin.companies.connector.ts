@@ -559,7 +559,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             ugc_urn: datum.id,
             date: new Date(datum.created.time),
             lastModified: new Date(datum.lastModified.time),
-            firstPublishedAt: new Date(datum.firstPublishedAt),
+            firstPublishedAt: datum.firstPublishedAt ? new Date(datum.firstPublishedAt) : null,
             author_name,
             title,
             shareCommentary: content.shareCommentary.text,
@@ -571,7 +571,6 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
           }
         });
 
-        report.map(r=>console.log(r))
         return new DataResponse(report, req.extras);
       case 'video':
       case 'lifetime_video':

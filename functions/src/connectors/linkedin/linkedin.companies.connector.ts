@@ -518,12 +518,18 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         const ugcPosts = res.filter((post: any) => post.id.split(':')[2] === 'ugcPost').map((post: any) => post.id);
         let ugcResults = [];
         if (ugcPosts.length > 0) {
-          const ugcReq = await this.request('/v2/organizationalEntityShareStatistics', account.token, 'posts_ugc', {
-            q: 'organizationalEntity',
-            organizationalEntity: config.company_urn,
-            ugcPosts
-          });
-          ugcResults = (ugcReq.data as any).elements;
+          try {
+            const ugcReq = await this.request('/v2/organizationalEntityShareStatistics', account.token, 'posts_ugc', {
+              q: 'organizationalEntity',
+              organizationalEntity: config.company_urn,
+              ugcPosts
+            });
+            ugcResults = (ugcReq.data as any).elements;
+          } catch (e) {
+            if (!(e.message === '404 - Unable to get activityIds from any of the given shares. Either the shares/ugcPosts do not have corresponding activities or the organizational entity did not post them.')){
+              throw new Error(e);
+            }
+          }
         }
         const ugcResultsMap: Dictionary = {};
         ugcResults.forEach((s: any) => ugcResultsMap[s.ugcPost] = s.totalShareStatistics);

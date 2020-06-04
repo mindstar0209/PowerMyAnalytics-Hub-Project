@@ -3,14 +3,13 @@ import {GoogleAnalyticsConfig} from './ga.config';
 import {Dictionary} from "../../../../shared/interfaces/dictionary.interface";
 
 export class Analytics {
-  static visitor(userId: string | null): ua.Visitor {
-    const uid = userId || '';
+  static visitor(organizationId: string | null): ua.Visitor {
+    const uid = organizationId || '';
     const params: ua.VisitorOptions = {...GoogleAnalyticsConfig.visitorOptions, uid}
     return ua(params);
   }
 
   static event(userId: string | null, organizationId: string, event: { action: string, category: string, label?: string, value?: number }, extraParams?: Dictionary<string>) {
-    console.info('Tracking GA event', userId, organizationId, event);
     const options: ua.EventParams = {
       ...GoogleAnalyticsConfig.hitOptions,
       ...extraParams,
@@ -22,7 +21,7 @@ export class Analytics {
       options.dp = '/';
     }
 
-    const visitor = Analytics.visitor(userId);
+    const visitor = Analytics.visitor(organizationId);
 
     return new Promise((resolve, reject) => {
       try {
@@ -52,7 +51,7 @@ export class Analytics {
     }
     console.info('Tracking GA page', options);
 
-    const visitor = Analytics.visitor(userId);
+    const visitor = Analytics.visitor(organizationId);
 
     return new Promise((resolve, reject) => {
       try {

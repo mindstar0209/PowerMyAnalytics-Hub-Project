@@ -450,16 +450,15 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
 
-          pivotValue = datum['pivotValues~'][0];
-          delete datum.pivotValues;
+          pivotValue = datum['pivotValues~'] ? datum['pivotValues~'][0] : null;
           datum[typeCampaigns || type] = pivotValue ? pivotValue.localizedName : datum.pivotValues[0];
 
           delete datum.dateRange;
           delete datum['pivotValues~'];
           delete datum.pivotValues;
-          // if (datum['pivotValues!']) { // in case of decoration error (member_company will be the company URN
-          //   delete datum['pivotValues!'];
-          // }
+          if (datum['pivotValues!']) { // in case of decoration error (member_company will be the company URN)
+            delete datum['pivotValues!'];
+          }
 
           return {
             date,

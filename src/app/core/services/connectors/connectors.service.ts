@@ -50,7 +50,6 @@ export class ConnectorsService extends BaseService {
   }
 
   updateSchemaField(type, lang, field, key, value) {
-    console.log('schema/' + type + '/' + lang + '/' + field + '/' + key, value);
     return this.db.object('schema/' + type + '/' + lang + '/' + field + '/' + key).set(value);
   }
 

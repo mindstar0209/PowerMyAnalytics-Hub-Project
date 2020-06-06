@@ -2,17 +2,17 @@ import {Component, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable, of} from 'rxjs';
-import {OrganizationBillingPlanType, OrganizationModel} from '../../../../../../shared/types/organization';
+import {OrganizationModel} from '../../../../../../shared/types/organization';
 import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {ActivatedRoute, Router} from '@angular/router';
 import {MatDialog} from '@angular/material/dialog';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {ManageBillingComponent} from '../manage-billing/manage-billing.component';
 import {UserModel} from '../../../../../../shared/types/user';
-import {CancelPlan, ChangeOrganizationBillingType} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode} from '@store/organizations/organizations.actions';
 import {ConfirmDialogComponent} from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
-import {RemoveProviderAccount} from '../../../../core/store/providers/providers.actions';
 import {MatSnackBar} from '@angular/material/snack-bar';
+import {ChangeBillingPlanComponent} from './change-billing-plan/change-billing-plan.component';
 
 @Component({
   selector: 'app-billing-management',
@@ -23,8 +23,6 @@ export class BillingManagementComponent extends BaseComponent implements OnInit 
 
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.auth.user) user$: Observable<UserModel>;
-
-  planTypes: OrganizationBillingPlanType[] = ['monthly', 'agency', 'yearly'];
 
   constructor(private router: Router,
               private route: ActivatedRoute,
@@ -60,8 +58,8 @@ export class BillingManagementComponent extends BaseComponent implements OnInit 
     ).subscribe();
   }
 
-  setPlanType(type: OrganizationBillingPlanType) {
-    this.store.dispatch(new ChangeOrganizationBillingType(type))
+  setPlanCode(code: string) {
+    this.store.dispatch(new ChangeOrganizationBillingCode(code))
   }
 
   cancelPlan() {
@@ -82,6 +80,10 @@ export class BillingManagementComponent extends BaseComponent implements OnInit 
       tap(() => sub.unsubscribe()),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
+
+  changePlan() {
+    this.dialog.open(ChangeBillingPlanComponent);
   }
 
   private handleCancelPlanError(e: Error) {

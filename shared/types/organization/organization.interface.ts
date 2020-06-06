@@ -1,8 +1,19 @@
 import {PublicUserData, UserRole} from '../user';
 
 export type OrganizationBillingStatus = 'live' | 'trial' | 'cancelled' | 'trial_expired' | 'dunning' | 'unpaid';
-export type OrganizationBillingPlanType = 'monthly' | 'yearly' | 'agency';
 export type PublicOrganizationConnectionData = PublicUserData;
+
+export interface SubscriptionPlan {
+  id: string,
+  monthlyCode: string;
+  yearlyCode: string;
+  dataSources?: number;
+  members?: number;
+  accounts?: number;
+  businessLocations?: number;
+  monthlyPrice: number
+  yearlyPrice: number
+}
 
 export interface PublicOrganizationData {
   name: string;
@@ -22,7 +33,7 @@ export interface OrganizationBilling<Time = Date> {
   customerId: string;
   subscriptionId: string;
   status: OrganizationBillingStatus;
-  planType: OrganizationBillingPlanType;
+  planCode: string;
   lastBilling: OrganizationBillingEvent<Time>;
   nextBilling: OrganizationBillingEvent<Time>;
 }

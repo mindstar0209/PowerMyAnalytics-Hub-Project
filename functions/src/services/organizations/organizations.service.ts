@@ -9,6 +9,7 @@ import {generateOrganizationByUser} from './oragnizations.service.utils';
 import {LogsService} from '../logs/logs.service';
 import {NotFoundError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {zohoSubscriptionsServiceConfig} from '../../config/zoho';
 
 export class OrganizationsService {
   static collection = admin.firestore().collection('organizations');
@@ -37,7 +38,7 @@ export class OrganizationsService {
         customerId: oldUser.zoho.customerId,
         subscriptionId: oldUser.zoho.subscriptionId,
         status: oldUser.zoho.data.status,
-        planType: 'monthly',
+        planCode: zohoSubscriptionsServiceConfig.defaultPlan,
         lastBilling: {
           amount: 0,
           date: new Date()

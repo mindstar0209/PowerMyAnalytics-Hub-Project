@@ -1,17 +1,8 @@
 <ng-container *transloco="let t; read: 'organizations.organization.billing'">
   <ng-container *ngIf="organization$ | async as organization">
     <ng-container *ngIf="organization?.billing as billing">
-      <h6 *ngIf="user$ | async as user">
-        <ng-container *ngIf="user.isAdmin">
-          <mat-form-field>
-            <mat-select [value]="billing.planType" (selectionChange)="setPlanType($event.value)">
-              <mat-option *ngFor="let planType of planTypes"
-                          [value]="planType">{{ t('title', {planType: t('planType.' + planType)}) }}</mat-option>
-            </mat-select>
-          </mat-form-field>
-        </ng-container>
-        <ng-container
-          *ngIf="!user.isAdmin">{{ t('title', {planType: t('planType.' + billing.planType)}) }}</ng-container>
+      <h6>
+        {{ t('title', {planType: t('planCode.' + billing.planCode)}) }}
         - {{t("status." + billing.status)}}
       </h6>
 
@@ -53,6 +44,9 @@
           </div>
         </mat-card-content>
       </mat-card>
+      <button mat-flat-button (click)="changePlan()" color="primary" *ngIf="billing.status !== 'cancelled'">
+        {{ t('changePlan') }}
+      </button>
     </ng-container>
   </ng-container>
 </ng-container>

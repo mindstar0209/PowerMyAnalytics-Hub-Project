@@ -9,6 +9,26 @@
   "currency": {
     "USD": "$"
   },
+  "app.plans.selector": {
+    "unlimited": "Unlimited",
+    "plans": {
+      "original_v3": "Deprecated",
+      "business": "Business",
+      "pro": "Pro",
+      "agency": "Agency",
+      "volume": "à la carte"
+    },
+    "rows": {
+      "pricing": "Package Pricing",
+      "pricing.subtitle": "By Plan",
+      "reports": "Number of Reports",
+      "dataSources": "Number of data sources",
+      "accounts": "Number of accounts",
+      "accounts.subtitle": "per data source",
+      "locations": "Number of businsess locations",
+      "members": "Number of team members"
+    }
+  },
   "actions.viewLogs": "View Logs",
   "app.backfill-menu.1day": "24 Hours",
   "app.backfill-menu.7days": "7 Days",
@@ -107,6 +127,7 @@
   "organizations.organization.billing.noDate": "(Not Scheduled)",
   "organizations.organization.billing.manage": "Manage Billing",
   "organizations.organization.billing.cancel": "Cancel Plan",
+  "organizations.organization.billing.changePlan": "Change Plan",
   "organizations.organization.billing.status.trial": "In Trial",
   "organizations.organization.billing.status.trial_expired": "Trial Expired",
   "organizations.organization.billing.status.live": "Active",
@@ -159,9 +180,17 @@
   "app.dialogs.confirm.actions.payNow": "Pay Now",
   "organizations.organization.billing.lastBilling": "Last Payment",
   "organizations.organization.billing.nextBilling": "Next Payment",
-  "organizations.organization.billing.planType.monthly": "Monthly",
-  "organizations.organization.billing.planType.yearly": "Yearly",
-  "organizations.organization.billing.planType.agency": "Agency Monthly",
+  "organizations.organization.billing.planCode": {
+    "undefined": "UNDEFINED",
+    "CART": "à la carte",
+    "CART-YRLY": "à la carte",
+    "BIZ": "Business",
+    "BIZ-YRLY": "Business",
+    "PRO": "Pro",
+    "PRO-YRLY": "Pro",
+    "AGEN": "Agency",
+    "AGEN-YRLY": "Agencys"
+  },
   "organizations.organization.billing.details.title": "Billing Information",
   "organizations.organization.billing.details.fields.companyName": "Company Name",
   "organizations.organization.billing.details.fields.streetAddress": "Street Address",

@@ -111,7 +111,7 @@ class OnWriteOrganization extends OnWriteDocument {
     const beforeBilling: OrganizationDocumentBilling = this.snapshot.before.get('billing');
     const afterBilling: OrganizationDocumentBilling = this.snapshot.after.get('billing');
 
-    if(beforeBilling.planType === afterBilling.planType) {
+    if(beforeBilling.planCode === afterBilling.planCode) {
       return;
     }
 

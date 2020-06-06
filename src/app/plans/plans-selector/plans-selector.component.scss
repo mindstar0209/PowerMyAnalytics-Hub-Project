@@ -1,0 +1,26 @@
+table {
+  width: 100%;
+  text-align: center;
+  border-spacing: 0;
+}
+
+tr:nth-child(even) {
+  background: #CCC
+}
+
+tr:nth-child(odd) {
+  background: #FFF
+}
+
+td {
+  border: 1px solid black;
+
+  h3 {
+    margin: 0;
+  }
+
+  span {
+    display: block;
+    font-weight: bold;
+  }
+}

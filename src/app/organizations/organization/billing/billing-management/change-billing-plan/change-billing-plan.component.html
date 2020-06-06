@@ -1,0 +1,3 @@
+<ng-container *ngIf="organization$ | async as organization">
+  <app-plans-selector [currentPlanCode]="organization.billing.planCode" [showButtons]="true" (select)="changePlan($event)"></app-plans-selector>
+</ng-container>

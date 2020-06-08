@@ -261,7 +261,6 @@ export class ReportQuery {
     this.report.schema.forEach(s => schemaDict[s.name] = s);
 
     const subRequests = this.minimumSchemaTables(Object.keys(this.tablesJoin), schema);
-    console.log('ss', schema , subRequests)
 
     Object.keys(subRequests).map(async t => {
       const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(t, subRequests[t], false, true);

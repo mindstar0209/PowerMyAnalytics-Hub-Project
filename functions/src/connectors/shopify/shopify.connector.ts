@@ -6,11 +6,11 @@ import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
 import {TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {ordersInnerQuery} from './shopify.config';
+import {innerQuery} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
 
-type ShopifyType = 'orders' | 'line_items' | 'inventory';
+export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
 
 export interface ShopifyReportDataConfig extends ReportDataConfig {
   type: ShopifyType;
@@ -22,7 +22,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   firstCronDays = 90;
 
   lifetimeReporting: any = {
-    inventory: ['date', ['product_id']]
+    inventory: ['date', ['product_id']],
+    inventory_variations: ['date', ['product_id', 'sku']]
   };
 
   dateRangeSensitive = {
@@ -31,11 +32,22 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   };
   dateRangeExclusive = new Set<ShopifyType>(['orders', 'line_items']);
 
+  tablesPriority = ['orders', 'inventory'];
   tablesJoin = {
     line_items: {
       orders: {
         keys: ['order_id'],
       },
+      inventory_variations: {
+        keys: ['product_id', 'sku'],
+        extra: {
+          inventory: {
+            keys: ['product_id']
+          }
+        }
+      }
+    },
+    inventory_variations: {
       inventory: {
         keys: ['product_id']
       }
@@ -48,7 +60,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     templateId: 'a44b5019-283f-4670-9b47-0c5f9c86bff1'
   };
 
-  reportTypes: ShopifyType[] = ['orders', 'line_items', 'inventory'];
+  reportTypes: ShopifyType[] = ['orders', 'line_items', 'inventory', 'inventory_variations'];
 
   constructor() {
     super('shopify', new ShopifyOAuthProvider());
@@ -75,6 +87,18 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           datum.date = today;
           datum.product_id = datum.id;
           delete datum.id;
+
+          return datum;
+        });
+      case 'inventory_variations':
+        // filter only Variants from JSONL
+        return res.filter(variant => variant.__parentId).map(datum => {
+          datum.date = today;
+          datum.product_id = datum.__parentId;
+          delete datum.__parentId;
+
+          datum.variantTitle = datum.title;
+          delete datum.title;
 
           return datum;
         });
@@ -217,13 +241,14 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           {
             id
             createdAt
-            ${ordersInnerQuery[config.type]}
+            ${innerQuery[config.type]}
           }
         }
       }
     `;
         break;
       case 'inventory':
+      case 'inventory_variations':
         query = `
      products
       {
@@ -231,20 +256,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         {
           node
           {
-            createdAt
-            description
-            featuredImage
-            {
-              originalSrc
-            }
-            handle
             id
-            onlineStoreUrl
-            productType
-            publishedAt
-            title
-            totalInventory
-            updatedAt
+            ${innerQuery[config.type]}
           }
         }
       }

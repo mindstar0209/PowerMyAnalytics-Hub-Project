@@ -175,6 +175,9 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
                   product
                   {
                     id
+                    title
+                    vendor
+                    productType
                   }
                   unfulfilledQuantity
                   sku

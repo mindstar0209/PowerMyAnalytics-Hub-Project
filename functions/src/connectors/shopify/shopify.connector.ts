@@ -42,7 +42,12 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         keys: ['product_id']
       },
       inventory_variations: {
-        keys: ['product_id', 'sku']
+        keys: ['product_id', 'sku'],
+        extra: {
+          inventory: {
+            keys: ['product_id']
+          }
+        }
       }
     },
     inventory_variations: {

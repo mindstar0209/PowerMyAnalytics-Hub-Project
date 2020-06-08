@@ -21,15 +21,11 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
   firstCronDays = 90;
 
-  lifetimeReporting: any = {
-    inventory: ['date', ['product_id']],
-    inventory_variations: ['date', ['product_id', 'sku']]
-  };
-
   dateRangeSensitive = {
     orders: Infinity,
     line_items: Infinity
   };
+  dateRangeInvariant = new Set<ShopifyType>(['inventory', 'inventory_variations']);
   dateRangeExclusive = new Set<ShopifyType>(['orders', 'line_items']);
 
   tablesPriority = ['orders', 'inventory'];

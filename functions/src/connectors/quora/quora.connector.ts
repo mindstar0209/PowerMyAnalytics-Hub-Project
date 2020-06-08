@@ -9,7 +9,13 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
-import {quoraConversionMetrics, quoraCurrencyFields, quoraFields, quoraMetrics, quoraRequiredFields} from './quora.config';
+import {
+  quoraConversionMetrics,
+  quoraCurrencyFields,
+  quoraFields,
+  quoraMetrics,
+  quoraRequiredFields
+} from './quora.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import * as url from 'url';
 
@@ -18,6 +24,7 @@ type QuoraType = 'daily' | 'non_daily';
 export interface QuoraReportDataConfig extends ReportDataConfig {
   type: QuoraType;
   account_id: string;
+  attribution_windows?: string;
   page?: string;
 }
 
@@ -119,18 +126,43 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
     return this.accountName(adAccount);
   }
 
+  buildAttributionWindows() {
+    const click = {
+      'CLICK_28_DAY': '28 Days Click (live only)',
+    };
+    const view = {
+      'VIEW_1_DAY': '1 Days View (live only)',
+    };
+
+    const windows: Dictionary<string> = {'': 'Default - 28 Days Click + 1 Days View (db support)', ...click, ...view};
+
+    return windows;
+  }
+
   async accountConfig(account: QuoraAccount): Promise<ConfigItem[]> {
     const accounts = await this.accounts(account.token);
+    const windows = this.buildAttributionWindows();
 
     // update database with ad accounts with list of campaigns ids
     await AccountsService.update(this.provider.id(account), {accounts});
-    return [{
-      type: 'SELECT_SINGLE',
-      name: this.configMainKey,
-      displayName: 'Accounts',
-      helpText: 'Select the account you want to report on',
-      options: accounts.map(a => ({label: this.accountName(a), value: a.id}))
-    }]
+    return [
+      {
+        type: 'SELECT_SINGLE',
+        name: this.configMainKey,
+        displayName: 'Accounts',
+        helpText: 'Select the account you want to report on',
+        options: accounts.map(a => ({label: this.accountName(a), value: a.id}))
+      }, {
+        type: 'SELECT_SINGLE',
+        name: 'attribution_windows',
+        displayName: 'Action Attribution Windows',
+        helpText: 'Select the attribution to report on',
+        integrations: {
+          ga: false
+        },
+        options: Object.entries(windows).map(([value, label]) => ({label: label, value}))
+      }
+    ]
   }
 
   // quora currencyFields are in local currency, in units of one ten-thousandth of the local base currency
@@ -160,6 +192,9 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
       endDate: end
     };
 
+    config.attribution_windows = config.attribution_windows || '';
+    const attributionWindows = config.attribution_windows === '' ? 'CLICK_28_DAY,VIEW_1_DAY' : config.attribution_windows;
+
     let fields;
     let req: DataResponse, res: any, report: any[];
     switch (config.type) {
@@ -173,6 +208,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
         req = await this.provider.request(config.page || `accounts/${config.account_id}`, account.token, 'campaigns', {
           level: 'ACCOUNT',
           fields: fields.join(','),
+          attributionWindows,
           conversionTypes: quoraConversionMetrics.join(','),
           ...otherParams
         }, Boolean(config.page));
@@ -195,6 +231,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
         req = await this.provider.request(config.page || `accounts/${config.account_id}`, account.token, 'campaigns', {
           level: this.reportLevel(fields),
           fields: fields.join(','),
+          attributionWindows,
           conversionTypes: quoraConversionMetrics.join(','),
           ...otherParams
         }, Boolean(config.page));
@@ -232,7 +269,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
   async queries(account: QuoraAccount) {
     const adAccounts = account.accounts || [];
 
-    const configs = adAccounts.map(a => ({account_id: a.id}));
+    const configs = adAccounts.map(a => ({account_id: a.id, attribution_windows: ''}));
 
     const tasks: Dictionary<Omit<QuoraReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

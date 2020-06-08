@@ -11,7 +11,7 @@ import {AuthorizationError} from '../../utils/errors/errors';
 export type ShopifyAccount = ProviderAccountDocument;
 
 export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<ShopifyAccount, ShopifyAuthenticationConfig> {
-  title = 'Shopify (Beta)';
+  title = 'Shopify';
   color = {base: '#92B558', contrast: 'white'};
 
   credentialsFields: ConfigItem[] = [

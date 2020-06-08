@@ -115,7 +115,11 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
    */
   async gaDataSources(account: FirebaseFirestore.DocumentSnapshot, gaAccountId: string, gaWebPropertyId: string) {
     const token = await this.provider.getToken(account);
-    const profiles: { items: GoogleAnalyticsDataSources[] } = await this.client.request('management/accounts/' + gaAccountId + '/webproperties/' + gaWebPropertyId + '/customDataSources', token);
+    const profiles: { items: GoogleAnalyticsDataSources[], totalResults: number } = await this.client.request('management/accounts/' + gaAccountId + '/webproperties/' + gaWebPropertyId + '/customDataSources', token);
+
+    if(profiles.totalResults === 0) {
+      return [];
+    }
 
     return profiles.items.map(({id, name, profilesLinked}) => ({id, name, profiles: profilesLinked}));
   }

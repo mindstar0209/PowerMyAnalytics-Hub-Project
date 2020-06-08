@@ -41,7 +41,7 @@
 
     <ng-container matColumnDef="tables">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.tables') }}</th>
-      <td mat-cell *matCellDef="let imp">{{imp.tables}}</td>
+      <td mat-cell *matCellDef="let imp">{{imp.tables.join(", ")}}</td>
     </ng-container>
 
     <ng-container matColumnDef="isAdvanced">

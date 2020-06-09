@@ -21,7 +21,8 @@ type HubSpotType =
   | 'utm_content'
   | 'utm_term'
   | 'forms'
-  | 'contacts';
+  | 'contacts'
+  | 'deals';
 
 export interface HubSpotReportDataConfig extends ReportDataConfig {
   type: HubSpotType;
@@ -43,7 +44,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
   dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms']);
 
-  dateRangeInvariant = new Set(['contacts']);
+  dateRangeInvariant = new Set<HubSpotType>(['contacts']);
+  dateRangeExclusive = new Set<HubSpotType>(['deals']);
 
   tablesPriority: HubSpotType[] = ['sources'];
 
@@ -53,7 +55,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     templateId: '1yPWXmknd4vHk8e5PqNxXa_HGBNL6k8qW'
   };
 
-  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'contacts'];
+  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'contacts', 'deals'];
 
   constructor() {
     super('hubspot', new HubSpotOAuthProvider());
@@ -89,8 +91,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
   // get all contact properties, include custom hubspot properties (account uniques)
   async properties(token: Token): Promise<{ default: any[], custom: any[] }> {
-    const propertiesReq = await this.provider.request('properties/v1/contacts/properties', token, 'contacts');
-    const properties = propertiesReq.data as any;
+    const req = await this.provider.request('properties/v1/contacts/properties', token, 'contacts');
+    const properties = req.data as any;
 
     return {
       default: properties.filter((p: any) => p.hubspotDefined),
@@ -98,14 +100,44 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     }
   }
 
+  // get all customised deal stages (for resolving 'dealstage' id in deals report)
+  async dealStages(token: Token): Promise<Dictionary> {
+    const req = await this.provider.request('crm-pipelines/v1/pipelines/deals', token, 'dealStages');
+    const pipelines = (req.data as any).results;
+
+    const dealStages: Dictionary = {};
+    pipelines.forEach((pipeline: any) => {
+      pipeline.stages.forEach((stage: any) => {
+        dealStages[stage.stageId] = stage.label;
+      })
+    });
+
+    return dealStages;
+  }
+
+  // get all deal owners (for resolving 'hubspot_owner_id' in deals report)
+  async dealOwners(token: Token): Promise<Dictionary> {
+    const req = await this.provider.request('owners/v2/owners', token, 'dealOwners');
+    const owners = req.data as any;
+
+    const dealOwners: Dictionary = {};
+    owners.forEach((owner: any) => {
+      dealOwners[owner.ownerId] = owner.email; // name is sometimes blank
+    });
+
+    return dealOwners;
+  }
+
   async accountConfig(account: HubSpotAccount): Promise<ConfigItem[]> {
+    const dealOwners = await this.dealOwners(account.token);
+    const dealStages = await this.dealStages(account.token);
     const properties = await this.properties(account.token);
     const customproperties = properties.custom.map((p: any) => ({
       name: p.name,
       label: p.label,
       description: p.description
     }));
-    await AccountsService.update(this.provider.id(account), {customproperties});
+    await AccountsService.update(this.provider.id(account), {dealOwners, dealStages, customproperties});
 
     return super.accountConfig(account);
   }
@@ -288,9 +320,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         });
 
         return new DataResponse(report);
-      case
-      'contacts'
-      : // lifetime
+      case 'contacts': // lifetime
         // TODO use all default fields when error of "memory limit exceeded" solved (make live request or store default properties somewhere)
         const defaultproperties = ['hs_object_id', 'firstname', 'lastname', 'email', 'mobilephone', 'createdate', 'hubspot_owner_id', 'lifecyclestage', 'hs_email_delivered', 'hs_email_open', 'hs_email_click', 'hs_email_bounce', 'country', 'satate', 'ip_country_code', 'ip_state_code', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_lead_status'].map(p => (({name: p})));
         const customproperties = account.customproperties || [];
@@ -319,6 +349,49 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
           fixed.custom = JSON.stringify(custom);
           return fixed;
+        });
+
+        return new DataResponse(report, req.extras);
+
+      case 'deals':
+        const dealOwners = account.dealOwners || {};
+        const dealStages = account.dealStages || {};
+
+        const dealsDefaultproperties = ['hs_object_id', 'createdate', 'hubspot_owner_id', 'dealstage', 'amount', 'dealname', 'closedate', 'days_to_close', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_campaign', 'hs_closed_amount', 'hs_lastmodifieddate', 'dealtype', 'description'];
+
+        const body: any = {
+          filterGroups: [
+            {
+              filters: [
+                {
+                  propertyName: 'createdate',
+                  operator: 'GTE',
+                  value: dateRange.start.getTime()
+                },
+                {
+                  propertyName: 'createdate',
+                  operator: 'LTE',
+                  value: dateRange.end.getTime()
+                }
+              ]
+            }
+          ],
+          properties: dealsDefaultproperties,
+          limit: 100,
+          after: config.page || 0
+        };
+
+        req = await this.provider.request('crm/v3/objects/deals/search', account.token, 'deals', {}, body, 'POST');
+        const deals = (req.data as any).results;
+
+        report = deals.map((deal: any) => deal.properties);
+        report.forEach((datum: any) => { // resolve ids
+          datum.date = datum.createdate;
+
+          datum.hubspot_owner = dealOwners[datum.hubspot_owner_id];
+          datum.dealstage = dealStages[datum.dealstage];
+
+          return datum;
         });
 
         return new DataResponse(report, req.extras);

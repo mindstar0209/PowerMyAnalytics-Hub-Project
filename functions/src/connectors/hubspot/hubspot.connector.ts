@@ -122,7 +122,17 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
     const dealOwners: Dictionary = {};
     owners.forEach((owner: any) => {
-      dealOwners[owner.ownerId] = owner.email; // name is sometimes blank
+      if (owner.firstName === '' && owner.lastName === '') { // name is sometimes blank
+        dealOwners[owner.ownerId] = owner.email || null;
+      } else {
+        dealOwners[owner.ownerId] = owner.firstName + ' ' + owner.lastName;
+        if (owner.firstName === '') {
+          dealOwners[owner.ownerId] = owner.lastName;
+        }
+        if (owner.lastName === '') {
+          dealOwners[owner.ownerId] = owner.firstName;
+        }
+      }
     });
 
     return dealOwners;
@@ -130,7 +140,9 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
   async accountConfig(account: HubSpotAccount): Promise<ConfigItem[]> {
     const dealOwners = await this.dealOwners(account.token);
+    console.log('dealOwners', dealOwners)
     const dealStages = await this.dealStages(account.token);
+    console.log('dealStages', dealStages)
     const properties = await this.properties(account.token);
     const customproperties = properties.custom.map((p: any) => ({
       name: p.name,

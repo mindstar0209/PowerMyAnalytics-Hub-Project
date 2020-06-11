@@ -1,6 +1,6 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {hourTime} from '../../../../shared/utils/date/date';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
 import {TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
@@ -9,6 +9,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {innerQuery} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
+import moment = require('moment-timezone');
 
 export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
 
@@ -103,7 +104,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         });
       case 'orders':
         return res.map(o => {
-          o.date = o.createdAt;
+          o.date = o.createdAt; // TODO try to convert by timezone
           o.order_id = o.id;
           delete o.id;
 
@@ -218,8 +219,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   }
 
   async reportData(account: ShopifyAccount, dateRange: DateRange, config: ShopifyReportDataConfig): Promise<DataResponse> {
-    const start = toShortISO(dateRange.start);
-    const end = toShortISO(dateRange.end);
+    const timezone = account.timezone;
+    const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).utc().format();
+    const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).utc().format();
 
     // no live report live requests because of the calls limit
     if (config.fields) {
@@ -232,7 +234,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       case 'orders':
       case 'line_items':
         query = `
-     orders(query:"created_at:>${start} created_at:<${end}")
+     orders(query:"created_at:>'${start}' created_at:<'${end}'")
       {
         edges
         {

@@ -30,7 +30,7 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
         {label: 'Create a new private app.', value: ''},
         {label: 'You\'ll see your API key and password in the Admin API section.', value: ''},
         {
-          label: 'Edit ADMIN API PERMISSIONS. Go to \'Review disabled Admin API permissions\', Grant Read Access for read_products, read_orders and read_customers',
+          label: 'Edit ADMIN API PERMISSIONS. Go to \'Review disabled Admin API permissions\', Grant Read Access for read_products, read_orders, read_customers and read_inventory',
           value: ''
         },
         {label: 'Use your Store address and Admin API Password as an input.', value: ''}

@@ -9,7 +9,7 @@ export const shopifyAuthenticationConfig: ShopifyAuthenticationConfig = {
   tokenPath: '-'
 };
 
-export const shopifyScopes = ['read_products', 'read_orders', 'read_customers']; // scopes for our reports
+export const shopifyScopes = ['read_products', 'read_orders', 'read_customers', 'read_inventory']; // scopes for our reports
 export const innerQuery: TypedDictionary<ShopifyType> = {
   orders: `
             tags

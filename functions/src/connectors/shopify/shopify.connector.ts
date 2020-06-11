@@ -78,7 +78,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     return schema;
   }
 
-  buildData(res: any[], type: ShopifyType) {
+  buildData(res: any[], type: ShopifyType, timezone: string) {
     const today = new Date();
 
     switch (type) {
@@ -104,7 +104,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         });
       case 'orders':
         return res.map(o => {
-          o.date = o.createdAt; // TODO try to convert by timezone
+          o.date = o.createdAt;
           o.order_id = o.id;
           delete o.id;
 
@@ -213,7 +213,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     const content = t.split('\n').filter(rows => Boolean(rows)).map(row => JSON.parse(row));
     console.info('done downloading');
 
-    const report = this.buildData(content, config.type);
+    const report = this.buildData(content, config.type, account.timezone);
 
     return new DataResponse(report);
   }

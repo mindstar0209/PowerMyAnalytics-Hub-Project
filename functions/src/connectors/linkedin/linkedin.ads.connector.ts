@@ -225,7 +225,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       q: 'search',
       count: 1000,
       ...searchParams,
-      projection: '(*,elements(*(*,variables(*,data(*,com.linkedin.ads.SponsoredVideoCreativeVariables(*,userGeneratedContentPost~(*)),com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables(*,share~(*)),com.linkedin.ads.SponsoredUpdateCreativeVariables(*,share~(*)),com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables(*,post(*,share~(*))))))))'
+      projection: '(*,elements(*(*,variables(*,data(*,com.linkedin.ads.SponsoredVideoCreativeVariables(*,userGeneratedContentPost~(*)),com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables(*),com.linkedin.ads.SponsoredUpdateCreativeVariables(*),com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables(*,post(*)))))))'
     });
 
     return creatives.map(creative => ({urn: `urn:li:sponsoredCreative:${creative.id}`, ...creative}));
@@ -328,7 +328,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
   async request(path: string, token: Token, type: string, otherParams: any = {}, useStringParams: boolean = false): Promise<any> {
     const reqUrl = useStringParams ? this.provider.config.apiUrl + path : this.provider.config.apiUrl + path + '?' + this.provider.queryString(otherParams);
-    const headers: any = type === 'geo' ? {
+    const headers: any = type === 'geo' || type === 'shares' ? {
       'authorization': 'Bearer ' + token.access_token,
       'X-Restli-Protocol-Version': '2.0.0'
     } : {'authorization': 'Bearer ' + token.access_token};
@@ -730,6 +730,27 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
             })).results;
           }
 
+          // shares - collect and fetch promoted shares data - projection goes into daily limit
+          const shares = new Set<string>();
+          creatives.forEach(c => {
+            switch (c.type) {
+              case 'SPONSORED_STATUS_UPDATE':
+                shares.add(c.variables.data['com.linkedin.ads.SponsoredUpdateCreativeVariables'].share);
+                break;
+              case 'SPONSORED_UPDATE_CAROUSEL':
+                shares.add(c.variables.data['com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables'].share);
+                break;
+              case 'SPONSORED_UPDATE_JOB_POSTING':
+                shares.add(c.variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'].share);
+                break;
+            }
+          });
+          let sharesMap: any = null;
+          if (shares.size > 0) {
+            const sharesIds = [...shares].filter(Boolean).map(s => s.split(':')[3]);
+            sharesMap = (await this.request(`/v2/shares?ids=List(${sharesIds.join(',')})`, account.token, 'shares', {}, true)).results;
+          }
+
           let variables, entity, destinationUrl;
           return creatives.map(c => {
             const datum: any = {}; // collect creative dimensions
@@ -748,7 +769,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 variables = c.variables.data['com.linkedin.ads.SponsoredUpdateCreativeVariables'];
                 datum.share_urn = variables.share;
 
-                entity = variables['share~'];
+                entity = datum.share_urn ? sharesMap[datum.share_urn.split(':')[3]] : null;
                 if (entity) {
                   datum.creative_name = entity.subject;
                   datum.title = entity.content ? entity.content.title : entity.subject;
@@ -791,19 +812,15 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 variables = c.variables.data['com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables'];
                 datum.share_urn = variables.share;
 
-                // issue #1081
-                if (variables['share!']) { // Resource level throttle DAY limit for calls to this resource is reached
-                  throw new Error(variables['share!'].message)
+                entity = datum.share_urn ? sharesMap[datum.share_urn.split(':')[3]] : null;
+                if (entity) {
+                  datum.creative_name = entity.subject;
+                  datum.title = entity.content.title;
+                  datum.text = entity.text.text;
+
+                  destinationUrl = entity.content.contentEntities[0].landingPageUrl;
+                  this.utmUpdate(datum, destinationUrl);
                 }
-
-                entity = variables['share~'];
-                datum.creative_name = entity.subject;
-                datum.title = entity.content.title;
-                datum.text = entity.text.text;
-
-                destinationUrl = entity.content.contentEntities[0].landingPageUrl;
-                this.utmUpdate(datum, destinationUrl);
-
                 break;
               case 'SPOTLIGHT_V2':
                 entity = c.variables.data['com.linkedin.ads.SpotlightCreativeVariablesV2'];
@@ -835,10 +852,12 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                   variables = variables.post;
                   datum.share_urn = variables.share;
 
-                  entity = variables['share~'];
-                  datum.creative_name = entity.subject;
-                  datum.title = entity.subject;
-                  datum.text = entity.text.text;
+                  entity = datum.share_urn ? sharesMap[datum.share_urn.split(':')[3]] : null;
+                  if (entity) {
+                    datum.creative_name = entity.subject;
+                    datum.title = entity.subject;
+                    datum.text = entity.text.text;
+                  }
                 }
 
                 break;

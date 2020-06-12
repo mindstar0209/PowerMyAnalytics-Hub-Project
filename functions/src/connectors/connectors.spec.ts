@@ -57,8 +57,8 @@ const productionConnectors: [string, DataConnector][] = [
   // ['pinterest-652107358452877733', connectorInstances.pinterest],
   // ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo_gemini],
   // ['ebay-greekinternetmarket', connectorInstances.ebay],
-  ['snapchat-d7648645-61d6-4332-9692-8bd7f44505aa', connectorInstances.snapchat],
-  // ['shopify-6502219812', connectorInstances.shopify],
+  // ['snapchat-d7648645-61d6-4332-9692-8bd7f44505aa', connectorInstances.snapchat],
+  ['shopify-6502219812', connectorInstances.shopify],
   // ['paypal-orders_api1-greekinternetmarket-com', connectorInstances.paypal],
   // ['outbrain-morgan-jones@powermyanalytics-com', connectorInstances.outbrain],
   // ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart],
@@ -68,7 +68,7 @@ const productionConnectors: [string, DataConnector][] = [
   // ['cartstack-k5FZY15K', connectorInstances.cartstack],
   // ['taboola-taboolaaccount-fletcherallenhcgmailcom', connectorInstances.taboola],
   // ['campaignmonitor-software@ginmon-de', connectorInstances.campaignmonitor],
-  // ['', connectorInstances.quora],
+  // ['quora-521408208b16406ebd7552bd6665ac1a', connectorInstances.quora],
 ];
 
 const connectors = productionConnectors;

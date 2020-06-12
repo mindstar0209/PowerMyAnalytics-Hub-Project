@@ -8,10 +8,15 @@ import {ShopifyAuthenticationConfig, shopifyAuthenticationConfig, shopifyScopes}
 import {GraphQLClient} from 'graphql-request';
 import {AuthorizationError} from '../../utils/errors/errors';
 
-export type ShopifyAccount = ProviderAccountDocument;
+// export type ShopifyAccount = ProviderAccountDocument;
+export interface ShopifyAccount extends ProviderAccountDocument {
+  currency: string;
+  plan_name: string;
+  timezone: string;
+}
 
 export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<ShopifyAccount, ShopifyAuthenticationConfig> {
-  title = 'Shopify (Beta)';
+  title = 'Shopify';
   color = {base: '#92B558', contrast: 'white'};
 
   credentialsFields: ConfigItem[] = [

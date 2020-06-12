@@ -1,5 +1,6 @@
 import {CredentialsAuthenticationConfig} from '../base/base.oauth.credentials';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {ShopifyType} from './shopify.connector';
 
 export type ShopifyAuthenticationConfig = CredentialsAuthenticationConfig;
 
@@ -9,7 +10,7 @@ export const shopifyAuthenticationConfig: ShopifyAuthenticationConfig = {
 };
 
 export const shopifyScopes = ['read_products', 'read_orders', 'read_customers']; // scopes for our reports
-export const ordersInnerQuery: Dictionary = {
+export const innerQuery: TypedDictionary<ShopifyType> = {
   orders: `
             tags
             cancelledAt
@@ -209,5 +210,35 @@ export const ordersInnerQuery: Dictionary = {
                 }
               }
             }
-            `
+            `,
+  inventory: `createdAt
+            description
+            featuredImage
+            {
+              originalSrc
+            }
+            handle
+            vendor
+            onlineStoreUrl
+            productType
+            publishedAt
+            title
+            totalVariants
+            totalInventory
+            updatedAt`,
+  inventory_variations: `variants {
+              edges {
+                node {
+                  sku
+                  price
+                  title
+                  inventoryQuantity
+                  inventoryItem {
+                    unitCost {
+                      amount
+                    }
+                  }
+                }
+              }
+            }`
 };

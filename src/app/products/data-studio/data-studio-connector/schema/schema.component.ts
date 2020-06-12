@@ -82,7 +82,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   updateTable() {
     const filter = this.filter.toLowerCase();
-    const data = this.data.filter(d => [d.name, d.label, d.description].some(s => s.toLowerCase().indexOf(filter) > -1));
+    const data = this.data.filter(d => [d.name, d.label, d.description, d.tables.join(",")].some(s => s.toLowerCase().indexOf(filter) > -1));
 
     this.dataSource = new MatTableDataSource(data as any);
     this.dataSource.paginator = this.paginator;
@@ -90,6 +90,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   }
 
   change(item: ExtendedSchemaItem, field: string, value) {
+    console.log(field, value);
     this.store.dispatch(new UpdateSchemaField(this.type, this.language.value, item.name, field, value));
   }
 

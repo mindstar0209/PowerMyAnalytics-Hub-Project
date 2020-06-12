@@ -6,9 +6,12 @@ import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {HubSpotCustomProperty} from './hubspot.connector';
 import {AuthorizationError, TryAgainSoonError} from '../../utils/errors/errors';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface HubSpotAccount extends ProviderAccountDocument {
   customproperties?: HubSpotCustomProperty[];
+  dealOwners?: Dictionary;
+  dealStages?: Dictionary;
   scopes: string[];
 }
 
@@ -20,15 +23,21 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     super('hubspot', hubspotAuthenticationConfig);
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}): Promise<DataResponse> {
+  async request(path: string, token: Token, type: string, otherParams: any = {}, body = null, method = 'GET'): Promise<DataResponse> {
     const url = this.config.apiUrl + path + '?' + this.queryString(otherParams);
     const headers = {
       'authorization': 'Bearer ' + token.access_token,
-      'Accept': 'application/json'
+      'content-type': 'application/json',
     };
 
-    console.info('requesting HubSpot', url, token.access_token, type, otherParams, headers);
-    const res = await fetch(url, {headers});
+    const actualBody = body ? {body: JSON.stringify(body)} : {};
+
+    console.info('requesting HubSpot', url, token.access_token, type, otherParams, actualBody, method);
+    const res = await fetch(url, {
+      headers,
+      ...actualBody,
+      method
+    });
     let json;
     try {
       json = await res.json();
@@ -68,6 +77,11 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
       case 'contacts':
         if ('has-more' in json && json['has-more'] === true) {
           extras.push(new PaginationComplexResponse({vidOffset: json['vid-offset']}));
+        }
+        break;
+      case 'deals':
+        if (json.paging) {
+          extras.push(new PaginationComplexResponse(json.paging.next.after));
         }
         break;
     }

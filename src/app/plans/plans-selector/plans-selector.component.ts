@@ -16,8 +16,10 @@ export class PlansSelectorComponent extends BaseComponent implements OnInit {
 
   @Input() currentPlanCode?: string;
   @Input() showButtons: boolean = false;
+  @Input() canCancel: boolean = false;
 
-  @Output() select: EventEmitter<string> = new EventEmitter();
+  @Output() changePlan: EventEmitter<string> = new EventEmitter();
+  @Output() cancelPlan: EventEmitter<string> = new EventEmitter();
 
   isYearly = false;
 

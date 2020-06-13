@@ -10,8 +10,7 @@ const zoho: ZohoSubscriptionsService = subscriptionService as ZohoSubscriptionsS
 describe('Zoho', async function () {
   this.timeout(10000);
 
-  const plans = await zoho.getPlans();
-  console.log({plans});
+  const {plans} = await zoho.getPricing();
   plans.forEach((plan: SubscriptionPlan) => {
     [plan.monthlyCode, plan.yearlyCode].forEach((code: string) => {
 

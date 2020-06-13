@@ -5,7 +5,8 @@ import {SubscriptionPlan} from '../../../../../shared/types/organization';
 import {PricingService} from '@core/services/pricing/pricing.service';
 
 export interface AppStatePricingModel {
-  plans: SubscriptionPlan[]
+  plans: SubscriptionPlan[],
+  addons: SubscriptionPlan[]
 }
 
 export interface AppStateModel {

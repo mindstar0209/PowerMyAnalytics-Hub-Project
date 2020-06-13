@@ -67,6 +67,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       subscriptionId: subscription.subscription_id,
       status: subscription.status,
       planCode: planCode,
+      addons: {},
       nextBilling: {
         amount: subscription.amount || 0,
         date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
@@ -188,7 +189,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return subscription;
   }
 
-  async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
+  async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, addons: any[]) {
     const zohoSubscription = await this.get(billing.subscriptionId, organizationSnapshot);
     const billingUrl = SubscriptionsService.billingURL(organizationSnapshot);
 
@@ -197,14 +198,16 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         throw new CodedError(107410, 'Subscription downgrades aren\'t permitted through Hosted pages.')
       }
 
+      const planCode = billing.planCode || this.config.defaultPlan;
+
       const {hostedpage} = await this.request<ZohoHostedPageResponse>('hostedpages/updatesubscription', 'POST', {
         subscription_id: billing.subscriptionId,
         auto_collect: true,
         plan: {
-          plan_code: billing.planCode || this.config.defaultPlan,
+          plan_code: planCode,
           trial_days: zohoSubscription.trial_remaining_days || 0
         },
-        addons: zohoSubscription.addons.map(a => ({addon_code: a.addon_code, quantity: a.quantity})),
+        addons: addons,
         redirect_url: billingUrl
       });
       return hostedpage.url;
@@ -223,7 +226,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     }
   }
 
-  async update(organization: admin.firestore.DocumentSnapshot): Promise<any> {
+  async update(organization: admin.firestore.DocumentSnapshot, addons: any): Promise<any> {
     // Get subscription information
     const billing = <OrganizationDocumentBilling>organization.get('billing');
     const currentSubscription = await this.get(billing.subscriptionId);
@@ -240,6 +243,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         plan_code: billing.planCode || this.config.defaultPlan,
         trial_days: currentSubscription.trial_remaining_days
       },
+      addons: addons,
       custom_fields: [{
         label: 'Payment URL',
         value: SubscriptionsService.paymentURL(organization)

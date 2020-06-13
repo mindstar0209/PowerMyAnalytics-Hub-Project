@@ -1,4 +1,5 @@
 import {PublicUserData, UserRole} from '../user';
+import {Dictionary} from '../../interfaces/dictionary.interface';
 
 export type OrganizationBillingStatus = 'live' | 'trial' | 'cancelled' | 'trial_expired' | 'dunning' | 'unpaid';
 export type PublicOrganizationConnectionData = PublicUserData;
@@ -34,6 +35,7 @@ export interface OrganizationBilling<Time = Date> {
   subscriptionId: string;
   status: OrganizationBillingStatus;
   planCode: string;
+  addons: Dictionary<number>;
   lastBilling: OrganizationBillingEvent<Time>;
   nextBilling: OrganizationBillingEvent<Time>;
 }

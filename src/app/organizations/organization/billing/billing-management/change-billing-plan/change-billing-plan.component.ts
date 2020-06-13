@@ -1,20 +1,28 @@
 import {Component, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {OrganizationsState} from '@store/organizations/organizations.state';
-import {Observable} from 'rxjs';
+import {Observable, of} from 'rxjs';
 import {OrganizationModel, SubscriptionPlan} from '../../../../../../../shared/types/organization';
-import {MatDialogRef} from '@angular/material/dialog';
-import {ChangeOrganizationBillingCode} from '@store/organizations/organizations.actions';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {CancelPlan, ChangeOrganizationBillingCode} from '@store/organizations/organizations.actions';
+import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
+import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {BaseComponent} from '@shared/components/base/base.component';
 
 @Component({
   selector: 'app-change-billing-plan',
   templateUrl: './change-billing-plan.component.html',
   styleUrls: ['./change-billing-plan.component.scss']
 })
-export class ChangeBillingPlanComponent implements OnInit {
+export class ChangeBillingPlanComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
-  constructor(private dialogRef: MatDialogRef<ChangeBillingPlanComponent>, private store: Store) {
+  constructor(private dialogRef: MatDialogRef<ChangeBillingPlanComponent>,
+              private dialog: MatDialog,
+              private store: Store,
+              private snackBar: MatSnackBar) {
+    super();
   }
 
   ngOnInit(): void {
@@ -23,5 +31,34 @@ export class ChangeBillingPlanComponent implements OnInit {
   changePlan(planCode: string) {
     this.store.dispatch(new ChangeOrganizationBillingCode(planCode));
     this.dialogRef.close()
+  }
+
+  cancelPlan() {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent);
+
+    const sub = dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new CancelPlan())),
+      tap(console.log),
+      tap(() => dialogRef.close()),
+      catchError(this.handleCancelPlanError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    dialogRef.afterClosed().pipe(
+      tap(() => sub.unsubscribe()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  private handleCancelPlanError(e: Error) {
+    this.snackBar.open(e.message, null, {
+      panelClass: 'danger-background',
+      duration: 5000
+    });
+
+    return of(e);
   }
 }

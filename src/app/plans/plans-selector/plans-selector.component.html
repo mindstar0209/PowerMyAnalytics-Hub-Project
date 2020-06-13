@@ -3,6 +3,10 @@
     Monthly
     <mat-slide-toggle [(ngModel)]="isYearly"></mat-slide-toggle>
     Yearly
+
+    <button id="cancel" mat-flat-button (click)="cancelPlan.emit()" color="warn" *ngIf="canCancel">
+      {{ 'organizations.organization.billing.cancel' | transloco }}
+    </button>
   </p>
 
   <table *transloco="let t; read: 'app.plans.selector'">
@@ -55,7 +59,8 @@
     <tr *ngIf="showButtons">
       <td></td>
       <td *ngFor="let plan of pricing.plans">
-        <button mat-raised-button (click)="select.emit(planCode(plan))" *ngIf="planCode(plan) != currentPlanCode">
+        <button mat-raised-button (click)="changePlan.emit(planCode(plan))" color="primary"
+                *ngIf="planCode(plan) != currentPlanCode">
           Change Plan
         </button>
       </td>

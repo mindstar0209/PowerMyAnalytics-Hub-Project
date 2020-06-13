@@ -7,8 +7,13 @@ import {anyAuthMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddlewareNoSubscriptionCheck} from '../../http/middlewares/organization.middleware';
 import * as cors from 'cors';
 
+interface PricingInterface {
+  plans: SubscriptionPlan[];
+  addons: SubscriptionPlan[];
+}
+
 export abstract class SubscriptionsService {
-  plans?: SubscriptionPlan[];
+  pricing?: PricingInterface;
 
   constructor(protected provider: string) {
   }
@@ -19,20 +24,20 @@ export abstract class SubscriptionsService {
     return ['live', 'trial'].indexOf(status) > -1;
   }
 
-  async getPlans(): Promise<SubscriptionPlan[]> {
-    if (!this.plans) {
-      const snapshot = await admin.database().ref().child('pricing').child('plans').once('value');
+  async getPricing(): Promise<PricingInterface> {
+    if (!this.pricing) {
+      const snapshot = await admin.database().ref().child('pricing').once('value');
 
       if (!snapshot.exists()) {
         throw new Error('Pricing plans don\'t exist');
       }
-      this.plans = snapshot.val();
+      this.pricing = snapshot.val();
     }
 
-    return this.plans as SubscriptionPlan[];
+    return this.pricing as PricingInterface;
   }
 
-  abstract async update(organization: admin.firestore.DocumentSnapshot): Promise<any>;
+  abstract async update(organization: admin.firestore.DocumentSnapshot, addons: any): Promise<any>;
 
   abstract async webhook(req: express.Request, res: express.Response): Promise<void>;
 
@@ -52,10 +57,10 @@ export abstract class SubscriptionsService {
     return `${SubscriptionsService.billingURL(organization)}?manage`;
   }
 
-  abstract async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<string>;
+  abstract async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, addons: any[]): Promise<string>;
 
-  updateForOrganization(organization: FirebaseFirestore.DocumentSnapshot) {
-    return this.update(organization);
+  updateForOrganization(organization: FirebaseFirestore.DocumentSnapshot, addons: any[]) {
+    return this.update(organization, addons);
   }
 
   exportWebhook() {

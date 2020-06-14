@@ -312,9 +312,16 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
           // not all forms are being retrieved from formsReq endpoint, ask individually. contact hubspot if this solution make problems
           await Promise.all(res.map((datum: any) => datum.breakdown).filter((f: any) => !formsDimensionsMap[f]).map(async (f: any) => {
-            const formReq = await this.provider.request(`forms/v2/forms/${f}`, account.token, 'form');
-            const formRes = formReq.data;
-            formsDimensionsMap[f] = this.formDimensions(formRes);
+            try {
+              const formReq = await this.provider.request(`forms/v2/forms/${f}`, account.token, 'form');
+              const formRes = formReq.data;
+              formsDimensionsMap[f] = this.formDimensions(formRes);
+            } catch (e) { // form not found
+              if (!(e.message.indexOf('No form found') > -1)) {
+                throw e;
+              }
+              console.log('form not found', e.message);
+            }
           }));
         }
 

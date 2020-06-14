@@ -75,13 +75,14 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
         res = req.data as any;
 
         report = res.map((datum: any) => {
-          let url = datum.entities.urls.length > 0 ? datum.entities.urls[0].expanded_url : null;
+          const url = 'https://twitter.com/i/web/status/' + datum.id_str;
+          let attachedUrl = datum.entities.urls.length > 0 ? datum.entities.urls[0].expanded_url : null;
+
           // tweet media
           let main_media_url = null;
           let all_media = null;
           if ('extended_entities' in datum && 'media' in datum.extended_entities) {
             main_media_url = datum.extended_entities.media[0].media_url_https;
-            url = url ? url : datum.extended_entities.media[0].expanded_url; // if datum.entities.urls is an empty array, take the tweet url from the media TODO if url still make problem - just concat the tweet id to the tweet base url
             all_media = datum.extended_entities.media.map((m: any) => m.media_url_https).join(', ');
           }
 
@@ -91,6 +92,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
             text: datum.text,
             author_id: datum.user.id_str,
             url,
+            attachedUrl,
             main_media_url,
             all_media,
             retweet_count: datum.retweet_count,

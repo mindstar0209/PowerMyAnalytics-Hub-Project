@@ -404,9 +404,11 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         const deals = (req.data as any).results;
 
         report = deals.map((deal: any) => deal.properties);
-        report.forEach((datum: any) => { // resolve ids
+        report.forEach((datum: any) => {
           datum.date = datum.createdate;
+          datum.deal_hs_object_id = datum.hs_object_id;
 
+          // resolve ids
           datum.hubspot_owner = dealOwners[datum.hubspot_owner_id];
           datum.dealstage = dealStages[datum.dealstage];
 

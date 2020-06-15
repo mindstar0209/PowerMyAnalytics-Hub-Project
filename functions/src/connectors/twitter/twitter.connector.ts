@@ -76,7 +76,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
 
         report = res.map((datum: any) => {
           const url = 'https://twitter.com/i/web/status/' + datum.id_str;
-          let attachedUrl = datum.entities.urls.length > 0 ? datum.entities.urls[0].expanded_url : null;
+          const attachedUrl = datum.entities.urls.length > 0 ? datum.entities.urls[0].expanded_url : null;
 
           // tweet media
           let main_media_url = null;

@@ -175,7 +175,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
   }
 
   async request(token: oauth2.Token, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
-    let keys: any = {};
+    const keys: any = {};
     if (token.keys) { // use client own keys
       keys.id = token.keys.id;
       keys.secret = token.keys.secret;

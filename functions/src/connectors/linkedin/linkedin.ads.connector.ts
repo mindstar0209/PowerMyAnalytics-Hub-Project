@@ -746,8 +746,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
             }
           });
           let sharesMap: any = null;
-          if (shares.size > 0) {
-            const sharesIds = [...shares].filter(Boolean).map(s => s.split(':')[3]);
+          const sharesIds = [...shares].filter(Boolean).map(s => s.split(':')[3]);
+          if (sharesIds.length > 0) {
             sharesMap = (await this.request(`/v2/shares?ids=List(${sharesIds.join(',')})`, account.token, 'shares', {}, true)).results;
           }
 

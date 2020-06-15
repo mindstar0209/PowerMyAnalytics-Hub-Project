@@ -741,7 +741,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 shares.add(c.variables.data['com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables'].share);
                 break;
               case 'SPONSORED_UPDATE_JOB_POSTING':
-                shares.add(c.variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'].share);
+                const path = c.variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'];
+                shares.add( path ? path.share : c.reference);
                 break;
             }
           });
@@ -851,13 +852,15 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 if (variables) { // posts with servingStatus 'UNDER_REVIEW' have no data
                   variables = variables.post;
                   datum.share_urn = variables.share;
+                } else { // try fallback to the reference urn
+                  datum.share_urn = c.reference.indexOf('share') > -1 ? c.reference : null;
+                }
 
-                  entity = datum.share_urn ? sharesMap[datum.share_urn.split(':')[3]] : null;
-                  if (entity) {
-                    datum.creative_name = entity.subject;
-                    datum.title = entity.subject;
-                    datum.text = entity.text.text;
-                  }
+                entity = datum.share_urn ? sharesMap[datum.share_urn.split(':')[3]] : null;
+                if (entity) {
+                  datum.creative_name = entity.subject;
+                  datum.title = entity.subject;
+                  datum.text = entity.text.text;
                 }
 
                 break;
@@ -885,6 +888,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           });
         }))).reduce((a, b) => a.concat(b), []);
 
+        console.log(util.inspect(creativesByCampaign, {showHidden: false, depth: null}))
         return new DataResponse(creativesByCampaign);
       case 'conversions_dimensions':
         const conversionsReq = await this.conversions(account.token, adAccount.urn);

@@ -13,6 +13,6 @@ export const hubspotAuthenticationConfig: HubSpotAuthenticationConfig = {
   tokenPath: 'token',
   authorizationHost: 'https://app.hubspot.com/oauth/',
   authorizationPath: 'authorize',
-  authScope: 'contacts content business-intelligence forms',
+  authScope: 'contacts content business-intelligence forms social',
   apiUrl: 'https://api.hubapi.com/'
 };

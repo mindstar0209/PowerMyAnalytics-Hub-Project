@@ -445,16 +445,29 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'member_company_campaigns':
         req = await this.request('/v2/adAnalyticsV2', token, 'analytics', {
           ...otherParams,
-          projection: '(*,elements(*(*,pivotValues*~(*))))'
+          // projection: '(*,elements(*(*,pivotValues*~(*))))'  removed (failed in large amount of companies). using batch instead.
         });
         res = req.elements;
+
+        let companiesMap: any = null;
+        const companiesIds = new Set();
+        res.forEach((r: any) => {
+          r.companyId = r.pivotValues[0].split(':')[3];
+          companiesIds.add(r.companyId);
+        });
+        if (companiesIds.size > 0) {
+          companiesMap = (await Promise.all(chunkArray([...companiesIds], 200).map(async companiesIdsChunk => {
+            return (await this.request(`/v2/organizationsLookup?ids=List(${companiesIdsChunk.join(',')})`, token, 'shares', {}, true)).results;
+          }))).reduce((a, o) => Object.assign(a, o), {});
+        }
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
 
-          pivotValue = datum['pivotValues~'] ? datum['pivotValues~'][0] : null;
+          pivotValue = companiesMap[datum.companyId];
           datum[typeCampaigns || type] = pivotValue ? pivotValue.localizedName : datum.pivotValues[0];
 
+          delete datum.companyId;
           delete datum.dateRange;
           delete datum['pivotValues~'];
           delete datum.pivotValues;
@@ -742,7 +755,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 break;
               case 'SPONSORED_UPDATE_JOB_POSTING':
                 const path = c.variables.data['com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables'];
-                shares.add( path ? path.share : c.reference);
+                shares.add(path ? path.share : c.reference);
                 break;
             }
           });

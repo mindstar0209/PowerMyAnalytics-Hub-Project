@@ -341,7 +341,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         return new DataResponse(report);
       case 'contacts': // lifetime
         // TODO use all default fields when error of "memory limit exceeded" solved (make live request or store default properties somewhere)
-        const defaultproperties = ['hs_object_id', 'firstname', 'lastname', 'email', 'mobilephone', 'createdate', 'hubspot_owner_id', 'lifecyclestage', 'hs_email_delivered', 'hs_email_open', 'hs_email_click', 'hs_email_bounce', 'country', 'satate', 'ip_country_code', 'ip_state_code', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_lead_status'].map(p => (({name: p})));
+        const defaultproperties = ['hs_object_id', 'firstname', 'lastname', 'email', 'mobilephone', 'createdate', 'hubspot_owner_id', 'lifecyclestage', 'hs_email_delivered', 'hs_email_open', 'hs_email_click', 'hs_email_bounce', 'country', 'satate', 'ip_country_code', 'ip_state_code', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_lead_status', 'hs_lifecyclestage_lead_date', 'hs_analytics_first_url'].map(p => (({name: p})));
         const customproperties = account.customproperties || [];
         const properties = defaultproperties.concat(customproperties);
 

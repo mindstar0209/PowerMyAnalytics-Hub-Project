@@ -22,7 +22,8 @@ type HubSpotType =
   | 'utm_term'
   | 'forms'
   | 'contacts'
-  | 'deals';
+  | 'deals'
+  | 'posts';
 
 export interface HubSpotReportDataConfig extends ReportDataConfig {
   type: HubSpotType;
@@ -39,7 +40,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   lifetimeReporting: any = {
     lists: ['date', ['list_id']],
     emails_stats: ['date', ['reportId']],
-    geo: ['date', ['country']]
+    geo: ['date', ['country']],
+    posts: ['date', ['post_id']]
   };
 
   dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms']);
@@ -55,7 +57,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     templateId: '1yPWXmknd4vHk8e5PqNxXa_HGBNL6k8qW'
   };
 
-  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'contacts', 'deals'];
+  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'contacts', 'deals', 'posts'];
 
   constructor() {
     super('hubspot', new HubSpotOAuthProvider());
@@ -416,6 +418,35 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         });
 
         return new DataResponse(report, req.extras);
+      case 'posts': // TODO may need pagination
+        if (account.scopes.includes('social')) { // new scope "social" added (2020-06-16)
+          // https://developers.hubspot.com/docs/methods/social_media/get_broadcasts
+          req = await this.provider.request(`broadcast/v1/broadcasts`, account.token, 'social');
+          res = req.data as any;
+
+          report = res.map((datum: any) => {
+
+            datum.form_id = datum.breakdown;
+            delete datum.breakdown;
+            delete datum.mappedBreakdown;
+
+            return {
+              date: new Date(datum.triggerAt),
+              createdAt: new Date(datum.createdAt),
+              post_id: datum.broadcastGuid,
+
+              text: datum.messageText,
+              image: datum.content.photoUrl || datum.content.imageUrl,
+              url: datum.messageUrl,
+              status: datum.status,
+              channel: datum.channelKey.split(':')[0],
+
+              clicks: datum.clicks // for other social media metrics, submitted: https://community.hubspot.com/t5/APIs-Integrations/Social-media-reports-via-API/m-p/347026#M34039
+            };
+          });
+
+          return new DataResponse(report);
+        } else return new DataResponse([]);
       default:
         throw new Error('Must supply type');
     }

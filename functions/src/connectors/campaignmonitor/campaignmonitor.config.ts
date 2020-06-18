@@ -13,7 +13,7 @@ export const campaignMonitorAuthenticationConfig: CampaignMonitorAuthenticationC
   tokenHost: 'https://api.createsend.com/',
   tokenPath: 'oauth/token',
   authorizationPath: 'oauth',
-  authScope: 'ViewReports,ViewSubscribersInReports,ViewTransactional',
+  authScope: 'ViewReports,ViewSubscribersInReports,ViewTransactional,ManageLists,AdministerAccount',
   apiUrl: 'https://api.createsend.com/api/v3.2/'
 };
 

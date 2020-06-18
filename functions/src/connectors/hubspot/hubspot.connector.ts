@@ -57,7 +57,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     templateId: '1yPWXmknd4vHk8e5PqNxXa_HGBNL6k8qW'
   };
 
-  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'contacts', 'deals', 'posts'];
+  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'contacts', 'deals'];
 
   constructor() {
     super('hubspot', new HubSpotOAuthProvider());
@@ -142,9 +142,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
   async accountConfig(account: HubSpotAccount): Promise<ConfigItem[]> {
     const dealOwners = await this.dealOwners(account.token);
-    console.log('dealOwners', dealOwners)
     const dealStages = await this.dealStages(account.token);
-    console.log('dealStages', dealStages)
     const properties = await this.properties(account.token);
     const customproperties = properties.custom.map((p: any) => ({
       name: p.name,
@@ -418,7 +416,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         });
 
         return new DataResponse(report, req.extras);
-      case 'posts': // TODO may need pagination
+      case 'posts': // TODO removed from report types and from app scopes. may need pagination
         if (account.scopes.includes('social')) { // new scope "social" added (2020-06-16)
           // https://developers.hubspot.com/docs/methods/social_media/get_broadcasts
           req = await this.provider.request(`broadcast/v1/broadcasts`, account.token, 'social');

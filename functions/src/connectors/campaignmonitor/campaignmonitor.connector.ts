@@ -99,21 +99,26 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
   }
 
   async getLists(client_id: string, token: Token): Promise<any[]> {
+    // https://www.campaignmonitor.com/api/clients/#getting-subscriber-lists
     return await this.provider.request(`clients/${client_id}/lists.json`, token, 'lists');
   }
 
   async getCampaigns(client_id: string, token: Token): Promise<any[]> {
+    // https://www.campaignmonitor.com/api/clients/#getting-sent-campaigns
     return await this.provider.request(`clients/${client_id}/campaigns.json`, token, 'campaigns');
   }
 
   async getJourneys(client_id: string, token: Token): Promise<any[]> {
+    // https://www.campaignmonitor.com/api/journeys/
     return await this.provider.request(`clients/${client_id}/journeys.json`, token, 'journeys');
   }
 
   async clients(token: Token): Promise<CampaignMonitorSubAccount[]> {
+    // https://www.campaignmonitor.com/api/account/#getting-your-clients
     const clients = await this.provider.request(`clients.json`, token, 'clients');
 
     const clientsDetails = await Promise.all(clients.map(async (client: any) => {
+      // https://www.campaignmonitor.com/api/clients/#getting-clients-details
       const details = await this.provider.request(`clients/${client.ClientID}.json`, token, 'client');
 
       const lists = (await this.getLists(client.ClientID, token)).map((l: any) => l.ListID);
@@ -167,6 +172,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
     switch (config.type) {
       case 'lists':
         // query one list
+        // https://www.campaignmonitor.com/api/lists/#list-stats
         res = await this.provider.request(`lists/${config.list_id}/stats.json`, account.token, 'lists');
         res.date = today;
 
@@ -174,6 +180,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
         return new DataResponse(report);
       case 'campaigns':
         // query one campaign
+        // https://www.campaignmonitor.com/api/campaigns/#campaign-summary
         res = await this.provider.request(`campaigns/${config.campaign_id}/summary.json`, account.token, 'campaigns');
         res.date = today;
 
@@ -184,6 +191,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
         return new DataResponse(report);
       case 'automations':
         // query one journey
+        // https://www.campaignmonitor.com/api/journeys/#getting-journey-summary
         res = await this.provider.request(`journeys/${config.journey_id}.json`, account.token, 'automations');
 
         report = res.Emails.map((e: any) => {

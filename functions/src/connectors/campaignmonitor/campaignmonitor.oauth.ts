@@ -35,9 +35,11 @@ export class CampaignMonitorOAuthProvider extends ConnectorGrantOAuthProvider<Ca
   }
 
   async account(token: Token) {
+    // https://www.campaignmonitor.com/api/account/#getting-primary-contact
     const primaryReq = await this.request('primarycontact.json', token, 'profile');
     const primaryEmail = primaryReq.EmailAddress;
 
+    // https://www.campaignmonitor.com/api/account/#getting-administrators
     const primaryDetails = await this.request('admins.json', token, 'profile', {email: primaryEmail});
 
     return {

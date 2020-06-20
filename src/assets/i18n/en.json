@@ -191,6 +191,10 @@
     "AGEN": "Agency",
     "AGEN-YRLY": "Agencys"
   },
+  "organizations.organization.billing.addons.title": "Billing Addons",
+  "organizations.organization.billing.addons.account.title": "Extra Account",
+  "organizations.organization.billing.addons.member.title": "Extra Member",
+  "organizations.organization.billing.addons.location.title": "Extra Location",
   "organizations.organization.billing.details.title": "Billing Information",
   "organizations.organization.billing.details.fields.companyName": "Company Name",
   "organizations.organization.billing.details.fields.streetAddress": "Street Address",

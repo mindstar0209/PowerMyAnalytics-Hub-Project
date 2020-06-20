@@ -182,4 +182,11 @@ export class OrganizationsService extends BaseService {
   cancelPlan(organizationId: string) {
     return this.http.get<any>(environment.apiEndpoint + `/subscriptions-cancel?organizationId=` + organizationId).pipe(first()).toPromise()
   }
+
+  /**
+   * Modify an addon's quantity
+   */
+  modifyAddon(organizationId: string, addon: string, quantity: number) {
+    return this.ref(organizationId).update({['billing.addons.' + addon]: quantity});
+  }
 }

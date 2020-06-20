@@ -85,6 +85,13 @@ export class GetOrganizationInvoice {
   }
 }
 
+export class ModifyAddonQuantity {
+  static readonly type = '[Organizations] Modify Addon Quantity';
+
+  constructor(public addon: string, public quantity: number) {
+  }
+}
+
 export class FetchOrganizationBillingUrl {
   static readonly type = '[Organizations] Fetch billing URL';
 

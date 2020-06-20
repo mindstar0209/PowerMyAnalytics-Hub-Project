@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {of} from 'rxjs';
 import {catchError, map, tap} from 'rxjs/operators';
@@ -279,5 +279,22 @@ export class OrganizationsState implements NgxsOnInit {
     }
 
     return of(cancellation);
+  }
+
+  /**
+   * Remove usage for given path
+   */
+  @Action(ModifyAddonQuantity)
+  async modifyAddon({getState, dispatch}: StateContext<OrganizationsStateModel>, {addon, quantity}: ModifyAddonQuantity) {
+    const {selectedId, entities} = getState();
+    const addons = entities[selectedId].billing.addons;
+
+    const newQuantity = addons && addons[addon] ? addons[addon] + quantity : quantity;
+
+    try {
+      await this.service.modifyAddon(selectedId, addon, newQuantity > 0 ? newQuantity : 0);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
   }
 }

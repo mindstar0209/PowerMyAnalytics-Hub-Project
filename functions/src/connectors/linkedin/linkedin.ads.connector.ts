@@ -106,9 +106,19 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
   useRequestedConfig = false; // TODO - Amit
 
-  dontFetch = new Set<LinkedInAdsType>(['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns']);
+  // All demographics tables are live because of the data is approximate
+  dontFetch = new Set<LinkedInAdsType>(['member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns']);
   dateRangeSensitive = {
-    // campaigns reports always query totals (ALL)
+    // breakdowns and breakdowns by campaign reports always query totals (ALL) because of the data is approximate
+    member_company_size: Infinity,
+    member_industry: Infinity,
+    member_seniority: Infinity,
+    member_job_title: Infinity,
+    member_job_function: Infinity,
+    member_country: Infinity,
+    member_region: Infinity,
+    member_company: Infinity,
+
     member_company_size_campaigns: Infinity,
     member_industry_campaigns: Infinity,
     member_seniority_campaigns: Infinity,
@@ -901,7 +911,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           });
         }))).reduce((a, b) => a.concat(b), []);
 
-        console.log(util.inspect(creativesByCampaign, {showHidden: false, depth: null}))
         return new DataResponse(creativesByCampaign);
       case 'conversions_dimensions':
         const conversionsReq = await this.conversions(account.token, adAccount.urn);
@@ -932,6 +941,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     let availableFields: string[] = LinkedInAdsMetrics;
 
+    let timeGranularity = 'DAILY';
+
     // data availability
     switch (config.type) {
       // Non-Demographic DAILY: 10 years
@@ -946,7 +957,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         earliest = new Date(today.getTime() - 365 * 10 * dayTime);
         availableFields = availableFields.concat(LinkedInAdsNonDemographicMetrics);
         break;
-      // Demographic DAILY: 6 months TODO can be 2 years when live without date - but can mess our data if some of it is from db daily
+      // Demographic ALL Live: 6 months TODO can be 2 years (365 * 2) but in monthly boundaries - may throw readable error https://github.com/AmitMY/pma-auth/issues/1088#issuecomment-645943747
+      // TODO if run OK - add as live fields to the account table and delete these tables
       case 'member_company_size':
       case 'member_industry':
       case 'member_seniority':
@@ -955,9 +967,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'member_country':
       case 'member_region':
       case 'member_company':
-        earliest = new Date(today.getTime() - 181 * dayTime);
-        break;
-      // Demographic ALL Live: 6 months TODO can be 2 years but in monthly boundaries - may throw readable error
+
       case 'member_company_size_campaigns':
       case 'member_industry_campaigns':
       case 'member_seniority_campaigns':
@@ -966,8 +976,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'member_country_campaigns':
       case 'member_region_campaigns':
       case 'member_company_campaigns':
-        isCampaigns = true;
-        earliest = new Date(today.getTime() - 365 * 2 * dayTime);
+        isCampaigns = config.type.indexOf('campaigns') > -1; // Boolean true if it campaigns report
+        earliest = new Date(today.getTime() - 181 * dayTime);
+        timeGranularity = 'ALL';
         break;
     }
 
@@ -983,7 +994,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     const otherParams: any = {
       q: 'analytics',
       pivot: type,
-      timeGranularity: 'DAILY',
+      timeGranularity,
       ...this.dateFormat(dateRange.start, 'start'),
       ...this.dateFormat(dateRange.end, 'end'),
       accounts: [config.account_urn]
@@ -998,7 +1009,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
       // otherParams change
       otherParams.pivot = typeCampaigns;
-      otherParams.timeGranularity = 'ALL';
       otherParams.campaigns = [config.campaign_urn];
 
       typeCampaigns = typeCampaigns.toLowerCase();

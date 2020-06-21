@@ -690,7 +690,7 @@
       },
       {
         "source": "/api/http-connectors",
-        "function": "http-connectors"
+        "function": "http.connectors"
       },
       {
         "source": "/api/http-thirdParty-token",

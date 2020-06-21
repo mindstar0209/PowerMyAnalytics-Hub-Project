@@ -53,6 +53,7 @@
   "app.logsDialog.logsTable.organization.created": "Organization was created",
   "app.logsDialog.logsTable.organization.usageUpdated": "Usage was updated for a {{type}} account",
   "app.logsDialog.logsTable.organization.connectionAdded": "Connected a {{type}} account - {{data.displayName}}",
+  "app.logsDialog.logsTable.organization.connectionRemoved": "Removed a {{type}} account - {{name}}",
   "app.logsDialog.logsTable.organization.memberAdded": "Member was added - {{email}} as {role, select, owner {an owner} editor {an editor} viewer {a viewer} other {Unknown}}",
   "app.logsDialog.logsTable.organization.memberRemoved": "Member was removed - {{email}}",
   "app.logsDialog.logsTable.organization.userInvited": "Invited a member - {{email}} as {role, select, owner {an owner} editor {an editor} viewer {a viewer} other {Unknown}}",
@@ -187,9 +188,9 @@
     "BIZ": "Business",
     "BIZ-YRLY": "Business",
     "PRO": "Pro",
-    "PRO-YRLY": "Pro",
+    "PRO-YRLY2": "Pro",
     "AGEN": "Agency",
-    "AGEN-YRLY": "Agencys"
+    "AGEN-YRLY": "Agency"
   },
   "organizations.organization.billing.addons.title": "Billing Addons",
   "organizations.organization.billing.addons.account.title": "Extra Account",

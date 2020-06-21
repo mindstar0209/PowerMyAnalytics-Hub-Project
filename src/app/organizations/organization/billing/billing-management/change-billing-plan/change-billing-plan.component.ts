@@ -31,6 +31,12 @@ export class ChangeBillingPlanComponent extends BaseComponent implements OnInit 
   changePlan(planCode: string) {
     this.store.dispatch(new ChangeOrganizationBillingCode(planCode));
     this.dialogRef.close()
+
+    const message = "Next payment amount can take up to 1 minute to update";
+    this.snackBar.open(message, null, {
+      panelClass: 'danger-background',
+      duration: 5000
+    });
   }
 
   cancelPlan() {

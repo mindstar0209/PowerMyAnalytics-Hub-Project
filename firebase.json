@@ -21,6 +21,10 @@
     ],
     "rewrites": [
       {
+        "source": "/api/http-connectors",
+        "function": "http-connectors"
+      },
+      {
         "source": "/api/connectors-hubspot-config",
         "function": "connectors-hubspot-config"
       },

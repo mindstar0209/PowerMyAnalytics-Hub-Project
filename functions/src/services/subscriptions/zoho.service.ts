@@ -60,14 +60,14 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return json as unknown as T;
   }
 
-  private createBilling(subscription: ZohoSubscription, planCode: string): Omit<OrganizationBilling, 'lastBilling'> {
+  private createBilling(subscription: ZohoSubscription, planCode: string, addons = {}): Omit<OrganizationBilling, 'lastBilling'> {
     return {
       provider: this.provider,
       customerId: <string>subscription.customer.customer_id,
       subscriptionId: subscription.subscription_id,
       status: subscription.status,
       planCode: planCode,
-      addons: {},
+      addons: addons,
       nextBilling: {
         amount: subscription.amount || 0,
         date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
@@ -150,6 +150,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + subscriptionId + '/scheduledchanges');
       return subscription.amount;
     } catch (e) {
+      console.warn('Scheduled Changes', e);
     }
     return null;
   }
@@ -157,16 +158,15 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   private async updateOrganizationBilling(subscription: ZohoSubscription, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
     const currentBilling: OrganizationDocumentBilling = organizationSnapshot.get('billing');
 
-    if (subscription.end_of_term) {
-      const scheduledAmount = await this.getScheduledChangesAmount(subscription.subscription_id);
-      if (scheduledAmount) {
-        subscription.amount = scheduledAmount;
-      }
+    // Check if there are scheduled changes
+    const scheduledAmount = await this.getScheduledChangesAmount(subscription.subscription_id);
+    if (scheduledAmount) {
+      subscription.amount = scheduledAmount;
     }
 
     const updateBody = {
       billing: {
-        ...this.createBilling(subscription, currentBilling.planCode || this.config.defaultPlan),
+        ...this.createBilling(subscription, currentBilling.planCode || this.config.defaultPlan, currentBilling.addons),
         lastBilling: {
           amount: currentBilling.lastBilling.amount,
           date: subscription.last_billing_at ? new Date(subscription.last_billing_at) : currentBilling.lastBilling.date

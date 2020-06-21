@@ -53,6 +53,7 @@ import {MatTooltipModule} from '@angular/material/tooltip';
 import {faCloudUpload} from '@fortawesome/pro-solid-svg-icons/faCloudUpload';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatSlideToggleModule} from '@angular/material/slide-toggle';
+import {faMinus} from '@fortawesome/pro-solid-svg-icons/faMinus';
 
 const sharedPipes = [
   UserPipe,
@@ -117,7 +118,7 @@ export class SharedModule {
     const brandIcons = [faLinkedinIn, faTwitter, faFacebookF];
     const lightIcons = [falChevronDown, faTimes];
     const regularIcons = [faSearch];
-    const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faPlus, faCheckCircle, faInfoCircle,
+    const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faMinus, faPlus, faCheckCircle, faInfoCircle,
       faDatabase, faTimesSquare, faCloudUpload];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));

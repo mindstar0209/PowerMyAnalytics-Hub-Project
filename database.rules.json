@@ -5,6 +5,9 @@
     "templateStatus": {
       ".read": true
     },
+    "pricing": {
+      ".read": true
+    },
     "schema": {
       ".read": true,
       "$connector": {

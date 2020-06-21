@@ -1,0 +1,70 @@
+<ng-container *ngIf="pricing$ | async as pricing">
+  <p>
+    Monthly
+    <mat-slide-toggle [(ngModel)]="isYearly"></mat-slide-toggle>
+    Yearly
+
+    <button id="cancel" mat-flat-button (click)="cancelPlan.emit()" color="warn" *ngIf="canCancel">
+      {{ 'organizations.organization.billing.cancel' | transloco }}
+    </button>
+  </p>
+
+  <table *transloco="let t; read: 'app.plans.selector'">
+    <!-- Pricing -->
+    <tr>
+      <td>
+        <h3>{{t('rows.pricing')}}</h3>
+        {{t('rows.pricing.subtitle')}}
+      </td>
+      <td *ngFor="let plan of pricing.plans">
+        <h3>${{getMonthlyPrice(plan)}}/mo</h3>
+        {{t('plans.' + plan.id)}}
+      </td>
+    </tr>
+    <!-- Number of Reports -->
+    <tr>
+      <td><span>Number of Reports</span></td>
+      <td *ngFor="let plan of pricing.plans">{{t('unlimited')}}</td>
+    </tr>
+    <!-- Data Sources -->
+    <tr>
+      <td><span>{{t('rows.dataSources')}}</span></td>
+      <td *ngFor="let plan of pricing.plans">{{plan.dataSources >= 0 ? plan.dataSources : t('unlimited')}}</td>
+    </tr>
+    <!-- Accounts -->
+    <tr>
+      <td>
+        <span>{{t('rows.accounts')}}</span>
+        {{t('rows.accounts.subtitle')}}
+      </td>
+      <td *ngFor="let plan of pricing.plans">{{plan.accounts >= 0 ? plan.accounts : t('unlimited')}}</td>
+    </tr>
+    <!-- Members -->
+    <tr>
+      <td><span>{{t('rows.members')}}</span></td>
+      <td *ngFor="let plan of pricing.plans">{{plan.members >= 0 ? plan.members : t('unlimited')}}</td>
+    </tr>
+    <!-- Business Locations -->
+    <tr>
+      <td>
+        <span>{{t('rows.locations')}}</span>
+        {{t('rows.accounts.subtitle')}}
+      </td>
+      <td *ngFor="let plan of pricing.plans">
+        {{plan.businessLocations >= 0 ? plan.businessLocations : t('unlimited')}}
+      </td>
+    </tr>
+
+    <!-- Action button -->
+    <tr *ngIf="showButtons">
+      <td></td>
+      <td *ngFor="let plan of pricing.plans">
+        <button mat-raised-button (click)="changePlan.emit(planCode(plan))" color="primary"
+                *ngIf="planCode(plan) != currentPlanCode">
+          Change Plan
+        </button>
+      </td>
+    </tr>
+  </table>
+</ng-container>
+

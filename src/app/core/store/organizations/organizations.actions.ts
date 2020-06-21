@@ -1,6 +1,6 @@
 import {OrganizationsStateModel} from '@store/organizations/organizations.state';
 import {UserRole} from '../../../../../shared/types/user';
-import {OrganizationBillingPlanType, OrganizationModelBillingDetails} from '../../../../../shared/types/organization';
+import {OrganizationModelBillingDetails} from '../../../../../shared/types/organization';
 
 export class StreamOrganizations {
   static readonly type = '[Organizations] Stream Organizations Data';
@@ -59,10 +59,10 @@ export class ChangeOrganizationMemberRole {
   }
 }
 
-export class ChangeOrganizationBillingType {
-  static readonly type = '[Organizations] Change Billing Type';
+export class ChangeOrganizationBillingCode {
+  static readonly type = '[Organizations] Change Billing Code';
 
-  constructor(public billingType: OrganizationBillingPlanType) {
+  constructor(public planCode: string) {
   }
 }
 
@@ -82,6 +82,13 @@ export class GetOrganizationInvoice {
   static readonly type = '[Organizations] Get Invoice';
 
   constructor(public invoiceId: string) {
+  }
+}
+
+export class ModifyAddonQuantity {
+  static readonly type = '[Organizations] Modify Addon Quantity';
+
+  constructor(public addon: string, public quantity: number) {
   }
 }
 

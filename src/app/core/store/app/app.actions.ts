@@ -1,3 +1,7 @@
+export class FetchPricingInfo {
+  static readonly type = '[App] Fetch pricing Info';
+}
+
 export class StartLoading {
   static readonly type = '[App] Start Loading';
 }

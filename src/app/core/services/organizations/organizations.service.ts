@@ -8,7 +8,7 @@ import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
 import * as firebase from 'firebase/app';
 import {Observable} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
-import {OrganizationBillingPlanType, OrganizationDocument, OrganizationModel, OrganizationModelBillingDetails} from '../../../../../shared/types/organization';
+import {OrganizationDocument, OrganizationModel, OrganizationModelBillingDetails} from '../../../../../shared/types/organization';
 import {UserRole} from '../../../../../shared/types/user';
 import {ZohoInvoice} from '../../../../../shared/interfaces/zoho-subscriptions.interface';
 import {AngularFireStorage} from '@angular/fire/storage';
@@ -131,11 +131,11 @@ export class OrganizationsService extends BaseService {
   /**
    * Change billing type
    * @param organizationId string
-   * @param billingType string
+   * @param billingCode string
    */
-  changeBillingType(organizationId: string, billingType: OrganizationBillingPlanType) {
+  changeBillingCode(organizationId: string, billingCode: string) {
     return this.ref(organizationId).update({
-      [`billing.planType`]: billingType
+      [`billing.planCode`]: billingCode
     });
   }
 
@@ -181,5 +181,12 @@ export class OrganizationsService extends BaseService {
    */
   cancelPlan(organizationId: string) {
     return this.http.get<any>(environment.apiEndpoint + `/subscriptions-cancel?organizationId=` + organizationId).pipe(first()).toPromise()
+  }
+
+  /**
+   * Modify an addon's quantity
+   */
+  modifyAddon(organizationId: string, addon: string, quantity: number) {
+    return this.ref(organizationId).update({['billing.addons.' + addon]: quantity});
   }
 }

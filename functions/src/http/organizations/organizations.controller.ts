@@ -6,6 +6,7 @@ import {admin} from '../../../firebase';
 import {subscriptionService} from '../../services/subscriptions/zoho.service';
 import {InvitationsService} from '../../services/invitations.service';
 
+
 export class OrganizationsController {
 
   private static collection = admin.firestore().collection('organizations');
@@ -83,7 +84,10 @@ export class OrganizationsController {
   static async manageBilling(req: Request, res: Response) {
     const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
 
-    return res.send({url: await subscriptionService.getManageUrl(billing, req.organizationSnapshot)});
+    const {addons} = await OrganizationsService.getAddonsLimits(billing);
+
+
+    return res.send({url: await subscriptionService.getManageUrl(billing, req.organizationSnapshot, addons)});
   }
 
 }

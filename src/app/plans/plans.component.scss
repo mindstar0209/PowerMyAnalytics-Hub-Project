@@ -1,11 +1,13 @@
-:host {
-  background: white;
-  display: block;
+app-plans-selector {
+  width: 100%;
+}
+
+div.container {
+  padding-top: 100px;
 }
 
 iframe {
   width: 100%;
   height: 860px;
-  padding-top: 100px;
   border: 0;
 }

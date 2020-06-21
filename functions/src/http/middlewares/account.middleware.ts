@@ -22,7 +22,9 @@ export const accountMiddleware: RequestHandler = async (req, res, next) => {
   const snapshot = await AccountsService.accountRef(accountId).get();
 
   if (!snapshot.exists) {
-    throw new NotFoundError('Account doesn\'t exist');
+    const type = accountId.split('-')[0];
+    const link = `https://hub.powermyanalytics.com/organizations/${req.organizationSnapshot.id}/providers?provider=${type}`;
+    throw new NotFoundError(`Account doesn't exist. Please reconnect at ${link}`);
   }
 
   req.accountSnapshot = snapshot;

@@ -52,7 +52,7 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
     combineLatest([this.pricing$, this.organization$]).pipe(
       filter(all => all.every(a => Boolean(a))),
       tap(([pricing, organization]) => {
-        const limits = {account: 0, member: 0, location: 0};
+        const limits = {member: 0, account: 0, location: 0};
         const add = (p: SubscriptionPlan, amount = 1) => {
           limits.account += p.accounts * amount;
           limits.member += p.members * amount;
@@ -67,11 +67,11 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
 
         const usage = this.getUsage(organization);
 
-        const addons = Object.entries(usage).map(([k, v]) => ({
+        const addons = Object.entries(limits).map(([k, v]) => ({
           id: k,
           count: organization.billing.addons[k],
-          usage: v,
-          limit: limits[k]
+          usage: usage[k],
+          limit: v
         }));
         this.dataSource = new MatTableDataSource(addons);
       }),

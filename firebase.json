@@ -21,6 +21,10 @@
     ],
     "rewrites": [
       {
+        "source": "/api/http-connectors",
+        "function": "http-connectors"
+      },
+      {
         "source": "/api/connectors-hubspot-config",
         "function": "connectors-hubspot-config"
       },
@@ -690,7 +694,7 @@
       },
       {
         "source": "/api/http-connectors",
-        "function": "http-connectors"
+        "function": "http.connectors"
       },
       {
         "source": "/api/http-thirdParty-token",

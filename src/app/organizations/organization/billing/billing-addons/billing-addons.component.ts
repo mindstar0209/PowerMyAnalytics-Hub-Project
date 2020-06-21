@@ -1,0 +1,107 @@
+import {Component, OnInit} from '@angular/core';
+import {Select, Store} from '@ngxs/store';
+import {OrganizationsState} from '@store/organizations/organizations.state';
+import {combineLatest, Observable} from 'rxjs';
+import {OrganizationModel, SubscriptionPlan} from '../../../../../../shared/types/organization';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {MatTableDataSource} from '@angular/material/table';
+import {filter, takeUntil, tap} from 'rxjs/operators';
+import {FetchPricingInfo} from '@store/app/app.actions';
+import {AppStatePricingModel} from '@store/app/app.state';
+import {ModifyAddonQuantity} from '@store/organizations/organizations.actions';
+import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
+
+interface AddonData {
+  id: string;
+  count: number;
+  limit: number;
+  usage: number;
+}
+
+@Component({
+  selector: 'app-billing-addons',
+  templateUrl: './billing-addons.component.html',
+  styleUrls: ['./billing-addons.component.scss']
+})
+export class BillingAddonsComponent extends BaseComponent implements OnInit {
+  @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(state => state.app.pricing) pricing$: Observable<AppStatePricingModel>;
+
+  displayedColumns: string[] = ['title', 'count', 'limit'];
+  dataSource: MatTableDataSource<AddonData>;
+
+
+  constructor(private store: Store) {
+    super();
+  }
+
+  ngOnInit(): void {
+    this.updateCurrentOnChange();
+    this.store.dispatch(FetchPricingInfo);
+  }
+
+  addonLimit(addon: AddonData) {
+    return isNaN(addon.limit) ? 'Unlimited' : addon.limit;
+  }
+
+  modifyAddon(addon: AddonData, quantity: number) {
+    this.store.dispatch(new ModifyAddonQuantity(addon.id, quantity))
+  }
+
+  private updateCurrentOnChange() {
+    combineLatest([this.pricing$, this.organization$]).pipe(
+      filter(all => all.every(a => Boolean(a))),
+      tap(([pricing, organization]) => {
+        const limits = {member: 0, account: 0, location: 0};
+        const add = (p: SubscriptionPlan, amount = 1) => {
+          limits.account += p.accounts * amount;
+          limits.member += p.members * amount;
+          limits.location += (p.businessLocations || 0) * (amount || 0);
+        };
+        const plan = pricing.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(organization.billing.planCode) > -1);
+        if (plan) {
+          add(plan);
+        }
+        const billingAddons = organization.billing.addons;
+        pricing.addons.forEach(p => add(p, billingAddons ? billingAddons[p.id] || 0 : 0));
+
+        const usage = this.getUsage(organization);
+
+        const addons = Object.entries(limits).map(([k, v]) => ({
+          id: k,
+          count: organization.billing.addons[k],
+          usage: usage[k],
+          limit: v
+        }));
+        this.dataSource = new MatTableDataSource(addons);
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  private getUsage(org: OrganizationModel) {
+    let locations = 0;
+    const dataSources: Dictionary<number> = {};
+    for (const con of org.connections.values()) {
+      for (const [connector, usage] of Object.entries(con.usage)) {
+        if (!(connector in dataSources)) {
+          dataSources[connector] = 0;
+        }
+        if (connector !== 'google_mybusiness') {
+          dataSources[connector] += Object.keys(usage as any).length;
+        } else {
+          locations += Object.keys(usage as any).length
+        }
+      }
+    }
+    const connectors = Object.keys(dataSources).length;
+    const accounts = Math.max(0, ...Object.values(dataSources));
+
+    return {
+      account: Math.max(accounts, connectors),
+      member: Object.keys(org.users).length,
+      location: locations,
+    }
+  }
+
+}

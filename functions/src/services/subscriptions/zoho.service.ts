@@ -2,8 +2,8 @@ import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
-import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionAddon, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
-import {OrganizationBilling, OrganizationBillingPlanType, OrganizationDocumentBilling, OrganizationModelBilling, OrganizationModelBillingDetails} from '../../../../shared/types/organization';
+import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {OrganizationBilling, OrganizationDocumentBilling, OrganizationModelBilling, OrganizationModelBillingDetails} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
 import * as express from 'express';
@@ -11,7 +11,6 @@ import * as express from 'express';
 
 const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
 
-// import {analytics} from "firebase";
 
 export class ZohoSubscriptionsService extends SubscriptionsService {
 
@@ -61,13 +60,14 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return json as unknown as T;
   }
 
-  private createBilling(subscription: ZohoSubscription, planType: OrganizationBillingPlanType): Omit<OrganizationBilling, 'lastBilling'> {
+  private createBilling(subscription: ZohoSubscription, planCode: string, addons = {}): Omit<OrganizationBilling, 'lastBilling'> {
     return {
       provider: this.provider,
       customerId: <string>subscription.customer.customer_id,
       subscriptionId: subscription.subscription_id,
       status: subscription.status,
-      planType: planType,
+      planCode: planCode,
+      addons: addons,
       nextBilling: {
         amount: subscription.amount || 0,
         date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
@@ -81,15 +81,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     }
 
     // Body for creating a subscription
-    const body: Partial<ZohoSubscription> = {
-      plan: {
-        plan_code: this.config.planCode.monthly
-      },
-      addons: [{
-        addon_code: this.config.paymentAddon,
-        quantity: 1
-      }]
-    };
+    const body: Partial<ZohoSubscription> = {plan: {plan_code: this.config.defaultPlan}};
 
     // Escape the email address as ZOHO can't handle these characters..
     const escapedEmail = user.email.replace(/[\%]/g, '');
@@ -107,7 +99,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     // Create the subscription
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions', 'POST', body);
-    const billing = this.createBilling(subscription, 'monthly') as OrganizationModelBilling;
+    const billing = this.createBilling(subscription, this.config.defaultPlan) as OrganizationModelBilling;
     billing.lastBilling = {
       amount: 0,
       date: new Date()
@@ -135,9 +127,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       company_name: details.companyName || organizationSnapshot.get('name'),
       // website: details.website,
       ...address,
-      custom_fields: [
-        {label: 'VAT #', value: details.VAT}
-      ]
+      custom_fields: [{label: 'VAT #', value: details.VAT}]
     });
 
     // Update Invoices
@@ -160,6 +150,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + subscriptionId + '/scheduledchanges');
       return subscription.amount;
     } catch (e) {
+      console.warn('Scheduled Changes', e);
     }
     return null;
   }
@@ -167,16 +158,15 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   private async updateOrganizationBilling(subscription: ZohoSubscription, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
     const currentBilling: OrganizationDocumentBilling = organizationSnapshot.get('billing');
 
-    if (subscription.end_of_term) {
-      const scheduledAmount = await this.getScheduledChangesAmount(subscription.subscription_id);
-      if (scheduledAmount) {
-        subscription.amount = scheduledAmount;
-      }
+    // Check if there are scheduled changes
+    const scheduledAmount = await this.getScheduledChangesAmount(subscription.subscription_id);
+    if (scheduledAmount) {
+      subscription.amount = scheduledAmount;
     }
 
     const updateBody = {
       billing: {
-        ...this.createBilling(subscription, currentBilling.planType),
+        ...this.createBilling(subscription, currentBilling.planCode || this.config.defaultPlan, currentBilling.addons),
         lastBilling: {
           amount: currentBilling.lastBilling.amount,
           date: subscription.last_billing_at ? new Date(subscription.last_billing_at) : currentBilling.lastBilling.date
@@ -199,7 +189,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return subscription;
   }
 
-  async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
+  async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, addons: any[]) {
     const zohoSubscription = await this.get(billing.subscriptionId, organizationSnapshot);
     const billingUrl = SubscriptionsService.billingURL(organizationSnapshot);
 
@@ -208,14 +198,16 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         throw new CodedError(107410, 'Subscription downgrades aren\'t permitted through Hosted pages.')
       }
 
+      const planCode = billing.planCode || this.config.defaultPlan;
+
       const {hostedpage} = await this.request<ZohoHostedPageResponse>('hostedpages/updatesubscription', 'POST', {
         subscription_id: billing.subscriptionId,
         auto_collect: true,
         plan: {
-          plan_code: this.config.planCode[billing.planType],
+          plan_code: planCode,
           trial_days: zohoSubscription.trial_remaining_days || 0
         },
-        addons: zohoSubscription.addons.map(a => ({addon_code: a.addon_code, quantity: a.quantity})),
+        addons: addons,
         redirect_url: billingUrl
       });
       return hostedpage.url;
@@ -234,7 +226,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     }
   }
 
-  async update(organization: admin.firestore.DocumentSnapshot, volume: number, addons: { [key: string]: number }): Promise<any> {
+  async update(organization: admin.firestore.DocumentSnapshot, addons: any): Promise<any> {
     // Get subscription information
     const billing = <OrganizationDocumentBilling>organization.get('billing');
     const currentSubscription = await this.get(billing.subscriptionId);
@@ -245,25 +237,13 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       return;
     }
 
-    const volumeAddon: ZohoSubscriptionAddon = {
-      addon_code: (billing.planType + '_volume').toUpperCase(),
-      quantity: Math.max(volume, 1)
-    };
-    console.log({volumeAddon});
-
-    const addonsArray: ZohoSubscriptionAddon[] = Object.keys(addons).map(k => ({
-      addon_code: k,
-      quantity: addons[k]
-    }));
-    console.log({addonsArray});
-
     const updateBody: any = {
       end_of_term: currentSubscription.status !== 'trial',
       plan: {
-        plan_code: this.config.planCode[billing.planType],
+        plan_code: billing.planCode || this.config.defaultPlan,
         trial_days: currentSubscription.trial_remaining_days
       },
-      addons: addonsArray.concat([volumeAddon]),
+      addons: addons,
       custom_fields: [{
         label: 'Payment URL',
         value: SubscriptionsService.paymentURL(organization)
@@ -287,7 +267,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     const subscription: ZohoSubscription = req.body.subscription;
     if (!subscription) {
-      throw new ServerError('No subscription for event')
+      throw new ServerError('No subscription for event');
     }
 
     const subscriptionId = subscription.subscription_id;
@@ -304,18 +284,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         }
       }));
     }
-
-
-    // Send to Analytics.
-    // const eventParams = {
-    //   'zoho_subscription_id': subscriptionId,
-    //   'zoho_plan_code': (subscription.plan.plan_code) ? subscription.plan.plan_code : 'undefined',
-    //   'hub_organization_id': (organization.id) ? organization.id : 'undefined',
-    //   'zoho_customer_id': (subscription.customer.customer_id) ? subscription.customer.customer_id : 'undefined',
-    //   'zoho_subscription_status': (subscription.status) ? subscription.status : 'undefined',
-    //   'zoho_subscription_amount': (subscription.amount) ? subscription.amount : '0',
-    // };
-    // analytics().logEvent('[Zoho] Update Subscription', eventParams);
 
     res.send('').status(201);
   }

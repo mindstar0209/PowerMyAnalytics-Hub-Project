@@ -246,7 +246,7 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
       label: c.label,
       description: c.description || '',
       isHidden: c.name in metadata ? ('isHidden' in metadata[c.name] ? Boolean(metadata[c.name].isHidden) : true) : true,
-      isAdvanced: c.name in metadata ? Boolean(metadata[c.name].isAdvanced) : true,
+      isAdvanced: c.name in metadata ? Boolean(metadata[c.name].isAdvanced) : false,
     };
 
     delete c.labelName;

@@ -16,6 +16,13 @@ export class OrganizationPipe extends DocumentPipe<OrganizationDocument, Organiz
 
     const newDoc: OrganizationModel = super.transform(doc) as OrganizationModel;
     newDoc.billing.isActive = ['live', 'trial'].indexOf(newDoc.billing.status) > -1;
+
+    // Set addons
+    newDoc.billing.addons = newDoc.billing.addons || {};
+    newDoc.billing.addons.account = newDoc.billing.addons.account || 0;
+    newDoc.billing.addons.member = newDoc.billing.addons.member || 0;
+    newDoc.billing.addons.location = newDoc.billing.addons.location || 0;
+
     return newDoc;
   }
 }

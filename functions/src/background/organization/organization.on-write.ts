@@ -7,6 +7,9 @@ import {LogsService} from '../../services/logs/logs.service';
 import {UsersService} from '../../services/users.service';
 import {subscriptionService} from '../../services/subscriptions/zoho.service';
 import {OrganizationDocumentBilling} from '../../../../shared/types/organization';
+import {isEqual} from 'lodash';
+
+
 
 class OnWriteOrganization extends OnWriteDocument {
   protected entity = 'Organization';
@@ -16,7 +19,6 @@ class OnWriteOrganization extends OnWriteDocument {
     {description: 'On Added Users', fields: ['users'], handler: this.handleAddedUsers.bind(this)},
     {description: 'On Removed Users', fields: ['users'], handler: this.handleRemovedUsers.bind(this)},
     {description: 'On Removed Connection', fields: ['connections'], handler: this.handleRemovedConnections.bind(this)},
-    {description: 'On Usage Changed', fields: ['connections'], handler: this.handleChangedUsage.bind(this)},
     {description: 'On Billing Changed', fields: ['billing'], handler: this.handleBillingChange.bind(this)},
     {description: 'On Details Changed', fields: ['details'], handler: this.handleDetailsChange.bind(this)},
   ];
@@ -93,13 +95,6 @@ class OnWriteOrganization extends OnWriteDocument {
   /**
    * TODO docs
    */
-  async handleChangedUsage() {
-    return subscriptionService.updateForOrganization(this.snapshot.after);
-  }
-
-  /**
-   * TODO docs
-   */
   async handleDetailsChange() {
     return subscriptionService.updateOrganizationDetails(this.snapshot.after);
   }
@@ -111,11 +106,14 @@ class OnWriteOrganization extends OnWriteDocument {
     const beforeBilling: OrganizationDocumentBilling = this.snapshot.before.get('billing');
     const afterBilling: OrganizationDocumentBilling = this.snapshot.after.get('billing');
 
-    if(beforeBilling.planType === afterBilling.planType) {
+    if (beforeBilling.planCode === afterBilling.planCode && isEqual(beforeBilling.addons, afterBilling.addons)) {
       return;
     }
 
-    return subscriptionService.updateForOrganization(this.snapshot.after);
+    const {addons, limits} = await OrganizationsService.getAddonsLimits(afterBilling);
+
+    await OrganizationsService.update(this.snapshot.after.id, {['billing.limits']: limits});
+    return subscriptionService.updateForOrganization(this.snapshot.after, addons);
   }
 }
 

@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingType, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {of} from 'rxjs';
 import {catchError, map, tap} from 'rxjs/operators';
@@ -163,10 +163,34 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
 
-  @Action(ChangeOrganizationBillingType)
-  async changeOrganizationBillingType({getState, dispatch}: StateContext<OrganizationsStateModel>, {billingType}: ChangeOrganizationBillingType) {
+  @Action(ChangeOrganizationBillingCode)
+  async changeOrganizationBillingCode({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {planCode}: ChangeOrganizationBillingCode) {
+    // Get price
+    const plans = this.store.snapshot().app.pricing.plans;
+    let plan = plans.find(p => p.monthlyCode === planCode);
+    let price;
+    if (!plan) {
+      let plan = plans.find(p => p.yearlyCode === planCode);
+      if (plan) {
+        price = plan.yearlyPrice;
+      }
+    } else {
+      price = plan.monthlyPrice;
+    }
+
+    // Immediately update price for interface
+    const updatePrice = () => {
+      // const {selectedId, entities} = getState();
+      // const organization = entities[selectedId];
+      // organization.billing.nextBilling.amount = price;// TODO its read only
+      // patchState({entities});
+    };
+    updatePrice();
+
     try {
-      return await this.service.changeBillingType(getState().selectedId, billingType);
+      const promise = await this.service.changeBillingCode(getState().selectedId, planCode);
+      updatePrice();
+      return promise;
     } catch (e) {
       dispatch(new DisplayError(e));
     }
@@ -255,5 +279,22 @@ export class OrganizationsState implements NgxsOnInit {
     }
 
     return of(cancellation);
+  }
+
+  /**
+   * Remove usage for given path
+   */
+  @Action(ModifyAddonQuantity)
+  async modifyAddon({getState, dispatch}: StateContext<OrganizationsStateModel>, {addon, quantity}: ModifyAddonQuantity) {
+    const {selectedId, entities} = getState();
+    const addons = entities[selectedId].billing.addons;
+
+    const newQuantity = addons && addons[addon] ? addons[addon] + quantity : quantity;
+
+    try {
+      await this.service.modifyAddon(selectedId, addon, newQuantity > 0 ? newQuantity : 0);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
   }
 }

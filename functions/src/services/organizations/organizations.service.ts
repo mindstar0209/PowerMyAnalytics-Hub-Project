@@ -1,5 +1,5 @@
 import {pick} from 'lodash';
-import {OrganizationBilling, OrganizationDocument, OrganizationDocumentConnection} from '../../../../shared/types/organization';
+import {OrganizationBilling, OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection, SubscriptionPlan} from '../../../../shared/types/organization';
 import {UserDocument, UserRole} from '../../../../shared/types/user';
 import {admin} from '../../../firebase';
 import {NotificationsService} from '../notifications/notifications.service';
@@ -9,6 +9,12 @@ import {generateOrganizationByUser} from './oragnizations.service.utils';
 import {LogsService} from '../logs/logs.service';
 import {NotFoundError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {zohoSubscriptionsServiceConfig} from '../../config/zoho';
+import {ProviderAccountDocument} from '../../connectors/base/account.document';
+
+const periodCodes: ('monthlyCode' | 'yearlyCode')[] = ['monthlyCode', 'yearlyCode'];
+const billingLimits = ['dataSources', 'accounts', 'members', 'businessLocations'];
+
 
 export class OrganizationsService {
   static collection = admin.firestore().collection('organizations');
@@ -37,7 +43,8 @@ export class OrganizationsService {
         customerId: oldUser.zoho.customerId,
         subscriptionId: oldUser.zoho.subscriptionId,
         status: oldUser.zoho.data.status,
-        planType: 'monthly',
+        planCode: zohoSubscriptionsServiceConfig.defaultPlan,
+        addons: {},
         lastBilling: {
           amount: 0,
           date: new Date()
@@ -126,6 +133,20 @@ export class OrganizationsService {
   }
 
   /**
+   * Removes a connection from the organization
+   */
+  static async removeConnection(organizationId: string, accountId: string, account: ProviderAccountDocument): Promise<any> {
+    const organizationRef = OrganizationsService.organizationRef(organizationId);
+    return Promise.all([
+      organizationRef.update({['connections.' + accountId]: admin.firestore.FieldValue.delete()}),
+      LogsService.log(organizationRef, 'organization.connectionRemoved', {
+        type: account.type,
+        name: account.name
+      })
+    ]);
+  }
+
+  /**
    * Get organization reference by id
    */
   static organizationRef(id: string) {
@@ -205,5 +226,39 @@ export class OrganizationsService {
     return query.docs.map(d => d.data() as OrganizationDocument);
   }
 
+
+  static async getAddonsLimits(billing: OrganizationDocumentBilling) {
+    const limits: Dictionary<number> = {};
+    const orgAddons = billing.addons || {};
+    const subscriptionAddons = [];
+
+    // Calculate limits
+    const {plans, addons} = await subscriptionService.getPricing();
+    for (const period of periodCodes) {
+      for (const plan of plans) {
+        if (plan[period] === billing.planCode) {
+          for (const limit of billingLimits) {
+            limits[limit] = plan[limit as keyof SubscriptionPlan] as number;
+          }
+
+          for (const addon of addons) {
+            if (addon.id in orgAddons) {
+              subscriptionAddons.push({addon_code: addon[period], quantity: orgAddons[addon.id]});
+              for (const limit of billingLimits) {
+                limits[limit] += addon[limit as keyof SubscriptionPlan] as number;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    Object.keys(limits).forEach(k => limits[k] = limits[k] != 0 && !limits[k] ? 999999 : limits[k]);
+
+    return {
+      addons: subscriptionAddons.filter(a => a.quantity > 0),
+      limits
+    }
+  }
 
 }

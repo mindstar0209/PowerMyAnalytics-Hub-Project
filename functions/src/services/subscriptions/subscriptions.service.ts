@@ -1,14 +1,20 @@
 import {admin} from '../../../firebase';
-import {OrganizationDocumentBilling, OrganizationDocumentConnection, OrganizationModelBilling} from '../../../../shared/types/organization';
+import {OrganizationDocumentBilling, OrganizationModelBilling, SubscriptionPlan} from '../../../../shared/types/organization';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import * as functions from 'firebase-functions';
 import * as express from 'express';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {anyAuthMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddlewareNoSubscriptionCheck} from '../../http/middlewares/organization.middleware';
 import * as cors from 'cors';
 
+interface PricingInterface {
+  plans: SubscriptionPlan[];
+  addons: SubscriptionPlan[];
+}
+
 export abstract class SubscriptionsService {
+  pricing?: PricingInterface;
+
   constructor(protected provider: string) {
   }
 
@@ -18,7 +24,20 @@ export abstract class SubscriptionsService {
     return ['live', 'trial'].indexOf(status) > -1;
   }
 
-  abstract async update(organization: admin.firestore.DocumentSnapshot, volume: number, addons: { [key: string]: number }): Promise<any>;
+  async getPricing(): Promise<PricingInterface> {
+    if (!this.pricing) {
+      const snapshot = await admin.database().ref().child('pricing').once('value');
+
+      if (!snapshot.exists()) {
+        throw new Error('Pricing plans don\'t exist');
+      }
+      this.pricing = snapshot.val();
+    }
+
+    return this.pricing as PricingInterface;
+  }
+
+  abstract async update(organization: admin.firestore.DocumentSnapshot, addons: any): Promise<any>;
 
   abstract async webhook(req: express.Request, res: express.Response): Promise<void>;
 
@@ -38,44 +57,10 @@ export abstract class SubscriptionsService {
     return `${SubscriptionsService.billingURL(organization)}?manage`;
   }
 
-  abstract async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<string>;
+  abstract async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, addons: any[]): Promise<string>;
 
-  updateForOrganization(organization: FirebaseFirestore.DocumentSnapshot) {
-    const connections: Dictionary<OrganizationDocumentConnection> = organization.get('connections') || {};
-
-    // How much do we need to charge for each used connection?
-    const addons: { [key: string]: number } = {};
-    Object.entries(connections).forEach(([connectionId, connection]) => {
-      const usage = connection.usage || {};
-      Object.keys(usage).forEach(connectorKey => {
-        const upperKey = connectorKey.toUpperCase();
-        if (!(upperKey in addons)) {
-          addons[upperKey] = 0;
-        }
-        addons[upperKey] += Object.keys(usage[connectorKey]).length;
-      });
-    });
-
-    // Group addons by connector base name
-    const grouped: { [key: string]: number } = {};
-    Object.keys(addons).forEach(connectorKey => {
-      const groupedName = connectorKey.split('_')[0];
-      if (!(groupedName in grouped)) {
-        grouped[groupedName] = 0;
-      }
-      grouped[groupedName] = Math.max(grouped[groupedName], addons[connectorKey]);
-    });
-
-    const volume = Object.keys(grouped).map(k => grouped[k]).reduce((a, b) => a + b, 0);
-
-    const allAddons = {...addons, ...grouped};
-    Object.keys(allAddons).forEach(k => {
-      if (allAddons[k] === 0) {
-        delete allAddons[k];
-      }
-    });
-
-    return this.update(organization, volume, allAddons);
+  updateForOrganization(organization: FirebaseFirestore.DocumentSnapshot, addons: any[]) {
+    return this.update(organization, addons);
   }
 
   exportWebhook() {

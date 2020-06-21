@@ -9,6 +9,7 @@ import {generateOrganizationByUser} from './oragnizations.service.utils';
 import {LogsService} from '../logs/logs.service';
 import {NotFoundError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {ProviderAccountDocument} from '../../connectors/base/account.document';
 
 export class OrganizationsService {
   static collection = admin.firestore().collection('organizations');
@@ -121,6 +122,20 @@ export class OrganizationsService {
       LogsService.log(organizationRef, 'organization.connectionAdded', {
         type: connection.type,
         data: connection.data
+      })
+    ]);
+  }
+
+  /**
+   * Removes a connection from the organization
+   */
+  static async removeConnection(organizationId: string, accountId: string, account: ProviderAccountDocument): Promise<any> {
+    const organizationRef = OrganizationsService.organizationRef(organizationId);
+    return Promise.all([
+      organizationRef.update({['connections.' + accountId]: admin.firestore.FieldValue.delete()}),
+      LogsService.log(organizationRef, 'organization.connectionRemoved', {
+        type: account.type,
+        name: account.name
       })
     ]);
   }

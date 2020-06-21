@@ -89,6 +89,17 @@ class OnWriteAccount extends OnWriteDocument {
     return tasker.create(tasks);
   }
 
+  async onDelete(): Promise<any> {
+    const before = this.snapshot.before.data() as ProviderAccountDocument;
+
+    if (!before.organizations) {
+      return;
+    }
+
+    await Promise.all(before.organizations.map(organization =>
+      OrganizationsService.removeConnection(organization.id, this.snapshot.before.id, before)));
+  }
+
   /**
    * When an organization is added to an account
    */

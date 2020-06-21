@@ -417,7 +417,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         return new DataResponse(report, req.extras);
       case 'posts': // TODO removed from report types and from app scopes. may need pagination
-        if (account.scopes.includes('social')) { // new scope "social" added (2020-06-16)
+        if (account.scopes.includes('social')) {
           // https://developers.hubspot.com/docs/methods/social_media/get_broadcasts
           req = await this.provider.request(`broadcast/v1/broadcasts`, account.token, 'social');
           res = req.data as any;

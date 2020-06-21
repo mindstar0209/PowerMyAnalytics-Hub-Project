@@ -19,6 +19,10 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
   title = 'HubSpot';
   color = {base: '#ff6f69', contrast: 'black'};
 
+  additionalRedirectAuthFields = {
+    optional_scope: 'social'
+  };
+
   constructor() {
     super('hubspot', hubspotAuthenticationConfig);
   }

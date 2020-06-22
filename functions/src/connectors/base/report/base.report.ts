@@ -219,11 +219,13 @@ export class DataConnectorReport {
 
     if (this.params.options.aggregate) {
       const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name));
-      let formulas = '';
-      requestedSchema.filter(s => s.formula).forEach(s => formulas += s.formula);
-      if (formulas.length > 0) {
+      let fs: string[] = [];
+      requestedSchema.filter(s => s.formula).forEach(s => fs = fs.concat((s.formula||"").split(/[^a-zA-Z0-9_]/g)));
+      if (fs.length > 0) {
+        const fsSet = new Set(fs);
+
         for (const field of schemaFieldNames) {
-          if (formulas.indexOf(field) > -1) {
+          if (fsSet.has(field)) {
             this.params.fields.add(field);
           }
         }
@@ -249,6 +251,10 @@ export class DataConnectorReport {
     if (this.reqSchema.length === 0) {
       console.log('No specific type');
       return '';
+    }
+
+    for(let f of this.reqSchema) {
+      console.log(f.name, f.tables, f.join)
     }
 
     try {

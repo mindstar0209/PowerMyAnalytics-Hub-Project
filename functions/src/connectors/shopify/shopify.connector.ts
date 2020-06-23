@@ -78,6 +78,10 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     return schema;
   }
 
+  getConfigName(account: ShopifyAccount, config: any) {
+    return account.token.shop_id; // The identifier of the store (unique shop name)
+  }
+
   buildData(res: any[], type: ShopifyType, timezone: string) {
     const today = new Date();
 

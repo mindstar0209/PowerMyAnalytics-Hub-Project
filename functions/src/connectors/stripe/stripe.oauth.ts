@@ -42,7 +42,7 @@ export class StripeOAuthProvider extends ConnectorGrantOAuthProvider<StripeAccou
       name: account.settings.dashboard.display_name,
       email: account.email,
       photoURL: null, // TODO use account.settings.branding.logo - id that we generate link to
-      currency: account.default_currency.toUpperCase(),
+      currency: account.default_currency.toUpperCase(), // TODO don't use for schema() because of Stripe multi currencies support
       timezone: account.settings.dashboard.timezone
     }
   }

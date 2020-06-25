@@ -6,7 +6,7 @@ import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
 import {TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {innerQuery} from './shopify.config';
+import {innerQuery, ShopifyDateFields} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
 import moment = require('moment-timezone');
@@ -84,6 +84,16 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
   buildData(res: any[], type: ShopifyType, timezone: string) {
     const today = new Date();
+
+    // convert date fields to the store timezone
+    const dateFields = ShopifyDateFields[type];
+    if (dateFields && dateFields.length > 0) {
+      res.forEach(datum => {
+        dateFields.forEach(f => {
+          datum[f] = datum[f] ? moment.tz(datum[f], timezone).format().substr(0, 19) : datum[f];
+        })
+      });
+    }
 
     switch (type) {
       case 'inventory':

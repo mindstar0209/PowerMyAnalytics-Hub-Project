@@ -2,7 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {dayTime, hourTime} from '../../../../shared/utils/date/date';
+import {dayTime, hourTime, yearTime} from '../../../../shared/utils/date/date';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
@@ -957,8 +957,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         earliest = new Date(today.getTime() - 365 * 10 * dayTime);
         availableFields = availableFields.concat(LinkedInAdsNonDemographicMetrics);
         break;
-      // Demographic ALL Live: 6 months TODO can be 2 years (365 * 2) but in monthly boundaries - may throw readable error https://github.com/AmitMY/pma-auth/issues/1088#issuecomment-645943747
-      // TODO if run OK - add as live fields to the account table and delete these tables
+      // Demographic ALL Live: 2 years back - 6 months back accurate data, 6 moths to 2 years back - the API is rounded the date range to monthly boundaries https://github.com/amitmy/pma-auth/issues/1088#issuecomment-649444071
+      // TODO if run OK - add as live fields to the account table and delete these tables (2020-06-23)
       case 'member_company_size':
       case 'member_industry':
       case 'member_seniority':
@@ -977,7 +977,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'member_region_campaigns':
       case 'member_company_campaigns':
         isCampaigns = config.type.indexOf('campaigns') > -1; // Boolean true if it campaigns report
-        earliest = new Date(today.getTime() - 181 * dayTime);
+        earliest = new Date(today.getTime() - 2 * yearTime);
         timeGranularity = 'ALL';
         break;
     }

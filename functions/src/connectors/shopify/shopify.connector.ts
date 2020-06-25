@@ -90,7 +90,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     if (dateFields && dateFields.length > 0) {
       res.forEach(datum => {
         dateFields.forEach(f => {
-          datum[f] = datum[f] ? moment.tz(datum[f], timezone).format().substr(0, 19) : datum[f];
+          if (datum[f]) {
+            datum[f] = moment.tz(datum[f], timezone).format().substr(0, 19);
+          }
         })
       });
     }

@@ -39,12 +39,16 @@ export class InterceptorPlugin implements NgxsPlugin {
     const currentSubscriptionId = currentOrganizationId && before.organizations.entities ? before.organizations.entities[currentOrganizationId].billing.subscriptionId : undefined;
 
     // Identifying variables for user and organization
-    const extraParams = {hub_user_id: currentUid, hub_organization_id: currentOrganizationId, hub_subscription_id: currentSubscriptionId};
+    const extraParams = {
+      hub_user_id: currentUid,
+      hub_organization_id: currentOrganizationId,
+      hub_subscription_id: currentSubscriptionId
+    };
 
     const type = action.type || action.constructor.type;
     const params = this.getEventParams(action, type);
 
-    if (!this.ignoredActions.includes(type)) {
+    if (this.analytics && 'logEvent' in this.analytics && this.ignoredActions.indexOf(type) === -1) {
       setTimeout(() => { // Log request might get higher priority than others. This forces it to happen after.
         this.analytics.logEvent(type, {...extraParams, ...params})
           // .then(() => console.debug('logEvent', {type, extraParams, params}))
@@ -60,7 +64,7 @@ export class InterceptorPlugin implements NgxsPlugin {
    * @param type
    */
   private getEventParams(action, type) {
-    if (type.includes('[Router]')) {
+    if (type.indexOf('[Router]') > -1) {
       return pick(action.event, ['id', 'url', 'urlAfterRedirects']);
     }
 

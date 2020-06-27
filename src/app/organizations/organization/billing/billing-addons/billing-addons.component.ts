@@ -10,6 +10,8 @@ import {FetchPricingInfo} from '@store/app/app.actions';
 import {AppStatePricingModel} from '@store/app/app.state';
 import {ModifyAddonQuantity} from '@store/organizations/organizations.actions';
 import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
+import {ChangeBillingPlanComponent} from '../billing-management/change-billing-plan/change-billing-plan.component';
+import {MatDialog} from '@angular/material/dialog';
 
 interface AddonData {
   id: string;
@@ -31,7 +33,8 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
   dataSource: MatTableDataSource<AddonData>;
 
 
-  constructor(private store: Store) {
+  constructor(private store: Store,
+              private dialog: MatDialog) {
     super();
   }
 
@@ -104,4 +107,7 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
     }
   }
 
+  changePlan() {
+    this.dialog.open(ChangeBillingPlanComponent);
+  }
 }

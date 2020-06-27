@@ -1,14 +1,21 @@
-<ng-container *transloco="let t; read: 'organizations.organization.billing.addons'">
+<ng-container *transloco="let t; read: 'organizations.organization.billing'">
   <ng-container *ngIf="organization$ | async as organization">
     <ng-container *ngIf="organization?.billing as billing">
-      <h6>{{t('title')}}</h6>
+      <h6>
+        {{t('planTitle', {plan: t("planCode." + billing.planCode)})}}
+
+        <button mat-flat-button (click)="changePlan()" *ngIf="billing.status !== 'cancelled'"
+          id="change-plan"  color="primary">
+          {{ t('changePlan') }}
+        </button>
+      </h6>
 
       <mat-card>
         <mat-card-content>
           <table mat-table [dataSource]="dataSource">
             <ng-container matColumnDef="title">
-              <th mat-header-cell *matHeaderCellDef>Type</th>
-              <td mat-cell *matCellDef="let addon">{{t(addon.id + '.title')}}</td>
+              <th mat-header-cell *matHeaderCellDef>Addon</th>
+              <td mat-cell *matCellDef="let addon">{{t('addons.' + addon.id + '.title')}}</td>
             </ng-container>
 
             <ng-container matColumnDef="count">

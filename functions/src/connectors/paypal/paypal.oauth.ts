@@ -110,7 +110,7 @@ export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPa
     const json = await pClient.request(path, other_params);
 
     if (json.ACK === 'Failure') {
-      console.error(json);
+      console.error(json, other_params);
       if (json.L_ERRORCODE0 === '10002') {
         throw new AuthorizationError(json.L_SHORTMESSAGE0 + ' - ' + json.L_LONGMESSAGE0)
       }

@@ -294,20 +294,24 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   accountSchemaCurrency(schema: SchemaItem[], currencyOptions: (string | undefined)[]) {
     const strCurrencies = currencyOptions.filter(Boolean);
 
-    let currency: string;
-    if (strCurrencies.length === 0) {
-      currency = 'USD';
+    let semanticType: string;
+    let semanticGroup = 'CURRENCY';
+    if (strCurrencies.length === 0) { // default currency USD
+      semanticType = 'CURRENCY_USD';
     } else {
       const currencySet = [...new Set(strCurrencies)];
-      if (currencySet.length !== 1) {
-        throw new BadRequestError(`You have selected at least 2 accounts with different currencies (${currencySet.join(',')})`)
+      if (currencySet.length !== 1) { // if multi currencies in the selected accounts - don't show a currency symbol
+        semanticGroup = 'NUMERIC';
+        semanticType = 'NUMBER';
+      } else { // if only one currency in the selected accounts - use it as the currency symbol
+        semanticType = `CURRENCY_${currencySet[0] as string}`;
       }
-      currency = currencySet[0] as string;
     }
 
     schema.forEach(f => {
       if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-        f.semantics.semanticType = `CURRENCY_${currency}`
+        f.semantics.semanticGroup = semanticGroup;
+        f.semantics.semanticType = semanticType;
       }
     });
   }

@@ -294,18 +294,18 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     }))
   }
 
-  private adAccountName(adAccount: LinkedInAdsSubAccount) {
-    return `${adAccount.name} (${adAccount.id} - ${adAccount.currency})`
+  private adAccountName(adAccount: LinkedInAdsSubAccount, extended: boolean) {
+    return extended ? `${adAccount.name} (${adAccount.id} - ${adAccount.currency})` : `${adAccount.name} (${adAccount.id})`
   }
 
-  getConfigName(account: LinkedInAccount, config: any) {
+  getConfigName(account: LinkedInAccount, config: any, extended = true) {
     const accounts = account.accounts || [];
     const adAccount = accounts.find(a => a.urn === config[this.configMainKey]);
     if (!adAccount) {
       return super.getConfigName(account, config);
     }
 
-    return this.adAccountName(adAccount);
+    return this.adAccountName(adAccount, extended);
   }
 
   async accountConfig(account: LinkedInAccount): Promise<ConfigItem[]> {
@@ -317,7 +317,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       name: 'account_urn',
       displayName: 'Accounts',
       helpText: 'Select the account you want to report on',
-      options: accounts.map(a => ({label: this.adAccountName(a), value: String(a.id)}))
+      options: accounts.map(a => ({label: this.adAccountName(a, true), value: String(a.id)}))
     }]
   }
 

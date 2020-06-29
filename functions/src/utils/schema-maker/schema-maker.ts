@@ -265,6 +265,12 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
   });
 
   columns = columns.concat([{
+    name: 'configName',
+    label: 'Config Name',
+    description: 'Account Name',
+    tables: Object.keys(tables),
+    dataType: 'STRING'
+  }, {
     name: 'Subscription',
     label: 'PMA Subscription ID',
     description: 'Used by Power My Analytics for billing and user-identification with our support staff.',

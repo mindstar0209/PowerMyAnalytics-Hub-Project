@@ -282,7 +282,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return config;
   }
 
-  getConfigName(account: T, config: any): string | null {
+  getConfigName(account: T, config: any, extended = true): string | null {
     if (!this.configMainKey) {
       return null; // No need to save the name if its the main account
     }

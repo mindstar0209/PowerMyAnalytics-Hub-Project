@@ -325,7 +325,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   in config moving to use account_id (Limit Exceeded: URLFetch URL Length) instead of account_urn
   convert account_id to account_urn for reporting */
   getReqConfig(req: Request) {
-    let config = super.getReqConfig(req);
+    const config = super.getReqConfig(req);
 
     const cmk = this.configMainKey;
     config[cmk] = new Set([...config[cmk]].map((c: any) => isNaN(c) ? c : `urn:li:sponsoredAccount:${c}`));

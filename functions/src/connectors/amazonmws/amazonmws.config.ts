@@ -110,7 +110,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
   'A1VC38T7YXB528': {
     name: 'Japan',
     region: 'fe',
-    format: 'YYYY-MM-DD',
+    format: 'YYYY-DD-MM',
     apiUrl: 'mws.amazonservices.jp',
     unSupportedReports: new Set( ['estimated_fee_FBA'])
   },
@@ -296,4 +296,14 @@ export const amazonMWSReturnsDictionary: Dictionary<string> = {
   'Order Amount': 'Order amount',
   'SafeT Action reason': 'SafeT action reason',
   'Refunded Amount': 'Refunded amount',
+};
+
+export const amazonMWSFeedbackDictionary: Dictionary<string> = {
+  // Japanese
+  '日付': 'Date',
+  '評価レベル': 'Rating',
+  'コメント': 'Comments',
+  '出品者からの返信': 'Your Response',
+  '注文番号': 'Order ID',
+  '評価者のEメール': 'Rater Email',
 };

@@ -1038,7 +1038,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       return await this.reportDataByFields(account.token, config.type, otherParams, typeCampaigns);
     }));
 
-    const report = this.buildData(data, indexFields);
+    let report = this.buildData(data, indexFields);
+
+    report = report.map(datum => ({...datum, currency: adAccount.currency})); // add account currency to the row ( because of enabling select multiple accounts with different currencies)
 
     if (isCampaigns) {
       return new DataResponse(report.map(datum => ({...datum, campaign_urn: config.campaign_urn})));

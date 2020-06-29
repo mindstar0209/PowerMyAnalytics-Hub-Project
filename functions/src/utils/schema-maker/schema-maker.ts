@@ -266,8 +266,8 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
 
   columns = columns.concat([{
     name: 'configName',
-    label: 'Config Name',
-    description: 'Account Name',
+    label: 'Entity Name',
+    description: 'Individual page, profile, ads account or account for the data source',
     tables: Object.keys(tables),
     dataType: 'STRING'
   }, {

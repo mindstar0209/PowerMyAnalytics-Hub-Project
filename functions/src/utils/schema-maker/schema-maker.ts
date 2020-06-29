@@ -80,7 +80,13 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
     });
   });
 
-  let columns: any[] = [];
+  let columns: any[] = [{
+    name: 'configName',
+    label: 'Entity Name',
+    description: 'Individual page, profile, ads account or account for the data source.',
+    tables: Object.keys(tables),
+    dataType: 'STRING'
+  }];
 
   // Base ref
   const baseMetadataRef = admin.database().ref().child('schema').child(connector.type);
@@ -265,12 +271,6 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
   });
 
   columns = columns.concat([{
-    name: 'configName',
-    label: 'Entity Name',
-    description: 'Individual page, profile, ads account or account for the data source.',
-    tables: Object.keys(tables),
-    dataType: 'STRING'
-  }, {
     name: 'Subscription',
     label: 'PMA Subscription ID',
     description: 'Used by Power My Analytics for billing and user-identification with our support staff.',

@@ -61,6 +61,7 @@ import {ShopifyOAuthProvider} from './shopify/shopify.oauth';
 import {StripeOAuthProvider} from './stripe/stripe.oauth';
 import {QuoraConnector} from './quora/quora.connector';
 import {GoogleAdsConnector} from './google/third_party/google.ads.connector';
+import {GoogleBigQueryConnector} from './google/third_party/google.bigquery.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -122,6 +123,7 @@ export const ConnectorsList: DataConnector[] = [
   new CampaignMonitorConnector(),
   new QuoraConnector(),
   new GoogleAdsConnector(),
+  new GoogleBigQueryConnector(),
 ];
 
 // for staging

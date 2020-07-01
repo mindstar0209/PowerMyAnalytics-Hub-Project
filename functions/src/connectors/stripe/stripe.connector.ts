@@ -32,28 +32,48 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
   async reportData(account: StripeAccount, dateRange: DateRange, config: StripeReportDataConfig): Promise<DataResponse> {
     const {start, end} = dateRange;
 
+    const today = new Date();
+
     // https://www.npmjs.com/package/stripe
     const stripe = new Stripe(account.token.access_token, {apiVersion: '2020-03-02'});
 
-    let req: any, res: any;
+    let res: any, report: any[];
     switch (config.type) {
       case 'balance':
         // https://stripe.com/docs/api/balance
-        req = await stripe.balance.retrieve();
-        res = req;
+        res = await stripe.balance.retrieve();
 
-        return new DataResponse(res);
+        delete res.object;
+        delete res.livemode;
+
+        report = [];
+        Object.keys(res).map(key => {
+          res[key].forEach((datum: any) => {
+            datum.amount = datum.amount / 100; // amount is in cent
+            datum.currency = datum.currency.toUpperCase();
+
+            if (datum.source_types) { // amount is in cent
+              Object.keys(datum.source_types).forEach(k => datum.source_types[k] = datum.source_types[k] / 100)
+            }
+
+            report.push({
+              date: today,
+              type: key, // available/pending/connect_reserved TODO add filter in the template (as currency filter
+              ...datum
+            });
+          })
+        });
+
+        return new DataResponse(report);
       case 'transactions':
         // https://stripe.com/docs/api/balance_transactions/list
-        req = await stripe.balanceTransactions.list({
+        res = await stripe.balanceTransactions.list({
           limit: 100,
           created: {
             gte: Math.floor(start.getTime() / 1000),
             lte: Math.floor(end.getTime() / 1000)
           }
         }); // TODO pagination
-
-        res = req;
 
         return new DataResponse(res);
       default:

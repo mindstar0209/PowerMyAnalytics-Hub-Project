@@ -66,9 +66,9 @@ export interface ReportDataConfig {
 }
 
 export interface DataStudioConfig {
-  appsScriptId: string;
+  appsScriptId?: string;
   deploymentId: string;
-  templateId: string;
+  templateId?: string;
 }
 
 export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>, S extends ReportDataConfig = ReportDataConfig> implements TaskManager {

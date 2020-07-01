@@ -60,6 +60,7 @@ import {ShopifyConnector} from './shopify/shopify.connector';
 import {ShopifyOAuthProvider} from './shopify/shopify.oauth';
 import {StripeOAuthProvider} from './stripe/stripe.oauth';
 import {QuoraConnector} from './quora/quora.connector';
+import {GoogleAdsConnector} from './google/third_party/google.ads.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -120,6 +121,7 @@ export const ConnectorsList: DataConnector[] = [
   new TaboolaConnector(),
   new CampaignMonitorConnector(),
   new QuoraConnector(),
+  new GoogleAdsConnector(),
 ];
 
 // for staging

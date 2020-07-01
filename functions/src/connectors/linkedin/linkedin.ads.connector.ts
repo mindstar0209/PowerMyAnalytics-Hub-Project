@@ -294,18 +294,18 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     }))
   }
 
-  private adAccountName(adAccount: LinkedInAdsSubAccount) {
-    return adAccount.name + ' (' + adAccount.id + ')'
+  private adAccountName(adAccount: LinkedInAdsSubAccount, extended: boolean) {
+    return extended ? `${adAccount.name} (${adAccount.id} - ${adAccount.currency})` : `${adAccount.name} (${adAccount.id})`
   }
 
-  getConfigName(account: LinkedInAccount, config: any) {
+  getConfigName(account: LinkedInAccount, config: any, extended = true) {
     const accounts = account.accounts || [];
     const adAccount = accounts.find(a => a.urn === config[this.configMainKey]);
     if (!adAccount) {
       return super.getConfigName(account, config);
     }
 
-    return this.adAccountName(adAccount);
+    return this.adAccountName(adAccount, extended);
   }
 
   async accountConfig(account: LinkedInAccount): Promise<ConfigItem[]> {
@@ -313,12 +313,24 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     await AccountsService.update(this.provider.id(account), {accounts});
 
     return [{
-      type: 'SELECT_SINGLE',
+      type: 'SELECT_MULTIPLE',
       name: 'account_urn',
       displayName: 'Accounts',
       helpText: 'Select the account you want to report on',
-      options: accounts.map(a => ({label: this.adAccountName(a), value: a.urn}))
+      options: accounts.map(a => ({label: this.adAccountName(a, true), value: String(a.id)}))
     }]
+  }
+
+  /* support new reports with account_id and old reports with account_urn
+  in config moving to use account_id (Limit Exceeded: URLFetch URL Length) instead of account_urn
+  convert account_id to account_urn for reporting */
+  getReqConfig(req: Request) {
+    const config = super.getReqConfig(req);
+
+    const cmk = this.configMainKey;
+    config[cmk] = new Set([...config[cmk]].map((c: any) => isNaN(c) ? c : `urn:li:sponsoredAccount:${c}`));
+
+    return config;
   }
 
   dateFormat(date: Date, name: string) {
@@ -1026,7 +1038,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       return await this.reportDataByFields(account.token, config.type, otherParams, typeCampaigns);
     }));
 
-    const report = this.buildData(data, indexFields);
+    let report = this.buildData(data, indexFields);
+
+    report = report.map(datum => ({...datum, currency: adAccount.currency})); // add account currency to the row ( because of enabling select multiple accounts with different currencies)
 
     if (isCampaigns) {
       return new DataResponse(report.map(datum => ({...datum, campaign_urn: config.campaign_urn})));

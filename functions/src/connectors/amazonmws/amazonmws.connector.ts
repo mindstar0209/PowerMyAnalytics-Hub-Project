@@ -8,7 +8,12 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
-import {amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReturnsDictionary} from './amazonmws.config';
+import {
+  amazonMWSFeedbackDictionary,
+  amazonMWSInventoryDictionary,
+  amazonMWSMarketplaces,
+  amazonMWSReturnsDictionary
+} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
 import {UnrecoverableError} from '../../utils/errors/errors';
@@ -286,8 +291,24 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           return fixed;
         });
       case '_GET_SELLER_FEEDBACK_DATA_': // feedback
-        return res.data.map((datum: any) => {
+        report = res.data;
+
+        // translate
+        if (report[0]['日付']) {
+          report = report.map(datum => {
+            const translated: any = {};
+            Object.keys(datum).forEach(key => {
+              translated[amazonMWSFeedbackDictionary[key] || key] = datum[key]; // replace key name if needed
+            });
+
+            return translated;
+          });
+        }
+
+        return report.map((datum: any) => {
+
           const fixed = fixKeysName(datum);
+
           fixed.amazon_order_id = fixed.Order_ID;
           delete fixed.Order_ID;
 

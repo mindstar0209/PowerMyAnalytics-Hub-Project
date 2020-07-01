@@ -6,7 +6,7 @@ import {DateRange} from '../../../../../shared/interfaces/date-range';
 import {DataResponse} from '../../base/data-response/data-response';
 
 export class GoogleBigQueryConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider> {
-  title = 'Google BigQuery';
+  title = 'BigQuery';
   logoName = 'google/third_party/google_bigquery';
   color = {base: '#1a73e8', contrast: 'white'};
 

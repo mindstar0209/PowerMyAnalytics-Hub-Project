@@ -9,6 +9,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
   title = 'Search Console';
   logoName = 'google/third_party/google_search_console';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '14' // connectorId

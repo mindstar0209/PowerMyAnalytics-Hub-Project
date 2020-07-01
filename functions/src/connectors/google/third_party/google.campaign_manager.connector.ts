@@ -9,6 +9,7 @@ export class GoogleCampaignManagerConnector extends DataConnector<GoogleAccount,
   title = 'Campaign Manager';
   logoName = 'google/third_party/google_campaign_manager';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '12' // connectorId

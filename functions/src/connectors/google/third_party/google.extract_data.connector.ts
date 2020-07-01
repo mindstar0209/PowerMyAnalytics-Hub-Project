@@ -9,6 +9,7 @@ export class GoogleExtractDataConnector extends DataConnector<GoogleAccount, Goo
   title = 'Extract Data';
   logoName = 'google/third_party/google_extract_data';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '23' // connectorId

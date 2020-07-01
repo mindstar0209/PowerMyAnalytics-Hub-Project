@@ -9,6 +9,7 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
   title = 'YouTube Analytics';
   logoName = 'google/third_party/google_youtube';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '7' // connectorId

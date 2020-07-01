@@ -9,6 +9,7 @@ export class GoogleCloudSQLConnector extends DataConnector<GoogleAccount, Google
   title = 'Cloud SQL for MySQL';
   logoName = 'google/third_party/google_cloud_sql';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '9' // connectorId

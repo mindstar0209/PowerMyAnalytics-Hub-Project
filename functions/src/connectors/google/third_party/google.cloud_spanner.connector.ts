@@ -9,6 +9,7 @@ export class GoogleCloudSpannerConnector extends DataConnector<GoogleAccount, Go
   title = 'Cloud Spanner';
   logoName = 'google/third_party/google_cloud_spanner';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '22' // connectorId

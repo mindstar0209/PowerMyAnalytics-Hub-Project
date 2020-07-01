@@ -9,6 +9,7 @@ export class GoogleSearchAds360Connector extends DataConnector<GoogleAccount, Go
   title = 'Search Ads 360';
   logoName = 'google/third_party/google_search_ads_360';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '26' // connectorId

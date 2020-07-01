@@ -9,6 +9,7 @@ export class GoogleDisplayAndVideo360Connector extends DataConnector<GoogleAccou
   title = 'Display & Video 360';
   logoName = 'google/third_party/google_display_and_video_360';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '25' // connectorId

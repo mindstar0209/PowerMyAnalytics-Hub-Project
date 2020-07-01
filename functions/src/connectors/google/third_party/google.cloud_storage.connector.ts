@@ -9,6 +9,7 @@ export class GoogleCloudStorageConnector extends DataConnector<GoogleAccount, Go
   title = 'Google Cloud Storage';
   logoName = 'google/third_party/google_cloud_storage';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '19' // connectorId

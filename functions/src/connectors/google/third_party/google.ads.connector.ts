@@ -9,6 +9,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   title = 'Google Ads';
   logoName = 'google/third_party/google_ads';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '11' // connectorId

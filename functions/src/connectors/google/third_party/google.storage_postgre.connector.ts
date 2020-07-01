@@ -9,6 +9,7 @@ export class GoogleStoragePostgreConnector extends DataConnector<GoogleAccount, 
   title = 'PostgreSQL';
   logoName = 'google/third_party/google_storage_postgre';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '15' // connectorId

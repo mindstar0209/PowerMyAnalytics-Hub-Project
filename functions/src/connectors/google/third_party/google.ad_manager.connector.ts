@@ -9,6 +9,7 @@ export class GoogleAdManagerConnector extends DataConnector<GoogleAccount, Googl
   title = 'Google Ad Manager';
   logoName = 'google/third_party/google_ad_manager';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '16' // connectorId

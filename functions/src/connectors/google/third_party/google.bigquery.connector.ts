@@ -9,6 +9,7 @@ export class GoogleBigQueryConnector extends DataConnector<GoogleAccount, Google
   title = 'BigQuery';
   logoName = 'google/third_party/google_bigquery';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '2' // connectorId

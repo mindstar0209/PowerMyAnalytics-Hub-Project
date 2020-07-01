@@ -9,6 +9,7 @@ export class GoogleFileUploadConnector extends DataConnector<GoogleAccount, Goog
   title = 'File Upload';
   logoName = 'google/third_party/google_file_upload';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '13' // connectorId

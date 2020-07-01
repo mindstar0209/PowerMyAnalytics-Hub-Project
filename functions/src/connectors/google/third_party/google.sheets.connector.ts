@@ -9,6 +9,7 @@ export class GoogleSheetsConnector extends DataConnector<GoogleAccount, GoogleOA
   title = 'Google Sheets';
   logoName = 'google/third_party/google_sheets';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '4' // connectorId

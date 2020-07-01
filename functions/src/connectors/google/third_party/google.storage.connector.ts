@@ -9,6 +9,7 @@ export class GoogleStorageConnector extends DataConnector<GoogleAccount, GoogleO
   title = 'MySQL';
   logoName = 'google/third_party/google_storage';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '8' // connectorId

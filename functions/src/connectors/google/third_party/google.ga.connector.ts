@@ -9,6 +9,7 @@ export class GoogleGAConnector extends DataConnector<GoogleAccount, GoogleOAuthP
   title = 'Google Analytics';
   logoName = 'google/third_party/google_ga';
   color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
 
   dataStudioConfig = {
     deploymentId: '1' // connectorId

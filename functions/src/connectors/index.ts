@@ -60,6 +60,23 @@ import {ShopifyConnector} from './shopify/shopify.connector';
 import {ShopifyOAuthProvider} from './shopify/shopify.oauth';
 import {StripeOAuthProvider} from './stripe/stripe.oauth';
 import {QuoraConnector} from './quora/quora.connector';
+import {GoogleAdsConnector} from './google/third_party/google.ads.connector';
+import {GoogleBigQueryConnector} from './google/third_party/google.bigquery.connector';
+import {GoogleCampaignManagerConnector} from './google/third_party/google.campaign_manager.connector';
+import {GoogleCloudSpannerConnector} from './google/third_party/google.cloud_spanner.connector';
+import {GoogleCloudSQLConnector} from './google/third_party/google.cloud_sql.connector';
+import {GoogleDisplayAndVideo360Connector} from './google/third_party/google.display_and_video_360.connector';
+import {GoogleExtractDataConnector} from './google/third_party/google.extract_data.connector';
+import {GoogleFileUploadConnector} from './google/third_party/google.file_upload.connector';
+import {GoogleAdManagerConnector} from './google/third_party/google.ad_manager.connector';
+import {GoogleGAConnector} from './google/third_party/google.ga.connector';
+import {GoogleCloudStorageConnector} from './google/third_party/google.cloud_storage.connector';
+import {GoogleSheetsConnector} from './google/third_party/google.sheets.connector';
+import {GoogleStorageConnector} from './google/third_party/google.storage.connector';
+import {GoogleStoragePostgreConnector} from './google/third_party/google.storage_postgre.connector';
+import {GoogleSearchAds360Connector} from './google/third_party/google.search_ads_360.connector';
+import {GoogleSearchConsoleConnector} from './google/third_party/google.search_console.connector';
+import {GoogleYouTubeConnector} from './google/third_party/google.youtube.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -120,6 +137,23 @@ export const ConnectorsList: DataConnector[] = [
   new TaboolaConnector(),
   new CampaignMonitorConnector(),
   new QuoraConnector(),
+  new GoogleAdsConnector(),
+  new GoogleBigQueryConnector(),
+  new GoogleCampaignManagerConnector(),
+  new GoogleCloudSpannerConnector(),
+  new GoogleCloudSQLConnector(),
+  new GoogleDisplayAndVideo360Connector(),
+  new GoogleExtractDataConnector(),
+  new GoogleFileUploadConnector(),
+  new GoogleAdManagerConnector(),
+  new GoogleGAConnector(),
+  new GoogleCloudStorageConnector(),
+  new GoogleSheetsConnector(),
+  new GoogleStorageConnector(),
+  new GoogleStoragePostgreConnector(),
+  new GoogleSearchAds360Connector(),
+  new GoogleSearchConsoleConnector(),
+  new GoogleYouTubeConnector(),
 ];
 
 // for staging

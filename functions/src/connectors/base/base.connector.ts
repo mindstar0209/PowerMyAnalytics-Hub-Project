@@ -66,9 +66,9 @@ export interface ReportDataConfig {
 }
 
 export interface DataStudioConfig {
-  appsScriptId: string;
+  appsScriptId?: string;
   deploymentId: string;
-  templateId: string;
+  templateId?: string;
 }
 
 export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>, S extends ReportDataConfig = ReportDataConfig> implements TaskManager {
@@ -77,6 +77,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   color: ConnectorColor = this.provider.color;
   logoName: string = this.provider.logoName;
   public readonly dataStudioType: string = this.type; // Type for data studio, for connectors like instagram_ads
+  readonly thirdPartyConnector: boolean = false; // Is this a third party connector (free, no support)
 
   readonly configMainKey?: string; // What is the main field in the config
   readonly configSecondaryKey?: string; // What is the secondary field in the config? Will replace configMainKey if not defined

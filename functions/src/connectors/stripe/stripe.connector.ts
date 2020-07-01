@@ -1,6 +1,6 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {DataResponse} from '../base/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {StripeAccount, StripeOAuthProvider} from './stripe.oauth';
 import Stripe from 'stripe';
 
@@ -8,6 +8,7 @@ type StripeType = 'balance' | 'transactions';
 
 export interface StripeReportDataConfig extends ReportDataConfig {
   type: StripeType;
+  page?: any;
 }
 
 export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthProvider, StripeReportDataConfig> {
@@ -37,6 +38,8 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
     // https://www.npmjs.com/package/stripe
     const stripe = new Stripe(account.token.access_token, {apiVersion: '2020-03-02'});
 
+    const extras = []; // pagination
+
     let res: any, report: any[];
     switch (config.type) {
       case 'balance':
@@ -58,8 +61,8 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
 
             report.push({
               date: today,
-              type: key, // available/pending/connect_reserved TODO add filter in the template (as currency filter
-              ...datum
+              type: key, // available/pending/connect_reserved TODO add filter in the template (as currency filter)
+              balance: datum
             });
           })
         });
@@ -72,10 +75,37 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           created: {
             gte: Math.floor(start.getTime() / 1000),
             lte: Math.floor(end.getTime() / 1000)
-          }
-        }); // TODO pagination
+          },
+          ...config.page
+        });
 
-        return new DataResponse(res);
+        report = [];
+        res.data.forEach((datum: any) => report.push({
+          date: new Date(datum.created * 1000), // Unix epoch
+          transaction: {
+            id: datum.id,
+
+            available_on_date: new Date(datum.available_on * 1000), // Unix epoch
+
+            currency: datum.currency.toUpperCase(),
+            description: datum.description,
+            status: datum.status,
+            reporting_category: datum.reporting_category, // TODO add filter to the template
+
+            amount: datum.amount / 100,
+            fee: datum.fee / 100,
+            net: datum.net / 100,
+          },
+
+          [`${datum.reporting_category}_id`]: datum.source // for future join
+        }));
+
+        if (res.has_more) {
+          console.log('in pagination');
+          const lastObjectId = res.data[res.data.length - 1].id;
+          extras.push(new PaginationComplexResponse({starting_after: lastObjectId}));
+        }
+        return new DataResponse(report, extras);
       default:
         throw new Error('Must supply type');
     }

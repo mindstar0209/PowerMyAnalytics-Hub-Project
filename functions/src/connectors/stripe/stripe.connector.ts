@@ -53,16 +53,19 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
         Object.keys(res).map(key => {
           res[key].forEach((datum: any) => {
             datum.amount = datum.amount / 100; // amount is in cent
-            datum.currency = datum.currency.toUpperCase();
 
             if (datum.source_types) { // amount is in cent
               Object.keys(datum.source_types).forEach(k => datum.source_types[k] = datum.source_types[k] / 100)
             }
 
+            const currency = datum.currency.toUpperCase();
+            delete datum.currency;
+
             report.push({
               date: today,
               type: key, // available/pending/connect_reserved TODO add filter in the template (as currency filter)
-              balance: datum
+              balance: datum,
+              currency // make currency common field for all reports - use it on template currency filter
             });
           })
         });
@@ -87,7 +90,6 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
 
             available_on_date: new Date(datum.available_on * 1000), // Unix epoch
 
-            currency: datum.currency.toUpperCase(),
             description: datum.description,
             status: datum.status,
             reporting_category: datum.reporting_category, // TODO add filter to the template
@@ -97,6 +99,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
             net: datum.net / 100,
           },
 
+          currency: datum.currency.toUpperCase(), // make currency common field for all reports - use it on template currency filter
           [`${datum.reporting_category}_id`]: datum.source // for future join
         }));
 

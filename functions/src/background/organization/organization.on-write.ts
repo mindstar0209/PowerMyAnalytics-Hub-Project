@@ -6,9 +6,9 @@ import {AccountsService} from '../../services/accounts.service';
 import {LogsService} from '../../services/logs/logs.service';
 import {UsersService} from '../../services/users.service';
 import {subscriptionService} from '../../services/subscriptions/zoho.service';
-import {OrganizationDocumentBilling} from '../../../../shared/types/organization';
+import {OrganizationDocument, OrganizationDocumentBilling, SubscriptionPlan} from '../../../../shared/types/organization';
 import {isEqual} from 'lodash';
-
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 
 class OnWriteOrganization extends OnWriteDocument {
@@ -30,6 +30,10 @@ class OnWriteOrganization extends OnWriteDocument {
     ]);
   }
 
+  async onUpdate(): Promise<any> {
+    return this.correctAddons();
+  }
+
   /**
    * 1. Whenever the users property is changed, refresh `usersData`.
    * 2. If some users has been removed, notify them
@@ -38,9 +42,6 @@ class OnWriteOrganization extends OnWriteDocument {
     return OrganizationsService.patchUsersData(this.snapshot.after);
   }
 
-  /**
-   * TODO docs
-   */
   async handleAddedUsers() {
     const beforeUsersIds = Object.keys(this.snapshot.before.get('users'));
     const afterUsersIds = Object.keys(this.snapshot.after.get('users'));
@@ -56,9 +57,6 @@ class OnWriteOrganization extends OnWriteDocument {
     return;
   }
 
-  /**
-   * TODO docs
-   */
   async handleRemovedUsers() {
     const beforeUsersIds = Object.keys(this.snapshot.before.get('users'));
     const afterUsersIds = Object.keys(this.snapshot.after.get('users'));
@@ -77,9 +75,6 @@ class OnWriteOrganization extends OnWriteDocument {
     return;
   }
 
-  /**
-   * TODO docs
-   */
   async handleRemovedConnections() {
     const beforeConnectionIds = Object.keys(this.snapshot.before.get('connections'));
     const afterConnectionIds = Object.keys(this.snapshot.after.get('connections'));
@@ -92,16 +87,10 @@ class OnWriteOrganization extends OnWriteDocument {
     return;
   }
 
-  /**
-   * TODO docs
-   */
   async handleDetailsChange() {
     return subscriptionService.updateOrganizationDetails(this.snapshot.after);
   }
 
-  /**
-   * TODO docs
-   */
   async handleBillingChange() {
     const beforeBilling: OrganizationDocumentBilling = this.snapshot.before.get('billing');
     const afterBilling: OrganizationDocumentBilling = this.snapshot.after.get('billing');
@@ -114,6 +103,88 @@ class OnWriteOrganization extends OnWriteDocument {
 
     await OrganizationsService.update(this.snapshot.after.id, {['billing.limits']: limits});
     return subscriptionService.updateForOrganization(this.snapshot.after, addons);
+  }
+
+  /**
+   * This function listens to every change in the organization and corrects the number of addons to match usage
+   */
+  async correctAddons() {
+    const org: OrganizationDocument = this.snapshot.after.data() as OrganizationDocument;
+    if (!org.usersData) {
+      return;
+    }
+    const members = org.usersData.filter(u => u.email && !u.email.endsWith('@powermyanalytics.com')).length;
+    let businesses = 0;
+    const dataSources: Dictionary<number> = {};
+    for (const con of Object.values(org.connections)) {
+      for (const [connector, usage] of Object.entries(con.usage)) {
+        if (!(connector in dataSources)) {
+          dataSources[connector] = 0;
+        }
+        if (connector !== 'google_mybusiness') {
+          dataSources[connector] += Object.keys(usage as any).length;
+        } else {
+          businesses += Object.keys(usage as any).length
+        }
+      }
+    }
+    const connectors = Object.keys(dataSources).length;
+    const accounts = Math.max(0, ...Object.values(dataSources));
+
+    const planCode = (org.billing as any).planCode;
+
+    const {plans} = await subscriptionService.getPricing();
+    const plan = plans.find(p => p.monthlyCode == planCode || p.yearlyCode == planCode) as SubscriptionPlan;
+    if (!plan) {
+      console.log('No plan, skipping -', planCode);
+      return;
+    }
+
+    const limits = {
+      connectors: plan.dataSources as number,
+      accounts: plan.accounts as number,
+      members: plan.members as number,
+      businesses: plan.businessLocations as number
+    };
+
+    const addons: any = {
+      account: 0,
+      member: 0,
+      location: 0,
+      accountAgency: 0
+    };
+
+    if (!org.billing.addons || !org.billing.addons.accountAgency || org.billing.addons.accountAgency === 0) {
+      while (limits.connectors < connectors || limits.accounts < accounts) {
+        addons.account += 1;
+        limits.accounts += 1;
+        limits.connectors += 1;
+      }
+    } else {
+      while (limits.connectors < connectors || limits.accounts < accounts) {
+        addons.accountAgency += 1;
+        limits.accounts += 1;
+        limits.connectors += 1;
+      }
+    }
+
+    while (limits.members < members) {
+      addons.member += 1;
+      limits.members += 1;
+    }
+    while (limits.businesses < businesses) {
+      addons.location += 1;
+      limits.businesses += 1;
+    }
+
+    const isSame = Object.keys(org.billing.addons).length === 0 && Object.values(addons).every(a => a === 0);
+    if (!isEqual(addons, org.billing.addons) && !isSame) {
+      const body = {
+        'billing.addons': addons
+      };
+      console.log('Updating', body);
+      return OrganizationsService.update(this.snapshot.after.id, body);
+    }
   }
 }
 

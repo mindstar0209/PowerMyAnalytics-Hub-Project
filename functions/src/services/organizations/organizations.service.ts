@@ -253,7 +253,7 @@ export class OrganizationsService {
       }
     }
 
-    Object.keys(limits).forEach(k => limits[k] = limits[k] != 0 && !limits[k] ? 999999 : limits[k]);
+    Object.keys(limits).forEach(k => limits[k] = limits[k] !== 0 && !limits[k] ? 999999 : limits[k]);
 
     return {
       addons: subscriptionAddons.filter(a => a.quantity > 0),

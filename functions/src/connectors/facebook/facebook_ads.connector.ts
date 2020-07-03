@@ -257,7 +257,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     // Add actions cost
     Object.entries(schemaDict).forEach(([k, item]) => {
-      ['actions', 'unique_actions'].forEach(type => {
+      ['actions', 'unique_actions', 'conversions'].forEach(type => {
         if (k.startsWith(type + '_')) {
           const costName = `cost_per_${type.slice(0, -1)}_type_` + k.slice(type.length + 1);
           addCostPerItem(costName, item);
@@ -468,8 +468,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         if (config.fields && (config.fields.indexOf('custom') > -1 || config.fields.indexOf('results') > -1)) {
           config.fields.push('actions');
           config.fields.push('action_values');
-          config.fields.push('cost_per_action_type');
-          config.fields.push('cost_per_unique_action_type');
           config.fields.push('unique_actions');
         }
 

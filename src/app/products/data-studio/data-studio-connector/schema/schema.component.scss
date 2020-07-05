@@ -3,8 +3,12 @@ td.mat-cell {
 }
 
 td.mat-column-label {
-  min-width: 100px;
+  width: 30%;
 }
 td.mat-column-description {
-  min-width: 300px;
+  width: 40%;
+}
+
+tr:hover {
+  background: #ccc;
 }

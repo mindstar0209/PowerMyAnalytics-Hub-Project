@@ -16,7 +16,7 @@
       "business": "Business",
       "pro": "Pro",
       "agency": "Agency",
-      "volume": "à la carte"
+      "volume": "À La Carte"
     },
     "rows": {
       "pricing": "Package Pricing",
@@ -126,7 +126,7 @@
   "organizations.organization.billing.editPlanType": "Change Plan Type",
   "organizations.organization.billing.trial": "Trial started",
   "organizations.organization.billing.noDate": "(Not Scheduled)",
-  "organizations.organization.billing.cancel": "Cancel Plan",
+  "organizations.organization.billing.cancel": "Terminate Hub",
   "organizations.organization.billing.changePlan": "Change Plan",
   "organizations.organization.billing.status.trial": "In Trial",
   "organizations.organization.billing.status.trial_expired": "Trial Expired",
@@ -183,8 +183,8 @@
   "organizations.organization.billing.planTitle": "Current plan - {{plan}}",
   "organizations.organization.billing.planCode": {
     "undefined": "UNDEFINED",
-    "CART": "à la carte",
-    "CART-YRLY": "à la carte",
+    "CART": "À La Carte",
+    "CART-YRLY": "À La Carte",
     "BIZ": "Business",
     "BIZ-YRLY": "Business",
     "PRO": "Pro",

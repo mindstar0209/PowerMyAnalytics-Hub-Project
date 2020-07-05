@@ -35,8 +35,6 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
 
   console.info(information.length, 'columns');
 
-  const columnNames: Dictionary<string> = {};
-  const columnDescriptions: Dictionary<string> = {};
 
   const tables: Dictionary<Set<string>> = {};
   const comments: Dictionary<Array<string>> = {};
@@ -80,13 +78,6 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
     });
   });
 
-  let columns: any[] = [{
-    name: 'configName',
-    label: 'Entity Name',
-    description: 'Individual page, profile, ads account or account for the data source.',
-    tables: Object.keys(tables),
-    dataType: 'STRING'
-  }];
 
   // Base ref
   const baseMetadataRef = admin.database().ref().child('schema').child(connector.type);
@@ -111,13 +102,29 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
 
   const metadata = metadataSnapshot.exists() ? metadataSnapshot.val() : {};
 
+
+  let columns: any[] = [{
+    name: 'configName',
+    label: 'Entity Name',
+    description: 'Individual page, profile, ads account or account for the data source.',
+    tables: Object.keys(tables),
+    dataType: 'STRING'
+  }];
+  columns.forEach(c => {
+    const colMetadata = c.name in metadata ? metadata[c.name] : {};
+    if (colMetadata.label) {
+      c.label = colMetadata.label;
+    }
+    if (colMetadata.description) {
+      c.description = colMetadata.description;
+    }
+  });
+
+
   Object.keys(columnSets).forEach(c => {
     const [name, colType] = c.split('|');
     const tableNames = columnSets[c].sort();
     let labelName = readableName(name);
-    if (name in columnNames) {
-      labelName = columnNames[name]
-    }
 
     let schemaColumns: any = {'': colType};
     if (comments[c].includes('collection')) {
@@ -137,7 +144,7 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
         tables: tableNames,
         requestColumn: name,
         label,
-        description: colMetadata.description ? colMetadata.description : ((name in columnDescriptions ? columnDescriptions[name] : '') + ' ' + readableName(sc)).trim(),
+        description: colMetadata.description ? colMetadata.description : (' ' + readableName(sc)).trim(),
         dataType: new Set(['date', 'datetime', 'text']).has(type) ? 'STRING' : 'NUMBER'
       };
       if (comments[c].includes('live')) {
@@ -258,6 +265,9 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
     delete c.labelName;
   });
   await metadataRef.set(newMetadata);
+
+  // Add hidden flag on hidden columns
+  columns.filter(c => newMetadata[c.name].isHidden).forEach(c => c.hidden = true);
 
   const tableAmount = Object.keys(tables).length;
   columns.forEach((c: any) => {

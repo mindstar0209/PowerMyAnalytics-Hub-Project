@@ -329,7 +329,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       config = this.getReqConfig(req);
     }
 
-    const schema = await this.schema(req);
+    let schema = await this.schema(req);
+    schema = schema.filter(c => !c.hidden);
 
     if (config.currency) {
       schema.forEach(f => {

@@ -29,7 +29,7 @@ export const facebookAuthenticationConfig: FacebookAuthenticationConfig = {
 
 
 // For facebook ads
-export const insightsFields = ['campaign_name', 'adset_name', 'adset_id', 'date_start', 'impressions', 'spend', 'reach', 'frequency', 'objective', 'actions', 'action_values', 'account_currency', 'account_id', 'account_name', 'ad_id', 'ad_name', 'buying_type', 'campaign_id', 'canvas_avg_view_percent', 'canvas_avg_view_time', 'clicks', 'cost_per_action_type', 'cost_per_estimated_ad_recallers', 'cost_per_inline_link_click', 'cost_per_inline_post_engagement', 'cost_per_outbound_click', 'cost_per_thruplay', 'cost_per_unique_action_type', 'cost_per_unique_click', 'cost_per_unique_inline_link_click', 'cost_per_unique_outbound_click', 'cpc', 'cpm', 'cpp', 'ctr', 'date_stop', 'estimated_ad_recall_rate', 'estimated_ad_recallers', 'inline_link_click_ctr', 'inline_link_clicks', 'inline_post_engagement', 'mobile_app_purchase_roas', 'outbound_clicks', 'outbound_clicks_ctr', 'social_spend', 'unique_actions', 'unique_clicks', 'unique_ctr', 'unique_inline_link_click_ctr', 'unique_inline_link_clicks', 'unique_link_clicks_ctr', 'unique_outbound_clicks', 'unique_outbound_clicks_ctr', 'video_30_sec_watched_actions', 'video_avg_time_watched_actions', 'video_p100_watched_actions', 'video_p25_watched_actions', 'video_p50_watched_actions', 'video_p75_watched_actions', 'video_p95_watched_actions', 'video_play_actions', 'video_thruplay_watched_actions', 'website_ctr', 'website_purchase_roas'];
+export const insightsFields = ['campaign_name', 'adset_name', 'adset_id', 'date_start', 'impressions', 'spend', 'reach', 'frequency', 'objective', 'actions', 'action_values', 'conversions', 'conversion_values', 'account_currency', 'account_id', 'account_name', 'ad_id', 'ad_name', 'buying_type', 'campaign_id', 'canvas_avg_view_percent', 'canvas_avg_view_time', 'clicks', 'cost_per_estimated_ad_recallers', 'cost_per_inline_link_click', 'cost_per_inline_post_engagement', 'cost_per_outbound_click', 'cost_per_thruplay', 'cost_per_unique_click', 'cost_per_unique_inline_link_click', 'cost_per_unique_outbound_click', 'cpc', 'cpm', 'cpp', 'ctr', 'date_stop', 'estimated_ad_recall_rate', 'estimated_ad_recallers', 'inline_link_click_ctr', 'inline_link_clicks', 'inline_post_engagement', 'mobile_app_purchase_roas', 'outbound_clicks', 'outbound_clicks_ctr', 'social_spend', 'unique_actions', 'unique_clicks', 'unique_ctr', 'unique_inline_link_click_ctr', 'unique_inline_link_clicks', 'unique_link_clicks_ctr', 'unique_outbound_clicks', 'unique_outbound_clicks_ctr', 'video_30_sec_watched_actions', 'video_avg_time_watched_actions', 'video_p100_watched_actions', 'video_p25_watched_actions', 'video_p50_watched_actions', 'video_p75_watched_actions', 'video_p95_watched_actions', 'video_play_actions', 'video_thruplay_watched_actions', 'website_ctr', 'website_purchase_roas'];
 export const pixelsFields = ['name', 'creation_time', 'creator', 'enable_automatic_matching', 'id', 'last_fired_time', 'can_proxy'];
 export const creativesFields = ['name', 'title', 'object_type', 'object_url', 'status', 'object_id', 'url_tags', 'link_url', 'call_to_action_type', 'image_url', 'template_url', 'applink_treatment', 'instagram_story_id', 'instagram_actor_id', 'thumbnail_url', 'adlabels', 'asset_feed_spec', 'object_story_spec'];
 export const adsFields = ['creative'];
@@ -38,16 +38,16 @@ export const standardEvents = new Set(['AddPaymentInfo', 'AddToCart', 'AddToWish
 export const noneCustomInsights = new Set(['offsite_conversion.fb_pixel_custom']);
 
 export const availableBreakdowns = new Set(['age', 'country', 'gender', 'impression_device', 'product_id', 'region', 'dma', 'frequency_value', 'hourly_stats_aggregated_by_advertiser_time_zone', 'hourly_stats_aggregated_by_audience_time_zone', 'place_page_id', 'publisher_platform', 'platform_position', 'device_platform']);
-export const availableActionBreakdowns = new Set(['action_device','action_canvas_component_name','action_carousel_card_id', 'action_carousel_card_name', 'action_destination', 'action_reaction', 'action_target_id', 'action_type', 'action_video_sound', 'action_video_type']);
+export const availableActionBreakdowns = new Set(['action_device', 'action_canvas_component_name', 'action_carousel_card_id', 'action_carousel_card_name', 'action_destination', 'action_reaction', 'action_target_id', 'action_type', 'action_video_sound', 'action_video_type']);
 
 export const utmFields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
 export const utmVariableMapping = {
-  "campaign.name": "campaign_name",
-  "campaign.id": "campaign_id",
-  "adset.name": "adset_name",
-  "adset.id": "adset_id",
-  "ad.name": "ad_name",
-  "ad.id": "ad_id",
+  'campaign.name': 'campaign_name',
+  'campaign.id': 'campaign_id',
+  'adset.name': 'adset_name',
+  'adset.id': 'adset_id',
+  'ad.name': 'ad_name',
+  'ad.id': 'ad_id',
 };
 
 // For facebook pages

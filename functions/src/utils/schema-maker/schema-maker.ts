@@ -266,6 +266,9 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
   });
   await metadataRef.set(newMetadata);
 
+  // Add hidden flag on hidden columns
+  columns.filter(c => newMetadata[c.name].isHidden).forEach(c => c.hidden = true);
+
   const tableAmount = Object.keys(tables).length;
   columns.forEach((c: any) => {
     if (c.collection) {

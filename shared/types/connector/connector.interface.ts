@@ -48,6 +48,7 @@ export interface SchemaItem {
   collection?: string;
   live?: boolean,
   formula?: string,
+  hidden?: boolean,
   semantics?: {
     conceptType?: string;
     semanticType?: string;

@@ -8,6 +8,7 @@ import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {HubSpotContactsDefaultProperties} from './hubspot.config';
 
 type HubSpotType =
   'lists'
@@ -340,8 +341,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         return new DataResponse(report);
       case 'contacts': // lifetime
-        // TODO use all default fields when error of "memory limit exceeded" solved (make live request or store default properties somewhere)
-        const defaultproperties = ['hs_object_id', 'firstname', 'lastname', 'email', 'mobilephone', 'createdate', 'hubspot_owner_id', 'lifecyclestage', 'hs_email_delivered', 'hs_email_open', 'hs_email_click', 'hs_email_bounce', 'country', 'satate', 'ip_country_code', 'ip_state_code', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_lead_status', 'hs_lifecyclestage_lead_date', 'hs_analytics_first_url'].map(p => (({name: p})));
+        // const defaultproperties = ['hs_object_id', 'firstname', 'lastname', 'email', 'mobilephone', 'createdate', 'hubspot_owner_id', 'lifecyclestage', 'hs_email_delivered', 'hs_email_open', 'hs_email_click', 'hs_email_bounce', 'country', 'satate', 'ip_country_code', 'ip_state_code', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_lead_status', 'hs_lifecyclestage_lead_date', 'hs_analytics_first_url'].map(p => (({name: p}))); // limited number of properties
+        const defaultproperties = HubSpotContactsDefaultProperties.map(p => (({name: p})));
         const customproperties = account.customproperties || [];
         const properties = defaultproperties.concat(customproperties);
 
@@ -356,6 +357,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         report = contacts.map((c: any) => c.properties).map((datum: any) => {
           const fixed: any = {};
           const custom: any = {};
+
+          fixed['hs_last_sales_activity_date'] = datum['hs_last_sales_activity_date'] ? datum['hs_last_sales_activity_date'].value ? new Date(Number(datum['hs_last_sales_activity_date'].value) * 1000) : null : null; // unique, not in timestamp
           Object.keys(datum).forEach(key => {
             // date is in timestamp or ' '
             fixed[key] = key.indexOf('date') > -1 || key.indexOf('timestamp') > -1 ? datum[key].value ? new Date(Number(datum[key].value)) : null : datum[key].value;
@@ -371,7 +374,6 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         });
 
         return new DataResponse(report, req.extras);
-
       case 'deals':
         const dealOwners = account.dealOwners || {};
         const dealStages = account.dealStages || {};

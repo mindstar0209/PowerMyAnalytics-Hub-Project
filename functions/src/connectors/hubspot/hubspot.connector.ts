@@ -353,7 +353,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         });
         const contacts = (req.data as any).contacts;
 
-        report = contacts.map((c: any) => c.properties).map((datum: any) => {
+        report = contacts.map((c: any) => c.properties).map((datum: any, index: number) => {
           const fixed: any = {};
           const custom: any = {};
 
@@ -369,6 +369,9 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           });
 
           fixed.custom = JSON.stringify(custom);
+
+          delete contacts[index]; // clean memory
+
           return fixed;
         });
 

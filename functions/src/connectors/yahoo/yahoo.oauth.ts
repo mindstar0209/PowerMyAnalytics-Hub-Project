@@ -49,7 +49,7 @@ export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount
     }
     if ('error' in json) {
       console.error(JSON.stringify(json));
-      const e = json.error.detail.content[0];
+      const e = json.error.detail ? json.error.detail.content[0] : json.error.description ? json.error.description : JSON.stringify(json);
       throw new Error(e);
     }
 

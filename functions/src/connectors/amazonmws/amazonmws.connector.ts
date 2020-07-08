@@ -224,7 +224,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
         const marketplacesToAsins: Dictionary<Set<string>> = {};
         Object.keys(channelToAsins).forEach(channel => { // resolve channel to marketplace, query only the ones that we familiar with
-          const marketplace = Object.values(amazonMWSMarketplaces).find(marketplace => marketplace.sales_channel === channel);
+          const marketplace = Object.values(amazonMWSMarketplaces).find(m => m.sales_channel === channel);
           if (marketplace && marketplace.sales_channel) {
             marketplacesToAsins[marketplace.id] = channelToAsins[channel];
           }

@@ -244,7 +244,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
               Version: '2011-10-01',
               Action: 'GetMatchingProductForId',
               IdType: 'ASIN',
-              MarketplaceId: 'ATVPDKIKX0DER',
+              MarketplaceId: marketplace,
               ...otherParams
             });
             const productsRes = productsReq.data as any;

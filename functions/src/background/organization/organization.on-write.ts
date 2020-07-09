@@ -134,7 +134,7 @@ class OnWriteOrganization extends OnWriteDocument {
     const planCode = (org.billing as any).planCode;
 
     const {plans} = await subscriptionService.getPricing();
-    const plan = plans.find(p => p.monthlyCode == planCode || p.yearlyCode == planCode) as SubscriptionPlan;
+    const plan = plans.find(p => p.monthlyCode === planCode || p.yearlyCode === planCode) as SubscriptionPlan;
     if (!plan) {
       console.log('No plan, skipping -', planCode);
       return;

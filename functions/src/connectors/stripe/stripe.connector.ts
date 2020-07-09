@@ -68,7 +68,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
 
             report.push({
               date: today,
-              type: key, // available/pending/connect_reserved TODO add filter in the template (as currency filter)
+              balance_type: key, // available/pending/connect_reserved TODO add filter in the template (as currency filter)
               balance: datum,
               currency // make currency common field for all reports - use it on template currency filter
             });
@@ -97,7 +97,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
 
             description: datum.description,
             status: datum.status,
-            reporting_category: datum.reporting_category, // TODO add filter to the template
+            type: datum.reporting_category, // TODO add filter to the template
 
             amount: datum.amount / 100,
             fee: datum.fee / 100,

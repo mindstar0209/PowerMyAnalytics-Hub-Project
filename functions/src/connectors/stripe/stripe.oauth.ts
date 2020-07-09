@@ -5,7 +5,7 @@ import fetch from 'node-fetch';
 import {stripeAuthenticationConfig, StripeAuthenticationConfig} from './stripe.config';
 
 export interface StripeAccount extends ProviderAccountDocument {
-  currency: string;
+  currency: string; // TODO don't use for schema() because of Stripe multi currencies support
   timezone: string;
 }
 

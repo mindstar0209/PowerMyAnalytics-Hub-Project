@@ -77,6 +77,7 @@ import {GoogleStoragePostgreConnector} from './google/third_party/google.storage
 import {GoogleSearchAds360Connector} from './google/third_party/google.search_ads_360.connector';
 import {GoogleSearchConsoleConnector} from './google/third_party/google.search_console.connector';
 import {GoogleYouTubeConnector} from './google/third_party/google.youtube.connector';
+import {StripeConnector} from './stripe/stripe.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -137,6 +138,9 @@ export const ConnectorsList: DataConnector[] = [
   new TaboolaConnector(),
   new CampaignMonitorConnector(),
   new QuoraConnector(),
+  new StripeConnector(),
+
+  // free google connectors
   new GoogleAdsConnector(),
   new GoogleBigQueryConnector(),
   new GoogleCampaignManagerConnector(),

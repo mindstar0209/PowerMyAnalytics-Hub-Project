@@ -3,6 +3,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {StripeAccount, StripeOAuthProvider} from './stripe.oauth';
 import Stripe from 'stripe';
+import {Token} from 'simple-oauth2';
 
 type StripeType = 'balance' | 'transactions';
 
@@ -30,13 +31,17 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
     super('stripe', new StripeOAuthProvider());
   }
 
+  stripeClient(token: Token) {
+    return new Stripe(token.access_token, {apiVersion: '2020-03-02'});
+  }
+
   async reportData(account: StripeAccount, dateRange: DateRange, config: StripeReportDataConfig): Promise<DataResponse> {
     const {start, end} = dateRange;
 
     const today = new Date();
 
     // https://www.npmjs.com/package/stripe
-    const stripe = new Stripe(account.token.access_token, {apiVersion: '2020-03-02'});
+    const stripe = this.stripeClient(account.token);
 
     const extras = []; // pagination
 

@@ -3,10 +3,6 @@
     Monthly
     <mat-slide-toggle [(ngModel)]="isYearly"></mat-slide-toggle>
     Yearly
-
-    <button id="cancel" mat-flat-button (click)="cancelPlan.emit()" color="warn" *ngIf="canCancel">
-      {{ 'organizations.organization.billing.cancel' | transloco }}
-    </button>
   </p>
 
   <table *transloco="let t; read: 'app.plans.selector'">
@@ -31,6 +27,11 @@
       <td><span>{{t('rows.dataSources')}}</span></td>
       <td *ngFor="let plan of pricing.plans">{{plan.dataSources >= 0 ? plan.dataSources : t('unlimited')}}</td>
     </tr>
+    <!-- Members -->
+    <tr>
+      <td><span>{{t('rows.members')}}</span></td>
+      <td *ngFor="let plan of pricing.plans">{{plan.members >= 0 ? plan.members : t('unlimited')}}</td>
+    </tr>
     <!-- Accounts -->
     <tr>
       <td>
@@ -38,11 +39,6 @@
         {{t('rows.accounts.subtitle')}}
       </td>
       <td *ngFor="let plan of pricing.plans">{{plan.accounts >= 0 ? plan.accounts : t('unlimited')}}</td>
-    </tr>
-    <!-- Members -->
-    <tr>
-      <td><span>{{t('rows.members')}}</span></td>
-      <td *ngFor="let plan of pricing.plans">{{plan.members >= 0 ? plan.members : t('unlimited')}}</td>
     </tr>
     <!-- Business Locations -->
     <tr>
@@ -59,10 +55,16 @@
     <tr *ngIf="showButtons">
       <td></td>
       <td *ngFor="let plan of pricing.plans">
-        <button mat-raised-button (click)="changePlan.emit(planCode(plan))" color="primary"
-                *ngIf="planCode(plan) != currentPlanCode">
-          Change Plan
-        </button>
+        <ng-container [ngSwitch]="planCode(plan) == currentPlanCode">
+          <button mat-raised-button (click)="changePlan.emit(planCode(plan))" color="primary"
+                  *ngSwitchCase="false">
+            Change Plan
+          </button>
+          <button mat-raised-button [disabled]="true" *ngSwitchCase="true">
+            Current Plan
+          </button>
+        </ng-container>
+
       </td>
     </tr>
   </table>

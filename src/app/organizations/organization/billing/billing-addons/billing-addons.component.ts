@@ -10,11 +10,14 @@ import {FetchPricingInfo} from '@store/app/app.actions';
 import {AppStatePricingModel} from '@store/app/app.state';
 import {ModifyAddonQuantity} from '@store/organizations/organizations.actions';
 import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
+import {ChangeBillingPlanComponent} from '../billing-management/change-billing-plan/change-billing-plan.component';
+import {MatDialog} from '@angular/material/dialog';
 
 interface AddonData {
   id: string;
   count: number;
   limit: number;
+  planLimit: number;
   usage: number;
 }
 
@@ -27,11 +30,12 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.app.pricing) pricing$: Observable<AppStatePricingModel>;
 
-  displayedColumns: string[] = ['title', 'count', 'limit'];
+  displayedColumns: string[] = ['title', 'planLimit', 'count', 'limit'];
   dataSource: MatTableDataSource<AddonData>;
 
 
-  constructor(private store: Store) {
+  constructor(private store: Store,
+              private dialog: MatDialog) {
     super();
   }
 
@@ -40,8 +44,8 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
     this.store.dispatch(FetchPricingInfo);
   }
 
-  addonLimit(addon: AddonData) {
-    return isNaN(addon.limit) ? 'Unlimited' : addon.limit;
+  addonLimit(limit) {
+    return isNaN(limit) ? 'Unlimited' : limit;
   }
 
   modifyAddon(addon: AddonData, quantity: number) {
@@ -52,18 +56,20 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
     combineLatest([this.pricing$, this.organization$]).pipe(
       filter(all => all.every(a => Boolean(a))),
       tap(([pricing, organization]) => {
+        const planLimits = {member: 0, account: 0, location: 0};
         const limits = {member: 0, account: 0, location: 0};
-        const add = (p: SubscriptionPlan, amount = 1) => {
-          limits.account += p.accounts * amount;
-          limits.member += p.members * amount;
-          limits.location += (p.businessLocations || 0) * (amount || 0);
+        const add = (p: SubscriptionPlan, to: any, amount = 1) => {
+          to.account += p.accounts * amount;
+          to.member += p.members * amount;
+          to.location += (p.businessLocations || 0) * (amount || 0);
         };
         const plan = pricing.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(organization.billing.planCode) > -1);
         if (plan) {
-          add(plan);
+          add(plan, planLimits);
+          add(plan, limits);
         }
         const billingAddons = organization.billing.addons;
-        pricing.addons.forEach(p => add(p, billingAddons ? billingAddons[p.id] || 0 : 0));
+        pricing.addons.forEach(p => add(p, limits, billingAddons ? billingAddons[p.id] || 0 : 0));
 
         const usage = this.getUsage(organization);
 
@@ -71,7 +77,8 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
           id: k,
           count: organization.billing.addons[k],
           usage: usage[k],
-          limit: v
+          limit: v,
+          planLimit: planLimits[k]
         }));
         this.dataSource = new MatTableDataSource(addons);
       }),
@@ -104,4 +111,7 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
     }
   }
 
+  changePlan() {
+    this.dialog.open(ChangeBillingPlanComponent);
+  }
 }

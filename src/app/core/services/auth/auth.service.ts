@@ -88,6 +88,9 @@ export class AuthService {
    * @param user
    */
   private trackUserAnalytics(user: UserModel): Promise<void> {
+    if (!this.analytics || !('setUserId' in this.analytics)) {
+      return Promise.resolve(); // For IE11
+    }
     return this.analytics.setUserId(user.uid);
   }
 }

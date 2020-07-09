@@ -442,7 +442,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       const isDimensionsReport = Boolean(bingDimensionsReportTypeName[String(bingReportTypeName[config.type])]);
 
       let data: any[];
-      let fileContent: string = await new RemoteUnZipper(reportStatus.ReportDownloadUrl).load();
+      let fileContent: string = (await new RemoteUnZipper(reportStatus.ReportDownloadUrl).load()) as string;
       fileContent = fileContent.replace(/\r\n/g, '\n').split('\n').slice(10, -3).join('\n');
       data = CSV2JSON(fileContent).map((datum: any) => {
         this.attachUtmParameters(datum);

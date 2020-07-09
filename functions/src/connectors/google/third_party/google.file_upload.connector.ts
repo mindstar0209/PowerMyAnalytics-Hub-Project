@@ -1,0 +1,37 @@
+import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
+import {InitialTask} from '../../../background/tasker/tasker';
+import {GoogleAccount, GoogleOAuthProvider} from '../google.oauth';
+import {DataConnector} from '../../base/base.connector';
+import {DateRange} from '../../../../../shared/interfaces/date-range';
+import {DataResponse} from '../../base/data-response/data-response';
+
+export class GoogleFileUploadConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider> {
+  title = 'File Upload';
+  logoName = 'google/third_party/google_file_upload';
+  color = {base: '#1a73e8', contrast: 'white'};
+  thirdPartyConnector = true;
+
+  dataStudioConfig = {
+    deploymentId: '13' // connectorId
+  };
+
+  constructor() {
+    super('google_file_upload', new GoogleOAuthProvider());
+  }
+
+  async reportData(account: GoogleAccount, dateRange: DateRange, config: any): Promise<DataResponse> {
+    return new DataResponse([]);
+  }
+
+  async queries(account: GoogleAccount): Promise<Dictionary<any[]>> {
+    return {};
+  }
+
+  async getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
+    return [];
+  }
+
+  exports() {
+    return {}
+  }
+}

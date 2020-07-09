@@ -9,10 +9,10 @@ import {MatDialog} from '@angular/material/dialog';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {ManageBillingComponent} from '../manage-billing/manage-billing.component';
 import {UserModel} from '../../../../../../shared/types/user';
-import {CancelPlan, ChangeOrganizationBillingCode} from '@store/organizations/organizations.actions';
 import {ConfirmDialogComponent} from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
+import {CancelPlan} from '../../../../core/store/organizations/organizations.actions';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {ChangeBillingPlanComponent} from './change-billing-plan/change-billing-plan.component';
+
 
 @Component({
   selector: 'app-billing-management',
@@ -25,10 +25,10 @@ export class BillingManagementComponent extends BaseComponent implements OnInit 
   @Select(state => state.auth.user) user$: Observable<UserModel>;
 
   constructor(private router: Router,
-              private route: ActivatedRoute,
-              private dialog: MatDialog,
               private store: Store,
-              private snackBar: MatSnackBar
+              private snackBar: MatSnackBar,
+              private route: ActivatedRoute,
+              private dialog: MatDialog
   ) {
     super();
   }
@@ -58,7 +58,33 @@ export class BillingManagementComponent extends BaseComponent implements OnInit 
     ).subscribe();
   }
 
-  changePlan() {
-    this.dialog.open(ChangeBillingPlanComponent);
+
+  cancelPlan() {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent);
+
+    const sub = dialogRef.componentInstance.action.pipe(
+        filter(Boolean),
+        tap(() => dialogRef.componentInstance.isLoading = true),
+        switchMap(() => this.store.dispatch(new CancelPlan())),
+        tap(console.log),
+        tap(() => dialogRef.close()),
+        catchError(this.handleCancelPlanError.bind(this)),
+        tap(() => dialogRef.close()),
+        takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    dialogRef.afterClosed().pipe(
+        tap(() => sub.unsubscribe()),
+        takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  private handleCancelPlanError(e: Error) {
+    this.snackBar.open(e.message, null, {
+      panelClass: 'danger-background',
+      duration: 5000
+    });
+
+    return of(e);
   }
 }

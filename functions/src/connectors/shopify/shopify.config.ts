@@ -242,3 +242,9 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
               }
             }`
 };
+
+export const ShopifyDateFields: TypedDictionary<ShopifyType, string[]> = {
+  orders: ['createdAt', 'closedAt', 'updatedAt', 'cancelledAt'],
+  line_items: ['createdAt'],
+  inventory: ['createdAt', 'updatedAt', 'publishedAt']
+};

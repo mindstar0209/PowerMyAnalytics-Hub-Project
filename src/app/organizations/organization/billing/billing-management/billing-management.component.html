@@ -1,10 +1,7 @@
 <ng-container *transloco="let t; read: 'organizations.organization.billing'">
   <ng-container *ngIf="organization$ | async as organization">
     <ng-container *ngIf="organization?.billing as billing">
-      <h6>
-        {{ t('title', {planType: t('planCode.' + billing.planCode)}) }}
-        - {{t("status." + billing.status)}}
-      </h6>
+      <h6>{{t('title', {status: t("status." + billing.status)})}}</h6>
 
       <mat-card>
         <mat-card-content>
@@ -29,17 +26,8 @@
           </div>
 
           <div class="padding-16 align-center" id="buttons-group">
-            <button mat-button [matTooltip]="'actions.viewLogs' | transloco"
-                    [routerLink]="" [queryParams]="{'logs': 'organizations/' + organization.id}"
-                    [queryParamsHandling]="'merge'">
-              <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
-            </button>
-            <button mat-stroked-button [routerLink]="" [queryParams]="{'manage': ''}"
-                    [queryParamsHandling]="'merge'">
-              {{ t('manage') }}
-            </button>
-            <button mat-flat-button (click)="changePlan()" color="primary" *ngIf="billing.status !== 'cancelled'">
-              {{ t('changePlan') }}
+            <button id="cancel" mat-stroked-button (click)="cancelPlan()" color="warn" *ngIf="organization.billing.status !== 'cancelled'">
+              {{ 'organizations.organization.billing.cancel' | transloco }}
             </button>
           </div>
         </mat-card-content>

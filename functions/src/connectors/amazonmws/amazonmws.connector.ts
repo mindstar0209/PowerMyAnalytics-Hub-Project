@@ -8,10 +8,16 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
-import {amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReturnsDictionary} from './amazonmws.config';
+import {
+  amazonMWSFeedbackDictionary,
+  amazonMWSInventoryDictionary,
+  amazonMWSMarketplaces,
+  amazonMWSReturnsDictionary
+} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
 import {UnrecoverableError} from '../../utils/errors/errors';
+import {chunkArray} from '../../utils/chunk-array/chunk-array';
 
 type AmazonMWSType =
   'fees'
@@ -57,7 +63,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   };
   dateRangeExclusive = new Set<AmazonMWSType>(['fees', 'orders', 'returns', 'returns_FBA', 'feedback']);
   manualBackfillIgnoreTypes = new Set<AmazonMWSType>(['estimated_fee_FBA', 'returns', 'returns_FBA', 'feedback', 'inventory_events_FBA', 'inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA']);
-  taskTimes = {60: null}; // 1am
+  taskTimes = {120: null}; // 2am
 
 
   tablesPriority = ['orders'];
@@ -186,7 +192,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     return report;
   }
 
-  buildDataReport(res: any, type: string, token: Token, config: any) {
+  async buildDataReport(res: any, type: string, token: Token, config: any) {
     const today = new Date();
     let date: any[], report: any[];
     const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
@@ -197,13 +203,66 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
     switch (type) {
       case '_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_': // orders
-        return res.data.map((datum: any) => {
+        report = res.data.map((datum: any) => {
           const fixed = fixKeysName(datum);
           fixed.date = fixed.purchase_date;
           delete fixed.purchase_date;
 
           return fixed;
         });
+
+        // get parent asin
+        const channelToAsins: Dictionary<Set<string>> = {};
+        report.forEach((datum: any) => { // collect child asins by sales channel
+          const salesChannel = datum.sales_channel;
+          if (channelToAsins[salesChannel]) {
+            channelToAsins[salesChannel].add(datum.asin);
+          } else {
+            channelToAsins[salesChannel] = new Set([datum.asin])
+          }
+        });
+
+        const marketplacesToAsins: Dictionary<Set<string>> = {};
+        Object.keys(channelToAsins).forEach(channel => { // resolve channel to marketplace, query only the ones that we familiar with
+          const marketplace = Object.values(amazonMWSMarketplaces).find(m => m.sales_channel === channel);
+          if (marketplace && marketplace.sales_channel) {
+            marketplacesToAsins[marketplace.id] = channelToAsins[channel];
+          }
+        });
+
+        const asinsCount = Object.values(marketplacesToAsins).map(s => s.size).reduce((a, b) => a + b, 0);
+        if (asinsCount > 100) { // only reports with this amount of asins will get the parent asin data, for now (2020-07-08) - throttling limit
+          return report;
+        }
+
+        const childToParentAsin: Dictionary = {};
+        await Promise.all(Object.keys(marketplacesToAsins).map(async marketplace => {
+          await Promise.all(chunkArray([...marketplacesToAsins[marketplace]], 5).map(async asinsChunk => {
+            const otherParams: Dictionary = {};
+            asinsChunk.forEach((asin, index) => otherParams[`IdList.Id.${index + 1}`] = asin);
+            const productsReq = await this.provider.requestSync(token, 'products', 'search', {
+              Version: '2011-10-01',
+              Action: 'GetMatchingProductForId',
+              IdType: 'ASIN',
+              MarketplaceId: marketplace,
+              ...otherParams
+            });
+            const productsRes = productsReq.data as any;
+            productsRes.forEach((p: any) => {
+              const VariationParent = p.Products.Product.Relationships.VariationParent;
+              if (VariationParent) {
+                childToParentAsin[p.Id] = VariationParent.Identifiers.MarketplaceASIN.ASIN;
+              }
+            })
+          }));
+        }));
+
+        // update order parent asin
+        report.forEach(datum => {
+          datum.parent_asin = childToParentAsin[datum.asin] || null;
+        });
+
+        return report;
       case '_GET_MERCHANT_LISTINGS_DATA_': // inventory
         report = res.data;
 
@@ -286,8 +345,24 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           return fixed;
         });
       case '_GET_SELLER_FEEDBACK_DATA_': // feedback
-        return res.data.map((datum: any) => {
+        report = res.data;
+
+        // translate
+        if (report[0]['日付']) {
+          report = report.map(datum => {
+            const translated: any = {};
+            Object.keys(datum).forEach(key => {
+              translated[amazonMWSFeedbackDictionary[key] || key] = datum[key]; // replace key name if needed
+            });
+
+            return translated;
+          });
+        }
+
+        return report.map((datum: any) => {
+
           const fixed = fixKeysName(datum);
+
           fixed.amazon_order_id = fixed.Order_ID;
           delete fixed.Order_ID;
 
@@ -440,7 +515,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     console.info('done downloading');
 
     const res = req.data as any;
-    const report: any[] = this.buildDataReport(res, reportStatus.ReportType, account.token, config);
+    const report: any[] = await this.buildDataReport(res, reportStatus.ReportType, account.token, config);
 
     return new DataResponse(report);
   }

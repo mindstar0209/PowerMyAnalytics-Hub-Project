@@ -220,7 +220,7 @@ export class DataConnectorReport {
     if (this.params.options.aggregate) {
       const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name));
       let fs: string[] = [];
-      requestedSchema.filter(s => s.formula).forEach(s => fs = fs.concat((s.formula||"").split(/[^a-zA-Z0-9_]/g)));
+      requestedSchema.filter(s => s.formula).forEach(s => fs = fs.concat((s.formula || '').split(/[^a-zA-Z0-9_]/g)));
       if (fs.length > 0) {
         const fsSet = new Set(fs);
 
@@ -251,10 +251,6 @@ export class DataConnectorReport {
     if (this.reqSchema.length === 0) {
       console.log('No specific type');
       return '';
-    }
-
-    for(let f of this.reqSchema) {
-      console.log(f.name, f.tables, f.join)
     }
 
     try {
@@ -314,6 +310,13 @@ export class DataConnectorReport {
       extra.Trial = ZohoSubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
       extra.Payment = ZohoSubscriptionsService.paymentURL(this.req.organizationSnapshot);
     }
+
+    // Filter out extra fields that weren't requested
+    const reportFields = new Set(this.schema.map(s => s.name));
+    Object.keys(extra)
+      .filter(k => !reportFields.has(k))
+      .forEach(k => delete extra[k]);
+
     return extra
   }
 
@@ -345,7 +348,11 @@ export class DataConnectorReport {
     const data = await this.getCollectionData(joinedData.reduce((a, b) => a.concat(b), []));
     console.info('Done Collection');
 
-    return data.map(d => Object.assign(d, extra));
+    // Only add extra when needed
+    if (Object.keys(extra).length > 0) {
+      return data.map(d => Object.assign(d, extra));
+    }
+    return data;
   }
 
   async getCollectionData(data: any[]) {
@@ -372,7 +379,7 @@ export class DataConnectorReport {
   formatData(data: any[]): any[] {
     const uniqueFieldNames = new Set(this.schema.map(f => f.name));
     // Filter out the response for smaller payload
-    return data.map(d => {
+    return data.map((d, i) => {
       const newObj = flatten(d);
       Object.keys(newObj).forEach(k => {
         if (k.indexOf('.') > -1) {
@@ -411,6 +418,9 @@ export class DataConnectorReport {
           newD[f] = null;
         }
       });
+
+      // Clean memory to not duplicate the object
+      delete data[i];
 
       return newD;
     });

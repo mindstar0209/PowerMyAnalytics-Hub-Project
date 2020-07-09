@@ -1,7 +1,13 @@
 <ng-container *transloco="let t; read: 'organizations.organization.billing.details'">
   <ng-container *ngIf="organization$ | async as organization">
     <ng-container *ngIf="organization?.billing as billing">
-      <h6>{{t('title')}}</h6>
+      <h6>
+        {{t('title')}}
+        <button mat-flat-button [routerLink]="" [queryParams]="{'manage': ''}"
+                [queryParamsHandling]="'merge'" id="manage-billing" color="primary">
+          {{ t('manage') }}
+        </button>
+      </h6>
 
       <mat-card *ngIf="form">
         <mat-card-content [formGroup]="form">

@@ -203,8 +203,12 @@ export class ReportQuery {
     });
 
     try {
-      const data: any[][] = await Promise.all(requests);
-      return data.reduce((a, b) => a.concat(b), []);
+      let data: any[][] = await Promise.all(requests);
+      data = data.reduce((a, b) => a.concat(b), []);
+      if (this.report.connector.tasksIncludeQuery) {
+        data.forEach(d => Object.assign(d, this.query));
+      }
+      return data;
     } catch (e) {
       if (e.code && e.code > 0) {
         console.error('Live data error!', e);
@@ -223,6 +227,17 @@ export class ReportQuery {
       extra.MinDate = toShortISO(this.coverage.start);
       extra.MaxDate = toShortISO(this.coverage.end);
     }
+
+    const configName = this.report.connector.getConfigName(this.report.account, this.query, false);
+    if (configName) {
+      extra.configName = configName;
+    }
+
+    // Filter out extra fields that weren't requested
+    const reportFields = new Set(this.report.schema.map(s => s.name));
+    Object.keys(extra)
+      .filter(k => !reportFields.has(k))
+      .forEach(k => delete extra[k]);
 
     return extra
   }

@@ -25,53 +25,68 @@ export const amazonmwsAuthenticationConfig: AmazonMWSAuthenticationConfig = {
 };
 
 export interface AmazonMWSMarketplace  {
+  id: string;
   name: string;
   region: string;
   format: string;
   apiUrl: string;
+  sales_channel?: string;
   unSupportedReports?: Set<string>;
 }
+
 // marketplace to region and apiURL
 export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
   'ATVPDKIKX0DER': {
+    id: 'ATVPDKIKX0DER',
     name: 'United States',
     region: 'na',
     format: 'YYYY-MM-DD',
+    sales_channel: 'Amazon.com',
     apiUrl: 'mws.amazonservices.com'
   },
   'A1F83G8C2ARO7P': {
+    id: 'A1F83G8C2ARO7P',
     name: 'United Kingdom',
     region: 'eu',
     format: 'YYYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
+    sales_channel: 'Amazon.co.uk',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   },
   'A1PA6795UKMFR9': {
+    id: 'A1PA6795UKMFR9',
     name: 'Germany',
     region: 'eu',
     format: 'YYYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
+    sales_channel: 'Amazon.de',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   },
   'A13V1IB3VIYZZH': {
+    id: 'A13V1IB3VIYZZH',
     name: 'France',
     region: 'eu',
     format: 'YYYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
+    sales_channel: 'Amazon.fr',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   },
   'A1RKKUPIHCS9HS': {
+    id: 'A1RKKUPIHCS9HS',
     name: 'Spain',
     region: 'eu',
     format: 'YYYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
+    sales_channel: 'Amazon.es',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   },
   'APJ6JRA9NG5V4': {
+    id: 'APJ6JRA9NG5V4',
     name: 'Italy',
     region: 'eu',
     format: 'YYYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
+    sales_channel: 'Amazon.it',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   },
   // 'AAHKV2X7AFYLW': { // China - no pma developers id -> no support
@@ -81,19 +96,24 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
   //   unSupportedReports: new Set(['excess_inventory_FBA', 'estimated_fee_FBA', 'age_FBA'])
   // },
   'A2EUQ1WTGCTBG2': {
+    id: 'A2EUQ1WTGCTBG2',
     name: 'Canada',
     region: 'na',
     format: 'YYYY-MM-DD',
     apiUrl: 'mws.amazonservices.ca',
+    sales_channel: 'Amazon.ca',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   },
   'A21TJRUUN4KGV': {
+    id: 'A21TJRUUN4KGV',
     name: 'India',
     region: 'eu',
     format: 'YYYY-DD-MM',
-    apiUrl: 'mws.amazonservices.in'
+    apiUrl: 'mws.amazonservices.in',
+    sales_channel: 'Amazon.in',
   },
   'A33AVAJ2PDY3EV': {
+    id: 'A33AVAJ2PDY3EV',
     name: 'Turkey',
     region: 'eu',
     format: 'YYYY-DD-MM',
@@ -101,20 +121,25 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   },
   'A39IBJ37TRP1C6': {
+    id: 'A39IBJ37TRP1C6',
     name: 'Australia',
     region: 'fe',
     format: 'YYYY-MM-DD',
     apiUrl: 'mws.amazonservices.com.au',
+    sales_channel: 'Amazon.com.au',
     unSupportedReports: new Set(['excess_inventory_FBA', 'estimated_fee_FBA', 'age_FBA'])
   },
   'A1VC38T7YXB528': {
+    id: 'A1VC38T7YXB528',
     name: 'Japan',
     region: 'fe',
-    format: 'YYYY-MM-DD',
+    format: 'YYYY-DD-MM',
     apiUrl: 'mws.amazonservices.jp',
+    sales_channel: 'Amazon.co.jp',
     unSupportedReports: new Set( ['estimated_fee_FBA'])
   },
   'A2Q3Y263D00KWC': {
+    id: 'A2Q3Y263D00KWC',
     name: 'Brazil',
     region: 'na',
     format: 'YYYY-MM-DD',
@@ -122,20 +147,25 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   },
   'A1AM78C64UM0Y8': {
+    id: 'A1AM78C64UM0Y8',
     name: 'Mexico',
     region: 'na',
     format: 'YYYY-MM-DD',
     apiUrl: 'mws.amazonservices.com.mx',
+    sales_channel: 'Amazon.com.mx',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   },
   'A2VIGQ35RCS4UG': {
+    id: 'A2VIGQ35RCS4UG',
     name: 'United Arab Emirates',
     region: 'eu',
     format: 'YYYY-DD-MM',
     apiUrl: 'mws.amazonservices.ae',
+    sales_channel: 'Amazon.ae',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   },
   'A19VAU5U5O7RUS': {
+    id: 'A19VAU5U5O7RUS',
     name: 'Singapore',
     region: 'fe',
     format: 'YYYY-MM-DD',
@@ -143,6 +173,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     unSupportedReports: new Set(['excess_inventory_FBA', 'estimated_fee_FBA', 'age_FBA'])
   },
   'ARBP9OOSHTCHU': {
+    id: 'ARBP9OOSHTCHU',
     name: 'Egypt',
     region: 'eu',
     format: 'YYYY-MM-DD',
@@ -150,10 +181,12 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   },
   'A1805IZSGTT6HS': {
+    id: 'A1805IZSGTT6HS',
     name: 'Netherlands',
     region: 'eu',
     format: 'YYYY-MM-DD',
     apiUrl: 'mws-eu.amazonservices.com',
+    sales_channel: 'Amazon.nl',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   }
 };
@@ -296,4 +329,14 @@ export const amazonMWSReturnsDictionary: Dictionary<string> = {
   'Order Amount': 'Order amount',
   'SafeT Action reason': 'SafeT action reason',
   'Refunded Amount': 'Refunded amount',
+};
+
+export const amazonMWSFeedbackDictionary: Dictionary<string> = {
+  // Japanese
+  '日付': 'Date',
+  '評価レベル': 'Rating',
+  'コメント': 'Comments',
+  '出品者からの返信': 'Your Response',
+  '注文番号': 'Order ID',
+  '評価者のEメール': 'Rater Email',
 };

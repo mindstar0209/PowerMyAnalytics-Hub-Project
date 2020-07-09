@@ -66,9 +66,9 @@ export interface ReportDataConfig {
 }
 
 export interface DataStudioConfig {
-  appsScriptId: string;
+  appsScriptId?: string;
   deploymentId: string;
-  templateId: string;
+  templateId?: string;
 }
 
 export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>, S extends ReportDataConfig = ReportDataConfig> implements TaskManager {
@@ -77,6 +77,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   color: ConnectorColor = this.provider.color;
   logoName: string = this.provider.logoName;
   public readonly dataStudioType: string = this.type; // Type for data studio, for connectors like instagram_ads
+  readonly thirdPartyConnector: boolean = false; // Is this a third party connector (free, no support)
 
   readonly configMainKey?: string; // What is the main field in the config
   readonly configSecondaryKey?: string; // What is the secondary field in the config? Will replace configMainKey if not defined
@@ -282,7 +283,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return config;
   }
 
-  getConfigName(account: T, config: any): string | null {
+  getConfigName(account: T, config: any, extended = true): string | null {
     if (!this.configMainKey) {
       return null; // No need to save the name if its the main account
     }
@@ -294,20 +295,24 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   accountSchemaCurrency(schema: SchemaItem[], currencyOptions: (string | undefined)[]) {
     const strCurrencies = currencyOptions.filter(Boolean);
 
-    let currency: string;
-    if (strCurrencies.length === 0) {
-      currency = 'USD';
+    let semanticType: string;
+    let semanticGroup = 'CURRENCY';
+    if (strCurrencies.length === 0) { // default currency USD
+      semanticType = 'CURRENCY_USD';
     } else {
       const currencySet = [...new Set(strCurrencies)];
-      if (currencySet.length !== 1) {
-        throw new BadRequestError(`You have selected at least 2 accounts with different currencies (${currencySet.join(',')})`)
+      if (currencySet.length !== 1) { // if multi currencies in the selected accounts - don't show a currency symbol
+        semanticGroup = 'NUMERIC';
+        semanticType = 'NUMBER';
+      } else { // if only one currency in the selected accounts - use it as the currency symbol
+        semanticType = `CURRENCY_${currencySet[0] as string}`;
       }
-      currency = currencySet[0] as string;
     }
 
     schema.forEach(f => {
       if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-        f.semantics.semanticType = `CURRENCY_${currency}`
+        f.semantics.semanticGroup = semanticGroup;
+        f.semantics.semanticType = semanticType;
       }
     });
   }
@@ -324,7 +329,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       config = this.getReqConfig(req);
     }
 
-    const schema = await this.schema(req);
+    let schema = await this.schema(req);
+    schema = schema.filter(c => !c.hidden);
 
     if (config.currency) {
       schema.forEach(f => {

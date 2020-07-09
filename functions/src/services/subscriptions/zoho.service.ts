@@ -241,7 +241,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       end_of_term: currentSubscription.status !== 'trial',
       plan: {
         plan_code: billing.planCode || this.config.defaultPlan,
-        trial_days: currentSubscription.trial_remaining_days
+        trial_days: currentSubscription.trial_remaining_days || 0
       },
       addons: addons,
       custom_fields: [{

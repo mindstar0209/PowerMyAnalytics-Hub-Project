@@ -4,6 +4,11 @@
     <fa-icon [icon]="['fas', 'info-circle']"
              [matTooltipPosition]="'right'" [matTooltipClass]="'large-wide-tooltip'"
              [matTooltip]="'organizations.organization.usage.description' | transloco"></fa-icon>
+    <button mat-button [matTooltip]="'actions.viewLogs' | transloco" *ngIf="organization$ | async as organization"
+            [routerLink]="" [queryParams]="{'logs': 'organizations/' + organization.id}" id="logs"
+            [queryParamsHandling]="'merge'">
+      <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
+    </button>
   </h6>
 
   <div *ngIf="connectorsState$ | async as connectors; else loadingConnectors">

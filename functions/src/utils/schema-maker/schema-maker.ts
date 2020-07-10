@@ -124,7 +124,7 @@ export async function createSchema(connector: DataConnector, language = DEFAULT_
   Object.keys(columnSets).forEach(c => {
     const [name, colType] = c.split('|');
     const tableNames = columnSets[c].sort();
-    let labelName = readableName(name);
+    const labelName = readableName(name);
 
     let schemaColumns: any = {'': colType};
     if (comments[c].includes('collection')) {

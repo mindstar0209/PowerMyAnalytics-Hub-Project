@@ -52,6 +52,7 @@
     "puppeteer": "^2.1.1",
     "simple-oauth2": "^3.3.0",
     "soap": "^0.30.0",
+    "stripe": "^8.69.0",
     "twitter-lite": "^0.9.4",
     "universal-analytics": "^0.4.20",
     "util.promisify": "^1.0.1",

@@ -14,15 +14,15 @@ export interface StripeReportDataConfig extends ReportDataConfig {
 
 export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthProvider, StripeReportDataConfig> {
   lifetimeReporting: any = {
-    balance: ['date', [this.mainKey]]
+    balance: ['date', [this.mainKey, 'balance_type']]
   };
 
   dateRangeExclusive = new Set<StripeType>(['transactions']);
 
   dataStudioConfig = {
-    appsScriptId: '1XpTNLArdTiLY_qM7G5e2Sus7hFstJZRk6D0OUsFYPSRvdkRyGpbVF4A-', // TODO
-    deploymentId: 'AKfycbyLETMhRLQdtDBzIJGFs0iWcIUrrGvsoO3qWuqh653c7Wt0qFfNG7YIMVMPX8SEnLnX', // TODO
-    templateId: '1v607fIOoUro1Uq5H_H5S6GaLlMOLImEp' // TODO
+    appsScriptId: '1Xuf6eQA8Un0qOPcyUe01O-55Okyy7SaKwv9WmuEKvkd9WOX1za_b_l7t',
+    deploymentId: 'AKfycbxX8s8cVwirRM58LPjPfZV8GFeuqwYyWb1PPkjs_1uIoJovOayiH21w48U-P-IPz4JU',
+    templateId: 'bedbbaad-36fd-4a71-84f9-0ec9f482fa85' // TODO
   };
 
   reportTypes: StripeType[] = ['balance', 'transactions'];

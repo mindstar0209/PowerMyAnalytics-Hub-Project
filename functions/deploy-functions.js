@@ -22,7 +22,7 @@ function flatten(obj) {
 // const project = process.env.GCLOUD_PROJECT === "power-my-analytics" ? "production": "default";
 const project = "production";
 // let functionNames = Object.keys(flatten(functions)).filter(n => n.indexOf('subscription') > -1 || n.indexOf('organ') > -1);
-let functionNames = Object.keys(flatten(functions)).filter(n=>n.indexOf('linkedin.co') > -1);
+let functionNames = Object.keys(flatten(functions)).filter(n=>n.indexOf('subscript') > -1);
 
 functionNames = functionNames.sort((a, b) => a.startsWith('connectors') ? 1 : -1);
 

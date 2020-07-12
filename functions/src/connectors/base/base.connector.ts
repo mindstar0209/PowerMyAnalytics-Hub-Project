@@ -258,11 +258,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     // Fix key mandatory default value if two keys exist
-    if(this.configSecondaryKey) {
+    if (this.configSecondaryKey) {
       const cmk = this.configMainKey as string;
-      if(config[this.configSecondaryKey] && !config[cmk]) {
+      if (config[this.configSecondaryKey] && !config[cmk]) {
         config[cmk] = '';
-      } else  if(!config[this.configSecondaryKey] && config[cmk]) {
+      } else if (!config[this.configSecondaryKey] && config[cmk]) {
         config[this.configSecondaryKey] = '';
       }
     }

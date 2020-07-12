@@ -118,16 +118,21 @@ class OnWriteOrganization extends OnWriteDocument {
     const dataSources: Dictionary<number> = {};
     for (const con of Object.values(org.connections)) {
       for (const [connector, usage] of Object.entries(con.usage)) {
+        const useLen = Object.keys(usage as any).length;
+        if (useLen === 0) {
+          continue;
+        }
         if (!(connector in dataSources)) {
           dataSources[connector] = 0;
         }
         if (connector !== 'google_mybusiness') {
-          dataSources[connector] += Object.keys(usage as any).length;
+          dataSources[connector] += useLen;
         } else {
-          businesses += Object.keys(usage as any).length
+          businesses += useLen;
         }
       }
     }
+
     const connectors = Object.keys(dataSources).length;
     const accounts = Math.max(0, ...Object.values(dataSources));
 

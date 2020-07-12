@@ -232,21 +232,26 @@ export class OrganizationsService {
     const orgAddons = billing.addons || {};
     const subscriptionAddons = [];
 
+    const addLimit = (plan: SubscriptionPlan, quantity=1) => {
+      for (const limit of billingLimits) {
+        if (!(limit in limits)) {
+          limits[limit] = 0;
+        }
+        limits[limit] += plan[limit as keyof SubscriptionPlan] as number * quantity;
+      }
+    };
+
     // Calculate limits
     const {plans, addons} = await subscriptionService.getPricing();
     for (const period of periodCodes) {
       for (const plan of plans) {
         if (plan[period] === billing.planCode) {
-          for (const limit of billingLimits) {
-            limits[limit] = plan[limit as keyof SubscriptionPlan] as number;
-          }
+          addLimit(plan);
 
           for (const addon of addons) {
             if (addon.id in orgAddons) {
               subscriptionAddons.push({addon_code: addon[period], quantity: orgAddons[addon.id]});
-              for (const limit of billingLimits) {
-                limits[limit] += addon[limit as keyof SubscriptionPlan] as number;
-              }
+              addLimit(addon, orgAddons[addon.id]);
             }
           }
         }

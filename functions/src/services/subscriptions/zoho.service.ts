@@ -148,6 +148,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   private async getScheduledChangesAmount(subscriptionId: string) {
     try {
       const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + subscriptionId + '/scheduledchanges');
+      console.log('Scheduled amount', subscription.amount);
       return subscription.amount;
     } catch (e) {
       console.warn('Scheduled Changes', e);
@@ -252,6 +253,17 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     // Update subscription with new addons
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + billing.subscriptionId, 'PUT', updateBody);
+
+    // Check if there are scheduled changes
+    if (updateBody.end_of_term) {
+      const scheduledAmount = await this.getScheduledChangesAmount(subscription.subscription_id);
+      if (scheduledAmount) {
+        const body = {'billing.nextBilling.amount': scheduledAmount};
+        console.log("Updating organization", organization.id, body);
+        await OrganizationsService.update(organization.id, body);
+      }
+    }
+
     return subscription;
   }
 

@@ -128,6 +128,7 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
             presentmentCurrencyCode
             unpaid
             updatedAt
+            subtotalLineItemsQuantity
             totalPriceSet
             {
               shopMoney

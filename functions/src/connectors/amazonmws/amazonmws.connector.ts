@@ -240,6 +240,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           await Promise.all(chunkArray([...marketplacesToAsins[marketplace]], 5).map(async asinsChunk => {
             const otherParams: Dictionary = {};
             asinsChunk.forEach((asin, index) => otherParams[`IdList.Id.${index + 1}`] = asin);
+            // https://docs.developer.amazonservices.com/en_UK/products/Products_GetMatchingProductForId.html
             const productsReq = await this.provider.requestSync(token, 'products', 'search', {
               Version: '2011-10-01',
               Action: 'GetMatchingProductForId',

@@ -250,9 +250,13 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
             });
             const productsRes = productsReq.data as any;
             productsRes.forEach((p: any) => {
-              const VariationParent = p.Products.Product.Relationships.VariationParent;
-              if (VariationParent) {
-                childToParentAsin[p.Id] = VariationParent.Identifiers.MarketplaceASIN.ASIN;
+              if (p.status === 'ClientError') { // TODO try to figure out why https://sellercentral.amazon.com/cu/case-dashboard/view-case?caseID=7140639121
+                console.error(p.Error.Code + ' ' + p.Error.Message);
+              } else {
+                const VariationParent = p.Products.Product.Relationships.VariationParent;
+                if (VariationParent) {
+                  childToParentAsin[p.Id] = VariationParent.Identifiers.MarketplaceASIN.ASIN;
+                }
               }
             })
           }));

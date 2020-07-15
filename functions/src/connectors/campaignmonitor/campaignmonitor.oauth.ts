@@ -4,6 +4,7 @@ import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import fetch from 'node-fetch';
 import {campaignMonitorAuthenticationConfig, CampaignMonitorAuthenticationConfig} from './campaignmonitor.config';
 import {CampaignMonitorSubAccount} from './campaignmonitor.connector';
+import {AuthorizationError} from '../../utils/errors/errors';
 
 export interface CampaignMonitorAccount extends ProviderAccountDocument {
   clients?: CampaignMonitorSubAccount[];
@@ -28,7 +29,11 @@ export class CampaignMonitorOAuthProvider extends ConnectorGrantOAuthProvider<Ca
 
     if (!res.ok) {
       console.error(json);
-      throw new Error(json.Code + ': ' + json.Message);
+      const errorDetails = json.Code + ': ' + json.Message;
+      if (json.Message === 'Revoked OAuth Token') {
+        throw new AuthorizationError(errorDetails);
+      }
+      throw new Error(errorDetails);
     }
 
     return json;

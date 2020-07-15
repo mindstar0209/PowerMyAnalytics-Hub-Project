@@ -90,5 +90,20 @@
       "semanticGroup": "NUMBER",
       "semanticType": "PERCENT"
     }
+  },
+  {
+    "name": "bounces_total_bounces",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Total Bounces",
+    "description": "",
+    "formula": "bounces_hard_bounces + bounces_soft_bounces",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

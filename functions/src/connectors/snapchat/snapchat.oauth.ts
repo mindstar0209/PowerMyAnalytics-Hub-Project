@@ -42,6 +42,9 @@ export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatA
 
     if (!res.ok) {
       console.error(json);
+      if (json.error_code) { // weird non-standard error
+        throw new Error(`${json.error_code}: ${json.display_message}, ${json.debug_message}`)
+      }
       throw new Error(json.code + ': ' + json.message);
     }
 

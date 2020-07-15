@@ -40,7 +40,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'ATVPDKIKX0DER',
     name: 'United States',
     region: 'na',
-    format: 'YYYY-MM-DD',
+    format: 'XXYY-MM-DD',
     sales_channel: 'Amazon.com',
     apiUrl: 'mws.amazonservices.com'
   },
@@ -48,7 +48,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'A1F83G8C2ARO7P',
     name: 'United Kingdom',
     region: 'eu',
-    format: 'YYYY-DD-MM',
+    format: 'XXYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.co.uk',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
@@ -57,7 +57,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'A1PA6795UKMFR9',
     name: 'Germany',
     region: 'eu',
-    format: 'YYYY-DD-MM',
+    format: 'XXYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.de',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
@@ -66,7 +66,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'A13V1IB3VIYZZH',
     name: 'France',
     region: 'eu',
-    format: 'YYYY-DD-MM',
+    format: 'XXYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.fr',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
@@ -75,7 +75,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'A1RKKUPIHCS9HS',
     name: 'Spain',
     region: 'eu',
-    format: 'YYYY-DD-MM',
+    format: 'XXYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.es',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
@@ -84,7 +84,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'APJ6JRA9NG5V4',
     name: 'Italy',
     region: 'eu',
-    format: 'YYYY-DD-MM',
+    format: 'XXYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.it',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
@@ -99,7 +99,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'A2EUQ1WTGCTBG2',
     name: 'Canada',
     region: 'na',
-    format: 'YYYY-MM-DD',
+    format: 'XXYY-MM-DD',
     apiUrl: 'mws.amazonservices.ca',
     sales_channel: 'Amazon.ca',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
@@ -108,7 +108,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'A21TJRUUN4KGV',
     name: 'India',
     region: 'eu',
-    format: 'YYYY-DD-MM',
+    format: 'XXYY-DD-MM',
     apiUrl: 'mws.amazonservices.in',
     sales_channel: 'Amazon.in',
   },
@@ -116,7 +116,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'A33AVAJ2PDY3EV',
     name: 'Turkey',
     region: 'eu',
-    format: 'YYYY-DD-MM',
+    format: 'XXYY-DD-MM',
     apiUrl: 'mws-eu.amazonservices.com',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   },
@@ -124,7 +124,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'A39IBJ37TRP1C6',
     name: 'Australia',
     region: 'fe',
-    format: 'YYYY-MM-DD',
+    format: 'XXYY-MM-DD',
     apiUrl: 'mws.amazonservices.com.au',
     sales_channel: 'Amazon.com.au',
     unSupportedReports: new Set(['excess_inventory_FBA', 'estimated_fee_FBA', 'age_FBA'])
@@ -133,7 +133,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'A1VC38T7YXB528',
     name: 'Japan',
     region: 'fe',
-    format: 'YYYY-DD-MM',
+    format: 'XXMM-DD-YY', // for example, 20/06/19 as 2020-06-19
     apiUrl: 'mws.amazonservices.jp',
     sales_channel: 'Amazon.co.jp',
     unSupportedReports: new Set( ['estimated_fee_FBA'])
@@ -142,7 +142,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'A2Q3Y263D00KWC',
     name: 'Brazil',
     region: 'na',
-    format: 'YYYY-MM-DD',
+    format: 'XXYY-MM-DD',
     apiUrl: 'mws.amazonservices.com',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   },
@@ -150,7 +150,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'A1AM78C64UM0Y8',
     name: 'Mexico',
     region: 'na',
-    format: 'YYYY-MM-DD',
+    format: 'XXYY-MM-DD',
     apiUrl: 'mws.amazonservices.com.mx',
     sales_channel: 'Amazon.com.mx',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
@@ -159,7 +159,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'A2VIGQ35RCS4UG',
     name: 'United Arab Emirates',
     region: 'eu',
-    format: 'YYYY-DD-MM',
+    format: 'XXYY-DD-MM',
     apiUrl: 'mws.amazonservices.ae',
     sales_channel: 'Amazon.ae',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
@@ -168,7 +168,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'A19VAU5U5O7RUS',
     name: 'Singapore',
     region: 'fe',
-    format: 'YYYY-MM-DD',
+    format: 'XXYY-MM-DD',
     apiUrl: 'mws-fe.amazonservices.com',
     unSupportedReports: new Set(['excess_inventory_FBA', 'estimated_fee_FBA', 'age_FBA'])
   },
@@ -176,7 +176,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'ARBP9OOSHTCHU',
     name: 'Egypt',
     region: 'eu',
-    format: 'YYYY-MM-DD',
+    format: 'XXYY-MM-DD',
     apiUrl: 'mws-eu.amazonservices.com',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
   },
@@ -184,7 +184,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     id: 'A1805IZSGTT6HS',
     name: 'Netherlands',
     region: 'eu',
-    format: 'YYYY-MM-DD',
+    format: 'XXYY-MM-DD',
     apiUrl: 'mws-eu.amazonservices.com',
     sales_channel: 'Amazon.nl',
     unSupportedReports: new Set(['excess_inventory_FBA', 'age_FBA'])
@@ -322,6 +322,47 @@ export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'Limite inferiore quantit 5': 'Quantity_Lower_Bound_5', // Limite inferiore quantità 5
   'Prezzo per quantit 5': 'Quantity_Price_5', // Prezzo per quantità 5
   'gruppo-spedizione-venditore': 'merchant_shipping_group',
+
+  // Japanese
+  '商品名': 'item_name',
+  'コンディション説明': 'item_description',
+  '出品ID': 'listing_id',
+  '出品者SKU': 'seller_sku', // Händler SKU
+  '価格': 'price',
+  '数量': 'quantity',
+  '出品日': 'open_date',
+  // 'Artikel ist Marketplace-Angebot': 'item_is_marketplace',
+  '商品IDタイプ': 'product_id_type',
+  // 'Anmerkung zum Artikel': 'item_note',
+  'コンディション': 'item_condition',
+  '国外へ配送可': 'will_ship_internationally',
+  '迅速な配送': 'expedited_shipping',
+  '商品ID': 'product_id',
+  // 'hinzufgen-lschen': 'add_delete',
+  '在庫数': 'asin1',
+  // 'Anzahl Bestellungen': 'pending_quantity',
+  'フルフィルメント・チャンネル': 'fulfillment_channel',
+  '法人価格': 'Business_Price',
+  '数量割引のタイプ': 'Quantity_Price_Type',
+  '数量の下限1': 'Quantity_Lower_Bound_1',
+  '数量割引1': 'Quantity_Price_1',
+  '数量の下限2': 'Quantity_Lower_Bound_2',
+  '数量割引2': 'Quantity_Price_2',
+  '数量の下限3': 'Quantity_Lower_Bound_3',
+  '数量割引3': 'Quantity_Price_3',
+  '数量の下限4': 'Quantity_Lower_Bound_4',
+  '数量割引4': 'Quantity_Price_4',
+  '数量の下限5': 'Quantity_Lower_Bound_5',
+  '数量割引5': 'Quantity_Price_5',
+  '使用しない支払い方法': 'type_excluded_payment_optional', // TODO not amazon name, change when got the English one
+  'ポイント': 'point', // TODO not amazon name, change when got the English one
+  '累積購入割引価格タイプ': 'Discount_Price_Type', // TODO not amazon name, change when got the English one
+  '累積購入割引下限1': 'Discount_Lower_Bound_1', // TODO not amazon name, change when got the English one
+  '累積購入割引価格1': 'Discount_Price_1', // TODO not amazon name, change when got the English one'
+  '累積購入割引下限2': 'Discount_Lower_Bound_2', // TODO not amazon name, change when got the English one
+  '累積購入割引価格2': 'Discount_Price_2', // TODO not amazon name, change when got the English one'
+  '累積購入割引下限3': 'Discount_Lower_Bound_3', // TODO not amazon name, change when got the English one
+  '累積購入割引価格3': 'Discount_Price_3', // TODO not amazon name, change when got the English one
 };
 
 export const amazonMWSReturnsDictionary: Dictionary<string> = {

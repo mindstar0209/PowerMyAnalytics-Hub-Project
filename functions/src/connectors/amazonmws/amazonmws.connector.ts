@@ -284,7 +284,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
             if (translated.open_date && translated.open_date.indexOf('/') > 0) {
               date = translated.open_date.substr(0, 10).split('/');
               translated.open_date = amazonMWSMarketplaces[token.marketplace].format
-                .replace('YYYY', date[2])
+                .replace('XX', date[2].substr(0, 2)) // split and take Year first 2 digits
+                .replace('YY', date[2].substr(2,2)) // ... last 2 digits
                 .replace('MM', date[0])
                 .replace('DD', date[1]);
             }
@@ -375,7 +376,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           date = fixed.Date.split('/');
 
           fixed.date = amazonMWSMarketplaces[token.marketplace].format
-            .replace('YYYY', `20${date[2]}`)
+            .replace('XX', `20`) // 21st century
+            .replace('YY', date[2])
             .replace('MM', date[0].length === 1 ? `0${date[0]}` : date[0])
             .replace('DD', date[1].length === 1 ? `0${date[1]}` : date[1]);
 

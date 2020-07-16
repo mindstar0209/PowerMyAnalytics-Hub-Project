@@ -20,10 +20,24 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import {createSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
-import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {
+  AuthorizationError,
+  BadRequestError,
+  InvalidConfigRequestError,
+  ServerError,
+  TryAgainSoonError,
+  TryAgainSoonResetAuxiliaryError,
+  UnrecoverableError
+} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
+import {
+  AsyncComplexResponse,
+  complexDataResponse,
+  DataResponse,
+  DateSplitComplexResponse,
+  PaginationComplexResponse
+} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
 import {admin, tasksBucket} from '../../../firebase';
@@ -248,14 +262,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     res.json(this.info(account).concat(config));
   }
 
-  getReqConfig(req: express.Request) {
-    let config;
-
-    try {
-      config = JSON.parse(req.query.config);
-    } catch (e) {
-      throw new BadRequestError('Must include a valid JSON config');
-    }
+  parseConfig(oldConfig: S) {
+    const config: any = {...oldConfig};
 
     // Fix key mandatory default value if two keys exist
     if (this.configSecondaryKey) {
@@ -281,6 +289,18 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     return config;
+  }
+
+  getReqConfig(req: express.Request) {
+    let config;
+
+    try {
+      config = JSON.parse(req.query.config);
+    } catch (e) {
+      throw new BadRequestError('Must include a valid JSON config');
+    }
+
+    return this.parseConfig(config);
   }
 
   getConfigName(account: T, config: any, extended = true): string | null {

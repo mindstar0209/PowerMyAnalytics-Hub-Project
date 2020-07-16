@@ -117,7 +117,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const token = await this.provider.getToken(account);
     const profiles: { items: GoogleAnalyticsDataSources[], totalResults: number } = await this.client.request('management/accounts/' + gaAccountId + '/webproperties/' + gaWebPropertyId + '/customDataSources', token);
 
-    if(profiles.totalResults === 0) {
+    if (profiles.totalResults === 0) {
       return [];
     }
 
@@ -192,11 +192,6 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   }
 
   private async getConnectorData(connector: DataConnector, accountSnapshot: FirebaseFirestore.DocumentSnapshot, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any): Promise<any[]> {
-    if (connector.configMainKey) { // Create set of multiple config main key
-      config[connector.configMainKey] = Array.isArray(config[connector.configMainKey]) ?
-        new Set(config[connector.configMainKey].map(String)) : // If array, make set
-        new Set([String(config[connector.configMainKey])]); // Otherwise string, make set of single value
-    }
     const params: ReportRequestParams = {dateRange, fields, config, options: {aggregate: true, live: true}};
     const report = new DataConnectorReport(connector, params, organizationSnapshot);
     await report.init(accountSnapshot);
@@ -318,7 +313,8 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
 
     const accountSnapshot = await AccountsService.accountRef(config.connector.accountId).get();
     const organizationSnapshot = await config.organization.get();
-    const data = await this.getConnectorData(connector, accountSnapshot, organizationSnapshot, dateRange, schemaFields, config.connector.config);
+    const connectorConfig: any = connector.parseConfig(config.connector.config);
+    const data = await this.getConnectorData(connector, accountSnapshot, organizationSnapshot, dateRange, schemaFields, connectorConfig);
 
     if (data.length === 0) {
       return new DataResponse([]);

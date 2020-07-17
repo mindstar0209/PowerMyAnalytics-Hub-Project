@@ -197,6 +197,8 @@
   "organizations.organization.billing.addons.location.title": "Extra Location",
   "organizations.organization.billing.details.title": "Billing Information",
   "organizations.organization.billing.details.manage": "Edit Payment Method",
+  "organizations.organization.billing.details.fields.customerId": "Customer ID",
+  "organizations.organization.billing.details.fields.subscriptionId": "Subscription ID",
   "organizations.organization.billing.details.fields.companyName": "Company Name",
   "organizations.organization.billing.details.fields.streetAddress": "Street Address",
   "organizations.organization.billing.details.fields.city": "City",

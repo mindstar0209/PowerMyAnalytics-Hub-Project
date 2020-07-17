@@ -6,6 +6,7 @@ import * as express from 'express';
 import {anyAuthMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddlewareNoSubscriptionCheck} from '../../http/middlewares/organization.middleware';
 import * as cors from 'cors';
+import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 
 interface PricingInterface {
   plans: SubscriptionPlan[];
@@ -75,6 +76,7 @@ export abstract class SubscriptionsService {
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(anyAuthMiddleware);
     app.use(organizationMiddlewareNoSubscriptionCheck);
+    app.use(pageViewMiddleware('', 'zoho-cancel', 'Zoho Cancel Subscription')); // Track Page View
     app.get('/', this.cancel.bind(this));
     app.use(errorMiddleware); // Handle errors
     return functions.https.onRequest(app)

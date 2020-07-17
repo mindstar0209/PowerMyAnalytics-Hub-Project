@@ -105,3 +105,18 @@ export class CancelPlan {
   constructor() {
   }
 }
+
+
+export class SetTrackerGAInitial {
+  static readonly type = '[Organizations] Set Tracker: GA:Initial';
+
+  constructor(public clientId: string) {
+  }
+}
+
+export class SetTrackerGALatest {
+  static readonly type = '[Organizations] Set Tracker: GA:Latest';
+
+  constructor(public clientId: string) {
+  }
+}

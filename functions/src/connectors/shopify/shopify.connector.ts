@@ -205,12 +205,12 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       throw new UnrecoverableError('report status return as null');
     }
     const reportStatus = req.node;
-    console.log('reportStatus',reportStatus)
+    console.log('reportStatus', reportStatus);
 
     if (reportStatus.status === 'COMPLETED') {
       return reportStatus;
     }
-    if (reportStatus.status === 'CANCELLED') {
+    if (reportStatus.status === 'CANCELLED' || reportStatus.status === 'CANCELED') {
       throw new UnrecoverableError('Report Cancelled');
     }
     if (reportStatus.status === 'FAILED' || reportStatus.status === 'EXPIRED') {

@@ -40,7 +40,7 @@ export class Analytics {
   }
 
 
-  static pageView(userId: string | null, organizationId: string | null, page: { path: string, title: string }, extraParams?: Dictionary<string>) {
+  static pageView(clientId: string|null, userId: string | null, organizationId: string | null, page: { path: string, title: string }, extraParams?: Dictionary<string>) {
     const options: ua.PageviewParams = {
       ...GoogleAnalyticsConfig.hitOptions,
       ...extraParams,
@@ -48,7 +48,7 @@ export class Analytics {
       dt: page.title,
       cd1: userId,
       cd2: organizationId
-    }
+    };
     console.info('Tracking GA page', options);
 
     const visitor = Analytics.visitor(organizationId);

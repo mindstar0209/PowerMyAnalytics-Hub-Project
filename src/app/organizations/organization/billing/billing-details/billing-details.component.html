@@ -11,6 +11,16 @@
 
       <mat-card *ngIf="form">
         <mat-card-content [formGroup]="form">
+
+          <mat-form-field>
+            <mat-label>{{t('fields.customerId')}}</mat-label>
+            <input matInput disabled [value]="organization.billing.customerId"/>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{t('fields.subscriptionId')}}</mat-label>
+            <input matInput disabled [value]="organization.billing.subscriptionId"/>
+          </mat-form-field>
+          <br />
           <mat-form-field *ngFor="let f of fields">
             <mat-label>{{t('fields.' + f)}}</mat-label>
             <input matInput [formControlName]="f"/>

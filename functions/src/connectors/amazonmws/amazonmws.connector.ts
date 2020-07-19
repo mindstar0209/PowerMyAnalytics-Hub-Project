@@ -250,7 +250,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
             });
             const productsRes = productsReq.data as any;
             productsRes.forEach((p: any) => {
-              if (p.status === 'ClientError') { // TODO try to figure out why https://sellercentral.amazon.com/cu/case-dashboard/view-case?caseID=7140639121
+              if (p.status === 'ClientError') { // deleted listing - https://sellercentral.amazon.com/cu/case-dashboard/view-case?caseID=7140639121
                 console.error(p.Error.Code + ' ' + p.Error.Message);
               } else {
                 const VariationParent = p.Products.Product.Relationships.VariationParent;

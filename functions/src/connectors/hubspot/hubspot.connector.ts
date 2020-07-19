@@ -377,10 +377,15 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         return new DataResponse(report, req.extras);
       case 'deals':
+        // no live requests because of the calls limit - "You have reached your secondly limit"
+        if (config.fields) {
+          return new DataResponse([]);
+        }
+
         const dealOwners = account.dealOwners || {};
         const dealStages = account.dealStages || {};
 
-        const dealsDefaultproperties = ['hs_object_id', 'createdate', 'hubspot_owner_id', 'dealstage', 'amount', 'dealname', 'closedate', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_campaign', 'hs_closed_amount', 'hs_lastmodifieddate', 'dealtype', 'description'];
+        const dealsDefaultproperties = ['hs_object_id', 'createdate', 'hubspot_owner_id', 'dealstage', 'amount', 'dealname', 'closedate', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_campaign', 'hs_closed_amount', 'hs_lastmodifieddate', 'dealtype', 'description', 'hubspot_team_id'];
 
         const body: any = {
           filterGroups: [

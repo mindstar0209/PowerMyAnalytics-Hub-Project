@@ -1,10 +1,10 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
-import {Action, NgxsOnInit, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
+import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
+import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
-import {of} from 'rxjs';
-import {catchError, map, tap} from 'rxjs/operators';
+import {Observable, of} from 'rxjs';
+import {catchError, filter, map, tap} from 'rxjs/operators';
 import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
 import {OrganizationModel} from '../../../../../shared/types/organization';
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
@@ -44,6 +44,8 @@ const initialState: OrganizationsStateModel = {
   defaults: initialState
 })
 export class OrganizationsState implements NgxsOnInit {
+  @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+
 
   constructor(private service: OrganizationsService, private store: Store, private httpErrorsService: HttpErrorsService) {
     //
@@ -71,6 +73,28 @@ export class OrganizationsState implements NgxsOnInit {
    */
   ngxsOnInit({dispatch}: StateContext<OrganizationsStateModel>) {
     dispatch(StreamOrganizations);
+
+    this.listenGATrackers(dispatch);
+  }
+
+  listenGATrackers(dispatch) {
+    this.organization$.pipe(
+      filter(Boolean),
+      tap((organization: OrganizationModel) => {
+        const currentClientId = window['ga'].getAll()[0].get('clientId');
+        if (!organization.trackers || !organization.trackers.ga) {
+          dispatch([new SetTrackerGAInitial(currentClientId), new SetTrackerGALatest(currentClientId)])
+        } else {
+          if (!organization.trackers.ga.initialClientId) {
+            dispatch(new SetTrackerGAInitial(currentClientId))
+
+          }
+          if (organization.trackers.ga.latestClientId !== currentClientId) {
+            dispatch(new SetTrackerGALatest(currentClientId))
+          }
+        }
+      })
+    ).subscribe();
   }
 
   /**
@@ -293,6 +317,28 @@ export class OrganizationsState implements NgxsOnInit {
 
     try {
       await this.service.modifyAddon(selectedId, addon, newQuantity > 0 ? newQuantity : 0);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  @Action(SetTrackerGALatest)
+  async setTrackerGALatest({getState, dispatch}: StateContext<OrganizationsStateModel>, {clientId}: SetTrackerGALatest) {
+    const {selectedId} = getState();
+
+    try {
+      await this.service.setTracker(selectedId, 'ga', 'latestClientId', clientId);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  @Action(SetTrackerGAInitial)
+  async setTrackerGAInitial({getState, dispatch}: StateContext<OrganizationsStateModel>, {clientId}: SetTrackerGAInitial) {
+    const {selectedId} = getState();
+
+    try {
+      await this.service.setTracker(selectedId, 'ga', 'initialClientId', clientId);
     } catch (e) {
       dispatch(new DisplayError(e));
     }

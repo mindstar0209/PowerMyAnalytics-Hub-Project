@@ -48,10 +48,18 @@ export interface OrganizationConnection<Time = Date> {
   createdAt: Time;
 }
 
+export interface OrganizationTrackers {
+  ga?: {
+    initialClientId?: string;
+    latestClientId?: string;
+  }
+}
+
 export interface Organization<Time = Date> {
   name: string;
   billing: OrganizationBilling<Time>;
   users: OrganizationUsers;
   usersData?: PublicUserData[];
   connections: Map<string, OrganizationConnection<Time>>;
+  trackers: OrganizationTrackers;
 }

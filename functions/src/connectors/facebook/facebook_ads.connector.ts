@@ -5,18 +5,7 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {
-  adsFields,
-  availableActionBreakdowns,
-  availableBreakdowns,
-  creativesFields,
-  insightsFields,
-  noneCustomInsights,
-  pixelsFields,
-  standardEvents,
-  utmFields,
-  utmVariableMapping
-} from './facebook.config';
+import {adsetsFields, adsFields, availableActionBreakdowns, availableBreakdowns, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
 import {hourTime, toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -38,9 +27,9 @@ export interface FacebookAdAccount {
   business_name?: string;
 }
 
-type FacebookAdsType = 'insights' | 'pixels_list' | 'pixels_data' | 'creatives' | 'ads';
+type FacebookAdsType = 'insights' | 'pixels_list' | 'pixels_data' | 'creatives' | 'ads' | 'adsets';
 const attributionReportTypes: FacebookAdsType[] = ['insights'];
-const accountReportTypes: FacebookAdsType[] = ['pixels_list', 'pixels_data', 'creatives', 'ads'];
+const accountReportTypes: FacebookAdsType[] = ['pixels_list', 'pixels_data', 'creatives', 'ads', 'adsets'];
 
 export interface FacebookAdsReportDataConfig extends ReportDataConfig {
   type: FacebookAdsType;
@@ -60,7 +49,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
   isCurrencySupported = true;
 
-  dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads']);
+  dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads', 'adsets']);
   tablesPriority = ['insights'];
 
   tablesJoin = {
@@ -77,6 +66,19 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     ads: {
       creatives: {
         keys: ['creative_id']
+      },
+      adsets: {
+        keys: ['adset_id']
+      }
+    },
+    creatives: {
+      ads: {
+        keys: ['ad_id'],
+        extra: {
+          adsets: {
+            keys: ['adset_id']
+          }
+        }
       }
     }
   };
@@ -523,10 +525,24 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           if (d.id) {
             d.ad_id = d.id;
             delete d.id;
+            d.ad_status = d.status;
+            delete d.status;
           }
           return d;
         });
         return new DataResponse(adsData, ads.extras);
+
+      case 'adsets':
+        fields = subsetFields(adsetsFields, config.fields);
+        const adsets = await this.provider.request(config.account + '/adsets', account.token, fields, {limit}, false, after);
+        const adsetsData = adsets.data.map((d: any) => {
+          if (d.id) {
+            d.adset_id = d.id;
+            delete d.id;
+          }
+          return d;
+        });
+        return new DataResponse(adsetsData, adsets.extras);
 
       case 'pixels_list':
         fields = subsetFields(pixelsFields, config.fields, ['creation_time']);

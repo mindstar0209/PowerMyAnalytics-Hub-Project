@@ -12,7 +12,6 @@ import {OrganizationDocument, OrganizationModel, OrganizationModelBillingDetails
 import {UserRole} from '../../../../../shared/types/user';
 import {ZohoInvoice} from '../../../../../shared/interfaces/zoho-subscriptions.interface';
 import {AngularFireStorage} from '@angular/fire/storage';
-import {wait} from '../../../../../shared/utils/wait/wait';
 
 @Injectable({
   providedIn: 'root'
@@ -188,5 +187,12 @@ export class OrganizationsService extends BaseService {
    */
   modifyAddon(organizationId: string, addon: string, quantity: number) {
     return this.ref(organizationId).update({['billing.addons.' + addon]: quantity});
+  }
+
+  /**
+   * Sets a tracker value
+   */
+  setTracker(organizationId: string, type: string, tracker: string, value: string) {
+    return this.ref(organizationId).update({[`trackers.${type}.${tracker}`]: value});
   }
 }

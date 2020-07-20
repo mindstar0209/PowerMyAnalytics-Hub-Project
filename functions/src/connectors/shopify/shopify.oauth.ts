@@ -6,7 +6,7 @@ import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {ShopifyAuthenticationConfig, shopifyAuthenticationConfig, shopifyScopes} from './shopify.config';
 import {GraphQLClient} from 'graphql-request';
-import {AuthorizationError} from '../../utils/errors/errors';
+import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
 
 // export type ShopifyAccount = ProviderAccountDocument;
 export interface ShopifyAccount extends ProviderAccountDocument {
@@ -110,6 +110,9 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
     try {
       return await graphQLClient.request(query);
     } catch (e) {
+      if (e.response.errors === 'Unavailable Shop') { // 402 Payment Required
+        throw new UnrecoverableError(e.response.errors)
+      }
       if (e.response.errors.indexOf('Invalid API key') > -1) {
         throw new AuthorizationError(e.response.errors)
       }

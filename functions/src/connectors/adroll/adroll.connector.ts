@@ -64,6 +64,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
   }
 
   async advertisables(token: Token): Promise<AdRollSubAccount[]> {
+    // https://developers.adroll.com/docs/crud-api/reference.html#get--api-v1-organization-get_advertisables
     const req = await this.provider.request('organization/get_advertisables', token);
     const res = req.data as any;
     return res.map((a: any) => ({name: a.name, eid: a.eid, currency: a.currency}));

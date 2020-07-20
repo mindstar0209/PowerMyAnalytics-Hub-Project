@@ -6,6 +6,7 @@ import {AdRollSubAccount} from './adroll.connector';
 import fetch from 'node-fetch';
 import {DataResponse} from '../base/data-response/data-response';
 import {GraphQLClient} from 'graphql-request';
+import {AuthorizationError} from '../../utils/errors/errors';
 
 export interface AdRollAccount extends ProviderAccountDocument {
   advertisables?: AdRollSubAccount[];
@@ -30,8 +31,13 @@ export class AdRollOAuthProvider extends ConnectorGrantOAuthProvider<AdRollAccou
     const json = await res.json();
 
     if (!res.ok) {
+      console.error(json);
       const error = json.errors[0];
-      throw new Error(error.code + ': ' + error.message);
+      const errorText = error.code + ': ' + error.message;
+      if (error.message === 'Invalid user eid in external auth header') {
+        throw new AuthorizationError(errorText);
+      }
+      throw new Error(errorText);
     }
 
     return new DataResponse(json.results);
@@ -50,8 +56,13 @@ export class AdRollOAuthProvider extends ConnectorGrantOAuthProvider<AdRollAccou
       json = await graphQLClient.request(query);
     } catch (e) {
       console.error(e);
+      let message;
       if (e.response.errors) {
-        throw new Error(e.response.errors[0].message);
+        message = e.response.errors[0].message;
+        if (message === 'Login credentials denied for user None (512)') {
+          throw new AuthorizationError(message);
+        }
+        throw new Error(message);
       }
       throw new Error(e.response.error);
     }

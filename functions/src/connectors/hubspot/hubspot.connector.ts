@@ -77,7 +77,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       HubspotPropertiesTypes.forEach(type => {
         const customTables = [type];
         customProperties[type].forEach(property => {
-          const colName = 'custom_property_' + property.name;
+          const colNameType = type === 'contacts' ? '' : type; // preserve "contacts" custom fields names
+          const colName = 'custom_property_' + colNameType + '_' + property.name;
           schema.push({
             name: colName,
             tables: customTables,

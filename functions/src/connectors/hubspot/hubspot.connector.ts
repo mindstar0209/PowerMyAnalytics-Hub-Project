@@ -1,5 +1,4 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {AccountsService} from '../../services/accounts.service';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
@@ -8,9 +7,14 @@ import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {HubSpotContactsDefaultProperties} from './hubspot.config';
+import {
+  HubSpotContactsDefaultProperties,
+  HubSpotDealsDefaultProperties,
+  HubspotPropertiesTypes
+} from './hubspot.config';
+import {AccountsService} from '../../services/accounts.service';
 
-type HubSpotType =
+export type HubSpotType =
   'lists'
   | 'emails_stats'
   | 'sources'
@@ -68,33 +72,36 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     const schema = await super.schema(req, ttl);
 
     if (req && 'accountSnapshot' in req) {
-      const customProperties: HubSpotCustomProperty[] = (req as any).accountSnapshot.get('customproperties') || [];
+      const customProperties: Dictionary<HubSpotCustomProperty[]> = (req as any).accountSnapshot.get('customproperties') || [];
 
-      const customTables = ['contacts'];
-      customProperties.forEach(property => {
-        const colName = 'custom_property_' + property.name;
-        schema.push({
-          name: colName,
-          tables: customTables,
-          label: `${property.label} (${customTables.join(',')})`,
-          description: property.description,
-          dataType: 'STRING',
-          requestColumn: colName,
-          customSql: `TRIM('"' FROM JSON_EXTRACT(\`custom\`, '$.${property.name}')) AS ${colName}`,
-          semantics: {
-            conceptType: 'DIMENSION',
-            semanticType: 'TEXT'
-          }
+      HubspotPropertiesTypes.forEach(type => {
+        const customTables = [type];
+        customProperties[type].forEach(property => {
+          const colName = 'custom_property_' + property.name;
+          schema.push({
+            name: colName,
+            tables: customTables,
+            label: `${property.label} (${customTables.join(',')})`,
+            description: property.description,
+            dataType: 'STRING',
+            requestColumn: colName,
+            customSql: `TRIM('"' FROM JSON_EXTRACT(\`custom\`, '$.${property.name}')) AS ${colName}`,
+            semantics: {
+              conceptType: 'DIMENSION',
+              semanticType: 'TEXT'
+            }
+          });
         });
-      });
+      })
+
     }
 
     return schema;
   }
 
-  // get all contact properties, include custom hubspot properties (account uniques)
-  async properties(token: Token): Promise<{ default: any[], custom: any[] }> {
-    const req = await this.provider.request('properties/v1/contacts/properties', token, 'contacts');
+  // get all contact/deal properties, include custom hubspot properties (account uniques)
+  async properties(token: Token, type: string): Promise<{ default: any[], custom: any[] }> {
+    const req = await this.provider.request(`properties/v1/${type}/properties`, token, type);
     const properties = req.data as any;
 
     return {
@@ -144,12 +151,18 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   async accountConfig(account: HubSpotAccount): Promise<ConfigItem[]> {
     const dealOwners = await this.dealOwners(account.token);
     const dealStages = await this.dealStages(account.token);
-    const properties = await this.properties(account.token);
-    const customproperties = properties.custom.map((p: any) => ({
-      name: p.name,
-      label: p.label,
-      description: p.description
+
+    // retrieve "contact" custom properties and "deal" custom properties
+    const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
+    await Promise.all(HubspotPropertiesTypes.map(async type => {
+      const properties = await this.properties(account.token, type);
+      customproperties[type] = properties.custom.map((p: any) => ({
+        name: p.name,
+        label: p.label,
+        description: p.description
+      }));
     }));
+
     await AccountsService.update(this.provider.id(account), {dealOwners, dealStages, customproperties});
 
     return super.accountConfig(account);
@@ -182,6 +195,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     const end = toShortISO(dateRange.end).split('-').join('');
 
     const today = toShortISO(new Date());
+
+    let customProperties: string[], customPropertiesSet: Set<string>, properties: string[];
 
     let req: DataResponse, res: any, report: any[];
     switch (config.type) {
@@ -341,17 +356,18 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         return new DataResponse(report);
       case 'contacts': // lifetime
-        const defaultproperties = HubSpotContactsDefaultProperties.map(p => (({name: p})));
-        const customproperties = account.customproperties || [];
-        const properties = defaultproperties.concat(customproperties);
+        customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
+        properties = HubSpotContactsDefaultProperties.concat(customProperties);
 
         req = await this.provider.request('contacts/v1/lists/all/contacts/all/', account.token, 'contacts', {
           count: 100,
-          property: properties.map((p: any) => p.name),
+          property: properties,
           // propertyMode: 'value_and_history',
           ...config.page
         });
         const contacts = (req.data as any).contacts;
+
+        customPropertiesSet = new Set(customProperties);
 
         report = contacts.map((c: any) => c.properties).map((datum: any, index: number) => {
           const fixed: any = {};
@@ -362,7 +378,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
             // date is in timestamp or ' '
             fixed[key] = key.indexOf('date') > -1 || key.indexOf('timestamp') > -1 ? datum[key].value ? new Date(Number(datum[key].value)) : null : datum[key].value;
 
-            if (customproperties.find(f => f.name === key)) { // collect custom properties
+            if (customPropertiesSet.has(key)) { // collect custom properties
               custom[key] = fixed[key];
               delete fixed[key];
             }
@@ -385,7 +401,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         const dealOwners = account.dealOwners || {};
         const dealStages = account.dealStages || {};
 
-        const dealsDefaultproperties = ['hs_object_id', 'createdate', 'hubspot_owner_id', 'dealstage', 'amount', 'dealname', 'closedate', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_campaign', 'hs_closed_amount', 'hs_lastmodifieddate', 'dealtype', 'description', 'hubspot_team_id'];
+        customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
+        properties = HubSpotDealsDefaultProperties.concat(customProperties);
 
         const body: any = {
           filterGroups: [
@@ -404,13 +421,15 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
               ]
             }
           ],
-          properties: dealsDefaultproperties,
+          properties: properties,
           limit: 100,
           after: config.page || 0
         };
 
         req = await this.provider.request('crm/v3/objects/deals/search', account.token, 'deals', {}, body, 'POST');
         const deals = (req.data as any).results;
+
+        customPropertiesSet = new Set(customProperties);
 
         report = deals.map((deal: any) => deal.properties);
         report.forEach((datum: any) => {
@@ -421,6 +440,19 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           // resolve ids
           datum.hubspot_owner = dealOwners[datum.hubspot_owner_id];
           datum.dealstage = dealStages[datum.dealstage];
+
+          // collect custom properties
+          const custom: any = {};
+          Object.keys(datum).forEach(key => {
+            if (customPropertiesSet.has(key)) {
+              if (datum[key]) { // do not insert null's to the custom string
+                custom[key] = datum[key];
+              }
+              delete datum[key];
+            }
+          });
+
+          datum.custom = JSON.stringify(custom);
 
           return datum;
         });

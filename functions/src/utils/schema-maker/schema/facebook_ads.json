@@ -164,5 +164,20 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
     }
+  },
+  {
+    "name": "cpp",
+    "tables": [
+      "insights"
+    ],
+    "label": "Cost per 1,000 People Reached",
+    "description": "The average cost to reach 1,000 people.",
+    "dataType": "NUMBER",
+    "formula": "1000 * SUM(spend)/SUM(reach)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
   }
 ]

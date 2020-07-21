@@ -9,7 +9,7 @@ import {AuthorizationError, TryAgainSoonError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface HubSpotAccount extends ProviderAccountDocument {
-  customproperties?: HubSpotCustomProperty[];
+  customproperties?: Dictionary<HubSpotCustomProperty[]>;
   dealOwners?: Dictionary;
   dealStages?: Dictionary;
   scopes: string[];

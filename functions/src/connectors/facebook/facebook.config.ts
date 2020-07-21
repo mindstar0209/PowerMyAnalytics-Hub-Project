@@ -63,7 +63,7 @@ export const videoFields = ['title', 'video_insights', 'from', 'id', 'icon', 'le
 export const instagramMetrics = {
   'media': ['engagement', 'impressions', 'reach', 'saved'],
   'stories': ['exits', 'impressions', 'reach', 'replies', 'taps_forward', 'taps_back'],
-  'account': ['impressions', 'reach', 'follower_count', 'website_clicks', 'profile_views'],
+  'account': ['impressions', 'reach', 'follower_count', 'website_clicks', 'profile_views', 'email_contacts', 'get_directions_clicks', 'phone_call_clicks', 'text_message_clicks'],
   'account_lifetime': ['audience_city', 'audience_country', 'audience_gender_age', 'audience_locale'],
 };
 export const instagramFields = {

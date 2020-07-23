@@ -1,9 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {DataResponse} from '../base/data-response/data-response';
 import {StripeAccount, StripeOAuthProvider} from './stripe.oauth';
-import Stripe from 'stripe';
-import {Token} from 'simple-oauth2';
 
 type StripeType = 'balance' | 'transactions';
 
@@ -31,25 +29,17 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
     super('stripe', new StripeOAuthProvider());
   }
 
-  stripeClient(token: Token) {
-    return new Stripe(token.access_token, {apiVersion: '2020-03-02'});
-  }
-
   async reportData(account: StripeAccount, dateRange: DateRange, config: StripeReportDataConfig): Promise<DataResponse> {
     const {start, end} = dateRange;
 
     const today = new Date();
 
-    // https://www.npmjs.com/package/stripe
-    const stripe = this.stripeClient(account.token);
-
-    const extras = []; // pagination
-
-    let res: any, report: any[];
+    let req: DataResponse, res: any, report: any[];
     switch (config.type) {
       case 'balance':
         // https://stripe.com/docs/api/balance
-        res = await stripe.balance.retrieve();
+        req = await this.provider.requestReport(account.token, 'balance', 'retrieve');
+        res = req.data as any;
 
         delete res.object;
         delete res.livemode;
@@ -78,7 +68,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
         return new DataResponse(report);
       case 'transactions':
         // https://stripe.com/docs/api/balance_transactions/list
-        res = await stripe.balanceTransactions.list({
+        req = await this.provider.requestReport(account.token, 'balanceTransactions', 'list', {
           limit: 100,
           created: {
             gte: Math.floor(start.getTime() / 1000),
@@ -86,6 +76,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           },
           ...config.page
         });
+        res = req.data as any;
 
         report = [];
         res.data.forEach((datum: any) => report.push({
@@ -108,12 +99,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           [`${datum.reporting_category}_id`]: datum.source // for future join
         }));
 
-        if (res.has_more) {
-          console.log('in pagination');
-          const lastObjectId = res.data[res.data.length - 1].id;
-          extras.push(new PaginationComplexResponse({starting_after: lastObjectId}));
-        }
-        return new DataResponse(report, extras);
+        return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply type');
     }

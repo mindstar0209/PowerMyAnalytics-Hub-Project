@@ -3,7 +3,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {StripeAccount, StripeOAuthProvider} from './stripe.oauth';
 
-type StripeType = 'balance' | 'transactions';
+type StripeType = 'balance' | 'transactions' | 'charges';
 
 export interface StripeReportDataConfig extends ReportDataConfig {
   type: StripeType;
@@ -15,7 +15,15 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
     balance: ['date', [this.mainKey, 'balance_type']]
   };
 
-  dateRangeExclusive = new Set<StripeType>(['transactions']);
+  dateRangeExclusive = new Set<StripeType>(['transactions', 'charges']);
+
+  tablesJoin = {
+    charges: {
+      transactions: {
+        keys: ['charge_id']
+      }
+    }
+  };
 
   dataStudioConfig = {
     appsScriptId: '1Xuf6eQA8Un0qOPcyUe01O-55Okyy7SaKwv9WmuEKvkd9WOX1za_b_l7t',
@@ -23,7 +31,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
     templateId: 'bedbbaad-36fd-4a71-84f9-0ec9f482fa85' // TODO
   };
 
-  reportTypes: StripeType[] = ['balance', 'transactions'];
+  reportTypes: StripeType[] = ['balance', 'transactions', 'charges'];
 
   constructor() {
     super('stripe', new StripeOAuthProvider());
@@ -97,6 +105,37 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
 
           currency: datum.currency.toUpperCase(), // make currency common field for all reports - use it on template currency filter
           [`${datum.reporting_category}_id`]: datum.source // for future join
+        }));
+
+        return new DataResponse(report, req.extras);
+      case 'charges':
+        // https://stripe.com/docs/api/charges/list
+        req = await this.provider.requestReport(account.token, 'charges', 'list', {
+          limit: 100,
+          created: {
+            gte: Math.floor(start.getTime() / 1000),
+            lte: Math.floor(end.getTime() / 1000)
+          },
+          ...config.page
+        });
+        res = req.data as any;
+
+        report = [];
+        res.data.forEach((datum: any) => report.push({
+          date: new Date(datum.created * 1000), // Unix epoch
+          charge: {
+            id: datum.id,
+
+            status: datum.status,
+
+            // booleans for filtering
+            is_paid: datum.paid,
+            is_disputed: datum.disputed,
+            is_refunded: datum.refunded,
+            is_fraud: Boolean(datum.fraud_details.stripe_report) // TODO use for "High risk payments", maybe this is a wrong way to use it
+          },
+          customer_id: datum.customer, // TODO us for "Spend per customer"
+          balance_transaction: datum.balance_transaction
         }));
 
         return new DataResponse(report, req.extras);

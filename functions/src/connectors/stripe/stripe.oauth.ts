@@ -28,6 +28,7 @@ export class StripeOAuthProvider extends ConnectorGrantOAuthProvider<StripeAccou
     console.info('Requesting Stripe Client', token, type, method, otherParams);
 
     const stripe = this.stripeClient(token);
+
     const json = await stripe[type][method](otherParams);
 
     // pagination

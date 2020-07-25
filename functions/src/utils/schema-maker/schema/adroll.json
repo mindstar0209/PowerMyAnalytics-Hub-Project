@@ -52,7 +52,6 @@
   },
   {
     "name": "ctr",
-    "tables": true,
     "label": "CTR",
     "description": "CTR=Clicks/Impressions",
     "dataType": "NUMBER",

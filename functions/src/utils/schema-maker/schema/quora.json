@@ -1,7 +1,6 @@
 [
   {
     "name": "CTR",
-    "tables": true,
     "label": "CTR",
     "description": "The CTR, determined by Clicks divided by Impressions.",
     "formula": "SUM(clicks)/SUM(impressions)",
@@ -14,7 +13,6 @@
   },
   {
     "name": "CPC",
-    "tables": true,
     "label": "CPC",
     "description": "The CPC, determined by Spend divided by Clicks.",
     "formula": "SUM(spend)/SUM(clicks)",
@@ -26,7 +24,6 @@
   },
   {
     "name": "conversionRate_Generic",
-    "tables": true,
     "label": "Conversion Rate Generic",
     "description": "The number of Generic Conversions divided by the number of Clicks.",
     "formula": "SUM(conversions_Generic)/SUM(clicks)",
@@ -39,7 +36,6 @@
   },
   {
     "name": "conversionRate_AppInstall",
-    "tables": true,
     "label": "Conversion Rate AppInstall",
     "description": "The number of AppInstall Conversions divided by the number of Clicks.",
     "formula": "SUM(conversions_AppInstall)/SUM(clicks)",
@@ -52,7 +48,6 @@
   },
   {
     "name": "conversionRate_Purchase",
-    "tables": true,
     "label": "Conversion Rate Purchase",
     "description": "The number of Purchase Conversions divided by the number of Clicks.",
     "formula": "SUM(conversions_Purchase)/SUM(clicks)",
@@ -65,7 +60,6 @@
   },
   {
     "name": "conversionRate_GenerateLead",
-    "tables": true,
     "label": "Conversion Rate GenerateLead",
     "description": "The number of GenerateLead Conversions divided by the number of Clicks.",
     "formula": "SUM(conversions_GenerateLead)/SUM(clicks)",
@@ -78,7 +72,6 @@
   },
   {
     "name": "conversionRate_CompleteRegistration",
-    "tables": true,
     "label": "Conversion Rate CompleteRegistration",
     "description": "The number of CompleteRegistration Conversions divided by the number of Clicks.",
     "formula": "SUM(conversions_CompleteRegistration)/SUM(clicks)",
@@ -91,7 +84,6 @@
   },
   {
     "name": "conversionRate_AddPaymentInfo",
-    "tables": true,
     "label": "Conversion Rate AddPaymentInfo",
     "description": "The number of AddPaymentInfo Conversions divided by the number of Clicks.",
     "formula": "SUM(conversions_AddPaymentInfo)/SUM(clicks)",
@@ -104,7 +96,6 @@
   },
   {
     "name": "conversionRate_AddToCart",
-    "tables": true,
     "label": "Conversion Rate AddToCart",
     "description": "The number of AddToCart Conversions divided by the number of Clicks.",
     "formula": "SUM(conversions_AddToCart)/SUM(clicks)",
@@ -117,7 +108,6 @@
   },
   {
     "name": "conversionRate_AddToWishlist",
-    "tables": true,
     "label": "Conversion Rate AddToWishlist",
     "description": "The number of Generic AddToWishlist divided by the number of Clicks.",
     "formula": "SUM(conversions_AddToWishlist)/SUM(clicks)",
@@ -130,7 +120,6 @@
   },
   {
     "name": "conversionRate_InitiateCheckout",
-    "tables": true,
     "label": "Conversion Rate InitiateCheckout",
     "description": "The number of InitiateCheckout Conversions divided by the number of Clicks.",
     "formula": "SUM(conversions_InitiateCheckout)/SUM(clicks)",
@@ -143,7 +132,6 @@
   },
   {
     "name": "conversionRate_Search",
-    "tables": true,
     "label": "Conversion Rate Search",
     "description": "The number of Search Conversions divided by the number of Clicks.",
     "formula": "SUM(conversions_Search)/SUM(clicks)",
@@ -156,7 +144,6 @@
   },
   {
     "name": "cost_per_conversion_Generic",
-    "tables": true,
     "label": "Cost Per Conversion Generic",
     "description": "The Spend divided by the number of Generic Conversions.",
     "formula": "SUM(spend)/SUM(conversions_Generic)",
@@ -168,7 +155,6 @@
   },
   {
     "name": "cost_per_conversion_AppInstall",
-    "tables": true,
     "label": "Cost Per Conversion AppInstall",
     "description": "The Spend divided by the number of AppInstall Conversions.",
     "formula": "SUM(spend)/SUM(conversions_AppInstall)",
@@ -180,7 +166,6 @@
   },
   {
     "name": "cost_per_conversion_Purchase",
-    "tables": true,
     "label": "Cost Per Conversion Purchase",
     "description": "The Spend divided by the number of Purchase Conversions.",
     "formula": "SUM(spend)/SUM(conversions_Purchase)",
@@ -192,7 +177,6 @@
   },
   {
     "name": "cost_per_conversion_GenerateLead",
-    "tables": true,
     "label": "Cost Per Conversion GenerateLead",
     "description": "The Spend divided by the number of GenerateLead Conversions.",
     "formula": "SUM(spend)/SUM(conversions_GenerateLead)",
@@ -204,7 +188,6 @@
   },
   {
     "name": "cost_per_conversion_CompleteRegistration",
-    "tables": true,
     "label": "Cost Per Conversion CompleteRegistration",
     "description": "The Spend divided by the number of CompleteRegistration Conversions.",
     "formula": "SUM(spend)/SUM(conversions_CompleteRegistration)",
@@ -216,7 +199,6 @@
   },
   {
     "name": "cost_per_conversion_AddPaymentInfo",
-    "tables": true,
     "label": "Cost Per Conversion AddPaymentInfo",
     "description": "The Spend divided by the number of AddPaymentInfo Conversions.",
     "formula": "SUM(spend)/SUM(conversions_AddPaymentInfo)",
@@ -228,7 +210,6 @@
   },
   {
     "name": "cost_per_conversion_AddToCart",
-    "tables": true,
     "label": "Cost Per Conversion AddToCart",
     "description": "The Spend divided by the number of AddToCart Conversions.",
     "formula": "SUM(spend)/SUM(conversions_AddToCart)",
@@ -240,7 +221,6 @@
   },
   {
     "name": "cost_per_conversion_AddToWishlist",
-    "tables": true,
     "label": "Cost Per Conversion AddToWishlist",
     "description": "The Spend divided by the number of Generic AddToWishlist.",
     "formula": "SUM(spend)/SUM(conversions_AddToWishlist)",
@@ -252,7 +232,6 @@
   },
   {
     "name": "cost_per_conversion_InitiateCheckout",
-    "tables": true,
     "label": "Cost Per Conversion InitiateCheckout",
     "description": "The Spend divided by the number of InitiateCheckout Conversions.",
     "formula": "SUM(spend)/SUM(conversions_InitiateCheckout)",
@@ -264,7 +243,6 @@
   },
   {
     "name": "cost_per_conversion_Search",
-    "tables": true,
     "label": "Cost Per Conversion Search",
     "description": "The Spend divided by the number of Search Conversions.",
     "formula": "SUM(spend)/SUM(conversions_Search)",

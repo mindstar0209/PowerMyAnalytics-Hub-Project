@@ -45,7 +45,8 @@ export interface SchemaItem {
   label: string;
   description: string;
   dataType: string;
-  collection?: string;
+  collection?: boolean;
+  defaultAggregationType?: 'AVG' | 'SUM';
   live?: boolean,
   formula?: string,
   hidden?: boolean,

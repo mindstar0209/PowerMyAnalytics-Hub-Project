@@ -12,7 +12,9 @@ import {filter, map, takeUntil, tap} from 'rxjs/operators';
 import {UserModel} from '../../../../../../shared/types/user';
 
 interface ExtendedSchemaItem extends SchemaItem {
-
+  dependents: Set<string>;
+  dependees?: string[];
+  isHidden: boolean;
 }
 
 @Component({
@@ -32,7 +34,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   languages: string[] = [];
 
   // Label	Description	Name	Type	Data Type	Tables
-  displayedColumns: string[] = ['label', 'description', 'type', 'dataType', 'tables', 'isAdvanced'];
+  displayedColumns: string[] = ['label', 'description', 'type', 'tables', 'isAdvanced'];
   dataSource: MatTableDataSource<ExtendedSchemaItem[]>;
 
   data: ExtendedSchemaItem[] = [];
@@ -58,10 +60,14 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         this.languages = Object.keys(schemaInfo);
 
         this.data = schema.map(originalItem => ({
+          isHidden: false,
           ...originalItem,
           ...schemaInfo[lang][originalItem.name],
-          type: originalItem.semantics?.semanticType
+          type: originalItem.semantics?.semanticType,
+          dependents: this.getDependents(originalItem)
         }));
+
+        this.addDependees();
 
         this.updateTable();
       }),
@@ -80,9 +86,37 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     ).subscribe()
   }
 
+  getDependents(item: SchemaItem): Set<string> {
+    if (!item.formula) {
+      return new Set();
+    }
+
+    return new Set(item.formula.split(/[^a-zA-Z0-9_]/g))
+  }
+
+  addDependees() {
+    const dependencies = {};
+    this.data.forEach(datum => {
+      if (!datum.isHidden) {
+        datum.dependents.forEach(d => {
+          if (!(d in dependencies)) {
+            dependencies[d] = new Set();
+          }
+          dependencies[d].add(datum.label);
+        })
+      }
+    });
+
+    this.data.forEach(datum => {
+      if (datum.name in dependencies) {
+        datum.dependees = [...dependencies[datum.name]]
+      }
+    });
+  }
+
   updateTable() {
     const filter = this.filter.toLowerCase();
-    const data = this.data.filter(d => [d.name, d.label, d.description, d.tables.join(",")].some(s => s.toLowerCase().indexOf(filter) > -1));
+    const data = this.data.filter(d => [d.name, d.label, d.description, d.tables.join(',')].some(s => s.toLowerCase().indexOf(filter) > -1));
 
     this.dataSource = new MatTableDataSource(data as any);
     this.dataSource.paginator = this.paginator;

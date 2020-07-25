@@ -6,6 +6,281 @@ import {sql} from '../../services/sql-database/sql-database.service';
 import {admin} from '../../../firebase';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {SchemaItem} from '../../../../shared/types/connector';
+import {cachedMethod} from '../cached-method/cached-method';
+
+export const DEFAULT_LANG = 'en';
+
+const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'float']);
+const TEXT_FIELDS = new Set(['double', 'int', 'bigint', 'float']);
+
+// Added in the beginning, includes multi language support
+const PRE_EXTRA_COLUMNS = [{
+  name: 'configName',
+  label: 'Entity Name',
+  description: 'Individual page, profile, ads account or account for the data source.',
+  dataType: 'STRING'
+}];
+
+// Added in the end, does not includes multi language support
+const POST_EXTRA_COLUMNS = [{
+  name: 'Subscription',
+  label: 'PMA Subscription ID',
+  description: 'Used by Power My Analytics for billing and user-identification with our support staff.',
+  dataType: 'STRING'
+}, {
+  name: 'Trial',
+  label: 'PMA Trial Status',
+  description: 'Used by Power My Analytics to show trial as Active, Expired or number of days remaining.',
+  dataType: 'STRING'
+}, {
+  name: 'Payment',
+  label: 'PMA Payment URL',
+  description: 'Used by Power My Analytics to provide URL to activate your account, or to see the billing information.',
+  dataType: 'STRING'
+}, {
+  name: 'MinDate',
+  label: 'PMA Minimum Cached Data Date',
+  description: 'Used by Power My Analytics to indicate minimum cached data date.',
+  dataType: 'STRING',
+  semantics: {
+    conceptType: 'DIMENSION',
+    semanticType: 'YEAR_MONTH_DAY',
+    semanticGroup: 'DATETIME'
+  }
+}, {
+  name: 'MaxDate',
+  label: 'PMA Maximum Cached Data Date',
+  description: 'Used by Power My Analytics to indicate maximum cached data date.',
+  dataType: 'STRING',
+  semantics: {
+    conceptType: 'DIMENSION',
+    semanticType: 'YEAR_MONTH_DAY',
+    semanticGroup: 'DATETIME'
+  }
+}];
+
+interface DBColumn {
+  name: string;
+  label: string;
+  tables: string[];
+  dataType: string;
+  comments: Set<string>;
+}
+
+export class ConnectorSchema {
+  metadataRef = admin.database().ref().child('schema').child(this.connector.type);
+  customSchema = loadFileOrDefault(path.resolve(__dirname, 'schema/' + this.connector.type + '.json'), []);
+  customSchemaNames: Set<string> = new Set(this.customSchema.map((c: SchemaItem) => c.name));
+
+  constructor(private connector: DataConnector, private ttl: number) {
+  }
+
+  static consolidateType(dataType: string): string {
+    if (NUMBER_FIELDS.has(dataType.toLowerCase())) {
+      return 'double';
+    }
+
+    if (TEXT_FIELDS.has(dataType.toLowerCase())) {
+      return 'text';
+    }
+
+    return dataType;
+  }
+
+  async dbColumns(): Promise<DBColumn[]> {
+    const query = `SELECT COLUMN_NAME, DATA_TYPE, GROUP_CONCAT(COLUMN_COMMENT SEPARATOR ",") as COLUMN_COMMENTS, GROUP_CONCAT(TABLE_NAME SEPARATOR ",") as TABLE_NAMES
+    FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_NAME LIKE '${this.connector.type}_%' AND TABLE_SCHEMA = '${sql.database}' AND COLUMN_NAME != "id"
+    GROUP BY COLUMN_NAME`;
+    const dbColumns = await sql.query(query);
+
+    return dbColumns.map(({COLUMN_NAME, DATA_TYPE, COLUMN_COMMENTS, TABLE_NAMES}) => {
+      const comments: string[] = COLUMN_COMMENTS.split(',');
+      const typeComment = comments.find(c => c.substr(0, 5) === 'type=');
+      return {
+        name: COLUMN_NAME,
+        label: readableName(COLUMN_NAME),
+        tables: TABLE_NAMES.split(',').map((t: string) => t.replace(this.connector.type + '_', '')),
+        dataType: ConnectorSchema.consolidateType(typeComment ? typeComment.substr(5) : DATA_TYPE),
+        comments: new Set(comments)
+      }
+    });
+  }
+
+  buildColumns(dbColumns: DBColumn[]): Partial<SchemaItem>[] {
+    const columns: Partial<SchemaItem>[] = this.customSchema;
+
+    for (const c of dbColumns) {
+      if (this.customSchemaNames.has(c.name)) {
+        continue;
+      }
+
+      let breakouts: any = {'': c.dataType};
+      const isCollection = c.comments.has('collection');
+      if (isCollection) {
+        breakouts = {key: 'text', value: 'double'}
+      }
+
+      // TODO manually go over database fields with "hide" comment
+
+      Object.entries(breakouts).forEach(([sc, type]) => {
+        const column: Partial<SchemaItem> = {
+          name: (sc ? c.name + '_' + sc : c.name).split('.').join('__'),
+          requestColumn: c.name,
+          label: sc ? c.label + ' ' + readableName(sc) : c.label,
+          tables: c.tables,
+          dataType: type === 'double' ? 'NUMBER' : 'STRING',
+        };
+
+        if (c.comments.has('live')) column.live = true;
+        if (c.comments.has('avg')) column.defaultAggregationType = 'AVG';
+        if (isCollection) column.collection = isCollection;
+
+        // Set semantics
+        if (type === 'date') {
+          column.semantics = {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY', semanticGroup: 'DATETIME'};
+        } else if (type === 'datetime') {
+          column.semantics = {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY_HOUR', semanticGroup: 'DATETIME'};
+        } else if (type === 'text' || c.comments.has('dimension')) {
+          column.semantics = {conceptType: 'DIMENSION', semanticType: type === 'text' ? 'TEXT' : 'NUMBER'};
+
+          if (c.comments.has('month')) {
+            column.semantics.semanticType = 'YEAR_MONTH';
+            column.semantics.semanticGroup = 'DATETIME';
+          }
+          if (c.comments.has('image')) column.semantics.semanticType = 'IMAGE';
+          if (c.comments.has('url')) column.semantics.semanticType = 'URL';
+          if (c.comments.has('country')) column.semantics.semanticType = 'COUNTRY';
+          if (c.comments.has('country_code')) column.semantics.semanticType = 'COUNTRY_CODE';
+          if (c.comments.has('city')) column.semantics.semanticType = 'CITY';
+          if (c.comments.has('region')) column.semantics.semanticType = 'REGION';
+          if (c.comments.has('region_code')) column.semantics.semanticType = 'REGION_CODE';
+
+          if (c.comments.has('metro_code')) {
+            // Create another field for the code
+            const codeColumn: SchemaItem = JSON.parse(JSON.stringify(column));
+            codeColumn.name += '_code';
+            codeColumn.label = codeColumn.label + ' Code';
+            codeColumn.customSql = '`' + column.name + '` as `' + codeColumn.name + '`';
+            (codeColumn.semantics as any).semanticType = 'METRO_CODE';
+            columns.push(codeColumn);
+          }
+        } else {
+          column.semantics = {conceptType: 'METRIC', semanticGroup: 'NUMERIC', semanticType: 'NUMBER'};
+          if (c.comments.has('percent')) column.semantics.semanticType = 'PERCENT';
+
+          if (c.comments.has('currency')) {
+            column.semantics.semanticGroup = 'CURRENCY';
+            column.semantics.semanticType = 'CURRENCY_USD';
+          }
+        }
+
+        columns.push(column);
+      });
+    }
+
+    return columns;
+  }
+
+  async getMetadata(lang: string): Promise<[admin.database.Reference, any]> {
+    // Try requested language
+    let metadataRef = this.metadataRef.child(lang);
+    let metadataSnapshot = await metadataRef.once('value');
+    if (!metadataSnapshot.exists()) {
+      // Try default language
+      metadataRef = this.metadataRef.child(DEFAULT_LANG);
+      metadataSnapshot = await metadataRef.once('value');
+    }
+    const metadata = metadataSnapshot.exists() ? metadataSnapshot.val() : {};
+    return [metadataRef, metadata];
+  }
+
+  async get(lang: string = DEFAULT_LANG, hideFields: boolean = true) {
+    let columns: Partial<SchemaItem>[] = this.buildColumns(await this.dbColumns());
+    const [metadataRef, metadata] = await this.getMetadata(lang);
+
+    // Get tables from columns
+    const tablesSet = new Set();
+    columns.forEach(c => (c.tables || [] as string[]).forEach(t => tablesSet.add(t)));
+    const tables = Array.from(tablesSet);
+
+    // Adding pre-columns
+    const preColumns = PRE_EXTRA_COLUMNS.map(c => ({...c, tables})) as SchemaItem[];
+    columns = columns.concat(preColumns);
+
+    // Set columns language
+    columns.forEach(column => {
+      const cData = metadata[column.name as string] || {};
+      column.label = cData.label || column.label;
+      column.description = cData.description || column.description || '';
+    });
+
+    // Metadata from Database
+    const newMetadata: Dictionary<{ label: string, description: string, isHidden: boolean, isAdvanced: boolean }> = {};
+    columns.forEach((c: any) => {
+      newMetadata[c.name] = {
+        label: c.label,
+        description: c.description || '',
+        isHidden: c.name in metadata ? ('isHidden' in metadata[c.name] ? Boolean(metadata[c.name].isHidden) : true) : true,
+        isAdvanced: c.name in metadata ? Boolean(metadata[c.name].isAdvanced) : false,
+      };
+
+      delete c.labelName;
+    });
+    metadataRef.set(newMetadata).then();
+
+    // Hide columns for regular users
+    if (hideFields) {
+      columns = columns.filter(c => !newMetadata[c.name as string].isHidden)
+    }
+
+    // Add label suffix
+    columns.forEach((c: any) => {
+      if (c.collection) {
+        c.label += ' [collection]';
+      }
+      if(!c.tables) {
+        c.tables = tables;
+      }
+      c.join = new Set();
+
+      if (c.tables.length !== tables.length) {
+        c.label += ' (' + c.tables.join(', ') + ')'
+      }
+    });
+
+    // Setting tables join
+    Object.keys(this.connector.tablesJoin).forEach(mainTable => {
+      const m = this.connector.tablesJoin[mainTable];
+      const joins = listJoinTables(m);
+
+      columns.forEach((c: any) => {
+        if (c.tables.includes(mainTable)) {
+          joins.forEach(t => {
+            if (c.tables.includes(t)) {
+              c.join.add(mainTable)
+            }
+          });
+        }
+      });
+    });
+
+    // Change "join" tables from Set to Array
+    columns.forEach((c: any) => c.join = c.join ? Array.from(c.join) : []);
+
+    // Adding post-columns
+    const postColumns = POST_EXTRA_COLUMNS.map(c => ({...c, tables, join: []})) as SchemaItem[];
+    columns = columns.concat(postColumns);
+
+    return columns;
+  }
+
+  async getCached(lang: string = DEFAULT_LANG, hideFields: boolean = true) {
+    const cacheName = this.connector.type + '-schema-' + lang + '-' + String(hideFields);
+    return cachedMethod<SchemaItem[]>(cacheName, async () => this.get(lang, hideFields), this.ttl);
+  }
+}
+
 
 function loadFileOrDefault(filePath: string, defaultValue: any): any {
   try {
@@ -23,323 +298,4 @@ function listJoinTables(obj: Dictionary) {
     }
   });
   return tables;
-}
-
-export const DEFAULT_LANG = 'en';
-
-
-export async function createSchema(connector: DataConnector, language = DEFAULT_LANG): Promise<SchemaItem[]> {
-  console.info('Create Schema', {language});
-
-  const information = await sql.query(`SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME LIKE '${connector.type}_%' AND TABLE_SCHEMA = '${sql.database}'`);
-
-  console.info(information.length, 'columns');
-
-
-  const tables: Dictionary<Set<string>> = {};
-  const comments: Dictionary<Array<string>> = {};
-  information.forEach(row => {
-    const table = row['TABLE_NAME'].replace(connector.type + '_', '');
-    const colComments = row['COLUMN_COMMENT'].split(',');
-    const typeForcer = colComments.find((c: string) => c.substr(0, 5) === 'type=');
-    if (typeForcer) {
-      row['DATA_TYPE'] = typeForcer.substr(5)
-    }
-
-    if (['double', 'int', 'bigint', 'float'].indexOf(row['DATA_TYPE'].toLowerCase()) > -1) {
-      row['DATA_TYPE'] = 'double';
-    }
-
-    if (['char', 'varchar', 'text', 'enum', 'mediumtext'].indexOf(row['DATA_TYPE'].toLowerCase()) > -1) {
-      row['DATA_TYPE'] = 'text';
-    }
-
-
-    const column = row['COLUMN_NAME'] + '|' + row['DATA_TYPE'];
-    if (row['EXTRA'] !== 'auto_increment') {
-      if (!(table in tables)) {
-        tables[table] = new Set()
-      }
-      tables[table].add(column);
-      if (!(column in comments)) {
-        comments[column] = [];
-      }
-      comments[column] = comments[column].concat(colComments)
-    }
-  });
-
-  const columnSets: any = {};
-  Object.keys(tables).forEach(t => {
-    tables[t].forEach(c => {
-      if (!(c in columnSets)) {
-        columnSets[c] = [];
-      }
-      columnSets[c].push(t);
-    });
-  });
-
-
-  // Base ref
-  const baseMetadataRef = admin.database().ref().child('schema').child(connector.type);
-
-  // Try requested language
-  let metadataRef = baseMetadataRef.child(language);
-  let metadataSnapshot = await metadataRef.once('value');
-  if (!metadataSnapshot.exists()) {
-    // Try English
-    metadataRef = baseMetadataRef.child(DEFAULT_LANG);
-    const defaultMetadataRef = metadataRef;
-    metadataSnapshot = await metadataRef.once('value');
-    if (!metadataSnapshot.exists()) {
-      // Try no language (TODO remove)
-      metadataRef = baseMetadataRef;
-      metadataSnapshot = await metadataRef.once('value');
-      if (!metadataSnapshot.exists()) {
-        metadataRef = defaultMetadataRef;
-      }
-    }
-  }
-
-  const metadata = metadataSnapshot.exists() ? metadataSnapshot.val() : {};
-
-
-  let columns: any[] = [{
-    name: 'configName',
-    label: 'Entity Name',
-    description: 'Individual page, profile, ads account or account for the data source.',
-    tables: Object.keys(tables),
-    dataType: 'STRING'
-  }];
-  columns.forEach(c => {
-    const colMetadata = c.name in metadata ? metadata[c.name] : {};
-    if (colMetadata.label) {
-      c.label = colMetadata.label;
-    }
-    if (colMetadata.description) {
-      c.description = colMetadata.description;
-    }
-  });
-
-
-  Object.keys(columnSets).forEach(c => {
-    const [name, colType] = c.split('|');
-    const tableNames = columnSets[c].sort();
-    const labelName = readableName(name);
-
-    let schemaColumns: any = {'': colType};
-    if (comments[c].includes('collection')) {
-      schemaColumns = {key: 'text', value: 'double'}
-    }
-
-    Object.keys(schemaColumns).forEach(sc => {
-      const type = schemaColumns[sc];
-
-      const adjustedName = (sc ? name + '_' + sc : name).split('.').join('__');
-      const colMetadata = adjustedName in metadata ? metadata[adjustedName] : {};
-
-      const label = colMetadata.label ? colMetadata.label : (labelName + ' ' + readableName(sc)).trim();
-
-      const o: any = {
-        name: adjustedName,
-        tables: tableNames,
-        requestColumn: name,
-        label,
-        description: colMetadata.description ? colMetadata.description : (' ' + readableName(sc)).trim(),
-        dataType: new Set(['date', 'datetime', 'text']).has(type) ? 'STRING' : 'NUMBER'
-      };
-      if (comments[c].includes('live')) {
-        o.live = true;
-      }
-      if (comments[c].includes('hide')) { // Hides the field from the resulting schema
-        o.hide = true;
-      }
-      if (comments[c].includes('collection')) {
-        o.collection = true;
-      }
-      if (comments[c].includes('avg')) {
-        o.defaultAggregationType = 'AVG';
-      }
-
-      if (type === 'date') {
-        o.semantics = {
-          conceptType: 'DIMENSION',
-          semanticType: 'YEAR_MONTH_DAY',
-          semanticGroup: 'DATETIME'
-        }
-      } else if (type === 'datetime') {
-        o.semantics = {
-          conceptType: 'DIMENSION',
-          semanticType: 'YEAR_MONTH_DAY_HOUR',
-          semanticGroup: 'DATETIME'
-        }
-      } else if (type === 'text' || comments[c].includes('dimension')) {
-        o.semantics = {
-          conceptType: 'DIMENSION',
-          semanticType: type === 'text' ? 'TEXT' : 'NUMBER'
-        };
-        if (comments[c].includes('month')) {
-          o.semantics.semanticType = 'YEAR_MONTH';
-          o.semanticGroup = 'DATETIME';
-        }
-        if (comments[c].includes('image')) {
-          o.semantics.semanticType = 'IMAGE';
-        }
-        if (comments[c].includes('url')) {
-          o.semantics.semanticType = 'URL';
-        }
-        if (comments[c].includes('country')) {
-          o.semantics.semanticType = 'COUNTRY';
-        }
-        if (comments[c].includes('country_code')) {
-          o.semantics.semanticType = 'COUNTRY_CODE';
-        }
-        if (comments[c].includes('city')) {
-          o.semantics.semanticType = 'CITY';
-        }
-        if (comments[c].includes('region')) {
-          o.semantics.semanticType = 'REGION';
-        }
-        if (comments[c].includes('region_code')) {
-          o.semantics.semanticType = 'REGION_CODE';
-        }
-        if (comments[c].includes('metro_code')) {
-          // Create another field for the code
-          const oCode = JSON.parse(JSON.stringify(o));
-          oCode.name += '_code';
-          oCode.label = oCode.label + ' Code';
-          oCode.customSql = '`' + o.name + '` as `' + oCode.name + '`';
-          oCode.semantics.semanticType = 'METRO_CODE';
-          columns.push(oCode);
-        }
-      } else {
-        o.semantics = {
-          conceptType: 'METRIC',
-          semanticGroup: 'NUMERIC',
-          semanticType: 'NUMBER'
-        };
-        if (comments[c].includes('percent')) {
-          o.semantics.semanticType = 'PERCENT';
-        }
-        if (comments[c].includes('currency')) {
-          o.semantics.semanticGroup = 'CURRENCY';
-          o.semantics.semanticType = 'CURRENCY_USD';
-        }
-      }
-
-      columns.push(o)
-    });
-  });
-
-
-  const specialSchema: any[] = loadFileOrDefault(path.resolve(__dirname, 'schema/' + connector.type + '.json'), []);
-  specialSchema.forEach(c => {
-    const colMetadata = c.name in metadata ? metadata[c.name] : {};
-    if (colMetadata.label) {
-      c.label = colMetadata.label;
-    }
-    if (colMetadata.description) {
-      c.description = colMetadata.description;
-    }
-
-    if (c.tables === true) {
-      c.tables = Object.keys(tables);
-    }
-  });
-  const colNames = new Set(specialSchema.map(c => c.name));
-  columns = columns.filter(c => !colNames.has(c.name)).concat(specialSchema).filter(c => !c.hide);
-
-  // Metadata from Database
-  const columnsObject: Dictionary = {};
-  columns.forEach(c => columnsObject[c.name] = c);
-
-
-  const newMetadata: Dictionary<{ label: string, description: string, isHidden: boolean, isAdvanced: boolean }> = {};
-  columns.forEach((c: any) => {
-    newMetadata[c.name] = {
-      label: c.label,
-      description: c.description || '',
-      isHidden: c.name in metadata ? ('isHidden' in metadata[c.name] ? Boolean(metadata[c.name].isHidden) : true) : true,
-      isAdvanced: c.name in metadata ? Boolean(metadata[c.name].isAdvanced) : false,
-    };
-
-    delete c.labelName;
-  });
-  await metadataRef.set(newMetadata);
-
-  // Add hidden flag on hidden columns
-  columns.filter(c => newMetadata[c.name].isHidden).forEach(c => c.hidden = true);
-
-  const tableAmount = Object.keys(tables).length;
-  columns.forEach((c: any) => {
-    if (c.collection) {
-      c.label += ' [collection]';
-    }
-
-    if (c.tables.length !== tableAmount) {
-      c.label += ' (' + c.tables.join(', ') + ')'
-    }
-  });
-
-  columns = columns.concat([{
-    name: 'Subscription',
-    label: 'PMA Subscription ID',
-    description: 'Used by Power My Analytics for billing and user-identification with our support staff.',
-    tables: Object.keys(tables),
-    dataType: 'STRING'
-  }, {
-    name: 'Trial',
-    label: 'PMA Trial Status',
-    description: 'Used by Power My Analytics to show trial as Active, Expired or number of days remaining.',
-    tables: Object.keys(tables),
-    dataType: 'STRING'
-  }, {
-    name: 'Payment',
-    label: 'PMA Payment URL',
-    description: 'Used by Power My Analytics to provide URL to activate your account, or to see the billing information.',
-    tables: Object.keys(tables),
-    dataType: 'STRING'
-  }, {
-    name: 'MinDate',
-    label: 'PMA Minimum Cached Data Date',
-    description: 'Used by Power My Analytics to indicate minimum cached data date.',
-    tables: Object.keys(tables),
-    dataType: 'STRING',
-    semantics: {
-      conceptType: 'DIMENSION',
-      semanticType: 'YEAR_MONTH_DAY',
-      semanticGroup: 'DATETIME'
-    }
-  }, {
-    name: 'MaxDate',
-    label: 'PMA Maximum Cached Data Date',
-    description: 'Used by Power My Analytics to indicate maximum cached data date.',
-    tables: Object.keys(tables),
-    dataType: 'STRING',
-    semantics: {
-      conceptType: 'DIMENSION',
-      semanticType: 'YEAR_MONTH_DAY',
-      semanticGroup: 'DATETIME'
-    }
-  }]);
-
-  Object.keys(connector.tablesJoin).forEach(mainTable => {
-    const m = connector.tablesJoin[mainTable];
-    const joins = listJoinTables(m);
-    joins.forEach(t => {
-      columns.forEach(c => {
-        if (c.tables.indexOf(t) > -1 && c.tables.indexOf(mainTable) === -1) {
-          if (!('join' in c)) {
-            c.join = new Set();
-          }
-          c.join.add(mainTable);
-        }
-      });
-    });
-  });
-
-  // Change "join" tables from Set to Array
-  columns.filter(c => c.join).forEach(c => c.join = [...c.join]);
-
-  console.info(columns.length, 'grouped columns');
-  return columns;
 }

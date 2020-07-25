@@ -1,7 +1,6 @@
 [
   {
     "name": "date_actual",
-    "tables": true,
     "label": "Date",
     "description": "",
     "formula": "TODATE(date, '%Y%m%d%H', '%Y%m%d') ",

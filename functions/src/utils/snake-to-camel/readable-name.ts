@@ -1,6 +1,6 @@
 export const SAVED_WORDS = ['id', 'url', 'os', 'cpc', 'cpm', 'ctr', 'ptr', 'vs', 'roas'];
 
-export function readableName(s: string) {
+export function readableName(s: string): string {
   if (s.length === 0) {
     return s;
   }

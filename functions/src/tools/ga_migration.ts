@@ -70,6 +70,8 @@ async function processDatum(datum: any) {
   const organizationRef = googleAccount.organizations[0];
   const gaImport = await getGAImport(datum, organizationRef, googleAccountRef, providerAccountRef);
 
+
+  console.log(providerAccount)
   console.log(datum);
   console.log({gaImport});
 }

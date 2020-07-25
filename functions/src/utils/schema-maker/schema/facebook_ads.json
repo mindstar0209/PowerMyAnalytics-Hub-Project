@@ -1,9 +1,5 @@
 [
   {
-    "name": "account",
-    "hide": true
-  },
-  {
     "name": "cpc",
     "tables": [
       "insights"

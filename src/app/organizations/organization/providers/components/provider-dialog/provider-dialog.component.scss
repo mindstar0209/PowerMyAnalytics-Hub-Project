@@ -25,14 +25,21 @@
 
 #logo {
   min-width: 60px;
-  height: 60px;
-  display: block;
-  padding: 30px;
   background-color: #FFF;
   border-radius: 100%;
   box-shadow: 0 24px 48px rgba(0, 0, 0, 0.08);
   margin-top: calc(-24px - 60px);
   position: absolute;
+  width: 120px;
+  height: 120px;
+  align-items: center;
+  justify-content: center;
+  display: flex;
+}
+
+
+:host::ng-deep app-picture img {
+  height: 60px !important;
 }
 
 #title {

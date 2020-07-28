@@ -7,6 +7,7 @@ import {admin} from '../../../firebase';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {SchemaItem} from '../../../../shared/types/connector';
 import {cachedMethod} from '../cached-method/cached-method';
+import {isEqual} from 'lodash';
 
 export const DEFAULT_LANG = 'en';
 
@@ -227,8 +228,9 @@ export class ConnectorSchema {
 
       delete c.labelName;
     });
-    metadataRef.set(newMetadata).then();
-
+    if (!isEqual(metadata, newMetadata)) {
+      await metadataRef.set(newMetadata);
+    }
     // Hide columns for regular users
     if (hideFields) {
       columns = columns.filter(c => !newMetadata[c.name as string].isHidden)
@@ -239,7 +241,7 @@ export class ConnectorSchema {
       if (c.collection) {
         c.label += ' [collection]';
       }
-      if(!c.tables) {
+      if (!c.tables) {
         c.tables = tables;
       }
       c.join = new Set();
@@ -252,21 +254,17 @@ export class ConnectorSchema {
     // Setting tables join
     Object.keys(this.connector.tablesJoin).forEach(mainTable => {
       const m = this.connector.tablesJoin[mainTable];
-      const joins = listJoinTables(m);
+      const joins = new Set(listJoinTables(m));
 
       columns.forEach((c: any) => {
-        if (c.tables.includes(mainTable)) {
-          joins.forEach(t => {
-            if (c.tables.includes(t)) {
-              c.join.add(mainTable)
-            }
-          });
+        if (!c.tables.includes(mainTable) && c.tables.some((t: string) => joins.has(t))) {
+          c.join.add(mainTable)
         }
       });
     });
 
     // Change "join" tables from Set to Array
-    columns.forEach((c: any) => c.join = c.join ? Array.from(c.join) : []);
+    columns.forEach((c: any) => c.join = Array.from(c.join));
 
     // Adding post-columns
     const postColumns = POST_EXTRA_COLUMNS.map(c => ({...c, tables, join: []})) as SchemaItem[];

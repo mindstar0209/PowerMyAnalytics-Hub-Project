@@ -25,12 +25,12 @@
     <!-- Data Sources -->
     <tr>
       <td><span>{{t('rows.dataSources')}}</span></td>
-      <td *ngFor="let plan of pricing.plans">{{plan.dataSources >= 0 ? plan.dataSources : t('unlimited')}}</td>
+      <td *ngFor="let plan of pricing.plans">{{plan.dataSources >= 0 ? plan.dataSources || 1 : t('unlimited')}}</td>
     </tr>
     <!-- Members -->
     <tr>
       <td><span>{{t('rows.members')}}</span></td>
-      <td *ngFor="let plan of pricing.plans">{{plan.members >= 0 ? plan.members : t('unlimited')}}</td>
+      <td *ngFor="let plan of pricing.plans">{{plan.members >= 0 ? plan.members || 1 : t('unlimited')}}</td>
     </tr>
     <!-- Accounts -->
     <tr>
@@ -38,7 +38,7 @@
         <span>{{t('rows.accounts')}}</span>
         {{t('rows.accounts.subtitle')}}
       </td>
-      <td *ngFor="let plan of pricing.plans">{{plan.accounts >= 0 ? plan.accounts : t('unlimited')}}</td>
+      <td *ngFor="let plan of pricing.plans">{{plan.accounts >= 0 ? plan.accounts || 1 : t('unlimited')}}</td>
     </tr>
     <!-- Business Locations -->
     <tr>
@@ -47,7 +47,7 @@
         {{t('rows.accounts.subtitle')}}
       </td>
       <td *ngFor="let plan of pricing.plans">
-        {{plan.businessLocations >= 0 ? plan.businessLocations : t('unlimited')}}
+        {{plan.businessLocations >= 0 ? plan.businessLocations || 1 : t('unlimited')}}
       </td>
     </tr>
 
@@ -64,7 +64,6 @@
             Current Plan
           </button>
         </ng-container>
-
       </td>
     </tr>
   </table>

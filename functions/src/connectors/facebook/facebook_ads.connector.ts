@@ -54,6 +54,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
   tablesJoin = {
     insights: {
+      adsets: {
+        keys: ['adset_id']
+      },
       ads: {
         keys: ['ad_id'],
         extra: {
@@ -73,7 +76,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     },
     creatives: {
       ads: {
-        keys: ['ad_id'],
+        keys: ['creative_id'],
         extra: {
           adsets: {
             keys: ['adset_id']

@@ -30,6 +30,12 @@ export class OnWriteGAImport extends OnWriteDocument {
   }
 
   async initialBackfill() {
+    const data: any = this.snapshot.after.data();
+    if (data.migrationDetails) {
+      console.log('Skipping initial backfill because of migration');
+      return;
+    }
+
     console.log('Creating initial backfill');
     const tasks = await importer.initialTasks(this.snapshot.after);
     return tasker.create(tasks.map(t => ({...t, priority: true})));

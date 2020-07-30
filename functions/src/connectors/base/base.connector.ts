@@ -18,26 +18,11 @@ import {AccountsService} from '../../services/accounts.service';
 import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {cachedMethod} from '../../utils/cached-method/cached-method';
-import {createSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
-import {
-  AuthorizationError,
-  BadRequestError,
-  InvalidConfigRequestError,
-  ServerError,
-  TryAgainSoonError,
-  TryAgainSoonResetAuxiliaryError,
-  UnrecoverableError
-} from '../../utils/errors/errors';
+import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
+import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {
-  AsyncComplexResponse,
-  complexDataResponse,
-  DataResponse,
-  DateSplitComplexResponse,
-  PaginationComplexResponse
-} from './data-response/data-response';
+import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
 import {admin, tasksBucket} from '../../../firebase';
@@ -133,6 +118,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly noQueriesCustomErrors: TypedDictionary<S['type'], string> = {};
 
   readonly templateTester: DataConnectorTemplateTester = new DataConnectorTemplateTester(this);
+  readonly schemaMaker: ConnectorSchema = new ConnectorSchema(this, hourTime);
 
   protected constructor(public type: string, public provider: R) {
   }
@@ -339,7 +325,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   async schema(req?: express.Request, ttl: number = hourTime): Promise<SchemaItem[]> {
     const lang = req ? (req.query.lang ? req.query.lang.split('-')[0].split(' ')[0] : DEFAULT_LANG) : DEFAULT_LANG;
-    return cachedMethod<SchemaItem[]>(this.type + '-schema-' + lang, async () => createSchema(this, lang), ttl);
+    const isAdmin = req && req.userSnapshot ? Boolean(req.userSnapshot.get('isAdmin')) : false
+
+    return this.schemaMaker.getCached(lang, !isAdmin);
   }
 
   async schemaRequest(req: express.Request, res: express.Response) {

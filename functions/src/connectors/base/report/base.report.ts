@@ -331,10 +331,12 @@ export class DataConnectorReport {
     const mainTableSchema = this.reqSchema.filter(f => f.tables.indexOf(this.type) > -1);
     const mainColumnNames = mainTableSchema.map(c => String(c.requestColumn));
 
+    console.log(this.connector.tablesJoin)
+    console.log("AMIT", this.type)
     const tablesJoin = this.connector.tablesJoin[this.type];
 
     // Add columns for join
-    const joinTablesSchema = this.reqSchema.filter(f => f.join && f.join.indexOf(this.type) > -1);
+    const joinTablesSchema = this.reqSchema.filter(f => f.join && f.join.includes(this.type));
     if (joinTablesSchema.length > 0) {
       if (!tablesJoin) {
         throw new ServerError('Needs to join tables, but no join is specified');

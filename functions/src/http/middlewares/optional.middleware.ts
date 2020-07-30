@@ -5,7 +5,7 @@ export const optionalMiddleware = (middleware: RequestHandler) => {
     try {
       await middleware(req, res, next);
     } catch (e) {
-      console.log("Skipping", e);
+      console.log('Skipping', e.message);
 
       next()
     }

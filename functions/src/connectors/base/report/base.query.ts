@@ -249,7 +249,7 @@ export class ReportQuery {
     const otherTables = new Set(this.getOtherTables(this.tablesJoin[type].extra));
     const subSchemaNames = schema
       .map(c => {
-        const colType = c.tables.indexOf(type) > -1 ? type : c.tables.filter(ta => otherTables.has(ta))[0];
+        const colType = c.tables.includes(type) ? type : c.tables.filter(ta => otherTables.has(ta))[0];
         const col = '`' + this.report.connector.type + '_' + colType + '`.`' + c.requestColumn + '`';
         if (groupMetrics && c.semantics && c.semantics.conceptType === 'METRIC') {
           return `SUM(${col}) as \`${c.name}\``;

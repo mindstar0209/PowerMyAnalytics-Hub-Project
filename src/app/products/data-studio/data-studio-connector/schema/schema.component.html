@@ -26,17 +26,13 @@
       <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.description') }}</th>
       <td mat-cell *matCellDef="let imp">
         <ng-container *ngIf="!isAdmin">{{imp.description}}</ng-container>
-        <input *ngIf="isAdmin" matInput [value]="imp.description" (change)="change(imp, 'description', $event.target['value'])"/>      </td>
+        <input *ngIf="isAdmin" matInput [value]="imp.description"
+               (change)="change(imp, 'description', $event.target['value'])"/></td>
     </ng-container>
 
     <ng-container matColumnDef="type">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.type') }}</th>
       <td mat-cell *matCellDef="let imp">{{imp.type}}</td>
-    </ng-container>
-
-    <ng-container matColumnDef="dataType">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.dataType') }}</th>
-      <td mat-cell *matCellDef="let imp">{{imp.dataType}}</td>
     </ng-container>
 
     <ng-container matColumnDef="tables">
@@ -60,7 +56,9 @@
     <ng-container matColumnDef="isHidden">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.isHidden') }}</th>
       <td mat-cell *matCellDef="let imp">
-        <mat-checkbox [checked]="imp.isHidden" (change)="change(imp, 'isHidden', $event.checked)"></mat-checkbox>
+        <mat-checkbox [checked]="imp.isHidden" (change)="change(imp, 'isHidden', $event.checked)"
+                      [disabled]="imp.dependees"
+                      [matTooltip]="imp.dependees ? imp.dependees.join(', ') : null"></mat-checkbox>
       </td>
     </ng-container>
 

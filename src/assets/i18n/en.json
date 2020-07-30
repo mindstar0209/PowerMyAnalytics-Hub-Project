@@ -113,7 +113,6 @@
   "organizations.organization.integrations.google-data-studio.connector.schema.columns.description": "Description",
   "organizations.organization.integrations.google-data-studio.connector.schema.columns.name": "Code",
   "organizations.organization.integrations.google-data-studio.connector.schema.columns.type": "Type",
-  "organizations.organization.integrations.google-data-studio.connector.schema.columns.dataType": "Data Type",
   "organizations.organization.integrations.google-data-studio.connector.schema.columns.tables": "Tables",
   "organizations.organization.integrations.google-data-studio.connector.schema.columns.isAdvanced": "Advanced",
   "organizations.organization.integrations.google-data-studio.connector.schema.columns.isHidden": "Hidden",

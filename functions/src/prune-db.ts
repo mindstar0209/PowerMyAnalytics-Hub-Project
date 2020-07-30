@@ -25,7 +25,7 @@ const dateThreshold = toShortISO(new Date(Date.now() - monthTime));
 
 async function main() {
   //  table_name NOT LIKE 'amazon_%' AND
-  const tablesRows = await sql.query(`SELECT table_name FROM information_schema.tables WHERE table_name LIKE 'linkedin_com%' AND table_name NOT LIKE 'amazon_%' AND table_type = 'base table' AND table_schema='${sql.database}'`);
+  const tablesRows = await sql.query(`SELECT table_name FROM information_schema.tables WHERE table_name LIKE 'facebook_ads_insights%' AND table_name NOT LIKE 'amazon_%' AND table_type = 'base table' AND table_schema='${sql.database}'`);
 
   // const tableNames = tablesRows.map(row => row.table_name);
   // console.log("ANALYZE TABLE " + tableNames.join(", "));
@@ -49,19 +49,19 @@ async function main() {
       //   continue;
       // }
 
-      // process.stdout.write('Running ' + c + '... ');
+      process.stdout.write('Running ' + c + '... ');
 
       const query = `SELECT 1 FROM ${table} WHERE \`${c}\` IS NOT NULL AND dataFreshness > '${dateThreshold}' ORDER BY \`id\` DESC LIMIT 1`;
       const rows = await sql.query(query, undefined, false);
       if (rows.length === 0) {
-        // process.stdout.write(' x ');
+        process.stdout.write(' x ');
         zeroColumns.push(c);
       }
-      // console.log('Done');
+      console.log('Done');
     }
 
     if (zeroColumns.length === 0) {
-      // console.log(`Table '${table}' has all columns used!`);
+      console.log(`Table '${table}' has all columns used!`);
     } else {
       console.log(`ALTER TABLE ${table} ${zeroColumns.map(c => `DROP \`${c}\``).join(', ')}`)
     }

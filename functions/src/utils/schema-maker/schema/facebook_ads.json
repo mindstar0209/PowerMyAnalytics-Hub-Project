@@ -1,9 +1,5 @@
 [
   {
-    "name": "account",
-    "hide": true
-  },
-  {
     "name": "cpc",
     "tables": [
       "insights"
@@ -99,7 +95,7 @@
     "label": "Results",
     "description": "Results is calculated depending on the objective",
     "dataType": "NUMBER",
-    "formula": "CASE  WHEN objective = \"REACH\" THEN reach WHEN objective = \"BRAND_AWARENESS\" THEN impressions WHEN objective = \"PAGE_LIKES\" THEN actions_like WHEN objective = \"LINK_CLICKS\" THEN actions_link_click WHEN objective = \"LEAD_GENERATION\" THEN actions_lead WHEN objective = \"PRODUCT_CATALOG_SALES\" THEN 0 WHEN objective = \"VIDEO_VIEWS\" THEN actions_video_view WHEN objective = \"OFFER_CLAIMS\" THEN actions_receive_offer WHEN objective = \"POST_ENGAGEMENT\" THEN inline_post_engagement WHEN objective = \"LOCAL_AWARENESS\" THEN 0 WHEN objective = \"CONVERSIONS\" THEN conversions WHEN objective = \"EVENT_RESPONSES\" THEN actions_rsvp WHEN objective = \"APP_INSTALLS\" THEN actions_mobile_app_install WHEN objective = \"MESSAGES\" THEN actions_onsite_conversion__messaging_conversation_started_7d WHEN objective = \"STORE_VISITS\" THEN 0 ELSE 0 END",
+    "formula": "CASE  WHEN objective = \"REACH\" THEN reach WHEN objective = \"BRAND_AWARENESS\" THEN impressions WHEN objective = \"PAGE_LIKES\" THEN actions_like WHEN objective = \"LINK_CLICKS\" THEN actions_link_click WHEN objective = \"LEAD_GENERATION\" THEN actions_lead WHEN objective = \"PRODUCT_CATALOG_SALES\" THEN 0 WHEN objective = \"VIDEO_VIEWS\" THEN actions_video_view WHEN objective = \"OFFER_CLAIMS\" THEN 0 WHEN objective = \"POST_ENGAGEMENT\" THEN inline_post_engagement WHEN objective = \"LOCAL_AWARENESS\" THEN 0 WHEN objective = \"CONVERSIONS\" THEN conversions WHEN objective = \"EVENT_RESPONSES\" THEN actions_rsvp WHEN objective = \"APP_INSTALLS\" THEN actions_mobile_app_install WHEN objective = \"MESSAGES\" THEN actions_onsite_conversion__messaging_conversation_started_7d WHEN objective = \"STORE_VISITS\" THEN 0 ELSE 0 END",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC"

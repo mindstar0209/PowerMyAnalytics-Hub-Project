@@ -1,10 +1,8 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {EbayAccount, EbayOAuthProvider} from './ebay.oauth';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
-import {ebayMarketplacesMap, ebayTrafficMetrics} from './ebay.config';
 
 type EbayType = 'orders' | 'profiles' | 'traffic_day' | 'traffic_listing' | 'items' | 'item_variations';
 
@@ -55,7 +53,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
   }
 
   async reportData(account: EbayAccount, dateRange: DateRange, config: EbayReportDataConfig): Promise<AsyncDataResponse> {
-    let marketplace: string;
+    // let marketplace: string, beforLastUpdatedDate: Date, metricsKeys: any; // TODO uncomment when traffic report will be live again
 
     // prevent user to run ConnectorReport because of calls limit
     if (('fields' in config) && (config.type === 'traffic_day' || config.type === 'traffic_listing')) {
@@ -65,8 +63,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
     const today = new Date();
     const latest = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/Los_Angeles'})); // 'today' in eBay timezone
 
-    let req: DataResponse, res: any, data: any, report: any[], earliest, beforLastUpdatedDate, start, end,
-      metricsKeys: any;
+    let req: DataResponse, res: any, data: any, report: any[], earliest, start, end;
 
     switch (config.type) {
       case 'orders':
@@ -144,124 +141,128 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         }));
 
         return new DataResponse(report);
+      /** Traffic reports will shutdown until eBay will provide the new API (estimated - Q1 2021 https://github.com/AmitMY/pma-auth/issues/1102#issuecomment-655310314)
+       *  For now the reports will return an empty array and the fields will hidden **/
       case 'traffic_day':
-        // to avoid internal Error - dateRange.start must be before lastUpdatedDate - tasker request +30 days
-        beforLastUpdatedDate = new Date(today.getTime() - 30 * dayTime);
-        if (dateRange.start > beforLastUpdatedDate) {
-          dateRange.start = beforLastUpdatedDate;
-        }
-
-        // can fetch 2 years back (365 * 2) in chunks of 90, controlled by dateSensitivity
-        earliest = new Date(today.getTime() - 365 * 2 * dayTime);
-        if (dateRange.start < earliest) {
-          dateRange.start = earliest;
-        }
-
-        // because of error: 'Neither the start date nor the end date can be in the future', and beforLastUpdatedDate is never today...
-        if (dateRange.end > latest) {
-          dateRange.end = latest;
-        }
-
-        if (dateRange.start > dateRange.end) {
-          return new DataResponse([]);
-        }
-        // traffic report today is in YYYYMMDD string
-        start = toShortISO(dateRange.start).split('-').join('');
-        end = toShortISO(dateRange.end).split('-').join('');
-
-        // move that code out when we will know all the marketplaces Site names (in traffic listing too).
-        if (ebayMarketplacesMap[account.site]) {
-          marketplace = ebayMarketplacesMap[account.site];
-        } else return new DataResponse([]);
-
-        req = await this.provider.request('sell/analytics/v1/traffic_report', account.token, config.type, {
-          filter: `marketplace_ids:{${marketplace}},date_range:[${start}..${end}]`,
-          dimension: 'day',
-          metric: subsetFields(ebayTrafficMetrics, config.fields, ['CLICK_THROUGH_RATE', 'LISTING_IMPRESSION_SEARCH_RESULTS_PAGE']).join(',')
-        });
-        res = req.data as any;
-
-        metricsKeys = res.header.metrics;
-        report = res.records.map((row: any) => {
-          row.marketplace_id = marketplace;
-
-          const d_date = row.dimensionValues[0].value;
-          row.date = this.trafficToDate(d_date);
-          delete row.dimensionValues;
-
-          // duplicate code because weird CLICK_THROUGH_RATE miscalculate
-          for (let i = 0; i < row.metricValues.length; i++) {
-            row[metricsKeys[i].key] = row.metricValues[i].value === 'null' ? null : row.metricValues[i].value;
-          }
-          delete row.metricValues;
-
-          row.CLICK_THROUGH_RATE /= 100;
-          row.CLICKS = row.CLICK_THROUGH_RATE ? Math.round(row.LISTING_IMPRESSION_SEARCH_RESULTS_PAGE * row.CLICK_THROUGH_RATE) : 0;
-
-          return row;
-        });
-
-        return new DataResponse(report);
-      // TODO In issue #262 we ask ebay to support daily or enlarge the limit
-      // version that report date range in commits versions
+      //   // to avoid internal Error - dateRange.start must be before lastUpdatedDate - tasker request +30 days
+      //   beforLastUpdatedDate = new Date(today.getTime() - 30 * dayTime);
+      //   if (dateRange.start > beforLastUpdatedDate) {
+      //     dateRange.start = beforLastUpdatedDate;
+      //   }
+      //
+      //   // can fetch 2 years back (365 * 2) in chunks of 90, controlled by dateSensitivity
+      //   earliest = new Date(today.getTime() - 365 * 2 * dayTime);
+      //   if (dateRange.start < earliest) {
+      //     dateRange.start = earliest;
+      //   }
+      //
+      //   // because of error: 'Neither the start date nor the end date can be in the future', and beforLastUpdatedDate is never today...
+      //   if (dateRange.end > latest) {
+      //     dateRange.end = latest;
+      //   }
+      //
+      //   if (dateRange.start > dateRange.end) {
+      //     return new DataResponse([]);
+      //   }
+      //   // traffic report today is in YYYYMMDD string
+      //   start = toShortISO(dateRange.start).split('-').join('');
+      //   end = toShortISO(dateRange.end).split('-').join('');
+      //
+      //   // move that code out when we will know all the marketplaces Site names (in traffic listing too).
+      //   if (ebayMarketplacesMap[account.site]) {
+      //     marketplace = ebayMarketplacesMap[account.site];
+      //   } else return new DataResponse([]);
+      //
+      //   req = await this.provider.request('sell/analytics/v1/traffic_report', account.token, config.type, {
+      //     filter: `marketplace_ids:{${marketplace}},date_range:[${start}..${end}]`,
+      //     dimension: 'day',
+      //     metric: subsetFields(ebayTrafficMetrics, config.fields, ['CLICK_THROUGH_RATE', 'LISTING_IMPRESSION_SEARCH_RESULTS_PAGE']).join(',')
+      //   });
+      //   res = req.data as any;
+      //
+      //   metricsKeys = res.header.metrics;
+      //   report = res.records.map((row: any) => {
+      //     row.marketplace_id = marketplace;
+      //
+      //     const d_date = row.dimensionValues[0].value;
+      //     row.date = this.trafficToDate(d_date);
+      //     delete row.dimensionValues;
+      //
+      //     // duplicate code because weird CLICK_THROUGH_RATE miscalculate
+      //     for (let i = 0; i < row.metricValues.length; i++) {
+      //       row[metricsKeys[i].key] = row.metricValues[i].value === 'null' ? null : row.metricValues[i].value;
+      //     }
+      //     delete row.metricValues;
+      //
+      //     row.CLICK_THROUGH_RATE /= 100;
+      //     row.CLICKS = row.CLICK_THROUGH_RATE ? Math.round(row.LISTING_IMPRESSION_SEARCH_RESULTS_PAGE * row.CLICK_THROUGH_RATE) : 0;
+      //
+      //     return row;
+      //   });
+      //
+      //   return new DataResponse(report);
+      // // TODO In issue #262 we ask ebay to support daily or enlarge the limit
+      // // version that report date range in commits versions
       case 'traffic_listing':
-        // to avoid NULL data - dateRange.end must be before lastUpdatedDate - so tasker request the day that 30 days before today
-        beforLastUpdatedDate = new Date(today.getTime() - 30 * dayTime);
-        if (dateRange.end > beforLastUpdatedDate) {
-          dateRange.start = beforLastUpdatedDate;
-          dateRange.end = beforLastUpdatedDate;
-        }
+        // // to avoid NULL data - dateRange.end must be before lastUpdatedDate - so tasker request the day that 30 days before today
+        // beforLastUpdatedDate = new Date(today.getTime() - 30 * dayTime);
+        // if (dateRange.end > beforLastUpdatedDate) {
+        //   dateRange.start = beforLastUpdatedDate;
+        //   dateRange.end = beforLastUpdatedDate;
+        // }
+        //
+        // // can fetch 2 years back (365 * 2)
+        // earliest = new Date(today.getTime() - 365 * 2 * dayTime);
+        // if (dateRange.start < earliest) {
+        //   dateRange.start = earliest;
+        // }
+        // if (dateRange.start > dateRange.end) {
+        //   return new DataResponse([]);
+        // }
+        // // traffic report day is in YYYYMMDD string
+        // end = toShortISO(dateRange.end).split('-').join('');
+        //
+        // // report listing by day (only end date) - request listing report per day
+        // if (ebayMarketplacesMap[account.site]) {
+        //   marketplace = ebayMarketplacesMap[account.site];
+        // } else return new DataResponse([]);
+        //
+        // req = await this.provider.request('sell/analytics/v1/traffic_report', account.token, config.type, {
+        //   filter: `marketplace_ids:{${marketplace}},date_range:[${end}..${end}]`,
+        //   dimension: 'listing',
+        //   metric: subsetFields(ebayTrafficMetrics, config.fields).join(',')
+        // });
+        // res = req.data as any;
+        //
+        // if (res.records.length === 0) return new DataResponse([]);
+        //
+        // metricsKeys = res.header.metrics;
+        // const listingNames = res.dimensionMetadata[0].metadataRecords;
+        //
+        // report = res.records.map((row: any) => {
+        //   row.marketplace_id = marketplace;
+        //
+        //   row.listing_id = row.dimensionValues[0].value;
+        //   delete row.dimensionValues;
+        //   row.listing_name = (listingNames.find((name: any) => name.value.value === row.listing_id)).metadataValues[0].value;
+        //
+        //   row.date = dateRange.end;
+        //
+        //   // duplicate code because weird CLICK_THROUGH_RATE miscalculate
+        //   for (let i = 0; i < row.metricValues.length; i++) {
+        //     row[metricsKeys[i].key] = row.metricValues[i].value === 'null' ? null : row.metricValues[i].value;
+        //   }
+        //   delete row.metricValues;
+        //
+        //   row.CLICK_THROUGH_RATE /= 100;
+        //   row.CLICKS = row.CLICK_THROUGH_RATE ? row.LISTING_IMPRESSION_SEARCH_RESULTS_PAGE * row.CLICK_THROUGH_RATE : 0;
+        //
+        //   return row;
+        // });
+        //
+        // return new DataResponse(report);
 
-        // can fetch 2 years back (365 * 2)
-        earliest = new Date(today.getTime() - 365 * 2 * dayTime);
-        if (dateRange.start < earliest) {
-          dateRange.start = earliest;
-        }
-        if (dateRange.start > dateRange.end) {
-          return new DataResponse([]);
-        }
-        // traffic report day is in YYYYMMDD string
-        end = toShortISO(dateRange.end).split('-').join('');
-
-        // report listing by day (only end date) - request listing report per day
-        if (ebayMarketplacesMap[account.site]) {
-          marketplace = ebayMarketplacesMap[account.site];
-        } else return new DataResponse([]);
-
-        req = await this.provider.request('sell/analytics/v1/traffic_report', account.token, config.type, {
-          filter: `marketplace_ids:{${marketplace}},date_range:[${end}..${end}]`,
-          dimension: 'listing',
-          metric: subsetFields(ebayTrafficMetrics, config.fields).join(',')
-        });
-        res = req.data as any;
-
-        if (res.records.length === 0) return new DataResponse([]);
-
-        metricsKeys = res.header.metrics;
-        const listingNames = res.dimensionMetadata[0].metadataRecords;
-
-        report = res.records.map((row: any) => {
-          row.marketplace_id = marketplace;
-
-          row.listing_id = row.dimensionValues[0].value;
-          delete row.dimensionValues;
-          row.listing_name = (listingNames.find((name: any) => name.value.value === row.listing_id)).metadataValues[0].value;
-
-          row.date = dateRange.end;
-
-          // duplicate code because weird CLICK_THROUGH_RATE miscalculate
-          for (let i = 0; i < row.metricValues.length; i++) {
-            row[metricsKeys[i].key] = row.metricValues[i].value === 'null' ? null : row.metricValues[i].value;
-          }
-          delete row.metricValues;
-
-          row.CLICK_THROUGH_RATE /= 100;
-          row.CLICKS = row.CLICK_THROUGH_RATE ? row.LISTING_IMPRESSION_SEARCH_RESULTS_PAGE * row.CLICK_THROUGH_RATE : 0;
-
-          return row;
-        });
-
-        return new DataResponse(report);
+        return new DataResponse([]);
       // TODO multi tables report will help here
       case 'items':
       case 'item_variations':

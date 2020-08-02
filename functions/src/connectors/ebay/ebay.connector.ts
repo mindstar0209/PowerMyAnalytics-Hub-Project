@@ -26,7 +26,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
     profiles: ['date', ['ebayId']]
   };
 
-  tablesPriority = ['traffic_day', 'items'];
+  tablesPriority = ['items']; // TODO add 'traffic_day' when traffic reports will be live again
   tablesJoin = {
     item_variations: {
       items: {
@@ -53,7 +53,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
   }
 
   async reportData(account: EbayAccount, dateRange: DateRange, config: EbayReportDataConfig): Promise<AsyncDataResponse> {
-    // let marketplace: string, beforLastUpdatedDate: Date, metricsKeys: any; // TODO uncomment when traffic report will be live again
+    // let marketplace: string, beforLastUpdatedDate: Date, metricsKeys: any; // TODO uncomment when traffic reports will be live again
 
     // prevent user to run ConnectorReport because of calls limit
     if (('fields' in config) && (config.type === 'traffic_day' || config.type === 'traffic_listing')) {

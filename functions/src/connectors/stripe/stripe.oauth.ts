@@ -4,7 +4,8 @@ import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import fetch from 'node-fetch';
 import {stripeAuthenticationConfig, StripeAuthenticationConfig} from './stripe.config';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
-import Stripe from "stripe";
+import Stripe from 'stripe';
+import {AuthorizationError} from '../../utils/errors/errors';
 
 export interface StripeAccount extends ProviderAccountDocument {
   currency: string; // TODO don't use for schema() because of Stripe multi currencies support
@@ -29,7 +30,17 @@ export class StripeOAuthProvider extends ConnectorGrantOAuthProvider<StripeAccou
 
     const stripe = this.stripeClient(token);
 
-    const json = await stripe[type][method](otherParams);
+    let json;
+    try {
+      json = await stripe[type][method](otherParams);
+    } catch (e) {
+      console.error(e);
+      const message = e.raw.message;
+      if (e.code === 'platform_api_key_expired') {
+        throw new AuthorizationError(message);
+      }
+      throw new Error(message);
+    }
 
     // pagination
     const extras: any[] = [];

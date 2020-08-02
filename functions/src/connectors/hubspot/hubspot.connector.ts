@@ -416,7 +416,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
                 },
                 {
                   propertyName: 'createdate',
-                  operator: 'LTE',
+                  operator: 'LT',
                   value: dateRange.end.getTime()
                 }
               ]

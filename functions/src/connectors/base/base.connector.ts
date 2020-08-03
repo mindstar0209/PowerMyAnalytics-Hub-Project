@@ -323,9 +323,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     });
   }
 
-  async schema(req?: express.Request, ttl: number = hourTime): Promise<SchemaItem[]> {
+  async schema(req?: express.Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
     const lang = req ? (req.query.lang ? req.query.lang.split('-')[0].split(' ')[0] : DEFAULT_LANG) : DEFAULT_LANG;
-    const isAdmin = req && req.userSnapshot ? Boolean(req.userSnapshot.get('isAdmin')) : false
+    const isAdmin = (req && req.userSnapshot ? Boolean(req.userSnapshot.get('isAdmin')) : false) || forceAdmin;
 
     return this.schemaMaker.getCached(lang, !isAdmin);
   }

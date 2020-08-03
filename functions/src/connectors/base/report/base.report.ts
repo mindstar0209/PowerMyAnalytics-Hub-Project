@@ -207,7 +207,7 @@ export class DataConnectorReport {
   }
 
   async requestSchema(): Promise<SchemaItem[]> {
-    this.fullSchema = await this.connector.schema(this.req);
+    this.fullSchema = await this.connector.schema(this.req, true); // forceAdmin = true, for hidden fields - hide from schema don't hide from report
 
     // Check for deprecated fields
     const schemaFieldNames = new Set(this.fullSchema.map(field => field.name));

@@ -68,8 +68,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     super('hubspot', new HubSpotOAuthProvider());
   }
 
-  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {
-    const schema = await super.schema(req, ttl);
+  async schema(req?: Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin, ttl);
 
     if (req && 'accountSnapshot' in req) {
       const customProperties: Dictionary<HubSpotCustomProperty[]> = (req as any).accountSnapshot.get('customproperties') || [];

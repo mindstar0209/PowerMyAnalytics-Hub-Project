@@ -92,7 +92,7 @@ export class ConnectorSchema {
     const query = `SELECT COLUMN_NAME, DATA_TYPE, GROUP_CONCAT(COLUMN_COMMENT SEPARATOR ",") as COLUMN_COMMENTS, GROUP_CONCAT(TABLE_NAME SEPARATOR ",") as TABLE_NAMES
     FROM INFORMATION_SCHEMA.COLUMNS
     WHERE TABLE_NAME LIKE '${this.connector.type}_%' AND TABLE_SCHEMA = '${sql.database}' AND COLUMN_NAME != "id"
-    GROUP BY COLUMN_NAME`;
+    GROUP BY (COLUMN_NAME COLLATE utf8_bin)`;
     const dbColumns = await sql.query(query);
 
     return dbColumns.map(({COLUMN_NAME, DATA_TYPE, COLUMN_COMMENTS, TABLE_NAMES}) => {

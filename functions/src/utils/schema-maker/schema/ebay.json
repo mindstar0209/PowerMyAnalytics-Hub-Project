@@ -1,37 +1,5 @@
 [
   {
-    "name": "CLICK_THROUGH_RATE",
-    "tables": [
-      "traffic_day",
-      "traffic_listing"
-    ],
-    "label": "Click Through Rate",
-    "description": "The number of times an item displays on the search results page divided by the number of times buyers clicked through to its View Item page.",
-    "formula": "SUM(CLICKS)/SUM(LISTING_IMPRESSION_SEARCH_RESULTS_PAGE)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT"
-    }
-  },
-  {
-    "name": "SALES_CONVERSION_RATE",
-    "tables": [
-      "traffic_day",
-      "traffic_listing"
-    ],
-    "label": "Sales Conversion Rate",
-    "description": "The number of completed transactions divided by the number of View Item page views.",
-    "formula": "SUM(TRANSACTION)/SUM(LISTING_VIEWS_TOTAL)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT"
-    }
-  },
-  {
     "name": "DEFECTIVE_TRANSACTION_RATE_value",
     "tables": [
       "profiles"

@@ -3,6 +3,8 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import fetch from 'node-fetch';
 import {stripeAuthenticationConfig, StripeAuthenticationConfig} from './stripe.config';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import Stripe from "stripe";
 
 export interface StripeAccount extends ProviderAccountDocument {
   currency: string; // TODO don't use for schema() because of Stripe multi currencies support
@@ -15,6 +17,29 @@ export class StripeOAuthProvider extends ConnectorGrantOAuthProvider<StripeAccou
 
   constructor() {
     super('stripe', stripeAuthenticationConfig);
+  }
+
+  stripeClient(token: Token) {
+    // https://www.npmjs.com/package/stripe
+    return new Stripe(token.access_token, {apiVersion: '2020-03-02'}) as any;
+  }
+
+  async requestReport(token: Token, type: any, method: any, otherParams: any = {}): Promise<DataResponse> {
+    console.info('Requesting Stripe Client', token, type, method, otherParams);
+
+    const stripe = this.stripeClient(token);
+
+    const json = await stripe[type][method](otherParams);
+
+    // pagination
+    const extras: any[] = [];
+    if (json.has_more) {
+      console.log('in pagination');
+      const lastObjectId = json.data[json.data.length - 1].id;
+      extras.push(new PaginationComplexResponse({starting_after: lastObjectId}));
+    }
+
+    return new DataResponse(json, extras);
   }
 
   async request(path: string, token: Token, type: string, otherParams: any = {}) {

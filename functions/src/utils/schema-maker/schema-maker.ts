@@ -228,9 +228,22 @@ export class ConnectorSchema {
 
       delete c.labelName;
     });
+
+    // Make sure all formula fields dependencies are not hidden
+    const notHiddenFormulas = new Set(columns.filter(c => !newMetadata[c.name as string].isHidden && c.formula)
+      .map(c => c.formula).join(',').split(/[^a-zA-Z0-9_]/g));
+    notHiddenFormulas.forEach(f => {
+      // If a formula dependency is hidden, unhide it
+      if (f in newMetadata && newMetadata[f].isHidden) {
+        newMetadata[f].isHidden = false;
+      }
+    });
+
+    // Update metadata in the database
     if (!isEqual(metadata, newMetadata)) {
       await metadataRef.set(newMetadata);
     }
+
     // Hide columns for regular users
     if (hideFields) {
       columns = columns.filter(c => !newMetadata[c.name as string].isHidden)

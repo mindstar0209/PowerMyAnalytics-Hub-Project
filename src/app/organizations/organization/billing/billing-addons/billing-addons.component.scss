@@ -6,6 +6,14 @@
   padding: 0;
 }
 
-#change-plan {
-  float: right;
+#button-title {
+  display: flex;
+  h6 {
+    flex-grow: 1;
+  }
+
+  button {
+    align-self: flex-start;
+    margin-left: 12px;
+  }
 }

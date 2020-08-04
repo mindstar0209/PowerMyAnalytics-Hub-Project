@@ -99,7 +99,7 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
     return json;
   }
 
-  async requestReport(token: oauth2.Token, query: string) {
+  async requestReport(token: oauth2.Token, query: string): Promise<any> {
     console.info('Request Shopify report', token, query);
     const graphQLClient = new GraphQLClient(`https://${token.shop_id}.myshopify.com/admin/api/2019-10/graphql.json`, {
       headers: {

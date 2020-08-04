@@ -7,7 +7,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataConnector} from '../../connectors/base/base.connector';
 import {sql} from '../../services/sql-database/sql-database.service';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
+import {dayTime} from '../../../../shared/utils/date/date';
 import {File} from '@google-cloud/storage/build/src/file';
 
 
@@ -121,8 +121,10 @@ export class TaskerSQLDatabase implements TaskManager {
     if (!runner.noOverride.has(task.subType) && auxDelete) {
       const dateRange = this.getDeletionDateRange(query, data, runner);
 
+      const formatDate = (date: Date) => new Date().toISOString().substr(0, 19).replace("T", " ");
+
       try {
-        const where = runner.dateRangeInvariant.has(query.subType) ? undefined : `${runner.dateColumn} BETWEEN "${toShortISO(dateRange.start)}" AND "${toShortISO(dateRange.end)} 23:59:59"`;
+        const where = runner.dateRangeInvariant.has(query.subType) ? undefined : `${runner.dateColumn} BETWEEN "${formatDate(dateRange.start)}" AND "${formatDate(dateRange.end)}"`;
         await sql.remove(table, flatten(query.query, true), where);
       } catch (e) {
         if (e.code !== 'ER_NO_SUCH_TABLE') {

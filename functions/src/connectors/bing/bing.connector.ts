@@ -1,5 +1,14 @@
 import * as soap from 'soap';
-import {bingAuthenticationConfig, bingDimensionsReportTypeName, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables} from './bing.config';
+import {
+  bingAuthenticationConfig,
+  bingDimensionsReportTypeName,
+  bingReportTypeName,
+  bingReportTypes,
+  bingReportTypesRequiredFields,
+  performanceStatisticsFields,
+  removeWhenUsePerformanceStatisticsFields,
+  urlVariables
+} from './bing.config';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
@@ -181,7 +190,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     } catch (e) {
       console.error(JSON.stringify(e));
       if (JSON.stringify(e).indexOf('The specified customer life cycle status is invalid or not supported') > -1) {
-        throw new AuthorizationError('The specified customer life cycle status is invalid or not supported')
+        throw new AuthorizationError('The specified customer life cycle status is invalid or not supported');
       }
       throw new Error('Could not get Bing config');
     }
@@ -204,7 +213,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       displayName: 'Accounts',
       helpText: 'Select the accounts you want to report on',
       options: activeAccounts.map(a => ({label: this.adAccountName(a), value: a.Id}))
-    }]
+    }];
   }
 
   getConfigName(account: BingAccount, config: any) {
@@ -249,7 +258,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       if (impressionShareRequestFields.length > 0) {
         console.log('in performance statistics fields request');
         if (fields.filter(f => removeWhenUsePerformanceStatisticsFields.has(f)).length > 0) {
-          throw new BadRequestError('Can\'t report impression share fields together with TopVsOther, BidMatchType or DeviceOS field')
+          throw new BadRequestError('Can\'t report impression share fields together with TopVsOther, BidMatchType or DeviceOS field');
         }
         requestFields = requestFields.concat(impressionShareRequestFields);
       }
@@ -327,7 +336,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
           delete datum.Segments;
 
           return datum;
-        })
+        });
       }).reduce((a: any[], b: any[]) => a.concat(b), []);
     } else { // build total
       report = res.Entries.AuctionInsightEntry.map((domain: any) => ({
@@ -340,7 +349,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       datum.competitionAveragePosition = datum.AveragePosition;
       delete datum.AveragePosition;
       return datum;
-    })
+    });
   }
 
   async reportData(account: BingAccount, dateRange: DateRange, config: BingReportDataConfig): Promise<AsyncDataResponse> {
@@ -364,7 +373,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       } catch (e) {
         console.error(JSON.stringify(e));
         if (JSON.stringify(e).indexOf('Authentication failed. Either supplied credentials are invalid or the account is inactive') > -1) {
-          throw new AuthorizationError('Authentication failed. Either supplied credentials are invalid or the account is inactive')
+          throw new AuthorizationError('Authentication failed. Either supplied credentials are invalid or the account is inactive');
         }
         throw new Error('Could not create insights report');
       }
@@ -388,7 +397,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       if (e.cause) {
         console.error('cause', e.cause.root.Envelope.Body.detail || e.cause.root.Envelope.Body.Fault.detail);
         if (JSON.stringify(e.cause).indexOf('InvalidCredentials') > -1) {
-          throw new AuthorizationError('Invalid Credentials')
+          throw new AuthorizationError('Invalid Credentials');
         }
       }
       throw new Error('Could not create report');

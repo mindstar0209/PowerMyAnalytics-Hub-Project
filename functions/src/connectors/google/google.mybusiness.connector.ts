@@ -320,6 +320,11 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
         return new DataResponse(report);
       case 'reviews':
+        // no live report live requests because of the calls limit
+        if (config.fields) {
+          return new DataResponse([]);
+        }
+
         const reviewsReports = (await Promise.all(locations.map(async location => {
           try {
             // request and add the location info to the response

@@ -63,7 +63,7 @@ export const bingReportTypes: { [key: string]: string[] } = {
   ProductDimensionPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdId', 'CurrencyCode', 'DeviceType', 'Language', 'MerchantProductId', 'Title', 'Condition', 'Brand', 'Price', 'ProductType1', 'ProductType2', 'ProductType3', 'ProductType4', 'ProductType5', 'ProductCategory1', 'ProductCategory2', 'ProductCategory3', 'ProductCategory4', 'ProductCategory5', 'Impressions', 'Clicks', 'Spend', 'Conversions', 'Revenue', 'CountryOfSale', 'TopVsOther', 'BidStrategyType'],
   AdExtensionDetailReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdId', 'AdExtensionType', 'AdExtensionTypeId', 'AdExtensionId', 'AdExtensionVersion', 'AdExtensionPropertyValue', 'Impressions', 'DeviceType', 'DeviceOS', 'Clicks', 'Conversions', 'Spend', 'BidMatchType', 'DeliveredMatchType', 'Network', 'TopVsOther', 'Assists', 'Revenue'],
   DSAAutoTargetPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdGroupStatus', 'AdDistribution', 'Language', 'Network', 'TopVsOther', 'DeviceType', 'DeviceOS', 'BidStrategyType', 'DynamicAdTargetId', 'DynamicAdTarget', 'DynamicAdTargetStatus', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'Assists', 'Revenue'], // 'AdGroupStatus' not exist in adgroups report and no 'adId'
-  CampaignPerformanceReport: ['TimePeriod', 'CampaignId', 'Clicks', 'Spend', 'Impressions'], // "assist table" for calculating Goals fields
+  CampaignPerformanceReport: ['TimePeriod', 'CampaignId', 'Clicks', 'Spend', 'Impressions', 'Conversions', 'ImpressionSharePercent', 'Assists', 'Revenue'], // "assist table" for calculating Goals fields
 
   // TODO what about the rest of the dimensions?
   // add clicks to the dimensions report. delete clicks after generating report

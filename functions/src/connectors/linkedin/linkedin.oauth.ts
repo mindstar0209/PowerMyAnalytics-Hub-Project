@@ -69,7 +69,8 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
 
     if ('serviceErrorCode' in json) {
       console.error(json);
-      if (json.serviceErrorCode === 65601) {
+      if (json.serviceErrorCode === 65601 ||
+        json.serviceErrorCode === 65608) { // Member is restricted
         throw new AuthorizationError(json.message);
       }
       throw new Error(json.message);

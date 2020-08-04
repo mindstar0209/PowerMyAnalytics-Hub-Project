@@ -69,8 +69,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     super('shopify', new ShopifyOAuthProvider());
   }
 
-  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {
-    const schema = await super.schema(req, ttl);
+  async schema(req?: Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin, ttl);
 
     if (req && 'accountSnapshot' in req) {
       const currency = (req as any).accountSnapshot.get('currency');

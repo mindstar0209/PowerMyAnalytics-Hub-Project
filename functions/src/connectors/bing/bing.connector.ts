@@ -467,7 +467,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
         return datum;
       });
 
-      if (config.type === 'adgroups') { // fix performance fields value
+      if (config.type === 'adgroups' || config.type === 'campaigns') { // fix performance fields value
         data = data.map(datum => {
           performanceStatisticsFields.forEach(f => {
             if (datum[f]) {

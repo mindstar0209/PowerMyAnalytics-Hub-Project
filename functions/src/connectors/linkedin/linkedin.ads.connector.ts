@@ -854,6 +854,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                   datum.title = entity.content.title;
                   datum.text = entity.text.text;
 
+                  datum.thumbnail = entity.content.contentEntities[0].entityLocation;
+
                   destinationUrl = entity.content.contentEntities[0].landingPageUrl;
                   this.utmUpdate(datum, destinationUrl);
                 }

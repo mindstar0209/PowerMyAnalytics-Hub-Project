@@ -78,8 +78,8 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
     super('campaignmonitor', new CampaignMonitorOAuthProvider());
   }
 
-  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {
-    const schema = await super.schema(req, ttl);
+  async schema(req?: Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin, ttl);
 
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);

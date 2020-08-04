@@ -10,6 +10,8 @@ import {innerQuery, ShopifyDateFields} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
 import moment = require('moment-timezone');
+import {Task} from '../../background/tasker/tasker';
+import * as adminTypes from 'firebase-admin';
 
 export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
 
@@ -21,10 +23,11 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   mainKey = 'shop_id';
 
   firstCronDays = 90;
+  asyncPrefix = 'zzzz'; // First in the list, except for database tasks (-prioirity)
 
   dateRangeSensitive = {
     orders: Infinity,
-    line_items: Infinity
+    line_items: 15
   };
   dateRangeInvariant = new Set<ShopifyType>(['inventory', 'inventory_variations']);
   dateRangeExclusive = new Set<ShopifyType>(['orders', 'line_items']);
@@ -66,8 +69,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     super('shopify', new ShopifyOAuthProvider());
   }
 
-  async schema(req?: Request, ttl: number = hourTime): Promise<SchemaItem[]> {
-    const schema = await super.schema(req, ttl);
+  async schema(req?: Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin, ttl);
 
     if (req && 'accountSnapshot' in req) {
       const currency = (req as any).accountSnapshot.get('currency');
@@ -93,7 +96,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           if (datum[f]) {
             datum[f] = moment.tz(datum[f], timezone).format().substr(0, 19);
           }
-        })
+        });
       });
     }
 
@@ -146,7 +149,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           o.referrer_source = 'Direct';
           if (o.customerJourney) {
             if (!o.customerJourney.lastVisit) { // lastVisit is firstVisit if you only have firstVisit
-              o.customerJourney.lastVisit = o.customerJourney.firstVisit
+              o.customerJourney.lastVisit = o.customerJourney.firstVisit;
             }
             o.referrer_source = o.customerJourney.lastVisit.sourceType ? o.customerJourney.lastVisit.sourceType : o.customerJourney.lastVisit.source === 'direct' ? o.referrer_source : 'Unknown';
           }
@@ -315,8 +318,38 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       if (message.indexOf('A bulk operation for this app and shop is already in progress') > -1) { // only one bulk report aloud at a time
         throw new TryAgainSoonError(message);
       } else {
-        throw new Error('Investigate report creation failed: ' + message)
+        throw new Error('Investigate report creation failed: ' + message);
       }
     }
+  }
+
+  async canRun(task: Task, managerRef: adminTypes.database.Reference): Promise<boolean> {
+    // Shopify can only run one task of getting data.
+    // For the first task, we increment the number of tasks
+    // If the number of tasks is greater than 0, can't run.
+    if (!task.auxiliary || !('async' in task.auxiliary)) {
+      const counterSnapshot = await managerRef.child(task.refId).once('value');
+      if (counterSnapshot.exists()) {
+        return false;
+      }
+    }
+    return super.canRun(task, managerRef);
+  }
+
+  async preRun(task: Task, managerRef: adminTypes.database.Reference): Promise<void> {
+    if (!task.auxiliary || !('async' in task.auxiliary)) {
+      const counterRef = managerRef.child(task.refId);
+      await counterRef.transaction(c => (c || 0) + 1);
+    }
+
+    return super.preRun(task, managerRef);
+  }
+
+  async postRun(task: Task, managerRef: adminTypes.database.Reference, tracker?: number) {
+    if (!tracker) { // If finished a task completely
+      const counterRef = managerRef.child(task.refId);
+      await counterRef.transaction(c => Math.max((c || 0) - 1, 0) || 0);
+    }
+    return super.postRun(task, managerRef, tracker);
   }
 }

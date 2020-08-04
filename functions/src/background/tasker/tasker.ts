@@ -1,5 +1,4 @@
 import {admin} from '../../../firebase';
-import {wait} from '../../../../shared/utils/wait/wait';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {dateRangeToStringRange, dayTime} from '../../../../shared/utils/date/date';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
@@ -28,7 +27,7 @@ export class TaskerLock {
 
     return new Promise(async (resolve, reject) => {
       await this.ref.transaction((lock) => {
-        if (lock && Date.now() - new Date(lock).getTime() < 5 * 60 * 1000) {
+        if (lock && Date.now() - new Date(lock).getTime() < 60 * 1000) {
           this.memoryLocked = false;
           reject(new Error('Lock exists'));
           return; // Abort transaction
@@ -53,7 +52,6 @@ export interface InitialTask<D = Date> {
   subType?: string;
   dates: DateRange<D>;
   priority: boolean;
-  waitTime?: number;
   query?: any;
   tracker?: string;
 }
@@ -78,6 +76,8 @@ export interface Task extends InitialTask<string> {
 export interface TaskManager {
   type: string;
 
+  asyncPrefix: string;
+
   canRun(task: Task, managerRef: admin.database.Reference): Promise<boolean>;
 
   preRun(task: Task, managerRef: admin.database.Reference): Promise<void>;
@@ -92,7 +92,7 @@ export interface TaskManager {
 export class Tasker {
   lock: TaskerLock = new TaskerLock();
 
-  private readonly splitTaskErrors = new Set(['Timeout', 'Maximum call stack size exceeded','Something went wrong']);
+  private readonly splitTaskErrors = new Set(['Timeout', 'Maximum call stack size exceeded', 'Something went wrong']);
 
   readonly tasksRef: admin.database.Reference = admin.database().ref().child('tasks');
 
@@ -108,11 +108,29 @@ export class Tasker {
 
   constructor(private runners: TaskManager[]) {
     this.runners.forEach(runner => {
-      this.runnersByType[runner.type] = runner
+      this.runnersByType[runner.type] = runner;
     });
   }
 
-  private async addRunsFromQueue(limit = 50) {
+  private getRunner(type: string): TaskManager {
+    if (!(type in this.runnersByType)) {
+      throw new UnrecoverableError('No runner for task type - ' + type);
+    }
+
+    return this.runnersByType[type];
+  }
+
+  incrementCounter(task: Task, counter: any) {
+    if (!(task.type in counter)) {
+      counter[task.type] = {};
+    }
+    if (!(task.subType in counter[task.type])) {
+      counter[task.type][task.subType] = 0;
+    }
+    counter[task.type][task.subType] += 1;
+  }
+
+  async addRunsFromQueue(limit = 500) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();
@@ -121,67 +139,60 @@ export class Tasker {
       return;
     }
 
-    // Check how many are currently running
-    const runSnapshot = await this.runRef.once('value');
-    const runAmount = runSnapshot.exists() ? Object.keys(runSnapshot.val()).length : 0;
-    const runCurrentAmount = limit - runAmount;
-    if (runCurrentAmount <= limit / 10) { // Create tasks 10% at a time
-      return this.lock.unlock();
-    }
-    console.log('Add to queue', runCurrentAmount, 'currently running', runAmount);
+    let queueSnapshot = await this.queueRef.limitToFirst(limit).once('value'); // Get up to `limit` tasks
 
-    // Make sure queue isn't empty
-    const queueSnapshot = await this.queueRef.limitToFirst(runCurrentAmount).once('value'); // Get up to `limit` tasks
+    // If empty queue, run from failed
     if (!queueSnapshot.exists()) {
       await this.addRunsFromFailed();
       return this.lock.unlock();
     }
 
-    const queue = queueSnapshot.val();
 
     const counterSnapshot = await this.counterRef.once('value');
     const counter = counterSnapshot.exists() ? counterSnapshot.val() : {};
 
     const tasks: { [key: string]: any } = {};
-    const promises = [];
-    Object.keys(queue).forEach(tId => {
-      const task = queue[tId];
-      if (!(task.type in counter)) {
-        counter[task.type] = {}
+    const promises: Promise<any>[] = [];
+
+    let lastTaskKey: string = '';
+
+    while (true) {
+      if (!queueSnapshot.exists()) {
+        break;
       }
-      if (!(task.subType in counter[task.type])) {
-        counter[task.type][task.subType] = 0
+      const queue: Dictionary<Task> = queueSnapshot.val();
+
+      // Check for each task if it can be ran
+      for (const [tId, task] of Object.entries(queue)) {
+        this.incrementCounter(task, counter);
+        const runner: TaskManager = this.getRunner(task.type);
+
+        const manageRef = this.manageRef.child(task.type);
+
+        if (await runner.canRun(task, manageRef)) {
+          await runner.preRun(task, manageRef);
+
+          task.time = Date.now();
+          tasks[tId] = task;
+          promises.push(this.queueRef.child(tId).remove());
+        }
+
+        lastTaskKey = tId;
       }
-      counter[task.type][task.subType] += 1;
 
-      tasks[tId] = task;
+      if (Object.keys(tasks).length > limit / 2) {
+        break;
+      }
 
-      // If task is asynchronous, wait before polling
-      const waitTime = 'auxiliary' in task && 'async' in task.auxiliary ? task.waitTime : 0;
+      queueSnapshot = await this.queueRef.orderByKey().startAt(lastTaskKey).limitToFirst(limit).once('value')
+    }
 
-      promises.push(wait(waitTime).then(() => {
-        tasks[tId].time = Date.now(); // Update time to now, so we can track how long it was sitting in run (timeouts)
+    promises.push(this.runRef.update(tasks)); // Run all tasks
+    promises.push(this.counterRef.set(counter)); // Update counter
 
-        return Promise.all([
-          this.queueRef.child(tId).remove(),
-          this.runRef.child(tId).set(task)
-        ])
-      }));
-    });
-    promises.push(this.counterRef.set(counter));
     await Promise.all(promises);
 
     return this.lock.unlock();
-  }
-
-  async onQueueCreate() {
-    // Only create tasks if nothing is currently running
-    const runSnapshot = await this.runRef.limitToFirst(1).once('value');
-    if (runSnapshot.exists()) {
-      return;
-    }
-
-    return this.addRunsFromQueue();
   }
 
   async addRunsFromFailed(resetFailed = false, type?: string) {
@@ -237,19 +248,9 @@ export class Tasker {
     return this.create(tasks, false, false);
   }
 
-  private getRunner(type: string): TaskManager {
-    if (!(type in this.runnersByType)) {
-      throw new UnrecoverableError('No connector for task type - ' + type);
-    }
-
-    return this.runnersByType[type];
-  }
 
   async execTask(taskId: string, task: Task) {
     const runner: TaskManager = this.getRunner(task.type);
-
-    // Pre task
-    await runner.preRun(task, this.manageRef.child(task.type));
 
     const extraTasks: Task[] = await runner.run(task);
     if (extraTasks.length > 0) {
@@ -258,7 +259,7 @@ export class Tasker {
       const isPreviousAsync = task.auxiliary && task.auxiliary.async;
       const isNextAsync = extraTasks[0].auxiliary && extraTasks[0].auxiliary.async;
 
-      const newTaskPrefix = (!isPreviousAsync && isNextAsync) ? 'zzzz-' : '';
+      const newTaskPrefix = (!isPreviousAsync && isNextAsync) ? runner.asyncPrefix + '-' : '';
       extraTasks[0].taskId = newTaskPrefix + taskId;
 
       // Creating additional tasks
@@ -297,7 +298,7 @@ export class Tasker {
           }
         } else if (e instanceof TryAgainSoonError) {
           task.errors.shift(); // Remove the error string
-          task.tries = (task.tries || 0) + 1
+          task.tries = (task.tries || 0) + 1;
         }
 
         console.log('Temporary error, back to queue');
@@ -334,19 +335,13 @@ export class Tasker {
       });
     }
 
-    const queueExists = (await this.queueRef.limitToFirst(1).once('value')).exists();
-    const runExists = (await this.runRef.limitToFirst(1).once('value')).exists();
-
     const runner: TaskManager = this.getRunner(task.type);
     const tasks = await runner.postRun(task, this.manageRef.child(task.type), tracker);
     await this.create(tasks);
-
-    // To avoid collision between this function and onQueueCreate
-    return queueExists || runExists ? this.addRunsFromQueue() : null;
   }
 
   randomTaskPrefix() {
-    return Math.random().toString(36).substring(2, 6)
+    return Math.random().toString(36).substring(2, 6);
   }
 
   taskID(task: Task, prefixSuggestion?: string): string {
@@ -415,7 +410,7 @@ export class Tasker {
 
       // Create trackers
       if (isBatchTracker) {
-        console.log("Running batched tracker transaction");
+        console.log('Running batched tracker transaction');
         try {
           await this.trackerRef.transaction(trackerVal => {
             const tracker = trackerVal || {};
@@ -437,15 +432,15 @@ export class Tasker {
             });
             return tracker;
           });
-        } catch(e) {
+        } catch (e) {
           console.error(e);
-          console.log("Tracking mode individual");
+          console.log('Tracking mode individual');
           isBatchTracker = false;
         }
       }
 
-      if(!isBatchTracker) { // Only update the current trackers, to avoid conflicts
-        console.log("Running individual tracker transactions");
+      if (!isBatchTracker) { // Only update the current trackers, to avoid conflicts
+        console.log('Running individual tracker transactions');
 
         const toUpdate: Dictionary<number> = {};
         tasks.forEach(task => {
@@ -460,10 +455,10 @@ export class Tasker {
       }
     }
 
-    console.log("Setting task IDs");
+    console.log('Setting task IDs');
     this.setTasksIds(tasks);
 
-    console.log("Creating chunks");
+    console.log('Creating chunks');
     for (const chunk of chunkArray(tasks, 100)) {
       const tasksChunk: { [key: string]: any } = {};
       chunk.forEach(task => tasksChunk[task.taskId] = Object.assign({time: Date.now()}, task));
@@ -502,7 +497,6 @@ export class Tasker {
     return Promise.all(promises);
   }
 
-
   async resetFailedTasks(req: express.Request, res: express.Response) {
     await this.addRunsFromFailed(true, req.query.type);
     res.json({message: 'Successfully reset failed tasks'});
@@ -534,7 +528,7 @@ export class Tasker {
       return {
         start: from,
         end: new Date(from.getTime() + days * dayTime)
-      }
+      };
     }
 
     // Because today isn't over yet, lets get data up to yesterday
@@ -579,7 +573,7 @@ export class Tasker {
       taskTypes[t] += 1;
     });
 
-    console.log("Creating", taskTypes);
+    console.log('Creating', taskTypes);
 
     return this.create(tasks, true);
   }
@@ -611,18 +605,22 @@ export class Tasker {
       memory: '2GB'
     };
 
+    const runTasks = () => this.addRunsFromQueue();
+
     return {
       resetFailed: functions.https.onRequest(this.resetFailedTasks.bind(this)),
       reset: functions.https.onRequest(this.resetTasker.bind(this)),
       cronRemoveTimedoutRuns: functions.pubsub.schedule('every 5 minutes').timeZone('Europe/London').onRun(this.removeTimedoutRuns.bind(this)),
 
-      onQueueCreate: functions.database.ref('tasks/queue').onCreate(() => this.onQueueCreate()),
+      onQueueCreate: functions.database.ref('tasks/queue').onCreate(runTasks),
+      cronRunFromQueue: functions.pubsub.schedule('* * * * *').timeZone('Europe/London').onRun(runTasks),
+      onRunsFinish: functions.database.ref('tasks/run').onDelete(runTasks),
 
       cron: functions.runWith(opts).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.cronCreateTasks()),
       manualCreate: functions.runWith(opts).https.onRequest(this.exportManualCreateApp()),
 
       onRun: functions.runWith(opts).database.ref('tasks/run/{taskId}').onCreate(this.onRun.bind(this)),
       onRunFinish: functions.database.ref('tasks/run/{taskId}').onDelete(this.onRunFinished.bind(this)),
-    }
+    };
   }
 }

@@ -8,7 +8,8 @@
       "ads",
       "products",
       "adextension",
-      "dsa"
+      "dsa",
+      "campaigns"
     ],
     "label": "Average Cost-per-Click (CPC)",
     "description": "The average cost per click (CPC). The total cost of all clicks on an ad divided by the number of clicks. This is the average amount you're actually charged each time your ad is clicked. For example, if you paid a total of 48.35 for 300 clicks, your average CPC is 0.16. The formula for calculating the average CPC is (Spend /Clicks).",
@@ -29,7 +30,8 @@
       "ads",
       "products",
       "adextension",
-      "dsa"
+      "dsa",
+      "campaigns"
     ],
     "label": "CTR",
     "description": "CTR=Clicks/Impressions",
@@ -51,7 +53,8 @@
       "products",
       "adextension",
       "dsa",
-      "goals"
+      "goals",
+      "campaigns"
     ],
     "label": "ConversionRate",
     "description": "ConversionRate=Conversions/Clicks",
@@ -72,7 +75,8 @@
       "ads",
       "products",
       "adextension",
-      "dsa"
+      "dsa",
+      "campaigns"
     ],
     "label": "CPM",
     "description": "CPM=1000 x (Cost/Impressions)",
@@ -94,7 +98,8 @@
       "products",
       "adextension",
       "dsa",
-      "goals"
+      "goals",
+      "campaigns"
     ],
     "label": "CostPerConversion",
     "description": "CostPerConversion=Cost/Conversions",
@@ -115,7 +120,8 @@
       "ads",
       "adextension",
       "dsa",
-      "goals"
+      "goals",
+      "campaigns"
     ],
     "label": "CostPerAssist",
     "description": "CostPerAssist=Cost/Assists",
@@ -137,7 +143,8 @@
       "goals",
       "products",
       "adextension",
-      "dsa"
+      "dsa",
+      "campaigns"
     ],
     "label": "RevenuePerConversion",
     "description": "RevenuePerConversion=Revenue/Conversions",
@@ -158,7 +165,8 @@
       "ads",
       "goals",
       "adextension",
-      "dsa"
+      "dsa",
+      "campaigns"
     ],
     "label": "RevenuePerAssist",
     "description": "RevenuePerAssist=Revenue/Assists",
@@ -180,7 +188,8 @@
       "keywords",
       "products",
       "search",
-      "goals"
+      "goals",
+      "campaigns"
     ],
     "label": "ROAS",
     "description": "The return on ad spend (Revenue / Spend)",
@@ -195,7 +204,8 @@
   {
     "name": "ImpressionSharePercent",
     "tables": [
-      "adgroups"
+      "adgroups",
+      "campaigns"
     ],
     "requestColumn": "ImpressionSharePercent",
     "column": "`ImpressionSharePercent`",
@@ -212,7 +222,8 @@
   {
     "name": "ClickSharePercent",
     "tables": [
-      "adgroups"
+      "adgroups",
+      "campaigns"
     ],
     "requestColumn": "ClickSharePercent",
     "column": "`ClickSharePercent`",
@@ -229,7 +240,8 @@
   {
     "name": "ImpressionLostToBudgetPercent",
     "tables": [
-      "adgroups"
+      "adgroups",
+      "campaigns"
     ],
     "requestColumn": "ImpressionLostToBudgetPercent",
     "column": "`ImpressionLostToBudgetPercent`",
@@ -263,7 +275,8 @@
   {
     "name": "ExactMatchImpressionSharePercent",
     "tables": [
-      "adgroups"
+      "adgroups",
+      "campaigns"
     ],
     "requestColumn": "ExactMatchImpressionSharePercent",
     "column": "`ExactMatchImpressionSharePercent`",
@@ -280,7 +293,8 @@
   {
     "name": "AbsoluteTopImpressionSharePercent",
     "tables": [
-      "adgroups"
+      "adgroups",
+      "campaigns"
     ],
     "requestColumn": "AbsoluteTopImpressionSharePercent",
     "column": "`AbsoluteTopImpressionSharePercent`",

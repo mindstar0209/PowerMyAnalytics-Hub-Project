@@ -202,8 +202,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     return this.adAccountName(adAccount);
   }
 
-  async schema(req?: express.Request, ttl: number = hourTime): Promise<SchemaItem[]> {
-    const schema = await super.schema(req, ttl);
+  async schema(req?: express.Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin, ttl);
 
     // Add custom conversions
     if (req && 'accountSnapshot' in req) {

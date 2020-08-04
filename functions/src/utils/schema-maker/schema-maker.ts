@@ -109,7 +109,7 @@ export class ConnectorSchema {
   }
 
   buildColumns(dbColumns: DBColumn[]): Partial<SchemaItem>[] {
-    const columns: Partial<SchemaItem>[] = this.customSchema;
+    const columns: Partial<SchemaItem>[] = Array.from(this.customSchema); // Copy array
 
     for (const c of dbColumns) {
       if (this.customSchemaNames.has(c.name)) {

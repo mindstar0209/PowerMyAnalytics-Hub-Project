@@ -51,7 +51,7 @@ export class AdRollOAuthProvider extends ConnectorGrantOAuthProvider<AdRollAccou
       },
     });
 
-    let json;
+    let json: any;
     try {
       json = await graphQLClient.request(query);
     } catch (e) {

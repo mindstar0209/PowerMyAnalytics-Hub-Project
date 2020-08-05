@@ -10,5 +10,21 @@
       "semanticType": "YEAR_MONTH_DAY",
       "semanticGroup": "DATETIME"
     }
+  },
+  {
+    "name": "spend_per_customer",
+    "tables": [
+      "transactions",
+      "charges"
+    ],
+    "label": "Spend per Customer",
+    "description": "Estimated revenue for all payments created with a customer, divided by the total number of customers with payments",
+    "formula": "SUM(transaction_amount)/COUNT_DISTINCT(customer_id)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

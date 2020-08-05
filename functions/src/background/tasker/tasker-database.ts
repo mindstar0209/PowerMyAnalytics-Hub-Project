@@ -28,27 +28,37 @@ export class TaskerSQLDatabase implements TaskManager {
   /**
    * Can we run a given task currently?
    */
-  async canRun(task: Task, managerRef: admin.database.Reference): Promise<boolean> {
-    // const counterSnapshot = await managerRef.once('value');
-    // if (counterSnapshot.exists() && counterSnapshot.val() >= 50) {
-    //   return false;
-    // }
-    return true;
+  canRun(task: Task, management: any): boolean {
+    const key = task.type + '_' + task.subType;
+    const counter = management[key] || 0;
+    return counter < 20; // 50 tasks per table, no real reason
+  }
+
+  /**
+   * What should happen before a task is executed, to lock other tasks from getting in
+   */
+  localPreRun(task: Task, management: any): void {
+    const key = task.type + '_' + task.subType;
+
+    if (!management[key]) {
+      management[key] = 0;
+    }
+    management[key]++;
   }
 
   /**
    * What should happen before a task is executed, to lock other tasks from getting in
    */
   async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
-    // await managerRef.transaction(c => (c || 0) + 1);
-    return;
+    const key = task.type + '_' + task.subType;
+    await managerRef.child(key).transaction(c => (c || 0) + 1);
   }
 
   /**
    * What should happen after a task is executed, to free the tasks lock, or insert to database
    */
   async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
-    // await managerRef.transaction(c => Math.max((c || 0) - 1, 0) || null);
+    await managerRef.transaction(c => Math.max((c || 0) - 1, 0) || null);
     return [];
   }
 

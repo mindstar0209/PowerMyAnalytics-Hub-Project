@@ -94,6 +94,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly tasksIncludeQuery: boolean = true; // Do we include the query in the DB or not
 
   readonly dontFetch: Set<S['type']> = new Set(); // Is there anything we don't want to cache?
+  readonly forcedCache: Set<S['type']> = new Set(); // Never perform live requests for this types
   readonly dateRangeSensitive: boolean | number | object = 62; // Maximum gap in a single task
   readonly dateRangeInvariant: Set<S['type']> = new Set(); // Doesn't matter what date range is given
   readonly dateRangeExclusive: Set<S['type']> = new Set(); // Reports that use exclusive date range (doesn't include last day)
@@ -398,11 +399,18 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * Can we run a given task currently?
    */
-  async canRun(task: Task, managerRef: adminTypes.database.Reference): Promise<boolean> {
+  canRun(task: Task, management: any): boolean {
     if (task.auxiliary && 'async' in task.auxiliary) {
-      return task.time < Date.now() - this.asyncPollingWait;
+      return task.time + this.asyncPollingWait < Date.now();
     }
     return true;
+  }
+
+  /**
+   * What should happen before a task is executed, locally, in order to evaluate next tasks
+   */
+  localPreRun(task: Task, management: any): void {
+    return;
   }
 
   /**

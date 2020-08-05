@@ -78,7 +78,9 @@ export interface TaskManager {
 
   asyncPrefix: string;
 
-  canRun(task: Task, managerRef: admin.database.Reference): Promise<boolean>;
+  canRun(task: Task, management: any): boolean;
+
+  localPreRun(task: Task, management: any): void;
 
   preRun(task: Task, managerRef: admin.database.Reference): Promise<void>;
 
@@ -147,19 +149,19 @@ export class Tasker {
       return this.lock.unlock();
     }
 
+    const managementSnapshot = await this.manageRef.once('value');
+    const management = managementSnapshot.exists() ? managementSnapshot.val() : {};
 
     const counterSnapshot = await this.counterRef.once('value');
     const counter = counterSnapshot.exists() ? counterSnapshot.val() : {};
 
     const tasks: { [key: string]: any } = {};
+    const queueUpdate: { [key: string]: null } = {};
     const promises: Promise<any>[] = [];
 
     let lastTaskKey: string = '';
 
     while (true) {
-      if (!queueSnapshot.exists()) {
-        break;
-      }
       const queue: Dictionary<Task> = queueSnapshot.val();
 
       // Check for each task if it can be ran
@@ -167,14 +169,18 @@ export class Tasker {
         this.incrementCounter(task, counter);
         const runner: TaskManager = this.getRunner(task.type);
 
-        const manageRef = this.manageRef.child(task.type);
+        if (!(task.type in management)) {
+          management[task.type] = {};
+        }
 
-        if (await runner.canRun(task, manageRef)) {
-          await runner.preRun(task, manageRef);
+        if (runner.canRun(task, management[task.type])) {
+          runner.localPreRun(task, management[task.type]);
 
           task.time = Date.now();
           tasks[tId] = task;
-          promises.push(this.queueRef.child(tId).remove());
+          queueUpdate[tId] = null;
+        } else {
+          console.log(Object.keys(tasks).length, 'Can\'t run', tId)
         }
 
         lastTaskKey = tId;
@@ -184,14 +190,32 @@ export class Tasker {
         break;
       }
 
+      console.log('Next page, after', lastTaskKey);
       queueSnapshot = await this.queueRef.orderByKey().startAt(lastTaskKey).limitToFirst(limit).once('value')
+
+      const val = queueSnapshot.val();
+      if (Object.keys(val).length <= 1) {
+        break;
+      }
     }
 
+    console.log('Creating', Object.keys(tasks).length, 'tasks');
+
+    for (const task of Object.values(tasks)) {
+      const runner: TaskManager = this.getRunner(task.type);
+      const manageRef = this.manageRef.child(task.type);
+      promises.push(runner.preRun(task, manageRef));
+    }
+
+    promises.push(this.queueRef.update(queueUpdate)); // Run all tasks
     promises.push(this.runRef.update(tasks)); // Run all tasks
     promises.push(this.counterRef.set(counter)); // Update counter
 
-    await Promise.all(promises);
-
+    try {
+      await Promise.all(promises);
+    } catch (e) {
+      console.error(e);
+    }
     return this.lock.unlock();
   }
 

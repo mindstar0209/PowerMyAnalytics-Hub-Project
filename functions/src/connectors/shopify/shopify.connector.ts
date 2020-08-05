@@ -9,9 +9,9 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {innerQuery, ShopifyDateFields} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
-import moment = require('moment-timezone');
 import {Task} from '../../background/tasker/tasker';
 import * as adminTypes from 'firebase-admin';
+import moment = require('moment-timezone');
 
 export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
 
@@ -323,17 +323,29 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     }
   }
 
-  async canRun(task: Task, managerRef: adminTypes.database.Reference): Promise<boolean> {
+  canRun(task: Task, management: any): boolean {
     // Shopify can only run one task of getting data.
     // For the first task, we increment the number of tasks
     // If the number of tasks is greater than 0, can't run.
     if (!task.auxiliary || !('async' in task.auxiliary)) {
-      const counterSnapshot = await managerRef.child(task.refId).once('value');
-      if (counterSnapshot.exists()) {
-        return false;
-      }
+      const counter = management[task.refId] || 0;
+      return counter < 1;
     }
-    return super.canRun(task, managerRef);
+    return super.canRun(task, management);
+  }
+
+  /**
+   * What should happen before a task is executed, locally, in order to evaluate next tasks
+   */
+  localPreRun(task: Task, management: any): void {
+    if (!task.auxiliary || !('async' in task.auxiliary)) {
+      if(!management[task.refId]) {
+        management[task.refId] = 0;
+      }
+      management[task.refId]++;
+    }
+
+    super.localPreRun(task, management);
   }
 
   async preRun(task: Task, managerRef: adminTypes.database.Reference): Promise<void> {
@@ -348,7 +360,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   async postRun(task: Task, managerRef: adminTypes.database.Reference, tracker?: number) {
     if (!tracker) { // If finished a task completely
       const counterRef = managerRef.child(task.refId);
-      await counterRef.transaction(c => Math.max((c || 0) - 1, 0) || 0);
+      await counterRef.transaction(c => Math.max((c || 0) - 1, 0) || null);
     }
     return super.postRun(task, managerRef, tracker);
   }

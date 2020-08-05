@@ -44,7 +44,7 @@ export class ReportQuery {
 
     // Time Splits
     [this.cachedRanges, this.liveRanges] = timeSplits(this.coverage, this.report.params.dateRange,
-      this.report.lifetimeReporting || this.report.isDateInvariant, this.report.forcedLive);
+      this.report.lifetimeReporting || this.report.isDateInvariant, this.report.forcedLive, this.report.forcedCache);
 
     console.info({
       query: this.query,

@@ -8,12 +8,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
-import {
-  amazonMWSFeedbackDictionary,
-  amazonMWSInventoryDictionary,
-  amazonMWSMarketplaces,
-  amazonMWSReturnsDictionary
-} from './amazonmws.config';
+import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReturnsDictionary} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
 import {UnrecoverableError} from '../../utils/errors/errors';
@@ -45,6 +40,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   isCurrencySupported = true;
 
   asyncPollingWait = 45000; // Maximum request quota - 10 requests, Restore rate - One request every 45 seconds, Hourly request quota - 80 requests per hour
+  forcedCache = new Set([...amazonMWSTypes, ...amazonMWSListingsTypes]); // All amazon reports are cached because of joins
 
   lifetimeReporting: any = {
     inventory: ['date', ['seller_sku', 'marketplace_id']],
@@ -52,7 +48,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     inventory_FBA: ['date', ['sku', 'marketplace_id']],
     estimated_fee_FBA: ['date', ['sku']],
     age_FBA: ['date', ['sku', 'marketplace_id']],
-    excess_inventory_FBA: ['date', ['sku', 'marketplace_id']],
+    excess_inventory_FBA: ['date', ['sku', 'marketplace_id']]
   };
 
   dateRangeSensitive = {
@@ -628,18 +624,17 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     return new AsyncDataResponse(res.ReportRequestInfo.ReportRequestId);
   }
 
-  async canRun(task: Task, managerRef: admin.database.Reference): Promise<boolean> {
+  canRun(task: Task, management: any): boolean {
     if (task.type === 'fees') {
       return true;
     }
 
-    const dateSnapshot = await managerRef.child(task.refId).once('value');
-    if (!dateSnapshot.exists()) {
-      return true;
-    }
-
-    const date = dateSnapshot.val();
+    const date = management[task.refId] || 0;
     return Date.now() - this.asyncPollingWait > date;
+  }
+
+  localPreRun(task: Task, management: any): void {
+    management[task.refId] = Date.now();
   }
 
   async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {

@@ -124,7 +124,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
           const list_id = c.id;
           delete c.id;
           if ('stats' in c) { // Divide rates by 100
-            mailchimpListRates.filter(n => c[n]).forEach(n => c[n] /= 100);
+            mailchimpListRates.filter(n => c.stats[n]).forEach(n => c.stats[n] /= 100);
           }
           return {...c, day, list_id};
         });

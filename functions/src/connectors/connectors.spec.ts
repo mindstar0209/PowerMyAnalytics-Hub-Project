@@ -187,7 +187,7 @@ describe('Connectors', function () {
       describe('Schema', function () {
         let schema: SchemaItem[];
         it('Should get schema', async () => {
-          schema = await connector.schema(undefined, -1);
+          schema = await connector.schema(undefined, false, -1);
           expect(Array.isArray(schema)).toBeTruthy();
         });
 
@@ -285,9 +285,9 @@ describe('Connectors', function () {
               if (j > i) {
                 if (col.name === col2.name) {
                   duplicates = true;
-                  console.error("name", name);
-                  console.error("tables1", col.tables);
-                  console.error("tables2", col2.tables);
+                  console.error('name', name);
+                  console.error('tables1', col.tables);
+                  console.error('tables2', col2.tables);
                 }
               }
             });

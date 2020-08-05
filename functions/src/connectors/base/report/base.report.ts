@@ -45,6 +45,7 @@ export class DataConnectorReport {
 
   lifetimeReporting: boolean = false;
   forcedLive: boolean = false;
+  forcedCache: boolean = false;
   isDateInvariant: boolean = false;
 
   constructor(public connector: DataConnector, public params: ReportRequestParams, public organization: FirebaseFirestore.DocumentSnapshot, private req?: express.Request) {
@@ -165,6 +166,7 @@ export class DataConnectorReport {
     const isDateSegmented = Boolean(this.schema.find(c => c.name === this.connector.dateColumn));
     this.lifetimeReporting = !isDateSegmented && this.type in this.connector.lifetimeReporting;
     this.forcedLive = (this.params.options && this.params.options.live) || this.schema.some(c => c.live);
+    this.forcedCache = this.type in this.connector.forcedCache;
     this.isDateInvariant = this.connector.dateRangeInvariant.has(this.type);
 
     // Init coverage for all queries
@@ -331,8 +333,6 @@ export class DataConnectorReport {
     const mainTableSchema = this.reqSchema.filter(f => f.tables.indexOf(this.type) > -1);
     const mainColumnNames = mainTableSchema.map(c => String(c.requestColumn));
 
-    console.log(this.connector.tablesJoin)
-    console.log("AMIT", this.type)
     const tablesJoin = this.connector.tablesJoin[this.type];
 
     // Add columns for join

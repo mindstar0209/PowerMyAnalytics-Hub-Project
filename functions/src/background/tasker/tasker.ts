@@ -132,7 +132,7 @@ export class Tasker {
     counter[task.type][task.subType] += 1;
   }
 
-  async addRunsFromQueue(limit = 2000) {
+  async addRunsFromQueue(limit = 100) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();
@@ -180,7 +180,7 @@ export class Tasker {
           tasks[tId] = task;
           queueUpdate[tId] = null;
         } else {
-          console.log(Object.keys(tasks).length, 'Can\'t run', tId)
+          // console.log(Object.keys(tasks).length, 'Can\'t run', tId)
         }
 
         lastTaskKey = tId;

@@ -28,23 +28,24 @@ export class TaskerSQLDatabase implements TaskManager {
   /**
    * Can we run a given task currently?
    */
-  canRun(task: Task, management: any): boolean {
+  canRun(task: Task, management: Dictionary<number>): boolean {
     return true;
     // const key = task.query.type + '_' + task.query.subType;
-    // const counter = management[key] || 0;
-    // return counter < 20; // 50 tasks per table, no real reason
+    //
+    // let counter = management[key] || 0;
+    // return counter < 30; // 30 DB tasks, no real reason
   }
 
   /**
    * What should happen before a task is executed, to lock other tasks from getting in
    */
   localPreRun(task: Task, management: any): void {
-    // const key = task.query.type + '_' + task.query.subType;
-    //
-    // if (!management[key]) {
-    //   management[key] = 0;
-    // }
-    // management[key]++;
+    const key = task.query.type + '_' + task.query.subType;
+
+    if (!management[key]) {
+      management[key] = 0;
+    }
+    management[key]++;
   }
 
   /**

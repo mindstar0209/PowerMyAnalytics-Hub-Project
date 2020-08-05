@@ -23,8 +23,38 @@
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "is_successful_payment",
+    "tables": [
+      "charges"
+    ],
+    "label": "Is Successful Payment",
+    "description": "",
+    "dataType": "NUMBER",
+    "formula": "CASE  WHEN charge_status = \"succeeded\" THEN 1 ELSE 0 END",
+    "semantics": {
+      "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "dispute_rate",
+    "tables": [
+      "charges"
+    ],
+    "label": "Dispute Rate",
+    "description": "Estimated number of disputes divided by the number of successful payments in the same time series. Inquiries and Retrievals are not included in your dispute rate.",
+    "dataType": "NUMBER",
+    "formula": "SUM(charge_is_disputed)/SUM(is_successful_payment)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
     }
   }
 ]

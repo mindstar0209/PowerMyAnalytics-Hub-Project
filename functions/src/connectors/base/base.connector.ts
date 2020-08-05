@@ -274,7 +274,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       if (!(cmk in config)) {
         throw new InvalidConfigRequestError('Missing \'' + cmk + '\'');
       }
-      config[cmk] = new Set(config[cmk].split(','));
+      config[cmk] = new Set(config[cmk].toString().split(','));
     }
 
     return config;

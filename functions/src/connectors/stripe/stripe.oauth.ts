@@ -13,7 +13,7 @@ export interface StripeAccount extends ProviderAccountDocument {
 }
 
 export class StripeOAuthProvider extends ConnectorGrantOAuthProvider<StripeAccount, StripeAuthenticationConfig> {
-  title = 'Stripe (Beta)';
+  title = 'Stripe';
   color = {base: '#6772e5', contrast: 'white'};
 
   constructor() {

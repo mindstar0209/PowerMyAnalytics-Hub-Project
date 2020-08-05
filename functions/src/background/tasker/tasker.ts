@@ -132,7 +132,7 @@ export class Tasker {
     counter[task.type][task.subType] += 1;
   }
 
-  async addRunsFromQueue(limit = 500) {
+  async addRunsFromQueue(limit = 2000) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();
@@ -207,8 +207,8 @@ export class Tasker {
       promises.push(runner.preRun(task, manageRef));
     }
 
-    promises.push(this.queueRef.update(queueUpdate)); // Run all tasks
-    promises.push(this.runRef.update(tasks)); // Run all tasks
+    promises.push(this.queueRef.update(queueUpdate)); // Remove all from queue
+    promises.push(this.chunkUpdate(this.runRef, Object.values(tasks))); // Run all tasks
     promises.push(this.counterRef.set(counter)); // Update counter
 
     try {
@@ -416,6 +416,14 @@ export class Tasker {
     });
   }
 
+  async chunkUpdate(ref: admin.database.Reference, tasks: InitialTask[]) {
+    for (const chunk of chunkArray(tasks, 100)) {
+      const tasksChunk: { [key: string]: any } = {};
+      chunk.forEach(task => tasksChunk[task.taskId] = Object.assign({time: Date.now()}, task));
+      await ref.update(tasksChunk);
+    }
+  }
+
   // Do not update all tasks at once: Error: trigger_payload_too_large
   async create(tasks: InitialTask<any>[], batchTracker = false, track = true) {
     console.log('Creating', tasks.length, 'tasks');
@@ -483,11 +491,7 @@ export class Tasker {
     this.setTasksIds(tasks);
 
     console.log('Creating chunks');
-    for (const chunk of chunkArray(tasks, 100)) {
-      const tasksChunk: { [key: string]: any } = {};
-      chunk.forEach(task => tasksChunk[task.taskId] = Object.assign({time: Date.now()}, task));
-      await this.queueRef.update(tasksChunk);
-    }
+    await this.chunkUpdate(this.queueRef, tasks);
 
     return tasks.length;
   }

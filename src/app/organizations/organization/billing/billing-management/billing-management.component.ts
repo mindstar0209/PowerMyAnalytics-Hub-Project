@@ -57,34 +57,4 @@ export class BillingManagementComponent extends BaseComponent implements OnInit 
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }
-
-
-  cancelPlan() {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent);
-
-    const sub = dialogRef.componentInstance.action.pipe(
-        filter(Boolean),
-        tap(() => dialogRef.componentInstance.isLoading = true),
-        switchMap(() => this.store.dispatch(new CancelPlan())),
-        tap(console.log),
-        tap(() => dialogRef.close()),
-        catchError(this.handleCancelPlanError.bind(this)),
-        tap(() => dialogRef.close()),
-        takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-
-    dialogRef.afterClosed().pipe(
-        tap(() => sub.unsubscribe()),
-        takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-  }
-
-  private handleCancelPlanError(e: Error) {
-    this.snackBar.open(e.message, null, {
-      panelClass: 'danger-background',
-      duration: 5000
-    });
-
-    return of(e);
-  }
 }

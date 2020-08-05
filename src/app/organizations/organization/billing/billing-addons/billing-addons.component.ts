@@ -1,17 +1,20 @@
 import {Component, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {OrganizationsState} from '@store/organizations/organizations.state';
-import {combineLatest, Observable} from 'rxjs';
+import {combineLatest, Observable, of} from 'rxjs';
 import {OrganizationModel, SubscriptionPlan} from '../../../../../../shared/types/organization';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {MatTableDataSource} from '@angular/material/table';
-import {filter, takeUntil, tap} from 'rxjs/operators';
+import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {FetchPricingInfo} from '@store/app/app.actions';
 import {AppStatePricingModel} from '@store/app/app.state';
-import {ModifyAddonQuantity} from '@store/organizations/organizations.actions';
+import {CancelPlan, ModifyAddonQuantity} from '@store/organizations/organizations.actions';
 import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
 import {ChangeBillingPlanComponent} from '../billing-management/change-billing-plan/change-billing-plan.component';
 import {MatDialog} from '@angular/material/dialog';
+import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {TranslocoService} from '@ngneat/transloco';
 
 interface AddonData {
   id: string;
@@ -35,6 +38,8 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
 
 
   constructor(private store: Store,
+              private snackBar: MatSnackBar,
+              private transloco: TranslocoService,
               private dialog: MatDialog) {
     super();
   }
@@ -113,5 +118,34 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
 
   changePlan() {
     this.dialog.open(ChangeBillingPlanComponent);
+  }
+
+  cancelPlan(title: string, message: string) {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title: title, content: message}});
+
+    const sub = dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new CancelPlan())),
+      tap(console.log),
+      tap(() => dialogRef.close()),
+      catchError(this.handleCancelPlanError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    dialogRef.afterClosed().pipe(
+      tap(() => sub.unsubscribe()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  private handleCancelPlanError(e: Error) {
+    this.snackBar.open(e.message, null, {
+      panelClass: 'danger-background',
+      duration: 5000
+    });
+
+    return of(e);
   }
 }

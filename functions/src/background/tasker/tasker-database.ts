@@ -14,11 +14,14 @@ import {File} from '@google-cloud/storage/build/src/file';
 export class TaskerSQLDatabase implements TaskManager {
   readonly type: string = 'db';
 
+  readonly asyncPrefix: string = 'zzzz';
+
   private runnersByType: Dictionary<DataConnector> = {};
+
 
   constructor(private runners: DataConnector[]) {
     this.runners.forEach(runner => {
-      this.runnersByType[runner.type] = runner
+      this.runnersByType[runner.type] = runner;
     });
   }
 
@@ -26,6 +29,10 @@ export class TaskerSQLDatabase implements TaskManager {
    * Can we run a given task currently?
    */
   async canRun(task: Task, managerRef: admin.database.Reference): Promise<boolean> {
+    // const counterSnapshot = await managerRef.once('value');
+    // if (counterSnapshot.exists() && counterSnapshot.val() >= 50) {
+    //   return false;
+    // }
     return true;
   }
 
@@ -33,7 +40,16 @@ export class TaskerSQLDatabase implements TaskManager {
    * What should happen before a task is executed, to lock other tasks from getting in
    */
   async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
+    // await managerRef.transaction(c => (c || 0) + 1);
     return;
+  }
+
+  /**
+   * What should happen after a task is executed, to free the tasks lock, or insert to database
+   */
+  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
+    // await managerRef.transaction(c => Math.max((c || 0) - 1, 0) || null);
+    return [];
   }
 
 
@@ -89,7 +105,7 @@ export class TaskerSQLDatabase implements TaskManager {
       return {
         start: new Date(0),
         end: new Date(Date.now() + dayTime)
-      }
+      };
     }
   }
 
@@ -121,7 +137,7 @@ export class TaskerSQLDatabase implements TaskManager {
     if (!runner.noOverride.has(task.subType) && auxDelete) {
       const dateRange = this.getDeletionDateRange(query, data, runner);
 
-      const formatDate = (date: Date) => new Date().toISOString().substr(0, 19).replace("T", " ");
+      const formatDate = (date: Date) => new Date().toISOString().substr(0, 19).replace('T', ' ');
 
       try {
         const where = runner.dateRangeInvariant.has(query.subType) ? undefined : `${runner.dateColumn} BETWEEN "${formatDate(dateRange.start)}" AND "${formatDate(dateRange.end)}"`;
@@ -160,13 +176,6 @@ export class TaskerSQLDatabase implements TaskManager {
       await admin.database().ref().child(tracker).remove();
       return []; // No new tasks
     }
-  }
-
-  /**
-   * What should happen after a task is executed, to free the tasks lock, or insert to database
-   */
-  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
-    return [];
   }
 
   /**

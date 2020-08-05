@@ -4,7 +4,7 @@ import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '
 import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of} from 'rxjs';
-import {catchError, filter, map, tap} from 'rxjs/operators';
+import {catchError, filter, first, map, tap} from 'rxjs/operators';
 import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
 import {OrganizationModel} from '../../../../../shared/types/organization';
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
@@ -80,8 +80,10 @@ export class OrganizationsState implements NgxsOnInit {
   listenGATrackers(dispatch) {
     this.organization$.pipe(
       filter(Boolean),
+      first(),
       tap((organization: OrganizationModel) => {
         const currentClientId = window['ga'].getAll()[0].get('clientId');
+        console.log({currentClientId, dbLAtest: organization.trackers.ga.latestClientId});
         if (!organization.trackers || !organization.trackers.ga) {
           dispatch([new SetTrackerGAInitial(currentClientId), new SetTrackerGALatest(currentClientId)])
         } else {

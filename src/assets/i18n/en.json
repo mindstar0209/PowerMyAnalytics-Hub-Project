@@ -126,6 +126,8 @@
   "organizations.organization.billing.trial": "Trial started",
   "organizations.organization.billing.noDate": "(Not Scheduled)",
   "organizations.organization.billing.cancel": "Terminate Hub",
+  "organizations.organization.billing.cancelTitle": "Are you sure you want to terminate \"{{name}}\"?",
+  "organizations.organization.billing.cancelMessage": "Warning: Terminating your hub will result in permanent removal of all accounts, locations, and data after 90 days.",
   "organizations.organization.billing.changePlan": "Change Plan",
   "organizations.organization.billing.status.trial": "In Trial",
   "organizations.organization.billing.status.trial_expired": "Trial Expired",

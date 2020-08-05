@@ -151,9 +151,9 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
                 type: e.ChargeType,
                 amount: e.ChargeAmount.CurrencyAmount,
                 currency: e.ChargeAmount.CurrencyCode
-              })
+              });
             }
-          })
+          });
         }
 
         // Fees
@@ -167,9 +167,9 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
                 type: e.FeeType,
                 amount: e.FeeAmount.CurrencyAmount * (-1),
                 currency: e.FeeAmount.CurrencyCode
-              })
+              });
             }
-          })
+          });
         }
 
         // Promotions
@@ -182,9 +182,9 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
                 type: e.PromotionId,
                 amount: e.PromotionAmount.CurrencyAmount,
                 currency: e.PromotionAmount.CurrencyCode
-              })
+              });
             }
-          })
+          });
         }
       });
     });
@@ -218,7 +218,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           if (channelToAsins[salesChannel]) {
             channelToAsins[salesChannel].add(datum.asin);
           } else {
-            channelToAsins[salesChannel] = new Set([datum.asin])
+            channelToAsins[salesChannel] = new Set([datum.asin]);
           }
         });
 
@@ -258,7 +258,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
                   childToParentAsin[p.Id] = VariationParent.Identifiers.MarketplaceASIN.ASIN;
                 }
               }
-            })
+            });
           }));
         }));
 
@@ -285,7 +285,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
               date = translated.open_date.substr(0, 10).split('/');
               translated.open_date = amazonMWSMarketplaces[token.marketplace].format
                 .replace('XX', date[2].substr(0, 2)) // split and take Year first 2 digits
-                .replace('YY', date[2].substr(2,2)) // ... last 2 digits
+                .replace('YY', date[2].substr(2, 2)) // ... last 2 digits
                 .replace('MM', date[0])
                 .replace('DD', date[1]);
             }
@@ -323,7 +323,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           const fixed = fixKeysName(datum);
 
           if (!Boolean(Number(fixed.Return_quantity))) { // getting the name in the quantity field (amazon oder id: 112-9839305-4540205, account: amazonmws-A36V129THKWMHL)
-            throw new Error('return quantity should be a number')
+            throw new Error('return quantity should be a number');
           }
 
           fixed.amazon_order_id = fixed.Order_ID;
@@ -452,7 +452,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
             data[event.sku] = {};
           }
           if (!(eventDate in data[event.sku])) {
-            data[event.sku][eventDate] = {date: eventDate, sku: event.sku, product_name: event['product-name']}
+            data[event.sku][eventDate] = {date: eventDate, sku: event.sku, product_name: event['product-name']};
           }
           data[event.sku][eventDate][event.disposition] = (data[event.sku][eventDate][event.disposition] || 0) + Number(event.quantity);
         });
@@ -599,7 +599,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       const marketplaces = account.marketplaces || [];
       marketplaces.forEach((m, index) => {
         params[`MarketplaceIdList.Id.${index + 1}`] = m;
-      })
+      });
     }
 
     if (amazonMWSListingsTypes.indexOf(config.type) > -1) { // if Listings report - only 1 marketplace per report. supported by queries.
@@ -611,7 +611,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           'MarketplaceIdList.Id.1': config.marketplace_id
         });
       } else {
-        throw new Error('Listings report must have marketplace_id')
+        throw new Error('Listings report must have marketplace_id');
       }
     } else {
       req = await this.provider.request(account.token, 'reports', 'submit', {
@@ -628,16 +628,27 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     return new AsyncDataResponse(res.ReportRequestInfo.ReportRequestId);
   }
 
-  async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
-    const counterRef = managerRef.child(task.refId);
-    await counterRef.transaction(c => (c || 0) + 1);
-    return super.preRun(task, managerRef);
+  async canRun(task: Task, managerRef: admin.database.Reference): Promise<boolean> {
+    if (task.type === 'fees') {
+      return true;
+    }
+
+    const dateSnapshot = await managerRef.child(task.refId).once('value');
+    if (!dateSnapshot.exists()) {
+      return true;
+    }
+
+    const date = dateSnapshot.val();
+    return Date.now() - this.asyncPollingWait > date;
   }
 
-  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
-    const counterRef = managerRef.child(task.refId);
-    await counterRef.transaction(c => Math.max((c || 0) - 1, 0) || null);
-    return super.postRun(task, managerRef, tracker);
+  async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
+    if (task.type !== 'fees') {
+      const dateRef = managerRef.child(task.refId);
+      await dateRef.set(Date.now());
+    }
+
+    return super.preRun(task, managerRef);
   }
 
   async queries(account: AmazonMWSAccount): Promise<Dictionary<any[]>> {
@@ -652,7 +663,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
     const isSupported = (m: string, t: string) => {
       const s = amazonMWSMarketplaces[m].unSupportedReports;
-      return !s || !s.has(t)
+      return !s || !s.has(t);
     };
 
     amazonMWSListingsTypes.forEach(t => tasks[t] = marketplaces
@@ -669,7 +680,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         if (key.indexOf('FBA') > -1) {
           delete tasks[key];
         }
-      })
+      });
     }
 
     return tasks;

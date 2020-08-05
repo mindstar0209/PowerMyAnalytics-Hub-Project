@@ -133,9 +133,6 @@ class OnWriteOrganization extends OnWriteDocument {
       }
     }
 
-    const connectors = Object.keys(dataSources).length;
-    const accounts = Math.max(0, ...Object.values(dataSources));
-
     const planCode = (org.billing as any).planCode;
 
     const {plans} = await subscriptionService.getPricing();
@@ -146,7 +143,6 @@ class OnWriteOrganization extends OnWriteDocument {
     }
 
     const limits = {
-      connectors: plan.dataSources as number,
       accounts: plan.accounts as number,
       members: plan.members as number,
       businesses: plan.businessLocations as number
@@ -159,18 +155,23 @@ class OnWriteOrganization extends OnWriteDocument {
       accountAgency: 0
     };
 
+    const accountNumbers = Object.values(dataSources).sort().reverse();
+    // Remove accounts covered by plan
+    const accountsDiscount: number = plan.accounts === null ? Infinity : plan.accounts as number;
+    accountNumbers.forEach((n, i) => {
+      if (!plan.dataSources || i < plan.dataSources) {
+        accountNumbers[i] = Math.max(0, n - accountsDiscount)
+      }
+    });
+    // Calculate how many extra accounts they need to pay for.
+    const accountAddons = accountNumbers.reduce((a, b) => a + b, 0);
+
     if (!org.billing.addons || !org.billing.addons.accountAgency || org.billing.addons.accountAgency === 0) {
-      while (limits.connectors < connectors || limits.accounts < accounts) {
-        addons.account += 1;
-        limits.accounts += 1;
-        limits.connectors += 1;
-      }
+      addons.account += accountAddons;
+      limits.accounts += accountAddons;
     } else {
-      while (limits.connectors < connectors || limits.accounts < accounts) {
-        addons.accountAgency += 1;
-        limits.accounts += 1;
-        limits.connectors += 1;
-      }
+      addons.accountAgency += accountAddons;
+      limits.accounts += accountAddons;
     }
 
     while (limits.members < members) {

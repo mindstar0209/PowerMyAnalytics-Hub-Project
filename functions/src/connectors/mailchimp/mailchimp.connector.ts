@@ -223,6 +223,14 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     }
   }
 
+  async canRun(task: Task, managerRef: adminTypes.database.Reference): Promise<boolean> {
+    const counterSnapshot = await managerRef.child(task.refId).once('value');
+    if (counterSnapshot.exists() && counterSnapshot.val() >= 10) { // Not allowed more than 10 tasks per account
+      return false;
+    }
+    return true;
+  }
+
   async preRun(task: Task, managerRef: adminTypes.database.Reference): Promise<void> {
     const counterRef = managerRef.child(task.refId);
     await counterRef.transaction(c => (c || 0) + 1);

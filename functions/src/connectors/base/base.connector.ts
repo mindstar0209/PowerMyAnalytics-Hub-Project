@@ -108,6 +108,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   tablesJoin: Dictionary<ExtraTablesJoin> = {}; // An object, keyed with the MAIN report table, valued with another object keyed with the OTHER tables, valued with an array of join keys
 
   readonly asyncPollingWait: number = 1000; // For asynchronous tasks, how long to wait between polling
+  readonly asyncPrefix: string = 'zzzz'; // Last in the list
+
 
   readonly googleAnalyticsConfig?: GoogleAnalyticsConnectorConfig; // Mapping of fields for Google Analytics Imports
 
@@ -294,7 +296,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       return null; // No need to save the name if its the main account
     }
 
-    return 'UNKNOWN'
+    return 'UNKNOWN';
   }
 
   // Updates the schema currency fields to be in the account's currency
@@ -343,7 +345,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     if (config.currency) {
       schema.forEach(f => {
         if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-          f.semantics.semanticType = `CURRENCY_${config.currency}`
+          f.semantics.semanticType = `CURRENCY_${config.currency}`;
         }
       });
     }
@@ -397,6 +399,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
    * Can we run a given task currently?
    */
   async canRun(task: Task, managerRef: adminTypes.database.Reference): Promise<boolean> {
+    if (task.auxiliary && 'async' in task.auxiliary) {
+      return task.time < Date.now() - this.asyncPollingWait;
+    }
     return true;
   }
 
@@ -423,7 +428,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       if (task.auxiliary.async) {
         const reportStatus = await this.asyncReportStatus(account, dates, dataConfig, task.auxiliary.async);
         if (!reportStatus) {
-          throw new TryAgainSoonError('Report is not ready yet')
+          throw new TryAgainSoonError('Report is not ready yet');
         }
 
         return this.asyncReportData(account, dates, dataConfig, task.auxiliary.async, reportStatus);
@@ -505,7 +510,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       }
     }
 
-    return report.extras.map(e => this.mutateTask(task, e))
+    return report.extras.map(e => this.mutateTask(task, e));
   }
 
   /**
@@ -518,7 +523,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         dates: task.dates,
         priority: true,
         query: task,
-      }]
+      }];
     }
     return [];
   }
@@ -534,7 +539,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   // What tasks exist for this connector
   async queries(account: T): Promise<TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>> {
     if (this.configMainKey) {
-      throw new Error('Queries must be overwritten when configMainKey is set')
+      throw new Error('Queries must be overwritten when configMainKey is set');
     }
 
     const configs = [{[this.mainKey]: account.id}];
@@ -582,9 +587,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       subType,
       query,
       dates,
-      waitTime: this.asyncPollingWait,
       tracker: this.type + '/' + subType + '/' + uuid()
-    }
+    };
   }
 
   /**
@@ -601,7 +605,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       subType: 'config',
       query: {},
       dates: {start: now, end: now, exclusive: false}
-    }
+    };
   }
 
   /**
@@ -653,7 +657,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const splitTasks: InitialTask[] = [];
     tasks.forEach(task => {
       splitDateRange(task.dates, this.dateRangeSensitive, task.subType)
-        .forEach(dates => splitTasks.push({...task, dates}))
+        .forEach(dates => splitTasks.push({...task, dates}));
     });
 
     return splitTasks;
@@ -675,7 +679,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     // Run config tasks 10pm
     if (timeOffset === configOffset || subType === 'config') {
-      return activeAccounts.map(account => this.getConfigTask(account))
+      return activeAccounts.map(account => this.getConfigTask(account));
     }
 
     const dateRange = Tasker.taskDateRange(days, from, this.minTaskDays);
@@ -702,7 +706,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     app.use(accountMiddleware); // Validate account
     app.get('/', this.accountConfigRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app)
+    return functions.https.onRequest(app);
   }
 
   exportSchema() {
@@ -714,7 +718,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     app.use(pageViewMiddleware(this.type, 'schema', 'Schema ' + this.title)); // Track Page View
     app.get('/', this.schemaRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app)
+    return functions.https.onRequest(app);
   }
 
   exportReportApp() {
@@ -737,7 +741,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       memory: '1GB'
     };
 
-    return functions.runWith(opts).https.onRequest(this.exportReportApp())
+    return functions.runWith(opts).https.onRequest(this.exportReportApp());
   }
 
 

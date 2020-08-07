@@ -210,10 +210,10 @@ export class GoogleAnalyticsState implements NgxsOnInit {
 
 
   @Action(FetchGADataSources)
-  fetchGADataSources({patchState, getState, dispatch}: StateContext<GoogleAnalyticsStateModel>, {gaAccountId, gaWebPropertyId, dataSourceType}: FetchGADataSources) {
+  fetchGADataSources({patchState, getState, dispatch}: StateContext<GoogleAnalyticsStateModel>, {gaAccountId, gaWebPropertyId}: FetchGADataSources) {
     const patchDataSources = (gaDataSources) => {
       if (gaDataSources) {
-        gaDataSources = gaDataSources.filter(source => source.type === dataSourceType);
+        gaDataSources = gaDataSources.filter(source => source.type === 'COST');
       }
       patchState({import: {...getState().import, gaDataSources}});
     };

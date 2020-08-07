@@ -41,7 +41,7 @@ export interface GoogleAnalyticsAccounts {
 export interface GoogleAnalyticsDataSources {
   id: string;
   name: string;
-  type: string;
+  type: 'COST' | 'REFUND' | 'GEO_WIDENING' | 'CAMPAIGN_WIDENING' | 'DIMENSION_WIDENING' | 'ECOMMERCE_WIDENING' | 'CONTENT_WIDENING' | 'USER_WIDENING';
   profilesLinked: string[]
 }
 

@@ -40,10 +40,8 @@ export class FetchGAProperties {
 
 export class FetchGADataSources {
   static readonly type = '[Google Analytics] Fetch Google Analytics Data Sources';
-  public dataSourceType: string;
 
   constructor(public gaAccountId: string, public gaWebPropertyId: string) {
-    this.dataSourceType = 'COST';
   }
 }
 

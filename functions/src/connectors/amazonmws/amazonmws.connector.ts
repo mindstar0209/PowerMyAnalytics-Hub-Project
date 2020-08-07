@@ -99,7 +99,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   dataStudioConfig = {
     appsScriptId: '1wa87ViTLkCgrJ-GPkvRCAYdCYqb-sB5NP9C5AulzyGhMgMJ-DKhEzoFA',
     deploymentId: 'AKfycbxR5HcCy7_IVCg3_lK2CczPRIeg0OFLcUBorchFdfd8ut-sTHRPjYUX',
-    templateId: '1Z-x6zo5Rh19ljA38DFnA--zdO1bsoXnS'
+    templateId: '0036e6c6-fbc5-4bad-8719-400ee59bce5c'
   };
 
   reportTypes: AmazonMWSType[] = amazonMWSTypes.concat(amazonMWSListingsTypes);

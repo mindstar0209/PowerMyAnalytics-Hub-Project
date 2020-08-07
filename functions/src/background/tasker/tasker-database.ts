@@ -150,10 +150,11 @@ export class TaskerSQLDatabase implements TaskManager {
     if (!runner.noOverride.has(task.subType) && auxDelete) {
       const dateRange = this.getDeletionDateRange(query, data, runner);
 
-      const formatDate = (date: Date) => new Date().toISOString().substr(0, 19).replace('T', ' ');
+      const formatDate = (date: Date) => date.toISOString().substr(0, 19).replace('T', ' ');
 
       try {
         const where = runner.dateRangeInvariant.has(query.subType) ? undefined : `${runner.dateColumn} BETWEEN "${formatDate(dateRange.start)}" AND "${formatDate(dateRange.end)}"`;
+
         await sql.remove(table, flatten(query.query, true), where);
       } catch (e) {
         if (e.code !== 'ER_NO_SUCH_TABLE') {

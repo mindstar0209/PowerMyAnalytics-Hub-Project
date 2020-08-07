@@ -31,7 +31,7 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
   dataStudioConfig = {
     appsScriptId: '1XpTNLArdTiLY_qM7G5e2Sus7hFstJZRk6D0OUsFYPSRvdkRyGpbVF4A-',
     deploymentId: 'AKfycbyLETMhRLQdtDBzIJGFs0iWcIUrrGvsoO3qWuqh653c7Wt0qFfNG7YIMVMPX8SEnLnX',
-    templateId: '1v607fIOoUro1Uq5H_H5S6GaLlMOLImEp'
+    templateId: '7dae7143-f529-4d58-a361-755182b446b5'
   };
 
   reportTypes: ShareASaleType[] = ['transactions', 'balance', 'progress'];

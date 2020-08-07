@@ -31,7 +31,7 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
   dataStudioConfig = {
     appsScriptId: '1ebTic9SRIblNdjRnjjoK-ViWZu-qiH6pFmpDYgieUNjHlXR1-oySdZlS',
     deploymentId: 'AKfycbxiXKruNDXjm6zseIFlJ-hnqbpY-LjGufHCyl1ThFzqAslQTwfRJ8k',
-    templateId: '1ukJfE04gg7-GQxLvOuhQWv7XFt8zVx2K'
+    templateId: '46f52e67-327c-4199-afc2-4cfba70fcadf'
   };
 
   reportTypes: PinterestType[] = ['users', 'pins', 'boards'];

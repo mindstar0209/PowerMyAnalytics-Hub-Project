@@ -54,7 +54,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
   dataStudioConfig = {
     appsScriptId: '1y1lZcM1Dg6WNYj4GpNRY-InT3X6gyqx8vCTAWxbDxrvWp2tYh4TrzsNn',
     deploymentId: 'AKfycbytWKWQzdmjgGipCu5iIiVAmsww5sNqdbKDT8km2HjduAzDL8RbhR8',
-    templateId: '19eY63jUpPGRTWYtDXHu3cWdB8GPbruIJ'
+    templateId: '59d86a1a-4bc2-45fa-bd98-2ce31f1150b2'
   };
 
   reportTypes: AdRollType[] = ['advertisables', 'campaigns', 'ads', 'domain'];

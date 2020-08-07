@@ -53,7 +53,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
   dataStudioConfig = {
     appsScriptId: '1J-pSSV5KDmKBqdUPRTMTdT-iVBNyhsBh4mOnvld59C7RTYwwCQyZzLEk',
     deploymentId: 'AKfycbzNdjcte_TDZkyB0nD-GvdGHRQprtPLVQlS294a6XgTFGYNbL8ZySurNqojE5IPWHI',
-    templateId: '1VOUWrOT4KhzxkaBd_p0B1zLzL48KNkSu'
+    templateId: 'b3903003-304b-4d24-aa3e-8aaa22c17920'
   };
 
   constructor() {

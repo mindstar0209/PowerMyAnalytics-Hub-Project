@@ -20,7 +20,7 @@ export class CartStackConnector extends DataConnector<CartStackAccount, CartStac
   dataStudioConfig = {
     appsScriptId: '17aZbo-8iwOWfFuiANKM7tHsdM7Ss-tkLrEv5F-r3MUjMzjEqk48pc-T0',
     deploymentId: 'AKfycbwR8jy5ilri4LENMrSIXPfc6rN7UNs4KXU4NfkAQISnY0XyAhFa3-CAFVz7GtOwOvg',
-    templateId: '1jYGZCvii6-DmOZ5OgW8Ib-FB6L0WFZSN'
+    templateId: '44130281-be1f-4b8b-b3e7-6fd148910d61'
   };
 
   reportTypes: CartStackType[] = ['sites', 'orders'];

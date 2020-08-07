@@ -59,7 +59,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   dataStudioConfig = {
     appsScriptId: '1cjLWwVnL0VrEB8ZgNdaAH4nK1Oa1Jz5i-NN4_j_Ns_MXiybG4z5fbnYE',
     deploymentId: 'AKfycbxChM73nXmLYWEIk5QcfLY-tKlmYtBo0xOGTHumDhx6c7wANjiwxoVF1cXn3wxV_V64',
-    templateId: '1yPWXmknd4vHk8e5PqNxXa_HGBNL6k8qW'
+    templateId: 'f714814e-74d4-4c01-a722-44a0dd66a7ce'
   };
 
   reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'contacts', 'deals', 'posts'];

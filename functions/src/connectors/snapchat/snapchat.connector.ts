@@ -143,7 +143,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
   dataStudioConfig = {
     appsScriptId: '1ot7Vz9_u-udvcEKbmUMdhpxS-5jHqiZlaT9RTf_B9ZoKaLxLwwWTUAMJ',
     deploymentId: 'AKfycby4GYbWLHFffVCJemsBODSnz2aCHycxK2Vgx66K7nCuXbSArUFanWAGzWui0ZAxHqLA',
-    templateId: '8e08939a-774c-4c79-a3ce-cbed63be65a0'
+    templateId: 'f7a06eb0-b2b2-45a0-9783-bc8bba97dee1'
   };
 
   reportTypes: SnapchatType[] = ['campaigns', 'adsquads', 'ads', 'creatives', 'stats', 'stats_country', 'stats_region', 'stats_gender_age_bucket'];

@@ -12,7 +12,7 @@ import {isEqual} from 'lodash';
 export const DEFAULT_LANG = 'en';
 
 const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'float']);
-const TEXT_FIELDS = new Set(['double', 'int', 'bigint', 'float']);
+const TEXT_FIELDS = new Set(['text', 'mediumtext', 'char', 'varchar', 'enum']);
 
 // Added in the beginning, includes multi language support
 const PRE_EXTRA_COLUMNS = [{
@@ -142,8 +142,8 @@ export class ConnectorSchema {
           column.semantics = {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY', semanticGroup: 'DATETIME'};
         } else if (type === 'datetime') {
           column.semantics = {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY_HOUR', semanticGroup: 'DATETIME'};
-        } else if (type === 'text' || type === 'varchar' || c.comments.has('dimension')) {
-          column.semantics = {conceptType: 'DIMENSION', semanticType: type === 'text' || type === 'varchar' ? 'TEXT' : 'NUMBER'};
+        } else if (type === 'text' || c.comments.has('dimension')) {
+          column.semantics = {conceptType: 'DIMENSION', semanticType: type === 'text' ? 'TEXT' : 'NUMBER'};
 
           if (c.comments.has('month')) {
             column.semantics.semanticType = 'YEAR_MONTH';

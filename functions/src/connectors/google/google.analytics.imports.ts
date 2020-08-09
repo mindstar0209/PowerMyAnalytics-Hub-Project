@@ -41,6 +41,7 @@ export interface GoogleAnalyticsAccounts {
 export interface GoogleAnalyticsDataSources {
   id: string;
   name: string;
+  type: 'COST' | 'REFUND' | 'GEO_WIDENING' | 'CAMPAIGN_WIDENING' | 'DIMENSION_WIDENING' | 'ECOMMERCE_WIDENING' | 'CONTENT_WIDENING' | 'USER_WIDENING';
   profilesLinked: string[]
 }
 
@@ -121,7 +122,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
       return [];
     }
 
-    return profiles.items.map(({id, name, profilesLinked}) => ({id, name, profiles: profilesLinked}));
+    return profiles.items.map(({id, name, type, profilesLinked}) => ({id, name, type, profiles: profilesLinked}));
   }
 
   async gaDataSourcesReq(req: express.Request, res: express.Response) {

@@ -22,7 +22,7 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
   dataStudioConfig = {
     appsScriptId: '1ATvO4J7LpoNZS5qkMj3RW53lrOQ9l3IZNHzCXGAmNxaFyt2ORomkrv6-',
     deploymentId: 'AKfycbybDBmmNrMq255ykeU8GNuuoczvNA5RnnWvtbSMFdTPpYBb7yrusoEs',
-    templateId: '1n9Iy_Dp76UaaZ4NvI9V6FwCbHEo3UySy'
+    templateId: 'ec9b0265-8773-4c41-9b3e-2a51f697fd0a'
   };
 
   reportTypes: PayPalType[] = ['balance', 'transactions'];

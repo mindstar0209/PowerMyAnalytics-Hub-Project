@@ -66,7 +66,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
   dataStudioConfig = {
     appsScriptId: '1AclEBFMKElRCkPsIkJkrJ3sFMS8nrmEWvq13ITv5VwpboH0Ny_xiSg6y',
     deploymentId: 'AKfycbzdiZ9R5_0ePBia2qJpiZck65KzSyNOQ6w3N91mqEMvmFEa4zkH8B-e57naQXELVnKS',
-    templateId: '43dff355-255b-4da7-ba56-aecd0fc9fc73'
+    templateId: '7066484c-5910-4394-832e-0fba7fb32662'
   };
 
   reportTypes: OutbrainType[] = ['campaigns', 'performance', 'performance_publishers', 'performance_platforms', 'performance_geo'];

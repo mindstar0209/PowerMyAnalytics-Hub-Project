@@ -28,17 +28,19 @@ export class TaskerSQLDatabase implements TaskManager {
   /**
    * Can we run a given task currently?
    */
-  canRun(task: Task, management: any): boolean {
-    const key = task.type + '_' + task.subType;
-    const counter = management[key] || 0;
-    return counter < 20; // 50 tasks per table, no real reason
+  canRun(task: Task, management: Dictionary<number>): boolean {
+    return true;
+    // const key = task.query.type + '_' + task.query.subType;
+    //
+    // let counter = management[key] || 0;
+    // return counter < 30; // 30 DB tasks, no real reason
   }
 
   /**
    * What should happen before a task is executed, to lock other tasks from getting in
    */
   localPreRun(task: Task, management: any): void {
-    const key = task.type + '_' + task.subType;
+    const key = task.query.type + '_' + task.query.subType;
 
     if (!management[key]) {
       management[key] = 0;
@@ -50,7 +52,7 @@ export class TaskerSQLDatabase implements TaskManager {
    * What should happen before a task is executed, to lock other tasks from getting in
    */
   async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
-    const key = task.type + '_' + task.subType;
+    const key = task.query.type + '_' + task.query.subType;
     await managerRef.child(key).transaction(c => (c || 0) + 1);
   }
 
@@ -58,7 +60,8 @@ export class TaskerSQLDatabase implements TaskManager {
    * What should happen after a task is executed, to free the tasks lock, or insert to database
    */
   async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
-    await managerRef.transaction(c => Math.max((c || 0) - 1, 0) || null);
+    const key = task.query.type + '_' + task.query.subType;
+    await managerRef.child(key).transaction(c => Math.max((c || 0) - 1, 0) || null);
     return [];
   }
 
@@ -147,10 +150,11 @@ export class TaskerSQLDatabase implements TaskManager {
     if (!runner.noOverride.has(task.subType) && auxDelete) {
       const dateRange = this.getDeletionDateRange(query, data, runner);
 
-      const formatDate = (date: Date) => new Date().toISOString().substr(0, 19).replace('T', ' ');
+      const formatDate = (date: Date) => date.toISOString().substr(0, 19).replace('T', ' ');
 
       try {
         const where = runner.dateRangeInvariant.has(query.subType) ? undefined : `${runner.dateColumn} BETWEEN "${formatDate(dateRange.start)}" AND "${formatDate(dateRange.end)}"`;
+
         await sql.remove(table, flatten(query.query, true), where);
       } catch (e) {
         if (e.code !== 'ER_NO_SUCH_TABLE') {

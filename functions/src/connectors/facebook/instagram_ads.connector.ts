@@ -16,7 +16,7 @@ export class InstagramAdsConnector extends FacebookAdsConnector {
   dataStudioConfig = {
     appsScriptId: '1r5ok5vl4ETNLgiUNycxwHQkCA9DiwtgxlgKv0i3NYd6ITdbyqFWIr7Rs',
     deploymentId: 'AKfycbzJaJmuL8bo6Zzzcd-dkejJbRE5Tfoz9bk7k4sYlz5ZIaQPeSaktSSn36fT4-io2oU',
-    templateId: '1UiOY7SItD0FLppK6GNYDILYAuYQ8lObN'
+    templateId: '742e7a47-3914-45d5-953d-5004d397a3e0'
   };
 
   googleAnalyticsConfig = undefined;

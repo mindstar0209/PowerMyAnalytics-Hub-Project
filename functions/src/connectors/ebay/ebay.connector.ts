@@ -38,7 +38,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
   dataStudioConfig = {
     appsScriptId: '1CCxHmpX0ZkwIbfQMuv13g-LIotDtwIt6kcTR-f48t6XCHLrObxGtZYE0',
     deploymentId: 'AKfycbzKSXD-PGJJYLK0TntMgMKYPdqSeyluF9xVcMWsNMRaNsRi-iXTpWJR',
-    templateId: '1R84PEZHmtT09YQQ-gbVfT-EDxOaWMeBG'
+    templateId: '35b1764b-0e4b-4b78-b669-a4398f0dd9b1'
   };
 
   reportTypes: EbayType[] = ['orders', 'profiles', 'traffic_day', 'traffic_listing', 'items', 'item_variations'];

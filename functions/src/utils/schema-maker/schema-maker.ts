@@ -11,7 +11,7 @@ import {isEqual} from 'lodash';
 
 export const DEFAULT_LANG = 'en';
 
-const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'float']);
+const NUMBER_FIELDS = new Set(['double', 'int', 'bigint', 'tinyint', 'float']);
 const TEXT_FIELDS = new Set(['text', 'mediumtext', 'char', 'varchar', 'enum']);
 
 // Added in the beginning, includes multi language support

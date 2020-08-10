@@ -10,6 +10,7 @@ const sqlTypeToJavascriptType = {
   enum: 'TEXT',
   int: 'INTEGER',
   bigint: 'INTEGER',
+  tinyint: 'INTEGER',
   double: 'DOUBLE',
   float: 'DOUBLE'
 };

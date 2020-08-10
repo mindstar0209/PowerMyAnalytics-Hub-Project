@@ -323,16 +323,16 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     }
   }
 
-  canRun(task: Task, management: any): boolean {
-    // Shopify can only run one task of getting data.
-    // For the first task, we increment the number of tasks
-    // If the number of tasks is greater than 0, can't run.
-    if (!task.auxiliary || !('async' in task.auxiliary)) {
-      const counter = management[task.refId] || 0;
-      return counter < 1;
-    }
-    return super.canRun(task, management);
-  }
+  // canRun(task: Task, management: any): boolean {
+  //   // Shopify can only run one task of getting data.
+  //   // For the first task, we increment the number of tasks
+  //   // If the number of tasks is greater than 0, can't run.
+  //   if (!task.auxiliary || !('async' in task.auxiliary)) {
+  //     const counter = management[task.refId] || 0;
+  //     return counter < 1;
+  //   }
+  //   return super.canRun(task, management);
+  // }
 
   /**
    * What should happen before a task is executed, locally, in order to evaluate next tasks

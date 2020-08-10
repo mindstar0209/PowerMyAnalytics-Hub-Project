@@ -735,7 +735,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     app.use(compression()); // Compress the report output
     app.use(anyAuthMiddleware); // Add authorization
     app.use(organizationMiddleware); // Validate organization
-    // app.use(pageViewMiddleware(this.type, 'report', 'Report ' + this.title)); // Track Page View
+    app.use(pageViewMiddleware(this.type, 'report', 'Report ' + this.title)); // Track Page View
     app.use(accountMiddleware); // Validate account
     app.get('/', this.reportRequest.bind(this));
     app.use(errorMiddleware); // Handle errors

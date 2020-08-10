@@ -27,7 +27,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
   dateRangeSensitive = {
     orders: Infinity,
-    line_items: 15
+    line_items: Infinity
   };
   dateRangeInvariant = new Set<ShopifyType>(['inventory', 'inventory_variations']);
   dateRangeExclusive = new Set<ShopifyType>(['orders', 'line_items']);

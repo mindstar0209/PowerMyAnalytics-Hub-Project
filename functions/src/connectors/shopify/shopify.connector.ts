@@ -23,7 +23,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   mainKey = 'shop_id';
 
   firstCronDays = 90;
-  asyncPrefix = 'zzzz'; // First in the list, except for database tasks (-prioirity)
 
   dateRangeSensitive = {
     orders: Infinity,
@@ -31,6 +30,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   };
   dateRangeInvariant = new Set<ShopifyType>(['inventory', 'inventory_variations']);
   dateRangeExclusive = new Set<ShopifyType>(['orders', 'line_items']);
+  forcedCache = new Set<ShopifyType>(['orders', 'line_items','inventory', 'inventory_variations']); // All shopify reports are cached because of rate limit
 
   tablesPriority = ['orders', 'inventory'];
   tablesJoin = {
@@ -242,11 +242,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     const timezone = account.timezone;
     const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).utc().format();
     const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).utc().format();
-
-    // no live report live requests because of the calls limit
-    if (config.fields) {
-      return new DataResponse([]);
-    }
 
     let query, res;
     switch (config.type) {

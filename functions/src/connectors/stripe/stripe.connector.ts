@@ -3,7 +3,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {StripeAccount, StripeOAuthProvider} from './stripe.oauth';
 
-type StripeType = 'balance' | 'transactions' | 'charges';
+type StripeType = 'balance' | 'transactions' | 'charges' | 'customers';
 
 export interface StripeReportDataConfig extends ReportDataConfig {
   type: StripeType;
@@ -11,16 +11,21 @@ export interface StripeReportDataConfig extends ReportDataConfig {
 }
 
 export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthProvider, StripeReportDataConfig> {
+  // TODO make firstCronDays per table so we can backfill only customers - issue #1225
+
   lifetimeReporting: any = {
     balance: ['date', [this.mainKey, 'balance_type']]
   };
 
-  dateRangeExclusive = new Set<StripeType>(['transactions', 'charges']);
+  dateRangeExclusive = new Set<StripeType>(['transactions', 'charges', 'customers']);
 
   tablesJoin = {
     charges: {
       transactions: {
         keys: ['charge_id']
+      },
+      customers: {
+        keys: ['customer_id']
       }
     }
   };
@@ -31,7 +36,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
     templateId: 'bedbbaad-36fd-4a71-84f9-0ec9f482fa85' // TODO
   };
 
-  reportTypes: StripeType[] = ['balance', 'transactions', 'charges'];
+  reportTypes: StripeType[] = ['balance', 'transactions', 'charges', 'customers'];
 
   constructor() {
     super('stripe', new StripeOAuthProvider());
@@ -127,6 +132,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
             id: datum.id,
 
             status: datum.status,
+            billing: datum.billing_details,
 
             // booleans for filtering
             is_paid: datum.paid,
@@ -134,8 +140,34 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
             is_refunded: datum.refunded,
             is_fraud: Boolean(datum.fraud_details.stripe_report) // TODO use for "High risk payments", maybe this is a wrong way to use it
           },
-          customer_id: datum.customer, // TODO us for "Spend per customer"
+          customer_id: datum.customer, // for join, use for "Spend per customer"
           balance_transaction: datum.balance_transaction
+        }));
+
+        return new DataResponse(report, req.extras);
+      case 'customers':
+        // https://stripe.com/docs/api/customers/list
+        req = await this.provider.requestReport(account.token, 'customers', 'list', {
+          limit: 100,
+          created: {
+            gte: Math.floor(start.getTime() / 1000),
+            lte: Math.floor(end.getTime() / 1000)
+          },
+          ...config.page
+        });
+        res = req.data as any;
+
+        report = [];
+        res.data.forEach((datum: any) => report.push({
+          date: new Date(datum.created * 1000), // Unix epoch
+          customer: {
+            id: datum.id,
+
+            name: datum.name,
+            email: datum.email,
+            invoice_prefix: datum.invoice_prefix,
+            description: datum.description
+          },
         }));
 
         return new DataResponse(report, req.extras);

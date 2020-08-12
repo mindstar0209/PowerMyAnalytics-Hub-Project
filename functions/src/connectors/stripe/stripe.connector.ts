@@ -191,9 +191,6 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           },
         }));
 
-        // for smooth graph
-        report = this.generateNullRows(report, dateRange);
-
         return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply type');

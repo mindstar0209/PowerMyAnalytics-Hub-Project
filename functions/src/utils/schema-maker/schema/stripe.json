@@ -12,6 +12,36 @@
     }
   },
   {
+    "name": "charges_transaction_amount",
+    "tables": [
+      "transactions"
+    ],
+    "label": "Gross volume",
+    "description": "Payments amount filter",
+    "dataType": "NUMBER",
+    "formula": "CASE  WHEN transaction_type = \"charge\" THEN transaction_amount ELSE 0 END",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "charges_and_refunds_transaction_net",
+    "tables": [
+      "transactions"
+    ],
+    "label": "Net volume from sales",
+    "description": "Estimated revenue from payments after fees, refunds, disputes, and Connect transfers have been deducted.",
+    "dataType": "NUMBER",
+    "formula": "CASE  WHEN transaction_type = \"charge\" THEN transaction_net WHEN transaction_type = \"refund\" THEN transaction_net ELSE 0 END",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
     "name": "spend_per_customer",
     "tables": [
       "transactions",
@@ -19,7 +49,7 @@
     ],
     "label": "Spend per Customer",
     "description": "Estimated revenue for all payments created with a customer, divided by the total number of customers with payments",
-    "formula": "SUM(transaction_amount)/COUNT_DISTINCT(customer_id)",
+    "formula": "SUM(charges_transaction_amount)/COUNT_DISTINCT(customer_id)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -47,7 +77,7 @@
     "tables": [
       "charges"
     ],
-    "label": "Dispute Rate",
+    "label": "Dispute activity",
     "description": "Estimated number of disputes divided by the number of successful payments in the same time series. Inquiries and Retrievals are not included in your dispute rate.",
     "dataType": "NUMBER",
     "formula": "SUM(charge_is_disputed)/SUM(is_successful_payment)",
@@ -55,6 +85,21 @@
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "new_customers",
+    "tables": [
+      "customers"
+    ],
+    "label": "New Customers",
+    "description": "Number of new customers created including ones that are no longer active. Inactive customers are customers who have been deleted.",
+    "formula": "COUNT_DISTINCT(customer_email)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
     }
   }
 ]

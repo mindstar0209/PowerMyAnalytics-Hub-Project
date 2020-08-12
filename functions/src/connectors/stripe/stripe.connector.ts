@@ -44,13 +44,13 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
   }
 
   // generate null rows for dates that not in the report
-  generateNullRows(report: any[], dateRange: DateRange, extra?: any) {
+  generateNullRows(report: any[], dateRange: DateRange) {
     const dates = splitDateRange(dateRange, 1).map(d => d.start.toISOString().substr(0, 10));
     const reportDates = new Set(report.map((datum: any) => datum.date.toISOString().substr(0, 10)));
 
     dates.forEach((date: any) => {
       if (!reportDates.has(date)) {
-        report.push({date, ...extra})
+        report.push({date})
       }
     });
 
@@ -128,7 +128,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
         }));
 
         // for smooth graph
-        report = this.generateNullRows(report, dateRange, {transaction_type: 'charge'});
+        report = this.generateNullRows(report, dateRange);
 
         return new DataResponse(report, req.extras);
       case 'charges':
@@ -159,6 +159,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
             is_fraud: Boolean(datum.fraud_details.stripe_report) // TODO use for "High risk payments", maybe this is a wrong way to use it
           },
           customer_id: datum.customer, // for join, use for "Spend per customer"
+          transaction_type: 'charge', // for smooth graph with isPayment filter
           balance_transaction: datum.balance_transaction
         }));
 

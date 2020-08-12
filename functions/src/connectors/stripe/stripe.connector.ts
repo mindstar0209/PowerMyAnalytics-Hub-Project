@@ -159,7 +159,6 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
             is_fraud: Boolean(datum.fraud_details.stripe_report) // TODO use for "High risk payments", maybe this is a wrong way to use it
           },
           customer_id: datum.customer, // for join, use for "Spend per customer"
-          transaction_type: 'charge', // for smooth graph with isPayment filter
           balance_transaction: datum.balance_transaction
         }));
 

@@ -44,13 +44,13 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
   }
 
   // generate null rows for dates that not in the report
-  generateNullRows(report: any[], dateRange: DateRange) {
+  generateNullRows(report: any[], dateRange: DateRange, extra?: any) {
     const dates = splitDateRange(dateRange, 1).map(d => d.start.toISOString().substr(0, 10));
     const reportDates = new Set(report.map((datum: any) => datum.date.toISOString().substr(0, 10)));
 
     dates.forEach((date: any) => {
       if (!reportDates.has(date)) {
-        report.push({date})
+        report.push({date, ...extra})
       }
     });
 
@@ -128,7 +128,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
         }));
 
         // for smooth graph
-        report = this.generateNullRows(report, dateRange);
+        report = this.generateNullRows(report, dateRange, {transaction_type: 'charge'});
 
         return new DataResponse(report, req.extras);
       case 'charges':

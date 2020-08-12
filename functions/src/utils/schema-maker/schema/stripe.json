@@ -49,7 +49,7 @@
     ],
     "label": "Spend per Customer",
     "description": "Estimated revenue for all payments created with a customer, divided by the total number of customers with payments",
-    "formula": "SUM(charges_transaction_amount)/COUNT_DISTINCT(customer_id)",
+    "formula": "SUM(transaction_amount)/COUNT_DISTINCT(customer_id)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

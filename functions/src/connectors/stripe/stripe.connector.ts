@@ -2,6 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {StripeAccount, StripeOAuthProvider} from './stripe.oauth';
+import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 
 type StripeType = 'balance' | 'transactions' | 'charges' | 'customers';
 
@@ -40,6 +41,20 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
 
   constructor() {
     super('stripe', new StripeOAuthProvider());
+  }
+
+  // generate null rows for dates that not in the report
+  generateNullRows(report: any[], dateRange: DateRange) {
+    const dates = splitDateRange(dateRange, 1).map(d => d.start.toISOString().substr(0, 10));
+    const reportDates = new Set(report.map((datum: any) => datum.date.toISOString().substr(0, 10)));
+
+    dates.forEach((date: any) => {
+      if (!reportDates.has(date)) {
+        report.push({date})
+      }
+    });
+
+    return report;
   }
 
   async reportData(account: StripeAccount, dateRange: DateRange, config: StripeReportDataConfig): Promise<DataResponse> {
@@ -112,6 +127,9 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           [`${datum.reporting_category}_id`]: datum.source // for future join
         }));
 
+        // for smooth graph
+        report = this.generateNullRows(report, dateRange);
+
         return new DataResponse(report, req.extras);
       case 'charges':
         // https://stripe.com/docs/api/charges/list
@@ -169,6 +187,9 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
             description: datum.description
           },
         }));
+
+        // for smooth graph
+        report = this.generateNullRows(report, dateRange);
 
         return new DataResponse(report, req.extras);
       default:

@@ -162,6 +162,9 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           balance_transaction: datum.balance_transaction
         }));
 
+        // for smooth graph
+        report = this.generateNullRows(report, dateRange);
+
         return new DataResponse(report, req.extras);
       case 'customers':
         // https://stripe.com/docs/api/customers/list

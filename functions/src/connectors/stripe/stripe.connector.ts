@@ -102,7 +102,8 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
             gte: Math.floor(start.getTime() / 1000),
             lte: Math.floor(end.getTime() / 1000)
           },
-          ...config.page
+          ...config.page,
+          expand: ['data.source'],
         });
         res = req.data as any;
 
@@ -124,7 +125,9 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           },
 
           currency: datum.currency.toUpperCase(), // make currency common field for all reports - use it on template currency filter
-          [`${datum.reporting_category}_id`]: datum.source // for future join
+          [`${datum.reporting_category}_id`]: datum.source.id, // for future join
+
+          customer_id: datum.source.customer
         }));
 
         // for smooth graph

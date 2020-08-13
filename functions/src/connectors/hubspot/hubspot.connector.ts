@@ -28,6 +28,7 @@ export type HubSpotType =
   | 'forms'
   | 'contacts'
   | 'deals'
+  | 'tickets'
   | 'posts';
 
 export interface HubSpotReportDataConfig extends ReportDataConfig {
@@ -52,7 +53,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms']);
 
   dateRangeInvariant = new Set<HubSpotType>(['contacts']);
-  dateRangeExclusive = new Set<HubSpotType>(['deals']);
+  dateRangeExclusive = new Set<HubSpotType>(['deals', 'tickets']);
 
   tablesPriority: HubSpotType[] = ['sources'];
 
@@ -62,7 +63,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     templateId: 'f714814e-74d4-4c01-a722-44a0dd66a7ce'
   };
 
-  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'contacts', 'deals', 'posts'];
+  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'contacts', 'deals', 'tickets', 'posts'];
 
   constructor() {
     super('hubspot', new HubSpotOAuthProvider());
@@ -74,7 +75,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     if (req && 'accountSnapshot' in req) {
       const customProperties: Dictionary<HubSpotCustomProperty[]> = (req as any).accountSnapshot.get('customproperties') || [];
 
-      HubspotPropertiesTypes.forEach(type => {
+      Object.keys(HubspotPropertiesTypes).forEach(type => {
         const customTables = [type];
         customProperties[type].forEach(property => {
           const colNameType = type === 'contacts' ? '' : type; // preserve "contacts" custom fields names
@@ -101,8 +102,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   }
 
   // get all contact/deal properties, include custom hubspot properties (account uniques)
-  async properties(token: Token, type: string): Promise<{ default: any[], custom: any[] }> {
-    const req = await this.provider.request(`properties/v1/${type}/properties`, token, type);
+  async properties(token: Token, type: string, version: string): Promise<{ default: any[], custom: any[] }> {
+    const req = await this.provider.request(`properties/${version}/${type}/properties`, token, type);
     const properties = req.data as any;
 
     return {
@@ -155,8 +156,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
     // retrieve "contact" custom properties and "deal" custom properties
     const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
-    await Promise.all(HubspotPropertiesTypes.map(async type => {
-      const properties = await this.properties(account.token, type);
+    await Promise.all(Object.entries(HubspotPropertiesTypes).map(async ([type, version]) => {
+      const properties = await this.properties(account.token, type, version as string);
       customproperties[type] = properties.custom.map((p: any) => ({
         name: p.name,
         label: p.label,

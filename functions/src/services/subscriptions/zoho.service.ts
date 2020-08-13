@@ -2,11 +2,26 @@ import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
-import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
-import {OrganizationBilling, OrganizationDocumentBilling, OrganizationModelBilling, OrganizationModelBillingDetails} from '../../../../shared/types/organization';
+import {
+  ZohoCustomersResponse,
+  ZohoHostedPageResponse,
+  ZohoInvoice,
+  ZohoInvoicesResponse,
+  ZohoResponse,
+  ZohoSubscription,
+  ZohoSubscriptionResponse
+} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {
+  OrganizationBilling,
+  OrganizationDocumentBilling,
+  OrganizationModelBilling,
+  OrganizationModelBillingDetails
+} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
+import {Analytics} from "../../utils/ga/ga";
 import * as express from 'express';
+import {ItemParams, TransactionParams} from "universal-analytics";
 
 
 const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
@@ -275,7 +290,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 
   async webhook(req: express.Request, res: express.Response) {
-    console.log('Zoho Webhook', JSON.stringify(req.body));
+    // console.log('Zoho Webhook', JSON.stringify(req.body));
 
     const subscription: ZohoSubscription = req.body.subscription;
     if (!subscription) {
@@ -284,6 +299,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     const subscriptionId = subscription.subscription_id;
     const organization = await OrganizationsService.getBySubscriptionId(subscriptionId);
+    /*
     await this.updateOrganizationBilling(subscription, organization);
 
     // Collect invoices of dunning users when adding a credit card
@@ -296,9 +312,35 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         }
       }));
     }
+     */
+
+    // Track this in Gooogle Analytics.
+    const clientId = organization.get('trackers.ga.initialClientId')
+    const organizationId = organization.id;
+    await Analytics.transaction(clientId, null, organizationId, {order: this.getGaTransactionParams(subscription), item: this.getGaItemParams(subscription)})
 
     res.send('').status(201);
   }
+
+  async getGaTransactionParams(subscription: ZohoSubscription) {
+    const transactionParams: TransactionParams = {
+      id: 'transaction-111',
+      revenue: '1.00'
+    }
+    return transactionParams;
+  }
+
+  async getGaItemParams(subscription: ZohoSubscription) {
+    const itemParams: ItemParams = {
+      price: '1.00',
+      quantity: '1',
+      sku: 'item-1111',
+      name: 'Item Name',
+      category: 'Item Category',
+    }
+    return itemParams;
+  }
+
 
   async getInvoices(organizationSnapshot: admin.firestore.DocumentSnapshot): Promise<ZohoInvoice[]> {
     const billing: OrganizationDocumentBilling = organizationSnapshot.get('billing');

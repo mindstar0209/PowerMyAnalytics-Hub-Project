@@ -1,7 +1,6 @@
 import * as ua from 'universal-analytics'
 import {GoogleAnalyticsConfig} from './ga.config';
-import {Dictionary} from "../../../../shared/interfaces/dictionary.interface";
-import {ItemParams, TransactionParams} from "universal-analytics";
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export class Analytics {
   static visitor(clientId: string | null, organizationId: string | null): ua.Visitor {
@@ -103,7 +102,7 @@ export class Analytics {
     ]);
   }
 
-  static transaction(clientId: string | null, userId: string | null, organizationId: string | null, transaction: { order: TransactionParams, item: ItemParams }){
+  static transaction(clientId: string | null, userId: string | null, organizationId: string | null, transaction: { order: ua.TransactionParams, item: ua.ItemParams }) {
     const visitor = Analytics.visitor(clientId, organizationId);
     console.info('transaction order', transaction.order)
     console.info('transaction item', transaction.item)

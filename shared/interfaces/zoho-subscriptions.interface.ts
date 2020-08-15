@@ -11,6 +11,7 @@ export interface ZohoSubscriptionAddon {
   quantity: number;
 }
 
+
 export interface ZohoSubscription {
   subscription_id: string;
   status: OrganizationBillingStatus;
@@ -61,7 +62,7 @@ export interface ZohoPreviousAttribute {
   total: number;
   plan_id: string;
   plan_name: string;
-  status: 'live' | 'trial' | 'dunning' | 'unpaid' | 'non_renewing' | 'cancelled' | 'creation_failed' | 'cancelled_from_dunning' | 'expired' | 'trial_expired ' | 'future';
+  status: OrganizationBillingStatus;
 }
 
 export interface ZohoCustomersResponse extends ZohoResponse {

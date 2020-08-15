@@ -1,7 +1,8 @@
 import {PublicUserData, UserRole} from '../user';
 import {Dictionary} from '../../interfaces/dictionary.interface';
 
-export type OrganizationBillingStatus = 'live' | 'trial' | 'cancelled' | 'trial_expired' | 'dunning' | 'unpaid';
+export type OrganizationBillingStatus = 'live' | 'trial' | 'dunning' | 'unpaid' | 'non_renewing' | 'cancelled' |
+  'creation_failed' | 'cancelled_from_dunning' | 'expired' | 'trial_expired ' | 'future';
 export type PublicOrganizationConnectionData = PublicUserData;
 
 export interface SubscriptionPlan {

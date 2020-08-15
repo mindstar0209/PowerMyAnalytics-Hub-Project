@@ -7,7 +7,7 @@ export class Analytics {
   static visitor(clientId: string | null, organizationId: string | null): ua.Visitor {
     const uid = organizationId || '';
     const cid = clientId || undefined;
-    const params: ua.VisitorOptions = {...GoogleAnalyticsConfig.visitorOptions, uid, cid}
+    const params: ua.VisitorOptions = {...GoogleAnalyticsConfig.visitorOptions, uid, cid};
     return ua(params);
   }
 
@@ -71,7 +71,6 @@ export class Analytics {
         resolve(); // Continue without error...
       }
     });
-
   }
 
 
@@ -106,15 +105,15 @@ export class Analytics {
 
   static transaction(clientId: string | null, userId: string | null, organizationId: string | null, transaction: { order: TransactionParams, item: ItemParams }){
     const visitor = Analytics.visitor(clientId, organizationId);
-    console.info('order', transaction.order)
-    console.info('item', transaction.item)
+    console.info('transaction order', transaction.order)
+    console.info('transaction item', transaction.item)
     return new Promise((resolve, reject) => {
       try {
         visitor.transaction(transaction.order, (err) => {
           if (err) {
             throw err;
           } else {
-            visitor.item(transaction.item);
+            visitor.item(transaction.item).send();
             resolve()
           }
         });
@@ -123,9 +122,6 @@ export class Analytics {
         resolve(); // Continue without error...
       }
     });
-
-
-
 
   }
 

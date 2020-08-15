@@ -26,6 +26,10 @@ export interface ZohoSubscription {
   };
   card?: any;
   addons: ZohoSubscriptionAddon[];
+  previous_attribute?: ZohoPreviousAttribute;
+  child_invoice_id?: string;
+  product_id: string;
+  name: string;
   custom_fields: Array<{
     label: string;
     value: string;
@@ -50,6 +54,14 @@ export interface ZohoResponse {
     page: number;
     has_more_page: boolean;
   };
+}
+
+export interface ZohoPreviousAttribute {
+  quantity: number;
+  total: number;
+  plan_id: string;
+  plan_name: string;
+  status: 'live' | 'trial' | 'dunning' | 'unpaid' | 'non_renewing' | 'cancelled' | 'creation_failed' | 'cancelled_from_dunning' | 'expired' | 'trial_expired ' | 'future';
 }
 
 export interface ZohoCustomersResponse extends ZohoResponse {

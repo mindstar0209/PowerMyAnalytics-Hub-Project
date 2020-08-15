@@ -67,7 +67,7 @@ class OnWriteAccount extends OnWriteDocument {
 
       Object.keys(afterQueries).forEach(type => {
         // Only create tasks for date invariant / lifetime reporting types
-        if (connector.dontFetch.has(type) || (!connector.dateRangeInvariant.has(type) && !(type in connector.lifetimeReporting))) {
+        if (connector.dontFetch.has(type) || (!connector.dateRangeInvariant.has(type) && !(type in connector.lifetimeReporting) && !connector.forcedCache.has(type))) {
           return;
         }
 

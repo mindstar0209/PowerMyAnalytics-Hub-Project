@@ -109,7 +109,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           },
 
           currency: datum.currency.toUpperCase(), // make currency common field for all reports - use it on template currency filter
-          [`${datum.reporting_category}_id`]: datum.source // for future join
+          [`${datum.reporting_category}_id`]: datum.source, // for future join
         }));
 
         return new DataResponse(report, req.extras);

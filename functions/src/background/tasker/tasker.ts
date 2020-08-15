@@ -12,6 +12,7 @@ import {EventContext} from 'firebase-functions/lib/cloud-functions';
 import {DataSnapshot} from 'firebase-functions/lib/providers/database';
 import {LogsService} from '../../services/logs/logs.service';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
+import {retry} from '../../utils/retry/retry';
 
 
 export class TaskerLock {
@@ -71,6 +72,7 @@ export interface Task extends InitialTask<string> {
   time: number;
   errors?: string[];
   taskId?: string;
+  startedRunning: boolean;
 }
 
 export interface TaskManager {
@@ -132,7 +134,7 @@ export class Tasker {
     counter[task.type][task.subType] += 1;
   }
 
-  async addRunsFromQueue(limit = 300) {
+  async addRunsFromQueue(limit = 2000) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();
@@ -177,6 +179,7 @@ export class Tasker {
           runner.localPreRun(task, management[task.type]);
 
           task.time = Date.now();
+          task.startedRunning = false;
           tasks[tId] = task;
           queueUpdate[tId] = null;
         } else {
@@ -257,7 +260,8 @@ export class Tasker {
 
           if (v.tracker) {
             const trackerRef = this.trackerRef.child(v.tracker);
-            promises.push(trackerRef.transaction(value => value + dateRanges.length - 1));
+            const update = () => trackerRef.transaction(value => value + dateRanges.length - 1);
+            promises.push(retry(update));
           }
         } else {
           tasks.push(v);
@@ -292,12 +296,16 @@ export class Tasker {
 
     if (task.tracker) {
       const trackerRef = this.trackerRef.child(task.tracker);
-      await trackerRef.transaction(value => Math.max((value || 0) - 1, 0));
+      const update = () => trackerRef.transaction(value => Math.max((value || 0) - 1, 0));
+      await retry(update);
     }
   }
 
   async onRun(snapshot: DataSnapshot, context: EventContext) {
     console.log('taskId', context.params.taskId);
+
+    // Make sure status is updated
+    await snapshot.ref.update({startedRunning: true, time: Date.now()});
 
     const task: Task = snapshot.val();
     console.log('Found task', task);
@@ -353,10 +361,11 @@ export class Tasker {
 
     if (task.tracker) {
       const trackerRef = this.trackerRef.child(task.tracker);
-      await trackerRef.transaction(value => {
+      const update = () => trackerRef.transaction(value => {
         tracker = (!value || value === 0) ? null : value;
         return tracker;
       });
+      await retry(update);
     }
 
     const runner: TaskManager = this.getRunner(task.type);
@@ -482,7 +491,8 @@ export class Tasker {
         });
         await Promise.all(Object.keys(toUpdate).map(async k => {
           const trackerRef = this.trackerRef.child(k);
-          return trackerRef.transaction(value => (value || 0) + toUpdate[k]);
+          const update = () => trackerRef.transaction(value => (value || 0) + toUpdate[k]);
+          return retry(update);
         }));
       }
     }
@@ -498,7 +508,7 @@ export class Tasker {
 
   async removeTimedoutRuns() {
     // First validate that there are indeed running tasks
-    const runSnapshot = await this.runRef.once('value');
+    const runSnapshot = await this.runRef.orderByChild('startedRunning').equalTo(true).once('value');
     if (!runSnapshot.exists()) {
       return this.addRunsFromQueue();
     }
@@ -506,7 +516,7 @@ export class Tasker {
 
     const promises: Promise<any>[] = Object.keys(run).map(k => {
       const task = run[k];
-      if (Date.now() - task.time > 10 * 60 * 1000) { // 10 Minutes is the maximum for cloud functions
+      if (Date.now() - task.time > 10 * 60 * 1000) { // 9 Minutes is the maximum for cloud functions
         task.failed = (task.failed ? task.failed : 0) + 1;
         if (!task.errors) {
           task.errors = [];
@@ -630,7 +640,8 @@ export class Tasker {
   exports() {
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
-      memory: '2GB'
+      memory: '2GB',
+      maxInstances: 150
     };
 
     const runTasks = () => this.addRunsFromQueue();

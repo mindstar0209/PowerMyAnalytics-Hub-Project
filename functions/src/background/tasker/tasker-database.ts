@@ -52,16 +52,16 @@ export class TaskerSQLDatabase implements TaskManager {
    * What should happen before a task is executed, to lock other tasks from getting in
    */
   async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
-    const key = task.query.type + '_' + task.query.subType;
-    await managerRef.child(key).transaction(c => (c || 0) + 1);
+    // const key = task.query.type + '_' + task.query.subType;
+    // await managerRef.child(key).transaction(c => (c || 0) + 1);
   }
 
   /**
    * What should happen after a task is executed, to free the tasks lock, or insert to database
    */
   async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
-    const key = task.query.type + '_' + task.query.subType;
-    await managerRef.child(key).transaction(c => Math.max((c || 0) - 1, 0) || null);
+    // const key = task.query.type + '_' + task.query.subType;
+    // await managerRef.child(key).transaction(c => Math.max((c || 0) - 1, 0) || null);
     return [];
   }
 

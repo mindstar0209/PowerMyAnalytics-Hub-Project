@@ -30,7 +30,6 @@ import {DataConnectorTemplateTester} from './base.connector.template-tester';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
-import {NotificationsService} from '../../services/notifications/notifications.service';
 import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
 import {currencies} from '../../utils/currencies/currencies';
 
@@ -472,8 +471,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     } catch (e) {
       // If authorization error in config, don't run any future tasks until user logs in
       if (e instanceof AuthorizationError) {
-        await AccountsService.update(task.refId, {'token.invalid': true});
-        await NotificationsService.notifyAccountTokenExpired(AccountsService.accountRef(task.refId), this.provider, account.name, account.organizations || []);
+        await this.provider.lostAccountCredentials(account);
       } else {
         throw e;
       }
@@ -490,7 +488,16 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       throw new UnrecoverableError('Reference for task doesn\'t exist');
     }
 
-    const account: T = await this.provider.getAccount(snapshot);
+    let account: T;
+    try {
+      account = await this.provider.getAccount(snapshot);
+    } catch (e) {
+      if (e instanceof AuthorizationError) {
+        return [];
+      } else {
+        throw e;
+      }
+    }
 
     if (task.subType === 'config') {
       return this.runConfigTask(task, account);

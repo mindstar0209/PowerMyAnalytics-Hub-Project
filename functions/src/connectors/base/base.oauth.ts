@@ -122,6 +122,12 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     return AccountsService.addOrganization(accountId, organizationId);
   }
 
+  async lostAccountCredentials(account: T) {
+    const accountId = this.id(account);
+    await AccountsService.update(accountId, {'token.invalid': true});
+    await NotificationsService.notifyAccountTokenExpired(AccountsService.accountRef(accountId), this, account.name, account.organizations || []);
+  }
+
   async getAccount(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<T> {
     const account: T = accountSnapshot.data() as T;
     return this.getAccountByData(account);
@@ -195,6 +201,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
         if (this.isTokenExpired(token)) {
           await LogsService.log(newAccountRef, 'tokenRefreshFailed');
           await NotificationsService.notifyAccountTokenExpired(newAccountRef, this, account.name,account.organizations || []);
+          await this.lostAccountCredentials(account);
           throw new AuthorizationError('Access Token Expired, could not refresh');
         }
       }

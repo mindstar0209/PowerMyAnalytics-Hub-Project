@@ -188,10 +188,19 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     try {
       result = await client.GetAccountsInfoAsync();
     } catch (e) {
-      console.error(JSON.stringify(e));
-      if (JSON.stringify(e).indexOf('The specified customer life cycle status is invalid or not supported') > -1) {
-        throw new AuthorizationError('The specified customer life cycle status is invalid or not supported');
+      const serializedError = JSON.stringify(e);
+      console.error(serializedError);
+      const authErrors = [
+        'The specified customer life cycle status is invalid or not supported',
+        'Authentication failed. Either supplied credentials are invalid or the account is inactive'
+      ];
+
+      for(const error of authErrors) {
+        if (serializedError.indexOf(error) > -1) {
+          throw new AuthorizationError(error);
+        }
       }
+
       throw new Error('Could not get Bing config');
     }
     return result[0].AccountsInfo.AccountInfo;

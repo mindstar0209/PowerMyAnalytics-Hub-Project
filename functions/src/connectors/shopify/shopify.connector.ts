@@ -12,6 +12,7 @@ import {SchemaItem} from '../../../../shared/types/connector';
 import {Task} from '../../background/tasker/tasker';
 import * as adminTypes from 'firebase-admin';
 import moment = require('moment-timezone');
+import {retry} from '../../utils/retry/retry';
 
 export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
 
@@ -346,7 +347,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   async preRun(task: Task, managerRef: adminTypes.database.Reference): Promise<void> {
     if (!task.auxiliary || !('async' in task.auxiliary)) {
       const counterRef = managerRef.child(task.refId);
-      await counterRef.transaction(c => (c || 0) + 1);
+      const update = () => counterRef.transaction(c => (c || 0) + 1);
+      await retry(update);
     }
 
     return super.preRun(task, managerRef);
@@ -355,7 +357,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   async postRun(task: Task, managerRef: adminTypes.database.Reference, tracker?: number) {
     if (!tracker) { // If finished a task completely
       const counterRef = managerRef.child(task.refId);
-      await counterRef.transaction(c => Math.max((c || 0) - 1, 0) || null);
+      const update = () => counterRef.transaction(c => Math.max((c || 0) - 1, 0) || null);
+      await retry(update);
     }
     return super.postRun(task, managerRef, tracker);
   }

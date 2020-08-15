@@ -95,9 +95,19 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     await wait(this.tokenProfileDelay);
 
     // Get profile
-    const account = (await this.account(token, OrganizationsService.organizationRef(organizationId))) as T;
+    const organizationReference = await OrganizationsService.organizationRef(organizationId);
+    const account = (await this.account(token, organizationReference)) as T;
     account.type = this.type; // Add provider type
-    await Analytics.event(null, organizationId, {category: this.type, action: `Got account account`});
+
+    // Create GA Page view
+    const organizationSnapshot = await organizationReference.get();
+    const clientId = (organizationSnapshot.exists) ? organizationSnapshot.get('trackers.ga.latestClientId') : undefined;
+    const extraParams = {cd7: account.type }
+    await Analytics.pageView(clientId, null, organizationId, {
+      path: ':/vp/organizations/providers/add',
+      title: 'Power My Analytics - Add Provider Account ' + account.type
+    }, extraParams);
+
     account.token = {...token, refresh_token: token.refresh_token || null}; // To prevent undefined insertion to the database
     console.info('Got account', account);
 
@@ -201,7 +211,6 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
         if (this.isTokenExpired(token)) {
           await LogsService.log(newAccountRef, 'tokenRefreshFailed');
           await NotificationsService.notifyAccountTokenExpired(newAccountRef, this, account.name,account.organizations || []);
-          await this.lostAccountCredentials(account);
           throw new AuthorizationError('Access Token Expired, could not refresh');
         }
       }
@@ -291,7 +300,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
       app.use(organizationMiddleware); // Validate organization
       app.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
     }
-    app.use(pageViewMiddleware(this.type , 'token', 'Token ' + this.title)); // Track Page View
+    app.use(pageViewMiddleware(this.type, 'token', 'Token ' + this.title)); // Track Page View
     app.use(cookieParser()); // Add cookies
     app.get('/', this.tokenRequest.bind(this));
     app.use(errorMiddleware); // Handle errors

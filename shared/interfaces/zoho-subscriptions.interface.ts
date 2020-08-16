@@ -11,6 +11,7 @@ export interface ZohoSubscriptionAddon {
   quantity: number;
 }
 
+
 export interface ZohoSubscription {
   subscription_id: string;
   status: OrganizationBillingStatus;
@@ -26,6 +27,10 @@ export interface ZohoSubscription {
   };
   card?: any;
   addons: ZohoSubscriptionAddon[];
+  previous_attribute?: ZohoPreviousAttribute;
+  child_invoice_id?: string;
+  product_id: string;
+  name: string;
   custom_fields: Array<{
     label: string;
     value: string;
@@ -50,6 +55,14 @@ export interface ZohoResponse {
     page: number;
     has_more_page: boolean;
   };
+}
+
+export interface ZohoPreviousAttribute {
+  quantity: number;
+  total: number;
+  plan_id: string;
+  plan_name: string;
+  status: OrganizationBillingStatus;
 }
 
 export interface ZohoCustomersResponse extends ZohoResponse {

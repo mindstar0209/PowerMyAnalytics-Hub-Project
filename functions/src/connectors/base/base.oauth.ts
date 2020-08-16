@@ -95,9 +95,19 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     await wait(this.tokenProfileDelay);
 
     // Get profile
-    const account = (await this.account(token, OrganizationsService.organizationRef(organizationId))) as T;
+    const organizationReference = await OrganizationsService.organizationRef(organizationId);
+    const account = (await this.account(token, organizationReference)) as T;
     account.type = this.type; // Add provider type
-    await Analytics.event(null, organizationId, {category: this.type, action: `Got account account`});
+
+    // Create GA Page view
+    const organizationSnapshot = await organizationReference.get();
+    const clientId = (organizationSnapshot.exists) ? organizationSnapshot.get('trackers.ga.latestClientId') : undefined;
+    const extraParams = {cd7: account.type }
+    await Analytics.pageView(clientId, null, organizationId, {
+      path: ':/vp/organizations/providers/add',
+      title: 'Power My Analytics - Add Provider Account ' + account.type
+    }, extraParams);
+
     account.token = {...token, refresh_token: token.refresh_token || null}; // To prevent undefined insertion to the database
     console.info('Got account', account);
 
@@ -120,6 +130,12 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     const accountId = this.id(account);
     await AccountsService.create(accountId, account); // Add document to firestore
     return AccountsService.addOrganization(accountId, organizationId);
+  }
+
+  async lostAccountCredentials(account: T) {
+    const accountId = this.id(account);
+    await AccountsService.update(accountId, {'token.invalid': true});
+    await NotificationsService.notifyAccountTokenExpired(AccountsService.accountRef(accountId), this, account.name, account.organizations || []);
   }
 
   async getAccount(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<T> {
@@ -284,7 +300,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
       app.use(organizationMiddleware); // Validate organization
       app.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
     }
-    app.use(pageViewMiddleware(this.type , 'token', 'Token ' + this.title)); // Track Page View
+    app.use(pageViewMiddleware(this.type, 'token', 'Token ' + this.title)); // Track Page View
     app.use(cookieParser()); // Add cookies
     app.get('/', this.tokenRequest.bind(this));
     app.use(errorMiddleware); // Handle errors

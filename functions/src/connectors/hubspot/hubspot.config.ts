@@ -25,9 +25,21 @@ export const HubspotPropertiesTypes: TypedDictionary<HubSpotType, string> = {
   tickets: 'v2'
 };
 
+export const HubspotPropertiesIdPref: TypedDictionary<HubSpotType, string> = {
+  contacts: '',
+  deals: 'deal_',
+  tickets: 'ticket_'
+};
+
+export const HubspotPropertiesSearchLastModifiedDate: TypedDictionary<HubSpotType, string> = {
+  contacts: 'lastmodifieddate',
+  deals: 'hs_lastmodifieddate',
+  tickets: 'hs_lastmodifieddate'
+};
+
 // TODO When using all fields - FATAL ERROR: CALL_AND_RETRY_LAST Allocation failed - JavaScript heap out of memory
 export const HubSpotDefaultProperties: TypedDictionary<HubSpotType, string[]> = {
-  contacts: ['hs_object_id', 'createdate', 'hs_lastmodifieddate', 'firstname', 'lastname', 'email', 'mobilephone', 'hubspot_owner_id', 'lifecyclestage', 'hs_email_delivered', 'hs_email_open', 'hs_email_click', 'hs_email_bounce', 'country', 'state', 'ip_country_code', 'ip_state_code', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_lead_status', 'hs_lifecyclestage_lead_date', 'hs_lifecyclestage_marketingqualifiedlead_date', 'hs_lifecyclestage_opportunity_date', 'hs_lifecyclestage_salesqualifiedlead_date', 'hs_lifecyclestage_evangelist_date', 'hs_lifecyclestage_customer_date', 'hs_lifecyclestage_subscriber_date', 'hs_lifecyclestage_other_date', 'hs_analytics_first_url', 'hubspot_team_id', 'hubspotscore', 'company'],
+  contacts: ['hs_object_id', 'createdate', 'lastmodifieddate', 'firstname', 'lastname', 'email', 'mobilephone', 'hubspot_owner_id', 'lifecyclestage', 'hs_email_delivered', 'hs_email_open', 'hs_email_click', 'hs_email_bounce', 'country', 'state', 'ip_country_code', 'ip_state_code', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_lead_status', 'hs_lifecyclestage_lead_date', 'hs_lifecyclestage_marketingqualifiedlead_date', 'hs_lifecyclestage_opportunity_date', 'hs_lifecyclestage_salesqualifiedlead_date', 'hs_lifecyclestage_evangelist_date', 'hs_lifecyclestage_customer_date', 'hs_lifecyclestage_subscriber_date', 'hs_lifecyclestage_other_date', 'hs_analytics_first_url', 'hubspot_team_id', 'hubspotscore', 'company'],
   deals: ['hs_object_id', 'createdate', 'hs_lastmodifieddate', 'hubspot_owner_id', 'dealstage', 'amount', 'dealname', 'closedate', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_campaign', 'hs_closed_amount', 'dealtype', 'description', 'hubspot_team_id'],
   tickets: ['hs_object_id', 'createdate', 'hs_lastmodifieddate', 'closed_date', 'hubspot_owner_id', 'source_type', 'hubspot_team_id', 'hs_pipeline', 'hs_pipeline_stage', 'hs_ticket_category', 'hs_ticket_priority', 'hs_num_times_contacted', 'hubspot_owner_assigneddate', 'time_to_close', 'time_to_first_agent_reply', 'num_contacted_notes', 'content', 'subject']
 };

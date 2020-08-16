@@ -7,7 +7,12 @@ import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {HubSpotDefaultProperties, HubspotPropertiesTypes} from './hubspot.config';
+import {
+  HubSpotDefaultProperties,
+  HubspotPropertiesIdPref,
+  HubspotPropertiesSearchLastModifiedDate,
+  HubspotPropertiesTypes
+} from './hubspot.config';
 import {AccountsService} from '../../services/accounts.service';
 
 export type HubSpotType =
@@ -43,13 +48,16 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     lists: ['date', ['list_id']],
     emails_stats: ['date', ['reportId']],
     geo: ['date', ['country']],
-    posts: ['date', ['post_id']]
+    posts: ['date', ['post_id']],
+    // no live requests in Search reports, because of the calls limit - "You have reached your secondly limit"
+    // TODO change from lastmodifieddate to createdate when Amit will apply smart delete from db (not by date range) it will save us duplicates
+    contacts: [HubspotPropertiesSearchLastModifiedDate['contacts'], ['hs_object_id']],
+    deals: [HubspotPropertiesSearchLastModifiedDate['deals'], ['deal_hs_object_id']],
+    tickets: [HubspotPropertiesSearchLastModifiedDate['tickets'], ['ticket_hs_object_id']],
   };
 
   dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms']);
-  forcedCache = new Set<HubSpotType>(['deals', 'tickets']); // no live requests because of the calls limit - "You have reached your secondly limit"
 
-  dateRangeInvariant = new Set<HubSpotType>(['contacts']);
   dateRangeExclusive = new Set<HubSpotType>(['deals', 'tickets']);
 
   tablesPriority: HubSpotType[] = ['sources'];
@@ -368,44 +376,13 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         });
 
         return new DataResponse(report);
-      case 'contacts': // lifetime
-        customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
-        properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
-
-        req = await this.provider.request('contacts/v1/lists/all/contacts/all/', account.token, 'contacts', {
-          count: 100,
-          property: properties,
-          // propertyMode: 'value_and_history',
-          ...config.page
-        });
-        const contacts = (req.data as any).contacts;
-
-        customPropertiesSet = new Set(customProperties);
-
-        report = contacts.map((c: any) => c.properties).map((datum: any, index: number) => {
-          const fixed: any = {};
-          const custom: any = {};
-
-          fixed['hs_last_sales_activity_date'] = datum['hs_last_sales_activity_date'] ? datum['hs_last_sales_activity_date'].value ? new Date(Number(datum['hs_last_sales_activity_date'].value) * 1000) : null : null; // unique, not in timestamp
-          Object.keys(datum).forEach(key => {
-            // date is in timestamp or ' '
-            fixed[key] = key.indexOf('date') > -1 || key.indexOf('timestamp') > -1 ? datum[key].value ? new Date(Number(datum[key].value)) : null : datum[key].value;
-
-            if (customPropertiesSet.has(key)) { // collect custom properties
-              custom[key] = fixed[key];
-              delete fixed[key];
-            }
-          });
-
-          fixed.custom = JSON.stringify(custom);
-
-          delete contacts[index]; // clean memory
-
-          return fixed;
-        });
-
-        return new DataResponse(report, req.extras);
+      case 'contacts':
       case 'deals':
+      case 'tickets':
+        if (config.type === 'tickets' && !account.scopes.includes('tickets')) { // new optional_scope 16/08/2020
+          return new DataResponse([]);
+        }
+
         const dealOwners = account.dealOwners || {};
         const dealStages = account.dealStages || {};
 
@@ -427,49 +404,16 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
                   value: dateRange.end.getTime()
                 }
               ]
-            }
-          ],
-          properties: properties,
-          limit: 100,
-          after: config.page || 0
-        };
-
-        req = await this.provider.request('crm/v3/objects/deals/search', account.token, 'deals', {}, body, 'POST');
-        const deals = (req.data as any).results;
-
-        customPropertiesSet = new Set(customProperties);
-
-        report = deals.map((deal: any) => deal.properties);
-        report.forEach((datum: any) => {
-          datum.date = datum.createdate;
-          datum.deal_hs_object_id = datum.hs_object_id;
-          delete datum.hs_object_id;
-
-          // resolve ids
-          datum.hubspot_owner = dealOwners[datum.hubspot_owner_id];
-          datum.dealstage = dealStages[datum.dealstage];
-
-          datum.custom = this.collectCustomProperties(datum, customPropertiesSet);
-
-          return datum;
-        });
-
-        return new DataResponse(report, req.extras);
-      case 'tickets':
-        customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
-        properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
-
-        body = {
-          filterGroups: [
+            },
             {
               filters: [
                 {
-                  propertyName: 'createdate',
+                  propertyName: HubspotPropertiesSearchLastModifiedDate[config.type],
                   operator: 'GTE',
                   value: dateRange.start.getTime()
                 },
                 {
-                  propertyName: 'createdate',
+                  propertyName: HubspotPropertiesSearchLastModifiedDate[config.type],
                   operator: 'LT',
                   value: dateRange.end.getTime()
                 }
@@ -481,19 +425,30 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           after: config.page || 0
         };
 
-        req = await this.provider.request('crm/v3/objects/tickets/search', account.token, 'tickets', {}, body, 'POST');
-        const tickets = (req.data as any).results;
+        // https://developers.hubspot.com/docs/api/crm/search
+        req = await this.provider.request(`crm/v3/objects/${config.type}/search`, account.token, config.type, {}, body, 'POST');
+        res = (req.data as any).results;
 
         customPropertiesSet = new Set(customProperties);
 
-        report = tickets.map((ticket: any) => ticket.properties);
+        report = res.map((entity: any) => entity.properties);
         report.forEach((datum: any) => {
           datum.date = datum.createdate;
-          datum.ticket_hs_object_id = datum.hs_object_id;
-          delete datum.hs_object_id;
+          datum[`${HubspotPropertiesIdPref[config.type]}hs_object_id`] = datum.hs_object_id; // unique name for object id
 
-          // TODO resolve ids
-          // datum.hubspot_owner = dealOwners[datum.hubspot_owner_id];
+          // resolve ids
+          datum.hubspot_owner = dealOwners[datum.hubspot_owner_id];
+
+          // operations on fields per report type
+          switch (config.type) {
+            case 'deals':
+              datum.dealstage = dealStages[datum.dealstage];
+              delete datum.hs_object_id;
+              break;
+            case 'tickets':
+              delete datum.hs_object_id;
+              break;
+          }
 
           datum.custom = this.collectCustomProperties(datum, customPropertiesSet);
 

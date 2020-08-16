@@ -79,11 +79,8 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
         }
         break;
       case 'contacts':
-        if ('has-more' in json && json['has-more'] === true) {
-          extras.push(new PaginationComplexResponse({vidOffset: json['vid-offset']}));
-        }
-        break;
       case 'deals':
+      case 'tickets':
         if (json.paging) {
           extras.push(new PaginationComplexResponse(json.paging.next.after));
         }

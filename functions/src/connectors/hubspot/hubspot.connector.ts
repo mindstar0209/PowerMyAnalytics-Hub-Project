@@ -7,11 +7,7 @@ import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
 import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {
-  HubSpotContactsDefaultProperties,
-  HubSpotDealsDefaultProperties,
-  HubspotPropertiesTypes
-} from './hubspot.config';
+import {HubSpotDefaultProperties, HubspotPropertiesTypes} from './hubspot.config';
 import {AccountsService} from '../../services/accounts.service';
 
 export type HubSpotType =
@@ -51,6 +47,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   };
 
   dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms']);
+  forcedCache = new Set<HubSpotType>(['deals', 'tickets']); // no live requests because of the calls limit - "You have reached your secondly limit"
 
   dateRangeInvariant = new Set<HubSpotType>(['contacts']);
   dateRangeExclusive = new Set<HubSpotType>(['deals', 'tickets']);
@@ -101,7 +98,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     return schema;
   }
 
-  // get all contact/deal properties, include custom hubspot properties (account uniques)
+  // get all contact/deal/ticket properties, include custom hubspot properties (account uniques)
   async properties(token: Token, type: string, version: string): Promise<{ default: any[], custom: any[] }> {
     const req = await this.provider.request(`properties/${version}/${type}/properties`, token, type);
     const properties = req.data as any;
@@ -154,7 +151,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     const dealOwners = await this.dealOwners(account.token);
     const dealStages = await this.dealStages(account.token);
 
-    // retrieve "contact" custom properties and "deal" custom properties
+    // retrieve "contact", "deal", "ticket" custom properties
     const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
     await Promise.all(Object.entries(HubspotPropertiesTypes).map(async ([type, version]) => {
       const properties = await this.properties(account.token, type, version as string);
@@ -191,6 +188,20 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     }
   }
 
+  collectCustomProperties(datum: any, customProperties: Set<string>) {
+    const custom: any = {};
+    Object.keys(datum).forEach(key => {
+      if (customProperties.has(key)) {
+        if (datum[key]) { // do not insert null's to the custom string
+          custom[key] = datum[key];
+        }
+        delete datum[key];
+      }
+    });
+
+    return JSON.stringify(custom);
+  }
+
   async reportData(account: HubSpotAccount, dateRange: DateRange, config: HubSpotReportDataConfig): Promise<AsyncDataResponse> {
     const dateStart = toShortISO(dateRange.start);
     const start = dateStart.split('-').join('');
@@ -200,7 +211,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
     let customProperties: string[], customPropertiesSet: Set<string>, properties: string[];
 
-    let req: DataResponse, res: any, report: any[];
+    let req: DataResponse, res: any, report: any[], body: any;
     switch (config.type) {
       case 'lists': // lifetime
         req = await this.provider.request('contacts/v1/lists', account.token, 'lists', {
@@ -359,7 +370,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         return new DataResponse(report);
       case 'contacts': // lifetime
         customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
-        properties = HubSpotContactsDefaultProperties.concat(customProperties);
+        properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
 
         req = await this.provider.request('contacts/v1/lists/all/contacts/all/', account.token, 'contacts', {
           count: 100,
@@ -395,18 +406,13 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         return new DataResponse(report, req.extras);
       case 'deals':
-        // no live requests because of the calls limit - "You have reached your secondly limit"
-        if (config.fields) {
-          return new DataResponse([]);
-        }
-
         const dealOwners = account.dealOwners || {};
         const dealStages = account.dealStages || {};
 
         customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
-        properties = HubSpotDealsDefaultProperties.concat(customProperties);
+        properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
 
-        const body: any = {
+        body = {
           filterGroups: [
             {
               filters: [
@@ -443,18 +449,53 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           datum.hubspot_owner = dealOwners[datum.hubspot_owner_id];
           datum.dealstage = dealStages[datum.dealstage];
 
-          // collect custom properties
-          const custom: any = {};
-          Object.keys(datum).forEach(key => {
-            if (customPropertiesSet.has(key)) {
-              if (datum[key]) { // do not insert null's to the custom string
-                custom[key] = datum[key];
-              }
-              delete datum[key];
-            }
-          });
+          datum.custom = this.collectCustomProperties(datum, customPropertiesSet);
 
-          datum.custom = JSON.stringify(custom);
+          return datum;
+        });
+
+        return new DataResponse(report, req.extras);
+      case 'tickets':
+        customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
+        properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
+
+        body = {
+          filterGroups: [
+            {
+              filters: [
+                {
+                  propertyName: 'createdate',
+                  operator: 'GTE',
+                  value: dateRange.start.getTime()
+                },
+                {
+                  propertyName: 'createdate',
+                  operator: 'LT',
+                  value: dateRange.end.getTime()
+                }
+              ]
+            }
+          ],
+          properties: properties,
+          limit: 100,
+          after: config.page || 0
+        };
+
+        req = await this.provider.request('crm/v3/objects/tickets/search', account.token, 'tickets', {}, body, 'POST');
+        const tickets = (req.data as any).results;
+
+        customPropertiesSet = new Set(customProperties);
+
+        report = tickets.map((ticket: any) => ticket.properties);
+        report.forEach((datum: any) => {
+          datum.date = datum.createdate;
+          datum.ticket_hs_object_id = datum.hs_object_id;
+          delete datum.hs_object_id;
+
+          // TODO resolve ids
+          // datum.hubspot_owner = dealOwners[datum.hubspot_owner_id];
+
+          datum.custom = this.collectCustomProperties(datum, customPropertiesSet);
 
           return datum;
         });

@@ -10,15 +10,7 @@ import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
 import fetch from 'node-fetch';
 import * as url from 'url';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
-import {
-  LinkedInAdsCampaignType,
-  LinkedInAdsCompanySizeMap,
-  LinkedInAdsDictionary,
-  LinkedInAdsMetrics,
-  LinkedInAdsNonDemographicMetrics,
-  LinkedInAdsReportKey,
-  LinkedInAdsRequiredFields
-} from './linkedin.config';
+import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap, LinkedInAdsDictionary, LinkedInAdsMetrics, LinkedInAdsNonDemographicMetrics, LinkedInAdsReportKey, LinkedInAdsRequiredFields} from './linkedin.config';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {AccountsService} from '../../services/accounts.service';
 import {Request} from 'express';
@@ -58,6 +50,8 @@ export type LinkedInAdsType =
   | 'conversions_dimensions';
 const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions'];
 const linkedInAdsByCampaignTypes: LinkedInAdsType[] = ['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns'];
+
+const NO_ACTIVE_CAMPAIGN_ERROR = 'You have no active campaigns for this linkedin account';
 
 export interface LinkedInAdsReportDataConfig extends ReportDataConfig {
   type: LinkedInAdsType;
@@ -171,6 +165,17 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     conversion: {
       conversions_dimensions: conversionsDimensionsJoin
     }
+  };
+
+  noQueriesCustomErrors = {
+    member_company_size_campaigns: NO_ACTIVE_CAMPAIGN_ERROR,
+    member_industry_campaigns: NO_ACTIVE_CAMPAIGN_ERROR,
+    member_seniority_campaigns: NO_ACTIVE_CAMPAIGN_ERROR,
+    member_job_title_campaigns: NO_ACTIVE_CAMPAIGN_ERROR,
+    member_job_function_campaigns: NO_ACTIVE_CAMPAIGN_ERROR,
+    member_country_campaigns: NO_ACTIVE_CAMPAIGN_ERROR,
+    member_region_campaigns: NO_ACTIVE_CAMPAIGN_ERROR,
+    member_company_campaigns: NO_ACTIVE_CAMPAIGN_ERROR
   };
 
   googleAnalyticsConfig = {

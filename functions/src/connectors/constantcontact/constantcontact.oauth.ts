@@ -3,6 +3,7 @@ import fetch from 'node-fetch';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {constantcontactAuthenticationConfig, ConstantContactAuthenticationConfig} from './constantcontact.config';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 
 export interface ConstantContactAccount extends ProviderAccountDocument {
   timezone: string;
@@ -18,11 +19,27 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
     super('constantcontact', constantcontactAuthenticationConfig);
   }
 
-  async request(path: string, token: oauth2.Token, otherParams: any = {}) {
+  // support regular pagination for non-report entities
+  async requestSync(path: string, token: oauth2.Token, type: string, otherParams: any = {}): Promise<any[]> {
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse({});
+    let data: any[] = [];
+    while (pagination) {
+      const req: DataResponse = await this.request(path, token, type, {...otherParams, ...pagination.page});
+      const response = req.data as any;
+      data = data.concat(response.results);
+
+      pagination = req.extras.length > 0 ? req.extras[0] as PaginationComplexResponse : null;
+    }
+
+    return data;
+  }
+
+
+  async request(path: string, token: oauth2.Token, type: string, otherParams: any = {}): Promise<DataResponse> {
     otherParams.api_key = this.config.clientId;
     const url = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
-    console.info('requesting ConstantContact', url, token, otherParams);
+    console.info('requesting ConstantContact', url, token, type, otherParams);
 
     const res = await fetch(url, {
       headers: {
@@ -37,11 +54,18 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
       throw new Error();
     }
 
-    return json;
+    const extras = [];
+    if (json.meta && json.meta.pagination && json.meta.pagination.next_link) {
+      const next = json.meta.pagination.next_link.split('=')[1];
+      extras.push(new PaginationComplexResponse({next}));
+    }
+
+    return new DataResponse(json, extras);
   }
 
   async account(token: oauth2.Token) {
-    const account = await this.request('account/info', token);
+    const accountReq = await this.request('account/info', token, 'account');
+    const account = accountReq.data as any;
 
     return {
       id: account.email,

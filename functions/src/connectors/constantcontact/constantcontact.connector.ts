@@ -6,7 +6,7 @@ import {AccountsService} from '../../services/accounts.service';
 import {ConstantContactAccount, ConstantContactOAuthProvider} from './constantcontact.oauth';
 import {Token} from 'simple-oauth2';
 
-type ConstantContactType = 'campaigns' | 'campaigns_dimensions';
+type ConstantContactType = 'campaigns';
 
 export interface ConstantContactReportDataConfig extends ReportDataConfig {
   type: ConstantContactType;
@@ -17,15 +17,6 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
   lifetimeReporting: any = {
     campaigns: ['date', ['campaign_id']],
   };
-  dateRangeInvariant = new Set<ConstantContactType>(['campaigns_dimensions']);
-
-  tablesJoin = {
-    campaigns: {
-      campaigns_dimensions: {
-        keys: ['campaign_id']
-      }
-    }
-  };
 
   dataStudioConfig = {
     appsScriptId: '1J-pSSV5KDmKBqdUPRTMTdT-iVBNyhsBh4mOnvld59C7RTYwwCQyZzLEk', // TODO
@@ -33,7 +24,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
     templateId: 'b3903003-304b-4d24-aa3e-8aaa22c17920' // TODO
   };
 
-  reportTypes: ConstantContactType[] = ['campaigns', 'campaigns_dimensions'];
+  reportTypes: ConstantContactType[] = ['campaigns'];
 
   constructor() {
     super('constantcontact', new ConstantContactOAuthProvider());
@@ -60,11 +51,12 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
 
     let req: DataResponse, res: any, report: any[];
     switch (config.type) {
-      case 'campaigns_dimensions':
+      case 'campaigns':
         req = await this.provider.request(`emailmarketing/campaigns/${config.campaign_id}`, account.token, 'campaigns');
         res = req.data as any;
 
         report = [{
+          date: today,
           campaign : {
             name: res.name,
             subject: res.subject,
@@ -75,17 +67,9 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
             last_run_date: res.last_run_date,
 
             url: res.permalink_url,
-          }
+          },
+          ...res.tracking_summary
         }];
-
-        return new DataResponse(report);
-      case 'campaigns':
-        req = await this.provider.request(`emailmarketing/campaigns/${config.campaign_id}/tracking/reports/summary`, account.token, 'campaigns');
-        res = req.data as any;
-
-        res.date = today;
-
-        report = [res];
 
         return new DataResponse(report);
       default:
@@ -98,7 +82,6 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
 
     return {
       campaigns: campaigns.map(c => ({campaign_id: c.id})),
-      campaigns_dimensions: campaigns.map(c => ({campaign_id: c.id})),
     };
   }
 }

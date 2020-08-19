@@ -5,6 +5,9 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import {ConstantContactAccount, ConstantContactOAuthProvider} from './constantcontact.oauth';
 import {Token} from 'simple-oauth2';
+import {Task} from '../../background/tasker/tasker';
+import * as adminTypes from 'firebase-admin';
+import {retry} from '../../utils/retry/retry';
 
 type ConstantContactType = 'campaigns';
 
@@ -19,7 +22,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
   };
 
   dataStudioConfig = {
-    appsScriptId: '1J-pSSV5KDmKBqdUPRTMTdT-iVBNyhsBh4mOnvld59C7RTYwwCQyZzLEk', // TODO
+    appsScriptId: '11ba5LGJmYQyipo5HHhbyQdcHIeDYS82IRlvaXJpGTXSlojdvswrDxwhK',
     deploymentId: 'AKfycbzNdjcte_TDZkyB0nD-GvdGHRQprtPLVQlS294a6XgTFGYNbL8ZySurNqojE5IPWHI', // TODO
     templateId: 'b3903003-304b-4d24-aa3e-8aaa22c17920' // TODO
   };
@@ -77,11 +80,44 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
     }
   }
 
+  // TODO make it per app not per account - try 1
+  canRun(task: Task, management: any): boolean {
+    const counter = management || 0;
+    return counter < 4;
+  }
+
+  localPreRun(task: Task, management: any): void {
+    if(!management) {
+      management = 0;
+    }
+    management++;
+  }
+
+  async preRun(task: Task, managerRef: adminTypes.database.Reference): Promise<void> {
+    const counterRef = managerRef;
+    const update = () => counterRef.transaction(c => (c || 0) + 1);
+    await retry(update);
+    return super.preRun(task, managerRef);
+  }
+
+  async postRun(task: Task, managerRef: adminTypes.database.Reference, tracker?: number) {
+    const counterRef = managerRef;
+
+    const update = () => counterRef.transaction(c => {
+      const val = Math.max((c || 0) - 1, 0) || null;
+      console.log("ConstantContact updating transaction", val);
+      return val;
+    });
+    await retry(update);
+
+    return super.postRun(task, managerRef, tracker);
+  }
+
   async queries(account: ConstantContactAccount) {
     const campaigns = account.campaigns ? account.campaigns : [];
 
     return {
-      campaigns: campaigns.map(c => ({campaign_id: c.id})),
+      campaigns: campaigns.map(c => ({campaign_id: c})),
     };
   }
 }

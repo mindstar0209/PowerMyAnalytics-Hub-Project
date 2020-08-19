@@ -49,9 +49,9 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
 
     const json = await res.json();
 
-    if (!res.ok) { // TODO
+    if (!res.ok) {
       console.error(json);
-      throw new Error();
+      throw new Error(json[0].error_message);
     }
 
     const extras = [];

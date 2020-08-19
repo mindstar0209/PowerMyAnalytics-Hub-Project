@@ -47,6 +47,7 @@ const productionConnectors: [string, DataConnector][] = [
   ['bing-94001157', connectorInstances.bing],
   ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
   ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
+
   ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_ads],
   ['google-108261413761964836678', connectorInstances.google_mybusiness],
   ['adroll-FNRPOM7QYVADDFMZCR4L32', connectorInstances.adroll],
@@ -70,6 +71,7 @@ const productionConnectors: [string, DataConnector][] = [
   ['campaignmonitor-software@ginmon-de', connectorInstances.campaignmonitor],
   ['quora-521408208b16406ebd7552bd6665ac1a', connectorInstances.quora],
   ['stripe-acct_1DA3eKGBf6bzWHeN', connectorInstances.stripe],
+  ['constantcontact-info@idfa-org', connectorInstances.constantcontact],
 ];
 
 const connectors = productionConnectors;

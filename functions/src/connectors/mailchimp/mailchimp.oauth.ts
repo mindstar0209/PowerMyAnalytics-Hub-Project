@@ -3,7 +3,7 @@ import {MailChimpAuthenticationConfig, mailChimpAuthenticationConfig} from './ma
 import fetch from 'node-fetch';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
-import {AuthorizationError, CodedError} from '../../utils/errors/errors';
+import {AuthorizationError, CodedError, ForbiddenError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 
 const Mailchimp = require('mailchimp-api-v3');
@@ -56,12 +56,14 @@ export class MailChimpOAuthProvider extends ConnectorGrantOAuthProvider<MailChim
       return new DataResponse(objectName ? data[objectName] : data, extras);
     } catch (e) {
       console.error(e);
-      if (e.status === 401 ||
-        e.status === 403) { // User Disabled, Permissions
+      // User Disabled, Permissions
+      if (e.status === 401) {
         throw new AuthorizationError(`${e.title} - ${e.detail}`);
-      } else {
-        throw e;
       }
+      if (e.status === 403) {
+        throw new ForbiddenError(`${e.title} - ${e.detail}`);
+      }
+      throw e;
     }
   }
 

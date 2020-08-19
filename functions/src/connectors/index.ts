@@ -78,6 +78,8 @@ import {GoogleSearchAds360Connector} from './google/third_party/google.search_ad
 import {GoogleSearchConsoleConnector} from './google/third_party/google.search_console.connector';
 import {GoogleYouTubeConnector} from './google/third_party/google.youtube.connector';
 import {StripeConnector} from './stripe/stripe.connector';
+import {ConstantContactOAuthProvider} from './constantcontact/constantcontact.oauth';
+import {ConstantContactConnector} from './constantcontact/constantcontact.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -106,6 +108,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new CampaignMonitorOAuthProvider(),
   new QuoraOAuthProvider(),
   new StripeOAuthProvider(),
+  new ConstantContactOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -139,6 +142,7 @@ export const ConnectorsList: DataConnector[] = [
   new CampaignMonitorConnector(),
   new QuoraConnector(),
   new StripeConnector(),
+  new ConstantContactConnector(),
 
   // free google connectors
   new GoogleAdsConnector(),

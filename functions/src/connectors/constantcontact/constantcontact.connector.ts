@@ -80,28 +80,27 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
     }
   }
 
-  // TODO make it per app not per account - try 1
   canRun(task: Task, management: any): boolean {
-    const counter = management || 0;
+    const counter = management.all || 0;
     return counter < 4;
   }
 
   localPreRun(task: Task, management: any): void {
-    if(!management) {
-      management = 0;
+    if(!management.all) {
+      management.all = 0;
     }
-    management++;
+    management.all++;
   }
 
   async preRun(task: Task, managerRef: adminTypes.database.Reference): Promise<void> {
-    const counterRef = managerRef;
+    const counterRef = managerRef.child('all');
     const update = () => counterRef.transaction(c => (c || 0) + 1);
     await retry(update);
     return super.preRun(task, managerRef);
   }
 
   async postRun(task: Task, managerRef: adminTypes.database.Reference, tracker?: number) {
-    const counterRef = managerRef;
+    const counterRef = managerRef.child('all');
 
     const update = () => counterRef.transaction(c => {
       const val = Math.max((c || 0) - 1, 0) || null;

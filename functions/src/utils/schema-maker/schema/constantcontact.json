@@ -1,0 +1,92 @@
+[
+  {
+    "name": "arrived",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Arrived",
+    "description": "",
+    "formula": "sends - bounces",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "open_rate",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Open Rate",
+    "description": "The open rate, determined by email opens divided by email arrived.",
+    "formula": "SUM(opens)/SUM(arrived)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "click_rate",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Click Rate",
+    "description": "The click through rate, determined by email clicks divided by email opened.",
+    "formula": "SUM(clicks)/SUM(opens)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "bounce_rate",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Bounce Rate",
+    "description": "The bounce rate, determined by email bounces divided by email sent.",
+    "formula": "SUM(bounces)/SUM(sends)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "unsubscribes_rate",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Unsubscribes Rate",
+    "description": "The unsubscribes rate, determined by email unsubscribes divided by email sent.",
+    "formula": "SUM(unsubscribes)/SUM(sends)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "spam_rate",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Spam Rate",
+    "description": "The spam rate, determined by email spam divided by email sent.",
+    "formula": "SUM(spam_count)/SUM(sends)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  }
+]

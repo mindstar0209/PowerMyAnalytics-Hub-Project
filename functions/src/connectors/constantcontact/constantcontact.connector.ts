@@ -18,13 +18,13 @@ export interface ConstantContactReportDataConfig extends ReportDataConfig {
 
 export class ConstantContactConnector extends DataConnector<ConstantContactAccount, ConstantContactOAuthProvider> {
   lifetimeReporting: any = {
-    campaigns: ['date', ['campaign_id']],
+    campaigns: ['campaign_last_run_date', ['campaign_id']],
   };
 
   dataStudioConfig = {
     appsScriptId: '11ba5LGJmYQyipo5HHhbyQdcHIeDYS82IRlvaXJpGTXSlojdvswrDxwhK',
-    deploymentId: 'AKfycbzNdjcte_TDZkyB0nD-GvdGHRQprtPLVQlS294a6XgTFGYNbL8ZySurNqojE5IPWHI', // TODO
-    templateId: 'b3903003-304b-4d24-aa3e-8aaa22c17920' // TODO
+    deploymentId: 'AKfycbzwtBTyrAB3mfVq_9ksNOCwBPRiJkUsno57y0uNK5aEbFMlMzkQ6Tw',
+    templateId: '0129fba8-ad8a-442b-b460-7e62f6e32d0a' // TODO tmp template
   };
 
   reportTypes: ConstantContactType[] = ['campaigns'];

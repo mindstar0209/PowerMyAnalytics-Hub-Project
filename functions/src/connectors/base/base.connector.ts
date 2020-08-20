@@ -19,10 +19,24 @@ import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date'
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
-import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {
+  AuthorizationError,
+  BadRequestError,
+  InvalidConfigRequestError,
+  ServerError,
+  TryAgainSoonError,
+  TryAgainSoonResetAuxiliaryError,
+  UnrecoverableError
+} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
+import {
+  AsyncComplexResponse,
+  complexDataResponse,
+  DataResponse,
+  DateSplitComplexResponse,
+  PaginationComplexResponse
+} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
 import {admin, tasksBucket} from '../../../firebase';
@@ -94,7 +108,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   readonly dontFetch: Set<S['type']> = new Set(); // Is there anything we don't want to cache?
   readonly forcedCache: Set<S['type']> = new Set(); // Never perform live requests for this types
-  readonly dateRangeSensitive: boolean | number | object = 62; // Maximum gap in a single task
+  readonly dateRangeSensitive: TypedDictionary<S['type'], number> = {}; // Maximum gap in a single task
   readonly dateRangeInvariant: Set<S['type']> = new Set(); // Doesn't matter what date range is given
   readonly dateRangeExclusive: Set<S['type']> = new Set(); // Reports that use exclusive date range (doesn't include last day)
   readonly manualBackfillIgnoreTypes: Set<S['type']> = new Set(); // What report types should not trigger on manual user backfill
@@ -123,8 +137,13 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly schemaMaker: ConnectorSchema = new ConnectorSchema(this, hourTime);
 
   protected constructor(public type: string, public provider: R) {
+    // all lifetime reports are by default not split
+    Object.keys(this.lifetimeReporting).forEach((type: S['type']) => {
+      if (!(type in this.dateRangeSensitive)) {
+        this.dateRangeSensitive[type] = Infinity;
+      }
+    })
   }
-
 
   // Get data live from the connector for a given account
   abstract async reportData(account: T, dateRange: DateRange, config: S): Promise<DataResponse>;
@@ -585,7 +604,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     // If the date range doesn't matter, set it to today
-    if (this.dateRangeInvariant.has(subType) || subType in this.lifetimeReporting) {
+    if (this.dateRangeInvariant.has(subType)) { // || subType in this.lifetimeReporting) {
       dates.end = dates.start = new Date();
     }
 

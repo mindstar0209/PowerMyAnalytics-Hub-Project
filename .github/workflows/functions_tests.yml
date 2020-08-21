@@ -24,12 +24,16 @@ jobs:
 
       - name: Current directory
         run: pwd
+        working-directory: functions
 
       - name: Install dependencies
         run: cd functions
+        working-directory: functions
 
       - name: Install dependencies
         run: npm install
+        working-directory: functions
 
       - name: Current directory
         run: pwd
+        working-directory: functions

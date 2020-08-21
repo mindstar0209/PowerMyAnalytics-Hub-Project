@@ -45,6 +45,12 @@ jobs:
       - name: Transpile code
         run: tsc
 
+      - name: PWD
+        run: pwd
+
+      - name: Locate tests
+        run: find . -name *.spec.ts*
+
       - name: Run tests
         run: npm run test:others
         env:

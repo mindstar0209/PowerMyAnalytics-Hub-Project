@@ -26,6 +26,13 @@ jobs:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v2
 
+      - name: Cache node_modules
+        uses: actions/cache@v2
+        with:
+          path: |
+            **/node_modules
+          key: ${{ runner.os }}-${{ hashFiles('**/package.json') }}
+
       - name: Install Shared Dependencies
         run: cd .. && npm install
 
@@ -40,3 +47,5 @@ jobs:
 
       - name: Run tests
         run: npm run test:others
+        env:
+          GCLOUD_PROJECT: power-my-analytics

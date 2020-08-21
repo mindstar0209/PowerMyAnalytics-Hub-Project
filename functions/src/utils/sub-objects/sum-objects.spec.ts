@@ -58,8 +58,8 @@ describe('Calculated Formulas', () => {
   const dimensions = {
     date: '2020040113',
     age_gender: 'age.gender',
-    fName: "A",
-    lName: "B"
+    fName: 'A',
+    lName: 'B'
   };
 
   const data = [
@@ -101,30 +101,42 @@ describe('Calculated Formulas', () => {
 
   it('Should change date format', () => {
     let date = calcFormula(dimensions, data, sums, 'TODATE(date, "%Y%m%d%H", "%Y%m%d")');
-    expect(date).toEqual("20200401");
+    expect(date).toEqual('20200401');
     date = calcFormula(dimensions, data, sums, 'TODATE(date, \'%Y%m%d%H\', \'%Y%m%d\')');
-    expect(date).toEqual("20200401");
+    expect(date).toEqual('20200401');
   });
 
   it('Should get regex value', () => {
-    const max = calcFormula(dimensions, data, sums, "REGEXP_EXTRACT(age_gender, '\\\\.(.*)')");
-    expect(max).toEqual("gender");
+    const max = calcFormula(dimensions, data, sums, 'REGEXP_EXTRACT(age_gender, \'\\\\.(.*)\')');
+    expect(max).toEqual('gender');
   });
 
   it('Should concatenate dimensions', () => {
-    const name1 = calcFormula(dimensions, data, sums, "CONCAT(fName, CONCAT(' ', lName))");
-    expect(name1).toEqual("A B");
-    const name2 = calcFormula(dimensions, data, sums, "CONCAT(CONCAT(fName, ' '), lName)");
-    expect(name2).toEqual("A B");
+    const name1 = calcFormula(dimensions, data, sums, 'CONCAT(fName, CONCAT(\' \', lName))');
+    expect(name1).toEqual('A B');
+    const name2 = calcFormula(dimensions, data, sums, 'CONCAT(CONCAT(fName, \' \'), lName)');
+    expect(name2).toEqual('A B');
   });
 
   it('Should sum each datum separately', () => {
-    const max = calcFormula(dimensions, data, sums, "cost + clicks");
+    const max = calcFormula(dimensions, data, sums, 'cost + clicks');
     expect(max).toEqual(7);
   });
 
   it('Should calculate recursive formulas MAX', () => {
-    const max = calcFormula(dimensions, data, sums, "MAX(cost + clicks)");
+    const max = calcFormula(dimensions, data, sums, 'MAX(cost + clicks)');
     expect(max).toEqual(3);
+  });
+
+  it('Should return value depending on true condition', () => {
+    const formula = 'CASE  WHEN fName = "A" THEN clicks ELSE 2 END';
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual('4');
+  });
+
+  it('Should return value depending on false condition', () => {
+    const formula = 'CASE  WHEN fName = "B" THEN clicks ELSE 2 END';
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual('2');
   });
 });

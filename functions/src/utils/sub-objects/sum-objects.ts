@@ -1,7 +1,26 @@
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {BadRequestError} from '../errors/errors';
 import * as XRegExp from 'xregexp';
 import moment = require('moment-timezone');
+
+function getArgs(str: string) {
+  const args = [];
+  let lastArg = '';
+  let parenCounter = 0;
+  let isQuotes = false;
+  for (const c of str) {
+    if (c === ',' && parenCounter === 0 && !isQuotes) {
+      args.push(lastArg);
+      lastArg = '';
+    } else {
+      lastArg += c;
+      if (c === '(') parenCounter++;
+      if (c === ')') parenCounter--;
+      if (c === '\'') isQuotes = !isQuotes;
+    }
+  }
+  args.push(lastArg);
+  return args.map(arg => arg.trim());
+}
 
 export function sumObjects(arr: any[]) {
   const newObject: Dictionary = {};
@@ -16,7 +35,6 @@ export function sumObjects(arr: any[]) {
   return newObject;
 }
 
-type Aggregator = (res: number[]) => number;
 
 function fixDateFormat(f: string) {
   return f
@@ -28,16 +46,22 @@ function fixDateFormat(f: string) {
 
 const formulaRegex: Dictionary<RegExp> = {
   TODATE: /TODATE\((.*?), ["|'](.*?)["|'], ["|'](.*?)["|']\)/g,
-  REGEXP_EXTRACT: /REGEXP_EXTRACT\((.*?), ["|'](.*?)["|']\)/g
+  REGEXP_EXTRACT: /REGEXP_EXTRACT\((.*?), ["|'](.*?)["|']\)/g,
+  CASE: /CASE (.*) ELSE (.*) END/g
 };
 
 export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Dictionary<number>, formula: string, sumResult = true): any {
-  const aggregators: Dictionary<Aggregator> = {
+  const aggregators = {
     SUM: (res: number[]) => Array.isArray(res) ? res.reduce((a, b) => a + b, 0) : res,
     COUNT: (res: number[]) => data.length,
     COUNT_DISTINCT: (res: number[]) => new Set(res).size,
     MAX: (res: number[]) => res.reduce((a: number, b: number) => Math.max(a, b), -Infinity),
+    CONCAT: (arg0: string, arg1: string) => '"' + arg0 + arg1 + '"'
   };
+
+  if (formula.charAt(0) === '"' && formula.charAt(formula.length - 1) === '"') {
+    return formula.substr(1, formula.length - 2);
+  }
 
   if (formula in dimensions && !(formula in sum)) {
     return dimensions[formula];
@@ -62,8 +86,9 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
           const fullFunc = `${name}(${parenMatch})`;
 
           if (f.indexOf(fullFunc) > -1) {
-            const res = calcFormula(dimensions, data, sum, parenMatch, false);
-            f = f.replace(fullFunc, String(aggregator(res)));
+            const args = getArgs(parenMatch).map(arg => calcFormula(dimensions, data, sum, arg, false));
+            // @ts-ignore
+            f = f.replace(fullFunc, String(aggregator(...args)));
             isMatch = true;
           }
         }
@@ -81,7 +106,6 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
     return f.replace(match[0], moment(dim, fixDateFormat(match[2])).format(fixDateFormat(match[3])));
   }
 
-  // TODO make TODATE, REGEXP, CONCAT work recursively
   // Check RegExp
   match = formulaRegex.REGEXP_EXTRACT.exec(f);
   formulaRegex.REGEXP_EXTRACT.lastIndex = 0; // Reset Regex
@@ -92,9 +116,53 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
     return f.replace(match[0], subMatch ? subMatch[1] : '');
   }
 
+
   // Check CASE
-  if (f.indexOf('CASE') > -1 && f.indexOf('WHEN') > -1 && f.indexOf('END') > -1) {
-    throw new BadRequestError('This column is not currently supported');
+  match = formulaRegex.CASE.exec(f);
+  formulaRegex.TODATE.lastIndex = 0; // Reset Regex
+  if (match) {
+    const defaultValue = match[2];
+    const whens = match[1].split('WHEN').map(s => s.trim()).filter(s => s.length > 0);
+    for (const when of whens) {
+      const [condition, result] = when.split('THEN').map(s => s.trim());
+      const [left, type, right] = (/(.*?)(=|!=|>|<)(.*)/g.exec(condition) as string[]).map(s => s.trim()).slice(1, 4);
+
+      const leftVal = calcFormula(dimensions, data, sum, left, false);
+      const rightVal = calcFormula(dimensions, data, sum, right, false);
+
+      let isCond = false;
+      switch (type) {
+        case '=':
+          if (leftVal === rightVal) {
+            isCond = true;
+          }
+          break;
+        case '!=':
+          if (leftVal !== rightVal) {
+            isCond = true;
+          }
+          break;
+        case '>':
+          if (leftVal > rightVal) {
+            isCond = true;
+          }
+          break;
+        case '<':
+          if (leftVal < rightVal) {
+            isCond = true;
+          }
+          break;
+        default:
+          throw new Error('Unknown condition type');
+      }
+
+      if (isCond) {
+        return f.replace(match[0], calcFormula(dimensions, data, sum, result));
+
+      }
+    }
+
+    return f.replace(match[0], calcFormula(dimensions, data, sum, defaultValue));
   }
 
   // Eval per row

@@ -43,15 +43,10 @@ jobs:
         run: npm run lint
 
       - name: Transpile code
-        run: tsc
-
-      - name: PWD
-        run: pwd
-
-      - name: Locate tests
-        run: find . -name *.spec.ts*
+        run: npm run build
 
       - name: Run tests
         run: npm run test:others
         env:
           GCLOUD_PROJECT: power-my-analytics
+          FIREBASE_TOKEN: "1//0323iJWDOchAqCgYIARAAGAMSNwF-L9IrY5R2dC8nnO5wMuGccThZJJHS1oHY87WhytHfqvPNtUAgo5fWhx7RIYx9Li2sxaeIkyY"

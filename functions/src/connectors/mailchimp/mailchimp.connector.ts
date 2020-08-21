@@ -9,6 +9,7 @@ import {Task} from '../../background/tasker/tasker';
 import * as adminTypes from 'firebase-admin';
 import {mailchimpListRates} from './mailchimp.config';
 import {retry} from '../../utils/retry/retry';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 interface MailchimpEntity {
   id: string;
@@ -261,7 +262,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     const campaigns = account.campaigns ? account.campaigns : [];
     const automations = account.automations ? account.automations : [];
 
-    const queries = {
+    const queries: Dictionary = {
       lists: lists.length > 0 ? [{list_id: lists.map(c => c.id)}] : [],
       campaigns: campaigns.length > 0 ? [{campaign_id: campaigns.map(c => c.id)}] : [],
       automations: automations.length > 0 ? [{automation_id: automations.map(c => c.id)}] : [],

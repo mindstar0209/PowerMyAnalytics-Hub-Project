@@ -26,8 +26,17 @@ jobs:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v2
 
-      - name: Current directory
-        run: pwd
+      - name: Install Shared Dependencies
+        run: cd .. && npm install
 
       - name: Install dependencies
         run: npm install
+
+      - name: Lint code
+        run: npm run lint
+
+      - name: Transpile code
+        run: tsc
+
+      - name: Run tests
+        run: npm run test:others

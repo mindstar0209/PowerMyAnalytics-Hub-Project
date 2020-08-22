@@ -54,7 +54,7 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
   }
 
   modifyAddon(addon: AddonData, quantity: number) {
-    this.store.dispatch(new ModifyAddonQuantity(addon.id, quantity))
+    this.store.dispatch(new ModifyAddonQuantity(addon.id, quantity));
   }
 
   private updateCurrentOnChange() {
@@ -102,7 +102,7 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
         if (connector !== 'google_mybusiness') {
           dataSources[connector] += Object.keys(usage as any).length;
         } else {
-          locations += Object.keys(usage as any).length
+          locations += Object.keys(usage as any).length;
         }
       }
     }
@@ -113,7 +113,7 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
       account: Math.max(accounts, connectors),
       member: Object.keys(org.users).length,
       location: locations,
-    }
+    };
   }
 
   changePlan() {
@@ -121,7 +121,7 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
   }
 
   cancelPlan(title: string, message: string) {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title: title, content: message}});
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
     const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),

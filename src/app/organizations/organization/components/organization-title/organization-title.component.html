@@ -2,7 +2,7 @@
   <ng-container *ngIf="isEdit">
     <form (submit)="setOrganizationName()">
       <mat-form-field id="org-title">
-        <input matInput [formControl]="orgNameControl" [value]="organization.name" />
+        <input matInput [formControl]="orgNameControl" [value]="organization.name"/>
       </mat-form-field>
       <button mat-raised-button (click)="setOrganizationName()" [disabled]="!orgNameControl.valid">Save</button>
     </form>

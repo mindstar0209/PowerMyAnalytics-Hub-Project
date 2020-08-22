@@ -82,17 +82,18 @@ export class OrganizationsState implements NgxsOnInit {
       filter(Boolean),
       first(),
       tap((organization: OrganizationModel) => {
-        const currentClientId = window['ga'].getAll()[0].get('clientId');
+        // @ts-ignore
+        const currentClientId = window.ga.getAll()[0].get('clientId');
         console.log({currentClientId, dbLAtest: organization.trackers.ga.latestClientId});
         if (!organization.trackers || !organization.trackers.ga) {
-          dispatch([new SetTrackerGAInitial(currentClientId), new SetTrackerGALatest(currentClientId)])
+          dispatch([new SetTrackerGAInitial(currentClientId), new SetTrackerGALatest(currentClientId)]);
         } else {
           if (!organization.trackers.ga.initialClientId) {
-            dispatch(new SetTrackerGAInitial(currentClientId))
+            dispatch(new SetTrackerGAInitial(currentClientId));
 
           }
           if (organization.trackers.ga.latestClientId !== currentClientId) {
-            dispatch(new SetTrackerGALatest(currentClientId))
+            dispatch(new SetTrackerGALatest(currentClientId));
           }
         }
       })
@@ -196,7 +197,7 @@ export class OrganizationsState implements NgxsOnInit {
     let plan = plans.find(p => p.monthlyCode === planCode);
     let price;
     if (!plan) {
-      let plan = plans.find(p => p.yearlyCode === planCode);
+      plan = plans.find(p => p.yearlyCode === planCode);
       if (plan) {
         price = plan.yearlyPrice;
       }

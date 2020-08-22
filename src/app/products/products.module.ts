@@ -1,7 +1,6 @@
-import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {NgModule} from '@angular/core';
+import {CommonModule} from '@angular/common';
 import {ProductsRoutingModule} from './products-routing.module';
-
 
 
 @NgModule({
@@ -11,4 +10,5 @@ import {ProductsRoutingModule} from './products-routing.module';
     ProductsRoutingModule
   ]
 })
-export class ProductsModule { }
+export class ProductsModule {
+}

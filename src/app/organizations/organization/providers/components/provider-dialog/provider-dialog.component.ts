@@ -67,7 +67,7 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
         return this.connections$.pipe(
           filter(connections => connections.length > 0),
           tap(() => this.store.dispatch(new RedirectThirdParty(params.redirect_uri, params.state))),
-        )
+        );
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();

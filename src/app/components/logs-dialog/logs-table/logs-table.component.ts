@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, Input, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, Input, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {EntityLogModel} from '../../../../../shared/types/logs';
 import {MatPaginator} from '@angular/material/paginator';

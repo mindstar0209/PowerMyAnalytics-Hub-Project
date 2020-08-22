@@ -49,7 +49,7 @@ export class AuthState implements NgxsOnInit {
         dispatch(UserSignUp);
       }
     } catch (e) {
-      new DisplayError(e);
+      dispatch(new DisplayError(e));
     }
   }
 
@@ -125,7 +125,7 @@ export class AuthState implements NgxsOnInit {
       first(),
       tap((organization: OrganizationModel) => {
         if (Object.keys(organization.users).length === 1) {
-          dispatch(CreatedOrganization)
+          dispatch(CreatedOrganization);
         }
       })
     ).subscribe();

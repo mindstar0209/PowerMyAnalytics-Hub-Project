@@ -1,5 +1,5 @@
-import { BaseModel } from '../base';
-import { ConnectorProvider } from './connector-provider.interface';
+import {BaseModel} from '../base';
+import {ConnectorProvider} from './connector-provider.interface';
 
 export interface ConnectorProviderModel extends BaseModel, ConnectorProvider {
   id: string;

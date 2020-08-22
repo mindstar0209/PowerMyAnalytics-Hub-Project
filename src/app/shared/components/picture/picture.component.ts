@@ -1,4 +1,4 @@
-import {Component, ElementRef, Input, OnInit, ViewChild} from '@angular/core';
+import {Component, Input, OnInit} from '@angular/core';
 
 @Component({
   selector: 'app-picture',
@@ -8,13 +8,13 @@ import {Component, ElementRef, Input, OnInit, ViewChild} from '@angular/core';
 export class PictureComponent implements OnInit {
   @Input() srcset: string;
   @Input() src: string;
-  @Input() encapsulate: string = 'width';
+  @Input() encapsulate = 'width';
   @Input() formats: string[] = ['png', 'webp'];
   @Input() external = false;
   @Input() showSpinner = false;
   @Input() alt = 'picture';
 
-  loading: boolean = true;
+  loading = true;
 
   constructor() {
   }

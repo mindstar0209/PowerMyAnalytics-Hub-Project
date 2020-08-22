@@ -1,4 +1,4 @@
-import {Component} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {MatDialogRef} from '@angular/material/dialog';
 import {Select, Store} from '@ngxs/store';
@@ -13,10 +13,10 @@ import {UserModel} from '../../../../../../shared/types/user';
   templateUrl: './organization-name-dialog.component.html',
   styleUrls: ['./organization-name-dialog.component.scss']
 })
-export class OrganizationNameDialogComponent extends BaseComponent {
+export class OrganizationNameDialogComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
 
-  isLoading: boolean = false;
+  isLoading = false;
 
   form: FormGroup = new FormGroup({
     name: new FormControl(null, {
@@ -35,7 +35,7 @@ export class OrganizationNameDialogComponent extends BaseComponent {
         this.form.patchValue({name: `${user.displayName}'s Hub`});
       }),
       takeUntil(this.ngUnsubscribe)
-    ).subscribe()
+    ).subscribe();
   }
 
   submit() {

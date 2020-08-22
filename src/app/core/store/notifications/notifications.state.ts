@@ -1,12 +1,11 @@
 import {Injectable} from '@angular/core';
 import {NotificationsService} from '@core/services/notifications/notifications.service';
-import {Action, Selector, State, StateContext, Store} from '@ngxs/store';
+import {Action, Selector, State, StateContext} from '@ngxs/store';
 import {NgxsOnInit} from '@ngxs/store/src/symbols';
 import {MarkNotificationsAsRead, PatchNotificationStatus, PatchStreamedNotifications, StreamNotifications} from '@store/notifications/notifications.actions';
 import {tap} from 'rxjs/operators';
-import {NotificationAction, NotificationModel, NotificationType} from '../../../../../shared/types/notification';
+import {NotificationModel} from '../../../../../shared/types/notification';
 import {DisplayError} from '@store/app/app.actions';
-import {Router} from '@angular/router';
 
 export interface NotificationsStateModel {
   isInitialized: boolean;
@@ -27,10 +26,6 @@ const initialState: NotificationsStateModel = {
 })
 export class NotificationsState implements NgxsOnInit {
 
-  /**
-   * TODO docs
-   * @param state
-   */
   @Selector()
   static count(state: NotificationsStateModel): number {
     return state.collection ? state.collection.length : undefined;
@@ -38,7 +33,6 @@ export class NotificationsState implements NgxsOnInit {
 
   /**
    * Count the total unread messages
-   * @param state
    */
   @Selector()
   static countUnread(state: NotificationsStateModel): number {
@@ -46,13 +40,8 @@ export class NotificationsState implements NgxsOnInit {
   }
 
   constructor(private service: NotificationsService) {
-    //
   }
 
-  /**
-   * TODO docs
-   * @param dispatch new action
-   */
   ngxsOnInit({dispatch}: StateContext<NotificationsStateModel>): void {
     dispatch(StreamNotifications);
   }
@@ -77,7 +66,7 @@ export class NotificationsState implements NgxsOnInit {
     } catch (e) {
       dispatch(new DisplayError(e));
     }
-  };
+  }
 
   /**
    * TODO docs

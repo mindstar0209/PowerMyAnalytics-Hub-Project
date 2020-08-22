@@ -1,17 +1,8 @@
 import {Injectable} from '@angular/core';
 import {ConnectorsService} from '@core/services/connectors/connectors.service';
-import {Action, NgxsOnInit, Select, State, StateContext, Store} from '@ngxs/store';
-import {BackfillEntity, FetchConnectors, StopSyncTemplateStatuses, SyncTemplateStatuses} from '@store/connectors/connectors.actions';
-import {ConnectorModel} from '../../../../../shared/types/connector/connector.model';
-import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
-import {keyBy} from 'lodash';
-import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
+import {Action, State, StateContext, Store} from '@ngxs/store';
+import {DisplayError} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
-import {filter, first, map, switchMap, tap} from 'rxjs/operators';
-import {Observable, of, Subscription} from 'rxjs';
-import {EntityLogModel} from '../../../../../shared/types/logs';
-import {InviteOrganizationMember} from '@store/organizations/organizations.actions';
-import {OrganizationsStateModel} from '@store/organizations/organizations.state';
 import {SchemaItem} from '../../../../../shared/types/connector';
 import {GetConnectorSchema, GetConnectorSchemaInformation, UpdateSchemaField} from './connector.actions';
 
@@ -21,12 +12,12 @@ export interface SchemaInfo {
       label: string,
       description: string
     }
-  }
+  };
 }
 
 export interface ConnectorStateModel {
-  schema: SchemaItem[],
-  schemaInfo: SchemaInfo
+  schema: SchemaItem[];
+  schemaInfo: SchemaInfo;
 }
 
 const initialState: ConnectorStateModel = {
@@ -52,7 +43,7 @@ export class ConnectorState {
     let schema;
     try {
       schema = await this.service.getSchema(type);
-      console.log({schema})
+      console.log({schema});
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
@@ -67,7 +58,7 @@ export class ConnectorState {
     let schemaInfo;
     try {
       schemaInfo = await this.service.getSchemaInfo(type);
-      console.log({schemaInfo})
+      console.log({schemaInfo});
 
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
@@ -79,7 +70,7 @@ export class ConnectorState {
   @Action(UpdateSchemaField)
   async updateSchemaField({patchState, dispatch}: StateContext<ConnectorStateModel>, {type, lang, field, key, value}: UpdateSchemaField) {
     try {
-      await this.service.updateSchemaField(type, lang, field, key, value)
+      await this.service.updateSchemaField(type, lang, field, key, value);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }

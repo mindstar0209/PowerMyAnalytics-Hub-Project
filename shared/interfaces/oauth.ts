@@ -3,4 +3,4 @@ export enum OAUTH_TYPES {
   CLIENT_CREDENTIALS = 'CLIENT_CREDENTIALS'
 }
 
-export type GRANT_TYPE = 'client_credentials'|'refresh_token'|'authorization_code';
+export type GRANT_TYPE = 'client_credentials' | 'refresh_token' | 'authorization_code';

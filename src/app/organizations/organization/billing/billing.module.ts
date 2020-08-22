@@ -20,7 +20,7 @@ import {MatInputModule} from '@angular/material/input';
 import {ReactiveFormsModule} from '@angular/forms';
 import {ChangeBillingPlanComponent} from './billing-management/change-billing-plan/change-billing-plan.component';
 import {PlansModule} from '../../../plans/plans.module';
-import { BillingAddonsComponent } from './billing-addons/billing-addons.component';
+import {BillingAddonsComponent} from './billing-addons/billing-addons.component';
 import {MatTableModule} from '@angular/material/table';
 
 
@@ -34,23 +34,23 @@ import {MatTableModule} from '@angular/material/table';
     ChangeBillingPlanComponent,
     BillingAddonsComponent
   ],
-    imports: [
-        CommonModule,
-        SharedModule,
-        BillingRoutingModule,
-        MatCardModule,
-        MatTooltipModule,
-        TranslocoModule,
-        MatProgressBarModule,
-        MatButtonModule,
-        MatListModule,
-        MatFormFieldModule,
-        MatSelectModule,
-        MatInputModule,
-        ReactiveFormsModule,
-        PlansModule,
-        MatTableModule
-    ]
+  imports: [
+    CommonModule,
+    SharedModule,
+    BillingRoutingModule,
+    MatCardModule,
+    MatTooltipModule,
+    TranslocoModule,
+    MatProgressBarModule,
+    MatButtonModule,
+    MatListModule,
+    MatFormFieldModule,
+    MatSelectModule,
+    MatInputModule,
+    ReactiveFormsModule,
+    PlansModule,
+    MatTableModule
+  ]
 })
 export class BillingModule {
 }

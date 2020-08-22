@@ -1,4 +1,4 @@
-import { KeyValue } from '@angular/common';
+import {KeyValue} from '@angular/common';
 
 
 export class FilterPredicate {
@@ -14,7 +14,7 @@ export class FilterPredicate {
       return currentTerm + (data.value as { [key: string]: any })[key] + '◬';
     }, '').toLowerCase();
 
-    console.log({ dataStr });
+    console.log({dataStr});
     // Transform the filter by converting it to lowercase and removing whitespace.
     const transformedFilter = filter.trim().toLowerCase();
 

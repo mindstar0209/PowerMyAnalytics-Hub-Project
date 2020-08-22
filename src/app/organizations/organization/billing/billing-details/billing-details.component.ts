@@ -50,7 +50,7 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
     if (!details) {
       return false;
     }
-    for (let k of Object.keys(value)) {
+    for (const k of Object.keys(value)) {
       if (value[k] !== details[k]) {
         return false;
       }
@@ -59,6 +59,6 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
   }
 
   save() {
-    this.store.dispatch(new UpdateOrganizationBillingDetails(this.form.value as OrganizationModelBillingDetails))
+    this.store.dispatch(new UpdateOrganizationBillingDetails(this.form.value as OrganizationModelBillingDetails));
   }
 }

@@ -59,7 +59,7 @@ export class ConnectorsService extends BaseService {
   }
 
   getTemplateStatuses() {
-    return this.db.object('templateStatus').valueChanges()
+    return this.db.object('templateStatus').valueChanges();
   }
 
   getTemplateHistoricStatuses(days: number = 7) {

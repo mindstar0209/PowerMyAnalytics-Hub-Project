@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, Inject, Input, OnInit, Output} from '@angular/core';
+import {Component, Inject, Input, OnInit, Output} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {Subject} from 'rxjs';

@@ -16,16 +16,10 @@ import {orderBy} from 'lodash';
   providedIn: 'root'
 })
 export class NotificationsService {
-  @Select(state => state.organizations ? state.organizations.selectedId : null) organizationId$: Observable<string>;
-
-  /**
-   * TODO docs
-   */
   static readonly MAX_LIMIT: number = 50;
 
-  /**
-   * TODO docs
-   */
+  @Select(state => state.organizations ? state.organizations.selectedId : null) organizationId$: Observable<string>;
+
   notifications$: Observable<NotificationModel[]> = combineLatest([this.auth.user$, this.organizationId$]).pipe(
     filter(([user, organizationId]) => Boolean(user)),
     switchMap(([user, organizationId]) => this.getNotifications(user, organizationId)),
@@ -89,6 +83,6 @@ export class NotificationsService {
    * @param collection WithId<NotificationDocument>[]
    */
   private transformCollection(collection: WithId<NotificationDocument>[]) {
-    return collection.map(doc => this.notificationPipe.transform(doc))
+    return collection.map(doc => this.notificationPipe.transform(doc));
   }
 }

@@ -29,12 +29,16 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
-  private usage_: ConnectorUsage[] = [];
+  private usageValue: ConnectorUsage[] = [];
 
   @Input()
   set usage(usage: ConnectorUsage[]) {
-    this.usage_ = usage;
+    this.usageValue = usage;
     this.updateDataSource();
+  }
+
+  get usage() {
+    return this.usageValue;
   }
 
   constructor(private store: Store,
@@ -50,10 +54,10 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
   }
 
   updateDataSource() {
-    this.dataSource = new MatTableDataSource(this.usage_);
+    this.dataSource = new MatTableDataSource(this.usage);
     this.dataSource.sort = this.sort;
     this.dataSource.paginator = this.paginator;
-    this.dataSource.sortingDataAccessor = this.getSortingDataAccessor(this.usage_)
+    this.dataSource.sortingDataAccessor = this.getSortingDataAccessor(this.usage);
   }
 
 

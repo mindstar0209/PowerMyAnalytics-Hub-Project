@@ -14,7 +14,7 @@ interface APIEndpoint {
   templateUrl: './api.component.html',
   styleUrls: ['./api.component.scss']
 })
-export class ApiComponent  {
+export class ApiComponent {
 
   @Select(state => state.auth.user) userState$: Observable<UserModel>;
 

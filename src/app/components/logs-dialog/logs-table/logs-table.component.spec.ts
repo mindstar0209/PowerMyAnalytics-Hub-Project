@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { LogsTableComponent } from './logs-table.component';
+import {LogsTableComponent} from './logs-table.component';
 
 describe('LogsTableComponent', () => {
   let component: LogsTableComponent;
@@ -8,9 +8,9 @@ describe('LogsTableComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ LogsTableComponent ]
+      declarations: [LogsTableComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

@@ -43,7 +43,8 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
     return this.organization$.pipe(
       filter(organization => Boolean(organization)),
       distinctUntilChanged((prev, curr) => prev.id === curr.id),
-      filter((organization: OrganizationModel) => !organization.billing.isActive && organization.billing.status !== 'cancelled'),
+      filter((organization: OrganizationModel) =>
+        !organization.billing.isActive && organization.billing.status !== 'cancelled'),
       tap(this.promptPayment.bind(this)),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -63,7 +64,9 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
         value: 'payNow',
         callback: () => {
           dialogRef.close();
-          return this.router.navigate(['organizations', organization.id, 'billing'], {queryParams: {manage: ''}})
+          return this.router.navigate(
+            ['organizations', organization.id, 'billing'],
+            {queryParams: {manage: ''}});
         }
       }
     ];
@@ -72,7 +75,7 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
       data: {
         title: 'Your Trial has Expired!',
         content: 'To continue using PowerMyAnalytics please proceed to payment.',
-        actions: actions
+        actions
       }
     });
   }

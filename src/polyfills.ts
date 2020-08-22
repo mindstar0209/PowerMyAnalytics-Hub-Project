@@ -1,11 +1,20 @@
 import proxyPolyfillFunc from 'proxy-polyfill/proxy.min.js';
 import 'core-js';
+/** IE10 and IE11 requires the following for NgClass support on SVG elements */
+import 'classlist.js'; // Run `npm install --save classlist.js`.
+/***************************************************************************************************
+ * Zone JS is required by default for Angular itself.
+ */
+import 'zone.js/dist/zone'; // Included with Angular CLI.
 
-if (!window['Proxy']) {
-  window['Proxy'] = proxyPolyfillFunc();
+// @ts-ignore
+if (!window.Proxy) {
+  // @ts-ignore
+  window.Proxy = proxyPolyfillFunc();
 }
 
-if (!window['fetch']) {
+// @ts-ignore
+if (!window.fetch) {
   require('whatwg-fetch');
 }
 
@@ -28,9 +37,6 @@ if (!window['fetch']) {
 /***************************************************************************************************
  * BROWSER POLYFILLS
  */
-
-/** IE10 and IE11 requires the following for NgClass support on SVG elements */
-import 'classlist.js';  // Run `npm install --save classlist.js`.
 
 /**
  * Web Animations `@angular/platform-browser/animations`
@@ -62,11 +68,6 @@ import 'classlist.js';  // Run `npm install --save classlist.js`.
  *  (window as any).__Zone_enable_cross_context_check = true;
  *
  */
-
-/***************************************************************************************************
- * Zone JS is required by default for Angular itself.
- */
-import 'zone.js/dist/zone'; // Included with Angular CLI.
 
 
 /***************************************************************************************************

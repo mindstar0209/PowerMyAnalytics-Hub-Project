@@ -1,18 +1,18 @@
 import {Injectable} from '@angular/core';
-import {Action, State, StateContext, Store} from '@ngxs/store';
+import {Action, State, StateContext} from '@ngxs/store';
 import {DisplayError, FetchPricingInfo, ResetError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {SubscriptionPlan} from '../../../../../shared/types/organization';
 import {PricingService} from '@core/services/pricing/pricing.service';
 
 export interface AppStatePricingModel {
-  plans: SubscriptionPlan[],
-  addons: SubscriptionPlan[]
+  plans: SubscriptionPlan[];
+  addons: SubscriptionPlan[];
 }
 
 export interface AppStateModel {
   isLoading: boolean;
   error: string;
-  pricing?: AppStatePricingModel
+  pricing?: AppStatePricingModel;
 }
 
 const initialState: AppStateModel = {
@@ -27,7 +27,7 @@ const initialState: AppStateModel = {
 })
 export class AppState {
 
-  constructor(private pricingService: PricingService,) {
+  constructor(private pricingService: PricingService, ) {
   }
 
   @Action(StartLoading)
@@ -52,11 +52,10 @@ export class AppState {
 
   @Action(FetchPricingInfo)
   async fetchPricingInfo({getState, patchState, dispatch}: StateContext<AppStateModel>) {
-    const {pricing} = getState();
-    if(!pricing) {
-      let pricing;
+    let {pricing} = getState();
+    if (!pricing) {
       try {
-        pricing = await this.pricingService.getPricingInfo();
+        pricing = await this.pricingService.getPricingInfo() as AppStatePricingModel;
       } catch (e) {
         dispatch(new DisplayError(e));
       }

@@ -1,5 +1,5 @@
 import {Component, Input} from '@angular/core';
-import { ConnectorProviderModel} from '../../../../../shared/types/connector-provider';
+import {ConnectorProviderModel} from '../../../../../shared/types/connector-provider';
 import {ConnectorModel} from '../../../../../shared/types/connector/connector.model';
 
 @Component({

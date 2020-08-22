@@ -45,7 +45,7 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
       filter(ga => ga.accounts.length > 0 && ga.imports.length === 0),
       tap(this.addImportDialog.bind(this)),
       takeUntil(this.ngUnsubscribe)
-    ).subscribe()
+    ).subscribe();
   }
 
   addImportDialog() {

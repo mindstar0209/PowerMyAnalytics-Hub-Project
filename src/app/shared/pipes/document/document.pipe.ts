@@ -19,7 +19,7 @@ export class DocumentPipe<T = any, R = any> implements PipeTransform {
     }
 
     if (doc instanceof Map) {
-      return new Map(Array.from(doc).map(([k, v]) => ([k, DocumentPipe.deepTransform(v, cache)])))
+      return new Map(Array.from(doc).map(([k, v]) => ([k, DocumentPipe.deepTransform(v, cache)])));
     }
 
     if (typeof doc === 'object' && !doc.firestore && !cache.has(doc) && !(doc instanceof Date)) {
@@ -33,7 +33,7 @@ export class DocumentPipe<T = any, R = any> implements PipeTransform {
       return newDoc;
     }
 
-    if(doc.firestore) {
+    if (doc.firestore) {
       return null;
     }
 

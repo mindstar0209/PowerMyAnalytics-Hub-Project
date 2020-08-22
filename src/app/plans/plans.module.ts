@@ -1,10 +1,9 @@
-import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {NgModule} from '@angular/core';
+import {CommonModule} from '@angular/common';
 
-import { PlansRoutingModule } from './plans-routing.module';
-import { PlansComponent } from './plans.component';
-import { PlansSelectorComponent } from './plans-selector/plans-selector.component';
-import {CoreModule} from '../core/core.module';
+import {PlansRoutingModule} from './plans-routing.module';
+import {PlansComponent} from './plans.component';
+import {PlansSelectorComponent} from './plans-selector/plans-selector.component';
 import {TranslocoModule} from '@ngneat/transloco';
 import {MatButtonModule} from '@angular/material/button';
 import {MatRadioModule} from '@angular/material/radio';
@@ -27,4 +26,5 @@ import {MatSlideToggleModule} from '@angular/material/slide-toggle';
     MatSlideToggleModule
   ]
 })
-export class PlansModule { }
+export class PlansModule {
+}

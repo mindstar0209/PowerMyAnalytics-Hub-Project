@@ -27,12 +27,6 @@ export class InterceptorPlugin implements NgxsPlugin {
               private analytics: AngularFireAnalytics) {
   }
 
-  /**
-   * TODO docs
-   * @param before
-   * @param action
-   * @param next
-   */
   handle(before, action, next) {
     const currentUid = before.auth && before.auth.isLoggedIn && before.auth.user ? before.auth.user.uid : undefined;
     const currentOrganizationId = before.organizations && before.organizations.selectedId ? before.organizations.selectedId : undefined;
@@ -58,11 +52,6 @@ export class InterceptorPlugin implements NgxsPlugin {
     return next(before, action);
   }
 
-  /**
-   * TODO docs
-   * @param action
-   * @param type
-   */
   private getEventParams(action, type) {
     if (type.indexOf('[Router]') > -1) {
       return pick(action.event, ['id', 'url', 'urlAfterRedirects']);
@@ -92,6 +81,6 @@ export class NgxsInterceptorPluginModule {
           useValue: config
         }
       ]
-    }
+    };
   }
 }

@@ -28,7 +28,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   @Input() type: string;
 
-  isAdmin: boolean = false;
+  isAdmin = false;
 
   language: BehaviorSubject<string> = new BehaviorSubject<string>('en');
   languages: string[] = [];
@@ -38,7 +38,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   dataSource: MatTableDataSource<ExtendedSchemaItem[]>;
 
   data: ExtendedSchemaItem[] = [];
-  filter: string = '';
+  filter = '';
 
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
@@ -83,7 +83,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       filter(isAdmin => isAdmin && this.displayedColumns.indexOf('isHidden') === -1),
       tap(() => this.displayedColumns.push('isHidden')),
       takeUntil(this.ngUnsubscribe)
-    ).subscribe()
+    ).subscribe();
   }
 
   getDependents(item: SchemaItem): Set<string> {
@@ -91,7 +91,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       return new Set();
     }
 
-    return new Set(item.formula.split(/[^a-zA-Z0-9_]/g))
+    return new Set(item.formula.split(/[^a-zA-Z0-9_]/g));
   }
 
   addDependees() {
@@ -103,20 +103,22 @@ export class SchemaComponent extends BaseComponent implements OnInit {
             dependencies[d] = new Set();
           }
           dependencies[d].add(datum.label);
-        })
+        });
       }
     });
 
     this.data.forEach(datum => {
       if (datum.name in dependencies) {
-        datum.dependees = [...dependencies[datum.name]]
+        datum.dependees = [...dependencies[datum.name]];
       }
     });
   }
 
   updateTable() {
-    const filter = this.filter.toLowerCase();
-    const data = this.data.filter(d => [d.name, d.label, d.description, d.tables.join(',')].some(s => s.toLowerCase().indexOf(filter) > -1));
+    const cleanFilter = this.filter.toLowerCase();
+    const data = this.data.filter(d =>
+      [d.name, d.label, d.description, d.tables.join(',')].some(s =>
+        s.toLowerCase().indexOf(cleanFilter) > -1));
 
     this.dataSource = new MatTableDataSource(data as any);
     this.dataSource.paginator = this.paginator;

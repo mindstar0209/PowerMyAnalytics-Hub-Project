@@ -2,7 +2,7 @@ import {Component, OnInit} from '@angular/core';
 import {Store} from '@ngxs/store';
 import {SignInWithGoogle} from '@store/auth/auth.actions';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
-import {ActivatedRoute, Route} from '@angular/router';
+import {ActivatedRoute} from '@angular/router';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {map, takeUntil, tap} from 'rxjs/operators';
 

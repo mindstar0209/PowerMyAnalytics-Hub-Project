@@ -8,10 +8,10 @@ import {NotificationAction, NotificationDocument, NotificationModel, Notificatio
 export class NotificationPipe extends DocumentPipe<NotificationDocument, NotificationModel> implements PipeTransform {
 
   transform(doc: NotificationDocument): NotificationModel {
-    if("organization" in doc) {
+    if ('organization' in doc) {
       delete doc.organization;
     }
-    if("user" in doc) {
+    if ('user' in doc) {
       delete doc.user;
     }
     delete doc.to;

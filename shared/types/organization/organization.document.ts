@@ -1,10 +1,5 @@
 import * as firebase from 'firebase/app';
-import {
-  Organization,
-  OrganizationBilling,
-  OrganizationBillingEvent,
-  OrganizationConnection
-} from './organization.interface';
+import {Organization, OrganizationBilling, OrganizationBillingEvent, OrganizationConnection} from './organization.interface';
 import {admin} from '../../../functions/firebase';
 import {BaseDocument} from '../base';
 

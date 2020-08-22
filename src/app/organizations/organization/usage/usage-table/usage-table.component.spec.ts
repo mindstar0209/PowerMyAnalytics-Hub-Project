@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { UsageTableComponent } from './usage-table.component';
+import {UsageTableComponent} from './usage-table.component';
 
 describe('UsageTableComponent', () => {
   let component: UsageTableComponent;
@@ -8,9 +8,9 @@ describe('UsageTableComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ UsageTableComponent ]
+      declarations: [UsageTableComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

@@ -1,7 +1,8 @@
 <div *ngIf="googleAnalytics$ | async as analytics" class="container-vertical">
   <ng-container *ngIf="analytics.isAccountsInitialized">
     <div *ngIf="analytics.accounts.length === 0; else addImport">
-      <p class="page-description">{{ 'organizations.organization.integrations.google-analytics.descriptionPreLogin' | transloco }}</p>
+      <p
+        class="page-description">{{ 'organizations.organization.integrations.google-analytics.descriptionPreLogin' | transloco }}</p>
       <app-sign-in-with-google (click)="addGoogleAccount()"></app-sign-in-with-google>
     </div>
 

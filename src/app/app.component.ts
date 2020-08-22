@@ -47,7 +47,7 @@ export class AppComponent implements OnInit {
 
   manageRouteClass() {
     this.router.events.subscribe(val => {
-      this.routeClass = window.location.pathname.replace(/\//, "_");
+      this.routeClass = window.location.pathname.replace(/\//, '_');
     });
   }
 

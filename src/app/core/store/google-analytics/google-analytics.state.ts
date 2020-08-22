@@ -23,7 +23,7 @@ export interface GoogleAnalyticsImportStateModel {
     dirty: boolean;
     status: string;
     errors: {}
-  },
+  };
   gaAccounts: GAAccount[];
   gaProperties: GAAccountProperty[];
   gaDataSources: GADataSource[];
@@ -39,7 +39,7 @@ export interface GoogleAnalyticsStateModel {
   imports: GoogleAnalyticsImportModel[];
 
   isImportInitialized: boolean;
-  import: GoogleAnalyticsImportStateModel
+  import: GoogleAnalyticsImportStateModel;
 }
 
 let sixAMLocal = 6 * 60 + timeZoneOffset;
@@ -232,7 +232,13 @@ export class GoogleAnalyticsState implements NgxsOnInit {
 
   @Action(FetchGAProfiles)
   fetchGAProfiles({patchState, getState, dispatch}: StateContext<GoogleAnalyticsStateModel>, {gaAccountId, gaWebPropertyId}: FetchGAProfiles) {
-    const patchProfiles = (gaProfiles) => patchState({import: {...getState().import, gaProfiles, gaFilteredProfiles: initialImport.gaFilteredProfiles}});
+    const patchProfiles = (gaProfiles) => patchState({
+      import: {
+        ...getState().import,
+        gaProfiles,
+        gaFilteredProfiles: initialImport.gaFilteredProfiles
+      }
+    });
 
     patchProfiles(initialImport.gaProfiles);
 
@@ -262,7 +268,12 @@ export class GoogleAnalyticsState implements NgxsOnInit {
 
   @Action(FilterGAProfiles)
   filterGAProfiles({patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {gaDataSourceId}: FilterGAProfiles) {
-    const patchFilteredProfiles = (gaFilteredProfiles) => patchState({import: {...getState().import, gaFilteredProfiles}});
+    const patchFilteredProfiles = (gaFilteredProfiles) => patchState({
+      import: {
+        ...getState().import,
+        gaFilteredProfiles
+      }
+    });
 
     patchFilteredProfiles(initialImport.gaFilteredProfiles);
 
@@ -290,9 +301,9 @@ export class GoogleAnalyticsState implements NgxsOnInit {
     try {
       connectorConfig = await this.connectorsService.getConfig(type, organizationId, accountId);
     } catch (e) {
-      dispatch(new DisplayError(this.httpErrorsService.translateError(e)))
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     } finally {
-      dispatch(new StopLoading())
+      dispatch(new StopLoading());
     }
     const gaImport = getState().import;
 

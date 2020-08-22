@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { DataStudioConnectorComponent } from './data-studio-connector.component';
+import {DataStudioConnectorComponent} from './data-studio-connector.component';
 
 describe('DataStudioConnectorComponent', () => {
   let component: DataStudioConnectorComponent;
@@ -8,9 +8,9 @@ describe('DataStudioConnectorComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ DataStudioConnectorComponent ]
+      declarations: [DataStudioConnectorComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

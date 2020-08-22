@@ -1,12 +1,7 @@
-import {Component, OnInit, Sanitizer, SecurityContext} from '@angular/core';
-import {BaseComponent} from '@shared/components/base/base.component';
+import {Component, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
-import {OrganizationsState} from '@store/organizations/organizations.state';
-import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
-import {environment} from '@environments/environment';
-import {OrganizationModel} from '../../../../../../shared/types/organization';
+import {distinctUntilChanged, filter, map} from 'rxjs/operators';
 import {Observable} from 'rxjs';
-import {ConfigItem} from '../../../../../../shared/types/connector';
 import {FetchOrganizationBillingUrl} from '@store/organizations/organizations.actions';
 import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
 

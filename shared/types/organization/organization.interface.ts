@@ -6,15 +6,15 @@ export type OrganizationBillingStatus = 'live' | 'trial' | 'dunning' | 'unpaid' 
 export type PublicOrganizationConnectionData = PublicUserData;
 
 export interface SubscriptionPlan {
-  id: string,
+  id: string;
   monthlyCode: string;
   yearlyCode: string;
   dataSources?: number;
   members?: number;
   accounts?: number;
   businessLocations?: number;
-  monthlyPrice: number
-  yearlyPrice: number
+  monthlyPrice: number;
+  yearlyPrice: number;
 }
 
 export interface PublicOrganizationData {
@@ -53,7 +53,7 @@ export interface OrganizationTrackers {
   ga?: {
     initialClientId?: string;
     latestClientId?: string;
-  }
+  };
 }
 
 export interface Organization<Time = Date> {

@@ -1,6 +1,6 @@
 # This is a basic workflow to help you get started with Actions
 
-name: Functions_Tests
+name: Functions Tests
 
 # Controls when the action will run. Triggers the workflow on push or pull request
 # events but only for the master branch
@@ -50,4 +50,4 @@ jobs:
         run: npm run test:others
         env:
           GCLOUD_PROJECT: power-my-analytics
-          GOOGLE_APPLICATION_CREDENTIALS: /home/runner/work/pma-website/pma-website/functions/service-account.json
+          GOOGLE_APPLICATION_CREDENTIALS: "/home/runner/work/pma-website/pma-website/functions/service-account.json"

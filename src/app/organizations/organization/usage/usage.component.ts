@@ -11,7 +11,7 @@ import {map} from 'rxjs/operators';
 export interface ConnectorUsage {
   organizationId: string;
   accountId: string;
-  account: PublicOrganizationConnectionData,
+  account: PublicOrganizationConnectionData;
   provider: string;
   connector: string;
   lastUsed: Date;
@@ -38,29 +38,27 @@ export class UsageComponent extends BaseComponent implements OnInit {
   ngOnInit(): void {
     this.usage$ = this.organization$.pipe(
       map(organization => {
-        const connections: ConnectorUsage[] = [];
-        organization.connections.forEach((connection, accountId) => {
-          Object.entries(connection.usage).forEach(([connector, usage]) => {
-            Object.entries(usage).forEach(([k, date]) => {
-              connections.push({
-                organizationId: organization.id,
-                accountId,
-                account: connection.data,
-                provider: connection.type,
-                connector,
-                lastUsed: new Date(date),
-                usageKey: k,
-                usageName: connection.usageNames && connector in connection.usageNames ? connection.usageNames[connector][k] : null
-            })
-          })
-        });
-      });
+          const connections: ConnectorUsage[] = [];
+          organization.connections.forEach((connection, accountId) => {
+            Object.entries(connection.usage).forEach(([connector, usage]) => {
+              Object.entries(usage).forEach(([k, date]) => {
+                connections.push({
+                  organizationId: organization.id,
+                  accountId,
+                  account: connection.data,
+                  provider: connection.type,
+                  connector,
+                  lastUsed: new Date(date),
+                  usageKey: k,
+                  usageName: connection.usageNames && connector in connection.usageNames ? connection.usageNames[connector][k] : null
+                });
+              });
+            });
+          });
 
-    return connections;
+          return connections;
+        }
+      )
+    );
   }
-
-)
-)
-}
-
 }

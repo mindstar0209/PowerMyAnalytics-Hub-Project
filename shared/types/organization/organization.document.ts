@@ -1,5 +1,6 @@
 import * as firebase from 'firebase/app';
 import {Organization, OrganizationBilling, OrganizationBillingEvent, OrganizationConnection} from './organization.interface';
+import * as admin from 'firebase-admin';
 import {BaseDocument} from '../base';
 
 
@@ -10,7 +11,7 @@ export interface OrganizationDocumentBilling extends OrganizationBilling<firebas
 }
 
 export interface OrganizationDocumentConnection extends OrganizationConnection<firebase.firestore.Timestamp> {
-  ref: firebase.firestore.DocumentReference;
+  ref: admin.firestore.DocumentReference;
 }
 
 export interface OrganizationDocument extends BaseDocument, Organization<firebase.firestore.Timestamp> {

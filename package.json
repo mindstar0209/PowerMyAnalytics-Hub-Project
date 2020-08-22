@@ -63,6 +63,7 @@
     "classlist.js": "^1.1.20150312",
     "core-js": "^3.6.5",
     "firebase": "^7.19.0",
+    "firebase-admin": "^9.1.1",
     "lodash": "^4.17.20",
     "messageformat": "^3.0.0-beta.2",
     "proxy-polyfill": "^0.3.2",

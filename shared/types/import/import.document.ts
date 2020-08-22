@@ -1,9 +1,9 @@
 import {BaseDocument} from '../base';
 import {GoogleAnalyticsImport} from './import.interface';
-import * as firebase from 'firebase/app';
+import * as admin from 'firebase-admin';
 
 
 export interface GoogleAnalyticsImportDocument extends BaseDocument, GoogleAnalyticsImport {
-  account: firebase.firestore.DocumentReference;
-  organization: firebase.firestore.DocumentReference;
+  account: admin.firestore.DocumentReference;
+  organization: admin.firestore.DocumentReference;
 }

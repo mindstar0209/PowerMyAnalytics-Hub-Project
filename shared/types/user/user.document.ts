@@ -1,4 +1,4 @@
-import * as firebase from 'firebase/app';
+import * as admin from 'firebase-admin';
 import {BaseDocument} from '../base';
 
 export interface UserDocument extends BaseDocument {
@@ -7,5 +7,5 @@ export interface UserDocument extends BaseDocument {
   photoURL: string;
   apiToken: string;
   isAdmin?: boolean;
-  organizations: Array<firebase.firestore.DocumentReference>;
+  organizations: Array<admin.firestore.DocumentReference>;
 }

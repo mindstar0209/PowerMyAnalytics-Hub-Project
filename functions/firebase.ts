@@ -2,6 +2,7 @@ import * as admin from 'firebase-admin';
 import * as functions from 'firebase-functions';
 import {ServerError} from './src/utils/errors/errors';
 
+const serviceAccount = require('./src/service-account.json');
 
 const projectId = process.env.GCLOUD_PROJECT;
 if (!projectId) {
@@ -16,6 +17,7 @@ console.debug('Current Project:', projectId);
 
 admin.initializeApp({
   projectId,
+  credential: projectId === 'power-my-analytics' ? admin.credential.cert(serviceAccount) : undefined,
   databaseURL: `https://${projectId}.firebaseio.com`,
   storageBucket: `${projectId}.appspot.com`
 });

@@ -49,4 +49,4 @@ jobs:
         run: npm run test:others
         env:
           GCLOUD_PROJECT: power-my-analytics
-          FIREBASE_TOKEN: "1//0323iJWDOchAqCgYIARAAGAMSNwF-L9IrY5R2dC8nnO5wMuGccThZJJHS1oHY87WhytHfqvPNtUAgo5fWhx7RIYx9Li2sxaeIkyY"
+          GOOGLE_APPLICATION_CREDENTIALS: /home/runner/work/pma-website/pma-website/functions/service-account.json

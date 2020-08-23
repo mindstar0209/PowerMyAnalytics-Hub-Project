@@ -12,6 +12,7 @@ export interface HubSpotAccount extends ProviderAccountDocument {
   customproperties?: Dictionary<HubSpotCustomProperty[]>;
   dealOwners?: Dictionary;
   dealStages?: Dictionary;
+  ticketStages?: Dictionary;
   scopes: string[];
 }
 

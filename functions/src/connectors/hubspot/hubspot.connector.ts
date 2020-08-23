@@ -118,18 +118,21 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   }
 
   // get all customised deal stages (for resolving 'dealstage' id in deals report)
-  async dealStages(token: Token): Promise<Dictionary> {
-    const req = await this.provider.request('crm-pipelines/v1/pipelines/deals', token, 'dealStages');
+  // get all customised ticket stages (for resolving 'hs_pipeline' and 'hs_pipeline_stage' id in deals report)
+  async pipelineStages(token: Token, type: string): Promise<Dictionary> {
+    const req = await this.provider.request(`crm-pipelines/v1/pipelines/${type}`, token, `${type}Stages`);
     const pipelines = (req.data as any).results;
 
-    const dealStages: Dictionary = {};
+    const stages: Dictionary = {};
     pipelines.forEach((pipeline: any) => {
+      const pipelineId = pipeline.pipelineId;
+      stages[pipelineId] = {label: pipeline.label, stages: {}};
       pipeline.stages.forEach((stage: any) => {
-        dealStages[stage.stageId] = stage.label;
+        stages[pipelineId].stages[stage.stageId] = stage.label;
       })
     });
 
-    return dealStages;
+    return stages;
   }
 
   // get all deal owners (for resolving 'hubspot_owner_id' in deals report)
@@ -157,7 +160,9 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
   async accountConfig(account: HubSpotAccount): Promise<ConfigItem[]> {
     const dealOwners = await this.dealOwners(account.token);
-    const dealStages = await this.dealStages(account.token);
+
+    const dealStages = await this.pipelineStages(account.token, 'deals');
+    const ticketStages = await this.pipelineStages(account.token, 'tickets');
 
     // retrieve "contact", "deal", "ticket" custom properties
     const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
@@ -170,7 +175,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       }));
     }));
 
-    await AccountsService.update(this.provider.id(account), {dealOwners, dealStages, customproperties});
+    await AccountsService.update(this.provider.id(account), {dealOwners, dealStages, ticketStages, customproperties});
 
     return super.accountConfig(account);
   }
@@ -385,6 +390,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         const dealOwners = account.dealOwners || {};
         const dealStages = account.dealStages || {};
+        const ticketStages = account.ticketStages || {};
 
         customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
         properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
@@ -439,14 +445,22 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           // resolve ids
           datum.hubspot_owner = dealOwners[datum.hubspot_owner_id];
 
+          let pipelineId;
           // operations on fields per report type
           switch (config.type) {
             case 'deals':
-              datum.dealstage = dealStages[datum.dealstage];
+              pipelineId = datum.pipeline;
+              datum.pipeline = dealStages[pipelineId].label;
+              datum.dealstage = dealStages[pipelineId].stages[datum.dealstage];
+
               datum.hs_is_closed = datum.hs_is_closed === 'true'; // make it boolean not string
               delete datum.hs_object_id;
               break;
             case 'tickets':
+              pipelineId = datum.hs_pipeline;
+              datum.hs_pipeline = ticketStages[pipelineId].label;
+              datum.hs_pipeline_stage = ticketStages[pipelineId].stages[datum.hs_pipeline_stage];
+
               delete datum.hs_object_id;
               break;
           }

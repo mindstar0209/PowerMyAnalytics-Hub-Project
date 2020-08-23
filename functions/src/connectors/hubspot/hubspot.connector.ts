@@ -443,6 +443,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           switch (config.type) {
             case 'deals':
               datum.dealstage = dealStages[datum.dealstage];
+              datum.hs_is_closed = datum.hs_is_closed === 'true'; // make it boolean not string
               delete datum.hs_object_id;
               break;
             case 'tickets':

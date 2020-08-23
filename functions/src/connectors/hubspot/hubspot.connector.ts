@@ -50,15 +50,15 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     geo: ['date', ['country']],
     posts: ['date', ['post_id']],
     // no live requests in Search reports, because of the calls limit - "You have reached your secondly limit"
-    // TODO change from lastmodifieddate to createdate when Amit will apply smart delete from db (not by date range) it will save us duplicates
-    contacts: [HubspotPropertiesSearchLastModifiedDate['contacts'], ['hs_object_id']],
-    deals: [HubspotPropertiesSearchLastModifiedDate['deals'], ['deal_hs_object_id']],
-    tickets: [HubspotPropertiesSearchLastModifiedDate['tickets'], ['ticket_hs_object_id']],
+    // TODO apply smart delete from db (not by date range) it will save us duplicates (contacts, deals and tickets are making new row every time the entity in being update)
+    contacts: ['date', ['hs_object_id']],
+    deals: ['date', ['deal_hs_object_id']],
+    tickets: ['date', ['ticket_hs_object_id']]
   };
 
   dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms']);
 
-  dateRangeExclusive = new Set<HubSpotType>(['deals', 'tickets']);
+  dateRangeExclusive = new Set<HubSpotType>(['contacts', 'deals', 'tickets']);
 
   tablesPriority: HubSpotType[] = ['sources'];
 

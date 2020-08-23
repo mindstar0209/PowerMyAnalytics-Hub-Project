@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { PlansComponent } from './plans.component';
+import {PlansComponent} from './plans.component';
 
 describe('PlansComponent', () => {
   let component: PlansComponent;
@@ -8,9 +8,9 @@ describe('PlansComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ PlansComponent ]
+      declarations: [PlansComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

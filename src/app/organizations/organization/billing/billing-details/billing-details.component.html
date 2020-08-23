@@ -20,13 +20,13 @@
             <mat-label>{{t('fields.subscriptionId')}}</mat-label>
             <input matInput disabled [value]="organization.billing.subscriptionId"/>
           </mat-form-field>
-          <br />
+          <br/>
           <mat-form-field *ngFor="let f of fields">
             <mat-label>{{t('fields.' + f)}}</mat-label>
             <input matInput [formControlName]="f"/>
           </mat-form-field>
 
-          <br />
+          <br/>
 
           <button mat-stroked-button (click)="save()" [disabled]="isDisabled(form.value, organization.details)">
             {{ t('save') }}

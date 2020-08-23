@@ -90,7 +90,7 @@ export class GoogleAnalyticsService extends BaseService {
       map((imports: DocumentChangeAction<GoogleAnalyticsImportDocument>[]) => imports.map(im => {
         const data = im.payload.doc.data();
         const id = im.payload.doc.id;
-        return this.gaImportPipe.transform(data, id)
+        return this.gaImportPipe.transform(data, id);
       }))
     );
   }

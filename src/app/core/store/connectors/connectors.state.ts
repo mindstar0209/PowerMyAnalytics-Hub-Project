@@ -10,8 +10,6 @@ import {HttpErrorsService} from '@core/services/http-errors/http-errors.service'
 import {filter, first, map, switchMap, tap} from 'rxjs/operators';
 import {Observable, of, Subscription} from 'rxjs';
 import {EntityLogModel} from '../../../../../shared/types/logs';
-import {InviteOrganizationMember} from '@store/organizations/organizations.actions';
-import {OrganizationsStateModel} from '@store/organizations/organizations.state';
 
 export interface ConnectorsStateModel {
   isInitialized: boolean;

@@ -16,7 +16,7 @@ export class ResetError {
 
 export class DisplayError {
   static readonly type = '[App] Display Error';
-  static readonly eventParams = ['message']
+  static readonly eventParams = ['message'];
 
   public message: string;
 

@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {Observable} from 'rxjs';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
@@ -14,7 +14,7 @@ import {filter, takeUntil, tap} from 'rxjs/operators';
   templateUrl: './downtime-status.component.html',
   styleUrls: ['./downtime-status.component.scss']
 })
-export class DowntimeStatusComponent extends BaseComponent implements OnInit {
+export class DowntimeStatusComponent extends BaseComponent implements OnInit, OnDestroy {
   @Select(state => state.connectors) connectorsState$: Observable<ConnectorsStateModel>;
 
   days = new Array(7).fill(Date.now()).map((d, i) => new Date(d - i * dayTime).getDate()).reverse();
@@ -58,7 +58,7 @@ export class DowntimeStatusComponent extends BaseComponent implements OnInit {
 
   logColor(log: EntityLogModel) {
     if (!log.params.messages) {
-      return 'orange'
+      return 'orange';
     }
 
     const message = log.params.messages.join('');

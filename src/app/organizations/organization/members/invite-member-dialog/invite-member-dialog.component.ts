@@ -19,7 +19,7 @@ import {UserRole} from '../../../../../../shared/types/user';
 export class InviteMemberDialogComponent extends BaseComponent {
 
 
-    // availableRoles: UserRole[] = [UserRole.Editor, UserRole.Viewer];
+  // availableRoles: UserRole[] = [UserRole.Editor, UserRole.Viewer];
   availableRoles: UserRole[] = [UserRole.Editor];
 
   /**

@@ -2,6 +2,7 @@ import * as firebase from 'firebase/app';
 
 export class ShowLogsDialog {
   static readonly type = '[Logs] Show Logs Dialog';
+
   constructor(public ref: firebase.firestore.DocumentReference) {
   }
 }

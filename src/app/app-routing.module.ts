@@ -17,11 +17,11 @@ const redirectUnauthorizedToLogin = (route: ActivatedRouteSnapshot) => {
         sessionStorage.setItem('afterLogin', JSON.stringify({path, params}));
       }
     }),
-    map(loggedIn => loggedIn || ['/'])
+    map(isLoggedIn => isLoggedIn || ['/'])
   );
 };
 
-const loginRoute =   {
+const loginRoute = {
   loadChildren: () => import('./home/home.module').then(mod => mod.HomeModule),
   canActivate: [AngularFireAuthGuard],
   data: {authGuardPipe: () => redirectLoggedInTo(['organizations'])}

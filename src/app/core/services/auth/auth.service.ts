@@ -68,7 +68,6 @@ export class AuthService {
 
   /**
    * Get the document of the current active user
-   * @param firebaseUser
    */
   private getDoc$(firebaseUser: FirebaseUser): Observable<UserDocument> {
     return this.afs.doc<UserDocument>(`users/${firebaseUser.uid}`).valueChanges();
@@ -76,8 +75,6 @@ export class AuthService {
 
   /**
    * Map `UserDocument` and `User` to `UserModel`
-   * @param doc
-   * @param firebaseUser
    */
   private mapToModel(doc: UserDocument, firebaseUser: FirebaseUser): UserModel {
     return this.userPipe.transform({firebaseUser, doc});
@@ -85,7 +82,6 @@ export class AuthService {
 
   /**
    * Set UserId for analytics
-   * @param user
    */
   private trackUserAnalytics(user: UserModel): Promise<void> {
     if (!this.analytics || !('setUserId' in this.analytics)) {

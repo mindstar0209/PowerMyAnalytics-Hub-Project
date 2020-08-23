@@ -47,12 +47,12 @@ export interface SchemaItem {
   dataType: string;
   collection?: boolean;
   defaultAggregationType?: 'AVG' | 'SUM';
-  live?: boolean,
-  formula?: string,
-  hidden?: boolean,
+  live?: boolean;
+  formula?: string;
+  hidden?: boolean;
   semantics?: {
     conceptType?: string;
     semanticType?: string;
     semanticGroup?: string;
-  }
+  };
 }

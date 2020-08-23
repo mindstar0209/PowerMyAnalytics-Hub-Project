@@ -1,10 +1,5 @@
 import {Component, Input, OnInit} from '@angular/core';
-import {Select} from '@ngxs/store';
-import {Observable} from 'rxjs';
-import {ConnectorsStateModel} from '@store/connectors/connectors.state';
-import {ActivatedRoute, Router} from '@angular/router';
 import {AngularFireStorage} from '@angular/fire/storage';
-import {filter, takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 
 interface TemplateImage {
@@ -48,7 +43,7 @@ export class ScreenshotsComponent extends BaseComponent implements OnInit {
         ref: item,
         number: Number(item.name.split('.')[0]),
         title: item.name.replace('.png', '')
-      }
+      };
     }));
     this.files.sort((a, b) => a.number > b.number ? 1 : -1);
     this.tabChanged({index: 0});

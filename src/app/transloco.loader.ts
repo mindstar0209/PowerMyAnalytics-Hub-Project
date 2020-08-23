@@ -15,6 +15,7 @@ export class HttpLoader implements TranslocoLoader {
 
 export const translocoLoader = {provide: TRANSLOCO_LOADER, useClass: HttpLoader};
 
+@Injectable()
 export class CustomTranslocoMissingHandler implements TranslocoMissingHandler {
   handle(key: string, config: TranslocoConfig) {
     console.error('Missing translation key', key);

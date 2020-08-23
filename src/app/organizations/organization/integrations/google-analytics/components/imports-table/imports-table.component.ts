@@ -28,12 +28,16 @@ export class ImportsTableComponent extends BaseComponent implements AfterViewIni
   // @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
-  private imports_: GoogleAnalyticsImportModel[] = [];
+  private importsVal: GoogleAnalyticsImportModel[] = [];
 
   @Input()
   set imports(imports: GoogleAnalyticsImportModel[]) {
-    this.imports_ = imports;
+    this.importsVal = imports;
     this.updateDataSource();
+  }
+
+  get imports() {
+    return this.importsVal;
   }
 
   constructor(private dialog: MatDialog, private store: Store, private snackBar: MatSnackBar) {
@@ -46,10 +50,10 @@ export class ImportsTableComponent extends BaseComponent implements AfterViewIni
   }
 
   updateDataSource() {
-    this.dataSource = new MatTableDataSource(this.imports_);
+    this.dataSource = new MatTableDataSource(this.imports);
     // this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
-    this.dataSource.sortingDataAccessor = this.getSortingDataAccessor(this.imports_)
+    this.dataSource.sortingDataAccessor = this.getSortingDataAccessor(this.imports);
   }
 
   offsetLabel(offset) {

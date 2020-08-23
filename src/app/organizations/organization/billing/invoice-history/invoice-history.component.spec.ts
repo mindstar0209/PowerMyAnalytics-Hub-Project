@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { InvoiceHistoryComponent } from './invoice-history.component';
+import {InvoiceHistoryComponent} from './invoice-history.component';
 
 describe('InvoiceHistoryComponent', () => {
   let component: InvoiceHistoryComponent;
@@ -8,9 +8,9 @@ describe('InvoiceHistoryComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ InvoiceHistoryComponent ]
+      declarations: [InvoiceHistoryComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

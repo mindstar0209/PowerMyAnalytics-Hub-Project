@@ -1,6 +1,5 @@
-import {Component, Inject, Input} from '@angular/core';
+import {Component, Inject} from '@angular/core';
 import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
-import {ProviderDialogData} from '../../../organizations/organization/providers/components/provider-dialog/provider-dialog.component';
 
 interface PromptDialogData {
   title: string;
@@ -24,7 +23,7 @@ export class PromptDialogComponent {
   }
 
   close() {
-    this.dialogRef.close()
+    this.dialogRef.close();
   }
 
 }

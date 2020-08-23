@@ -33,7 +33,7 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
   // displayedColumns: string[] = ['connections', 'createdAt', 'actions'];
   displayedColumns: string[] = ['connections', 'integrations', 'actions'];
 
-  supportsGoogleAnalytics: boolean = false;
+  supportsGoogleAnalytics = false;
 
   @Input()
   set connections(value: OrganizationModelConnection[]) {

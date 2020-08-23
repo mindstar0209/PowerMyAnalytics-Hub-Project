@@ -65,7 +65,7 @@ export class OrganizationsService extends BaseService {
     return this.http.post(`${this.endpoint}/${organizationId}/invite`, {
       email,
       role
-    }).pipe(first()).toPromise() as Promise<unknown>
+    }).pipe(first()).toPromise() as Promise<unknown>;
   }
 
   /**
@@ -179,7 +179,7 @@ export class OrganizationsService extends BaseService {
    * Makes a request to cancel the subscription
    */
   cancelPlan(organizationId: string) {
-    return this.http.get<any>(environment.apiEndpoint + `/subscriptions-cancel?organizationId=` + organizationId).pipe(first()).toPromise()
+    return this.http.get<any>(environment.apiEndpoint + `/subscriptions-cancel?organizationId=` + organizationId).pipe(first()).toPromise();
   }
 
   /**

@@ -15,7 +15,7 @@ export class PlansSelectorComponent extends BaseComponent implements OnInit {
   @Select(state => state.app.pricing) pricing$: Observable<AppStatePricingModel>;
 
   @Input() currentPlanCode?: string;
-  @Input() showButtons: boolean = false;
+  @Input() showButtons = false;
 
   @Output() changePlan: EventEmitter<string> = new EventEmitter();
 

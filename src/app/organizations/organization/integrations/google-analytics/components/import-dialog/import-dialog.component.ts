@@ -62,8 +62,8 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
     }),
   });
 
-  // AB Test
-  isLinearABTest = window['gaLinear'] || false;
+  // @ts-ignore AB Test
+  isLinearABTest = window.gaLinear || false;
 
 
   constructor(@Inject(MAT_DIALOG_DATA) private data: DialogData,
@@ -223,14 +223,14 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
   listenToChanges(formGroup: FormGroup, prevText: string = '') {
     Object.entries(formGroup.controls).forEach(([key, formCtrl]) => {
       if (formCtrl instanceof FormGroup) {
-        this.listenToChanges(formCtrl, prevText + key + '.')
+        this.listenToChanges(formCtrl, prevText + key + '.');
       } else {
         formCtrl.valueChanges.pipe(
           tap((value) => {
             this.log(prevText + key, value);
           }),
           takeUntil(this.ngUnsubscribe)
-        ).subscribe()
+        ).subscribe();
       }
     });
   }
@@ -254,7 +254,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
   }
 
   log(field: string, value: any) {
-    this.store.dispatch(new ChangeGoogleAnalyticsImportField(field, value))
+    this.store.dispatch(new ChangeGoogleAnalyticsImportField(field, value));
   }
 
   submit() {

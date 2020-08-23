@@ -1,16 +1,14 @@
 import {Component, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {OrganizationsState} from '@store/organizations/organizations.state';
-import {Observable, of} from 'rxjs';
+import {Observable} from 'rxjs';
 import {OrganizationModel} from '../../../../../../shared/types/organization';
-import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
 import {ActivatedRoute, Router} from '@angular/router';
 import {MatDialog} from '@angular/material/dialog';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {ManageBillingComponent} from '../manage-billing/manage-billing.component';
 import {UserModel} from '../../../../../../shared/types/user';
-import {ConfirmDialogComponent} from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
-import {CancelPlan} from '../../../../core/store/organizations/organizations.actions';
 import {MatSnackBar} from '@angular/material/snack-bar';
 
 

@@ -109,7 +109,7 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     const state = encrypt(organizationId) + ':' + uuid();
     console.info('Setting verification state:', state);
 
-    res.cookie('state', state.toString(), {maxAge: 3600 * 1000});
+    res.cookie('state', state.toString(), {maxAge: 3600 * 1000, sameSite: 'None', secure: true});
     return state;
   }
 

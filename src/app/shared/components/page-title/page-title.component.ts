@@ -39,6 +39,6 @@ export class PageTitleComponent extends BaseComponent implements AfterViewInit, 
   }
 
   ngOnDestroy() {
-    this.titleService.setTitle(this.siteTitle)
+    this.titleService.setTitle(this.siteTitle);
   }
 }

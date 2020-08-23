@@ -16,7 +16,7 @@ export class OrganizationTitleComponent implements OnDestroy {
 
   orgNameControl = this.formBuilder.control('', [Validators.required]);
 
-  _organization: OrganizationModel;
+  organizationValue: OrganizationModel;
 
   @Select(OrganizationsState.list) organizations$: Observable<OrganizationModel[]>;
 
@@ -28,12 +28,12 @@ export class OrganizationTitleComponent implements OnDestroy {
 
   @Input()
   set organization(organization: OrganizationModel) {
-    this._organization = organization;
+    this.organizationValue = organization;
     this.orgNameControl.setValue(organization.name);
   }
 
   get organization() {
-    return this._organization
+    return this.organizationValue;
   }
 
   toggleEdit() {
@@ -48,7 +48,7 @@ export class OrganizationTitleComponent implements OnDestroy {
 
   @HostListener('click', ['$event'])
   onClick(e: MouseEvent) {
-    if(this.isEdit) {
+    if (this.isEdit) {
       e.stopPropagation();
     }
   }
@@ -59,7 +59,7 @@ export class OrganizationTitleComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if(this.isEdit) {
+    if (this.isEdit) {
       this.toggleEdit();
     }
   }

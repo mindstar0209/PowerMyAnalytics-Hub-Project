@@ -1,5 +1,5 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProviderCardComponent } from './provider-card.component';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
+import {ProviderCardComponent} from './provider-card.component';
 
 describe('ProviderCardComponent', () => {
   let component: ProviderCardComponent;
@@ -7,9 +7,9 @@ describe('ProviderCardComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ProviderCardComponent ]
+      declarations: [ProviderCardComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

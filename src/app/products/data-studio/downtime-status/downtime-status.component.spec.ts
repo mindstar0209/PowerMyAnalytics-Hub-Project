@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { DowntimeStatusComponent } from './downtime-status.component';
+import {DowntimeStatusComponent} from './downtime-status.component';
 
 describe('DowntimeStatusComponent', () => {
   let component: DowntimeStatusComponent;
@@ -8,9 +8,9 @@ describe('DowntimeStatusComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ DowntimeStatusComponent ]
+      declarations: [DowntimeStatusComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

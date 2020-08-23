@@ -7,7 +7,8 @@
     <ng-container *transloco="let t; read: 'organizations.organization.integrations.ga.dialogs.import'">
       <form [formGroup]="form" ngxsForm="googleAnalytics.import.settingsForm">
         <mat-vertical-stepper [linear]="isLinearABTest">
-          <mat-step [label]="t('form.googleAccount')" [stepControl]="form.get('account')" [errorMessage]="t('stepError')">
+          <mat-step [label]="t('form.googleAccount')" [stepControl]="form.get('account')"
+                    [errorMessage]="t('stepError')">
             <!-- Select Google Account -->
             <mat-form-field
               [matTooltip]="t('form.tooltips.googleAccount')"
@@ -98,7 +99,8 @@
             </mat-form-field>
           </mat-step>
 
-          <mat-step [label]="t('form.connector')" formGroupName="connector" [stepControl]="form.get('connector')" [errorMessage]="t('stepError')">
+          <mat-step [label]="t('form.connector')" formGroupName="connector" [stepControl]="form.get('connector')"
+                    [errorMessage]="t('stepError')">
             <ng-container *ngIf="availableConnectors$ | async as connectors">
               <!-- Choose connector -->
               <mat-form-field
@@ -142,7 +144,8 @@
             </ng-container>
           </mat-step>
 
-          <mat-step [label]="t('form.settings')" formGroupName="settings" [stepControl]="form.get('settings')" [errorMessage]="t('stepError')">
+          <mat-step [label]="t('form.settings')" formGroupName="settings" [stepControl]="form.get('settings')"
+                    [errorMessage]="t('stepError')">
             <!-- Choose timeOffset -->
             <mat-form-field
               [matTooltip]="t('form.tooltips.settings.timeOffset')"

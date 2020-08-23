@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { GetStartedComponent } from './get-started.component';
+import {GetStartedComponent} from './get-started.component';
 
 describe('GetStartedComponent', () => {
   let component: GetStartedComponent;
@@ -8,9 +8,9 @@ describe('GetStartedComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ GetStartedComponent ]
+      declarations: [GetStartedComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

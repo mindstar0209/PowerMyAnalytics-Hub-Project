@@ -1,6 +1,6 @@
 import {BaseDocument} from '../base';
 import {GoogleAnalyticsImport} from './import.interface';
-import {admin} from '../../../functions/firebase';
+import * as admin from 'firebase-admin';
 
 
 export interface GoogleAnalyticsImportDocument extends BaseDocument, GoogleAnalyticsImport {

@@ -15,7 +15,7 @@ import {environment} from '@environments/environment';
 import {TRANSLOCO_CONFIG, TranslocoConfig, TranslocoModule} from '@ngneat/transloco';
 import {TranslocoMessageFormatModule} from '@ngneat/transloco-messageformat';
 import {NgxsReduxDevtoolsPluginModule} from '@ngxs/devtools-plugin';
-import { NgxsFormPluginModule } from '@ngxs/form-plugin';
+import {NgxsFormPluginModule} from '@ngxs/form-plugin';
 import {NgxsRouterPluginModule} from '@ngxs/router-plugin';
 import {NgxsModule} from '@ngxs/store';
 import {AuthState} from '@store/auth/auth.state';
@@ -68,7 +68,7 @@ import {AngularFireDatabaseModule} from '@angular/fire/database';
     customTranslocoMissingHandler,
     translocoLoader,
     LogsService,
-    { provide: StorageBucket, useValue: environment.firebase.storageBucket }
+    {provide: StorageBucket, useValue: environment.firebase.storageBucket}
   ],
 })
 export class CoreModule {

@@ -5,8 +5,6 @@ import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {ActivatedRoute, Router} from '@angular/router';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {filter, takeUntil, tap} from 'rxjs/operators';
-import {AngularFireStorage} from '@angular/fire/storage';
-
 
 
 @Component({

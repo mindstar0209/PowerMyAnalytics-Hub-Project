@@ -1,7 +1,7 @@
-import * as firebase from 'firebase/app';
 import {DataStudioTemplateErrorNotification, InvitationNotification, RemovalNotification} from './notification.interface';
 import {BaseDocument} from '../base';
 import {UserRole} from '../user';
+import * as admin from 'firebase-admin';
 
 
 export type NotificationDocument = InvitationNotificationDocument | RemovalNotificationDocument |
@@ -11,12 +11,12 @@ export interface DataStudioTemplateErrorNotificationDocument extends BaseDocumen
 }
 
 export interface InvitationNotificationDocument extends BaseDocument, InvitationNotification {
-  user: firebase.firestore.DocumentReference;
+  user: admin.firestore.DocumentReference;
   role: UserRole;
-  organization: firebase.firestore.DocumentReference;
+  organization: admin.firestore.DocumentReference;
 }
 
 export interface RemovalNotificationDocument extends BaseDocument, RemovalNotification {
-  user: firebase.firestore.DocumentReference;
-  organization: firebase.firestore.DocumentReference;
+  user: admin.firestore.DocumentReference;
+  organization: admin.firestore.DocumentReference;
 }

@@ -1,6 +1,6 @@
-import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { UsageComponent } from './usage.component';
+import {NgModule} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {UsageComponent} from './usage.component';
 import {FontAwesomeModule} from '@fortawesome/angular-fontawesome';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {TranslocoModule} from '@ngneat/transloco';
@@ -37,4 +37,5 @@ import {MatButtonModule} from '@angular/material/button';
     MatButtonModule,
   ]
 })
-export class UsageModule { }
+export class UsageModule {
+}

@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { SignInWithGoogleComponent } from './sign-in-with-google.component';
+import {SignInWithGoogleComponent} from './sign-in-with-google.component';
 
 describe('SignInWithGoogleComponent', () => {
   let component: SignInWithGoogleComponent;
@@ -8,9 +8,9 @@ describe('SignInWithGoogleComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ SignInWithGoogleComponent ]
+      declarations: [SignInWithGoogleComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

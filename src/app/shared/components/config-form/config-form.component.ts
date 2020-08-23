@@ -34,7 +34,7 @@ export class ConfigFormComponent implements OnInit {
     }
     const value = control.value || '';
     const isWhitespace = value.trim().length !== value.length;
-    return isWhitespace ? {'whitespace': true} : null;
+    return isWhitespace ? {whitespace: true} : null;
   }
 
 }

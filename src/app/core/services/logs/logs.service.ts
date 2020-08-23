@@ -5,7 +5,6 @@ import {LogPipe} from '@shared/pipes/logs/log.pipe';
 import {map} from 'rxjs/operators';
 import {EntityLogDocument, EntityLogModel} from '../../../../../shared/types/logs';
 import {Observable} from 'rxjs';
-import {FirebaseFirestore} from '@angular/fire/firebase.app.module';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +14,7 @@ export class LogsService extends BaseService {
     super();
   }
 
-  list(entityPaths: string[], types?: string[], after?: Date, limit: number=100): Observable<EntityLogModel[]> {
+  list(entityPaths: string[], types?: string[], after?: Date, limit: number = 100): Observable<EntityLogModel[]> {
     const entityRefs = entityPaths.map(entityPath => this.afs.doc(entityPath).ref);
     return this.afs.collection('logs', ref => {
       let q: any = ref;
@@ -32,6 +31,6 @@ export class LogsService extends BaseService {
       return q.orderBy('createdAt', 'desc').limit(limit);
     }).valueChanges().pipe(
       map((logs: EntityLogDocument[]) => logs.map(this.transformer.transform))
-    )
+    );
   }
 }

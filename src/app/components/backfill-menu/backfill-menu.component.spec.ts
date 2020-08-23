@@ -1,6 +1,6 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { BackfillMenuComponent } from './backfill-menu.component';
+import {BackfillMenuComponent} from './backfill-menu.component';
 
 describe('BackfillMenuComponent', () => {
   let component: BackfillMenuComponent;
@@ -8,9 +8,9 @@ describe('BackfillMenuComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ BackfillMenuComponent ]
+      declarations: [BackfillMenuComponent]
     })
-    .compileComponents();
+      .compileComponents();
   }));
 
   beforeEach(() => {

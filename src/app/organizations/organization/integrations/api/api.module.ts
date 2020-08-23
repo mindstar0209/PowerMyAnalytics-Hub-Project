@@ -1,10 +1,8 @@
-import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ApiComponent } from './api.component';
+import {NgModule} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {ApiComponent} from './api.component';
 import {RouterModule} from '@angular/router';
 import {TranslocoModule} from '@ngneat/transloco';
-import {CoreModule} from '@core/core.module';
-
 
 
 @NgModule({
@@ -18,4 +16,5 @@ import {CoreModule} from '@core/core.module';
     TranslocoModule
   ]
 })
-export class ApiModule { }
+export class ApiModule {
+}

@@ -12,7 +12,7 @@ export interface ConstantContactAccount extends ProviderAccountDocument {
 
 
 export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<ConstantContactAccount, ConstantContactAuthenticationConfig> {
-  title = 'ConstantContact (Beta)';
+  title = 'ConstantContact';
   color = {base: '#1856ed', contrast: 'white'};
 
   constructor() {

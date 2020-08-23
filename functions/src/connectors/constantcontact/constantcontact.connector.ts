@@ -24,7 +24,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
   dataStudioConfig = {
     appsScriptId: '11ba5LGJmYQyipo5HHhbyQdcHIeDYS82IRlvaXJpGTXSlojdvswrDxwhK',
     deploymentId: 'AKfycbzwtBTyrAB3mfVq_9ksNOCwBPRiJkUsno57y0uNK5aEbFMlMzkQ6Tw',
-    templateId: '0129fba8-ad8a-442b-b460-7e62f6e32d0a' // TODO tmp template
+    templateId: '4e040a01-6eb8-4659-9049-d3763c8d09b6'
   };
 
   reportTypes: ConstantContactType[] = ['campaigns'];

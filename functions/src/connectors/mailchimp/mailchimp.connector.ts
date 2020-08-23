@@ -47,7 +47,6 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
   };
 
   tasksIncludeQuery = false;
-  dateRangeSensitive = false;
   dateRangeInvariant = new Set<MailChimpType>(['list_growth']);
 
 

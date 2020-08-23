@@ -138,9 +138,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   protected constructor(public type: string, public provider: R) {
     // all lifetime reports are by default not split
-    Object.keys(this.lifetimeReporting).forEach((type: S['type']) => {
-      if (!(type in this.dateRangeSensitive)) {
-        this.dateRangeSensitive[type] = Infinity;
+    Object.keys(this.lifetimeReporting).forEach((report: S['type']) => {
+      if (!(report in this.dateRangeSensitive)) {
+        this.dateRangeSensitive[report] = Infinity;
       }
     })
   }

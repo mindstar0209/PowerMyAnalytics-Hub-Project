@@ -7,8 +7,12 @@ export class GoogleAPIClient {
   constructor(private apiUrl: string) {
   }
 
-  async request(path: string, token: Token, body = null, method = 'GET', backoffPower = -1): Promise<any> {
-    const url = path.startsWith('http') ? path : this.apiUrl + path;
+  async request(path: string, token: Token, body = null, method = 'GET', backoffPower = -1, paginationType?: string, startIndex?: number): Promise<any> {
+    let url = path.startsWith('http') ? path : this.apiUrl + path;
+    if (startIndex) {
+      const delimiter = url.indexOf('?') > -1 ? '&' : '?';
+      url = url + delimiter + 'start-index=' + startIndex;
+    }
 
     if (backoffPower > -1) {
       const waitSeconds = Math.pow(2, backoffPower) + Math.random();
@@ -42,15 +46,6 @@ export class GoogleAPIClient {
 
     const json = await res.json();
 
-    // pagination - accounts.locations.list OR accounts.locations.reviews.list
-    // TODO make complex pagination
-    if ('nextPageToken' in json) {
-      console.log('in pagination');
-      const contentType = Object.keys(json)[0];
-      const next = await this.request(path.split('?')[0] + '?' + 'pageToken=' + json.nextPageToken, token);
-      json[contentType] = json[contentType].concat(next[contentType]);
-    }
-
     if ('error' in json) {
       console.log('Errored in', url);
       let shouldRetry = json.error.code === 429;
@@ -69,6 +64,27 @@ export class GoogleAPIClient {
 
       console.log(json.error);
       throw new CodedError(json.error.code, json.error.message);
+    }
+
+    // pagination - accounts.locations.list OR accounts.locations.reviews.list
+    // TODO make complex pagination
+    if ('nextPageToken' in json) {
+      console.log('in pagination');
+      const contentType = Object.keys(json)[0];
+      const next = await this.request(path.split('?')[0] + '?' + 'pageToken=' + json.nextPageToken, token);
+      json[contentType] = json[contentType].concat(next[contentType]);
+    }
+
+    if (paginationType) {
+      let rows = json[paginationType];
+      if (!startIndex) {
+        while (rows.length < json.totalResults) {
+          rows = rows.concat(await this.request(path, token, body, method, backoffPower, paginationType, rows.length));
+        }
+      } else {
+        return rows;
+      }
+      json[paginationType] = rows;
     }
 
     return json;

@@ -1,7 +1,24 @@
 import * as fs from 'fs';
 import {AccountsService} from '../services/accounts.service';
 import {admin} from '../../firebase';
+import {GoogleAnalyticsImportDocument} from '../../../shared/types/import';
+import {ConnectorsList, importer} from '../connectors';
+import {GoogleAccount} from '../connectors/google/google.oauth';
+import {toShortISO} from '../../../shared/utils/date/date';
+import {wait} from '../../../shared/utils/wait/wait';
+import {subscriptionService, ZohoSubscriptionsService} from '../services/subscriptions/zoho.service';
 import DocumentReference = admin.firestore.DocumentReference;
+
+const cutoffDate = new Date('2020-06-01');
+
+const resetRange = {
+  start: cutoffDate,
+  end: new Date()
+};
+
+const dimensions = ['date', 'source', 'medium', 'campaign', 'adContent', 'keyword'];
+const metrics = ['impressions', 'adClicks', 'adCost'];
+
 
 async function getAccount(id: string) {
   const accountRef = AccountsService.accountRef(id);
@@ -19,23 +36,25 @@ async function getAccount(id: string) {
   return [accountRef, account, organizationRef.id];
 }
 
-function getImportConfig(datum: any) {
+function getImportConfig(datum: any): [string, any] {
   switch (datum.data_source) {
     case 'facebook':
       return ['facebook_ads', {account: datum.provider.account_id}];
+    case 'bing':
+      return ['bing', {account: datum.provider.account_id}];
     default:
       throw new Error('Unknown provider');
   }
 }
 
-async function getGAImport(datum: any, organizationRef: DocumentReference, googleAccountRef: DocumentReference, providerAccountRef: DocumentReference) {
+async function getGAImport(datum: any, organizationRef: DocumentReference, googleAccountRef: DocumentReference, providerAccountRef: DocumentReference): Promise<GoogleAnalyticsImportDocument> {
   const [connectorType, connectorConfig] = getImportConfig(datum);
 
   return {
     settings: {
       defaultSource: datum.ga.source,
-      defaultMedium: 'cpc', // TODO
-      timeOffset: 660
+      defaultMedium: datum.ga.medium,
+      timeOffset: 660 // TODO
     },
     organization: organizationRef,
     account: googleAccountRef,
@@ -48,19 +67,34 @@ async function getGAImport(datum: any, organizationRef: DocumentReference, googl
       accountId: datum.ga.account_id,
       dataSourceId: datum.ga.data_source_id,
       webPropertyId: datum.ga.property_id,
-      profileId: '97897338' // TODO
+      profileId: '' // This is done in a later step
     },
-    updatedAt: new Date(),
-    createdAt: new Date(),
+    updatedAt: admin.firestore.Timestamp.now(),
+    createdAt: admin.firestore.Timestamp.now(),
     migrationDetails: {
       subscriptionId: datum.subscription_id,
     }
   };
 }
 
-async function processDatum(datum: any) {
+async function getProfileId(googleAccount: GoogleAccount, gaImport: GoogleAnalyticsImportDocument): Promise<string> {
+  const token = await importer.provider.getTokenByData(googleAccount);
+  const dataSources = await importer.gaDataSources(token, gaImport.ga.accountId, gaImport.ga.webPropertyId);
+  const dataSource = dataSources.find(({id}) => id === gaImport.ga.dataSourceId);
+  if (!dataSource) {
+    throw new Error('Could not find data source on account');
+  }
+  if (dataSource.profiles.length === 0) {
+    throw new Error('Data source does not have a profile attached');
+  }
+  return dataSource.profiles[0];
+}
+
+async function getImport(datum: any): Promise<[GoogleAccount, GoogleAnalyticsImportDocument]> {
   const [googleAccountRef, googleAccount, googleOrgId] = await getAccount('google-' + datum.ga.user_id);
   const [providerAccountRef, providerAccount, providerOrgId] = await getAccount(datum.data_source + '-' + datum.provider.user_id);
+
+  console.log(providerAccountRef.path);
 
   if (googleOrgId !== providerOrgId) {
     throw new Error('Google and provider account does not belong to the same organization');
@@ -70,21 +104,69 @@ async function processDatum(datum: any) {
   const organizationRef = googleAccount.organizations[0];
   const gaImport = await getGAImport(datum, organizationRef, googleAccountRef, providerAccountRef);
 
+  gaImport.ga.profileId = await getProfileId(googleAccount, gaImport);
 
-  console.log(providerAccount)
-  console.log(datum);
-  console.log({gaImport});
+
+  // console.log(providerAccount);
+  // console.log(datum);
+  // console.log({gaImport});
+
+  return [googleAccount, gaImport];
+}
+
+async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: GoogleAnalyticsImportDocument) {
+  const token = await importer.provider.getTokenByData(googleAccount);
+  const viewData = await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, metrics);
+
+  const newData = viewData.map(datum => ({
+    ...datum,
+    'ga:impressions': 0,
+    'ga:adClicks': 0,
+    'ga:adCost': 0,
+    'ga:importBehavior': 'OVERWRITE'
+  }));
+
+  const title = `PowerMyAnalytics Data Reset File - ${toShortISO(resetRange.start)} - ${toShortISO(resetRange.end)}.csv`;
+
+  if ('id' in gaImport) {
+    delete gaImport.id;
+  }
+  const upload = await importer.uploadData(ConnectorsList[0], gaImport as any, resetRange, newData, token, title);
+  while (true) {
+    const status = await importer.asyncReportStatus(googleAccount, resetRange, gaImport as any, upload.id);
+    if (!status) {
+      await wait(2000);
+    } else {
+      break;
+    }
+  }
 }
 
 async function main() {
   const datum = JSON.parse(String(fs.readFileSync('src/tools/ga_migration_example.json')));
   delete datum.ga.credentials;
+  delete datum.provider.credentials;
 
   delete datum['imports_after_2020-05-31'];
 
-  datum.provider.credentials = JSON.parse(datum.provider.credentials);
+  // Verify zoho subscription id
+  const subscription = await (subscriptionService as ZohoSubscriptionsService).get(datum.subscription_id);
+  console.log(subscription.status);
+  if (!ZohoSubscriptionsService.isActive(subscription.status)) {
+    throw new Error('Subscription status - ' + subscription.status);
+  }
 
-  await processDatum(datum)
+  const [googleAccount, gaImport] = await getImport(datum);
+
+  await uploadCorrectionFile(googleAccount, gaImport);
+
+  // Steps!
+  // -1. validate that uploaded file actually reset data for Steve
+  // 0. Make timezone thing work
+  // 1. add import to organization
+  // 2. run import task like below (TODO sync)
+  // 3. cancel the subscription
+
 
   // await importer.run(
   //   {

@@ -1,6 +1,4 @@
 export interface GoogleAnalyticsImport {
-  id: string;
-
   ga: {
     accountId: string;
     webPropertyId: string;
@@ -23,5 +21,8 @@ export interface GoogleAnalyticsImport {
     timeOffset: number;
     defaultSource: string;
     defaultMedium: string;
+  };
+  migrationDetails: {
+    subscriptionId: string;
   };
 }

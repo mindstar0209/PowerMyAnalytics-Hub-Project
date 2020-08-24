@@ -70,7 +70,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   title = 'Google Analytics Importer';
 
   noOverride = new Set(['imports']); // Don't delete jobs from the database
-  dateRangeSensitive = 31; // Create tasks 31 days max at a time
+  dateRangeSensitive = {imports: 31}; // Create tasks 31 days max at a time
   reportTypes: GoogleAnalyticsType[] = ['imports'];
   tasksIncludeQuery = false;
   minTaskDays = 7;

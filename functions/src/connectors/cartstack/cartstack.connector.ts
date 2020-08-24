@@ -14,7 +14,10 @@ interface CartStackReportDataConfig extends ReportDataConfig {
 
 export class CartStackConnector extends DataConnector<CartStackAccount, CartStackOAuthProvider, CartStackReportDataConfig> {
   mainKey = 'site_id';
-  dateRangeSensitive = 365;
+  dateRangeSensitive = {
+    sites: 365,
+    orders: 365
+  };
   firstCronDays = 365;
 
   dataStudioConfig = {

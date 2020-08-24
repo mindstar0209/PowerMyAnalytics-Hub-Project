@@ -14,6 +14,9 @@ import {
   HubspotPropertiesTypes
 } from './hubspot.config';
 import {AccountsService} from '../../services/accounts.service';
+import {Task} from '../../background/tasker/tasker';
+import * as admin from 'firebase-admin';
+import {retry} from '../../utils/retry/retry';
 
 export type HubSpotType =
   'lists'
@@ -50,15 +53,15 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     geo: ['date', ['country']],
     posts: ['date', ['post_id']],
     // no live requests in Search reports, because of the calls limit - "You have reached your secondly limit"
-    // TODO change from lastmodifieddate to createdate when Amit will apply smart delete from db (not by date range) it will save us duplicates
-    contacts: [HubspotPropertiesSearchLastModifiedDate['contacts'], ['hs_object_id']],
-    deals: [HubspotPropertiesSearchLastModifiedDate['deals'], ['deal_hs_object_id']],
-    tickets: [HubspotPropertiesSearchLastModifiedDate['tickets'], ['ticket_hs_object_id']],
+    // TODO apply smart delete from db (not by date range) it will save us duplicates (contacts, deals and tickets are making new row every time the entity in being update)
+    contacts: ['createdate', ['hs_object_id']],
+    deals: ['createdate', ['deal_hs_object_id']],
+    tickets: ['createdate', ['ticket_hs_object_id']]
   };
 
   dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms']);
 
-  dateRangeExclusive = new Set<HubSpotType>(['deals', 'tickets']);
+  dateRangeExclusive = new Set<HubSpotType>(['contacts', 'deals', 'tickets']);
 
   tablesPriority: HubSpotType[] = ['sources'];
 
@@ -118,18 +121,21 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   }
 
   // get all customised deal stages (for resolving 'dealstage' id in deals report)
-  async dealStages(token: Token): Promise<Dictionary> {
-    const req = await this.provider.request('crm-pipelines/v1/pipelines/deals', token, 'dealStages');
+  // get all customised ticket stages (for resolving 'hs_pipeline' and 'hs_pipeline_stage' id in deals report)
+  async pipelineStages(token: Token, type: string): Promise<Dictionary> {
+    const req = await this.provider.request(`crm-pipelines/v1/pipelines/${type}`, token, `${type}Stages`);
     const pipelines = (req.data as any).results;
 
-    const dealStages: Dictionary = {};
+    const stages: Dictionary = {};
     pipelines.forEach((pipeline: any) => {
+      const pipelineId = pipeline.pipelineId;
+      stages[pipelineId] = {label: pipeline.label, stages: {}};
       pipeline.stages.forEach((stage: any) => {
-        dealStages[stage.stageId] = stage.label;
+        stages[pipelineId].stages[stage.stageId] = stage.label;
       })
     });
 
-    return dealStages;
+    return stages;
   }
 
   // get all deal owners (for resolving 'hubspot_owner_id' in deals report)
@@ -157,7 +163,9 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
   async accountConfig(account: HubSpotAccount): Promise<ConfigItem[]> {
     const dealOwners = await this.dealOwners(account.token);
-    const dealStages = await this.dealStages(account.token);
+
+    const dealStages = await this.pipelineStages(account.token, 'deals');
+    const ticketStages = await this.pipelineStages(account.token, 'tickets');
 
     // retrieve "contact", "deal", "ticket" custom properties
     const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
@@ -170,7 +178,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       }));
     }));
 
-    await AccountsService.update(this.provider.id(account), {dealOwners, dealStages, customproperties});
+    await AccountsService.update(this.provider.id(account), {dealOwners, dealStages, ticketStages, customproperties});
 
     return super.accountConfig(account);
   }
@@ -376,7 +384,42 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         });
 
         return new DataResponse(report);
-      case 'contacts':
+      case 'contacts': // lifetime
+        customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
+        properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
+
+        req = await this.provider.request('contacts/v1/lists/all/contacts/all/', account.token, 'contacts', {
+          count: 100,
+          property: properties,
+          // propertyMode: 'value_and_history',
+          ...config.page
+        });
+        const contacts = (req.data as any).contacts;
+
+        customPropertiesSet = new Set(customProperties);
+
+        report = contacts.map((c: any) => c.properties).map((datum: any, index: number) => {
+          const fixed: any = {};
+          const custom: any = {};
+
+          Object.keys(datum).forEach(key => {
+            // date is in timestamp or ' '
+            fixed[key] = key.indexOf('date') > -1 || key.indexOf('timestamp') > -1 ? datum[key].value ? new Date(Number(datum[key].value)) : null : datum[key].value;
+
+            if (customPropertiesSet.has(key)) { // collect custom properties
+              custom[key] = fixed[key];
+              delete fixed[key];
+            }
+          });
+
+          fixed.custom = JSON.stringify(custom);
+
+          delete contacts[index]; // clean memory
+
+          return fixed;
+        });
+
+        return new DataResponse(report, req.extras);
       case 'deals':
       case 'tickets':
         if (config.type === 'tickets' && !account.scopes.includes('tickets')) { // new optional_scope 16/08/2020
@@ -385,6 +428,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         const dealOwners = account.dealOwners || {};
         const dealStages = account.dealStages || {};
+        const ticketStages = account.ticketStages || {};
 
         customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
         properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
@@ -427,6 +471,9 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         // https://developers.hubspot.com/docs/api/crm/search
         req = await this.provider.request(`crm/v3/objects/${config.type}/search`, account.token, config.type, {}, body, 'POST');
+        if (Array.isArray(req.data)) { // case of split date range
+          return req;
+        }
         res = (req.data as any).results;
 
         customPropertiesSet = new Set(customProperties);
@@ -439,13 +486,22 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           // resolve ids
           datum.hubspot_owner = dealOwners[datum.hubspot_owner_id];
 
+          let pipelineId;
           // operations on fields per report type
           switch (config.type) {
             case 'deals':
-              datum.dealstage = dealStages[datum.dealstage];
+              pipelineId = datum.pipeline;
+              datum.pipeline = dealStages[pipelineId].label;
+              datum.dealstage = dealStages[pipelineId].stages[datum.dealstage];
+
+              datum.hs_is_closed = datum.hs_is_closed === 'true'; // make it boolean not string
               delete datum.hs_object_id;
               break;
             case 'tickets':
+              pipelineId = datum.hs_pipeline;
+              datum.hs_pipeline = ticketStages[pipelineId].label;
+              datum.hs_pipeline_stage = ticketStages[pipelineId].stages[datum.hs_pipeline_stage];
+
               delete datum.hs_object_id;
               break;
           }
@@ -488,5 +544,50 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       default:
         throw new Error('Must supply type');
     }
+  }
+
+  second() {
+    return Math.floor(Date.now() / 1000);
+  }
+
+  canRun(task: Task, management: any): boolean {
+    if (task.type !== 'deals' && task.type !== 'tickets') {
+      return true;
+    }
+
+    const now = this.second();
+
+    if (!(task.refId in management) || management[task.refId][0] < now) {
+      return true;
+    }
+
+    return management[task.refId][1] < 4;
+  }
+
+  localPreRun(task: Task, management: any): void {
+    const now = this.second();
+
+    if (!(task.refId in management) || management[task.refId][0] < now) {
+      management[task.refId] = [now, 0]
+    }
+    management[task.refId][1]++;
+  }
+
+  async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
+    if (task.type === 'deals' || task.type === 'tickets') {
+      const now = this.second();
+
+      const ref = managerRef.child(task.refId);
+
+      const update = () => ref.transaction(c => {
+        if (!c || now > c[0]) {
+          return [now, 1];
+        }
+        return [now, c[1] + 1];
+      });
+      await retry(update);
+    }
+
+    return super.preRun(task, managerRef);
   }
 }

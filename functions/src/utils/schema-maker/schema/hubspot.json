@@ -463,5 +463,35 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
     }
+  },
+  {
+    "name": "time_to_close_in_days",
+    "tables": [
+      "tickets"
+    ],
+    "label": "Time To Close - In Days",
+    "description": "Time To Close calculated to days",
+    "formula": "time_to_close/1000/60/60/24",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "time_to_first_agent_reply_in_days",
+    "tables": [
+      "tickets"
+    ],
+    "label": "Time To First Agent Reply - In Days",
+    "description": "Time To First Agent Reply calculated to days",
+    "formula": "time_to_first_agent_reply/1000/60/60/24",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

@@ -61,9 +61,6 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
 
   dontFetch = new Set<SnapchatType>(['stats_country', 'stats_region', 'stats_gender_age_bucket']);
   dateRangeSensitive = {
-    campaigns: null,
-    adsquads: null,
-    ads: null,
     stats: 31,
     stats_country: Infinity, // total by date range. don't split.
     stats_region: Infinity,

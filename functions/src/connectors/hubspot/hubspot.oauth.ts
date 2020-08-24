@@ -3,10 +3,12 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {hubspotAuthenticationConfig, HubSpotAuthenticationConfig} from './hubspot.config';
 import fetch from 'node-fetch';
-import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {HubSpotCustomProperty} from './hubspot.connector';
 import {AuthorizationError, TryAgainSoonError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 
 export interface HubSpotAccount extends ProviderAccountDocument {
   customproperties?: Dictionary<HubSpotCustomProperty[]>;
@@ -28,7 +30,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     super('hubspot', hubspotAuthenticationConfig);
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}, body = null, method = 'GET'): Promise<DataResponse> {
+  async request(path: string, token: Token, type: string, otherParams: any = {}, body: any = {}, method = 'GET'): Promise<DataResponse> {
     const url = this.config.apiUrl + path + '?' + this.queryString(otherParams);
     const headers = {
       'authorization': 'Bearer ' + token.access_token,
@@ -37,7 +39,8 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
 
     const actualBody = body ? {body: JSON.stringify(body)} : {};
 
-    console.info('requesting HubSpot', url, token.access_token, type, otherParams, actualBody, method);
+    // console.info('requesting HubSpot', url, token.access_token, type, otherParams, actualBody, method);
+    console.info('requesting HubSpot', url);
     const res = await fetch(url, {
       headers,
       ...actualBody,
@@ -59,6 +62,23 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
       }
       throw new Error(json.message);
     }
+    const dateRange: DateRange = {
+      start: new Date(body.filterGroups[0].filters[0].value),
+      end: new Date(body.filterGroups[0].filters[1].value),
+      exclusive: true
+    };
+    // split date range - search CRM 10,000 entities limit per request
+    if (type === 'search' && json.total > 10000) {
+      if (dateRange.start && dateRange.end && canSplitDateRange(dateRange)) {
+        const dateRanges = equallySplitDateRange(dateRange);
+
+        console.info('Data limit reached. Splitting request by date', dateRanges);
+
+        return new DataResponse([], dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end)));
+      } else {
+        throw new Error('Investigate. Split by days is not enough...')
+      }
+    }
 
     // pagination
     const extras = [];
@@ -68,12 +88,6 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
           extras.push(new PaginationComplexResponse({offset: json.offset}));
         }
         break;
-      // case 'campaigns':
-      // case 'events':
-      //   if ('hasMore' in json && json.hasMore === true) {
-      //     extras.push(new PaginationComplexResponse({offset: json.offset}));
-      //   }
-      //   break;
       case 'emails':
         if (json.offset + json.limit < json.total) {
           extras.push(new PaginationComplexResponse({offset: json.offset + json.limit}));

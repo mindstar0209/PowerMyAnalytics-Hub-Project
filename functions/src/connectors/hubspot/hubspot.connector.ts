@@ -14,6 +14,9 @@ import {
   HubspotPropertiesTypes
 } from './hubspot.config';
 import {AccountsService} from '../../services/accounts.service';
+import {Task} from '../../background/tasker/tasker';
+import * as admin from 'firebase-admin';
+import {retry} from '../../utils/retry/retry';
 
 export type HubSpotType =
   'lists'
@@ -433,6 +436,9 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         // https://developers.hubspot.com/docs/api/crm/search
         req = await this.provider.request(`crm/v3/objects/${config.type}/search`, account.token, config.type, {}, body, 'POST');
+        if (Array.isArray(req.data)) { // case of split date range
+          return req;
+        }
         res = (req.data as any).results;
 
         customPropertiesSet = new Set(customProperties);
@@ -503,5 +509,50 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       default:
         throw new Error('Must supply type');
     }
+  }
+
+  second() {
+    return Math.floor(Date.now() / 1000);
+  }
+
+  canRun(task: Task, management: any): boolean {
+    if (task.type !== 'deals' && task.type !== 'tickets') {
+      return true;
+    }
+
+    const now = this.second();
+
+    if (!(task.refId in management) || management[task.refId][0] < now) {
+      return true;
+    }
+
+    return management[task.refId][1] < 4;
+  }
+
+  localPreRun(task: Task, management: any): void {
+    const now = this.second();
+
+    if (!(task.refId in management) || management[task.refId][0] < now) {
+      management[task.refId] = [now, 0]
+    }
+    management[task.refId][1]++;
+  }
+
+  async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
+    if (task.type === 'deals' || task.type === 'tickets') {
+      const now = this.second();
+
+      const ref = managerRef.child(task.refId);
+
+      const update = () => ref.transaction(c => {
+        if (!c || now > c[0]) {
+          return [now, 1];
+        }
+        return [now, c[1] + 1];
+      });
+      await retry(update);
+    }
+
+    return super.preRun(task, managerRef);
   }
 }

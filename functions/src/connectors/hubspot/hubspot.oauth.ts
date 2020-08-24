@@ -30,7 +30,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     super('hubspot', hubspotAuthenticationConfig);
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}, body: any = {}, method = 'GET'): Promise<DataResponse> {
+  async request(path: string, token: Token, type: string, otherParams: any = {}, body = null, method = 'GET'): Promise<DataResponse> {
     const url = this.config.apiUrl + path + '?' + this.queryString(otherParams);
     const headers = {
       'authorization': 'Bearer ' + token.access_token,
@@ -62,13 +62,15 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
       }
       throw new Error(json.message);
     }
-    const dateRange: DateRange = {
-      start: new Date(body.filterGroups[0].filters[0].value),
-      end: new Date(body.filterGroups[0].filters[1].value),
-      exclusive: true
-    };
+
     // split date range - search CRM 10,000 entities limit per request
-    if (type === 'search' && json.total > 10000) {
+    if ((type === 'deals' || type ===  'tickets') && json.total > 10000) {
+      const dateRange: DateRange = {
+        start: new Date((body as any).filterGroups[0].filters[0].value),
+        end: new Date((body as any).filterGroups[0].filters[1].value),
+        exclusive: true
+      };
+
       if (dateRange.start && dateRange.end && canSplitDateRange(dateRange)) {
         const dateRanges = equallySplitDateRange(dateRange);
 
@@ -94,6 +96,10 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
         }
         break;
       case 'contacts':
+        if ('has-more' in json && json['has-more'] === true) {
+          extras.push(new PaginationComplexResponse({vidOffset: json['vid-offset']}));
+        }
+        break;
       case 'deals':
       case 'tickets':
         if (json.paging) {

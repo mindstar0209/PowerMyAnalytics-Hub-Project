@@ -384,7 +384,42 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         });
 
         return new DataResponse(report);
-      case 'contacts':
+      case 'contacts': // lifetime
+        customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
+        properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
+
+        req = await this.provider.request('contacts/v1/lists/all/contacts/all/', account.token, 'contacts', {
+          count: 100,
+          property: properties,
+          // propertyMode: 'value_and_history',
+          ...config.page
+        });
+        const contacts = (req.data as any).contacts;
+
+        customPropertiesSet = new Set(customProperties);
+
+        report = contacts.map((c: any) => c.properties).map((datum: any, index: number) => {
+          const fixed: any = {};
+          const custom: any = {};
+
+          Object.keys(datum).forEach(key => {
+            // date is in timestamp or ' '
+            fixed[key] = key.indexOf('date') > -1 || key.indexOf('timestamp') > -1 ? datum[key].value ? new Date(Number(datum[key].value)) : null : datum[key].value;
+
+            if (customPropertiesSet.has(key)) { // collect custom properties
+              custom[key] = fixed[key];
+              delete fixed[key];
+            }
+          });
+
+          fixed.custom = JSON.stringify(custom);
+
+          delete contacts[index]; // clean memory
+
+          return fixed;
+        });
+
+        return new DataResponse(report, req.extras);
       case 'deals':
       case 'tickets':
         if (config.type === 'tickets' && !account.scopes.includes('tickets')) { // new optional_scope 16/08/2020

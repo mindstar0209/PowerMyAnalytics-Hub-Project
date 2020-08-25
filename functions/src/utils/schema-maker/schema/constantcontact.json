@@ -15,6 +15,21 @@
     }
   },
   {
+    "name": "unopened",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Unopened",
+    "description": "",
+    "formula": "arrived - opens",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
     "name": "open_rate",
     "tables": [
       "campaigns"
@@ -22,6 +37,21 @@
     "label": "Open Rate",
     "description": "The open rate, determined by email opens divided by email arrived.",
     "formula": "SUM(opens)/SUM(arrived)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "unopened_rate",
+    "tables": [
+      "campaigns"
+    ],
+    "label": "Unopened Rate",
+    "description": "The unopened rate, determined by email unopened divided by email arrived.",
+    "formula": "SUM(unopened)/SUM(arrived)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

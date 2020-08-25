@@ -182,7 +182,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return OrganizationsService.update(organizationSnapshot.ref.id, updateBody);
   }
 
-  private async get(subscriptionId: string, organizationSnapshot?: FirebaseFirestore.DocumentSnapshot): Promise<ZohoSubscription> {
+  async get(subscriptionId: string, organizationSnapshot?: FirebaseFirestore.DocumentSnapshot): Promise<ZohoSubscription> {
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + subscriptionId);
 
     if (organizationSnapshot) {

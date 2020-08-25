@@ -31,6 +31,7 @@ import {Token} from 'simple-oauth2';
 import {isEqual} from 'lodash';
 import {Parser as JSONParser} from 'json2csv';
 import {concurrentPromises} from '../../utils/promise-concurrent/promise-concurrent';
+import OAuthToken = module;
 
 export interface GoogleAnalyticsAccounts {
   id: string;
@@ -43,6 +44,15 @@ export interface GoogleAnalyticsDataSources {
   name: string;
   type: 'COST' | 'REFUND' | 'GEO_WIDENING' | 'CAMPAIGN_WIDENING' | 'DIMENSION_WIDENING' | 'ECOMMERCE_WIDENING' | 'CONTENT_WIDENING' | 'USER_WIDENING';
   profilesLinked: string[]
+}
+
+export interface GAUploadedFile {
+  id: string;
+  kind: string;
+  accountId: string;
+  customDataSourceId: string;
+  status: string;
+  uploadTime: Date;
 }
 
 const GAMetricFields = ['adCost', 'adClicks', 'impressions'];
@@ -114,9 +124,8 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   /***
    * Get GA Data Sources given Account (gaAccountId) and Web Property (gaWebPropertyId) for Google Account
    */
-  async gaDataSources(account: FirebaseFirestore.DocumentSnapshot, gaAccountId: string, gaWebPropertyId: string) {
-    const token = await this.provider.getToken(account);
-    const profiles: { items: GoogleAnalyticsDataSources[], totalResults: number } = await this.client.request('management/accounts/' + gaAccountId + '/webproperties/' + gaWebPropertyId + '/customDataSources', token);
+  async gaDataSources(token: OAuthToken, gaAccountId: string, gaWebPropertyId: string) {
+    const profiles: { items: GoogleAnalyticsDataSources[], totalResults: number } = await this.client.request(`management/accounts/${gaAccountId}/webproperties/${gaWebPropertyId}/customDataSources`, token);
 
     if (profiles.totalResults === 0) {
       return [];
@@ -126,7 +135,8 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   }
 
   async gaDataSourcesReq(req: express.Request, res: express.Response) {
-    const dataSources = await this.gaDataSources(req.accountSnapshot, req.query.gaAccountId, req.query.gaWebPropertyId);
+    const token = await this.provider.getToken(req.accountSnapshot);
+    const dataSources = await this.gaDataSources(token, req.query.gaAccountId, req.query.gaWebPropertyId);
     res.json(dataSources);
   }
 
@@ -158,17 +168,22 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     return {gaFieldsObj, gaFieldNames, schemaFields};
   }
 
-  async getViewData(importId: string, viewId: string, dateRange: DateRange, token: Token, dimensions: string[], metrics: string[], filters: string[] = []): Promise<Dictionary[]> {
-    filters.push(GAImportField + '==' + importId);
-    const query = {
+  async getViewData(importId: string | null, viewId: string, dateRange: DateRange, token: Token, dimensions: string[], metrics: string[], filters: string[] = []): Promise<Dictionary[]> {
+    if (importId) {
+      filters.push(GAImportField + '==' + importId);
+    }
+    const query: Dictionary<string> = {
       ids: 'ga:' + viewId,
       'start-date': toShortISO(dateRange.start),
       'end-date': toShortISO(dateRange.end),
+      'max-results': '10000', // Maximum ga would allow
       metrics: metrics.map(f => 'ga:' + f).join(','),
-      dimensions: dimensions.map(f => 'ga:' + f).join(','),
-      filters: filters.join(';'),
+      dimensions: dimensions.map(f => 'ga:' + f).join(',')
     };
-    const result = await this.client.request('data/ga?' + new URLSearchParams(query), token);
+    if (filters.length > 0) {
+      query.filters = filters.join(';');
+    }
+    const result = await this.client.request('data/ga?' + new URLSearchParams(query), token, null, 'GET', -1, 'rows');
 
     if (!result.rows) {
       return [];
@@ -186,6 +201,12 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
       return obj;
     });
   }
+
+  async listFiles(token: OAuthToken, gaAccountId: string, webPropertyId: string, dataSourceId: string): Promise<GAUploadedFile[]> {
+    const files = await this.client.request(`management/accounts/${gaAccountId}/webproperties/${webPropertyId}/customDataSources/${dataSourceId}/uploads`, token);
+    return files.items.map((item: any) => ({...item, uploadTime: new Date(item.uploadTime)}));
+  }
+
 
   private async getGASummaryData(importId: string, profileId: string, dateRange: DateRange, account: GoogleAccount) {
     const gaViewSummaryData = await this.getViewData(importId, profileId, dateRange, account.token, GAMainDimensionsFields, GAMetricFields);
@@ -248,9 +269,11 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     return this.rows2dict(sumObjectsMetrics(reducedGroupedData, GAMetricFields.map(m => 'ga:' + m)), GAMainDimensionsFields);
   }
 
-  async uploadData(connector: DataConnector, config: GoogleAnalyticsReportDataConfig, dateRange: DateRange, data: Dictionary[], token: Token) {
+  async uploadData(connector: DataConnector, config: GoogleAnalyticsReportDataConfig, dateRange: DateRange, data: Dictionary[], token: Token, title?: string) {
     data.forEach(datum => {
-      datum[GAImportField] = config.id;
+      if ('id' in config) {
+        datum[GAImportField] = config.id;
+      }
       datum['ga:importBehavior'] = 'OVERWRITE';
     });
 
@@ -265,7 +288,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
 
     const contentType = 'application/octet-stream';
     const metadata = {
-      title: `PowerMyAnalytics - ${connector.title} - ${toShortISO(dateRange.start)} - ${toShortISO(dateRange.end)}.csv`,
+      title: title || `PowerMyAnalytics - ${connector.title} - ${toShortISO(dateRange.start)} - ${toShortISO(dateRange.end)}.csv`,
       mimeType: contentType
     };
 

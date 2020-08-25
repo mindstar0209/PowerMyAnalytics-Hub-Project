@@ -1,6 +1,6 @@
-import * as firebase from 'firebase/app';
+import * as admin from 'firebase-admin';
 
 export interface BaseDocument {
-  createdAt: firebase.firestore.Timestamp;
-  updatedAt: firebase.firestore.Timestamp;
+  createdAt: admin.firestore.Timestamp;
+  updatedAt: admin.firestore.Timestamp;
 }

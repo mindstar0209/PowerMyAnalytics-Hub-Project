@@ -8,6 +8,7 @@ import {Token} from 'simple-oauth2';
 import {Task} from '../../background/tasker/tasker';
 import * as adminTypes from 'firebase-admin';
 import {retry} from '../../utils/retry/retry';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 type ConstantContactType = 'campaigns' | 'lists';
 
@@ -51,7 +52,8 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
 
 
   async reportData(account: ConstantContactAccount, dateRange: DateRange, config: ConstantContactReportDataConfig) {
-    const today = new Date();
+    // For lifetime reports, this is "Today"
+    const today: string = toShortISO(new Date());
 
     let req: DataResponse, res: any, report: any[];
     switch (config.type) {

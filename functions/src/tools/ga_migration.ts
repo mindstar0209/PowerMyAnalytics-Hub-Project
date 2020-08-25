@@ -51,6 +51,7 @@ async function getGAImport(datum: any, organizationRef: DocumentReference, googl
   const [connectorType, connectorConfig] = getImportConfig(datum);
 
   return {
+    id: '',
     settings: {
       defaultSource: datum.ga.source,
       defaultMedium: datum.ga.medium,
@@ -92,6 +93,7 @@ async function getProfileId(googleAccount: GoogleAccount, gaImport: GoogleAnalyt
 
 async function getImport(datum: any): Promise<[GoogleAccount, GoogleAnalyticsImportDocument]> {
   const [googleAccountRef, googleAccount, googleOrgId] = await getAccount('google-' + datum.ga.user_id);
+  // @ts-ignore
   const [providerAccountRef, providerAccount, providerOrgId] = await getAccount(datum.data_source + '-' + datum.provider.user_id);
 
   console.log(providerAccountRef.path);
@@ -129,7 +131,7 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
   const title = `PowerMyAnalytics Data Reset File - ${toShortISO(resetRange.start)} - ${toShortISO(resetRange.end)}.csv`;
 
   if ('id' in gaImport) {
-    delete gaImport.id;
+    delete (gaImport as any).id;
   }
   const upload = await importer.uploadData(ConnectorsList[0], gaImport as any, resetRange, newData, token, title);
   while (true) {

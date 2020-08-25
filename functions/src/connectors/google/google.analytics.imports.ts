@@ -31,7 +31,6 @@ import {Token} from 'simple-oauth2';
 import {isEqual} from 'lodash';
 import {Parser as JSONParser} from 'json2csv';
 import {concurrentPromises} from '../../utils/promise-concurrent/promise-concurrent';
-import OAuthToken = module;
 
 export interface GoogleAnalyticsAccounts {
   id: string;
@@ -124,7 +123,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   /***
    * Get GA Data Sources given Account (gaAccountId) and Web Property (gaWebPropertyId) for Google Account
    */
-  async gaDataSources(token: OAuthToken, gaAccountId: string, gaWebPropertyId: string) {
+  async gaDataSources(token: Token, gaAccountId: string, gaWebPropertyId: string) {
     const profiles: { items: GoogleAnalyticsDataSources[], totalResults: number } = await this.client.request(`management/accounts/${gaAccountId}/webproperties/${gaWebPropertyId}/customDataSources`, token);
 
     if (profiles.totalResults === 0) {
@@ -202,7 +201,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     });
   }
 
-  async listFiles(token: OAuthToken, gaAccountId: string, webPropertyId: string, dataSourceId: string): Promise<GAUploadedFile[]> {
+  async listFiles(token: Token, gaAccountId: string, webPropertyId: string, dataSourceId: string): Promise<GAUploadedFile[]> {
     const files = await this.client.request(`management/accounts/${gaAccountId}/webproperties/${webPropertyId}/customDataSources/${dataSourceId}/uploads`, token);
     return files.items.map((item: any) => ({...item, uploadTime: new Date(item.uploadTime)}));
   }

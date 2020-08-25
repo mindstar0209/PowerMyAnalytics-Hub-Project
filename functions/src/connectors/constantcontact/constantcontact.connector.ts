@@ -59,6 +59,13 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
         req = await this.provider.request(`emailmarketing/campaigns/${config.campaign_id}`, account.token, 'campaigns');
         res = req.data as any;
 
+        // unique clicks by link collection
+        const clicksData: any = {};
+        res.click_through_details.forEach((link: any) => {
+          clicksData[link.url] = link.click_count;
+        });
+
+
         report = [{
           date: today,
           campaign : {
@@ -72,6 +79,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
 
             url: res.permalink_url,
           },
+          unique_clicks_by_link: JSON.stringify(clicksData),
           ...res.tracking_summary
         }];
 

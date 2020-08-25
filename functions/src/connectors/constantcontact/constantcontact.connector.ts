@@ -9,7 +9,7 @@ import {Task} from '../../background/tasker/tasker';
 import * as adminTypes from 'firebase-admin';
 import {retry} from '../../utils/retry/retry';
 
-type ConstantContactType = 'campaigns';
+type ConstantContactType = 'campaigns' | 'lists';
 
 export interface ConstantContactReportDataConfig extends ReportDataConfig {
   type: ConstantContactType;
@@ -19,6 +19,7 @@ export interface ConstantContactReportDataConfig extends ReportDataConfig {
 export class ConstantContactConnector extends DataConnector<ConstantContactAccount, ConstantContactOAuthProvider> {
   lifetimeReporting: any = {
     campaigns: ['campaign_last_run_date', ['campaign_id']],
+    lists: ['date', ['list_id']],
   };
 
   dataStudioConfig = {
@@ -27,7 +28,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
     templateId: '4e040a01-6eb8-4659-9049-d3763c8d09b6'
   };
 
-  reportTypes: ConstantContactType[] = ['campaigns'];
+  reportTypes: ConstantContactType[] = ['campaigns', 'lists'];
 
   constructor() {
     super('constantcontact', new ConstantContactOAuthProvider());
@@ -75,6 +76,18 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
         }];
 
         return new DataResponse(report);
+      case 'lists':
+        req = await this.provider.request(`lists`, account.token, 'lists');
+        res = req.data as any;
+
+        report = res.map((datum: any) => {
+          return {
+            date: today,
+            list: datum
+          }
+        });
+
+        return new DataResponse(report);
       default:
         throw new Error('Must supply valid report type');
     }
@@ -115,8 +128,11 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
   async queries(account: ConstantContactAccount) {
     const campaigns = account.campaigns ? account.campaigns : [];
 
+    const configs = [{[this.mainKey]: account.id}];
+
     return {
       campaigns: campaigns.map(c => ({campaign_id: c})),
+      lists: configs
     };
   }
 }

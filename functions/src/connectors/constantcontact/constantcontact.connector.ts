@@ -63,14 +63,15 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
 
         // unique clicks by link collection
         const clicksData: any = {};
-        res.click_through_details.forEach((link: any) => {
-          clicksData[link.url] = link.click_count;
-        });
-
+        if (res.click_through_details) {
+          res.click_through_details.forEach((link: any) => {
+            clicksData[link.url] = link.click_count;
+          });
+        }
 
         report = [{
           date: today,
-          campaign : {
+          campaign: {
             name: res.name,
             subject: res.subject,
             status: res.status,
@@ -109,7 +110,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
   }
 
   localPreRun(task: Task, management: any): void {
-    if(!management.all) {
+    if (!management.all) {
       management.all = 0;
     }
     management.all++;
@@ -127,7 +128,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
 
     const update = () => counterRef.transaction(c => {
       const val = Math.max((c || 0) - 1, 0) || null;
-      console.log("ConstantContact updating transaction", val);
+      console.log('ConstantContact updating transaction', val);
       return val;
     });
     await retry(update);

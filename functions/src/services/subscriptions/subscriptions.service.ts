@@ -44,8 +44,6 @@ export abstract class SubscriptionsService {
 
   abstract async subscriptionEvent(req: express.Request, res: express.Response): Promise<void>;
 
-  abstract async manageWebhook(req: express.Request, res: express.Response): Promise<void>;
-
   abstract async cancel(req: express.Request, res: express.Response): Promise<void>;
 
   abstract async getInvoicesRequest(req: express.Request, res: express.Response): Promise<void>;

@@ -8,7 +8,12 @@ import {HubSpotCustomProperty} from './hubspot.connector';
 import {AuthorizationError, TryAgainSoonError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
+import {
+  canSplitDateRange,
+  canSplitTime,
+  equallySplitDateRange,
+  equallySplitTime
+} from '../../utils/split-date-range/split-date-range';
 
 export interface HubSpotAccount extends ProviderAccountDocument {
   customproperties?: Dictionary<HubSpotCustomProperty[]>;
@@ -64,7 +69,8 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     }
 
     // split date range - search CRM 10,000 entities limit per request
-    if ((type === 'deals' || type ===  'tickets') && json.total > 10000) {
+    if ((type === 'deals' || type === 'tickets') && json.total > 10000) {
+      console.log('total entities before split', json.total);
       const dateRange: DateRange = {
         start: new Date((body as any).filterGroups[0].filters[0].value),
         end: new Date((body as any).filterGroups[0].filters[1].value),
@@ -78,7 +84,14 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
 
         return new DataResponse([], dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end)));
       } else {
-        throw new Error('Investigate. Split by days is not enough...')
+        if (canSplitTime(dateRange)) {
+          const dateRanges = equallySplitTime(dateRange);
+
+          console.info('Data limit reached. Splitting request by time', dateRanges);
+
+          return new DataResponse([], dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end)));
+        }
+        throw new Error('Investigate. Split by days or time is not enough...')
       }
     }
 

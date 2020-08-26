@@ -57,7 +57,7 @@ export class MailChimpOAuthProvider extends ConnectorGrantOAuthProvider<MailChim
     } catch (e) {
       console.error(e);
       // User Disabled, Permissions
-      if (e.status === 401) {
+      if (e.status === 401 || (e.status === 403 && e.title === 'User Disabled')) {
         throw new AuthorizationError(`${e.title} - ${e.detail}`);
       }
       if (e.status === 403) {

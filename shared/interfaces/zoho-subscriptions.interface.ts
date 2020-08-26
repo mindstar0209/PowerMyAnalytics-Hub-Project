@@ -11,6 +11,17 @@ export interface ZohoSubscriptionAddon {
   quantity: number;
 }
 
+export interface ZohoSubscriptionEvent {
+  created_time: string;
+  event_id: string;
+  event_type: string;
+  event_time_formatted: string;
+  event_source: string;
+  event_time: string;
+  data: {
+    subscription: ZohoSubscription;
+  };
+}
 
 export interface ZohoSubscription {
   subscription_id: string;

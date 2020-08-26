@@ -69,6 +69,7 @@ export abstract class SubscriptionsService {
   exportWebhook() {
     const app = express();
     app.post('/', this.webhook.bind(this));
+    app.post('/event', this.subscriptionEvent.bind(this));
     app.use(errorMiddleware); // Handle errors
     return functions.https.onRequest(app)
   }

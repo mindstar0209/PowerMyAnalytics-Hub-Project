@@ -15,7 +15,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
   // TODO make firstCronDays per table so we can backfill only customers - issue #1225
 
   lifetimeReporting: any = {
-    balance: ['date', [this.mainKey, 'balance_type']]
+    balance: ['date', [this.mainKey, 'balance_type', 'currency']]
   };
 
   dateRangeExclusive = new Set<StripeType>(['transactions', 'charges', 'customers']);

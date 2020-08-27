@@ -101,5 +101,50 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "available_balance_amount",
+    "tables": [
+      "balance"
+    ],
+    "label": "Available Balance Amount",
+    "description": "Balance available amount filter",
+    "dataType": "NUMBER",
+    "formula": "CASE  WHEN balance_type = \"available\" THEN balance_amount ELSE 0 END",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "instant_available_balance_amount",
+    "tables": [
+      "balance"
+    ],
+    "label": "Instant Available Balance Amount",
+    "description": "Balance instant available amount filter",
+    "dataType": "NUMBER",
+    "formula": "CASE  WHEN balance_type = \"instant_available\" THEN balance_amount ELSE 0 END",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "pending_balance_amount",
+    "tables": [
+      "balance"
+    ],
+    "label": "Pending Balance Amount",
+    "description": "Balance pending amount filter",
+    "dataType": "NUMBER",
+    "formula": "CASE  WHEN balance_type = \"pending\" THEN balance_amount ELSE 0 END",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
   }
 ]

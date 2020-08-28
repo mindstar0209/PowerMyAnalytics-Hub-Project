@@ -8,6 +8,7 @@ import {Token} from 'simple-oauth2';
 import {Task} from '../../background/tasker/tasker';
 import * as adminTypes from 'firebase-admin';
 import {retry} from '../../utils/retry/retry';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 type ConstantContactType = 'campaigns' | 'lists';
 
@@ -51,7 +52,8 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
 
 
   async reportData(account: ConstantContactAccount, dateRange: DateRange, config: ConstantContactReportDataConfig) {
-    const today = new Date();
+    // For lifetime reports, this is "Today"
+    const today: string = toShortISO(new Date());
 
     let req: DataResponse, res: any, report: any[];
     switch (config.type) {
@@ -59,9 +61,17 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
         req = await this.provider.request(`emailmarketing/campaigns/${config.campaign_id}`, account.token, 'campaigns');
         res = req.data as any;
 
+        // unique clicks by link collection
+        const clicksData: any = {};
+        if (res.click_through_details) {
+          res.click_through_details.forEach((link: any) => {
+            clicksData[link.url] = link.click_count;
+          });
+        }
+
         report = [{
           date: today,
-          campaign : {
+          campaign: {
             name: res.name,
             subject: res.subject,
             status: res.status,
@@ -72,6 +82,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
 
             url: res.permalink_url,
           },
+          unique_clicks_by_link: JSON.stringify(clicksData),
           ...res.tracking_summary
         }];
 
@@ -99,7 +110,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
   }
 
   localPreRun(task: Task, management: any): void {
-    if(!management.all) {
+    if (!management.all) {
       management.all = 0;
     }
     management.all++;
@@ -117,7 +128,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
 
     const update = () => counterRef.transaction(c => {
       const val = Math.max((c || 0) - 1, 0) || null;
-      console.log("ConstantContact updating transaction", val);
+      console.log('ConstantContact updating transaction', val);
       return val;
     });
     await retry(update);

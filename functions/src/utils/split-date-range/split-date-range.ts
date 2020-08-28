@@ -45,3 +45,35 @@ export function canSplitDateRange(dateRange: DateRange<string | Date>) {
   return (new Date(dateRange.start).getTime() + additionalBuffer) < new Date(dateRange.end).getTime();
 }
 
+export function equallySplitTime(dateRange_: DateRange<string | Date>) {
+  const newDateRange = {
+    start: new Date(dateRange_.start),
+    end: new Date(dateRange_.end),
+    exclusive: dateRange_.exclusive
+  };
+
+  const startTime = newDateRange.start.getTime();
+  const endTime = newDateRange.end.getTime();
+  const diff = endTime - startTime;
+
+  const mid = new Date(startTime + Math.round(diff / 2));
+
+  return [
+    {
+      start: newDateRange.start,
+      end: mid,
+      exclusive: newDateRange.exclusive
+    },
+    {
+      start: mid,
+      end: newDateRange.end,
+      exclusive: newDateRange.exclusive
+    }
+  ];
+}
+
+export function canSplitTime(dateRange: DateRange<string | Date>) {
+  const additionalBuffer = 2000; // 2sec between the 'datetime's
+
+  return new Date(dateRange.end).getTime() - new Date(dateRange.start).getTime() >= additionalBuffer;
+}

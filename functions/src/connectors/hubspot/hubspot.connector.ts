@@ -422,6 +422,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         return new DataResponse(report, req.extras);
       case 'deals':
       case 'tickets':
+        // TODO this report is making duplicates when we split the date range because we query both create date and last modified date. lifetimeReporting retrieve only recent data.
         if (config.type === 'tickets' && !account.scopes.includes('tickets')) { // new optional_scope 16/08/2020
           return new DataResponse([]);
         }
@@ -491,8 +492,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           switch (config.type) {
             case 'deals':
               pipelineId = datum.pipeline;
-              datum.pipeline = dealStages[pipelineId].label;
-              datum.dealstage = dealStages[pipelineId].stages[datum.dealstage];
+              datum.pipeline = dealStages[pipelineId] ? dealStages[pipelineId].label : pipelineId;
+              datum.dealstage = dealStages[pipelineId] ? dealStages[pipelineId].stages[datum.dealstage] : datum.dealstage;
 
               datum.hs_is_closed = datum.hs_is_closed === 'true'; // make it boolean not string
               delete datum.hs_object_id;

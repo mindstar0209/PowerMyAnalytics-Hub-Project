@@ -7,6 +7,10 @@ name: Functions Tests
 on:
   push:
     branches: [ master ]
+    paths:
+      - 'functions/**'
+      - 'shared/**',
+      - 'package.json'
   pull_request:
     branches: [ master ]
 
@@ -52,6 +56,9 @@ jobs:
 
       - name: PWD
         run: pwd
+
+      - name: Run some code
+        run: node lib/functions/src/index.js
 
       # Run tests only for static files
       - name: Run tests

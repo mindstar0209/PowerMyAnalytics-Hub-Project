@@ -7,6 +7,10 @@ name: Client Tests
 on:
   push:
     branches: [ master ]
+    paths:
+      - 'src/**'
+      - 'shared/**',
+      - 'package.json'
   pull_request:
     branches: [ master ]
 

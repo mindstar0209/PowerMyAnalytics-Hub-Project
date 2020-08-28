@@ -9,7 +9,7 @@ on:
     branches: [ master ]
     paths:
       - 'functions/**'
-      - 'shared/**',
+      - 'shared/**'
       - 'package.json'
   pull_request:
     branches: [ master ]

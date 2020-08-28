@@ -56,7 +56,7 @@ jobs:
         run: pwd
 
       - name: Run some code
-        run: node lib/functions/src/index.js
+        run: node lib/functions/src/test-run.js
         env:
           GCLOUD_PROJECT: power-my-analytics
           GOOGLE_APPLICATION_CREDENTIALS: /home/runner/work/pma-website/pma-website/functions/service-account.json

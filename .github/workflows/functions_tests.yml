@@ -7,10 +7,8 @@ name: Functions Tests
 on:
   push:
     branches: [ master ]
-    paths:
-      - 'functions/**'
-      - 'shared/**'
-      - 'package.json'
+    paths-ignore:
+      - 'src/**'
   pull_request:
     branches: [ master ]
 

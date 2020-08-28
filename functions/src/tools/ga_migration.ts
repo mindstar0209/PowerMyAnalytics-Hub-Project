@@ -134,7 +134,7 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
     delete (gaImport as any).id;
   }
   const upload = await importer.uploadData(ConnectorsList[0], gaImport as any, resetRange, newData, token, title);
-  while (true) {initialClientId
+  while (true) {
     const status = await importer.asyncReportStatus(googleAccount, resetRange, gaImport as any, upload.id);
     if (!status) {
       await wait(2000);

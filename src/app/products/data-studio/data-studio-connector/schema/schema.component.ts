@@ -131,10 +131,10 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
     const mode = this.modeFilter.getValue();
 
-    if(mode === "standard") {
+    if (mode === 'standard') {
       data = data.filter(d => !d.isAdvanced);
     }
-    if(mode !== "admin") {
+    if (mode !== 'admin') {
       data = data.filter(d => !d.isHidden);
 
     }

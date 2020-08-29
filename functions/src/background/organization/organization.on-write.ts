@@ -20,7 +20,7 @@ class OnWriteOrganization extends OnWriteDocument {
     {description: 'On Removed Users', fields: ['users'], handler: this.handleRemovedUsers.bind(this)},
     {description: 'On Removed Connection', fields: ['connections'], handler: this.handleRemovedConnections.bind(this)},
     {description: 'On Billing Changed', fields: ['billing'], handler: this.handleBillingChange.bind(this)},
-    {description: 'On Details Changed', fields: ['details'], handler: this.handleDetailsChange.bind(this)},
+    {description: 'On Details Changed', fields: ['details'], handler: this.handleDetailsChange.bind(this)}
   ];
 
   async onCreate(): Promise<any> {

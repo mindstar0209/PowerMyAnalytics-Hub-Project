@@ -9,15 +9,15 @@ import {wait} from '../../../shared/utils/wait/wait';
 import {subscriptionService, ZohoSubscriptionsService} from '../services/subscriptions/zoho.service';
 import DocumentReference = admin.firestore.DocumentReference;
 
-const cutoffDate = new Date('2020-06-01');
+const cutoffDate = new Date('2020-08-22');
 
 const resetRange = {
   start: cutoffDate,
   end: new Date()
 };
 
-const dimensions = ['date', 'source', 'medium', 'campaign', 'adContent', 'keyword'];
-const metrics = ['impressions', 'adClicks', 'adCost'];
+const DIMENSIONS = ['date', 'source', 'medium', 'campaign', 'adContent', 'keyword', 'adDestinationUrl'];
+const METRICS = ['impressions', 'adClicks', 'adCost'];
 
 
 async function getAccount(id: string) {
@@ -116,9 +116,9 @@ async function getImport(datum: any): Promise<[GoogleAccount, GoogleAnalyticsImp
   return [googleAccount, gaImport];
 }
 
-async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: GoogleAnalyticsImportDocument) {
+async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: GoogleAnalyticsImportDocument, dimensions: string[]) {
   const token = await importer.provider.getTokenByData(googleAccount);
-  const viewData = await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, metrics);
+  const viewData = await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS);
 
   const newData = viewData.map(datum => ({
     ...datum,
@@ -160,7 +160,16 @@ async function main() {
 
   const [googleAccount, gaImport] = await getImport(datum);
 
-  await uploadCorrectionFile(googleAccount, gaImport);
+  const fileUploads: Promise<any>[] = [uploadCorrectionFile(googleAccount, gaImport, DIMENSIONS)];
+  if (gaImport.connector.type === 'bing') {
+    // Bing requires to override the correction file!
+    const bingDimensions = DIMENSIONS.filter(d => ['keyword', 'adDestinationUrl'].indexOf(d) === -1);
+    fileUploads.push(uploadCorrectionFile(googleAccount, gaImport, bingDimensions));
+  }
+
+  await Promise.all(fileUploads);
+
+  await uploadCorrectionFile(googleAccount, gaImport, DIMENSIONS);
 
   // Steps!
   // -1. validate that uploaded file actually reset data for Steve

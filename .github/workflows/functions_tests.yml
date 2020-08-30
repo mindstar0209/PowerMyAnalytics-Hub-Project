@@ -7,6 +7,8 @@ name: Functions Tests
 on:
   push:
     branches: [ master ]
+    paths-ignore:
+      - 'src/**'
   pull_request:
     branches: [ master ]
 
@@ -26,6 +28,7 @@ jobs:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
       - uses: actions/checkout@v2
 
+      # Cache node modules directories
       - name: Cache node_modules
         uses: actions/cache@v2
         with:
@@ -34,20 +37,33 @@ jobs:
             ../node_modules
           key: ${{ runner.os }}-${{ hashFiles('**/package.json') }}
 
+      # Install Dependencies
       - name: Install Shared Dependencies
         run: cd .. && npm install
 
       - name: Install dependencies
         run: npm install
 
+      # Lint functions directory
       - name: Lint code
         run: npm run lint
 
+      # Transpile functions code
       - name: Transpile code
         run: npm run build
 
+      - name: PWD
+        run: pwd
+
+      - name: Run some code
+        run: node lib/functions/src/test-run.js
+        env:
+          GCLOUD_PROJECT: power-my-analytics
+          GOOGLE_APPLICATION_CREDENTIALS: /home/runner/work/pma-website/pma-website/functions/service-account.json
+
+      # Run tests only for static files
       - name: Run tests
         run: npm run test:others
         env:
           GCLOUD_PROJECT: power-my-analytics
-          GOOGLE_APPLICATION_CREDENTIALS: "/home/runner/work/pma-website/pma-website/functions/service-account.json"
+          GOOGLE_APPLICATION_CREDENTIALS: /home/runner/work/pma-website/pma-website/functions/service-account.json

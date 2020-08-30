@@ -1,4 +1,5 @@
 export interface GoogleAnalyticsImport {
+  id: string;
   ga: {
     accountId: string;
     webPropertyId: string;

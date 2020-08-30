@@ -166,7 +166,7 @@ export class DataConnectorReport {
     const isDateSegmented = Boolean(this.schema.find(c => c.name === this.connector.dateColumn));
     this.lifetimeReporting = !isDateSegmented && this.type in this.connector.lifetimeReporting;
     this.forcedLive = (this.params.options && this.params.options.live) || this.schema.some(c => c.live);
-    this.forcedCache = this.type in this.connector.forcedCache;
+    this.forcedCache = this.connector.forcedCache.has(this.type);
     this.isDateInvariant = this.connector.dateRangeInvariant.has(this.type);
 
     // Init coverage for all queries

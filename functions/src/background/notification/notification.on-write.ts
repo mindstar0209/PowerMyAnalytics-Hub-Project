@@ -1,5 +1,4 @@
 import * as functions from 'firebase-functions';
-import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {NotificationsService} from '../../services/notifications/notifications.service';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {OnWriteDocument} from '../on-write.documennt';
@@ -22,10 +21,8 @@ class OnWriteNotification extends OnWriteDocument {
     switch (type) {
       case NotificationType.Invitation:
         return this.handleInvitationNotification();
-
-      default:
-        throw new Error('Unknown notification type')
     }
+    return;
   }
 
   private handleInvitationNotification() {
@@ -47,6 +44,8 @@ class OnWriteNotification extends OnWriteDocument {
   }
 }
 
+const onWrite = new OnWriteNotification();
+
 export const onWriteNotification = functions.firestore
   .document('notifications/{id}')
-  .onWrite((snap: functions.Change<DocumentSnapshot>, context: functions.EventContext) => new OnWriteNotification().init(snap, context));
+  .onWrite(onWrite.init.bind(onWrite));

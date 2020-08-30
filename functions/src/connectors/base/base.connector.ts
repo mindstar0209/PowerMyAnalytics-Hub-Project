@@ -101,7 +101,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   protected readonly tasksCollection: string = 'accounts';
 
-  readonly lifetimeReporting: Dictionary<[S['type'], string[]]> = {}; // What table, what is the travel key, and what are the table's unique keys
+  readonly lifetimeReporting: Dictionary<[S['type'], string[], boolean?]> = {}; // What table, what is the travel key, and what are the table's unique keys, isOnlyLastDay - don't mix data from multiple days
   readonly noOverride: Set<S['type']> = new Set(); // Do not delete from DB if nothing was found
 
   readonly tasksIncludeQuery: boolean = true; // Do we include the query in the DB or not

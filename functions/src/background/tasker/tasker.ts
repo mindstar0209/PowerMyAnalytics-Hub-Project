@@ -305,7 +305,7 @@ export class Tasker {
     console.log('taskId', context.params.taskId);
 
     // Make sure status is updated
-    // await snapshot.ref.update({startedRunning: true, time: Date.now()});
+    await snapshot.ref.update({startedRunning: true, time: Date.now()});
 
     const task: Task = snapshot.val();
     console.log('Found task', task);
@@ -582,10 +582,6 @@ export class Tasker {
   }
 
   async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, from?: Date, refId?: string, isUsage?: boolean, except?: string[]) {
-    if (!overrideOffset) {
-      return true;
-    }
-
     const timeOffset = overrideOffset ? null : new Date().getHours() * 60;
     console.log('Creating tasks at offset', timeOffset);
 

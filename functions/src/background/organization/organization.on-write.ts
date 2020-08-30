@@ -1,5 +1,4 @@
 import * as functions from 'firebase-functions';
-import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {OnWriteDocument} from '../on-write.documennt';
 import {AccountsService} from '../../services/accounts.service';
@@ -194,6 +193,9 @@ class OnWriteOrganization extends OnWriteDocument {
   }
 }
 
+
+const onWrite = new OnWriteOrganization();
+
 export const onWriteOrganization = functions.firestore
   .document('organizations/{id}')
-  .onWrite((snap: functions.Change<DocumentSnapshot>, context: functions.EventContext) => new OnWriteOrganization().init(snap, context));
+  .onWrite(onWrite.init.bind(onWrite));

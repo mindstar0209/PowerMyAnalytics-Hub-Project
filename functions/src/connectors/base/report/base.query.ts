@@ -35,7 +35,7 @@ export class ReportQuery {
     // Get coverage if needed
     if (this.report.forcedLive || this.report.isDateInvariant) {
       this.coverage = {start: new Date(0), end: new Date(0)};
-    } else if (this.report.type in this.report.connector.lifetimeReporting) {
+    } else if (this.report.type in this.report.connector.lifetimeReporting || this.report.forcedCache) {
       this.coverage = {start: new Date(0), end: new Date()}; // Only cache request
     } else {
       this.coverage = await sql.getCoverage(this.report.table, this.report.connector.dateColumn, [this.query]);

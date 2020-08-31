@@ -66,6 +66,10 @@ export class GoogleAPIClient {
       throw new CodedError(json.error.code, json.error.message);
     }
 
+    if ('totalResults' in json && json.totalResults === 0) { // No need paginating over an empty result set.
+      return json;
+    }
+
     // pagination - accounts.locations.list OR accounts.locations.reviews.list
     // TODO make complex pagination
     if ('nextPageToken' in json) {

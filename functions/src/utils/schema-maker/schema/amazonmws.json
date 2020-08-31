@@ -60,5 +60,20 @@
     "description": "orders marketplace name. map by sales channel",
     "dataType": "STRING",
     "formula": "CASE  WHEN sales_channel = \"Amazon.com\" THEN \"United States\" WHEN sales_channel = \"Non-Amazon\" THEN \"Non Amazon\"  WHEN sales_channel = \"Amazon.ca\" THEN \"Canada\" WHEN sales_channel = \"SI CA Prod Marketplace\" THEN \"Canada\" WHEN sales_channel = \"Amazon.de\" THEN \"Germany\" WHEN sales_channel = \"Amazon.fr\" THEN \"France\" WHEN sales_channel = \"Amazon.es\" THEN \"Spain\" WHEN sales_channel = \"SI Prod ES Marketplace\" THEN \"Spain\" WHEN sales_channel = \"Amazon.it\" THEN \"Italy\" WHEN sales_channel = \"Amazon.co.uk\" THEN \"United Kingdom\" WHEN sales_channel = \"SI UK Prod Marketplace\" THEN \"United Kingdom\" WHEN sales_channel = \"Amazon.in\" THEN \"India\" ELSE sales_channel END"
+  },
+  {
+    "name": "TotalSupplyQuantity",
+    "tables": [
+      "inventory_FBA"
+    ],
+    "label": "Total Supply Quantity",
+    "description": "The total item quantity that a seller has in Amazon's fulfillment network supply chain. This includes inventory that is available for shipping, inventory in inbound shipments, and inventory being transferred between Amazon fulfillment centers.",
+    "formula": "afn_inbound_shipped_quantity + afn_inbound_receiving_quantity + afn_fulfillable_quantity",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

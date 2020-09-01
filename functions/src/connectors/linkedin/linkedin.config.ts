@@ -38,6 +38,14 @@ export const LinkedInAdsReportKey: TypedDictionary<LinkedInAdsType, string> = {
   conversion: 'conversion_urn',
 };
 
+export const LinkedInAdsURNPrefix: TypedDictionary<LinkedInAdsType, string> = {
+  account: 'urn:li:sponsoredAccount:',
+  campaign: 'urn:li:sponsoredCampaign:',
+  creative: 'urn:li:sponsoredCreative:',
+  campaign_group: 'urn:li:sponsoredCampaignGroup:',
+  conversion: 'urn:lla:llaPartnerConversion:',
+};
+
 export const LinkedInAdsDictionary: TypedDictionary<LinkedInAdsType, string> = {
   member_industry: 'industries',
   member_industry_campaigns: 'industries',

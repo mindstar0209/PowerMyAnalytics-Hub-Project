@@ -42,6 +42,8 @@ export abstract class SubscriptionsService {
 
   abstract async webhook(req: express.Request, res: express.Response): Promise<void>;
 
+  abstract async subscriptionEvent(req: express.Request, res: express.Response): Promise<void>;
+
   abstract async cancel(req: express.Request, res: express.Response): Promise<void>;
 
   abstract async getInvoicesRequest(req: express.Request, res: express.Response): Promise<void>;
@@ -67,6 +69,7 @@ export abstract class SubscriptionsService {
   exportWebhook() {
     const app = express();
     app.post('/', this.webhook.bind(this));
+    app.post('/event', this.subscriptionEvent.bind(this));
     app.use(errorMiddleware); // Handle errors
     return functions.https.onRequest(app)
   }

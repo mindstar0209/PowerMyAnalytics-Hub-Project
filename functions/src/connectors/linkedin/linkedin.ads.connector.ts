@@ -67,9 +67,14 @@ export interface LinkedInAdsReportDataConfig extends ReportDataConfig {
 }
 
 export interface LinkedInAdsCampaign {
-  name: string,
   id: string,
+  name: string,
   isActive: boolean
+}
+
+export interface LinkedInAdsCampaignGroup {
+  id: string,
+  name: string,
 }
 
 export interface LinkedInAdsSubAccount {
@@ -1036,8 +1041,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     const indexFields = ['date'];
     indexFields.push(typeCampaigns || LinkedInAdsReportKey[config.type] || config.type);
 
-    // split report to 15 fields per request (dateRang + PivotValues + 13 metrics)
-    const data: any[][] = await Promise.all(chunkArray(requestFields, 13).map(async fieldsChunk => {
+    // split report to 20 fields per request (dateRang + PivotValues + 18 metrics)
+    const data: any[][] = await Promise.all(chunkArray(requestFields, 18).map(async fieldsChunk => {
       otherParams.fields = fieldsChunk.concat(LinkedInAdsRequiredFields).join(',');
 
       return await this.reportDataByFields(account.token, config.type, otherParams, typeCampaigns);

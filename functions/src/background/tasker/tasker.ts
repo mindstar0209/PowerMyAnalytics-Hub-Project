@@ -143,6 +143,16 @@ export class Tasker {
       return;
     }
 
+    // Make sure run is not overrun
+    const runSnapshot = await this.runRef.once('value');
+    if (runSnapshot.exists()) {
+      const runs = Object.keys(runSnapshot.val()).length;
+      if (runs >= limit) {
+        console.log('Not adding from queue, run has enough tasks');
+        return this.lock.unlock();
+      }
+    }
+
     let queueSnapshot = await this.queueRef.limitToFirst(limit).once('value'); // Get up to `limit` tasks
 
     // If empty queue, run from failed
@@ -553,8 +563,9 @@ export class Tasker {
   }
 
   static taskDaysByDate(): number {
-    const date = new Date();
-    return 2 * (date.getDate() === 1 ? 30 : (date.getDay() === 1 ? 7 : 1));
+    // const date = new Date();
+    // return 2 * (date.getDate() === 1 ? 30 : (date.getDay() === 1 ? 7 : 1));
+    return 2;
   }
 
   static taskDateRange(days_?: number, from?: Date, minDays?: number): DateRange {

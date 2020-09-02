@@ -204,7 +204,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       console.log('relevantAccountIds', relevantAccountIds);
 
       const allAccounts: LinkedInAdsSubAccount[] = (req as any).accountSnapshot.get('accounts') || [];
-      const accounts = allAccounts.filter(({urn}: any) => relevantAccountIds.has(urn));
+      const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(this.buildURN('account', id)));
       if (accounts.length < relevantAccountIds.size) {
         throw new BadRequestError('You seem to not have access to one or more of these linkedin ads accounts');
       }

@@ -66,16 +66,10 @@ export interface LinkedInAdsReportDataConfig extends ReportDataConfig {
   campaign_urn?: string;
 }
 
-export interface LinkedInAdsCampaign {
-  id: string,
-  name: string,
-  isActive: boolean
-}
-
 export interface LinkedInAdsSubAccount {
   id: number,
   name: string,
-  campaigns?: LinkedInAdsCampaign[],
+  campaigns?: Dictionary, // campaign_id -> campaign_name
   campaign_groups?: string[],
   reference: string, // the company urn that the ads account belong to
   currency: string
@@ -259,20 +253,19 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     });
   }
 
-  async campaigns(token: Token, account_id: number, campaignGroupsIds: any[]): Promise<any[]> {
+  async campaigns(token: Token, account_id: number, activeOnly: boolean = false): Promise<any[]> {
     const searchParams: any = {};
     searchParams[`search.account.values[0]`] = this.buildURN('account', account_id);
     searchParams[`search.test`] = false;
+    if (activeOnly) { // filter campaigns for config and queries of campaigns reports
+      searchParams[`search.status.values[0]`] = 'ACTIVE';
+    }
 
-    // return (await Promise.all(campaignGroupsIds.map(async campaignGroupId => {
-    //   searchParams[`search.campaignGroup.values[0]`] = this.buildURN('campaign_group', campaignGroupId);
-
-      return this.provider.requestSync('/v2/adCampaignsV2', token, 'campaigns', {
-        q: 'search',
-        count: 1000,
-        ...searchParams
-      });
-    // }))).reduce((a, b) => a.concat(b), []);
+    return this.provider.requestSync('/v2/adCampaignsV2', token, 'campaigns', {
+      q: 'search',
+      count: 1000,
+      ...searchParams
+    });
   }
 
   //returns array of accounts URN's and names that have ACTIVE status
@@ -291,17 +284,16 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     });
 
     return Promise.all(reducedAccounts.map(async account => {
-      const campaignGroups = await this.campaigngroups(token, account.id);
-      const campaignGroupsIds = campaignGroups.map(c => c.id);
-
-      // query campaigns by campaigngroup
-      const campaigns = await this.campaigns(token, account.id, campaignGroupsIds);
+      // report 'linkedInAdsByCampaignTypes': accounts campaigns that have ACTIVE status
+      const campaignsReq = await this.campaigns(token, account.id, true);
+      const campaigns: Dictionary = {};
+      campaignsReq.forEach(c => {
+        campaigns[c.id] = c.name; // can remove "name" if the size of the payload is too big
+      });
 
       return {
         ...account,
-        campaign_groups: campaignGroupsIds,
-        // report 'linkedInAdsByCampaignTypes': accounts campaigns that have ACTIVE status
-        campaigns: campaigns.map(c => ({id: c.id, name: c.name, isActive: c.status === 'ACTIVE'}))
+        campaigns
       }
     }));
   }
@@ -738,12 +730,12 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
         return new DataResponse(campaigngroups);
       case 'campaigns_dimensions':
-        const campaignsReq = await this.campaigns(account.token, adAccount.id, adAccount.campaign_groups || []);
+        const campaignsReq = await this.campaigns(account.token, adAccount.id);
         const campaigns = campaignsReq.map(c => ({
           campaigngroup_urn: c.campaignGroup,
           objective: c.objectiveType, // keep name as old version
           campaign: {
-            urn: c.urn,
+            urn: this.buildURN('campaign', c.id),
             name: c.name,
 
             start_date: new Date(c.runSchedule.start),
@@ -763,9 +755,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
         return new DataResponse(campaigns);
       case 'creatives_dimensions':
-        const adAccountCampaigns = adAccount.campaigns || [];
+        const adAccountCampaigns = adAccount.campaigns ? Object.keys(adAccount.campaigns) : [];
         const creativesByCampaign = (await Promise.all(adAccountCampaigns.map(async campaign => {
-          const creatives = await this.creatives(account.token, campaign.id);
+          const creatives = await this.creatives(account.token, campaign);
 
           // inMail - collect and fetch inMail creatives data - projection unsupported - 'Unsupported URN domain: li:adInMailContent'
           const ids = creatives.filter(c => c.type === 'SPONSORED_INMAILS' || c.type === 'SPONSORED_MESSAGE')
@@ -1069,10 +1061,11 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     const configs = accounts.map(a => ({account_urn: this.buildURN('account', a.id)}));
     const configsCampaigns = accounts.map(a => {
       if (a.campaigns) {
-        return a.campaigns.filter(c => c.isActive).map(c => (
+        const campaigns = Object.keys(a.campaigns);
+        return campaigns.map(c => (
           {
             account_urn: this.buildURN('account', a.id),
-            campaign_urn: this.buildURN('campaign', c.id)
+            campaign_urn: this.buildURN('campaign', c)
           }));
       } else {
         return [];

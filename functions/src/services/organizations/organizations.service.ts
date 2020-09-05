@@ -220,10 +220,23 @@ export class OrganizationsService {
     const query = await OrganizationsService.collection.get();
 
     if (query.docs.length === 0) {
-      throw new NotFoundError('Couldn\'t find any active organization');
+      throw new NotFoundError('Couldn\'t find any organization');
     }
 
     return query.docs.map(d => d.data() as OrganizationDocument);
+  }
+
+  /**
+   * List all active organizations
+   */
+  static async listActive(): Promise<string[]> {
+    const query = await OrganizationsService.collection.where('billing.status', 'in', ['live', 'trial']).get();
+
+    if (query.docs.length === 0) {
+      throw new NotFoundError('Couldn\'t find any active organization');
+    }
+
+    return query.docs.map(d => d.id);
   }
 
 
@@ -232,7 +245,7 @@ export class OrganizationsService {
     const orgAddons = billing.addons || {};
     const subscriptionAddons = [];
 
-    const addLimit = (plan: SubscriptionPlan, quantity=1) => {
+    const addLimit = (plan: SubscriptionPlan, quantity = 1) => {
       for (const limit of billingLimits) {
         if (!(limit in limits)) {
           limits[limit] = 0;

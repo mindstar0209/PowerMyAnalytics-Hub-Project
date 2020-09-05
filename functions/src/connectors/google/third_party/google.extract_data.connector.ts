@@ -27,7 +27,7 @@ export class GoogleExtractDataConnector extends DataConnector<GoogleAccount, Goo
     return {};
   }
 
-  async getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
     return [];
   }
 

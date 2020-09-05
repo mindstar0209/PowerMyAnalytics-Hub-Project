@@ -686,7 +686,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What tasks should run at a given time offset?
    */
-  async getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
     const configOffset = 22 * 60;
 
     if (timeOffset !== null && !(timeOffset in this.taskTimes) && timeOffset !== configOffset) {
@@ -695,9 +695,12 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     let accounts: T[] = await AccountsService.listByProvider(this.provider.type) as T[];
 
-    // Filter out accounts not attached to an organization, or has no usage
-    accounts = accounts.filter(a => a.organizations && a.organizations.length > 0 &&
-      a.usage && Object.keys(a.usage).length > 0);
+    // Filter out accounts that have no usage
+    accounts = accounts.filter(a => a.usage && Object.keys(a.usage).length > 0);
+
+    // Filter out accounts not belonging to any active organization
+    accounts = accounts.filter(a => a.organizations && a.organizations.length > 0
+      && a.organizations.map(org => org.id).some(id => organizations.has(id)));
 
     const activeAccounts = accounts.filter(account => !account.token.invalid);
 

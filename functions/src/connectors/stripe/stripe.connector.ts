@@ -34,7 +34,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
   dataStudioConfig = {
     appsScriptId: '1Xuf6eQA8Un0qOPcyUe01O-55Okyy7SaKwv9WmuEKvkd9WOX1za_b_l7t',
     deploymentId: 'AKfycbxX8s8cVwirRM58LPjPfZV8GFeuqwYyWb1PPkjs_1uIoJovOayiH21w48U-P-IPz4JU',
-    templateId: 'bedbbaad-36fd-4a71-84f9-0ec9f482fa85' // TODO
+    templateId: '5187ff4a-8358-49d1-8181-dac5c15a7147'
   };
 
   reportTypes: StripeType[] = ['balance', 'transactions', 'charges', 'customers'];

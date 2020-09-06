@@ -15,6 +15,7 @@ interface ExtendedSchemaItem extends SchemaItem {
   dependents: Set<string>;
   dependees?: string[];
   isHidden: boolean;
+  isAdvanced?: boolean;
 }
 
 @Component({
@@ -32,6 +33,9 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   language: BehaviorSubject<string> = new BehaviorSubject<string>('en');
   languages: string[] = [];
+
+  modeFilter: BehaviorSubject<string> = new BehaviorSubject<string>('admin');
+  modes: string[] = ['admin', 'advanced', 'standard'];
 
   // Label	Description	Name	Type	Data Type	Tables
   displayedColumns: string[] = ['label', 'description', 'type', 'tables', 'isAdvanced'];
@@ -71,6 +75,11 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
         this.updateTable();
       }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    this.modeFilter.pipe(
+      tap(() => this.updateTable()),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
@@ -116,9 +125,19 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
   updateTable() {
     const cleanFilter = this.filter.toLowerCase();
-    const data = this.data.filter(d =>
+    let data = this.data.filter(d =>
       [d.name, d.label, d.description, d.tables.join(',')].some(s =>
         s.toLowerCase().indexOf(cleanFilter) > -1));
+
+    const mode = this.modeFilter.getValue();
+
+    if (mode === 'standard') {
+      data = data.filter(d => !d.isAdvanced);
+    }
+    if (mode !== 'admin') {
+      data = data.filter(d => !d.isHidden);
+
+    }
 
     this.dataSource = new MatTableDataSource(data as any);
     this.dataSource.paginator = this.paginator;

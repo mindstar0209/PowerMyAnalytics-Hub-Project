@@ -19,24 +19,10 @@ import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date'
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
-import {
-  AuthorizationError,
-  BadRequestError,
-  InvalidConfigRequestError,
-  ServerError,
-  TryAgainSoonError,
-  TryAgainSoonResetAuxiliaryError,
-  UnrecoverableError
-} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {
-  AsyncComplexResponse,
-  complexDataResponse,
-  DataResponse,
-  DateSplitComplexResponse,
-  PaginationComplexResponse
-} from './data-response/data-response';
+import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
 import {admin, tasksBucket} from '../../../firebase';
@@ -700,14 +686,21 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What tasks should run at a given time offset?
    */
-  async getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
     const configOffset = 22 * 60;
 
     if (timeOffset !== null && !(timeOffset in this.taskTimes) && timeOffset !== configOffset) {
       return [];
     }
 
-    const accounts: T[] = await AccountsService.listByProvider(this.provider.type) as T[];
+    let accounts: T[] = await AccountsService.listByProvider(this.provider.type) as T[];
+
+    // Filter out accounts that have no usage
+    accounts = accounts.filter(a => a.usage && Object.keys(a.usage).length > 0);
+
+    // Filter out accounts not belonging to any active organization
+    accounts = accounts.filter(a => a.organizations && a.organizations.length > 0
+      && a.organizations.map(org => org.id).some(id => organizations.has(id)));
 
     const activeAccounts = accounts.filter(account => !account.token.invalid);
 

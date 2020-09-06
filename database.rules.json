@@ -17,6 +17,11 @@
           }
         }
       }
+    },
+    "tasks": {
+      "run": {
+        ".indexOn": "startedRunning"
+      }
     }
   }
 }

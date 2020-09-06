@@ -21,6 +21,30 @@
     ],
     "rewrites": [
       {
+        "source": "/api/connectors-constantcontact-template",
+        "function": "connectors-constantcontact-template"
+      },
+      {
+        "source": "/api/connectors-constantcontact-report",
+        "function": "connectors-constantcontact-report"
+      },
+      {
+        "source": "/api/connectors-constantcontact-schema",
+        "function": "connectors-constantcontact-schema"
+      },
+      {
+        "source": "/api/connectors-constantcontact-config",
+        "function": "connectors-constantcontact-config"
+      },
+      {
+        "source": "/api/connectors-constantcontact-redirect",
+        "function": "connectors-constantcontact-redirect"
+      },
+      {
+        "source": "/api/connectors-constantcontact-token",
+        "function": "connectors-constantcontact-token"
+      },
+      {
         "source": "/api/connectors-stripe-config",
         "function": "connectors-stripe-config"
       },

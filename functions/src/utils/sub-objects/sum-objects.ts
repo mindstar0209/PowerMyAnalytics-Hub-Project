@@ -51,6 +51,7 @@ const formulaRegex: Dictionary<RegExp> = {
 };
 
 export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Dictionary<number>, formula: string, sumResult = true): any {
+
   const aggregators = {
     SUM: (res: number[]) => Array.isArray(res) ? res.reduce((a, b) => a + b, 0) : res,
     COUNT: (res: number[]) => data.length,
@@ -70,7 +71,7 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
   let f = formula;
 
   // Fast sum if only summing a metric
-  Object.entries(sum).forEach(([k, v]) => f = f.replace(`SUM(${k})`, String(v)));
+  Object.entries(sum).forEach(([k, v]) => f = f.replace(new RegExp(`SUM\\(${k}\\)`, "g"), String(v)));
   if (!/[a-zA-Z]/g.test(f)) { // If only numbers
     return eval(f);
   }

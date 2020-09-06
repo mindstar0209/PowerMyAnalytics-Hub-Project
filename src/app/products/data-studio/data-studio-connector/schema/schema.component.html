@@ -1,70 +1,81 @@
-<mat-select [value]="language.value" (selectionChange)="language.next($event.value)">
-  <mat-option *ngFor="let lang of languages" [value]="lang">
-    {{ 'languages.' + lang | transloco }}
-  </mat-option>
-</mat-select>
+<ng-container *transloco="let t; read: 'organizations.organization.integrations.google-data-studio.connector.schema'">
 
-<div class="table-wrapper"
-     *transloco="let t; read: 'organizations.organization.integrations.google-data-studio.connector.schema'">
+  <mat-form-field>
+    <mat-label>Language</mat-label>
+    <mat-select [value]="language.value" (selectionChange)="language.next($event.value)">
+      <mat-option *ngFor="let lang of languages" [value]="lang">
+        {{ 'languages.' + lang | transloco }}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Mode Filter</mat-label>
+    <mat-select [value]="modeFilter.value" (selectionChange)="modeFilter.next($event.value)">
+      <mat-option *ngFor="let mode of modes" [value]="mode">{{mode}}</mat-option>
+    </mat-select>
+  </mat-form-field>
 
   <mat-form-field>
     <mat-label>{{t('search')}}</mat-label>
     <input matInput [(ngModel)]="filter" (keyup)="updateTable()"/>
   </mat-form-field>
 
+  <div class="table-wrapper">
+    <table mat-table [dataSource]="dataSource" matSort>
+      <ng-container matColumnDef="label">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.label') }}</th>
+        <td mat-cell *matCellDef="let imp" [matTooltip]="imp.name">
+          <ng-container *ngIf="!isAdmin">{{imp.label}}</ng-container>
+          <input *ngIf="isAdmin" matInput [value]="imp.label" (change)="change(imp, 'label', $event.target['value'])"/>
+        </td>
+      </ng-container>
 
-  <table mat-table [dataSource]="dataSource" matSort>
-    <ng-container matColumnDef="label">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.label') }}</th>
-      <td mat-cell *matCellDef="let imp" [matTooltip]="imp.name">
-        <ng-container *ngIf="!isAdmin">{{imp.label}}</ng-container>
-        <input *ngIf="isAdmin" matInput [value]="imp.label" (change)="change(imp, 'label', $event.target['value'])"/>
-      </td>
-    </ng-container>
+      <ng-container matColumnDef="description">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.description') }}</th>
+        <td mat-cell *matCellDef="let imp">
+          <ng-container *ngIf="!isAdmin">{{imp.description}}</ng-container>
+          <input *ngIf="isAdmin" matInput [value]="imp.description"
+                 (change)="change(imp, 'description', $event.target['value'])"/></td>
+      </ng-container>
 
-    <ng-container matColumnDef="description">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.description') }}</th>
-      <td mat-cell *matCellDef="let imp">
-        <ng-container *ngIf="!isAdmin">{{imp.description}}</ng-container>
-        <input *ngIf="isAdmin" matInput [value]="imp.description"
-               (change)="change(imp, 'description', $event.target['value'])"/></td>
-    </ng-container>
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.type') }}</th>
+        <td mat-cell *matCellDef="let imp">{{imp.type}}</td>
+      </ng-container>
 
-    <ng-container matColumnDef="type">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.type') }}</th>
-      <td mat-cell *matCellDef="let imp">{{imp.type}}</td>
-    </ng-container>
+      <ng-container matColumnDef="tables">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.tables') }}</th>
+        <td mat-cell *matCellDef="let imp">{{imp.tables.join(", ")}}</td>
+      </ng-container>
 
-    <ng-container matColumnDef="tables">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.tables') }}</th>
-      <td mat-cell *matCellDef="let imp">{{imp.tables.join(", ")}}</td>
-    </ng-container>
+      <ng-container matColumnDef="isAdvanced">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.isAdvanced') }}</th>
+        <td mat-cell *matCellDef="let imp">
+          <ng-container *ngIf="isAdmin">
+            <mat-checkbox [checked]="imp.isAdvanced"
+                          (change)="change(imp, 'isAdvanced', $event.checked)"></mat-checkbox>
+          </ng-container>
+          <ng-container *ngIf="!isAdmin">
+            <fa-icon *ngIf="imp.isAdvanced" [icon]="['fas', 'check-circle']"></fa-icon>
+            <fa-icon *ngIf="!imp.isAdvanced" [icon]="['fas', 'times-square']"></fa-icon>
+          </ng-container>
+        </td>
+      </ng-container>
 
-    <ng-container matColumnDef="isAdvanced">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.isAdvanced') }}</th>
-      <td mat-cell *matCellDef="let imp">
-        <ng-container *ngIf="isAdmin">
-          <mat-checkbox [checked]="imp.isAdvanced" (change)="change(imp, 'isAdvanced', $event.checked)"></mat-checkbox>
-        </ng-container>
-        <ng-container *ngIf="!isAdmin">
-          <fa-icon *ngIf="imp.isAdvanced" [icon]="['fas', 'check-circle']"></fa-icon>
-          <fa-icon *ngIf="!imp.isAdvanced" [icon]="['fas', 'times-square']"></fa-icon>
-        </ng-container>
-      </td>
-    </ng-container>
+      <ng-container matColumnDef="isHidden">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.isHidden') }}</th>
+        <td mat-cell *matCellDef="let imp">
+          <mat-checkbox [checked]="imp.isHidden" (change)="change(imp, 'isHidden', $event.checked)"
+                        [disabled]="imp.dependees"
+                        [matTooltip]="imp.dependees ? imp.dependees.join(', ') : null"></mat-checkbox>
+        </td>
+      </ng-container>
 
-    <ng-container matColumnDef="isHidden">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.isHidden') }}</th>
-      <td mat-cell *matCellDef="let imp">
-        <mat-checkbox [checked]="imp.isHidden" (change)="change(imp, 'isHidden', $event.checked)"
-                      [disabled]="imp.dependees"
-                      [matTooltip]="imp.dependees ? imp.dependees.join(', ') : null"></mat-checkbox>
-      </td>
-    </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns" id="table-columns"></tr>
+      <tr mat-row *matRowDef="let log; columns: displayedColumns;"></tr>
+    </table>
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns" id="table-columns"></tr>
-    <tr mat-row *matRowDef="let log; columns: displayedColumns;"></tr>
-  </table>
-
-  <mat-paginator [pageSizeOptions]="[10, 25, 100]"></mat-paginator>
-</div>
+    <mat-paginator [pageSizeOptions]="[10, 25, 100]"></mat-paginator>
+  </div>
+</ng-container>

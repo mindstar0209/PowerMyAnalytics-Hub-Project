@@ -2,7 +2,7 @@ import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
-import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {OrganizationBilling, OrganizationDocumentBilling, OrganizationModelBilling, OrganizationModelBillingDetails} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
@@ -276,6 +276,40 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     res.status(201).send('');
   }
 
+  async subscriptionEvent(req: express.Request, res: express.Response) {
+    const payload = req.body.payload;
+    // event_id is not quoted so we have to pattern match to get it before is parsed as an int.
+    const eventId = payload.match(/"event_id":(\d+)/)[1];
+
+    const event: ZohoSubscriptionEvent = JSON.parse(payload);
+    const subscription: ZohoSubscription = event.data.subscription;
+
+    if (!subscription) {
+      throw new ServerError('No subscription for Subscription event');
+    }
+    const subscriptionId = subscription.subscription_id;
+    const organization = await OrganizationsService.getBySubscriptionId(subscriptionId);
+
+    // Track in Google Analytics.
+    const clientId = organization.get('trackers.ga.initialClientId');
+    const organizationId = organization.id;
+    const previousStatus = (subscription.previous_attribute) ? subscription.previous_attribute.status : undefined;
+    const path = '/vp/subscription/' + event.event_type + '/' + subscription.status + ((previousStatus) ? ('/' + previousStatus) : '');
+    const extraParams = {cd8: subscriptionId, cd10: eventId};
+    await Analytics.pageView(clientId, null, organizationId, {
+      path: path,
+      title: 'Subscription Event ' + event.event_type
+    }, extraParams);
+    if (['subscription_renewed', 'subscription_activation', 'subscription_reactivated'].indexOf(event.event_type) >= 0) {
+      await Analytics.transaction(clientId, null, organizationId, {
+        order: this.getGaTransactionParams(eventId, subscription),
+        item: this.getGaItemParams(eventId, subscription)
+      });
+    }
+
+    res.send('').status(201);
+  }
+
   async webhook(req: express.Request, res: express.Response) {
     console.log('Zoho Webhook', JSON.stringify(req.body));
 
@@ -299,23 +333,11 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       }));
     }
 
-    // Track in Google Analytics.
-    const clientId = organization.get('trackers.ga.initialClientId');
-    const organizationId = organization.id;
-    const previousStatus = (subscription.previous_attribute) ? subscription.previous_attribute.status : undefined;
-    const path = '/vp/subscription/' + subscription.status + ((previousStatus) ? ('/' + previousStatus) : '');
-    const extraParams = {cd8: subscriptionId};
-    await Analytics.pageView(clientId, null, organizationId, {
-      path: path,
-      title: 'Subscription ' + subscription.status
-    }, extraParams);
-    if (subscription.status === 'live') {
-      await Analytics.transaction(clientId, null, organizationId, {
-        order: this.getGaTransactionParams(subscription),
-        item: this.getGaItemParams(subscription)
-      });
-    }
+    res.send('').status(201);
+  }
 
+  async paymentMethodChanged(req: express.Request, res: express.Response) {
+    console.log('Payment Method Changed', JSON.stringify(req.body));
     res.send('').status(201);
   }
 
@@ -371,17 +393,17 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     res.json({path: filePath});
   }
 
-  private getGaTransactionParams(subscription: ZohoSubscription) {
+  private getGaTransactionParams(eventId: string, subscription: ZohoSubscription) {
     const transactionParams: TransactionParams = {
-      ti: subscription.child_invoice_id,
+      ti: eventId,
       tr: subscription.amount
     };
     return transactionParams;
   }
 
-  private getGaItemParams(subscription: ZohoSubscription) {
+  private getGaItemParams(eventId: string, subscription: ZohoSubscription) {
     const itemParams: ItemParams = {
-      ti: subscription.child_invoice_id,
+      ti: eventId,
       ip: subscription.amount,
       iq: '1',
       ic: subscription.product_id,

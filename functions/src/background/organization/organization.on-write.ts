@@ -1,5 +1,4 @@
 import * as functions from 'firebase-functions';
-import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {OnWriteDocument} from '../on-write.documennt';
 import {AccountsService} from '../../services/accounts.service';
@@ -20,7 +19,7 @@ class OnWriteOrganization extends OnWriteDocument {
     {description: 'On Removed Users', fields: ['users'], handler: this.handleRemovedUsers.bind(this)},
     {description: 'On Removed Connection', fields: ['connections'], handler: this.handleRemovedConnections.bind(this)},
     {description: 'On Billing Changed', fields: ['billing'], handler: this.handleBillingChange.bind(this)},
-    {description: 'On Details Changed', fields: ['details'], handler: this.handleDetailsChange.bind(this)},
+    {description: 'On Details Changed', fields: ['details'], handler: this.handleDetailsChange.bind(this)}
   ];
 
   async onCreate(): Promise<any> {
@@ -194,6 +193,9 @@ class OnWriteOrganization extends OnWriteDocument {
   }
 }
 
+
+const onWrite = new OnWriteOrganization();
+
 export const onWriteOrganization = functions.firestore
   .document('organizations/{id}')
-  .onWrite((snap: functions.Change<DocumentSnapshot>, context: functions.EventContext) => new OnWriteOrganization().init(snap, context));
+  .onWrite(onWrite.init.bind(onWrite));

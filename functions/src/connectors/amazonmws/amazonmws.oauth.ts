@@ -6,7 +6,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {amazonmwsAuthenticationConfig, AmazonMWSAuthenticationConfig, amazonMWSMarketplaces} from './amazonmws.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {AuthorizationError, TryAgainSoonError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, TryAgainSoonError} from '../../utils/errors/errors';
 import * as MwsApi from 'amazon-mws';
 
 export interface AmazonMWSAccount extends ProviderAccountDocument {
@@ -28,7 +28,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       options: [
         {
           label: 'How to find my API keys',
-          value: 'https://www.powermyanalytics.com/configure/ai-includes2/Amazon.com.Sales.Cost.Data.Import.-.Obtaining.API.Keys.Version.3.0.pdf'
+          value: 'https://www.powermyanalytics.com/files/Amazon.com.Sales.Cost.Data.Import.-.Obtaining.API.Keys.Version.3.1.pdf'
         },
         {label: 'Use your API keys as an input.', value: ''}
       ]
@@ -115,7 +115,11 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       keys: usingOwnKeys ? keys : null // important for asking "if(token.keys)" to be false
     };
 
-    await this.userMarketplaces(token); // dummy for checking keys
+    try {
+      await this.userMarketplaces(token); // dummy for checking keys
+    } catch (e) {
+        throw new BadRequestError(e.message)
+    }
 
     return this.simpleOAuth2Client.accessToken.create(token);
   }
@@ -207,10 +211,10 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
         throw new TryAgainSoonError(e.Message);
       }
       console.error(e);
-      if (e.OriginalError.Code === 'AccessDenied') {
+      if (e.OriginalError && e.OriginalError.Code === 'AccessDenied') {
         throw new AuthorizationError(e.Message)
       }
-      throw new Error(e.Code + ' - ' + e.Message);
+      throw new Error(e.Message);
     }
 
     const extras = [];

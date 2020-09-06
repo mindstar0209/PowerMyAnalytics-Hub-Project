@@ -13,6 +13,7 @@ import {DataSnapshot} from 'firebase-functions/lib/providers/database';
 import {LogsService} from '../../services/logs/logs.service';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {retry} from '../../utils/retry/retry';
+import {OrganizationsService} from '../../services/organizations/organizations.service';
 
 
 export class TaskerLock {
@@ -90,7 +91,7 @@ export interface TaskManager {
 
   postRun(task: Task, managerRef: admin.database.Reference, tracker?: number): Promise<InitialTask<any>[]>;
 
-  getTasks(timeOffset: number | null, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]>;
+  getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]>;
 }
 
 export class Tasker {
@@ -134,13 +135,23 @@ export class Tasker {
     counter[task.type][task.subType] += 1;
   }
 
-  async addRunsFromQueue(limit = 2000) {
+  async addRunsFromQueue(limit = 1500) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();
     } catch (e) {
       console.log('Lock is already set');
       return;
+    }
+
+    // Make sure run is not overrun
+    const runSnapshot = await this.runRef.once('value');
+    if (runSnapshot.exists()) {
+      const runs = Object.keys(runSnapshot.val()).length;
+      if (runs >= limit) {
+        console.log('Not adding from queue, run has enough tasks');
+        return this.lock.unlock();
+      }
     }
 
     let queueSnapshot = await this.queueRef.limitToFirst(limit).once('value'); // Get up to `limit` tasks
@@ -304,6 +315,13 @@ export class Tasker {
   async onRun(snapshot: DataSnapshot, context: EventContext) {
     console.log('taskId', context.params.taskId);
 
+    // Make sure task exists. This trigger might be called multiple times.
+    const curSnapshot = await snapshot.ref.once('value');
+    if (!curSnapshot.exists()) {
+      console.log('Skipping task, already done');
+      return;
+    }
+
     // Make sure status is updated
     await snapshot.ref.update({startedRunning: true, time: Date.now()});
 
@@ -336,7 +354,7 @@ export class Tasker {
         console.log('Temporary error, back to queue');
         await this.queueRef.child(context.params.taskId).set(task);
       } else { // Move task to failed
-        task.failed = e.permanent ? 100 : (task.failed || 0) + 1;
+        task.failed = (task.failed || 0) + 1;
 
         if (task.refId && task.collection) {
           await LogsService.log(admin.firestore().collection(task.collection).doc(task.refId), 'taskError', {
@@ -345,9 +363,13 @@ export class Tasker {
           });
         }
 
-        const failedRef = e.permanent ? this.unrecoverableRef : this.failedRef;
-        console.log('Error, send to ' + failedRef.path);
-        await failedRef.child(context.params.taskId).set(task);
+        if (e.permanent) {
+          console.log('Error, send to unrecoverable');
+          await this.unrecoverableRef.child(context.params.taskId).set(task);
+        } else {
+          console.log('Error, send to failed');
+          await this.failedRef.child(context.params.taskId).set(task)
+        }
       }
     }
 
@@ -356,6 +378,7 @@ export class Tasker {
 
   async onRunFinished(snapshot: DataSnapshot, context: EventContext) {
     const task: Task = snapshot.val();
+
 
     let tracker = undefined;
 
@@ -434,7 +457,7 @@ export class Tasker {
   }
 
   // Do not update all tasks at once: Error: trigger_payload_too_large
-  async create(tasks: InitialTask<any>[], batchTracker = false, track = true) {
+  async create(tasks: InitialTask<any>[], isNewTasks = false, track = true) {
     console.log('Creating', tasks.length, 'tasks');
     if (tasks.length === 0) {
       return 0;
@@ -447,40 +470,16 @@ export class Tasker {
 
 
     if (track) {
-      let isBatchTracker = batchTracker;
-
-      // Create trackers
-      if (isBatchTracker) {
-        console.log('Running batched tracker transaction');
-        try {
-          await this.trackerRef.transaction(trackerVal => {
-            const tracker = trackerVal || {};
-            tasks.forEach((task: InitialTask) => {
-              if (task.tracker) {
-                const paths = task.tracker.split('/');
-                let path = tracker;
-                paths.forEach((p, i) => {
-                  if (i === paths.length - 1) {
-                    path[p] = (path[p] || 0) + 1;
-                  } else {
-                    if (!(p in path)) {
-                      path[p] = {};
-                    }
-                    path = path[p];
-                  }
-                });
-              }
-            });
-            return tracker;
-          });
-        } catch (e) {
-          console.error(e);
-          console.log('Tracking mode individual');
-          isBatchTracker = false;
-        }
-      }
-
-      if (!isBatchTracker) { // Only update the current trackers, to avoid conflicts
+      if (isNewTasks) {
+        console.log('Updating tracker for new tasks');
+        const chunks = chunkArray(tasks, 5000);
+        console.log(chunks.length, 'chunks');
+        await Promise.all(chunks.map(chunk => {
+          const trackers: Dictionary<number> = {};
+          chunk.forEach(t => trackers[t.tracker] = 1);
+          return this.trackerRef.update(trackers);
+        }));
+      } else {
         console.log('Running individual tracker transactions');
 
         const toUpdate: Dictionary<number> = {};
@@ -551,8 +550,9 @@ export class Tasker {
   }
 
   static taskDaysByDate(): number {
-    const date = new Date();
-    return 2 * (date.getDate() === 1 ? 30 : (date.getDay() === 1 ? 7 : 1));
+    // const date = new Date();
+    // return 2 * (date.getDate() === 1 ? 30 : (date.getDay() === 1 ? 7 : 1));
+    return 2;
   }
 
   static taskDateRange(days_?: number, from?: Date, minDays?: number): DateRange {
@@ -580,6 +580,10 @@ export class Tasker {
   }
 
   async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, from?: Date, refId?: string, isUsage?: boolean, except?: string[]) {
+    // if (!overrideOffset) {
+    //   return;
+    // }
+
     const timeOffset = overrideOffset ? null : new Date().getHours() * 60;
     console.log('Creating tasks at offset', timeOffset);
 
@@ -591,7 +595,10 @@ export class Tasker {
       throw new ServerError('No runner of this type exists');
     }
 
-    const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r => r.getTasks(timeOffset, days, from, subType, isUsage)));
+    const activateOrganizations = new Set(await OrganizationsService.listActive());
+
+    const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r =>
+      r.getTasks(timeOffset, activateOrganizations, days, from, subType, isUsage)));
     const allTasks = groupedTasks.reduce((a, b) => a.concat(b), []);
     let tasks = allTasks.filter(task => !subType || task.subType === subType);
     if (allTasks.length > 0 && tasks.length === 0) {
@@ -647,7 +654,7 @@ export class Tasker {
     const runTasks = () => this.addRunsFromQueue();
 
     return {
-      resetFailed: functions.https.onRequest(this.resetFailedTasks.bind(this)),
+      resetFailed: functions.runWith(opts).https.onRequest(this.resetFailedTasks.bind(this)),
       reset: functions.https.onRequest(this.resetTasker.bind(this)),
       cronRemoveTimedoutRuns: functions.pubsub.schedule('every 5 minutes').timeZone('Europe/London').onRun(this.removeTimedoutRuns.bind(this)),
 
@@ -663,3 +670,4 @@ export class Tasker {
     };
   }
 }
+

@@ -79,7 +79,11 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     const token = await res.json();
 
     if ('error' in token) {
-      throw new Error(token.error[0].code + ' - ' + token.error[0].description);
+      if (Array.isArray(token.error)) {
+        throw new Error(token.error[0].code + ' - ' + token.error[0].description);
+      } else {
+        throw new Error(token.error + ' - ' + token.error_description);
+      }
     }
 
     token.expires_at = new Date(Date.now() + token.expires_in * 1000);

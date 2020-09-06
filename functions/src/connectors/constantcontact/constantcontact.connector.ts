@@ -20,7 +20,7 @@ export interface ConstantContactReportDataConfig extends ReportDataConfig {
 export class ConstantContactConnector extends DataConnector<ConstantContactAccount, ConstantContactOAuthProvider> {
   lifetimeReporting: any = {
     campaigns: ['campaign_last_run_date', ['campaign_id']],
-    lists: ['date', ['list_id']],
+    lists: ['date', ['list_id'], true],
   };
 
   dataStudioConfig = {

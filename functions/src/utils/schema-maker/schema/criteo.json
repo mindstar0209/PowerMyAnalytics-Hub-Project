@@ -62,7 +62,7 @@
   {
     "name": "COS",
     "label": "COS",
-    "description": "The CPO, determined by Cost divided by Revenue.",
+    "description": "The COS, determined by Cost divided by Revenue.",
     "formula": "SUM(Cost)/SUM(Revenue)",
     "dataType": "NUMBER",
     "semantics": {

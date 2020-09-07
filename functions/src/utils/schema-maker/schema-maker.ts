@@ -70,10 +70,23 @@ interface DBColumn {
 
 export class ConnectorSchema {
   metadataRef = admin.database().ref().child('schema').child(this.connector.type);
-  customSchema = loadFileOrDefault(path.resolve(__dirname, 'schema/' + this.connector.type + '.json'), []);
+  customSchema = this.loadCustomSchema();
   customSchemaNames: Set<string> = new Set(this.customSchema.map((c: SchemaItem) => c.name));
 
   constructor(private connector: DataConnector, private ttl: number) {
+  }
+
+  formatColumnName(name: string) {
+    return name.split('.').join('__');
+  }
+
+  loadCustomSchema() {
+    const schema: SchemaItem[] = loadFileOrDefault(path.resolve(__dirname, 'schema/' + this.connector.type + '.json'), []);
+    schema.forEach(c => {
+      c.name = this.formatColumnName(c.name);
+    });
+
+    return schema;
   }
 
   static consolidateType(dataType: string): string {
@@ -111,7 +124,11 @@ export class ConnectorSchema {
   buildColumns(dbColumns: DBColumn[]): Partial<SchemaItem>[] {
     const columns: Partial<SchemaItem>[] = Array.from(this.customSchema); // Copy array
 
+    console.log('columns', columns.map(c => c.name))
+    console.log('dbColumns', dbColumns.map(c => c.name))
+
     for (const c of dbColumns) {
+      c.name = this.formatColumnName(c.name);
       if (this.customSchemaNames.has(c.name)) {
         continue;
       }
@@ -126,7 +143,7 @@ export class ConnectorSchema {
 
       Object.entries(breakouts).forEach(([sc, type]) => {
         const column: Partial<SchemaItem> = {
-          name: (sc ? c.name + '_' + sc : c.name).split('.').join('__'),
+          name: sc ? c.name + '_' + sc : c.name,
           requestColumn: c.name,
           label: sc ? c.label + ' ' + readableName(sc) : c.label,
           tables: c.tables,

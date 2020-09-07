@@ -124,9 +124,6 @@ export class ConnectorSchema {
   buildColumns(dbColumns: DBColumn[]): Partial<SchemaItem>[] {
     const columns: Partial<SchemaItem>[] = Array.from(this.customSchema); // Copy array
 
-    console.log('columns', columns.map(c => c.name))
-    console.log('dbColumns', dbColumns.map(c => c.name))
-
     for (const c of dbColumns) {
       c.name = this.formatColumnName(c.name);
       if (this.customSchemaNames.has(c.name)) {

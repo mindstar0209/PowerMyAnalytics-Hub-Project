@@ -552,7 +552,7 @@ export class Tasker {
   static taskDaysByDate(): number {
     // const date = new Date();
     // return 2 * (date.getDate() === 1 ? 30 : (date.getDay() === 1 ? 7 : 1));
-    return 2;
+    return 7;
   }
 
   static taskDateRange(days_?: number, from?: Date, minDays?: number): DateRange {

@@ -24,14 +24,16 @@ export class MailchimpListService {
   }
 
   static async getTagsForMember(email: string) {
-    const client = this.getClient()
+    const client = MailchimpListService.getClient()
     const path = '/lists/' + mailchimpApiConfig.listId + '/members/' + this.hashEmail(email) + '/tags';
     try {
       const results = await client.get(path)
-      return results.tags.map(tag => tag.name)
+      return results.tags.map((tag: any) => tag.name)
     } catch (error) {
-      // TODO return empty array on status 404 otherwise throw error
-      return [];
+      if(error.status === 404) // User not part of mailchimp list.
+        return [];
+      else
+        MailchimpListService.throwError(error)
     }
   }
 
@@ -43,7 +45,7 @@ export class MailchimpListService {
       ...removeTags.map(tag => ({name: tag, status: 'inactive'}))
     ]
 
-    const payload = []
+    const payload: any[] = []
     // Add members to payload
     this.members.forEach(email => {
       payload.push({
@@ -68,16 +70,22 @@ export class MailchimpListService {
       interval: 2000,
       unpack: true
     })
-
   }
 
-  static async batch(data, options) {
-    const client = this.getClient()
+  static async batch(data: any[], options: any) {
+    const client = MailchimpListService.getClient()
     try {
-      await client.batch(data, options)
+      return await client.batch(data, options)
     } catch (error) {
-      //TODO: throw error.
+      MailchimpListService.throwError(error)
     }
+  }
+
+  private static throwError(error: any) {
+    const status: number = error.status;
+    const title: string = error.title
+    const detail: string = error.detail
+    throw new Error(' Status: ' + status + ' ' + title + ': ' + detail);
   }
 }
 

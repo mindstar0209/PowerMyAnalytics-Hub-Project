@@ -10,7 +10,6 @@ import {isEqual} from 'lodash';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {MailchimpListService} from "../../services/mailchimp.service";
 
-
 class OnWriteOrganization extends OnWriteDocument {
   protected entity = 'Organization';
 
@@ -21,7 +20,7 @@ class OnWriteOrganization extends OnWriteDocument {
     {description: 'On Removed Connection', fields: ['connections'], handler: this.handleRemovedConnections.bind(this)},
     {description: 'On Billing Changed', fields: ['billing'], handler: this.handleBillingChange.bind(this)},
     {description: 'On Details Changed', fields: ['details'], handler: this.handleDetailsChange.bind(this)},
-    { description: 'On Tags Changed', fields: ['billing', 'connections', 'users'], handler: this.handleTagsChange.bind(this)}
+    {description: 'On Tags Changed', fields: ['billing', 'connections', 'usersData'], handler: this.handleTagsChange.bind(this)}
   ];
 
   async onCreate(): Promise<any> {
@@ -56,12 +55,12 @@ class OnWriteOrganization extends OnWriteDocument {
         mailchimp.addMember(userData.email)
       }
     }
-    // Add tags based on current state or organization.
+    // Add tags based on current state of organization.
     const tags: Dictionary<string> = {}
-    Object.values(connections).forEach(connection => {
+    Object.values(connections).forEach((connection: any) => {
       tags[connection.type] = 'auth'
     })
-    Object.values(connections).forEach(connection => {
+    Object.values(connections).forEach((connection: any) => {
       if (Object.keys(connection.usage).length > 0) {
         tags[connection.type] = 'report'
       }
@@ -85,7 +84,6 @@ class OnWriteOrganization extends OnWriteDocument {
         LogsService.log(UsersService.userRef(uid), 'user.addedOrganizationAccess')
       ])));
     }
-
     return;
   }
 

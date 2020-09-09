@@ -125,7 +125,7 @@ export class ConnectorSchema {
     const columns: Partial<SchemaItem>[] = Array.from(this.customSchema); // Copy array
 
     for (const c of dbColumns) {
-      const requestColumn = c.name; // don't format requestColumn, only name
+      const noneFormattedName = c.name; // don't format requestColumn, only name
       c.name = this.formatColumnName(c.name);
       if (this.customSchemaNames.has(c.name)) {
         continue;
@@ -142,7 +142,7 @@ export class ConnectorSchema {
       Object.entries(breakouts).forEach(([sc, type]) => {
         const column: Partial<SchemaItem> = {
           name: sc ? c.name + '_' + sc : c.name,
-          requestColumn,
+          requestColumn: noneFormattedName,
           label: sc ? c.label + ' ' + readableName(sc) : c.label,
           tables: c.tables,
           dataType: type === 'double' ? 'NUMBER' : 'STRING',

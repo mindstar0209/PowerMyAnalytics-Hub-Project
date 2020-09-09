@@ -133,7 +133,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     });
 
     // Update Invoices
-    const invoices = await this.getInvoices(organizationSnapshot);
+    const invoices = await this.getInvoices(billing.subscriptionId);
     await Promise.all(invoices.map(async invoice => {
       await this.request(`invoices/${invoice.invoice_id}/address`, 'PUT', address);
 
@@ -322,36 +322,46 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const organization = await OrganizationsService.getBySubscriptionId(subscriptionId);
     await this.updateOrganizationBilling(subscription, organization);
 
-    // Collect invoices of dunning users when adding a credit card
-    if (dunningStatuses.has(subscription.status) && subscription.card) {
-      const invoices = await this.getInvoices(organization);
-      await Promise.all(invoices.map(async inv => {
-        if (dunningStatuses.has(inv.status)) {
-          console.log('Collecting ibusiness_management voice', inv);
-          await this.request(`/invoices/${inv.invoice_id}/collect`, 'POST');
-        }
-      }));
-    }
-
     res.send('').status(201);
   }
 
+  // Collect unpaid invoices when payment method changes
   async paymentMethodChanged(req: express.Request, res: express.Response) {
     console.log('Payment Method Changed', JSON.stringify(req.body));
+
+    if (!('data' in req.body)) {
+      throw new Error('no data in payload')
+    }
+
+    const customerId = req.body.data.customer.customer_id;
+
+    const {subscriptions} = await this.request<{ subscriptions: ZohoSubscription[] }>('subscriptions?customer_id=' + customerId);
+
+    await Promise.all(subscriptions.map(async subscription => {
+      console.log('Subscription', subscription.subscription_id, subscription.status);
+      if (dunningStatuses.has(subscription.status)) {
+        const invoices = await this.getInvoices(subscription.subscription_id);
+        await Promise.all(invoices.map(async inv => {
+          if (dunningStatuses.has(inv.status)) {
+            console.log('Collecting business_management voice', inv);
+            await this.request(`/invoices/${inv.invoice_id}/collect`, 'POST');
+          }
+        }));
+      }
+    }));
+
     res.send('').status(201);
   }
 
-  async getInvoices(organizationSnapshot: admin.firestore.DocumentSnapshot): Promise<ZohoInvoice[]> {
-    const billing: OrganizationDocumentBilling = organizationSnapshot.get('billing');
-
-    const {invoices} = await this.request<ZohoInvoicesResponse>('invoices/?subscription_id=' + billing.subscriptionId, 'GET', undefined, 'invoices');
+  async getInvoices(subscriptionId: string): Promise<ZohoInvoice[]> {
+    const {invoices} = await this.request<ZohoInvoicesResponse>('invoices/?subscription_id=' + subscriptionId, 'GET', undefined, 'invoices');
     return invoices;
   }
 
   async getInvoicesRequest(req: express.Request, res: express.Response) {
     const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
 
-    const invoices = await this.getInvoices(req.organizationSnapshot);
+    const invoices = await this.getInvoices(billing.subscriptionId);
 
     // Update last billing amount
     const lastPaidInvoice = invoices.find(invoice => invoice.status === 'paid');

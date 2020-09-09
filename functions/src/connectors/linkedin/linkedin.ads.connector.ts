@@ -130,6 +130,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     campaign_group: {
       campaigngroups_dimensions: campaigngroupsDimensionsJoin
     },
+    campaigns_dimensions: {
+      campaigngroups_dimensions: campaigngroupsDimensionsJoin
+    },
     campaign: {
       campaigngroups_dimensions: campaigngroupsDimensionsJoin,
       campaigns_dimensions: campaignsDimensionsJoin

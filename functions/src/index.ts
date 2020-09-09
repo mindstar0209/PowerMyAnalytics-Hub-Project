@@ -10,6 +10,7 @@ import {thirdPartyHTTP} from './http/3rd-party/auth';
 import {subscriptionService} from './services/subscriptions/zoho.service';
 import {accountsHttp} from './http/accounts';
 import {cronUpdateAccountUsage} from './background/account/account.cron';
+import {feedbackHttp} from './http/feedback';
 
 
 module.exports = {
@@ -31,7 +32,8 @@ module.exports = {
     accounts: accountsHttp,
     connectors: connectorsHttp,
     providers: providersHttp,
-    thirdParty: thirdPartyHTTP
+    thirdParty: thirdPartyHTTP,
+    feedback: feedbackHttp,
   },
   connectors: connectorsFunctions,
   importer: importerFunctions,

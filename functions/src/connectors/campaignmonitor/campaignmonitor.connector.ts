@@ -72,7 +72,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
   };
 
   reportTypes: CampaignMonitorType[] = ['lists', 'campaigns', 'automations', 'lists_dimensions', 'campaigns_dimensions', 'automations_dimensions'];
-  optionalQueries = new Set(['automations']);
+  optionalQueries = new Set(['lists', 'campaigns', 'automations']);
 
   constructor() {
     super('campaignmonitor', new CampaignMonitorOAuthProvider());

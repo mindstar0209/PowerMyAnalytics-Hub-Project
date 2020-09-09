@@ -1,6 +1,6 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {WalmartAccount, WalmartOAuthProvider} from './walmart.oauth';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -136,8 +136,8 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
   }
 
   async reportData(account: WalmartAccount, dateRange: DateRange, config: WalmartReportDataConfig): Promise<DataResponse> {
-    const start = toShortISO(dateRange.start);
-    const end = toShortISO(dateRange.end);
+    let  start = toShortISO(dateRange.start);
+    let end = toShortISO(dateRange.end);
     const today = new Date();
 
     let req: DataResponse, res: any[] | any, report: any[], path: string, otherParams: any;
@@ -163,6 +163,18 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
 
         return new DataResponse(report);
       case 'orders':
+        // orders can fetch only 180 days back from today
+        const earliest = new Date(today.getTime() - 179 * dayTime);
+        if (dateRange.start < earliest) {
+          dateRange.start = earliest;
+        }
+
+        if (dateRange.start > dateRange.end) {
+          return new DataResponse([]);
+        }
+        start = toShortISO(new Date(dateRange.start));
+        end = toShortISO(new Date(dateRange.end));
+
         path = config.page ? '/v3/orders' + config.page : '/v3/orders';
         otherParams = config.page ? {} : {
           createdStartDate: start,

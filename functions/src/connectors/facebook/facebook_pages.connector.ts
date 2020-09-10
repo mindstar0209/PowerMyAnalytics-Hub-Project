@@ -37,6 +37,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   configMainKey = 'page_id';
 
   dateRangeExclusive = new Set(['posts', 'videos']);
+  tablesPriority = ['pages', 'posts', 'videos'];
 
   overrideQueryDays: Dictionary<number> = {posts: 365, videos: 365};
 

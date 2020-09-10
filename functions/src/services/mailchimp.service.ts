@@ -30,10 +30,11 @@ export class MailchimpListService {
       const results = await client.get(path)
       return results.tags.map((tag: any) => tag.name)
     } catch (error) {
-      if(error.status === 404) // User not part of mailchimp list.
+      if (error.status === 404) { // User not part of mailchimp list.
         return [];
-      else
+      } else {
         MailchimpListService.throwError(error)
+      }
     }
   }
 

@@ -8,7 +8,7 @@ import {subscriptionService} from '../../services/subscriptions/zoho.service';
 import {OrganizationDocument, OrganizationDocumentBilling, SubscriptionPlan} from '../../../../shared/types/organization';
 import {isEqual} from 'lodash';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {MailchimpListService} from "../../services/mailchimp.service";
+import {MailchimpListService} from '../../services/mailchimp.service';
 
 class OnWriteOrganization extends OnWriteDocument {
   protected entity = 'Organization';

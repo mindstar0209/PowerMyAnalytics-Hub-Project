@@ -8,7 +8,7 @@ import {subscriptionService} from '../../services/subscriptions/zoho.service';
 import {OrganizationDocument, OrganizationDocumentBilling, SubscriptionPlan} from '../../../../shared/types/organization';
 import {isEqual} from 'lodash';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-
+import {MailchimpListService} from '../../services/mailchimp.service';
 
 class OnWriteOrganization extends OnWriteDocument {
   protected entity = 'Organization';
@@ -19,7 +19,8 @@ class OnWriteOrganization extends OnWriteDocument {
     {description: 'On Removed Users', fields: ['users'], handler: this.handleRemovedUsers.bind(this)},
     {description: 'On Removed Connection', fields: ['connections'], handler: this.handleRemovedConnections.bind(this)},
     {description: 'On Billing Changed', fields: ['billing'], handler: this.handleBillingChange.bind(this)},
-    {description: 'On Details Changed', fields: ['details'], handler: this.handleDetailsChange.bind(this)}
+    {description: 'On Details Changed', fields: ['details'], handler: this.handleDetailsChange.bind(this)},
+    {description: 'On Tags Changed', fields: ['billing', 'connections', 'usersData'], handler: this.handleTagsChange.bind(this)}
   ];
 
   async onCreate(): Promise<any> {
@@ -41,6 +42,37 @@ class OnWriteOrganization extends OnWriteDocument {
     return OrganizationsService.patchUsersData(this.snapshot.after);
   }
 
+  async handleTagsChange() {
+    const connections = this.snapshot.after.get('connections');
+    const usersData = this.snapshot.after.get('usersData')
+    const users = this.snapshot.after.get('users')
+    const billing = this.snapshot.after.get('billing')
+    const mailchimp = new MailchimpListService()
+
+    // Add hub owners to list
+    for (const userData of usersData) {
+      if (users[userData.uid] === 'owner') {
+        mailchimp.addMember(userData.email)
+      }
+    }
+    // Add tags based on current state of organization.
+    const tags: Dictionary<string> = {}
+    Object.values(connections).forEach((connection: any) => {
+      tags[connection.type] = 'auth'
+    })
+    Object.values(connections).forEach((connection: any) => {
+      if (Object.keys(connection.usage).length > 0) {
+        tags[connection.type] = 'report'
+      }
+    })
+
+    Object.entries(tags).map(([connector, status]) => connector + ':' + status).forEach(tag => mailchimp.addTag(tag))
+    mailchimp.addTag('status:' + billing.status)
+    mailchimp.addTag('plan:' + billing.planCode)
+
+    return await mailchimp.updateList()
+  }
+
   async handleAddedUsers() {
     const beforeUsersIds = Object.keys(this.snapshot.before.get('users'));
     const afterUsersIds = Object.keys(this.snapshot.after.get('users'));
@@ -52,7 +84,6 @@ class OnWriteOrganization extends OnWriteDocument {
         LogsService.log(UsersService.userRef(uid), 'user.addedOrganizationAccess')
       ])));
     }
-
     return;
   }
 

@@ -10,16 +10,7 @@ import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
 import fetch from 'node-fetch';
 import * as url from 'url';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
-import {
-  LinkedInAdsCampaignType,
-  LinkedInAdsCompanySizeMap,
-  LinkedInAdsDictionary,
-  LinkedInAdsMetrics,
-  LinkedInAdsNonDemographicMetrics,
-  LinkedInAdsReportKey,
-  LinkedInAdsRequiredFields,
-  LinkedInAdsURNPrefix
-} from './linkedin.config';
+import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap, LinkedInAdsDictionary, LinkedInAdsMetrics, LinkedInAdsNonDemographicMetrics, LinkedInAdsReportKey, LinkedInAdsRequiredFields, LinkedInAdsURNPrefix} from './linkedin.config';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {Request} from 'express';
 import {cachedMethod} from '../../utils/cached-method/cached-method';

@@ -30,7 +30,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
   dataStudioConfig = {
     appsScriptId: '1ydk9VUDs2AeY6q7_k_Qh6TV5b4vwrTsZmG5tZsLJ2KwyrDIy81sR4Irn',
     deploymentId: 'AKfycbysbK_RSLcWOtdHsMMJ-diAZg3noFgSOGqjHe0PeW59aNwjjRi19jUhB7joxkRH54wC',
-    templateId: 'ff82026d-d965-4441-b548-34a7bebd6f76'
+    templateId: 'dc55ddb6-6ebc-4a56-8f08-1d6292f5ff34'
   };
 
   reportTypes: WalmartType[] = ['inventory', 'orders', 'returns'];

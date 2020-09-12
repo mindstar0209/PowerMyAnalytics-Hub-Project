@@ -9,11 +9,16 @@ import {wait} from '../../../shared/utils/wait/wait';
 import {subscriptionService, ZohoSubscriptionsService} from '../services/subscriptions/zoho.service';
 import DocumentReference = admin.firestore.DocumentReference;
 
-const cutoffDate = new Date('2020-08-22');
+// const cutoffDate = new Date('2020-08-22');
+//
+// const resetRange = {
+//   start: cutoffDate,
+//   end: new Date()
+// };
 
 const resetRange = {
-  start: cutoffDate,
-  end: new Date()
+  start: new Date('2020-09-07'),
+  end: new Date('2020-09-08')
 };
 
 const DIMENSIONS = ['date', 'source', 'medium', 'campaign', 'adContent', 'keyword', 'adDestinationUrl'];
@@ -99,6 +104,7 @@ async function getImport(datum: any): Promise<[GoogleAccount, GoogleAnalyticsImp
   console.log(providerAccountRef.path);
 
   if (googleOrgId !== providerOrgId) {
+    console.log(googleOrgId, providerOrgId)
     throw new Error('Google and provider account does not belong to the same organization');
   }
 
@@ -118,6 +124,8 @@ async function getImport(datum: any): Promise<[GoogleAccount, GoogleAnalyticsImp
 
 async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: GoogleAnalyticsImportDocument, dimensions: string[]) {
   const token = await importer.provider.getTokenByData(googleAccount);
+  googleAccount.token = token;
+
   const viewData = await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS);
 
   const newData = viewData.map(datum => ({
@@ -160,21 +168,25 @@ async function main() {
 
   const [googleAccount, gaImport] = await getImport(datum);
 
+  console.log(gaImport.connector.type)
+
   const fileUploads: Promise<any>[] = [uploadCorrectionFile(googleAccount, gaImport, DIMENSIONS)];
   if (gaImport.connector.type === 'bing') {
     // Bing requires to override the correction file!
-    const bingDimensions = DIMENSIONS.filter(d => ['keyword', 'adDestinationUrl'].indexOf(d) === -1);
-    fileUploads.push(uploadCorrectionFile(googleAccount, gaImport, bingDimensions));
+    const bingDimensionsNoDestination = DIMENSIONS.filter(d => d !== 'adDestinationUrl');
+    fileUploads.push(uploadCorrectionFile(googleAccount, gaImport, bingDimensionsNoDestination));
+
+    // Bing requires to override the correction file!
+    const bingDimensionsNoKeyword = DIMENSIONS.filter(d => d !== 'keyword');
+    fileUploads.push(uploadCorrectionFile(googleAccount, gaImport, bingDimensionsNoKeyword));
   }
 
   await Promise.all(fileUploads);
 
-  await uploadCorrectionFile(googleAccount, gaImport, DIMENSIONS);
-
   // Steps!
   // -1. validate that uploaded file actually reset data for Steve
   // 0. Make timezone thing work
-  // 1. add import to organization
+  // 1. add import to organization if not already added (check check migrationDetails subscriptionId)
   // 2. run import task like below (TODO sync)
   // 3. cancel the subscription
 

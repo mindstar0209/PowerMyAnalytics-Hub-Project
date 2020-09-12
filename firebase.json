@@ -21,6 +21,10 @@
     ],
     "rewrites": [
       {
+        "source": "/api/http-feedback",
+        "function": "http-feedback"
+      },
+      {
         "source": "/api/connectors-constantcontact-template",
         "function": "connectors-constantcontact-template"
       },

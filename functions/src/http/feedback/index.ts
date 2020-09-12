@@ -10,9 +10,8 @@ const app = express();
 // Automatically allow cross-origin requests
 app.use(cors({origin: true}));
 
-// build multiple CRUD interfaces:
 app.use(anyAuthMiddleware); // Add authorization
-app.post('/create', FeedbackController.create);
+app.post('/create-ticket', FeedbackController.createTicket);
 app.use(errorMiddleware); // Handle errors
 
 // Expose Express API as a single Cloud Function:

@@ -2,6 +2,12 @@ import * as admin from 'firebase-admin';
 import * as functions from 'firebase-functions';
 import {ServerError} from './src/utils/errors/errors';
 
+// Setup new log
+console.log = functions.logger.log;
+console.warn = functions.logger.warn;
+console.error = functions.logger.error;
+console.info = functions.logger.info;
+console.debug = functions.logger.debug;
 
 const projectId = process.env.GCLOUD_PROJECT;
 if (!projectId) {
@@ -45,12 +51,12 @@ function getConfigParameter(path: string): string {
 const tasksBucketName = getConfigParameter('storage.tasks_bucket');
 console.debug('Tasks Bucket Name:', tasksBucketName);
 
-
 export const tasksBucket = admin.storage().bucket(tasksBucketName);
 export const defaultBucket = admin.storage().bucket();
 
 export const functionsURL = process.env.FIREBASE_CONFIG ?
   `https://us-central1-${projectId}.cloudfunctions.net/` :
   `http://localhost:5000/${projectId}/us-central1/`;
+
 
 export {admin};

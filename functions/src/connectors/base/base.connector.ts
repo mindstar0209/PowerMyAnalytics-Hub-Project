@@ -32,6 +32,7 @@ import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
 import {currencies} from '../../utils/currencies/currencies';
+import * as md5 from 'js-md5';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -525,8 +526,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       for (const chunk of chunks) {
         // Save data to file
         console.log('Saving chunk');
-        const file = tasksBucket.file(task.tracker + '/' + uuid() + '.json');
-        await file.save(JSON.stringify(chunk), {gzip: true});
+        const stringChunk = JSON.stringify(chunk)
+        const chunkId = md5(stringChunk);
+        const file = tasksBucket.file(task.tracker + '/' + chunkId + '.json');
+        await file.save(stringChunk, {gzip: true});
       }
     }
 

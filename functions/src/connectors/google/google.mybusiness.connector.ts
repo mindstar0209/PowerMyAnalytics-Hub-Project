@@ -12,6 +12,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import * as moment from 'moment-timezone';
 import {AccountsService} from '../../services/accounts.service';
+import {flatArrayList} from '../../utils/flat-array/flat-array';
 
 type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
 
@@ -257,7 +258,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         const latest = new Date(Date.now() - 3 * dayTime);
         if (dateRange.end > latest) { // shift dates window
           dateRange.end = latest;
-          if(!config.fields) { // Is coming from task
+          if (!config.fields) { // Is coming from task
             const diff = moment(new Date(dateRange.end)).diff(moment(new Date(latest)), 'days') + 1;
             dateRange.start = new Date(dateRange.start.getTime() - diff * dayTime);
           }
@@ -297,9 +298,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
           return insights.locationMetrics;
         }));
 
-        report = insightsReports.map(r => r.map(this.buildLocationMetrics.bind(this)))
-          .reduce((a: any[], b: any[]) => a.concat(b), [])
-          .reduce((a: any[], b: any[]) => a.concat(b), [])
+        report = flatArrayList(insightsReports.map(r => r.map(this.buildLocationMetrics.bind(this))), 2)
           .map((datum: any) => ({
             ...datum,
             searchByType: JSON.stringify({

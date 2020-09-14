@@ -331,7 +331,6 @@ export class Tasker {
     try {
       await this.execTask(context.params.taskId, task);
     } catch (e) {
-      console.error(e);
       task.time = Date.now(); // Set last change time
 
       // Log error
@@ -351,9 +350,11 @@ export class Tasker {
           task.tries = (task.tries || 0) + 1;
         }
 
-        console.log('Temporary error, back to queue');
+        console.log('Temporary error, back to queue', e.message);
         await this.queueRef.child(context.params.taskId).set(task);
       } else { // Move task to failed
+        console.error(e);
+
         task.failed = (task.failed || 0) + 1;
 
         if (task.refId && task.collection) {

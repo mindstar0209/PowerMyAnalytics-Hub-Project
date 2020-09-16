@@ -123,10 +123,11 @@ async function getImport(datum: any): Promise<[GoogleAccount, GoogleAnalyticsImp
   return [googleAccount, gaImport];
 }
 
-async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: GoogleAnalyticsImportDocument, dimensions: string[], extraDimensions?: string[]) {
+async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: GoogleAnalyticsImportDocument, extraDimensions?: string[]) {
   const token = await importer.provider.getTokenByData(googleAccount);
   googleAccount.token = token;
 
+  const dimensions = Object.assign([],DIMENSIONS) // Create local copy so we can push() onto it.
   const dataSlices: any[] = [];
   dataSlices.push(await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS));
   if (extraDimensions) {
@@ -179,10 +180,10 @@ async function main() {
 
   console.log(gaImport.connector.type)
 
-  const fileUploads: Promise<any>[] = [uploadCorrectionFile(googleAccount, gaImport, DIMENSIONS)];
+  const fileUploads: Promise<any>[] = [uploadCorrectionFile(googleAccount, gaImport )];
   if (gaImport.connector.type === 'bing') {
     // Bing requires to override the correction file!
-    fileUploads.push(uploadCorrectionFile(googleAccount, gaImport, DIMENSIONS, BING_EXTRA_DIMENSIONS));
+    fileUploads.push(uploadCorrectionFile(googleAccount, gaImport, BING_EXTRA_DIMENSIONS));
   }
 
   await Promise.all(fileUploads);

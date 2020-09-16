@@ -17,8 +17,8 @@ import DocumentReference = admin.firestore.DocumentReference;
 // };
 
 const resetRange = {
-  start: new Date('2020-08-19'),
-  end: new Date('2020-08-31')
+  start: new Date('2020-08-01'),
+  end: new Date('2020-09-14')
 };
 
 const DIMENSIONS = ['date', 'source', 'medium', 'campaign', 'adContent'];
@@ -132,13 +132,13 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
   if (extraDimensions) {
     for (const dim of Object.values(extraDimensions)) {
       dimensions.push(dim)
-      dataSlices.push( await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS) );
+      dataSlices.push(await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS));
     }
   }
 
   const viewData = [].concat(...dataSlices).reverse() // reverse so viewData[0] has the full set of dimensions.
 
-  const newData = viewData.map(datum => ({
+  const newData = viewData.filter(datum => datum['ga:source'] !== 'google').map(datum => ({
     ...datum,
     'ga:impressions': 0,
     'ga:adClicks': 0,

@@ -18,7 +18,7 @@ import DocumentReference = admin.firestore.DocumentReference;
 
 const resetRange = {
   start: new Date('2020-08-01'),
-  end: new Date('2020-09-14')
+  end: new Date('2020-08-31')
 };
 
 const DIMENSIONS = ['date', 'source', 'medium', 'campaign', 'adContent'];
@@ -138,8 +138,7 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
 
   const viewData = [].concat(...dataSlices).reverse() // reverse so viewData[0] has the full set of dimensions.
 
-  const newData = viewData.filter(datum => datum['ga:source'] !== 'google').map(datum => ({
-    ...datum,
+  const newData = viewData.filter(datum => datum['ga:source'] !== 'google').map(datum => Object.assign(datum, {
     'ga:impressions': 0,
     'ga:adClicks': 0,
     'ga:adCost': 0,
@@ -163,7 +162,7 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
 }
 
 async function main() {
-  const datum = JSON.parse(String(fs.readFileSync('src/tools/ga_migration_example_bing.json')));
+  const datum = JSON.parse(String(fs.readFileSync('src/tools/ga_migration_tambourine_bing.json')));
   delete datum.ga.credentials;
   delete datum.provider.credentials;
 

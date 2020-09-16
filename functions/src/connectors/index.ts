@@ -80,6 +80,7 @@ import {GoogleYouTubeConnector} from './google/third_party/google.youtube.connec
 import {StripeConnector} from './stripe/stripe.connector';
 import {ConstantContactOAuthProvider} from './constantcontact/constantcontact.oauth';
 import {ConstantContactConnector} from './constantcontact/constantcontact.connector';
+import {TikTokOAuthProvider} from "./tiktok/tiktok.oauth";
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -109,6 +110,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new QuoraOAuthProvider(),
   new StripeOAuthProvider(),
   new ConstantContactOAuthProvider(),
+  new TikTokOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [

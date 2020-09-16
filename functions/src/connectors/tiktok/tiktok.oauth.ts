@@ -11,8 +11,8 @@ export interface TikTokAccount extends ProviderAccountDocument {
 }
 
 export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccount, TikTokAuthenticationConfig> {
-  title = 'TikTok';
-  color = {base: 'black', contrast: 'white'};
+  title = 'TikTok (Beta)';
+  color = {base: '#111111', contrast: 'white'};
 
   additionalRedirectAuthFields = {
     app_id: this.config.clientId,
@@ -60,10 +60,13 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
     const res = await fetch(url, {headers: {'Access-Token': token.access_token}});
     const json = await res.json();
 
-    // TODO handle errors
     if (!res.ok) {
       console.error('json', json);
-      throw new Error(JSON.stringify(json)); //TODO throw accurate massage
+
+      if (json.code !== 0) {
+        throw new Error(`${json.code}: ${json.message}`);
+      }
+      throw new Error(JSON.stringify(json));
     }
 
     // TODO pagination
@@ -77,11 +80,11 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
 
   async account(token: oauth2.Token) {
     const accountReq = await this.request('user/info/', token, 'profile');
-    const account = (accountReq.data as any).data;
+    const account = accountReq.data as any;
     return {
       id: account.id,
       name: account.display_name,
-      email: account.email,
+      email: null, //Got censored email, like: "email": "j***e@example.org"
       photoURL: null
     };
   }

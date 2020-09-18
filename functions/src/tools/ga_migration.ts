@@ -23,6 +23,7 @@ const resetRange = {
 
 const DIMENSIONS = ['date', 'source', 'medium', 'campaign', 'adContent'];
 const BING_EXTRA_DIMENSIONS = ['keyword', 'adDestinationUrl'];
+const FACEBOOK_EXTRA_DIMENSIONS = ['keyword'];
 const METRICS = ['impressions', 'adClicks', 'adCost'];
 
 
@@ -127,7 +128,7 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
   const token = await importer.provider.getTokenByData(googleAccount);
   googleAccount.token = token;
 
-  const dimensions = Object.assign([],DIMENSIONS) // Create local copy so we can push() onto it.
+  const dimensions = Object.assign([], DIMENSIONS) // Create local copy so we can push() onto it.
   const dataSlices: any[] = [];
   dataSlices.push(await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS));
   if (extraDimensions) {
@@ -180,10 +181,12 @@ async function main() {
 
   console.log(gaImport.connector.type)
 
-  const fileUploads: Promise<any>[] = [uploadCorrectionFile(googleAccount, gaImport )];
+  const fileUploads: Promise<any>[] = [uploadCorrectionFile(googleAccount, gaImport)];
   if (gaImport.connector.type === 'bing') {
     // Bing requires to override the correction file!
     fileUploads.push(uploadCorrectionFile(googleAccount, gaImport, BING_EXTRA_DIMENSIONS));
+  } else if (gaImport.connector.type === 'facebook_ads') {
+    fileUploads.push(uploadCorrectionFile(googleAccount, gaImport, FACEBOOK_EXTRA_DIMENSIONS));
   }
 
   await Promise.all(fileUploads);

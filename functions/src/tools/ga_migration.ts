@@ -17,11 +17,13 @@ import DocumentReference = admin.firestore.DocumentReference;
 // };
 
 const resetRange = {
-  start: new Date('2020-09-07'),
-  end: new Date('2020-09-08')
+  start: new Date('2020-08-01'),
+  end: new Date('2020-08-31')
 };
 
-const DIMENSIONS = ['date', 'source', 'medium', 'campaign', 'adContent', 'keyword', 'adDestinationUrl'];
+const DIMENSIONS = ['date', 'source', 'medium', 'campaign', 'adContent'];
+const BING_EXTRA_DIMENSIONS = ['keyword', 'adDestinationUrl'];
+const FACEBOOK_EXTRA_DIMENSIONS = ['keyword'];
 const METRICS = ['impressions', 'adClicks', 'adCost'];
 
 
@@ -122,14 +124,23 @@ async function getImport(datum: any): Promise<[GoogleAccount, GoogleAnalyticsImp
   return [googleAccount, gaImport];
 }
 
-async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: GoogleAnalyticsImportDocument, dimensions: string[]) {
+async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: GoogleAnalyticsImportDocument, extraDimensions?: string[]) {
   const token = await importer.provider.getTokenByData(googleAccount);
   googleAccount.token = token;
 
-  const viewData = await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS);
+  const dimensions = Object.assign([], DIMENSIONS) // Create local copy so we can push() onto it.
+  const dataSlices: any[] = [];
+  dataSlices.push(await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS));
+  if (extraDimensions) {
+    for (const dim of Object.values(extraDimensions)) {
+      dimensions.push(dim)
+      dataSlices.push(await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS));
+    }
+  }
 
-  const newData = viewData.map(datum => ({
-    ...datum,
+  const viewData = [].concat(...dataSlices).reverse() // reverse so viewData[0] has the full set of dimensions.
+
+  const newData = viewData.filter(datum => datum['ga:source'] !== 'google').map(datum => Object.assign(datum, {
     'ga:impressions': 0,
     'ga:adClicks': 0,
     'ga:adCost': 0,
@@ -153,7 +164,7 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
 }
 
 async function main() {
-  const datum = JSON.parse(String(fs.readFileSync('src/tools/ga_migration_example.json')));
+  const datum = JSON.parse(String(fs.readFileSync('src/tools/ga_migration_tambourine_bing.json')));
   delete datum.ga.credentials;
   delete datum.provider.credentials;
 
@@ -170,15 +181,12 @@ async function main() {
 
   console.log(gaImport.connector.type)
 
-  const fileUploads: Promise<any>[] = [uploadCorrectionFile(googleAccount, gaImport, DIMENSIONS)];
+  const fileUploads: Promise<any>[] = [uploadCorrectionFile(googleAccount, gaImport)];
   if (gaImport.connector.type === 'bing') {
     // Bing requires to override the correction file!
-    const bingDimensionsNoDestination = DIMENSIONS.filter(d => d !== 'adDestinationUrl');
-    fileUploads.push(uploadCorrectionFile(googleAccount, gaImport, bingDimensionsNoDestination));
-
-    // Bing requires to override the correction file!
-    const bingDimensionsNoKeyword = DIMENSIONS.filter(d => d !== 'keyword');
-    fileUploads.push(uploadCorrectionFile(googleAccount, gaImport, bingDimensionsNoKeyword));
+    fileUploads.push(uploadCorrectionFile(googleAccount, gaImport, BING_EXTRA_DIMENSIONS));
+  } else if (gaImport.connector.type === 'facebook_ads') {
+    fileUploads.push(uploadCorrectionFile(googleAccount, gaImport, FACEBOOK_EXTRA_DIMENSIONS));
   }
 
   await Promise.all(fileUploads);

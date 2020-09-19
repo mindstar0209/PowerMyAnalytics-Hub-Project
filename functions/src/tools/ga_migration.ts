@@ -22,8 +22,11 @@ const resetRange = {
 };
 
 const DIMENSIONS = ['date', 'source', 'medium', 'campaign', 'adContent'];
-const BING_EXTRA_DIMENSIONS = ['keyword', 'adDestinationUrl'];
-const FACEBOOK_EXTRA_DIMENSIONS = ['keyword'];
+const EXTRA_DIMENSIONS = {
+  bing: ['keyword', 'adDestinationUrl'],
+  facebook_ads: ['keyword']
+
+}
 const METRICS = ['impressions', 'adClicks', 'adCost'];
 
 
@@ -181,18 +184,13 @@ async function main() {
 
   console.log(gaImport.connector.type)
 
-  const fileUploads: Promise<any>[] = [uploadCorrectionFile(googleAccount, gaImport)];
-  if (gaImport.connector.type === 'bing') {
-    // Bing requires to override the correction file!
-    fileUploads.push(uploadCorrectionFile(googleAccount, gaImport, BING_EXTRA_DIMENSIONS));
-  } else if (gaImport.connector.type === 'facebook_ads') {
-    fileUploads.push(uploadCorrectionFile(googleAccount, gaImport, FACEBOOK_EXTRA_DIMENSIONS));
-  }
-
+  const fileUploads: Promise<any>[] = [
+    uploadCorrectionFile(googleAccount, gaImport),
+    uploadCorrectionFile(googleAccount, gaImport, EXTRA_DIMENSIONS[gaImport.connector.type as 'facebook_ads' | 'bing'])
+  ];
   await Promise.all(fileUploads);
 
   // Steps!
-  // -1. validate that uploaded file actually reset data for Steve
   // 0. Make timezone thing work
   // 1. add import to organization if not already added (check check migrationDetails subscriptionId)
   // 2. run import task like below (TODO sync)

@@ -18,8 +18,6 @@ export interface PinterestReportDataConfig extends ReportDataConfig {
 }
 
 export class PinterestConnector extends DataConnector<PinterestAccount, PinterestOAuthProvider, PinterestReportDataConfig> {
-  title = 'Pinterest';
-
   lifetimeReporting: any = {
     boards: ['date', ['board_id']],
     pins: ['date', ['pin_id']],

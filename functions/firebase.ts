@@ -3,11 +3,14 @@ import * as functions from 'firebase-functions';
 import {ServerError} from './src/utils/errors/errors';
 
 // Setup new log
-console.log = functions.logger.log;
-console.warn = functions.logger.warn;
-console.error = functions.logger.error;
-console.info = functions.logger.info;
-console.debug = functions.logger.debug;
+if (process.env.NODE_ENV === 'production') {
+  console.log = functions.logger.log;
+  console.warn = functions.logger.warn;
+  console.error = functions.logger.error;
+  console.info = functions.logger.info;
+  console.debug = functions.logger.debug;
+}
+
 
 const projectId = process.env.GCLOUD_PROJECT;
 if (!projectId) {

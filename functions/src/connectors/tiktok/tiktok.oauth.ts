@@ -5,9 +5,10 @@ import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import * as oauth2 from "simple-oauth2";
 import {GRANT_TYPE} from "../../../../shared/interfaces/oauth";
+import {TikTokSubAccount} from "./tiktok.connector";
 
 export interface TikTokAccount extends ProviderAccountDocument {
-  // accounts?: TikTokSubAccount[];
+  advertisers?: TikTokSubAccount[];
 }
 
 export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccount, TikTokAuthenticationConfig> {
@@ -41,7 +42,8 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
     });
     const json = await res.json();
 
-    console.log(json);
+    delete json.data.advertiser_ids;
+
     const token: oauth2.Token = json.data;
 
     return this.simpleOAuth2Client.accessToken.create(token);
@@ -52,21 +54,29 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
     return false;
   }
 
+  fixIds(txt: string) {
+    // Ids are numbers (javascript cant handle big integers, convert to string)
+    return txt
+      .replace(/"id": ?(\d+)/g, '"id":"$1"')
+      .replace(/_id": ?(\d+)/g, '_id":"$1"');
+  }
+
   async request(path: string, token: oauth2.Token, type: string, otherParams: any = {}): Promise<DataResponse> {
     const url = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
     console.info('requesting TikTok', url, token, type, otherParams);
 
     const res = await fetch(url, {headers: {'Access-Token': token.access_token}});
-    const json = await res.json();
+    const text = this.fixIds((await res.text()));
+
+    const json = JSON.parse(text);
 
     if (!res.ok) {
       console.error('json', json);
-
-      if (json.code !== 0) {
-        throw new Error(`${json.code}: ${json.message}`);
-      }
       throw new Error(JSON.stringify(json));
+    } else if (json.code !== 0) {
+      console.error('json', json);
+      throw new Error(`${json.code}: ${json.message}`);
     }
 
     // TODO pagination
@@ -84,7 +94,7 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
     return {
       id: account.id,
       name: account.display_name,
-      email: null, //Got censored email, like: "email": "j***e@example.org"
+      email: account.email,
       photoURL: null
     };
   }

@@ -11,7 +11,7 @@ export const yahooAuthenticationConfig: YahooAuthenticationConfig = {
   tokenHost: 'https://api.login.yahoo.com/oauth2/',
   tokenPath: 'get_token',
   authorizationPath: 'request_auth',
-  authScope: 'admg-w sdps-r',
+  authScope: 'admg-w profile email',
   apiUrl: 'https://api.gemini.yahoo.com'
 };
 

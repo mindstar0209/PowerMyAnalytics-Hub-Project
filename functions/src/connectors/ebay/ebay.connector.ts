@@ -25,6 +25,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
     item_variations: ['date', ['ItemID', 'variation']],
     profiles: ['date', ['ebayId']]
   };
+  dateRangeExclusive = new Set<EbayType>(['orders']);
 
   tablesPriority = ['items']; // TODO add 'traffic_day' when traffic reports will be live again
   tablesJoin = {

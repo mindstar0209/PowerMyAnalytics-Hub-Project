@@ -10,7 +10,8 @@ import {AccountsService} from "../../services/accounts.service";
 import {toShortISO} from "../../../../shared/utils/date/date";
 
 export type TikTokType =
-  'ads';
+  'ads'
+  | 'ads_dimensions';
 
 export interface TikTokReportDataConfig extends ReportDataConfig {
   type: TikTokType;
@@ -48,7 +49,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     templateId: '6887acce-f08a-4d5b-b7df-08604821b425' // TODO
   };
 
-  reportTypes: TikTokType[] = ['ads'];
+  reportTypes: TikTokType[] = ['ads', "ads_dimensions"];
 
   constructor() {
     super('tiktok', new TikTokOAuthProvider());
@@ -127,26 +128,41 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
-    const otherParams = {
-      advertiser_id: config.account_id,
-      start_date: start,
-      end_date: end,
-      fields: '["ad_name","campaign_id", "adgroup_id","click_cnt", "show_cnt","convert_cnt"]',
-      group_by: '["STAT_GROUP_BY_FIELD_ID", "STAT_GROUP_BY_FIELD_STAT_TIME"]',
-      page_size: 1000,
-      ...config.page
-    };
-
-    let res: any, report: any[];
+    let res: any, report: any[], otherParams: any;;
     switch (config.type) {
       case 'ads':
+        otherParams = {
+          advertiser_id: config.account_id,
+          start_date: start,
+          end_date: end,
+          fields: '["ad_name","campaign_id", "adgroup_id","click_cnt", "show_cnt","convert_cnt"]',
+          group_by: '["STAT_GROUP_BY_FIELD_ID", "STAT_GROUP_BY_FIELD_STAT_TIME"]',
+          page_size: 1000,
+          ...config.page
+        };
         res = await this.provider.request('reports/ad/get', account.token, 'ads', otherParams);
 
-        const util = require('util')
-        console.log(util.inspect(res, {showHidden: false, depth: null}))
+        // console.log(require('util').inspect(res, {showHidden: false, depth: null}))
 
         report = [];
         return new DataResponse(report, res.extras);
+
+      case 'ads_dimensions':
+        otherParams = {
+          advertiser_id: config.account_id,
+          // start_date: start,
+          // end_date: end,
+          // fields: '["adgroup_id","adgroup_name", "campaign_id","campaign_name", "create_time","ad_name", "ad_id", "image_ids", "modify_time", "ad_text", "app_name", "open_url", "landing_page_url", "display_name", "profile_image", "impression_tracking_url", "click_tracking_url"]',
+          page_size: 1000,
+          ...config.page
+        };
+        res = await this.provider.request('ad/get', account.token, 'ads_dimensions', otherParams);
+
+        console.log(require('util').inspect(res, {showHidden: false, depth: null}))
+
+        report = [];
+        return new DataResponse(report, res.extras);
+
       default:
         throw new Error('Must supply type');
     }

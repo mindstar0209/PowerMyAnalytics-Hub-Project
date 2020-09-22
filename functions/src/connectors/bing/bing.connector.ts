@@ -1,14 +1,5 @@
 import * as soap from 'soap';
-import {
-  bingAuthenticationConfig,
-  bingDimensionsReportTypeName,
-  bingReportTypeName,
-  bingReportTypes,
-  bingReportTypesRequiredFields,
-  performanceStatisticsFields,
-  removeWhenUsePerformanceStatisticsFields,
-  urlVariables
-} from './bing.config';
+import {bingAuthenticationConfig, bingDimensionsReportTypeName, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables} from './bing.config';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
@@ -195,7 +186,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
         'Authentication failed. Either supplied credentials are invalid or the account is inactive'
       ];
 
-      for(const error of authErrors) {
+      for (const error of authErrors) {
         if (serializedError.indexOf(error) > -1) {
           throw new AuthorizationError(error);
         }

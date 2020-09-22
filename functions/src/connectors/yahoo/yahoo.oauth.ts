@@ -57,16 +57,14 @@ export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount
   }
 
   async account(token: Token) {
-    const accountReq = await this.request(`https://social.yahooapis.com/v1/user/${token.xoauth_yahoo_guid}/profile`, token, 'profile', 'GET', null, {
-      format: 'json'
-    });
-    const account = accountReq.profile;
-    const image = account.image ? account.image.imageUrl : undefined;
+    const accountReq = await this.request(`https://api.login.yahoo.com/openid/v1/userinfo`, token, 'profile', 'GET');
+    const account = accountReq;
+
     return {
-      id: account.guid,
+      id: account.sub,
       name: account.nickname,
-      email: null, // no email in profile
-      photoURL: image ? (image.indexOf('default') > -1 ? null : image) : null // don't store photoURL if it the default one (https://s.yimg.com/ag/images/default_user_profile_pic_192sq.jpg)
+      email: account.email,
+      photoURL: account.profile_images.image32
     };
   }
 }

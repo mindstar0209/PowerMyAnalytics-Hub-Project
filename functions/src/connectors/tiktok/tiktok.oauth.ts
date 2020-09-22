@@ -79,10 +79,10 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
       throw new Error(`${json.code}: ${json.message}`);
     }
 
-    // TODO pagination
     const extras = [];
-    if (json.page && json.page.cursor) {
-      extras.push(new PaginationComplexResponse(json.page.next));
+    const pageInfo = json.data.page_info;
+    if (pageInfo.page < pageInfo.total_page) { // TODO test pagination
+      extras.push(new PaginationComplexResponse({page: pageInfo.page +1}));
     }
 
     return new DataResponse(json.data, extras);

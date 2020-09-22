@@ -7,19 +7,15 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {TikTokAccount, TikTokOAuthProvider} from "./tiktok.oauth";
 import fetch from "node-fetch";
 import {AccountsService} from "../../services/accounts.service";
+import {toShortISO} from "../../../../shared/utils/date/date";
 
 export type TikTokType =
-  'campaigns'
-  | 'summary_campaigns'
-  | 'summary_countries'
-  | 'summary_sites'
-  | 'summary_platforms'
-  | 'summary_audience'
-  | 'top_content';
+  'ads';
 
 export interface TikTokReportDataConfig extends ReportDataConfig {
   type: TikTokType;
   account_id: string;
+  page?: any;
 }
 
 export interface TikTokSubAccount {
@@ -32,24 +28,8 @@ export interface TikTokSubAccount {
 export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthProvider, TikTokReportDataConfig> {
   configMainKey = 'account_id';
 
-  dontFetch = new Set<TikTokType>(['summary_countries', 'summary_sites', 'summary_platforms', 'summary_audience', 'top_content']);
-  dateRangeInvariant = new Set<TikTokType>(['campaigns']);
-  tablesPriority = ['summary_campaigns'];
-  tablesJoin = {
-    summary_campaigns: {
-      campaigns: {
-        keys: ['campaign_id']
-      }
-    },
-    top_content: {
-      campaigns: {
-        keys: ['campaign_id']
-      }
-    }
-  };
-
   // taboola ga is on campaign level only
-  googleAnalyticsConfig = {
+  googleAnalyticsConfig = { // TODO
     date: [this.dateColumn],
     source: ['utm_source'],
     medium: ['utm_medium'],
@@ -68,7 +48,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     templateId: '6887acce-f08a-4d5b-b7df-08604821b425' // TODO
   };
 
-  reportTypes: TikTokType[] = ['campaigns', 'summary_campaigns', 'summary_countries', 'summary_sites', 'summary_platforms', 'summary_audience', 'top_content'];
+  reportTypes: TikTokType[] = ['ads'];
 
   constructor() {
     super('tiktok', new TikTokOAuthProvider());
@@ -144,131 +124,32 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   }
 
   async reportData(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig): Promise<DataResponse> {
-    // const start = toShortISO(dateRange.start);
-    // const end = toShortISO(dateRange.end);
+    const start = toShortISO(dateRange.start);
+    const end = toShortISO(dateRange.end);
 
-    // const otherParams = {
-    //   start_date: start,
-    //   end_date: end
-    // };
+    const otherParams = {
+      advertiser_id: config.account_id,
+      start_date: start,
+      end_date: end,
+      fields: '["ad_name","campaign_id", "adgroup_id","click_cnt", "show_cnt","convert_cnt"]',
+      group_by: '["STAT_GROUP_BY_FIELD_ID", "STAT_GROUP_BY_FIELD_STAT_TIME"]',
+      page_size: 1000,
+      ...config.page
+    };
 
-    // let res: any, report: any[];
-    // switch (config.type) {
-    //   case 'campaigns':
-    //     res = await this.provider.request(`/${config.account_id}/campaigns`, account.token);
-    //
-    //     report = res.results.map((datum: any) => {
-    //       const utm: any = {};
-    //       const tracking_code = datum.tracking_code;
-    //       // destination_url not always contains utm data. utm_source is required
-    //       if (tracking_code && tracking_code.indexOf('utm_source') > -1) {
-    //         const params = new url.URLSearchParams(tracking_code);
-    //         utm.source = params.get('utm_source');
-    //         utm.medium = params.get('utm_medium');
-    //         utm.campaign = params.get('utm_campaign');
-    //         utm.content = params.get('utm_content');
-    //         utm.term = params.get('utm_term');
-    //       }
-    //
-    //       return {
-    //         campaign_id: datum.id,
-    //         campaign_name: datum.name,
-    //         branding_text: datum.branding_text,
-    //         tracking_code, // UTM's
-    //         pricing_model: datum.pricing_model,
-    //         cpc: datum.cpc,
-    //         daily_ad_delivery: datum.daily_ad_delivery_model,
-    //         spending_limit: datum.spending_limit,
-    //         spending_model: datum.spending_limit_model,
-    //         cpa_goal: datum.cpa_goal,
-    //         spent: datum.spent,
-    //         bid_type: datum.bid_type,
-    //         start_date: datum.start_date,
-    //         end_date: datum.end_date,
-    //         is_active: datum.is_active,
-    //         status: datum.status,
-    //         objective: datum.marketing_objective,
-    //         utm
-    //       };
-    //     });
-    //
-    //     return new DataResponse(report);
-    //   case 'summary_campaigns':
-    //     // campaign level data - daily
-    //     res = await this.provider.request(`/${config.account_id}/reports/campaign-summary/dimensions/campaign_day_breakdown`, account.token, otherParams);
-    //
-    //     report = res.results.map((datum: any) => {
-    //       datum.campaign_id = datum.campaign;
-    //       delete datum.campaign;
-    //       delete datum.campaigns_num;
-    //
-    //       datum.conversions = datum.cpa_actions_num;
-    //       delete datum.cpa_actions_num;
-    //       datum.conversions_from_clicks = datum.cpa_actions_num_from_clicks;
-    //       delete datum.cpa_actions_num_from_clicks;
-    //       datum.conversions_from_views = datum.cpa_actions_num_from_views;
-    //       delete datum.cpa_actions_num_from_views;
-    //
-    //       return datum;
-    //     });
-    //
-    //     return new DataResponse(report);
-    //   case 'summary_countries':
-    //   case 'summary_sites':
-    //   case 'summary_platforms':
-    //   case 'summary_audience':
-    //     // account level data - non daily
-    //     res = await this.provider.request(`/${config.account_id}/reports/campaign-summary/dimensions/${taboolaBreakdowns[config.type]}`, account.token, otherParams);
-    //
-    //     report = res.results.map((datum: any) => {
-    //       datum.date = start;
-    //
-    //       datum.conversions = datum.cpa_actions_num;
-    //       delete datum.cpa_actions_num;
-    //
-    //       if (config.type !== 'summary_audience') {
-    //         datum.conversions_from_clicks = datum.cpa_actions_num_from_clicks;
-    //         delete datum.cpa_actions_num_from_clicks;
-    //         datum.conversions_from_views = datum.cpa_actions_num_from_views;
-    //         delete datum.cpa_actions_num_from_views;
-    //       }
-    //
-    //       return datum;
-    //     });
-    //
-    //     return new DataResponse(report);
-    //   case 'top_content':
-    //     // items (ads) level data - non daily
-    //     res = await this.provider.request(`/${config.account_id}/reports/top-campaign-content/dimensions/item_breakdown`, account.token, otherParams);
-    //
-    //     report = res.results.map((datum: any) => {
-    //       datum.date = start;
-    //
-    //       datum.item_id = datum.item;
-    //       delete datum.item;
-    //       datum.campaign_id = datum.campaign;
-    //       delete datum.campaign;
-    //
-    //       datum.conversions = datum.actions;
-    //       delete datum.actions;
-    //       datum.conversions_from_clicks = datum.actions_num_from_clicks;
-    //       delete datum.actions_num_from_clicks;
-    //       datum.conversions_from_views = datum.actions_num_from_views;
-    //       delete datum.actions_num_from_views;
-    //
-    //       // 'conversion rate' formula rename
-    //       delete datum.cvr;
-    //       delete datum.cvr_clicks;
-    //       delete datum.cvr_views;
-    //
-    //       return datum;
-    //     });
-    //
-    //     return new DataResponse(report);
-    //   default:
-    //     throw new Error('Must supply type');
-    // }
-    return new DataResponse([]);
+    let res: any, report: any[];
+    switch (config.type) {
+      case 'ads':
+        res = await this.provider.request('reports/ad/get', account.token, 'ads', otherParams);
+
+        const util = require('util')
+        console.log(util.inspect(res, {showHidden: false, depth: null}))
+
+        report = [];
+        return new DataResponse(report, res.extras);
+      default:
+        throw new Error('Must supply type');
+    }
   }
 
   async queries(account:TikTokAccount) {

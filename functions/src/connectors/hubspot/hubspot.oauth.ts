@@ -8,12 +8,7 @@ import {HubSpotCustomProperty} from './hubspot.connector';
 import {AuthorizationError, TryAgainSoonError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {
-  canSplitDateRange,
-  canSplitTime,
-  equallySplitDateRange,
-  equallySplitTime
-} from '../../utils/split-date-range/split-date-range';
+import {canSplitDateRange, canSplitTime, equallySplitDateRange, equallySplitTime} from '../../utils/split-date-range/split-date-range';
 
 export interface HubSpotAccount extends ProviderAccountDocument {
   customproperties?: Dictionary<HubSpotCustomProperty[]>;
@@ -45,17 +40,20 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     const actualBody = body ? {body: JSON.stringify(body)} : {};
 
     // console.info('requesting HubSpot', url, token.access_token, type, otherParams, actualBody, method);
-    console.info('requesting HubSpot', url);
-    const res = await fetch(url, {
-      headers,
-      ...actualBody,
-      method
-    });
+    console.info('requesting HubSpot');
+    console.info(url);
+    console.info(token.access_token);
+    const res = await fetch(url, {headers, ...actualBody, method});
+
+    console.log('Status', res.status);
+
+    const text = await res.text();
     let json;
     try {
-      json = await res.json();
+      json = JSON.parse(text);
     } catch (e) {
       console.error(e);
+      console.log(text);
       throw new TryAgainSoonError('could not parse json, got html')
     }
 

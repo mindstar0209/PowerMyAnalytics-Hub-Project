@@ -1,7 +1,7 @@
 import {InitialTask, Task, TaskManager} from './tasker';
 import * as admin from 'firebase-admin';
 import {tasksBucket} from '../../../firebase';
-import {CodedError, UnrecoverableError} from '../../utils/errors/errors';
+import {CodedError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataConnector} from '../../connectors/base/base.connector';
@@ -162,6 +162,11 @@ export class TaskerSQLDatabase implements TaskManager {
 
         await sql.remove(table, flatten(query.query, true), where);
       } catch (e) {
+        if (e.code === 'ER_OPTION_PREVENTS_STATEMENT') {
+          console.warn(e);
+          throw new TryAgainSoonError('Database is in read only mode');
+        }
+
         if (e.code !== 'ER_NO_SUCH_TABLE') {
           console.error('Could not clear the database');
           throw e;

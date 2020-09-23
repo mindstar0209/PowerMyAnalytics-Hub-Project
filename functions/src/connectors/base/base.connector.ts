@@ -526,14 +526,26 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       for (const chunk of chunks) {
         // Save data to file
         console.log('Saving chunk');
-        const stringChunk = JSON.stringify(chunk)
-        const chunkId = md5(stringChunk);
+        const strChunkPtr = {str: JSON.stringify(chunk)};
+        const chunkId = this.calcChunkId(task.subType, chunk, strChunkPtr);
         const file = tasksBucket.file(task.tracker + '/' + chunkId + '.json');
-        await file.save(stringChunk, {gzip: true});
+        await file.save(strChunkPtr.str, {gzip: true});
       }
     }
 
     return report.extras.map(e => this.mutateTask(task, e));
+  }
+
+  calcChunkId(type: string, chunk: any[], strChunkPtr: { str: string }): string | null {
+    // Lifetime tasks have chunk ID by lifetime keys
+    if (type in this.lifetimeReporting) {
+      const keys = this.lifetimeReporting[type][1];
+      const keysValue = keys.map(k => chunk.map(c => c[k]));
+      return md5(JSON.stringify(keysValue));
+    }
+
+    // Otherwise, hash entire chunk str
+    return md5(strChunkPtr.str);
   }
 
   /**

@@ -61,7 +61,7 @@ export class SQLDatabaseService {
     const keys = '`' + allKeys.join('`, `') + '`';
     const values = list.map(o => allKeys.map(k => k in o ? o[k] : null));
 
-    return this.query('INSERT INTO `' + table + '` (' + keys + ') VALUES ? ', [values]);
+    return this.query('REPLACE INTO `' + table + '` (' + keys + ') VALUES ? ', [values]);
   }
 
   static buildWhere(obj: any, table?: string) {

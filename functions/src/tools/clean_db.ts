@@ -10,7 +10,7 @@ async function main() {
   const organizations = new Set(await OrganizationsService.listActive());
 
   const sqlQueries: string[] = [];
-  for (const connector of ConnectorsList.filter(c => c.type === 'adroll')) {
+  for (const connector of ConnectorsList.slice(6, 9)) {
     let accounts: ProviderAccountDocument[] = await AccountsService.listByProvider(connector.provider.type) as ProviderAccountDocument[];
     console.log('total accounts', accounts.length);
 
@@ -27,8 +27,9 @@ async function main() {
     const queries = await Promise.all(accounts.map(a => connector.queries(a)));
 
     for (const key of Object.keys(queries[0])) {
-      const qs = flatArrayList(queries.map((q: any) => q[key]));
+      const qs = flatArrayList(queries.map((q: any) => q[key] || []));
       const table = connector.type + '_' + key;
+
       console.log(table);
       const where = SQLDatabaseService.buildWhereFromKeys(qs, 'a');
 

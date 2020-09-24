@@ -81,7 +81,7 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
 
     const extras = [];
     const pageInfo = json.data.page_info;
-    if (pageInfo.page < pageInfo.total_page) { // TODO test pagination
+    if (pageInfo && pageInfo.page < pageInfo.total_page) { // TODO test pagination
       extras.push(new PaginationComplexResponse({page: pageInfo.page +1}));
     }
 

@@ -7,7 +7,7 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import * as express from 'express';
 import * as compression from 'compression';
 import * as cors from 'cors';
-import {anyAuthMiddleware} from '../../http/middlewares/auth.middleware';
+import {anyAuthMiddleware, jwtAuthMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddleware} from '../../http/middlewares/organization.middleware';
 import * as functions from 'firebase-functions';
 import {accountMiddleware} from '../../http/middlewares/account.middleware';
@@ -396,7 +396,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   async reportRequest(req: express.Request, res: express.Response) {
-    console.info({url: req.url, authorization: req.headers.authorization});
     const report = new DataConnectorReport(this, this.reportRequestParams(req), req.organizationSnapshot, req);
     await report.init(req.accountSnapshot);
     const json = await report.get();
@@ -769,7 +768,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(compression()); // Compress the report output
-    app.use(anyAuthMiddleware); // Add authorization
+    app.use(jwtAuthMiddleware); // Add authorization
     app.use(organizationMiddleware); // Validate organization
     // app.use(pageViewMiddleware(this.type, 'report', 'Report ' + this.title)); // Track Page View
     app.use(accountMiddleware); // Validate account

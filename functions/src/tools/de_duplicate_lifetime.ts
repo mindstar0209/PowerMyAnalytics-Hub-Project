@@ -1,27 +1,38 @@
 import {ConnectorsList} from '../connectors';
 import {sql} from '../services/sql-database/sql-database.service';
+import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 
 
 async function main() {
-  for (const connector of ConnectorsList) {
+  const queries: Dictionary<string> = {};
+
+  for (const connector of ConnectorsList.slice(0, 28)) {
+    console.log(connector.type);
+    if (['amazonmws', 'mailchimp', 'facebook_ads', 'facebook_pages', 'hubspot'].indexOf(connector.type) > -1) {
+      console.log('Skipping', connector.type);
+      continue;
+    }
     for (const [type, value] of Object.entries(connector.lifetimeReporting)) {
-      if (!connector.noOverride.has(type) &&
-        connector.type !== 'amazonmws' // doesn't have a real key
-        // connector.type !== 'mailchimp' // campaigns has too many "duplicates"... --- SELECT a.id, b.id, a.day, b.day, a.dataFreshness, b.dataFreshness, a.clicks_clicks_total, b.clicks_clicks_total as c FROM mailchimp_campaigns a INNER JOIN mailchimp_campaigns b ON a.campaign_id = b.campaign_id AND a.day = b.day AND a.dataFreshness < b.dataFreshness LIMIT 10
-      ) {
-        const table = connector.type + '_' + type;
-
-        const keys = value[1].concat(([connector.configMainKey, connector.configSecondaryKey] as string[]).filter(Boolean))
-
-        const query = `DELETE a FROM ${table} a
-        INNER JOIN ${table} b ON ${keys.map(v => `a.${v} = b.${v}`).join(' AND ')} AND a.${connector.dateColumn} = b.${connector.dateColumn} AND a.dataFreshness < b.dataFreshness`;
-
-        const res = await sql.query(query);
-
-        console.log(table, (res as any).affectedRows);
+      if (connector.noOverride.has(type)) {
+        console.log('Skipping', type, 'no override');
+        continue;
       }
+
+      const table = connector.type + '_' + type;
+
+      const keys = value[1].concat(([connector.configMainKey, connector.configSecondaryKey] as string[]).filter(Boolean))
+
+      queries[table] = `DELETE a FROM ${table} a
+        INNER JOIN ${table} b ON ${keys.map(v => `a.${v} = b.${v}`).join(' AND ')}
+        WHERE DATE_FORMAT(a.${connector.dateColumn},'%m/%d/%Y') = DATE_FORMAT(b.${connector.dateColumn},'%m/%d/%Y')
+        AND a.dataFreshness < b.dataFreshness`;
     }
   }
+
+  await Promise.all(Object.entries(queries).map(async ([table, query]) => {
+    const res = await sql.query(query);
+    console.log(table, (res as any).affectedRows);
+  }));
 }
 
 main()

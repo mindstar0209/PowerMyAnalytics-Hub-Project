@@ -10,7 +10,7 @@ async function main() {
   const organizations = new Set(await OrganizationsService.listActive());
 
   const sqlQueries: string[] = [];
-  for (const connector of ConnectorsList.slice(6, 9)) {
+  for (const connector of ConnectorsList.slice(0, 5)) {
     let accounts: ProviderAccountDocument[] = await AccountsService.listByProvider(connector.provider.type) as ProviderAccountDocument[];
     console.log('total accounts', accounts.length);
 

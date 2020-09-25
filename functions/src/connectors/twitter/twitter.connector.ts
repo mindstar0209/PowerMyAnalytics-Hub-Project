@@ -2,6 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {TwitterAccount, TwitterOAuthProvider} from './twitter.oauth';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 type TwitterType = 'account' | 'tweets';
 
@@ -34,12 +35,13 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
   async reportData(account: TwitterAccount, dateRange: DateRange, config: TwitterReportDataConfig) {
     let req: DataResponse, res: any[] | any, report: any[];
 
-    const today = new Date();
 
     switch (config.type) {
       case 'account':
         req = await this.provider.request('account/verify_credentials', account.token, 'account');
         res = req.data as any;
+
+        const today = toShortISO(new Date());
 
         const accountReport = {
           date: today,

@@ -5,7 +5,7 @@ import {hubspotAuthenticationConfig, HubSpotAuthenticationConfig} from './hubspo
 import fetch from 'node-fetch';
 import {DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {HubSpotCustomProperty} from './hubspot.connector';
-import {AuthorizationError, TryAgainSoonError} from '../../utils/errors/errors';
+import {AuthorizationError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {canSplitDateRange, canSplitTime, equallySplitDateRange, equallySplitTime} from '../../utils/split-date-range/split-date-range';
@@ -44,6 +44,10 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     console.info(url);
     console.info(token.access_token);
     const res = await fetch(url, {headers, ...actualBody, method});
+
+    if (res.status === 414) {
+      throw new UnrecoverableError("Request-URI Too Large"); // TODO find a solution
+    }
 
     console.log('Status', res.status);
 

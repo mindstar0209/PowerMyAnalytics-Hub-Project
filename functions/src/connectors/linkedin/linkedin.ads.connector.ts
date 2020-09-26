@@ -250,7 +250,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   async campaigns(token: Token, account_id: number, activeOnly: boolean = false): Promise<any[]> {
     const searchParams: any = {};
     searchParams[`search.account.values[0]`] = this.buildURN('account', account_id);
-    searchParams[`search.test`] = false;
     if (activeOnly) { // filter campaigns for config and queries of campaigns reports
       searchParams[`search.status.values[0]`] = 'ACTIVE';
     }

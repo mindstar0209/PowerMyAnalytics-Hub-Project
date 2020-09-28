@@ -9,11 +9,9 @@ const app = express();
 app.use(cors({origin: true}));
 app.use(anyAuthMiddleware); // Add authorization
 
-app.get('/getAll', SheetsController.getAll);
-app.get('/getFromTrigger', SheetsController.getFromTrigger);
-app.get('/getFromSpreadsheet', SheetsController.getFromSpreadsheet);
-app.post('/update', SheetsController.update);
-app.post('/delete', SheetsController.delete);
+app.get('/', SheetsController.list);
+app.get('/:spreadsheetId', SheetsController.getFromSpreadsheet);
+app.post('/:spreadsheetId', SheetsController.update);
 
 app.use(errorMiddleware); // Handle errors
 

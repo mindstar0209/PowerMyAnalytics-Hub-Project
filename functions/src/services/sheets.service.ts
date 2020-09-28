@@ -35,11 +35,11 @@ export class SheetsService {
       return SheetsService.collection.doc();
     }
 
-    return SheetsService.sheetsRef(query.docs[0].id);
+    return query.docs[0].ref;
   }
 
   /**
-   * Get all doc data
+   * Get all docs
    */
   static async getAll() {
     const query = await admin.firestore()
@@ -54,7 +54,7 @@ export class SheetsService {
   }
   
   /**
-   * Get doc data from spreadsheetId
+   * Get doc from spreadsheetId
    */
   static async getFromSpreadsheet(spreadsheetId: string) {
     const query = await admin.firestore()
@@ -71,7 +71,7 @@ export class SheetsService {
   }
 
   /**
-   * Get doc data from triggerId
+   * Get doc from refreshTriggerId
    */
   static async getFromTrigger(refreshTriggerId: string) {
     const query = await admin.firestore()
@@ -88,27 +88,30 @@ export class SheetsService {
   }
 
   /**
-   * Update a doc, or create it
+   * Update or create a doc
    */
-  static async update(spreadsheetId: string, platform: string, apiKey: string, connector: string, organizationId: string): Promise<any> {
+  static async update(spreadsheetId: string, platform: string, apiKey: string, organizationId: string, connectors: string[]): Promise<any> {
+    // Synchronize connectors used, and add to ogranizations and users
+    
     const updateFields = {
       'spreadsheetId': spreadsheetId,
-      'platform': platform
+      'platform': platform,
+      'connectors': connectors
     }
 
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
     await docRef.set(updateFields, {merge: true});
 
-    await SheetsService.addUser(docRef, apiKey);
-    await SheetsService.addConnector(docRef, connector);
     await SheetsService.addOrganization(docRef, organizationId);
-
+    await SheetsService.addUser(docRef, apiKey);
+    
     return docRef.id;
   }
 
   /**
    * Delete a doc
    */
+
   static async delete(spreadsheetId: string): Promise<any> {
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
     await docRef.delete();
@@ -116,35 +119,9 @@ export class SheetsService {
     return 'deleted';
   }
 
-  // User tokens array
-
-  static addUser(docRef: FirebaseFirestore.DocumentReference, apiKey: string) {
-    return docRef.update({
-      tokens: admin.firestore.FieldValue.arrayUnion(apiKey)
-    });
-  }
-
-  static removeUser(docRef: FirebaseFirestore.DocumentReference, apiKey: string) {
-    return docRef.update({
-      tokens: admin.firestore.FieldValue.arrayRemove(apiKey)
-    });
-  }
-
-  // Connectors array
-
-  static addConnector(docRef: FirebaseFirestore.DocumentReference, connector: string) {
-    return docRef.update({
-      connectors: admin.firestore.FieldValue.arrayUnion(connector)
-    });
-  }
-
-  static removeConnector(docRef: FirebaseFirestore.DocumentReference, connector: string) {
-    return docRef.update({
-      connectors: admin.firestore.FieldValue.arrayRemove(connector)
-    });
-  }
-
-  // Organizations array
+  /**
+   * Add organizations and users to a doc
+   */
 
   static addOrganization(docRef: FirebaseFirestore.DocumentReference, organizationId: string) {
     return docRef.update({
@@ -152,9 +129,9 @@ export class SheetsService {
     });
   }
 
-  static removeOrganization(docRef: FirebaseFirestore.DocumentReference, organizationId: string) {
+  static addUser(docRef: FirebaseFirestore.DocumentReference, apiKey: string) {
     return docRef.update({
-      organizations: admin.firestore.FieldValue.arrayRemove(organizationId)
+      tokens: admin.firestore.FieldValue.arrayUnion(apiKey)
     });
   }
 }

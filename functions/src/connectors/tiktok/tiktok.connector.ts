@@ -167,6 +167,8 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           datum.date = datum.stat_datetime;
           delete datum.stat_datetime;
 
+          datum.effect_cnt = datum.effect_cnt === '-' ? null : datum.effect_cnt;
+
           return datum;
         });
         return new DataResponse(report, res.extras);

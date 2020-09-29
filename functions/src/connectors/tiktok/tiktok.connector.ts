@@ -11,7 +11,8 @@ import {toShortISO} from "../../../../shared/utils/date/date";
 
 export type TikTokType =
   'ads'
-  | 'ads_dimensions';
+  | 'ads_dimensions'
+  | 'ads_audience';
 
 export interface TikTokReportDataConfig extends ReportDataConfig {
   type: TikTokType;
@@ -28,6 +29,8 @@ export interface TikTokSubAccount {
 
 export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthProvider, TikTokReportDataConfig> {
   configMainKey = 'account_id';
+
+  dateRangeInvariant = new Set<TikTokType>(['ads_dimensions']);
 
   // taboola ga is on campaign level only
   googleAnalyticsConfig = { // TODO
@@ -128,7 +131,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
-    let res: any, report: any[], otherParams: any;;
+    let req: DataResponse,res: any, report: any[], otherParams: any;
     switch (config.type) {
       case 'ads':
         otherParams = {
@@ -140,9 +143,9 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           page_size: 1000,
           ...config.page
         };
-        res = await this.provider.request('reports/ad/get', account.token, 'ads', otherParams);
+        res = await this.provider.request('reports/ad/get/', account.token, 'ads', otherParams);
 
-        // console.log(require('util').inspect(res, {showHidden: false, depth: null}))
+        console.log("ads INFO: ", require('util').inspect(res, {showHidden: false, depth: null}))
 
         report = [];
         return new DataResponse(report, res.extras);
@@ -150,15 +153,43 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       case 'ads_dimensions':
         otherParams = {
           advertiser_id: config.account_id,
-          // start_date: start,
-          // end_date: end,
-          // fields: '["adgroup_id","adgroup_name", "campaign_id","campaign_name", "create_time","ad_name", "ad_id", "image_ids", "modify_time", "ad_text", "app_name", "open_url", "landing_page_url", "display_name", "profile_image", "impression_tracking_url", "click_tracking_url"]',
           page_size: 1000,
           ...config.page
         };
-        res = await this.provider.request('ad/get', account.token, 'ads_dimensions', otherParams);
+        req = await this.provider.request('ad/get/', account.token, 'ads_dimensions', otherParams);
+        res = (req.data as any).list;
 
-        console.log(require('util').inspect(res, {showHidden: false, depth: null}))
+        report = res.map((datum : any) => ({
+          ad_id: datum.ad_id,
+          adgroup_id: datum.adgroup_id,
+          campaign_id: datum.campaign_id,
+
+          create_time: datum.create_time,
+          modify_time: datum.modify_time,
+
+          // TODO host for images ids (need to be tested): https://p21-ad-sg.ibyteimg.com/origin/${image_id}
+          image_url: `https://p21-ad-sg.ibyteimg.com/origin/${datum.image_ids[0]}`,
+          landing_page_url: datum.landing_page_url,
+
+          ad_text: datum.ad_text,
+          ad_name: datum.ad_name,
+          status: datum.status
+        }));
+        return new DataResponse(report, res.extras);
+
+      case 'ads_audience':
+        otherParams = {
+          advertiser_id: config.account_id,
+          start_date: start,
+          end_date: end,
+          ad_ids: '[1671678826893366]', // limited to 100 ad ids
+          // fields: '["stat_datetime", "age", "country_id", "gender", "language", "platform"]',
+          dimensions: '["DAY", "AGE", "GENDER"]' // more dimensions: Country, Language, Placements, Platform, DAY
+        };
+
+        res = await this.provider.request('audience/ad/get/', account.token, 'ads_dimensions', otherParams);
+
+        console.log("ads_audience INFO: ", require('util').inspect(res, {showHidden: false, depth: null}))
 
         report = [];
         return new DataResponse(report, res.extras);

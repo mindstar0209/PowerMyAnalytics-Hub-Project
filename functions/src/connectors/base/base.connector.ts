@@ -486,6 +486,12 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return [];
   }
 
+  async runSync(task: Task, waitTime: number = 0): Promise<void> {
+    const newTasks = await this.run(task);
+    await wait(waitTime);
+    await Promise.all(newTasks.map(t => this.runSync(t)));
+  }
+
   /**
    * Run a single task
    */

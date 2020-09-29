@@ -154,7 +154,8 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
         // Group by optimization - case that id not asked by the client
         const groupBy = tiktokGroupBy;
-        if (subsetFields(tiktokDimensions, config.fields).length > 0) {
+        if (subsetFields(tiktokDimensions, config.fields).length > 0 ||
+          (config.fields && config.fields.includes('effect_cnt'))) {
           groupBy.push('STAT_GROUP_BY_FIELD_ID');
         }
         otherParams.group_by = this.arrayToString(groupBy);

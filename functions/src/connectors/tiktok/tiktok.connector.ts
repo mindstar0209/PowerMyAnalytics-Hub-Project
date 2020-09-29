@@ -148,7 +148,6 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           start_date: start,
           end_date: end,
           fields: this.arrayToString(subsetFields(tiktokDimensions.concat(tiktokMetrics), config.fields)),
-          group_by: '["STAT_GROUP_BY_FIELD_ID", "STAT_GROUP_BY_FIELD_STAT_TIME"]',
           page_size: 1000,
           ...config.page
         };

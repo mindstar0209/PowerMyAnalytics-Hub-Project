@@ -8,6 +8,8 @@ import {TikTokAccount, TikTokOAuthProvider} from "./tiktok.oauth";
 import fetch from "node-fetch";
 import {AccountsService} from "../../services/accounts.service";
 import {toShortISO} from "../../../../shared/utils/date/date";
+import {subsetFields} from "../../utils/subset-fields/subset-fields";
+import {tiktokDimensions, tiktokGroupBy, tiktokMetrics} from "./tiktok.config";
 
 export type TikTokType =
   'ads'
@@ -30,6 +32,9 @@ export interface TikTokSubAccount {
 export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthProvider, TikTokReportDataConfig> {
   configMainKey = 'account_id';
 
+  dateRangeSensitive = {
+    ads: 30
+  };
   dateRangeInvariant = new Set<TikTokType>(['ads_dimensions']);
 
   // taboola ga is on campaign level only
@@ -85,8 +90,8 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
     const ids = json.data.list.map((advertiser: any) => advertiser.advertiser_id);
 
-    const accountsReq = await this.provider.request('advertiser/info/',token,'advertisers',{
-        advertiser_ids: `[${ids.join(',')}]`
+    const accountsReq = await this.provider.request('advertiser/info/', token, 'advertisers', {
+      advertiser_ids: `[${ids.join(',')}]`
     });
 
     const accounts = accountsReq.data as any;
@@ -127,27 +132,44 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     }]
   }
 
+  arrayToString(arr: string[]): string {
+    return `[${arr.map(f => `"${f}"`).join(',')}]`
+  }
+
   async reportData(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig): Promise<DataResponse> {
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
-    let req: DataResponse,res: any, report: any[], otherParams: any;
+    let req: DataResponse, res: any, report: any[], otherParams: any;
     switch (config.type) {
       case 'ads':
         otherParams = {
           advertiser_id: config.account_id,
           start_date: start,
           end_date: end,
-          fields: '["ad_name","campaign_id", "adgroup_id","click_cnt", "show_cnt","convert_cnt"]',
+          fields: this.arrayToString(subsetFields(tiktokDimensions.concat(tiktokMetrics), config.fields)),
           group_by: '["STAT_GROUP_BY_FIELD_ID", "STAT_GROUP_BY_FIELD_STAT_TIME"]',
           page_size: 1000,
           ...config.page
         };
-        res = await this.provider.request('reports/ad/get/', account.token, 'ads', otherParams);
 
-        console.log("ads INFO: ", require('util').inspect(res, {showHidden: false, depth: null}))
+        // Group by optimization - case that id not asked by the client
+        const groupBy = tiktokGroupBy;
+        if (subsetFields(tiktokDimensions, config.fields).length > 0) {
+          groupBy.push('STAT_GROUP_BY_FIELD_ID');
+        }
+        otherParams.group_by = this.arrayToString(groupBy);
 
-        report = [];
+
+        req = await this.provider.request('reports/ad/get/', account.token, 'ads', otherParams);
+        res = (req.data as any).list;
+
+        report = res.map((datum: any) => {
+          datum.date = datum.stat_datetime;
+          delete datum.stat_datetime;
+
+          return datum;
+        });
         return new DataResponse(report, res.extras);
 
       case 'ads_dimensions':
@@ -159,7 +181,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         req = await this.provider.request('ad/get/', account.token, 'ads_dimensions', otherParams);
         res = (req.data as any).list;
 
-        report = res.map((datum : any) => ({
+        report = res.map((datum: any) => ({
           ad_id: datum.ad_id,
           adgroup_id: datum.adgroup_id,
           campaign_id: datum.campaign_id,
@@ -168,11 +190,13 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           modify_time: datum.modify_time,
 
           // TODO host for images ids (need to be tested): https://p21-ad-sg.ibyteimg.com/origin/${image_id}
-          image_url: `https://p21-ad-sg.ibyteimg.com/origin/${datum.image_ids[0]}`,
+          // TODO: http://p0.ipstatp.com/origin/${image_id}
+          image_url: `http://p0.ipstatp.com/origin/${datum.image_ids[0]}`,
           landing_page_url: datum.landing_page_url,
 
           ad_text: datum.ad_text,
           ad_name: datum.ad_name,
+          call_to_action: datum.call_to_action,
           status: datum.status
         }));
         return new DataResponse(report, res.extras);
@@ -199,7 +223,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     }
   }
 
-  async queries(account:TikTokAccount) {
+  async queries(account: TikTokAccount) {
     const accounts = account.advertisers || [];
 
     const configs = accounts.map(a => ({account_id: a.id}));

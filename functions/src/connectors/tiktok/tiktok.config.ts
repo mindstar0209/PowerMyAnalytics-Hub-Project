@@ -15,3 +15,7 @@ export const tiktokAuthenticationConfig: TikTokAuthenticationConfig = {
   authScope: `[1,2,3,4]`,
   apiUrl: 'https://ads.tiktok.com/open_api/v1.1/'
 };
+
+export const tiktokDimensions = ['ad_id', 'campaign_id', 'adgroup_id'];
+export const tiktokMetrics = ['click_cnt', 'show_cnt', 'convert_cnt', 'stat_cost', 'show_uv', 'effect_cnt'];
+export const tiktokGroupBy = ['STAT_GROUP_BY_FIELD_STAT_TIME'];

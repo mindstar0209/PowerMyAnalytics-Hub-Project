@@ -46,9 +46,9 @@ const initialState: OrganizationsStateModel = {
 export class OrganizationsState implements NgxsOnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
-
   constructor(private service: OrganizationsService, private store: Store, private httpErrorsService: HttpErrorsService) {
-    //
+    (window as any).setLatestGATracker = (clientId) => store.dispatch(new SetTrackerGALatest(clientId));
+    (window as any).setInitialGATracker = (clientId) => store.dispatch(new SetTrackerGAInitial(clientId));
   }
 
   /**
@@ -328,6 +328,10 @@ export class OrganizationsState implements NgxsOnInit {
   async setTrackerGALatest({getState, dispatch}: StateContext<OrganizationsStateModel>, {clientId}: SetTrackerGALatest) {
     const {selectedId} = getState();
 
+    if (!selectedId) {
+      return;
+    }
+
     try {
       await this.service.setTracker(selectedId, 'ga', 'latestClientId', clientId);
     } catch (e) {
@@ -338,6 +342,10 @@ export class OrganizationsState implements NgxsOnInit {
   @Action(SetTrackerGAInitial)
   async setTrackerGAInitial({getState, dispatch}: StateContext<OrganizationsStateModel>, {clientId}: SetTrackerGAInitial) {
     const {selectedId} = getState();
+
+    if (!selectedId) {
+      return;
+    }
 
     try {
       await this.service.setTracker(selectedId, 'ga', 'initialClientId', clientId);

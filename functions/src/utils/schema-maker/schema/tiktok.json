@@ -1,0 +1,117 @@
+[
+  {
+    "name": "CTR",
+    "tables": [
+      "ads"
+    ],
+    "label": "CTR",
+    "description": "The percentage of times people saw your ad and performed a click",
+    "formula": "SUM(click_cnt)/SUM(show_cnt)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "CPC",
+    "tables": [
+      "ads"
+    ],
+    "label": "CPC",
+    "description": "The average amount of money you've spent on a click",
+    "formula": "SUM(stat_cost)/SUM(click_cnt)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "CPM",
+    "tables": [
+      "ads"
+    ],
+    "label": "CPM",
+    "description": "The average amount of money you've spent per 1,000 impressions",
+    "formula": "SUM(stat_cost)/SUM(show_cnt) * 1000",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "cost_per_show_uv_mille",
+    "tables": [
+      "ads"
+    ],
+    "label": "Cost per 1,000 People Reached",
+    "description": "The average cost to reach 1,000 unique users",
+    "formula": "SUM(stat_cost)/SUM(show_cnt) * 1000",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "CPA",
+    "tables": [
+      "ads"
+    ],
+    "label": "CPA",
+    "description": "The average amount of money you've spent on a conversion",
+    "formula": "SUM(stat_cost)/SUM(convert_cnt)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "conversion_rate",
+    "tables": [
+      "ads"
+    ],
+    "label": "Conversion Rate",
+    "description": "The percentage of results you received out of all the clicks of your ads",
+    "formula": "SUM(convert_cnt)/SUM(click_cnt)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "effect_cost",
+    "tables": [
+      "ads"
+    ],
+    "label": "Cost Per Result",
+    "description": "The average amount of money you've spent on a result",
+    "formula": "SUM(stat_cost)/SUM(effect_cnt)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "effect_rate",
+    "tables": [
+      "ads"
+    ],
+    "label": "Effect Rate",
+    "description": "The percentage of results you received out of all the impressions of your ads",
+    "formula": "SUM(effect_cnt)/SUM(show_cnt)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  }
+]

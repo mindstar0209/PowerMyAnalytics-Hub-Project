@@ -3,14 +3,17 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {TikTokAccount, TikTokOAuthProvider} from './tiktok.oauth';
 import fetch from 'node-fetch';
 import {AccountsService} from '../../services/accounts.service';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {tiktokDimensions, tiktokGroupBy, tiktokMetrics} from './tiktok.config';
 import {pick} from 'lodash';
+import {BadRequestError} from '../../utils/errors/errors';
+import {Request} from 'express';
+
 
 export type TikTokType =
   'ads'
@@ -61,25 +64,25 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     super('tiktok', new TikTokOAuthProvider());
   }
 
-  // async schema(req?: Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
-  //   const schema = await super.schema(req, forceAdmin, ttl);
-  //
-  //   if (req && 'accountSnapshot' in req) {
-  //     const config = this.getReqConfig(req);
-  //     const relevantAccountIds = config[this.configMainKey] as Set<string>;
-  //     console.log('relevantAccountIds', relevantAccountIds);
-  //
-  //     const allAccounts: TikTokSubAccount[] = (req as any).accountSnapshot.get('advertisers') || [];
-  //     const accounts = allAccounts.filter(({account_id}: any) => relevantAccountIds.has(account_id));
-  //     if (accounts.length < relevantAccountIds.size) {
-  //       throw new BadRequestError('You seem to not have access to one or more of these tiktok advertisers');
-  //     }
-  //
-  //     this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
-  //   }
-  //
-  //   return schema;
-  // }
+  async schema(req?: Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin, ttl);
+
+    if (req && 'accountSnapshot' in req) {
+      const config = this.getReqConfig(req);
+      const relevantAccountIds = config[this.configMainKey] as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
+
+      const allAccounts: TikTokSubAccount[] = (req as any).accountSnapshot.get('advertisers') || [];
+      const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
+      if (accounts.length < relevantAccountIds.size) {
+        throw new BadRequestError('You seem to not have access to one or more of these tiktok advertisers');
+      }
+
+      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
+    }
+
+    return schema;
+  }
 
   async accounts(token: Token): Promise<TikTokSubAccount[]> {
     const res = await fetch(`${this.provider.config.tokenHost}open_api/oauth2/advertiser/get?access_token=${token.access_token}&secret=${this.provider.config.clientSecret}&app_id=${this.provider.config.clientId}`);

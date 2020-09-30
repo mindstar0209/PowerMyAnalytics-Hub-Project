@@ -7,7 +7,7 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import * as express from 'express';
 import * as compression from 'compression';
 import * as cors from 'cors';
-import {anyAuthMiddleware} from '../../http/middlewares/auth.middleware';
+import {anyAuthMiddleware, jwtAuthMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddleware} from '../../http/middlewares/organization.middleware';
 import * as functions from 'firebase-functions';
 import {accountMiddleware} from '../../http/middlewares/account.middleware';
@@ -73,6 +73,8 @@ export interface DataStudioConfig {
 export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>, S extends ReportDataConfig = ReportDataConfig> implements TaskManager {
   // Connector Metadata
   readonly title: string = this.provider.title; // Title of the connector (e.g. Facebook Ads)
+  readonly wwwConnectorId: string = this.type; // Id for link to www website
+
   color: ConnectorColor = this.provider.color;
   logoName: string = this.provider.logoName;
   public readonly dataStudioType: string = this.type; // Type for data studio, for connectors like instagram_ads
@@ -394,7 +396,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   async reportRequest(req: express.Request, res: express.Response) {
-    console.info({url: req.url, authorization: req.headers.authorization});
     const report = new DataConnectorReport(this, this.reportRequestParams(req), req.organizationSnapshot, req);
     await report.init(req.accountSnapshot);
     const json = await report.get();
@@ -485,6 +486,12 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return [];
   }
 
+  async runSync(task: Task, waitTime: number = 0): Promise<void> {
+    const newTasks = await this.run(task);
+    await wait(waitTime);
+    await Promise.all(newTasks.map(t => this.runSync(t)));
+  }
+
   /**
    * Run a single task
    */
@@ -526,14 +533,26 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       for (const chunk of chunks) {
         // Save data to file
         console.log('Saving chunk');
-        const stringChunk = JSON.stringify(chunk)
-        const chunkId = md5(stringChunk);
+        const strChunkPtr = {str: JSON.stringify(chunk)};
+        const chunkId = this.calcChunkId(task.subType, chunk, strChunkPtr);
         const file = tasksBucket.file(task.tracker + '/' + chunkId + '.json');
-        await file.save(stringChunk, {gzip: true});
+        await file.save(strChunkPtr.str, {gzip: true});
       }
     }
 
     return report.extras.map(e => this.mutateTask(task, e));
+  }
+
+  calcChunkId(type: string, chunk: any[], strChunkPtr: { str: string }): string | null {
+    // Lifetime tasks have chunk ID by lifetime keys
+    if (type in this.lifetimeReporting) {
+      const keys = this.lifetimeReporting[type][1];
+      const keysValue = keys.map(k => chunk.map(c => c[k]));
+      return md5(JSON.stringify(keysValue));
+    }
+
+    // Otherwise, hash entire chunk str
+    return md5(strChunkPtr.str);
   }
 
   /**
@@ -755,7 +774,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(compression()); // Compress the report output
-    app.use(anyAuthMiddleware); // Add authorization
+    app.use(jwtAuthMiddleware); // Add authorization
     app.use(organizationMiddleware); // Validate organization
     // app.use(pageViewMiddleware(this.type, 'report', 'Report ' + this.title)); // Track Page View
     app.use(accountMiddleware); // Validate account

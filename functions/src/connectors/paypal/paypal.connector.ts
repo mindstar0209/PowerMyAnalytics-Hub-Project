@@ -95,7 +95,7 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
   }
 
   async reportData(account: PayPalAccount, dateRange: DateRange, config: PayPalReportDataConfig): Promise<DataResponse> {
-    const today = new Date();
+    const today = toShortISO(new Date());
 
     const start = toShortISO(dateRange.start) + 'T00:00:00Z';
     const end = toShortISO(dateRange.end) + 'T00:00:00Z';

@@ -40,6 +40,8 @@ export const authMiddleware: RequestHandler = async (req, res, next) => {
  * Authentication middleware when using our own jwt tokens
  */
 export const jwtAuthMiddleware: RequestHandler = async (req, res, next) => {
+  console.info({url: req.url, authorization: req.headers.authorization});
+
   const token = getAuthToken(req);
 
   const collection = await admin.firestore()
@@ -48,8 +50,8 @@ export const jwtAuthMiddleware: RequestHandler = async (req, res, next) => {
     .limit(1)
     .get();
 
-  if (!collection.docs.length) {
-    throw new AuthorizationError('Failed while verifying Non-Firebase ID token:');
+  if (collection.docs.length === 0) {
+    throw new AuthorizationError('Failed while verifying OAuth ID token');
   }
 
   req.userSnapshot = collection.docs[0];

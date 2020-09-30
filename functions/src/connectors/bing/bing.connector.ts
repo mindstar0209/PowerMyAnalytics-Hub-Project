@@ -75,6 +75,7 @@ const keywordsDimensionsJoin = {
 
 export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProvider> {
   title = 'Microsoft Ads';
+  wwwConnectorId = 'microsoft-advertising';
 
   configMainKey = 'account';
   dateColumn = 'TimePeriod';

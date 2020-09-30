@@ -43,12 +43,12 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   forcedCache = new Set([...amazonMWSTypes, ...amazonMWSListingsTypes]); // All amazon reports are cached because of joins
 
   lifetimeReporting: any = {
-    inventory: ['date', ['seller_sku', 'marketplace_id']],
-    estimated_fee: ['date', ['seller_sku', 'marketplace_id']],
-    inventory_FBA: ['date', ['sku', 'marketplace_id']],
-    estimated_fee_FBA: ['date', ['sku']],
-    age_FBA: ['date', ['sku', 'marketplace_id']],
-    excess_inventory_FBA: ['date', ['sku', 'marketplace_id']]
+    inventory: ['date', ['account_id', 'seller_sku', 'marketplace_id']],
+    estimated_fee: ['date', ['account_id', 'seller_sku', 'marketplace_id']],
+    inventory_FBA: ['date', ['account_id', 'sku', 'marketplace_id']],
+    estimated_fee_FBA: ['date', ['account_id', 'sku']],
+    age_FBA: ['date', ['account_id', 'sku', 'marketplace_id']],
+    excess_inventory_FBA: ['date', ['account_id', 'sku', 'marketplace_id']]
   };
 
   dateRangeSensitive = {

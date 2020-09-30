@@ -4,7 +4,7 @@ import {Token} from 'simple-oauth2';
 import {DataResponse} from '../base/data-response/data-response';
 import {BadRequestError} from '../../utils/errors/errors';
 import {Request} from 'express';
-import {hourTime} from '../../../../shared/utils/date/date';
+import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {CampaignMonitorAccount, CampaignMonitorOAuthProvider} from './campaignmonitor.oauth';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -166,7 +166,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
   }
 
   async reportData(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorReportDataConfig): Promise<DataResponse> {
-    const today = new Date();
+    const today = toShortISO(new Date());
 
     let res: any, report: any[];
     switch (config.type) {

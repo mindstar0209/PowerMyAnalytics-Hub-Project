@@ -83,7 +83,7 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
         });
 
         res = req.data;
-        res[0].date = new Date();
+        res[0].date = toShortISO(new Date());
 
         return new DataResponse(res);
       case 'progress':

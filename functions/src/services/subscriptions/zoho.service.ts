@@ -333,22 +333,24 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       throw new Error('no data in payload')
     }
 
-    const customerId = req.body.data.customer.customer_id;
+    if(req.body.data.customer) {
+      const customerId = req.body.data.customer.customer_id;
 
-    const {subscriptions} = await this.request<{ subscriptions: ZohoSubscription[] }>('subscriptions?customer_id=' + customerId);
+      const {subscriptions} = await this.request<{ subscriptions: ZohoSubscription[] }>('subscriptions?customer_id=' + customerId);
 
-    await Promise.all(subscriptions.map(async subscription => {
-      console.log('Subscription', subscription.subscription_id, subscription.status);
-      if (dunningStatuses.has(subscription.status)) {
-        const invoices = await this.getInvoices(subscription.subscription_id);
-        await Promise.all(invoices.map(async inv => {
-          if (dunningStatuses.has(inv.status)) {
-            console.log('Collecting business_management voice', inv);
-            await this.request(`/invoices/${inv.invoice_id}/collect`, 'POST');
-          }
-        }));
-      }
-    }));
+      await Promise.all(subscriptions.map(async subscription => {
+        console.log('Subscription', subscription.subscription_id, subscription.status);
+        if (dunningStatuses.has(subscription.status)) {
+          const invoices = await this.getInvoices(subscription.subscription_id);
+          await Promise.all(invoices.map(async inv => {
+            if (dunningStatuses.has(inv.status)) {
+              console.log('Collecting business_management voice', inv);
+              await this.request(`/invoices/${inv.invoice_id}/collect`, 'POST');
+            }
+          }));
+        }
+      }));
+    }
 
     res.send('').status(201);
   }

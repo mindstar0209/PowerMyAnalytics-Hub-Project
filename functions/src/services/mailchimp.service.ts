@@ -11,7 +11,9 @@ export class MailchimpListService {
   private newTags: string[] = []
 
   addMember(email: string) {
-    this.members.push(email)
+    if (email) {
+      this.members.push(email)
+    }
   }
 
   addTag(name: string) {

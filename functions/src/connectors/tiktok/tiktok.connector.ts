@@ -4,12 +4,13 @@ import {DataResponse} from '../base/data-response/data-response';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {Token} from 'simple-oauth2';
 import {ConfigItem} from '../../../../shared/types/connector';
-import {TikTokAccount, TikTokOAuthProvider} from "./tiktok.oauth";
-import fetch from "node-fetch";
-import {AccountsService} from "../../services/accounts.service";
-import {toShortISO} from "../../../../shared/utils/date/date";
-import {subsetFields} from "../../utils/subset-fields/subset-fields";
-import {tiktokDimensions, tiktokGroupBy, tiktokMetrics} from "./tiktok.config";
+import {TikTokAccount, TikTokOAuthProvider} from './tiktok.oauth';
+import fetch from 'node-fetch';
+import {AccountsService} from '../../services/accounts.service';
+import {toShortISO} from '../../../../shared/utils/date/date';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {tiktokDimensions, tiktokGroupBy, tiktokMetrics} from './tiktok.config';
+import {pick} from 'lodash';
 
 export type TikTokType =
   'ads'
@@ -38,27 +39,23 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   };
   dateRangeInvariant = new Set<TikTokType>(['campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions']);
 
-  // taboola ga is on campaign level only
-  googleAnalyticsConfig = { // TODO
+  googleAnalyticsConfig = {
     date: [this.dateColumn],
-    source: ['utm_source'],
-    medium: ['utm_medium'],
-    campaign: ['utm_campaign', 'campaign_name'],
-    adContent: ['utm_content'],
-    keyword: ['utm_term'],
-    adDestinationUrl: ['tracking_code'],
-    adCost: ['spent'],
-    adClicks: ['clicks'],
-    impressions: ['impressions']
+    source: [],
+    medium: [],
+    campaign: ['campaign_name'],
+    adCost: ['stat_cost'],
+    adClicks: ['click_cnt'],
+    impressions: ['show_cnt']
   };
 
   dataStudioConfig = {
-    appsScriptId: '1XsvnAhnp7l3X5Ie4A3YrybTtkLCgB46ISYDcjQBXkb54g7T3JsOjtSGl', // TODO
+    appsScriptId: '1EdqKC4cyTwel2LrOioaaUW-CWp-HhvKYdr9asfMIM2Rqhs2SXm93-gCY',
     deploymentId: 'AKfycbz4NefnulCw90uuptalLGof2RYfsxKj1jArYGC6SAcYfuD-Slgz_3AjvY5XnW_YZCY', // TODO
     templateId: '6887acce-f08a-4d5b-b7df-08604821b425' // TODO
   };
 
-  reportTypes: TikTokType[] = ['ads', 'campaigns_dimensions', 'adsgroups_dimensions', "ads_dimensions"];
+  reportTypes: TikTokType[] = ['ads', 'campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions'];
 
   constructor() {
     super('tiktok', new TikTokOAuthProvider());
@@ -72,10 +69,10 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   //     const relevantAccountIds = config[this.configMainKey] as Set<string>;
   //     console.log('relevantAccountIds', relevantAccountIds);
   //
-  //     const allAccounts: TikTokSubAccount[] = (req as any).accountSnapshot.get('accounts') || [];
+  //     const allAccounts: TikTokSubAccount[] = (req as any).accountSnapshot.get('advertisers') || [];
   //     const accounts = allAccounts.filter(({account_id}: any) => relevantAccountIds.has(account_id));
   //     if (accounts.length < relevantAccountIds.size) {
-  //       throw new BadRequestError('You seem to not have access to one or more of these taboola accounts');
+  //       throw new BadRequestError('You seem to not have access to one or more of these tiktok advertisers');
   //     }
   //
   //     this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
@@ -86,13 +83,13 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
   async accounts(token: Token): Promise<TikTokSubAccount[]> {
     const res = await fetch(`${this.provider.config.tokenHost}open_api/oauth2/advertiser/get?access_token=${token.access_token}&secret=${this.provider.config.clientSecret}&app_id=${this.provider.config.clientId}`);
-    const text = this.provider.fixIds((await res.text()));
+    const text = this.provider.fixIds(await res.text());
     const json = JSON.parse(text);
 
     const ids = json.data.list.map((advertiser: any) => advertiser.advertiser_id);
 
-    const accountsReq = await this.provider.request('advertiser/info/', token, 'advertisers', {
-      advertiser_ids: `[${ids.join(',')}]`
+    const accountsReq = await this.provider.request('advertiser/info/', token, {
+      advertiser_ids: this.arrayToString(ids)
     });
 
     const accounts = accountsReq.data as any;
@@ -125,12 +122,12 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     await AccountsService.update(this.provider.id(account), {advertisers});
 
     return [{
-      type: 'SELECT_SINGLE',
+      type: 'SELECT_MULTIPLE',
       name: this.configMainKey,
       displayName: 'Advertisers',
       helpText: 'Select the advertiser you want to report on',
       options: advertisers.map(a => ({label: this.adAccountName(a), value: a.id}))
-    }]
+    }];
   }
 
   requestLevel(fields: string[]): string {
@@ -146,14 +143,14 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     }
 
     if (fieldsPrefixSet.has('campaign')) {
-      return 'campaign'
+      return 'campaign';
     }
 
-    return 'advertiser'
+    return 'advertiser';
   }
 
-  arrayToString(arr: string[]): string {
-    return `[${arr.map(f => `"${f}"`).join(',')}]`
+  private arrayToString(arr: string[]): string {
+    return `[${arr.map(f => `"${f}"`).join(',')}]`;
   }
 
   async reportData(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig): Promise<DataResponse> {
@@ -178,17 +175,16 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         };
 
         // Group by optimization - case that id not asked by the client
-        const groupBy = tiktokGroupBy;
+        const groupBy = tiktokGroupBy.slice(); // clone tiktok group array (not by pointer)
+
         if (subsetFields(tiktokDimensions, config.fields).length > 0 ||
           (config.fields && config.fields.includes('effect_cnt'))) {
           groupBy.push('STAT_GROUP_BY_FIELD_ID');
         }
         otherParams.group_by = this.arrayToString(groupBy);
 
-        req = await this.provider.request(`reports/${level}/get/`, account.token, 'ads', otherParams);
+        req = await this.provider.request(`reports/${level}/get/`, account.token, otherParams);
         res = (req.data as any).list;
-
-        console.log("ads INFO: ", res);
 
         report = res.map((datum: any) => {
           datum.date = datum.stat_datetime;
@@ -198,7 +194,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
           return datum;
         });
-        return new DataResponse(report, res.extras);
+        return new DataResponse(report, req.extras);
 
       case 'campaigns_dimensions':
         otherParams = {
@@ -207,15 +203,15 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           ...config.page
         };
 
-        req = await this.provider.request('campaign/get/', account.token, 'campaigns', otherParams);
+        req = await this.provider.request('campaign/get/', account.token, otherParams);
         res = (req.data as any).list;
 
         report = res.map((datum: any) => {
           delete datum.advertiser_id;
 
-          return datum
+          return datum;
         });
-        return new DataResponse(report, res.extras);
+        return new DataResponse(report, req.extras);
 
       case 'adsgroups_dimensions':
         otherParams = {
@@ -224,33 +220,16 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           ...config.page
         };
 
-        req = await this.provider.request('adgroup/get/', account.token, 'campaigns', otherParams);
+        req = await this.provider.request('adgroup/get/', account.token, otherParams);
         res = (req.data as any).list;
 
-        report = res.map((datum: any) => ({
-          create_time: datum.create_time,
-          modify_time: datum.modify_time,
-          schedule_start_time: datum.schedule_start_time,
-          schedule_end_time: datum.schedule_end_time,
-          schedule_type: datum.schedule_type,
+        report = res.map((datum: any) => pick(datum, [
+          'create_time', 'modify_time', 'schedule_start_time', 'schedule_end_time',
+          'schedule_type', 'adgroup_id', 'campaign_id', 'adgroup_name',
+          'bid_type', 'conversion_bid', 'budget', 'budget_mode', 'bid', 'status', 'optimize_goal'
+        ]));
 
-          adgroup_id: datum.adgroup_id,
-          campaign_id: datum.campaign_id,
-
-          adgroup_name: datum.adgroup_name,
-
-          bid_type: datum.bid_type,
-          conversion_bid: datum.conversion_bid,
-
-          budget: datum.budget,
-          budget_mode: datum.budget_mode,
-          bid: datum.bid,
-          status: datum.status,
-
-          optimize_goal: datum.optimize_goal
-
-        }));
-        return new DataResponse(report, res.extras);
+        return new DataResponse(report, req.extras);
 
       case 'ads_dimensions':
         otherParams = {
@@ -258,28 +237,22 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           page_size: 1000,
           ...config.page
         };
-        req = await this.provider.request('ad/get/', account.token, 'ads_dimensions', otherParams);
+        req = await this.provider.request('ad/get/', account.token, otherParams);
         res = (req.data as any).list;
 
-        report = res.map((datum: any) => ({
-          ad_id: datum.ad_id,
-          adgroup_id: datum.adgroup_id,
-          campaign_id: datum.campaign_id,
-
-          create_time: datum.create_time,
-          modify_time: datum.modify_time,
+        report = res.map((datum: any) => {
+          const adData: any = pick(datum, [
+            'ad_id', 'adgroup_id', 'campaign_id', 'create_time', 'modify_time',
+            'landing_page_url', 'ad_text', 'ad_name', 'call_to_action', 'status'
+          ]);
 
           // TODO host for images ids (need to be tested): https://p21-ad-sg.ibyteimg.com/origin/${image_id}
           // TODO: http://p0.ipstatp.com/origin/${image_id}
-          image_url: `http://p0.ipstatp.com/origin/${datum.image_ids[0]}`,
-          landing_page_url: datum.landing_page_url,
+          adData.image_url = `http://p0.ipstatp.com/origin/${datum.image_ids[0]}`;
+          return adData
+        });
 
-          ad_text: datum.ad_text,
-          ad_name: datum.ad_name,
-          call_to_action: datum.call_to_action,
-          status: datum.status
-        }));
-        return new DataResponse(report, res.extras);
+        return new DataResponse(report, req.extras);
 
       // case 'ads_audience':
       //   otherParams = {

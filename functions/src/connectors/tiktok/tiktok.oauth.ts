@@ -25,7 +25,7 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials', extra: any = null): Promise<oauth2.AccessToken> {
     const authCode = extra.query.auth_code;
-    console.log(authCode);
+    console.info(authCode);
 
     const body = {
       secret: this.config.clientSecret,
@@ -61,10 +61,10 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
       .replace(/_id": ?(\d+)/g, '_id":"$1"');
   }
 
-  async request(path: string, token: oauth2.Token, type: string, otherParams: any = {}): Promise<DataResponse> {
+  async request(path: string, token: oauth2.Token, otherParams: any = {}): Promise<DataResponse> {
     const url = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
-    console.info('requesting TikTok', url, token, type, otherParams);
+    console.info('requesting TikTok', url, token, otherParams);
 
     const res = await fetch(url, {headers: {'Access-Token': token.access_token}});
     const text = this.fixIds((await res.text()));
@@ -81,7 +81,7 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
 
     const extras = [];
     const pageInfo = json.data.page_info;
-    if (pageInfo && pageInfo.page < pageInfo.total_page) { // TODO test pagination
+    if (pageInfo && pageInfo.page < pageInfo.total_page) {
       extras.push(new PaginationComplexResponse({page: pageInfo.page +1}));
     }
 

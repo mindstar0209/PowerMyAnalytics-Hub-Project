@@ -81,6 +81,7 @@ import {StripeConnector} from './stripe/stripe.connector';
 import {ConstantContactOAuthProvider} from './constantcontact/constantcontact.oauth';
 import {ConstantContactConnector} from './constantcontact/constantcontact.connector';
 import {TikTokOAuthProvider} from "./tiktok/tiktok.oauth";
+import {TikTokConnector} from './tiktok/tiktok.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -145,6 +146,7 @@ export const ConnectorsList: DataConnector[] = [
   new QuoraConnector(),
   new StripeConnector(),
   new ConstantContactConnector(),
+  new TikTokConnector(),
 
   // free google connectors
   new GoogleAdsConnector(),

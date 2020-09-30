@@ -6,20 +6,17 @@ export class SheetsService {
   static collection = admin.firestore().collection('sheets');
 
   /**
-   * Get doc by id
-   */
-  static sheetsRef(docId: string) {
-    return SheetsService.collection.doc(docId);
-  }
-
-  /**
-   * Get docs by ids
-   */
-  static getByIds(docIds: string[]): Promise<admin.firestore.DocumentSnapshot[]> {
-    return Promise.all(
-      docIds.map(docId => SheetsService.sheetsRef(docId).get())
-    )
-  }
+  Collection 'sheets' contains usage and trigger info for each spreadsheet
+    spreadsheetId
+    platform
+    organizations: [orgId1, orgId2]
+    connectors: [conn1, conn2]
+    tokens: [apiKey1, apiKey2]
+    refreshTriggerId
+    refreshSchedule
+    refreshTimezone
+    refreshApiKey
+  */
 
   /**
    * Get doc ref from spreadsheetId
@@ -31,13 +28,16 @@ export class SheetsService {
       .limit(1)
       .get();
 
+    // Create a doc if it does not exist
+
     if (query.docs.length === 0) {
+      console.log('Sheets creating document');
       return SheetsService.collection.doc();
     }
 
     return query.docs[0].ref;
   }
-
+  
   /**
    * Get all docs
    */
@@ -52,9 +52,45 @@ export class SheetsService {
 
     return query.docs;
   }
-  
+
   /**
-   * Get doc from spreadsheetId
+   * Get all docs for connector
+   */
+  static async getFromConnector(connector: string) {
+    const query = await admin.firestore()
+      .collection('sheets')
+      .where('connectors', 'array-contains', connector)
+      .get();
+
+    return query.docs;
+  }
+
+  /**
+   * Get all docs for organizationId
+   */
+  static async getFromOrganization(organizationId: string) {
+    const query = await admin.firestore()
+      .collection('sheets')
+      .where('organizations', 'array-contains', organizationId)
+      .get();
+
+    return query.docs;
+  }
+
+  /**
+   * Get all docs for user token
+   */
+  static async getFromUser(apiKey: string) {
+    const query = await admin.firestore()
+      .collection('sheets')
+      .where('tokens', 'array-contains', apiKey)
+      .get();
+
+    return query.docs;
+  }
+
+  /**
+   * Get single doc for spreadsheetId
    */
   static async getFromSpreadsheet(spreadsheetId: string) {
     const query = await admin.firestore()
@@ -71,7 +107,7 @@ export class SheetsService {
   }
 
   /**
-   * Get doc from refreshTriggerId
+   * Get single doc for refreshTriggerId
    */
   static async getFromTrigger(refreshTriggerId: string) {
     const query = await admin.firestore()
@@ -88,9 +124,11 @@ export class SheetsService {
   }
 
   /**
-   * Update or create a doc
+   * Update sheet usage
    */
-  static async update(spreadsheetId: string, platform: string, apiKey: string, organizationId: string, connectors: string[]): Promise<any> {
+  static async updateUsage(
+      spreadsheetId: string, platform: string,
+      apiKey: string, organizationId: string, connectors: string[]): Promise<any> {
     // Synchronize connectors used, and add to ogranizations and users
     
     const updateFields = {
@@ -109,7 +147,30 @@ export class SheetsService {
   }
 
   /**
-   * Delete a doc
+   * Update sheet trigger
+   */
+  static async updateTrigger(
+    spreadsheetId: string, platform: string,
+    refreshTriggerId: string, refreshSchedule: string, refreshTimezone: string, refreshApiKey: string): Promise<any> {
+    // Update trigger info
+    
+    const updateFields = {
+      'spreadsheetId': spreadsheetId,
+      'platform': platform,
+      'refreshTriggerId': refreshTriggerId,
+      'refreshSchedule': refreshSchedule,
+      'refreshTimezone': refreshTimezone,
+      'refreshApiKey': refreshApiKey
+    }
+
+    const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
+    await docRef.set(updateFields, {merge: true});
+
+    return docRef.id;
+  }
+
+  /**
+   * Delete the doc for spreadsheetId
    */
 
   static async delete(spreadsheetId: string): Promise<any> {
@@ -120,7 +181,7 @@ export class SheetsService {
   }
 
   /**
-   * Add organizations and users to a doc
+   * Add organizations and user tokens to a doc
    */
 
   static addOrganization(docRef: FirebaseFirestore.DocumentReference, organizationId: string) {

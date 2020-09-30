@@ -10,8 +10,8 @@ app.use(cors({origin: true}));
 app.use(anyAuthMiddleware); // Add authorization
 
 app.get('/', SheetsController.list);
-app.get('/:spreadsheetId', SheetsController.getFromSpreadsheet);
-app.post('/:spreadsheetId', SheetsController.update);
+app.post('/update-usage/:spreadsheetId', SheetsController.updateUsage);
+app.post('/update-trigger/:spreadsheetId', SheetsController.updateTrigger);
 
 app.use(errorMiddleware); // Handle errors
 

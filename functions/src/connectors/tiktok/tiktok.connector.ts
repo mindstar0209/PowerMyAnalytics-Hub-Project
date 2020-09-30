@@ -14,7 +14,7 @@ import {tiktokDimensions, tiktokGroupBy, tiktokMetrics} from "./tiktok.config";
 export type TikTokType =
   'ads'
   | 'campaigns_dimensions'
-  | 'ads_groups_dimensions'
+  | 'adsgroups_dimensions'
   | 'ads_dimensions';
 
 export interface TikTokReportDataConfig extends ReportDataConfig {
@@ -36,7 +36,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   dateRangeSensitive = {
     ads: 30
   };
-  dateRangeInvariant = new Set<TikTokType>(['campaigns_dimensions', 'ads_groups_dimensions', 'ads_dimensions']);
+  dateRangeInvariant = new Set<TikTokType>(['campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions']);
 
   // taboola ga is on campaign level only
   googleAnalyticsConfig = { // TODO
@@ -58,7 +58,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     templateId: '6887acce-f08a-4d5b-b7df-08604821b425' // TODO
   };
 
-  reportTypes: TikTokType[] = ['ads', 'campaigns_dimensions', 'ads_groups_dimensions', "ads_dimensions"];
+  reportTypes: TikTokType[] = ['ads', 'campaigns_dimensions', 'adsgroups_dimensions', "ads_dimensions"];
 
   constructor() {
     super('tiktok', new TikTokOAuthProvider());
@@ -133,6 +133,25 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     }]
   }
 
+  requestLevel(fields: string[]): string {
+    const fieldsPrefixSet = new Set(fields.map(f => f.split('_')[0]));
+    for (const level of ['ad', 'adgroup']) {
+      if (fieldsPrefixSet.has(level)) {
+        return level;
+      }
+    }
+
+    if (fieldsPrefixSet.has('effect')) { //effect_cnt metric cant be reached in campaign of advertiser level
+      return 'adgroup';
+    }
+
+    if (fieldsPrefixSet.has('campaign')) {
+      return 'campaign'
+    }
+
+    return 'advertiser'
+  }
+
   arrayToString(arr: string[]): string {
     return `[${arr.map(f => `"${f}"`).join(',')}]`
   }
@@ -144,6 +163,11 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     let req: DataResponse, res: any, report: any[], otherParams: any;
     switch (config.type) {
       case 'ads':
+        let level = 'ad';
+        if (config.fields) {
+          level = this.requestLevel(config.fields);
+        }
+
         otherParams = {
           advertiser_id: config.account_id,
           start_date: start,
@@ -161,9 +185,10 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         }
         otherParams.group_by = this.arrayToString(groupBy);
 
-
-        req = await this.provider.request('reports/ad/get/', account.token, 'ads', otherParams);
+        req = await this.provider.request(`reports/${level}/get/`, account.token, 'ads', otherParams);
         res = (req.data as any).list;
+
+        console.log("ads INFO: ", res);
 
         report = res.map((datum: any) => {
           datum.date = datum.stat_datetime;
@@ -192,14 +217,14 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         });
         return new DataResponse(report, res.extras);
 
-      case 'ads_groups_dimensions':
+      case 'adsgroups_dimensions':
         otherParams = {
           advertiser_id: config.account_id,
           page_size: 1000,
           ...config.page
         };
 
-        req = await this.provider.request('adgroup/old_get/', account.token, 'campaigns', otherParams);
+        req = await this.provider.request('adgroup/get/', account.token, 'campaigns', otherParams);
         res = (req.data as any).list;
 
         report = res.map((datum: any) => ({

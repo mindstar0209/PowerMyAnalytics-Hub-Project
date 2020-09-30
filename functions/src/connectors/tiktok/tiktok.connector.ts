@@ -42,6 +42,43 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   };
   dateRangeInvariant = new Set<TikTokType>(['campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions']);
 
+  tablesPriority = ['ads', 'campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions'];
+  tablesJoin = {
+    ads: {
+      ads_dimensions: {
+        keys: ['ad_id'],
+        extra: {
+          adsgroups_dimensions: {
+            keys: ['adgroup_id'],
+            extra: {
+              campaigns_dimensions: {
+                keys: ['campaign_id']
+              }
+            }
+          }
+        }
+      }
+    },
+    ads_dimensions: {
+      adsgroups_dimensions: {
+        keys: ['adgroup_id'],
+        extra: {
+          campaigns_dimensions: {
+            keys: ['campaign_id']
+          }
+        }
+      },
+      campaigns_dimensions: {
+        keys: ['campaign_id']
+      }
+    },
+    adsgroups_dimensions: {
+      campaigns_dimensions: {
+        keys: ['campaign_id']
+      }
+    }
+  };
+
   googleAnalyticsConfig = {
     date: [this.dateColumn],
     source: [],

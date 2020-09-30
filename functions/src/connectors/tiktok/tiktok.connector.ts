@@ -13,10 +13,9 @@ import {tiktokDimensions, tiktokGroupBy, tiktokMetrics} from "./tiktok.config";
 
 export type TikTokType =
   'ads'
-  | 'ads_dimensions'
-  | 'ads_audience'
-  | 'campaigns'
-  | 'ads_groups';
+  | 'campaigns_dimensions'
+  | 'ads_groups_dimensions'
+  | 'ads_dimensions';
 
 export interface TikTokReportDataConfig extends ReportDataConfig {
   type: TikTokType;
@@ -37,7 +36,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   dateRangeSensitive = {
     ads: 30
   };
-  dateRangeInvariant = new Set<TikTokType>(['ads_dimensions']);
+  dateRangeInvariant = new Set<TikTokType>(['campaigns_dimensions', 'ads_groups_dimensions', 'ads_dimensions']);
 
   // taboola ga is on campaign level only
   googleAnalyticsConfig = { // TODO
@@ -59,7 +58,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     templateId: '6887acce-f08a-4d5b-b7df-08604821b425' // TODO
   };
 
-  reportTypes: TikTokType[] = ['ads', "ads_dimensions"];
+  reportTypes: TikTokType[] = ['ads', 'campaigns_dimensions', 'ads_groups_dimensions', "ads_dimensions"];
 
   constructor() {
     super('tiktok', new TikTokOAuthProvider());
@@ -176,6 +175,58 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         });
         return new DataResponse(report, res.extras);
 
+      case 'campaigns_dimensions':
+        otherParams = {
+          advertiser_id: config.account_id,
+          page_size: 1000,
+          ...config.page
+        };
+
+        req = await this.provider.request('campaign/get/', account.token, 'campaigns', otherParams);
+        res = (req.data as any).list;
+
+        report = res.map((datum: any) => {
+          delete datum.advertiser_id;
+
+          return datum
+        });
+        return new DataResponse(report, res.extras);
+
+      case 'ads_groups_dimensions':
+        otherParams = {
+          advertiser_id: config.account_id,
+          page_size: 1000,
+          ...config.page
+        };
+
+        req = await this.provider.request('adgroup/old_get/', account.token, 'campaigns', otherParams);
+        res = (req.data as any).list;
+
+        report = res.map((datum: any) => ({
+          create_time: datum.create_time,
+          modify_time: datum.modify_time,
+          schedule_start_time: datum.schedule_start_time,
+          schedule_end_time: datum.schedule_end_time,
+          schedule_type: datum.schedule_type,
+
+          adgroup_id: datum.adgroup_id,
+          campaign_id: datum.campaign_id,
+
+          adgroup_name: datum.adgroup_name,
+
+          bid_type: datum.bid_type,
+          conversion_bid: datum.conversion_bid,
+
+          budget: datum.budget,
+          budget_mode: datum.budget_mode,
+          bid: datum.bid,
+          status: datum.status,
+
+          optimize_goal: datum.optimize_goal
+
+        }));
+        return new DataResponse(report, res.extras);
+
       case 'ads_dimensions':
         otherParams = {
           advertiser_id: config.account_id,
@@ -205,77 +256,22 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         }));
         return new DataResponse(report, res.extras);
 
-      case 'ads_audience':
-        otherParams = {
-          advertiser_id: config.account_id,
-          start_date: start,
-          end_date: end,
-          ad_ids: '[1671678826893366]', // limited to 100 ad ids
-          // fields: '["stat_datetime", "age", "country_id", "gender", "language", "platform"]',
-          dimensions: '["DAY", "AGE", "GENDER"]' // more dimensions: Country, Language, Placements, Platform, DAY
-        };
-
-        res = await this.provider.request('audience/ad/get/', account.token, 'ads_dimensions', otherParams);
-
-        console.log("ads_audience INFO: ", require('util').inspect(res, {showHidden: false, depth: null}))
-
-        report = [];
-        return new DataResponse(report, res.extras);
-
-      case 'campaigns':
-        otherParams = {
-          advertiser_id: config.account_id,
-          page_size: 1000,
-          ...config.page
-        };
-
-        req = await this.provider.request('campaign/get/', account.token, 'campaigns', otherParams);
-        res = (req.data as any).list;
-        console.log("campaigns INFO: ", require('util').inspect(req, {showHidden: false, depth: null}))
-
-        report = res.map((datum: any) => {
-          delete datum.advertiser_id;
-
-          return datum
-        });
-        return new DataResponse(report, res.extras);
-
-      case 'ads_groups':
-        otherParams = {
-          advertiser_id: config.account_id,
-          page_size: 1000,
-          ...config.page
-        };
-
-        req = await this.provider.request('adgroup/old_get/', account.token, 'campaigns', otherParams);
-        res = (req.data as any).list;
-
-        console.log("ads_groups INFO: ", require('util').inspect(res, {showHidden: false, depth: null}))
-
-        report = res.map((datum: any) => ({
-          create_time: datum.create_time,
-          modify_time: datum.modify_time,
-          schedule_start_time: datum.schedule_start_time,
-          schedule_end_time: datum.schedule_end_time,
-          schedule_type: datum.schedule_type,
-
-          adgroup_id: datum.adgroup_id,
-          campaign_id: datum.campaign_id,
-
-          adgroup_name: datum.adgroup_name,
-
-          bid_type: datum.bid_type,
-          conversion_bid: datum.conversion_bid,
-
-          budget: datum.budget,
-          budget_mode: datum.budget_mode,
-          bid: datum.bid,
-          status: datum.status,
-
-          optimize_goal: datum.optimize_goal
-
-        }));
-        return new DataResponse(report, res.extras);
+      // case 'ads_audience':
+      //   otherParams = {
+      //     advertiser_id: config.account_id,
+      //     start_date: start,
+      //     end_date: end,
+      //     ad_ids: '[1671678826893366]', // limited to 100 ad ids
+      //     // fields: '["stat_datetime", "age", "country_id", "gender", "language", "platform"]',
+      //     dimensions: '["DAY", "AGE", "GENDER"]' // more dimensions: Country, Language, Placements, Platform, DAY
+      //   };
+      //
+      //   res = await this.provider.request('audience/ad/get/', account.token, 'ads_dimensions', otherParams);
+      //
+      //   console.log("ads_audience INFO: ", require('util').inspect(res, {showHidden: false, depth: null}))
+      //
+      //   report = [];
+      //   return new DataResponse(report, res.extras);
 
       default:
         throw new Error('Must supply type');

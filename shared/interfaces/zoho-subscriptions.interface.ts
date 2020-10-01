@@ -37,6 +37,7 @@ export interface ZohoSubscription {
     plan_code: string;
   };
   card?: any;
+  paypal_account?: any;
   addons: ZohoSubscriptionAddon[];
   previous_attribute?: ZohoPreviousAttribute;
   child_invoice_id?: string;

@@ -39,6 +39,10 @@ export interface OrganizationBilling<Time = Date> {
   addons: Dictionary<number>;
   lastBilling: OrganizationBillingEvent<Time>;
   nextBilling: OrganizationBillingEvent<Time>;
+  paymentMethod?: {
+    type: string;
+    id: string
+  };
 }
 
 export interface OrganizationConnection<Time = Date> {

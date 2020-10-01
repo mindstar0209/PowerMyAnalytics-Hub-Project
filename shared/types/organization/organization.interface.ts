@@ -40,7 +40,7 @@ export interface OrganizationBilling<Time = Date> {
   lastBilling: OrganizationBillingEvent<Time>;
   nextBilling: OrganizationBillingEvent<Time>;
   paymentMethod?: {
-    type: string;
+    type: 'creditCard' | 'paypal';
     id: string
   };
 }

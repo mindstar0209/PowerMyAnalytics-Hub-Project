@@ -62,17 +62,17 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return json as unknown as T;
   }
 
-  private createPaymentMethod(subscription: ZohoSubscription): any | null{
+  private createPaymentMethod(subscription: ZohoSubscription): any | null {
     // Credit card
-    if(subscription.card && subscription.card.card_id){
+    if (subscription.card && subscription.card.card_id) {
       return {
-        type: 'card',
+        type: 'creditCard',
         id: subscription.card.card_id
       }
     }
 
     // Paypal
-    if(subscription.paypal_account && subscription.paypal_account.paypal_id){
+    if (subscription.paypal_account && subscription.paypal_account.paypal_id) {
       return {
         type: 'paypal',
         id: subscription.paypal_account.paypal_id
@@ -97,7 +97,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     }
 
     const paymentMethod = this.createPaymentMethod(subscription)
-    if(paymentMethod){
+    if (paymentMethod) {
       billing.paymentMethod = paymentMethod
     }
 

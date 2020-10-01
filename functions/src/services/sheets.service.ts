@@ -39,17 +39,14 @@ export class SheetsService {
   /**
    * Get single doc for spreadsheetId
    */
-  static async getFromSpreadsheet(spreadsheetId: string) {
+  static async getFromSpreadsheet(spreadsheetId: string, userId: string) {
     const query = await SheetsService.collection
       .where('spreadsheetId', '==', spreadsheetId)
+      .where('users', 'array-contains', userId)
       .limit(1)
       .get();
 
-    if (query.docs.length === 0) {
-      throw new EntityNotFoundError('sheets');
-    }
-
-    return query.docs[0];
+    return query.docs;
   }
 
   /**
@@ -82,8 +79,7 @@ export class SheetsService {
     await docRef.update({
       ...updateFields,
       users: admin.firestore.FieldValue.arrayUnion(userId),
-      organizations: admin.firestore.FieldValue.arrayUnion(organizationId),
-      tokens: admin.firestore.FieldValue.arrayUnion(apiKey)
+      organizations: admin.firestore.FieldValue.arrayUnion(organizationId)
     });
 
 

@@ -1,2 +1,2 @@
-export * from './sheets.document';
-export * from './sheets.model';
+export * from './sheet.document';
+export * from './sheet.model';

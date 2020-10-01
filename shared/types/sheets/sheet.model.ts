@@ -9,5 +9,5 @@ export interface SheetModel extends BaseModel {
   refreshApiKey: string;
   organizations: Array<string>;
   connectors: Array<string>;
-  tokens: Array<string>;
+  users: Array<string>;
 }

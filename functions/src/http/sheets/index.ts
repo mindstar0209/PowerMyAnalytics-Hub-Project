@@ -13,12 +13,12 @@ app.use(cors({origin: true}));
 app.use(optionalMiddleware(anyAuthMiddleware));  // Add authorization if exists
 app.use(optionalMiddleware(organizationMiddleware));  // Add organization if exists
 app.use(optionalMiddleware(applicationMiddleware));  // Add application if exists
+
 app.get('/', SheetsController.list);
-app.post(':spreadsheetId/usage', SheetsController.updateUsage);
-app.post(':spreadsheetId/trigger', SheetsController.updateTrigger);
+app.post('/:spreadsheetId/usage', SheetsController.updateUsage);
+app.post('/:spreadsheetId/trigger', SheetsController.updateTrigger);
 
 app.use(errorMiddleware); // Handle errors
 
 // Expose Express API as a single Cloud Function:
 export const sheetsHttp = functions.https.onRequest(app);
-

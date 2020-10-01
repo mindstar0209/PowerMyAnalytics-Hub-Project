@@ -10,5 +10,5 @@ export interface SheetDocument extends BaseDocument {
   refreshApiKey: string;
   organizations: Array<admin.firestore.DocumentReference>;
   connectors: Array<admin.firestore.DocumentReference>;
-  tokens: Array<admin.firestore.DocumentReference>;
+  users: Array<admin.firestore.DocumentReference>;
 }

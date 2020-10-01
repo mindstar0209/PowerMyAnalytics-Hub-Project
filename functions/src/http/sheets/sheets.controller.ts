@@ -12,8 +12,8 @@ export class SheetsController {
     let data;
     if (req.userSnapshot) {
       if (req.query.spreadsheetId) {
-        data = await SheetsService.getFromSpreadsheet(req.query.spreadsheetId);
-        // TODO: verify this user has access to this spreadsheet.
+        // Require that this user has access to the spreadsheet
+        data = await SheetsService.getFromSpreadsheet(req.query.spreadsheetId, req.userSnapshot.id);
       } else if (req.organizationSnapshot) {
         data = await SheetsService.getFromOrganization(req.organizationSnapshot.id);
       }
@@ -32,6 +32,7 @@ export class SheetsController {
 
   static async updateUsage(req: Request, res: Response) {
     // Update sheets document, usage info
+
     if (!req.organizationSnapshot) {
       throw new AuthorizationError();
     }
@@ -51,6 +52,7 @@ export class SheetsController {
 
   static async updateTrigger(req: Request, res: Response) {
     // Update sheets document, trigger info
+    
     if (!req.organizationSnapshot) {
       throw new AuthorizationError();
     }

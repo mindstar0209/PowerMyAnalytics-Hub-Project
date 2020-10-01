@@ -1,5 +1,6 @@
 import {Request, Response} from 'express';
 import {SheetsService} from '../../services/sheets.service';
+import {AuthorizationError, NotFoundError} from '../../utils/errors/errors';
 
 export class SheetsController {
 
@@ -9,49 +10,54 @@ export class SheetsController {
     console.log('Sheets list:', req.query);
 
     let data;
-    if (req.query.spreadsheetId) {
-      data = await SheetsService.getFromSpreadsheet(req.query.spreadsheetId);
-    }
-    else if (req.query.refreshTriggerId) {
-      data = await SheetsService.getFromTrigger(req.query.refreshTriggerId);
-    }
-    else if (req.query.connector) {
-      data = await SheetsService.getFromConnector(req.query.connector);
-    }
-    else if (req.query.organizationId) {
-      data = await SheetsService.getFromOrganization(req.query.organizationId);
-    }
-    else if (req.query.apiKey) {
-      data = await SheetsService.getFromUser(req.query.apiKey);
-    }
-    else {
-      data = await SheetsService.getAll();
+    if (req.userSnapshot) {
+      if (req.query.spreadsheetId) {
+        data = await SheetsService.getFromSpreadsheet(req.query.spreadsheetId);
+        // TODO: verify this user has access to this spreadsheet.
+      } else if (req.organizationSnapshot) {
+        data = await SheetsService.getFromOrganization(req.organizationSnapshot.id);
+      }
+    } else if (req.applicationSnapshot) {
+      if (req.query.refreshTriggerId) {
+        data = await SheetsService.getFromTrigger(req.query.refreshTriggerId);
+      }
     }
 
-    res.status(200).json(data);
+    if (!data) {
+      throw new NotFoundError('No data found');
+    }
+
+    res.json(data);
   }
 
   static async updateUsage(req: Request, res: Response) {
     // Update sheets document, usage info
+    if (!req.organizationSnapshot) {
+      throw new AuthorizationError();
+    }
 
     console.log('Sheets update usage:', req.params.spreadsheetId, req.body);
 
-    const document = await SheetsService.updateUsage(
+    await SheetsService.updateUsage(
       req.params.spreadsheetId,
       req.body.platform,
       req.body.apiKey,
-      req.body.organizationId,
+      req.organizationSnapshot.id,
+      req.userSnapshot.id,
       req.body.connectors);
 
-    res.status(200).json(document);
+    res.status(201).send('');
   }
 
   static async updateTrigger(req: Request, res: Response) {
     // Update sheets document, trigger info
+    if (!req.organizationSnapshot) {
+      throw new AuthorizationError();
+    }
 
     console.log('Sheets update trigger:', req.params.spreadsheetId, req.body);
 
-    const document = await SheetsService.updateTrigger(
+    await SheetsService.updateTrigger(
       req.params.spreadsheetId,
       req.body.platform,
       req.body.refreshTriggerId,
@@ -59,6 +65,6 @@ export class SheetsController {
       req.body.refreshTimezone,
       req.body.refreshApiKey);
 
-    res.status(200).json(document);
+    res.status(201).send('');
   }
 }

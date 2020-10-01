@@ -1,35 +1,22 @@
-
 import {admin} from '../../firebase';
 import {EntityNotFoundError} from '../utils/errors/errors';
 
 export class SheetsService {
-  static collection = admin.firestore().collection('sheets');
-
   /**
-  Collection 'sheets' contains usage and trigger info for each spreadsheet
-    spreadsheetId
-    platform
-    organizations: [orgId1, orgId2]
-    connectors: [conn1, conn2]
-    tokens: [apiKey1, apiKey2]
-    refreshTriggerId
-    refreshSchedule
-    refreshTimezone
-    refreshApiKey
-  */
+   Collection 'sheets' contains usage and trigger info for each spreadsheet
+   */
+  static collection = admin.firestore().collection('sheets');
 
   /**
    * Get doc ref from spreadsheetId
    */
-  static async getDocFromSpreadsheet(spreadsheetId: string) {
-    const query = await admin.firestore()
-      .collection('sheets')
+  private static async getDocFromSpreadsheet(spreadsheetId: string) {
+    const query = await SheetsService.collection
       .where('spreadsheetId', '==', spreadsheetId)
       .limit(1)
       .get();
 
     // Create a doc if it does not exist
-
     if (query.docs.length === 0) {
       console.log('Sheets creating document');
       return SheetsService.collection.doc();
@@ -37,53 +24,13 @@ export class SheetsService {
 
     return query.docs[0].ref;
   }
-  
-  /**
-   * Get all docs
-   */
-  static async getAll() {
-    const query = await admin.firestore()
-      .collection('sheets')
-      .get();
-
-    if (query.docs.length === 0) {
-      throw new EntityNotFoundError('sheets');
-    }
-
-    return query.docs;
-  }
-
-  /**
-   * Get all docs for connector
-   */
-  static async getFromConnector(connector: string) {
-    const query = await admin.firestore()
-      .collection('sheets')
-      .where('connectors', 'array-contains', connector)
-      .get();
-
-    return query.docs;
-  }
 
   /**
    * Get all docs for organizationId
    */
   static async getFromOrganization(organizationId: string) {
-    const query = await admin.firestore()
-      .collection('sheets')
+    const query = await SheetsService.collection
       .where('organizations', 'array-contains', organizationId)
-      .get();
-
-    return query.docs;
-  }
-
-  /**
-   * Get all docs for user token
-   */
-  static async getFromUser(apiKey: string) {
-    const query = await admin.firestore()
-      .collection('sheets')
-      .where('tokens', 'array-contains', apiKey)
       .get();
 
     return query.docs;
@@ -93,8 +40,7 @@ export class SheetsService {
    * Get single doc for spreadsheetId
    */
   static async getFromSpreadsheet(spreadsheetId: string) {
-    const query = await admin.firestore()
-      .collection('sheets')
+    const query = await SheetsService.collection
       .where('spreadsheetId', '==', spreadsheetId)
       .limit(1)
       .get();
@@ -110,8 +56,7 @@ export class SheetsService {
    * Get single doc for refreshTriggerId
    */
   static async getFromTrigger(refreshTriggerId: string) {
-    const query = await admin.firestore()
-      .collection('sheets')
+    const query = await SheetsService.collection
       .where('refreshTriggerId', '==', refreshTriggerId)
       .limit(1)
       .get();
@@ -127,22 +72,21 @@ export class SheetsService {
    * Update sheet usage
    */
   static async updateUsage(
-      spreadsheetId: string, platform: string,
-      apiKey: string, organizationId: string, connectors: string[]): Promise<any> {
-    // Synchronize connectors used, and add to ogranizations and users
-    
-    const updateFields = {
-      'spreadsheetId': spreadsheetId,
-      'platform': platform,
-      'connectors': connectors
-    }
+    spreadsheetId: string, platform: string,
+    apiKey: string, organizationId: string, userId: string, connectors: string[]): Promise<any> {
+    // Synchronize connectors used, and add to organizations and users
+
+    const updateFields = {spreadsheetId, platform, connectors};
 
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
-    await docRef.set(updateFields, {merge: true});
+    await docRef.update({
+      ...updateFields,
+      users: admin.firestore.FieldValue.arrayUnion(userId),
+      organizations: admin.firestore.FieldValue.arrayUnion(organizationId),
+      tokens: admin.firestore.FieldValue.arrayUnion(apiKey)
+    });
 
-    await SheetsService.addOrganization(docRef, organizationId);
-    await SheetsService.addUser(docRef, apiKey);
-    
+
     return docRef.id;
   }
 
@@ -153,15 +97,8 @@ export class SheetsService {
     spreadsheetId: string, platform: string,
     refreshTriggerId: string, refreshSchedule: string, refreshTimezone: string, refreshApiKey: string): Promise<any> {
     // Update trigger info
-    
-    const updateFields = {
-      'spreadsheetId': spreadsheetId,
-      'platform': platform,
-      'refreshTriggerId': refreshTriggerId,
-      'refreshSchedule': refreshSchedule,
-      'refreshTimezone': refreshTimezone,
-      'refreshApiKey': refreshApiKey
-    }
+
+    const updateFields = {spreadsheetId, platform, refreshTriggerId, refreshSchedule, refreshTimezone, refreshApiKey};
 
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
     await docRef.set(updateFields, {merge: true});
@@ -178,21 +115,5 @@ export class SheetsService {
     await docRef.delete();
 
     return 'deleted';
-  }
-
-  /**
-   * Add organizations and user tokens to a doc
-   */
-
-  static addOrganization(docRef: FirebaseFirestore.DocumentReference, organizationId: string) {
-    return docRef.update({
-      organizations: admin.firestore.FieldValue.arrayUnion(organizationId)
-    });
-  }
-
-  static addUser(docRef: FirebaseFirestore.DocumentReference, apiKey: string) {
-    return docRef.update({
-      tokens: admin.firestore.FieldValue.arrayUnion(apiKey)
-    });
   }
 }

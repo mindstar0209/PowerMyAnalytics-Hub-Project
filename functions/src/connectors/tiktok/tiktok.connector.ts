@@ -102,7 +102,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
   dataStudioConfig = {
     appsScriptId: '1EdqKC4cyTwel2LrOioaaUW-CWp-HhvKYdr9asfMIM2Rqhs2SXm93-gCY',
-    deploymentId: 'AKfycbz4NefnulCw90uuptalLGof2RYfsxKj1jArYGC6SAcYfuD-Slgz_3AjvY5XnW_YZCY', // TODO
+    deploymentId: 'AKfycbwPPMPObMT5pbSDZqV4vFOdbWt-Bl2Wa4AtE9zmgX7MOQoktSMMOFVDAeTDejSCNxU',
     templateId: '6887acce-f08a-4d5b-b7df-08604821b425' // TODO
   };
 

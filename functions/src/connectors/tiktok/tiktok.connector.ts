@@ -13,6 +13,7 @@ import {tiktokDimensions, tiktokGroupBy, tiktokMetrics} from './tiktok.config';
 import {pick} from 'lodash';
 import {BadRequestError} from '../../utils/errors/errors';
 import {Request} from 'express';
+import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 
 
 export type TikTokType =
@@ -56,6 +57,17 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
               }
             }
           }
+        },
+        adsgroups_dimensions: {
+          keys: ['adgroup_id'],
+          extra: {
+            campaigns_dimensions: {
+              keys: ['campaign_id']
+            }
+          }
+        },
+        campaigns_dimensions: {
+          keys: ['campaign_id']
         }
       }
     },
@@ -91,8 +103,8 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
   dataStudioConfig = {
     appsScriptId: '1EdqKC4cyTwel2LrOioaaUW-CWp-HhvKYdr9asfMIM2Rqhs2SXm93-gCY',
-    deploymentId: 'AKfycbz4NefnulCw90uuptalLGof2RYfsxKj1jArYGC6SAcYfuD-Slgz_3AjvY5XnW_YZCY', // TODO
-    templateId: '6887acce-f08a-4d5b-b7df-08604821b425' // TODO
+    deploymentId: 'AKfycbwPPMPObMT5pbSDZqV4vFOdbWt-Bl2Wa4AtE9zmgX7MOQoktSMMOFVDAeTDejSCNxU',
+    templateId: '3f43fa9a-5161-4dbb-8c8d-a72c2d490559'
   };
 
   reportTypes: TikTokType[] = ['ads', 'campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions'];
@@ -234,8 +246,19 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
           return datum;
         });
-        return new DataResponse(report, req.extras);
 
+        // generate null rows for dates that not in the report
+        const dates = splitDateRange(dateRange, 1).map(d => toShortISO(d.start));
+        const reportDates = new Set(report.map((datum: any) => toShortISO(datum.date)));
+
+        dates.forEach(date => {
+          if (!reportDates.has(date)) {
+            report.push({date})
+          }
+        });
+
+
+        return new DataResponse(report, req.extras);
       case 'campaigns_dimensions':
         otherParams = {
           advertiser_id: config.account_id,

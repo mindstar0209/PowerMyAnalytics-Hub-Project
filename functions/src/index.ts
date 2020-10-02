@@ -11,7 +11,7 @@ import {subscriptionService} from './services/subscriptions/zoho.service';
 import {accountsHttp} from './http/accounts';
 import {cronUpdateAccountUsage} from './background/account/account.cron';
 import {feedbackHttp} from './http/feedback';
-
+import {sheetsHttp} from './http/sheets';
 
 module.exports = {
   auth: {
@@ -34,6 +34,7 @@ module.exports = {
     providers: providersHttp,
     thirdParty: thirdPartyHTTP,
     feedback: feedbackHttp,
+    sheets: sheetsHttp,
   },
   connectors: connectorsFunctions,
   importer: importerFunctions,

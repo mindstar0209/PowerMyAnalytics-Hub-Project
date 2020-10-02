@@ -1,0 +1,115 @@
+import {admin} from '../../firebase';
+import {EntityNotFoundError} from '../utils/errors/errors';
+
+export class SheetsService {
+  /**
+   Collection 'sheets' contains usage and trigger info for each spreadsheet
+   */
+  static collection = admin.firestore().collection('sheets');
+
+  /**
+   * Get doc ref from spreadsheetId
+   */
+  private static async getDocFromSpreadsheet(spreadsheetId: string) {
+    const query = await SheetsService.collection
+      .where('spreadsheetId', '==', spreadsheetId)
+      .limit(1)
+      .get();
+
+    // Create a doc if it does not exist
+    if (query.docs.length === 0) {
+      console.log('Sheets creating document');
+      return SheetsService.collection.doc();
+    }
+
+    return query.docs[0].ref;
+  }
+
+  /**
+   * Get all docs for organizationId
+   */
+  static async getFromOrganization(organizationId: string) {
+    const query = await SheetsService.collection
+      .where('organizations', 'array-contains', organizationId)
+      .get();
+
+    return query.docs;
+  }
+
+  /**
+   * Get single doc for spreadsheetId
+   */
+  static async getFromSpreadsheet(spreadsheetId: string, userId: string) {
+    const query = await SheetsService.collection
+      .where('spreadsheetId', '==', spreadsheetId)
+      .where('users', 'array-contains', userId)
+      .limit(1)
+      .get();
+
+    return query.docs;
+  }
+
+  /**
+   * Get single doc for refreshTriggerId
+   */
+  static async getFromTrigger(refreshTriggerId: string) {
+    const query = await SheetsService.collection
+      .where('refreshTriggerId', '==', refreshTriggerId)
+      .limit(1)
+      .get();
+
+    if (query.docs.length === 0) {
+      throw new EntityNotFoundError('sheets');
+    }
+
+    return query.docs[0];
+  }
+
+  /**
+   * Update sheet usage
+   */
+  static async updateUsage(
+    spreadsheetId: string, platform: string,
+    apiKey: string, organizationId: string, userId: string, connectors: string[]): Promise<any> {
+    // Synchronize connectors used, and add to organizations and users
+
+    const updateFields = {spreadsheetId, platform, connectors};
+
+    const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
+    await docRef.update({
+      ...updateFields,
+      users: admin.firestore.FieldValue.arrayUnion(userId),
+      organizations: admin.firestore.FieldValue.arrayUnion(organizationId)
+    });
+
+
+    return docRef.id;
+  }
+
+  /**
+   * Update sheet trigger
+   */
+  static async updateTrigger(
+    spreadsheetId: string, platform: string,
+    refreshTriggerId: string, refreshSchedule: string, refreshTimezone: string, refreshApiKey: string): Promise<any> {
+    // Update trigger info
+
+    const updateFields = {spreadsheetId, platform, refreshTriggerId, refreshSchedule, refreshTimezone, refreshApiKey};
+
+    const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
+    await docRef.set(updateFields, {merge: true});
+
+    return docRef.id;
+  }
+
+  /**
+   * Delete the doc for spreadsheetId
+   */
+
+  static async delete(spreadsheetId: string): Promise<any> {
+    const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
+    await docRef.delete();
+
+    return 'deleted';
+  }
+}

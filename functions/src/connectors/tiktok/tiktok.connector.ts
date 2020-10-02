@@ -13,6 +13,7 @@ import {tiktokDimensions, tiktokGroupBy, tiktokMetrics} from './tiktok.config';
 import {pick} from 'lodash';
 import {BadRequestError} from '../../utils/errors/errors';
 import {Request} from 'express';
+import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 
 
 export type TikTokType =
@@ -245,8 +246,19 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
           return datum;
         });
-        return new DataResponse(report, req.extras);
 
+        // generate null rows for dates that not in the report
+        const dates = splitDateRange(dateRange, 1).map(d => toShortISO(d.start));
+        const reportDates = new Set(report.map((datum: any) => toShortISO(datum.date)));
+
+        dates.forEach(date => {
+          if (!reportDates.has(date)) {
+            report.push({date})
+          }
+        });
+
+
+        return new DataResponse(report, req.extras);
       case 'campaigns_dimensions':
         otherParams = {
           advertiser_id: config.account_id,

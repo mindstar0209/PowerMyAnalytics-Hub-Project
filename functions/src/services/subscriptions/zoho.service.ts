@@ -83,25 +83,19 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 
   private createBilling(subscription: ZohoSubscription, planCode: string, addons = {}): Omit<OrganizationBilling, 'lastBilling'> {
-    const billing: Omit<OrganizationBilling, 'lastBilling'> = {
+    return {
       provider: this.provider,
       customerId: <string>subscription.customer.customer_id,
       subscriptionId: subscription.subscription_id,
       status: subscription.status,
       planCode: planCode,
       addons: addons,
+      paymentMethod: this.createPaymentMethod(subscription),
       nextBilling: {
         amount: subscription.amount || 0,
         date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
       }
-    }
-
-    const paymentMethod = this.createPaymentMethod(subscription)
-    if (paymentMethod) {
-      billing.paymentMethod = paymentMethod
-    }
-
-    return billing
+    };
   }
 
   async createForUser(user: admin.auth.UserRecord): Promise<OrganizationModelBilling> {

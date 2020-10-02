@@ -103,7 +103,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   dataStudioConfig = {
     appsScriptId: '1EdqKC4cyTwel2LrOioaaUW-CWp-HhvKYdr9asfMIM2Rqhs2SXm93-gCY',
     deploymentId: 'AKfycbwPPMPObMT5pbSDZqV4vFOdbWt-Bl2Wa4AtE9zmgX7MOQoktSMMOFVDAeTDejSCNxU',
-    templateId: '6887acce-f08a-4d5b-b7df-08604821b425' // TODO
+    templateId: '3f43fa9a-5161-4dbb-8c8d-a72c2d490559'
   };
 
   reportTypes: TikTokType[] = ['ads', 'campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions'];

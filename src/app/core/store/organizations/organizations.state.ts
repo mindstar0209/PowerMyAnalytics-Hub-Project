@@ -84,7 +84,6 @@ export class OrganizationsState implements NgxsOnInit {
       tap((organization: OrganizationModel) => {
         // @ts-ignore
         const currentClientId = window.ga.getAll()[0].get('clientId');
-        console.log({currentClientId, dbLatest: organization.trackers.ga.latestClientId});
         if (!organization.trackers || !organization.trackers.ga) {
           dispatch([new SetTrackerGAInitial(currentClientId), new SetTrackerGALatest(currentClientId)]);
         } else {

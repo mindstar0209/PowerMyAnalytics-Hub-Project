@@ -9,10 +9,17 @@ const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOC
 
 export class SQLDatabaseService {
   db: Pool;
-  database: string = this.config.database;
+  database: string;
 
   constructor(private config: DatabaseServiceConfigModel) {
-    this.db = mysqlCreatePool(this.config);
+    this.db = mysqlCreatePool({
+      ...this.config,
+      connectionLimit: 10, // Per cloud function, this might be too many.
+      connectTimeout: 60000,
+      charset: 'utf8mb4_unicode_ci'
+    });
+
+    this.database = config.database;
   }
 
   query(rawSql: string, values: any[][] = [], log: boolean = true): Promise<any[]> {
@@ -54,7 +61,7 @@ export class SQLDatabaseService {
     const keys = '`' + allKeys.join('`, `') + '`';
     const values = list.map(o => allKeys.map(k => k in o ? o[k] : null));
 
-    return this.query('INSERT INTO `' + table + '` (' + keys + ') VALUES ? ', [values]);
+    return this.query('REPLACE INTO `' + table + '` (' + keys + ') VALUES ? ', [values]);
   }
 
   static buildWhere(obj: any, table?: string) {
@@ -62,10 +69,10 @@ export class SQLDatabaseService {
       .map(k => {
         const col = table ? `\`${table}\`.\`${k}\`` : k;
         if (Array.isArray(obj[k])) {
-          return col + ' IN (\'' + obj[k].join('\',\'') + '\')';
+          return col + ' IN ("' + obj[k].join('","') + '")';
         }
 
-        const mainWhere = col + '=' + (typeof obj[k] === 'string' ? '\'' + obj[k] + '\'' : obj[k]);
+        const mainWhere = col + '=' + (typeof obj[k] === 'string' ? '"' + obj[k] + '"' : obj[k]);
 
         if (!obj[k]) {
           return `(${mainWhere} OR ${col} IS NULL)`

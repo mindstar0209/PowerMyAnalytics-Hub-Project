@@ -9,13 +9,13 @@ export class FeedbackController {
   static async createTicket(req: Request, res: Response) {
     // Create ticket in Zoho Desk
 
-    // Get department IDs: curl -H "orgId:685971516" -H "Authorization:Zoho-oauthtoken 1000.0154e17fdbf05ca2df0cbbfb2f6f996b.9e27c742cfe6b7c66f17de822229e9a1" -X GET https://desk.zoho.com/api/v1/departments?isEnabled=true&chatStatus=AVAILABLE 
+    // Get department IDs: curl -H "orgId:685971516" -H "Authorization:Zoho-oauthtoken 1000.0154e17fdbf05ca2df0cbbfb2f6f996b.9e27c742cfe6b7c66f17de822229e9a1" -X GET https://desk.zoho.com/api/v1/departments?isEnabled=true&chatStatus=AVAILABLE
     // Get agent IDs: curl -H "orgId:685971516" -H "Authorization:Zoho-oauthtoken 1000.0154e17fdbf05ca2df0cbbfb2f6f996b.9e27c742cfe6b7c66f17de822229e9a1" -X GET https://desk.zoho.com/api/v1/agents
 
     const departmentID = '376603000000006907'; // Support
     const agentID = '376603000009395308'; // brian.diloreto@powermyanalytics.com
 
-    let ticketData = {
+    const ticketData = {
       'classification': 'Problem',
       'status': 'Open',
       'channel': req.body.channel, // Addin
@@ -37,9 +37,9 @@ export class FeedbackController {
 
     console.log('Zoho request body', req.body);
     console.log('Zoho ticket data:', ticketData);
-    
+
     // Get access token and create ticket
-    
+
     const accessToken = await FeedbackController.getAccessToken();
     const responseTicket = await fetch(zohoDeskConfig.apiEndpointTicket, {
       method: 'POST',
@@ -61,7 +61,7 @@ export class FeedbackController {
     // Use refresh token to get new access token if expired
 
     if (Date.now() > this.accessTokenExpiry) {
-      const urlToken = zohoDeskConfig.apiEndpointToken + 
+      const urlToken = zohoDeskConfig.apiEndpointToken +
         '?refresh_token=' + zohoDeskConfig.refreshToken +
         '&grant_type=refresh_token' +
         '&client_id=' + zohoDeskConfig.clientID +
@@ -74,12 +74,12 @@ export class FeedbackController {
       });
       const jsonToken = await responseToken.json();
       console.log('Zoho access token request:', urlToken);
-      
+
       // Set new token and token expiry
 
       this.accessToken = jsonToken.access_token;
       this.accessTokenExpiry = Date.now() + jsonToken.expires_in * 1000;
-    } 
+    }
 
     console.log("Zoho access token:", this.accessToken);
     console.log("Zoho access token expiry:", this.accessTokenExpiry);

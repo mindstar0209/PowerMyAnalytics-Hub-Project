@@ -7,6 +7,7 @@ import {GoogleAccount} from '../connectors/google/google.oauth';
 import {toShortISO} from '../../../shared/utils/date/date';
 import {wait} from '../../../shared/utils/wait/wait';
 import {subscriptionService, ZohoSubscriptionsService} from '../services/subscriptions/zoho.service';
+import {GaImportsService} from '../services/ga-imports.service';
 import DocumentReference = admin.firestore.DocumentReference;
 
 // const cutoffDate = new Date('2020-08-22');
@@ -22,8 +23,11 @@ const resetRange = {
 };
 
 const DIMENSIONS = ['date', 'source', 'medium', 'campaign', 'adContent'];
-const BING_EXTRA_DIMENSIONS = ['keyword', 'adDestinationUrl'];
-const FACEBOOK_EXTRA_DIMENSIONS = ['keyword'];
+const EXTRA_DIMENSIONS = {
+  bing: ['keyword', 'adDestinationUrl'],
+  facebook_ads: ['keyword']
+
+}
 const METRICS = ['impressions', 'adClicks', 'adCost'];
 
 
@@ -98,7 +102,7 @@ async function getProfileId(googleAccount: GoogleAccount, gaImport: GoogleAnalyt
   return dataSource.profiles[0];
 }
 
-async function getImport(datum: any): Promise<[GoogleAccount, GoogleAnalyticsImportDocument]> {
+async function getImport(datum: any): Promise<[GoogleAccount, string, GoogleAnalyticsImportDocument]> {
   const [googleAccountRef, googleAccount, googleOrgId] = await getAccount('google-' + datum.ga.user_id);
   // @ts-ignore
   const [providerAccountRef, providerAccount, providerOrgId] = await getAccount(datum.data_source + '-' + datum.provider.user_id);
@@ -115,13 +119,21 @@ async function getImport(datum: any): Promise<[GoogleAccount, GoogleAnalyticsImp
   const gaImport = await getGAImport(datum, organizationRef, googleAccountRef, providerAccountRef);
 
   gaImport.ga.profileId = await getProfileId(googleAccount, gaImport);
+  delete (gaImport as any).id;
 
+  const importId = 'v1-' + datum.subscription_id;
+
+  const importRef = GaImportsService.importRef(importId);
+  const dbImport = await importRef.get();
+  if (!dbImport.exists) {
+    await importRef.set(gaImport);
+  }
 
   // console.log(providerAccount);
   // console.log(datum);
   // console.log({gaImport});
 
-  return [googleAccount, gaImport];
+  return [googleAccount, importId, gaImport];
 }
 
 async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: GoogleAnalyticsImportDocument, extraDimensions?: string[]) {
@@ -149,9 +161,6 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
 
   const title = `PowerMyAnalytics Data Reset File - ${toShortISO(resetRange.start)} - ${toShortISO(resetRange.end)}.csv`;
 
-  if ('id' in gaImport) {
-    delete (gaImport as any).id;
-  }
   const upload = await importer.uploadData(ConnectorsList[0], gaImport as any, resetRange, newData, token, title);
   while (true) {
     const status = await importer.asyncReportStatus(googleAccount, resetRange, gaImport as any, upload.id);
@@ -177,50 +186,41 @@ async function main() {
     throw new Error('Subscription status - ' + subscription.status);
   }
 
-  const [googleAccount, gaImport] = await getImport(datum);
+  const [googleAccount, importId, gaImport] = await getImport(datum);
 
   console.log(gaImport.connector.type)
 
-  const fileUploads: Promise<any>[] = [uploadCorrectionFile(googleAccount, gaImport)];
-  if (gaImport.connector.type === 'bing') {
-    // Bing requires to override the correction file!
-    fileUploads.push(uploadCorrectionFile(googleAccount, gaImport, BING_EXTRA_DIMENSIONS));
-  } else if (gaImport.connector.type === 'facebook_ads') {
-    fileUploads.push(uploadCorrectionFile(googleAccount, gaImport, FACEBOOK_EXTRA_DIMENSIONS));
-  }
-
+  const fileUploads: Promise<any>[] = [
+    uploadCorrectionFile(googleAccount, gaImport),
+    uploadCorrectionFile(googleAccount, gaImport, EXTRA_DIMENSIONS[gaImport.connector.type as 'facebook_ads' | 'bing'])
+  ];
   await Promise.all(fileUploads);
 
+  // Run import synchronously
+  await importer.runSync(
+    {
+      query: undefined,
+      startedRunning: false,
+      time: 0,
+      tracker: '',
+      'type': 'google_analytics',
+      'subType': 'imports',
+      'collection': 'gaImports',
+      'refId': importId,
+      'dates': {
+        'start': toShortISO(resetRange.start),
+        'end': toShortISO(resetRange.end),
+        'exclusive': false
+      },
+      'priority': false
+    }, 1000)
+
+
   // Steps!
-  // -1. validate that uploaded file actually reset data for Steve
   // 0. Make timezone thing work
-  // 1. add import to organization if not already added (check check migrationDetails subscriptionId)
-  // 2. run import task like below (TODO sync)
   // 3. cancel the subscription
 
 
-  // await importer.run(
-  //   {
-  //     'collection': 'gaImports',
-  //     'dates': {
-  //       'start': '2020-06-14',
-  //       'end': '2020-06-14',
-  //       'exclusive': false
-  //     },
-  //     'priority': false,
-  //     // "refId" : "qpiEFXbvZuVEYUMoPSkF",
-  //     'refId': 'YtOX4rwidK31PHbGU2Ts',
-  //     // "refId" : "H8OOUxp3SFBMdYMZExnT",
-  //     // "refId" : "XlgAQW7V6QV8hlaOIkDv", // GIM - Amit's
-  //     // "refId" : "7viqZtmY1ZsTSQiSijrV", // GIM - Steve's
-  //     'subType': 'imports',
-  //     'taskId': '0cey-google_analytics-imports-99914b932bd37a50b983c5e7c90ae93b-e27ec9428b76a53776ed67de3630943a',
-  //     'time': 1588272252422,
-  //     'tracker': 'google_analytics/imports/5d0dd5aa-be04-4830-8236-4993c50bfbc7',
-  //     'type': 'google_analytics',
-  //     'waitTime': 1000
-  //   }
-  // )
 }
 
 main()

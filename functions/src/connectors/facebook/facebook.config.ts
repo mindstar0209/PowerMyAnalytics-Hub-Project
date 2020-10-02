@@ -21,7 +21,8 @@ export const facebookAuthenticationConfig: FacebookAuthenticationConfig = {
     'instagram_manage_insights',
     'leads_retrieval',
     'read_insights',
-    'manage_pages',
+    'pages_read_engagement',
+    'pages_read_user_content',
     'pages_show_list'
   ],
   apiUrl: 'https://graph.facebook.com/v8.0/'

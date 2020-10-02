@@ -8,6 +8,7 @@ import {CriteoAccount} from '../criteo/criteo.oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import * as url from 'url';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 type PerfectAudienceType = 'campaigns' | 'ads' | 'ad_data';
 
@@ -107,7 +108,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
   }
 
   async reportData(account: PerfectAudienceAccount, dateRange: DateRange, config: PerfectAudienceReportDataConfig): Promise<DataResponse> {
-    const today = new Date();
+    const today = toShortISO(new Date());
 
     let req: DataResponse, res: any, report: any[];
     switch (config.type) {

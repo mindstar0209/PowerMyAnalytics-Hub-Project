@@ -63,12 +63,12 @@ class OnWriteOrganization extends OnWriteDocument {
 
     Object.values(connections).forEach((connection: any) => {
       tags[connection.type] = 'auth'
-      tags['progress'] = 'auth'
+      tags.progress = 'auth'
     })
     Object.values(connections).forEach((connection: any) => {
       if (Object.keys(connection.usage).length > 0) {
         tags[connection.type] = 'report'
-        tags['progress'] = 'report'
+        tags.progress = 'report'
       }
     })
 

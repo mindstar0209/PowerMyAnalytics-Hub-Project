@@ -39,7 +39,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
     }
   }
 
-
+  
   next();
 };
 

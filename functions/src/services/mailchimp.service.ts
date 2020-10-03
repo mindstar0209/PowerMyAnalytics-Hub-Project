@@ -25,7 +25,7 @@ export class MailchimpListService {
   }
 
   static async getTagsForMember(email: string) {
-    const path = '/lists/' + mailchimpApiConfig.listId + '/members/' + MailchimpListService.hashEmail(email) + '/tags';
+    const path = '/lists/' + mailchimpApiConfig.listId + '/members/' + MailchimpListService.hashEmail(email) + '/tags?count=500';
     try {
       const results = await retry(() => client.get(path));
       return results.tags.map((tag: any) => tag.name)

@@ -62,6 +62,26 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return json as unknown as T;
   }
 
+  private createPaymentMethod(subscription: ZohoSubscription): any | null {
+    // Credit card
+    if (subscription.card && subscription.card.card_id) {
+      return {
+        type: 'creditCard',
+        id: subscription.card.card_id
+      }
+    }
+
+    // Paypal
+    if (subscription.paypal_account && subscription.paypal_account.paypal_id) {
+      return {
+        type: 'paypal',
+        id: subscription.paypal_account.paypal_id
+      }
+    }
+
+    return null
+  }
+
   private createBilling(subscription: ZohoSubscription, planCode: string, addons = {}): Omit<OrganizationBilling, 'lastBilling'> {
     return {
       provider: this.provider,
@@ -70,6 +90,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       status: subscription.status,
       planCode: planCode,
       addons: addons,
+      paymentMethod: this.createPaymentMethod(subscription),
       nextBilling: {
         amount: subscription.amount || 0,
         date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
@@ -333,7 +354,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       throw new Error('no data in payload')
     }
 
-    if(req.body.data.customer) {
+    if (req.body.data.customer) {
       const customerId = req.body.data.customer.customer_id;
 
       const {subscriptions} = await this.request<{ subscriptions: ZohoSubscription[] }>('subscriptions?customer_id=' + customerId);

@@ -60,6 +60,14 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   };
 
   dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms']);
+  dateRangeSensitive = {
+    utm_campaign: Infinity, // total by date range. don't split.
+    utm_source: Infinity,
+    utm_medium: Infinity,
+    utm_content: Infinity,
+    utm_term: Infinity,
+    forms: Infinity
+  };
 
   dateRangeExclusive = new Set<HubSpotType>(['contacts', 'deals', 'tickets']);
 

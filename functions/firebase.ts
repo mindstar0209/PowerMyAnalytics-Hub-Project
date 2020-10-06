@@ -55,6 +55,7 @@ const tasksBucketName = getConfigParameter('storage.tasks_bucket');
 console.debug('Tasks Bucket Name:', tasksBucketName);
 
 export const tasksBucket = admin.storage().bucket(tasksBucketName);
+export const assetsCacheBucket = admin.storage().bucket('power-my-analytics-cache');
 export const defaultBucket = admin.storage().bucket();
 
 export const functionsURL = process.env.FIREBASE_CONFIG ?

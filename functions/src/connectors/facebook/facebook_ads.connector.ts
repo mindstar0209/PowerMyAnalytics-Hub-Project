@@ -50,7 +50,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   isCurrencySupported = true;
 
   dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads', 'adsets']);
-  tablesPriority = ['insights'];
+  tablesPriority = ['insights', 'adsets'];
   dateRangeSensitive = {
     insights: Infinity // Async report
   };
@@ -65,7 +65,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         extra: {
           creatives: {
             keys: ['creative_id']
-          }
+          },
+          adsets: {
+            keys: ['adset_id']
+          },
         }
       }
     },

@@ -189,8 +189,7 @@ export class TaskerSQLDatabase implements TaskManager {
     }
 
     console.log('Deleting files');
-    await Promise.all(files.map(f => f.delete()));
-
+    await Promise.all(files.map(f => f.delete().catch()));
 
     if (isNext) {
       task.auxiliary = {delete: false};

@@ -45,7 +45,7 @@ export class SheetsService {
       .limit(1)
       .get();
 
-    return query.docs; // Oops, this is an array
+    return query.docs[0];
   }
 
   /**

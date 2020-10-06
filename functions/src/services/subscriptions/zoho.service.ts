@@ -133,24 +133,26 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   async updateOrganizationDetails(organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
     const billing: OrganizationModelBilling = organizationSnapshot.get('billing');
 
+    const sanitize = (str: string) => str.replace(/[^a-zA-Z0-9 -]/g, '');
+
     const details: OrganizationModelBillingDetails = organizationSnapshot.get('details');
     const address = {
       billing_address: {
-        street: details.streetAddress,
-        city: details.city,
-        state: details.state,
-        zip: details.zip,
-        country: details.country,
+        street: sanitize(details.streetAddress),
+        city: sanitize(details.city),
+        state: sanitize(details.state),
+        zip: sanitize(details.zip),
+        country: sanitize(details.country)
       }
     };
 
     // Update Customer
     await this.request(`customers/${billing.customerId}`, 'PUT', {
-      phone: details.phoneNumber,
-      company_name: details.companyName || organizationSnapshot.get('name'),
+      phone: sanitize(details.phoneNumber),
+      company_name: sanitize(details.companyName || organizationSnapshot.get('name')),
       // website: details.website,
       ...address,
-      custom_fields: [{label: 'VAT #', value: details.VAT}]
+      custom_fields: [{label: 'VAT #', value: sanitize(details.VAT)}]
     });
 
     // Update Invoices
@@ -216,46 +218,46 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, addons: any[]) {
     const billingUrl = SubscriptionsService.billingURL(organizationSnapshot);
 
-    // const zohoSubscription = await this.get(billing.subscriptionId, organizationSnapshot);
-    //
-    // try {
-    //   if (zohoSubscription.status === 'live') {
-    //     throw new CodedError(107410, 'Subscription downgrades aren\'t permitted through Hosted pages.');
-    //   }
-    //
-    //   const planCode = billing.planCode || this.config.defaultPlan;
-    //
-    //   const {hostedpage} = await this.request<ZohoHostedPageResponse>('hostedpages/updatesubscription', 'POST', {
-    //     subscription_id: billing.subscriptionId,
-    //     auto_collect: true,
-    //     plan: {
-    //       plan_code: planCode,
-    //       trial_days: zohoSubscription.trial_remaining_days || 0
-    //     },
-    //     addons: addons,
-    //     redirect_url: billingUrl
-    //   });
-    //   return hostedpage.url;
-    // } catch (e) {
-    //   if (e.code === 26005 ||
-    //     e.code === 107410) { // Subscription downgrades aren't permitted through Hosted pages.
-    //     const {hostedpage} = await this.request<ZohoHostedPageResponse>('hostedpages/updatecard', 'POST', {
-    //       subscription_id: billing.subscriptionId,
-    //       auto_collect: true,
-    //       redirect_url: billingUrl
-    //     });
-    //     return hostedpage.url;
-    //   }
-    //
-    //   throw e;
-    // }
+    const zohoSubscription = await this.get(billing.subscriptionId, organizationSnapshot);
 
-    const {hostedpage} = await this.request<ZohoHostedPageResponse>('hostedpages/updatecard', 'POST', {
-      subscription_id: billing.subscriptionId,
-      auto_collect: true,
-      redirect_url: billingUrl
-    });
-    return hostedpage.url;
+    try {
+      if (zohoSubscription.status === 'live') {
+        throw new CodedError(107410, 'Subscription downgrades aren\'t permitted through Hosted pages.');
+      }
+
+      const planCode = billing.planCode || this.config.defaultPlan;
+
+      const {hostedpage} = await this.request<ZohoHostedPageResponse>('hostedpages/updatesubscription', 'POST', {
+        subscription_id: billing.subscriptionId,
+        auto_collect: true,
+        plan: {
+          plan_code: planCode,
+          trial_days: zohoSubscription.trial_remaining_days || 0
+        },
+        addons: addons,
+        redirect_url: billingUrl
+      });
+      return hostedpage.url;
+    } catch (e) {
+      if (e.code === 26005 ||
+        e.code === 107410) { // Subscription downgrades aren't permitted through Hosted pages.
+        const {hostedpage} = await this.request<ZohoHostedPageResponse>('hostedpages/updatecard', 'POST', {
+          subscription_id: billing.subscriptionId,
+          auto_collect: true,
+          redirect_url: billingUrl
+        });
+        return hostedpage.url;
+      }
+
+      throw e;
+    }
+
+    // const {hostedpage} = await this.request<ZohoHostedPageResponse>('hostedpages/updatecard', 'POST', {
+    //   subscription_id: billing.subscriptionId,
+    //   auto_collect: true,
+    //   redirect_url: billingUrl
+    // });
+    // return hostedpage.url;
   }
 
   async update(organization: admin.firestore.DocumentSnapshot, addons: any): Promise<any> {

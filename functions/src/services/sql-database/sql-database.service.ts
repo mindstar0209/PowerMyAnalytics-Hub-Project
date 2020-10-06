@@ -5,7 +5,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {toShortISO} from '../../../../shared/utils/date/date';
 
-const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED']);
+const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED', 'ER_CON_COUNT_ERROR']);
 
 export class SQLDatabaseService {
   db: Pool;

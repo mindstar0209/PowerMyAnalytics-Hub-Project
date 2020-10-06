@@ -1,6 +1,6 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {dayTime} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {AmazonMWSAccount, AmazonMWSOAuthProvider} from './amazonmws.oauth';
@@ -29,6 +29,12 @@ type AmazonMWSType =
   | 'excess_inventory_FBA';
 const amazonMWSTypes: AmazonMWSType[] = ['fees', 'orders', 'returns', 'estimated_fee_FBA', 'returns_FBA', 'feedback', 'inventory_events_FBA'];
 const amazonMWSListingsTypes: AmazonMWSType[] = ['inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA'];
+
+const noFBAError = `In the account setup you have added your account without FBA.
+If your account supports FBA reporting, please go to https://hub.powermyanalytics.com/organizations?provider=amazonmws and re-add your account.
+Make sure "Using FBA" is marked as "Yes"`;
+
+const noRegionFBAError = (type: string) => `Either your account is European, for which "${type}" reports are not supported, or ${noFBAError}`;
 
 export interface AmazonMWSReportDataConfig extends ReportDataConfig {
   type: AmazonMWSType;
@@ -95,6 +101,12 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       }
     }
   };
+
+  noQueriesCustomErrors = {
+    age_FBA: noRegionFBAError('age_FBA'),
+    excess_inventory_FBA: noRegionFBAError('excess_inventory_FBA'),
+    inventory_FBA: noFBAError
+  }
 
   dataStudioConfig = {
     appsScriptId: '1wa87ViTLkCgrJ-GPkvRCAYdCYqb-sB5NP9C5AulzyGhMgMJ-DKhEzoFA',
@@ -188,6 +200,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
   async buildDataReport(res: any, type: string, token: Token, config: any) {
     const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
     let date: any[], report: any[];
     const marketplaceName = config.marketplace_id ? amazonMWSMarketplaces[config.marketplace_id].name : null;
 
@@ -549,8 +563,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         dateRange.end.setTime(dateRange.end.getTime() - dateRange.end.getTimezoneOffset() * 60 * 1000);
 
         const otherParams = config.page ? {NextToken: config.page} : {
-          PostedAfter: dateRange.start.toISOString().substr(0, 10),
-          PostedBefore: dateRange.end.toISOString().substr(0, 10)
+          PostedAfter: toShortISO(dateRange.start),
+          PostedBefore: toShortISO(dateRange.end)
         };
 
         req = await this.provider.requestSync(account.token, 'finances', 'search', {

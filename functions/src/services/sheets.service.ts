@@ -18,8 +18,7 @@ export class SheetsService {
 
     // Create a doc if it does not exist
     if (query.docs.length === 0) {
-      console.log('Sheets creating document');
-      return SheetsService.collection.doc();
+      return SheetsService.collection.add({spreadsheetId});
     }
 
     return query.docs[0].ref;
@@ -46,7 +45,11 @@ export class SheetsService {
       .limit(1)
       .get();
 
-    return query.docs;
+    if (query.docs.length === 0) {
+      throw new EntityNotFoundError(`Spreadsheet ${spreadsheetId} not found for user ${userId}`);
+    }
+    
+    return query.docs[0];
   }
 
   /**

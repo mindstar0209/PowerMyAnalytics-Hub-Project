@@ -45,6 +45,10 @@ export class SheetsService {
       .limit(1)
       .get();
 
+    if (query.docs.length === 0) {
+      throw new EntityNotFoundError(`Spreadsheet ${spreadsheetId} not found for user ${userId}`);
+    }
+    
     return query.docs[0];
   }
 

@@ -487,9 +487,18 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   async runSync(task: Task, waitTime: number = 0): Promise<void> {
-    const newTasks = await this.run(task);
-    await wait(waitTime);
-    await Promise.all(newTasks.map(t => this.runSync(t)));
+    try {
+      const newTasks = await this.run(task);
+      await wait(waitTime);
+      await Promise.all(newTasks.map(t => this.runSync(t, waitTime)));
+    } catch (e) {
+      if (e.temporary) {
+        await wait(waitTime);
+        await this.runSync(task, waitTime)
+      } else {
+        throw e
+      }
+    }
   }
 
   /**

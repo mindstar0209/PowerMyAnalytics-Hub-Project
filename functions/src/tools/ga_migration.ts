@@ -151,6 +151,7 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
   }
 
   const viewData = [].concat(...dataSlices).reverse() // reverse so viewData[0] has the full set of dimensions.
+  throw new Error('test')
 
   const newData = viewData.filter(datum => datum['ga:source'] !== 'google').map(datum => Object.assign(datum, {
     'ga:impressions': 0,
@@ -173,7 +174,7 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
 }
 
 async function main() {
-  const datum = JSON.parse(String(fs.readFileSync('src/tools/ga_migration_tambourine_bing.json')));
+  const datum = JSON.parse(String(fs.readFileSync('src/tools/ga_migration_buenavista_bing.json')));
   delete datum.ga.credentials;
   delete datum.provider.credentials;
 
@@ -182,9 +183,12 @@ async function main() {
   // Verify zoho subscription id
   const subscription = await (subscriptionService as ZohoSubscriptionsService).get(datum.subscription_id);
   console.log(subscription.status);
+  /*
+  // Some live subscriptions might show cancelled in Zoho
   if (!ZohoSubscriptionsService.isActive(subscription.status)) {
     throw new Error('Subscription status - ' + subscription.status);
   }
+   */
 
   const [googleAccount, importId, gaImport] = await getImport(datum);
 

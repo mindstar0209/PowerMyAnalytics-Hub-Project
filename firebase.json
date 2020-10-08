@@ -21,6 +21,34 @@
     ],
     "rewrites": [
       {
+        "source": "/api/connectors-tiktok-template",
+        "function": "connectors-tiktok-template"
+      },
+      {
+        "source": "/api/connectors-tiktok-report",
+        "function": "connectors-tiktok-report"
+      },
+      {
+        "source": "/api/connectors-tiktok-schema",
+        "function": "connectors-tiktok-schema"
+      },
+      {
+        "source": "/api/connectors-tiktok-config",
+        "function": "connectors-tiktok-config"
+      },
+      {
+        "source": "/api/connectors-tiktok-redirect",
+        "function": "connectors-tiktok-redirect"
+      },
+      {
+        "source": "/api/connectors-tiktok-token",
+        "function": "connectors-tiktok-token"
+      },
+      {
+        "source": "/api/http-sheets",
+        "function": "http-sheets"
+      },
+      {
         "source": "/api/http-feedback",
         "function": "http-feedback"
       },

@@ -181,9 +181,9 @@ export class DataConnectorReport {
       return data;
     }
 
-    const [lifetimeDate, lifeTimeKeys] = this.connector.lifetimeReporting[this.type];
+    const lifeTimeKeys = this.connector.lifetimeReporting[this.type][1];
 
-    if (!this.params.fields.has(lifetimeDate)) {
+    if (!this.params.fields.has(this.connector.dateColumn)) {
       return data;
     }
 
@@ -196,7 +196,7 @@ export class DataConnectorReport {
       if (!(datumKey in keyDateData)) {
         keyDateData[datumKey] = {};
       }
-      const date = datum[lifetimeDate] && toShortISO(datum[lifetimeDate]);
+      const date = datum[this.connector.dateColumn] && toShortISO(datum[this.connector.dateColumn]);
 
       if (!(date in keyDateData[datumKey])) {
         keyDateData[datumKey][date] = [];
@@ -222,7 +222,7 @@ export class DataConnectorReport {
           if (date < dates[datePtr]) {
             const thisDate = toShortISO(date);
             for (const datum of dateData[toShortISO(dates[datePtr])]) {
-              extraData.push({...datum, [lifetimeDate]: thisDate})
+              extraData.push({...datum, [this.connector.dateColumn]: thisDate})
             }
           }
         }

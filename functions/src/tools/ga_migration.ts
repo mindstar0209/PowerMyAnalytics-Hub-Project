@@ -143,21 +143,19 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
 
   const dimensions = Object.assign([], DIMENSIONS) // Create local copy so we can push() onto it.
   const dataSlices: any[] = [];
-  let tempData = await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS,[]);
-  // dataSlices.push(tempData)
-  throw new Error('---- Done');
+  dataSlices.push(await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS, []));
 
   if (extraDimensions) {
-    console.info('in loop extra dims', extraDimensions)
+    console.info('All extra dims', extraDimensions)
     for (const dim of extraDimensions) {
       dimensions.push(dim)
       console.info('-- before all dims', dimensions)
-      tempData = await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS,[]);
+      dataSlices.push(await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS, []));
       console.info('-- after all dims', dimensions)
-      dataSlices.push(tempData)
     }
   }
 
+  throw new Error('---- Done');
 
   const viewData = [].concat(...dataSlices).reverse() // reverse so viewData[0] has the full set of dimensions.
   throw new Error('test')

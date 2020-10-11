@@ -10,6 +10,7 @@ import {subscriptionService, ZohoSubscriptionsService} from '../services/subscri
 import {GaImportsService} from '../services/ga-imports.service';
 import DocumentReference = admin.firestore.DocumentReference;
 
+
 // const cutoffDate = new Date('2020-08-22');
 //
 // const resetRange = {
@@ -142,13 +143,21 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
 
   const dimensions = Object.assign([], DIMENSIONS) // Create local copy so we can push() onto it.
   const dataSlices: any[] = [];
-  dataSlices.push(await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS));
+  let tempData = await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS,[]);
+  // dataSlices.push(tempData)
+  throw new Error('---- Done');
+
   if (extraDimensions) {
-    for (const dim of Object.values(extraDimensions)) {
+    console.info('in loop extra dims', extraDimensions)
+    for (const dim of extraDimensions) {
       dimensions.push(dim)
-      dataSlices.push(await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS));
+      console.info('-- before all dims', dimensions)
+      tempData = await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS,[]);
+      console.info('-- after all dims', dimensions)
+      dataSlices.push(tempData)
     }
   }
+
 
   const viewData = [].concat(...dataSlices).reverse() // reverse so viewData[0] has the full set of dimensions.
   throw new Error('test')
@@ -174,7 +183,7 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
 }
 
 async function main() {
-  const datum = JSON.parse(String(fs.readFileSync('src/tools/ga_migration_buenavista_bing.json')));
+  const datum = JSON.parse(String(fs.readFileSync('src/tools/ga_migration_test_bing.json')));
   delete datum.ga.credentials;
   delete datum.provider.credentials;
 

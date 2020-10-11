@@ -168,6 +168,8 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   }
 
   async getViewData(importId: string | null, viewId: string, dateRange: DateRange, token: Token, dimensions: string[], metrics: string[], filters: string[] = []): Promise<Dictionary[]> {
+    console.info('---- in function', dimensions)
+    return [];
     if (importId) {
       filters.push(GAImportField + '==' + importId);
     }

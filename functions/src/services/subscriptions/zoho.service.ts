@@ -49,6 +49,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       if (json.code === 1000 && retries) { // The requested action could not be completed. Please try again.
         return this.request<T>(endPoint, method, body, paginate, page, retries - 1);
       }
+      console.error('Failed on request', url, method, body);
       throw new CodedError(json.code, method + ' ' + endPoint + ' - ' + json.message);
     }
 

@@ -1,15 +1,42 @@
 import {NgModule} from '@angular/core';
 import {CommonModule} from '@angular/common';
-import {GoogleSheetsComponent} from './google-sheets.component';
 import {RouterModule} from '@angular/router';
 import {TranslocoModule} from '@ngneat/transloco';
+import {SharedModule} from '@shared/shared.module';
+import {MatProgressBarModule} from '@angular/material/progress-bar';
+import {MatTooltipModule} from '@angular/material/tooltip';
+import {MatSortModule} from '@angular/material/sort';
+import {MatTableModule} from '@angular/material/table';
+import {MatPaginatorModule} from '@angular/material/paginator';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
+import {MatMenuModule} from '@angular/material/menu';
 
+import {NgxsFormPluginModule} from '@ngxs/form-plugin';
+import {NgxsModule} from '@ngxs/store';
+
+import {SheetsState} from '@store/sheets/sheets.state';
+import {GoogleSheetsComponent} from './google-sheets.component';
+import {SheetsTableComponent} from './components/sheets-table.component';
 
 @NgModule({
-  declarations: [GoogleSheetsComponent],
+  declarations: [
+    GoogleSheetsComponent,
+    SheetsTableComponent],
   imports: [
     CommonModule,
     TranslocoModule,
+    SharedModule,
+    MatProgressBarModule,
+    MatTooltipModule,
+    MatSortModule,
+    MatTableModule,
+    MatPaginatorModule,
+    MatProgressSpinnerModule,
+    MatMenuModule,
+
+    NgxsModule.forFeature([SheetsState]),
+    NgxsFormPluginModule,
+
     RouterModule.forChild([{
       path: '',
       component: GoogleSheetsComponent

@@ -5,6 +5,7 @@ export interface SheetModel extends BaseModel {
   platform: string;
   refreshTriggerId: string;
   refreshSchedule: string;
+  refreshScheduleParsed: string;
   refreshTimezone: string;
   refreshApiKey: string;
   organizations: Array<string>;

@@ -32,6 +32,7 @@ import {ConnectorPipe} from '@shared/pipes/connector/connector.pipe';
 import {DocumentPipe} from '@shared/pipes/document/document.pipe';
 import {LogPipe} from '@shared/pipes/logs/log.pipe';
 import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
+import {SheetPipe} from '@shared/pipes/sheet/sheet.pipe';
 import {LogsState} from '@store/logs/logs.state';
 import {flatten} from 'lodash';
 import {BaseComponent} from './components/base/base.component';
@@ -63,7 +64,8 @@ const sharedPipes = [
   NotificationPipe,
   ConnectorPipe,
   ConnectorsProviderPipe,
-  LogPipe
+  LogPipe,
+  SheetPipe
 ];
 
 const sharedComponents = [

@@ -18,7 +18,12 @@ export class SheetsService {
 
     // Create a doc if it does not exist
     if (query.docs.length === 0) {
-      return SheetsService.collection.add({spreadsheetId});
+      //return SheetsService.collection.add({spreadsheetId});
+      return SheetsService.collection.add({
+        spreadsheetId,
+        createdAt: new Date()
+      });
+
     }
 
     return query.docs[0].ref;
@@ -69,7 +74,7 @@ export class SheetsService {
   }
 
   /**
-   * Update sheet usage
+   * Update sheet usage (report create/update)
    */
   static async updateUsage(
     spreadsheetId: string, platform: string,
@@ -82,7 +87,8 @@ export class SheetsService {
     await docRef.update({
       ...updateFields,
       users: admin.firestore.FieldValue.arrayUnion(userId),
-      organizations: admin.firestore.FieldValue.arrayUnion(organizationId)
+      organizations: admin.firestore.FieldValue.arrayUnion(organizationId),
+      updatedAt: new Date()
     });
 
 

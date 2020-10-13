@@ -124,6 +124,7 @@ export class GoogleAnalyticsState implements NgxsOnInit {
       tap(organizationId => patchState({isImportsInitialized: false, imports: []})),
       filter(Boolean),
       map((organization: OrganizationModel) => organization.id),
+      // distinctUntilChanged
       switchMap(organizationId => this.gaService.listImports(organizationId)),
       tap(imports => patchState({
         isImportsInitialized: true,

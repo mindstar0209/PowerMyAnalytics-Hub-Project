@@ -1,28 +1,47 @@
 import {Pipe, PipeTransform} from '@angular/core';
 import {DocumentPipe} from '@shared/pipes/document/document.pipe';
 import {SheetDocument, SheetModel} from '../../../../../shared/types/sheets';
-import {UserModel, UserDocument} from '../../../../../shared/types/user';
+import {PublicUserData} from '../../../../../shared/types/user';
 
 @Pipe({
   name: 'sheets'
 })
 export class SheetPipe extends DocumentPipe<SheetDocument, SheetModel> implements PipeTransform {
 
- transform(doc: SheetDocument, docId: string, user: UserModel): SheetModel {
+ transform(doc: SheetDocument, docId: string, userData: PublicUserData[]): SheetModel {
     const newDoc = super.transform(doc);
     newDoc.id = docId;
     
-    // Parse schedule
+    // Set friendly schedule
 
     newDoc.refreshScheduleParsed = 'None';
     if (doc.refreshSchedule) {
       newDoc.refreshScheduleParsed = parseSchedule(doc.refreshSchedule, doc.refreshTimezone)
     }
 
-    // Owner
+    // Set owner
+    // When the platform is 'sheets' (and the spreadsheetOwner email exists), then find the user by email
+    // Otherwise assume the owner is the first user in 'users' array and find the user by ID
     
-    if (newDoc.users.findIndex(u => u == user.uid) == 0) {
-      newDoc.owner = user.displayName;
+    newDoc.ownerDisplayName = 'Outside organization';
+    newDoc.ownerPhotoURL = '';
+
+    let userIdFirst = newDoc.users.length > 0 ? newDoc.users[0] : null;
+    let user;
+
+    if (newDoc.platform == 'sheets' && newDoc.spreadsheetOwner != undefined && newDoc.spreadsheetOwner != '') {
+      user = userData.find(u => u.email == newDoc.spreadsheetOwner); // Match on owner email for Sheets
+    }
+    else if (userIdFirst != null) {
+      user = userData.find(u => u.uid == userIdFirst); // Match on user ID
+    }
+
+    if (user) {
+      newDoc.ownerDisplayName = user.displayName;
+      newDoc.ownerPhotoURL = user.photoURL;
+    }
+    else {
+      console.log('Sheets user unknown:', doc.spreadsheetId, userData, userIdFirst, newDoc.spreadsheetOwner);
     }
 
     return newDoc;
@@ -131,7 +150,7 @@ function parseSchedule(refreshSchedule: string, refreshTimzone: string ): string
       refreshPeriodValue = recurranceParts[1];
   }
 
-  //console.log('Refresh parsed:', recurrance, refreshPeriod, refreshPeriodValue, refreshHour);
+  //console.log('Refresh schedule parsed:', recurrance, refreshPeriod, refreshPeriodValue, refreshHour);
 
   // Build friendly schedule string
 
@@ -144,16 +163,16 @@ function parseSchedule(refreshSchedule: string, refreshTimzone: string ): string
 
     case 'month': // Monthly on the 2nd at 5pm
       scheduleParsed = scheduleParsed + ' on the ' + refreshMonthDays.find(r => r.id == refreshPeriodValue).name;
-      scheduleParsed = scheduleParsed + ' at ' + refreshHours.find(r => r.id == refreshHour).name + ' ' + refreshTimzone;
+      scheduleParsed = scheduleParsed + ' at ' + refreshHours.find(r => r.id == refreshHour).name;
       break;
 
     case 'week': // Weekly every Monday at 5pm
       scheduleParsed = scheduleParsed + ' every ' + refreshWeekDays.find(r => r.id == refreshPeriodValue).name;
-      scheduleParsed = scheduleParsed + ' at ' + refreshHours.find(r => r.id == refreshHour).name + ' ' + refreshTimzone;
+      scheduleParsed = scheduleParsed + ' at ' + refreshHours.find(r => r.id == refreshHour).name;
       break;
 
-    case 'day': // Daily
-      scheduleParsed = scheduleParsed + ' at ' + refreshHours.find(r => r.id == refreshHour).name + ' ' + refreshTimzone;
+    case 'day': // Daily at 5pm
+      scheduleParsed = scheduleParsed + ' at ' + refreshHours.find(r => r.id == refreshHour).name;
       break;
   }
 

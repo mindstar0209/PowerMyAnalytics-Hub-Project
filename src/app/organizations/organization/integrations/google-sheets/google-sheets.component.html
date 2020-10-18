@@ -14,9 +14,32 @@
     <ng-container *ngIf="sheetsData.isInitialized">
       <!-- {{ sheetsData.sheets | json }} -->
 
-      <div *ngIf="sheetsData.sheets.length == 0">
-        To use the add-in for Google Sheets ...
+      <!-- Integration message -->
+
+      <div *ngIf="connectionsCount == 0">
+        Before we can set up your spreadsheet imports you must connect at least one account from the Data Sources page to import from.
       </div>
+      
+      <div *ngIf="connectionsCount > 0 && sheetsData.sheets.length == 0">
+        <p style="text-align:center">
+          To configure your spreadsheet imports, install our Sheets Data Connector add-on from the Google Workspace Marketplace.
+        </p>
+        <p style="text-align:center">
+          <img src="/assets/images/square-green.png" width="100" alt="Connect">
+        </p>
+        <p style="text-align:center">
+          <a href="https://gsuite.google.com/marketplace/app/sheets_data_connector_by_power_my_analyt/606653648723" target="_blank">Sheets Data Connector</a>
+        </p>
+        <br>
+      </div>
+      
+      <!-- Sheets table -->
+
+      <p *ngIf="sheetsData.sheets.length > 0" class="integration-source-link">
+        <img src="/assets/images/square-green.png" width="20" alt="Source">&nbsp;&nbsp;
+        <a href="https://gsuite.google.com/marketplace/app/sheets_data_connector_by_power_my_analyt/606653648723" target="_blank">Sheets Data Connector add-on</a>
+      </p>
+
       <app-sheets-table *ngIf="sheetsData.sheets.length > 0" [sheets]="sheetsData.sheets" [platform]="'sheets'"></app-sheets-table>
     </ng-container>
   </div>

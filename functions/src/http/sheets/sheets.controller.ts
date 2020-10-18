@@ -5,20 +5,29 @@ import {AuthorizationError, NotFoundError} from '../../utils/errors/errors';
 export class SheetsController {
 
   static async list(req: Request, res: Response) {
-    // Get a list of sheets documents matching the request parameter
+    // Get either a single 'sheets' document (given a spreadsheetId or a refreshTriggerId), or get a list of documents for the user's organization
 
     console.log('Sheets list:', req.query);
 
     let data;
     if (req.userSnapshot) {
+      // Request was authorized with user auth
+
       if (req.query.spreadsheetId) {
-        // Require that this user has access to the spreadsheet
+        // Get the single sheets document for the spreadsheetId, requiring that this user in in the array of users
+
         data = await SheetsService.getFromSpreadsheet(req.query.spreadsheetId, req.userSnapshot.id);
       } else if (req.organizationSnapshot) {
+        // Get a list of sheets documents for the user's organization
+
         data = await SheetsService.getFromOrganization(req.organizationSnapshot.id);
       }
     } else if (req.applicationSnapshot) {
+      // Request was authorized with client secret
+
       if (req.query.refreshTriggerId) {
+        // Get the single sheets document for the refreshTriggerId
+
         data = await SheetsService.getFromTrigger(req.query.refreshTriggerId);
       }
     }
@@ -37,11 +46,15 @@ export class SheetsController {
       throw new AuthorizationError();
     }
 
-    console.log('Sheets update usage:', req.params.spreadsheetId, req.body);
+    console.log('Sheets updateUsage:', req.params.spreadsheetId, req.body);
 
     await SheetsService.updateUsage(
-      req.params.spreadsheetId,
+      req.body.updateType,
       req.body.platform,
+      req.params.spreadsheetId,
+      req.body.spreadsheetName,
+      req.body.spreadsheetOwner,
+      req.body.spreadsheetEditors,
       req.body.apiKey,
       req.organizationSnapshot.id,
       req.userSnapshot.id,
@@ -57,7 +70,7 @@ export class SheetsController {
       throw new AuthorizationError();
     }
 
-    console.log('Sheets update trigger:', req.params.spreadsheetId, req.body);
+    console.log('Sheets updateTrigger:', req.params.spreadsheetId, req.body);
 
     await SheetsService.updateTrigger(
       req.params.spreadsheetId,

@@ -1,10 +1,16 @@
 <div class="table-wrapper" *transloco="let t; read: 'organizations.organization.integrations.google-sheets'">
   
   <table mat-table [dataSource]="dataSource" matSort>
-    <!-- Spreadhsheet Column -->
+    <!-- Spreadhsheet ID Column, test only -->
     <ng-container matColumnDef="spreadsheet">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('spreadsheet') }}</th>
       <td mat-cell *matCellDef="let imp">{{ imp.spreadsheetId }}</td>
+    </ng-container>
+
+    <!-- Spreadhsheet NameColumn -->
+    <ng-container matColumnDef="spreadsheetName">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('spreadsheet') }}</th>
+      <td mat-cell *matCellDef="let imp" class="th-left">{{ imp.spreadsheetName }}</td>
     </ng-container>
 
     <!-- Connectors Column -->
@@ -13,23 +19,22 @@
       <td mat-cell *matCellDef="let imp">
 
         <ng-container *ngIf="connectors$ | async as connectors">
-          <ng-container *ngFor="let sheetConnector of imp.connectors">
-            <app-picture 
+          <div class="flex-row">
+            <app-picture *ngFor="let sheetConnector of imp.connectors"
               [srcset]="connectors.entities[sheetConnector]?.logoPath"
               [alt]="connectors.entities[sheetConnector]?.title"
               [formats]="['png']"></app-picture>
-            <span>&nbsp;</span>
-          </ng-container>
+          </div>
         </ng-container>
       </td>
     </ng-container>
 
-    <!-- Owner Column (first user) -->
+    <!-- Owner Column -->
     <ng-container matColumnDef="owner">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('owner') }}</th>
       <td mat-cell *matCellDef="let imp">
-        <!-- <span *ngIf="imp.users && imp.users.length > 0">{{ imp.users[0] }}</span>-->
-        {{ imp.owner }}
+        <img *ngIf="imp.ownerPhotoURL" [src]="imp.ownerPhotoURL" alt="avatar" class="auth-avatar" [matTooltip]="imp.ownerDisplayName"/>
+        <span *ngIf="!imp.ownerPhotoURL">{{ imp.ownerDisplayName }}</span>
       </td>
     </ng-container>
 
@@ -45,10 +50,19 @@
       <td mat-cell *matCellDef="let imp">{{ imp.updatedAt | date }}</td>
     </ng-container>
 
+    <!-- Accessed Date Column -->
+    <ng-container matColumnDef="accessedAt">
+      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('accessedAt') }}</th>
+      <td mat-cell *matCellDef="let imp">{{ imp.accessedAt | date }}</td>
+    </ng-container>
+
     <!-- Schedule Column -->
     <ng-container matColumnDef="schedule">
       <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('schedule') }}</th>
-      <td mat-cell *matCellDef="let imp">{{ imp.refreshScheduleParsed }}</td>
+      <td mat-cell *matCellDef="let imp">
+        <span>{{ imp.refreshScheduleParsed }}</span>
+        <div *ngIf="imp.refreshScheduleParsed != 'None'">({{ imp.refreshTimezone }})</div>
+      </td>
     </ng-container>
 
     <!-- Actions column -->
@@ -57,11 +71,26 @@
       <td mat-cell *matCellDef="let imp">
 
         <div class="flex-row">
-          <!-- View Sheet Button -->
-          <button mat-icon-button class="mat-icon-button mat-button-base" [matTooltip]="t('actions.openSheetGoogle')" (click)="openSheetGoogle(imp)">
-            <app-icon [name]="'google-analytics'"></app-icon>
+          <!-- View Sheet Button (Google Sheets) -->
+          <button mat-icon-button class="mat-icon-button mat-button-base" 
+            *ngIf="imp.platform == 'sheets'"
+            [matTooltip]="t('actions.openSheetGoogle')" (click)="openSheetGoogle(imp)">
+            <app-icon [name]="'google-sheets'"></app-icon>
           </button>
 
+          <!-- View Sheet Button (Excel, online and desktop) -->
+          <button mat-icon-button class="mat-icon-button mat-button-base" 
+            *ngIf="imp.platform == 'excel' && !isExcelDesktop(imp)"
+            [matTooltip]="t('actions.openSheetExcel')" (click)="openSheetExcel(imp)">
+            <app-icon [name]="'excel'"></app-icon>
+          </button>
+
+          <button mat-icon-button class="mat-icon-button mat-button-base" 
+            *ngIf="imp.platform == 'excel' && isExcelDesktop(imp)"
+            [matTooltip]="t('actions.openSheetExcelDesktop')">
+            <app-icon [name]="'excel-desktop'"></app-icon>
+          </button>
+          
           <!-- View Logs Button -->
           <button mat-icon-button class="mat-icon-button mat-button-base" [matTooltip]="'actions.viewLogs' | transloco"
                   [routerLink]="" [queryParams]="{'logs': 'sheets/' + imp.id}" [queryParamsHandling]="'merge'">

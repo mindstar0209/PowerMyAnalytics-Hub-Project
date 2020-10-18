@@ -4,12 +4,15 @@ import {catchError, delay, filter, first, map, switchMap, tap, distinctUntilChan
 import {Action, NgxsOnInit, Select, State, StateContext} from '@ngxs/store';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
+
 import {ConnectorsService} from '@core/services/connectors/connectors.service';
+
+import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel} from '../../../../../shared/types/organization';
-import {OrganizationsService} from '@core/services/organizations/organizations.service';
 
-import {UserModel} from '../../../../../shared/types/user';
+import {PublicUserData, UserModel} from '../../../../../shared/types/user';
+
 import {SheetModel} from '../../../../../shared/types/sheets';
 import {SheetsService} from '@core/services/sheets/sheets.service';
 import {StreamSheetsData} from '@store/sheets/sheets.actions';
@@ -18,11 +21,13 @@ import {StreamSheetsData} from '@store/sheets/sheets.actions';
 export interface SheetsStateModel {
   isInitialized: boolean;
   sheets: SheetModel[];
+  excel: SheetModel[];
 }
 
 const initialState: SheetsStateModel = {
   isInitialized: false,
-  sheets: []
+  sheets: [],
+  excel: []
 };
 
 
@@ -38,6 +43,7 @@ export class SheetsState implements NgxsOnInit {
   @Select(state => state.sheets) sheetsData$: Observable<SheetsStateModel>;
   
   user: UserModel;
+  usersData: PublicUserData[];
 
   constructor(private organizationsService: OrganizationsService,
               private httpErrorsService: HttpErrorsService,
@@ -51,8 +57,19 @@ export class SheetsState implements NgxsOnInit {
     this.user$.pipe(
       tap(user => {
         if (user) {
-          console.log('Current user:', user);
+          //console.log('Current user:', user);
           this.user = user;
+        }
+      })
+    ).subscribe();
+
+    // Get organization usersData
+
+    this.organization$.pipe(
+      tap(organization => {
+        if (organization && organization.usersData)  {
+          //console.log('Organization users:', organization.usersData);
+          this.usersData = organization.usersData;
         }
       })
     ).subscribe();
@@ -71,10 +88,11 @@ export class SheetsState implements NgxsOnInit {
       distinctUntilChanged(),
       tap(() => patchState({isInitialized: false, sheets: []})),
       filter(Boolean),
-      switchMap((organizationId: string) => this.sheetsService.getSheetsList(organizationId, this.user)),
+      switchMap((organizationId: string) => this.sheetsService.getSheetsList(organizationId, this.usersData)),
       tap(sheets => patchState({
         isInitialized: true,
-        sheets
+        sheets: sheets.filter(s => s.platform == 'sheets'),
+        excel: sheets.filter(s => s.platform == 'excel')
       })),
       catchError(e => dispatch(new DisplayError(e)))
     );

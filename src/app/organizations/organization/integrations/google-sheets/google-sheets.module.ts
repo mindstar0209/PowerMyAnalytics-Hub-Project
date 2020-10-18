@@ -10,18 +10,15 @@ import {MatTableModule} from '@angular/material/table';
 import {MatPaginatorModule} from '@angular/material/paginator';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatMenuModule} from '@angular/material/menu';
-
 import {NgxsFormPluginModule} from '@ngxs/form-plugin';
 import {NgxsModule} from '@ngxs/store';
-
 import {SheetsState} from '@store/sheets/sheets.state';
 import {GoogleSheetsComponent} from './google-sheets.component';
-import {SheetsTableComponent} from './components/sheets-table.component';
 
 @NgModule({
   declarations: [
-    GoogleSheetsComponent,
-    SheetsTableComponent],
+    GoogleSheetsComponent
+  ],
   imports: [
     CommonModule,
     TranslocoModule,
@@ -33,7 +30,6 @@ import {SheetsTableComponent} from './components/sheets-table.component';
     MatPaginatorModule,
     MatProgressSpinnerModule,
     MatMenuModule,
-
     NgxsModule.forFeature([SheetsState]),
     NgxsFormPluginModule,
 

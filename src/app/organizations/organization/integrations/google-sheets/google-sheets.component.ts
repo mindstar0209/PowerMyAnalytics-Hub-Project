@@ -1,13 +1,12 @@
 import {Component, OnInit} from '@angular/core';
-import {MatDialog} from '@angular/material/dialog';
 import {ActivatedRoute, Router} from '@angular/router';
 import {Select, Store} from '@ngxs/store';
 import {Observable} from 'rxjs';
+import {distinctUntilChanged, filter, map, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {OrganizationsState} from '@store/organizations/organizations.state';
-import {OrganizationModel} from '../../../../../../shared/types/organization';
-import {distinctUntilChanged, filter, first, map, takeUntil, tap} from 'rxjs/operators';
 import {SheetsStateModel} from '@store/sheets/sheets.state';
+import {OrganizationsState} from '@core/store/organizations/organizations.state';
+import {OrganizationModel} from 'shared/types/organization';
 
 @Component({
   selector: 'app-google-sheets',
@@ -19,26 +18,24 @@ export class GoogleSheetsComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.sheets) sheetsData$: Observable<SheetsStateModel>;
 
+  connectionsCount:number = 0;
+
   constructor(private router: Router,
-              private route: ActivatedRoute,
-              private dialog: MatDialog,
-              private store: Store) {
+              private route: ActivatedRoute) {
     super();
+
+    // Check for connections for organization user
+
+    this.organization$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((organization: OrganizationModel) => {
+        //console.log('Organization connections:', organization.connections);
+        this.connectionsCount = organization.connections.size;
+      })
+    ).subscribe();
   }
 
   ngOnInit() {
-    //this.onQueryParams();
   }
-
-  /*
-  private onQueryParams() {
-    this.route.queryParams.pipe(
-      map(params => params.importId || ('new-import' in params ? null : false)),
-      distinctUntilChanged(),
-      filter(importId => importId !== false),
-      tap((importId) => this.openImportDialog(importId)),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-  }
-  */
 }

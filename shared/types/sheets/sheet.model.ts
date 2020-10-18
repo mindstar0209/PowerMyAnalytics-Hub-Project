@@ -2,8 +2,11 @@ import {BaseModel} from '../base/base.model';
 
 export interface SheetModel extends BaseModel {
   id: string;
-  spreadsheetId: string;
   platform: string;
+  spreadsheetId: string;
+  spreadsheetName: string;
+  spreadsheetOwner: string; // Sheets-only (email)
+  spreadsheetEditors: string; // Sheets-only (email CSV)
   refreshTriggerId: string;
   refreshSchedule: string;
   refreshScheduleParsed: string;
@@ -12,5 +15,7 @@ export interface SheetModel extends BaseModel {
   organizations: Array<string>;
   connectors: Array<string>;
   users: Array<string>;
-  owner: string;
+  ownerDisplayName: string;
+  ownerPhotoURL: string;
+  accessedAt: Date;
 }

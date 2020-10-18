@@ -7,7 +7,7 @@ import {Component, OnInit} from '@angular/core';
 })
 export class IntegrationsComponent implements OnInit {
 
-  links = ['google-data-studio', 'google-analytics', 'google-sheets', 'api'];
+  links = ['google-data-studio', 'google-analytics', 'google-sheets', 'excel', 'api'];
 
   constructor() {
   }

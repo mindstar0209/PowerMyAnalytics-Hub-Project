@@ -17,8 +17,8 @@ export class SheetsService {
       .get();
 
     // Create a doc if it does not exist
+    
     if (query.docs.length === 0) {
-      //return SheetsService.collection.add({spreadsheetId});
       return SheetsService.collection.add({
         spreadsheetId,
         createdAt: new Date()
@@ -74,23 +74,36 @@ export class SheetsService {
   }
 
   /**
-   * Update sheet usage (report create/update)
+   * Update sheet usage
    */
   static async updateUsage(
-    spreadsheetId: string, platform: string,
+    updateType: string, platform: string,
+    spreadsheetId: string, spreadsheetName: string, spreadsheetOwner: string, spreadsheetEditors: string,
     apiKey: string, organizationId: string, userId: string, connectors: string[]): Promise<any> {
     // Synchronize connectors used, and add to organizations and users
 
-    const updateFields = {spreadsheetId, platform, connectors};
-
+    const updateFields = {spreadsheetId, spreadsheetName, spreadsheetOwner, spreadsheetEditors, platform, connectors};
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
-    await docRef.update({
-      ...updateFields,
-      users: admin.firestore.FieldValue.arrayUnion(userId),
-      organizations: admin.firestore.FieldValue.arrayUnion(organizationId),
-      updatedAt: new Date()
-    });
 
+    // This is either an 'update' (report create/update), or 'access' (the add-on was loaded and contained a report)
+
+    if (updateType == 'update') {
+      await docRef.update({
+        ...updateFields,
+        users: admin.firestore.FieldValue.arrayUnion(userId),
+        organizations: admin.firestore.FieldValue.arrayUnion(organizationId),
+        updatedAt: new Date(),
+        accessedAt: new Date()
+      });
+    }
+    else if (updateType == 'access') {
+      await docRef.update({
+        ...updateFields,
+        users: admin.firestore.FieldValue.arrayUnion(userId),
+        organizations: admin.firestore.FieldValue.arrayUnion(organizationId),
+        accessedAt: new Date()
+      });
+    }
 
     return docRef.id;
   }

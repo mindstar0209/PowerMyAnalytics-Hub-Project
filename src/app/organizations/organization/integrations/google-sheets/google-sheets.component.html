@@ -14,15 +14,15 @@
     <ng-container *ngIf="sheetsData.isInitialized">
       <!-- {{ sheetsData.sheets | json }} -->
 
-      <!-- Integration message -->
+      <!-- Integration messages -->
 
       <div *ngIf="connectionsCount == 0">
-        Before we can set up your spreadsheet imports you must connect at least one account from the Data Sources page to import from.
+        {{'organizations.organization.integrations.google-sheets.no-connections' | transloco}}
       </div>
       
       <div *ngIf="connectionsCount > 0 && sheetsData.sheets.length == 0">
         <p style="text-align:center">
-          To configure your spreadsheet imports, install our Sheets Data Connector add-on from the Google Workspace Marketplace.
+          {{'organizations.organization.integrations.google-sheets.add-in-link' | transloco}}
         </p>
         <p style="text-align:center">
           <img src="/assets/images/square-green.png" width="100" alt="Connect">

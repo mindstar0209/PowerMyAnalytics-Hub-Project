@@ -12,15 +12,15 @@
     </ng-container>
   
     <ng-container *ngIf="sheetsData.isInitialized">
-      <!-- Integration message -->
+      <!-- Integration messages -->
 
       <div *ngIf="connectionsCount == 0">
-        Before we can set up your spreadsheet imports you must connect at least one account from the Data Sources page to import from.
+        {{'organizations.organization.integrations.google-sheets.no-connections' | transloco}}
       </div>
       
       <div *ngIf="connectionsCount > 0 && sheetsData.sheets.length == 0">
         <p style="text-align:center">
-          To configure your spreadsheet imports, install our Excel Data Connector add-in from Microsoft AppSource.
+          {{'organizations.organization.integrations.excel.add-in-link' | transloco}}
         </p>
         <p style="text-align:center">
           <img src="/assets/images/square-green.png" width="100" alt="Connect">

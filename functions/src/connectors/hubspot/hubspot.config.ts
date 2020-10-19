@@ -43,3 +43,9 @@ export const HubSpotDefaultProperties: TypedDictionary<HubSpotType, string[]> = 
   deals: ['hs_object_id', 'createdate', 'hs_lastmodifieddate', 'hubspot_owner_id', 'pipeline', 'dealstage', 'amount', 'deal_currency_code', 'amount_in_home_currency', 'dealname', 'closedate', 'hs_analytics_source', 'hs_analytics_source_data_1', 'hs_analytics_source_data_2', 'hs_campaign', 'hs_closed_amount', 'hs_closed_amount_in_home_currency', 'dealtype', 'description', 'hubspot_team_id', 'hs_is_closed', 'closed_won_reason', 'closed_lost_reason'],
   tickets: ['hs_object_id', 'createdate', 'hs_lastmodifieddate', 'closed_date', 'hubspot_owner_id', 'source_type', 'hubspot_team_id', 'hs_pipeline', 'hs_pipeline_stage', 'hs_ticket_category', 'hs_ticket_priority', 'hs_num_times_contacted', 'hubspot_owner_assigneddate', 'time_to_close', 'time_to_first_agent_reply', 'num_contacted_notes', 'content', 'subject', 'hs_resolution', 'hs_feedback_last_ces_rating', 'hs_feedback_last_ces_follow_up', 'hs_lastcontacted']
 };
+
+
+export const HubspotRoundingFields: string[] = [
+  'hs_closed_amount_in_home_currency',
+  'amount_in_home_currency'
+]

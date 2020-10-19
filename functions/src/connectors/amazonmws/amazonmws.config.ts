@@ -24,7 +24,7 @@ export const amazonmwsAuthenticationConfig: AmazonMWSAuthenticationConfig = {
   }
 };
 
-export interface AmazonMWSMarketplace  {
+export interface AmazonMWSMarketplace {
   id: string;
   name: string;
   region: string;
@@ -136,7 +136,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     format: 'XXMM-DD-YY', // for example, 20/06/19 as 2020-06-19
     apiUrl: 'mws.amazonservices.jp',
     sales_channel: 'Amazon.co.jp',
-    unSupportedReports: new Set( ['estimated_fee_FBA'])
+    unSupportedReports: new Set(['estimated_fee_FBA'])
   },
   'A2Q3Y263D00KWC': {
     id: 'A2Q3Y263D00KWC',

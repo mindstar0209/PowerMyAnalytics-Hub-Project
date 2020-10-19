@@ -33,7 +33,7 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
         if (json.code === 3 || json.code === 2) {
           throw new AuthorizationError();
         }
-        if(json.message === "You have exceeded your rate limit. Try again later.") {
+        if (json.message === 'You have exceeded your rate limit. Try again later.') {
           throw new TooManyRequestsError(json.message);
         }
         console.error('json', json);

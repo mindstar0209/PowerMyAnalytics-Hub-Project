@@ -80,10 +80,6 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
     });
   }
 
-  private adAccountName(adAccount: PerfectAudienceSubAccount) {
-    return adAccount.name + ' (' + adAccount.url + ')'
-  }
-
   getConfigName(account: PerfectAudienceAccount, config: any) {
     const accounts = account.sites || [];
     const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
@@ -170,5 +166,9 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
+  }
+
+  private adAccountName(adAccount: PerfectAudienceSubAccount) {
+    return adAccount.name + ' (' + adAccount.url + ')'
   }
 }

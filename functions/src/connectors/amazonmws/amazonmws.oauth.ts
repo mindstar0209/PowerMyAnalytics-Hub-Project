@@ -118,7 +118,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
     try {
       await this.userMarketplaces(token); // dummy for checking keys
     } catch (e) {
-        throw new BadRequestError(e.message)
+      throw new BadRequestError(e.message)
     }
 
     return this.simpleOAuth2Client.accessToken.create(token);

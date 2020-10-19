@@ -6,7 +6,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
-import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO} from '../../../../shared/utils/date/date';
 import {taboolaBreakdowns} from './taboola.config';
 import * as url from 'url';
 import {Request} from 'express';
@@ -77,8 +77,8 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     super('taboola', new TaboolaOAuthProvider());
   }
 
-  async schema(req?: Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
-    const schema = await super.schema(req, forceAdmin, ttl);
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
 
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
@@ -105,10 +105,6 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
       account_id: a.account_id,
       currency: a.currency,
     }))
-  }
-
-  private adAccountName(adAccount: TaboolaSubAccount) {
-    return adAccount.account_id
   }
 
   getConfigName(account: TaboolaAccount, config: any) {
@@ -270,5 +266,9 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
+  }
+
+  private adAccountName(adAccount: TaboolaSubAccount) {
+    return adAccount.account_id
   }
 }

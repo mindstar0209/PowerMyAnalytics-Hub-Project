@@ -2,7 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {dayTime, hourTime, yearTime} from '../../../../shared/utils/date/date';
+import {dayTime, yearTime} from '../../../../shared/utils/date/date';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
@@ -189,8 +189,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     super('linkedin_ads', new LinkedInOAuthProvider());
   }
 
-  async schema(req?: Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
-    const schema = await super.schema(req, forceAdmin, ttl);
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
 
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
@@ -289,10 +289,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         campaigns
       }
     }));
-  }
-
-  private adAccountName(adAccount: LinkedInAdsSubAccount, extended: boolean) {
-    return extended ? `${adAccount.name} (${adAccount.id} - ${adAccount.currency})` : `${adAccount.name} (${adAccount.id})`
   }
 
   getConfigName(account: LinkedInAccount, config: any, extended = true) {
@@ -1072,5 +1068,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     linkedInAdsByCampaignTypes.forEach(t => tasks[t] = configsCampaigns);
 
     return tasks;
+  }
+
+  private adAccountName(adAccount: LinkedInAdsSubAccount, extended: boolean) {
+    return extended ? `${adAccount.name} (${adAccount.id} - ${adAccount.currency})` : `${adAccount.name} (${adAccount.id})`
   }
 }

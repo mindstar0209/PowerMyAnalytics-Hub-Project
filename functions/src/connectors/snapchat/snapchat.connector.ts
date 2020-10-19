@@ -10,15 +10,9 @@ import {AdRollAccount} from '../adroll/adroll.oauth';
 import * as moment from 'moment-timezone';
 import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {
-  snapchatBreakdownConversionMetrics,
-  snapchatBreakdownDimensions,
-  snapchatBreakdownMetrics,
-  snapchatConversionMetrics,
-  snapchatCoreMetrics
-} from './snapchat.config';
+import {snapchatBreakdownConversionMetrics, snapchatBreakdownDimensions, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
 import {Request} from 'express';
-import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO} from '../../../../shared/utils/date/date';
 import {AccountsService} from '../../services/accounts.service';
 
 export type SnapchatType =
@@ -149,8 +143,8 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     super('snapchat', new SnapchatOAuthProvider());
   }
 
-  async schema(req?: Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
-    const schema = await super.schema(req, forceAdmin, ttl);
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
 
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
@@ -192,10 +186,6 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     }));
 
     return accounts.reduce((a: SnapchatSubAccount[], b: SnapchatSubAccount[]) => a.concat(b), []);
-  }
-
-  private adAccountName(adAccount: SnapchatSubAccount) {
-    return `${adAccount.name} - ${adAccount.organization_name}`
   }
 
   getConfigName(account: SnapchatAccount, config: any) {
@@ -440,5 +430,9 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
+  }
+
+  private adAccountName(adAccount: SnapchatSubAccount) {
+    return `${adAccount.name} - ${adAccount.organization_name}`
   }
 }

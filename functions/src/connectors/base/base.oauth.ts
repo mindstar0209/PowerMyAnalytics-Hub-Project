@@ -63,6 +63,16 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     this.oAuthScope = this.config.authScope || null;
   }
 
+  private static formatExpiresAt(token: oauth2.Token) {
+    if (token.expires_at) {
+      if (typeof token.expires_at === 'string') {
+        token.expires_at = new Date(token.expires_at);
+      } else if (!(token.expires_at instanceof Date)) {
+        token.expires_at = token.expires_at.toDate();
+      }
+    }
+  }
+
   createSimpleOAuth2Client(config?: oAuth2Config): oauth2.OAuthClient {
     const newConfig: oAuth2Config = config || {
       clientId: '',
@@ -102,7 +112,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     // Create GA Page view
     const organizationSnapshot = await organizationReference.get();
     const clientId = (organizationSnapshot.exists) ? organizationSnapshot.get('trackers.ga.latestClientId') : undefined;
-    const extraParams = {cd7: account.type }
+    const extraParams = {cd7: account.type}
     await Analytics.pageView(clientId, null, organizationId, {
       path: '/vp/organizations/providers/add',
       title: 'Power My Analytics - Add Provider Account ' + account.type
@@ -161,16 +171,6 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     return this.getTokenByData(account);
   }
 
-  private static formatExpiresAt(token: oauth2.Token) {
-    if (token.expires_at) {
-      if (typeof token.expires_at === 'string') {
-        token.expires_at = new Date(token.expires_at);
-      } else if (!(token.expires_at instanceof Date)) {
-        token.expires_at = token.expires_at.toDate();
-      }
-    }
-  }
-
   async getTokenByData(account: T) {
     ConnectorOAuthProvider.formatExpiresAt(account.token);
     let token = this.simpleOAuth2Client.accessToken.create(account.token);
@@ -210,7 +210,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
 
         if (this.isTokenExpired(token)) {
           await LogsService.log(newAccountRef, 'tokenRefreshFailed');
-          await NotificationsService.notifyAccountTokenExpired(newAccountRef, this, account.name,account.organizations || []);
+          await NotificationsService.notifyAccountTokenExpired(newAccountRef, this, account.name, account.organizations || []);
           throw new AuthorizationError('Access Token Expired, could not refresh');
         }
       }
@@ -225,6 +225,47 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     return this.type + '-' + String(account.id);
   }
 
+  abstract tokenRequest(req: express.Request, res: express.Response): Promise<void>;
+
+  // Check if asynchronous report detailed in `reportInfo` is ready
+  async asyncReportStatus(account: T, dateRange: DateRange, config: any, reportInfo: any): Promise<any> {
+    throw new Error('asyncReportStatus is not implemented in the provider');
+  }
+
+  // Download the asynchronous report detailed in `reportInfo` and `reportStatus`
+  async asyncReportData(account: T, dateRange: DateRange, config: any, reportInfo: any, reportStatus: any): Promise<DataResponse> {
+    throw new Error('asyncReportData is not implemented  in the provider');
+  }
+
+  queryString(obj: any) {
+    // In node 10 can be replaced with "String(new URLSearchParams(obj))"
+    return Object.keys(obj).reduce((a, k) => {
+      const values: any[] = Array.isArray(obj[k]) ? obj[k] : [obj[k]];
+      return values.reduce((b, v) => b.concat([k + '=' + encodeURIComponent(v)]), a);
+    }, []).join('&')
+  }
+
+  exportToken() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    if (this.oAuthType === OAUTH_TYPES.CLIENT_CREDENTIALS) {
+      app.use(authMiddleware); // Add authorization
+      app.use(organizationMiddleware); // Validate organization
+      app.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
+    }
+    app.use(pageViewMiddleware(this.type, 'token', 'Token ' + this.title)); // Track Page View
+    app.use(cookieParser()); // Add cookies
+    app.get('/', this.tokenRequest.bind(this));
+    app.use(errorMiddleware); // Handle errors
+
+    return functions.https.onRequest(app);
+  }
+
+  exports() {
+    return {
+      token: this.exportToken()
+    };
+  }
 
   protected async requestToken(client: OAuth2, code: any, details: any, grantType: GRANT_TYPE): Promise<oauth2.AccessToken> {
     return new Promise((resolve, reject) => {
@@ -271,48 +312,6 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   }
 
   protected abstract getAccessToken(code: any, grantType: GRANT_TYPE, account?: ProviderAccount): Promise<oauth2.AccessToken>;
-
-  abstract tokenRequest(req: express.Request, res: express.Response): Promise<void>;
-
-  // Check if asynchronous report detailed in `reportInfo` is ready
-  async asyncReportStatus(account: T, dateRange: DateRange, config: any, reportInfo: any): Promise<any> {
-    throw new Error('asyncReportStatus is not implemented in the provider');
-  }
-
-  // Download the asynchronous report detailed in `reportInfo` and `reportStatus`
-  async asyncReportData(account: T, dateRange: DateRange, config: any, reportInfo: any, reportStatus: any): Promise<DataResponse> {
-    throw new Error('asyncReportData is not implemented  in the provider');
-  }
-
-  queryString(obj: any) {
-    // In node 10 can be replaced with "String(new URLSearchParams(obj))"
-    return Object.keys(obj).reduce((a, k) => {
-      const values: any[] = Array.isArray(obj[k]) ? obj[k] : [obj[k]];
-      return values.reduce((b, v) => b.concat([k + '=' + encodeURIComponent(v)]), a);
-    }, []).join('&')
-  }
-
-  exportToken() {
-    const app = express();
-    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
-    if (this.oAuthType === OAUTH_TYPES.CLIENT_CREDENTIALS) {
-      app.use(authMiddleware); // Add authorization
-      app.use(organizationMiddleware); // Validate organization
-      app.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
-    }
-    app.use(pageViewMiddleware(this.type, 'token', 'Token ' + this.title)); // Track Page View
-    app.use(cookieParser()); // Add cookies
-    app.get('/', this.tokenRequest.bind(this));
-    app.use(errorMiddleware); // Handle errors
-
-    return functions.https.onRequest(app);
-  }
-
-  exports() {
-    return {
-      token: this.exportToken()
-    };
-  }
 }
 
 

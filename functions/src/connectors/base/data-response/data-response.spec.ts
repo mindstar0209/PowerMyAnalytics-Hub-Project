@@ -13,7 +13,7 @@ describe('Data Response Dates by timezone', () => {
   it(`date with no time should not being changed`, () => {
     const data = [{first: new Date('2020-01-15')}];
 
-    const fixed = new DataResponse(data,[], 'America/New_York');
+    const fixed = new DataResponse(data, [], 'America/New_York');
 
     expect((fixed.data as any)[0].first).toEqual(new Date('2020-01-15'));
   });
@@ -33,7 +33,7 @@ describe('Data Response Dates by timezone', () => {
       }
     }];
 
-    const fixed = new DataResponse(data,[], 'America/New_York');
+    const fixed = new DataResponse(data, [], 'America/New_York');
 
     expect((fixed.data as any)[0].first.second).toEqual('2020-01-15T14:00:00');
   });

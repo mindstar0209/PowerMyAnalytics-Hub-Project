@@ -2,7 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO} from '../../../../shared/utils/date/date';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
@@ -76,10 +76,6 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
     return res.map((a: any) => ({name: a.name, eid: a.eid, currency: a.currency}));
   }
 
-  private adAccountName(adAccount: AdRollSubAccount) {
-    return adAccount.name + ' (' + adAccount.eid + ')'
-  }
-
   getConfigName(account: AdRollAccount, config: any) {
     const accounts = account.advertisables || [];
     const adAccount = accounts.find(a => a.eid === config[this.configMainKey]);
@@ -103,8 +99,8 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
     }]
   }
 
-  async schema(req?: Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
-    const schema = await super.schema(req, forceAdmin, ttl);
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
 
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
@@ -285,5 +281,9 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
+  }
+
+  private adAccountName(adAccount: AdRollSubAccount) {
+    return adAccount.name + ' (' + adAccount.eid + ')'
   }
 }

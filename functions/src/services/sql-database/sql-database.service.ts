@@ -4,6 +4,7 @@ import {DatabaseServiceConfig, DatabaseServiceConfigModel} from '../../config/sq
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {toShortISO} from '../../../../shared/utils/date/date';
+import {LogsService} from '../logs/logs.service';
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED', 'ER_CON_COUNT_ERROR']);
 
@@ -135,7 +136,7 @@ export class SQLDatabaseService {
         if (!(c in datum) || datum[c] === '') {
           newDatum[c] = null;
         } else if ((type === 'INTEGER' || type === 'DOUBLE') && typeof datum[c] === 'string') {
-          const noComma = datum[c].replace(',', '');
+          const noComma = datum[c].replace(',', '').trim();
           newDatum[c] = Number(noComma);
           let noTrailingZeros = noComma;
           if (noTrailingZeros.indexOf('.') > -1) {
@@ -143,11 +144,14 @@ export class SQLDatabaseService {
           }
 
           if (isNaN(newDatum[c]) || newDatum[c] > Number.MAX_SAFE_INTEGER) {
-            console.error(`You should consider changing '${table} - ${c}' to be a text field - Number is not parsable - ${datum[c]}`);
+            const message = `Changing '${table} - ${c}' to be a text field - Number is not parsable - '${datum[c]}' or greater than max safe integer`;
+            LogsService.log(null, 'database.schemaChange', {message});
+            console.error(message);
             newDatum[c] = datum[c];
             type = modifications[c] = tableSchema[c] = 'TEXT';
           }
-          if (String(newDatum[c]) !== noTrailingZeros) {
+
+          if (String(newDatum[c]) !== noTrailingZeros && noTrailingZeros !== '-0' && noTrailingZeros !== '') {
             console.error(`You should consider changing '${table} - ${c}' to be a text field. Parsing as a number does not retain its value - '${noTrailingZeros}' is not equal to '${String(newDatum[c])}'`);
           }
         } else if (type === 'DATETIME' || type === 'DATE') {

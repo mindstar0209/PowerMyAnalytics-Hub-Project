@@ -32,7 +32,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
    * Makes a general request to Zoho Subscriptions
    */
   async request<T = ZohoResponse>(endPoint: string, method = 'GET', body: any = undefined, paginate?: string, page: number = 1, retries: number = 5): Promise<T> {
-    console.info('Requesting ZOHO', endPoint, method, body, paginate, page);
+    // console.info('Requesting ZOHO', endPoint, method, body, paginate, page);
 
     let url = this.config.api + endPoint;
     url += endPoint.indexOf('?') > -1 ? '&' : '?';
@@ -301,9 +301,13 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return subscription;
   }
 
+  cancelSubscription(subscriptionId: string) {
+    return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel`, 'POST');
+  }
+
   async cancel(req: express.Request, res: express.Response) {
     const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
-    const {subscription} = await this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel`, 'POST');
+    const {subscription} = await this.cancelSubscription(subscriptionId);
     await this.updateOrganizationBilling(subscription, req.organizationSnapshot);
     res.status(201).send('');
   }

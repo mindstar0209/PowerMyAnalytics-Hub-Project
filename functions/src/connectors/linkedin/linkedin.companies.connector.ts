@@ -7,12 +7,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
-import {
-  LinkedInAdsCompanySizeMap,
-  LinkedInCompaniesFollower,
-  LinkedInCompaniesPage,
-  LinkedInCompaniesVideoMetrics
-} from './linkedin.config';
+import {LinkedInAdsCompanySizeMap, LinkedInCompaniesFollower, LinkedInCompaniesPage, LinkedInCompaniesVideoMetrics} from './linkedin.config';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import fetch from 'node-fetch';
 import {AuthorizationError} from '../../utils/errors/errors';
@@ -101,10 +96,6 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         name: o['organization~'].localizedName
       }
     });
-  }
-
-  private adAccountName(adAccount: LinkedInCompaniesSubAccount) {
-    return `${adAccount.name} (${adAccount.urn.split(':')[2]} - ${adAccount.id})`
   }
 
   getConfigName(account: LinkedInAccount, config: any) {
@@ -526,7 +517,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             });
             ugcResults = (ugcReq.data as any).elements;
           } catch (e) { // instead of return an empty array they are throwing an error...
-            if (!(e.message === '404 - Unable to get activityIds from any of the given shares. Either the shares/ugcPosts do not have corresponding activities or the organizational entity did not post them.')){
+            if (!(e.message === '404 - Unable to get activityIds from any of the given shares. Either the shares/ugcPosts do not have corresponding activities or the organizational entity did not post them.')) {
               throw new Error(e);
             }
           }
@@ -703,5 +694,9 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     this.reportTypes.forEach(k => tasks[k] = configs);
 
     return tasks;
+  }
+
+  private adAccountName(adAccount: LinkedInCompaniesSubAccount) {
+    return `${adAccount.name} (${adAccount.urn.split(':')[2]} - ${adAccount.id})`
   }
 }

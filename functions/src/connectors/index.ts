@@ -80,7 +80,7 @@ import {GoogleYouTubeConnector} from './google/third_party/google.youtube.connec
 import {StripeConnector} from './stripe/stripe.connector';
 import {ConstantContactOAuthProvider} from './constantcontact/constantcontact.oauth';
 import {ConstantContactConnector} from './constantcontact/constantcontact.connector';
-import {TikTokOAuthProvider} from "./tiktok/tiktok.oauth";
+import {TikTokOAuthProvider} from './tiktok/tiktok.oauth';
 import {TikTokConnector} from './tiktok/tiktok.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [

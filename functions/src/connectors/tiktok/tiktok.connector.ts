@@ -7,7 +7,7 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {TikTokAccount, TikTokOAuthProvider} from './tiktok.oauth';
 import fetch from 'node-fetch';
 import {AccountsService} from '../../services/accounts.service';
-import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {tiktokDimensions, tiktokGroupBy, tiktokMetrics} from './tiktok.config';
 import {pick} from 'lodash';
@@ -113,8 +113,8 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     super('tiktok', new TikTokOAuthProvider());
   }
 
-  async schema(req?: Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
-    const schema = await super.schema(req, forceAdmin, ttl);
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
 
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
@@ -152,10 +152,6 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       currency: a.currency,
       timezone: a.timezone
     }));
-  }
-
-  private adAccountName(adAccount: TikTokSubAccount) {
-    return adAccount.name;
   }
 
   getConfigName(account: TikTokAccount, config: any) {
@@ -199,10 +195,6 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     }
 
     return 'advertiser';
-  }
-
-  private arrayToString(arr: string[]): string {
-    return `[${arr.map(f => `"${f}"`).join(',')}]`;
   }
 
   async reportData(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig): Promise<DataResponse> {
@@ -348,5 +340,13 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
+  }
+
+  private adAccountName(adAccount: TikTokSubAccount) {
+    return adAccount.name;
+  }
+
+  private arrayToString(arr: string[]): string {
+    return `[${arr.map(f => `"${f}"`).join(',')}]`;
   }
 }

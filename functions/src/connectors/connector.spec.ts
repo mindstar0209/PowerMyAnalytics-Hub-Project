@@ -149,7 +149,7 @@ export class DataConnectorTest {
           } else {
             console.warn('Item Should be Currency?', JSON.stringify(item))
           }
-          console.log("NOT ALL GOOD CURRENCY");
+          console.log('NOT ALL GOOD CURRENCY');
           allGood = false;
         }
       }

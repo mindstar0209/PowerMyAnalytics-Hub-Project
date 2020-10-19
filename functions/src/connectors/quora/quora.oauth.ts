@@ -44,7 +44,7 @@ export class QuoraOAuthProvider extends ConnectorGrantOAuthProvider<QuoraAccount
     if (!res.ok) {
       console.error(json);
       const message = json.error.message;
-      if(message.indexOf('Invalid fields')> -1){
+      if (message.indexOf('Invalid fields') > -1) {
         throw new BadRequestError(message);
       }
       throw new Error(message);

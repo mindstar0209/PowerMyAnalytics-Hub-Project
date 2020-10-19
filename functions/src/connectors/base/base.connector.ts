@@ -87,14 +87,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly dateColumn: string = 'date';
 
   readonly isCurrencySupported: boolean = false; // Which connectors can edit the currency symbol during config
-
-  protected readonly tasksCollection: string = 'accounts';
-
   readonly lifetimeReporting: Dictionary<[S['type'], string[], boolean?]> = {}; // What table, what is the travel key, and what are the table's unique keys, isOnlyLastDay - don't mix data from multiple days
   readonly noOverride: Set<S['type']> = new Set(); // Do not delete from DB if nothing was found
-
   readonly tasksIncludeQuery: boolean = true; // Do we include the query in the DB or not
-
   readonly dontFetch: Set<S['type']> = new Set(); // Is there anything we don't want to cache?
   readonly forcedCache: Set<S['type']> = new Set(); // Never perform live requests for this types
   readonly dateRangeSensitive: TypedDictionary<S['type'], number> = {}; // Maximum gap in a single task
@@ -102,28 +97,21 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly dateRangeExclusive: Set<S['type']> = new Set(); // Reports that use exclusive date range (doesn't include last day)
   readonly manualBackfillIgnoreTypes: Set<S['type']> = new Set(); // What report types should not trigger on manual user backfill
   readonly overrideQueryDays: Dictionary<number> = {}; // In days, what is the default we want to query a specific type
-
   readonly firstCronDays: number = 31;
-  protected readonly minTaskDays: number = 2;
-  protected readonly taskTimes: Dictionary<null | Set<string>> = {0: null};
-
   tablesPriority: string[] = []; // Left-to-right priority of table to fetch from, given fields exist in multiple tables
   tablesJoin: Dictionary<ExtraTablesJoin> = {}; // An object, keyed with the MAIN report table, valued with another object keyed with the OTHER tables, valued with an array of join keys
-
   readonly asyncPollingWait: number = 1000; // For asynchronous tasks, how long to wait between polling
   readonly asyncPrefix: string = 'zzzz'; // Last in the list
-
-
   readonly googleAnalyticsConfig?: GoogleAnalyticsConnectorConfig; // Mapping of fields for Google Analytics Imports
-
   abstract readonly dataStudioConfig: DataStudioConfig;
-
   readonly reportTypes: S['type'][] = [];
   readonly optionalQueries: Set<string> = new Set();
   readonly noQueriesCustomErrors: TypedDictionary<S['type'], string> = {};
-
   readonly templateTester: DataConnectorTemplateTester = new DataConnectorTemplateTester(this);
   readonly schemaMaker: ConnectorSchema = new ConnectorSchema(this, hourTime);
+  protected readonly tasksCollection: string = 'accounts';
+  protected readonly minTaskDays: number = 2;
+  protected readonly taskTimes: Dictionary<null | Set<string>> = {0: null};
 
   protected constructor(public type: string, public provider: R) {
     // all lifetime reports are by default not split
@@ -333,7 +321,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     });
   }
 
-  async schema(req?: express.Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
+  async schema(req?: express.Request, forceAdmin = false): Promise<SchemaItem[]> {
     const lang = req ? (req.query.lang ? req.query.lang.split('-')[0].split(' ')[0] : DEFAULT_LANG) : DEFAULT_LANG;
     const isAdmin = (req && req.userSnapshot ? Boolean(req.userSnapshot.get('isAdmin')) : false) || forceAdmin;
 
@@ -733,7 +721,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     accounts = accounts.filter(a => a.organizations && a.organizations.length > 0
       && a.organizations.map(org => org.id).some(id => organizations.has(id)));
 
-    const activeAccounts = accounts.filter(account => !account.token.invalid);
+    const activeAccounts = accounts.filter(account => !account.token.invalid
+      || this.type === 'facebook'); // TODO remove specific rule
 
     // Run config tasks 10pm
     if (timeOffset === configOffset || subType === 'config') {

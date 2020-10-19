@@ -86,10 +86,6 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     );
   }
 
-  private adAccountName(adAccount: OutbrainSubAccount) {
-    return adAccount.name
-  }
-
   getConfigName(account: OutbrainAccount, config: any) {
     const accounts = account.marketers || [];
     const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
@@ -262,5 +258,9 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
+  }
+
+  private adAccountName(adAccount: OutbrainSubAccount) {
+    return adAccount.name
   }
 }

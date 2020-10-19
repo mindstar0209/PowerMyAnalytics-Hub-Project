@@ -20,7 +20,7 @@ import DocumentReference = admin.firestore.DocumentReference;
 
 let resetRange = {
   start: new Date('2020-09-01'),
-  end: new Date('2020-10-14')
+  end: new Date()
 };
 
 const DIMENSIONS = ['date', 'source', 'medium', 'campaign', 'adContent'];
@@ -126,7 +126,7 @@ async function getImport(datum: any): Promise<[GoogleAccount, string, GoogleAnal
   delete (gaImport as any).id;
 
   let importId: string;
-  if(! datum.import_id){
+  if (!datum.import_id) {
     importId = 'v1-' + datum.subscription_id;
 
     const importRef = GaImportsService.importRef(importId);
@@ -134,7 +134,7 @@ async function getImport(datum: any): Promise<[GoogleAccount, string, GoogleAnal
     if (!dbImport.exists) {
       await importRef.set(gaImport);
     }
-  }else{
+  } else {
     importId = datum.import_id
   }
 
@@ -189,68 +189,69 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
 }
 
 
+async function runSingleMigration(datum: any) {
+  delete datum.ga.credentials;
+  delete datum.provider.credentials;
+  delete datum['imports_after_2020-05-31'];
 
+  /* @ts-ignore */
+  const subscription = await (subscriptionService as ZohoSubscriptionsService).get(datum.subscription_id);
+
+  // Verify zoho subscription id
+  if (!ZohoSubscriptionsService.isActive(subscription.status)) {
+    return;
+    //throw new Error('Subscription status - ' + subscription.status);
+  }
+
+  const [googleAccount, importId, gaImport] = await getImport(datum);
+
+  await uploadCorrectionFile(googleAccount, gaImport);
+  await uploadCorrectionFile(googleAccount, gaImport, EXTRA_DIMENSIONS[gaImport.connector.type as 'facebook_ads' | 'bing']);
+
+  // Run import synchronously
+  await importer.runSync(
+    {
+      query: undefined,
+      startedRunning: false,
+      time: 0,
+      tracker: '',
+      'type': 'google_analytics',
+      'subType': 'imports',
+      'collection': 'gaImports',
+      'refId': importId,
+      'dates': {
+        'start': toShortISO(resetRange.start),
+        'end': toShortISO(resetRange.end),
+        'exclusive': false
+      },
+      'priority': false
+    }, 1000)
+
+  await (subscriptionService as ZohoSubscriptionsService).cancelSubscription(datum.subscription_id);
+}
 
 /* @ts-ignore */
 async function runMigration() {
   // const datum = JSON.parse(String(fs.readFileSync('src/tools/ga_migration_buenavista_bing.json')));
-  const data = JSON.parse(String(fs.readFileSync('src/tools/ga_migration_whitehall_bing.json')));
+  const data = (JSON.parse(String(fs.readFileSync('src/tools/left_migrations.json'))) as any[])
+    // .filter(d => d.data_source === 'facebook');
 
-  for(const datum of data){
-    delete datum.ga.credentials;
-    delete datum.provider.credentials;
-    delete datum['imports_after_2020-05-31'];
-
-    /* @ts-ignore */
-    const subscription = await (subscriptionService as ZohoSubscriptionsService).get(datum.subscription_id);
-
-    // Verify zoho subscription id
-    /*
-    // Some live subscriptions might show cancelled in Zoho
-    if (!ZohoSubscriptionsService.isActive(subscription.status)) {
-      throw new Error('Subscription status - ' + subscription.status);
+  for (const datum of data) {
+    try {
+      await runSingleMigration(datum);
+    } catch (e) {
+      console.error('SKIPPING MIGRATION', datum.ga.email, e.message);
     }
-     */
-
-
-    const [googleAccount, importId, gaImport] = await getImport(datum);
-
-    await uploadCorrectionFile(googleAccount, gaImport);
-    await uploadCorrectionFile(googleAccount, gaImport, EXTRA_DIMENSIONS[gaImport.connector.type as 'facebook_ads' | 'bing']);
-
-    // Run import synchronously
-    await importer.runSync(
-      {
-        query: undefined,
-        startedRunning: false,
-        time: 0,
-        tracker: '',
-        'type': 'google_analytics',
-        'subType': 'imports',
-        'collection': 'gaImports',
-        'refId': importId,
-        'dates': {
-          'start': toShortISO(resetRange.start),
-          'end': toShortISO(resetRange.end),
-          'exclusive': false
-        },
-        'priority': false
-      }, 1000)
-
-    // Steps!
-    // 0. Make timezone thing work
-    // 3. cancel the subscription
-
   }
 }
 
-async function main(){
+async function main() {
   await runMigration();
   // await runResetFile();
 
 }
 
-async function runResetFile(){
+async function runResetFile() {
 
   resetRange = {
     start: new Date('2020-10-01'),
@@ -269,7 +270,7 @@ async function runResetFile(){
     subscription_id: organizationSnapshot.get('billing.subscriptionId'),
     data_source: gaImportSnapshot.get('connector.type'),
     import_id: v3ImportId,
-    provider:{
+    provider: {
       user_id: gaImportSnapshot.get('connector.accountId').split('-').pop(),
       account_id: gaImportSnapshot.get('connector.config.account')
     },

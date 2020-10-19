@@ -35,24 +35,6 @@ export abstract class ConnectorCredentialsOAuthProvider<T extends ProviderAccoun
     res.json(this.credentialsFields);
   }
 
-  protected getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
-    const details: any = {grant_type: grantType};
-
-    if (this.oAuthScope) {
-      details.scope = this.oAuthScope;
-    }
-
-    // Create a new client for these clientId and clientSecret
-    const config: oAuth2Config = Object.assign({}, this.config, {
-      clientId: code.clientId,
-      clientSecret: code.clientSecret,
-      authorizationPath: ''
-    });
-    const client = this.createOAuth2Client(config);
-
-    return this.requestToken(client, code, details, grantType);
-  }
-
   async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
     // Get access token
     const {token}: oauth2.AccessToken = await this.getAccessToken(req.query);
@@ -70,11 +52,28 @@ export abstract class ConnectorCredentialsOAuthProvider<T extends ProviderAccoun
     return functions.https.onRequest(app)
   }
 
-
   exports() {
     const ex: any = super.exports();
     ex.fields = this.exportFields();
 
     return ex;
+  }
+
+  protected getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
+    const details: any = {grant_type: grantType};
+
+    if (this.oAuthScope) {
+      details.scope = this.oAuthScope;
+    }
+
+    // Create a new client for these clientId and clientSecret
+    const config: oAuth2Config = Object.assign({}, this.config, {
+      clientId: code.clientId,
+      clientSecret: code.clientSecret,
+      authorizationPath: ''
+    });
+    const client = this.createOAuth2Client(config);
+
+    return this.requestToken(client, code, details, grantType);
   }
 }

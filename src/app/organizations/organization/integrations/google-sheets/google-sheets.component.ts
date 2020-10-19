@@ -2,7 +2,7 @@ import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {Select, Store} from '@ngxs/store';
 import {Observable} from 'rxjs';
-import {distinctUntilChanged, filter, map, tap} from 'rxjs/operators';
+import {distinctUntilChanged, filter, map, tap, takeUntil} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {SheetsStateModel} from '@store/sheets/sheets.state';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
@@ -32,7 +32,8 @@ export class GoogleSheetsComponent extends BaseComponent implements OnInit {
       tap((organization: OrganizationModel) => {
         // console.log('Organization connections:', organization.connections);
         this.connectionsCount = organization.connections.size;
-      })
+      }),
+      takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }
 

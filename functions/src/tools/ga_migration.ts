@@ -251,7 +251,7 @@ async function main() {
 
 }
 
-async function runResetFile() {
+export async function runResetFile() {
 
   resetRange = {
     start: new Date('2020-10-01'),

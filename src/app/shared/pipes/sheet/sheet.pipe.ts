@@ -14,7 +14,7 @@ export class SheetPipe extends DocumentPipe<SheetDocument, SheetModel> implement
 
     // Set friendly schedule
 
-    newDoc.refreshScheduleParsed = 'None';
+    newDoc.refreshScheduleParsed = '';
     if (doc.refreshSchedule) {
       newDoc.refreshScheduleParsed = this.parseSchedule(doc.refreshSchedule, doc.refreshTimezone);
     }
@@ -23,11 +23,11 @@ export class SheetPipe extends DocumentPipe<SheetDocument, SheetModel> implement
     // When the platform is 'sheets' (and the spreadsheetOwner email exists), then find the user by email
     // Otherwise assume the owner is the first user in 'users' array and find the user by ID
 
-    newDoc.ownerDisplayName = 'Outside organization';
+    newDoc.ownerDisplayName = '';
     newDoc.ownerPhotoURL = '';
 
     const userIdFirst = newDoc.users.length > 0 ? newDoc.users[0] : null;
-    let user; // UserModel;
+    let user: PublicUserData;
 
     if (newDoc.platform === 'sheets' && newDoc.spreadsheetOwner !== undefined && newDoc.spreadsheetOwner !== '') {
       user = userData.find(u => u.email === newDoc.spreadsheetOwner); // Match on owner email for Sheets

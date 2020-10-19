@@ -123,6 +123,7 @@
   "organizations.organization.integrations.google-sheets.description": "Import marketing metrics from data sources into your spreadsheets using our Sheets Data Connector add-on.",
   "organizations.organization.integrations.google-sheets.add-in-link": "To configure your spreadsheet imports, install our Sheets Data Connector add-on from the Google Workspace Marketplace.",
   "organizations.organization.integrations.google-sheets.no-connections": "Before we can set up your spreadsheet imports you must connect at least one account from the Data Sources page to import from.",
+  "organizations.organization.integrations.google-sheets.user-outside-organization": "Outside of organization",
   "organizations.organization.integrations.google-sheets.spreadsheet": "Spreadsheet",
   "organizations.organization.integrations.google-sheets.connectors": "Connectors",
   "organizations.organization.integrations.google-sheets.owner": "Owner",

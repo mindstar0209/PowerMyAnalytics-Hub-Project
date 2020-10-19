@@ -34,7 +34,8 @@
       <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('owner') }}</th>
       <td mat-cell *matCellDef="let imp">
         <img *ngIf="imp.ownerPhotoURL" [src]="imp.ownerPhotoURL" alt="avatar" class="auth-avatar" [matTooltip]="imp.ownerDisplayName"/>
-        <span *ngIf="!imp.ownerPhotoURL">{{ imp.ownerDisplayName }}</span>
+        <span *ngIf="!imp.ownerPhotoURL && imp.ownerDisplayName != ''">{{ imp.ownerDisplayName }}</span>
+        <span *ngIf="!imp.ownerPhotoURL && imp.ownerDisplayName == ''">{{'organizations.organization.integrations.google-sheets.user-outside-organization' | transloco}}</span>
       </td>
     </ng-container>
 
@@ -61,7 +62,7 @@
       <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('schedule') }}</th>
       <td mat-cell *matCellDef="let imp">
         <span>{{ imp.refreshScheduleParsed }}</span>
-        <div *ngIf="imp.refreshScheduleParsed != 'None'">({{ imp.refreshTimezone }})</div>
+        <div *ngIf="imp.refreshScheduleParsed != ''">({{ imp.refreshTimezone }})</div>
       </td>
     </ng-container>
 

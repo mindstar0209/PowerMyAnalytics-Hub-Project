@@ -50,13 +50,13 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
   }
 
   updateColumns() {
-    //console.log('Sheets table, updateColumns', this.platform); 
-    
+    // console.log('Sheets table, updateColumns', this.platform);
+
     switch (this.platform) {
       case 'sheets':
         this.displayedColumns = ['spreadsheetName', 'connectors', 'owner', 'createdAt', 'updatedAt', 'schedule', 'actions'];
         break;
-        
+
       case 'excel':
         // Omit column 'schedule' for Excel since scheduled refresh is not supported
         this.displayedColumns = ['spreadsheetName', 'connectors', 'owner', 'createdAt', 'updatedAt', 'actions'];
@@ -97,8 +97,8 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
     // Open online Excel document, extracting the userId from the spreadsheetId to build the URL
 
     const parts = sheet.spreadsheetId.split('-');
-    
-    if (parts.length == 2 && sheet.spreadsheetName != '') {
+
+    if (parts.length === 2 && sheet.spreadsheetName !== '') {
       const userId = parts[1];
       window.open(`https://d.docs.live.net/${userId}/${sheet.spreadsheetName}`);
     }

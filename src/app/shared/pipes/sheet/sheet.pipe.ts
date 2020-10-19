@@ -11,29 +11,29 @@ export class SheetPipe extends DocumentPipe<SheetDocument, SheetModel> implement
  transform(doc: SheetDocument, docId: string, userData: PublicUserData[]): SheetModel {
     const newDoc = super.transform(doc);
     newDoc.id = docId;
-    
+
     // Set friendly schedule
 
     newDoc.refreshScheduleParsed = 'None';
     if (doc.refreshSchedule) {
-      newDoc.refreshScheduleParsed = parseSchedule(doc.refreshSchedule, doc.refreshTimezone)
+      newDoc.refreshScheduleParsed = parseSchedule(doc.refreshSchedule, doc.refreshTimezone);
     }
 
     // Set owner
     // When the platform is 'sheets' (and the spreadsheetOwner email exists), then find the user by email
     // Otherwise assume the owner is the first user in 'users' array and find the user by ID
-    
+
     newDoc.ownerDisplayName = 'Outside organization';
     newDoc.ownerPhotoURL = '';
 
-    let userIdFirst = newDoc.users.length > 0 ? newDoc.users[0] : null;
+    const userIdFirst = newDoc.users.length > 0 ? newDoc.users[0] : null;
     let user;
 
-    if (newDoc.platform == 'sheets' && newDoc.spreadsheetOwner != undefined && newDoc.spreadsheetOwner != '') {
-      user = userData.find(u => u.email == newDoc.spreadsheetOwner); // Match on owner email for Sheets
+    if (newDoc.platform === 'sheets' && newDoc.spreadsheetOwner !== undefined && newDoc.spreadsheetOwner !== '') {
+      user = userData.find(u => u.email === newDoc.spreadsheetOwner); // Match on owner email for Sheets
     }
     else if (userIdFirst != null) {
-      user = userData.find(u => u.uid == userIdFirst); // Match on user ID
+      user = userData.find(u => u.uid === userIdFirst); // Match on user ID
     }
 
     if (user) {
@@ -51,7 +51,7 @@ export class SheetPipe extends DocumentPipe<SheetDocument, SheetModel> implement
 function parseSchedule(refreshSchedule: string, refreshTimzone: string ): string {
   // Parse refresh schedule: [none,month=1,week=0,day,hour]:13
 
-  let refreshPeriods = [
+  const refreshPeriods = [
     { name: 'None', id: 'none', disabled: false },
     { name: 'Monthly', id: 'month', disabled: false },
     { name: 'Weekly', id: 'week', disabled: false },
@@ -59,7 +59,7 @@ function parseSchedule(refreshSchedule: string, refreshTimzone: string ): string
     { name: 'Hourly', id: 'hour', disabled: true }
   ];
 
-  let refreshWeekDays = [
+  const refreshWeekDays = [
     { name: 'Sunday', id: '0' },
     { name: 'Monday', id: '1' },
     { name: 'Tuesday', id: '2' },
@@ -69,7 +69,7 @@ function parseSchedule(refreshSchedule: string, refreshTimzone: string ): string
     { name: 'Saturday', id: '6' }
   ];
 
-  let refreshMonthDays = [
+  const refreshMonthDays = [
     { name: '1st', id: '1' },
     { name: '2nd', id: '2' },
     { name: '3rd', id: '3' },
@@ -103,7 +103,7 @@ function parseSchedule(refreshSchedule: string, refreshTimzone: string ): string
     { name: '31st', id: '31' }
   ];
 
-  let refreshHours = [
+  const refreshHours = [
     { name: '0:00 (midnight)', id: '0' },
     { name: '1:00 AM', id: '1' },
     { name: '2:00 AM', id: '2' },
@@ -136,25 +136,25 @@ function parseSchedule(refreshSchedule: string, refreshTimzone: string ): string
   let refreshPeriodValue = '1';
   let refreshHour = '7';
 
-  let scheduleParts = refreshSchedule.split(':');
-  let recurrance = scheduleParts[0];
+  const scheduleParts = refreshSchedule.split(':');
+  const recurrance = scheduleParts[0];
 
   if (scheduleParts.length > 1) {
     refreshHour = scheduleParts[1];
   }
-  
-  let recurranceParts = recurrance.split('=');
+
+  const recurranceParts = recurrance.split('=');
   refreshPeriod = recurranceParts[0];
 
   if (recurranceParts.length > 1) {
       refreshPeriodValue = recurranceParts[1];
   }
 
-  //console.log('Refresh schedule parsed:', recurrance, refreshPeriod, refreshPeriodValue, refreshHour);
+  // console.log('Refresh schedule parsed:', recurrance, refreshPeriod, refreshPeriodValue, refreshHour);
 
   // Build friendly schedule string
 
-  let scheduleParsed = refreshPeriods.find(r => r.id == refreshPeriod).name;
+  let scheduleParsed = refreshPeriods.find(r => r.id === refreshPeriod).name;
 
   switch (refreshPeriod) {
     case 'none': // No scheduled refresh
@@ -162,17 +162,17 @@ function parseSchedule(refreshSchedule: string, refreshTimzone: string ): string
       break;
 
     case 'month': // Monthly on the 2nd at 5pm
-      scheduleParsed = scheduleParsed + ' on the ' + refreshMonthDays.find(r => r.id == refreshPeriodValue).name;
-      scheduleParsed = scheduleParsed + ' at ' + refreshHours.find(r => r.id == refreshHour).name;
+      scheduleParsed = scheduleParsed + ' on the ' + refreshMonthDays.find(r => r.id === refreshPeriodValue).name;
+      scheduleParsed = scheduleParsed + ' at ' + refreshHours.find(r => r.id === refreshHour).name;
       break;
 
     case 'week': // Weekly every Monday at 5pm
-      scheduleParsed = scheduleParsed + ' every ' + refreshWeekDays.find(r => r.id == refreshPeriodValue).name;
-      scheduleParsed = scheduleParsed + ' at ' + refreshHours.find(r => r.id == refreshHour).name;
+      scheduleParsed = scheduleParsed + ' every ' + refreshWeekDays.find(r => r.id === refreshPeriodValue).name;
+      scheduleParsed = scheduleParsed + ' at ' + refreshHours.find(r => r.id === refreshHour).name;
       break;
 
     case 'day': // Daily at 5pm
-      scheduleParsed = scheduleParsed + ' at ' + refreshHours.find(r => r.id == refreshHour).name;
+      scheduleParsed = scheduleParsed + ' at ' + refreshHours.find(r => r.id === refreshHour).name;
       break;
   }
 

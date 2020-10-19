@@ -18,7 +18,7 @@ export class ExcelComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.sheets) sheetsData$: Observable<SheetsStateModel>;
 
-  connectionsCount:number = 0;
+  connectionsCount = 0;
 
   constructor(private router: Router,
               private route: ActivatedRoute) {

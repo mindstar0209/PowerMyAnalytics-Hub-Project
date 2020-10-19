@@ -41,7 +41,7 @@ export class SheetsState implements NgxsOnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.auth.user) user$: Observable<UserModel>;
   @Select(state => state.sheets) sheetsData$: Observable<SheetsStateModel>;
-  
+
   user: UserModel;
   usersData: PublicUserData[];
 
@@ -57,7 +57,7 @@ export class SheetsState implements NgxsOnInit {
     this.user$.pipe(
       tap(user => {
         if (user) {
-          //console.log('Current user:', user);
+          // console.log('Current user:', user);
           this.user = user;
         }
       })
@@ -68,7 +68,7 @@ export class SheetsState implements NgxsOnInit {
     this.organization$.pipe(
       tap(organization => {
         if (organization && organization.usersData)  {
-          //console.log('Organization users:', organization.usersData);
+          // console.log('Organization users:', organization.usersData);
           this.usersData = organization.usersData;
         }
       })
@@ -81,7 +81,7 @@ export class SheetsState implements NgxsOnInit {
 
   @Action(StreamSheetsData)
   streamSheetsData({dispatch, patchState}: StateContext<SheetsStateModel>) {
-    console.log("Getting sheets data ...");
+    console.log('Getting sheets data ...');
 
     return this.organization$.pipe(
       map((organization: OrganizationModel) => organization ? organization.id : null),
@@ -91,8 +91,8 @@ export class SheetsState implements NgxsOnInit {
       switchMap((organizationId: string) => this.sheetsService.getSheetsList(organizationId, this.usersData)),
       tap(sheets => patchState({
         isInitialized: true,
-        sheets: sheets.filter(s => s.platform == 'sheets'),
-        excel: sheets.filter(s => s.platform == 'excel')
+        sheets: sheets.filter(s => s.platform === 'sheets'),
+        excel: sheets.filter(s => s.platform === 'excel')
       })),
       catchError(e => dispatch(new DisplayError(e)))
     );

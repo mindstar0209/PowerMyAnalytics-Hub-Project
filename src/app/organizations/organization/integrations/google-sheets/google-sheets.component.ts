@@ -18,7 +18,7 @@ export class GoogleSheetsComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.sheets) sheetsData$: Observable<SheetsStateModel>;
 
-  connectionsCount:number = 0;
+  connectionsCount = 0;
 
   constructor(private router: Router,
               private route: ActivatedRoute) {
@@ -30,7 +30,7 @@ export class GoogleSheetsComponent extends BaseComponent implements OnInit {
       filter(Boolean),
       distinctUntilChanged(),
       tap((organization: OrganizationModel) => {
-        //console.log('Organization connections:', organization.connections);
+        // console.log('Organization connections:', organization.connections);
         this.connectionsCount = organization.connections.size;
       })
     ).subscribe();

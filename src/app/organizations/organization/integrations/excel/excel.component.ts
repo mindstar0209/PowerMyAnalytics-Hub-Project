@@ -23,7 +23,9 @@ export class ExcelComponent extends BaseComponent implements OnInit {
   constructor(private router: Router,
               private route: ActivatedRoute) {
     super();
+  }
 
+  ngOnInit() {
     // Check for connections for organization user
 
     this.organization$.pipe(
@@ -34,8 +36,5 @@ export class ExcelComponent extends BaseComponent implements OnInit {
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
-  }
-
-  ngOnInit() {
   }
 }

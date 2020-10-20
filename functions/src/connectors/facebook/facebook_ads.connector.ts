@@ -604,7 +604,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       const v = datum[k];
       if (Array.isArray(v)) {
         v.forEach(o => {
-          let value = o[fallbackVal];
+          let value = Number(o[fallbackVal]);
           const iKey = indexKey(o);
           if (!(iKey in results)) {
             results[iKey] = {custom: {}};
@@ -614,13 +614,13 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           const relevantVals = valKeys.filter(val => val in o);
 
           if (relevantVals.length > 0) {
-            value = relevantVals.map(val => o[val]).map(Number).reduce((a, b) => a + b, 0);
+            value = Number(relevantVals.map(val => o[val]).map(Number).reduce((a, b) => a + b, 0));
           }
 
           if ((allowNoneCustom && o[key].indexOf('custom') === -1) || (allowedChildren && allowedChildren.has(o[key]))) {
             results[iKey][k + '_' + o[key]] = value;
           } else {
-            results[iKey].custom[k + '_' + o[key]] = String(value)
+            results[iKey].custom[k + '_' + o[key]] = String(value); // Cast to string purposefully, for JSON
           }
         });
         delete datum[k];

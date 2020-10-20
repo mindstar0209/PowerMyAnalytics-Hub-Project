@@ -145,7 +145,7 @@ export class SQLDatabaseService {
 
           if (isNaN(newDatum[c]) || newDatum[c] > Number.MAX_SAFE_INTEGER) {
             const message = `Changing '${table} - ${c}' to be a text field - Number is not parsable - '${datum[c]}' or greater than max safe integer`;
-            LogsService.log(null, 'database.schemaChange', {message});
+            LogsService.log(null, 'database.schemaChange', {message}).then().catch();
             console.error(message);
             newDatum[c] = datum[c];
             type = modifications[c] = tableSchema[c] = 'TEXT';

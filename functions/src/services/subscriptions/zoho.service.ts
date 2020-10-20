@@ -32,7 +32,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
    * Makes a general request to Zoho Subscriptions
    */
   async request<T = ZohoResponse>(endPoint: string, method = 'GET', body: any = undefined, paginate?: string, page: number = 1, retries: number = 5): Promise<T> {
-    // console.info('Requesting ZOHO', endPoint, method, body, paginate, page);
+    console.info('Requesting ZOHO', endPoint, method, body, paginate, page);
 
     let url = this.config.api + endPoint;
     url += endPoint.indexOf('?') > -1 ? '&' : '?';

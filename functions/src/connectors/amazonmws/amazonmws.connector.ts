@@ -306,7 +306,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           fixed.date = today;
           fixed.marketplace_name = marketplaceName;
           fixed.asin = fixed.asin1;
-          fixed.inventory_quantity = fixed.quantity;
+          fixed.inventory_quantity = isNaN(fixed.quantity) ? null : Number(fixed.quantity);
           delete fixed.asin1;
           delete fixed.quantity;
 

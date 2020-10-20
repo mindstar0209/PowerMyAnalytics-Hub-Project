@@ -15,6 +15,7 @@ app.use(optionalMiddleware(organizationMiddleware));  // Add organization if exi
 app.use(optionalMiddleware(applicationMiddleware));  // Add application if exists
 
 app.get('/', SheetsController.list);
+app.get('/tracking', SheetsController.organizationTracking);
 app.post('/:spreadsheetId/usage', SheetsController.updateUsage);
 app.post('/:spreadsheetId/trigger', SheetsController.updateTrigger);
 

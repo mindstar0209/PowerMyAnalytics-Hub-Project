@@ -1,6 +1,7 @@
 import {Request, Response} from 'express';
 import {SheetsService} from '../../services/sheets.service';
 import {AuthorizationError, NotFoundError} from '../../utils/errors/errors';
+import {OrganizationDocument} from '../../../../shared/types/organization';
 
 export class SheetsController {
 
@@ -81,5 +82,19 @@ export class SheetsController {
       req.body.refreshApiKey);
 
     res.status(201).send('');
+  }
+
+  static async organizationTracking(req: Request, res: Response) {
+    // Get GA tracking info
+
+    const organization = req.organizationSnapshot.data() as OrganizationDocument;
+
+    const tracking = {
+      'subscriptionId': organization.billing.subscriptionId,
+      'initialClientId': (organization.trackers && organization.trackers.ga) ? organization.trackers.ga.initialClientId || null : null,
+      'latestClientId': (organization.trackers && organization.trackers.ga) ? organization.trackers.ga.latestClientId || null : null
+    };
+
+    return res.json(tracking);
   }
 }

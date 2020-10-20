@@ -1,5 +1,6 @@
 import {admin} from '../../firebase';
 import {EntityNotFoundError} from '../utils/errors/errors';
+import {LogsService} from './logs/logs.service';
 
 export class SheetsService {
   /**
@@ -87,7 +88,7 @@ export class SheetsService {
 
     // This is either an 'update' (report create/update), or 'access' (the add-on was loaded and contained a report)
 
-    if (updateType == 'update') {
+    if (updateType === 'update') {
       await docRef.update({
         ...updateFields,
         users: admin.firestore.FieldValue.arrayUnion(userId),
@@ -95,8 +96,13 @@ export class SheetsService {
         updatedAt: new Date(),
         accessedAt: new Date()
       });
+
+      // Log report create/update
+
+      const sheetRef = await this.getDocFromSpreadsheet(spreadsheetId);
+      await LogsService.log(sheetRef, 'sheets.update_report', { spreadsheetId });
     }
-    else if (updateType == 'access') {
+    else if (updateType === 'access') {
       await docRef.update({
         ...updateFields,
         users: admin.firestore.FieldValue.arrayUnion(userId),
@@ -121,6 +127,10 @@ export class SheetsService {
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
     await docRef.set(updateFields, {merge: true});
 
+    // Log schedule update
+
+    await LogsService.log(docRef, 'sheets.update_schedule', { spreadsheetId, refreshSchedule });
+
     return docRef.id;
   }
 
@@ -131,6 +141,10 @@ export class SheetsService {
   static async delete(spreadsheetId: string): Promise<any> {
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
     await docRef.delete();
+
+    // Log delete
+
+    await LogsService.log(docRef, 'sheets.delete', { spreadsheetId });
 
     return 'deleted';
   }

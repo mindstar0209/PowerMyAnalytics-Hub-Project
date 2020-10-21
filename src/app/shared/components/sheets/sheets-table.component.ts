@@ -51,15 +51,17 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
 
   updateColumns() {
     // console.log('Sheets table, updateColumns', this.platform);
+    
+    // All columns: ['spreadsheetName', 'connectors', 'owner', 'createdAt', 'updatedAt', 'accessedAt','schedule', 'actions'];
+    // Column 'schedule' is not supported for Excel
 
     switch (this.platform) {
       case 'sheets':
-        this.displayedColumns = ['spreadsheetName', 'connectors', 'owner', 'createdAt', 'updatedAt', 'schedule', 'actions'];
+        this.displayedColumns = ['connectors', 'spreadsheetName', 'owner', 'schedule', 'accessedAt', 'actions'];
         break;
 
       case 'excel':
-        // Omit column 'schedule' for Excel since scheduled refresh is not supported
-        this.displayedColumns = ['spreadsheetName', 'connectors', 'owner', 'createdAt', 'updatedAt', 'actions'];
+        this.displayedColumns = ['connectors', 'spreadsheetName', 'owner',  'accessedAt', 'actions'];
         break;
     }
   }

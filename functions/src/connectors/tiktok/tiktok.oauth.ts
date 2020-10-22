@@ -3,9 +3,9 @@ import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {tiktokAuthenticationConfig, TikTokAuthenticationConfig} from './tiktok.config';
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
-import * as oauth2 from "simple-oauth2";
-import {GRANT_TYPE} from "../../../../shared/interfaces/oauth";
-import {TikTokSubAccount} from "./tiktok.connector";
+import * as oauth2 from 'simple-oauth2';
+import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
+import {TikTokSubAccount} from './tiktok.connector';
 
 export interface TikTokAccount extends ProviderAccountDocument {
   advertisers?: TikTokSubAccount[];
@@ -82,7 +82,7 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
     const extras = [];
     const pageInfo = json.data.page_info;
     if (pageInfo && pageInfo.page < pageInfo.total_page) {
-      extras.push(new PaginationComplexResponse({page: pageInfo.page +1}));
+      extras.push(new PaginationComplexResponse({page: pageInfo.page + 1}));
     }
 
     return new DataResponse(json.data, extras);

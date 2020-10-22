@@ -1,6 +1,5 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {hourTime} from '../../../../shared/utils/date/date';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
 import {TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
@@ -11,8 +10,8 @@ import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
 import {Task} from '../../background/tasker/tasker';
 import * as adminTypes from 'firebase-admin';
-import moment = require('moment-timezone');
 import {retry} from '../../utils/retry/retry';
+import moment = require('moment-timezone');
 
 export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
 
@@ -31,7 +30,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   };
   dateRangeInvariant = new Set<ShopifyType>(['inventory', 'inventory_variations']);
   dateRangeExclusive = new Set<ShopifyType>(['orders', 'line_items']);
-  forcedCache = new Set<ShopifyType>(['orders', 'line_items','inventory', 'inventory_variations']); // All shopify reports are cached because of rate limit
+  forcedCache = new Set<ShopifyType>(['orders', 'line_items', 'inventory', 'inventory_variations']); // All shopify reports are cached because of rate limit
 
   tablesPriority = ['orders', 'inventory'];
   tablesJoin = {
@@ -70,8 +69,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     super('shopify', new ShopifyOAuthProvider());
   }
 
-  async schema(req?: Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
-    const schema = await super.schema(req, forceAdmin, ttl);
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
 
     if (req && 'accountSnapshot' in req) {
       const currency = (req as any).accountSnapshot.get('currency');
@@ -335,7 +334,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
    */
   localPreRun(task: Task, management: any): void {
     if (!task.auxiliary || !('async' in task.auxiliary)) {
-      if(!management[task.refId]) {
+      if (!management[task.refId]) {
         management[task.refId] = 0;
       }
       management[task.refId]++;

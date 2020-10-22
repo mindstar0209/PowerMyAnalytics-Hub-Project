@@ -198,10 +198,6 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return result[0].AccountsInfo.AccountInfo;
   }
 
-  private adAccountName(adAccount: BingSubAccount) {
-    return adAccount.Name + ' (' + adAccount.Number + ')';
-  }
-
   async accountConfig(account: BingAccount): Promise<ConfigItem[]> {
     const accounts = await this.getAccounts(account.token);
     const activeAccounts = accounts; //.filter(a => a.AccountLifeCycleStatus === 'Active');
@@ -563,5 +559,9 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     this.reportTypes.forEach(k => tasks[k] = accountQueries);
 
     return tasks;
+  }
+
+  private adAccountName(adAccount: BingSubAccount) {
+    return adAccount.Name + ' (' + adAccount.Number + ')';
   }
 }

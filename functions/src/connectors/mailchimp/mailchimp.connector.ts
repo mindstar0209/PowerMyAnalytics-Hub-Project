@@ -61,19 +61,6 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     super('mailchimp', new MailChimpOAuthProvider());
   }
 
-  private async requestSync(client: any, path: string, count: number | null = null, objectName?: string): Promise<any[]> {
-    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
-    let data: any[] = [];
-    while (pagination) {
-      const response: DataResponse = await this.provider.request(client, path, count, objectName, pagination.page);
-      data = data.concat(response.data);
-
-      pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
-    }
-
-    return data;
-  }
-
   async getLists(client: any): Promise<MailchimpEntity[]> {
     const res = await this.requestSync(client, '/lists?fields=lists.id,lists.name', 1000, 'lists');
     return res.map((l: any) => ({id: l.id, name: l.name}));
@@ -105,7 +92,6 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
 
     return config;
   }
-
 
   async reportData(account: MailChimpAccount, dateRange: DateRange, config: MailChimpReportDataConfig) {
     if ('fields' in config) {
@@ -230,7 +216,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
   }
 
   localPreRun(task: Task, management: any): void {
-    if(!management[task.refId]) {
+    if (!management[task.refId]) {
       management[task.refId] = 0;
     }
     management[task.refId]++;
@@ -248,7 +234,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
 
     const update = () => counterRef.transaction(c => {
       const val = Math.max((c || 0) - 1, 0) || null;
-      console.log("Mailchimp updating transaction", val);
+      console.log('Mailchimp updating transaction', val);
       return val;
     });
     await retry(update);
@@ -275,5 +261,18 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     }
 
     return queries;
+  }
+
+  private async requestSync(client: any, path: string, count: number | null = null, objectName?: string): Promise<any[]> {
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
+    let data: any[] = [];
+    while (pagination) {
+      const response: DataResponse = await this.provider.request(client, path, count, objectName, pagination.page);
+      data = data.concat(response.data);
+
+      pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
+    }
+
+    return data;
   }
 }

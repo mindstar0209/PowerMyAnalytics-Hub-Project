@@ -80,19 +80,6 @@ export class DataConnectorTemplateTester {
     return page;
   }
 
-  private async getReportBBOX(page: Page) {
-    const mainEl: ElementHandle = await page.$('lego-report') as ElementHandle;
-    const bbox = await mainEl.boundingBox() as BoundingBox;
-
-    // Get report's dimensions
-    return {
-      x: bbox.x,
-      y: bbox.y,
-      width: Math.min(bbox.width, page.viewport().width),
-      height: Math.min(bbox.height, page.viewport().height),
-    };
-  }
-
   async getPageScreenshot(browser: Browser, i: number, name: string) {
     const page: Page = await this.openTemplate(browser);
     if (i > 0) {
@@ -102,7 +89,7 @@ export class DataConnectorTemplateTester {
       await page.$eval(`page-item:nth-of-type(${i + 1})`, nav => (nav.children[0] as any).click())
     }
 
-    console.log('Page', i+1, 'URL', page.url());
+    console.log('Page', i + 1, 'URL', page.url());
     await page.addStyleTag({content: this.style});
 
 
@@ -239,5 +226,18 @@ export class DataConnectorTemplateTester {
     };
 
     return functions.runWith(options).pubsub.schedule(this.atMinute + ' * * * *').timeZone('Europe/London').onRun(() => this.test())
+  }
+
+  private async getReportBBOX(page: Page) {
+    const mainEl: ElementHandle = await page.$('lego-report') as ElementHandle;
+    const bbox = await mainEl.boundingBox() as BoundingBox;
+
+    // Get report's dimensions
+    return {
+      x: bbox.x,
+      y: bbox.y,
+      width: Math.min(bbox.width, page.viewport().width),
+      height: Math.min(bbox.height, page.viewport().height),
+    };
   }
 }

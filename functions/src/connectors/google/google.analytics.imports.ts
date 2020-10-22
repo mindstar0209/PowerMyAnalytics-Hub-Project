@@ -88,14 +88,6 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     });
   }
 
-  private getConnector(type: string): DataConnector {
-    if (!(type in this.connectorsByType)) {
-      throw new UnrecoverableError('No connector for task type - ' + type);
-    }
-
-    return this.connectorsByType[type];
-  }
-
   /***
    * Get GA Accounts and Web Properties for Google Account
    */
@@ -113,7 +105,6 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
       })) : []
     }));
   }
-
 
   async gaAccountsReq(req: express.Request, res: express.Response) {
     const accounts = await this.gaAccounts(req.accountSnapshot);
@@ -154,19 +145,6 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     res.json(profiles);
   }
 
-  private getGAFields(connector: DataConnector) {
-    const gaFieldsObj = connector.googleAnalyticsConfig;
-    if (!gaFieldsObj) {
-      throw new UnrecoverableError('Connector doesn\'t support Google Analytics Imports');
-    }
-
-    const gaFieldNames = Object.keys(gaFieldsObj);
-
-    const schemaFields: Set<string> = new Set(Object.values(gaFieldsObj).reduce((a, b) => a.concat(b), []));
-
-    return {gaFieldsObj, gaFieldNames, schemaFields};
-  }
-
   async getViewData(importId: string | null, viewId: string, dateRange: DateRange, token: Token, dimensions: string[], metrics: string[], filters: string[] = []): Promise<Dictionary[]> {
     if (importId) {
       filters.push(GAImportField + '==' + importId);
@@ -204,22 +182,6 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   async listFiles(token: Token, gaAccountId: string, webPropertyId: string, dataSourceId: string): Promise<GAUploadedFile[]> {
     const files = await this.client.request(`management/accounts/${gaAccountId}/webproperties/${webPropertyId}/customDataSources/${dataSourceId}/uploads`, token);
     return files.items.map((item: any) => ({...item, uploadTime: new Date(item.uploadTime)}));
-  }
-
-
-  private async getGASummaryData(importId: string, profileId: string, dateRange: DateRange, account: GoogleAccount) {
-    const gaViewSummaryData = await this.getViewData(importId, profileId, dateRange, account.token, GAMainDimensionsFields, GAMetricFields);
-    return this.rows2dict(gaViewSummaryData, GAMainDimensionsFields);
-  }
-
-  private async getConnectorData(connector: DataConnector, accountSnapshot: FirebaseFirestore.DocumentSnapshot, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any): Promise<any[]> {
-    const params: ReportRequestParams = {dateRange, fields, config, options: {aggregate: true, live: true}};
-    const report = new DataConnectorReport(connector, params, organizationSnapshot);
-    await report.init(accountSnapshot);
-
-    const mainData = (await report.get()).data.filter(d => Object.keys(d).length > 0);
-
-    return connector.augmentReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData);
   }
 
   formatDataAsGA(data: any[], gaFieldsObj: GoogleAnalyticsConnectorConfig, config: GoogleAnalyticsReportDataConfig) {
@@ -384,7 +346,6 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     return new AsyncDataResponse(uploadRes.id);
   }
 
-
   async asyncReportStatus(account: GoogleAccount, dateRange: DateRange, config: GoogleAnalyticsReportDataConfig, reportInfo: any) {
     const gaConfig = config.ga;
 
@@ -483,5 +444,41 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
       accounts: this.exportWaterfall(),
       onWrite: this.exportOnWrite()
     };
+  }
+
+  private getConnector(type: string): DataConnector {
+    if (!(type in this.connectorsByType)) {
+      throw new UnrecoverableError('No connector for task type - ' + type);
+    }
+
+    return this.connectorsByType[type];
+  }
+
+  private getGAFields(connector: DataConnector) {
+    const gaFieldsObj = connector.googleAnalyticsConfig;
+    if (!gaFieldsObj) {
+      throw new UnrecoverableError('Connector doesn\'t support Google Analytics Imports');
+    }
+
+    const gaFieldNames = Object.keys(gaFieldsObj);
+
+    const schemaFields: Set<string> = new Set(Object.values(gaFieldsObj).reduce((a, b) => a.concat(b), []));
+
+    return {gaFieldsObj, gaFieldNames, schemaFields};
+  }
+
+  private async getGASummaryData(importId: string, profileId: string, dateRange: DateRange, account: GoogleAccount) {
+    const gaViewSummaryData = await this.getViewData(importId, profileId, dateRange, account.token, GAMainDimensionsFields, GAMetricFields);
+    return this.rows2dict(gaViewSummaryData, GAMainDimensionsFields);
+  }
+
+  private async getConnectorData(connector: DataConnector, accountSnapshot: FirebaseFirestore.DocumentSnapshot, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any): Promise<any[]> {
+    const params: ReportRequestParams = {dateRange, fields, config, options: {aggregate: true, live: true}};
+    const report = new DataConnectorReport(connector, params, organizationSnapshot);
+    await report.init(accountSnapshot);
+
+    const mainData = (await report.get()).data.filter(d => Object.keys(d).length > 0);
+
+    return connector.augmentReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData);
   }
 }

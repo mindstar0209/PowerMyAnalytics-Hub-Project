@@ -46,7 +46,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     const res = await fetch(url, {headers, ...actualBody, method});
 
     if (res.status === 414) {
-      throw new UnrecoverableError("Request-URI Too Large"); // TODO find a solution
+      throw new UnrecoverableError('Request-URI Too Large'); // TODO find a solution
     }
 
     console.log('Status', res.status);

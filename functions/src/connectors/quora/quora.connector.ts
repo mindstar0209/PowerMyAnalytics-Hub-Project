@@ -6,16 +6,10 @@ import {DataResponse} from '../base/data-response/data-response';
 import {QuoraAccount, QuoraOAuthProvider} from './quora.oauth';
 import {AccountsService} from '../../services/accounts.service';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
-import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
-import {
-  quoraConversionMetrics,
-  quoraCurrencyFields,
-  quoraFields,
-  quoraMetrics,
-  quoraRequiredFields
-} from './quora.config';
+import {quoraConversionMetrics, quoraCurrencyFields, quoraFields, quoraMetrics, quoraRequiredFields} from './quora.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import * as url from 'url';
 
@@ -59,8 +53,8 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
     super('quora', new QuoraOAuthProvider());
   }
 
-  async schema(req?: Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
-    const schema = await super.schema(req, forceAdmin, ttl);
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
 
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
@@ -110,10 +104,6 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
     }));
 
     return accountsDetails as QuoraSubAccount[];
-  }
-
-  private accountName(account: QuoraSubAccount) {
-    return `${account.name} (${account.campaigns ? account.campaigns.length : 0} campaigns)`
   }
 
   getConfigName(account: QuoraAccount, config: any) {
@@ -275,5 +265,9 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
+  }
+
+  private accountName(account: QuoraSubAccount) {
+    return `${account.name} (${account.campaigns ? account.campaigns.length : 0} campaigns)`
   }
 }

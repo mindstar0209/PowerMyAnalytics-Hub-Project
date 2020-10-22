@@ -4,7 +4,7 @@ import {Action, NgxsOnInit, Select, State, StateContext} from '@ngxs/store';
 import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, RemoveGoogleAnalyticsImport, ResetGAImportForm, StreamGoogleAccounts, StreamGoogleAnalyticsImports, UpdateGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable, of} from 'rxjs';
-import {catchError, delay, filter, first, map, switchMap, tap} from 'rxjs/operators';
+import {catchError, delay, distinctUntilChanged, filter, first, map, switchMap, tap} from 'rxjs/operators';
 import {dayMinutes, timeZoneOffset} from '../../../../../shared/utils/date/date';
 import {ProviderAccountModel} from '../../../../../shared/types/account';
 import {OrganizationModel} from '../../../../../shared/types/organization';
@@ -121,9 +121,9 @@ export class GoogleAnalyticsState implements NgxsOnInit {
   @Action(StreamGoogleAnalyticsImports)
   streamGoogleAnalyticsImports({dispatch, patchState}: StateContext<GoogleAnalyticsStateModel>) {
     return this.organization$.pipe(
-      tap(organizationId => patchState({isImportsInitialized: false, imports: []})),
-      filter(Boolean),
-      map((organization: OrganizationModel) => organization.id),
+      map((organization: OrganizationModel) => organization ? organization.id : null),
+      distinctUntilChanged(),
+      tap(() => patchState({isImportsInitialized: false, imports: []})),
       switchMap(organizationId => this.gaService.listImports(organizationId)),
       tap(imports => patchState({
         isImportsInitialized: true,
@@ -136,7 +136,7 @@ export class GoogleAnalyticsState implements NgxsOnInit {
   @Action(StreamGoogleAccounts)
   streamGoogleAccounts({dispatch, patchState}: StateContext<GoogleAnalyticsStateModel>) {
     return this.organization$.pipe(
-      tap(connectionIds => patchState({isAccountsInitialized: false, accounts: []})),
+      tap(() => patchState({isAccountsInitialized: false, accounts: []})),
       filter(Boolean),
       map((organization: OrganizationModel) => Array.from(organization.connections.values())),
       map(connections => connections.filter(c => c.type === 'google').map(c => c.id)),

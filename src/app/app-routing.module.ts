@@ -43,6 +43,10 @@ const routes: Routes = [
     loadChildren: () => import('./plans/plans.module').then(mod => mod.PlansModule)
   },
   {
+    path: 'invites/join',
+    redirectTo: 'organizations'
+  },
+  {
     path: '',
     ...loginRoute
   },

@@ -4,15 +4,10 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
-import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {
-  HubSpotDefaultProperties,
-  HubspotPropertiesIdPref,
-  HubspotPropertiesSearchLastModifiedDate,
-  HubspotPropertiesTypes
-} from './hubspot.config';
+import {HubSpotDefaultProperties, HubspotPropertiesIdPref, HubspotPropertiesSearchLastModifiedDate, HubspotPropertiesTypes, HubspotRoundingFields} from './hubspot.config';
 import {AccountsService} from '../../services/accounts.service';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
@@ -85,8 +80,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     super('hubspot', new HubSpotOAuthProvider());
   }
 
-  async schema(req?: Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
-    const schema = await super.schema(req, forceAdmin, ttl);
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
 
     if (req && 'accountSnapshot' in req) {
       const customProperties: Dictionary<HubSpotCustomProperty[]> = (req as any).accountSnapshot.get('customproperties') || [];
@@ -491,6 +486,12 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         report.forEach((datum: any) => {
           datum.date = datum.createdate;
           datum[`${HubspotPropertiesIdPref[config.type]}hs_object_id`] = datum.hs_object_id; // unique name for object id
+
+          for (const field of HubspotRoundingFields) {
+            if (datum[field]) { // Convert these fields to numbers
+              datum[field] = Number(datum.amount_in_home_currency);
+            }
+          }
 
           // resolve ids
           datum.hubspot_owner = dealOwners[datum.hubspot_owner_id];

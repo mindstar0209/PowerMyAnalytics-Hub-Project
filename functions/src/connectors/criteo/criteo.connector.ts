@@ -60,10 +60,6 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     }));
   }
 
-  private adAccountName(adAccount: CriteoSubAccount) {
-    return adAccount.name + ' (' + adAccount.id + ')'
-  }
-
   getConfigName(account: CriteoAccount, config: any) {
     const accounts = account.advertisers || [];
     const adAccount = accounts.find(a => a.id === Number(config[this.configMainKey]));
@@ -185,5 +181,9 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
+  }
+
+  private adAccountName(adAccount: CriteoSubAccount) {
+    return adAccount.name + ' (' + adAccount.id + ')'
   }
 }

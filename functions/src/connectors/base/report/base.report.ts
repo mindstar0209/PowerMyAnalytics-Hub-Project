@@ -13,6 +13,7 @@ import {OrganizationDocumentBilling} from '../../../../../shared/types/organizat
 import {ZohoSubscriptionsService} from '../../../services/subscriptions/zoho.service';
 import {flatArrayList} from '../../../utils/flat-array/flat-array';
 import {SchemaItem} from '../../../../../shared/types/connector';
+import {dayTime, toShortISO} from '../../../../../shared/utils/date/date';
 
 // const fs = require('fs');
 
@@ -161,6 +162,7 @@ export class DataConnectorReport {
     });
   }
 
+
   async initCoverage() {
     // Check time travel / live
     const isDateSegmented = Boolean(this.schema.find(c => c.name === this.connector.dateColumn));
@@ -171,6 +173,63 @@ export class DataConnectorReport {
 
     // Init coverage for all queries
     await Promise.all(this.queries.map(q => q.initCoverage()));
+  }
+
+  // If there are gaps in lifetime data, this function covers up for them
+  fillLifetimeGaps(data: any[]): any[] {
+    if (!(this.type in this.connector.lifetimeReporting)) {
+      return data;
+    }
+
+    const lifeTimeKeys = this.connector.lifetimeReporting[this.type][1];
+
+    if (!this.params.fields.has(this.connector.dateColumn)) {
+      return data;
+    }
+
+    const extraData: any[] = [];
+
+    // Group data by date and lifetime keys
+    const keyDateData: Dictionary<Dictionary<any[]>> = {};
+    for (const datum of data) {
+      const datumKey = lifeTimeKeys.map(k => datum[k]).join('_');
+      if (!(datumKey in keyDateData)) {
+        keyDateData[datumKey] = {};
+      }
+      const date = datum[this.connector.dateColumn] && toShortISO(datum[this.connector.dateColumn]);
+
+      if (!(date in keyDateData[datumKey])) {
+        keyDateData[datumKey][date] = [];
+      }
+
+      keyDateData[datumKey][date].push(datum);
+    }
+
+    for (const dateData of Object.values(keyDateData)) {
+      const dates = Object.keys(dateData).map(d => new Date(d)).sort((a, b) => a.getTime() > b.getTime() ? 1 : -1);
+      if (dates.length > 0) {
+        let datePtr = 0;
+        for (let i = dates[0].getTime(); i < dates[dates.length - 1].getTime(); i += dayTime) {
+          const date = new Date(i);
+
+          if (date > dates[datePtr]) {
+            datePtr++;
+          }
+          if (datePtr === dates.length) {
+            break;
+          }
+
+          if (date < dates[datePtr]) {
+            const thisDate = toShortISO(date);
+            for (const datum of dateData[toShortISO(dates[datePtr])]) {
+              extraData.push({...datum, [this.connector.dateColumn]: thisDate})
+            }
+          }
+        }
+      }
+    }
+
+    return data.concat(extraData);
   }
 
   async get(): Promise<{ data: any[], schema: SchemaItem[] }> {
@@ -191,6 +250,9 @@ export class DataConnectorReport {
 
     // Format data by connector rules
     data = await this.connector.formatReportData(data);
+
+    // Fill in gaps in lifetime data
+    data = this.fillLifetimeGaps(data);
 
     // Order By
     const orderBy = this.params.options.orderBy;

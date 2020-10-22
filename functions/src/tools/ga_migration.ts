@@ -10,6 +10,7 @@ import {subscriptionService, ZohoSubscriptionsService} from '../services/subscri
 import {GaImportsService} from '../services/ga-imports.service';
 import DocumentReference = admin.firestore.DocumentReference;
 
+
 // const cutoffDate = new Date('2020-08-22');
 //
 // const resetRange = {
@@ -17,12 +18,13 @@ import DocumentReference = admin.firestore.DocumentReference;
 //   end: new Date()
 // };
 
-const resetRange = {
-  start: new Date('2020-08-01'),
-  end: new Date('2020-08-31')
+let resetRange = {
+  start: new Date('2020-09-01'),
+  end: new Date()
 };
 
 const DIMENSIONS = ['date', 'source', 'medium', 'campaign', 'adContent'];
+/* @ts-ignore */
 const EXTRA_DIMENSIONS = {
   bing: ['keyword', 'adDestinationUrl'],
   facebook_ads: ['keyword']
@@ -31,6 +33,7 @@ const EXTRA_DIMENSIONS = {
 const METRICS = ['impressions', 'adClicks', 'adCost'];
 
 
+/* @ts-ignore */
 async function getAccount(id: string) {
   const accountRef = AccountsService.accountRef(id);
   const accountSnapshot = await accountRef.get();
@@ -47,6 +50,7 @@ async function getAccount(id: string) {
   return [accountRef, account, organizationRef.id];
 }
 
+/* @ts-ignore */
 function getImportConfig(datum: any): [string, any] {
   switch (datum.data_source) {
     case 'facebook':
@@ -58,6 +62,7 @@ function getImportConfig(datum: any): [string, any] {
   }
 }
 
+/* @ts-ignore */
 async function getGAImport(datum: any, organizationRef: DocumentReference, googleAccountRef: DocumentReference, providerAccountRef: DocumentReference): Promise<GoogleAnalyticsImportDocument> {
   const [connectorType, connectorConfig] = getImportConfig(datum);
 
@@ -89,6 +94,7 @@ async function getGAImport(datum: any, organizationRef: DocumentReference, googl
   };
 }
 
+/* @ts-ignore */
 async function getProfileId(googleAccount: GoogleAccount, gaImport: GoogleAnalyticsImportDocument): Promise<string> {
   const token = await importer.provider.getTokenByData(googleAccount);
   const dataSources = await importer.gaDataSources(token, gaImport.ga.accountId, gaImport.ga.webPropertyId);
@@ -102,18 +108,16 @@ async function getProfileId(googleAccount: GoogleAccount, gaImport: GoogleAnalyt
   return dataSource.profiles[0];
 }
 
+/* @ts-ignore */
 async function getImport(datum: any): Promise<[GoogleAccount, string, GoogleAnalyticsImportDocument]> {
   const [googleAccountRef, googleAccount, googleOrgId] = await getAccount('google-' + datum.ga.user_id);
   // @ts-ignore
   const [providerAccountRef, providerAccount, providerOrgId] = await getAccount(datum.data_source + '-' + datum.provider.user_id);
 
-  console.log(providerAccountRef.path);
-
   if (googleOrgId !== providerOrgId) {
     console.log(googleOrgId, providerOrgId)
     throw new Error('Google and provider account does not belong to the same organization');
   }
-
 
   const organizationRef = googleAccount.organizations[0];
   const gaImport = await getGAImport(datum, organizationRef, googleAccountRef, providerAccountRef);
@@ -121,12 +125,17 @@ async function getImport(datum: any): Promise<[GoogleAccount, string, GoogleAnal
   gaImport.ga.profileId = await getProfileId(googleAccount, gaImport);
   delete (gaImport as any).id;
 
-  const importId = 'v1-' + datum.subscription_id;
+  let importId: string;
+  if (!datum.import_id) {
+    importId = 'v1-' + datum.subscription_id;
 
-  const importRef = GaImportsService.importRef(importId);
-  const dbImport = await importRef.get();
-  if (!dbImport.exists) {
-    await importRef.set(gaImport);
+    const importRef = GaImportsService.importRef(importId);
+    const dbImport = await importRef.get();
+    if (!dbImport.exists) {
+      await importRef.set(gaImport);
+    }
+  } else {
+    importId = datum.import_id
   }
 
   // console.log(providerAccount);
@@ -136,6 +145,7 @@ async function getImport(datum: any): Promise<[GoogleAccount, string, GoogleAnal
   return [googleAccount, importId, gaImport];
 }
 
+/* @ts-ignore */
 async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: GoogleAnalyticsImportDocument, extraDimensions?: string[]) {
   const token = await importer.provider.getTokenByData(googleAccount);
   googleAccount.token = token;
@@ -143,16 +153,22 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
   const dimensions = Object.assign([], DIMENSIONS) // Create local copy so we can push() onto it.
   const dataSlices: any[] = [];
   dataSlices.push(await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS));
+
   if (extraDimensions) {
-    for (const dim of Object.values(extraDimensions)) {
+    for (const dim of extraDimensions) {
       dimensions.push(dim)
       dataSlices.push(await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS));
     }
   }
 
-  const viewData = [].concat(...dataSlices).reverse() // reverse so viewData[0] has the full set of dimensions.
+  const viewData = [].concat(...dataSlices).filter(datum => datum['ga:source'] !== 'google').reverse() // reverse so viewData[0] has the max set of dimensions of the dataset
 
-  const newData = viewData.filter(datum => datum['ga:source'] !== 'google').map(datum => Object.assign(datum, {
+  const missingDimensions = [...dimensions, ...METRICS].filter(dim => Object.keys(viewData[0]).indexOf('ga:' + dim) < 0);
+  for (const dim of missingDimensions) {
+    viewData.unshift(Object.assign({}, viewData[0], {['ga:' + dim]: ''}));
+  }
+
+  const newData = viewData.map(datum => Object.assign(datum, {
     'ga:impressions': 0,
     'ga:adClicks': 0,
     'ga:adCost': 0,
@@ -172,29 +188,25 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
   }
 }
 
-async function main() {
-  const datum = JSON.parse(String(fs.readFileSync('src/tools/ga_migration_tambourine_bing.json')));
+
+async function runSingleMigration(datum: any) {
   delete datum.ga.credentials;
   delete datum.provider.credentials;
-
   delete datum['imports_after_2020-05-31'];
 
-  // Verify zoho subscription id
+  /* @ts-ignore */
   const subscription = await (subscriptionService as ZohoSubscriptionsService).get(datum.subscription_id);
-  console.log(subscription.status);
+
+  // Verify zoho subscription id
   if (!ZohoSubscriptionsService.isActive(subscription.status)) {
-    throw new Error('Subscription status - ' + subscription.status);
+    return;
+    //throw new Error('Subscription status - ' + subscription.status);
   }
 
   const [googleAccount, importId, gaImport] = await getImport(datum);
 
-  console.log(gaImport.connector.type)
-
-  const fileUploads: Promise<any>[] = [
-    uploadCorrectionFile(googleAccount, gaImport),
-    uploadCorrectionFile(googleAccount, gaImport, EXTRA_DIMENSIONS[gaImport.connector.type as 'facebook_ads' | 'bing'])
-  ];
-  await Promise.all(fileUploads);
+  await uploadCorrectionFile(googleAccount, gaImport);
+  await uploadCorrectionFile(googleAccount, gaImport, EXTRA_DIMENSIONS[gaImport.connector.type as 'facebook_ads' | 'bing']);
 
   // Run import synchronously
   await importer.runSync(
@@ -215,13 +227,74 @@ async function main() {
       'priority': false
     }, 1000)
 
+  await (subscriptionService as ZohoSubscriptionsService).cancelSubscription(datum.subscription_id);
+}
 
-  // Steps!
-  // 0. Make timezone thing work
-  // 3. cancel the subscription
+/* @ts-ignore */
+async function runMigration() {
+  // const datum = JSON.parse(String(fs.readFileSync('src/tools/ga_migration_buenavista_bing.json')));
+  const data = (JSON.parse(String(fs.readFileSync('src/tools/left_migrations.json'))) as any[])
+    // .filter(d => d.data_source === 'facebook');
 
+  for (const datum of data) {
+    try {
+      await runSingleMigration(datum);
+    } catch (e) {
+      console.error('SKIPPING MIGRATION', datum.ga.email, e.message);
+    }
+  }
+}
+
+async function main() {
+  await runMigration();
+  // await runResetFile();
 
 }
+
+export async function runResetFile() {
+
+  resetRange = {
+    start: new Date('2020-10-01'),
+    end: new Date('2020-10-14')
+  };
+
+  const v3ImportId = 'I051TMfwY5clqMshbdLi';
+  const gaImportSnapshot = await GaImportsService.importRef(v3ImportId).get()
+  const googleAccountRef = gaImportSnapshot.get('account')
+  const googleAccountSnapshot = await googleAccountRef.get();
+  const organizationRef = gaImportSnapshot.get('organization')
+  const organizationSnapshot = await organizationRef.get();
+  // const gaImport = gaImportSnapshot.data();
+
+  const datum = {
+    subscription_id: organizationSnapshot.get('billing.subscriptionId'),
+    data_source: gaImportSnapshot.get('connector.type'),
+    import_id: v3ImportId,
+    provider: {
+      user_id: gaImportSnapshot.get('connector.accountId').split('-').pop(),
+      account_id: gaImportSnapshot.get('connector.config.account')
+    },
+    ga: {
+      source: gaImportSnapshot.get('settings.defaultSource'),
+      medium: gaImportSnapshot.get('settings.defaultMedium'),
+      user_id: googleAccountSnapshot.get('id'),
+      account_id: gaImportSnapshot.get('ga.accountId'),
+      property_id: gaImportSnapshot.get('ga.webPropertyId'),
+      data_source_id: gaImportSnapshot.get('ga.dataSourceId'),
+    }
+  }
+
+  console.log(datum);
+  const [googleAccount, importId, gaImport] = await getImport(datum);
+  console.log(googleAccount);
+  console.log(importId);
+  console.log(gaImport);
+
+  await uploadCorrectionFile(googleAccount, gaImport);
+  await uploadCorrectionFile(googleAccount, gaImport, EXTRA_DIMENSIONS[gaImport.connector.type as 'facebook_ads' | 'bing']);
+
+}
+
 
 main()
   .then(() => process.exit(0))

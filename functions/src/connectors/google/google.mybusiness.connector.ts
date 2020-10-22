@@ -95,10 +95,6 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     return res.locations || [];
   }
 
-  private locationName(adAccount: GoogleMyBusinessSubAccount, locationName: string) {
-    return `${locationName} (${adAccount.name})`
-  }
-
   getConfigName(account: GoogleAccount, config: any) {
     const accounts = account.myBusinessAccounts || [];
     const adAccount = accounts.find(a => a.id === config.account_id);
@@ -378,5 +374,9 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
+  }
+
+  private locationName(adAccount: GoogleMyBusinessSubAccount, locationName: string) {
+    return `${locationName} (${adAccount.name})`
   }
 }

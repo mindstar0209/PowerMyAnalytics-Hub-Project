@@ -243,7 +243,7 @@ export class ReportQuery {
     return extra
   }
 
-  joinInfo(type: string, schema: SchemaItem[], concatJoinKeys = true, groupMetrics = false) {
+  joinInfo(type: string, schema: SchemaItem[], skip: string[] = [], concatJoinKeys = true, groupMetrics = false) {
     const joinKeysNames = this.tablesJoin[type].keys;
     const joinKeys = joinKeysNames.map(k => '`' + this.report.connector.type + '_' + type + '`.`' + k + '`');
 
@@ -260,7 +260,7 @@ export class ReportQuery {
       .concat(concatJoinKeys ? joinKeys : []);
     const uniqueSubSchemaNames = Array.from(new Set(subSchemaNames)).join(', ');
 
-    const extraJoins = this.joinTables(type, this.tablesJoin[type]);
+    const extraJoins = this.joinTables(type, this.tablesJoin[type], skip);
 
     return {joinKeysNames, joinKeys, uniqueSubSchemaNames, extraJoins};
   }
@@ -278,8 +278,10 @@ export class ReportQuery {
 
     const subRequests = this.minimumSchemaTables(Object.keys(this.tablesJoin), schema);
 
-    Object.keys(subRequests).map(async t => {
-      const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(t, subRequests[t], false, true);
+    console.log('subRequests', subRequests)
+
+    Object.keys(subRequests).forEach(t => {
+      const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(t, subRequests[t], Object.keys(subRequests), false, true);
       mainQuery.select += ', ' + uniqueSubSchemaNames;
 
       const keys = this.sqlJoinKeys(null, t, joinKeysNames, this.tablesJoin[t].filters);
@@ -411,16 +413,18 @@ export class ReportQuery {
     return onStr
   }
 
-  joinTables(name: string, obj: Dictionary) {
+  joinTables(name: string, obj: Dictionary, skip: string[]) {
     let joins = '';
     if (obj.extra) {
-      Object.keys(obj.extra).forEach(t => {
-        const keys = this.sqlJoinKeys(name, t, obj.extra[t].keys, obj.extra[t].filters);
-        joins += ` LEFT JOIN ${this.report.connector.type}_${t} ON ${keys}`;
-        if ('extra' in obj.extra[t]) {
-          joins += this.joinTables(t, obj.extra[t]);
-        }
-      });
+      Object.keys(obj.extra)
+        .filter(t => skip.indexOf(t) === -1)
+        .forEach((t: string) => {
+          const keys = this.sqlJoinKeys(name, t, obj.extra[t].keys, obj.extra[t].filters);
+          joins += ` LEFT JOIN ${this.report.connector.type}_${t} ON ${keys}`;
+          if ('extra' in obj.extra[t]) {
+            joins += this.joinTables(t, obj.extra[t], skip);
+          }
+        });
     }
     return joins
   }

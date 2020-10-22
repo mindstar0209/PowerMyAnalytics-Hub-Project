@@ -75,5 +75,11 @@ service cloud.firestore {
     	allow read: if 	resource.data.type == "google" &&
 	    								canReadAccount(resource);
     }
+
+
+ 		// TODO make sheets only visible to their users
+		match /sheets/{sheetId} {
+    	allow read: if true;
+    }
   }
 }

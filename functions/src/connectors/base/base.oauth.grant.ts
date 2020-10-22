@@ -53,24 +53,6 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
   protected simpleOAuth2Client: oauth2.OAuthClient = this.createSimpleOAuth2Client(this.config);
   protected OAuth2Client: OAuth2 = this.createOAuth2Client(this.config);
 
-  protected getAccessToken(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
-    const details: any = {grant_type: grantType};
-
-    if (!code) {
-      throw new ServerError('Code not supplied');
-    }
-
-    if (grantType === 'authorization_code') {
-      // if (extra.cookies.state !== extra.query.state) {
-      //   console.error('State validation failed', extra.query, extra.cookies);
-      //   throw new Error('State validation failed');
-      // }
-      details.redirect_uri = this.redirectUri;
-    }
-
-    return this.requestToken(this.OAuth2Client, code, details, grantType);
-  }
-
   async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
     console.log(req.cookies.state);
     console.log(req.query.state);
@@ -83,7 +65,7 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
         req.cookies.state = req.query.state;
       } else {
         console.warn('State cookie not set');
-        const supportURL = "https://support.powermyanalytics.com/portal/kb/articles/error-state-cookie-not-set-or-expired-maybe-you-took-too-long-to-authorize-please-try-again";
+        const supportURL = 'https://support.powermyanalytics.com/portal/kb/articles/error-state-cookie-not-set-or-expired-maybe-you-took-too-long-to-authorize-please-try-again';
         res.send(`Note: It seems like you have disabled cookies in your browser. Please see this article for how to enable cookies: <a href="${supportURL}">${supportURL}</a>`);
         return;
       }
@@ -147,5 +129,23 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     ex.redirect = this.exportRedirect();
 
     return ex;
+  }
+
+  protected getAccessToken(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
+    const details: any = {grant_type: grantType};
+
+    if (!code) {
+      throw new ServerError('Code not supplied');
+    }
+
+    if (grantType === 'authorization_code') {
+      // if (extra.cookies.state !== extra.query.state) {
+      //   console.error('State validation failed', extra.query, extra.cookies);
+      //   throw new Error('State validation failed');
+      // }
+      details.redirect_uri = this.redirectUri;
+    }
+
+    return this.requestToken(this.OAuth2Client, code, details, grantType);
   }
 }

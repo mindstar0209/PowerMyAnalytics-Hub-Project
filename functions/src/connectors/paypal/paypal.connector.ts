@@ -119,7 +119,7 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
         res = req.data;
 
         report = await Promise.all(res.map(async (t: any) => {
-          if (t.fromEmailAddress && ((t.type === 'Payment' && t.status !== 'Unclaimed' && t.status !=='Denied') || t.type === 'Refund')) {
+          if (t.fromEmailAddress && ((t.type === 'Payment' && t.status !== 'Unclaimed' && t.status !== 'Denied') || t.type === 'Refund')) {
             const details = await this.provider.request('GetTransactionDetails', account.token, 'transactionDetails', {
               TransactionID: t.transaction_ID
             });

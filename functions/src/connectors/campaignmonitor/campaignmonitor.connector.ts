@@ -4,7 +4,7 @@ import {Token} from 'simple-oauth2';
 import {DataResponse} from '../base/data-response/data-response';
 import {BadRequestError} from '../../utils/errors/errors';
 import {Request} from 'express';
-import {hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO} from '../../../../shared/utils/date/date';
 import {CampaignMonitorAccount, CampaignMonitorOAuthProvider} from './campaignmonitor.oauth';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -78,8 +78,8 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
     super('campaignmonitor', new CampaignMonitorOAuthProvider());
   }
 
-  async schema(req?: Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
-    const schema = await super.schema(req, forceAdmin, ttl);
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
 
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
@@ -136,10 +136,6 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
     }));
 
     return clientsDetails as CampaignMonitorSubAccount[];
-  }
-
-  private accountName(account: CampaignMonitorSubAccount) {
-    return account.name;
   }
 
   getConfigName(account: CampaignMonitorAccount, config: any) {
@@ -262,5 +258,9 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
       .reduce((a: any[], b: any[]) => a.concat(b), []);
 
     return tasks;
+  }
+
+  private accountName(account: CampaignMonitorSubAccount) {
+    return account.name;
   }
 }

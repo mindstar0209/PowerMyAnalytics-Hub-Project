@@ -84,10 +84,6 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
     return advertisers.response;
   }
 
-  private adAccountName(adAccount: YahooGeminiSubAccount) {
-    return adAccount.advertiserName + ' (' + adAccount.id + ')'
-  }
-
   getConfigName(account: YahooAccount, config: any) {
     const accounts = account.advertisers || [];
     const adAccount = accounts.find(a => a.id === Number(config[this.configMainKey]));
@@ -262,5 +258,9 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
     this.reportTypes.forEach(k => tasks[k] = configs);
 
     return tasks;
+  }
+
+  private adAccountName(adAccount: YahooGeminiSubAccount) {
+    return adAccount.advertiserName + ' (' + adAccount.id + ')'
   }
 }

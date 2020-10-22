@@ -58,10 +58,6 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     return this.provider.requestSync('me/accounts', token, pagesFields, {limit: 300});
   }
 
-  private pageName(page: FacebookPage) {
-    return page.name
-  }
-
   getConfigName(account: FacebookAccount, config: any) {
     const pages = account.pages || [];
     const page = pages.find(a => a.id === config[this.configMainKey]);
@@ -84,42 +80,6 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
       helpText: 'Select the page account you want to report on',
       options: pages.map(p => ({label: this.pageName(p), value: p.id}))
     }];
-  }
-
-  protected buildMetricsResponse(metricsResponse: any[], page_id: string, period: string, offsetTimezone = true) {
-    const dates: Dictionary<Dictionary<any>> = {};
-    metricsResponse.forEach(metric => {
-      metric.values.forEach(({value, end_time}: any) => {
-        const date = end_time.substr(0, 10);
-        if (!(date in dates)) {
-          const dateObj = new Date(date);
-          if (offsetTimezone) {
-            dateObj.setDate(dateObj.getDate() - 1); // Timezone issues
-          }
-          dates[date] = {page_id, date: dateObj}
-        }
-
-        if (['page_positive_feedback_by_type', 'page_positive_feedback_by_type_unique'].indexOf(metric.name) > -1) {
-          dates[date][metric.name.replace('_by_type', '') + '_' + period] = Object.keys(value).map(k => value[k]).reduce((a, b) => a + b, 0);
-        }
-
-        dates[date][metric.name + '_' + period] = typeof value === 'object' ? JSON.stringify(value) : value;
-      });
-    });
-
-    return Object.keys(dates).map(d => dates[d]);
-  }
-
-  protected buildLifetimeInsights(insights?: any[]): Dictionary<any> {
-    if (!insights) {
-      return {};
-    }
-    const out: Dictionary<any> = {};
-    insights.forEach(({name, values}) => {
-      const value = values[0].value;
-      out[name + '_lifetime'] = typeof value === 'object' ? JSON.stringify(value) : value
-    });
-    return out;
   }
 
   getPageToken(account: FacebookAccount, pageId: string): FacebookPage {
@@ -273,5 +233,45 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     this.reportTypes.forEach((t: any) => tasks[t as FacebookPagesType] = configs);
 
     return tasks;
+  }
+
+  protected buildMetricsResponse(metricsResponse: any[], page_id: string, period: string, offsetTimezone = true) {
+    const dates: Dictionary<Dictionary<any>> = {};
+    metricsResponse.forEach(metric => {
+      metric.values.forEach(({value, end_time}: any) => {
+        const date = end_time.substr(0, 10);
+        if (!(date in dates)) {
+          const dateObj = new Date(date);
+          if (offsetTimezone) {
+            dateObj.setDate(dateObj.getDate() - 1); // Timezone issues
+          }
+          dates[date] = {page_id, date: dateObj}
+        }
+
+        if (['page_positive_feedback_by_type', 'page_positive_feedback_by_type_unique'].indexOf(metric.name) > -1) {
+          dates[date][metric.name.replace('_by_type', '') + '_' + period] = Object.keys(value).map(k => value[k]).reduce((a, b) => a + b, 0);
+        }
+
+        dates[date][metric.name + '_' + period] = typeof value === 'object' ? JSON.stringify(value) : value;
+      });
+    });
+
+    return Object.keys(dates).map(d => dates[d]);
+  }
+
+  protected buildLifetimeInsights(insights?: any[]): Dictionary<any> {
+    if (!insights) {
+      return {};
+    }
+    const out: Dictionary<any> = {};
+    insights.forEach(({name, values}) => {
+      const value = values[0].value;
+      out[name + '_lifetime'] = typeof value === 'object' ? JSON.stringify(value) : value
+    });
+    return out;
+  }
+
+  private pageName(page: FacebookPage) {
+    return page.name
   }
 }

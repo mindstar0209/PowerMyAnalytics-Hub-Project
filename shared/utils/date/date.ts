@@ -39,7 +39,7 @@ export function dateRangeToStringRange(dates: DateRange<any>): DateRange<string>
 
 export function hourLabel(hour: number) {
   const h = (hour % 12) || 12;
-  const a = hour >= 12 ? 'pm' : 'am';
+  const a = (hour / 12) % 2 >= 1 ? 'pm' : 'am';
 
   return h + ':00 ' + a;
 }

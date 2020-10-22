@@ -6,7 +6,7 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {adsetsFields, adsFields, availableActionBreakdowns, availableBreakdowns, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
-import {hourTime, toShortISO, weekTime} from '../../../../shared/utils/date/date';
+import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
@@ -50,7 +50,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   isCurrencySupported = true;
 
   dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads', 'adsets']);
-  tablesPriority = ['insights'];
+  tablesPriority = ['insights', 'adsets'];
+  dateRangeSensitive = {
+    insights: Infinity // Async report
+  };
 
   tablesJoin = {
     insights: {
@@ -62,7 +65,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         extra: {
           creatives: {
             keys: ['creative_id']
-          }
+          },
+          adsets: {
+            keys: ['adset_id']
+          },
         }
       }
     },
@@ -159,10 +165,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     return windows;
   }
 
-  private adAccountName(adAccount: any) {
-    return (adAccount.business ? adAccount.business.name : (adAccount.business_name || '')) + ' - ' + adAccount.name;
-  }
-
   async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
     const adAccounts = await this.getAdAccounts(account.token);
     const windows = this.buildAttributionWindows();
@@ -202,8 +204,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     return this.adAccountName(adAccount);
   }
 
-  async schema(req?: express.Request, forceAdmin = false, ttl: number = hourTime): Promise<SchemaItem[]> {
-    const schema = await super.schema(req, forceAdmin, ttl);
+  async schema(req?: express.Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
 
     // Add custom conversions
     if (req && 'accountSnapshot' in req) {
@@ -298,7 +300,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     return Object.values(schemaDict);
   }
-
 
   async asyncReportData(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig, reportInfo: any, reportStatus: any) {
     const limit = (config.page ? config.page.limit || null : null) || 1000;
@@ -418,41 +419,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     // TODO make this method synchronous
     const res = await this.provider.request(account + '/adspixels', token, fields);
     return res.data;
-  }
-
-  private buildAdsData(datum: any, key: string, valKeys: string[], fallbackVal: any, allowedChildren?: Set<string>, allowNoneCustom = false, breakdowns: string[] = []): any[] {
-    const results: Dictionary = {};
-    const indexKey = breakdowns.length === 0 ? () => '' : (actionObj: any) => breakdowns.map(b => actionObj[b]).join('_');
-
-    Object.keys(datum).forEach(k => {
-      const v = datum[k];
-      if (Array.isArray(v)) {
-        v.forEach(o => {
-          let value = o[fallbackVal];
-          const iKey = indexKey(o);
-          if (!(iKey in results)) {
-            results[iKey] = {custom: {}};
-            breakdowns.forEach(b => results[iKey][b] = o[b]);
-          }
-
-          const relevantVals = valKeys.filter(val => val in o);
-
-          if (relevantVals.length > 0) {
-            value = relevantVals.map(val => o[val]).map(Number).reduce((a, b) => a + b, 0);
-          }
-
-          if ((allowNoneCustom && o[key].indexOf('custom') === -1) || (allowedChildren && allowedChildren.has(o[key]))) {
-            results[iKey][k + '_' + o[key]] = value;
-          } else {
-            results[iKey].custom[k + '_' + o[key]] = String(value)
-          }
-        });
-        delete datum[k];
-      }
-    });
-
-    const resVal = Object.values(results);
-    return resVal.length === 0 ? datum : resVal.map(res => ({...datum, ...res, custom: JSON.stringify(res.custom)}));
   }
 
   getActionBreakdowns(config: FacebookAdsReportDataConfig): string[] {
@@ -609,7 +575,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     });
   }
 
-
   async queries(account: FacebookAccount): Promise<Dictionary<any[]>> {
     const accounts = account.accounts || [];
 
@@ -625,5 +590,44 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     accountReportTypes.forEach(t => tasks[t] = accountData);
 
     return tasks;
+  }
+
+  private adAccountName(adAccount: any) {
+    return (adAccount.business ? adAccount.business.name : (adAccount.business_name || '')) + ' - ' + adAccount.name;
+  }
+
+  private buildAdsData(datum: any, key: string, valKeys: string[], fallbackVal: any, allowedChildren?: Set<string>, allowNoneCustom = false, breakdowns: string[] = []): any[] {
+    const results: Dictionary = {};
+    const indexKey = breakdowns.length === 0 ? () => '' : (actionObj: any) => breakdowns.map(b => actionObj[b]).join('_');
+
+    Object.keys(datum).forEach(k => {
+      const v = datum[k];
+      if (Array.isArray(v)) {
+        v.forEach(o => {
+          let value = Number(o[fallbackVal]);
+          const iKey = indexKey(o);
+          if (!(iKey in results)) {
+            results[iKey] = {custom: {}};
+            breakdowns.forEach(b => results[iKey][b] = o[b]);
+          }
+
+          const relevantVals = valKeys.filter(val => val in o);
+
+          if (relevantVals.length > 0) {
+            value = Number(relevantVals.map(val => o[val]).map(Number).reduce((a, b) => a + b, 0));
+          }
+
+          if ((allowNoneCustom && o[key].indexOf('custom') === -1) || (allowedChildren && allowedChildren.has(o[key]))) {
+            results[iKey][k + '_' + o[key]] = value;
+          } else {
+            results[iKey].custom[k + '_' + o[key]] = String(value); // Cast to string purposefully, for JSON
+          }
+        });
+        delete datum[k];
+      }
+    });
+
+    const resVal = Object.values(results);
+    return resVal.length === 0 ? datum : resVal.map(res => ({...datum, ...res, custom: JSON.stringify(res.custom)}));
   }
 }

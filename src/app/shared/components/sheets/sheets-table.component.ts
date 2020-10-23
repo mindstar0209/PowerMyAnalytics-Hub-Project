@@ -50,8 +50,6 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
   }
 
   updateColumns() {
-    // console.log('Sheets table, updateColumns', this.platform);
-    
     // All columns: ['spreadsheetName', 'connectors', 'owner', 'createdAt', 'updatedAt', 'accessedAt','schedule', 'actions'];
     // Column 'schedule' is not supported for Excel
 
@@ -109,8 +107,7 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
   isExcelDesktop(sheet: SheetModel): boolean {
     if (sheet.spreadsheetName && sheet.spreadsheetName.match(/^Desktop.*$/)) {
       return true;
-    }
-    else {
+    } else {
       return false;
     }
   }

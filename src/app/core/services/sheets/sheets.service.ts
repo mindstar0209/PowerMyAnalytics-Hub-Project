@@ -1,8 +1,7 @@
 import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
-import {environment} from '@environments/environment';
-import {Observable, combineLatest, of} from 'rxjs';
-import {first, map, switchMap } from 'rxjs/operators';
+import {Observable} from 'rxjs';
+import {map} from 'rxjs/operators';
 import {AngularFirestore, DocumentReference} from '@angular/fire/firestore';
 import {DocumentChangeAction} from '@angular/fire/firestore/interfaces';
 import {BaseService} from '@core/services/base.service';
@@ -37,13 +36,5 @@ export class SheetsService extends BaseService {
         return this.sheetPipe.transform(data, id, userData);
       }))
     );
-  }
-
-  /**
-   * Get list of sheets for an organization using API endpoint
-   */
-  getSheetsListIndirect(organizationId: string): Promise<SheetModel[]> {
-    const url = environment.apiEndpoint + '/http-sheets/' + `?organizationId=${organizationId}`;
-    return this.http.get(url).pipe(first()).toPromise() as Promise<SheetModel[]>;
   }
 }

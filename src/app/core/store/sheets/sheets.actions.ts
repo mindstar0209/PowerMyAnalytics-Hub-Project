@@ -1,4 +1,4 @@
 
 export class StreamSheetsData {
-  static readonly type = '[Google Analytics] Stream Sheets Data';
+  static readonly type = '[Sheets] Stream Sheets Data';
 }

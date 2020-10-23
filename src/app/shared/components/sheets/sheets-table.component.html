@@ -8,15 +8,15 @@
 
         <ng-container *ngIf="connectors$ | async as connectors">
           <div class="flex-row">
-            <app-picture *ngFor="let sheetConnector of imp.connectors | slice:0:2"
+            <app-picture *ngFor="let sheetConnector of imp.connectors | slice:0:5"
               [srcset]="connectors.entities[sheetConnector]?.logoPath"
               [alt]="connectors.entities[sheetConnector]?.title"
               [formats]="['png']"
               [matTooltip]="connectors.entities[sheetConnector]?.title"></app-picture>
           </div>
 
-          <div *ngIf="imp.connectors.length > 2" class="connectors-more additional_info">
-            + {{ imp.connectors.length - 2}} connectors
+          <div *ngIf="imp.connectors.length > 5" class="connectors-more additional_info">
+            + {{ imp.connectors.length - 5}} connectors
           </div>
         </ng-container>
       </td>

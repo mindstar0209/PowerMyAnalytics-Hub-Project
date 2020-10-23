@@ -20,11 +20,13 @@ export class SheetsService {
     // Create a doc if it does not exist
     
     if (query.docs.length === 0) {
-      return SheetsService.collection.add({
+      const docRef = await SheetsService.collection.add({
         spreadsheetId,
         createdAt: new Date()
       });
 
+      await LogsService.log(docRef, 'sheets.create', { spreadsheetId });
+      return docRef;
     }
 
     return query.docs[0].ref;
@@ -99,10 +101,8 @@ export class SheetsService {
 
       // Log report create/update
 
-      const sheetRef = await this.getDocFromSpreadsheet(spreadsheetId);
-      await LogsService.log(sheetRef, 'sheets.update_report', { spreadsheetId });
-    }
-    else if (updateType === 'access') {
+      await LogsService.log(docRef, 'sheets.updateReport', { spreadsheetId });
+    } else if (updateType === 'access') {
       await docRef.update({
         ...updateFields,
         users: admin.firestore.FieldValue.arrayUnion(userId),
@@ -129,7 +129,7 @@ export class SheetsService {
 
     // Log schedule update
 
-    await LogsService.log(docRef, 'sheets.update_schedule', { spreadsheetId, refreshSchedule });
+    await LogsService.log(docRef, 'sheets.updateSchedule', { spreadsheetId, refreshSchedule });
 
     return docRef.id;
   }

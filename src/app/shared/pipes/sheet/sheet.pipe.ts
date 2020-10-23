@@ -38,8 +38,7 @@ export class SheetPipe extends DocumentPipe<SheetDocument, SheetModel> implement
     if (user) {
       newDoc.ownerDisplayName = user.displayName;
       newDoc.ownerPhotoURL = user.photoURL;
-    }
-    else {
+    } else {
       console.log('Sheets user unknown:', doc.spreadsheetId, userData, userIdFirst, newDoc.spreadsheetOwner);
     }
 

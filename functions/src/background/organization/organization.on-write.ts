@@ -20,7 +20,11 @@ class OnWriteOrganization extends OnWriteDocument {
     {description: 'On Removed Connection', fields: ['connections'], handler: this.handleRemovedConnections.bind(this)},
     {description: 'On Billing Changed', fields: ['billing'], handler: this.handleBillingChange.bind(this)},
     {description: 'On Details Changed', fields: ['details'], handler: this.handleDetailsChange.bind(this)},
-    {description: 'On Tags Changed', fields: ['billing', 'connections', 'usersData'], handler: this.handleTagsChange.bind(this)}
+    {
+      description: 'On Tags Changed',
+      fields: ['billing', 'connections', 'usersData'],
+      handler: this.handleTagsChange.bind(this)
+    }
   ];
 
   async onCreate(): Promise<any> {
@@ -50,9 +54,11 @@ class OnWriteOrganization extends OnWriteDocument {
     const mailchimp = new MailchimpListService()
 
     // Add hub owners to list
-    for (const userData of usersData) {
-      if (users[userData.uid] === 'owner') {
-        mailchimp.addMember(userData.email)
+    if (usersData) {
+      for (const userData of usersData) {
+        if (users[userData.uid] === 'owner') {
+          mailchimp.addMember(userData.email)
+        }
       }
     }
     // Add tags based on current state of organization.

@@ -55,7 +55,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   };
 
   noOverride = new Set(['deals', 'tickets']); // do not delete by date range, replace by key. for updated entities.
-  dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms']); // TODO pages
+  dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'pages']);
   dateRangeSensitive = {
     utm_campaign: Infinity, // total by date range. don't split.
     utm_source: Infinity,

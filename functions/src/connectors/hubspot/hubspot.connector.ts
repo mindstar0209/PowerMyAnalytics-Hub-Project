@@ -25,6 +25,7 @@ export type HubSpotType =
   | 'utm_content'
   | 'utm_term'
   | 'forms'
+  | 'pages'
   | 'contacts'
   | 'deals'
   | 'tickets'
@@ -53,15 +54,16 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     tickets: ['createdate', ['ticket_hs_object_id']]
   };
 
-  noOverride = new Set(['deals', 'tickets']);
-  dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms']);
+  noOverride = new Set(['deals', 'tickets']); // do not delete by date range, replace by key. for updated entities.
+  dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms']); // TODO pages
   dateRangeSensitive = {
     utm_campaign: Infinity, // total by date range. don't split.
     utm_source: Infinity,
     utm_medium: Infinity,
     utm_content: Infinity,
     utm_term: Infinity,
-    forms: Infinity
+    forms: Infinity,
+    pages: Infinity
   };
 
   dateRangeExclusive = new Set<HubSpotType>(['contacts', 'deals', 'tickets']);
@@ -74,7 +76,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     templateId: 'f714814e-74d4-4c01-a722-44a0dd66a7ce'
   };
 
-  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'contacts', 'deals', 'tickets', 'posts'];
+  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'pages', 'contacts', 'deals', 'tickets', 'posts'];
 
   constructor() {
     super('hubspot', new HubSpotOAuthProvider());
@@ -384,6 +386,25 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
             ...datum,
             ...formsDimensionsMap[datum.form_id]
           };
+        });
+
+        return new DataResponse(report);
+      case 'pages':
+        req = await this.provider.request(`analytics/v2/reports/pages/total`, account.token, 'analytics', {
+          start,
+          end
+        });
+        res = (req.data as any).breakdowns;
+
+        report = res.map((datum: any) => {
+          datum.date = dateStart;
+
+          datum.page_id = datum.breakdown;
+          datum.page_name = datum.meta;
+          delete datum.breakdown;
+          delete datum.meta;
+
+          return datum;
         });
 
         return new DataResponse(report);

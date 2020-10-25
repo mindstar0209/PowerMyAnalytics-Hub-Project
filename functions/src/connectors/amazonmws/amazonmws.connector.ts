@@ -8,10 +8,15 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
-import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReturnsDictionary} from './amazonmws.config';
+import {
+  amazonMWSFeedbackDictionary,
+  amazonMWSInventoryDictionary,
+  amazonMWSMarketplaces,
+  amazonMWSReturnsDictionary
+} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
-import {UnrecoverableError} from '../../utils/errors/errors';
+import {TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 
 type AmazonMWSType =
@@ -303,10 +308,15 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
         return report.map(datum => {
           const fixed = fixKeysName(datum);
+
+          if (isNaN(fixed.quantity) || isNaN(fixed.pending_quantity)) {
+            throw new TryAgainSoonResetAuxiliaryError()
+          }
+
           fixed.date = today;
           fixed.marketplace_name = marketplaceName;
           fixed.asin = fixed.asin1;
-          fixed.inventory_quantity = isNaN(fixed.quantity) ? null : Number(fixed.quantity);
+          fixed.inventory_quantity = Number(fixed.quantity);
           delete fixed.asin1;
           delete fixed.quantity;
 

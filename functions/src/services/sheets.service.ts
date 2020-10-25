@@ -1,5 +1,6 @@
 import {admin} from '../../firebase';
 import {EntityNotFoundError} from '../utils/errors/errors';
+import {LogsService} from './logs/logs.service';
 
 export class SheetsService {
   /**
@@ -17,8 +18,15 @@ export class SheetsService {
       .get();
 
     // Create a doc if it does not exist
+    
     if (query.docs.length === 0) {
-      return SheetsService.collection.add({spreadsheetId});
+      const docRef = await SheetsService.collection.add({
+        spreadsheetId,
+        createdAt: new Date()
+      });
+
+      await LogsService.log(docRef, 'sheets.create', { spreadsheetId });
+      return docRef;
     }
 
     return query.docs[0].ref;
@@ -72,19 +80,36 @@ export class SheetsService {
    * Update sheet usage
    */
   static async updateUsage(
-    spreadsheetId: string, platform: string,
+    updateType: string, platform: string,
+    spreadsheetId: string, spreadsheetName: string, spreadsheetOwner: string, spreadsheetEditors: string,
     apiKey: string, organizationId: string, userId: string, connectors: string[]): Promise<any> {
     // Synchronize connectors used, and add to organizations and users
 
-    const updateFields = {spreadsheetId, platform, connectors};
-
+    const updateFields = {spreadsheetId, spreadsheetName, spreadsheetOwner, spreadsheetEditors, platform, connectors};
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
-    await docRef.update({
-      ...updateFields,
-      users: admin.firestore.FieldValue.arrayUnion(userId),
-      organizations: admin.firestore.FieldValue.arrayUnion(organizationId)
-    });
 
+    // This is either an 'update' (report create/update), or 'access' (the add-on was loaded and contained a report)
+
+    if (updateType === 'update') {
+      await docRef.update({
+        ...updateFields,
+        users: admin.firestore.FieldValue.arrayUnion(userId),
+        organizations: admin.firestore.FieldValue.arrayUnion(organizationId),
+        updatedAt: new Date(),
+        accessedAt: new Date()
+      });
+
+      // Log report create/update
+
+      await LogsService.log(docRef, 'sheets.updateReport', { spreadsheetId });
+    } else if (updateType === 'access') {
+      await docRef.update({
+        ...updateFields,
+        users: admin.firestore.FieldValue.arrayUnion(userId),
+        organizations: admin.firestore.FieldValue.arrayUnion(organizationId),
+        accessedAt: new Date()
+      });
+    }
 
     return docRef.id;
   }
@@ -102,6 +127,10 @@ export class SheetsService {
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
     await docRef.set(updateFields, {merge: true});
 
+    // Log schedule update
+
+    await LogsService.log(docRef, 'sheets.updateSchedule', { spreadsheetId, refreshSchedule });
+
     return docRef.id;
   }
 
@@ -112,6 +141,10 @@ export class SheetsService {
   static async delete(spreadsheetId: string): Promise<any> {
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
     await docRef.delete();
+
+    // Log delete
+
+    await LogsService.log(docRef, 'sheets.delete', { spreadsheetId });
 
     return 'deleted';
   }

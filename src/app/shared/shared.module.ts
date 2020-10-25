@@ -32,6 +32,7 @@ import {ConnectorPipe} from '@shared/pipes/connector/connector.pipe';
 import {DocumentPipe} from '@shared/pipes/document/document.pipe';
 import {LogPipe} from '@shared/pipes/logs/log.pipe';
 import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
+import {SheetPipe} from '@shared/pipes/sheet/sheet.pipe';
 import {LogsState} from '@store/logs/logs.state';
 import {flatten} from 'lodash';
 import {BaseComponent} from './components/base/base.component';
@@ -54,6 +55,10 @@ import {faCloudUpload} from '@fortawesome/pro-solid-svg-icons/faCloudUpload';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 import {faMinus} from '@fortawesome/pro-solid-svg-icons/faMinus';
+import {SheetsTableComponent} from './components/sheets/sheets-table.component';
+import {MatTableModule} from '@angular/material/table';
+import {MatSortModule} from '@angular/material/sort';
+import {RouterModule} from '@angular/router';
 
 const sharedPipes = [
   UserPipe,
@@ -63,7 +68,8 @@ const sharedPipes = [
   NotificationPipe,
   ConnectorPipe,
   ConnectorsProviderPipe,
-  LogPipe
+  LogPipe,
+  SheetPipe
 ];
 
 const sharedComponents = [
@@ -76,7 +82,8 @@ const sharedComponents = [
   PromptDialogComponent,
   ConfigFormComponent,
   SignInWithGoogleComponent,
-  IconComponent
+  IconComponent,
+  SheetsTableComponent
 ];
 
 @NgModule({
@@ -108,6 +115,9 @@ const sharedComponents = [
     MatTooltipModule,
     MatProgressSpinnerModule,
     MatSlideToggleModule,
+    MatTableModule,
+    MatSortModule,
+    RouterModule
   ],
   providers: [
     ...sharedPipes,

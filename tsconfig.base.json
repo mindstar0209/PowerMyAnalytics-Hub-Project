@@ -20,6 +20,7 @@
     ],
     "paths": {
       "@shared/*": ["src/app/shared/*"],
+      "@sharedRoot/*": ["shared/*"],
       "@core/*": ["src/app/core/*"],
       "@store/*": ["src/app/core/store/*"],
       "@environments/*": ["src/environments/*"]

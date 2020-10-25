@@ -1,5 +1,46 @@
 <div class="container-vertical">
-  <!--- TODO -->
-  <p class="page-description">{{ 'organizations.organization.integrations.google-sheets.description' | transloco }}</p>
-  <img src="https://i.ibb.co/VCNXkY4/2019-12-07-14-19-06-Google-Sheets.png"/>
+  <h6>
+    {{'organizations.organization.tabs.integrations.tabs.google-sheets.title' | transloco}}
+    <fa-icon [icon]="['fas', 'info-circle']"
+             [matTooltipPosition]="'right'" [matTooltipClass]="'large-wide-tooltip'"
+             [matTooltip]="'organizations.organization.integrations.google-sheets.description' | transloco"></fa-icon>
+  </h6>
+
+  <div *ngIf="sheetsData$ | async as sheetsData">
+    <ng-container *ngIf="!sheetsData.isInitialized">
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </ng-container>
+  
+    <ng-container *ngIf="sheetsData.isInitialized">
+      <!-- {{ sheetsData.sheets | json }} -->
+
+      <!-- Integration messages -->
+
+      <div *ngIf="connectionsCount == 0">
+        {{'organizations.organization.integrations.google-sheets.no-connections' | transloco}}
+      </div>
+      
+      <div *ngIf="connectionsCount > 0 && sheetsData.sheets.length == 0">
+        <p style="text-align:center">
+          {{'organizations.organization.integrations.google-sheets.add-in-link' | transloco}}
+        </p>
+        <p style="text-align:center">
+          <img src="/assets/images/square-green.png" width="100" alt="Connect">
+        </p>
+        <p style="text-align:center">
+          <a href="https://gsuite.google.com/marketplace/app/sheets_data_connector_by_power_my_analyt/606653648723" target="_blank">Sheets Data Connector</a>
+        </p>
+        <br>
+      </div>
+      
+      <!-- Sheets table -->
+
+      <p *ngIf="sheetsData.sheets.length > 0" class="integration-source-link">
+        <img src="/assets/images/square-green.png" width="20" alt="Source">&nbsp;&nbsp;
+        <a href="https://gsuite.google.com/marketplace/app/sheets_data_connector_by_power_my_analyt/606653648723" target="_blank">Sheets Data Connector add-on</a>
+      </p>
+
+      <app-sheets-table *ngIf="sheetsData.sheets.length > 0" [sheets]="sheetsData.sheets" platform="sheets"></app-sheets-table>
+    </ng-container>
+  </div>
 </div>

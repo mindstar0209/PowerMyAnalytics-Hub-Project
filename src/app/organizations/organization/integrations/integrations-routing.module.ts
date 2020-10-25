@@ -25,6 +25,10 @@ const routes: Routes = [
         loadChildren: () => import('./google-sheets/google-sheets.module').then(mod => mod.GoogleSheetsModule),
       },
       {
+        path: 'excel',
+        loadChildren: () => import('./excel/excel.module').then(mod => mod.ExcelModule),
+      },
+      {
         path: 'api',
         loadChildren: () => import('./api/api.module').then(mod => mod.ApiModule),
       }

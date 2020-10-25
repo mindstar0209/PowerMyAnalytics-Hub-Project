@@ -2,8 +2,11 @@ import * as admin from 'firebase-admin';
 import {BaseDocument} from '../base';
 
 export interface SheetDocument extends BaseDocument {
-  spreadsheetId: string;
   platform: string;
+  spreadsheetId: string;
+  spreadsheetName: string;
+  spreadsheetOwner: string; // Sheets-only (email)
+  spreadsheetEditors: string; // Sheets-only (email CSV)
   refreshTriggerId: string;
   refreshSchedule: string;
   refreshTimezone: string;
@@ -11,4 +14,5 @@ export interface SheetDocument extends BaseDocument {
   organizations: Array<admin.firestore.DocumentReference>;
   connectors: Array<admin.firestore.DocumentReference>;
   users: Array<admin.firestore.DocumentReference>;
+  accessedAt: Date;
 }

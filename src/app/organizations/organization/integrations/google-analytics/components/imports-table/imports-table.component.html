@@ -59,12 +59,12 @@
         </button>
 
         <!-- Backfill import -->
-        <!--        <button mat-icon-button [matTooltip]="t('actions.backfillImport')" [matMenuTriggerFor]="backfillMenu">-->
-        <!--          <fa-icon [icon]="['fas', 'cloud-upload']"></fa-icon>-->
-        <!--        </button>-->
-        <!--        <mat-menu #backfillMenu="matMenu" xPosition="before">-->
-        <!--          <app-backfill-menu></app-backfill-menu>-->
-        <!--        </mat-menu>-->
+        <button mat-icon-button [matTooltip]="t('actions.backfillImport')" [matMenuTriggerFor]="backfillMenu">
+          <fa-icon [icon]="['fas', 'cloud-upload']"></fa-icon>
+        </button>
+        <mat-menu #backfillMenu="matMenu" xPosition="before">
+          <app-backfill-import [importId]="imp.id"></app-backfill-import>
+        </mat-menu>
 
         <!-- View Logs Button -->
         <button mat-icon-button [matTooltip]="'actions.viewLogs' | transloco"

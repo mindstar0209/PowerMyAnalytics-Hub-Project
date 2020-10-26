@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {AccountsService} from '@core/services/accounts/accounts.service';
 import {Action, NgxsOnInit, Select, State, StateContext} from '@ngxs/store';
-import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, RemoveGoogleAnalyticsImport, ResetGAImportForm, StreamGoogleAccounts, StreamGoogleAnalyticsImports, UpdateGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
+import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, RemoveGoogleAnalyticsImport, ResetGAImportForm, StreamGoogleAccounts, StreamGoogleAnalyticsImports, UpdateGoogleAnalyticsImport, BackfillGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable, of} from 'rxjs';
 import {catchError, delay, distinctUntilChanged, filter, first, map, switchMap, tap} from 'rxjs/operators';
@@ -354,5 +354,21 @@ export class GoogleAnalyticsState implements NgxsOnInit {
   @Action(RemoveGoogleAnalyticsImport)
   async removeImport({dispatch, patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {importId}: RemoveGoogleAnalyticsImport) {
     return of(this.gaService.removeImport(importId));
+  }
+
+  @Action(BackfillGoogleAnalyticsImport)
+  async backfillImport({dispatch, patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {importId, days}: BackfillGoogleAnalyticsImport) {
+    dispatch(StartLoading);
+
+    let backfill;
+    try {
+      backfill = await this.gaService.backfillImport(importId, days);
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+    }
+
+    dispatch(StopLoading);
+
+    return of(backfill);
   }
 }

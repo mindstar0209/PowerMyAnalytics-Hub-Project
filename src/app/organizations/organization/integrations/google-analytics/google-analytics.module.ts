@@ -24,8 +24,8 @@ import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatMenuModule} from '@angular/material/menu';
 import {BackfillMenuModule} from '../../../../components/backfill-menu/backfill-menu.module';
+import {BackfillImportModule} from '../../../../components/backfill-import/backfill-import.module';
 import {STEPPER_GLOBAL_OPTIONS} from '@angular/cdk/stepper';
-
 
 @NgModule({
   declarations: [
@@ -54,6 +54,7 @@ import {STEPPER_GLOBAL_OPTIONS} from '@angular/cdk/stepper';
     MatProgressSpinnerModule,
     MatMenuModule,
     BackfillMenuModule,
+    BackfillImportModule
   ],
   providers: [
     GoogleAnalyticsService,

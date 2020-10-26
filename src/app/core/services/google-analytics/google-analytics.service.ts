@@ -103,4 +103,14 @@ export class GoogleAnalyticsService extends BaseService {
 
     return importRef.delete();
   }
+
+  /**
+   * Backfill an import
+   */
+  backfillImport(importId: string, days: string) {
+    importId = 'xxxxx';
+    let url = this.endpoint + `tasker-manualCreate?type=google_analytics&refId=${importId}&days=${days}`;
+    console.log('backfillImport:', url);
+    return this.http.get(url).pipe(first()).toPromise();
+  }
 }

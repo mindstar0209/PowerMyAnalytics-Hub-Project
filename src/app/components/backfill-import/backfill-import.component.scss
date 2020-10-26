@@ -1,0 +1,16 @@
+
+form {
+  padding: 10px 20px;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+::ng-deep .date-range-menu {
+  margin: 0 !important;
+
+  .mat-menu-content {
+    padding: 0;
+  }
+}

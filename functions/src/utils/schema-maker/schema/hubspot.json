@@ -389,7 +389,8 @@
   {
     "name": "exitsPerPageview",
     "tables": [
-      "landing_pages"
+      "landing_pages",
+      "pages"
     ],
     "label": "Exits Per Pageview",
     "description": "The exits per pageview, determined by exits divided by rawViews.",
@@ -404,7 +405,8 @@
   {
     "name": "timePerPageview",
     "tables": [
-      "landing_pages"
+      "landing_pages",
+      "pages"
     ],
     "label": "Time Per Pageview",
     "description": "The time per pageview, determined by pageTime divided by pageviewsMinusExits.",
@@ -434,7 +436,8 @@
   {
     "name": "pageBounceRate",
     "tables": [
-      "landing_pages"
+      "landing_pages",
+      "pages"
     ],
     "label": "Page Bounce Rate",
     "description": "The page bounce rate, determined by pageBounces divided by entrances.",
@@ -449,7 +452,8 @@
   {
     "name": "ctaRate",
     "tables": [
-      "landing_pages"
+      "landing_pages",
+      "pages"
     ],
     "label": "CTA Rate",
     "description": "The cta rate, determined by ctaClicks divided by ctaViews.",

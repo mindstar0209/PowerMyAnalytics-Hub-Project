@@ -7,7 +7,13 @@ import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {HubSpotDefaultProperties, HubspotPropertiesIdPref, HubspotPropertiesSearchLastModifiedDate, HubspotPropertiesTypes, HubspotRoundingFields} from './hubspot.config';
+import {
+  HubSpotDefaultProperties,
+  HubspotPropertiesIdPref,
+  HubspotPropertiesSearchLastModifiedDate,
+  HubspotPropertiesTypes,
+  HubspotRoundingFields
+} from './hubspot.config';
 import {AccountsService} from '../../services/accounts.service';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
@@ -209,6 +215,20 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     }
   }
 
+  landingPageDimensions(landingPage: any) {
+    return {
+      landing_page: {
+        name: landingPage.name,
+        title: landingPage.html_title,
+        description: landingPage.meta_description,
+
+        image: landingPage.screenshot_preview_url,
+        absolute_url: landingPage.absolute_url,
+        live_domain: landingPage.live_domain,
+      }
+    }
+  }
+
   collectCustomProperties(datum: any, customProperties: Set<string>) {
     const custom: any = {};
     Object.keys(datum).forEach(key => {
@@ -312,13 +332,32 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         return new DataResponse(report);
       case 'landing_pages': // Landing Page Performance
-        req = await this.provider.request('analytics/v2/reports/landing-pages/summarize/daily', account.token, 'analytics', {
+        req = await this.provider.request('analytics/v2/reports/landing-pages/total', account.token, 'analytics', {
           start,
           end
         });
-        res = req.data as any;
+        res = (req.data as any).breakdowns;
 
-        report = this.buildData(res);
+        // get landing pages dimensions
+        const landingPagesDimensionsMap: Dictionary = {};
+        await Promise.all(res.map((datum: any) => datum.breakdown).map(async (l: any) => {
+          const landingPageReq = await this.provider.request(`content/api/v2/pages/${l}`, account.token, 'page');
+          const landingPageRes = landingPageReq.data;
+
+          landingPagesDimensionsMap[l] = this.landingPageDimensions(landingPageRes);
+        }));
+
+        report = res.map((datum: any) => {
+          datum.date = dateStart;
+
+          datum.landing_page_id = datum.breakdown;
+          delete datum.breakdown;
+
+          return {
+            ...datum,
+            ...landingPagesDimensionsMap[datum.landing_page_id]
+          };
+        });
 
         return new DataResponse(report);
       case 'utm_campaign':

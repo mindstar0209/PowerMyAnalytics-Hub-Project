@@ -35,7 +35,8 @@ export type HubSpotType =
   | 'contacts'
   | 'deals'
   | 'tickets'
-  | 'posts';
+  | 'posts'
+  | 'landing_pages_dimensions';
 
 export interface HubSpotReportDataConfig extends ReportDataConfig {
   type: HubSpotType;
@@ -61,7 +62,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   };
 
   noOverride = new Set(['deals', 'tickets']); // do not delete by date range, replace by key. for updated entities.
-  dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'pages']);
+  dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'pages', 'landing_pages']);
   dateRangeSensitive = {
     utm_campaign: Infinity, // total by date range. don't split.
     utm_source: Infinity,
@@ -69,12 +70,21 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     utm_content: Infinity,
     utm_term: Infinity,
     forms: Infinity,
+    landing_pages: Infinity,
     pages: Infinity
   };
 
   dateRangeExclusive = new Set<HubSpotType>(['contacts', 'deals', 'tickets']);
+  dateRangeInvariant = new Set<HubSpotType>(['landing_pages_dimensions']);
 
   tablesPriority: HubSpotType[] = ['sources'];
+  tablesJoin = {
+    landing_pages: {
+      landing_pages_dimensions: {
+        keys: ['landing_page_id']
+      }
+    }
+  };
 
   dataStudioConfig = {
     appsScriptId: '1cjLWwVnL0VrEB8ZgNdaAH4nK1Oa1Jz5i-NN4_j_Ns_MXiybG4z5fbnYE',
@@ -82,7 +92,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     templateId: 'f714814e-74d4-4c01-a722-44a0dd66a7ce'
   };
 
-  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'pages', 'contacts', 'deals', 'tickets', 'posts'];
+  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'pages', 'contacts', 'deals', 'tickets', 'posts', 'landing_pages_dimensions'];
 
   constructor() {
     super('hubspot', new HubSpotOAuthProvider());
@@ -215,20 +225,6 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     }
   }
 
-  landingPageDimensions(landingPage: any) {
-    return {
-      landing_page: {
-        name: landingPage.name,
-        title: landingPage.html_title,
-        description: landingPage.meta_description,
-
-        image: landingPage.screenshot_preview_url,
-        absolute_url: landingPage.absolute_url,
-        live_domain: landingPage.live_domain,
-      }
-    }
-  }
-
   collectCustomProperties(datum: any, customProperties: Set<string>) {
     const custom: any = {};
     Object.keys(datum).forEach(key => {
@@ -331,6 +327,30 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         report = this.buildData(res);
 
         return new DataResponse(report);
+      case 'landing_pages_dimensions':
+        req = await this.provider.request('content/api/v2/pages', account.token, 'landing_pages_dimensions', {
+          limit: 1000,
+          ...config.page
+        });
+        res = (req.data as any).objects;
+
+        report = res.filter((l: any) => l.landing_page).map((datum: any) => ({
+          landing_page: {
+            id: datum.analytics_page_id,
+            name: datum.name,
+            title: datum.html_title,
+            description: datum.meta_description,
+
+            author: datum.author,
+            author_name: datum.author_name,
+
+            image: datum.screenshot_preview_url,
+            absolute_url: datum.absolute_url,
+            live_domain: datum.live_domain,
+          }
+        }));
+
+        return new DataResponse(report, req.extras);
       case 'landing_pages': // Landing Page Performance
         req = await this.provider.request('analytics/v2/reports/landing-pages/total', account.token, 'analytics', {
           start,
@@ -338,25 +358,13 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         });
         res = (req.data as any).breakdowns;
 
-        // get landing pages dimensions
-        const landingPagesDimensionsMap: Dictionary = {};
-        await Promise.all(res.map((datum: any) => datum.breakdown).map(async (l: any) => {
-          const landingPageReq = await this.provider.request(`content/api/v2/pages/${l}`, account.token, 'page');
-          const landingPageRes = landingPageReq.data;
-
-          landingPagesDimensionsMap[l] = this.landingPageDimensions(landingPageRes);
-        }));
-
         report = res.map((datum: any) => {
           datum.date = dateStart;
 
           datum.landing_page_id = datum.breakdown;
           delete datum.breakdown;
 
-          return {
-            ...datum,
-            ...landingPagesDimensionsMap[datum.landing_page_id]
-          };
+          return datum;
         });
 
         return new DataResponse(report);

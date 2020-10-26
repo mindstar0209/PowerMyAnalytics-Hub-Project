@@ -347,6 +347,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
             image: datum.screenshot_preview_url,
             absolute_url: datum.absolute_url,
             live_domain: datum.live_domain,
+
+            publish_date: datum.publish_date > 0 ? new Date(datum.publish_date) : null
           }
         }));
 

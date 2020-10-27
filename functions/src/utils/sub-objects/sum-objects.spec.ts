@@ -140,6 +140,12 @@ describe('Calculated Formulas', () => {
     expect(calc).toEqual('2');
   });
 
+  it('Should handle NULL in CASE formula', () => {
+    const formula = 'CASE  WHEN fName = "B" THEN clicks ELSE NULL END';
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual("null");
+  });
+
   it('Should calculate case formula - regression 1374', () => {
     const formula = 'CASE  WHEN category = "ItemFees" THEN amount ELSE 0 END';
     const dimensions = {category: 'ItemFees'};

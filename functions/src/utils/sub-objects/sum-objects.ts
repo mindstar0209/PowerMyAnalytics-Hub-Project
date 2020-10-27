@@ -68,10 +68,14 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
     return dimensions[formula];
   }
 
+  if (formula.trim().toLowerCase() === 'null') {
+    return null;
+  }
+
   let f = formula;
 
   // Fast sum if only summing a metric
-  Object.entries(sum).forEach(([k, v]) => f = f.replace(new RegExp(`SUM\\(${k}\\)`, "g"), String(v)));
+  Object.entries(sum).forEach(([k, v]) => f = f.replace(new RegExp(`SUM\\(${k}\\)`, 'g'), String(v)));
   if (!/[a-zA-Z]/g.test(f)) { // If only numbers
     return eval(f);
   }

@@ -123,7 +123,7 @@
     "name": "CPO_PC_PV",
     "label": "CPO PC PV",
     "description": "The CPO PC PV, determined by Cost divided by FACTS.NAMES.SalesPcPv .",
-    "formula": "SUM(Cost)/SUM(FACTS.NAMES.SalesPcPv)",
+    "formula": "SUM(Cost)/SUM(FACTS__NAMES__SalesPcPv)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

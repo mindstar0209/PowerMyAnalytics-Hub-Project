@@ -183,8 +183,11 @@ export class ConnectorSchema {
           }
         } else {
           column.semantics = {conceptType: 'METRIC', semanticGroup: 'NUMERIC', semanticType: 'NUMBER'};
-          if (c.comments.has('percent')) column.semantics.semanticType = 'PERCENT';
+        }
 
+        // currency and percent relevant for both metrics and dimensions
+        if (column.semantics && column.semantics.semanticType === 'NUMBER') {
+          if (c.comments.has('percent')) column.semantics.semanticType = 'PERCENT';
           if (c.comments.has('currency')) {
             column.semantics.semanticGroup = 'CURRENCY';
             column.semantics.semanticType = 'CURRENCY_USD';

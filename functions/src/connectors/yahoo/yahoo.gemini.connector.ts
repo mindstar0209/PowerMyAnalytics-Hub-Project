@@ -13,7 +13,6 @@ import {yahooReportTypeName, yahooReportTypes, yahooReportTypesRequiredFields} f
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
 
 type YahooType =
   'performance'
@@ -160,9 +159,9 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
     if (reportStatus.status === 'completed') {
       return reportStatus;
     }
-    if (reportStatus.status === 'submitted') {
-      throw new TryAgainSoonResetAuxiliaryError(reportStatus.jobResponse);
-    }
+    // if (reportStatus.status === 'submitted') {
+    //   throw new TryAgainSoonResetAuxiliaryError(reportStatus.jobResponse);
+    // }
     if (reportStatus.status === 'failed') {
       throw new Error(reportStatus.jobResponse);
     }

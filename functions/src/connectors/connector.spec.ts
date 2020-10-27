@@ -170,7 +170,7 @@ export class DataConnectorTest {
 
         const name = item.name.toLowerCase();
 
-        if (name.includes('rate') && !name.includes('generated')) {
+        if (name.includes('rate') && !name.includes('generate')) {
           if (item.requestColumn) {
             item.tables.forEach((table: any) => {
               console.error('ALTER TABLE `' + this.connector.type + '_' + table + '` CHANGE ' + item.requestColumn + ' ' + item.requestColumn + ' DOUBLE NULL DEFAULT NULL COMMENT "percent";');

@@ -5,7 +5,20 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {adsetsFields, adsFields, availableActionBreakdowns, availableBreakdowns, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
+import {
+  adsetsCurrencyFields,
+  adsetsFields,
+  adsFields,
+  availableActionBreakdowns,
+  availableBreakdowns,
+  creativesFields,
+  insightsFields,
+  noneCustomInsights,
+  pixelsFields,
+  standardEvents,
+  utmFields,
+  utmVariableMapping
+} from './facebook.config';
 import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -502,13 +515,15 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         return new DataResponse(adsData, ads.extras);
 
       case 'adsets':
-        fields = subsetFields(adsetsFields, config.fields);
+        fields = subsetFields(adsetsFields.concat(adsetsCurrencyFields), config.fields);
         const adsets = await this.provider.request(config.account + '/adsets', account.token, fields, {limit}, false, after);
         const adsetsData = adsets.data.map((d: any) => {
           if (d.id) {
             d.adset_id = d.id;
             delete d.id;
           }
+          adsetsCurrencyFields.forEach(f => d[f] = d[f] ? Number(d[f]) / 100 : null);
+
           return d;
         });
         return new DataResponse(adsetsData, adsets.extras);

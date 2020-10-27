@@ -163,7 +163,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
             branding_text: datum.branding_text,
             tracking_code, // UTM's
             pricing_model: datum.pricing_model,
-            cpc: datum.cpc,
+            campaign_cpc: datum.cpc, // conflict with summary tables cpc
             daily_ad_delivery: datum.daily_ad_delivery_model,
             spending_limit: datum.spending_limit,
             spending_model: datum.spending_limit_model,

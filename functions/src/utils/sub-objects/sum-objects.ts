@@ -81,7 +81,7 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
   }
 
   // Aggregators
-  if (Object.keys(aggregators).find(a => f.indexOf(a) > -1)) {
+  if (Object.keys(aggregators).find(a => f.indexOf(a + '(') > -1)) {
     let isMatch = true;
     while (isMatch) {
       isMatch = false;

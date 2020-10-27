@@ -155,4 +155,13 @@ describe('Calculated Formulas', () => {
     const calc = calcFormula(dimensions, data, sums, formula);
     expect(calc).toEqual("6.79");
   });
+
+  it('Should calculate simple formula - regression 1381', () => {
+    const formula = 'INVENTORY_COUNT*PRICE';
+    const dimensions = {INVENTORY_COUNT: 3, PRICE: 2};
+    const data = [dimensions];
+
+    const calc = calcFormula(dimensions, data, dimensions, formula);
+    expect(calc).toEqual(6);
+  });
 });

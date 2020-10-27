@@ -136,7 +136,7 @@ export class DataConnectorTest {
           name.includes('cpm') ||
           name.includes('cost') ||
           name.includes('revenue') ||
-          (name.includes('spend') && !name.includes('suspended') && !name.includes('pending')) ||
+          (name.includes('spend') && !name.includes('suspended') && !name.includes('pending') && !name.includes('credits')) ||
           name.includes('spent') ||
           name.includes('cpa') ||
           name.includes('price') ||

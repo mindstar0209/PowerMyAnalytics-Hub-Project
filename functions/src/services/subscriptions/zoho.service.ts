@@ -1,5 +1,3 @@
-/// <reference path="../../http/type.d.ts" />
-
 import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
@@ -11,7 +9,6 @@ import {OrganizationsService} from '../organizations/organizations.service';
 import {Analytics} from '../../utils/ga/ga';
 import * as express from 'express';
 import {ItemParams, TransactionParams} from 'universal-analytics';
-
 
 const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
 

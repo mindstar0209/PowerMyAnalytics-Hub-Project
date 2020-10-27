@@ -139,4 +139,14 @@ describe('Calculated Formulas', () => {
     const calc = calcFormula(dimensions, data, sums, formula);
     expect(calc).toEqual('2');
   });
+
+  it('Should calculate case formula - regression 1374', () => {
+    const formula = 'CASE  WHEN category = "ItemFees" THEN amount ELSE 0 END';
+    const dimensions = {category: 'ItemFees'};
+    const data = [{fees: 0, amount: 2.21}, {fees: 0, amount: 4.58}];
+    const sums = {fees: 0, amount: 6.79}
+
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual("6.79");
+  });
 });

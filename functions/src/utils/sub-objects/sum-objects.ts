@@ -120,7 +120,7 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
 
   // Check CASE
   match = formulaRegex.CASE.exec(f);
-  formulaRegex.TODATE.lastIndex = 0; // Reset Regex
+  formulaRegex.CASE.lastIndex = 0; // Reset Regex
   if (match) {
     const defaultValue = match[2];
     const whens = match[1].split('WHEN').map(s => s.trim()).filter(s => s.length > 0);
@@ -159,7 +159,6 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
 
       if (isCond) {
         return f.replace(match[0], calcFormula(dimensions, data, sum, result));
-
       }
     }
 

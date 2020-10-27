@@ -3,6 +3,7 @@ import {dayTime, yearTime} from '../../../../shared/utils/date/date';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {Store} from '@ngxs/store';
 import {BackfillEntity} from '@store/connectors/connectors.actions';
+import {BackfillGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
 import {takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {TranslocoService} from '@ngneat/transloco';
@@ -25,6 +26,7 @@ export class BackfillMenuComponent extends BaseComponent {
   @Input() accountId: string;
   @Input() connector: string;
   @Input() usageKey: string;
+  @Input() importId: string;
 
   constructor(private store: Store,
               private transloco: TranslocoService,
@@ -33,12 +35,25 @@ export class BackfillMenuComponent extends BaseComponent {
   }
 
   backfill(start: Date, end: Date) {
-    return this.store.dispatch(new BackfillEntity(this.accountId, this.connector, this.usageKey, start, end)).pipe(
-      tap(this.handleBackfillSuccess.bind(this)),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-  }
+    console.log('GA backfill menu:', this.accountId, this.connector, this.importId, start, end);
 
+    if (this.importId != '') {
+      // GA import backfill
+
+      return this.store.dispatch(new BackfillGoogleAnalyticsImport(this.accountId, this.connector, this.importId, start, end)).pipe(
+        tap(this.handleBackfillSuccess.bind(this)),
+        takeUntil(this.ngUnsubscribe)
+      ).subscribe();
+    } else
+    {
+      // Connector backfill
+
+      return this.store.dispatch(new BackfillEntity(this.accountId, this.connector, this.usageKey, start, end)).pipe(
+        tap(this.handleBackfillSuccess.bind(this)),
+        takeUntil(this.ngUnsubscribe)
+      ).subscribe();
+    }
+  }
 
   private handleBackfillSuccess() {
     const translationPath = 'app.backfill-menu.alertSuccess';

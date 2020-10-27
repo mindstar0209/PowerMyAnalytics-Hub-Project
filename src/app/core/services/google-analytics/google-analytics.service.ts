@@ -13,6 +13,7 @@ import {GAImportPipe} from '@shared/pipes/ga-import/ga-import.pipe';
 import {DocumentChangeAction} from '@angular/fire/firestore/interfaces';
 import {firestore} from 'firebase/app';
 import {OrganizationDocument} from '../../../../../shared/types/organization';
+import {toShortISO} from '../../../../../shared/utils/date/date';
 
 @Injectable({
   providedIn: 'root'
@@ -107,10 +108,8 @@ export class GoogleAnalyticsService extends BaseService {
   /**
    * Backfill an import
    */
-  backfillImport(importId: string, days: string) {
-    importId = 'xxxxx';
-    let url = this.endpoint + `tasker-manualCreate?type=google_analytics&refId=${importId}&days=${days}`;
-    console.log('backfillImport:', url);
-    return this.http.get(url).pipe(first()).toPromise();
+  backfillImport(organizationId: string, accountId: string, connector: string, importId: string, start: Date, end: Date) {
+    const path = `/http-gaImports/backfill?importId=${importId}&start=${toShortISO(start)}&end=${toShortISO(end)}`;
+    return this.http.get(environment.apiEndpoint + path).pipe(first()).toPromise();
   }
 }

@@ -12,6 +12,7 @@ import {accountsHttp} from './http/accounts';
 import {cronUpdateAccountUsage} from './background/account/account.cron';
 import {feedbackHttp} from './http/feedback';
 import {sheetsHttp} from './http/sheets';
+import {gaImportsHttp} from './http/ga-imports';
 
 module.exports = {
   auth: {
@@ -35,6 +36,7 @@ module.exports = {
     thirdParty: thirdPartyHTTP,
     feedback: feedbackHttp,
     sheets: sheetsHttp,
+    gaImports: gaImportsHttp
   },
   connectors: connectorsFunctions,
   importer: importerFunctions,

@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {AccountsService} from '@core/services/accounts/accounts.service';
-import {Action, NgxsOnInit, Select, State, StateContext} from '@ngxs/store';
+import {Action, NgxsOnInit, Select, State, StateContext, Store} from '@ngxs/store';
 import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, RemoveGoogleAnalyticsImport, ResetGAImportForm, StreamGoogleAccounts, StreamGoogleAnalyticsImports, UpdateGoogleAnalyticsImport, BackfillGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable, of} from 'rxjs';
@@ -104,7 +104,8 @@ export class GoogleAnalyticsState implements NgxsOnInit {
               private organizationsService: OrganizationsService,
               private httpErrorsService: HttpErrorsService,
               private gaService: GoogleAnalyticsService,
-              private connectorsService: ConnectorsService) {
+              private connectorsService: ConnectorsService,
+              private store: Store) {
     //
   }
 
@@ -357,12 +358,15 @@ export class GoogleAnalyticsState implements NgxsOnInit {
   }
 
   @Action(BackfillGoogleAnalyticsImport)
-  async backfillImport({dispatch, patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {importId, days}: BackfillGoogleAnalyticsImport) {
+  async backfillImport({dispatch, patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {accountId, connector, importId, start, end}: BackfillGoogleAnalyticsImport) {
     dispatch(StartLoading);
+    const organizationId = this.store.snapshot().organizations.selectedId;
 
+    console.log('GA backfill action:', organizationId, accountId, connector, importId, start, end);
+    
     let backfill;
     try {
-      backfill = await this.gaService.backfillImport(importId, days);
+      backfill = await this.gaService.backfillImport(organizationId, accountId, connector, importId, start, end);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }

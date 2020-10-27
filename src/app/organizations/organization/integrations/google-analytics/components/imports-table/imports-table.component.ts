@@ -110,6 +110,7 @@ export class ImportsTableComponent extends BaseComponent implements AfterViewIni
   }
 
   openGADataSource(gaImport: GoogleAnalyticsImportModel) {
-    window.open(`https://analytics.google.com/analytics/web/#/${this.gaID(gaImport)}/admin/dataimport/datasets/${gaImport.ga.dataSourceId}/records`);
+    //window.open(`https://analytics.google.com/analytics/web/#/${this.gaID(gaImport)}/admin/dataimport/datasets/${gaImport.ga.dataSourceId}/records`);
+    window.open(`https://analytics.google.com/analytics/web/#/trafficsources-clicks-cost/${this.gaID(gaImport)}/explorer-table-dataTable.sortColumnName=analytics.impressions&explorer-table-dataTable.sortDescending=true`);
   }
 }

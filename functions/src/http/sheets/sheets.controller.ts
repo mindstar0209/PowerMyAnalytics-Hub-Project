@@ -14,10 +14,11 @@ export class SheetsController {
     if (req.userSnapshot) {
       // Request was authorized with user auth
 
-      if (req.query.spreadsheetId) {
+      const spreadSheetId = req.query.spreadsheetId as string;
+      if (spreadSheetId) {
         // Get the single sheets document for the spreadsheetId, requiring that this user in in the array of users
 
-        data = await SheetsService.getFromSpreadsheet(req.query.spreadsheetId, req.userSnapshot.id);
+        data = await SheetsService.getFromSpreadsheet(spreadSheetId, req.userSnapshot.id);
       } else if (req.organizationSnapshot) {
         // Get a list of sheets documents for the user's organization
 
@@ -26,10 +27,11 @@ export class SheetsController {
     } else if (req.applicationSnapshot) {
       // Request was authorized with client secret
 
-      if (req.query.refreshTriggerId) {
+      const refreshTriggerId = req.query.refreshTriggerId as string;
+      if (refreshTriggerId) {
         // Get the single sheets document for the refreshTriggerId
 
-        data = await SheetsService.getFromTrigger(req.query.refreshTriggerId);
+        data = await SheetsService.getFromTrigger(refreshTriggerId);
       }
     }
 
@@ -66,7 +68,7 @@ export class SheetsController {
 
   static async updateTrigger(req: Request, res: Response) {
     // Update sheets document, trigger info
-    
+
     if (!req.organizationSnapshot) {
       throw new AuthorizationError();
     }

@@ -15,7 +15,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
   }
 
   // Take organization ID from request parameters or query
-  const organizationId: string = 'organizationId' in req.params ? req.params.organizationId.toString() : req.query.organizationId;
+  const organizationId: string = ('organizationId' in req.params ? req.params.organizationId.toString() : req.query.organizationId) as string;
 
   if (!organizationId) {
     throw new MissingParamError('organization');
@@ -39,7 +39,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
     }
   }
 
-  
+
   next();
 };
 

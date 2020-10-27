@@ -71,7 +71,6 @@
     "messageformat": "^3.0.0-beta.2",
     "proxy-polyfill": "^0.3.2",
     "rxjs": "^6.6.2",
-    "stripe": "^8.89.0",
     "tslib": "^2.0.0",
     "whatwg-fetch": "^3.4.0",
     "zone.js": "^0.10.3"

@@ -11,7 +11,7 @@ export const accountMiddleware: RequestHandler = async (req, res, next) => {
   }
 
   // Take account ID from request parameters or query
-  const accountId: string = 'accountId' in req.params ? req.params.accountId.toString() : req.query.accountId;
+  const accountId: string = 'accountId' in req.params ? req.params.accountId.toString() : req.query.accountId as string;
 
   console.log({accountId});
 

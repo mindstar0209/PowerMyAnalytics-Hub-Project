@@ -22,7 +22,7 @@ export class StripeOAuthProvider extends ConnectorGrantOAuthProvider<StripeAccou
 
   stripeClient(token: Token) {
     // https://www.npmjs.com/package/stripe
-    return new Stripe(token.access_token, {apiVersion: '2020-03-02'}) as any;
+    return new Stripe(token.access_token, {apiVersion: '2020-08-27'}) as any;
   }
 
   async requestReport(token: Token, type: any, method: any, otherParams: any = {}): Promise<DataResponse> {

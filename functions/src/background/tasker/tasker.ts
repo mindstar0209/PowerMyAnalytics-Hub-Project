@@ -536,7 +536,7 @@ export class Tasker {
   }
 
   async resetFailedTasks(req: express.Request, res: express.Response) {
-    await this.addRunsFromFailed(true, req.query.type);
+    await this.addRunsFromFailed(true, req.query.type as string);
     res.json({message: 'Successfully reset failed tasks'});
   }
 
@@ -625,15 +625,15 @@ export class Tasker {
   }
 
   async manualCronCreateTasks(req: express.Request, res: express.Response) {
-    const type = req.query.type || undefined;
+    const type= req.query.type || undefined;
     const subType = req.query.subType || undefined;
     const days = req.query.days ? Number(req.query.days) : undefined;
-    const from = req.query.from ? new Date(req.query.from) : undefined;
+    const from = req.query.from ? new Date(req.query.from as string) : undefined;
     const refId = req.query.refId || undefined;
-    const except = (req.query.except || '').split(',');
+    const except = (req.query.except as string || '').split(',');
     const isUsage = !('noUsage' in req.query) || !refId;
 
-    const tasksNumber = await this.cronCreateTasks(true, type, subType, days, from, refId, isUsage, except);
+    const tasksNumber = await this.cronCreateTasks(true, type as string, subType  as string, days, from, refId  as string, isUsage, except);
     res.json({message: 'Successfully created ' + tasksNumber + ' tasks'});
   }
 

@@ -126,7 +126,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
 
   async gaDataSourcesReq(req: express.Request, res: express.Response) {
     const token = await this.provider.getToken(req.accountSnapshot);
-    const dataSources = await this.gaDataSources(token, req.query.gaAccountId, req.query.gaWebPropertyId);
+    const dataSources = await this.gaDataSources(token, req.query.gaAccountId as string, req.query.gaWebPropertyId  as string);
     res.json(dataSources);
   }
 
@@ -141,7 +141,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   }
 
   async gaProfilesReq(req: express.Request, res: express.Response) {
-    const profiles = await this.gaProfiles(req.accountSnapshot, req.query.gaAccountId, req.query.gaWebPropertyId);
+    const profiles = await this.gaProfiles(req.accountSnapshot, req.query.gaAccountId as string, req.query.gaWebPropertyId as string);
     res.json(profiles);
   }
 

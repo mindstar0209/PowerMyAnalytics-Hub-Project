@@ -19,6 +19,7 @@ export class DataConnectorTest {
   queries!: Dictionary<any[]>;
 
   constructor(private connector: DataConnector, private accountId: string) {
+    connector.schemaMaker.ttl = -1;
   }
 
   testReportTypes() {
@@ -114,7 +115,7 @@ export class DataConnectorTest {
 
   testSchema() {
     it('Should get schema', async () => {
-      this.schema = await this.connector.schema(undefined, false, -1);
+      this.schema = await this.connector.schema(undefined, false);
       expect(Array.isArray(this.schema)).toBeTruthy();
     });
 

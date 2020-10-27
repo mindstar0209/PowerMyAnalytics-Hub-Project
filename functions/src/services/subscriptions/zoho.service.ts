@@ -1,3 +1,5 @@
+/// <reference path="../../http/type.d.ts" />
+
 import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';

@@ -73,7 +73,7 @@ export class ConnectorSchema {
   customSchema = this.loadCustomSchema();
   customSchemaNames: Set<string> = new Set(this.customSchema.map((c: SchemaItem) => c.name));
 
-  constructor(private connector: DataConnector, private ttl: number) {
+  constructor(public connector: DataConnector, public ttl: number) {
   }
 
   formatColumnName(name: string) {

@@ -358,15 +358,12 @@ export class GoogleAnalyticsState implements NgxsOnInit {
   }
 
   @Action(BackfillGoogleAnalyticsImport)
-  async backfillImport({dispatch, patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {accountId, connector, importId, start, end}: BackfillGoogleAnalyticsImport) {
+  async backfillImport({dispatch, patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {importId, start, end}: BackfillGoogleAnalyticsImport) {
     dispatch(StartLoading);
-    const organizationId = this.store.snapshot().organizations.selectedId;
 
-    console.log('GA backfill action:', organizationId, accountId, connector, importId, start, end);
-    
     let backfill;
     try {
-      backfill = await this.gaService.backfillImport(organizationId, accountId, connector, importId, start, end);
+      backfill = await this.gaService.backfillImport(importId, start, end);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }

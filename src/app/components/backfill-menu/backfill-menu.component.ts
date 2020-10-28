@@ -35,19 +35,12 @@ export class BackfillMenuComponent extends BaseComponent {
   }
 
   backfill(start: Date, end: Date) {
-    console.log('GA backfill menu:', this.accountId, this.connector, this.importId, start, end);
-
-    if (this.importId != '') {
-      // GA import backfill
-
-      return this.store.dispatch(new BackfillGoogleAnalyticsImport(this.accountId, this.connector, this.importId, start, end)).pipe(
+    if (this.importId) { // GA import backfill
+      return this.store.dispatch(new BackfillGoogleAnalyticsImport(this.importId, start, end)).pipe(
         tap(this.handleBackfillSuccess.bind(this)),
         takeUntil(this.ngUnsubscribe)
       ).subscribe();
-    } else
-    {
-      // Connector backfill
-
+    } else { // Connector backfill
       return this.store.dispatch(new BackfillEntity(this.accountId, this.connector, this.usageKey, start, end)).pipe(
         tap(this.handleBackfillSuccess.bind(this)),
         takeUntil(this.ngUnsubscribe)

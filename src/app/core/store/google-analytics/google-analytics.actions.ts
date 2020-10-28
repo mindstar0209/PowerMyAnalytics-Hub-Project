@@ -84,7 +84,7 @@ export class RemoveGoogleAnalyticsImport {
 export class BackfillGoogleAnalyticsImport {
   static readonly type = '[Google Analytics] Backfill Import';
 
-  constructor(public accountId: string, public connector: string, public importId: string, public start: Date, public end: Date) {
+  constructor(public importId: string, public start: Date, public end: Date) {
   }
 }
 

@@ -108,7 +108,7 @@ export class GoogleAnalyticsService extends BaseService {
   /**
    * Backfill an import
    */
-  backfillImport(organizationId: string, accountId: string, connector: string, importId: string, start: Date, end: Date) {
+  backfillImport(importId: string, start: Date, end: Date) {
     const path = `/http-gaImports/backfill?importId=${importId}&start=${toShortISO(start)}&end=${toShortISO(end)}`;
     return this.http.get(environment.apiEndpoint + path).pipe(first()).toPromise();
   }

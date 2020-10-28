@@ -19,6 +19,7 @@ export class DataConnectorTest {
   queries!: Dictionary<any[]>;
 
   constructor(private connector: DataConnector, private accountId: string) {
+    connector.schemaMaker.ttl = -1;
   }
 
   testReportTypes() {
@@ -114,7 +115,7 @@ export class DataConnectorTest {
 
   testSchema() {
     it('Should get schema', async () => {
-      this.schema = await this.connector.schema(undefined, false, -1);
+      this.schema = await this.connector.schema(undefined, false);
       expect(Array.isArray(this.schema)).toBeTruthy();
     });
 
@@ -135,7 +136,7 @@ export class DataConnectorTest {
           name.includes('cpm') ||
           name.includes('cost') ||
           name.includes('revenue') ||
-          (name.includes('spend') && !name.includes('suspended') && !name.includes('pending')) ||
+          (name.includes('spend') && !name.includes('suspended') && !name.includes('pending') && !name.includes('credits')) ||
           name.includes('spent') ||
           name.includes('cpa') ||
           name.includes('price') ||
@@ -169,7 +170,7 @@ export class DataConnectorTest {
 
         const name = item.name.toLowerCase();
 
-        if (name.includes('rate') && !name.includes('generated')) {
+        if (name.includes('rate') && !name.includes('generate')) {
           if (item.requestColumn) {
             item.tables.forEach((table: any) => {
               console.error('ALTER TABLE `' + this.connector.type + '_' + table + '` CHANGE ' + item.requestColumn + ' ' + item.requestColumn + ' DOUBLE NULL DEFAULT NULL COMMENT "percent";');

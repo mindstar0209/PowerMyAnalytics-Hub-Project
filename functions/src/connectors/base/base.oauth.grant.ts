@@ -91,15 +91,19 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     const state = encrypt(organizationId) + ':' + uuid();
     console.info('Setting verification state:', state);
 
-    res.cookie('state', state.toString(), {maxAge: 3600 * 1000, sameSite: 'None', secure: true});
+    res.cookie('state', state.toString(), {maxAge: 3600 * 1000, sameSite: 'none', secure: true});
     return state;
   }
 
   async redirect(req: express.Request, res: express.Response): Promise<express.Response> {
+    const organizationId = req.query.organizationId as string;
+    if(!organizationId) {
+      throw new BadRequestError("Missing organization ID");
+    }
     let redirectUri = this.simpleOAuth2Client.authorizationCode.authorizeURL({
       redirect_uri: this.redirectUri,
       scope: this.oAuthScope || '',
-      state: this.getState(req.query.organizationId, res),
+      state: this.getState(organizationId, res),
       ...this.additionalRedirectAuthFields
     });
 

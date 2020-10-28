@@ -1,25 +1,37 @@
 import {Request, Response} from 'express';
 import {SheetsService} from '../../services/sheets.service';
 import {AuthorizationError, NotFoundError} from '../../utils/errors/errors';
+import {OrganizationDocument} from '../../../../shared/types/organization';
 
 export class SheetsController {
 
   static async list(req: Request, res: Response) {
-    // Get a list of sheets documents matching the request parameter
+    // Get either a single 'sheets' document (given a spreadsheetId or a refreshTriggerId), or get a list of documents for the user's organization
 
     console.log('Sheets list:', req.query);
 
     let data;
     if (req.userSnapshot) {
-      if (req.query.spreadsheetId) {
-        // Require that this user has access to the spreadsheet
-        data = await SheetsService.getFromSpreadsheet(req.query.spreadsheetId, req.userSnapshot.id);
+      // Request was authorized with user auth
+
+      const spreadSheetId = req.query.spreadsheetId as string;
+      if (spreadSheetId) {
+        // Get the single sheets document for the spreadsheetId, requiring that this user in in the array of users
+
+        data = await SheetsService.getFromSpreadsheet(spreadSheetId, req.userSnapshot.id);
       } else if (req.organizationSnapshot) {
+        // Get a list of sheets documents for the user's organization
+
         data = await SheetsService.getFromOrganization(req.organizationSnapshot.id);
       }
     } else if (req.applicationSnapshot) {
-      if (req.query.refreshTriggerId) {
-        data = await SheetsService.getFromTrigger(req.query.refreshTriggerId);
+      // Request was authorized with client secret
+
+      const refreshTriggerId = req.query.refreshTriggerId as string;
+      if (refreshTriggerId) {
+        // Get the single sheets document for the refreshTriggerId
+
+        data = await SheetsService.getFromTrigger(refreshTriggerId);
       }
     }
 
@@ -37,11 +49,15 @@ export class SheetsController {
       throw new AuthorizationError();
     }
 
-    console.log('Sheets update usage:', req.params.spreadsheetId, req.body);
+    console.log('Sheets updateUsage:', req.params.spreadsheetId, req.body);
 
     await SheetsService.updateUsage(
-      req.params.spreadsheetId,
+      req.body.updateType,
       req.body.platform,
+      req.params.spreadsheetId,
+      req.body.spreadsheetName,
+      req.body.spreadsheetOwner,
+      req.body.spreadsheetEditors,
       req.body.apiKey,
       req.organizationSnapshot.id,
       req.userSnapshot.id,
@@ -52,12 +68,12 @@ export class SheetsController {
 
   static async updateTrigger(req: Request, res: Response) {
     // Update sheets document, trigger info
-    
+
     if (!req.organizationSnapshot) {
       throw new AuthorizationError();
     }
 
-    console.log('Sheets update trigger:', req.params.spreadsheetId, req.body);
+    console.log('Sheets updateTrigger:', req.params.spreadsheetId, req.body);
 
     await SheetsService.updateTrigger(
       req.params.spreadsheetId,
@@ -68,5 +84,19 @@ export class SheetsController {
       req.body.refreshApiKey);
 
     res.status(201).send('');
+  }
+
+  static async organizationTracking(req: Request, res: Response) {
+    // Get GA tracking info
+
+    const organization = req.organizationSnapshot.data() as OrganizationDocument;
+
+    const tracking = {
+      'subscriptionId': organization.billing.subscriptionId,
+      'initialClientId': (organization.trackers && organization.trackers.ga) ? organization.trackers.ga.initialClientId || null : null,
+      'latestClientId': (organization.trackers && organization.trackers.ga) ? organization.trackers.ga.latestClientId || null : null
+    };
+
+    return res.json(tracking);
   }
 }

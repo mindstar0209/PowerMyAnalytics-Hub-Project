@@ -10,7 +10,6 @@ import {Analytics} from '../../utils/ga/ga';
 import * as express from 'express';
 import {ItemParams, TransactionParams} from 'universal-analytics';
 
-
 const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
 
 
@@ -134,7 +133,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   async updateOrganizationDetails(organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
     const billing: OrganizationModelBilling = organizationSnapshot.get('billing');
 
-    const sanitize = (str: string) => str.replace(/[^a-zA-Z0-9 -]/g, '');
+    const sanitize = (str: string) => (str || '').replace(/[^a-zA-Z0-9 -]/g, '');
 
     const details: OrganizationModelBillingDetails = organizationSnapshot.get('details');
     const address = {

@@ -8,6 +8,8 @@ import {LogsService} from '../logs/logs.service';
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED', 'ER_CON_COUNT_ERROR']);
 
+const SCIENTIFIC_NUMBER = /^-?[1-9](?:\.\d+)?[Ee][-+]?\d+$/g;
+
 export class SQLDatabaseService {
   db: Pool;
   database: string;
@@ -152,7 +154,9 @@ export class SQLDatabaseService {
           }
 
           if (String(newDatum[c]) !== noTrailingZeros && noTrailingZeros !== '-0' && noTrailingZeros !== '') {
-            console.error(`You should consider changing '${table} - ${c}' to be a text field. Parsing as a number does not retain its value - '${noTrailingZeros}' is not equal to '${String(newDatum[c])}'`);
+            if (!noTrailingZeros.match(SCIENTIFIC_NUMBER)) {
+              console.error(`You should consider changing '${table} - ${c}' to be a text field. Parsing as a number does not retain its value - '${noTrailingZeros}' is not equal to '${String(newDatum[c])}'`);
+            }
           }
         } else if (type === 'DATETIME' || type === 'DATE') {
           try {

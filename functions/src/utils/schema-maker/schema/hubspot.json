@@ -199,7 +199,8 @@
       "utm_source",
       "utm_medium",
       "utm_content",
-      "utm_term"
+      "utm_term",
+      "landing_pages"
     ],
     "label": "Contact To Customer Rate",
     "description": "The contact to customer rate, determined by customers divided by contacts.",
@@ -314,7 +315,8 @@
       "utm_source",
       "utm_medium",
       "utm_content",
-      "utm_term"
+      "utm_term",
+      "landing_pages"
     ],
     "label": "Contacts Per Pageview",
     "description": "The contacts per pageview, determined by contacts divided by rawViews.",
@@ -354,7 +356,8 @@
       "utm_source",
       "utm_medium",
       "utm_content",
-      "utm_term"
+      "utm_term",
+      "landing_pages"
     ],
     "label": "Customers Per Pageview",
     "description": "The customers per pageview, determined by customers divided by rawViews.",
@@ -389,7 +392,8 @@
   {
     "name": "exitsPerPageview",
     "tables": [
-      "landing_pages"
+      "landing_pages",
+      "pages"
     ],
     "label": "Exits Per Pageview",
     "description": "The exits per pageview, determined by exits divided by rawViews.",
@@ -404,7 +408,8 @@
   {
     "name": "timePerPageview",
     "tables": [
-      "landing_pages"
+      "landing_pages",
+      "pages"
     ],
     "label": "Time Per Pageview",
     "description": "The time per pageview, determined by pageTime divided by pageviewsMinusExits.",
@@ -422,8 +427,23 @@
       "landing_pages"
     ],
     "label": "Submissions Per Pageview",
-    "description": "The submissions per pageview, determined by pageTime divided by pageviewsMinusExits.",
+    "description": "The submissions per pageview, determined by submissions divided by views.",
     "formula": "SUM(submissions)/SUM(rawViews)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "submissionsPerCtaClick",
+    "tables": [
+      "landing_pages"
+    ],
+    "label": "Submissions Per CTA Clicks",
+    "description": "The submissions per CTA clicks, determined by submissions divided by CTA clicks.",
+    "formula": "SUM(submissions)/SUM(ctaClicks)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -434,7 +454,8 @@
   {
     "name": "pageBounceRate",
     "tables": [
-      "landing_pages"
+      "landing_pages",
+      "pages"
     ],
     "label": "Page Bounce Rate",
     "description": "The page bounce rate, determined by pageBounces divided by entrances.",
@@ -449,7 +470,8 @@
   {
     "name": "ctaRate",
     "tables": [
-      "landing_pages"
+      "landing_pages",
+      "pages"
     ],
     "label": "CTA Rate",
     "description": "The cta rate, determined by ctaClicks divided by ctaViews.",

@@ -106,6 +106,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
         }
         break;
       case 'emails':
+      case 'landing_pages_dimensions':
         if (json.offset + json.limit < json.total) {
           extras.push(new PaginationComplexResponse({offset: json.offset + json.limit}));
         }

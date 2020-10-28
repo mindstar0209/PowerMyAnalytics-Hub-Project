@@ -21,10 +21,10 @@ app.use(accountMiddleware); // Add account
 app.get('/backfill', async (req: express.Request, res: express.Response) => {
   console.info({url: req.url, authorization: req.headers.authorization});
 
-  const connector = req.query.connector;
-  const usageKey = req.query.usageKey;
-  const start = req.query.start;
-  const end = req.query.end;
+  const connector = req.query.connector as string;
+  const usageKey = req.query.usageKey as string;
+  const start = req.query.start as string;
+  const end = req.query.end as string;
 
   if (!connector || !usageKey || !start || !end) {
     throw new BadRequestError('Must send `connector`, `usageKey`, `start`, `end` parameters');

@@ -1,8 +1,7 @@
 <nav mat-tab-nav-bar *transloco="let t; read: 'organizations.organization.tabs.integrations'">
   <div class="container">
-    <!-- TODO add  'google-sheets' -->
     <a mat-tab-link
-       *ngFor="let link of ['google-data-studio', 'google-analytics', 'api']"
+       *ngFor="let link of links"
        [routerLink]="link"
        routerLinkActive #rla="routerLinkActive"
        [active]="rla.isActive">

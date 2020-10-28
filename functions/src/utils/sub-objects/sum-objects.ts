@@ -68,16 +68,20 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
     return dimensions[formula];
   }
 
+  if (formula.trim().toLowerCase() === 'null') {
+    return null;
+  }
+
   let f = formula;
 
   // Fast sum if only summing a metric
-  Object.entries(sum).forEach(([k, v]) => f = f.replace(new RegExp(`SUM\\(${k}\\)`, "g"), String(v)));
+  Object.entries(sum).forEach(([k, v]) => f = f.replace(new RegExp(`SUM\\(${k}\\)`, 'g'), String(v)));
   if (!/[a-zA-Z]/g.test(f)) { // If only numbers
     return eval(f);
   }
 
   // Aggregators
-  if (Object.keys(aggregators).find(a => f.indexOf(a) > -1)) {
+  if (Object.keys(aggregators).find(a => f.indexOf(a + '(') > -1)) {
     let isMatch = true;
     while (isMatch) {
       isMatch = false;
@@ -120,7 +124,7 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
 
   // Check CASE
   match = formulaRegex.CASE.exec(f);
-  formulaRegex.TODATE.lastIndex = 0; // Reset Regex
+  formulaRegex.CASE.lastIndex = 0; // Reset Regex
   if (match) {
     const defaultValue = match[2];
     const whens = match[1].split('WHEN').map(s => s.trim()).filter(s => s.length > 0);
@@ -159,7 +163,6 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
 
       if (isCond) {
         return f.replace(match[0], calcFormula(dimensions, data, sum, result));
-
       }
     }
 

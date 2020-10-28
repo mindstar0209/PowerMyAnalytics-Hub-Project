@@ -41,7 +41,7 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
     try {
       const oauthToken = await this.getOAuthRequestToken();
 
-      this.getState(req.query.organizationId, res); // Sets cookie
+      this.getState(req.query.organizationId as string, res); // Sets cookie
       const redirectUri = this.config.tokenHost + this.config.authorizationPath + '?oauth_token=' + oauthToken;
 
       console.info('redirectUri', redirectUri);

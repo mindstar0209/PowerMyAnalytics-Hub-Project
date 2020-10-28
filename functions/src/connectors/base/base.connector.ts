@@ -279,7 +279,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     let config;
 
     try {
-      config = JSON.parse(req.query.config);
+      config = JSON.parse(req.query.config as string);
     } catch (e) {
       throw new BadRequestError('Must include a valid JSON config');
     }
@@ -322,7 +322,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   async schema(req?: express.Request, forceAdmin = false): Promise<SchemaItem[]> {
-    const lang = req ? (req.query.lang ? req.query.lang.split('-')[0].split(' ')[0] : DEFAULT_LANG) : DEFAULT_LANG;
+    const lang = req ? (req.query.lang ? (req.query.lang as string).split('-')[0].split(' ')[0] : DEFAULT_LANG) : DEFAULT_LANG;
     const isAdmin = (req && req.userSnapshot ? Boolean(req.userSnapshot.get('isAdmin')) : false) || forceAdmin;
 
     return this.schemaMaker.getCached(lang, !isAdmin);
@@ -361,16 +361,16 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     // Date range
-    const start = new Date(req.query.start);
-    let end = new Date(req.query.end);
+    const start = new Date(req.query.start as string);
+    let end = new Date(req.query.end as string);
     const now = new Date();
     if (end > now) {
       end = now;
     }
 
-    const fields: Set<string> = new Set(req.query.fields.split(','));
+    const fields: Set<string> = new Set((req.query.fields as string).split(','));
 
-    const options = 'options' in req.query ? JSON.parse(req.query.options) : {};
+    const options = 'options' in req.query ? JSON.parse(req.query.options as string) : {};
 
     return {
       dateRange: {start, end},

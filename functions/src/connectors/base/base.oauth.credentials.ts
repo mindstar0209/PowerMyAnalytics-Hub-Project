@@ -39,7 +39,7 @@ export abstract class ConnectorCredentialsOAuthProvider<T extends ProviderAccoun
     // Get access token
     const {token}: oauth2.AccessToken = await this.getAccessToken(req.query);
 
-    await this.createAccount(req.query.organizationId, token);
+    await this.createAccount(req.query.organizationId as string, token);
     res.status(201).send('');
   }
 

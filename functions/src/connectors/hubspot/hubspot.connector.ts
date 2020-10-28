@@ -7,7 +7,13 @@ import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {HubSpotDefaultProperties, HubspotPropertiesIdPref, HubspotPropertiesSearchLastModifiedDate, HubspotPropertiesTypes, HubspotRoundingFields} from './hubspot.config';
+import {
+  HubSpotDefaultProperties,
+  HubspotPropertiesIdPref,
+  HubspotPropertiesSearchLastModifiedDate,
+  HubspotPropertiesTypes,
+  HubspotRoundingFields
+} from './hubspot.config';
 import {AccountsService} from '../../services/accounts.service';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
@@ -25,10 +31,12 @@ export type HubSpotType =
   | 'utm_content'
   | 'utm_term'
   | 'forms'
+  | 'pages'
   | 'contacts'
   | 'deals'
   | 'tickets'
-  | 'posts';
+  | 'posts'
+  | 'landing_pages_dimensions';
 
 export interface HubSpotReportDataConfig extends ReportDataConfig {
   type: HubSpotType;
@@ -48,25 +56,35 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     geo: ['date', ['country']],
     posts: ['date', ['post_id']],
     // no live requests in Search reports, because of the calls limit - "You have reached your secondly limit"
-    // TODO apply smart delete from db (not by date range) it will save us duplicates (contacts, deals and tickets are making new row every time the entity in being update)
     contacts: ['createdate', ['hs_object_id']],
     deals: ['createdate', ['deal_hs_object_id']],
     tickets: ['createdate', ['ticket_hs_object_id']]
   };
 
-  dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms']);
+  noOverride = new Set(['deals', 'tickets']); // do not delete by date range, replace by key. for updated entities.
+  dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'pages', 'landing_pages']);
   dateRangeSensitive = {
     utm_campaign: Infinity, // total by date range. don't split.
     utm_source: Infinity,
     utm_medium: Infinity,
     utm_content: Infinity,
     utm_term: Infinity,
-    forms: Infinity
+    forms: Infinity,
+    landing_pages: Infinity,
+    pages: Infinity
   };
 
   dateRangeExclusive = new Set<HubSpotType>(['contacts', 'deals', 'tickets']);
+  dateRangeInvariant = new Set<HubSpotType>(['landing_pages_dimensions']);
 
   tablesPriority: HubSpotType[] = ['sources'];
+  tablesJoin = {
+    landing_pages: {
+      landing_pages_dimensions: {
+        keys: ['landing_page_id']
+      }
+    }
+  };
 
   dataStudioConfig = {
     appsScriptId: '1cjLWwVnL0VrEB8ZgNdaAH4nK1Oa1Jz5i-NN4_j_Ns_MXiybG4z5fbnYE',
@@ -74,7 +92,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     templateId: 'f714814e-74d4-4c01-a722-44a0dd66a7ce'
   };
 
-  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'contacts', 'deals', 'tickets', 'posts'];
+  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'pages', 'contacts', 'deals', 'tickets', 'posts', 'landing_pages_dimensions'];
 
   constructor() {
     super('hubspot', new HubSpotOAuthProvider());
@@ -309,14 +327,47 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         report = this.buildData(res);
 
         return new DataResponse(report);
+      case 'landing_pages_dimensions':
+        req = await this.provider.request('content/api/v2/pages', account.token, 'landing_pages_dimensions', {
+          limit: 1000,
+          ...config.page
+        });
+        res = (req.data as any).objects;
+
+        report = res.filter((l: any) => l.landing_page).map((datum: any) => ({
+          landing_page: {
+            id: datum.analytics_page_id,
+            name: datum.name,
+            title: datum.html_title,
+            description: datum.meta_description,
+
+            author: datum.author,
+            author_name: datum.author_name,
+
+            image: datum.screenshot_preview_url,
+            absolute_url: datum.absolute_url,
+            live_domain: datum.live_domain,
+
+            publish_date: datum.publish_date > 0 ? new Date(datum.publish_date) : null
+          }
+        }));
+
+        return new DataResponse(report, req.extras);
       case 'landing_pages': // Landing Page Performance
-        req = await this.provider.request('analytics/v2/reports/landing-pages/summarize/daily', account.token, 'analytics', {
+        req = await this.provider.request('analytics/v2/reports/landing-pages/total', account.token, 'analytics', {
           start,
           end
         });
-        res = req.data as any;
+        res = (req.data as any).breakdowns;
 
-        report = this.buildData(res);
+        report = res.map((datum: any) => {
+          datum.date = dateStart;
+
+          datum.landing_page_id = datum.breakdown;
+          delete datum.breakdown;
+
+          return datum;
+        });
 
         return new DataResponse(report);
       case 'utm_campaign':
@@ -384,6 +435,25 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
             ...datum,
             ...formsDimensionsMap[datum.form_id]
           };
+        });
+
+        return new DataResponse(report);
+      case 'pages':
+        req = await this.provider.request(`analytics/v2/reports/pages/total`, account.token, 'analytics', {
+          start,
+          end
+        });
+        res = (req.data as any).breakdowns;
+
+        report = res.map((datum: any) => {
+          datum.date = dateStart;
+
+          datum.page_id = datum.breakdown;
+          datum.page_name = datum.meta;
+          delete datum.breakdown;
+          delete datum.meta;
+
+          return datum;
         });
 
         return new DataResponse(report);

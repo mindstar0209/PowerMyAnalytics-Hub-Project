@@ -52,7 +52,7 @@
     "label": "Total Searches",
     "description": "Total Searches = Direct Searches + Discovery Searches + Branded Searches",
     "dataType": "NUMBER",
-    "formula": "QUERIES_DIRECT + QUERIES_INDIRECT + QUERIES_CHAIN",
+    "formula": "QUERIES_DIRECT + QUERIES_INDIRECT",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMBER",

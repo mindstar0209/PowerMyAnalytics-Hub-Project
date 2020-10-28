@@ -57,18 +57,18 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
               }
             }
           }
-        },
-        adsgroups_dimensions: {
-          keys: ['adgroup_id'],
-          extra: {
-            campaigns_dimensions: {
-              keys: ['campaign_id']
-            }
-          }
-        },
-        campaigns_dimensions: {
-          keys: ['campaign_id']
         }
+      },
+      adsgroups_dimensions: {
+        keys: ['adgroup_id'],
+        extra: {
+          campaigns_dimensions: {
+            keys: ['campaign_id']
+          }
+        }
+      },
+      campaigns_dimensions: {
+        keys: ['campaign_id']
       }
     },
     ads_dimensions: {

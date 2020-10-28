@@ -14,6 +14,7 @@ import {pick} from 'lodash';
 import {BadRequestError} from '../../utils/errors/errors';
 import {Request} from 'express';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {readableName} from '../../utils/snake-to-camel/readable-name';
 
 
 export type TikTokType =
@@ -264,6 +265,9 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         report = res.map((datum: any) => {
           delete datum.advertiser_id;
 
+          datum.status = readableName(datum.status.substr(16)); // enum CAMPAIGN_STATUS_XXXXX
+          datum.budget_mode = readableName(datum.budget_mode.substr(12)); // enum BUDGET_MODE_XXXXX
+
           return datum;
         });
         return new DataResponse(report, req.extras);
@@ -278,11 +282,18 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         req = await this.provider.request('adgroup/get/', account.token, otherParams);
         res = (req.data as any).list;
 
-        report = res.map((datum: any) => pick(datum, [
-          'create_time', 'modify_time', 'schedule_start_time', 'schedule_end_time',
-          'schedule_type', 'adgroup_id', 'campaign_id', 'adgroup_name',
-          'bid_type', 'conversion_bid', 'budget', 'budget_mode', 'bid', 'status', 'optimize_goal'
-        ]));
+        report = res.map((datum: any) => {
+          const adGroupData: any = pick(datum, [
+            'create_time', 'modify_time', 'schedule_start_time', 'schedule_end_time',
+            'schedule_type', 'adgroup_id', 'campaign_id', 'adgroup_name',
+            'bid_type', 'conversion_bid', 'budget', 'budget_mode', 'bid', 'status', 'optimize_goal'
+          ]);
+
+          adGroupData.status = readableName(datum.status.substr(15)); // enum ADGROUP_STATUS_XXXXX
+          adGroupData.budget_mode = readableName(datum.budget_mode.substr(12)); // enum BUDGET_MODE_XXXXX
+
+          return adGroupData
+        });
 
         return new DataResponse(report, req.extras);
 
@@ -300,6 +311,8 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
             'ad_id', 'adgroup_id', 'campaign_id', 'create_time', 'modify_time',
             'landing_page_url', 'ad_text', 'ad_name', 'call_to_action', 'status'
           ]);
+
+          adData.status = readableName(datum.status.substr(10)); // enum AD_STATUS_XXXXX
 
           // TODO host for images ids (need to be tested): https://p21-ad-sg.ibyteimg.com/origin/${image_id}
           // TODO: http://p0.ipstatp.com/origin/${image_id}

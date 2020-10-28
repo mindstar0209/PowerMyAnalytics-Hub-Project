@@ -299,7 +299,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
             ...datum,
             searchByType: JSON.stringify({
               'Direct Searches': datum.QUERIES_DIRECT || 0,
-              'Discovery Searches': datum.QUERIES_INDIRECT || 0,
+              'Discovery Searches': (datum.QUERIES_INDIRECT || 0) - (datum.QUERIES_CHAIN || 0),
               'Branded Searches': datum.QUERIES_CHAIN || 0
             }),
             customerAction: JSON.stringify({

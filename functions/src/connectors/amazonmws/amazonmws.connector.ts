@@ -8,12 +8,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
-import {
-  amazonMWSFeedbackDictionary,
-  amazonMWSInventoryDictionary,
-  amazonMWSMarketplaces,
-  amazonMWSReturnsDictionary
-} from './amazonmws.config';
+import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReturnsDictionary} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
 import {TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
@@ -655,8 +650,15 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     return Date.now() - this.asyncPollingWait > date;
   }
 
-  localPreRun(task: Task, management: any): void {
-    management[task.refId] = Date.now();
+  localPreRun(task: Task, management: any, exists = false): void {
+    if (exists) {
+      if (!(task.refId in management)) {
+        management[task.refId] = 0;
+      }
+      management[task.refId] = Math.max(management[task.refId], task.time);
+    } else {
+      management[task.refId] = Date.now();
+    }
   }
 
   async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {

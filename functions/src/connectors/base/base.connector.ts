@@ -113,6 +113,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   protected readonly minTaskDays: number = 2;
   protected readonly taskTimes: Dictionary<null | Set<string>> = {0: null};
 
+  protected readonly tasksManagementParallelCounter: number | null = null;
+
   protected constructor(public type: string, public provider: R) {
     // all lifetime reports are by default not split
     Object.keys(this.lifetimeReporting).forEach((report: S['type']) => {
@@ -394,17 +396,32 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
    * Can we run a given task currently?
    */
   canRun(task: Task, management: any): boolean {
-    if (task.auxiliary && 'async' in task.auxiliary) {
-      return task.time + this.asyncPollingWait < Date.now();
+    if (this.tasksManagementParallelCounter !== null) {
+      const counter = management[task.refId] || 0;
+      if (counter >= this.tasksManagementParallelCounter) {
+        return false;
+      }
     }
+
+    if (task.auxiliary && 'async' in task.auxiliary) {
+      if (task.time + this.asyncPollingWait >= Date.now()) {
+        return false;
+      }
+    }
+
     return true;
   }
 
   /**
    * What should happen before a task is executed, locally, in order to evaluate next tasks
    */
-  localPreRun(task: Task, management: any): void {
-    return;
+  localPreRun(task: Task, management: any, exists = false): void {
+    if (this.tasksManagementParallelCounter !== null) {
+      if (!management[task.refId]) {
+        management[task.refId] = 0;
+      }
+      management[task.refId]++;
+    }
   }
 
   /**

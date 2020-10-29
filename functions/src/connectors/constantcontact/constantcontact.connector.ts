@@ -6,8 +6,6 @@ import {AccountsService} from '../../services/accounts.service';
 import {ConstantContactAccount, ConstantContactOAuthProvider} from './constantcontact.oauth';
 import {Token} from 'simple-oauth2';
 import {Task} from '../../background/tasker/tasker';
-import * as adminTypes from 'firebase-admin';
-import {retry} from '../../utils/retry/retry';
 import {toShortISO} from '../../../../shared/utils/date/date';
 
 type ConstantContactType = 'campaigns' | 'lists';
@@ -109,31 +107,11 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
     return counter < 20; // 20 requests per second, 250,000 requests per day (all limits are per app)
   }
 
-  localPreRun(task: Task, management: any): void {
+  localPreRun(task: Task, management: any, exists = false): void {
     if (!management.all) {
       management.all = 0;
     }
     management.all++;
-  }
-
-  async preRun(task: Task, managerRef: adminTypes.database.Reference): Promise<void> {
-    const counterRef = managerRef.child('all');
-    const update = () => counterRef.transaction(c => (c || 0) + 1);
-    await retry(update);
-    return super.preRun(task, managerRef);
-  }
-
-  async postRun(task: Task, managerRef: adminTypes.database.Reference, tracker?: number) {
-    const counterRef = managerRef.child('all');
-
-    const update = () => counterRef.transaction(c => {
-      const val = Math.max((c || 0) - 1, 0) || null;
-      console.log('ConstantContact updating transaction', val);
-      return val;
-    });
-    await retry(update);
-
-    return super.postRun(task, managerRef, tracker);
   }
 
   async queries(account: ConstantContactAccount) {

@@ -7,17 +7,9 @@ import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {
-  HubSpotDefaultProperties,
-  HubspotPropertiesIdPref,
-  HubspotPropertiesSearchLastModifiedDate,
-  HubspotPropertiesTypes,
-  HubspotRoundingFields
-} from './hubspot.config';
+import {HubSpotDefaultProperties, HubspotPropertiesIdPref, HubspotPropertiesSearchLastModifiedDate, HubspotPropertiesTypes, HubspotRoundingFields} from './hubspot.config';
 import {AccountsService} from '../../services/accounts.service';
 import {Task} from '../../background/tasker/tasker';
-import * as admin from 'firebase-admin';
-import {retry} from '../../utils/retry/retry';
 
 export type HubSpotType =
   'lists'
@@ -85,6 +77,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       }
     }
   };
+
+  tasksManagementParallelCounter = 4;
 
   dataStudioConfig = {
     appsScriptId: '1cjLWwVnL0VrEB8ZgNdaAH4nK1Oa1Jz5i-NN4_j_Ns_MXiybG4z5fbnYE',
@@ -626,48 +620,11 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     }
   }
 
-  second() {
-    return Math.floor(Date.now() / 1000);
-  }
-
   canRun(task: Task, management: any): boolean {
     if (task.type !== 'deals' && task.type !== 'tickets') {
       return true;
     }
 
-    const now = this.second();
-
-    if (!(task.refId in management) || management[task.refId][0] < now) {
-      return true;
-    }
-
-    return management[task.refId][1] < 4;
-  }
-
-  localPreRun(task: Task, management: any): void {
-    const now = this.second();
-
-    if (!(task.refId in management) || management[task.refId][0] < now) {
-      management[task.refId] = [now, 0]
-    }
-    management[task.refId][1]++;
-  }
-
-  async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {
-    if (task.type === 'deals' || task.type === 'tickets') {
-      const now = this.second();
-
-      const ref = managerRef.child(task.refId);
-
-      const update = () => ref.transaction(c => {
-        if (!c || now > c[0]) {
-          return [now, 1];
-        }
-        return [now, c[1] + 1];
-      });
-      await retry(update);
-    }
-
-    return super.preRun(task, managerRef);
+    return super.canRun(task, management);
   }
 }

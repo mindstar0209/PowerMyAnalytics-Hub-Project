@@ -5,10 +5,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {toShortISO, yearTime} from '../../../../shared/utils/date/date';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
-import {Task} from '../../background/tasker/tasker';
-import * as adminTypes from 'firebase-admin';
 import {mailchimpListRates} from './mailchimp.config';
-import {retry} from '../../utils/retry/retry';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 interface MailchimpEntity {
@@ -50,6 +47,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
   tasksIncludeQuery = false;
   dateRangeInvariant = new Set<MailChimpType>(['list_growth']);
 
+  tasksManagementParallelCounter = 10;
 
   dataStudioConfig = {
     appsScriptId: '1J-pSSV5KDmKBqdUPRTMTdT-iVBNyhsBh4mOnvld59C7RTYwwCQyZzLEk',
@@ -208,38 +206,6 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
       default:
         throw new Error('Must supply valid report type');
     }
-  }
-
-  canRun(task: Task, management: any): boolean {
-    const counter = management[task.refId] || 0;
-    return counter < 10;
-  }
-
-  localPreRun(task: Task, management: any): void {
-    if (!management[task.refId]) {
-      management[task.refId] = 0;
-    }
-    management[task.refId]++;
-  }
-
-  async preRun(task: Task, managerRef: adminTypes.database.Reference): Promise<void> {
-    const counterRef = managerRef.child(task.refId);
-    const update = () => counterRef.transaction(c => (c || 0) + 1);
-    await retry(update);
-    return super.preRun(task, managerRef);
-  }
-
-  async postRun(task: Task, managerRef: adminTypes.database.Reference, tracker?: number) {
-    const counterRef = managerRef.child(task.refId);
-
-    const update = () => counterRef.transaction(c => {
-      const val = Math.max((c || 0) - 1, 0) || null;
-      console.log('Mailchimp updating transaction', val);
-      return val;
-    });
-    await retry(update);
-
-    return super.postRun(task, managerRef, tracker);
   }
 
   async queries(account: MailChimpAccount) {

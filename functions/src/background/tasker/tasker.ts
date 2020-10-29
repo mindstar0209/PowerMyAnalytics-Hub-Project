@@ -83,7 +83,7 @@ export interface TaskManager {
 
   canRun(task: Task, management: any): boolean;
 
-  localPreRun(task: Task, management: any): void;
+  localPreRun(task: Task, management: any, exists: boolean): void;
 
   preRun(task: Task, managerRef: admin.database.Reference): Promise<void>;
 
@@ -144,14 +144,29 @@ export class Tasker {
       return;
     }
 
+    // Get management object
+    const managementSnapshot = await this.manageRef.once('value');
+    const management = managementSnapshot.exists() ? managementSnapshot.val() : {};
+
     // Make sure run is not overrun
     const runSnapshot = await this.runRef.once('value');
     if (runSnapshot.exists()) {
-      const runs = Object.keys(runSnapshot.val()).length;
-      if (runs >= limit) {
+      const runTasks: Task[] = Object.values(runSnapshot.val());
+      if (runTasks.length >= limit) {
         console.log('Not adding from queue, run has enough tasks');
         return this.lock.unlock();
       }
+
+      // Augment management using existing runs
+      runTasks.forEach(task => {
+        const runner: TaskManager = this.getRunner(task.type);
+
+        if (!(task.type in management)) {
+          management[task.type] = {};
+        }
+
+        runner.localPreRun(task, management[task.type], true);
+      });
     }
 
     let queueSnapshot = await this.queueRef.limitToFirst(limit).once('value'); // Get up to `limit` tasks
@@ -161,9 +176,6 @@ export class Tasker {
       await this.addRunsFromFailed();
       return this.lock.unlock();
     }
-
-    const managementSnapshot = await this.manageRef.once('value');
-    const management = managementSnapshot.exists() ? managementSnapshot.val() : {};
 
     const counterSnapshot = await this.counterRef.once('value');
     const counter = counterSnapshot.exists() ? counterSnapshot.val() : {};
@@ -187,7 +199,7 @@ export class Tasker {
         }
 
         if (runner.canRun(task, management[task.type])) {
-          runner.localPreRun(task, management[task.type]);
+          runner.localPreRun(task, management[task.type], false);
 
           task.time = Date.now();
           task.startedRunning = false;
@@ -625,7 +637,7 @@ export class Tasker {
   }
 
   async manualCronCreateTasks(req: express.Request, res: express.Response) {
-    const type= req.query.type || undefined;
+    const type = req.query.type || undefined;
     const subType = req.query.subType || undefined;
     const days = req.query.days ? Number(req.query.days) : undefined;
     const from = req.query.from ? new Date(req.query.from as string) : undefined;
@@ -633,7 +645,7 @@ export class Tasker {
     const except = (req.query.except as string || '').split(',');
     const isUsage = !('noUsage' in req.query) || !refId;
 
-    const tasksNumber = await this.cronCreateTasks(true, type as string, subType  as string, days, from, refId  as string, isUsage, except);
+    const tasksNumber = await this.cronCreateTasks(true, type as string, subType as string, days, from, refId as string, isUsage, except);
     res.json({message: 'Successfully created ' + tasksNumber + ' tasks'});
   }
 

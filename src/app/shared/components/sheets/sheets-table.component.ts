@@ -28,16 +28,16 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
 
   user: UserModel;
   usersData: PublicUserData[];
-  userIsOwner: boolean = false;
+  userIsOwner = false;
 
-  filter: string = 'user';
-  filterName: string = 'Owned by me';
+  filter = 'user';
+  filterName = 'Owned by me';
   filters: any[] = [
     { name: 'Owned by anyone', value: 'organization'},
     { name: 'Owned by me', value: 'user'},
     { name: 'Not owned by me', value: 'user_not'}
   ];
-  
+
   @ViewChild(MatSort, {static: false}) sort: MatSort;
   @Input() platform: string;
   @Input() set sheets(sheets: SheetModel[]) {
@@ -52,21 +52,20 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
       case 'organization':
         sheetsFiltered = this.sheetsVal;
         break;
-      
+
       case 'user':
         if (this.user) {
-          sheetsFiltered = this.sheetsVal.filter(s => s.users.find(u => u == this.user.uid));
+          sheetsFiltered = this.sheetsVal.filter(s => s.users.find(u => u === this.user.uid));
         }
         break;
 
       case 'user_not':
         if (this.user) {
-          sheetsFiltered = this.sheetsVal.filter(s => s.users.find(u => u != this.user.uid));
+          sheetsFiltered = this.sheetsVal.filter(s => s.users.find(u => u !== this.user.uid));
         }
         break;
     }
 
-    //console.log('Using sheets data:', sheetsFiltered);
     return sheetsFiltered;
   }
 
@@ -92,7 +91,7 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
       filter(Boolean),
       tap((organization: OrganizationModel) => {
         if (this.user && this.user.uid in organization.users) {
-          if (organization.users[this.user.uid] == 'owner') {
+          if (organization.users[this.user.uid] === 'owner') {
             this.userIsOwner = true;
           }
         }
@@ -114,7 +113,7 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
 
   filterData(filterValue: string) {
     this.filter = filterValue;
-    this.filterName = this.filters.find(f => f.value == filterValue).name;
+    this.filterName = this.filters.find(f => f.value === filterValue).name;
     this.updateDataSource();
   }
 

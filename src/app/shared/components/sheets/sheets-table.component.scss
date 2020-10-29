@@ -48,3 +48,21 @@ app-picture {
     height: 72px;
   }
 }
+
+.filter-menu {
+  margin: -30px 0 12px;
+}
+
+.filter-button {
+  border: none;
+  background-color: rgb(0,0,0,0);
+}
+
+*:focus {
+  outline: none;
+}
+
+.filter-name {
+  font-size: 16px;
+  color: rgb(0,0,0,.6);
+}

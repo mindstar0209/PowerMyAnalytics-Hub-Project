@@ -58,6 +58,7 @@ import {faMinus} from '@fortawesome/pro-solid-svg-icons/faMinus';
 import {SheetsTableComponent} from './components/sheets/sheets-table.component';
 import {MatTableModule} from '@angular/material/table';
 import {MatSortModule} from '@angular/material/sort';
+import {MatMenuModule} from '@angular/material/menu';
 import {RouterModule} from '@angular/router';
 
 const sharedPipes = [
@@ -117,6 +118,7 @@ const sharedComponents = [
     MatSlideToggleModule,
     MatTableModule,
     MatSortModule,
+    MatMenuModule,
     RouterModule
   ],
   providers: [

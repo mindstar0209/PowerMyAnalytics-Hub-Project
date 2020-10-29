@@ -3,9 +3,14 @@ import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {Observable} from 'rxjs';
+import {distinctUntilChanged, filter, map, tap, takeUntil} from 'rxjs/operators';
 import {Select, Store} from '@ngxs/store';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
-import {SheetModel} from '../../../../../shared/types/sheets';
+import {OrganizationsState} from '@store/organizations/organizations.state';
+import {OrganizationModel} from '@sharedRoot/types/organization';
+import {PublicUserData} from '@sharedRoot/types/user';
+import {UserModel} from '@sharedRoot/types/user';
+import {SheetModel} from '@sharedRoot/types/sheets';
 
 @Component({
   selector: 'app-sheets-table',
@@ -13,13 +18,26 @@ import {SheetModel} from '../../../../../shared/types/sheets';
   styleUrls: ['./sheets-table.component.scss']
 })
 export class SheetsTableComponent extends BaseComponent implements OnInit, AfterViewInit {
-
+  @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
+  @Select(state => state.auth.user) user$: Observable<UserModel>;
 
   displayedColumns: string[] = [];
   private sheetsVal: SheetModel[] = [];
   dataSource: MatTableDataSource<SheetModel>;
 
+  user: UserModel;
+  usersData: PublicUserData[];
+  userIsOwner: boolean = false;
+
+  filter: string = 'user';
+  filterName: string = 'Owned by me';
+  filters: any[] = [
+    { name: 'Owned by anyone', value: 'organization'},
+    { name: 'Owned by me', value: 'user'},
+    { name: 'Not owned by me', value: 'user_not'}
+  ];
+  
   @ViewChild(MatSort, {static: false}) sort: MatSort;
   @Input() platform: string;
   @Input() set sheets(sheets: SheetModel[]) {
@@ -28,7 +46,28 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
   }
 
   get sheets() {
-    return this.sheetsVal;
+    let sheetsFiltered = this.sheetsVal;
+
+    switch (this.filter) {
+      case 'organization':
+        sheetsFiltered = this.sheetsVal;
+        break;
+      
+      case 'user':
+        if (this.user) {
+          sheetsFiltered = this.sheetsVal.filter(s => s.users.find(u => u == this.user.uid));
+        }
+        break;
+
+      case 'user_not':
+        if (this.user) {
+          sheetsFiltered = this.sheetsVal.filter(s => s.users.find(u => u != this.user.uid));
+        }
+        break;
+    }
+
+    //console.log('Using sheets data:', sheetsFiltered);
+    return sheetsFiltered;
   }
 
   constructor(private store: Store) {
@@ -36,6 +75,30 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
   }
 
   ngOnInit() {
+    // Current user
+
+    this.user$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((user: UserModel) => {
+        this.user = user;
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Check if current user is hub owner
+
+    this.organization$.pipe(
+      filter(Boolean),
+      tap((organization: OrganizationModel) => {
+        if (this.user && this.user.uid in organization.users) {
+          if (organization.users[this.user.uid] == 'owner') {
+            this.userIsOwner = true;
+          }
+        }
+      })
+    ).subscribe();
+
     this.updateColumns();
   }
 
@@ -47,6 +110,12 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
     this.dataSource = new MatTableDataSource(this.sheets);
     this.dataSource.sort = this.sort;
     this.dataSource.sortingDataAccessor = this.getSortingDataAccessor(this.sheets);
+  }
+
+  filterData(filterValue: string) {
+    this.filter = filterValue;
+    this.filterName = this.filters.find(f => f.value == filterValue).name;
+    this.updateDataSource();
   }
 
   updateColumns() {

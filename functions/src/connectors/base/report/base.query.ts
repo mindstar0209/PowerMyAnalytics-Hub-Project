@@ -207,7 +207,7 @@ export class ReportQuery {
       let data: any[][] = await Promise.all(requests);
       data = data.reduce((a, b) => a.concat(b), []);
       if (this.report.connector.tasksIncludeQuery) {
-        data.forEach(d => ({...this.query, ...d}));
+        data = data.map(d => ({...this.query, ...d}));
       }
       return data;
     } catch (e) {

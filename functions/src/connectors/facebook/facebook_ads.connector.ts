@@ -430,7 +430,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     config.action_attribution_windows = config.action_attribution_windows || '';
 
-    const limit = (config.page ? config.page.limit : null) || 500;
+    const limit = (config.page ? config.page.limit : null) || (config.type === 'adsets' ? 100 : 500);
     const after = config.page ? config.page.after || undefined : undefined;
 
     let pixels, fields;

@@ -9,4 +9,5 @@ export interface PublicUserData {
   displayName: string;
   email: string | null;
   photoURL: string | null;
+  isTokenValid?: boolean;
 }

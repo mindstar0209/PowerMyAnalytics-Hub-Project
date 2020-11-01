@@ -23,6 +23,11 @@ let resetRange = {
   end: new Date()
 };
 
+const V3DIMENSIONS = {
+  bing: ['date', 'sourceMedium', 'campaign', 'adContent', 'keyword', 'adMatchedQuery', 'adDestinationUrl'],
+  facebook_ads: ['date', 'sourceMedium', 'campaign', 'adContent', 'keyword', 'adDestinationUrl']
+}
+
 const DIMENSIONS = ['date', 'source', 'medium', 'campaign', 'adContent'];
 /* @ts-ignore */
 const EXTRA_DIMENSIONS = {
@@ -146,6 +151,36 @@ async function getImport(datum: any): Promise<[GoogleAccount, string, GoogleAnal
 }
 
 /* @ts-ignore */
+async function uploadCorrectionFileV3(v3ImportId: string, googleAccount: GoogleAccount, gaImport: GoogleAnalyticsImportDocument) {
+  const token = await importer.provider.getTokenByData(googleAccount);
+  googleAccount.token = token;
+
+  const dimensions = Object.assign([], V3DIMENSIONS[gaImport.connector.type as 'bing' | 'facebook_ads']) // Create local copy so we can push() onto it.
+  const viewData = await importer.getViewData(v3ImportId, gaImport.ga.profileId, resetRange, token, dimensions, METRICS);
+  const newData = viewData.filter(datum => datum['ga:sourceMedium'].substring(0, datum['ga:sourceMedium'].indexOf('/')).trim() !== 'google').map(datum => Object.assign(datum, {
+    'ga:source': datum['ga:sourceMedium'].substring(0, datum['ga:sourceMedium'].indexOf('/')).trim(),
+    'ga:medium': datum['ga:sourceMedium'].substring(datum['ga:sourceMedium'].indexOf('/') + 1).trim(),
+    'ga:referralPath': v3ImportId,
+    'ga:impressions': 0,
+    'ga:adClicks': 0,
+    'ga:adCost': 0,
+    'ga:importBehavior': 'OVERWRITE'
+  })).map(datum => {delete datum['ga:sourceMedium']; return datum});
+
+  const title = `PowerMyAnalytics Data Reset File - ${toShortISO(resetRange.start)} - ${toShortISO(resetRange.end)}.csv`;
+
+  const upload = await importer.uploadData(ConnectorsList[0], gaImport as any, resetRange, newData, token, title);
+  while (true) {
+    const status = await importer.asyncReportStatus(googleAccount, resetRange, gaImport as any, upload.id);
+    if (!status) {
+      await wait(2000);
+    } else {
+      break;
+    }
+  }
+}
+
+/* @ts-ignore */
 async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: GoogleAnalyticsImportDocument, extraDimensions?: string[]) {
   const token = await importer.provider.getTokenByData(googleAccount);
   googleAccount.token = token;
@@ -234,7 +269,7 @@ async function runSingleMigration(datum: any) {
 async function runMigration() {
   // const datum = JSON.parse(String(fs.readFileSync('src/tools/ga_migration_buenavista_bing.json')));
   const data = (JSON.parse(String(fs.readFileSync('src/tools/left_migrations.json'))) as any[])
-    // .filter(d => d.data_source === 'facebook');
+  // .filter(d => d.data_source === 'facebook');
 
   for (const datum of data) {
     try {
@@ -246,19 +281,21 @@ async function runMigration() {
 }
 
 async function main() {
-  await runMigration();
-  // await runResetFile();
+  // await runMigration();
+  await runResetFile();
 
 }
 
 export async function runResetFile() {
 
+  const v3ImportId = 'v1-165442000003269001';
+  const isV3CostData = true;  // Set to true to reset data imported by V3 system.
   resetRange = {
-    start: new Date('2020-10-01'),
-    end: new Date('2020-10-14')
+    start: new Date('2020-09-01'),
+    end: new Date('2020-10-29')
   };
 
-  const v3ImportId = 'I051TMfwY5clqMshbdLi';
+
   const gaImportSnapshot = await GaImportsService.importRef(v3ImportId).get()
   const googleAccountRef = gaImportSnapshot.get('account')
   const googleAccountSnapshot = await googleAccountRef.get();
@@ -290,11 +327,13 @@ export async function runResetFile() {
   console.log(importId);
   console.log(gaImport);
 
-  await uploadCorrectionFile(googleAccount, gaImport);
-  await uploadCorrectionFile(googleAccount, gaImport, EXTRA_DIMENSIONS[gaImport.connector.type as 'facebook_ads' | 'bing']);
-
+  if (isV3CostData) {
+    await uploadCorrectionFileV3(v3ImportId, googleAccount, gaImport);
+  } else {
+    await uploadCorrectionFile(googleAccount, gaImport);
+    await uploadCorrectionFile(googleAccount, gaImport, EXTRA_DIMENSIONS[gaImport.connector.type as 'facebook_ads' | 'bing']);
+  }
 }
-
 
 main()
   .then(() => process.exit(0))

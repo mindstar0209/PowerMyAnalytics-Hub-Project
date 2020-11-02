@@ -23,9 +23,11 @@ export class SheetsService extends BaseService {
    * Get list of sheets for given organization
    */
   getSheetsList(organizationId: string, userData: PublicUserData[]): Observable<SheetModel[]> {
+    const organizationRef = this.afs.collection('organizations').doc(organizationId).ref;
+
     return this.afs.collection('sheets', ref => {
       let q: any = ref;
-      q = q.where(`organizations`, 'array-contains', organizationId);
+      q = q.where(`organizations`, 'array-contains', organizationRef);
       return q;
     })
     .snapshotChanges()

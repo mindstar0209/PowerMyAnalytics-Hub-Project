@@ -35,7 +35,7 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
   filters: any[] = [
     { name: 'Owned by anyone', value: 'organization'},
     { name: 'Owned by me', value: 'user'},
-    { name: 'Not owned by me', value: 'user_not'}
+    { name: 'Not owned by me', value: 'userNot'}
   ];
 
   @ViewChild(MatSort, {static: false}) sort: MatSort;
@@ -59,7 +59,7 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
         }
         break;
 
-      case 'user_not':
+      case 'userNot':
         if (this.user) {
           sheetsFiltered = this.sheetsVal.filter(s => s.users.find(u => u !== this.user.uid));
         }

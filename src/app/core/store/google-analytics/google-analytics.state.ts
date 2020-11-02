@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {AccountsService} from '@core/services/accounts/accounts.service';
-import {Action, NgxsOnInit, Select, State, StateContext, Store} from '@ngxs/store';
+import {Action, NgxsOnInit, Select, State, StateContext} from '@ngxs/store';
 import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, RemoveGoogleAnalyticsImport, ResetGAImportForm, StreamGoogleAccounts, StreamGoogleAnalyticsImports, UpdateGoogleAnalyticsImport, BackfillGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable, of} from 'rxjs';
@@ -104,9 +104,7 @@ export class GoogleAnalyticsState implements NgxsOnInit {
               private organizationsService: OrganizationsService,
               private httpErrorsService: HttpErrorsService,
               private gaService: GoogleAnalyticsService,
-              private connectorsService: ConnectorsService,
-              private store: Store) {
-    //
+              private connectorsService: ConnectorsService) {
   }
 
   /**

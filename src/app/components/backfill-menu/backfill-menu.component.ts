@@ -25,8 +25,8 @@ export class BackfillMenuComponent extends BaseComponent {
 
   @Input() accountId: string;
   @Input() connector: string;
-  @Input() usageKey: string;
-  @Input() importId: string;
+  @Input() usageKey?: string;
+  @Input() importId?: string;
 
   constructor(private store: Store,
               private transloco: TranslocoService,

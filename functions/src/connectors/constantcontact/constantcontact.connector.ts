@@ -104,7 +104,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
 
   canRun(task: Task, management: any): boolean {
     const counter = management.all || 0;
-    return counter < 20; // 20 requests per second, 250,000 requests per day (all limits are per app)
+    return counter < 10; // 20 requests per second, 250,000 requests per day (all limits are per app)
   }
 
   localPreRun(task: Task, management: any, exists = false): void {

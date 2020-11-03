@@ -116,6 +116,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
           extras.push(new PaginationComplexResponse({vidOffset: json['vid-offset']}));
         }
         break;
+      case 'companies':
       case 'deals':
       case 'tickets':
         if (json.paging) {

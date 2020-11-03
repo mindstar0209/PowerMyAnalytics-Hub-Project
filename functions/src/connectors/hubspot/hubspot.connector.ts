@@ -25,6 +25,7 @@ export type HubSpotType =
   | 'forms'
   | 'pages'
   | 'contacts'
+  | 'companies'
   | 'deals'
   | 'tickets'
   | 'posts'
@@ -49,6 +50,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     posts: ['date', ['post_id']],
     // no live requests in Search reports, because of the calls limit - "You have reached your secondly limit"
     contacts: ['createdate', ['hs_object_id']],
+    companies: ['createdate', ['company_hs_object_id']],
     deals: ['createdate', ['deal_hs_object_id']],
     tickets: ['createdate', ['ticket_hs_object_id']]
   };
@@ -66,7 +68,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     pages: Infinity
   };
 
-  dateRangeExclusive = new Set<HubSpotType>(['contacts', 'deals', 'tickets']);
+  dateRangeExclusive = new Set<HubSpotType>(['deals', 'tickets']);
   dateRangeInvariant = new Set<HubSpotType>(['landing_pages_dimensions']);
 
   tablesPriority: HubSpotType[] = ['sources'];
@@ -74,6 +76,11 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     landing_pages: {
       landing_pages_dimensions: {
         keys: ['landing_page_id']
+      }
+    },
+    contacts: {
+      companies: {
+        keys: ['company_hs_object_id']
       }
     }
   };
@@ -86,7 +93,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     templateId: 'f714814e-74d4-4c01-a722-44a0dd66a7ce'
   };
 
-  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'pages', 'contacts', 'deals', 'tickets', 'posts', 'landing_pages_dimensions'];
+  reportTypes: HubSpotType[] = ['lists', 'emails_stats', 'sources', 'landing_pages', 'geo', 'utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'pages', 'contacts', 'companies', 'deals', 'tickets', 'posts', 'landing_pages_dimensions'];
 
   constructor() {
     super('hubspot', new HubSpotOAuthProvider());
@@ -480,10 +487,28 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           });
 
           fixed.custom = JSON.stringify(custom);
+          fixed.company_hs_object_id = fixed.associatedcompanyid; // for join
 
           delete contacts[index]; // clean memory
 
           return fixed;
+        });
+
+        return new DataResponse(report, req.extras);
+      case 'companies': // lifetime
+        req = await this.provider.request('crm/v3/objects/companies', account.token, 'companies', {
+          limit: 100,
+          after: config.page || 0
+        });
+        const companies = req.data.results;
+
+        report = companies.map((c: any) => c.properties).map((datum: any) => {
+          datum.company_hs_object_id = datum.hs_object_id; // for join
+          datum.company_name = datum.name;
+          delete datum.hs_object_id;
+          delete datum.name;
+
+          return datum;
         });
 
         return new DataResponse(report, req.extras);

@@ -46,7 +46,7 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
           fields
         });
 
-        res = req.data as any;
+        res = req.data;
         delete res.id;
 
         if (res.image) {

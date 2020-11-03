@@ -127,7 +127,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   // get all contact/deal/ticket properties, include custom hubspot properties (account uniques)
   async properties(token: Token, type: string, version: string): Promise<{ default: any[], custom: any[] }> {
     const req = await this.provider.request(`properties/${version}/${type}/properties`, token, type);
-    const properties = req.data as any;
+    const properties = req.data;
 
     return {
       default: properties.filter((p: any) => p.hubspotDefined),
@@ -156,7 +156,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   // get all deal owners (for resolving 'hubspot_owner_id' in deals report)
   async dealOwners(token: Token): Promise<Dictionary> {
     const req = await this.provider.request('owners/v2/owners', token, 'dealOwners');
-    const owners = req.data as any;
+    const owners = req.data;
 
     const dealOwners: Dictionary = {};
     owners.forEach((owner: any) => {
@@ -249,7 +249,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           count: 250,
           ...config.page
         });
-        res = (req.data as any).lists;
+        res = req.data.lists;
 
         report = res.map((datum: any) => {
           return {
@@ -268,7 +268,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           limit: 300,
           ...config.page
         });
-        res = (req.data as any).objects.filter((r: any) => r.stats);
+        res = req.data.objects.filter((r: any) => r.stats);
 
         report = res.map((datum: any) => ({
           date: today,
@@ -300,7 +300,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       //   });
       case 'geo': // lifetime
         req = await this.provider.request('analytics/v2/reports/geolocation/total', account.token, 'analytics');
-        res = (req.data as any).breakdowns;
+        res = req.data.breakdowns;
 
         report = res.map((datum: any) => ({
           date: today,
@@ -316,7 +316,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           start,
           end
         });
-        res = req.data as any;
+        res = req.data;
 
         report = this.buildData(res);
 
@@ -326,7 +326,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           limit: 1000,
           ...config.page
         });
-        res = (req.data as any).objects;
+        res = req.data.objects;
 
         report = res.filter((l: any) => l.landing_page).map((datum: any) => ({
           landing_page: {
@@ -352,7 +352,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           start,
           end
         });
-        res = (req.data as any).breakdowns;
+        res = req.data.breakdowns;
 
         report = res.map((datum: any) => {
           datum.date = dateStart;
@@ -374,7 +374,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           start,
           end
         });
-        res = (req.data as any).breakdowns;
+        res = req.data.breakdowns;
 
         report = res.map((datum: any) => {
           datum.date = dateStart;
@@ -391,7 +391,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           start,
           end
         });
-        res = (req.data as any).breakdowns;
+        res = req.data.breakdowns;
 
         // get form dimensions (can become dateRangeInv table if live request will make problems)
         const formsDimensionsMap: Dictionary = {};
@@ -437,7 +437,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           start,
           end
         });
-        res = (req.data as any).breakdowns;
+        res = req.data.breakdowns;
 
         report = res.map((datum: any) => {
           datum.date = dateStart;
@@ -461,7 +461,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           // propertyMode: 'value_and_history',
           ...config.page
         });
-        const contacts = (req.data as any).contacts;
+        const contacts = req.data.contacts;
 
         customPropertiesSet = new Set(customProperties);
 
@@ -542,7 +542,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         if (Array.isArray(req.data)) { // case of split date range
           return req;
         }
-        res = (req.data as any).results;
+        res = req.data.results;
 
         customPropertiesSet = new Set(customProperties);
 
@@ -590,7 +590,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         if (account.scopes.includes('social')) {
           // https://developers.hubspot.com/docs/methods/social_media/get_broadcasts
           req = await this.provider.request(`broadcast/v1/broadcasts`, account.token, 'social');
-          res = req.data as any;
+          res = req.data;
 
           report = res.map((datum: any) => {
 

@@ -92,7 +92,7 @@ export class MailChimpOAuthProvider extends ConnectorGrantOAuthProvider<MailChim
     // ask for timezone
     const client = MailChimpOAuthProvider.getClient({...account as MailChimpAccount, token});
     const root = await this.request(client, '/');
-    account.timezone = (root.data as any).account_timezone;
+    account.timezone = root.data.account_timezone;
 
     return account as MailChimpAccount;
   }

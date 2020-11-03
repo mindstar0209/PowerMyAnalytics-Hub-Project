@@ -3,9 +3,9 @@ import {dayTime} from '../../../../../shared/utils/date/date';
 
 export type complexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
 
-export class DataResponse {
-  constructor(public data: any[], public extras: complexDataResponse[] = [], timezone?: string) {
-    console.info('Created DataResponse', this.data.length || 'Object', extras);
+export class DataResponse<T=any> {
+  constructor(public data: T, public extras: complexDataResponse[] = [], timezone?: string) {
+    console.info('Created DataResponse', Array.isArray(this.data) ? this.data.length : 'Object', extras);
 
     if (timezone) {
       this.fixDateData(data, timezone);
@@ -14,9 +14,7 @@ export class DataResponse {
 
   fixDateData(data: any, timezone: string) {
     if (Array.isArray(data)) {
-      data.forEach(datum => {
-        this.fixDateData(datum, timezone);
-      })
+      data.forEach(datum => this.fixDateData(datum, timezone));
     } else {
       Object.keys(data).forEach(key => {
         if (data[key] instanceof Date && data[key].getTime() % dayTime !== 0) { // we want to convert DATETIME but not DATE

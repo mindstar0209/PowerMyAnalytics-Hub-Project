@@ -50,7 +50,7 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
     let data: any[] = [];
     while (pagination) {
       const req: DataResponse = await this.request(path, token, type, pagination.page || otherParams);
-      const response = req.data as any;
+      const response = req.data;
       data = data.concat(response.elements);
 
       pagination = req.extras.length > 0 ? req.extras[0] as PaginationComplexResponse : null;
@@ -94,7 +94,7 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
     const accountReq = await this.request('/v2/me', token, 'profile', {
       projection: '(*,profilePicture(displayImage~digitalmediaAsset:playableStreams))'
     });
-    const account = accountReq.data as any;
+    const account = accountReq.data;
     account.name = account.localizedFirstName + ' ' + account.localizedLastName;
 
     // get email

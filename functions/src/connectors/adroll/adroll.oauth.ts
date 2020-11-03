@@ -72,7 +72,7 @@ export class AdRollOAuthProvider extends ConnectorGrantOAuthProvider<AdRollAccou
 
   async account(token: Token) {
     const req = await this.request('organization/get', token);
-    const res = req.data as any;
+    const res = req.data;
     return {
       id: res.eid,
       name: res.name,

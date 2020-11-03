@@ -145,7 +145,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       advertiser_ids: this.arrayToString(ids)
     });
 
-    const accounts = accountsReq.data as any;
+    const accounts = accountsReq.data;
 
     return accounts.map((a: any) => ({
       id: a.id,
@@ -229,7 +229,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         otherParams.group_by = this.arrayToString(groupBy);
 
         req = await this.provider.request(`reports/${level}/get/`, account.token, otherParams);
-        res = (req.data as any).list;
+        res = req.data.list;
 
         report = res.map((datum: any) => {
           datum.date = datum.stat_datetime;
@@ -260,7 +260,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         };
 
         req = await this.provider.request('campaign/get/', account.token, otherParams);
-        res = (req.data as any).list;
+        res = req.data.list;
 
         report = res.map((datum: any) => {
           delete datum.advertiser_id;
@@ -280,7 +280,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         };
 
         req = await this.provider.request('adgroup/get/', account.token, otherParams);
-        res = (req.data as any).list;
+        res = req.data.list;
 
         report = res.map((datum: any) => {
           const adGroupData: any = pick(datum, [
@@ -304,7 +304,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           ...config.page
         };
         req = await this.provider.request('ad/get/', account.token, otherParams);
-        res = (req.data as any).list;
+        res = req.data.list;
 
         report = res.map((datum: any) => {
           const adData: any = pick(datum, [

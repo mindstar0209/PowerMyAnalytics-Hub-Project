@@ -30,7 +30,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     super('hubspot', hubspotAuthenticationConfig);
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}, body = null, method = 'GET'): Promise<DataResponse> {
+  async request(path: string, token: Token, type: string, otherParams: any = {}, body = null, method = 'GET'): Promise<DataResponse<any[]>> {
     const url = this.config.apiUrl + path + '?' + this.queryString(otherParams);
     const headers = {
       'authorization': 'Bearer ' + token.access_token,

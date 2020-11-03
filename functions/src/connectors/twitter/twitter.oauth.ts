@@ -137,7 +137,7 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
 
   async account(token: oauth2.Token) {
     const accountReq = await this.request('account/verify_credentials', token, 'profile', {include_email: true});
-    const account = accountReq.data as any;
+    const account = accountReq.data;
     return {
       id: account.id_str,
       name: account.name,

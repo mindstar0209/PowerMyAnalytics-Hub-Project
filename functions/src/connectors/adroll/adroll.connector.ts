@@ -72,7 +72,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
   async advertisables(token: Token): Promise<AdRollSubAccount[]> {
     // https://developers.adroll.com/docs/crud-api/reference.html#get--api-v1-organization-get_advertisables
     const req = await this.provider.request('organization/get_advertisables', token);
-    const res = req.data as any;
+    const res = req.data;
     return res.map((a: any) => ({name: a.name, eid: a.eid, currency: a.currency}));
   }
 
@@ -147,7 +147,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
           }
         }`;
         req = await this.provider.requestReport(account.token, query);
-        res = req.data as any;
+        res = req.data;
         report = res.advertisable.byEID.campaigns.map((campaign: any) => {
           return campaign.metrics.byDate.map((datum: any) => {
             return {
@@ -183,7 +183,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
           }
         }`;
         req = await this.provider.requestReport(account.token, query);
-        res = req.data as any;
+        res = req.data;
         report = res.advertisable.byEID.campaigns.map((campaign: any) => {
           return campaign.adgroups.map((adgroup: any) => {
             return adgroup.ads.map((ad: any) => {
@@ -231,7 +231,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
           }
         }`;
         req = await this.provider.requestReport(account.token, query);
-        res = req.data as any;
+        res = req.data;
         report = res.advertisable.byEID.metrics.byDate.map((datum: any) => {
           return {
             eid: res.advertisable.byEID.eid,
@@ -257,7 +257,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
           }
         }`;
         req = await this.provider.requestReport(account.token, query);
-        res = req.data as any;
+        res = req.data;
         report = res.advertisable.byEID.metrics.byDomain.map((datum: any) => {
           return {
             eid: config.eid,

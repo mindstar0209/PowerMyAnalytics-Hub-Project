@@ -25,7 +25,7 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
     let data: any[] = [];
     while (pagination) {
       const req: DataResponse = await this.request(path, token, type, {...otherParams, ...pagination.page});
-      const response = req.data as any;
+      const response = req.data;
       data = data.concat(response.results);
 
       pagination = req.extras.length > 0 ? req.extras[0] as PaginationComplexResponse : null;
@@ -65,7 +65,7 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
 
   async account(token: oauth2.Token) {
     const accountReq = await this.request('account/info', token, 'account');
-    const account = accountReq.data as any;
+    const account = accountReq.data;
 
     return {
       id: account.email,

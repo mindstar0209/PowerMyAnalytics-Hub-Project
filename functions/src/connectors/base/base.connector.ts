@@ -33,6 +33,7 @@ import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
 import {currencies} from '../../utils/currencies/currencies';
 import * as md5 from 'js-md5';
+import {flatArrayList} from '../../utils/flat-array/flat-array';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -92,6 +93,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly tasksIncludeQuery: boolean = true; // Do we include the query in the DB or not
   readonly dontFetch: Set<S['type']> = new Set(); // Is there anything we don't want to cache?
   readonly forcedCache: Set<S['type']> = new Set(); // Never perform live requests for this types
+  readonly childTables: TypedDictionary<S['type'], S['type'][]> = {};
   readonly dateRangeSensitive: TypedDictionary<S['type'], number> = {}; // Maximum gap in a single task
   readonly dateRangeInvariant: Set<S['type']> = new Set(); // Doesn't matter what date range is given
   readonly dateRangeExclusive: Set<S['type']> = new Set(); // Reports that use exclusive date range (doesn't include last day)
@@ -174,8 +176,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       throw new UnrecoverableError('reportData returned an array');
     }
 
+    const data: any[] = Array.isArray(report.data) ? report.data : report.data[config.type];
+
     if (report.extras.length === 0) {
-      return report.data;
+      return data;
     }
 
     const extraData: any[][] = await Promise.all(report.extras.map(async extra => {
@@ -190,7 +194,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       }
     }));
 
-    return report.data.concat(...extraData);
+    return data.concat(...extraData);
   }
 
   // Some information regarding the accounts the user has connected with a given organization
@@ -531,26 +535,32 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     const report = await this.runDataTask(task, account);
-    if (report.data.length > 0) {
-      const data = report.data;
-      if (this.tasksIncludeQuery) {
-        data.forEach(d => Object.assign(d, task.query));
-      }
+    const reportData: Dictionary<any[]> = Array.isArray(report.data) ? {'': report.data} : report.data;
 
-      // Add freshness date
-      const now = new Date();
-      data.forEach(d => d.dataFreshness = now);
+    for (const [type, data] of Object.entries(reportData)) {
+      if (data.length > 0) {
+        if (this.tasksIncludeQuery) {
+          data.forEach(d => Object.assign(d, task.query));
+        }
 
-      console.log('Saving data to file');
-      const chunks = chunkArray(data, 10000);
-      console.log('Chunks', chunks.length);
-      for (const chunk of chunks) {
-        // Save data to file
-        console.log('Saving chunk');
-        const strChunkPtr = {str: JSON.stringify(chunk)};
-        const chunkId = this.calcChunkId(task.subType, chunk, strChunkPtr);
-        const file = tasksBucket.file(task.tracker + '/' + chunkId + '.json');
-        await file.save(strChunkPtr.str, {gzip: true});
+        // Add freshness date
+        const now = new Date();
+        data.forEach(d => d.dataFreshness = now);
+
+        const chunkBasePath = type === '' ? task.tracker : (task.tracker + '/' + type);
+
+        console.log('Saving data to file');
+        const chunks = chunkArray(data, 10000);
+        console.log('Chunks', chunks.length);
+        for (const chunk of chunks) {
+          // Save data to file
+          console.log('Saving chunk');
+          const strChunkPtr = {str: JSON.stringify(chunk)};
+          const chunkId = this.calcChunkId(task.subType, chunk, strChunkPtr);
+
+          const file = tasksBucket.file(chunkBasePath + '/' + chunkId + '.json');
+          await file.save(strChunkPtr.str, {gzip: true});
+        }
       }
     }
 
@@ -574,6 +584,20 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
    */
   async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
     if (tracker === null && task.tracker) {
+      // If child tables, make DB task per table
+      if (task.subType in this.childTables) {
+        const childTables = this.childTables[task.subType as S['type']] as S['type'][];
+        return childTables.map(c => {
+          const fakeTask = {...task, subType: c, tracker: tracker + '/' + c};
+          return {
+            type: 'db',
+            dates: task.dates,
+            priority: true,
+            query: fakeTask,
+          };
+        });
+      }
+
       return [{
         type: 'db',
         dates: task.dates,
@@ -670,8 +694,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   async getAccountTasks(account: T, dateRange: DateRange, isUsage: boolean = true): Promise<InitialTask[]> {
     const queries = await this.queries(account);
 
+    // Also don't fetch child tables of main reports
+    const dontFetch: Set<S['type']> = new Set([...this.dontFetch, ...flatArrayList(Object.values(this.childTables))])
+
     // Remove don't fetch types
-    this.dontFetch.forEach(type => delete queries[type]);
+    dontFetch.forEach(type => delete queries[type]);
 
     // Account usage
     let isQueryUsed = (query: Dictionary) => true;

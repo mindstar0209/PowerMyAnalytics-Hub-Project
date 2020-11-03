@@ -84,14 +84,14 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
 
   async accounts(token: Token): Promise<QuoraSubAccount[]> {
     const accountsReq = await this.provider.request(`accounts/`, token, 'accounts');
-    const accounts = (accountsReq.data as any).data;
+    const accounts = accountsReq.data.data;
 
     const accountsDetails = await Promise.all(accounts.map(async (account: any) => {
       const currencyReq = await this.provider.request(`accounts/${account.accountId}`, token, 'accountCurrency', {
         level: 'ACCOUNT',
         fields: 'accountCurrency'
       });
-      const currency = (currencyReq.data as any).data[0].accountCurrency;
+      const currency = currencyReq.data.data[0].accountCurrency;
 
       const campaigns = await this.getCampaigns(account.accountId, token);
 
@@ -202,7 +202,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
           conversionTypes: quoraConversionMetrics.join(','),
           ...otherParams
         }, Boolean(config.page));
-        res = (req.data as any).data;
+        res = req.data.data;
 
         report = res.map((datum: any) => {
           datum.date = datum.startDate || start; // use start when non-daily
@@ -225,7 +225,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
           conversionTypes: quoraConversionMetrics.join(','),
           ...otherParams
         }, Boolean(config.page));
-        res = (req.data as any).data;
+        res = req.data.data;
 
         report = res.map((datum: any) => {
           datum.date = start;

@@ -57,7 +57,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
     switch (config.type) {
       case 'campaigns':
         req = await this.provider.request(`emailmarketing/campaigns/${config.campaign_id}`, account.token, 'campaigns');
-        res = req.data as any;
+        res = req.data;
 
         // unique clicks by link collection
         const clicksData: any = {};
@@ -87,7 +87,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
         return new DataResponse(report);
       case 'lists':
         req = await this.provider.request(`lists`, account.token, 'lists');
-        res = req.data as any;
+        res = req.data;
 
         report = res.map((datum: any) => {
           return {

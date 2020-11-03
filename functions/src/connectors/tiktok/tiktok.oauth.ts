@@ -90,7 +90,7 @@ export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccou
 
   async account(token: oauth2.Token) {
     const accountReq = await this.request('user/info/', token, 'profile');
-    const account = accountReq.data as any;
+    const account = accountReq.data;
     return {
       id: account.id,
       name: account.display_name,

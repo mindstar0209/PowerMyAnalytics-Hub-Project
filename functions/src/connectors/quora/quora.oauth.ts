@@ -24,7 +24,7 @@ export class QuoraOAuthProvider extends ConnectorGrantOAuthProvider<QuoraAccount
     let data: any[] = [];
     while (pagination) {
       const response: DataResponse = await this.request(pagination.page || path, token, type, otherParams, Boolean(pagination.page));
-      data = data.concat((response.data as any).data);
+      data = data.concat(response.data.data);
 
       pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
     }
@@ -62,7 +62,7 @@ export class QuoraOAuthProvider extends ConnectorGrantOAuthProvider<QuoraAccount
 
   async account(token: Token) {
     const accountReq = await this.request('me', token, 'profile');
-    const account = (accountReq.data as any).data;
+    const account = accountReq.data.data;
 
     return {
       id: account.id,

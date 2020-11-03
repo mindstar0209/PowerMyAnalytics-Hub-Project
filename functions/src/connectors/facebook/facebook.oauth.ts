@@ -115,7 +115,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
     return data;
   }
 
-  async request(path: string, token: Token, fields: string[] = [], otherParams: any = {}, exclusive = false, after?: string, afterDate?: string): Promise<DataResponse> {
+  async request(path: string, token: Token, fields: string[] = [], otherParams: any = {}, exclusive = false, after?: string, afterDate?: string): Promise<DataResponse<any[]>> {
     // after_date is only used because Instagram media doesn't support since & after.
     if (afterDate && !otherParams.since) {
       throw new Error('When specifying after date column, make sure to include a since date');

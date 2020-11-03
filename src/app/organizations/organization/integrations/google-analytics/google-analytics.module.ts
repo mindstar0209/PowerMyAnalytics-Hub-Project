@@ -26,7 +26,6 @@ import {MatMenuModule} from '@angular/material/menu';
 import {BackfillMenuModule} from '../../../../components/backfill-menu/backfill-menu.module';
 import {STEPPER_GLOBAL_OPTIONS} from '@angular/cdk/stepper';
 
-
 @NgModule({
   declarations: [
     GoogleAnalyticsComponent,

@@ -88,7 +88,7 @@
   "organizations.organization.integrations.ga.imports.actions.remove": "Remove Import",
   "organizations.organization.integrations.ga.imports.actions.openGAView": "Open In Google Analytics",
   "organizations.organization.integrations.ga.imports.actions.openGADataSource": "Open Dataset in Google Analytics",
-  "organizations.organization.integrations.ga.imports.actions.backfillImport": "Manually import data to Google Analytics",
+  "organizations.organization.integrations.ga.imports.actions.backfillImport": "Backfill import in Google Analytics",
   "organizations.organization.integrations.ga.dialogs.import.stepError": "Make sure all fields have valid inputs",
   "organizations.organization.integrations.ga.dialogs.import.form.googleAccount": "Google Account",
   "organizations.organization.integrations.ga.dialogs.import.form.gaAccount": "Analytics Account",

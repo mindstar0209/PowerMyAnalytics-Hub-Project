@@ -225,7 +225,9 @@ export class Tasker {
       }
     }
 
-    console.log('Creating', Object.keys(tasks).length, 'tasks');
+    const tasksCounter = Object.keys(tasks).length;
+
+    console.log('Creating', tasksCounter, 'tasks');
 
     for (const task of Object.values(tasks)) {
       const runner: TaskManager = this.getRunner(task.type);
@@ -239,6 +241,11 @@ export class Tasker {
 
     try {
       await Promise.all(promises);
+
+      // Reset failed runs when can't create many tasks
+      if (tasksCounter < limit / 10) {
+        await this.addRunsFromFailed();
+      }
     } catch (e) {
       console.error(e);
     }

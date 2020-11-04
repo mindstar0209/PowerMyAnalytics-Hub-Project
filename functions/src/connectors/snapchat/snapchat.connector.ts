@@ -203,10 +203,10 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
 
     await AccountsService.update(this.provider.id(account), {adAccounts});
     return [{
-      type: 'SELECT_SINGLE',
+      type: 'SELECT_MULTIPLE',
       name: this.configMainKey,
       displayName: 'Ad Accounts',
-      helpText: 'Select the ad account you want to report on',
+      helpText: 'Select the ad accounts you want to report on',
       options: adAccounts.map(a => ({
         label: this.adAccountName(a),
         value: a.id

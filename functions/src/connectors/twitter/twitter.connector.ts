@@ -44,7 +44,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
     switch (config.type) {
       case 'account':
         req = await this.provider.request('account/verify_credentials', account.token, 'account');
-        res = req.data as any;
+        res = req.data;
 
         const today = toShortISO(new Date());
 
@@ -79,7 +79,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
 
         // TODO check 3200 tweets condition. returns [] / error ?
         req = await this.provider.request('statuses/user_timeline', account.token, 'tweets', params, dateRange.start);
-        res = req.data as any;
+        res = req.data;
 
         report = res.map((datum: any) => {
           const url = 'https://twitter.com/i/web/status/' + datum.id_str;

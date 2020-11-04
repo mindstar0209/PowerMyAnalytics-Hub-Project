@@ -85,7 +85,7 @@ export class CartStackOAuthProvider extends ConnectorCredentialsOAuthProvider<Ca
     const req = await this.request('cartstack_api_dashboardstats.php', token, {
       days: 1,
     });
-    const res = req.data as any;
+    const res = req.data;
 
     return {
       id: token.site_id,

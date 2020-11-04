@@ -20,6 +20,11 @@ class OnWriteAccount extends OnWriteDocument {
       description: 'Account Organizations Changed',
       fields: ['organizations'],
       handler: this.onUpdateOrganizations.bind(this)
+    },
+    {
+      description: 'Token validity changed',
+      fields: ['token.invalid'],
+      handler: this.onTokenValidityChange.bind(this)
     }
   ];
 
@@ -120,6 +125,7 @@ class OnWriteAccount extends OnWriteDocument {
         displayName: after.name,
         email: after.email,
         photoURL: after.photoURL,
+        isTokenValid: !after.token.invalid
       },
       usage: {},
       createdAt: admin.firestore.Timestamp.fromDate(new Date())
@@ -128,6 +134,16 @@ class OnWriteAccount extends OnWriteDocument {
     console.log(connection);
 
     return OrganizationsService.addConnection(organization.id, connection);
+  }
+
+  async onTokenValidityChange() {
+    const account = this.snapshot.after.data() as ProviderAccountDocument;
+    if (!account.organizations || account.organizations.length === 0) {
+      return;
+    }
+
+    return Promise.all(account.organizations.map(org =>
+      OrganizationsService.updateConnectionTokenValidity(org.id, this.snapshot.after.ref.id, !account.token.invalid)));
   }
 }
 

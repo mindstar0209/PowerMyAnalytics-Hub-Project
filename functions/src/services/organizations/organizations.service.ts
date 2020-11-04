@@ -132,6 +132,12 @@ export class OrganizationsService {
     ]);
   }
 
+  static async updateConnectionTokenValidity(organizationId: string, connectionId: string, isTokenValid: boolean): Promise<any> {
+    const organizationRef = OrganizationsService.organizationRef(organizationId);
+
+    return organizationRef.update({['connections.' + connectionId + '.data.isTokenValid']: isTokenValid});
+  }
+
   /**
    * Removes a connection from the organization
    */

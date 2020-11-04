@@ -5,20 +5,7 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {
-  adsetsCurrencyFields,
-  adsetsFields,
-  adsFields,
-  availableActionBreakdowns,
-  availableBreakdowns,
-  creativesFields,
-  insightsFields,
-  noneCustomInsights,
-  pixelsFields,
-  standardEvents,
-  utmFields,
-  utmVariableMapping
-} from './facebook.config';
+import {adsetsCurrencyFields, adsetsFields, adsFields, availableActionBreakdowns, availableBreakdowns, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
 import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -443,7 +430,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     config.action_attribution_windows = config.action_attribution_windows || '';
 
-    const limit = (config.page ? config.page.limit : null) || 500;
+    const limit = (config.page ? config.page.limit : null) || (config.type === 'adsets' ? 100 : 500);
     const after = config.page ? config.page.after || undefined : undefined;
 
     let pixels, fields;
@@ -523,6 +510,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             delete d.id;
           }
           adsetsCurrencyFields.forEach(f => d[f] = d[f] ? Number(d[f]) / 100 : null);
+
+          // This field can be very long
+          if (d.promoted_object && d.promoted_object.pixel_rule) {
+            delete d.promoted_object.pixel_rule;
+          }
 
           return d;
         });

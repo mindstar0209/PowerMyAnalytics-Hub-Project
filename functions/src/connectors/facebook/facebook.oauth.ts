@@ -3,7 +3,7 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {facebookAuthenticationConfig, FacebookAuthenticationConfig} from './facebook.config';
 import fetch from 'node-fetch';
-import {AuthorizationError, BadRequestError, NoAccountError, TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, NoAccountError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {FacebookPage} from './facebook_pages.connector';
 import {FacebookAdAccount} from './facebook_ads.connector';
@@ -52,6 +52,9 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
         }
         if (json.error.code === 100 && json.error.message.indexOf('Current combination of data breakdown columns') > -1) { // (#100) Current combination of data breakdown columns (action_type, age, country, gender) is invalid
           throw new BadRequestError(json.error.message + '. You can find the list of supported breakdown combinations in https://developers.facebook.com/docs/marketing-api/insights/breakdowns');
+        }
+        if (json.error.code === 100 && json.error.message.indexOf('permission denied') > -1) { // (#100) permission denied
+          throw new UnrecoverableError(json.error.message); // TODO consider authentication error here
         }
 
         throw new Error(json.error.message);
@@ -112,7 +115,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
     return data;
   }
 
-  async request(path: string, token: Token, fields: string[] = [], otherParams: any = {}, exclusive = false, after?: string, afterDate?: string): Promise<DataResponse> {
+  async request(path: string, token: Token, fields: string[] = [], otherParams: any = {}, exclusive = false, after?: string, afterDate?: string): Promise<DataResponse<any[]>> {
     // after_date is only used because Instagram media doesn't support since & after.
     if (afterDate && !otherParams.since) {
       throw new Error('When specifying after date column, make sure to include a since date');

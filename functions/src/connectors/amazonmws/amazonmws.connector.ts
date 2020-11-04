@@ -8,12 +8,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
-import {
-  amazonMWSFeedbackDictionary,
-  amazonMWSInventoryDictionary,
-  amazonMWSMarketplaces,
-  amazonMWSReturnsDictionary
-} from './amazonmws.config';
+import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReturnsDictionary} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
 import {TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
@@ -261,7 +256,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
               MarketplaceId: marketplace,
               ...otherParams
             });
-            const productsRes = productsReq.data as any;
+            const productsRes = productsReq.data;
             productsRes.forEach((p: any) => {
               if (p.status === 'ClientError') { // deleted listing - https://sellercentral.amazon.com/cu/case-dashboard/view-case?caseID=7140639121
                 console.error(p.Error.Code + ' ' + p.Error.Message);
@@ -512,7 +507,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       throw error;
     }
 
-    const res = req.data as any;
+    const res = req.data;
 
     const reportStatus = res.ReportRequestInfo;
     if (reportStatus.ReportProcessingStatus === '_DONE_' || reportStatus.ReportProcessingStatus === '_DONE_NO_DATA_') {
@@ -539,7 +534,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     console.info('GeneratedReportId', reportStatus.GeneratedReportId);
     console.info('done downloading');
 
-    const res = req.data as any;
+    const res = req.data;
     const report: any[] = await this.buildDataReport(res, reportStatus.ReportType, account.token, config);
 
     return new DataResponse(report);
@@ -582,7 +577,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           Action: config.page ? 'ListFinancialEventsByNextToken' : 'ListFinancialEvents',
           ...otherParams
         });
-        res = req.data as any;
+        res = req.data;
 
         if (!res) {
           return new DataResponse([]);
@@ -642,7 +637,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       });
     }
 
-    res = req.data as any;
+    res = req.data;
     return new AsyncDataResponse(res.ReportRequestInfo.ReportRequestId);
   }
 
@@ -655,8 +650,15 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     return Date.now() - this.asyncPollingWait > date;
   }
 
-  localPreRun(task: Task, management: any): void {
-    management[task.refId] = Date.now();
+  localPreRun(task: Task, management: any, exists = false): void {
+    if (exists) {
+      if (!(task.refId in management)) {
+        management[task.refId] = 0;
+      }
+      management[task.refId] = Math.max(management[task.refId], task.time);
+    } else {
+      management[task.refId] = Date.now();
+    }
   }
 
   async preRun(task: Task, managerRef: admin.database.Reference): Promise<void> {

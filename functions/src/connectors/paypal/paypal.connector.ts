@@ -104,7 +104,7 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
     switch (config.type) {
       case 'balance': // lifetime
         req = await this.provider.request('GetBalance', account.token, 'balance');
-        res = req.data as any;
+        res = req.data;
         report = [{
           date: today,
           balance: res.L_AMT0

@@ -165,7 +165,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
 
   async accounts(token: Token): Promise<SnapchatSubAccount[]> {
     const organizationsReq = await this.provider.request(`me/organizations`, token, 'organizations');
-    const organizations = (organizationsReq.data as any).organizations;
+    const organizations = organizationsReq.data.organizations;
 
     const reducedOrganizations = organizations.map((org: any) => ({
       organization_id: org.organization.id,
@@ -283,7 +283,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         req = await this.provider.request(config.page || `adaccounts/${config.ad_account}/campaigns`, account.token, 'campaigns', {
           limit: 1000
         }, Boolean(config.page));
-        res = (req.data as any).campaigns;
+        res = req.data.campaigns;
 
         report = res.map((entity: any) => {
           const fixed = entity['campaign'];
@@ -305,7 +305,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         req = await this.provider.request(config.page || `adaccounts/${config.ad_account}/adsquads`, account.token, 'adsquads', {
           limit: 1000
         }, Boolean(config.page));
-        res = (req.data as any).adsquads;
+        res = req.data.adsquads;
 
         report = res.map((entity: any) => {
           const fixed = entity['adsquad'];
@@ -330,7 +330,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         req = await this.provider.request(config.page || `adaccounts/${config.ad_account}/ads`, account.token, 'ads', {
           limit: 1000
         }, Boolean(config.page));
-        res = (req.data as any).ads;
+        res = req.data.ads;
 
         report = res.map((entity: any) => {
           const fixed = entity['ad'];
@@ -351,7 +351,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         req = await this.provider.request(config.page || `adaccounts/${config.ad_account}/creatives`, account.token, 'creatives', {
           limit: 1000
         }, Boolean(config.page));
-        res = (req.data as any).creatives;
+        res = req.data.creatives;
 
         report = res.map((entity: any) => {
           const fixed = entity['creative'];
@@ -394,7 +394,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
           end_time: end,
           fields: subsetFields(snapchatCoreMetrics.concat(snapchatConversionMetrics), config.fields).join(',')
         });
-        res = req.data as any;
+        res = req.data;
 
         report = this.buildData(res, granularity);
 
@@ -411,7 +411,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
           end_time: end,
           fields: subsetFields(snapchatBreakdownMetrics.concat(snapchatBreakdownConversionMetrics), config.fields).join(',')
         });
-        res = (req.data as any).total_stats[0].total_stat;
+        res = req.data.total_stats[0].total_stat;
 
         report = this.buildDataTotal(res, config.type);
 

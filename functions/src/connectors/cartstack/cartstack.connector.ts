@@ -87,7 +87,7 @@ export class CartStackConnector extends DataConnector<CartStackAccount, CartStac
           startdate: start,
           enddate: end
         });
-        res = req.data as any;
+        res = req.data;
 
         const report = res.recoveries.map((datum: any) => {
           return {

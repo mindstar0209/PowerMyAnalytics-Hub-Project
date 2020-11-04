@@ -1,6 +1,7 @@
 import {admin} from '../../firebase';
 import {EntityNotFoundError} from '../utils/errors/errors';
 import {LogsService} from './logs/logs.service';
+import {OrganizationsService} from './organizations/organizations.service';
 
 export class SheetsService {
   /**
@@ -36,8 +37,10 @@ export class SheetsService {
    * Get all docs for organizationId
    */
   static async getFromOrganization(organizationId: string) {
+    const organizationRef = OrganizationsService.organizationRef(organizationId);
+    
     const query = await SheetsService.collection
-      .where('organizations', 'array-contains', organizationId)
+      .where('organizations', 'array-contains', organizationRef)
       .get();
 
     return query.docs;
@@ -87,6 +90,7 @@ export class SheetsService {
 
     const updateFields = {spreadsheetId, spreadsheetName, spreadsheetOwner, spreadsheetEditors, platform, connectors};
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
+    const organizationRef = OrganizationsService.organizationRef(organizationId);
 
     // This is either an 'update' (report create/update), or 'access' (the add-on was loaded and contained a report)
 
@@ -94,7 +98,7 @@ export class SheetsService {
       await docRef.update({
         ...updateFields,
         users: admin.firestore.FieldValue.arrayUnion(userId),
-        organizations: admin.firestore.FieldValue.arrayUnion(organizationId),
+        organizations: admin.firestore.FieldValue.arrayUnion(organizationRef),
         updatedAt: new Date(),
         accessedAt: new Date()
       });
@@ -106,7 +110,7 @@ export class SheetsService {
       await docRef.update({
         ...updateFields,
         users: admin.firestore.FieldValue.arrayUnion(userId),
-        organizations: admin.firestore.FieldValue.arrayUnion(organizationId),
+        organizations: admin.firestore.FieldValue.arrayUnion(organizationRef),
         accessedAt: new Date()
       });
     }

@@ -147,7 +147,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
           type: 'item'
         });
 
-        res = (req.data as any).filter((item: any) => item['PARTNER ID']);
+        res = req.data.filter((item: any) => item['PARTNER ID']);
 
         report = res.map((item: any) => {
           const fixed = fixKeysName(item);
@@ -182,7 +182,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
           limit: 200
         };
         req = await this.provider.request(path, account.token, 'orders', 'GET', otherParams, Boolean(config.page));
-        res = req.data as any;
+        res = req.data;
         report = this.buildDataOrders(res);
 
         return new DataResponse(report, req.extras);
@@ -194,7 +194,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
           limit: 200
         };
         req = await this.provider.request(path, account.token, 'returns', 'GET', otherParams, Boolean(config.page));
-        res = req.data as any;
+        res = req.data;
         report = this.buildDataReturns(res);
 
         return new DataResponse(report, req.extras);

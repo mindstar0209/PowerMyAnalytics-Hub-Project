@@ -129,7 +129,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       Version: '2011-07-01',
       Action: 'ListMarketplaceParticipations'
     });
-    const marketplacesRes = marketplacesReq.data as any;
+    const marketplacesRes = marketplacesReq.data;
 
     return subsetFields(marketplacesRes.map((m: any) => m.MarketplaceId), Object.keys(amazonMWSMarketplaces));
   }

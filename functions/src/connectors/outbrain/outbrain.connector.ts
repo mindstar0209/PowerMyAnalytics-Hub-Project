@@ -77,7 +77,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
 
   async marketers(token: Token): Promise<OutbrainSubAccount[]> {
     const req = await this.provider.request('marketers', token, 'marketers');
-    const marketers = (req.data as any).marketers;
+    const marketers = req.data.marketers;
 
     return marketers.filter((marketer: any) => marketer.enabled).map((marketer: any) => ({
         id: marketer.id,
@@ -162,7 +162,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
         limit: 50,
         offset: config.page || 0
       });
-      res = req.data as any;
+      res = req.data;
 
       report = res.campaigns.map((datum: any) => {
         const utm: any = {};
@@ -235,7 +235,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
       }
 
       req = await this.provider.request(`reports/marketers/${config.marketer_id}/campaigns/${endpoint}`, account.token, 'report', otherParams);
-      res = req.data as any;
+      res = req.data;
 
       // because of rate limit, if empty array result of 'performance' -> update DB with null rows
       if (!config.fields && config.type === 'performance' && res.campaignResults.length === 0) {

@@ -330,7 +330,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
               q: 'organizationalEntity',
               organizationalEntity: config.company_urn
             });
-            res = (req.data as any).elements[0];
+            res = req.data.elements[0];
 
             data = {};
             await Promise.all(Object.keys(LinkedInCompaniesFollower).map(async (type: any) => {
@@ -350,7 +350,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
               q: 'organization',
               organization: config.company_urn
             });
-            res = (req.data as any).elements[0];
+            res = req.data.elements[0];
 
             data = await this.buildPagesData(res, account.token);
             break;
@@ -359,7 +359,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
               q: 'organizationalEntity',
               organizationalEntity: config.company_urn
             });
-            res = req.data as any;
+            res = req.data;
             data = res.elements[0].totalShareStatistics;
             break;
         }
@@ -402,7 +402,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
               'timeIntervals.timeRange.start': dateRange.start.getTime(),
               'timeIntervals.timeRange.end': dateRange.end.getTime()
             });
-            res = (req.data as any).elements;
+            res = req.data.elements;
             report = res.map((datum: any) => {
               return {
                 date: new Date(datum.timeRange.start),
@@ -422,7 +422,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
               'timeIntervals.timeRange.start': dateRange.start.getTime(),
               'timeIntervals.timeRange.end': dateRange.end.getTime()
             });
-            res = (req.data as any).elements;
+            res = req.data.elements;
 
             data = this.buildPagesDailyData(res);
 
@@ -442,7 +442,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
               'timeIntervals.timeRange.start': dateRange.start.getTime(),
               'timeIntervals.timeRange.end': dateRange.end.getTime()
             });
-            res = (req.data as any).elements[0];
+            res = req.data.elements[0];
 
             data = await this.buildPagesData(res, account.token);
 
@@ -461,7 +461,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
               'timeIntervals.timeRange.start': dateRange.start.getTime(),
               'timeIntervals.timeRange.end': dateRange.end.getTime()
             });
-            res = (req.data as any).elements;
+            res = req.data.elements;
 
             report = res.map((datum: any) => {
               return {
@@ -485,7 +485,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
           start: config.page || 0,
           count: 50 // socialActionsReq of more then 50 entities got 500 error
         });
-        res = (req.data as any).elements;
+        res = req.data.elements;
 
         if (res.length === 0) {
           return new DataResponse([]);
@@ -500,7 +500,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             organizationalEntity: config.company_urn,
             shares
           });
-          sharesResults = (sharesReq.data as any).elements || []; // if 404 error (handle in request method)
+          sharesResults = sharesReq.data.elements || []; // if 404 error (handle in request method)
         }
         const sharesResultsMap: Dictionary = {};
         sharesResults.forEach((s: any) => sharesResultsMap[s.share] = s.totalShareStatistics);
@@ -515,7 +515,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
               organizationalEntity: config.company_urn,
               ugcPosts
             });
-            ugcResults = (ugcReq.data as any).elements;
+            ugcResults = ugcReq.data.elements;
           } catch (e) { // instead of return an empty array they are throwing an error...
             if (!(e.message === '404 - Unable to get activityIds from any of the given shares. Either the shares/ugcPosts do not have corresponding activities or the organizational entity did not post them.')) {
               throw new Error(e);
@@ -532,7 +532,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         const socialActionsReq = await this.request('/v2/socialActions', account.token, 'share_socialActions', {
           ids,
         });
-        const socialActionsMap: Dictionary = (socialActionsReq.data as any).results;
+        const socialActionsMap: Dictionary = socialActionsReq.data.results;
 
         report = res.map((datum: any) => {
           // post main media
@@ -578,7 +578,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
           start: config.page || 0,
           count: 100
         });
-        res = (req.data as any).elements;
+        res = req.data.elements;
 
         const shareVideo = res.filter((element: any) => element.specificContent['com.linkedin.ugc.ShareContent'].shareMediaCategory === 'VIDEO');
 
@@ -604,7 +604,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
                   throw new Error(e.message);
                 }
 
-                videoMetricArray = (videoMetricArrayRes.data as any).elements;
+                videoMetricArray = videoMetricArrayRes.data.elements;
                 return videoMetricArray.map((m: any) => {
                   return {
                     date: new Date(m.timeRange.start).toISOString().substr(0, 10),
@@ -664,7 +664,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
                   throw new Error(e.message);
                 }
 
-                const videoMetric = (videoMetricReq.data as any).elements[0];
+                const videoMetric = videoMetricReq.data.elements[0];
                 return videoMetric ? {[videoMetric['statisticsType']]: videoMetric.value} : {};
               }))).reduce((a, o) => Object.assign(a, o), {});
               return {[video.id]: metrics};

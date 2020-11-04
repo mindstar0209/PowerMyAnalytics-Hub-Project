@@ -69,7 +69,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
 
   async sites(token: Token): Promise<PerfectAudienceSubAccount[]> {
     const req = await this.provider.request('sites', token, 'report');
-    const res = req.data as any;
+    const res = req.data;
 
     return res.sites.map((site: any) => {
       return {
@@ -117,7 +117,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
           site_id: config.site_id
         });
 
-        res = req.data as any;
+        res = req.data;
         report = res.report.map((datum: any) => {
           datum.date = today;
           return datum;
@@ -129,7 +129,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
           site_id: config.site_id
         });
 
-        res = req.data as any;
+        res = req.data;
         report = res.ads.map((ad: any) => {
           ad.ad_id = ad._id;
           delete ad._id;

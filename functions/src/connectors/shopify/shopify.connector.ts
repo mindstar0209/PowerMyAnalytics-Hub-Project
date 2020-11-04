@@ -8,9 +8,6 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {innerQuery, ShopifyDateFields} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
-import {Task} from '../../background/tasker/tasker';
-import * as adminTypes from 'firebase-admin';
-import {retry} from '../../utils/retry/retry';
 import moment = require('moment-timezone');
 
 export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
@@ -56,6 +53,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       }
     }
   };
+
+  tasksManagementParallelCounter = 1;
 
   dataStudioConfig = {
     appsScriptId: '1mdeiD4MdcsUSKtlTUvqRAC_8egV1TlkmaAtnU748YlcvkzJORP58HzSL',
@@ -316,49 +315,5 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         throw new Error('Investigate report creation failed: ' + message);
       }
     }
-  }
-
-  // canRun(task: Task, management: any): boolean {
-  //   // Shopify can only run one task of getting data.
-  //   // For the first task, we increment the number of tasks
-  //   // If the number of tasks is greater than 0, can't run.
-  //   if (!task.auxiliary || !('async' in task.auxiliary)) {
-  //     const counter = management[task.refId] || 0;
-  //     return counter < 1;
-  //   }
-  //   return super.canRun(task, management);
-  // }
-
-  /**
-   * What should happen before a task is executed, locally, in order to evaluate next tasks
-   */
-  localPreRun(task: Task, management: any): void {
-    if (!task.auxiliary || !('async' in task.auxiliary)) {
-      if (!management[task.refId]) {
-        management[task.refId] = 0;
-      }
-      management[task.refId]++;
-    }
-
-    super.localPreRun(task, management);
-  }
-
-  async preRun(task: Task, managerRef: adminTypes.database.Reference): Promise<void> {
-    if (!task.auxiliary || !('async' in task.auxiliary)) {
-      const counterRef = managerRef.child(task.refId);
-      const update = () => counterRef.transaction(c => (c || 0) + 1);
-      await retry(update);
-    }
-
-    return super.preRun(task, managerRef);
-  }
-
-  async postRun(task: Task, managerRef: adminTypes.database.Reference, tracker?: number) {
-    if (!tracker) { // If finished a task completely
-      const counterRef = managerRef.child(task.refId);
-      const update = () => counterRef.transaction(c => Math.max((c || 0) - 1, 0) || null);
-      await retry(update);
-    }
-    return super.postRun(task, managerRef, tracker);
   }
 }

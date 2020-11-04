@@ -89,7 +89,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
           limit: 1000,
           filter: `creationdate:[${start}..${end}]`
         }, Boolean(config.page));
-        res = req.data as any;
+        res = req.data;
 
         report = [];
         res.orders.map((order: any) => {
@@ -121,7 +121,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         return new DataResponse(report, req.extras);
       case 'profiles':
         req = await this.provider.request('sell/analytics/v1/seller_standards_profile', account.token, config.type);
-        res = req.data as any;
+        res = req.data;
 
         data = res.standardsProfiles.filter((standardsProfile: any) => standardsProfile.metrics);
         data = data.map((sp: any) => {
@@ -179,7 +179,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
       //     dimension: 'day',
       //     metric: subsetFields(ebayTrafficMetrics, config.fields, ['CLICK_THROUGH_RATE', 'LISTING_IMPRESSION_SEARCH_RESULTS_PAGE']).join(',')
       //   });
-      //   res = req.data as any;
+      //   res = req.data;
       //
       //   metricsKeys = res.header.metrics;
       //   report = res.records.map((row: any) => {
@@ -233,7 +233,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
         //   dimension: 'listing',
         //   metric: subsetFields(ebayTrafficMetrics, config.fields).join(',')
         // });
-        // res = req.data as any;
+        // res = req.data;
         //
         // if (res.records.length === 0) return new DataResponse([]);
         //
@@ -269,7 +269,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
       case 'item_variations':
         // GetMyeBaySelling
         req = await this.provider.xmlRequest(account.token, 'items', config.page as number);
-        res = req.data as any;
+        res = req.data;
 
         if (!res.GetMyeBaySellingResponse.ActiveList) {
           return new DataResponse([]);

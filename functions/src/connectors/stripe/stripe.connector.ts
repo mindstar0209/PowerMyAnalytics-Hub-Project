@@ -53,7 +53,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
       case 'balance':
         // https://stripe.com/docs/api/balance
         req = await this.provider.requestReport(account.token, 'balance', 'retrieve');
-        res = req.data as any;
+        res = req.data;
 
         delete res.object;
         delete res.livemode;
@@ -90,7 +90,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           },
           ...config.page
         });
-        res = req.data as any;
+        res = req.data;
 
         report = [];
         res.data.forEach((datum: any) => report.push({
@@ -124,7 +124,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           },
           ...config.page
         });
-        res = req.data as any;
+        res = req.data;
 
         report = [];
         res.data.forEach((datum: any) => report.push({
@@ -156,7 +156,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           },
           ...config.page
         });
-        res = req.data as any;
+        res = req.data;
 
         report = [];
         res.data.forEach((datum: any) => report.push({

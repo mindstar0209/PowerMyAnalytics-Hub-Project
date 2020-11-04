@@ -251,6 +251,9 @@ export class DataConnectorReport {
     // Format data by connector rules
     data = await this.connector.formatReportData(data);
 
+    // Remove empty data rows (because padding rows in db)
+    data = data.filter(d => Object.values(d).some(Boolean));
+
     // Fill in gaps in lifetime data
     data = this.fillLifetimeGaps(data);
 

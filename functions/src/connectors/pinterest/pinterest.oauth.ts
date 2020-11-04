@@ -53,7 +53,7 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
 
   async account(token: Token) {
     const accountReq = await this.request('me/', token);
-    const account = accountReq.data as any;
+    const account = accountReq.data;
     return {
       email: null,
       photoURL: null,

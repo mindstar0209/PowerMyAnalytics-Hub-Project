@@ -486,6 +486,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
             }
           });
 
+          fixed.date = fixed.createdate;
           fixed.custom = JSON.stringify(custom);
           fixed.company_hs_object_id = fixed.associatedcompanyid; // for join
 
@@ -503,6 +504,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         const companies = req.data.results;
 
         report = companies.map((c: any) => c.properties).map((datum: any) => {
+          datum.date = datum.createdate;
+
           datum.company_hs_object_id = datum.hs_object_id; // for join
           datum.company_name = datum.name;
           delete datum.hs_object_id;

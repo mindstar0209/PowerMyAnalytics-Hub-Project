@@ -766,7 +766,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       && a.organizations.map(org => org.id).some(id => organizations.has(id)));
 
     const activeAccounts = accounts.filter(account => !account.token.invalid
-      || this.type === 'facebook'); // TODO remove specific rule
+      || this.provider.type === 'facebook'); // TODO remove specific rule
 
     // Run config tasks 10pm
     if (timeOffset === configOffset || subType === 'config') {

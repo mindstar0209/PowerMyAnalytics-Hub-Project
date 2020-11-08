@@ -522,7 +522,6 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           return datum;
         });
 
-        console.log(report)
         return new DataResponse(report, req.extras);
       case 'deals':
       case 'tickets':

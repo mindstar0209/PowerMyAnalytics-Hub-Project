@@ -468,6 +468,9 @@ export class DataConnectorReport {
         if (f.dataType === 'NUMBER' && newD[f.name] === null) {
           newD[f.name] = 0;
         }
+        if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
+          newD[f.name] = new Date(newD[f.name]).toISOString();
+        }
 
         if (f.semantics && f.semantics.semanticType === 'METRO_CODE') {
           if (!newD[f.name]) {

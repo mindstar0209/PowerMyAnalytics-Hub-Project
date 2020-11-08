@@ -21,6 +21,10 @@
     ],
     "rewrites": [
       {
+        "source": "/api/http-gaImports",
+        "function": "http-gaImports"
+      },
+      {
         "source": "/api/connectors-tiktok-template",
         "function": "connectors-tiktok-template"
       },

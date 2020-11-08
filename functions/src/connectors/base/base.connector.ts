@@ -331,26 +331,26 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const lang = req ? (req.query.lang ? (req.query.lang as string).split('-')[0].split(' ')[0] : DEFAULT_LANG) : DEFAULT_LANG;
     const isAdmin = (req && req.userSnapshot ? Boolean(req.userSnapshot.get('isAdmin')) : false) || forceAdmin;
 
-    return this.schemaMaker.getCached(lang, !isAdmin);
+    const schema: SchemaItem[] = await this.schemaMaker.getCached(lang, !isAdmin);
+
+    if (req && req.query.config) {
+      const config = this.getReqConfig(req);
+
+      if (config.currency) {
+        schema.forEach(f => {
+          if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
+            f.semantics.semanticType = `CURRENCY_${config.currency}`;
+          }
+        });
+      }
+    }
+
+    return schema;
   }
 
   async schemaRequest(req: express.Request, res: express.Response) {
-    let config: Dictionary = {};
-    // Validate sent config
-    if (req.query.config) {
-      config = this.getReqConfig(req);
-    }
-
     let schema = await this.schema(req);
     schema = schema.filter(c => !c.hidden);
-
-    if (config.currency) {
-      schema.forEach(f => {
-        if (f.semantics && f.semantics.semanticGroup === 'CURRENCY') {
-          f.semantics.semanticType = `CURRENCY_${config.currency}`;
-        }
-      });
-    }
 
     res.json(schema);
   }

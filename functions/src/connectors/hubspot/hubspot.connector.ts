@@ -189,7 +189,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     const dealStages = await this.pipelineStages(account.token, 'deals');
     const ticketStages = await this.pipelineStages(account.token, 'tickets');
 
-    // retrieve "contact", "deal", "ticket" custom properties
+    // retrieve "contact", "companies", "deal", "ticket" custom properties
     const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
     await Promise.all(Object.entries(HubspotPropertiesTypes).map(async ([type, version]) => {
       const properties = await this.properties(account.token, type, version as string);
@@ -497,11 +497,17 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         return new DataResponse(report, req.extras);
       case 'companies': // lifetime
+        customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
+        properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
+
         req = await this.provider.request('crm/v3/objects/companies', account.token, 'companies', {
+          properties: properties,
           limit: 100,
           after: config.page || 0
         });
         const companies = req.data.results;
+
+        customPropertiesSet = new Set(customProperties);
 
         report = companies.map((c: any) => c.properties).map((datum: any) => {
           datum.date = datum.createdate;
@@ -511,9 +517,12 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           delete datum.hs_object_id;
           delete datum.name;
 
+          datum.custom = this.collectCustomProperties(datum, customPropertiesSet);
+
           return datum;
         });
 
+        console.log(report)
         return new DataResponse(report, req.extras);
       case 'deals':
       case 'tickets':

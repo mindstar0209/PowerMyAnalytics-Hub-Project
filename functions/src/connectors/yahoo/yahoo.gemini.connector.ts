@@ -60,9 +60,9 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
     medium: ['utm_medium'],
     campaign: ['Campaign_Name'],
     adContent: ['Ad_Group_Name'],
-    keyword: ['Keyword_Value'],
-    adMatchedQuery: ['Search_Term'],
-    adDestinationUrl: ['Destination_URL'],
+    // keyword: ['Keyword_Value'],
+    // adMatchedQuery: ['Search_Term'],
+    // adDestinationUrl: ['Destination_URL'],
     adCost: ['Spend'],
     adClicks: ['Clicks'],
     impressions: ['Impressions']

@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {AccountsService} from '@core/services/accounts/accounts.service';
 import {Action, NgxsOnInit, Select, State, StateContext} from '@ngxs/store';
-import {CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, RemoveGoogleAnalyticsImport, ResetGAImportForm, StreamGoogleAccounts, StreamGoogleAnalyticsImports, UpdateGoogleAnalyticsImport, BackfillGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
+import {BackfillGoogleAnalyticsImport, CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, RemoveGoogleAnalyticsImport, ResetGAImportForm, StreamGoogleAccounts, StreamGoogleAnalyticsImports, UpdateGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable, of} from 'rxjs';
 import {catchError, delay, distinctUntilChanged, filter, first, map, switchMap, tap} from 'rxjs/operators';
@@ -123,7 +123,8 @@ export class GoogleAnalyticsState implements NgxsOnInit {
       map((organization: OrganizationModel) => organization ? organization.id : null),
       distinctUntilChanged(),
       tap(() => patchState({isImportsInitialized: false, imports: []})),
-      switchMap(organizationId => this.gaService.listImports(organizationId)),
+      filter(Boolean),
+      switchMap((organizationId: string) => this.gaService.listImports(organizationId)),
       tap(imports => patchState({
         isImportsInitialized: true,
         imports

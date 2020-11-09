@@ -39,7 +39,8 @@ export interface HubSpotReportDataConfig extends ReportDataConfig {
 export interface HubSpotCustomProperty {
   description: string,
   label: string,
-  name: string
+  name: string,
+  type: string
 }
 
 export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuthProvider> {
@@ -110,18 +111,43 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         (customProperties[type] || []).forEach(property => {
           const colNameType = type === 'contacts' ? '' : type; // preserve "contacts" custom fields names
           const colName = 'custom_property_' + colNameType + '_' + property.name;
+
+          let dataType, semantics;
+          switch (property.type) {
+            case 'date':
+            case 'datetime':
+              dataType = 'STRING';
+              semantics = {
+                conceptType: 'DIMENSION',
+                semanticType: 'YEAR_MONTH_DAY',
+                semanticGroup: 'DATETIME'
+              };
+              break;
+            case 'number':
+              dataType = 'NUMBER';
+              semantics = {
+                conceptType: 'METRIC',
+                semanticGroup: 'NUMERIC',
+                semanticType: 'NUMBER'
+              };
+              break;
+            default:
+              dataType = 'STRING';
+              semantics = {
+                conceptType: 'DIMENSION',
+                  semanticType: 'TEXT'
+              };
+          }
+
           schema.push({
             name: colName,
             tables: customTables,
             label: `${property.label} (${customTables.join(',')})`,
             description: property.description,
-            dataType: 'STRING',
+            dataType,
             requestColumn: colName,
             customSql: `TRIM('"' FROM JSON_EXTRACT(\`custom\`, '$.${property.name}')) AS ${colName}`,
-            semantics: {
-              conceptType: 'DIMENSION',
-              semanticType: 'TEXT'
-            }
+            semantics
           });
         });
       })
@@ -196,7 +222,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       customproperties[type] = properties.custom.map((p: any) => ({
         name: p.name,
         label: p.label,
-        description: p.description
+        description: p.description,
+        type: p.type
       }));
     }));
 

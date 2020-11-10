@@ -187,7 +187,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       }
       // forEach date
       dimensionalValues.forEach(({timeDimension, value}: any) => {
-        const date = moment.tz(timeDimension.timeRange.startTime, timezone).format().substr(0, 10);
+        const date = moment.tz(timeDimension.timeRange.startTime, timezone).format().substr(0, 19);
         // add new date if not exist
         if (!(date in dates)) {
           dates[date] = {
@@ -248,7 +248,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         return new DataResponse(reportsData);
 
       case 'insights':
-        dateRange.start = new Date(dateRange.start.getTime() - dayTime); // timezone issue
+        dateRange.start = moment(dateRange.start).subtract(1, 'days').toDate(); // timezone issue
 
         // no data 4 days from today. enforced tasker to not ask for them
         const latest = new Date(Date.now() - 3 * dayTime);
@@ -256,7 +256,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
           dateRange.end = latest;
           if (!config.fields) { // Is coming from task
             const diff = moment(new Date(dateRange.end)).diff(moment(new Date(latest)), 'days') + 1;
-            dateRange.start = new Date(dateRange.start.getTime() - diff * dayTime);
+            dateRange.start = moment(dateRange.start).subtract(diff, 'days').toDate();
           }
         }
         // report Maximum start time is 18 months from today

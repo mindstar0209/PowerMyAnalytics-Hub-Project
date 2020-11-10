@@ -25,6 +25,8 @@ export type BingType =
   | 'products'
   | 'adextension'
   | 'dsa'
+  | 'demographics'
+  | 'professional_demographics'
   | 'competition'
   | 'campaigns_dimensions'
   | 'adgroups_dimensions'

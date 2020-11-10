@@ -9,7 +9,9 @@
       "products",
       "adextension",
       "dsa",
-      "campaigns"
+      "campaigns",
+      "demographics",
+      "demographics_professional"
     ],
     "label": "Average Cost-per-Click (CPC)",
     "description": "The average cost per click (CPC). The total cost of all clicks on an ad divided by the number of clicks. This is the average amount you're actually charged each time your ad is clicked. For example, if you paid a total of 48.35 for 300 clicks, your average CPC is 0.16. The formula for calculating the average CPC is (Spend /Clicks).",
@@ -31,7 +33,9 @@
       "products",
       "adextension",
       "dsa",
-      "campaigns"
+      "campaigns",
+      "demographics",
+      "demographics_professional"
     ],
     "label": "CTR",
     "description": "CTR=Clicks/Impressions",
@@ -54,7 +58,9 @@
       "adextension",
       "dsa",
       "goals",
-      "campaigns"
+      "campaigns",
+      "demographics",
+      "demographics_professional"
     ],
     "label": "ConversionRate",
     "description": "ConversionRate=Conversions/Clicks",
@@ -76,7 +82,9 @@
       "products",
       "adextension",
       "dsa",
-      "campaigns"
+      "campaigns",
+      "demographics",
+      "demographics_professional"
     ],
     "label": "CPM",
     "description": "CPM=1000 x (Cost/Impressions)",
@@ -99,7 +107,9 @@
       "adextension",
       "dsa",
       "goals",
-      "campaigns"
+      "campaigns",
+      "demographics",
+      "demographics_professional"
     ],
     "label": "CostPerConversion",
     "description": "CostPerConversion=Cost/Conversions",
@@ -121,7 +131,9 @@
       "adextension",
       "dsa",
       "goals",
-      "campaigns"
+      "campaigns",
+      "demographics",
+      "demographics_professional"
     ],
     "label": "CostPerAssist",
     "description": "CostPerAssist=Cost/Assists",
@@ -144,7 +156,9 @@
       "products",
       "adextension",
       "dsa",
-      "campaigns"
+      "campaigns",
+      "demographics",
+      "demographics_professional"
     ],
     "label": "RevenuePerConversion",
     "description": "RevenuePerConversion=Revenue/Conversions",
@@ -166,7 +180,9 @@
       "goals",
       "adextension",
       "dsa",
-      "campaigns"
+      "campaigns",
+      "demographics",
+      "demographics_professional"
     ],
     "label": "RevenuePerAssist",
     "description": "RevenuePerAssist=Revenue/Assists",
@@ -189,7 +205,9 @@
       "products",
       "search",
       "goals",
-      "campaigns"
+      "campaigns",
+      "demographics",
+      "demographics_professional"
     ],
     "label": "ROAS",
     "description": "The return on ad spend (Revenue / Spend)",

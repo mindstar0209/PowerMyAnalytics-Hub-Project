@@ -45,7 +45,7 @@ export const bingReportTypeName: TypedDictionary<BingType, string> = {
   keywords_dimensions: 'KeywordDimensionsReport',
 
   demographics: 'AgeGenderAudienceReport',
-  professional_demographics: 'ProfessionalDemographicsAudienceReport',
+  demographics_professional: 'ProfessionalDemographicsAudienceReport',
 
   competition: 'GetAuctionInsightData',
 };
@@ -68,8 +68,8 @@ export const bingReportTypes: { [key: string]: string[] } = {
   DSAAutoTargetPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdGroupStatus', 'AdDistribution', 'Language', 'Network', 'TopVsOther', 'DeviceType', 'DeviceOS', 'BidStrategyType', 'DynamicAdTargetId', 'DynamicAdTarget', 'DynamicAdTargetStatus', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'Assists', 'Revenue'], // 'AdGroupStatus' not exist in adgroups report and no 'adId'
   CampaignPerformanceReport: ['TimePeriod', 'CampaignId', 'Clicks', 'Spend', 'Impressions', 'Conversions', 'ImpressionSharePercent', 'Assists', 'Revenue'], // "assist table" for calculating Goals fields
 
-  AgeGenderAudienceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdGroupName', 'AccountName', 'AgeGroup', 'Gender', 'Clicks', 'Spend', 'Impressions', 'Conversions', 'Revenue'],
-  ProfessionalDemographicsAudienceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdGroupName', 'AccountName', 'CompanyName', 'IndustryName', 'JobFunctionName', 'Clicks', 'Spend', 'Impressions', 'Conversions', 'Revenue'],
+  AgeGenderAudienceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdGroupName', 'AccountName', 'AgeGroup', 'Gender', 'Clicks', 'Spend', 'Impressions', 'Conversions', 'Revenue', 'Assists'],
+  ProfessionalDemographicsAudienceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdGroupName', 'AccountName', 'CompanyName', 'IndustryName', 'JobFunctionName', 'Clicks', 'Spend', 'Impressions', 'Conversions', 'Revenue', 'Assists'],
 
   // TODO what about the rest of the dimensions?
   // add clicks to the dimensions report. delete clicks after generating report

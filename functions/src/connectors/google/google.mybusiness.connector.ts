@@ -5,7 +5,7 @@ import {googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
-import {dayTime} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -175,7 +175,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   // Arrange report by days (not by metrics)
-  buildLocationMetrics(locationMetrics: any): any[] {
+  buildLocationMetrics(locationMetrics: any, startDate: string): any[] {
     const timezone = locationMetrics.timeZone;
 
     // start with empty dates object
@@ -187,16 +187,18 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       }
       // forEach date
       dimensionalValues.forEach(({timeDimension, value}: any) => {
-        const date = moment.tz(timeDimension.timeRange.startTime, timezone).format().substr(0, 19);
-        // add new date if not exist
-        if (!(date in dates)) {
-          dates[date] = {
-            location_id: this.extractLocationId(locationMetrics.locationName),
-            date
-          };
+        const date = moment.tz(timeDimension.timeRange.startTime, timezone).format().substr(0, 10);
+        if(date > startDate) {
+          // add new date if not exist
+          if (!(date in dates)) {
+            dates[date] = {
+              location_id: this.extractLocationId(locationMetrics.locationName),
+              date
+            };
+          }
+          // add the metric value to the date
+          dates[date][metric] = value;
         }
-        // add the metric value to the date
-        dates[date][metric] = value;
       });
     });
 
@@ -294,7 +296,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
           return insights.locationMetrics;
         }));
 
-        report = flatArrayList(insightsReports.map(r => r.map(this.buildLocationMetrics.bind(this))), 2)
+        report = flatArrayList(insightsReports.map(r => r.map((datum: any) => this.buildLocationMetrics(datum, toShortISO(dateRange.start)))), 2)
           .map((datum: any) => ({
             ...datum,
             searchByType: JSON.stringify({

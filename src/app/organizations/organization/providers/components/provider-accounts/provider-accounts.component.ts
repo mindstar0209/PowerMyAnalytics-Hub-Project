@@ -37,7 +37,6 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
 
   @Input()
   set connections(value: OrganizationModelConnection[]) {
-    // console.log('Provider connectors:', value)
     this.dataSource = new MatTableDataSource<OrganizationModelConnection>(value);
     this.dataSource.sort = this.sort;
     this.dataSource.sortingDataAccessor = this.getSortingDataAccessor;

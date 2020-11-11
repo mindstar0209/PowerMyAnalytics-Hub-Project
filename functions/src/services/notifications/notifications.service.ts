@@ -93,11 +93,5 @@ export class NotificationsService {
       createdAt: new Date(),
       updatedAt: new Date()
     });
-
-    // Mark the account token as invalid
-
-    return admin.firestore().collection('accounts').doc(accountRef.id).update({
-      'token.invalid': true
-    });
   }
 }

@@ -11,6 +11,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {InitialTask} from '../tasker/tasker';
 import {monthTime} from '../../../../shared/utils/date/date';
 import {DateRange} from '../../../../shared/interfaces/date-range';
+import {InvitationsService} from '../../services/invitations.service';
 
 class OnWriteAccount extends OnWriteDocument {
   protected entity = 'Account';
@@ -140,6 +141,39 @@ class OnWriteAccount extends OnWriteDocument {
     const account = this.snapshot.after.data() as ProviderAccountDocument;
     if (!account.organizations || account.organizations.length === 0) {
       return;
+    }
+
+    if (account.token.invalid === false) {
+      // Notfiy user via email when token becomes invalid
+
+      const connectorObj = ConnectorsList.find(c => c.provider.type === account.type);
+      if (connectorObj) {
+        const organizationPrimary = await account.organizations[0].get();
+        //const organizationName = organizationPrimary.get('name');
+        const providerName = connectorObj.title;
+
+        // Compose the email
+
+        const subject = 'Access token expired for Power My Analytics';
+        const message = `The access token has expired for ${providerName} account '${account.name}'.`;
+        const link = `https://hub.powermyanalytics.com/organizations/${organizationPrimary.id}/providers?provider=${account.type}`;
+
+        const templateName = 'Hub owner alert';
+        const templateContent = [{
+            name: 'This is',
+            content: 'not used'
+          }];
+
+        const templateVariables = [{
+            name: 'ALERT_MESSAGE',
+            content: message
+          }, {
+            name: 'ALERT_LINK',
+            content: link
+          }];
+      
+        await InvitationsService.emailTemplate(templateName, templateContent, templateVariables, account.email as string, subject);
+      }
     }
 
     return Promise.all(account.organizations.map(org =>

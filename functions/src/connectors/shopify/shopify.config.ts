@@ -60,9 +60,9 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
                 amount
               }
             }
-            channel
+            publication 
             {
-              name
+            name
             }
             customer
             {

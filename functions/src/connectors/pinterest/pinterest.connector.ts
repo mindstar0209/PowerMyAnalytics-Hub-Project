@@ -1,20 +1,19 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {PinterestAccount, PinterestOAuthProvider} from './pinterest.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DataResponse} from '../base/data-response/data-response';
 
 type PinterestType = 'users' | 'pins' | 'boards';
 
-const pinterestFields = {
-  users: ['first_name', 'counts', 'id', 'image', 'created_at', 'bio', 'account_type', 'last_name', 'url', 'username'],
-  pins: ['id', 'link', 'note', 'url', 'image', 'created_at', 'counts', 'original_link', 'color', 'board', 'metadata', 'media', 'attribution'],
-  boards: ['id', 'name', 'url', 'description', 'image', 'privacy', 'created_at', 'counts', 'reason']
+const pinterestDeleteFields = {
+  users: ['id', 'image_medium_url', 'image_large_url', 'image_xlarge_url'],
+  boards: ['id'],
+  pins: ['id', 'rich_metadata', 'image_medium_size_pixels', 'image_large_size_pixels', 'image_square_size_pixels', 'image_medium_size_points', 'image_large_size_points', 'image_square_size_points', 'image_large_url', 'image_square_url', 'parent_pin', 'video_signature', 'dominant_color']
 };
 
 export interface PinterestReportDataConfig extends ReportDataConfig {
   type: PinterestType;
-  page?: string;
+  page?: any;
 }
 
 export class PinterestConnector extends DataConnector<PinterestAccount, PinterestOAuthProvider, PinterestReportDataConfig> {
@@ -38,51 +37,44 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
 
   async reportData(account: PinterestAccount, dateRange: DateRange, config: PinterestReportDataConfig) {
     let req: DataResponse, res: any[] | any;
-    const fields = subsetFields(pinterestFields[config.type], config.fields).join(',');
 
     switch (config.type) {
       case 'users':
-        req = await this.provider.request(config.page || `me/`, account.token, {
-          fields
-        });
-
+        req = await this.provider.request(`users/me/`, account.token);
         res = req.data;
-        delete res.id;
 
-        if (res.image) {
-          const imageSize = Object.keys(res.image);
-          if (imageSize.length > 0) {
-            res.image = res.image[imageSize[0]].url;
-          } else {
-            delete res.image;
-          }
-        }
+        pinterestDeleteFields.users.forEach(f => delete res[f]);
 
         res.date = new Date();
         return new DataResponse([res], req.extras);
-      case 'pins':
       case 'boards':
-        const singular = config.type.substr(0, config.type.length - 1); // type is plural.
-
-        req = await this.provider.request(config.page || `me/${config.type}/`, account.token, {
-          fields,
-          limit: 100
+        req = await this.provider.request(`users/me/boards/feed`, account.token, {
+          ...config.page
         });
 
         res = req.data.map((datum: any) => {
-          const id = datum.id;
+          datum.date = new Date();
+          datum.board_id = datum.id;
           delete datum.id;
 
-          if (datum.image) {
-            const imageSize = Object.keys(datum.image);
-            if (imageSize.length > 0) {
-              datum.image = datum.image[imageSize[0]].url;
-            } else {
-              delete datum.image;
-            }
-          }
+          datum.url = datum.url ? 'https://www.pinterest.com' + datum.url : null;
 
-          return {[singular + '_id']: id, ...datum, date: new Date()};
+          return datum;
+        });
+
+        return new DataResponse(res, req.extras);
+      case 'pins':
+        req = await this.provider.request(`users/me/pins`, account.token, {
+          ...config.page
+        });
+
+        res = req.data.map((datum: any) => {
+          datum.date = new Date();
+          datum.pin_id = datum.id;
+
+          pinterestDeleteFields.pins.forEach(f => delete datum[f]);
+
+          return datum;
         });
 
         return new DataResponse(res, req.extras);

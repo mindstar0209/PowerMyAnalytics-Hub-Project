@@ -17,8 +17,7 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
   }
 
   async request(path: string, token: Token, other_params: any = {}): Promise<DataResponse> {
-    // in pagination 'path' is the full url
-    const url = path.indexOf(this.config.apiUrl) > -1 ? path : this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
+    const url = this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
 
     console.info('requesting Pinterest', url, token, other_params);
 
@@ -44,21 +43,22 @@ export class PinterestOAuthProvider extends ConnectorGrantOAuthProvider<Pinteres
 
     // if need pagination
     const extras = [];
-    if (json.page && json.page.cursor) {
-      extras.push(new PaginationComplexResponse(json.page.next));
+    if (json.bookmark) {
+      extras.push(new PaginationComplexResponse({bookmark: json.bookmark}));
     }
 
     return new DataResponse(json.data, extras);
   }
 
   async account(token: Token) {
-    const accountReq = await this.request('me/', token);
+    const accountReq = await this.request('users/me/', token);
     const account = accountReq.data;
     return {
+      id: account.id,
       email: null,
-      photoURL: null,
+      photoURL: account.image_small_url,
       ...account,
-      name: account.first_name + ' ' + account.last_name
+      name: account.full_name
     };
   }
 }

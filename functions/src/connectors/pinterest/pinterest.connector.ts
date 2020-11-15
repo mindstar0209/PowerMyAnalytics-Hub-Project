@@ -43,6 +43,8 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
         req = await this.provider.request(`users/me/`, account.token);
         res = req.data;
 
+        res.created_at = new Date(res.created_at);
+
         pinterestDeleteFields.users.forEach(f => delete res[f]);
 
         res.date = new Date();
@@ -70,6 +72,7 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
 
         res = req.data.map((datum: any) => {
           datum.date = new Date();
+          datum.created_at = new Date(datum.created_at);
           datum.pin_id = datum.id;
 
           pinterestDeleteFields.pins.forEach(f => delete datum[f]);

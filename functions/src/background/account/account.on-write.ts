@@ -143,7 +143,7 @@ class OnWriteAccount extends OnWriteDocument {
       return;
     }
 
-    if (account.token.invalid === false) {
+    if (account.token.invalid) {
       // Notfiy user via email when token becomes invalid
 
       const connectorObj = ConnectorsList.find(c => c.provider.type === account.type);
@@ -160,8 +160,8 @@ class OnWriteAccount extends OnWriteDocument {
 
         const templateName = 'Hub owner alert';
         const templateContent = [{
-            name: 'This is',
-            content: 'not used'
+            name: 'This is not used',
+            content: ''
           }];
 
         const templateVariables = [{

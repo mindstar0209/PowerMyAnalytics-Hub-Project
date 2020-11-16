@@ -87,7 +87,12 @@ export class InvitationsService {
 
   static async emailTemplate(templateName: string, templateContent: any, templateVariables: any, email: string, subject: string) {
     // Send an email using a template
-    // NOTE: The 'template_content' does seem to work like the documentation says:  <div mc:edit="header">
+    
+    /*
+    NOTE: The template_content parameter of sendTemplate() does not seem to work like the documentation says, where there are replaceable template regions.
+    E.G.  <div mc:edit="header">
+    So only use template variables
+    */
 
     const message = {
       merge: true,
@@ -111,7 +116,7 @@ export class InvitationsService {
         template_content: templateContent,
         message: message,
         async: false,
-        send_at: '2020-01-01 00:00:00'
+        send_at: '2020-01-01 00:00:00' // Send immediately if date is in the past
       },
       function(result: any) {
         // console.log('Mandrill result:', result);

@@ -36,14 +36,16 @@
     <ng-container matColumnDef="actions">
       <th mat-header-cell *matHeaderCellDef>{{ t('actions') }}</th>
       <td mat-cell *matCellDef="let usage">
-        <!-- Backfill import -->
-        <button mat-icon-button [matTooltip]="t('actions.backfillConnection')" [matMenuTriggerFor]="backfillMenu">
-          <fa-icon [icon]="['fas', 'cloud-upload']"></fa-icon>
-        </button>
-        <mat-menu #backfillMenu="matMenu" xPosition="before">
-          <app-backfill-menu [accountId]="usage.accountId" [connector]="usage.connector"
-                             [usageKey]="usage.usageKey"></app-backfill-menu>
-        </mat-menu>
+        <!-- Backfill import, when account token is valid -->
+        <ng-container *ngIf="usage.account.isTokenValid !== false">
+          <button mat-icon-button [matTooltip]="t('actions.backfillConnection')" [matMenuTriggerFor]="backfillMenu">
+            <fa-icon [icon]="['fas', 'cloud-upload']"></fa-icon>
+          </button>
+          <mat-menu #backfillMenu="matMenu" xPosition="before">
+            <app-backfill-menu [accountId]="usage.accountId" [connector]="usage.connector"
+                              [usageKey]="usage.usageKey"></app-backfill-menu>
+          </mat-menu>
+        </ng-container>
 
         <!--        &lt;!&ndash; View Logs Button &ndash;&gt;-->
         <!--        <button mat-icon-button [matTooltip]="'actions.viewLogs' | transloco"-->

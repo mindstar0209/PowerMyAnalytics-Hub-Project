@@ -2,7 +2,7 @@ import * as functions from 'firebase-functions';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {OnWriteDocument} from '../on-write.documennt';
-import {OrganizationDocumentConnection} from '../../../../shared/types/organization';
+import {OrganizationDocument, OrganizationDocumentConnection} from '../../../../shared/types/organization';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
 import {admin} from '../../../firebase';
 import {ConnectorsList, tasker} from '../../connectors';
@@ -148,10 +148,23 @@ class OnWriteAccount extends OnWriteDocument {
 
       const connectorObj = ConnectorsList.find(c => c.provider.type === account.type);
       if (connectorObj) {
-        const organizationPrimary = await account.organizations[0].get();
-        //const organizationName = organizationPrimary.get('name');
         const providerName = connectorObj.title;
+        
+        // Get organization owner email
 
+        let email = account.email as string;
+        const organizationPrimary = await account.organizations[0].get();
+        const organization = organizationPrimary.data() as OrganizationDocument;
+
+        if (organization.usersData) {
+          const organizationOwnerId = Object.keys(organization.users).find((userId: string) => organization.users[userId] === 'owner');
+          const organizationOwnerData = organization.usersData.find(u => u.uid == organizationOwnerId);
+
+          if (organizationOwnerData) {
+            email = organizationOwnerData.email as string;
+          }
+        }
+        
         // Compose the email
 
         const subject = 'Access token expired for Power My Analytics';
@@ -172,7 +185,7 @@ class OnWriteAccount extends OnWriteDocument {
             content: link
           }];
       
-        await InvitationsService.emailTemplate(templateName, templateContent, templateVariables, account.email as string, subject);
+        await InvitationsService.emailTemplate(templateName, templateContent, templateVariables, email, subject);
       }
     }
 

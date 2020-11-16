@@ -20,7 +20,12 @@ export class AccountsService {
    * Update or create an account by its id
    */
   static async updateOrCreate(id: string, account: any): Promise<any> {
-    return AccountsService.accountRef(id).set(account, {merge: true});
+    const accountRef = AccountsService.accountRef(id);
+    const accountDoc = await accountRef.get();
+    if (accountDoc && accountDoc.exists) {
+      return accountRef.update(account);
+    }
+    return accountRef.set(account, {merge: true});
   }
 
   /**

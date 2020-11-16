@@ -2,6 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {PinterestAccount, PinterestOAuthProvider} from './pinterest.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 type PinterestType = 'users' | 'pins' | 'boards';
 
@@ -38,6 +39,7 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
   async reportData(account: PinterestAccount, dateRange: DateRange, config: PinterestReportDataConfig) {
     let req: DataResponse, res: any[] | any;
 
+    const today = toShortISO(new Date());
     switch (config.type) {
       case 'users':
         req = await this.provider.request(`users/me/`, account.token);
@@ -47,7 +49,7 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
 
         pinterestDeleteFields.users.forEach(f => delete res[f]);
 
-        res.date = new Date();
+        res.date = today;
         return new DataResponse([res], req.extras);
       case 'boards':
         req = await this.provider.request(`users/me/boards/feed`, account.token, {
@@ -55,7 +57,7 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
         });
 
         res = req.data.map((datum: any) => {
-          datum.date = new Date();
+          datum.date = today;
           datum.board_id = datum.id;
           delete datum.id;
 
@@ -71,7 +73,7 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
         });
 
         res = req.data.map((datum: any) => {
-          datum.date = new Date();
+          datum.date = today;
           datum.created_at = new Date(datum.created_at);
           datum.pin_id = datum.id;
 

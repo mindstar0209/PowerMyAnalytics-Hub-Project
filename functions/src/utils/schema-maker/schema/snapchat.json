@@ -37,8 +37,8 @@
       "stats_region",
       "stats_gender_age_bucket"
     ],
-    "label": "CPC",
-    "description": "The CPC, determined by Cost divided by Swipes.",
+    "label": "eCPSU",
+    "description": "The average cost per each swipe up.",
     "formula": "SUM(spend)/SUM(swipes)",
     "dataType": "NUMBER",
     "semantics": {
@@ -54,8 +54,8 @@
       "stats_region",
       "stats_gender_age_bucket"
     ],
-    "label": "CPM",
-    "description": "The average CPM - Cost per 1000 Impressions",
+    "label": "eCPM",
+    "description": "The average cost per 1,000 impressions.",
     "formula": "SUM(spend)/SUM(impressions) * 1000",
     "dataType": "NUMBER",
     "semantics": {

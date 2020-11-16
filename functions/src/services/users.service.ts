@@ -43,7 +43,7 @@ export class UsersService {
   }
 
   static getPublicData(snapshot: admin.firestore.DocumentSnapshot) {
-    return pick(snapshot.data(), ['displayName', 'email', 'photoURL']) as PublicUserData;
+    return pick(snapshot.data(), ['displayName', 'email', 'photoURL', 'isBilling']) as PublicUserData;
   }
 
   static addOrganizationAccess(uid: string, organizationRef: FirebaseFirestore.DocumentReference) {

@@ -11,6 +11,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {InviteMemberDialogComponent} from './invite-member-dialog/invite-member-dialog.component';
 import {takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
+import {UsersService} from '@core/services/users/users.service';
 
 @Component({
   selector: 'app-members',
@@ -19,15 +20,15 @@ import {BaseComponent} from '@shared/components/base/base.component';
 })
 export class MembersComponent extends BaseComponent implements AfterViewInit {
 
-
-  displayedColumns: string[] = ['displayName', 'role', 'actions'];
+  displayedColumns: string[] = ['displayName', 'role', 'billing', 'actions'];
   dataSource: MatTableDataSource<PublicUserData>;
+  organization: OrganizationModel;
 
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
-  constructor(private store: Store, private dialog: MatDialog) {
+  constructor(private store: Store, private dialog: MatDialog, private usersService: UsersService) {
     super();
   }
 
@@ -73,6 +74,10 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
         this.dataSource.filterPredicate =
           (user: PublicUserData, filter: string) =>
             this.strContains(user.displayName, filter) || this.strContains(user.email, filter) || this.strContains(organization.users[user.uid], filter);
+
+        if (organization) {
+          this.organization = organization;
+        }
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -84,5 +89,25 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
         ? organization.users[data.uid]
         : data[sortHeaderId];
     };
+  }
+
+  changeBilling(user: PublicUserData, event: any) {
+    console.log('changeBilling:', user, event);
+
+    // Get all user emails which should get billing
+
+    const usersBilling = [];
+
+    this.organization.usersData.forEach(u => {
+      if (u.uid != user.uid && u.isBilling) {
+        usersBilling.push(u.email);
+      }
+    });
+
+    if (event) {
+      usersBilling.push(user.email);
+    }
+
+    this.usersService.updateIsBilling(this.organization, user.uid, event, usersBilling);
   }
 }

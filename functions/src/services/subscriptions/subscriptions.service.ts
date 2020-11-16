@@ -4,7 +4,7 @@ import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import * as functions from 'firebase-functions';
 import * as express from 'express';
 import {anyAuthMiddleware} from '../../http/middlewares/auth.middleware';
-import {organizationMiddlewareNoSubscriptionCheck} from '../../http/middlewares/organization.middleware';
+import {organizationMiddleware, organizationMiddlewareNoSubscriptionCheck} from '../../http/middlewares/organization.middleware';
 import * as cors from 'cors';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 
@@ -45,6 +45,7 @@ export abstract class SubscriptionsService {
   abstract async paymentMethodChanged(req: express.Request, res: express.Response): Promise<void>;
 
   abstract async cancel(req: express.Request, res: express.Response): Promise<void>;
+  abstract async subscriptionContacts(req: express.Request, res: express.Response): Promise<void>;
 
   abstract async getInvoicesRequest(req: express.Request, res: express.Response): Promise<void>;
 
@@ -86,10 +87,21 @@ export abstract class SubscriptionsService {
     return functions.https.onRequest(app)
   }
 
+  exportSubscriptionContacts() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(anyAuthMiddleware);
+    app.use(organizationMiddleware);
+    app.post('/', this.subscriptionContacts.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app)
+  }
+
   exports() {
     return {
       webhook: this.exportWebhook(),
       cancel: this.exportCancel(),
+      subscriptionContacts: this.exportSubscriptionContacts()
     };
   }
 }

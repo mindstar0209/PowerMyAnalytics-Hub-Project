@@ -10,4 +10,5 @@ export interface PublicUserData {
   email: string | null;
   photoURL: string | null;
   isTokenValid?: boolean;
+  isBilling: boolean;
 }

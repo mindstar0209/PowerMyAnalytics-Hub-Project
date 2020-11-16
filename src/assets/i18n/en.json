@@ -176,6 +176,7 @@
   "organizations.organization.members.search.placeholder": "Search Members...",
   "organizations.organization.members.actions.invite": "Invite Member",
   "organizations.organization.members.title": "Members",
+  "organizations.organization.members.billing": "Billing",
   "organizations.organization.members.roles": "Role(s)",
   "organizations.organization.providers.accounts.columns.connections": "Connections",
   "organizations.organization.providers.accounts.columns.integrations": "Integrations",

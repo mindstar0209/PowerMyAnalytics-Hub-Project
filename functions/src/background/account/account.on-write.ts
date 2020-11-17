@@ -9,7 +9,7 @@ import {ConnectorsList, tasker} from '../../connectors';
 import {ServerError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {InitialTask} from '../tasker/tasker';
-import {monthTime} from '../../../../shared/utils/date/date';
+import {monthTime, yearTime} from '../../../../shared/utils/date/date';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 
 class OnWriteAccount extends OnWriteDocument {
@@ -45,7 +45,7 @@ class OnWriteAccount extends OnWriteDocument {
     // Add account tasks for accounts with no config
     await Promise.all(connectors.filter(c => !c.configMainKey).map(async c => {
       const defaultDateRange: DateRange = {
-        start: new Date(Date.now() - monthTime),
+        start: new Date(Date.now() - yearTime - monthTime), // 13 months
         end: new Date()
       };
 

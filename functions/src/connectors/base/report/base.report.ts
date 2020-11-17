@@ -469,7 +469,10 @@ export class DataConnectorReport {
           newD[f.name] = 0;
         }
         if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
-          newD[f.name] = newD[f.name] ? new Date(newD[f.name]).toISOString() : null;
+          newD[f.name] = newD[f.name] ?
+            // is date or string of a timestamp
+            (isNaN(newD[f.name]) ? new Date(newD[f.name]).toISOString() : new Date(Number(newD[f.name])).toISOString()) :
+            null;
         }
 
         if (f.semantics && f.semantics.semanticType === 'METRO_CODE') {

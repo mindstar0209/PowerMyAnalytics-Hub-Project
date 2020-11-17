@@ -135,7 +135,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
               dataType = 'STRING';
               semantics = {
                 conceptType: 'DIMENSION',
-                  semanticType: 'TEXT'
+                semanticType: 'TEXT'
               };
           }
 

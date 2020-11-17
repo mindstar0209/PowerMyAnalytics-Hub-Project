@@ -52,7 +52,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads', 'adsets']);
   tablesPriority = ['insights', 'adsets'];
   dateRangeSensitive = {
-    insights: Infinity // Async report
+    insights: 62 // Async report, but can fail with a lot of data
   };
 
   tablesJoin = {

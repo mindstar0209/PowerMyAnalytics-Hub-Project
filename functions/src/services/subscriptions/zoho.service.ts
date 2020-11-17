@@ -2,8 +2,7 @@ import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
-import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
-import {ZohoCustomer, ZohoCustomerContact, ZohoCustomerResponse, ZohoCustomerContactResponse, ZohoCustomerContactsResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse, ZohoCustomer, ZohoCustomerContact, ZohoCustomerResponse, ZohoCustomerContactResponse, ZohoCustomerContactsResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {OrganizationBilling, OrganizationDocumentBilling, OrganizationModelBilling, OrganizationModelBillingDetails} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
@@ -505,7 +504,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     // of the customer-creator, which will fail
 
     let contactId = '';
-    let contact = contacts.find(f => f.email === email);
+    const contact = contacts.find(f => f.email === email);
     
     if (contact) {
       contactId = contact.contactperson_id;

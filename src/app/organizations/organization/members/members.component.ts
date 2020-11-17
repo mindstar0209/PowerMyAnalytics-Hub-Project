@@ -11,7 +11,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {InviteMemberDialogComponent} from './invite-member-dialog/invite-member-dialog.component';
 import {takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {UsersService} from '@core/services/users/users.service';
+import {OrganizationsService} from '@core/services/organizations/organizations.service';
 
 @Component({
   selector: 'app-members',
@@ -23,12 +23,13 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
   displayedColumns: string[] = ['displayName', 'role', 'billing', 'actions'];
   dataSource: MatTableDataSource<PublicUserData>;
   organization: OrganizationModel;
+  usersBilling: any = {};
 
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
-  constructor(private store: Store, private dialog: MatDialog, private usersService: UsersService) {
+  constructor(private store: Store, private dialog: MatDialog, private organizationService: OrganizationsService) {
     super();
   }
 
@@ -75,8 +76,13 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
           (user: PublicUserData, filter: string) =>
             this.strContains(user.displayName, filter) || this.strContains(user.email, filter) || this.strContains(organization.users[user.uid], filter);
 
-        if (organization) {
-          this.organization = organization;
+        this.organization = organization;
+        this.usersBilling = {};
+
+        if (this.organization.billing.users) {
+          organization.usersData.forEach(user => {
+            this.usersBilling[user.uid] = this.organization.billing.users.findIndex(uid => uid === user.uid) > -1;
+          });
         }
       }),
       takeUntil(this.ngUnsubscribe)
@@ -91,23 +97,12 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
     };
   }
 
-  changeBilling(user: PublicUserData, event: any) {
-    console.log('changeBilling:', user, event);
+  setBillingUsers(user: PublicUserData, event: any) {
+    // Update set of users which should receive billing notifications
 
-    // Get all user emails which should get billing
+    this.usersBilling[user.uid] = event;
+    const usersBilling = Object.keys(this.usersBilling).filter(uid => this.usersBilling[uid]);
 
-    const usersBilling = [];
-
-    this.organization.usersData.forEach(u => {
-      if (u.uid != user.uid && u.isBilling) {
-        usersBilling.push(u.email);
-      }
-    });
-
-    if (event) {
-      usersBilling.push(user.email);
-    }
-
-    this.usersService.updateIsBilling(this.organization, user.uid, event, usersBilling);
+    this.organizationService.updateBillingUsers(this.organization.id, usersBilling);
   }
 }

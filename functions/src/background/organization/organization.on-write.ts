@@ -4,11 +4,18 @@ import {OnWriteDocument} from '../on-write.documennt';
 import {AccountsService} from '../../services/accounts.service';
 import {LogsService} from '../../services/logs/logs.service';
 import {UsersService} from '../../services/users.service';
-import {subscriptionService} from '../../services/subscriptions/zoho.service';
 import {OrganizationDocument, OrganizationDocumentBilling, SubscriptionPlan} from '../../../../shared/types/organization';
 import {isEqual} from 'lodash';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {MailchimpListService} from '../../services/mailchimp.service';
+import {subscriptionService, ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
+
+function arrayEquals(a: any, b: any) {
+  return Array.isArray(a) &&
+    Array.isArray(b) &&
+    a.length === b.length &&
+    a.every((val, index) => val === b[index]);
+}
 
 class OnWriteOrganization extends OnWriteDocument {
   protected entity = 'Organization';
@@ -136,6 +143,27 @@ class OnWriteOrganization extends OnWriteDocument {
   async handleBillingChange() {
     const beforeBilling: OrganizationDocumentBilling = this.snapshot.before.get('billing');
     const afterBilling: OrganizationDocumentBilling = this.snapshot.after.get('billing');
+
+    console.log('handleBillingChange', beforeBilling.users, afterBilling.users);
+
+    if (!beforeBilling.users || !arrayEquals(beforeBilling.users, afterBilling.users)) {
+      // Update billing users in Zoho subscription using the complete set of billing user emails
+
+      const userEmails: string[] = [];
+      const organization = this.snapshot.after.data() as OrganizationDocument;
+
+      if (organization.usersData) {
+        for (const uid of afterBilling.users) {
+          const userData = organization.usersData.find(u => u.uid === uid);
+
+          if (userData) {
+            userEmails.push(userData.email as string);
+          }
+        }
+      }
+      
+      await (subscriptionService as ZohoSubscriptionsService).setSubscriptionContacts(afterBilling.customerId, afterBilling.subscriptionId, userEmails);
+    }
 
     if (beforeBilling.planCode === afterBilling.planCode && isEqual(beforeBilling.addons, afterBilling.addons)) {
       return;

@@ -125,8 +125,7 @@ class OnWriteAccount extends OnWriteDocument {
         displayName: after.name,
         email: after.email,
         photoURL: after.photoURL,
-        isTokenValid: !after.token.invalid,
-        isBilling: false
+        isTokenValid: !after.token.invalid
       },
       usage: {},
       createdAt: admin.firestore.Timestamp.fromDate(new Date())

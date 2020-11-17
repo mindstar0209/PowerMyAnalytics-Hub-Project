@@ -195,4 +195,11 @@ export class OrganizationsService extends BaseService {
   setTracker(organizationId: string, type: string, tracker: string, value: string) {
     return this.ref(organizationId).update({[`trackers.${type}.${tracker}`]: value});
   }
+
+  /**
+   * Sets the billing users
+   */
+  updateBillingUsers(organizationId: string, usersBilling: string[]) {
+    return this.ref(organizationId).update({'billing.users': usersBilling});
+  }
 }

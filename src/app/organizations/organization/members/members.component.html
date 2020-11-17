@@ -31,7 +31,7 @@
           <ng-container matColumnDef="billing">
             <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('billing') }}</th>
             <td mat-cell *matCellDef="let user">
-              &nbsp;<mat-checkbox [checked]="user.isBilling" (change)="changeBilling(user, $event.checked)"></mat-checkbox>
+              <mat-checkbox [checked]="usersBilling[user.uid]" (change)="setBillingUsers(user, $event.checked)"></mat-checkbox>
             </td>
           </ng-container>
 

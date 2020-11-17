@@ -43,6 +43,7 @@ export interface OrganizationBilling<Time = Date> {
     type: 'creditCard' | 'paypal';
     id: string
   };
+  users: string[];
 }
 
 export interface OrganizationConnection<Time = Date> {

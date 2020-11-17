@@ -5,7 +5,7 @@ import {googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
-import {dayTime} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -175,7 +175,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   // Arrange report by days (not by metrics)
-  buildLocationMetrics(locationMetrics: any): any[] {
+  buildLocationMetrics(locationMetrics: any, startDate: string): any[] {
     const timezone = locationMetrics.timeZone;
 
     // start with empty dates object
@@ -188,15 +188,17 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       // forEach date
       dimensionalValues.forEach(({timeDimension, value}: any) => {
         const date = moment.tz(timeDimension.timeRange.startTime, timezone).format().substr(0, 10);
-        // add new date if not exist
-        if (!(date in dates)) {
-          dates[date] = {
-            location_id: this.extractLocationId(locationMetrics.locationName),
-            date
-          };
+        if(date > startDate) {
+          // add new date if not exist
+          if (!(date in dates)) {
+            dates[date] = {
+              location_id: this.extractLocationId(locationMetrics.locationName),
+              date
+            };
+          }
+          // add the metric value to the date
+          dates[date][metric] = value;
         }
-        // add the metric value to the date
-        dates[date][metric] = value;
       });
     });
 
@@ -248,7 +250,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         return new DataResponse(reportsData);
 
       case 'insights':
-        dateRange.start = new Date(dateRange.start.getTime() - dayTime); // timezone issue
+        dateRange.start = moment(dateRange.start).subtract(1, 'days').toDate(); // timezone issue
 
         // no data 4 days from today. enforced tasker to not ask for them
         const latest = new Date(Date.now() - 3 * dayTime);
@@ -256,7 +258,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
           dateRange.end = latest;
           if (!config.fields) { // Is coming from task
             const diff = moment(new Date(dateRange.end)).diff(moment(new Date(latest)), 'days') + 1;
-            dateRange.start = new Date(dateRange.start.getTime() - diff * dayTime);
+            dateRange.start = moment(dateRange.start).subtract(diff, 'days').toDate();
           }
         }
         // report Maximum start time is 18 months from today
@@ -294,7 +296,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
           return insights.locationMetrics;
         }));
 
-        report = flatArrayList(insightsReports.map(r => r.map(this.buildLocationMetrics.bind(this))), 2)
+        report = flatArrayList(insightsReports.map(r => r.map((datum: any) => this.buildLocationMetrics(datum, toShortISO(dateRange.start)))), 2)
           .map((datum: any) => ({
             ...datum,
             searchByType: JSON.stringify({

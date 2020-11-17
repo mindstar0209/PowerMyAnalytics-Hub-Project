@@ -112,7 +112,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     // Create GA Page view
     const organizationSnapshot = await organizationReference.get();
     const clientId = (organizationSnapshot.exists) ? organizationSnapshot.get('trackers.ga.latestClientId') : undefined;
-    const extraParams = {cd7: account.type}
+    const extraParams = {cd7: account.type};
     await Analytics.pageView(clientId, null, organizationId, {
       path: '/vp/organizations/providers/add',
       title: 'Power My Analytics - Add Provider Account ' + account.type

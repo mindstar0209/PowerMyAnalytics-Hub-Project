@@ -25,6 +25,8 @@ export type BingType =
   | 'products'
   | 'adextension'
   | 'dsa'
+  | 'demographics'
+  | 'demographics_professional'
   | 'competition'
   | 'campaigns_dimensions'
   | 'adgroups_dimensions'
@@ -82,11 +84,11 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
   isCurrencySupported = true;
 
-  dontFetch = new Set(['competition']);
+  dontFetch = new Set(['demographics', 'demographics_professional', 'competition']);
   dateRangeInvariant = new Set<BingType>(['campaigns_dimensions', 'adgroups_dimensions', 'ads_dimensions', 'keywords_dimensions']);
   tablesPriority = [
     'campaigns', 'adgroups', 'ads', 'keywords', 'search',
-    'goals', 'products', 'adextension', 'dsa', 'competition',
+    'goals', 'products', 'adextension', 'dsa', 'demographics', 'demographics_professional', 'competition',
     'keywords_dimensions', 'ads_dimensions', 'adgroups_dimensions', 'campaigns_dimensions'];
   tablesJoin = {
     campaigns: {
@@ -136,6 +138,14 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       ads_dimensions: adDimensionsJoin
     },
     dsa: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin
+    },
+    demographics: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin
+    },
+    demographics_professional: {
       campaigns_dimensions: campaignsDimensionsJoin,
       adgroups_dimensions: adgroupsDimensionsJoin
     }

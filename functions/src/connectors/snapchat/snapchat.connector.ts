@@ -289,10 +289,12 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
           const fixed = entity['campaign'];
           fixed.campaign_id = fixed.id;
           fixed.campaign_name = fixed.name;
+          fixed.campaign_status = fixed.status;
           fixed.campaign_daily_budget = fixed.daily_budget_micro ? fixed.daily_budget_micro / 1000000 : null; // name changed because of join - common field with adsquads
           fixed.lifetime_spend_cap = fixed.lifetime_spend_cap_micro ? fixed.lifetime_spend_cap_micro / 1000000 : null;
           delete fixed.id;
           delete fixed.name;
+          delete fixed.status;
           delete fixed.daily_budget_micro;
           delete fixed.lifetime_spend_cap_micro;
           delete fixed.ad_account_id; // got 'ad_account' from config
@@ -311,10 +313,12 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
           const fixed = entity['adsquad'];
           fixed.ad_squad_id = fixed.id;
           fixed.ad_squad_name = fixed.name;
+          fixed.ad_squad_status = fixed.status;
           fixed.daily_budget = fixed.daily_budget_micro ? fixed.daily_budget_micro / 1000000 : null;
           fixed.bid = fixed.bid_micro ? fixed.bid_micro / 1000000 : null;
           delete fixed.id;
           delete fixed.name;
+          delete fixed.status;
           delete fixed.daily_budget_micro;
           delete fixed.bid_micro;
 

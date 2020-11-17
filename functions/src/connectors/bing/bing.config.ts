@@ -44,6 +44,9 @@ export const bingReportTypeName: TypedDictionary<BingType, string> = {
   ads_dimensions: 'AdDimensionsReport',
   keywords_dimensions: 'KeywordDimensionsReport',
 
+  demographics: 'AgeGenderAudienceReport',
+  demographics_professional: 'ProfessionalDemographicsAudienceReport',
+
   competition: 'GetAuctionInsightData',
 };
 
@@ -65,6 +68,9 @@ export const bingReportTypes: { [key: string]: string[] } = {
   DSAAutoTargetPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdGroupStatus', 'AdDistribution', 'Language', 'Network', 'TopVsOther', 'DeviceType', 'DeviceOS', 'BidStrategyType', 'DynamicAdTargetId', 'DynamicAdTarget', 'DynamicAdTargetStatus', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'Assists', 'Revenue'], // 'AdGroupStatus' not exist in adgroups report and no 'adId'
   CampaignPerformanceReport: ['TimePeriod', 'CampaignId', 'Clicks', 'Spend', 'Impressions', 'Conversions', 'ImpressionSharePercent', 'Assists', 'Revenue'], // "assist table" for calculating Goals fields
 
+  AgeGenderAudienceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdGroupName', 'AccountName', 'AgeGroup', 'Gender', 'Clicks', 'Spend', 'Impressions', 'Conversions', 'Revenue', 'Assists'],
+  ProfessionalDemographicsAudienceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdGroupName', 'AccountName', 'CompanyName', 'IndustryName', 'JobFunctionName', 'Clicks', 'Spend', 'Impressions', 'Conversions', 'Revenue', 'Assists'],
+
   // TODO what about the rest of the dimensions?
   // add clicks to the dimensions report. delete clicks after generating report
   CampaignDimensionsReport: ['CampaignId', 'CampaignName', 'CampaignStatus', 'CampaignType', 'Clicks'],
@@ -83,6 +89,9 @@ export const bingReportTypesRequiredFields: { [key: string]: string[] } = {
   AdExtensionDetailReport: ['AdExtensionId', 'Conversions'],
   DSAAutoTargetPerformanceReport: ['DynamicAdTarget', 'Conversions'],
   CampaignPerformanceReport: ['CampaignId', 'Clicks'],
+
+  AgeGenderAudienceReport: ['AccountName', 'AdGroupName', 'AgeGroup', 'Gender', 'TimePeriod', 'Clicks'],
+  ProfessionalDemographicsAudienceReport: ['AccountName', 'AdGroupName', 'CompanyName', 'IndustryName', 'JobFunctionName', 'TimePeriod', 'Clicks'],
 
   CampaignDimensionsReport: ['CampaignId', 'Clicks'],
   AdGroupDimensionsReport: ['AdGroupId', 'Clicks'],

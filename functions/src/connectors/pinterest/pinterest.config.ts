@@ -4,14 +4,14 @@ export interface PinterestAuthenticationConfig extends GrantAuthenticationConfig
   apiUrl: string;
 }
 
-// https://developers.pinterest.com/apps/4899006592055258377/
+// https://developers.pinterest.com/manage/1451068/
 // no localhost
 export const pinterestAuthenticationConfig: PinterestAuthenticationConfig = {
-  clientId: '4899006592055258377',
-  clientSecret: 'bbfcd3dcb63a9a4056dfced436ff7a8a385317894a807dc2f2667e908b4e3442',
+  clientId: '1451068',
+  clientSecret: 'ae45ce980a7b18bb892a315798aa4658df27c26b',
   tokenHost: 'https://api.pinterest.com/',
-  tokenPath: 'v1/oauth/token',
-  authorizationPath: 'oauth/',
-  authScope: ['read_public', 'read_relationships'],
-  apiUrl: 'https://api.pinterest.com/v1/'
+  tokenPath: 'v3/oauth/access_token/',
+  authorizationHost: 'https://www.pinterest.com/',
+  authorizationPath: 'oauth',
+  apiUrl: 'https://api.pinterest.com/v3/'
 };

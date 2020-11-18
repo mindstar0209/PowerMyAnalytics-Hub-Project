@@ -29,6 +29,8 @@ export const bingAuthenticationConfig: BingAuthenticationConfig = {
 };
 
 export const bingReportTypeName: TypedDictionary<BingType, string> = {
+  account: 'AccountPerformanceReport',
+
   search: 'SearchQueryPerformanceReport',
   keywords: 'KeywordPerformanceReport',
   adgroups: 'AdGroupPerformanceReport',
@@ -58,6 +60,7 @@ export const bingDimensionsReportTypeName: Dictionary<string> = { // backwards m
 };
 
 export const bingReportTypes: { [key: string]: string[] } = {
+  AccountPerformanceReport: ['TimePeriod', 'AccountId', 'CurrencyCode', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'Conversions', 'DeviceType', 'PhoneCalls', 'PhoneImpressions', 'Network', 'DeliveredMatchType', 'Assists', 'Revenue', 'CustomerId', 'CustomerName', 'TopVsOther', 'BidMatchType', 'DeviceOS'],
   SearchQueryPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdId', 'KeywordId', 'DestinationUrl', 'BidMatchType', 'DeliveredMatchType', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'SearchQuery', 'Conversions', 'Language', 'Network', 'TopVsOther', 'DeviceType', 'DeviceOS', 'Assists', 'Revenue', 'CustomerId', 'CustomerName'],
   KeywordPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdId', 'KeywordId', 'DestinationUrl', 'CurrentMaxCpc', 'CurrencyCode', 'DeliveredMatchType', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'BidMatchType', 'DeviceType', 'QualityScore', 'ExpectedCtr', 'AdRelevance', 'LandingPageExperience', 'Language', 'HistoricalQualityScore', 'HistoricalExpectedCtr', 'HistoricalAdRelevance', 'HistoricalLandingPageExperience', 'QualityImpact', 'Network', 'TopVsOther', 'DeviceOS', 'Assists', 'Revenue', 'FinalUrl', 'BidStrategyType', 'MainlineBid', 'FirstPageBid'],
   AdGroupPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'CurrencyCode', 'AdDistribution', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'DeviceType', 'Language', 'QualityScore', 'ExpectedCtr', 'AdRelevance', 'LandingPageExperience', 'HistoricalQualityScore', 'HistoricalExpectedCtr', 'HistoricalAdRelevance', 'HistoricalLandingPageExperience', 'PhoneCalls', 'PhoneImpressions', 'Network', 'DeliveredMatchType', 'Assists', 'Revenue', 'CustomerId', 'CustomerName', 'TopVsOther', 'BidMatchType', 'DeviceOS'],
@@ -80,6 +83,7 @@ export const bingReportTypes: { [key: string]: string[] } = {
 };
 
 export const bingReportTypesRequiredFields: { [key: string]: string[] } = {
+  AccountPerformanceReport: ['AccountId', 'Clicks'],
   SearchQueryPerformanceReport: ['SearchQuery'],
   KeywordPerformanceReport: ['DeviceType', 'Clicks'], // Minimal dimension to drill down
   AdGroupPerformanceReport: ['DeviceType', 'Impressions'], // Minimal dimension to drill down, and a measurement column (at least one is required

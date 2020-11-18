@@ -2,6 +2,7 @@
   {
     "name": "CPC",
     "tables": [
+      "account",
       "adgroups",
       "keywords",
       "search",
@@ -26,6 +27,7 @@
   {
     "name": "CTR",
     "tables": [
+      "account",
       "adgroups",
       "keywords",
       "search",
@@ -50,6 +52,7 @@
   {
     "name": "ConversionRate",
     "tables": [
+      "account",
       "adgroups",
       "keywords",
       "search",
@@ -75,6 +78,7 @@
   {
     "name": "CPM",
     "tables": [
+      "account",
       "adgroups",
       "keywords",
       "search",
@@ -99,6 +103,7 @@
   {
     "name": "CostPerConversion",
     "tables": [
+      "account",
       "adgroups",
       "keywords",
       "search",
@@ -124,6 +129,7 @@
   {
     "name": "CostPerAssist",
     "tables": [
+      "account",
       "adgroups",
       "keywords",
       "search",
@@ -148,6 +154,7 @@
   {
     "name": "RevenuePerConversion",
     "tables": [
+      "account",
       "adgroups",
       "keywords",
       "search",
@@ -173,6 +180,7 @@
   {
     "name": "RevenuePerAssist",
     "tables": [
+      "account",
       "adgroups",
       "keywords",
       "search",
@@ -197,6 +205,7 @@
   {
     "name": "ROAS",
     "tables": [
+      "account",
       "adextension",
       "adgroups",
       "ads",
@@ -222,6 +231,7 @@
   {
     "name": "ImpressionSharePercent",
     "tables": [
+      "account",
       "adgroups",
       "campaigns"
     ],
@@ -240,6 +250,7 @@
   {
     "name": "ClickSharePercent",
     "tables": [
+      "account",
       "adgroups",
       "campaigns"
     ],
@@ -258,6 +269,7 @@
   {
     "name": "ImpressionLostToBudgetPercent",
     "tables": [
+      "account",
       "adgroups",
       "campaigns"
     ],
@@ -276,6 +288,7 @@
   {
     "name": "ImpressionLostToRankPercent",
     "tables": [
+      "account",
       "adgroups"
     ],
     "requestColumn": "ImpressionLostToRankPercent",
@@ -293,6 +306,7 @@
   {
     "name": "ExactMatchImpressionSharePercent",
     "tables": [
+      "account",
       "adgroups",
       "campaigns"
     ],
@@ -311,6 +325,7 @@
   {
     "name": "AbsoluteTopImpressionSharePercent",
     "tables": [
+      "account",
       "adgroups",
       "campaigns"
     ],

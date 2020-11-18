@@ -16,7 +16,8 @@ import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from '../base/report/base.report';
 
 export type BingType =
-  'search'
+  'account'
+  |'search'
   | 'campaigns'
   | 'adgroups'
   | 'keywords'
@@ -87,7 +88,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   dontFetch = new Set(['demographics', 'demographics_professional', 'competition']);
   dateRangeInvariant = new Set<BingType>(['campaigns_dimensions', 'adgroups_dimensions', 'ads_dimensions', 'keywords_dimensions']);
   tablesPriority = [
-    'campaigns', 'adgroups', 'ads', 'keywords', 'search',
+    'account', 'campaigns', 'adgroups', 'ads', 'keywords', 'search',
     'goals', 'products', 'adextension', 'dsa', 'demographics', 'demographics_professional', 'competition',
     'keywords_dimensions', 'ads_dimensions', 'adgroups_dimensions', 'campaigns_dimensions'];
   tablesJoin = {
@@ -260,7 +261,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     let requestFields = subsetFields(bingReportTypes[reportType], fields, requiredFields);
 
 
-    if (reportType === 'AdGroupPerformanceReport' && fields) {
+    if ((reportType === 'AccountPerformanceReport' || reportType === 'AdGroupPerformanceReport') && fields) {
       const impressionShareRequestFields = subsetFields(performanceStatisticsFields, fields);
       if (impressionShareRequestFields.length > 0) {
         console.log('in performance statistics fields request');
@@ -474,7 +475,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
         return datum;
       });
 
-      if (config.type === 'adgroups' || config.type === 'campaigns') { // fix performance fields value
+      if (config.type === 'account' || config.type === 'campaigns' || config.type === 'adgroups') { // fix performance fields value
         data = data.map(datum => {
           performanceStatisticsFields.forEach(f => {
             if (datum[f]) {

@@ -106,6 +106,19 @@ export class CancelPlan {
   }
 }
 
+export class PausePlan {
+  static readonly type = '[Organizations] Pause Plan';
+
+  constructor() {
+  }
+}
+
+export class ResumePlan {
+  static readonly type = '[Organizations] Resume Plan';
+
+  constructor() {
+  }
+}
 
 export class SetTrackerGAInitial {
   static readonly type = '[Organizations] Set Tracker: GA:Initial';

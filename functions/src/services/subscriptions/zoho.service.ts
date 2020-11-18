@@ -307,10 +307,51 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel`, 'POST');
   }
 
+  pauseSubscription(subscriptionId: string) {
+    let dateEffective = new Date();
+    dateEffective.setDate(dateEffective.getDate() - 1);
+
+    const payload = {
+      pause_at: dateEffective.toISOString().substr(0, 10),
+      resume_at: '',
+      reason: 'Client request'
+    };
+
+    console.log('pauseSubscription:', payload);
+    return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/pause`, 'POST', payload);
+  }
+
+  resumeSubscription(subscriptionId: string) {
+    let dateEffective = new Date();
+    dateEffective.setDate(dateEffective.getDate() - 1);
+
+    const payload = {
+      resume_at: dateEffective.toISOString().substr(0, 10),
+      reason: 'Client request'
+    };
+
+    console.log('resumeSubscription:', payload);
+    return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/resume`, 'POST', payload);
+  }
+
   async cancel(req: express.Request, res: express.Response) {
     const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
     const {subscription} = await this.cancelSubscription(subscriptionId);
     await this.updateOrganizationBilling(subscription, req.organizationSnapshot);
+    res.status(201).send('');
+  }
+
+  async pause(req: express.Request, res: express.Response) {
+    const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
+    await this.pauseSubscription(subscriptionId);
+    await OrganizationsService.update(req.organizationSnapshot.id, {'billing.status': 'paused'});
+    res.status(201).send('');
+  }
+
+  async resume(req: express.Request, res: express.Response) {
+    const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
+    await this.resumeSubscription(subscriptionId);
+    await OrganizationsService.update(req.organizationSnapshot.id, {'billing.status': 'live'});
     res.status(201).send('');
   }
 

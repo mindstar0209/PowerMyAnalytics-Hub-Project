@@ -42,7 +42,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       body: JSON.stringify(body),
       headers: this.getHeaders()
     });
-
+  
     const json: ZohoResponse = await res.json();
     console.log('ZohoResponse:', json);
 
@@ -465,53 +465,50 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   // Manage customer contacts and subscription notification contacts
 
   async setSubscriptionContacts(customerId: string, subscriptionId: string, userEmails: string[]) {
-    // Update the set of subscription contacts which will receive notifications (including billing)
-    // A contact must first be added to the customer. Then the set of contacts to receive notications can be "added" to the subscription using the contact IDs.
+    // Update the set of subscription contacts which will receive notifications (including billing notifications)
+    // A contact must first be added to the customer. Then the set of subscription contacts to receive notications can be updated using the contact IDs.
 
-    // To ensure each contact exists in the customer, first get the list of exising customer contacts
+    // Get a complete list of existing customer contacts, including subscription contacts because the customer-owner is not one of the customer contacts !!
     
-    console.log('Zoho setSubscriptionContacts:', customerId, subscriptionId, userEmails);
-    const contacts = await this.getCustomerContacts(customerId);
-    console.log('Customer contacts:', contacts)
+    let contactsCustomer = await this.getCustomerContacts(customerId);
+    const contactsSubscription = await this.getSubscriptionContacts(subscriptionId);
 
-    const customerDetails = await (subscriptionService as ZohoSubscriptionsService).getCustomer(customerId);
-    const emailCustomerCreator = customerDetails.email;
+    contactsSubscription.forEach(contact => {
+      const contactCustomer = contactsCustomer.find(c => c.email === contact.email);
+      if (!contactCustomer) {
+        contactsCustomer.push(contact);
+      }
+    });
 
-    // Now get the contactIds for the contact emails which will receive notifications
-    // Stupidly, the customer-creator is not included in the list of customer contacts, so after updating the subscription contacts one time it will be 
-    // impossible to make the customer-creator a notification contact again !  Additionally, it is impossible to get the contactId of the customer-creator !
+    // Get the contact ID for each contact email
 
     const contactIds: string[] = [];
 
     for (const email of userEmails) {
-      const contactId = await this.getContactId(customerId, contacts, email, emailCustomerCreator);
+      const contactId = await this.getContactId(customerId, contactsCustomer, email);
       if (contactId !== '') {
         contactIds.push(contactId);
       }
     };
 
-    // Now set the subscription contacts that should receive notifications
+    // Now set the subscription contacts
     
-    console.log('Subscription update:', customerId, subscriptionId, contactIds);
     if (contactIds.length > 0) {
       const subscription = await this.updateSubscriptionContacts(subscriptionId, contactIds);
-      console.log('Subscription updated:', subscription);
+      console.log('Subscription contacts updated:', subscription);
     }
   }
 
-  async getContactId(customerId: string, contacts: any[], email: string, emailCustomerCreator: string): Promise<string> {
-    // Get the contactId from the contact email or create a new contact in the customer, except when the email is the email 
-    // of the customer-creator, which will fail
+  async getContactId(customerId: string, contacts: any[], email: string): Promise<string> {
+    // Get the contact ID for the email if it exists, or create a new customer contact
 
     let contactId = '';
     const contact = contacts.find(f => f.email === email);
     
     if (contact) {
       contactId = contact.contactperson_id;
-    } else if (email !== emailCustomerCreator) {
+    } else {
       const contactNew = await (subscriptionService as ZohoSubscriptionsService).createCustomerContact(customerId, email);
-      console.log('Contact created:', contactNew, contactNew.contactperson_id);
-
       if (contactNew.contactperson_id) {
         contactId = contactNew.contactperson_id;
       }
@@ -523,6 +520,16 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   async getCustomer(customerId: string): Promise<ZohoCustomer> {
     const {customer} = await this.request<ZohoCustomerResponse>(`customers/${customerId}`);
     return customer;
+  }
+
+  async getSubscription(subscriptionId: string): Promise<ZohoSubscription> {
+    const {subscription} = await this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}`);
+    return subscription;
+  }
+
+  async getSubscriptionContacts(subscriptionId: string): Promise<ZohoCustomerContact[]> {
+    const {contactpersons} = await this.request<ZohoCustomerContactsResponse>(`subscriptions/${subscriptionId}/editpage/contactpersons`, 'GET');
+    return contactpersons;
   }
 
   async getCustomerContacts(customerId: string): Promise<ZohoCustomerContact[]> {

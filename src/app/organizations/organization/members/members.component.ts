@@ -22,6 +22,7 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
 
   displayedColumns: string[] = ['displayName', 'role', 'billing', 'actions'];
   dataSource: MatTableDataSource<PublicUserData>;
+
   organization: OrganizationModel;
   usersBilling: any = {};
 
@@ -97,12 +98,14 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
     };
   }
 
-  setBillingUsers(user: PublicUserData, event: any) {
-    // Update set of users which should receive billing notifications
+  setBillingUsers(user: PublicUserData, isBilling: boolean = true) {
+    // Update set of users which should receive billing notifications, when there is a chnange
 
-    this.usersBilling[user.uid] = event;
-    const usersBilling = Object.keys(this.usersBilling).filter(uid => this.usersBilling[uid]);
+    if (this.usersBilling[user.uid] !== isBilling) {
+      this.usersBilling[user.uid] = isBilling;
+      const usersBillingIds = Object.keys(this.usersBilling).filter(uid => this.usersBilling[uid]);
 
-    this.organizationService.updateBillingUsers(this.organization.id, usersBilling);
+      this.organizationService.updateBillingUsers(this.organization.id, usersBillingIds);
+    }
   }
 }

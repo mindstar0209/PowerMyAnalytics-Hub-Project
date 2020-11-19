@@ -509,7 +509,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     // Update the set of subscription contacts which will receive notifications (including billing notifications)
     // A contact must first be added to the customer. Then the set of subscription contacts to receive notications can be updated using the contact IDs.
 
-    // Get a complete list of existing customer contacts, including subscription contacts because the customer-owner is not one of the customer contacts !!
+    // Get a complete list of existing customer contacts AND subscription contacts because the customer-owner is not one of the customer contacts !!
     
     let contactsCustomer = await this.getCustomerContacts(customerId);
     const contactsSubscription = await this.getSubscriptionContacts(subscriptionId);

@@ -145,7 +145,7 @@ class OnWriteOrganization extends OnWriteDocument {
     const afterBilling: OrganizationDocumentBilling = this.snapshot.after.get('billing');
 
     if (!beforeBilling.users || !arrayEquals(beforeBilling.users, afterBilling.users)) {
-      // Update contacts in Zoho subscription which should receive notifications
+      // Update the set contacts in the Zoho subscription which should receive notifications
 
       const userEmails: string[] = [];
       const organization = this.snapshot.after.data() as OrganizationDocument;

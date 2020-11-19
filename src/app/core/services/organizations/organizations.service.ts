@@ -213,7 +213,7 @@ export class OrganizationsService extends BaseService {
   /**
    * Sets the billing users
    */
-  updateBillingUsers(organizationId: string, usersBilling: string[]) {
-    return this.ref(organizationId).update({'billing.users': usersBilling});
+  updateBillingUsers(organizationId: string, usersBillingIds: string[]) {
+    return this.ref(organizationId).update({'billing.users': usersBillingIds});
   }
 }

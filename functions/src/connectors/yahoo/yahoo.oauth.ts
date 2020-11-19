@@ -13,6 +13,8 @@ export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount
   title = 'Verizon Media';
   color = {base: '#111111', contrast: 'white'};
 
+  additionalRedirectAuthFields = {};
+
   constructor() {
     super('yahoo', yahooAuthenticationConfig);
   }

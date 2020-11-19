@@ -62,7 +62,7 @@ export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount
 
     return {
       id: account.sub,
-      name: account.nickname,
+      name: account.name,
       email: account.email,
       photoURL: account.profile_images.image32
     };

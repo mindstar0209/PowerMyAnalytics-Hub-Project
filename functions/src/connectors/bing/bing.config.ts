@@ -48,6 +48,7 @@ export const bingReportTypeName: TypedDictionary<BingType, string> = {
 
   demographics: 'AgeGenderAudienceReport',
   demographics_professional: 'ProfessionalDemographicsAudienceReport',
+  geographic: 'GeographicPerformanceReport',
 
   competition: 'GetAuctionInsightData',
 };
@@ -73,6 +74,7 @@ export const bingReportTypes: { [key: string]: string[] } = {
 
   AgeGenderAudienceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdGroupName', 'AccountName', 'AgeGroup', 'Gender', 'Clicks', 'Spend', 'Impressions', 'Conversions', 'Revenue', 'Assists'],
   ProfessionalDemographicsAudienceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdGroupName', 'AccountName', 'CompanyName', 'IndustryName', 'JobFunctionName', 'Clicks', 'Spend', 'Impressions', 'Conversions', 'Revenue', 'Assists'],
+  GeographicPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AccountName', 'Country', 'State', 'MetroArea', 'County', 'City', 'LocationType', 'Clicks', 'Spend', 'Impressions', 'Conversions', 'Revenue', 'Assists'],
 
   // TODO what about the rest of the dimensions?
   // add clicks to the dimensions report. delete clicks after generating report
@@ -96,6 +98,7 @@ export const bingReportTypesRequiredFields: { [key: string]: string[] } = {
 
   AgeGenderAudienceReport: ['AccountName', 'AdGroupName', 'AgeGroup', 'Gender', 'TimePeriod', 'Clicks'],
   ProfessionalDemographicsAudienceReport: ['AccountName', 'AdGroupName', 'CompanyName', 'IndustryName', 'JobFunctionName', 'TimePeriod', 'Clicks'],
+  GeographicPerformanceReport: ['AccountName', 'TimePeriod', 'Clicks'],
 
   CampaignDimensionsReport: ['CampaignId', 'Clicks'],
   AdGroupDimensionsReport: ['AdGroupId', 'Clicks'],

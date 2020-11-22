@@ -86,7 +86,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
   isCurrencySupported = true;
 
-  dontFetch = new Set(['demographics', 'demographics_professional', 'competition']); // TODO geographic
+  dontFetch = new Set(['demographics', 'demographics_professional', 'geographic', 'competition']);
   dateRangeInvariant = new Set<BingType>(['campaigns_dimensions', 'adgroups_dimensions', 'ads_dimensions', 'keywords_dimensions']);
   tablesPriority = [
     'account', 'campaigns', 'adgroups', 'ads', 'keywords', 'search',

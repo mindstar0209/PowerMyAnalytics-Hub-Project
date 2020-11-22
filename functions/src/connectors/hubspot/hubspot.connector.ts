@@ -7,7 +7,14 @@ import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {HubSpotDefaultProperties, HubspotPropertiesIdPref, HubspotPropertiesSearchLastModifiedDate, HubspotPropertiesTypes, HubspotRoundingFields} from './hubspot.config';
+import {
+  HubSpotDefaultProperties,
+  HubspotPropertiesIdPref,
+  HubspotPropertiesSearchLastModifiedDate,
+  HubspotPropertiesTypes,
+  HubspotRoundingFields,
+  HubSpotTrafficSource
+} from './hubspot.config';
 import {AccountsService} from '../../services/accounts.service';
 import {Task} from '../../background/tasker/tasker';
 
@@ -689,5 +696,16 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     }
 
     return super.canRun(task, management);
+  }
+
+  async formatReportData(data: Dictionary[]) {
+    if (data.length > 0) {
+      const source = 'hs_analytics_source';
+      if (source in data[0]) { // if field in requested fields
+        data.forEach(datum => datum[source] = HubSpotTrafficSource[datum[source]] ? HubSpotTrafficSource[datum[source]] : datum[source]); // make readable source
+      }
+    }
+
+    return data;
   }
 }

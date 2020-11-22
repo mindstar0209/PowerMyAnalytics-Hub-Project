@@ -1,6 +1,6 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 import {HubSpotType} from './hubspot.connector';
-import {TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface HubSpotAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
@@ -51,4 +51,16 @@ export const HubSpotDefaultProperties: TypedDictionary<HubSpotType, string[]> = 
 export const HubspotRoundingFields: string[] = [
   'hs_closed_amount_in_home_currency',
   'amount_in_home_currency'
-]
+];
+
+export const HubSpotTrafficSource: Dictionary = {
+  'OFFLINE': 'Offline',
+  'ORGANIC_SEARCH': 'Organic search',
+  'PAID_SOCIAL': 'Paid social',
+  'DIRECT_TRAFFIC': 'Direct traffic',
+  'PAID_SEARCH': 'Paid search',
+  'REFERRALS': 'Referrals',
+  'EMAIL_MARKETING': 'Email marketing',
+  'OTHER_CAMPAIGNS': 'Other campaigns',
+  'SOCIAL_MEDIA': 'Social media'
+};

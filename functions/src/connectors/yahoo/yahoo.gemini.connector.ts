@@ -6,12 +6,11 @@ import {Token} from 'simple-oauth2';
 import * as url from 'url';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {AsyncComplexResponse, AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
+import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {YahooAccount, YahooOAuthProvider} from './yahoo.oauth';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {yahooReportTypeName, yahooReportTypes, yahooReportTypesRequiredFields} from './yahoo.config';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
 type YahooType =
@@ -26,7 +25,7 @@ type YahooType =
 
 export interface YahooGeminiReportDataConfig extends ReportDataConfig {
   type: YahooType;
-  account_id: string | string[];
+  account_id: string;
 }
 
 export interface YahooGeminiSubAccount {
@@ -184,11 +183,6 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
       throw new Error('Report type: ' + config.type + ' is unknown');
     }
 
-    // support report of multiple advertisers_ids but queries sent only one
-    if (!Array.isArray(config.account_id)) {
-      config.account_id = [config.account_id];
-    }
-
     // gemini fields replace '_' to space, for subsetFields
     let fields: string[] = [];
     if (config.fields) {
@@ -207,45 +201,37 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
-    const jobs: { jobId: string, advertiserId: string }[] = [];
-
-    // 1000 accounts per report
-    await Promise.all(chunkArray(config.account_id, 1000).map(async reportEntitiesChunk => {
-      const body = {
-        'cube': yahooReportTypeName[config.type],
-        'fields': subsetFields(yahooReportTypes[yahooReportTypeName[config.type]], fields, yahooReportTypesRequiredFields[yahooReportTypeName[config.type]]).map(f => {
-          if (f.indexOf(' ') !== -1) {
-            return {
-              field: f,
-              alias: f.replace(/ /g, '_')
-            }
-          } else {
-            return {field: f}
+    const body = {
+      'cube': yahooReportTypeName[config.type],
+      'fields': subsetFields(yahooReportTypes[yahooReportTypeName[config.type]], fields, yahooReportTypesRequiredFields[yahooReportTypeName[config.type]]).map(f => {
+        if (f.indexOf(' ') !== -1) {
+          return {
+            field: f,
+            alias: f.replace(/ /g, '_')
           }
-        }),
-        'filters': [
-          {
-            'field': 'Advertiser ID',
-            'operator': 'IN',
-            'values': reportEntitiesChunk
-          },
-          {
-            'field': 'Day',
-            'operator': 'between',
-            'from': start,
-            'to': end
-          }
-        ]
-      };
+        } else {
+          return {field: f}
+        }
+      }),
+      'filters': [
+        {
+          'field': 'Advertiser ID',
+          'operator': '=',
+          'value': config.account_id
+        },
+        {
+          'field': 'Day',
+          'operator': 'between',
+          'from': start,
+          'to': end
+        }
+      ]
+    };
 
-      const req = await this.provider.request('/v2/rest/reports/custom', account.token, 'report', 'POST', body, {reportFormat: 'json'});
-      const job = req.response;
+    const req = await this.provider.request('/v2/rest/reports/custom', account.token, 'report', 'POST', body, {reportFormat: 'json'});
+    const job = req.response;
 
-      // advertiserId must be the first in the chunk, for sending in asyncReportStatus
-      jobs.push({jobId: job.jobId, advertiserId: reportEntitiesChunk[0]});
-    }));
-
-    return new DataResponse([], jobs.map(j => new AsyncComplexResponse(j)));
+    return new AsyncDataResponse({jobId: job.jobId, advertiserId: config.account_id});
   }
 
   async queries(account: YahooAccount) {

@@ -17,4 +17,4 @@ export const campaignMonitorAuthenticationConfig: CampaignMonitorAuthenticationC
   apiUrl: 'https://api.createsend.com/api/v3.2/'
 };
 
-export const CampaignMonitorDimensionsReports: CampaignMonitorType[] = ['lists_dimensions', 'campaigns_dimensions', 'automations_dimensions'];
+export const CampaignMonitorDimensionsReports: CampaignMonitorType[] = ['lists_dimensions', 'segments_dimensions', 'campaigns_dimensions', 'automations_dimensions'];

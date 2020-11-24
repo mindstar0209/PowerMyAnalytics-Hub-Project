@@ -51,7 +51,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
     automations: ['date', ['automation_email_id']],
   };
 
-  dateRangeInvariant = new Set<CampaignMonitorType>(['lists_dimensions', 'segments_dimensions', 'campaigns_dimensions', 'automations_dimensions']);
+  dateRangeInvariant = new Set<CampaignMonitorType>(CampaignMonitorDimensionsReports);
   tablesJoin = {
     lists: {
       lists_dimensions: {

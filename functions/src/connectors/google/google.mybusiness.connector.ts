@@ -188,7 +188,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       // forEach date
       dimensionalValues.forEach(({timeDimension, value}: any) => {
         const date = moment.tz(timeDimension.timeRange.startTime, timezone).format().substr(0, 10);
-        if(date > startDate) {
+        if (date > startDate) {
           // add new date if not exist
           if (!(date in dates)) {
             dates[date] = {
@@ -218,12 +218,16 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       throw new BadRequestError('Account has no Google My Business accounts');
     }
 
+    const myBusinessAccount = account.myBusinessAccounts.find(a => a.id === config.account_id);
+    if (!myBusinessAccount) {
+      throw new BadRequestError('Account not found')
+    }
+
     let locations: string[];
     if (config.location_id && config.location_id !== '') { // if location_id is empty string report 'All locations'
       locations = Array.isArray(config.location_id) ? config.location_id : [config.location_id];
     } else {
-      const myBusinessAccount = account.myBusinessAccounts.find(a => a.id === config.account_id);
-      if (!myBusinessAccount || !myBusinessAccount.locations) {
+      if (!myBusinessAccount.locations) {
         throw new BadRequestError('Your connected account has no locations to report on');
       }
       locations = Object.keys(myBusinessAccount.locations);
@@ -236,6 +240,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         report = await this.accountLocations(config.account_id, account.token);
 
         const reportsData = report.map(datum => ({
+          account_name: myBusinessAccount.name,
           location_id: this.extractLocationId(datum.name),
           location_name: datum.locationName,
           storeCode: datum.storeCode || null,

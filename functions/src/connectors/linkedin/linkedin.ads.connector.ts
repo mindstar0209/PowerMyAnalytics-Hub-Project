@@ -287,7 +287,12 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       const campaignsReq = await this.campaigns(token, account.id);
       const campaigns: Dictionary = {};
       campaignsReq.forEach(c => {
-        campaigns[c.id] = c.status === 'ACTIVE'; // is campaign active (filter in queries)
+        // is campaign active or completed (filter in queries)
+        if (c.status === 'ACTIVE' || c.status === 'COMPLETED') {
+          campaigns[c.id] = [c.runSchedule.start, c.runSchedule.end || null];
+        } else {
+          campaigns[c.id] = null;
+        }
       });
 
       return {
@@ -1054,14 +1059,30 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     }
   }
 
-  async queries(account: LinkedInAccount): Promise<Dictionary<any[]>> {
+  async queries(account: LinkedInAccount, dateRange?: DateRange): Promise<Dictionary<any[]>> { // TODO find where to send dateRange to queries
     const accounts = account.accounts || [];
 
     const configs = accounts.map(a => ({account_urn: this.buildURN('account', a.id)}));
+
     const configsCampaigns = accounts.map(a => {
       const accountCampaigns = a.campaigns;
       if (accountCampaigns) {
-        const campaigns = Object.keys(accountCampaigns).filter(c => accountCampaigns[c]);
+        let campaigns = [];
+        if (dateRange) { // query active and completed campaigns that are in the requested date range
+          campaigns = Object.keys(accountCampaigns).filter(c => accountCampaigns[c]).filter(c => {
+            const campaignStart = accountCampaigns[c][0];
+            const campaignEnd = accountCampaigns[c][1];
+            const dateRangeStart = dateRange.start.getTime();
+            const dateRangeEnd = dateRange.end.getTime();
+
+            return (campaignStart >= dateRangeStart && campaignStart <= dateRangeEnd) // for both
+              || (!campaignEnd && campaignStart < dateRangeStart) // active campaigns
+              || (campaignEnd && campaignEnd >= dateRangeStart && campaignEnd >= dateRangeEnd); // completed campaigns
+          });
+        } else { // query only active campaigns
+          campaigns = Object.keys(accountCampaigns).filter(c => accountCampaigns[c] && !accountCampaigns[c][1]);
+        }
+
         return campaigns.map(c => (
           {
             account_urn: this.buildURN('account', a.id),

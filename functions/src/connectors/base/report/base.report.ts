@@ -91,7 +91,7 @@ export class DataConnectorReport {
   }
 
   async initQueries(): Promise<ReportQuery[]> {
-    const queries: TypedDictionary<string, any[]> = await this.connector.reportQueries(this.account);
+    const queries: TypedDictionary<string, any[]> = await this.connector.reportQueries(this.account, this.params.dateRange);
 
     if (!(this.type in queries)) {
       throw new ServerError(`Report type ${this.type} is not in queries [${Object.keys(queries)}]`);

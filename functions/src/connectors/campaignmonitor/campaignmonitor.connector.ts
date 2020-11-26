@@ -286,8 +286,8 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
     // reports tasks
     tasks.lists = clients.map(client => (client.lists || []).map(l => ({list_id: l, client_id: client.id})))
       .reduce((a: any[], b: any[]) => a.concat(b), []);
-    tasks.segments = clients.map(client => (client.segments || []).map(s => ({segment_id: s, client_id: client.id})))
-      .reduce((a: any[], b: any[]) => a.concat(b), []);
+    // tasks.segments = clients.map(client => (client.segments || []).map(s => ({segment_id: s, client_id: client.id})))
+    //   .reduce((a: any[], b: any[]) => a.concat(b), []);
     tasks.campaigns = clients.map(client => (client.campaigns || []).map(c => ({campaign_id: c, client_id: client.id})))
       .reduce((a: any[], b: any[]) => a.concat(b), []);
     tasks.automations = clients.map(client => (client.journeys || []).map(j => ({journey_id: j, client_id: client.id})))

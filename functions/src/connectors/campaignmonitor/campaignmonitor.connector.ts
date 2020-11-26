@@ -84,7 +84,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
     templateId: '7acd9951-eb7c-4897-b897-9596d638c86d'
   };
 
-  reportTypes: CampaignMonitorType[] = ['lists', 'segments', 'campaigns', 'automations', 'lists_dimensions', 'segments_dimensions', 'campaigns_dimensions', 'automations_dimensions'];
+  reportTypes: CampaignMonitorType[] = ['lists', 'campaigns', 'automations', 'lists_dimensions', 'campaigns_dimensions', 'automations_dimensions']; // 'segments', 'segments_dimensions', reports removed because of quota issues
   optionalQueries = new Set(['lists', 'segments', 'campaigns', 'automations']);
 
   constructor() {

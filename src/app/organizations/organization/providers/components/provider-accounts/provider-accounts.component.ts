@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, Input, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, Input, Output, OnInit, ViewChild, EventEmitter} from '@angular/core';
 import {MatSort} from '@angular/material/sort';
 import {MatTableDataSource} from '@angular/material/table';
 import {ConnectorProvider} from '../../../../../../../shared/types/connector-provider';
@@ -42,6 +42,7 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
     this.dataSource.sortingDataAccessor = this.getSortingDataAccessor;
   }
 
+  @Output() addAccount: EventEmitter<any> = new EventEmitter();
 
   constructor(private dialog: MatDialog,
               private snackBar: MatSnackBar,
@@ -78,6 +79,9 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
       : connection[sortHeaderId];
   }
 
+  async refreshToken() {
+    this.addAccount.emit();
+  }
 
   async removeAccount(account: OrganizationModelConnection) {
     const dialogRef = this.dialog.open(ConfirmDialogComponent);

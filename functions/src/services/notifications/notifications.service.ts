@@ -81,8 +81,8 @@ export class NotificationsService {
     })));
   }
 
-  static notifyAccountTokenExpired(accountRef: FirebaseFirestore.DocumentReference, provider: ConnectorOAuthProvider, name: string, organizations: FirebaseFirestore.DocumentReference[]) {
-    return admin.firestore().collection('notifications').add({
+  static async notifyAccountTokenExpired(accountRef: FirebaseFirestore.DocumentReference, provider: ConnectorOAuthProvider, name: string, organizations: FirebaseFirestore.DocumentReference[]) {
+    await admin.firestore().collection('notifications').add({
       type: NotificationType.AccountTokenExpired,
       to: organizations,
       provider: {
@@ -91,8 +91,7 @@ export class NotificationsService {
       },
       name: name,
       createdAt: new Date(),
-      updatedAt: new Date(),
+      updatedAt: new Date()
     });
   }
-
 }

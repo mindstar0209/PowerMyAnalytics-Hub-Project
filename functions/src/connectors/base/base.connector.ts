@@ -19,10 +19,24 @@ import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date'
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
-import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {
+  AuthorizationError,
+  BadRequestError,
+  InvalidConfigRequestError,
+  ServerError,
+  TryAgainSoonError,
+  TryAgainSoonResetAuxiliaryError,
+  UnrecoverableError
+} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
+import {
+  AsyncComplexResponse,
+  complexDataResponse,
+  DataResponse,
+  DateSplitComplexResponse,
+  PaginationComplexResponse
+} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
 import {admin, tasksBucket} from '../../../firebase';
@@ -617,7 +631,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   // What tasks exist for this connector
-  async queries(account: T): Promise<TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>> {
+  async queries(account: T, dateRange?: DateRange): Promise<TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>> {
     if (this.configMainKey) {
       throw new Error('Queries must be overwritten when configMainKey is set');
     }
@@ -631,8 +645,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   // What reports exist for this connector
-  async reportQueries(account: T): Promise<TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>> {
-    return this.queries(account);
+  async reportQueries(account: T, dateRange?: DateRange): Promise<TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>> {
+    if (dateRange) {
+      return this.queries(account, dateRange);
+    } else return this.queries(account);
   }
 
   getSingleTask(account: T, dateRange: DateRange, subType: string, query: any): InitialTask {

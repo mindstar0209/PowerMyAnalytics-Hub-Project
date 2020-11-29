@@ -18,7 +18,8 @@
           {{ t('new') }}
         </button>
         <app-provider-accounts *ngIf="connections.length > 0" [provider]="provider"
-                               [connections]="connections"></app-provider-accounts>
+                              (addAccount)="addAccount()"
+                              [connections]="connections"></app-provider-accounts>
       </ng-container>
     </ng-container>
 

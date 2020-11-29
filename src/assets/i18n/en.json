@@ -183,6 +183,7 @@
   "organizations.organization.providers.accounts.columns.actions": "Actions",
   "organizations.organization.integrations.ga.imports.actions.edit": "Edit Import",
   "organizations.organization.providers.accounts.actions.disconnect": "Disconnect",
+  "organizations.organization.providers.accounts.actions.refresh": "Refresh access token",
   "organizations.organization.providers.accounts.actions.openDataStudio": "Create Google Data Studio Report",
   "organizations.organization.providers.accounts.actions.createGAImport": "Create Google Analytics Import",
   "organizations.organization.providers.dialogs.provider.accounts": "{count, plural, =0 {No Accounts} one {1 Account} other {# Accounts}}",

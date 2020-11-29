@@ -38,6 +38,7 @@ export const adsetsFields = ['created_time', 'campaign', 'account_id', 'adlabels
 export const adsetsCurrencyFields = ['budget_remaining', 'daily_budget', 'lifetime_budget', 'bid_amount'];
 export const campaignsFields = ['created_time', 'adlabels', 'bid_strategy', 'buying_type', 'effective_status', 'name', 'id', 'objective', 'start_time', 'status', 'stop_time', 'updated_time'];
 export const campaignsCurrencyFields = ['budget_remaining', 'daily_budget', 'lifetime_budget'];
+export const campaignsEffectiveStatus = ['ACTIVE', 'PAUSED', 'PENDING_REVIEW', 'DISAPPROVED', 'PREAPPROVED', 'PENDING_BILLING_INFO', 'CAMPAIGN_PAUSED', 'ARCHIVED', 'ADSET_PAUSED', 'IN_PROCESS', 'WITH_ISSUES'];
 
 export const standardEvents = new Set(['AddPaymentInfo', 'AddToCart', 'AddToWishlist', 'CompleteRegistration', 'Contact', 'CustomizeProduct', 'Donate', 'FindLocation', 'InitiateCheckout', 'Lead', 'PageView', 'Purchase', 'Schedule', 'Search', 'StartTrial', 'SubmitApplication', 'Subscribe', 'ViewContent']);
 export const noneCustomInsights = new Set(['offsite_conversion.fb_pixel_custom']);

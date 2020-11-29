@@ -11,7 +11,7 @@ import {
   adsFields,
   availableActionBreakdowns,
   availableBreakdowns,
-  campaignsCurrencyFields,
+  campaignsCurrencyFields, campaignsEffectiveStatus,
   campaignsFields,
   creativesFields,
   insightsFields,
@@ -555,7 +555,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
       case 'campaigns':
         fields = subsetFields(campaignsFields.concat(campaignsCurrencyFields), config.fields);
-        const campaigns = await this.provider.request(config.account + '/campaigns', account.token, fields, {limit}, false, after);
+        const campaigns = await this.provider.request(config.account + '/campaigns', account.token, fields, {
+            limit,
+            effective_status: campaignsEffectiveStatus
+          },
+          false, after);
 
         const campaignsData = campaigns.data.map((c: any) => {
           c.campaign_id = c.id;

@@ -1077,7 +1077,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
             return (campaignStart >= dateRangeStart && campaignStart <= dateRangeEnd) // for both
               || (!campaignEnd && campaignStart < dateRangeStart) // active campaigns
-              || (campaignEnd && campaignEnd >= dateRangeStart && campaignEnd >= dateRangeEnd); // completed campaigns
+              || (campaignEnd && campaignStart < dateRangeStart && campaignEnd >= dateRangeStart); // completed campaigns;
           });
         } else { // query only active campaigns
           campaigns = Object.keys(accountCampaigns).filter(c => accountCampaigns[c] && !accountCampaigns[c][1]);

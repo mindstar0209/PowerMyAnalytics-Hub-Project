@@ -834,6 +834,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 datum.title = `${entity.name} - ${entity.subject} (${entity.id})`;
                 break;
               case 'SPONSORED_VIDEO':
+                datum.ugc_urn = c.reference;
                 entity = c.variables.data['com.linkedin.ads.SponsoredVideoCreativeVariables']['userGeneratedContentPost~'];
                 if (entity) {
                   const entityInfo = entity.specificContent['com.linkedin.ugc.ShareContent'];

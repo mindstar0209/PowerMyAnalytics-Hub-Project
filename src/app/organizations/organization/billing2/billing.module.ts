@@ -1,0 +1,43 @@
+import {NgModule} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {TranslocoModule} from '@ngneat/transloco';
+import {SharedModule} from '@shared/shared.module';
+import {ReactiveFormsModule} from '@angular/forms';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {MatInputModule} from '@angular/material/input';
+import {MatCardModule} from '@angular/material/card';
+import {MatTooltipModule} from '@angular/material/tooltip';
+import {MatProgressBarModule} from '@angular/material/progress-bar';
+import {MatButtonModule} from '@angular/material/button';
+import {MatListModule} from '@angular/material/list';
+import {MatSelectModule} from '@angular/material/select';
+import {MatTableModule} from '@angular/material/table';
+
+import {BillingRoutingModule} from './billing-routing.module';
+import {BillingComponent} from './billing.component';
+
+@NgModule({
+  declarations: [
+    BillingComponent
+  ],
+  imports: [
+    CommonModule,
+    TranslocoModule,
+    SharedModule,
+    ReactiveFormsModule,
+
+    BillingRoutingModule,
+
+    MatFormFieldModule,
+    MatInputModule,
+    MatCardModule,
+    MatTooltipModule,
+    MatProgressBarModule,
+    MatButtonModule,
+    MatListModule,
+    MatSelectModule,
+    MatTableModule
+  ]
+})
+export class BillingNewModule {
+}

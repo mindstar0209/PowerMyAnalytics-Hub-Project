@@ -118,3 +118,75 @@ h6 {
 .danger-background {
   background-color: mat-color($app-warn, 800);
 }
+
+/* Billing 2.0 */
+
+.flex-row-between {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.flex-row-start {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: flex-start;
+}
+
+.flex-row-end {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: flex-start;
+}
+
+.flex-row-align-center {
+  align-items: center;
+}
+
+.spacer {
+  width: 10px;
+}
+
+.font-bold {
+  font-weight: bold;
+}
+
+.font-blue {
+  color: #0180c2;
+}
+
+.font-gray {
+  color: rgb(0,0,0,.5)
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+
+.billing-card {
+  padding: 20px;
+}
+
+.billing-card-header {
+  font-size: 22px;
+}
+
+.billing-card-subheader {
+  font-size: 18px;
+}
+
+.billing-card-data {
+  font-size: 16px;
+}
+
+
+.billing-card-text-margin-bottom {
+  margin-bottom: 14px;
+}
+
+.billing-card-text-margin-bottom-large {
+  margin-bottom: 24px;
+}
+

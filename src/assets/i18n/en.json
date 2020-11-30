@@ -25,7 +25,7 @@
       "dataSources": "Number of data sources",
       "accounts": "Number of accounts",
       "accounts.subtitle": "per data source",
-      "locations": "Number of businsess locations",
+      "locations": "Number of business locations",
       "members": "Number of team members"
     }
   },
@@ -141,23 +141,99 @@
   "organizations.organization.integrations.google-sheets.actions.openSheetExcelDesktop": "Desktop files cannot be opened",
   "organizations.organization.members.settings.changeRole": "Change Role",
   "organizations.organization.members.settings.remove": "Remove Member",
-  "organizations.organization.billing.title": "Hub status - {{status}}",
-  "organizations.organization.billing.editPlanType": "Change Plan Type",
+
+
+  "organizations.organization.billing.nav.title": "Billing Information",
+  "organizations.organization.billing.nav.home": "Overview",
+  "organizations.organization.billing.nav.plans": "My Plan",
+  "organizations.organization.billing.nav.explain": "Explain My Bill",
+  "organizations.organization.billing.nav.invoices": "Invoice History",
+
+  
+  "organizations.organization.billing.details-title": "Details",
+  "organizations.organization.billing.details-payment": "Next Payment",
+  "organizations.organization.billing.details-payment-amount": "Amount",
+
+      "organizations.organization.billing.lastBilling": "Last Payment",
+      "organizations.organization.billing.nextBilling": "Next Payment",
+      
+  "organizations.organization.billing.details.title": "Billing Information",
+  "organizations.organization.billing.details.title-address": "Billing Address",
+  "organizations.organization.billing.details.save": "Update Billing Information",
+  "organizations.organization.billing.details.fields.customerId": "Customer ID",
+  "organizations.organization.billing.details.fields.subscriptionId": "Subscription ID",
+  "organizations.organization.billing.details.fields.companyName": "Company Name",
+  "organizations.organization.billing.details.fields.streetAddress": "Street Address",
+  "organizations.organization.billing.details.fields.city": "City",
+  "organizations.organization.billing.details.fields.state": "State",
+  "organizations.organization.billing.details.fields.country": "Country",
+  "organizations.organization.billing.details.fields.zip": "Postal Code",
+  "organizations.organization.billing.details.fields.phoneNumber": "Phone Number",
+  "organizations.organization.billing.details.fields.VAT": "VAT",
+  "organizations.organization.billing.details.fields.VAT.info": "Registered tax identification number in tax systems that use Value-Added Tax (VAT)",
+  "organizations.organization.billing.details.fields.website": "Website Address",
+  
+
   "organizations.organization.billing.trial": "Trial started",
-  "organizations.organization.billing.noDate": "(Not Scheduled)",
-  "organizations.organization.billing.cancel": "Terminate Hub",
-  "organizations.organization.billing.cancelTitle": "Are you sure you want to terminate \"{{name}}\"?",
-  "organizations.organization.billing.cancelMessage": "Warning: Terminating your hub will result in permanent removal of all accounts, locations, and data after 90 days.",
-  "organizations.organization.billing.changePlan": "Change Plan",
+  "organizations.organization.billing.trial-title": "Free Trial",
+  "organizations.organization.billing.trial-1": "Thank you for trying Power My Analytics.  Your trial period expires on",
+  "organizations.organization.billing.trial-2": "Enter your playment information below",
+  "organizations.organization.billing.trial-3": "to continue getting the maximum value of your data",
+  
+      "organizations.organization.billing.title": "Hub status - {{status}}",
+      "organizations.organization.billing.noDate": "(Not Scheduled)",
+      "organizations.organization.billing.editPlanType": "Change Plan Type",
+
   "organizations.organization.billing.status.trial": "In Trial",
   "organizations.organization.billing.status.trial_expired": "Trial Expired",
   "organizations.organization.billing.status.live": "Active",
   "organizations.organization.billing.status.cancelled": "Cancelled",
   "organizations.organization.billing.status.sent": "Sent",
   "organizations.organization.billing.status.dunning": "Dunning",
-  "organizations.organization.billing.invoices.title": "Invoices",
+
+  "organizations.organization.billing.cancel": "Terminate Hub",
+  "organizations.organization.billing.cancelTitle": "Are you sure you want to terminate \"{{name}}\"?",
+  "organizations.organization.billing.cancelMessage": "Warning: Terminating your hub will result in permanent removal of all accounts, locations, and data after 90 days.",
+  "organizations.organization.billing.changePlan": "Change Plan",
+  
+  "organizations.organization.billing.explain.title-explain": "Explain My Bill",
+  "organizations.organization.billing.explain.title-cost-breadkwon": "Cost Breakdown",
+  "organizations.organization.billing.explain.title-users": "Users",
+  "organizations.organization.billing.explain.title-data-sources": "Number of Data Sources",
+  "organizations.organization.billing.explain.title-data-sources-breakdown": "Data Sources Breakdown",
+  "organizations.organization.billing.explain.addon-message": "Bolded items indicate that totals exceed plan allotted amounts and therefore include addons.",
+
+  "organizations.organization.billing.explain.column-datasource": "Data Source",
+  "organizations.organization.billing.explain.column-accounts": "Accounts",
+  "organizations.organization.billing.explain.column-locations": "Business Locations",
+  "organizations.organization.billing.explain.unlimited": "Unlimited",
+  
+  "organizations.organization.billing.explain.planTitle": "{{plan}}",
+  "organizations.organization.billing.explain.planCode": {
+    "undefined": "UNDEFINED",
+    "CART": "À La Carte",
+    "CART-YRLY": "À La Carte",
+    "BIZ": "Business",
+    "BIZ-YRLY": "Business",
+    "PRO": "Pro",
+    "PRO-YRLY2": "Pro",
+    "AGEN": "Agency",
+    "AGEN-YRLY": "Agency"
+  },
+    
+      "organizations.organization.billing.addons.account.title": "Extra Account",
+      "organizations.organization.billing.addons.member.title": "Extra Member",
+      "organizations.organization.billing.addons.location.title": "Extra Location",
+
+      "organizations.organization.billing.details.manage": "Edit Payment Method",
+
+
+
+  "organizations.organization.billing.invoices.title": "Invoice History",
   "organizations.organization.billing.invoices.description": "Click on any invoice to see its PDF",
+  "organizations.organization.billing.invoices.back-to-list": "Back to Invoices",
   "organizations.organization.billing.invoices.noInvoices": "You have no invoices yet.",
+
   "organizations.organization.billing.invoices.status.paid": "Paid",
   "organizations.organization.billing.invoices.status.open": "Open",
   "organizations.organization.billing.invoices.status.invoiced": "Invoiced",
@@ -165,6 +241,14 @@
   "organizations.organization.billing.invoices.status.dunning": "Dunning",
   "organizations.organization.billing.invoices.status.overdue": "Overdue",
   "organizations.organization.billing.invoices.status.partiallypaid": "Partially Paid",
+
+  "organizations.organization.billing.invoices.column-invoice-date": "Invoice Date",
+  "organizations.organization.billing.invoices.column-invoice-number": "Invoice Number",
+  "organizations.organization.billing.invoices.column-invoice-status": "Invoice Status",
+  "organizations.organization.billing.invoices.column-invoice-total": "Total",
+  "organizations.organization.billing.invoices.column-invoice-actions": "Actions",
+
+
   "organizations.organization.members.dialogs.invite.form.email": "Enter Email Address",
   "organizations.organization.members.dialogs.invite.form.role": "Select User Role",
   "organizations.organization.members.dialogs.invite.form.submit": "Send Invitation",
@@ -199,37 +283,7 @@
   "app.dialogs.confirm.actions.cancel": "Cancel",
   "app.dialogs.confirm.actions.payLater": "Pay Later",
   "app.dialogs.confirm.actions.payNow": "Pay Now",
-  "organizations.organization.billing.lastBilling": "Last Payment",
-  "organizations.organization.billing.nextBilling": "Next Payment",
-  "organizations.organization.billing.planTitle": "Current plan - {{plan}}",
-  "organizations.organization.billing.planCode": {
-    "undefined": "UNDEFINED",
-    "CART": "À La Carte",
-    "CART-YRLY": "À La Carte",
-    "BIZ": "Business",
-    "BIZ-YRLY": "Business",
-    "PRO": "Pro",
-    "PRO-YRLY2": "Pro",
-    "AGEN": "Agency",
-    "AGEN-YRLY": "Agency"
-  },
-  "organizations.organization.billing.addons.account.title": "Extra Account",
-  "organizations.organization.billing.addons.member.title": "Extra Member",
-  "organizations.organization.billing.addons.location.title": "Extra Location",
-  "organizations.organization.billing.details.title": "Billing Information",
-  "organizations.organization.billing.details.manage": "Edit Payment Method",
-  "organizations.organization.billing.details.fields.customerId": "Customer ID",
-  "organizations.organization.billing.details.fields.subscriptionId": "Subscription ID",
-  "organizations.organization.billing.details.fields.companyName": "Company Name",
-  "organizations.organization.billing.details.fields.streetAddress": "Street Address",
-  "organizations.organization.billing.details.fields.city": "City",
-  "organizations.organization.billing.details.fields.state": "State",
-  "organizations.organization.billing.details.fields.country": "Country",
-  "organizations.organization.billing.details.fields.zip": "Postal Code",
-  "organizations.organization.billing.details.fields.phoneNumber": "Phone Number",
-  "organizations.organization.billing.details.fields.VAT": "VAT",
-  "organizations.organization.billing.details.fields.website": "Website Address",
-  "organizations.organization.billing.details.save": "Save Details",
+
   "api.errors.notFound.user": "We could not find an account in our system with that email. Please have this email create an account with us first, then add them to your organization.",
   "api.errors.notFound.organization": "We couldn't find the desired organization.",
   "api.errors.user_already_exists": "The member already exists.",
@@ -269,6 +323,8 @@
   "organizations.organization.tabs.integrations.title": "Integrations",
   "organizations.organization.tabs.members.title": "Members",
   "organizations.organization.tabs.billing.title": "Billing",
+  "organizations.organization.tabs.billingNew.title": "BillingNew",
+
   "organizations.organization.dialogs.setName.form.value": "My Organization",
   "products.data-studio.downtime-status.title": "Downtime Status",
   "products.data-studio.downtime-status.description": "Downtime Status is designed to monitor the uptime of the templates. Each template is checked hourly for errors, which we show for the last 7 days, including the last known status. If you are experiencing any problem not mentioned here, please contact our support staff.",

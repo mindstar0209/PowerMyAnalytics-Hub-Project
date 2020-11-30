@@ -1,0 +1,51 @@
+
+.explain-summary-width {
+    width: 400px;
+}
+
+.addons-message {
+  background-color: #fff6ed;
+  margin-left: -17px;
+  margin-right: -17px;
+  height: 48px
+}
+
+th.mat-header-cell {
+  color: rgb(0,0,0,.5);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+td.mat-footer-cell {
+  border-bottom-width: 0px;
+}
+
+.auth-avatar {
+    border-radius: 100%;
+    border: 3px solid white;
+    box-sizing: border-box;
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
+  
+    :focus {
+      outline: 0;
+    }
+  
+    &.large {
+      width: 72px;
+      height: 72px;
+    }
+  }
+
+app-picture {
+    display: block;
+    margin-left: 6px;
+    width: 36px;
+}
+
+.limit-exceeded {
+  font-weight: bold;
+  color: orange;
+}

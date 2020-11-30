@@ -1,0 +1,88 @@
+@import "../../theme/variables";
+
+mat-form-field {
+  width: 25%;
+}
+
+#manage-billing {
+  float: right;
+}
+
+.details {
+  background-color: mat-color($app-primary, 500, 0.08);
+  color: mat-color($app-primary);
+}
+
+/* Billing 2.0 */
+
+.nav-button-details {
+  border: 1px solid #0180c2;
+  border-radius: 4px;
+  color: rgb(0,0,0,.5);
+  background-color: rgb(0,0,0,0);
+  height: 30px;
+  line-height: 28px;
+}
+
+/* Billing next payment */
+
+.billing-next-payment {
+  background-color: #fff6ed;
+}
+
+.billing-next-payment-width {
+  width: 215px;
+}
+
+.billing-next-payment-text {
+  opacity: 0.7;
+}
+
+/* Billing address */
+
+.billing-address-form-100 {
+  width: 100%;
+}
+
+.billing-address-form-50 {
+  width: 40%;
+}
+
+.billing-address-form-25 {
+  width: 20%;
+}
+
+.billing-icon-vat {
+  position: relative;
+  left: -160px;
+  top: 15px;
+  color: #0180c2;
+}
+
+.billing-address-button {
+  border: 1px solid #ffc779;
+  color: rgb(0,0,0,.5) !important;
+  background-color: #ffc779;
+  height: 30px;
+  line-height: 28px;
+}
+
+/* Billing payment */
+
+.billing-payment {
+  height: 570px;
+}
+
+.billing-payment-width-trial {
+  width: 35%;
+}
+
+.billing-payment-width-not-trial {
+  width: 45%;
+}
+
+iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}

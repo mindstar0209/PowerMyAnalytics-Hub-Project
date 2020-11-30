@@ -1,0 +1,31 @@
+
+<ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
+  <div class="container-vertical">
+    <div class="flex-row-between">
+      <div class="flex-row-start">
+        <h1>{{ t('title') }}</h1>
+      </div>
+
+      <div class="flex-row-end">
+        <button mat-stroked-button class="nav-button"
+          [routerLink]="'billing-plans'" routerLinkActive="nav-active">
+          {{ t('plans') }}
+        </button>
+
+        <button mat-stroked-button class="nav-button"
+          [routerLink]="'billing-explain'" routerLinkActive="nav-active">
+          {{ t('explain') }}
+        </button>
+
+        <button mat-stroked-button class="nav-button"
+          [routerLink]="'billing-invoices/0'" routerLinkActive="nav-active">
+          {{ t('invoices') }}
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-container>
+
+<div id="billing-outlet">
+  <router-outlet></router-outlet>
+</div>

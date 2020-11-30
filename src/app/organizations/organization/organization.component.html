@@ -6,7 +6,7 @@
   <nav mat-tab-nav-bar *transloco="let t; read: 'organizations.organization'">
     <div class="container">
       <a mat-tab-link
-         *ngFor="let link of ['providers', 'integrations', 'members', 'usage', 'billing']"
+         *ngFor="let link of ['providers', 'integrations', 'members', 'usage', 'billing', 'billingNew']"
          [routerLink]="link"
          routerLinkActive #rla="routerLinkActive"
          [active]="rla.isActive">

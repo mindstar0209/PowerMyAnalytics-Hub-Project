@@ -1,0 +1,74 @@
+
+<div class="container-vertical">
+  <ng-container *transloco="let t; read: 'organizations.organization.billing.invoices'">
+    
+    <mat-card class="billing-card">
+      <mat-card-content>
+        <div class="billing-card-text-margin-bottom billing-card-header">{{ t('title') }}</div>
+
+        <ng-container *ngIf="invoices$ | async as invoices; else loadingInvoices">
+          <ng-container *ngIf="invoices.list; else loadingInvoices">
+            <!-- Invoices list -->
+
+            <div *ngIf="invoices.list.length === 0">
+              {{t('noInvoices')}}
+            </div>
+
+            <table mat-table *ngIf="invoices.list.length > 0 && !isInvoiceDetail" [dataSource]="dataSource">
+              <ng-container matColumnDef="invoice_date">
+                <th mat-header-cell *matHeaderCellDef>{{ t('column-invoice-date') }}</th>
+                <td mat-cell *matCellDef="let invoice">{{ invoice.invoice_date  | date}}</td>
+              </ng-container>
+          
+              <ng-container matColumnDef="number">
+                <th mat-header-cell *matHeaderCellDef>{{ t('column-invoice-number') }}</th>
+                <td mat-cell *matCellDef="let invoice" class="th-left">{{ invoice.number }}</td>
+              </ng-container>
+              
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>{{ t('column-invoice-status') }}</th>
+                <td mat-cell *matCellDef="let invoice" class="th-left">{{t('status.' + invoice.status)}}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="total">
+                <th mat-header-cell *matHeaderCellDef>{{ t('column-invoice-total') }}</th>
+                <td mat-cell *matCellDef="let invoice">
+                  {{ 'currency.' + invoice.currency_code | transloco}}{{ invoice.total.toFixed(2) }}
+                </td>
+              </ng-container>
+          
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>{{ t('column-invoice-actions') }}</th>
+                <td mat-cell *matCellDef="let invoice">
+                  <fa-icon [icon]="['fas', 'eye']" class="icon-action" (click)="navigateInvoice(invoice.invoice_id)"></fa-icon>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns" id="table-columns-invoices"></tr>
+              <tr mat-row *matRowDef="let log; columns: displayedColumns;"></tr>
+            </table>
+
+            <!-- Invoice PDF -->
+
+            <div id="invoice-content" *ngIf="invoices.list.length > 0 && isInvoiceDetail">
+              <!-- 
+              <div class="flex-row-start flex-row-align-center">
+                <fa-icon [icon]="['fas', 'arrow-circle-left']" class="icon-action" (click)="isInvoiceDetail = false"></fa-icon>
+                <span class="font-blue cursor-pointer" (click)="isInvoiceDetail = false">&nbsp;{{ t('back-to-list') }}</span>
+              </div>
+              <br>
+              -->
+
+              <mat-progress-bar mode="indeterminate" *ngIf="invoices.isLoadingInvoice"></mat-progress-bar>
+              <iframe *ngIf="invoices.currentInvoiceUrl" [src]="sanitizedInvoiceUrl$ | async"></iframe>
+            </div>
+          </ng-container>
+        </ng-container>
+
+        <ng-template #loadingInvoices>
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        </ng-template>
+      </mat-card-content>
+    </mat-card>
+  </ng-container>
+</div>

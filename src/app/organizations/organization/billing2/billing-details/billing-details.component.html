@@ -1,0 +1,157 @@
+
+<div class="container-vertical">
+  <ng-container *transloco="let t; read: 'organizations.organization.billing'">
+    <ng-container *ngIf="organization$ | async as organization">
+      <ng-container *ngIf="organization?.billing as billing">
+
+        <div class="flex-row-between">
+          <div>
+            <!-- Billing next payment -->
+
+            <mat-card class="billing-card billing-next-payment">
+              <mat-card-content>
+
+                <!-- Status = 'trial' -->
+
+                <ng-container *ngIf="billing.status == 'trial' && billing['nextBilling'] as billingPeriod">
+                  <div class="flex-row-between">
+                    <div>
+                      <div class="billing-card-text-margin-bottom billing-card-header">{{ t('trial-title') }}</div>
+                      <div class="billing-card-text-margin-bottom">
+                        <span>{{ t('trial-1') }}&nbsp;&nbsp;</span>
+                        <span *ngIf="billingPeriod.date" class="font-bold">{{ billingPeriod.date | date }}</span>
+                      </div>
+                      <div class="billing-card-text-margin-bottom">
+                        <span class="font-bold">{{ t('trial-2') }}&nbsp;</span>
+                        <span>{{ t('trial-3') }}.</span>
+                      </div>
+                    </div>
+                    <div>
+                      <ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
+                        <img src="/assets/images/billing-explain.png" width="100" alt="Explain billing">
+                      </ng-container>
+                    </div>
+                  </div>
+                </ng-container>
+
+                <!-- Status = 'live' -->
+
+                <ng-container *ngIf="billing.status == 'live' && billing['nextBilling'] as billingPeriod">
+                  <div class="flex-row-between">
+                    <div>
+                      <div class="billing-card-text-margin-bottom billing-card-header">{{ t('details-title') }}</div>
+                      <div class="flex-row-between billing-next-payment-width billing-card-text-margin-bottom">
+                        <span>{{ t('details-payment') }}:</span>
+                        <span *ngIf="billingPeriod.date" class="billing-next-payment-text">{{ billingPeriod.date | date }}</span>
+                      </div>
+                      <div class="flex-row-between billing-next-payment-width">
+                        <span>{{ t('details-payment-amount') }}:</span>
+                        <span *ngIf="billingPeriod.amount" class="billing-next-payment-text">${{ billingPeriod.amount.toFixed(2) }}</span>
+                      </div>
+                    </div>
+                    <div>
+                      <ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
+                        <img src="/assets/images/billing-explain.png" width="100" alt="Explain billing">
+                        <br/>
+                        <!--[routerLink]="['../billing-explain']" -->
+                        <button mat-stroked-button class="nav-button-details" (click)="navigateBillingExplain()">
+                          {{ t('explain') }}
+                        </button>
+                      </ng-container>
+                    </div>
+                  </div>
+                </ng-container>
+
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Billing address -->
+
+            <br/>
+            <ng-container *transloco="let t; read: 'organizations.organization.billing.details'">
+              <mat-card class="billing-card" *ngIf="form">
+                <mat-card-content [formGroup]="form">
+                  <div class="billing-card-header billing-card-text-margin-bottom-large">{{t('title-address')}}</div>
+
+                  <mat-form-field class="billing-address-form-100">
+                    <mat-label>{{t('fields.companyName')}}</mat-label>
+                    <input matInput [formControlName]="'companyName'"/>
+                  </mat-form-field>
+
+                  <mat-form-field class="billing-address-form-100">
+                    <mat-label>{{t('fields.streetAddress')}}</mat-label>
+                    <input matInput [formControlName]="'streetAddress'"/>
+                  </mat-form-field>
+
+                  <div class="flex-row-start">
+                    <mat-form-field class="billing-address-form-50">
+                      <mat-label>{{t('fields.city')}}</mat-label>
+                      <input matInput [formControlName]="'city'"/>
+                    </mat-form-field>
+                    <div class="spacer"></div>
+
+                    <mat-form-field class="billing-address-form-25">
+                      <mat-label>{{t('fields.state')}}</mat-label>
+                      <input matInput [formControlName]="'state'"/>
+                    </mat-form-field>
+                    <div class="spacer"></div>
+
+                    <mat-form-field class="billing-address-form-25">
+                      <mat-label>{{t('fields.zip')}}</mat-label>
+                      <input matInput [formControlName]="'zip'"/>
+                    </mat-form-field>
+                  </div>
+
+                  <div class="flex-row-start">
+                    <mat-form-field class="billing-address-form-50">
+                      <mat-label>{{t('fields.country')}}</mat-label>
+                      <input matInput [formControlName]="'country'"/>
+                    </mat-form-field>
+                    <div class="spacer"></div>
+
+                    <mat-form-field class="billing-address-form-50">
+                      <mat-label>{{t('fields.VAT')}}</mat-label>
+                      <input matInput [formControlName]="'VAT'"/>
+                    </mat-form-field>
+
+                    <fa-icon class="billing-icon-vat"
+                        [icon]="['fas', 'info-circle']"
+                        [matTooltipPosition]="'right'" [matTooltipClass]="'large-wide-tooltip'"
+                        [matTooltip]="'organizations.organization.billing.details.fields.VAT.info' | transloco"></fa-icon>
+                  </div>
+
+                  <mat-form-field class="billing-address-form-100">
+                    <mat-label>{{t('fields.phoneNumber')}}</mat-label>
+                    <input matInput [formControlName]="'phoneNumber'"/>
+                  </mat-form-field>
+
+                  <br/><br/>
+                  <button mat-stroked-button class="billing-address-button"
+                          [disabled]="isDisabled(form.value, organization.details)"
+                          (click)="save()">
+                    {{ t('save') }}
+                  </button>
+                </mat-card-content>
+              </mat-card>
+            </ng-container>
+          </div>
+
+          <!-- Billing payment -->
+
+          <div class="billing-payment"
+            [class.billing-payment-width-trial]="billing.status === 'trial'"
+            [class.billing-payment-width-not-trial]="billing.status !== 'trial'">
+
+            <ng-container *ngIf="sanitizedBillingUrl$ | async as url; else loadingUrl">
+              <iframe [src]="url"></iframe>
+            </ng-container>
+            
+            <ng-template #loadingUrl>
+              <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+            </ng-template>
+          </div>
+        </div>
+      </ng-container>
+    </ng-container>
+  </ng-container>
+</div>

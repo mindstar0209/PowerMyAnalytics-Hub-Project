@@ -6,7 +6,7 @@ import {AccountsService} from '../../services/accounts.service';
 import {ConstantContactAccount, ConstantContactOAuthProvider} from './constantcontact.oauth';
 import {Token} from 'simple-oauth2';
 import {Task} from '../../background/tasker/tasker';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO, yearTime} from '../../../../shared/utils/date/date';
 
 type ConstantContactType = 'campaigns' | 'lists';
 
@@ -33,15 +33,21 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
     super('constantcontact', new ConstantContactOAuthProvider());
   }
 
-  async getCampaigns(token: Token) {
-    const res = await this.provider.requestSync('emailmarketing/campaigns', token, 'campaigns_list');
+  async campaigns(token: Token) {
+    const yearAgo = (new Date(Date.now() - yearTime)).toISOString();
+
+    const res = await this.provider.requestSync('emailmarketing/campaigns', token, 'campaigns_list', {
+      modified_since: yearAgo,
+      status: 'SENT'
+    });
+
     return res.map((c: any) => c.id);
   }
 
   async accountConfig(account: ConstantContactAccount): Promise<ConfigItem[]> {
     const config = super.accountConfig(account);
 
-    const campaigns = await this.getCampaigns(account.token);
+    const campaigns = await this.campaigns(account.token);
 
     await AccountsService.update(this.provider.id(account), {campaigns});
 

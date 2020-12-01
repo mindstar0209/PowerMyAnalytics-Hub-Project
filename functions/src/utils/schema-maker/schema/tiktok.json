@@ -113,5 +113,50 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
     }
+  },
+  {
+    "name": "active_campaigns",
+    "tables": [
+      "campaigns_dimensions"
+    ],
+    "label": "Active Campaign Count",
+    "description": "The number of active campaigns.",
+    "formula": "SUM(CASE  WHEN opt_status = \"Active\" THEN 1 ELSE 0 END)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "active_adsgroups",
+    "tables": [
+      "adsgroups_dimensions"
+    ],
+    "label": "Active Ad Group Count",
+    "description": "The number of active adsgroups.",
+    "formula": "SUM(CASE  WHEN adgroup_status = \"Active\" THEN 1 ELSE 0 END)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "active_ads",
+    "tables": [
+      "ads_dimensions"
+    ],
+    "label": "Active Ad Count",
+    "description": "The number of active ads.",
+    "formula": "SUM(CASE  WHEN ad_status = \"Active\" THEN 1 ELSE 0 END)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

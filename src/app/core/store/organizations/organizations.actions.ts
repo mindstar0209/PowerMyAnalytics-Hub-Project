@@ -106,17 +106,10 @@ export class CancelPlan {
   }
 }
 
-export class PausePlan {
-  static readonly type = '[Organizations] Pause Plan';
+export class PauseTogglePlan {
+  static readonly type = '[Organizations] Pause Toggle Plan';
 
-  constructor() {
-  }
-}
-
-export class ResumePlan {
-  static readonly type = '[Organizations] Resume Plan';
-
-  constructor() {
+  constructor(public isPause: boolean) {
   }
 }
 

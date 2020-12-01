@@ -48,8 +48,7 @@ export class MemberSettingsComponent extends BaseComponent implements OnInit {
   changeRole() {
     // Make the given member the new 'owner' and change the role of the current user to 'editor'
 
-    this.store.dispatch(new ChangeOrganizationMemberRole(this.member.uid, UserRole.Owner));
-    this.store.dispatch(new ChangeOrganizationMemberRole(this.user.uid, UserRole.Editor));
+    this.store.dispatch([new ChangeOrganizationMemberRole(this.member.uid, UserRole.Owner), new ChangeOrganizationMemberRole(this.user.uid, UserRole.Editor)]);
 
     // Make the new 'owner' a billing contact
 

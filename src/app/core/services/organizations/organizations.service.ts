@@ -183,17 +183,12 @@ export class OrganizationsService extends BaseService {
   }
 
   /**
-   * Makes a request to pause the subscription
+   * Makes a request to toggle the paused state of the subscription
    */
-  pausePlan(organizationId: string) {
-    return this.http.get<any>(environment.apiEndpoint + `/subscriptions-pause?organizationId=` + organizationId).pipe(first()).toPromise();
-  }
-
-  /**
-   * Makes a request to resume the paused subscription
-   */
-  resumePlan(organizationId: string) {
-    return this.http.get<any>(environment.apiEndpoint + `/subscriptions-resume?organizationId=` + organizationId).pipe(first()).toPromise();
+  pauseTogglePlan(isPause: boolean, organizationId: string) {
+    const isPauseParam = (isPause) ? '1' : '0';
+    const url = environment.apiEndpoint + '/subscriptions-pauseToggle?organizationId=' + organizationId + '&isPause=' + isPauseParam;
+    return this.http.get<any>(url).pipe(first()).toPromise();
   }
 
   /**

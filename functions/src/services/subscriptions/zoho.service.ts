@@ -9,9 +9,9 @@ import {OrganizationsService} from '../organizations/organizations.service';
 import {Analytics} from '../../utils/ga/ga';
 import * as express from 'express';
 import {ItemParams, TransactionParams} from 'universal-analytics';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
-
 
 export class ZohoSubscriptionsService extends SubscriptionsService {
 
@@ -307,33 +307,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel`, 'POST');
   }
 
-  pauseSubscription(subscriptionId: string) {
-    let dateEffective = new Date();
-    dateEffective.setDate(dateEffective.getDate() - 1);
-
-    const payload = {
-      pause_at: dateEffective.toISOString().substr(0, 10),
-      resume_at: '',
-      reason: 'Client request'
-    };
-
-    console.log('pauseSubscription:', payload);
-    return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/pause`, 'POST', payload);
-  }
-
-  resumeSubscription(subscriptionId: string) {
-    let dateEffective = new Date();
-    dateEffective.setDate(dateEffective.getDate() - 1);
-
-    const payload = {
-      resume_at: dateEffective.toISOString().substr(0, 10),
-      reason: 'Client request'
-    };
-
-    console.log('resumeSubscription:', payload);
-    return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/resume`, 'POST', payload);
-  }
-
   async cancel(req: express.Request, res: express.Response) {
     const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
     const {subscription} = await this.cancelSubscription(subscriptionId);
@@ -341,18 +314,37 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     res.status(201).send('');
   }
 
-  async pause(req: express.Request, res: express.Response) {
+  async pauseToggle(req: express.Request, res: express.Response) {
     const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
-    await this.pauseSubscription(subscriptionId);
-    await OrganizationsService.update(req.organizationSnapshot.id, {'billing.status': 'paused'});
+    const statusNew = (req.organizationSnapshot.get('billing').status === 'paused') ? 'live' : 'paused';
+
+    await this.pauseToggleSubscription(subscriptionId, statusNew);
+    await OrganizationsService.update(req.organizationSnapshot.id, {'billing.status': statusNew});
     res.status(201).send('');
   }
 
-  async resume(req: express.Request, res: express.Response) {
-    const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
-    await this.resumeSubscription(subscriptionId);
-    await OrganizationsService.update(req.organizationSnapshot.id, {'billing.status': 'live'});
-    res.status(201).send('');
+  pauseToggleSubscription(subscriptionId: string, statusNew: string) {
+    let dateEffective = new Date();
+    dateEffective.setDate(dateEffective.getDate() - 1); // Use yesterday's date to ensure the change happens immediately
+
+    if (statusNew === 'paused') {
+      const payloadPause = {
+        pause_at: toShortISO(dateEffective),
+        resume_at: '',
+        reason: 'Client request'
+      };
+
+      console.log('pauseSubscription:', payloadPause);
+      return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/pause`, 'POST', payloadPause);
+    } else {
+      const payloadResume = {
+        resume_at: toShortISO(dateEffective),
+        reason: 'Client request'
+      };
+  
+      console.log('resumeSubscription:', payloadResume);
+      return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/resume`, 'POST', payloadResume);
+    }
   }
 
   async subscriptionEvent(req: express.Request, res: express.Response) {
@@ -540,7 +532,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     }
   }
 
-  async getContactId(customerId: string, contacts: any[], email: string): Promise<string> {
+  private async getContactId(customerId: string, contacts: any[], email: string): Promise<string> {
     // Get the contact ID for the email if it exists, or create a new customer contact
 
     let contactId = '';

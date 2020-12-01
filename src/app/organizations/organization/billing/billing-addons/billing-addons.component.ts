@@ -8,7 +8,7 @@ import {MatTableDataSource} from '@angular/material/table';
 import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {FetchPricingInfo} from '@store/app/app.actions';
 import {AppStatePricingModel} from '@store/app/app.state';
-import {CancelPlan, PausePlan, ResumePlan, ModifyAddonQuantity} from '@store/organizations/organizations.actions';
+import {CancelPlan, PauseTogglePlan, ModifyAddonQuantity} from '@store/organizations/organizations.actions';
 import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
 import {ChangeBillingPlanComponent} from '../billing-management/change-billing-plan/change-billing-plan.component';
 import {MatDialog} from '@angular/material/dialog';
@@ -149,33 +149,13 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
     return of(e);
   }
 
-  pausePlan(title: string) {
+  pauseTogglePlan(isPause: boolean, title: string) {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: ''}});
 
     const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new PausePlan())),
-      tap(console.log),
-      tap(() => dialogRef.close()),
-      catchError(this.handleCancelPlanError.bind(this)),
-      tap(() => dialogRef.close()),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-
-    dialogRef.afterClosed().pipe(
-      tap(() => sub.unsubscribe()),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-  }
-
-  resumePlan(title: string) {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: ''}});
-
-    const sub = dialogRef.componentInstance.action.pipe(
-      filter(Boolean),
-      tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new ResumePlan())),
+      switchMap(() => this.store.dispatch(new PauseTogglePlan(isPause))),
       tap(console.log),
       tap(() => dialogRef.close()),
       catchError(this.handleCancelPlanError.bind(this)),

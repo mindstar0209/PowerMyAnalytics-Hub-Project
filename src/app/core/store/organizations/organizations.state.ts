@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, PausePlan, ResumePlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
+import {CancelPlan, PauseTogglePlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, first, map, tap} from 'rxjs/operators';
@@ -307,37 +307,20 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   /**
-   * Pause subscription
+   * Pause toggle subscription
    */
-  @Action(PausePlan)
-  async pausePlan({getState, dispatch}: StateContext<OrganizationsStateModel>) {
+  @Action(PauseTogglePlan)
+  async pauseTogglePlan({getState, dispatch}: StateContext<OrganizationsStateModel>, {isPause}) {
     const {selectedId} = getState();
 
     let pause;
     try {
-      pause = await this.service.pausePlan(selectedId);
+      pause = await this.service.pauseTogglePlan(isPause, selectedId);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
 
     return of(pause);
-  }
-
-  /**
-   * Resume subscription
-   */
-  @Action(ResumePlan)
-  async resumePlan({getState, dispatch}: StateContext<OrganizationsStateModel>) {
-    const {selectedId} = getState();
-
-    let resume;
-    try {
-      resume = await this.service.resumePlan(selectedId);
-    } catch (e) {
-      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
-    }
-
-    return of(resume);
   }
 
   /**

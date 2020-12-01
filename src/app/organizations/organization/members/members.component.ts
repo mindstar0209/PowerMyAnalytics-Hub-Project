@@ -82,7 +82,7 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
 
         if (this.organization.billing.users) {
           organization.usersData.forEach(user => {
-            this.usersBilling[user.uid] = this.organization.billing.users.findIndex(uid => uid === user.uid) > -1;
+            this.usersBilling[user.uid] = this.organization.billing.users.indexOf(user.uid) > -1;
           });
         }
       }),

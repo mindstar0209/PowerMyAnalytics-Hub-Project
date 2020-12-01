@@ -45,8 +45,7 @@ export abstract class SubscriptionsService {
   abstract async paymentMethodChanged(req: express.Request, res: express.Response): Promise<void>;
 
   abstract async cancel(req: express.Request, res: express.Response): Promise<void>;
-  abstract async pause(req: express.Request, res: express.Response): Promise<void>;
-  abstract async resume(req: express.Request, res: express.Response): Promise<void>;
+  abstract async pauseToggle(req: express.Request, res: express.Response): Promise<void>;
 
   abstract async getInvoicesRequest(req: express.Request, res: express.Response): Promise<void>;
   abstract async getInvoice(req: express.Request, res: express.Response): Promise<void>;
@@ -89,24 +88,13 @@ export abstract class SubscriptionsService {
     return functions.https.onRequest(app)
   }
 
-  exportPause() {
+  exportPauseToggle() {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(anyAuthMiddleware);
     app.use(organizationMiddlewareNoSubscriptionCheck);
-    app.use(pageViewMiddleware('', 'zoho-pause', 'Zoho Pause Subscription')); // Track Page View
-    app.get('/', this.pause.bind(this));
-    app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app)
-  }
-
-  exportResume() {
-    const app = express();
-    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
-    app.use(anyAuthMiddleware);
-    app.use(organizationMiddlewareNoSubscriptionCheck);
-    app.use(pageViewMiddleware('', 'zoho-resume', 'Zoho Resume Subscription')); // Track Page View
-    app.get('/', this.resume.bind(this));
+    app.use(pageViewMiddleware('', 'zoho-pause', 'Zoho Pause Toggle Subscription')); // Track Page View
+    app.get('/', this.pauseToggle.bind(this));
     app.use(errorMiddleware); // Handle errors
     return functions.https.onRequest(app)
   }
@@ -115,8 +103,7 @@ export abstract class SubscriptionsService {
     return {
       webhook: this.exportWebhook(),
       cancel: this.exportCancel(),
-      pause: this.exportPause(),
-      resume: this.exportResume()
+      pauseToggle: this.exportPauseToggle()
     };
   }
 }

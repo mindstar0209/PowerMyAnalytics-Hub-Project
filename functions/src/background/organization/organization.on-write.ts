@@ -10,13 +10,6 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {MailchimpListService} from '../../services/mailchimp.service';
 import {subscriptionService, ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
 
-function arrayEquals(a: any, b: any) {
-  return Array.isArray(a) &&
-    Array.isArray(b) &&
-    a.length === b.length &&
-    a.every((val, index) => val === b[index]);
-}
-
 class OnWriteOrganization extends OnWriteDocument {
   protected entity = 'Organization';
 
@@ -144,7 +137,7 @@ class OnWriteOrganization extends OnWriteDocument {
     const beforeBilling: OrganizationDocumentBilling = this.snapshot.before.get('billing');
     const afterBilling: OrganizationDocumentBilling = this.snapshot.after.get('billing');
 
-    if (!beforeBilling.users || !arrayEquals(beforeBilling.users, afterBilling.users)) {
+    if (beforeBilling.users && !isEqual(beforeBilling.users, afterBilling.users)) {
       // Update the set contacts in the Zoho subscription which should receive notifications
 
       const userEmails: string[] = [];

@@ -310,12 +310,12 @@ export class OrganizationsState implements NgxsOnInit {
    * Pause toggle subscription
    */
   @Action(PauseTogglePlan)
-  async pauseTogglePlan({getState, dispatch}: StateContext<OrganizationsStateModel>, {isPause}) {
+  async pauseTogglePlan({getState, dispatch}: StateContext<OrganizationsStateModel>) {
     const {selectedId} = getState();
 
     let pause;
     try {
-      pause = await this.service.pauseTogglePlan(isPause, selectedId);
+      pause = await this.service.pauseTogglePlan(selectedId);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }

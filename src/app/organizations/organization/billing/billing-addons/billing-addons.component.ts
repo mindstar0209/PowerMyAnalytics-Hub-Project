@@ -149,13 +149,13 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
     return of(e);
   }
 
-  pauseTogglePlan(isPause: boolean, title: string) {
+  pauseTogglePlan(title: string) {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: ''}});
 
     const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new PauseTogglePlan(isPause))),
+      switchMap(() => this.store.dispatch(PauseTogglePlan)),
       tap(console.log),
       tap(() => dialogRef.close()),
       catchError(this.handleCancelPlanError.bind(this)),

@@ -324,8 +324,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 
   pauseToggleSubscription(subscriptionId: string, statusNew: string) {
-    let dateEffective = new Date();
-    dateEffective.setDate(dateEffective.getDate() - 1); // Use yesterday's date to ensure the change happens immediately
+    let dateEffective = new Date(); // Pause date cannot be earlier than today!
 
     if (statusNew === 'paused') {
       const payloadPause = {

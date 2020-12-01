@@ -11,13 +11,13 @@
 
         <button mat-flat-button id="pause-plan" color="primary"
                 *ngIf="billing.status === 'live'"
-                (click)="pauseTogglePlan(true, t('pauseTitle', {name: organization.name}))">
+                (click)="pauseTogglePlan(t('pauseTitle', {name: organization.name}))">
           {{ t('pausePlan') }}
         </button>
 
         <button mat-flat-button id="resume-plan" color="primary"
                 *ngIf="billing.status === 'paused'"
-                (click)="pauseTogglePlan(false, t('resumeTitle', {name: organization.name}))">
+                (click)="pauseTogglePlan(t('resumeTitle', {name: organization.name}))">
           {{ t('resumePlan') }}
         </button>
 

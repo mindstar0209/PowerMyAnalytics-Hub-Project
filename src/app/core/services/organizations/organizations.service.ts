@@ -185,9 +185,8 @@ export class OrganizationsService extends BaseService {
   /**
    * Makes a request to toggle the paused state of the subscription
    */
-  pauseTogglePlan(isPause: boolean, organizationId: string) {
-    const isPauseParam = (isPause) ? '1' : '0';
-    const url = environment.apiEndpoint + '/subscriptions-pauseToggle?organizationId=' + organizationId + '&isPause=' + isPauseParam;
+  pauseTogglePlan(organizationId: string) {
+    const url = environment.apiEndpoint + '/subscriptions-pauseToggle?organizationId=' + organizationId;
     return this.http.get<any>(url).pipe(first()).toPromise();
   }
 

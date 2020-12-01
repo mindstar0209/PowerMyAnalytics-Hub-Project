@@ -9,7 +9,7 @@ import fetch from 'node-fetch';
 import {AccountsService} from '../../services/accounts.service';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {tiktokDimensions, tiktokGroupBy, tiktokMetrics} from './tiktok.config';
+import {tiktokDimensions, tiktokGroupBy, tiktokMetrics, tiktokStatus} from './tiktok.config';
 import {pick} from 'lodash';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';
@@ -276,7 +276,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         report = res.map((datum: any) => {
           delete datum.advertiser_id;
 
-          datum.status = readableName(datum.status.substr(16)); // enum CAMPAIGN_STATUS_XXXXX
+          datum.opt_status = tiktokStatus[datum.opt_status] ? tiktokStatus[datum.opt_status] : readableName(datum.opt_status);
           datum.budget_mode = readableName(datum.budget_mode.substr(12)); // enum BUDGET_MODE_XXXXX
 
           return datum;
@@ -297,10 +297,10 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           const adGroupData: any = pick(datum, [
             'create_time', 'modify_time', 'schedule_start_time', 'schedule_end_time',
             'schedule_type', 'adgroup_id', 'campaign_id', 'adgroup_name',
-            'bid_type', 'conversion_bid', 'budget', 'budget_mode', 'bid', 'status', 'optimize_goal'
+            'bid_type', 'conversion_bid', 'budget', 'budget_mode', 'bid', 'status', 'optimize_goal', 'opt_status'
           ]);
 
-          adGroupData.status = readableName(datum.status.substr(15)); // enum ADGROUP_STATUS_XXXXX
+          adGroupData.adgroup_status = tiktokStatus[datum.opt_status] ? tiktokStatus[datum.opt_status] : readableName(datum.opt_status);
           adGroupData.budget_mode = readableName(datum.budget_mode.substr(12)); // enum BUDGET_MODE_XXXXX
 
           return adGroupData
@@ -320,10 +320,10 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         report = res.map((datum: any) => {
           const adData: any = pick(datum, [
             'ad_id', 'adgroup_id', 'campaign_id', 'create_time', 'modify_time',
-            'landing_page_url', 'ad_text', 'ad_name', 'call_to_action', 'status'
+            'landing_page_url', 'ad_text', 'ad_name', 'call_to_action', 'status', 'opt_status'
           ]);
 
-          adData.status = readableName(datum.status.substr(10)); // enum AD_STATUS_XXXXX
+          adData.ad_status = tiktokStatus[datum.opt_status] ? tiktokStatus[datum.opt_status] : readableName(datum.opt_status);
 
           // TODO host for images ids (need to be tested): https://p21-ad-sg.ibyteimg.com/origin/${image_id}
           // TODO: http://p0.ipstatp.com/origin/${image_id}

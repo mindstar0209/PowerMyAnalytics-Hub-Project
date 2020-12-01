@@ -1,4 +1,5 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface TikTokAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
@@ -19,3 +20,8 @@ export const tiktokAuthenticationConfig: TikTokAuthenticationConfig = {
 export const tiktokDimensions = ['ad_id', 'campaign_id', 'adgroup_id'];
 export const tiktokMetrics = ['click_cnt', 'show_cnt', 'convert_cnt', 'stat_cost', 'show_uv', 'effect_cnt'];
 export const tiktokGroupBy = ['STAT_GROUP_BY_FIELD_STAT_TIME'];
+
+export const tiktokStatus: Dictionary = {
+  'ENABLE': 'Active',
+  'DISABLE': 'Inactive'
+};

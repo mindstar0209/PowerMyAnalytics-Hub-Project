@@ -6,6 +6,11 @@ export interface ZohoCustomer {
   email: string;
 }
 
+export interface ZohoCustomerContact {
+  contactperson_id: string;
+  email: string;
+}
+
 export interface ZohoSubscriptionAddon {
   addon_code: string;
   quantity: number;
@@ -80,6 +85,20 @@ export interface ZohoPreviousAttribute {
 export interface ZohoCustomersResponse extends ZohoResponse {
   customers: ZohoCustomer[];
 }
+
+
+export interface ZohoCustomerResponse extends ZohoResponse {
+  customer: ZohoCustomer;
+}
+
+export interface ZohoCustomerContactsResponse extends ZohoResponse {
+  contactpersons: ZohoCustomerContact[];
+}
+
+export interface ZohoCustomerContactResponse extends ZohoResponse {
+  contactperson: ZohoCustomerContact;
+}
+
 
 export interface ZohoSubscriptionResponse extends ZohoResponse {
   subscription: ZohoSubscription;

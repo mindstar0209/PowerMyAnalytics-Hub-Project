@@ -9,6 +9,18 @@
           {{ t('changePlan') }}
         </button>
 
+        <button mat-flat-button id="pause-plan" color="primary"
+                *ngIf="billing.status === 'live'"
+                (click)="pauseTogglePlan(t('pauseTitle', {name: organization.name}))">
+          {{ t('pausePlan') }}
+        </button>
+
+        <button mat-flat-button id="resume-plan" color="primary"
+                *ngIf="billing.status === 'paused'"
+                (click)="pauseTogglePlan(t('resumeTitle', {name: organization.name}))">
+          {{ t('resumePlan') }}
+        </button>
+
         <button id="cancel-plan" mat-stroked-button
                 (click)="cancelPlan(t('cancelTitle', {name: organization.name}), t('cancelMessage'))"
                 color="warn" *ngIf="organization.billing.status !== 'cancelled'">

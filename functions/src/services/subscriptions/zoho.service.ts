@@ -2,16 +2,16 @@ import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
-import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse, ZohoCustomer, ZohoCustomerContact, ZohoCustomerResponse, ZohoCustomerContactResponse, ZohoCustomerContactsResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {OrganizationBilling, OrganizationDocumentBilling, OrganizationModelBilling, OrganizationModelBillingDetails} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Analytics} from '../../utils/ga/ga';
 import * as express from 'express';
 import {ItemParams, TransactionParams} from 'universal-analytics';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
-
 
 export class ZohoSubscriptionsService extends SubscriptionsService {
 
@@ -42,8 +42,10 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       body: JSON.stringify(body),
       headers: this.getHeaders()
     });
-
+  
     const json: ZohoResponse = await res.json();
+    console.log('ZohoResponse:', json);
+
     if (json.code !== 0) {
       if (json.code === 1000 && retries) { // The requested action could not be completed. Please try again.
         return this.request<T>(endPoint, method, body, paginate, page, retries - 1);
@@ -82,7 +84,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return null
   }
 
-  private createBilling(subscription: ZohoSubscription, planCode: string, addons = {}): Omit<OrganizationBilling, 'lastBilling'> {
+  private createBilling(subscription: ZohoSubscription, planCode: string, addons = {}, users: string[]): Omit<OrganizationBilling, 'lastBilling'> {
     return {
       provider: this.provider,
       customerId: <string>subscription.customer.customer_id,
@@ -94,7 +96,8 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       nextBilling: {
         amount: subscription.amount || 0,
         date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
-      }
+      },
+      users: users
     };
   }
 
@@ -122,7 +125,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     // Create the subscription
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions', 'POST', body);
-    const billing = this.createBilling(subscription, this.config.defaultPlan) as OrganizationModelBilling;
+    const billing = this.createBilling(subscription, this.config.defaultPlan, {}, [user.uid]) as OrganizationModelBilling;
     billing.lastBilling = {
       amount: 0,
       date: new Date()
@@ -192,7 +195,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     const updateBody = {
       billing: {
-        ...this.createBilling(subscription, currentBilling.planCode || this.config.defaultPlan, currentBilling.addons),
+        ...this.createBilling(subscription, currentBilling.planCode || this.config.defaultPlan, currentBilling.addons, currentBilling.users),
         lastBilling: {
           amount: currentBilling.lastBilling.amount,
           date: subscription.last_billing_at ? new Date(subscription.last_billing_at) : currentBilling.lastBilling.date
@@ -309,6 +312,38 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const {subscription} = await this.cancelSubscription(subscriptionId);
     await this.updateOrganizationBilling(subscription, req.organizationSnapshot);
     res.status(201).send('');
+  }
+
+  async pauseToggle(req: express.Request, res: express.Response) {
+    const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
+    const statusNew = (req.organizationSnapshot.get('billing').status === 'paused') ? 'live' : 'paused';
+
+    await this.pauseToggleSubscription(subscriptionId, statusNew);
+    await OrganizationsService.update(req.organizationSnapshot.id, {'billing.status': statusNew});
+    res.status(201).send('');
+  }
+
+  pauseToggleSubscription(subscriptionId: string, statusNew: string) {
+    let dateEffective = new Date(); // Pause date cannot be earlier than today!
+
+    if (statusNew === 'paused') {
+      const payloadPause = {
+        pause_at: toShortISO(dateEffective),
+        resume_at: '',
+        reason: 'Client request'
+      };
+
+      console.log('pauseSubscription:', payloadPause);
+      return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/pause`, 'POST', payloadPause);
+    } else {
+      const payloadResume = {
+        resume_at: toShortISO(dateEffective),
+        reason: 'Client request'
+      };
+  
+      console.log('resumeSubscription:', payloadResume);
+      return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/resume`, 'POST', payloadResume);
+    }
   }
 
   async subscriptionEvent(req: express.Request, res: express.Response) {
@@ -459,6 +494,100 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return itemParams;
   }
 
+  // Manage customer contacts and subscription notification contacts
+
+  async setSubscriptionContacts(customerId: string, subscriptionId: string, userEmails: string[]) {
+    // Update the set of subscription contacts which will receive notifications (including billing notifications)
+    // A contact must first be added to the customer. Then the set of subscription contacts to receive notications can be updated using the contact IDs.
+
+    // Get a complete list of existing customer contacts AND subscription contacts because the customer-owner is not one of the customer contacts !!
+    
+    let contactsCustomer = await this.getCustomerContacts(customerId);
+    const contactsSubscription = await this.getSubscriptionContacts(subscriptionId);
+
+    contactsSubscription.forEach(contact => {
+      const contactCustomer = contactsCustomer.find(c => c.email === contact.email);
+      if (!contactCustomer) {
+        contactsCustomer.push(contact);
+      }
+    });
+
+    // Get the contact ID for each contact email
+
+    const contactIds: string[] = [];
+
+    for (const email of userEmails) {
+      const contactId = await this.getContactId(customerId, contactsCustomer, email);
+      if (contactId !== '') {
+        contactIds.push(contactId);
+      }
+    };
+
+    // Now set the subscription contacts
+    
+    if (contactIds.length > 0) {
+      const subscription = await this.updateSubscriptionContacts(subscriptionId, contactIds);
+      console.log('Subscription contacts updated:', subscription);
+    }
+  }
+
+  private async getContactId(customerId: string, contacts: any[], email: string): Promise<string> {
+    // Get the contact ID for the email if it exists, or create a new customer contact
+
+    let contactId = '';
+    const contact = contacts.find(f => f.email === email);
+    
+    if (contact) {
+      contactId = contact.contactperson_id;
+    } else {
+      const contactNew = await (subscriptionService as ZohoSubscriptionsService).createCustomerContact(customerId, email);
+      if (contactNew.contactperson_id) {
+        contactId = contactNew.contactperson_id;
+      }
+    }
+
+    return contactId;
+  }
+
+  async getCustomer(customerId: string): Promise<ZohoCustomer> {
+    const {customer} = await this.request<ZohoCustomerResponse>(`customers/${customerId}`);
+    return customer;
+  }
+
+  async getSubscription(subscriptionId: string): Promise<ZohoSubscription> {
+    const {subscription} = await this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}`);
+    return subscription;
+  }
+
+  async getSubscriptionContacts(subscriptionId: string): Promise<ZohoCustomerContact[]> {
+    const {contactpersons} = await this.request<ZohoCustomerContactsResponse>(`subscriptions/${subscriptionId}/editpage/contactpersons`, 'GET');
+    return contactpersons;
+  }
+
+  async getCustomerContacts(customerId: string): Promise<ZohoCustomerContact[]> {
+    const {contactpersons} = await this.request<ZohoCustomerContactsResponse>(`customers/${customerId}/contactpersons`, 'GET');
+    return contactpersons;
+  }
+
+  async createCustomerContact(customerId: string, email: string): Promise<ZohoCustomerContact> {
+    const body = { email: email };
+    const {contactperson} = await this.request<ZohoCustomerContactResponse>(`customers/${customerId}/contactpersons`, 'POST', body);
+    return contactperson;
+  }
+
+  async deleteCustomerContact(customerId: string, contactPersonId: string): Promise<any> {
+    const result = await this.request<ZohoCustomerContactResponse>(`customers/${customerId}/contactpersons/${contactPersonId}`, 'DELETE');
+    return result;
+  }
+
+  async updateSubscriptionContacts(subscriptionId: string, contactPersonIds: string[]): Promise<ZohoSubscription> {
+    const contacts = contactPersonIds.map(contact => { return { contactperson_id: contact }});
+    const body = { contactpersons: contacts };
+    console.log('updateSubscriptionContacts:', body);
+
+    const {subscription} = await this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/contactpersons`, 'POST', body);
+    return subscription;
+  }
 }
 
 export const subscriptionService: SubscriptionsService = new ZohoSubscriptionsService(zohoSubscriptionsServiceConfig);

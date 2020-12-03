@@ -289,6 +289,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       ReportRequest: {
         attributes: {'xsi:type': actualReportType + 'Request'},
         Format: 'Csv',
+        FormatVersion: '2.0',
         ReportName: 'KeywordPerfTestReport_0612',
         Aggregation: requestFields.indexOf(this.dateColumn) > -1 ? 'Daily' : 'Summary',
         Columns: {[actualReportType + 'Column']: requestFields},

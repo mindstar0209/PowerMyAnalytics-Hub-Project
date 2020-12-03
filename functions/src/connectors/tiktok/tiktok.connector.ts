@@ -11,7 +11,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {tiktokDimensions, tiktokGroupBy, tiktokMetrics, tiktokStatus} from './tiktok.config';
 import {pick} from 'lodash';
-import {BadRequestError} from '../../utils/errors/errors';
+import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {readableName} from '../../utils/snake-to-camel/readable-name';
@@ -21,7 +21,8 @@ export type TikTokType =
   'ads'
   | 'campaigns_dimensions'
   | 'adsgroups_dimensions'
-  | 'ads_dimensions';
+  | 'ads_dimensions'
+  | 'balance';
 
 export interface TikTokReportDataConfig extends ReportDataConfig {
   type: TikTokType;
@@ -34,11 +35,15 @@ export interface TikTokSubAccount {
   name: string;
   currency: string;
   timezone: string;
+  balance: number;
 }
 
 export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthProvider, TikTokReportDataConfig> {
   configMainKey = 'account_id';
 
+  lifetimeReporting: any = {
+    balance: ['date', [this.configMainKey]]
+  };
   dateRangeSensitive = {
     ads: 30
   };
@@ -108,7 +113,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     templateId: '3f43fa9a-5161-4dbb-8c8d-a72c2d490559'
   };
 
-  reportTypes: TikTokType[] = ['ads', 'campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions'];
+  reportTypes: TikTokType[] = ['ads', 'campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions', 'balance'];
 
   constructor() {
     super('tiktok', new TikTokOAuthProvider());
@@ -151,7 +156,8 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       id: a.id,
       name: a.name,
       currency: a.currency,
-      timezone: a.timezone
+      timezone: a.timezone,
+      balance: a.balance
     }));
   }
 
@@ -199,6 +205,11 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   }
 
   async reportData(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig): Promise<DataResponse> {
+    const adAccount = (account.advertisers || []).find(a => a.id === config.account_id);
+    if (!adAccount) {
+      throw new UnrecoverableError('Ad account not found')
+    }
+
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
@@ -289,7 +300,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
             'bid_type', 'conversion_bid', 'budget', 'budget_mode', 'bid', 'status', 'optimize_goal', 'opt_status'
           ]);
 
-          adGroupData.opt_status = tiktokStatus[datum.opt_status] ? tiktokStatus[datum.opt_status] : readableName(datum.opt_status);
+          adGroupData.adgroup_status = tiktokStatus[datum.opt_status] ? tiktokStatus[datum.opt_status] : readableName(datum.opt_status);
           adGroupData.budget_mode = readableName(datum.budget_mode.substr(12)); // enum BUDGET_MODE_XXXXX
 
           return adGroupData
@@ -312,7 +323,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
             'landing_page_url', 'ad_text', 'ad_name', 'call_to_action', 'status', 'opt_status'
           ]);
 
-          adData.opt_status = tiktokStatus[datum.opt_status] ? tiktokStatus[datum.opt_status] : readableName(datum.opt_status);
+          adData.ad_status = tiktokStatus[datum.opt_status] ? tiktokStatus[datum.opt_status] : readableName(datum.opt_status);
 
           // TODO host for images ids (need to be tested): https://p21-ad-sg.ibyteimg.com/origin/${image_id}
           // TODO: http://p0.ipstatp.com/origin/${image_id}
@@ -338,6 +349,14 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       //
       //   report = [];
       //   return new DataResponse(report, res.extras);
+
+      case "balance":
+        report = [{
+          date: toShortISO(new Date()),
+          balance: adAccount.balance
+        }];
+
+        return new DataResponse(report);
 
       default:
         throw new Error('Must supply type');

@@ -106,6 +106,12 @@ export class CancelPlan {
   }
 }
 
+export class PauseTogglePlan {
+  static readonly type = '[Organizations] Pause Toggle Plan';
+
+  constructor() {
+  }
+}
 
 export class SetTrackerGAInitial {
   static readonly type = '[Organizations] Set Tracker: GA:Initial';

@@ -1,14 +1,15 @@
-import {Component, Input, OnInit} from '@angular/core';
+import {Component, Input, OnInit, Output, EventEmitter} from '@angular/core';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
-import {Store} from '@ngxs/store';
+import {Store, Select} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
-import {RemoveOrganizationMember} from '@store/organizations/organizations.actions';
-import {of} from 'rxjs';
-import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
-import {PublicUserData} from '../../../../../../shared/types/user';
+import {ChangeOrganizationMemberRole, RemoveOrganizationMember} from '@store/organizations/organizations.actions';
+import {Observable, of} from 'rxjs';
+import {catchError, filter, switchMap, takeUntil, tap, distinctUntilChanged} from 'rxjs/operators';
+import {PublicUserData, UserModel, UserRole} from '../../../../../../shared/types/user';
+import {OrganizationModel} from '../../../../../../shared/types/organization';
 
 @Component({
   selector: 'app-member-settings',
@@ -16,8 +17,13 @@ import {PublicUserData} from '../../../../../../shared/types/user';
   styleUrls: ['./member-settings.component.scss']
 })
 export class MemberSettingsComponent extends BaseComponent implements OnInit {
+  @Select(state => state.auth.user) user$: Observable<UserModel>;
 
   @Input() member: PublicUserData;
+  @Input() organization: OrganizationModel;
+  @Output() setBillingUsers = new EventEmitter<PublicUserData>();
+
+  user: UserModel;
 
   constructor(private dialog: MatDialog,
               private store: Store,
@@ -27,11 +33,29 @@ export class MemberSettingsComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit() {
+    // Get current user
 
+    this.user$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((user: UserModel) => {
+        this.user = user;
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   changeRole() {
-    //
+    // Make the given member the new 'owner' and change the role of the current user to 'editor'
+
+    this.store.dispatch([new ChangeOrganizationMemberRole(this.member.uid, UserRole.Owner), new ChangeOrganizationMemberRole(this.user.uid, UserRole.Editor)]);
+
+    // Make the new 'owner' a billing contact
+
+    const user = this.organization.usersData.find(u => u.uid === this.member.uid);
+    if (user) {
+      this.setBillingUsers.emit(user);
+    }
   }
 
   remove() {

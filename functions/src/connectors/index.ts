@@ -82,6 +82,7 @@ import {ConstantContactOAuthProvider} from './constantcontact/constantcontact.oa
 import {ConstantContactConnector} from './constantcontact/constantcontact.connector';
 import {TikTokOAuthProvider} from './tiktok/tiktok.oauth';
 import {TikTokConnector} from './tiktok/tiktok.connector';
+import {WooCommerceOAuthProvider} from './woocommerce/woocommerce.oauth';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -112,6 +113,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new StripeOAuthProvider(),
   new ConstantContactOAuthProvider(),
   new TikTokOAuthProvider(),
+  new WooCommerceOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [

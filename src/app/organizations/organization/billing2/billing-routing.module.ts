@@ -15,18 +15,16 @@ const routes: Routes = [
         path: 'billing-details',
         loadChildren: () => import('./billing-details/billing-details.module').then(mod => mod.BillingDetailsModule),
       },
-      /*
       {
         path: 'billing-plans',
         loadChildren: () => import('./billing-plans/billing-plans.module').then(mod => mod.BillingPlansModule),
       },
-      */
       {
         path: 'billing-explain',
         loadChildren: () => import('./billing-explain/billing-explain.module').then(mod => mod.BillingExplainModule),
       },
       {
-        path: 'billing-invoices/:id',
+        path: 'billing-invoices/:transactionId/:transactionType',
         loadChildren: () => import('./billing-invoices/billing-invoices.module').then(mod => mod.BillingInvoicesModule),
       }
     ]

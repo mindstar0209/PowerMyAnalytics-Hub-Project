@@ -10,6 +10,8 @@
   height: 48px
 }
 
+/* Connector breakdown */
+
 th.mat-header-cell {
   color: rgb(0,0,0,.5);
   font-size: 14px;
@@ -18,6 +20,11 @@ th.mat-header-cell {
 
 td.mat-footer-cell {
   border-bottom-width: 0px;
+}
+
+.limit-exceeded {
+  font-weight: bold;
+  color: orange;
 }
 
 .auth-avatar {
@@ -45,7 +52,29 @@ app-picture {
     width: 36px;
 }
 
-.limit-exceeded {
-  font-weight: bold;
-  color: orange;
+/* Cost breakdown */
+
+#table-cost-breakdown {
+  background-color: white;
+  
+  tr.mat-row {
+    height: 42px;
+  }
+
+  td.mat-cell {
+    color: rgb(0,0,0,.5);
+    font-size: 14px;
+    text-align: left;
+  }
+}
+
+.td-border-left {
+  border-left-style: solid;
+  border-left-width: 1px;
+  padding-left: 30px;
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+.td-padding-left {
+  padding-left: 30px;
 }

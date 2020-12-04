@@ -2,7 +2,7 @@ import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
-import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse, ZohoCustomerTransactionsResponse, ZohoCustomerTransaction} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {OrganizationBilling, OrganizationDocumentBilling, OrganizationModelBilling, OrganizationModelBillingDetails} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
@@ -44,6 +44,8 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     });
 
     const json: ZohoResponse = await res.json();
+    //console.log('ZohoResponse:', json);
+
     if (json.code !== 0) {
       if (json.code === 1000 && retries) { // The requested action could not be completed. Please try again.
         return this.request<T>(endPoint, method, body, paginate, page, retries - 1);
@@ -409,7 +411,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     }
 
     res.json(invoices);
-
   }
 
   async getInvoice(req: express.Request, res: express.Response) {
@@ -427,6 +428,62 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     if (!exists) {
       // As the Zoho page can't be embedded, lets save the HTML
       const pdfUrl = `${this.config.api}invoices/${req.params.invoiceId}?accept=pdf`;
+
+      const proxy = await fetch(pdfUrl, {
+        headers: {
+          ...this.getHeaders(),
+          Accept: 'application/pdf'
+        }
+      });
+      await file.save(await proxy.buffer(), {contentType: 'application/pdf'});
+    }
+
+    res.json({path: filePath});
+  }
+
+
+  async getTransactionsRequest(req: express.Request, res: express.Response) {
+    const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
+
+    const transactions = await this.getCustomerTransactions(billing.customerId, 'All');
+    res.json(transactions);
+  }
+
+  async getCustomerTransactions(customerId: string, transactionType: string): Promise<ZohoCustomerTransaction[]> {
+    // TransactionType: [All, INVOICE, PAYMENT, CREDIT, REFUND]
+
+    const endpoint = 'transactions?customer_id=' + customerId + '&filter_by=TransactionType.' + transactionType + '&response_option=1';
+    console.log('getCustomerTransactions endpoint:', endpoint);
+
+    const {transactions} = await this.request<ZohoCustomerTransactionsResponse>(endpoint, 'GET');
+    return transactions;
+  }
+
+  async getTransaction(req: express.Request, res: express.Response) {
+    const transactionId = req.params.transactionId;
+    const transactionType = req.params.transactionType;
+
+    console.log('getTransaction endpoint:', transactionId, transactionType);
+
+    if (!transactionId) {
+      throw new BadRequestError('No transactionId for request');
+    }
+
+    const filePath = `invoices/${req.params.transactionId}.pdf`;
+    const file = defaultBucket.file(filePath);
+
+    // const [exists] = await file.exists(); // TODO perhaps make this more reliable by listening to when an invoice changes
+    const exists = false;
+
+    if (!exists) {
+      // As the Zoho page can't be embedded, lets save the HTML
+
+      let pdfUrl = '';
+
+      switch (transactionType) {
+        case 'invoice': pdfUrl = `${this.config.api}invoices/${req.params.transactionId}?accept=pdf`; break;
+        case 'credit': pdfUrl = `${this.config.api}creditnotes/${req.params.transactionId}?accept=pdf`; break;
+      }
 
       const proxy = await fetch(pdfUrl, {
         headers: {

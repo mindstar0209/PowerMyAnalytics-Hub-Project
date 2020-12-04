@@ -4,17 +4,18 @@
     
     <mat-card class="billing-card">
       <mat-card-content>
-        <div class="billing-card-text-margin-bottom billing-card-header">{{ t('title') }}</div>
+        <div class="billing-card-margin-bottom font-22">{{ t('title') }}</div>
+
+        <!-- Invoices list 
 
         <ng-container *ngIf="invoices$ | async as invoices; else loadingInvoices">
           <ng-container *ngIf="invoices.list; else loadingInvoices">
-            <!-- Invoices list -->
-
+            
             <div *ngIf="invoices.list.length === 0">
               {{t('noInvoices')}}
             </div>
 
-            <table mat-table *ngIf="invoices.list.length > 0 && !isInvoiceDetail" [dataSource]="dataSource">
+            <table mat-table *ngIf="invoices.list.length > 0 && !isDetail" [dataSource]="dataSource">
               <ng-container matColumnDef="invoice_date">
                 <th mat-header-cell *matHeaderCellDef>{{ t('column-invoice-date') }}</th>
                 <td mat-cell *matCellDef="let invoice">{{ invoice.invoice_date  | date}}</td>
@@ -40,7 +41,7 @@
               <ng-container matColumnDef="actions">
                 <th mat-header-cell *matHeaderCellDef>{{ t('column-invoice-actions') }}</th>
                 <td mat-cell *matCellDef="let invoice">
-                  <fa-icon [icon]="['fas', 'eye']" class="icon-action" (click)="navigateInvoice(invoice.invoice_id)"></fa-icon>
+                  <fa-icon [icon]="['fas', 'eye']" class="icon-action" (click)="navigateTransaction(invoice.invoice_id, 'invoice')"></fa-icon>
                 </td>
               </ng-container>
 
@@ -48,23 +49,77 @@
               <tr mat-row *matRowDef="let log; columns: displayedColumns;"></tr>
             </table>
 
-            <!-- Invoice PDF -->
-
-            <div id="invoice-content" *ngIf="invoices.list.length > 0 && isInvoiceDetail">
-              <!-- 
-              <div class="flex-row-start flex-row-align-center">
-                <fa-icon [icon]="['fas', 'arrow-circle-left']" class="icon-action" (click)="isInvoiceDetail = false"></fa-icon>
-                <span class="font-blue cursor-pointer" (click)="isInvoiceDetail = false">&nbsp;{{ t('back-to-list') }}</span>
-              </div>
-              <br>
-              -->
-
+            <div id="invoice-content" *ngIf="invoices.list.length > 0 && isDetail">
               <mat-progress-bar mode="indeterminate" *ngIf="invoices.isLoadingInvoice"></mat-progress-bar>
               <iframe *ngIf="invoices.currentInvoiceUrl" [src]="sanitizedInvoiceUrl$ | async"></iframe>
             </div>
           </ng-container>
         </ng-container>
+        -->
 
+        <!-- Transactions list -->
+
+        <ng-container *ngIf="transactions$ | async as transactions; else loadingInvoices">
+          <ng-container *ngIf="transactions.list; else loadingInvoices">
+            
+            <div *ngIf="transactions.list.length === 0">
+              {{t('noInvoices')}}
+            </div>
+
+            <table mat-table *ngIf="transactions.list.length > 0 && !isDetail" [dataSource]="dataSource">
+              <ng-container matColumnDef="date">
+                <th mat-header-cell *matHeaderCellDef>{{ t('column-transaction-date') }}</th>
+                <td mat-cell *matCellDef="let transaction">{{ transaction.date  | date}}</td>
+              </ng-container>
+          
+              <ng-container matColumnDef="type">
+                <th mat-header-cell *matHeaderCellDef>{{ t('column-transaction-type') }}</th>
+                <td mat-cell *matCellDef="let transaction" class="th-left">{{ transaction.type | uppercase }} </td>
+              </ng-container>
+
+              <ng-container matColumnDef="reference_id">
+                <th mat-header-cell *matHeaderCellDef>{{ t('column-transaction-number') }}</th>
+                <td mat-cell *matCellDef="let transaction" class="th-left">{{ transaction.reference_id }}</td>
+              </ng-container>
+              
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>{{ t('column-transaction-status') }}</th>
+                <td mat-cell *matCellDef="let transaction" class="th-left">{{t('status.' + transaction.status)}}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="amount">
+                <th mat-header-cell *matHeaderCellDef>{{ t('column-transaction-total') }}</th>
+                <td mat-cell *matCellDef="let transaction">
+                  {{ 'currency.USD' | transloco}}{{ transaction.amount.toFixed(2) }}
+                </td>
+              </ng-container>
+          
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>{{ t('column-transaction-actions') }}</th>
+                <td mat-cell *matCellDef="let transaction">
+                  <fa-icon [icon]="['fas', 'eye']" class="icon-action" (click)="navigateTransaction(transaction.transaction_id, transaction.type)"></fa-icon>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns" id="table-columns-invoices"></tr>
+              <tr mat-row *matRowDef="let log; columns: displayedColumns;"></tr>
+            </table>
+
+            <div id="invoice-content" *ngIf="transactions.list.length > 0 && isDetail">
+              <!-- 
+              <div class="flex-row-start flex-row-align-center">
+                <fa-icon [icon]="['fas', 'arrow-circle-left']" class="icon-action" (click)="isDetail = false"></fa-icon>
+                <span class="font-blue cursor-pointer" (click)="isDetail = false">&nbsp;{{ t('back-to-list') }}</span>
+              </div>
+              <br>
+              -->
+
+              <mat-progress-bar mode="indeterminate" *ngIf="transactions.isLoadingInvoice"></mat-progress-bar>
+              <iframe *ngIf="transactions.currentInvoiceUrl" [src]="sanitizedInvoiceUrl$ | async"></iframe>
+            </div>
+          </ng-container>
+        </ng-container>
+  
         <ng-template #loadingInvoices>
           <mat-progress-bar mode="indeterminate"></mat-progress-bar>
         </ng-template>

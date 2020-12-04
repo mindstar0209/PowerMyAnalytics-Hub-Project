@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, ListCustomerTransactions, GetCustomerTransaction, ModifyAddonQuantity, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, first, map, tap} from 'rxjs/operators';
@@ -10,10 +10,16 @@ import {OrganizationModel} from '../../../../../shared/types/organization';
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
 import {DisplayError} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
-import {ZohoInvoice} from '../../../../../shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomerTransaction, ZohoInvoice} from '../../../../../shared/interfaces/zoho-subscriptions.interface';
 
 export interface OrganizationsInvoicesStateModel {
   list: ZohoInvoice[];
+  isLoadingInvoice: boolean;
+  currentInvoiceUrl: string;
+}
+
+export interface OrganizationTransactionsStateModel {
+  list: ZohoCustomerTransaction[];
   isLoadingInvoice: boolean;
   currentInvoiceUrl: string;
 }
@@ -24,6 +30,7 @@ export interface OrganizationsStateModel {
   selectedId: string;
   billingUrl: string;
   invoices: OrganizationsInvoicesStateModel;
+  transactions: OrganizationTransactionsStateModel;
 }
 
 const initialState: OrganizationsStateModel = {
@@ -32,6 +39,11 @@ const initialState: OrganizationsStateModel = {
   selectedId: undefined,
   billingUrl: undefined,
   invoices: {
+    list: undefined,
+    isLoadingInvoice: false,
+    currentInvoiceUrl: undefined
+  },
+  transactions: {
     list: undefined,
     isLoadingInvoice: false,
     currentInvoiceUrl: undefined
@@ -213,9 +225,11 @@ export class OrganizationsState implements NgxsOnInit {
     updatePrice();
 
     try {
-      const promise = await this.service.changeBillingCode(getState().selectedId, planCode);
+      /*const promise = await this.service.changeBillingCode(getState().selectedId, planCode);
       updatePrice();
       return promise;
+      */
+     return Promise.resolve('OK'); // TODO: Remove this
     } catch (e) {
       dispatch(new DisplayError(e));
     }
@@ -256,7 +270,7 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   /**
-   * List invoices if didn't already
+   * List subscription invoices if didn't already
    */
   @Action(ListOrganizationInvoices)
   async listOrganizationInvoices({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>) {
@@ -272,10 +286,10 @@ export class OrganizationsState implements NgxsOnInit {
       dispatch(new DisplayError(e));
     }
   }
-
+  
   /**
-   * List invoices if didn't already
-   */
+   * Get subscription invoice
+  */ 
   @Action(GetOrganizationInvoice)
   async getOrganizationInvoice({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {invoiceId}: GetOrganizationInvoice) {
     const {selectedId, invoices} = getState();
@@ -284,6 +298,40 @@ export class OrganizationsState implements NgxsOnInit {
     try {
       const currentInvoice = await this.service.getInvoiceUrl(selectedId, invoiceId);
       patchState({invoices: {...invoices, isLoadingInvoice: false, currentInvoiceUrl: currentInvoice}});
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+  
+  /**
+   * List customer transactions
+   */
+  @Action(ListCustomerTransactions)
+  async listOrganizationTransactions({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>) {
+    const {transactions, selectedId} = getState();
+    if (transactions.list) {
+      return;
+    }
+
+    try {
+      const list = await this.service.getCustomerTransactions(selectedId);
+      patchState({transactions: {...transactions, list}});
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  /**
+   * Get customer transaction
+   */
+  @Action(GetCustomerTransaction)
+  async getCustomerTransaction({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {transactionId, transactionType}: GetCustomerTransaction) {
+    const {selectedId, transactions} = getState();
+    patchState({transactions: {...transactions, isLoadingInvoice: true, currentInvoiceUrl: undefined}});
+
+    try {
+      const currentInvoice = await this.service.getTransactionUrl(selectedId, transactionId, transactionType);
+      patchState({transactions: {...transactions, isLoadingInvoice: false, currentInvoiceUrl: currentInvoice}});
     } catch (e) {
       dispatch(new DisplayError(e));
     }

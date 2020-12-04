@@ -10,9 +10,8 @@
         <mat-card class="billing-card">
           <mat-card-content>
 
-            <div class="billing-card-text-margin-bottom">
-              <span class="billing-card-header">{{ t('title-explain') }}</span>
-              <!-- <span class="billing-card-subheader font-bold font-blue">&nbsp;&nbsp;-&nbsp;&nbsp;{{t('planTitle', {plan: t("planCode." + billing.planCode)})}}</span>-->
+            <div class="billing-card-margin-bottom">
+              <span class="font-22">{{ t('title-explain') }}</span>
             </div>
 
             <div *ngIf="planAddons.accounts > 0 || planAddons.businessLocations > 0 || planAddons.members > 0 || planAddons.dataSources > 0" class="addons-message font-gray">
@@ -26,11 +25,11 @@
             <br/>
             <ng-container *ngIf="organization.usersData">
               <div class="flex-row-between explain-summary-width">
-                <span class="billing-card-subheader font-gray">{{ t('title-users') }}</span>
-                <span *ngIf="planLimits.members === -1" class="billing-card-data">
+                <span class="font-18 font-gray">{{ t('title-users') }}</span>
+                <span *ngIf="planLimits.members === -1" class="font-14">
                   {{organization.usersData.length}} / {{ t('unlimited') }}
                 </span>
-                <span *ngIf="planLimits.members > -1" class="billing-card-data"
+                <span *ngIf="planLimits.members > -1" class="font-14"
                   [class.limit-exceeded]="organization.usersData.length > planLimits.members">
                   {{organization.usersData.length}} / {{planLimits.members}}
                 </span>
@@ -47,11 +46,11 @@
             <br/><br/>
             <ng-container *ngIf="connectors$ | async as connectors">
               <div class="flex-row-between explain-summary-width">
-                <span class="billing-card-subheader font-gray">{{ t('title-data-sources') }}</span>
-                <span *ngIf="planLimits.dataSources === -1" class="billing-card-data">
+                <span class="font-18 font-gray">{{ t('title-data-sources') }}</span>
+                <span *ngIf="planLimits.dataSources === -1" class="font-14">
                   {{dataSources.length}} / {{ t('unlimited') }}
                 </span>
-                <span *ngIf="planLimits.dataSources > -1" class="billing-card-data"
+                <span *ngIf="planLimits.dataSources > -1" class="font-14"
                     [class.limit-exceeded]="dataSources.length > planLimits.dataSources">
                     {{dataSources.length}} / {{planLimits.dataSources}}
                 </span>
@@ -72,7 +71,7 @@
 
             <br/><br/>
             <div class="flex-row-start">
-              <span class="billing-card-subheader font-gray">{{ t('title-data-sources-breakdown') }}</span>
+              <span class="font-18 font-gray">{{ t('title-data-sources-breakdown') }}</span>
             </div>
             <table mat-table *ngIf="dataSourceBreadkdownData.length > 0 && connectors$ | async as connectors" [dataSource]="dataSourceBreakdown">
               <ng-container matColumnDef="connector">
@@ -95,7 +94,7 @@
                 <th mat-header-cell *matHeaderCellDef>{{ t('column-accounts') }}</th>
                 <td mat-footer-cell *matFooterCellDef> <span class="limit-exceeded">{{planAddons.accounts}}</span></td>
                 <td mat-cell *matCellDef="let data" class="th-left">
-                  <span class="billing-card-data"
+                  <span class="font-14"
                     [class.limit-exceeded]="data.accounts > planLimits.accounts">
                     {{data.accounts}} / {{planLimits.accounts}}
                   </span>
@@ -106,14 +105,14 @@
                 <th mat-header-cell *matHeaderCellDef>{{ t('column-locations') }}</th>
                 <td mat-footer-cell *matFooterCellDef><span class="limit-exceeded">{{planAddons.businessLocations}}</span></td>
                 <td mat-cell *matCellDef="let data" class="th-left">
-                  <span class="billing-card-data"
+                  <span class="font-14"
                     [class.limit-exceeded]="data.businessLocations > planLimits.businessLocations">
                     {{data.businessLocations}} / {{planLimits.businessLocations}}
                   </span>
                 </td>
               </ng-container>
 
-              <tr mat-header-row *matHeaderRowDef="dataSourceBreakdownColumns" id="table-columns-invoices"></tr>
+              <tr mat-header-row *matHeaderRowDef="dataSourceBreakdownColumns"></tr>
               <ng-container *ngIf="planAddons.accounts > 0 || planAddons.businessLocations > 0">
                 <tr mat-footer-row *matFooterRowDef="dataSourceBreakdownColumns"></tr>
               </ng-container>
@@ -128,8 +127,74 @@
         <br/>
         <mat-card class="billing-card">
           <mat-card-content>
-            <div class="billing-card-text-margin-bottom billing-card-header">{{ t('title-cost-breadkwon') }}</div>
-    
+            <div class="flex-row-between">
+              <div class="billing-card-margin-bottom font-22">{{ t('title-cost-breakdown') }}</div>
+              <div class="billing-card-margin-bottom font-18 font-gray">
+                {{ t('title-grand-total') }}:&nbsp;&nbsp;{{ 'currency.USD' | transloco}}{{grandTotal.toFixed(2)}}
+              </div>
+            </div>
+
+            <table mat-table *ngIf="costBreakdownData.length > 0" [dataSource]="costBreakdown" id="table-cost-breakdown">
+              <ng-container matColumnDef="rowLabel">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let data">
+                  <span class="font-14 font-bold">{{data.rowLabel}}</span>
+                </td>
+              </ng-container>
+          
+              <ng-container matColumnDef="plan">
+                <th mat-header-cell *matHeaderCellDef>{{ t('column-cost-plan') }}</th>
+                <td mat-cell *matCellDef="let data">
+                  <span *ngIf="data.rowType == 'price' || data.rowType == 'total'">{{ 'currency.USD' | transloco}}{{data.plan.toFixed(2)}}</span>
+                  <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'" [class.font-bold]="data.rowType == 'header'">{{data.plan}}</span>
+                </td>
+              </ng-container>
+
+              <!--
+              <ng-container matColumnDef="datasources">
+                <th mat-header-cell *matHeaderCellDef class="td-padding-left">{{ t('column-cost-addons') }}</th>
+                <td mat-cell *matCellDef="let data" class="td-border-left">
+                  <span *ngIf="data.rowType == 'price' || data.rowType == 'total'" class="font-14">{{ 'currency.USD' | transloco}}{{data.datasources.toFixed(2)}}</span>
+                  <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'">{{data.datasources}}</span>
+                </td>
+              </ng-container>
+              -->
+
+              <ng-container matColumnDef="accounts">
+                <th mat-header-cell *matHeaderCellDef class="td-padding-left">{{ t('column-cost-addons') }}</th>
+                <td mat-cell *matCellDef="let data" class="td-border-left">
+                  <span *ngIf="data.rowType == 'price' || data.rowType == 'total'" class="font-14">{{ 'currency.USD' | transloco}}{{data.accounts.toFixed(2)}}</span>
+                  <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'">{{data.accounts}}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="locations">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let data">
+                  <span *ngIf="data.rowType == 'price' || data.rowType == 'total'" class="font-14">{{ 'currency.USD' | transloco}}{{data.locations.toFixed(2)}}</span>
+                  <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'">{{data.locations}}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="users">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let data">
+                  <span *ngIf="data.rowType == 'price' || data.rowType == 'total'" class="font-14">{{ 'currency.USD' | transloco}}{{data.users.toFixed(2)}}</span>
+                  <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'">{{data.users}}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="spreadsheets">
+                <th mat-header-cell *matHeaderCellDef></th>
+                <td mat-cell *matCellDef="let data">
+                  <span *ngIf="data.rowType == 'price' || data.rowType == 'total'" class="font-14">{{ 'currency.USD' | transloco}}{{data.spreadsheets.toFixed(2)}}</span>
+                  <span *ngIf="data.rowType == 'header' || data.rowType == 'quantity'">{{data.spreadsheets}}</span>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="costBreakdownColumns"></tr>
+              <tr mat-row *matRowDef="let log; columns: costBreakdownColumns;"></tr>
+            </table>
 
           </mat-card-content>
         </mat-card>

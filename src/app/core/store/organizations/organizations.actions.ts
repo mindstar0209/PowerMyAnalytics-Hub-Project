@@ -73,7 +73,6 @@ export class UpdateOrganizationBillingDetails {
   }
 }
 
-
 export class ListOrganizationInvoices {
   static readonly type = '[Organizations] List Invoices';
 }
@@ -82,6 +81,17 @@ export class GetOrganizationInvoice {
   static readonly type = '[Organizations] Get Invoice';
 
   constructor(public invoiceId: string) {
+  }
+}
+
+export class ListCustomerTransactions {
+  static readonly type = '[Organizations] List Customer Transactions';
+}
+
+export class GetCustomerTransaction {
+  static readonly type = '[Organizations] Get Customer Transaction';
+
+  constructor(public transactionId: string, public transactionType: string) {
   }
 }
 

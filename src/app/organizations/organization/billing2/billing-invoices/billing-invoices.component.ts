@@ -3,12 +3,13 @@ import {Select, Store} from '@ngxs/store';
 import {Observable} from 'rxjs';
 import {distinctUntilChanged, filter, map, tap, takeUntil} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {GetOrganizationInvoice, ListOrganizationInvoices} from '@store/organizations/organizations.actions';
-import {OrganizationsInvoicesStateModel} from '@store/organizations/organizations.state';
-import {ZohoInvoice} from '@sharedRoot/interfaces/zoho-subscriptions.interface';
+import {GetOrganizationInvoice, ListOrganizationInvoices, ListCustomerTransactions, GetCustomerTransaction} from '@store/organizations/organizations.actions';
+import {OrganizationsInvoicesStateModel, OrganizationTransactionsStateModel} from '@store/organizations/organizations.state';
+import {ZohoCustomerTransaction, ZohoInvoice} from '@sharedRoot/interfaces/zoho-subscriptions.interface';
 import {MatTableDataSource} from '@angular/material/table';
 import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
 import {ActivatedRoute, Router} from '@angular/router';
+
 
 @Component({
   selector: 'app-billing-invoices',
@@ -17,14 +18,21 @@ import {ActivatedRoute, Router} from '@angular/router';
 })
 export class BillingInvoicesComponent extends BaseComponent implements OnInit {
   @Select(state => state.organizations.invoices) invoices$: Observable<OrganizationsInvoicesStateModel>;
+  @Select(state => state.organizations.transactions) transactions$: Observable<OrganizationTransactionsStateModel>;
 
-  dataSource: MatTableDataSource<ZohoInvoice>;
-  displayedColumns: string[] = ['invoice_date', 'number', 'status', 'total', 'actions'];
+  // Subscription invoices
+  //dataSource: MatTableDataSource<ZohoInvoice>;
+  //displayedColumns: string[] = ['invoice_date', 'number', 'status', 'total', 'actions'];
+  
+  // Customer transactions: type in ['invoice', 'credit'] 
+  dataSource: MatTableDataSource<ZohoCustomerTransaction>;
+  displayedColumns: string[] = ['date', 'type', 'reference_id', 'status', 'amount', 'actions'];
 
-  invoiceId: string = '0';
+  isGetTransaction = false;
+  isDetail = false;
+  transactionId: string;
+  transactionType: string;
   sanitizedInvoiceUrl$: Observable<SafeUrl>;
-  isGetInvoice = false;
-  isInvoiceDetail = false;
 
   constructor(private store: Store,  
               private router: Router,
@@ -34,33 +42,35 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit() {
-    // Allow direct link to invoice
+    // Allow direct router link to transaction detail PDF
 
     this.route.params.subscribe(params => {
-      const invoiceIdNew = params['id'];
-      console.log('Invoice ID:', invoiceIdNew);
+      const transactionIdRoute = params['transactionId'];
+      const transactionTypeRoute = params['transactionType'];
+      console.log('Transaction route:', transactionIdRoute, transactionTypeRoute);
 
-      if (invoiceIdNew === '0') {
-        // No request for specific invoice
+      if (transactionIdRoute === '0') {
+        // List of transacions
 
-        this.isGetInvoice = false;
-        this.isInvoiceDetail = false;
-      } else if (invoiceIdNew != this.invoiceId) {
-        // Get the invoice immediately when the invoices list is already loaded, or get the invoice after invoices list loads
+        this.isGetTransaction = false;
+        this.isDetail = false;
+      } else if (transactionIdRoute != this.transactionId) {
+        // Transaction detail
 
-        this.invoiceId = invoiceIdNew;
-        
+        this.transactionId = transactionIdRoute;
+        this.transactionType = transactionTypeRoute;
+
         if (this.dataSource) {
-          this.getInvoice(this.invoiceId);
-          this.isGetInvoice = false;
+          this.getTransaction();
+          this.isGetTransaction = false;
         } else {
-          this.isGetInvoice = true;
+          this.isGetTransaction = true;
         }
       }
     });
 
     // Invoices list
-
+    /*
     this.store.dispatch(ListOrganizationInvoices);
 
     this.invoices$.pipe(
@@ -71,9 +81,9 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
           console.log('Invoices:', organizationInvoices);
           this.dataSource = new MatTableDataSource(organizationInvoices.list);
 
-          if (this.isGetInvoice) {
-            this.isGetInvoice = false;
-            this.getInvoice(this.invoiceId);
+          if (this.isGetTransaction) {
+            this.isGetTransaction = false;
+            this.getTransaction();
           }
         }
       }),
@@ -88,19 +98,54 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
       filter(Boolean),
       map((url: string) => this.sanitizer.bypassSecurityTrustResourceUrl(url + '&embedded=true'))
     );
+    */
+
+    // Transactions list
+
+    this.store.dispatch(ListCustomerTransactions);
+
+    this.transactions$.pipe(
+      distinctUntilChanged(),
+      filter(Boolean),
+      tap((transactions: OrganizationTransactionsStateModel) => {
+        if (transactions.list) {
+          const transactionsData = transactions.list.filter(t => ['invoice', 'credit'].indexOf(t.type) > -1);
+          console.log('Transactions:', transactions.list, transactionsData);
+          this.dataSource = new MatTableDataSource(transactionsData);
+
+          // Get transaction detail
+
+          if (this.isGetTransaction) {
+            this.isGetTransaction = false;
+            this.getTransaction();
+          }
+        }
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Transaction detail URL
+
+    this.sanitizedInvoiceUrl$ = this.transactions$.pipe(
+      map(transactions => transactions.currentInvoiceUrl),
+      distinctUntilChanged(),
+      filter(Boolean),
+      map((url: string) => this.sanitizer.bypassSecurityTrustResourceUrl(url + '&embedded=true'))
+    );
   }
 
-  navigateInvoice(invoiceId: string) {
-    //const url = this.router.url.split('/').slice(0, -1).join('/') + '/' + invoiceId.toString();
+  navigateTransaction(transactionId: string, transactionType: string) {
+    //const url = this.router.url.split('/').slice(0, -1).join('/') + '/' + id.toString();
     //this.router.navigate([url]);
 
     console.log('Route parent:', this.route.parent.parent);
-    this.router.navigate(['billing-invoices', invoiceId.toString()], {relativeTo: this.route.parent.parent});
+    this.router.navigate(['billing-invoices', transactionId.toString(), transactionType.toString()], {relativeTo: this.route.parent.parent});
   }
 
-  getInvoice(invoiceId: string) {
-    console.log('Get invoice:', invoiceId);
-    this.isInvoiceDetail = true;
-    this.store.dispatch(new GetOrganizationInvoice(invoiceId));
+  getTransaction() {
+    console.log('Get transaction:', this.transactionId, this.transactionType);
+    this.isDetail = true;
+    //this.store.dispatch(new GetOrganizationInvoice(this.transactionId));
+    this.store.dispatch(new GetCustomerTransaction(this.transactionId, this.transactionType));
   }
 }

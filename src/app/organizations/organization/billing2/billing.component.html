@@ -7,19 +7,19 @@
       </div>
 
       <div class="flex-row-end">
-        <button mat-stroked-button class="nav-button"
+        <button mat-stroked-button class="nav-button billing-button-nav"
           [routerLink]="'billing-plans'" routerLinkActive="nav-active">
-          {{ t('plans') }}
+          {{ t('plans') | uppercase }}
         </button>
 
-        <button mat-stroked-button class="nav-button"
+        <button mat-stroked-button class="nav-button billing-button-nav"
           [routerLink]="'billing-explain'" routerLinkActive="nav-active">
-          {{ t('explain') }}
+          {{ t('explain') | uppercase }}
         </button>
 
-        <button mat-stroked-button class="nav-button"
-          [routerLink]="'billing-invoices/0'" routerLinkActive="nav-active">
-          {{ t('invoices') }}
+        <button mat-stroked-button class="nav-button billing-button-nav"
+          [routerLink]="'billing-invoices/0/none'" routerLinkActive="nav-active">
+          {{ t('invoices') | uppercase }}
         </button>
       </div>
     </div>

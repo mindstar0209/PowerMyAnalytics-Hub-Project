@@ -3,6 +3,7 @@ import {Component, OnInit} from '@angular/core';
 interface NavMenu {
   title: string;
   href?: string;
+  link?: string;
   children?: NavMenu[];
 }
 
@@ -23,11 +24,11 @@ export class StaticNavItemsComponent implements OnInit {
     // },
     {
       title: 'home',
-      href: '/',
+      link: '/',
     },
     {
       title: 'plans',
-      href: '/plans',
+      link: '/plans',
     },
     {
       title: 'support',

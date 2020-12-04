@@ -149,7 +149,7 @@ class OnWriteAccount extends OnWriteDocument {
       const connectorObj = ConnectorsList.find(c => c.provider.type === account.type);
       if (connectorObj) {
         const providerName = connectorObj.title;
-        
+
         // Get organization owner email
 
         let email = account.email as string;
@@ -158,13 +158,13 @@ class OnWriteAccount extends OnWriteDocument {
 
         if (organization.usersData) {
           const organizationOwnerId = Object.keys(organization.users).find((userId: string) => organization.users[userId] === 'owner');
-          const organizationOwnerData = organization.usersData.find(u => u.uid == organizationOwnerId);
+          const organizationOwnerData = organization.usersData.find(u => u.uid === organizationOwnerId);
 
           if (organizationOwnerData) {
             email = organizationOwnerData.email as string;
           }
         }
-        
+
         // Compose the email
 
         const subject = 'Access token expired for Power My Analytics';
@@ -184,7 +184,7 @@ class OnWriteAccount extends OnWriteDocument {
             name: 'ALERT_LINK',
             content: link
           }];
-      
+
         await InvitationsService.emailTemplate(templateName, templateContent, templateVariables, email, subject);
       }
     }

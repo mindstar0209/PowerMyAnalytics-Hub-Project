@@ -11,7 +11,8 @@
     </li>
 
     <li *ngIf="!item.children">
-      <a [href]="item.href">{{ t('menu.' + item.title + '.title') }}</a>
+      <a *ngIf="item.href" [href]="item.href" target="_blank">{{ t('menu.' + item.title + '.title') }}</a>
+      <a *ngIf="item.link" [routerLink]="item.link">{{ t('menu.' + item.title + '.title') }}</a>
     </li>
   </ng-container>
 </ng-container>

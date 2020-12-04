@@ -42,7 +42,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       body: JSON.stringify(body),
       headers: this.getHeaders()
     });
-  
+
     const json: ZohoResponse = await res.json();
     console.log('ZohoResponse:', json);
 
@@ -324,7 +324,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 
   pauseToggleSubscription(subscriptionId: string, statusNew: string) {
-    let dateEffective = new Date(); // Pause date cannot be earlier than today!
+    const dateEffective = new Date(); // Pause date cannot be earlier than today!
 
     if (statusNew === 'paused') {
       const payloadPause = {
@@ -340,7 +340,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         resume_at: toShortISO(dateEffective),
         reason: 'Client request'
       };
-  
+
       console.log('resumeSubscription:', payloadResume);
       return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/resume`, 'POST', payloadResume);
     }
@@ -501,8 +501,8 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     // A contact must first be added to the customer. Then the set of subscription contacts to receive notications can be updated using the contact IDs.
 
     // Get a complete list of existing customer contacts AND subscription contacts because the customer-owner is not one of the customer contacts !!
-    
-    let contactsCustomer = await this.getCustomerContacts(customerId);
+
+    const contactsCustomer = await this.getCustomerContacts(customerId);
     const contactsSubscription = await this.getSubscriptionContacts(subscriptionId);
 
     contactsSubscription.forEach(contact => {
@@ -524,7 +524,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     };
 
     // Now set the subscription contacts
-    
+
     if (contactIds.length > 0) {
       const subscription = await this.updateSubscriptionContacts(subscriptionId, contactIds);
       console.log('Subscription contacts updated:', subscription);
@@ -536,7 +536,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     let contactId = '';
     const contact = contacts.find(f => f.email === email);
-    
+
     if (contact) {
       contactId = contact.contactperson_id;
     } else {

@@ -11,12 +11,12 @@
           <mat-card-content>
 
             <div class="billing-card-margin-bottom">
-              <span class="font-22">{{ t('title-explain') }}</span>
+              <span class="font-22">{{ t('titleExplain') }}</span>
             </div>
 
-            <div *ngIf="planAddons.accounts > 0 || planAddons.businessLocations > 0 || planAddons.members > 0 || planAddons.dataSources > 0" class="addons-message font-gray">
+            <div *ngIf="planAddons.accounts > 0 || planAddons.businessLocations > 0 || planAddons.members > 0 || planAddons.dataSources > 0" class="addons-message color-gray">
               <br/>
-              &nbsp;&nbsp;&nbsp;&nbsp;<fa-icon [icon]="['fas', 'info-circle']"></fa-icon>&nbsp;&nbsp;&nbsp;{{ t('addon-message') }}
+              &nbsp;&nbsp;&nbsp;&nbsp;<fa-icon [icon]="['fas', 'info-circle']"></fa-icon>&nbsp;&nbsp;&nbsp;{{ t('addonMessage') }}
               <br/>
             </div>
 
@@ -25,7 +25,7 @@
             <br/>
             <ng-container *ngIf="organization.usersData">
               <div class="flex-row-between explain-summary-width">
-                <span class="font-18 font-gray">{{ t('title-users') }}</span>
+                <span class="font-18 color-gray">{{ t('titleUsers') }}</span>
                 <span *ngIf="planLimits.members === -1" class="font-14">
                   {{organization.usersData.length}} / {{ t('unlimited') }}
                 </span>
@@ -46,7 +46,7 @@
             <br/><br/>
             <ng-container *ngIf="connectors$ | async as connectors">
               <div class="flex-row-between explain-summary-width">
-                <span class="font-18 font-gray">{{ t('title-data-sources') }}</span>
+                <span class="font-18 color-gray">{{ t('titleDataSources') }}</span>
                 <span *ngIf="planLimits.dataSources === -1" class="font-14">
                   {{dataSources.length}} / {{ t('unlimited') }}
                 </span>
@@ -71,7 +71,7 @@
 
             <br/><br/>
             <div class="flex-row-start">
-              <span class="font-18 font-gray">{{ t('title-data-sources-breakdown') }}</span>
+              <span class="font-18 color-gray">{{ t('titleDataSourcesBreakdown') }}</span>
             </div>
             <table mat-table *ngIf="dataSourceBreadkdownData.length > 0 && connectors$ | async as connectors" [dataSource]="dataSourceBreakdown">
               <ng-container matColumnDef="connector">
@@ -79,13 +79,13 @@
                 <td mat-footer-cell *matFooterCellDef><span class="limit-exceeded">Addons</span></td>
                 <td mat-cell *matCellDef="let data">
                   <div class="flex-row-start flex-row-align-center">
-                    <span class="font-gray">&nbsp;&nbsp;</span>
+                    <span class="color-gray">&nbsp;&nbsp;</span>
                     <app-picture
                       [srcset]="connectors.entities[data.connector]?.logoPath"
                       [alt]="connectors.entities[data.connector]?.title"
                       [formats]="['png']"
                       [matTooltip]="connectors.entities[data.connector]?.title"></app-picture>
-                    <span class="font-gray">&nbsp;&nbsp;&nbsp;{{connectors.entities[data.connector]?.title}}</span>
+                    <span class="color-gray">&nbsp;&nbsp;&nbsp;{{connectors.entities[data.connector]?.title}}</span>
                   </div>
                 </td>
               </ng-container>
@@ -128,9 +128,9 @@
         <mat-card class="billing-card">
           <mat-card-content>
             <div class="flex-row-between">
-              <div class="billing-card-margin-bottom font-22">{{ t('title-cost-breakdown') }}</div>
-              <div class="billing-card-margin-bottom font-18 font-gray">
-                {{ t('title-grand-total') }}:&nbsp;&nbsp;{{ 'currency.USD' | transloco}}{{grandTotal.toFixed(2)}}
+              <div class="billing-card-margin-bottom font-22">{{ t('titleCostBreakdown') }}</div>
+              <div class="billing-card-margin-bottom font-18 color-gray">
+                {{ t('titleGrandTotal') }}:&nbsp;&nbsp;{{ 'currency.USD' | transloco}}{{grandTotal.toFixed(2)}}
               </div>
             </div>
 

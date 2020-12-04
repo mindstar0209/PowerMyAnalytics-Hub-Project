@@ -9,26 +9,6 @@
   "currency": {
     "USD": "$"
   },
-  "app.plans.selector": {
-    "unlimited": "Unlimited",
-    "plans": {
-      "original_v3": "Deprecated",
-      "business": "Business",
-      "pro": "Pro",
-      "agency": "Agency",
-      "volume": "À La Carte"
-    },
-    "rows": {
-      "pricing": "Package Pricing",
-      "pricing.subtitle": "By Plan",
-      "reports": "Number of Reports",
-      "dataSources": "Number of data sources",
-      "accounts": "Number of accounts",
-      "accounts.subtitle": "per data source",
-      "locations": "Number of business locations",
-      "members": "Number of team members"
-    }
-  },
   "actions.viewLogs": "View Logs",
   "app.backfill-menu.1day": "24 Hours",
   "app.backfill-menu.7days": "7 Days",
@@ -143,6 +123,27 @@
   "organizations.organization.members.settings.remove": "Remove Member",
 
 
+    "app.plans.selector": {
+      "unlimited": "Unlimited",
+      "plans": {
+        "original_v3": "Deprecated",
+        "business": "Business",
+        "pro": "Pro",
+        "agency": "Agency",
+        "volume": "À La Carte"
+      },
+      "rows": {
+        "pricing": "Package Pricing",
+        "pricing.subtitle": "By Plan",
+        "reports": "Number of Reports",
+        "dataSources": "Number of data sources",
+        "accounts": "Number of accounts",
+        "accounts.subtitle": "per data source",
+        "locations": "Number of business locations",
+        "members": "Number of team members"
+      }
+    },
+
     "organizations.organization.billing.lastBilling": "Last Payment",
     "organizations.organization.billing.nextBilling": "Next Payment",
     
@@ -164,10 +165,10 @@
 
 
   "organizations.organization.billing.trial": "Trial started",
-  "organizations.organization.billing.trial-title": "Free Trial",
-  "organizations.organization.billing.trial-1": "Thank you for trying Power My Analytics.  Your trial period expires on",
-  "organizations.organization.billing.trial-2": "Enter your playment information below",
-  "organizations.organization.billing.trial-3": "to continue getting the maximum value of your data",
+  "organizations.organization.billing.trialTitle": "Free Trial",
+  "organizations.organization.billing.trialText1": "Thank you for trying Power My Analytics.  Your trial period expires on",
+  "organizations.organization.billing.trialText2": "Enter your playment information below",
+  "organizations.organization.billing.trialText3": "to continue getting the maximum value of your data",
   
   "organizations.organization.billing.status.trial": "In Trial",
   "organizations.organization.billing.status.trial_expired": "Trial Expired",
@@ -190,17 +191,20 @@
     "AGEN-YRLY": "Agency"
   },
 
-  "organizations.organization.billing.nextPaymentUpdate": "Next payment amount can take a few minutes to update",
+  "organizations.organization.billing.subscriptionUpdated": "Subscription updated. The next payment amount can take a few minutes to update",
+  "organizations.organization.billing.subscriptionCancelled": "Subscription cancelled",
+  "organizations.organization.billing.subscriptionPaused": "Subscription paused",
+  "organizations.organization.billing.subscriptionResumed": "Subscription resumed",
   "organizations.organization.billing.yearly": "yearly",
   "organizations.organization.billing.monthly": "monthly",
 
-  "organizations.organization.billing.plans.plans-monthly-yearly": "Monthly plans are paid each month. Yearly plans are paid once per year.",
-  "organizations.organization.billing.plans.addons": "Addons",
-  "organizations.organization.billing.plans.show-pricing": "Show pricing",
-  "organizations.organization.billing.plans.yearly": "yearly",
-  "organizations.organization.billing.plans.monthly": "monthly",
-
-  "app.plans.selector.new": {
+  "organizations.organization.billing.plans": {
+    "plansMonthlyYearly": "Monthly plans are paid each month. Yearly plans are paid once per year.",
+    "addons": "Addons",
+    "showPricing": "Show pricing",
+    "showPricingSavings": "Save 16%",
+    "yearly": "yearly",
+    "monthly": "monthly",
     "unlimited": "Unlimited",
     "included": "Included",
     "standard": "Standard",
@@ -208,17 +212,19 @@
     "custom": "Custom",
     "upgrade": "Upgrade",
     "downgrade": "Downgrade",
-    "get-quote": "Get a quote",
-    "switch-to-monthly": "Switch to monthly",
-    "switch-to-yearly": "Switch to yearly",
-    "yearly": "yearly",
-    "monthly": "monthly",
+    "quote": "Get a quote",
+    "switchToMonthly": "Switch to monthly",
+    "switchToYearly": "Switch to yearly",
     "changePlan": "Change Plan",
     "changePlanConfirm": "Are you sure you want to change your plan to",
-
-    "cancel": "Terminate Hub",
-    "cancelTitle": "Are you sure you want to terminate \"{{name}}\"?",
-    "cancelMessage": "Warning: Terminating your hub will result in permanent removal of all accounts, locations, and data after 90 days.",
+    
+    "cancelInstructions": "Type the email address associated with this account to proceed",
+    "cancelEmailAddress": "Account email address",
+    "pause": "Temporarily suspend my subscription",
+    "pausePlanConfirm": "Are you sure you want to pause your plan?",
+    "pauseWarning": "WARNING: Your reports will stop receiving data",
+    "resume": "Resume my subscription",
+    "resumePlanConfirm": "Are you sure you want to resume your plan?",
 
     "plans": {
       "business": "Business",
@@ -228,28 +234,50 @@
       "enterprise": "Enterprise"
     },
     "rows": {
-      "plan-name": "Plan name",
+      "planName": "Plan name",
       "pricing": "Package pricing",
-      "pricing-subtitle": "per month",
+      "pricingPerMonth": "per month",
+      "pricingPerAccount": "per account",
+      "pricingPerUser": "per user",
+      "pricingPerLocation": "per location",
       "reports": "Number of reports",
-      "report-range": "Report range / backfills",
+      "reportRange": "Report range / backfills",
       "destinations": "Import destinations",
-      "destinations-inclusive": "all inclusive",
+      "destinationsInclusive": "all inclusive",
       "dataSources": "Number of data sources",
-      "dataSources-accounts": "of accounts",
-      "dataSources-locations": "of business locations",
-      "dataSources-per": "per data source",
+      "dataSourcesAccounts": "of accounts",
+      "dataSourcesLocations": "of business locations",
+      "dataSourcesPer": "per data source",
       "users": "Number of users",
-      "access-hub": "Access to report hub",
-      "access-pro-metrics": "Access to PMA Pro-Metrics",
-      "report-outage": "Report outage protection",
+      "accessHub": "Access to report hub",
+      "accessProMetrics": "Access to PMA Pro-Metrics",
+      "reportOutage": "Report outage protection",
       "support": "Support",
-      "support-email-phone": "email & phone",
-      "support-dedicated": "dedicated representative"
+      "supportEmailPhone": "email & phone",
+      "supportDedicated": "dedicated representative"
+    },
+    "rowsInfo": {
+      "reportRange": "Import historic data into your reports for immediate insights.",
+      "dataSources": "Connectors like Facebook Ads, HubSpot, and Shopify.  View connectors page for complete list.",
+      "users": "Users with ability to add/remove connections in your hub.  Note: Team members can give report level edit access to anyone.",
+      "dataSourcesAccounts": "Data source accounts (or clients).  This is the maximum limit per each account-based connector.  Example:  For 20 Facebook Ads + 10 Shopify accounts, the Pro Plan offers up to 20 accounts per data source.",
+      "dataSourcesLocations": "Geolocations (or addresses). This is the maximum limit per each location-based connector.  Example:  For 101 Google My Business locations, the Pro Plan + 1 Addon offers up to 101 locations per data source.",
+      "accessHub": "Easily connect your data sources, create reports and manage team members.",
+      "reportOutage": "Your reports will still be available even when the data source itself is down.",
+      "accessProMetrics": "Get insightful metrics otherwise not provided by the data source."
+    },
+    "rowsAddons": {
+      "columnDescription": "Description",
+      "columnPrice": "Price",
+      "titleAccounts": "Accounts",
+      "titleUsers": "Users",
+      "titleLocations": "Business Locations",
+      "users": "Increase your user limit",
+      "accounts": "Purchase a single data source or increase your plan's account limit",
+      "locations": "Increase your business location limit",
+      "noteAlacarte": "To buy addons à la carte rather than use a plan, please contact support for assistance at"
     }
   },
-
-
 
   "organizations.organization.billing.nav.title": "Billing Information",
   "organizations.organization.billing.nav.home": "Overview",
@@ -258,10 +286,10 @@
   "organizations.organization.billing.nav.invoices": "Invoice History",
 
   "organizations.organization.billing.details.title": "Billing Information",
-  "organizations.organization.billing.details.title-payment": "Details",
-  "organizations.organization.billing.details.title-address": "Billing Address",
-  "organizations.organization.billing.details.payment-next": "Next Payment",
-  "organizations.organization.billing.details.payment-amount": "Amount",
+  "organizations.organization.billing.details.titlePayment": "Details",
+  "organizations.organization.billing.details.titleAddress": "Billing Address",
+  "organizations.organization.billing.details.paymentNext": "Next Payment",
+  "organizations.organization.billing.details.paymentAmount": "Amount",
   "organizations.organization.billing.details.save": "Update Billing Information",
   "organizations.organization.billing.details.fields.customerId": "Customer ID",
   "organizations.organization.billing.details.fields.subscriptionId": "Subscription ID",
@@ -276,13 +304,13 @@
   "organizations.organization.billing.details.fields.VAT.info": "Registered tax identification number in tax systems that use Value-Added Tax (VAT)",
   "organizations.organization.billing.details.fields.website": "Website Address",
   
-  "organizations.organization.billing.explain.title-explain": "Explain My Bill",
-  "organizations.organization.billing.explain.title-cost-breakdown": "Cost Breakdown",
-  "organizations.organization.billing.explain.title-grand-total": "Grand Total",
-  "organizations.organization.billing.explain.title-users": "Users",
-  "organizations.organization.billing.explain.title-data-sources": "Number of Data Sources",
-  "organizations.organization.billing.explain.title-data-sources-breakdown": "Data Sources Breakdown",
-  "organizations.organization.billing.explain.addon-message": "Bolded items indicate that totals exceed plan allotted amounts and therefore include addons.",
+  "organizations.organization.billing.explain.titleExplain": "Explain My Bill",
+  "organizations.organization.billing.explain.titleCostBreakdown": "Cost Breakdown",
+  "organizations.organization.billing.explain.titleGrandTotal": "Grand Total",
+  "organizations.organization.billing.explain.titleUsers": "Users",
+  "organizations.organization.billing.explain.titleDataSources": "Number of Data Sources",
+  "organizations.organization.billing.explain.titleDataSourcesBreakdown": "Data Sources Breakdown",
+  "organizations.organization.billing.explain.addonMessage": "Bolded items indicate that totals exceed plan allotted amounts and therefore include addons.",
   "organizations.organization.billing.explain.unlimited": "Unlimited",
   "organizations.organization.billing.explain.column-datasource": "Data Source",
   "organizations.organization.billing.explain.column-accounts": "Accounts",
@@ -301,7 +329,7 @@
   "organizations.organization.billing.invoices.title": "Invoice History",
   "organizations.organization.billing.invoices.noInvoices": "You have no invoices yet.",
   "organizations.organization.billing.invoices.description": "Click on any invoice to see its PDF",
-  "organizations.organization.billing.invoices.back-to-list": "Back to Invoices",
+  "organizations.organization.billing.invoices.BackToList": "Back to Invoices",
   "organizations.organization.billing.invoices.status.paid": "Paid",
   "organizations.organization.billing.invoices.status.open": "Open",
   "organizations.organization.billing.invoices.status.closed": "Closed",

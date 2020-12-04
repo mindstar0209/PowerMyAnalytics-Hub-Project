@@ -173,7 +173,6 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
 
           const translationPathPlan = this.translationPathRoot + 'planCode.' + organization.billing.planCode;
           this.planTitle = this.transloco.translate(translationPathPlan);
-
           this.calculateCostBreakdown(pricing);
         }
 

@@ -48,6 +48,7 @@ import {SignInWithGoogleComponent} from '../components/nav/auth-nav-items/sign-i
 import {faCheckCircle} from '@fortawesome/pro-solid-svg-icons/faCheckCircle';
 import {faInfoCircle} from '@fortawesome/pro-solid-svg-icons/faInfoCircle';
 import {faEye} from '@fortawesome/pro-solid-svg-icons/faEye';
+import {faExclamationTriangle} from '@fortawesome/pro-solid-svg-icons/faExclamationTriangle';
 import {faArrowCircleLeft} from '@fortawesome/pro-solid-svg-icons/faArrowCircleLeft';
 import {IconComponent} from './components/icon/icon.component';
 import {faDatabase} from '@fortawesome/pro-solid-svg-icons/faDatabase';
@@ -133,7 +134,7 @@ export class SharedModule {
     const lightIcons = [falChevronDown, faTimes];
     const regularIcons = [faSearch];
     const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faMinus, faPlus, faCheckCircle, faInfoCircle,
-      faDatabase, faTimesSquare, faCloudUpload, faEye, faArrowCircleLeft];
+      faDatabase, faTimesSquare, faCloudUpload, faEye, faArrowCircleLeft, faExclamationTriangle];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

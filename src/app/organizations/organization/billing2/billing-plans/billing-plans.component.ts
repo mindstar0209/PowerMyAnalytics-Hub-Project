@@ -4,16 +4,17 @@ import {OrganizationsState} from '@store/organizations/organizations.state';
 import {combineLatest, Observable, of} from 'rxjs';
 import {OrganizationModel, SubscriptionPlan} from '../../../../../../shared/types/organization';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {MatTableDataSource} from '@angular/material/table';
 import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {FetchPricingInfo} from '@store/app/app.actions';
 import {AppStatePricingModel} from '@store/app/app.state';
-import {CancelPlan,} from '@store/organizations/organizations.actions';
+import {CancelPlan} from '@store/organizations/organizations.actions';
 import {MatDialog} from '@angular/material/dialog';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
 import {ChangeOrganizationBillingCode} from '@store/organizations/organizations.actions';
+import {UserRole} from '@sharedRoot/types/user';
+import {FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators} from '@angular/forms';
 
 interface BreakdownData {
   connector: string;
@@ -30,7 +31,9 @@ export class BillingPlansComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.app.pricing) pricing$: Observable<AppStatePricingModel>;
 
-  translationPath = 'organizations.organization.billing.explain.';
+  translationPathRoot = 'organizations.organization.billing.';
+  isYearly = false;
+  accountEmail = '';
 
   plans: any[];
   planCurrent: any;
@@ -38,16 +41,17 @@ export class BillingPlansComponent extends BaseComponent implements OnInit {
   planCurrentCodeMonthly: string = '';
   planCurrentCodeSuffix: string = '';
   planCurrentLevel = 0;
-  isYearly = false;
-
-  pricingAddons: any[];
-  pricingAddonSpreadsheet: any = {};
   
+  pricingAddons: any[];
+  priceAddonSpreadsheet = 49.95;
+  priceAddonAccount = 9.95;
+  priceAddonUser = 4.95;
+  priceAddonLocation = 0.95;
 
-  dataSources: string[] = [];
-  dataSourceBreadkdownData: any[] = [];
-  dataSourceBreakdown: MatTableDataSource<BreakdownData>;
-  dataSourceBreakdownColumns: string[] = ['connector', 'accounts', 'businessLocations'];
+  telephone = '18557144040';
+  telephoneFormatted = '+1 (855) 714-4040';
+
+  form: FormGroup;
 
   constructor(private store: Store,
               private snackBar: MatSnackBar,
@@ -59,16 +63,33 @@ export class BillingPlansComponent extends BaseComponent implements OnInit {
   ngOnInit(): void {
     this.updateCurrentOnChange();
     this.store.dispatch(FetchPricingInfo);
+
+    // Form cancel subscription
+
+    this.form = new FormGroup({
+      email: new FormControl(null, {validators: [Validators.required] })
+    },
+    { validators: this.formCancelValidator.bind(this) });
+  }
+
+  formCancelValidator: ValidatorFn = (control: FormGroup): ValidationErrors | null => {
+    const fieldEmail = control.get('email');
+
+    if (this.accountEmail == '' || fieldEmail.value != this.accountEmail) {
+      return { error: 'Error' };
+    }
+    else {
+      return null;
+    }
   }
 
   private updateCurrentOnChange() {
     combineLatest([this.pricing$, this.organization$]).pipe(
       filter(all => all.every(a => Boolean(a))),
       tap(([pricing, organization]) => {
+        // Plans, mock spreadsheet info and exclude some plans for now
+
         console.log('Pricing:', pricing);
-
-        // Plans, mock spreadsheet info and exclude enterprise for now
-
         this.plans = [];
         
         pricing.plans
@@ -102,15 +123,14 @@ export class BillingPlansComponent extends BaseComponent implements OnInit {
           plan.level = this.getPlanLevel(plan);
         });
 
-        console.log('Plans modified:', this.plans);
-
         // Set current plan
 
         this.planCurrent = this.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(organization.billing.planCode) > -1);
         this.planCurrentCode = organization.billing.planCode;
         this.setPlanProperties();
 
-        // TODO: Remove this addon when it has been added to Firestore
+        // Set addon pricing
+        // TODO: Remove the spreadsheet addon when it has been added to Firestore
 
         this.pricingAddons = Array.from(pricing.addons);
 
@@ -123,10 +143,23 @@ export class BillingPlansComponent extends BaseComponent implements OnInit {
           monthlyCode: "ADD-SS",
           monthlyPrice: 49.95,
           yearlyCode: "ADD-SS-YRLY",
-          yearlyPrice: 49.95 * 12
+          yearlyPrice: 49.95 * 10
         });
 
-        this.pricingAddonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheet');
+        this.priceAddonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheet').monthlyPrice;
+        this.priceAddonAccount = this.pricingAddons.find(a => a.id === 'account').monthlyPrice;
+        this.priceAddonUser = this.pricingAddons.find(a => a.id === 'member').monthlyPrice;
+        this.priceAddonLocation = this.pricingAddons.find(a => a.id === 'location').monthlyPrice;
+
+        // Get subscription owner email
+
+        if (organization.usersData) {
+          for (const userData of organization.usersData) {
+            if (organization.users[userData.uid] === 'owner') {
+              this.accountEmail = userData.email;
+            }
+          }
+        }
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -165,7 +198,7 @@ export class BillingPlansComponent extends BaseComponent implements OnInit {
   getPlanLevel(plan: SubscriptionPlan) {
     let level = 0; // 0 - volume, 1 = business, 2 = pro, 3 = agency, 4 = enterprise
 
-    switch(plan.id) {
+    switch (plan.id) {
       case 'volume': level = 0; break;
       case 'business': level = 1; break;
       case 'pro': level = 2; break;
@@ -178,35 +211,6 @@ export class BillingPlansComponent extends BaseComponent implements OnInit {
 
   getQuote() {
   }
-
-  private handleCancelPlanError(e: Error) {
-    this.snackBar.open(e.message, null, {
-      panelClass: 'danger-background',
-      duration: 5000
-    });
-
-    return of(e);
-  }
-
-  cancelPlan(title: string, message: string) {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
-
-    const sub = dialogRef.componentInstance.action.pipe(
-      filter(Boolean),
-      tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new CancelPlan())),
-      tap(console.log),
-      tap(() => dialogRef.close()),
-      catchError(this.handleCancelPlanError.bind(this)),
-      tap(() => dialogRef.close()),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-
-    dialogRef.afterClosed().pipe(
-      tap(() => sub.unsubscribe()),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-  }
   
   changePlan(plan: SubscriptionPlan, title: string, message: string = '') {
     // Get new plan code/period
@@ -216,9 +220,8 @@ export class BillingPlansComponent extends BaseComponent implements OnInit {
 
     // Translate new plan name
 
-    const translationPathRoot = 'organizations.organization.billing.';
-    const planTitle = this.transloco.translate(translationPathRoot + 'planCode.' + planCodeNew);
-    const planTitlePeriod = this.transloco.translate(translationPathRoot + planPeriod);
+    const planTitle = this.transloco.translate(this.translationPathRoot + 'planCode.' + planCodeNew);
+    const planTitlePeriod = this.transloco.translate(this.translationPathRoot + planPeriod);
     title = title + '  ' + planTitle + ' (' + planTitlePeriod + ') ?';
 
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
@@ -233,16 +236,16 @@ export class BillingPlansComponent extends BaseComponent implements OnInit {
       tap(() => {
         // Success
         
+        dialogRef.close();
+
         console.log('Plan updated:', planCodeNew);
         this.planCurrent = plan;
         this.planCurrentCode = planCodeNew;
         this.setPlanProperties();
         
-        dialogRef.close();
+        // Notify user of change
 
-        // Notify user of lag to update the next payment amount
-
-        const translationPathPlan = translationPathRoot + 'nextPaymentUpdate';
+        const translationPathPlan = this.translationPathRoot + 'subscriptionUpdated';
         const message = this.transloco.translate(translationPathPlan);
 
         this.snackBar.open(message, null, {
@@ -257,5 +260,48 @@ export class BillingPlansComponent extends BaseComponent implements OnInit {
       tap(() => sub.unsubscribe()),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
+
+  pauseTogglPlan(title: string, message: string = '') {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
+
+    const sub = dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new CancelPlan())),
+      tap(console.log),
+      tap(() => dialogRef.close()),
+      catchError(this.handleCancelPlanError.bind(this)),
+      tap(() => {
+        // Success
+
+        dialogRef.close();
+
+        // Notify user of change
+
+        const translationPathPlan = this.translationPathRoot + 'subscriptionPaused';
+        const message = this.transloco.translate(translationPathPlan);
+
+        this.snackBar.open(message, null, {
+          panelClass: 'danger-background',
+          duration: 5000
+        });     
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    dialogRef.afterClosed().pipe(
+      tap(() => sub.unsubscribe()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  private handleCancelPlanError(e: Error) {
+    this.snackBar.open(e.message, null, {
+      panelClass: 'danger-background',
+      duration: 5000
+    });
+
+    return of(e);
   }
 }

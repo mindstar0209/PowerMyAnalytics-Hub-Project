@@ -153,28 +153,36 @@ h6 {
   cursor: pointer;
 }
 
+.color-blue {
+  color: #0180c2 !important;
+}
+
+.color-orange {
+  color: #ff9400 !important;
+}
+
+.color-black {
+  color: black !important;
+}
+
+.color-gray {
+  color: rgb(0,0,0,.5) !important;
+}
+
+.color-red {
+  color: #b00120;
+}
+
 .font-bold {
   font-weight: bold;
 }
 
-.font-blue {
-  color: #0180c2;
-}
-
-.font-orange {
-  color: #ff9400;
-}
-
-.font-black {
-  color: black;
-}
-
-.font-gray {
-  color: rgb(0,0,0,.5)
-}
-
 .font-22 {
   font-size: 22px;
+}
+
+.font-20 {
+  font-size: 20px;
 }
 
 .font-18 {
@@ -189,6 +197,16 @@ h6 {
   font-size: 14px;
 }
 
+.mat-tooltip {
+  font-size: 12px !important;
+}
+
+.icon-action {
+  margin: 6px;
+  color: #0180c2;
+  cursor: pointer;
+}
+
 .billing-card {
   padding: 20px;
 }
@@ -199,6 +217,10 @@ h6 {
 
 .billing-card-margin-bottom-large {
   margin-bottom: 24px;
+}
+
+.billing-card-cancel {
+  border: 2px solid red;
 }
 
 .billing-button-nav {
@@ -216,6 +238,16 @@ h6 {
   border-radius: 4px;
   color: rgb(0,0,0,.5) !important;
   background-color: #ffc779;
+  height: 30px;
+  line-height: 28px !important;
+  font-size: 12px !important;
+}
+
+.billing-button-cancel {
+  border: 1px solid #b00120;
+  border-radius: 4px;
+  color: #b00120;
+  background-color: rgb(0,0,0,0);
   height: 30px;
   line-height: 28px !important;
   font-size: 12px !important;

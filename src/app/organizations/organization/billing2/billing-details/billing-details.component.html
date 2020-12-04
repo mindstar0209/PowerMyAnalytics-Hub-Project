@@ -16,14 +16,14 @@
                 <ng-container *ngIf="billing.status == 'trial' && billing['nextBilling'] as billingPeriod">
                   <div class="flex-row-between">
                     <div>
-                      <div class="billing-card-margin-bottom font-22">{{ t('trial-title') }}</div>
+                      <div class="billing-card-margin-bottom font-22">{{ t('trialTitle') }}</div>
                       <div class="billing-card-margin-bottom">
-                        <span>{{ t('trial-1') }}&nbsp;&nbsp;</span>
+                        <span>{{ t('trialText1') }}&nbsp;&nbsp;</span>
                         <span *ngIf="billingPeriod.date" class="font-bold">{{ billingPeriod.date | date }}</span>
                       </div>
                       <div class="billing-card-margin-bottom">
-                        <span class="font-bold">{{ t('trial-2') }}&nbsp;</span>
-                        <span>{{ t('trial-3') }}.</span>
+                        <span class="font-bold">{{ t('trialText2') }}&nbsp;</span>
+                        <span>{{ t('trialText3') }}.</span>
                       </div>
                     </div>
                     <div>
@@ -39,13 +39,13 @@
                 <ng-container *ngIf="billing.status == 'live' && billing['nextBilling'] as billingPeriod">
                   <div class="flex-row-between">
                     <div>
-                      <div class="billing-card-margin-bottom font-22">{{ t('title-payment') }}</div>
+                      <div class="billing-card-margin-bottom font-22">{{ t('titlePayment') }}</div>
                       <div class="flex-row-between billing-next-payment-width billing-card-margin-bottom">
-                        <span>{{ t('payment-next') }}:</span>
+                        <span>{{ t('paymentNext') }}:</span>
                         <span *ngIf="billingPeriod.date" class="billing-next-payment-text">{{ billingPeriod.date | date }}</span>
                       </div>
                       <div class="flex-row-between billing-next-payment-width">
-                        <span>{{ t('payment-amount') }}:</span>
+                        <span>{{ t('paymentAmount') }}:</span>
                         <span *ngIf="billingPeriod.amount" class="billing-next-payment-text">${{ billingPeriod.amount.toFixed(2) }}</span>
                       </div>
                     </div>
@@ -70,7 +70,7 @@
             <br/>
             <mat-card class="billing-card" *ngIf="form">
               <mat-card-content [formGroup]="form">
-                <div class="font-22 billing-card-margin-bottom-large">{{t('title-address')}}</div>
+                <div class="font-22 billing-card-margin-bottom-large">{{t('titleAddress')}}</div>
 
                 <mat-form-field class="billing-address-form-100">
                   <mat-label>{{t('fields.companyName')}}</mat-label>

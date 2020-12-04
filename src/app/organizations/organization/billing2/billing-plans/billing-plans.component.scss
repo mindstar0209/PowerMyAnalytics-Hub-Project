@@ -5,15 +5,7 @@ table {
 }
 
 tr {
-  height: 42px; 
-}
-
-.tr-height-medium {
-  height: 60px !important;
-}
-
-.tr-height-large {
-  height: 120px !important;
+  height: 36px; 
 }
 
 tr:nth-child(even) {
@@ -28,10 +20,31 @@ tr:nth-child(odd) {
   background: white !important;
 }
 
+.tr-height-medium {
+  height: 60px !important;
+}
+
+.tr-height-large {
+  height: 120px !important;
+}
+
 td {
   font-size: 12px;
   border-top: 1px solid;
   border-color: rgba(0, 0, 0, 0.1);
+  text-align: left;
+}
+
+.td-align-left {
+  font-size: 12px;
+}
+
+.td-align-center {
+  text-align: center !important;
+}
+
+.line-height-increase {
+  line-height: 30px;
 }
 
 .plan-selected {
@@ -52,26 +65,14 @@ td {
   border-bottom-color: #ffc779 !important;
 }
 
-.plan-selected-font {
-  color: #ff9400 !important;
-}
-
-.td-align-left {
-  text-align: left;
-}
-
-.td-align-center {
-  text-align: center;
-}
-
-.line-height-increase {
-  line-height: 30px;
-}
-
 ::ng-deep .mat-slide-toggle-thumb {
   background-color: #3e7094 !important;
 }
 
 ::ng-deep .mat-slide-toggle-bar {
   background-color: rgba(255,220,172,.7) !important;
+}
+
+.height-cancel {
+  height: 15px;
 }

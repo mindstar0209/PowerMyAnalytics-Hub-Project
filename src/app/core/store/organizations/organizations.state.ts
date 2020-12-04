@@ -346,7 +346,8 @@ export class OrganizationsState implements NgxsOnInit {
 
     let cancellation;
     try {
-      cancellation = await this.service.cancelPlan(selectedId);
+      //cancellation = await this.service.cancelPlan(selectedId);
+      return Promise.resolve('OK'); // TODO: Remove this
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }

@@ -67,10 +67,10 @@
               </div>
             </ng-container>
 
-            <!-- Data source breakdown -->
+            <!-- Data source breakdown (when there are some datasources) -->
 
             <br/><br/>
-            <div class="flex-row-start">
+            <div *ngIf="dataSourceBreadkdownData.length > 0" class="flex-row-start">
               <span class="font-18 color-gray">{{ t('titleDataSourcesBreakdown') }}</span>
             </div>
             <table mat-table *ngIf="dataSourceBreadkdownData.length > 0 && connectors$ | async as connectors" [dataSource]="dataSourceBreakdown">
@@ -150,7 +150,7 @@
                 </td>
               </ng-container>
 
-              <!--
+              <!-- Datasources are not a type of  addon
               <ng-container matColumnDef="datasources">
                 <th mat-header-cell *matHeaderCellDef class="td-padding-left">{{ t('column-cost-addons') }}</th>
                 <td mat-cell *matCellDef="let data" class="td-border-left">

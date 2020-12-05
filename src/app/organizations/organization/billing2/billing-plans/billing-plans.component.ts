@@ -1,4 +1,5 @@
 import {Component, OnInit} from '@angular/core';
+import {FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators} from '@angular/forms';
 import {Select, Store} from '@ngxs/store';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {combineLatest, Observable, of} from 'rxjs';
@@ -7,20 +8,13 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {FetchPricingInfo} from '@store/app/app.actions';
 import {AppStatePricingModel} from '@store/app/app.state';
+//import {CancelPlan, PauseTogglePlan} from '@store/organizations/organizations.actions'; // TODO: Uncomment after merge
 import {CancelPlan} from '@store/organizations/organizations.actions';
 import {MatDialog} from '@angular/material/dialog';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
 import {ChangeOrganizationBillingCode} from '@store/organizations/organizations.actions';
-import {UserRole} from '@sharedRoot/types/user';
-import {FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators} from '@angular/forms';
-
-interface BreakdownData {
-  connector: string;
-  accounts: number;
-  locations: number;
-}
 
 @Component({
   selector: 'app-billing-plans',
@@ -32,8 +26,8 @@ export class BillingPlansComponent extends BaseComponent implements OnInit {
   @Select(state => state.app.pricing) pricing$: Observable<AppStatePricingModel>;
 
   translationPathRoot = 'organizations.organization.billing.';
-  isYearly = false;
   accountEmail = '';
+  isYearly = false;
 
   plans: any[];
   planCurrent: any;
@@ -53,6 +47,7 @@ export class BillingPlansComponent extends BaseComponent implements OnInit {
 
   form: FormGroup;
 
+
   constructor(private store: Store,
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,
@@ -67,9 +62,9 @@ export class BillingPlansComponent extends BaseComponent implements OnInit {
     // Form cancel subscription
 
     this.form = new FormGroup({
-      email: new FormControl(null, {validators: [Validators.required] })
-    },
-    { validators: this.formCancelValidator.bind(this) });
+        email: new FormControl(null, {validators: [Validators.required] })
+      },
+      { validators: this.formCancelValidator.bind(this) });
   }
 
   formCancelValidator: ValidatorFn = (control: FormGroup): ValidationErrors | null => {
@@ -87,7 +82,7 @@ export class BillingPlansComponent extends BaseComponent implements OnInit {
     combineLatest([this.pricing$, this.organization$]).pipe(
       filter(all => all.every(a => Boolean(a))),
       tap(([pricing, organization]) => {
-        // Plans, mock spreadsheet info and exclude some plans for now
+        // Plans: Mock spreadsheet info and exclude some plans for now
 
         console.log('Pricing:', pricing);
         this.plans = [];
@@ -262,13 +257,13 @@ export class BillingPlansComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
-  pauseTogglPlan(title: string, message: string = '') {
+  pauseTogglePlan(billingStatus: string, title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
     const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new CancelPlan())),
+      switchMap(() =>  this.store.dispatch(CancelPlan)), // TODO: After merge master, change to PauseTogglePlan
       tap(console.log),
       tap(() => dialogRef.close()),
       catchError(this.handleCancelPlanError.bind(this)),
@@ -279,7 +274,8 @@ export class BillingPlansComponent extends BaseComponent implements OnInit {
 
         // Notify user of change
 
-        const translationPathPlan = this.translationPathRoot + 'subscriptionPaused';
+        const translationKey = billingStatus === 'paused' ? 'subscriptionResumed' : 'subscriptionPaused';
+        const translationPathPlan = this.translationPathRoot + translationKey;
         const message = this.transloco.translate(translationPathPlan);
 
         this.snackBar.open(message, null, {

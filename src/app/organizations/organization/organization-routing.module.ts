@@ -2,7 +2,6 @@ import {NgModule} from '@angular/core';
 import {RouterModule, Routes} from '@angular/router';
 import {OrganizationComponent} from './organization.component';
 
-
 const routes: Routes = [
   {
     path: '',
@@ -35,6 +34,10 @@ const routes: Routes = [
       {
         path: 'billingNew',
         loadChildren: () => import('./billing2/billing.module').then(mod => mod.BillingNewModule),
+      },
+      {
+        path: 'profile',
+        loadChildren: () => import('./profile/profile.module').then(mod => mod.ProfileModule),
       }
     ]
   },

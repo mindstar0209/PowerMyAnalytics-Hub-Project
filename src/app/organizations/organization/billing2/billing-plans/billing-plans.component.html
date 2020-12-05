@@ -239,39 +239,50 @@
           </mat-card-content>
         </mat-card>
 
-        <!-- Pause/resume subscription -->
+        <!-- Pause/resume subscription (only for 'live' subscriptions) -->
 
         <br/>
-        <mat-card class="billing-card billing-card-cancel">
-          <mat-card-content>
-            <div class="font-20 color-red height-cancel">{{t('pause')}}</div>
-            <br/>
+        <ng-container *ngIf="billing.status === 'live' || billing.status === 'paused'">
+          <mat-card class="billing-card billing-card-cancel-pause">
+            <mat-card-content>
+              <div *ngIf="billing.status === 'live'" class="font-20 color-red height-cancel-pause">{{t('pausePlan')}}</div>
+              <div *ngIf="billing.status === 'paused'" class="font-20 color-red height-cancel-pause">{{t('resumePlan')}}</div>
+              <br/>
 
-            <fa-icon [icon]="['fas', 'exclamation-triangle']" class="color-red"></fa-icon>
-            &nbsp;&nbsp;<span class="font-14 color-gray">{{ t('pauseWarning') }}</span>
+              <ng-container *ngIf="billing.status === 'live'">
+                <fa-icon [icon]="['fas', 'exclamation-triangle']" class="color-red"></fa-icon>
+                <span class="font-14 color-gray">&nbsp;&nbsp;{{ t('pausePlanWarning') }}</span>
+                <br/><br/>
+              </ng-container>
 
-            <br/><br/><br/>
-            <span class="font-14 color-gray">{{t('cancelInstructions')}}</span>
-            <span class="font-14 color-gray">&nbsp;&nbsp;({{accountEmail}})</span>
+              <span class="font-14 color-gray">{{t('cancelInstructions')}}</span>
+              <span class="font-14 color-gray">&nbsp;&nbsp;({{accountEmail}})</span>
 
-            <br/><br/>
-            <form id="formCancel" [formGroup]="form" (keydown.enter)="$event.preventDefault()">
-              <div class="flex-row-start flex-row-align-center">
-                <mat-form-field [style.width.px]="250">
-                  <mat-label>{{t('cancelEmailAddress')}}</mat-label>
-                  <input matInput formControlName="email">
-                </mat-form-field>
+              <br/><br/>
+              <form id="form" [formGroup]="form" (keydown.enter)="$event.preventDefault()">
+                <div class="flex-row-start flex-row-align-center">
+                  <mat-form-field [style.width.px]="250">
+                    <mat-label>{{t('cancelEmailAddress')}}</mat-label>
+                    <input matInput formControlName="email">
+                  </mat-form-field>
 
-                <div class="spacer"></div>
-                <button mat-stroked-button class="billing-button-cancel" form="formCancel" [disabled]="!form.valid"
-                    *ngIf="organization.billing.status !== 'cancelled'"
-                    (click)="pauseTogglPlan(t('pausePlanConfirm'))">
-                  {{t('pause') | uppercase}}
-                </button>
-              </div>
-            </form>
-          </mat-card-content>
-        </mat-card>
+                  <div class="spacer"></div>
+                  <button mat-stroked-button class="billing-button-cancel-pause" form="form" [disabled]="!form.valid"
+                      *ngIf="billing.status === 'live'"
+                      (click)="pauseTogglePlan(billing.status, t('pausePlanConfirm', {name: organization.name}))">
+                    {{t('pausePlan') | uppercase}}
+                  </button>
+
+                  <button mat-stroked-button class="billing-button-cancel-pause" form="form" [disabled]="!form.valid"
+                      *ngIf="billing.status === 'paused'"
+                      (click)="pauseTogglePlan(billing.status, t('resumePlanConfirm', {name: organization.name}))">
+                    {{t('resumePlan') | uppercase}}
+                  </button>
+                </div>
+              </form>
+            </mat-card-content>
+          </mat-card>
+        </ng-container>
       </ng-container>
     </ng-container>
   </ng-container>

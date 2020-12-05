@@ -15,14 +15,21 @@
 
     <ng-container *ngIf="authState.isLoggedIn">
       <app-notifications></app-notifications>
+
+      <img [src]="authState.user.photoURL" alt="avatar" class="auth-avatar"
+           [matTooltip]="authState.user.displayName"
+           [routerLink]="'/profile'"/>
+
       <img [src]="authState.user.photoURL" alt="avatar" class="auth-avatar"
            [matMenuTriggerFor]="authDetails"
            [matTooltip]="authState.user.displayName"/>
+           
       <mat-menu #authDetails="matMenu" xPosition="before" class="account-menu">
         <img [src]="authState.user.photoURL" alt="avatar" class="auth-avatar large"/>
         <h6>{{authState.user.displayName}}</h6>
         <h5>{{authState.user.email}}</h5>
       </mat-menu>
+
       <button (click)="signOut()" mat-button class="auth-button">{{ t('actions.signOut') }}</button>
     </ng-container>
   </li>

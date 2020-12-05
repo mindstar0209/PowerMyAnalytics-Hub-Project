@@ -1,0 +1,55 @@
+<div class="container-vertical">
+  <ng-container *transloco="let t; read: 'app.profile'">
+    <ng-container *ngIf="organization$ | async as organization">
+      <ng-container *ngIf="organization?.billing as billing">
+
+        <h1>{{ t('profileTitle') }}</h1>
+
+        <br/>
+        <mat-card class="billing-card">
+          <mat-card-content>
+            {{user.displayName}}
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Cancel subscription -->
+
+        <br/>
+        <ng-container *transloco="let t; read: 'organizations.organization.billing.plans'">
+          <ng-container *ngIf="billing.status !== 'cancelled'">
+            <mat-card class="billing-card billing-card-cancel-pause">
+              <mat-card-content>
+                <div class="font-20 color-red height-cancel-pause">{{t('cancelPlan')}}</div>
+                <br/>
+
+                <fa-icon [icon]="['fas', 'exclamation-triangle']" class="color-red"></fa-icon>
+                <span class="font-14 color-gray">&nbsp;&nbsp;{{ t('cancelPlanWarning') }}</span>
+                <br/><br/>
+
+                <span class="font-14 color-gray">{{t('cancelInstructions')}}</span>
+                <span class="font-14 color-gray">&nbsp;&nbsp;({{accountEmail}})</span>
+
+                <br/><br/>
+                <form id="form" [formGroup]="form" (keydown.enter)="$event.preventDefault()">
+                  <div class="flex-row-start flex-row-align-center">
+                    <mat-form-field [style.width.px]="250">
+                      <mat-label>{{t('cancelEmailAddress')}}</mat-label>
+                      <input matInput formControlName="email">
+                    </mat-form-field>
+
+                    <div class="spacer"></div>
+                    <button mat-stroked-button class="billing-button-cancel-pause" form="form" [disabled]="!form.valid"
+                        (click)="cancelPlan(t('cancelPlanConfirm'))">
+                      {{t('cancelPlan') | uppercase}}
+                    </button>
+                  </div>
+                </form>
+              </mat-card-content>
+            </mat-card>
+          </ng-container>
+        </ng-container>
+
+      </ng-container>
+    </ng-container>
+  </ng-container>
+</div>

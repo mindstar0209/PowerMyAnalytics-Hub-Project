@@ -163,13 +163,11 @@
     "organizations.organization.billing.changePlan": "Change Plan",
 
 
+  "app.profile.profileTitle": "My Profile",
 
-  "organizations.organization.billing.trial": "Trial started",
-  "organizations.organization.billing.trialTitle": "Free Trial",
-  "organizations.organization.billing.trialText1": "Thank you for trying Power My Analytics.  Your trial period expires on",
-  "organizations.organization.billing.trialText2": "Enter your playment information below",
-  "organizations.organization.billing.trialText3": "to continue getting the maximum value of your data",
-  
+    
+
+
   "organizations.organization.billing.status.trial": "In Trial",
   "organizations.organization.billing.status.trial_expired": "Trial Expired",
   "organizations.organization.billing.status.live": "Active",
@@ -191,7 +189,7 @@
     "AGEN-YRLY": "Agency"
   },
 
-  "organizations.organization.billing.subscriptionUpdated": "Subscription updated. The next payment amount can take a few minutes to update",
+  "organizations.organization.billing.subscriptionUpdated": "Subscription updated. The next payment amount can take a few minutes to update.",
   "organizations.organization.billing.subscriptionCancelled": "Subscription cancelled",
   "organizations.organization.billing.subscriptionPaused": "Subscription paused",
   "organizations.organization.billing.subscriptionResumed": "Subscription resumed",
@@ -217,14 +215,16 @@
     "switchToYearly": "Switch to yearly",
     "changePlan": "Change Plan",
     "changePlanConfirm": "Are you sure you want to change your plan to",
-    
+    "pausePlan": "Temporarily suspend my subscription",
+    "pausePlanConfirm": "Are you sure you want to suspend \"{{name}}\"?",
+    "pausePlanWarning": "WARNING: Your reports will stop receiving data",
+    "resumePlan": "Resume my subscription",
+    "resumePlanConfirm": "Are you sure you want to resume \"{{name}}\"?",
+    "cancelPlan": "Delete my account",
+    "cancelPlanConfirm": "Are you sure you want to delete your account permanently?",
+    "cancelPlanWarning": "WARNING: This cannot be undone",
     "cancelInstructions": "Type the email address associated with this account to proceed",
     "cancelEmailAddress": "Account email address",
-    "pause": "Temporarily suspend my subscription",
-    "pausePlanConfirm": "Are you sure you want to pause your plan?",
-    "pauseWarning": "WARNING: Your reports will stop receiving data",
-    "resume": "Resume my subscription",
-    "resumePlanConfirm": "Are you sure you want to resume your plan?",
 
     "plans": {
       "business": "Business",
@@ -288,8 +288,14 @@
   "organizations.organization.billing.details.title": "Billing Information",
   "organizations.organization.billing.details.titlePayment": "Details",
   "organizations.organization.billing.details.titleAddress": "Billing Address",
+  "organizations.organization.billing.details.trial": "Trial started",
+  "organizations.organization.billing.details.trialTitle": "Free Trial",
+  "organizations.organization.billing.details.trialText1": "Thank you for trying Power My Analytics.  Your trial period expires on",
+  "organizations.organization.billing.details.trialText2": "Enter your payment information",
+  "organizations.organization.billing.details.trialText3": "to continue getting the maximum value of your data",
   "organizations.organization.billing.details.paymentNext": "Next Payment",
   "organizations.organization.billing.details.paymentAmount": "Amount",
+
   "organizations.organization.billing.details.save": "Update Billing Information",
   "organizations.organization.billing.details.fields.customerId": "Customer ID",
   "organizations.organization.billing.details.fields.subscriptionId": "Subscription ID",
@@ -427,6 +433,7 @@
   "organizations.organization.tabs.members.title": "Members",
   "organizations.organization.tabs.billing.title": "Billing",
   "organizations.organization.tabs.billingNew.title": "BillingNew",
+  "organizations.organization.tabs.profile.title": "Profile",
 
   "organizations.organization.dialogs.setName.form.value": "My Organization",
   "products.data-studio.downtime-status.title": "Downtime Status",

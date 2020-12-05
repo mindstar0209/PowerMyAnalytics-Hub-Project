@@ -146,7 +146,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
             spreadsheets: 0
           };
 
-          // TODO: Plan 'Alacarte' should allow 1 account and 1 business location
+          // TODO: Plan 'Alacarte' should allow 1 account and 1 business location ?
 
           if (this.planLimits.accounts == 0) { this.planLimits.accounts = 1; };
           if (this.planLimits.businessLocations == 0) { this.planLimits.businessLocations = 1; };
@@ -174,6 +174,18 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
           const translationPathPlan = this.translationPathRoot + 'planCode.' + organization.billing.planCode;
           this.planTitle = this.transloco.translate(translationPathPlan);
           this.calculateCostBreakdown(pricing);
+
+          // When users is unlimited or spreadsheet is included in plan, don't show those columns in cost breakdown
+
+          this.costBreakdownColumns = ['rowLabel', 'plan', 'accounts', 'locations'];
+
+          if (this.plan.members) {
+            this.costBreakdownColumns.push('users');
+          }
+
+          if (this.plan.spreadsheets && this.plan.spreadsheets == 0) {
+            this.costBreakdownColumns.push('spreadsheets');
+          }
         }
 
         /*
@@ -271,10 +283,18 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
       });
     });
 
-    this.dataSources = Object.keys(data);
+    // Sort by connector name
+    
+    this.dataSourceBreadkdownData = this.dataSourceBreadkdownData
+      .slice()
+      .sort((a, b) => a.connector < b.connector ? -1 : a.connector > b.connector ? 1 : 0);
+
+    this.dataSources = Object.keys(data).sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
   }
 
   calculateCostBreakdown(pricing: any) {
+    this.costBreakdownData = [];
+
     this.costBreakdownData.push({
       rowType: 'header',
       rowLabel: '',
@@ -320,6 +340,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
     });
 
     this.costBreakdown = new MatTableDataSource(this.costBreakdownData);
+
     this.grandTotal =
       this.costBreakdownData[3].plan +
       //this.costBreakdownData[3].datasources +

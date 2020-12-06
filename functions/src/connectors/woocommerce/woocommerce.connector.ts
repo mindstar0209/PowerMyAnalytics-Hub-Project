@@ -3,8 +3,9 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {WooCommerceAccount, WooCommerceOAuthProvider} from './woocommerce.oauth';
 import {pick} from 'lodash';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
-type WooCommerceType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
+type WooCommerceType = 'orders' | 'line_items' | 'inventory';
 
 export interface WooCommerceReportDataConfig extends ReportDataConfig {
   type: WooCommerceType;
@@ -16,9 +17,8 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
 
   firstCronDays = 90;
 
-  lifetimeReporting: any = { // TODO
-    inventory: ['date', ['ItemID']],
-    inventory_variations: ['date', ['ItemID', 'variation']],
+  lifetimeReporting: any = {
+    inventory: ['date', ['product_id']]
   };
 
   tablesJoin = { // TODO
@@ -35,7 +35,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
     templateId: '35b1764b-0e4b-4b78-b669-a4398f0dd9b1'  // TODO
   };
 
-  reportTypes: WooCommerceType[] = ['orders', 'line_items', 'inventory', 'inventory_variations'];
+  reportTypes: WooCommerceType[] = ['orders', 'line_items', 'inventory'];
 
   constructor() {
     super('woocommerce', new WooCommerceOAuthProvider());
@@ -58,10 +58,11 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
           const productData: any = pick(datum, [
             'id', 'name', 'slug', 'permalink',
             'date_created', 'date_modified', 'type', 'status',
-            'description', 'sku', 'price', 'regular_price', 'sale_price', 'total_sales', 'stock_quantity', 'stock_status',
+            'short_description', 'sku', 'price', 'regular_price', 'sale_price', 'total_sales', 'stock_quantity', 'stock_status',
             'images'
           ]);
 
+          productData.date = toShortISO(new Date());
           productData.product_id = productData.id;
           productData.product_name = productData.name;
           delete productData.id;
@@ -75,7 +76,6 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
           return productData;
         });
 
-        console.log('snirya', res);
         return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply type');

@@ -54,7 +54,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     super('facebook_instagram');
 
     this.reportTypes.forEach(t => {
-      this.noQueriesCustomErrors[t] = 'This Facebook page is not connected to an Instagram Business Account. (https://help.instagram.com/356902681064399)';
+      this.noQueriesCustomErrors[t] = 'This Instagram account is not connected to a Facebook Page. (https://help.instagram.com/356902681064399)';
     })
   }
 

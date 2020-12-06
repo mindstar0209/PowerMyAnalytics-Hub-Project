@@ -10,6 +10,7 @@ export class CleanupCron {
     while (true) {
       const [files]: any[][] = await tasksBucket.getFiles({
         startOffset: startOffset,
+        maxResults: 1000,
         autoPaginate: true
       });
       if (files.length === 0) {

@@ -10,7 +10,7 @@ import {
   WooCommerceAuthenticationConfig
 } from './woocommerce.config';
 import {AuthorizationError} from '../../utils/errors/errors';
-import {DataResponse} from '../base/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 
 export type WooCommerceAccount = ProviderAccountDocument;
 
@@ -89,7 +89,13 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       throw new Error(message);
     }
 
-    return new DataResponse(json);
+    // pagination
+    const extras = [];
+    if(json.length === other_params.per_page){
+      extras.push(new PaginationComplexResponse(other_params.page + 1));
+    }
+
+    return new DataResponse(json, extras);
   }
 
   async account(token: oauth2.Token) {

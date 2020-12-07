@@ -183,6 +183,14 @@ export class OrganizationsService extends BaseService {
   }
 
   /**
+   * Makes a request to toggle the paused state of the subscription
+   */
+  pauseTogglePlan(organizationId: string) {
+    const url = environment.apiEndpoint + '/subscriptions-pauseToggle?organizationId=' + organizationId;
+    return this.http.get<any>(url).pipe(first()).toPromise();
+  }
+
+  /**
    * Modify an addon's quantity
    */
   modifyAddon(organizationId: string, addon: string, quantity: number) {
@@ -194,5 +202,12 @@ export class OrganizationsService extends BaseService {
    */
   setTracker(organizationId: string, type: string, tracker: string, value: string) {
     return this.ref(organizationId).update({[`trackers.${type}.${tracker}`]: value});
+  }
+
+  /**
+   * Sets the billing users
+   */
+  updateBillingUsers(organizationId: string, usersBillingIds: string[]) {
+    return this.ref(organizationId).update({'billing.users': usersBillingIds});
   }
 }

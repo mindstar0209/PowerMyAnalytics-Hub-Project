@@ -183,8 +183,20 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
   return results;
 }
 
-export function sumObjectsMetrics(arr: any[], metrics: string[], formulas?: Dictionary<string>) {
+export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: Set<string>, formulas?: Dictionary<string>) {
   const metricsSet = new Set(metrics);
+
+
+  // First, calc formulas for dimensions only
+  if (formulas) {
+    Object.entries(formulas).forEach(([f, formula]) => {
+      if (!metricsSet.has(f)) {
+        arr.forEach(o => {
+          o[f] = calcFormula(o, [], {}, formula);
+        });
+      }
+    });
+  }
 
   const dimensionsSet = new Set<string>();
   arr.forEach(o => Object.keys(o).forEach(d => {
@@ -193,8 +205,7 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], formulas?: Dict
     }
   }));
 
-  const dimensions = Array.from(dimensionsSet);
-
+  const dimensions = Array.from(dimensionsSet).filter(d => !auxDimensions.has(d));
 
   const index: Dictionary = {};
   arr.forEach(o => {
@@ -215,10 +226,12 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], formulas?: Dict
     const d = index[k];
     // Sum normal metrics
     const sum = sumObjects(d.metrics);
-    // Sum formulas
+    // Sum formulas for metrics
     if (formulas) {
       Object.entries(formulas).forEach(([field, formula]) => {
-        sum[field] = calcFormula(d.original, d.metrics, sum, formula)
+        if (metricsSet.has(field)) {
+          sum[field] = calcFormula(d.original, d.metrics, sum, formula)
+        }
       });
     }
 
@@ -227,6 +240,7 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], formulas?: Dict
       .forEach(c => sum[c] = Number(sum[c].toFixed(5)));
     final.push({...d.original, ...sum});
   });
+
 
   return final;
 }

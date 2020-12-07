@@ -3,7 +3,7 @@
     "name": "date_actual",
     "label": "Date",
     "description": "",
-    "formula": "TODATE(date, '%Y%m%d%H', '%Y%m%d') ",
+    "formula": "TODATE(date, '%Y%m%d%H', '%Y%m%d')",
     "dataType": "STRING",
     "semantics": {
       "conceptType": "DIMENSION",

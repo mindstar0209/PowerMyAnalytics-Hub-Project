@@ -227,7 +227,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
       gaNames.forEach(f => obj[f] = row[f]);
       reducedGroupedData.push(obj);
     });
-    return this.rows2dict(sumObjectsMetrics(reducedGroupedData, GAMetricFields.map(m => 'ga:' + m)), GAMainDimensionsFields);
+    return this.rows2dict(sumObjectsMetrics(reducedGroupedData, GAMetricFields.map(m => 'ga:' + m), new Set()), GAMainDimensionsFields);
   }
 
   async uploadData(connector: DataConnector, config: GoogleAnalyticsReportDataConfig, dateRange: DateRange, data: Dictionary[], token: Token, title?: string) {
@@ -340,7 +340,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
       };
     }));
 
-    const groupedData = sumObjectsMetrics(resetData.concat(gaData), GAMetricFields.map(m => 'ga:' + m));
+    const groupedData = sumObjectsMetrics(resetData.concat(gaData), GAMetricFields.map(m => 'ga:' + m), new Set());
     const uploadRes = await this.uploadData(connector, config, dateRange, groupedData, account.token);
 
     return new AsyncDataResponse(uploadRes.id);

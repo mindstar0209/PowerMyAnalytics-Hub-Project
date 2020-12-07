@@ -13,6 +13,7 @@ import {cronUpdateAccountUsage} from './background/account/account.cron';
 import {feedbackHttp} from './http/feedback';
 import {sheetsHttp} from './http/sheets';
 import {gaImportsHttp} from './http/ga-imports';
+import {CleanupCron} from './background/cleanup';
 
 module.exports = {
   auth: {
@@ -41,5 +42,6 @@ module.exports = {
   connectors: connectorsFunctions,
   importer: importerFunctions,
   subscriptions: subscriptionService.exports(),
-  tasker: taskerFunctions
+  tasker: taskerFunctions,
+  cleanup: new CleanupCron().exports()
 };

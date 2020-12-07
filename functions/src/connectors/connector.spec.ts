@@ -170,7 +170,7 @@ export class DataConnectorTest {
 
         const name = item.name.toLowerCase();
 
-        if (name.includes('rate') && !name.includes('generate')) {
+        if (name.includes('rate') && !name.includes('generate') && !name.includes('collaborate')) {
           if (item.requestColumn) {
             item.tables.forEach((table: any) => {
               console.error('ALTER TABLE `' + this.connector.type + '_' + table + '` CHANGE ' + item.requestColumn + ' ' + item.requestColumn + ' DOUBLE NULL DEFAULT NULL COMMENT "percent";');
@@ -444,7 +444,6 @@ await connector.syncData(account, dateRange, config);
   }
 
   test() {
-    const that = this;
 
     this.testReportTypes();
 
@@ -457,6 +456,7 @@ await connector.syncData(account, dateRange, config);
     describe('Queries', this.testQueries.bind(this));
     describe('DB Indexes', this.testQueryIndexes.bind(this));
 
+    const that = this;
     describe('Sync Data', function () {
       this.timeout(600000);
       parallel('Reports', that.testReports.bind(that));

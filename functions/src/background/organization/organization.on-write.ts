@@ -4,11 +4,11 @@ import {OnWriteDocument} from '../on-write.documennt';
 import {AccountsService} from '../../services/accounts.service';
 import {LogsService} from '../../services/logs/logs.service';
 import {UsersService} from '../../services/users.service';
-import {subscriptionService} from '../../services/subscriptions/zoho.service';
 import {OrganizationDocument, OrganizationDocumentBilling, SubscriptionPlan} from '../../../../shared/types/organization';
 import {isEqual} from 'lodash';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {MailchimpListService} from '../../services/mailchimp.service';
+import {subscriptionService, ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
 
 class OnWriteOrganization extends OnWriteDocument {
   protected entity = 'Organization';
@@ -136,6 +136,24 @@ class OnWriteOrganization extends OnWriteDocument {
   async handleBillingChange() {
     const beforeBilling: OrganizationDocumentBilling = this.snapshot.before.get('billing');
     const afterBilling: OrganizationDocumentBilling = this.snapshot.after.get('billing');
+
+    if (beforeBilling.users && !isEqual(beforeBilling.users, afterBilling.users)) {
+      // Update the set contacts in the Zoho subscription which should receive notifications
+
+      const userEmails: string[] = [];
+      const organization = this.snapshot.after.data() as OrganizationDocument;
+
+      if (organization.usersData) {
+        for (const uid of afterBilling.users) {
+          const userData = organization.usersData.find(u => u.uid === uid);
+          if (userData) {
+            userEmails.push(userData.email as string);
+          }
+        }
+      }
+      
+      await (subscriptionService as ZohoSubscriptionsService).setSubscriptionContacts(afterBilling.customerId, afterBilling.subscriptionId, userEmails);
+    }
 
     if (beforeBilling.planCode === afterBilling.planCode && isEqual(beforeBilling.addons, afterBilling.addons)) {
       return;

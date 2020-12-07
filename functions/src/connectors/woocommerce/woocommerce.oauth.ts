@@ -81,7 +81,7 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     const json = await res.json();
 
     if (!res.ok) {
-      const message = json.code +' - '+ json.message;
+      const message = json.code + ' - ' + json.message;
       if (json.data && json.data.status === 401) {
         throw new AuthorizationError(message);
       }
@@ -91,8 +91,12 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
 
     // pagination
     const extras = [];
-    if(json.length === other_params.per_page){
-      extras.push(new PaginationComplexResponse(other_params.page + 1));
+    const totalPages = Number(res.headers.get('x-wp-totalpages'));
+    console.log('totalPages', totalPages);
+    if (other_params.page === 1 && totalPages > 1) {
+      for (let i = 2; i <= totalPages; i++) {
+        extras.push(new PaginationComplexResponse(i));
+      }
     }
 
     return new DataResponse(json, extras);

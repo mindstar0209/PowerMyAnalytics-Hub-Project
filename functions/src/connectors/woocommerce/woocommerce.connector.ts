@@ -4,7 +4,7 @@ import {AsyncDataResponse, DataResponse} from '../base/data-response/data-respon
 import {WooCommerceAccount, WooCommerceOAuthProvider} from './woocommerce.oauth';
 import {pick} from 'lodash';
 
-type WooCommerceType = 'orders_line_items' | 'orders' | 'line_items' | 'inventory' | 'customers';
+type WooCommerceType = 'orders_line_items' | 'orders' | 'line_items' | 'customers' | 'inventory';
 
 export interface WooCommerceReportDataConfig extends ReportDataConfig {
   type: WooCommerceType;
@@ -29,17 +29,17 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
   tablesPriority: WooCommerceType[] = ['orders'];
 
   tablesJoin = {
-    line_items: {
-      inventory: {
-        keys: ['product_id']
-      },
-      orders: {
-        keys: ['order_id']
-      }
-    },
     orders: {
       customers: {
         keys: ['customer_id']
+      }
+    },
+    line_items: {
+      orders: {
+        keys: ['order_id']
+      },
+      inventory: {
+        keys: ['product_id']
       }
     }
   };
@@ -50,57 +50,27 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
     templateId: '35b1764b-0e4b-4b78-b669-a4398f0dd9b1'  // TODO
   };
 
-  reportTypes: WooCommerceType[] = ['orders_line_items', 'orders', 'line_items', 'inventory', 'customers'];
+  reportTypes: WooCommerceType[] = ['orders_line_items', 'orders', 'line_items', 'customers', 'inventory'];
 
   constructor() {
     super('woocommerce', new WooCommerceOAuthProvider());
   }
 
   async reportData(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceReportDataConfig): Promise<AsyncDataResponse> {
-
     let req: DataResponse, res: any, report: any;
+    const otherParams: any = {
+      per_page: 100,
+      page: config.page || 1
+    };
 
     switch (config.type) {
-      case 'inventory':
-        req = await this.provider.request('products', account.token, {
-          per_page: 100,
-          page: config.page || 1
-        });
-        res = req.data;
-
-        report = res.map((datum: any) => {
-          const productData: any = pick(datum, [
-            'slug', 'permalink', 'date_created', 'date_modified', 'type', 'status', 'short_description',
-            'sku', 'price', 'regular_price', 'sale_price', 'total_sales', 'stock_quantity', 'stock_status', 'images'
-          ]);
-
-          productData.product_id = datum.id;
-          productData.product_name = datum.name;
-
-          if (productData.images.length > 0) {
-            productData.image = productData.images[0].src;
-          }
-          delete productData.images;
-
-          if (datum.tags.length > 0) {
-            productData.tags = datum.tags.map((tag: any) => tag.name).join(', ');
-          }
-          if (datum.categories.length > 0) {
-            productData.categories = datum.categories.map((category: any) => category.name).join(', ');
-          }
-
-          return productData;
-        });
-
-        return new DataResponse(report, req.extras);
       case 'orders_line_items':
       case 'orders':
       case 'line_items':
         req = await this.provider.request('orders', account.token, {
           after: dateRange.start.toISOString(),
           before: dateRange.end.toISOString(),
-          per_page: 100,
-          page: config.page || 1
+          ...otherParams
         });
         res = req.data;
 
@@ -116,8 +86,11 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
           orderData.date = datum.date_created;
           orderData.order_id = datum.id;
 
-          orderData.refunds_total = datum.refunds.map((r: any) => r.total).reduce((a: string, b: string) => Number(a) + Number(b), 0);
-          orderData.shipping_method = datum.shipping_lines[0].method_title;
+          orderData.total_refunds = datum.refunds.map((r: any) => r.total).reduce((a: string, b: string) => Number(a) + Number(b), 0);
+
+          if (datum.shipping_lines.length > 0) {
+            orderData.shipping_method = datum.shipping_lines[0].method_title;
+          }
 
           const numberOfCoupons = datum.coupon_lines.length;
           if (numberOfCoupons > 0) {
@@ -130,8 +103,8 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
         report.line_items = res.map((order: any) => {
           const date = order.date_created;
           const order_id = order.id;
-          return order.line_items.map((item: any) => {
-            const itemData: any = pick(item, [
+          return order.line_items.map((line_item: any) => {
+            const itemData: any = pick(line_item, [
               'product_id', 'variation_id', 'quantity', 'subtotal', 'subtotal_tax', 'total',
               'total_tax', 'sku', 'price'
             ]);
@@ -139,21 +112,16 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
             itemData.date = date;
             itemData.order_id = order_id;
 
-            itemData.line_item_id = item.id;
-            itemData.line_item_name = item.name;
+            itemData.line_item_id = line_item.id;
+            itemData.line_item_name = line_item.name;
 
             return itemData;
           });
-
         }).reduce((a: any[], b: any[]) => a.concat(b), []);
 
       return new DataResponse(report, req.extras);
-
       case 'customers':
-        req = await this.provider.request('customers', account.token, {
-          per_page: 100,
-          page: config.page || 1
-        });
+        req = await this.provider.request('customers', account.token, otherParams);
         res = req.data;
 
         report = res.map((datum: any) => {
@@ -165,6 +133,34 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
           customerData.customer_full_name = datum.first_name + ' ' + datum.last_name;
 
           return customerData;
+        });
+
+        return new DataResponse(report, req.extras);
+      case 'inventory':
+        req = await this.provider.request('products', account.token, otherParams);
+        res = req.data;
+
+        report = res.map((datum: any) => {
+          const productData: any = pick(datum, [
+            'slug', 'permalink', 'date_created', 'date_modified', 'type', 'status', 'short_description',
+            'sku', 'price', 'regular_price', 'sale_price', 'total_sales', 'stock_quantity', 'stock_status'
+          ]);
+
+          productData.product_id = datum.id;
+          productData.product_name = datum.name;
+
+          if (datum.images.length > 0) {
+            productData.image = datum.images[0].src;
+          }
+
+          if (datum.tags.length > 0) {
+            productData.tags = datum.tags.map((tag: any) => tag.name).join(', ');
+          }
+          if (datum.categories.length > 0) {
+            productData.categories = datum.categories.map((category: any) => category.name).join(', ');
+          }
+
+          return productData;
         });
 
         return new DataResponse(report, req.extras);

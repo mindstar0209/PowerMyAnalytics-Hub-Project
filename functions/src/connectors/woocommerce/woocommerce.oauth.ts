@@ -4,11 +4,7 @@ import fetch from 'node-fetch';
 import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
-import {
-  woocommerceAuthenticationConfig,
-
-  WooCommerceAuthenticationConfig
-} from './woocommerce.config';
+import { woocommerceAuthenticationConfig, WooCommerceAuthenticationConfig} from './woocommerce.config';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 
@@ -24,8 +20,8 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       name: 'woocommerceInstructions',
       displayName: 'Obtain your Site Address and API Keys',
       options: [
-        {label: 'In your site Go To WooCommerce -> Settings -> Advanced -> REST API -> Add key', value: ''},
-        {label: 'Generate API Key (Consumer Key and Consumer Secret)', value: ''},
+        {label: 'In your WP site Go To WooCommerce -> Settings -> Advanced -> REST API -> Add key', value: ''},
+        {label: 'Generate API Keys (Consumer Key and Consumer Secret)', value: ''},
         {label: 'Find your Site Address in your site Settings', value: ''},
         {label: 'Use them as an input.', value: ''}
       ]
@@ -35,12 +31,14 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       name: 'siteAddress',
       displayName: 'Site Address',
       helpText: 'https://my_site_name.com'
-    }, {
+    },
+    {
       type: 'TEXTINPUT',
       name: 'consumerKey',
       displayName: 'Consumer Key',
       helpText: 'Your Consumer Key'
-    }, {
+    },
+    {
       type: 'TEXTINPUT',
       name: 'consumerSecret',
       displayName: 'Consumer Secret',
@@ -92,7 +90,7 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     // pagination
     const extras = [];
     const totalPages = Number(res.headers.get('x-wp-totalpages'));
-    console.log('totalPages', totalPages);
+    // parallel pagination
     if (other_params.page === 1 && totalPages > 1) {
       for (let i = 2; i <= totalPages; i++) {
         extras.push(new PaginationComplexResponse(i));

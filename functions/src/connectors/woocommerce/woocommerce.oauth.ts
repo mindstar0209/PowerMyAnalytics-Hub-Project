@@ -4,8 +4,8 @@ import fetch from 'node-fetch';
 import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
-import { woocommerceAuthenticationConfig, WooCommerceAuthenticationConfig} from './woocommerce.config';
-import {AuthorizationError} from '../../utils/errors/errors';
+import {woocommerceAuthenticationConfig, WooCommerceAuthenticationConfig} from './woocommerce.config';
+import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 
 export type WooCommerceAccount = ProviderAccountDocument;
@@ -55,8 +55,15 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     console.info('consumerKey', code.consumerKey);
     console.info('consumerSecret', code.consumerSecret);
 
+    let url;
+    try {
+      url = new URL(code.siteAddress);
+    } catch (e) {
+      throw new BadRequestError('Invalid Site Address');
+    }
+
     const token = {
-      siteAddress: code.siteAddress,
+      siteAddress: url.host,
       consumerKey: code.consumerKey,
       consumerSecret: code.consumerSecret
     };
@@ -70,17 +77,23 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       consumer_secret: token.consumerSecret,
       ...other_params
     };
-    const url = token.siteAddress + this.config.apiUrl + path + '?' + new URLSearchParams(urlParams);
+    const url = 'https://' + token.siteAddress + this.config.apiUrl + path + '?' + new URLSearchParams(urlParams);
 
     console.info('requesting WooCommerce', url, token, other_params);
 
-    const res = await fetch(url);
+    let res;
+    try {
+      res = await fetch(url);
+    } catch (e) {
+      throw new BadRequestError('Invalid Site Address');
+    }
 
     const json = await res.json();
 
     if (!res.ok) {
-      const message = json.code + ' - ' + json.message;
-      if (json.data && json.data.status === 401) {
+      const status = json.data.status;
+      const message = `${status} - ${json.message}`;
+      if (json.data && status === 401) {
         throw new AuthorizationError(message);
       }
       console.error(json);
@@ -105,8 +118,8 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     await this.request('settings', token);
 
     return {
-      id: token.siteAddress.split('https://')[1],
-      name: token.siteAddress.split('https://')[1],
+      id: token.siteAddress,
+      name: token.siteAddress,
       email: null,
       photoURL: null
     };

@@ -36,7 +36,12 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
     },
     line_items: {
       orders: {
-        keys: ['order_id']
+        keys: ['order_id'],
+        extra: {
+          customer: {
+            keys: ['customer_id']
+          }
+        }
       },
       inventory: {
         keys: ['product_id']
@@ -46,7 +51,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
 
   dataStudioConfig = {
     appsScriptId: '1b3eIrVopNzgppIzG-9TJs2VVBqK9cZgUPprANy836fPosBpmBZAbK3zZ',
-    deploymentId: 'AKfycbzKSXD-PGJJYLK0TntMgMKYPdqSeyluF9xVcMWsNMRaNsRi-iXTpWJR', // TODO
+    deploymentId: '', // TODO
     templateId: '35b1764b-0e4b-4b78-b669-a4398f0dd9b1'  // TODO
   };
 
@@ -78,9 +83,9 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
         report.orders = res.map((datum: any) => {
           const orderData: any = pick(datum, [
             'order_key', 'created_via', 'status', 'currency', 'date_created', 'date_modified', 'discount_total',
-            'discount_tax', 'shipping_total', 'shipping_tax', 'cart_tax','total', 'total_tax', 'prices_include_tax',
+            'discount_tax', 'shipping_total', 'shipping_tax', 'cart_tax', 'total', 'total_tax', 'prices_include_tax',
             'customer_id', 'customer_ip_address', 'customer_user_agent', 'billing', 'shipping', 'payment_method_title',
-            'date_paid','date_completed'
+            'date_paid', 'date_completed'
           ]);
 
           orderData.date = datum.date_created;
@@ -119,7 +124,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
           });
         }).reduce((a: any[], b: any[]) => a.concat(b), []);
 
-      return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras);
       case 'customers':
         req = await this.provider.request('customers', account.token, otherParams);
         res = req.data;

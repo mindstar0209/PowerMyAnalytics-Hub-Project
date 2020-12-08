@@ -51,7 +51,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
 
   dataStudioConfig = {
     appsScriptId: '1b3eIrVopNzgppIzG-9TJs2VVBqK9cZgUPprANy836fPosBpmBZAbK3zZ',
-    deploymentId: '', // TODO
+    deploymentId: 'AKfycbzSGZZ_OwKVjuYevnhuJfZRALT-xTImgS5NyvMv_iFbKmsQj1IXZjZOYdvJeVwycwk',
     templateId: '35b1764b-0e4b-4b78-b669-a4398f0dd9b1'  // TODO
   };
 

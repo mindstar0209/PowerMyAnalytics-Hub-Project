@@ -73,7 +73,9 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     utm_term: Infinity,
     forms: Infinity,
     landing_pages: Infinity,
-    pages: Infinity
+    pages: Infinity,
+    contacts: Infinity,
+    companies: Infinity
   };
 
   dateRangeExclusive = new Set<HubSpotType>(['deals', 'tickets']);

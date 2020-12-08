@@ -23,8 +23,9 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
     orders_line_items: ['orders', 'line_items']
   };
 
-  dateRangeExclusive = new Set<WooCommerceType>(['orders_line_items', 'orders', 'line_items']);
+  dateRangeSensitive = {customers: Infinity};
   dateRangeInvariant = new Set<WooCommerceType>(['inventory']);
+  dateRangeExclusive = new Set<WooCommerceType>(['orders_line_items', 'orders', 'line_items']);
 
   tablesPriority: WooCommerceType[] = ['orders'];
 

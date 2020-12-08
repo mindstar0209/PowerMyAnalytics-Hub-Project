@@ -775,7 +775,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     let accounts: T[] = await AccountsService.listByProvider(this.provider.type) as T[];
 
     // Filter out accounts that have no usage
-    accounts = accounts.filter(a => a.usage && Object.keys(a.usage).length > 0);
+    accounts = accounts.filter(a => (a.usage && Object.keys(a.usage).length > 0) || !isUsage);
 
     // Filter out accounts not belonging to any active organization
     accounts = accounts.filter(a => a.organizations && a.organizations.length > 0

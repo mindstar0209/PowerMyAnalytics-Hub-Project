@@ -54,7 +54,7 @@
                         <img src="/assets/images/billing-explain.png" width="100" alt="Explain billing">
                         <br/>
                         <!--[routerLink]="['../billing-explain']" -->
-                        <button mat-stroked-button class="billing-button-nav" (click)="navigateBillingExplain()">
+                        <button mat-stroked-button class="billing-button-nav" routerLink="../../../billing-explain"> <!-- (click)="navigateBillingExplain()"-->
                           {{ t('explain') | uppercase }}
                         </button>
                       </ng-container>

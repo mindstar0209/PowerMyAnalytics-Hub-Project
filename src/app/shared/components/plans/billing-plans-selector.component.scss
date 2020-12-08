@@ -1,0 +1,82 @@
+
+table {
+  width: 100%;
+  border-spacing: 0;
+}
+
+.container {
+  padding-top: 100px;
+}
+
+tr {
+  height: 36px; 
+}
+
+tr:nth-child(even) {
+  background: #f0f8fb;
+}
+
+tr:nth-child(odd) {
+  background: white;
+}
+
+.tr-background-white {
+  background: white !important;
+}
+
+.tr-height-medium {
+  height: 60px !important;
+}
+
+.tr-height-large {
+  height: 120px !important;
+}
+
+td {
+  font-size: 12px;
+  border-top: 1px solid;
+  border-color: rgba(0, 0, 0, 0.1);
+  text-align: left;
+}
+
+.td-align-left {
+  font-size: 12px;
+}
+
+.td-align-center {
+  text-align: center !important;
+}
+
+.line-height-increase {
+  line-height: 30px;
+}
+
+.plan-selected {
+  border-left: 2px solid !important;
+  border-right: 2px solid !important;
+  border-left-color: #ffc779 !important;
+  border-right-color: #ffc779 !important;
+  background: rgb(255,199,121,.2) !important;
+}
+
+.plan-selected-top {
+  border-top: 2px solid !important;
+  border-top-color: #ffc779 !important;
+}
+
+.plan-selected-bottom {
+  border-bottom: 2px solid !important;
+  border-bottom-color: #ffc779 !important;
+}
+
+::ng-deep .mat-slide-toggle-thumb {
+  background-color: #3e7094 !important;
+}
+
+::ng-deep .mat-slide-toggle-bar {
+  background-color: rgba(255,220,172,.7) !important;
+}
+
+.height-cancel-pause {
+  height: 15px;
+}

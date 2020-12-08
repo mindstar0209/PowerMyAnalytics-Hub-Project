@@ -193,6 +193,7 @@
   "organizations.organization.billing.subscriptionCancelled": "Subscription cancelled",
   "organizations.organization.billing.subscriptionPaused": "Subscription paused",
   "organizations.organization.billing.subscriptionResumed": "Subscription resumed",
+  "organizations.organization.billing.userRemoved": "User account removed",
   "organizations.organization.billing.yearly": "yearly",
   "organizations.organization.billing.monthly": "monthly",
 

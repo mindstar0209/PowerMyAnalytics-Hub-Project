@@ -11,6 +11,8 @@ import {FormsModule} from '@angular/forms';
 import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 
 
+import {SharedModule} from '@shared/shared.module';
+
 @NgModule({
   declarations: [PlansComponent, PlansSelectorComponent],
   exports: [
@@ -23,7 +25,9 @@ import {MatSlideToggleModule} from '@angular/material/slide-toggle';
     MatButtonModule,
     MatRadioModule,
     FormsModule,
-    MatSlideToggleModule
+    MatSlideToggleModule,
+
+    SharedModule
   ]
 })
 export class PlansModule {

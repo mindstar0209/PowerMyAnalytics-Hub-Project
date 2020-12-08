@@ -1,6 +1,8 @@
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
+import {RouterModule} from '@angular/router';
 import {ReactiveFormsModule} from '@angular/forms';
+import {FormsModule} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
 import {MatRippleModule} from '@angular/material/core';
 import {MatDialogModule} from '@angular/material/dialog';
@@ -62,7 +64,10 @@ import {SheetsTableComponent} from './components/sheets/sheets-table.component';
 import {MatTableModule} from '@angular/material/table';
 import {MatSortModule} from '@angular/material/sort';
 import {MatMenuModule} from '@angular/material/menu';
-import {RouterModule} from '@angular/router';
+import {MatPaginatorModule} from '@angular/material/paginator';
+import {MatCardModule} from '@angular/material/card';
+import {MatRadioModule} from '@angular/material/radio';
+import {BillingPlansSelectorComponent} from './components/plans/billing-plans-selector.component';
 
 const sharedPipes = [
   UserPipe,
@@ -87,7 +92,8 @@ const sharedComponents = [
   ConfigFormComponent,
   SignInWithGoogleComponent,
   IconComponent,
-  SheetsTableComponent
+  SheetsTableComponent,
+  BillingPlansSelectorComponent
 ];
 
 @NgModule({
@@ -104,6 +110,7 @@ const sharedComponents = [
   ],
   imports: [
     CommonModule,
+    RouterModule,
     TranslocoModule,
     MatDialogModule,
     MatButtonModule,
@@ -111,6 +118,7 @@ const sharedComponents = [
     MatRippleModule,
     FontAwesomeModule,
     NgxsModule.forFeature([LogsState]),
+    FormsModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
@@ -122,7 +130,9 @@ const sharedComponents = [
     MatTableModule,
     MatSortModule,
     MatMenuModule,
-    RouterModule
+    MatRadioModule,
+    MatCardModule,
+    MatPaginatorModule,
   ],
   providers: [
     ...sharedPipes,

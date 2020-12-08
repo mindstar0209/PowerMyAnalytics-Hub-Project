@@ -2,18 +2,16 @@ import {Component, ViewChild} from '@angular/core';
 import {FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators} from '@angular/forms';
 import {Select, Store} from '@ngxs/store';
 import {combineLatest, Observable, of} from 'rxjs';
-import {distinctUntilChanged, filter, map, takeUntil, tap, catchError, switchMap} from 'rxjs/operators';
+import {distinctUntilChanged, filter, map, takeUntil, tap, catchError, switchMap, first} from 'rxjs/operators';
 import {MatDialog} from '@angular/material/dialog';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {PublicUserData, UserModel} from '../../../../../shared/types/user';
+import {PublicUserData, UserModel} from '@sharedRoot/types/user';
 import {OrganizationModel} from '@sharedRoot/types/organization';
 import {OrganizationsState} from '@store/organizations/organizations.state';
-
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
-
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
-import {CancelPlan} from '@store/organizations/organizations.actions';
+import {CancelPlan, RemoveOrganizationMember} from '@store/organizations/organizations.actions';
 
 @Component({
   selector: 'app-profile',
@@ -24,13 +22,15 @@ export class ProfileComponent extends BaseComponent {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.auth.user) user$: Observable<UserModel>;
 
-  organization: OrganizationModel;
-  user: UserModel;
-  accountEmail = '';
-
   translationPathRoot = 'organizations.organization.billing.';
   form: FormGroup;
 
+  user: UserModel;
+  userEmail = '';
+  ownerEmail = '';
+  organization: OrganizationModel;
+  customerIdHyphenated = '';
+  subscriptionIdHyphenated = '';
 
   constructor(private store: Store,
               private snackBar: MatSnackBar,
@@ -45,14 +45,15 @@ export class ProfileComponent extends BaseComponent {
       distinctUntilChanged(),
       tap((organization: OrganizationModel) => {
         this.organization = organization;
-        console.log('Organization:', this.organization);
+        this.customerIdHyphenated = this.hyphenate(this.organization.billing.customerId);
+        this.subscriptionIdHyphenated = this.hyphenate(this.organization.billing.subscriptionId);
 
         // Get subscription owner email
 
         if (organization.usersData) {
           for (const userData of organization.usersData) {
             if (organization.users[userData.uid] === 'owner') {
-              this.accountEmail = userData.email;
+              this.ownerEmail = userData.email;
             }
           }
         }
@@ -67,7 +68,7 @@ export class ProfileComponent extends BaseComponent {
       distinctUntilChanged(),
       tap((user: UserModel) => {
         this.user = user;
-        console.log('User:', this.user);
+        this.userEmail = user.email;
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -80,10 +81,23 @@ export class ProfileComponent extends BaseComponent {
     { validators: this.formCancelValidator.bind(this) });
   }
 
+  hyphenate(id: string): string {
+    let hyphenated = '';
+
+    for (var i = 1; i <= id.length; i++) {
+      hyphenated += id.charAt(i);
+      if (i % 5 == 0) {
+        hyphenated += '-';
+      }
+    }
+
+    return hyphenated;
+  }
+
   formCancelValidator: ValidatorFn = (control: FormGroup): ValidationErrors | null => {
     const fieldEmail = control.get('email');
 
-    if (this.accountEmail == '' || fieldEmail.value != this.accountEmail) {
+    if (this.userEmail == '' || fieldEmail.value != this.userEmail) {
       return { error: 'Error' };
     }
     else {
@@ -91,34 +105,69 @@ export class ProfileComponent extends BaseComponent {
     }
   }
 
-
   cancelPlan(title: string, message: string = '') {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
+    // Remove member (when user is not organization owner) or terminate hub (when user is not organization owner)
 
-    const sub = dialogRef.componentInstance.action.pipe(
-      filter(Boolean),
-      tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new CancelPlan())),
-      tap(console.log),
-      tap(() => dialogRef.close()),
-      catchError(this.handleCancelPlanError.bind(this)),
-      tap(() => {
-        // Success
+    let sub;
+    let dialogRef;
 
-        dialogRef.close();
+    if (this.userEmail === this.ownerEmail && this.userEmail !== '') {
+      dialogRef = this.dialog.open(ConfirmDialogComponent);
+  
+      sub = dialogRef.componentInstance.action.pipe(
+        filter(Boolean),
+        tap(() => dialogRef.componentInstance.isLoading = true),
+        switchMap(() => this.store.dispatch(new RemoveOrganizationMember(this.user.uid))),
+        tap(() => dialogRef.close()),
+        catchError(this.handleError.bind(this)),
+        tap(() => {
+          // Success
 
-        // Notify user of change
+          dialogRef.close();
+          this.form.reset();
 
-        const translationPathPlan = this.translationPathRoot + 'subscriptionCancelled';
-        const message = this.transloco.translate(translationPathPlan);
+          // Notify user of change
 
-        this.snackBar.open(message, null, {
-          panelClass: 'danger-background',
-          duration: 5000
-        });     
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+          const translationPathPlan = this.translationPathRoot + 'userRemoved';
+          const message = this.transloco.translate(translationPathPlan);
+
+          this.snackBar.open(message, null, {
+            panelClass: 'danger-background',
+            duration: 5000
+          });     
+        }),
+        takeUntil(this.ngUnsubscribe)
+      ).subscribe();
+    }
+    else {
+      dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
+
+      sub = dialogRef.componentInstance.action.pipe(
+        filter(Boolean),
+        tap(() => dialogRef.componentInstance.isLoading = true),
+        switchMap(() => this.store.dispatch(new CancelPlan())),
+        tap(console.log),
+        tap(() => dialogRef.close()),
+        catchError(this.handleError.bind(this)),
+        tap(() => {
+          // Success
+
+          dialogRef.close();
+          this.form.reset();
+
+          // Notify user of change
+
+          const translationPathPlan = this.translationPathRoot + 'subscriptionCancelled';
+          const message = this.transloco.translate(translationPathPlan);
+
+          this.snackBar.open(message, null, {
+            panelClass: 'danger-background',
+            duration: 5000
+          });     
+        }),
+        takeUntil(this.ngUnsubscribe)
+      ).subscribe();
+    }
 
     dialogRef.afterClosed().pipe(
       tap(() => sub.unsubscribe()),
@@ -126,7 +175,7 @@ export class ProfileComponent extends BaseComponent {
     ).subscribe();
   }
 
-  private handleCancelPlanError(e: Error) {
+  private handleError(e: Error) {
     this.snackBar.open(e.message, null, {
       panelClass: 'danger-background',
       duration: 5000
@@ -134,4 +183,5 @@ export class ProfileComponent extends BaseComponent {
 
     return of(e);
   }
+
 }

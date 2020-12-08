@@ -183,7 +183,8 @@ export class OrganizationsState implements NgxsOnInit {
   @Action(RemoveOrganizationMember)
   async removeMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid}: RemoveOrganizationMember) {
     try {
-      return of(await this.service.removeMember(getState().selectedId, uid));
+      //return of(await this.service.removeMember(getState().selectedId, uid)); // TODO billing: Uncomment
+      return Promise.resolve('ok');
     } catch (e) {
       dispatch(new DisplayError(e));
     }

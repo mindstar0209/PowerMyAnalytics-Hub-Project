@@ -22,9 +22,10 @@ import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 
 import {BillingPlansComponent} from './billing-plans.component';
 
+
 @NgModule({
   declarations: [
-    BillingPlansComponent
+    BillingPlansComponent,
   ],
   imports: [
     CommonModule,
@@ -34,7 +35,6 @@ import {BillingPlansComponent} from './billing-plans.component';
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
-
     MatButtonModule,
     MatProgressBarModule,
     MatTooltipModule,

@@ -1,0 +1,32 @@
+
+.auth-avatar {
+    border-radius: 100%;
+    border: 3px solid white;
+    box-sizing: border-box;
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
+  
+    :focus {
+      outline: 0;
+    }
+  
+    &.large {
+      width: 72px;
+      height: 72px;
+    }
+  }
+
+  .user-info {
+    margin-top: 20px;
+    margin-left: 20px;
+  }
+
+  .user-info-margin-botton {
+      margin-bottom: 10px;
+  }
+
+  .customer-info-width {
+    width: 300px;
+  }

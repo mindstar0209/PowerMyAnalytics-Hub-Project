@@ -8,11 +8,31 @@
         <br/>
         <mat-card class="billing-card">
           <mat-card-content>
-            {{user.displayName}}
+            <!-- User info -->
+
+            <div class="flex-row-start font-16">
+              <img [src]="user.photoURL" alt="avatar" class="auth-avatar large"/>
+              <div class="user-info">
+                <div class="user-info-margin-botton">{{user.displayName}}</div>
+                <div>{{user.email}}</div>
+              </div>
+            </div>
+
+            <!-- Customer info -->
+
+            <br/>
+            <div *ngIf="organization" class="flex-row-between customer-info-width billing-card-margin-bottom">
+              <span>Customer ID:</span>
+              <span class="color-gray">{{ customerIdHyphenated}}</span>
+            </div>
+            <div *ngIf="organization" class="flex-row-between customer-info-width">
+              <span>Subscription ID:</span>
+              <span class="color-gray">{{ subscriptionIdHyphenated }}</span>
+            </div>
           </mat-card-content>
         </mat-card>
 
-        <!-- Cancel subscription -->
+        <!-- Remove member of cancel subscription (when user is ogranization owner) -->
 
         <br/>
         <ng-container *transloco="let t; read: 'organizations.organization.billing.plans'">
@@ -27,7 +47,7 @@
                 <br/><br/>
 
                 <span class="font-14 color-gray">{{t('cancelInstructions')}}</span>
-                <span class="font-14 color-gray">&nbsp;&nbsp;({{accountEmail}})</span>
+                <span class="font-14 color-gray">&nbsp;&nbsp;({{userEmail}})</span>
 
                 <br/><br/>
                 <form id="form" [formGroup]="form" (keydown.enter)="$event.preventDefault()">

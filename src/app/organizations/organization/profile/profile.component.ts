@@ -106,7 +106,7 @@ export class ProfileComponent extends BaseComponent {
   }
 
   cancelPlan(title: string, message: string = '') {
-    // Remove member (when user is not organization owner) or terminate hub (when user is not organization owner)
+    // Remove member (when user is not an organization owner) or terminate hub (when user is an organization owner)
 
     let sub;
     let dialogRef;
@@ -183,5 +183,4 @@ export class ProfileComponent extends BaseComponent {
 
     return of(e);
   }
-
 }

@@ -10,7 +10,6 @@ import {MatTableDataSource} from '@angular/material/table';
 import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
 import {ActivatedRoute, Router} from '@angular/router';
 
-
 @Component({
   selector: 'app-billing-invoices',
   templateUrl: './billing-invoices.component.html',

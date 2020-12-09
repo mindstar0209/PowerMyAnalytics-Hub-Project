@@ -4,13 +4,11 @@ import {FormControl, FormGroup} from '@angular/forms';
 import {Select, Store} from '@ngxs/store';
 import {Observable} from 'rxjs';
 import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
-
 import {BaseComponent} from '@shared/components/base/base.component';
 import {UserModel} from '../../../../../../shared/types/user';
 import {OrganizationModel, OrganizationModelBilling, OrganizationModelBillingDetails} from '../../../../../../shared/types/organization';
 import {UpdateOrganizationBillingDetails} from '@core/store/organizations/organizations.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
-
 import {FetchOrganizationBillingUrl} from '@store/organizations/organizations.actions';
 import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
 
@@ -28,8 +26,6 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
   fields = ['companyName', 'streetAddress', 'city', 'state', 'country', 'zip', 'phoneNumber', 'VAT'];
 
   sanitizedBillingUrl$: Observable<SafeUrl>;
-
-
   
   constructor(private router: Router,
               private route: ActivatedRoute,

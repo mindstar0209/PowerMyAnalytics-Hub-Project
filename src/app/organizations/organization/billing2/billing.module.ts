@@ -25,9 +25,7 @@ import {BillingComponent} from './billing.component';
     TranslocoModule,
     SharedModule,
     ReactiveFormsModule,
-
     BillingRoutingModule,
-
     MatFormFieldModule,
     MatInputModule,
     MatCardModule,

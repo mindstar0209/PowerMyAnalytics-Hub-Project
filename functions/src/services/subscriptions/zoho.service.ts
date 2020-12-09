@@ -2,7 +2,7 @@ import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
-import {ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse, ZohoCustomer, ZohoCustomerContact, ZohoCustomerResponse, ZohoCustomerContactResponse, ZohoCustomerContactsResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomer, ZohoCustomerContact, ZohoCustomerContactResponse, ZohoCustomerContactsResponse, ZohoCustomerResponse, ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {OrganizationBilling, OrganizationDocumentBilling, OrganizationModelBilling, OrganizationModelBillingDetails} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
@@ -97,7 +97,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         amount: subscription.amount || 0,
         date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
       },
-      users: users
+      users: users || []
     };
   }
 
@@ -521,7 +521,8 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       if (contactId !== '') {
         contactIds.push(contactId);
       }
-    };
+    }
+    ;
 
     // Now set the subscription contacts
 
@@ -570,7 +571,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 
   async createCustomerContact(customerId: string, email: string): Promise<ZohoCustomerContact> {
-    const body = { email: email };
+    const body = {email: email};
     const {contactperson} = await this.request<ZohoCustomerContactResponse>(`customers/${customerId}/contactpersons`, 'POST', body);
     return contactperson;
   }
@@ -581,8 +582,10 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 
   async updateSubscriptionContacts(subscriptionId: string, contactPersonIds: string[]): Promise<ZohoSubscription> {
-    const contacts = contactPersonIds.map(contact => { return { contactperson_id: contact }});
-    const body = { contactpersons: contacts };
+    const contacts = contactPersonIds.map(contact => {
+      return {contactperson_id: contact}
+    });
+    const body = {contactpersons: contacts};
     console.log('updateSubscriptionContacts:', body);
 
     const {subscription} = await this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/contactpersons`, 'POST', body);

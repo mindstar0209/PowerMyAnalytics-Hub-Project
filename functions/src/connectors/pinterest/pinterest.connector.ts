@@ -59,6 +59,7 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
 
         res = req.data.map((datum: any) => {
           datum.date = today;
+          datum.created_at = new Date(datum.created_at);
           datum.board_id = datum.id;
           delete datum.id;
 

@@ -38,6 +38,8 @@ export class DataConnectorReport {
   reqSchema: SchemaItem[] = []; // Filter to fields we can request
   collectionColumn: string | null = null;
 
+  auxFields: Set<string> = new Set<string>()
+
   type: string = '';
   table: string = '';
 
@@ -48,6 +50,7 @@ export class DataConnectorReport {
   forcedLive: boolean = false;
   forcedCache: boolean = false;
   isDateInvariant: boolean = false;
+
 
   constructor(public connector: DataConnector, public params: ReportRequestParams, public organization: FirebaseFirestore.DocumentSnapshot, private req?: express.Request) {
     // TODO remove these checks after deploying all connectors
@@ -91,7 +94,7 @@ export class DataConnectorReport {
   }
 
   async initQueries(): Promise<ReportQuery[]> {
-    const queries: TypedDictionary<string, any[]> = await this.connector.reportQueries(this.account);
+    const queries: TypedDictionary<string, any[]> = await this.connector.reportQueries(this.account, this.params.dateRange);
 
     if (!(this.type in queries)) {
       throw new ServerError(`Report type ${this.type} is not in queries [${Object.keys(queries)}]`);
@@ -242,10 +245,17 @@ export class DataConnectorReport {
       const formulas: Dictionary<string> = {};
       this.schema.filter(s => s.formula).forEach(s => formulas[s.name] = s.formula as string);
 
-      //fs.writeFileSync('bing-pre-aggregated.json',JSON.stringify(data))
-      data = sumObjectsMetrics(data, metrics, formulas);
-      //fs.writeFileSync('bing-aggregated.json',JSON.stringify(data))
+      data = sumObjectsMetrics(data, metrics, this.auxFields, formulas);
       console.info('Aggregated data', data.length, 'rows');
+
+      // Remove auxiliary fields
+      if (this.auxFields.size > 0) {
+        data.forEach(datum => {
+          for (const f of this.auxFields) {
+            delete datum[f];
+          }
+        });
+      }
     }
 
     // Format data by connector rules
@@ -293,10 +303,18 @@ export class DataConnectorReport {
 
         for (const field of schemaFieldNames) {
           if (fsSet.has(field)) {
-            this.params.fields.add(field);
+            this.auxFields.add(field);
           }
         }
       }
+
+      Array.from(this.auxFields).forEach(f => {
+        if (this.params.fields.has(f)) {
+          this.auxFields.delete(f);
+        } else {
+          this.params.fields.add(f);
+        }
+      });
     }
 
     return this.fullSchema.filter(field => this.params.fields.has(field.name))
@@ -469,7 +487,7 @@ export class DataConnectorReport {
           newD[f.name] = 0;
         }
         if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
-          newD[f.name] = newD[f.name] ?
+          newD[f.name] = newD[f.name] && newD[f.name] !== 'null' ?
             // is date or string of a timestamp
             (isNaN(newD[f.name]) ? new Date(newD[f.name]).toISOString() : new Date(Number(newD[f.name])).toISOString()) :
             null;

@@ -52,7 +52,8 @@ export class OrganizationsService {
         nextBilling: {
           amount: oldUser.zoho.data.cost || 0,
           date: nextBilling
-        }
+        },
+        users: [user.uid]
       }
     } else {
       billing = await subscriptionService.createForUser(user);

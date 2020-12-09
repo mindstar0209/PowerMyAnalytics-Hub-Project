@@ -54,8 +54,18 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   }
 
   async getPages(token: Token): Promise<FacebookPage[]> {
-    const pagesFields = ['page_id', 'username', 'name', 'access_token', 'instagram_business_account'];
-    return this.provider.requestSync('me/accounts', token, pagesFields, {limit: 300});
+    const pagesFields = ['page_id', 'username', 'name', 'name_with_location_descriptor', 'access_token', 'instagram_business_account'];
+    const pages = await this.provider.requestSync('me/accounts', token, pagesFields, {limit: 300});
+
+    // Use name_with_location_descriptor if exists
+    return pages.map(p => {
+      if (p.name_with_location_descriptor) {
+        const p2 = {...p, name: p.name_with_location_descriptor}
+        delete p2.name_with_location_descriptor;
+        return p2;
+      }
+      return p;
+    });
   }
 
   getConfigName(account: FacebookAccount, config: any) {

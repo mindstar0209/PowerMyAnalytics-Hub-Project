@@ -5,7 +5,22 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {adsetsCurrencyFields, adsetsFields, adsFields, availableActionBreakdowns, availableBreakdowns, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
+import {
+  adsetsCurrencyFields,
+  adsetsFields,
+  adsFields,
+  availableActionBreakdowns,
+  availableBreakdowns,
+  campaignsCurrencyFields, campaignsEffectiveStatus,
+  campaignsFields,
+  creativesFields,
+  insightsFields,
+  noneCustomInsights,
+  pixelsFields,
+  standardEvents,
+  utmFields,
+  utmVariableMapping
+} from './facebook.config';
 import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -27,9 +42,9 @@ export interface FacebookAdAccount {
   business_name?: string;
 }
 
-type FacebookAdsType = 'insights' | 'pixels_list' | 'pixels_data' | 'creatives' | 'ads' | 'adsets';
+type FacebookAdsType = 'insights' | 'pixels_list' | 'pixels_data' | 'creatives' | 'ads' | 'adsets' | 'campaigns';
 const attributionReportTypes: FacebookAdsType[] = ['insights'];
-const accountReportTypes: FacebookAdsType[] = ['pixels_list', 'pixels_data', 'creatives', 'ads', 'adsets'];
+const accountReportTypes: FacebookAdsType[] = ['pixels_list', 'pixels_data', 'creatives', 'ads', 'adsets', 'campaigns'];
 
 export interface FacebookAdsReportDataConfig extends ReportDataConfig {
   type: FacebookAdsType;
@@ -49,14 +64,17 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
   isCurrencySupported = true;
 
-  dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads', 'adsets']);
-  tablesPriority = ['insights', 'adsets'];
+  dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads', 'adsets', 'campaigns']);
+  tablesPriority = ['insights', 'campaigns', 'adsets'];
   dateRangeSensitive = {
     insights: 62 // Async report, but can fail with a lot of data
   };
 
   tablesJoin = {
     insights: {
+      campaigns: {
+        keys: ['campaign_id']
+      },
       adsets: {
         keys: ['adset_id']
       },
@@ -67,9 +85,19 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             keys: ['creative_id']
           },
           adsets: {
-            keys: ['adset_id']
-          },
+            keys: ['adset_id'],
+            extra: {
+              campaigns: {
+                keys: ['campaign_id']
+              }
+            }
+          }
         }
+      }
+    },
+    adsets: {
+      campaigns: {
+        keys: ['campaign_id']
       }
     },
     ads: {
@@ -77,7 +105,12 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         keys: ['creative_id']
       },
       adsets: {
-        keys: ['adset_id']
+        keys: ['adset_id'],
+        extra: {
+          campaigns: {
+            keys: ['campaign_id']
+          }
+        }
       }
     },
     creatives: {
@@ -519,6 +552,29 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           return d;
         });
         return new DataResponse(adsetsData, adsets.extras);
+
+      case 'campaigns':
+        fields = subsetFields(campaignsFields.concat(campaignsCurrencyFields), config.fields);
+        const campaigns = await this.provider.request(config.account + '/campaigns', account.token, fields, {
+            limit,
+            effective_status: campaignsEffectiveStatus
+          },
+          false, after);
+
+        const campaignsData = campaigns.data.map((c: any) => {
+          c.campaign_id = c.id;
+          c.campaign_name = c.name;
+          c.campaign_status = c.status;
+          delete c.id;
+          delete c.name;
+          delete c.status;
+
+          campaignsCurrencyFields.forEach(f => c[f] = c[f] ? Number(c[f]) / 100 : null);
+
+          return c;
+        });
+
+        return new DataResponse(campaignsData, campaigns.extras);
 
       case 'pixels_list':
         fields = subsetFields(pixelsFields, config.fields, ['creation_time']);

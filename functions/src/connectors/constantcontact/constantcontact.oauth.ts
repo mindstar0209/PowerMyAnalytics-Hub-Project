@@ -12,7 +12,7 @@ export interface ConstantContactAccount extends ProviderAccountDocument {
 
 
 export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<ConstantContactAccount, ConstantContactAuthenticationConfig> {
-  title = 'ConstantContact';
+  title = 'Constant Contact';
   color = {base: '#1856ed', contrast: 'white'};
 
   constructor() {
@@ -23,12 +23,14 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
   async requestSync(path: string, token: oauth2.Token, type: string, otherParams: any = {}): Promise<any[]> {
     let pagination: PaginationComplexResponse | null = new PaginationComplexResponse({});
     let data: any[] = [];
+    let actualOtherParams: any = otherParams;
     while (pagination) {
-      const req: DataResponse = await this.request(path, token, type, {...otherParams, ...pagination.page});
+      const req: DataResponse = await this.request(path, token, type, {...actualOtherParams, ...pagination.page});
       const response = req.data;
       data = data.concat(response.results);
 
       pagination = req.extras.length > 0 ? req.extras[0] as PaginationComplexResponse : null;
+      actualOtherParams= {};
     }
 
     return data;

@@ -28,6 +28,7 @@ export type BingType =
   | 'dsa'
   | 'demographics'
   | 'demographics_professional'
+  | 'geographic'
   | 'competition'
   | 'campaigns_dimensions'
   | 'adgroups_dimensions'
@@ -85,11 +86,11 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
   isCurrencySupported = true;
 
-  dontFetch = new Set(['demographics', 'demographics_professional', 'competition']);
+  dontFetch = new Set(['demographics', 'demographics_professional', 'geographic', 'competition']);
   dateRangeInvariant = new Set<BingType>(['campaigns_dimensions', 'adgroups_dimensions', 'ads_dimensions', 'keywords_dimensions']);
   tablesPriority = [
     'account', 'campaigns', 'adgroups', 'ads', 'keywords', 'search',
-    'goals', 'products', 'adextension', 'dsa', 'demographics', 'demographics_professional', 'competition',
+    'goals', 'products', 'adextension', 'dsa', 'demographics', 'demographics_professional', 'geographic', 'competition',
     'keywords_dimensions', 'ads_dimensions', 'adgroups_dimensions', 'campaigns_dimensions'];
   tablesJoin = {
     campaigns: {
@@ -147,6 +148,10 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       adgroups_dimensions: adgroupsDimensionsJoin
     },
     demographics_professional: {
+      campaigns_dimensions: campaignsDimensionsJoin,
+      adgroups_dimensions: adgroupsDimensionsJoin
+    },
+    geographic: {
       campaigns_dimensions: campaignsDimensionsJoin,
       adgroups_dimensions: adgroupsDimensionsJoin
     }
@@ -284,6 +289,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       ReportRequest: {
         attributes: {'xsi:type': actualReportType + 'Request'},
         Format: 'Csv',
+        FormatVersion: '2.0',
         ReportName: 'KeywordPerfTestReport_0612',
         Aggregation: requestFields.indexOf(this.dateColumn) > -1 ? 'Daily' : 'Summary',
         Columns: {[actualReportType + 'Column']: requestFields},

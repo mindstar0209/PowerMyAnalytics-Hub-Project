@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, ListCustomerTransactions, GetCustomerTransaction, ModifyAddonQuantity, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
+import {CancelPlan, PauseTogglePlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails, ListCustomerTransactions, GetCustomerTransaction} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, first, map, tap} from 'rxjs/operators';
@@ -183,8 +183,8 @@ export class OrganizationsState implements NgxsOnInit {
   @Action(RemoveOrganizationMember)
   async removeMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid}: RemoveOrganizationMember) {
     try {
-      //return of(await this.service.removeMember(getState().selectedId, uid)); // TODO billing: Uncomment
-      return Promise.resolve('ok');
+      //return of(await this.service.removeMember(getState().selectedId, uid));
+      return Promise.resolve('OK'); // TODO BILLING: Remove this
     } catch (e) {
       dispatch(new DisplayError(e));
     }
@@ -230,7 +230,7 @@ export class OrganizationsState implements NgxsOnInit {
       updatePrice();
       return promise;
       */
-     return Promise.resolve('OK'); // TODO: Remove this
+     return Promise.resolve('OK'); // TODO BILLING: Remove this
     } catch (e) {
       dispatch(new DisplayError(e));
     }
@@ -339,7 +339,7 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   /**
-   * Remove usage for given path
+   * Cancel subscription
    */
   @Action(CancelPlan)
   async cancelPlan({getState, dispatch}: StateContext<OrganizationsStateModel>) {
@@ -354,6 +354,23 @@ export class OrganizationsState implements NgxsOnInit {
     }
 
     return of(cancellation);
+  }
+
+  /**
+   * Pause toggle subscription
+   */
+  @Action(PauseTogglePlan)
+  async pauseTogglePlan({getState, dispatch}: StateContext<OrganizationsStateModel>) {
+    const {selectedId} = getState();
+
+    let pause;
+    try {
+      pause = await this.service.pauseTogglePlan(selectedId);
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+    }
+
+    return of(pause);
   }
 
   /**

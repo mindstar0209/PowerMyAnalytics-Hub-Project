@@ -44,12 +44,26 @@ describe('Sum objects by Metrics', () => {
   ];
 
   it(`Sum object by metrics should equal sum`, () => {
-    const sums = sumObjectsMetrics(objs, ['m1', 'm2']);
+    const sums = sumObjectsMetrics(objs, ['m1', 'm2'], new Set());
     expect(sums.length).toBe(3);
 
     expect(sums[0]).toEqual({d1: 'some text', d2: 'nothing', m1: 4, m2: 6});
     expect(sums[1]).toEqual({d1: 'some text', m1: 5, m2: 6});
     expect(sums[2]).toEqual({d2: 'some text', m1: 0, m2: 15});
+  });
+
+  it(`Sum object by metrics, ignoring aux should equal sum`, () => {
+    const objs = [
+      {date: '2020-11-13T00:38:32.000Z', m1: 1},
+      {date: '2020-11-13T14:52:55.000Z', m1: 2}
+    ];
+
+    const formulas = {date_actual: "TODATE(date, '%Y%m%d%H', '%Y%m%d')"}
+    const sums = sumObjectsMetrics(objs, ['m1'], new Set(['date']), formulas);
+    expect(sums.length).toBe(1);
+
+    expect(sums[0].date_actual).toEqual("20201113");
+    expect(sums[0].m1).toEqual(3);
   });
 });
 
@@ -143,7 +157,7 @@ describe('Calculated Formulas', () => {
   it('Should handle NULL in CASE formula', () => {
     const formula = 'CASE  WHEN fName = "B" THEN clicks ELSE NULL END';
     const calc = calcFormula(dimensions, data, sums, formula);
-    expect(calc).toEqual("null");
+    expect(calc).toEqual('null');
   });
 
   it('Should calculate case formula - regression 1374', () => {
@@ -153,7 +167,7 @@ describe('Calculated Formulas', () => {
     const sums = {fees: 0, amount: 6.79}
 
     const calc = calcFormula(dimensions, data, sums, formula);
-    expect(calc).toEqual("6.79");
+    expect(calc).toEqual('6.79');
   });
 
   it('Should calculate simple formula - regression 1381', () => {

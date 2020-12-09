@@ -11,6 +11,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {InviteMemberDialogComponent} from './invite-member-dialog/invite-member-dialog.component';
 import {takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
+import {OrganizationsService} from '@core/services/organizations/organizations.service';
 
 @Component({
   selector: 'app-members',
@@ -19,15 +20,17 @@ import {BaseComponent} from '@shared/components/base/base.component';
 })
 export class MembersComponent extends BaseComponent implements AfterViewInit {
 
-
-  displayedColumns: string[] = ['displayName', 'role', 'actions'];
+  displayedColumns: string[] = ['displayName', 'role', 'billing', 'actions'];
   dataSource: MatTableDataSource<PublicUserData>;
+
+  organization: OrganizationModel;
+  usersBilling: any = {};
 
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
-  constructor(private store: Store, private dialog: MatDialog) {
+  constructor(private store: Store, private dialog: MatDialog, private organizationService: OrganizationsService) {
     super();
   }
 
@@ -73,6 +76,15 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
         this.dataSource.filterPredicate =
           (user: PublicUserData, filter: string) =>
             this.strContains(user.displayName, filter) || this.strContains(user.email, filter) || this.strContains(organization.users[user.uid], filter);
+
+        this.organization = organization;
+        this.usersBilling = {};
+
+        if (this.organization.billing.users) {
+          organization.usersData.forEach(user => {
+            this.usersBilling[user.uid] = this.organization.billing.users.indexOf(user.uid) > -1;
+          });
+        }
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -84,5 +96,16 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
         ? organization.users[data.uid]
         : data[sortHeaderId];
     };
+  }
+
+  setBillingUsers(user: PublicUserData, isBilling: boolean = true) {
+    // Update set of users which should receive billing notifications, when there is a chnange
+
+    if (this.usersBilling[user.uid] !== isBilling) {
+      this.usersBilling[user.uid] = isBilling;
+      const usersBillingIds = Object.keys(this.usersBilling).filter(uid => this.usersBilling[uid]);
+
+      this.organizationService.updateBillingUsers(this.organization.id, usersBillingIds);
+    }
   }
 }

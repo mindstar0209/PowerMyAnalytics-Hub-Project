@@ -8,8 +8,7 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {catchError, filter, switchMap, takeUntil, tap, distinctUntilChanged} from 'rxjs/operators';
 import {FetchPricingInfo} from '@store/app/app.actions';
 import {AppStatePricingModel} from '@store/app/app.state';
-//import {CancelPlan, PauseTogglePlan} from '@store/organizations/organizations.actions'; // TODO: Uncomment after merge
-import {CancelPlan} from '@store/organizations/organizations.actions';
+import {CancelPlan, PauseTogglePlan} from '@store/organizations/organizations.actions';
 import {MatDialog} from '@angular/material/dialog';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {MatSnackBar} from '@angular/material/snack-bar';
@@ -297,7 +296,7 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
     const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() =>  this.store.dispatch(CancelPlan)), // TODO: After merge master, change to PauseTogglePlan
+      switchMap(() =>  this.store.dispatch(PauseTogglePlan)),
       tap(console.log),
       tap(() => dialogRef.close()),
       catchError(this.handleCancelPlanError.bind(this)),

@@ -7,7 +7,14 @@ import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {HubSpotDefaultProperties, HubspotPropertiesIdPref, HubspotPropertiesSearchLastModifiedDate, HubspotPropertiesTypes, HubspotRoundingFields} from './hubspot.config';
+import {
+  HubSpotDefaultProperties,
+  HubspotPropertiesIdPref,
+  HubspotPropertiesSearchLastModifiedDate,
+  HubspotPropertiesTypes,
+  HubspotRoundingFields,
+  HubSpotTrafficSource
+} from './hubspot.config';
 import {AccountsService} from '../../services/accounts.service';
 import {Task} from '../../background/tasker/tasker';
 
@@ -56,7 +63,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     tickets: ['createdate', ['ticket_hs_object_id']]
   };
 
-  noOverride = new Set(['deals', 'tickets']); // do not delete by date range, replace by key. for updated entities.
+  noOverride = new Set(['contacts', 'deals', 'tickets']); // do not delete by date range, replace by key. for updated entities.
   dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'pages', 'landing_pages']);
   dateRangeSensitive = {
     utm_campaign: Infinity, // total by date range. don't split.
@@ -66,7 +73,9 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     utm_term: Infinity,
     forms: Infinity,
     landing_pages: Infinity,
-    pages: Infinity
+    pages: Infinity,
+    contacts: Infinity,
+    companies: Infinity
   };
 
   dateRangeExclusive = new Set<HubSpotType>(['deals', 'tickets']);
@@ -552,7 +561,6 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         return new DataResponse(report, req.extras);
       case 'deals':
       case 'tickets':
-        // TODO this report is making duplicates when we split the date range because we query both create date and last modified date. lifetimeReporting retrieve only recent data.
         if (config.type === 'tickets' && !account.scopes.includes('tickets')) { // new optional_scope 16/08/2020
           return new DataResponse([]);
         }
@@ -689,5 +697,16 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     }
 
     return super.canRun(task, management);
+  }
+
+  async formatReportData(data: Dictionary[]) {
+    if (data.length > 0) {
+      const source = 'hs_analytics_source';
+      if (source in data[0]) { // if field in requested fields
+        data.forEach(datum => datum[source] = HubSpotTrafficSource[datum[source]] ? HubSpotTrafficSource[datum[source]] : datum[source]); // make readable source
+      }
+    }
+
+    return data;
   }
 }

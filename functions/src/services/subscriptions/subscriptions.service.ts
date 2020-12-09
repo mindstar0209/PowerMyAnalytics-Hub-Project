@@ -45,6 +45,7 @@ export abstract class SubscriptionsService {
   abstract async paymentMethodChanged(req: express.Request, res: express.Response): Promise<void>;
 
   abstract async cancel(req: express.Request, res: express.Response): Promise<void>;
+  abstract async pauseToggle(req: express.Request, res: express.Response): Promise<void>;
 
   abstract async getInvoicesRequest(req: express.Request, res: express.Response): Promise<void>;
   abstract async getInvoice(req: express.Request, res: express.Response): Promise<void>;
@@ -64,6 +65,8 @@ export abstract class SubscriptionsService {
 
   abstract async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, addons: any[]): Promise<string>;
 
+  abstract async setSubscriptionContacts(customerId: string, subscriptionId: string, userEmails: string[]): Promise<void>;
+  
   updateForOrganization(organization: FirebaseFirestore.DocumentSnapshot, addons: any[]) {
     return this.update(organization, addons);
   }
@@ -88,10 +91,22 @@ export abstract class SubscriptionsService {
     return functions.https.onRequest(app)
   }
 
+  exportPauseToggle() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(anyAuthMiddleware);
+    app.use(organizationMiddlewareNoSubscriptionCheck);
+    app.use(pageViewMiddleware('', 'zoho-pause', 'Zoho Pause Toggle Subscription')); // Track Page View
+    app.get('/', this.pauseToggle.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app)
+  }
+
   exports() {
     return {
       webhook: this.exportWebhook(),
       cancel: this.exportCancel(),
+      pauseToggle: this.exportPauseToggle()
     };
   }
 }

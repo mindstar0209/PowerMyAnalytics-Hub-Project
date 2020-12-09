@@ -61,6 +61,7 @@ import {faCloudUpload} from '@fortawesome/pro-solid-svg-icons/faCloudUpload';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 import {faMinus} from '@fortawesome/pro-solid-svg-icons/faMinus';
+import {faSyncAlt} from '@fortawesome/pro-solid-svg-icons/faSyncAlt';
 import {SheetsTableComponent} from './components/sheets/sheets-table.component';
 import {MatTableModule} from '@angular/material/table';
 import {MatSortModule} from '@angular/material/sort';
@@ -145,7 +146,7 @@ export class SharedModule {
     const lightIcons = [falChevronDown, faTimes];
     const regularIcons = [faSearch];
     const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faMinus, faPlus, faCheckCircle, faInfoCircle,
-      faDatabase, faTimesSquare, faCloudUpload, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle];
+      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

@@ -22,7 +22,6 @@ import {faCog} from '@fortawesome/pro-solid-svg-icons/faCog';
 import {faEdit} from '@fortawesome/pro-solid-svg-icons/faEdit';
 import {faInbox} from '@fortawesome/pro-solid-svg-icons/faInbox';
 import {faPrintSearch} from '@fortawesome/pro-solid-svg-icons/faPrintSearch';
-import {faSignOut} from '@fortawesome/pro-solid-svg-icons/faSignOut';
 import {faTrash} from '@fortawesome/pro-solid-svg-icons/faTrash';
 import {faPlus} from '@fortawesome/pro-solid-svg-icons/faPlus';
 import {TranslocoModule} from '@ngneat/transloco';
@@ -52,6 +51,8 @@ import {faInfoCircle} from '@fortawesome/pro-solid-svg-icons/faInfoCircle';
 import {faEye} from '@fortawesome/pro-solid-svg-icons/faEye';
 import {faExclamationTriangle} from '@fortawesome/pro-solid-svg-icons/faExclamationTriangle';
 import {faArrowCircleLeft} from '@fortawesome/pro-solid-svg-icons/faArrowCircleLeft';
+import {faSignOut} from '@fortawesome/pro-solid-svg-icons/faSignOut';
+import {faUserCircle} from '@fortawesome/pro-solid-svg-icons/faUserCircle';
 import {IconComponent} from './components/icon/icon.component';
 import {faDatabase} from '@fortawesome/pro-solid-svg-icons/faDatabase';
 import {faTimesSquare} from '@fortawesome/pro-solid-svg-icons/faTimesSquare';
@@ -144,7 +145,7 @@ export class SharedModule {
     const lightIcons = [falChevronDown, faTimes];
     const regularIcons = [faSearch];
     const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faMinus, faPlus, faCheckCircle, faInfoCircle,
-      faDatabase, faTimesSquare, faCloudUpload, faEye, faArrowCircleLeft, faExclamationTriangle];
+      faDatabase, faTimesSquare, faCloudUpload, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

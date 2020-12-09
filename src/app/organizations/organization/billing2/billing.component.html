@@ -7,6 +7,11 @@
       </div>
 
       <div class="flex-row-end">
+          <button mat-stroked-button class="nav-button billing-button-nav"
+          [routerLink]="'billing-details'" routerLinkActive="nav-active">
+          {{ t('home') | uppercase }}
+        </button>
+
         <button mat-stroked-button class="nav-button billing-button-nav"
           [routerLink]="'billing-plans'" routerLinkActive="nav-active">
           {{ t('plans') | uppercase }}

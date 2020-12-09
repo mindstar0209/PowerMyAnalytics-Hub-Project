@@ -11,7 +11,23 @@
             <mat-card class="billing-card billing-next-payment">
               <mat-card-content>
 
-                <!-- Status = 'trial' -->
+                <!-- Status: Expired -->
+
+                <ng-container *ngIf="isBillingExpired(billing)">
+                  <div class="billing-card-margin-bottom font-22">{{ t('expiredTitle') }}</div>
+                  <div class="billing-card-margin-bottom">
+                    <span>{{ t('trialText2') }}&nbsp;</span>
+                    <span>{{ t('trialExpired') }}.</span>
+                  </div>
+                </ng-container>
+
+                <!-- Status: Cancelled -->
+
+                <ng-container *ngIf="isBillingCancelled(billing)">
+                  <div class="billing-card-margin-bottom font-22">{{ t('cancelledTitle') }}</div>
+                </ng-container>
+
+                <!-- Status: Trial -->
 
                 <ng-container *ngIf="billing.status == 'trial' && billing['nextBilling'] as billingPeriod">
                   <div class="flex-row-between">
@@ -34,7 +50,7 @@
                   </div>
                 </ng-container>
 
-                <!-- Status = 'live' -->
+                <!-- Status: Live -->
 
                 <ng-container *ngIf="billing.status == 'live' && billing['nextBilling'] as billingPeriod">
                   <div class="flex-row-between">
@@ -53,8 +69,7 @@
                       <ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
                         <img src="/assets/images/billing-explain.png" width="100" alt="Explain billing">
                         <br/>
-                        <!--[routerLink]="['../billing-explain']" -->
-                        <button mat-stroked-button class="billing-button-nav" routerLink="../../../billing-explain"> <!-- (click)="navigateBillingExplain()"-->
+                        <button mat-stroked-button class="billing-button-nav" (click)="navigateBillingExplain()"> <!-- routerLink="../../../billing-explain" -->
                           {{ t('explain') | uppercase }}
                         </button>
                       </ng-container>
@@ -136,10 +151,7 @@
 
           <!-- Billing payment -->
 
-          <div class="billing-payment"
-            [class.billing-payment-width-trial]="billing.status === 'trial'"
-            [class.billing-payment-width-not-trial]="billing.status !== 'trial'">
-
+          <div class="billing-payment billing-payment-width">
             <ng-container *ngIf="sanitizedBillingUrl$ | async as url; else loadingUrl">
               <iframe [src]="url"></iframe>
             </ng-container>

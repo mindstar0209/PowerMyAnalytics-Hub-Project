@@ -5,31 +5,11 @@ import {combineLatest, Observable, of} from 'rxjs';
 import {OrganizationModel, SubscriptionPlan} from '../../../../../../shared/types/organization';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {MatTableDataSource} from '@angular/material/table';
-import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {filter, takeUntil, tap} from 'rxjs/operators';
 import {FetchPricingInfo} from '@store/app/app.actions';
 import {AppStatePricingModel} from '@store/app/app.state';
-import {CancelPlan, ModifyAddonQuantity} from '@store/organizations/organizations.actions';
-import {MatDialog} from '@angular/material/dialog';
-import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
-import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
-
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
-
-
-interface AddonData {
-  id: string;
-  count: number;
-  limit: number;
-  planLimit: number;
-  usage: number;
-}
-
-interface BreakdownData {
-  connector: string;
-  accounts: number;
-  locations: number;
-}
 
 @Component({
   selector: 'app-billing-explain',
@@ -38,52 +18,42 @@ interface BreakdownData {
 })
 export class BillingExplainComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
-  @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
   @Select(state => state.app.pricing) pricing$: Observable<AppStatePricingModel>;
+  @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
 
   translationPathRoot = 'organizations.organization.billing.';
   translationPath = 'organizations.organization.billing.explain.';
 
-  plan: any;
+  // Pricing plans
+  
   pricingAddons: any[];
+  plan: any;
+  planLimits = { accounts: 0, businessLocations: 0, members: 0, dataSources: 0, spreadsheets: 0 };
+  planAddons = { accounts: 0, businessLocations: 0, members: 0, spreadsheets: 0 };
 
   // Datasource breakdown
 
   dataSources: string[] = [];
   dataSourceBreadkdownData: any[] = [];
-  dataSourceBreakdown: MatTableDataSource<BreakdownData>;
+  dataSourceBreakdown: MatTableDataSource<any>;
   dataSourceBreakdownColumns: string[] = ['connector', 'accounts', 'businessLocations'];
   
-  planLimits = { accounts: 0, businessLocations: 0, members: 0, dataSources: 0, spreadsheets: 0 };
-  planAddons = { accounts: 0, businessLocations: 0, members: 0, dataSources: 0, spreadsheets: 0 };
-
   // Cost breakdown
 
   planTitle = 'Plan';
   grandTotal = 0;
   costBreakdownData: any[] = [];
-  costBreakdown: MatTableDataSource<BreakdownData>;
-  //costBreakdownColumns: string[] = ['rowLabel', 'plan', 'datasources', 'accounts', 'locations', 'users', 'spreadsheets'];
+  costBreakdown: MatTableDataSource<any>;
   costBreakdownColumns: string[] = ['rowLabel', 'plan', 'accounts', 'locations', 'users', 'spreadsheets'];
 
   constructor(private store: Store,
-              private snackBar: MatSnackBar,
-              private transloco: TranslocoService,
-              private dialog: MatDialog) {
+              private transloco: TranslocoService) {
     super();
   }
 
   ngOnInit(): void {
     this.updateCurrentOnChange();
     this.store.dispatch(FetchPricingInfo);
-  }
-
-  addonLimit(limit) {
-    return isNaN(limit) ? 'Unlimited' : limit;
-  }
-
-  modifyAddon(addon: AddonData, quantity: number) {
-    this.store.dispatch(new ModifyAddonQuantity(addon.id, quantity));
   }
 
   private updateCurrentOnChange() {
@@ -93,7 +63,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
         console.log('Org users :', organization.usersData);
         console.log('Pricing:', pricing);
 
-        // TODO: Remove these addons when it has been added to Firestore
+        // TODO: Remove spreadsheet addon when it has been added to Firestore
 
         this.pricingAddons = Array.from(pricing.addons);
 
@@ -109,64 +79,66 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
           yearlyPrice: 49.95 * 12
         });
 
-        /*
-        this.pricingAddons.push({
-          accounts: 0,
-          businessLocations: 0,
-          dataSources: 1,
-          id: "datasource",
-          members: 0,
-          monthlyCode: "ADD-DS",
-          monthlyPrice: 9.95,
-          yearlyCode: "ADD-DS-YRLY",
-          yearlyPrice: 9.95 * 12
-        });
-        */
-
         console.log('Pricing addons:', this.pricingAddons);
         
-        // Datasource breakdown
+        // Get datasource usage breakdown
 
         this.getUsageBreakdown(organization);
-        this.dataSourceBreakdown = new MatTableDataSource(this.dataSourceBreadkdownData);
         console.log('Datasource breakdown data:', this.dataSourceBreadkdownData);
 
-        // Plan usage
+        // Get current plan
 
         this.plan = pricing.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(organization.billing.planCode) > -1);
-        console.log('Pricing plan (org):', organization.billing.planCode, this.plan);
+        console.log('Pricing plan:', organization.billing.planCode, this.plan);
 
         if (this.plan) {
+          // Set plan limits explicitly, using -1 to mean inifinity for use in HTML template
+
           this.planLimits = {
             accounts: this.plan.accounts,
             businessLocations: this.plan.businessLocations,
             members: this.plan.members || -1,
             dataSources: this.plan.dataSources || -1,
-            //spreadsheets: this.plan.spreadsheets || 0 // TODO: Uncomment when it has been added to Firestore
-            spreadsheets: 0
+            spreadsheets: this.plan.spreadsheets || 0
           };
 
-          // TODO: Plan 'Alacarte' should allow 1 account and 1 business location ?
-
-          if (this.planLimits.accounts == 0) { this.planLimits.accounts = 1; };
-          if (this.planLimits.businessLocations == 0) { this.planLimits.businessLocations = 1; };
+          // Calculate addons
 
           this.planAddons = {
             accounts: 0,
             businessLocations: 0,
             members: 0,
-            dataSources: 0,
             spreadsheets: 0
           };
 
-          this.planAddons.members = (this.planLimits.members === -1) ? 0 : organization.usersData.length - this.planLimits.members;
-          this.planAddons.dataSources = (this.planLimits.dataSources === -1) ? 0 : this.dataSourceBreadkdownData.length - this.planLimits.dataSources;
+          // Spreadsheet addons TODO
+          
+          // Member addons
+          this.planAddons.members = (this.planLimits.members === -1) ? 0 : Math.max(0, organization.usersData.length - this.planLimits.members);
 
+          // Business location addons
           this.dataSourceBreadkdownData.forEach(breakdown => {
-            this.planAddons.accounts += Math.max(0, breakdown.accounts - this.planLimits.accounts);
             this.planAddons.businessLocations += Math.max(0, breakdown.businessLocations - this.planLimits.businessLocations);
           });
 
+          // Account addons:  Reduce each connector accounts usage by the allowed accounts, but only for the most-used datasources allowed in the plan
+          this.dataSourceBreadkdownData.sort((a, b) => a.accounts > b.accounts ? -1 : 1);
+          console.log('dataSourceBreadkdownData sorted:', this.dataSourceBreadkdownData);
+
+          this.dataSourceBreadkdownData.forEach( (connectorUsage, i) => {
+            if (this.planLimits.dataSources === -1 || i < this.planLimits.dataSources) {
+              connectorUsage.accountsAllowed = this.planLimits.accounts;
+              connectorUsage.accountsAddon = Math.max(0, connectorUsage.accounts - this.planLimits.accounts);
+            }
+            else {
+              connectorUsage.accountsAllowed = 0;
+              connectorUsage.accountsAddon = connectorUsage.accounts;
+            }
+
+            this.planAddons.accounts += connectorUsage.accountsAddon;
+          });
+
+          console.log('dataSourceBreadkdownData (after counting addons):', this.dataSourceBreadkdownData);
           console.log('planLimits, planAddons:', this.planLimits, this.planAddons);
 
           // Cost breakdown
@@ -175,7 +147,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
           this.planTitle = this.transloco.translate(translationPathPlan);
           this.calculateCostBreakdown(pricing);
 
-          // When users is unlimited or spreadsheet is included in plan, don't show those columns in cost breakdown
+          // Don't show columns for 'user' and 'spreadsheet' in cost breakdown when umlimited
 
           this.costBreakdownColumns = ['rowLabel', 'plan', 'accounts', 'locations'];
 
@@ -186,74 +158,20 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
           if (this.plan.spreadsheets && this.plan.spreadsheets == 0) {
             this.costBreakdownColumns.push('spreadsheets');
           }
+
+          // Set table datasource
+
+          this.dataSourceBreakdown = new MatTableDataSource(this.dataSourceBreadkdownData);
         }
-
-        /*
-        const planLimits = {member: 0, account: 0, location: 0};
-        const limits = {member: 0, account: 0, location: 0};
-
-        const add = (p: SubscriptionPlan, to: any, amount = 1) => {
-          to.account += p.accounts * amount;
-          to.member += p.members * amount;
-          to.location += (p.businessLocations || 0) * (amount || 0);
-        };
-
-        if (plan) {
-          add(plan, planLimits);
-          add(plan, limits);
-        }
-
-        const billingAddons = organization.billing.addons;
-        pricing.addons.forEach(p => add(p, limits, billingAddons ? billingAddons[p.id] || 0 : 0));
-
-        console.log('Pricing plan (org) limits:', planLimits, limits);
-
-        const usage = this.getUsage(organization);
-        console.log('Usage:', usage);
-
-        const addons = Object.entries(limits).map(([k, v]) => ({
-          id: k,
-          count: organization.billing.addons[k],
-          usage: usage[k],
-          limit: v,
-          planLimit: planLimits[k]
-        }));
-
-        this.dataSource = new MatTableDataSource(addons);
-        */
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }
 
-  /*
-  private getUsage(org: OrganizationModel) {
-    let locations = 0;
-    const dataSources: Dictionary<number> = {};
-    for (const con of org.connections.values()) {
-      for (const [connector, usage] of Object.entries(con.usage)) {
-        if (!(connector in dataSources)) {
-          dataSources[connector] = 0;
-        }
-        if (connector !== 'google_mybusiness') {
-          dataSources[connector] += Object.keys(usage as any).length; // Distinct accounts
-        } else {
-          locations += Object.keys(usage as any).length;
-        }
-      }
-    }
-    const connectors = Object.keys(dataSources).length;
-    const accounts = Math.max(0, ...Object.values(dataSources)); // Most accounts for any datasource?  Why?
-
-    return {
-      account: Math.max(accounts, connectors), // Why ?
-      member: Object.keys(org.users).length,
-      location: locations,
-    };
-  }
-  */
-
   private getUsageBreakdown(org: OrganizationModel) {
+    // Build data for connector usage breakdown
+
+    this.dataSourceBreadkdownData = [];
     const data = {};
 
     for (const con of org.connections.values()) {
@@ -266,24 +184,24 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
         }
 
         if (connector !== 'google_mybusiness') {
-          data[connector].accounts += Object.keys(usage as any).length; // Distinct accounts
+          data[connector].accounts += Object.keys(usage as any).length; // Add count of distinct accounts
         } else {
           data[connector].businessLocations += Object.keys(usage as any).length;
         }
       }
     }
 
-    this.dataSourceBreadkdownData = [];
-    
     Object.keys(data).forEach(connector => {
       this.dataSourceBreadkdownData.push({
         connector: connector,
+        businessLocations: data[connector].businessLocations,
         accounts: data[connector].accounts,
-        businessLocations: data[connector].businessLocations
+        accountsAddon: 0, // The number of account addons that will be counted towards the bill, calculated later
+        accountsAllowed: 0 // The number of accounts allowed by the plan
       });
     });
 
-    // Sort by connector name
+    // Sort connectors by name
     
     this.dataSourceBreadkdownData = this.dataSourceBreadkdownData
       .slice()
@@ -299,7 +217,6 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
       rowType: 'header',
       rowLabel: '',
       plan: this.planTitle,
-      //datasources: this.transloco.translate(this.translationPath + 'column-cost-datasources'),
       accounts: this.transloco.translate(this.translationPath + 'column-cost-accounts'),
       locations: this.transloco.translate(this.translationPath + 'column-cost-locations'),
       users: this.transloco.translate(this.translationPath + 'column-cost-users'),
@@ -310,7 +227,6 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
       rowType: 'price',
       rowLabel: this.transloco.translate(this.translationPath + 'column-cost-unit-price'),
       plan: this.plan.monthlyPrice,
-      //datasources: this.pricingAddons.find(a => a.id === 'datasource').monthlyPrice,
       accounts: this.pricingAddons.find(a => a.id === 'account').monthlyPrice,
       locations: this.pricingAddons.find(a => a.id === 'location').monthlyPrice,
       users: this.pricingAddons.find(a => a.id === 'member').monthlyPrice,
@@ -321,7 +237,6 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
       rowType: 'quantity',
       rowLabel: this.transloco.translate(this.translationPath + 'column-cost-quantity'),
       plan: 1,
-      //datasources: this.planAddons.dataSources,
       accounts: this.planAddons.accounts,
       locations: this.planAddons.businessLocations,
       users: this.planAddons.members,
@@ -332,7 +247,6 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
       rowType: 'total',
       rowLabel: this.transloco.translate(this.translationPath + 'column-cost-totals'),
       plan: this.costBreakdownData[2].plan * this.costBreakdownData[1].plan,
-      //datasources: this.costBreakdownData[2].datasources * this.costBreakdownData[1].datasources,
       accounts: this.costBreakdownData[2].accounts * this.costBreakdownData[1].accounts,
       locations: this.costBreakdownData[2].locations * this.costBreakdownData[1].locations,
       users: this.costBreakdownData[2].users * this.costBreakdownData[1].users,
@@ -343,11 +257,9 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
 
     this.grandTotal =
       this.costBreakdownData[3].plan +
-      //this.costBreakdownData[3].datasources +
       this.costBreakdownData[3].accounts +
       this.costBreakdownData[3].locations +
       this.costBreakdownData[3].users +
       this.costBreakdownData[3].spreadsheets;
   }
-
 }

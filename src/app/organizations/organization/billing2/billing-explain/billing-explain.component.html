@@ -14,7 +14,7 @@
               <span class="font-22">{{ t('titleExplain') }}</span>
             </div>
 
-            <div *ngIf="planAddons.accounts > 0 || planAddons.businessLocations > 0 || planAddons.members > 0 || planAddons.dataSources > 0" class="addons-message color-gray">
+            <div *ngIf="planAddons.accounts > 0 || planAddons.businessLocations > 0 || planAddons.members > 0" class="addons-message color-gray">
               <br/>
               &nbsp;&nbsp;&nbsp;&nbsp;<fa-icon [icon]="['fas', 'info-circle']"></fa-icon>&nbsp;&nbsp;&nbsp;{{ t('addonMessage') }}
               <br/>
@@ -45,14 +45,14 @@
 
             <br/><br/>
             <ng-container *ngIf="connectors$ | async as connectors">
-              <div class="flex-row-between explain-summary-width">
+              <div class="flex-row-between explain-summary-width font-14">
                 <span class="font-18 color-gray">{{ t('titleDataSources') }}</span>
-                <span *ngIf="planLimits.dataSources === -1" class="font-14">
+                <span *ngIf="planLimits.dataSources === -1">
                   {{dataSources.length}} / {{ t('unlimited') }}
                 </span>
-                <span *ngIf="planLimits.dataSources > -1" class="font-14"
-                    [class.limit-exceeded]="dataSources.length > planLimits.dataSources">
-                    {{dataSources.length}} / {{planLimits.dataSources}}
+                <span *ngIf="planLimits.dataSources > -1"
+                  [class.limit-exceeded]="dataSources.length > planLimits.dataSources">
+                  {{dataSources.length}} / {{planLimits.dataSources}}
                 </span>
               </div>
               <br/>
@@ -93,10 +93,13 @@
               <ng-container matColumnDef="accounts">
                 <th mat-header-cell *matHeaderCellDef>{{ t('column-accounts') }}</th>
                 <td mat-footer-cell *matFooterCellDef> <span class="limit-exceeded">{{planAddons.accounts}}</span></td>
-                <td mat-cell *matCellDef="let data" class="th-left">
-                  <span class="font-14"
-                    [class.limit-exceeded]="data.accounts > planLimits.accounts">
-                    {{data.accounts}} / {{planLimits.accounts}}
+                <td mat-cell *matCellDef="let data" class="th-left font-14">
+                  <span *ngIf="data.accountsAllowed === -1">
+                    {{data.accounts}} / {{ t('unlimited') }}
+                  </span>
+                  <span *ngIf="data.accountsAllowed !== -1"
+                    [class.limit-exceeded]="data.accounts > data.accountsAllowed">
+                    {{data.accounts}} / {{data.accountsAllowed}}
                   </span>
                 </td>
               </ng-container>

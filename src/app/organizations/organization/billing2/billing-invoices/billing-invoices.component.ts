@@ -135,9 +135,6 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
   }
 
   navigateTransaction(transactionId: string, transactionType: string) {
-    //const url = this.router.url.split('/').slice(0, -1).join('/') + '/' + id.toString();
-    //this.router.navigate([url]);
-
     console.log('Route parent:', this.route.parent.parent);
     this.router.navigate(['billing-invoices', transactionId.toString(), transactionType.toString()], {relativeTo: this.route.parent.parent});
   }

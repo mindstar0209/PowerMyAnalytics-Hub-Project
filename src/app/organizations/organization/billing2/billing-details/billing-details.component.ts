@@ -7,7 +7,7 @@ import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators'
 
 import {BaseComponent} from '@shared/components/base/base.component';
 import {UserModel} from '../../../../../../shared/types/user';
-import {OrganizationModel, OrganizationModelBillingDetails} from '../../../../../../shared/types/organization';
+import {OrganizationModel, OrganizationModelBilling, OrganizationModelBillingDetails} from '../../../../../../shared/types/organization';
 import {UpdateOrganizationBillingDetails} from '@core/store/organizations/organizations.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 
@@ -29,6 +29,8 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
 
   sanitizedBillingUrl$: Observable<SafeUrl>;
 
+
+  
   constructor(private router: Router,
               private route: ActivatedRoute,
               private store: Store,
@@ -81,6 +83,14 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
       }
     }
     return true;
+  }
+
+  isBillingExpired(billing: OrganizationModelBilling) {
+    return ['expired', 'trial_expired'].indexOf(billing.status) > -1;
+  }
+
+  isBillingCancelled(billing: OrganizationModelBilling) {
+    return ['cancelled', 'cancelled_from_dunning'].indexOf(billing.status) > -1;
   }
 
   navigateBillingExplain() {

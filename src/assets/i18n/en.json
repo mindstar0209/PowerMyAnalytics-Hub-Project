@@ -23,6 +23,7 @@
   "app.footer.call.phone": "(888) 457-5355",
   "app.nav.actions.signIn": "Sign In",
   "app.nav.actions.signOut": "Sign Out",
+  "app.nav.actions.profile": "Profile",
   "app.nav.auth.notifications.title": " {count, plural, =0 {Notifications} one {You've got 1 new notification} other {You've got # new notifications}}",
   "app.nav.auth.notifications.noResults": "Nothing special for now",
   "app.dialogs.prompt.titles.error": "Error!",
@@ -294,6 +295,9 @@
   "organizations.organization.billing.details.trialText1": "Thank you for trying Power My Analytics.  Your trial period expires on",
   "organizations.organization.billing.details.trialText2": "Enter your payment information",
   "organizations.organization.billing.details.trialText3": "to continue getting the maximum value of your data",
+  "organizations.organization.billing.details.trialExpired": "to start getting data again",
+  "organizations.organization.billing.details.expiredTitle": "Your subscription has expired",
+  "organizations.organization.billing.details.cancelledTitle": "Your subscription was cancelled",
   "organizations.organization.billing.details.paymentNext": "Next Payment",
   "organizations.organization.billing.details.paymentAmount": "Amount",
 

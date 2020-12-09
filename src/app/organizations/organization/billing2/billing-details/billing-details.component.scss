@@ -13,8 +13,6 @@ mat-form-field {
   color: mat-color($app-primary);
 }
 
-/* Billing 2.0 */
-
 /* Billing next payment */
 
 .billing-next-payment {
@@ -45,8 +43,8 @@ mat-form-field {
 
 .billing-icon-vat {
   position: relative;
-  left: -160px;
-  top: 15px;
+  left: -190px;
+  top: 5px;
   color: #0180c2;
 }
 
@@ -56,12 +54,8 @@ mat-form-field {
   height: 570px;
 }
 
-.billing-payment-width-trial {
-  width: 35%;
-}
-
-.billing-payment-width-not-trial {
-  width: 45%;
+.billing-payment-width {
+  width: 40%;
 }
 
 iframe {

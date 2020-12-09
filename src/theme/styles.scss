@@ -197,6 +197,10 @@ h6 {
   font-size: 14px;
 }
 
+.font-12 {
+  font-size: 12px;
+}
+
 .mat-tooltip {
   font-size: 12px !important;
 }
@@ -234,7 +238,7 @@ h6 {
 }
 
 .billing-button-action {
-  border: 1px solid #ffc779;
+  border: 0px !important;
   border-radius: 4px;
   color: rgb(0,0,0,.5) !important;
   background-color: #ffc779;

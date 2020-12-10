@@ -602,7 +602,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       if (task.subType in this.childTables) {
         const childTables = this.childTables[task.subType as S['type']] as S['type'][];
         return childTables.map(c => {
-          const fakeTask = {...task, subType: c, tracker: tracker + '/' + c};
+          const fakeTask = {...task, subType: c, tracker: task.tracker + '/' + c};
           return {
             type: 'db',
             dates: task.dates,
@@ -619,6 +619,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         query: task,
       }];
     }
+
     return [];
   }
 
@@ -775,7 +776,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     let accounts: T[] = await AccountsService.listByProvider(this.provider.type) as T[];
 
     // Filter out accounts that have no usage
-    accounts = accounts.filter(a => a.usage && Object.keys(a.usage).length > 0);
+    accounts = accounts.filter(a => (a.usage && Object.keys(a.usage).length > 0) || !isUsage);
 
     // Filter out accounts not belonging to any active organization
     accounts = accounts.filter(a => a.organizations && a.organizations.length > 0

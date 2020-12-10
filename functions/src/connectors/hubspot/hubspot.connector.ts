@@ -63,7 +63,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     tickets: ['createdate', ['ticket_hs_object_id']]
   };
 
-  noOverride = new Set(['deals', 'tickets']); // do not delete by date range, replace by key. for updated entities.
+  noOverride = new Set(['contacts', 'deals', 'tickets']); // do not delete by date range, replace by key. for updated entities.
   dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'pages', 'landing_pages']);
   dateRangeSensitive = {
     utm_campaign: Infinity, // total by date range. don't split.
@@ -73,7 +73,9 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     utm_term: Infinity,
     forms: Infinity,
     landing_pages: Infinity,
-    pages: Infinity
+    pages: Infinity,
+    contacts: Infinity,
+    companies: Infinity
   };
 
   dateRangeExclusive = new Set<HubSpotType>(['deals', 'tickets']);

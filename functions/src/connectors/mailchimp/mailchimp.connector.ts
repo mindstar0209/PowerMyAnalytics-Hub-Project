@@ -13,7 +13,7 @@ interface MailchimpEntity {
   name: string;
 }
 
-type MailChimpType = 'lists' | 'list_growth' | 'campaigns' | 'unsubscribes' | 'automations' | 'automation_emails';
+type MailChimpType = 'lists' | 'list_growth' | 'campaigns' | 'campaigns_dimensions' | 'unsubscribes' | 'automations' | 'automation_emails';
 
 export interface MailChimpReportDataConfig extends ReportDataConfig {
   type: MailChimpType;
@@ -30,7 +30,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
 
   dateColumn = 'day';
 
-  reportTypes: MailChimpType[] = ['campaigns', 'lists', 'list_growth', 'unsubscribes', 'automations', 'automation_emails'];
+  reportTypes: MailChimpType[] = ['campaigns', 'campaigns_dimensions', 'lists', 'list_growth', 'unsubscribes', 'automations', 'automation_emails'];
   tablesPriority = ['campaigns'];
   noQueriesCustomErrors = {
     unsubscribes: 'Only "admin" or "owner" mailchimp accounts can view unsubscribes.'
@@ -45,7 +45,15 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
   };
 
   tasksIncludeQuery = false;
-  dateRangeInvariant = new Set<MailChimpType>(['list_growth']);
+  dateRangeInvariant = new Set<MailChimpType>(['campaigns_dimensions', 'list_growth']);
+
+  tablesJoin = {
+    campaigns: {
+      campaigns_dimensions: {
+        keys: ['campaign_id']
+      }
+    }
+  };
 
   tasksManagementParallelCounter = 10;
 
@@ -161,6 +169,32 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
         });
 
         return new DataResponse(reportsData, reports.extras, timezone);
+      case 'campaigns_dimensions':
+        const campaigns = await this.provider.request(client, '/campaigns?exclude_fields=campaigns.emails_sent,campaigns.recipients,campaigns.variate_settings,campaigns.tracking,campaigns.rss_opts,campaigns.ab_split_opts,campaigns.social_card,campaigns.report_summary,campaigns._links,campaigns.delivery_status,_links,total_items', 1000, 'campaigns', config.page || 0);
+        const campaignsData = campaigns.data.map((c: any) => {
+          c.campaign_id = c.id;
+          c.campaign_title = c.settings.title;
+          c.subject_line = c.settings.subject_line;
+          c.preview_text = c.settings.preview_text;
+          c.from_name = c.settings.from_name;
+          c.reply_to = c.settings.reply_to;
+          delete c.id;
+          delete c.settings;
+
+          let send_time;
+          if (c.send_time.charAt(0) === '-') { // mailchimp-32823450 campaign send time start with '-' #1030
+            send_time = null;
+          } else { // empty send time
+            send_time = c.send_time !== '' ? new Date(c.send_time) : null
+          }
+
+          return {
+            ...c,
+            send_time
+          }
+        });
+
+        return new DataResponse(campaignsData, campaigns.extras, timezone);
       case 'automations':
         const automations = await this.provider.request(client, '/automations?exclude_fields=automations._links,_links,total_items', 1000, 'automations', config.page || 0);
         const automationsData = automations.data.map((c: any) => {
@@ -216,6 +250,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     const queries: Dictionary = {
       lists: lists.length > 0 ? [{list_id: lists.map(c => c.id)}] : [],
       campaigns: campaigns.length > 0 ? [{campaign_id: campaigns.map(c => c.id)}] : [],
+      campaigns_dimensions: campaigns.length > 0 ? [{campaign_id: campaigns.map(c => c.id)}] : [],
       automations: automations.length > 0 ? [{automation_id: automations.map(c => c.id)}] : [],
       list_growth: lists.map(c => ({list_id: c.id})),
       unsubscribes: campaigns.map(c => ({campaign_id: c.id})),

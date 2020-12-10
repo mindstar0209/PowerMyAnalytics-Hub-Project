@@ -23,8 +23,9 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
     orders_line_items: ['orders', 'line_items']
   };
 
-  dateRangeExclusive = new Set<WooCommerceType>(['orders_line_items', 'orders', 'line_items']);
+  dateRangeSensitive = {customers: Infinity};
   dateRangeInvariant = new Set<WooCommerceType>(['inventory']);
+  dateRangeExclusive = new Set<WooCommerceType>(['orders_line_items', 'orders', 'line_items']);
 
   tablesPriority: WooCommerceType[] = ['orders'];
 
@@ -51,7 +52,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
 
   dataStudioConfig = {
     appsScriptId: '1b3eIrVopNzgppIzG-9TJs2VVBqK9cZgUPprANy836fPosBpmBZAbK3zZ',
-    deploymentId: '', // TODO
+    deploymentId: 'AKfycbzSGZZ_OwKVjuYevnhuJfZRALT-xTImgS5NyvMv_iFbKmsQj1IXZjZOYdvJeVwycwk',
     templateId: '35b1764b-0e4b-4b78-b669-a4398f0dd9b1'  // TODO
   };
 

@@ -32,7 +32,6 @@ export interface ReportRequestParams {
 
 export class DataConnectorReport {
 
-
   fullSchema: SchemaItem[] = [];
   schema: SchemaItem[] = [];
   reqSchema: SchemaItem[] = []; // Filter to fields we can request
@@ -73,6 +72,11 @@ export class DataConnectorReport {
 
     if (this.type) { // If this report is not just predefined schema fields like subscription ID
       this.table = this.connector.type + '_' + this.type;
+
+      // Setup requested date range for "lifetime" like reports
+      if (this.connector.onlyLastDay.has(this.type) && !this.params.fields.has(this.connector.dateColumn)) {
+        this.params.dateRange.start = this.params.dateRange.end;
+      }
 
       // Get queries if exist and not optional
       try {

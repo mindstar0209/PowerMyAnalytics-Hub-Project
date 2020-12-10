@@ -103,6 +103,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   readonly isCurrencySupported: boolean = false; // Which connectors can edit the currency symbol during config
   readonly lifetimeReporting: Dictionary<[S['type'], string[], boolean?]> = {}; // What table, what is the travel key, and what are the table's unique keys, isOnlyLastDay - don't mix data from multiple days
+  readonly onlyLastDay: Set<S['type']> = new Set(); // Lifetime, but still can snapshot days in the past
   readonly noOverride: Set<S['type']> = new Set(); // Do not delete from DB if nothing was found
   readonly tasksIncludeQuery: boolean = true; // Do we include the query in the DB or not
   readonly dontFetch: Set<S['type']> = new Set(); // Is there anything we don't want to cache?

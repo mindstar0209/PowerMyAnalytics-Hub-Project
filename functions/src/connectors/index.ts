@@ -84,6 +84,7 @@ import {TikTokOAuthProvider} from './tiktok/tiktok.oauth';
 import {TikTokConnector} from './tiktok/tiktok.connector';
 import {WooCommerceOAuthProvider} from './woocommerce/woocommerce.oauth';
 import {WooCommerceConnector} from './woocommerce/woocommerce.connector';
+import {ActiveCampaignOAuthProvider} from './activecampaign/activecampaign.oauth';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -115,6 +116,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new ConstantContactOAuthProvider(),
   new TikTokOAuthProvider(),
   new WooCommerceOAuthProvider(),
+  new ActiveCampaignOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [

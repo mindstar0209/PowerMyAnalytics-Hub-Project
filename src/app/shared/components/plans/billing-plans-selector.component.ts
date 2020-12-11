@@ -134,7 +134,7 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
 
         console.log('Plans: ', this.plans);
 
-        // Add enterprise plan. TODO: Remove when it has been added to Firestore
+        // Add enterprise plan. TODO BILLING: Remove when it has been added to Firestore
 
         this.plans.push({
           accounts: 100,
@@ -155,9 +155,10 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
         });
 
         // Set addon pricing
-        // TODO: Remove the spreadsheet addon when it has been added to Firestore
-
+        
         this.pricingAddons = Array.from(pricing.addons);
+
+        // TODO BILLING: Remove the spreadsheet addon when it has been added to Firestore
 
         this.pricingAddons.push({
           accounts: 0,

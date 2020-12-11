@@ -10,6 +10,7 @@ import {Analytics} from '../../utils/ga/ga';
 import * as express from 'express';
 import {ItemParams, TransactionParams} from 'universal-analytics';
 import {toShortISO} from '../../../../shared/utils/date/date';
+import { wait } from '../../../../shared/utils/wait/wait';
 
 const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
 
@@ -44,7 +45,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     });
 
     const json: ZohoResponse = await res.json();
-    //console.log('ZohoResponse:', json);
+    console.log('ZohoResponse:', json);
 
     if (json.code !== 0) {
       if (json.code === 1000 && retries) { // The requested action could not be completed. Please try again.
@@ -162,7 +163,8 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const invoices = await this.getInvoices(billing.subscriptionId);
     await Promise.all(invoices.map(async invoice => {
       await this.request(`invoices/${invoice.invoice_id}/address`, 'PUT', address);
-
+      await wait(1000);  // Pause between requests to avoid throttling
+      
       // Delete cached PDF
       const filePath = `invoices/${invoice.invoice_id}.pdf`;
       const file = defaultBucket.file(filePath);
@@ -416,6 +418,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
             if (dunningStatuses.has(inv.status)) {
               console.log('Collecting business_management voice', inv);
               await this.request(`/invoices/${inv.invoice_id}/collect`, 'POST');
+              await wait(1000); // Pause between requests to avoid throttling
             }
           }));
         }

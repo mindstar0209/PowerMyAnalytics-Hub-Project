@@ -50,7 +50,7 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
-  private promptPayment(organization: OrganizationModel) { // TODO billing
+  private promptPayment(organization: OrganizationModel) {
     const actions = [
       {
         primary: false,

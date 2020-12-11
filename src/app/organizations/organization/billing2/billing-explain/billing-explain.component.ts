@@ -63,7 +63,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
         console.log('Org users :', organization.usersData);
         console.log('Pricing:', pricing);
 
-        // TODO: Remove spreadsheet addon when it has been added to Firestore
+        // TODO BILLING: Remove spreadsheet addon when it has been added to Firestore
 
         this.pricingAddons = Array.from(pricing.addons);
 
@@ -111,7 +111,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
             spreadsheets: 0
           };
 
-          // Spreadsheet addons TODO
+          // Spreadsheet addons TODO BILLING
           
           // Member addons
           this.planAddons.members = (this.planLimits.members === -1) ? 0 : Math.max(0, organization.usersData.length - this.planLimits.members);

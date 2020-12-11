@@ -1,4 +1,4 @@
-import {Component, ViewChild} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators} from '@angular/forms';
 import {Select, Store} from '@ngxs/store';
 import {combineLatest, Observable, of} from 'rxjs';
@@ -18,7 +18,7 @@ import {CancelPlan, RemoveOrganizationMember} from '@store/organizations/organiz
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
 })
-export class ProfileComponent extends BaseComponent {
+export class ProfileComponent implements OnInit extends BaseComponent {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.auth.user) user$: Observable<UserModel>;
 
@@ -84,9 +84,9 @@ export class ProfileComponent extends BaseComponent {
   hyphenate(id: string): string {
     let hyphenated = '';
 
-    for (var i = 1; i <= id.length; i++) {
+    for (let i = 1; i <= id.length; i++) {
       hyphenated += id.charAt(i);
-      if (i % 5 == 0) {
+      if (i % 5 === 0) {
         hyphenated += '-';
       }
     }
@@ -97,7 +97,7 @@ export class ProfileComponent extends BaseComponent {
   formCancelValidator: ValidatorFn = (control: FormGroup): ValidationErrors | null => {
     const fieldEmail = control.get('email');
 
-    if (this.userEmail == '' || fieldEmail.value != this.userEmail) {
+    if (this.userEmail === '' || fieldEmail.value !== this.userEmail) {
       return { error: 'Error' };
     }
     else {
@@ -113,7 +113,7 @@ export class ProfileComponent extends BaseComponent {
 
     if (this.userEmail === this.ownerEmail && this.userEmail !== '') {
       dialogRef = this.dialog.open(ConfirmDialogComponent);
-  
+
       sub = dialogRef.componentInstance.action.pipe(
         filter(Boolean),
         tap(() => dialogRef.componentInstance.isLoading = true),
@@ -128,13 +128,12 @@ export class ProfileComponent extends BaseComponent {
 
           // Notify user of change
 
-          const translationPathPlan = this.translationPathRoot + 'userRemoved';
-          const message = this.transloco.translate(translationPathPlan);
+          const messageNotify = this.transloco.translate(this.translationPathRoot + 'userRemoved');
 
-          this.snackBar.open(message, null, {
+          this.snackBar.open(messageNotify, null, {
             panelClass: 'danger-background',
             duration: 5000
-          });     
+          });
         }),
         takeUntil(this.ngUnsubscribe)
       ).subscribe();
@@ -157,13 +156,12 @@ export class ProfileComponent extends BaseComponent {
 
           // Notify user of change
 
-          const translationPathPlan = this.translationPathRoot + 'subscriptionCancelled';
-          const message = this.transloco.translate(translationPathPlan);
+          const messageNotify = this.transloco.translate(this.translationPathRoot + 'subscriptionCancelled');
 
-          this.snackBar.open(message, null, {
+          this.snackBar.open(messageNotify, null, {
             panelClass: 'danger-background',
             duration: 5000
-          });     
+          });
         }),
         takeUntil(this.ngUnsubscribe)
       ).subscribe();

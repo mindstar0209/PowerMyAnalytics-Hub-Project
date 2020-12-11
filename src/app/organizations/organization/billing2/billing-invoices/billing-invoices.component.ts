@@ -20,10 +20,10 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
   @Select(state => state.organizations.transactions) transactions$: Observable<OrganizationTransactionsStateModel>;
 
   // Subscription invoices
-  //dataSource: MatTableDataSource<ZohoInvoice>;
-  //displayedColumns: string[] = ['invoice_date', 'number', 'status', 'total', 'actions'];
-  
-  // Customer transactions: type in ['invoice', 'credit'] 
+  // dataSource: MatTableDataSource<ZohoInvoice>;
+  // displayedColumns: string[] = ['invoice_date', 'number', 'status', 'total', 'actions'];
+
+  // Customer transactions: type in ['invoice', 'credit']
   dataSource: MatTableDataSource<ZohoCustomerTransaction>;
   displayedColumns: string[] = ['date', 'type', 'reference_id', 'status', 'amount', 'actions'];
 
@@ -33,7 +33,7 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
   transactionType: string;
   sanitizedInvoiceUrl$: Observable<SafeUrl>;
 
-  constructor(private store: Store,  
+  constructor(private store: Store,
               private router: Router,
               private route: ActivatedRoute,
               private sanitizer: DomSanitizer) {
@@ -44,8 +44,10 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
     // Allow direct router link to transaction detail PDF
 
     this.route.params.subscribe(params => {
-      const transactionIdRoute = params['transactionId'];
-      const transactionTypeRoute = params['transactionType'];
+      const paramTransactionId = 'transactionId';
+      const paramTransactionType = 'transactionType';
+      const transactionIdRoute = params[paramTransactionId];
+      const transactionTypeRoute = params[paramTransactionType];
       console.log('Transaction route:', transactionIdRoute, transactionTypeRoute);
 
       if (transactionIdRoute === '0') {
@@ -53,7 +55,7 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
 
         this.isGetTransaction = false;
         this.isDetail = false;
-      } else if (transactionIdRoute != this.transactionId) {
+      } else if (transactionIdRoute !== this.transactionId) {
         // Transaction detail
 
         this.transactionId = transactionIdRoute;
@@ -141,7 +143,7 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
   getTransaction() {
     console.log('Get transaction:', this.transactionId, this.transactionType);
     this.isDetail = true;
-    //this.store.dispatch(new GetOrganizationInvoice(this.transactionId));
+    // this.store.dispatch(new GetOrganizationInvoice(this.transactionId));
     this.store.dispatch(new GetCustomerTransaction(this.transactionId, this.transactionType));
   }
 }

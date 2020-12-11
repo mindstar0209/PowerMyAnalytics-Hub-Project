@@ -183,7 +183,7 @@ export class OrganizationsState implements NgxsOnInit {
   @Action(RemoveOrganizationMember)
   async removeMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid}: RemoveOrganizationMember) {
     try {
-      //return of(await this.service.removeMember(getState().selectedId, uid));
+      // return of(await this.service.removeMember(getState().selectedId, uid));
       return Promise.resolve('OK'); // TODO BILLING: Remove this
     } catch (e) {
       dispatch(new DisplayError(e));
@@ -287,10 +287,10 @@ export class OrganizationsState implements NgxsOnInit {
       dispatch(new DisplayError(e));
     }
   }
-  
+
   /**
    * Get subscription invoice
-  */ 
+   */
   @Action(GetOrganizationInvoice)
   async getOrganizationInvoice({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {invoiceId}: GetOrganizationInvoice) {
     const {selectedId, invoices} = getState();
@@ -303,7 +303,7 @@ export class OrganizationsState implements NgxsOnInit {
       dispatch(new DisplayError(e));
     }
   }
-  
+
   /**
    * List customer transactions
    */
@@ -347,7 +347,7 @@ export class OrganizationsState implements NgxsOnInit {
 
     let cancellation;
     try {
-      //cancellation = await this.service.cancelPlan(selectedId);
+      // cancellation = await this.service.cancelPlan(selectedId);
       return Promise.resolve('OK'); // TODO BILLING: Remove this
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));

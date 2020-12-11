@@ -4,7 +4,6 @@ import {RouterModule} from '@angular/router';
 import {TranslocoModule} from '@ngneat/transloco';
 import {SharedModule} from '@shared/shared.module';
 import {ReactiveFormsModule} from '@angular/forms';
-
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
 import {MatButtonModule} from '@angular/material/button';
@@ -30,7 +29,6 @@ import {BillingDetailsComponent} from './billing-details.component';
     ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
-
     MatButtonModule,
     MatProgressBarModule,
     MatTooltipModule,
@@ -40,7 +38,6 @@ import {BillingDetailsComponent} from './billing-details.component';
     MatProgressSpinnerModule,
     MatMenuModule,
     MatCardModule,
-    
     RouterModule.forChild([{
       path: '',
       component: BillingDetailsComponent

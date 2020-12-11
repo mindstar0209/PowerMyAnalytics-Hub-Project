@@ -4,10 +4,6 @@ import {SignInWithGoogle, SignOut} from '@store/auth/auth.actions';
 import {AuthStateModel} from '@store/auth/auth.state';
 import {Observable} from 'rxjs';
 import {distinctUntilChanged, filter, map, takeUntil, tap, catchError, switchMap} from 'rxjs/operators';
-
-//import {OrganizationModel} from '@sharedRoot/types/organization';
-//import {OrganizationsState} from '@store/organizations/organizations.state';
-
 import {BaseComponent} from '@shared/components/base/base.component';
 import {Router, ActivatedRoute} from '@angular/router';
 
@@ -19,7 +15,6 @@ import {Router, ActivatedRoute} from '@angular/router';
 export class AuthNavItemsComponent extends BaseComponent implements OnInit {
 
   @Select(state => state.auth) authState$: Observable<AuthStateModel>;
-  //@Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
   constructor(private store: Store,
               private router: Router,
@@ -28,19 +23,6 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit() {
-    /*
-    console.log('Nav auth ngOnInit');
-    
-    this.organization$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((organization: OrganizationModel) => {
-        console.log('Nav auth organization:', organization);
-
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-    */
   }
 
   signInWithGoogle() {

@@ -35,7 +35,6 @@ import {BillingInvoicesComponent} from './billing-invoices.component';
     MatButtonModule,
     MatCardModule,
     MatListModule,
-    
     RouterModule.forChild([{
       path: '',
       component: BillingInvoicesComponent

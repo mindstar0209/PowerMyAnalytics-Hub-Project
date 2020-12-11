@@ -89,7 +89,7 @@ export class OrganizationsService extends BaseService {
    * @param organizationId the id of the organization
    */
   getCustomerTransactions(organizationId: string): Promise<ZohoCustomerTransaction[]> {
-    //const url = `${this.endpoint}/http-organizations/${organizationId}/transactions`;
+    // const url = `${this.endpoint}/http-organizations/${organizationId}/transactions`;
     const url = `http://localhost:5000/power-my-analytics/us-central1/http-organizations/${organizationId}/transactions`;
     console.log('getCustomerTransactions:', url);
 
@@ -103,7 +103,7 @@ export class OrganizationsService extends BaseService {
    * @param transactionType the id of the transaction
    */
   async getTransactionUrl(organizationId: string, transactionId: string, transactionType: string): Promise<string> {
-    //const url = `${this.endpoint}/${organizationId}/transactions/${transactionId}/${transactionType}`;
+    // const url = `${this.endpoint}/${organizationId}/transactions/${transactionId}/${transactionType}`;
     const url = `http://localhost:5000/power-my-analytics/us-central1/http-organizations/${organizationId}/transactions/${transactionId}/${transactionType}`;
     console.log('getTransactionUrl:', url);
 

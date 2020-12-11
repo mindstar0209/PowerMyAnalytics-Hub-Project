@@ -46,7 +46,6 @@ import {BillingPlansComponent} from './billing-plans.component';
     MatCardModule,
     MatRadioModule,
     MatSlideToggleModule,
-    
     RouterModule.forChild([{
       path: '',
       component: BillingPlansComponent

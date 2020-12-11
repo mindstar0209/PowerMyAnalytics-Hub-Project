@@ -26,7 +26,7 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
   fields = ['companyName', 'streetAddress', 'city', 'state', 'country', 'zip', 'phoneNumber', 'VAT'];
 
   sanitizedBillingUrl$: Observable<SafeUrl>;
-  
+
   constructor(private router: Router,
               private route: ActivatedRoute,
               private store: Store,
@@ -34,7 +34,7 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
     super();
 
     // Billing address form
-    
+
     this.fields.forEach(field => {
       this.form.registerControl(field, new FormControl(''));
     });

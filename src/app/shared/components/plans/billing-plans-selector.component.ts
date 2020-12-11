@@ -26,17 +26,17 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
   @Select(state => state.app.pricing) pricing$: Observable<AppStatePricingModel>;
 
   translationPathRoot = 'organizations.organization.billing.';
-  
+
   organization: OrganizationModel;
   accountEmail = '';
 
   plans: any[];
   planCurrent: any;
-  planCurrentCode: string = '';
-  planCurrentCodeMonthly: string = '';
-  planCurrentCodeSuffix: string = '';
+  planCurrentCode = '';
+  planCurrentCodeMonthly = '';
+  planCurrentCodeSuffix = '';
   planCurrentLevel = 0;
-  
+
   pricingAddons: any[];
   priceAddonSpreadsheet = 49.95;
   priceAddonAccount = 9.95;
@@ -72,10 +72,9 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
   formCancelValidator: ValidatorFn = (control: FormGroup): ValidationErrors | null => {
     const fieldEmail = control.get('email');
 
-    if (this.accountEmail == '' || fieldEmail.value != this.accountEmail) {
+    if (this.accountEmail === '' || fieldEmail.value !== this.accountEmail) {
       return { error: 'Error' };
-    }
-    else {
+    } else {
       return null;
     }
   }
@@ -122,14 +121,14 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
         this.plans = [];
 
         pricing.plans
-          .filter(plan => plan.id != 'xxx') //!= 'volume');
+          .filter(plan => plan.id !== 'xxx') // != 'volume'); // TODO BILLING: Exclude volume plan
           .forEach(plan => {
             const spreadsheets = (plan.id === 'agency' || plan.id === 'enterprise') ? 1 : 0;
             this.plans.push({
               ...plan,
-              spreadsheets: spreadsheets,
+              spreadsheets,
               level: 0
-            })
+            });
           });
 
         console.log('Plans: ', this.plans);
@@ -139,10 +138,10 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
         this.plans.push({
           accounts: 100,
           businessLocations: 1000,
-          id: "enterprise",
-          monthlyCode: "ENT",
+          id: 'enterprise',
+          monthlyCode: 'ENT',
           monthlyPrice: 9.95,
-          yearlyCode: "ENT-YRLY",
+          yearlyCode: 'ENT-YRLY',
           yearlyPrice: 99.5,
           spreadsheets: 1,
           level: 4
@@ -155,7 +154,7 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
         });
 
         // Set addon pricing
-        
+
         this.pricingAddons = Array.from(pricing.addons);
 
         // TODO BILLING: Remove the spreadsheet addon when it has been added to Firestore
@@ -164,11 +163,11 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
           accounts: 0,
           businessLocations: 0,
           dataSources: 0,
-          id: "spreadsheet",
+          id: 'spreadsheet',
           members: 0,
-          monthlyCode: "ADD-SS",
+          monthlyCode: 'ADD-SS',
           monthlyPrice: 49.95,
-          yearlyCode: "ADD-SS-YRLY",
+          yearlyCode: 'ADD-SS-YRLY',
           yearlyPrice: 49.95 * 10
         });
 
@@ -239,7 +238,7 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
 
   getQuote() {
   }
-  
+
   changePlan(plan: SubscriptionPlan, title: string, message: string = '') {
     // Get new plan code/period
 
@@ -263,7 +262,7 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
       catchError(this.handleCancelPlanError.bind(this)),
       tap(() => {
         // Success
-        
+
         dialogRef.close();
         this.form.reset();
 
@@ -271,13 +270,12 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
         this.planCurrent = plan;
         this.planCurrentCode = planCodeNew;
         this.setPlanProperties();
-        
+
         // Notify user of change
 
-        const translationPathPlan = this.translationPathRoot + 'subscriptionUpdated';
-        const message = this.transloco.translate(translationPathPlan);
+        const messageNotify = this.transloco.translate(this.translationPathRoot + 'subscriptionUpdated');
 
-        this.snackBar.open(message, null, {
+        this.snackBar.open(messageNotify, null, {
           panelClass: 'danger-background',
           duration: 5000
         });
@@ -306,17 +304,16 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
 
         dialogRef.close();
         this.form.reset();
-        
+
         // Notify user of change
 
         const translationKey = billingStatus === 'paused' ? 'subscriptionResumed' : 'subscriptionPaused';
-        const translationPathPlan = this.translationPathRoot + translationKey;
-        const message = this.transloco.translate(translationPathPlan);
+        const messageNotify = this.transloco.translate(this.translationPathRoot + translationKey);
 
-        this.snackBar.open(message, null, {
+        this.snackBar.open(messageNotify, null, {
           panelClass: 'danger-background',
           duration: 5000
-        });     
+        });
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();

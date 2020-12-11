@@ -25,7 +25,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
   translationPath = 'organizations.organization.billing.explain.';
 
   // Pricing plans
-  
+
   pricingAddons: any[];
   plan: any;
   planLimits = { accounts: 0, businessLocations: 0, members: 0, dataSources: 0, spreadsheets: 0 };
@@ -37,7 +37,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
   dataSourceBreadkdownData: any[] = [];
   dataSourceBreakdown: MatTableDataSource<any>;
   dataSourceBreakdownColumns: string[] = ['connector', 'accounts', 'businessLocations'];
-  
+
   // Cost breakdown
 
   planTitle = 'Plan';
@@ -71,16 +71,16 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
           accounts: 0,
           businessLocations: 0,
           dataSources: 0,
-          id: "spreadsheet",
+          id: 'spreadsheet',
           members: 0,
-          monthlyCode: "ADD-SS",
+          monthlyCode: 'ADD-SS',
           monthlyPrice: 49.95,
-          yearlyCode: "ADD-SS-YRLY",
+          yearlyCode: 'ADD-SS-YRLY',
           yearlyPrice: 49.95 * 12
         });
 
         console.log('Pricing addons:', this.pricingAddons);
-        
+
         // Get datasource usage breakdown
 
         this.getUsageBreakdown(organization);
@@ -112,7 +112,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
           };
 
           // Spreadsheet addons TODO BILLING
-          
+
           // Member addons
           this.planAddons.members = (this.planLimits.members === -1) ? 0 : Math.max(0, organization.usersData.length - this.planLimits.members);
 
@@ -155,7 +155,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
             this.costBreakdownColumns.push('users');
           }
 
-          if (this.plan.spreadsheets && this.plan.spreadsheets == 0) {
+          if (this.plan.spreadsheets && this.plan.spreadsheets === 0) {
             this.costBreakdownColumns.push('spreadsheets');
           }
 
@@ -193,7 +193,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
 
     Object.keys(data).forEach(connector => {
       this.dataSourceBreadkdownData.push({
-        connector: connector,
+        connector,
         businessLocations: data[connector].businessLocations,
         accounts: data[connector].accounts,
         accountsAddon: 0, // The number of account addons that will be counted towards the bill, calculated later
@@ -202,7 +202,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
     });
 
     // Sort connectors by name
-    
+
     this.dataSourceBreadkdownData = this.dataSourceBreadkdownData
       .slice()
       .sort((a, b) => a.connector < b.connector ? -1 : a.connector > b.connector ? 1 : 0);

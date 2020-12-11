@@ -45,7 +45,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     });
 
     const json: ZohoResponse = await res.json();
-    console.log('ZohoResponse:', json);
+    // console.log('ZohoResponse:', json);
 
     if (json.code !== 0) {
       if (json.code === 1000 && retries) { // The requested action could not be completed. Please try again.
@@ -161,10 +161,10 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     // Update Invoices
     const invoices = await this.getInvoices(billing.subscriptionId);
-    await Promise.all(invoices.map(async invoice => {
+    await Promise.all(invoices.map(async (invoice, i) => {
+      await wait(i * 1000); // Pause between requests to avoid too many simulaenous requests
       await this.request(`invoices/${invoice.invoice_id}/address`, 'PUT', address);
-      await wait(1000);  // Pause between requests to avoid throttling
-      
+
       // Delete cached PDF
       const filePath = `invoices/${invoice.invoice_id}.pdf`;
       const file = defaultBucket.file(filePath);
@@ -306,13 +306,32 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 
   cancelSubscription(subscriptionId: string) {
-    return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel`, 'POST');
+    //return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel`, 'POST');
+    return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel?cancel_at_end=true`, 'POST');
   }
 
   async cancel(req: express.Request, res: express.Response) {
     const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
     const {subscription} = await this.cancelSubscription(subscriptionId);
     await this.updateOrganizationBilling(subscription, req.organizationSnapshot);
+    res.status(201).send('');
+  }
+
+  reactivateSubscription(subscriptionId: string) {
+    return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/reactivate`, 'POST');
+  }
+
+  async reactivate(req: express.Request, res: express.Response) {
+    /*
+    The Zoho API will only allow you to re-activate a cancelled subscription if it was cancelled at the end of the current term (which puts the 
+    subscription into a status of 'non_renewing').  If it was cancelled immediately (which was what the hub does currently), then it gets put into a 
+    status of 'cancelled' and cannot be re-activated through the API. Trying to re-activate it produces the error 'Subscription is in inactive state'.
+    */
+
+    const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
+    const {subscription} = await this.reactivateSubscription(subscriptionId);
+    console.log('Subscription reactivated:', subscription);
+    await OrganizationsService.update(req.organizationSnapshot.id, {'billing.status': 'live'});
     res.status(201).send('');
   }
 
@@ -414,11 +433,11 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         console.log('Subscription', subscription.subscription_id, subscription.status);
         if (dunningStatuses.has(subscription.status)) {
           const invoices = await this.getInvoices(subscription.subscription_id);
-          await Promise.all(invoices.map(async inv => {
+          await Promise.all(invoices.map( async (inv, i) => {
             if (dunningStatuses.has(inv.status)) {
               console.log('Collecting business_management voice', inv);
+              await wait(i * 1000); // Pause between requests to avoid too many simulaenous requests
               await this.request(`/invoices/${inv.invoice_id}/collect`, 'POST');
-              await wait(1000); // Pause between requests to avoid throttling
             }
           }));
         }

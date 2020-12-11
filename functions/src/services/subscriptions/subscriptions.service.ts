@@ -45,6 +45,7 @@ export abstract class SubscriptionsService {
   abstract async paymentMethodChanged(req: express.Request, res: express.Response): Promise<void>;
 
   abstract async cancel(req: express.Request, res: express.Response): Promise<void>;
+  abstract async reactivate(req: express.Request, res: express.Response): Promise<void>;
   abstract async pauseToggle(req: express.Request, res: express.Response): Promise<void>;
 
   abstract async getInvoicesRequest(req: express.Request, res: express.Response): Promise<void>;
@@ -91,6 +92,17 @@ export abstract class SubscriptionsService {
     return functions.https.onRequest(app)
   }
 
+  exportReactivate() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(anyAuthMiddleware);
+    app.use(organizationMiddlewareNoSubscriptionCheck);
+    app.use(pageViewMiddleware('', 'zoho-reactivate', 'Zoho Reactivate Subscription')); // Track Page View
+    app.get('/', this.reactivate.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app)
+  }
+
   exportPauseToggle() {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
@@ -106,6 +118,7 @@ export abstract class SubscriptionsService {
     return {
       webhook: this.exportWebhook(),
       cancel: this.exportCancel(),
+      reactivate: this.exportReactivate(),
       pauseToggle: this.exportPauseToggle()
     };
   }

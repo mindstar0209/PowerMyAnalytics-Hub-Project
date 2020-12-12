@@ -11,6 +11,13 @@ export interface ZohoCustomerContact {
   email: string;
 }
 
+export interface ZohoCustomerCreditCard {
+  card_id: string;
+  status: string;
+  last_four_digits: string;
+  payment_gateway: string;
+}
+
 export interface ZohoSubscriptionAddon {
   addon_code: string;
   quantity: number;
@@ -86,7 +93,6 @@ export interface ZohoCustomersResponse extends ZohoResponse {
   customers: ZohoCustomer[];
 }
 
-
 export interface ZohoCustomerResponse extends ZohoResponse {
   customer: ZohoCustomer;
 }
@@ -99,6 +105,9 @@ export interface ZohoCustomerContactResponse extends ZohoResponse {
   contactperson: ZohoCustomerContact;
 }
 
+export interface ZohoCustomerCardsResponse extends ZohoResponse {
+  cards: ZohoCustomerCreditCard[];
+}
 
 export interface ZohoSubscriptionResponse extends ZohoResponse {
   subscription: ZohoSubscription;

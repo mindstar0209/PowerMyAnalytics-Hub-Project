@@ -18,7 +18,7 @@ import {CancelPlan, RemoveOrganizationMember} from '@store/organizations/organiz
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
 })
-export class ProfileComponent implements OnInit extends BaseComponent {
+export class ProfileComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.auth.user) user$: Observable<UserModel>;
 

@@ -2,7 +2,7 @@ import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
-import {ZohoCustomer, ZohoCustomerContact, ZohoCustomerContactResponse, ZohoCustomerContactsResponse, ZohoCustomerResponse, ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse, ZohoCustomerTransactionsResponse, ZohoCustomerTransaction} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomer, ZohoCustomerContact, ZohoCustomerContactResponse, ZohoCustomerContactsResponse, ZohoCustomerResponse, ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse, ZohoCustomerTransactionsResponse, ZohoCustomerTransaction, ZohoCustomerCardsResponse, ZohoCustomerCreditCard} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {OrganizationBilling, OrganizationDocumentBilling, OrganizationModelBilling, OrganizationModelBillingDetails} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
@@ -667,6 +667,16 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     const {subscription} = await this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/contactpersons`, 'POST', body);
     return subscription;
+  }
+
+  async getCustomerCreditCards(customerId: string): Promise<ZohoCustomerCreditCard[]> {
+    const {cards} = await this.request<ZohoCustomerCardsResponse>(`customers/${customerId}/cards`, 'GET');
+    return cards;
+  }
+
+  async deleteCustomerCreditCard(customerId: string, cardId: string): Promise<any> {
+    const result = await this.request(`customers/${customerId}/cards/${cardId}`, 'DELETE');
+    return result;
   }
 }
 

@@ -186,6 +186,7 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
 export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: Set<string>, formulas?: Dictionary<string>) {
   const metricsSet = new Set(metrics);
 
+  console.log(metrics, auxDimensions, formulas)
 
   // First, calc formulas for dimensions only
   if (formulas) {

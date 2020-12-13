@@ -287,6 +287,29 @@ export class DataConnectorReport {
     return {data, schema: this.schema};
   }
 
+  extractFormulaFields(checkFields: SchemaItem[]) {
+    if (checkFields.length === 0) {
+      return;
+    }
+
+    const reCheck: SchemaItem[] = [];
+
+    let fs: string[] = [];
+    checkFields.filter(s => s.formula).forEach(s => fs = fs.concat((s.formula || '').split(/[^a-zA-Z0-9_]/g)));
+    if (fs.length > 0) {
+      const fsSet = new Set(fs);
+
+      for (const field of this.fullSchema) {
+        if (fsSet.has(field.name) && !this.auxFields.has(field.name)) {
+          this.auxFields.add(field.name);
+          reCheck.push(field);
+        }
+      }
+    }
+
+    this.extractFormulaFields(reCheck);
+  }
+
   async requestSchema(): Promise<SchemaItem[]> {
     this.fullSchema = await this.connector.schema(this.req, true); // forceAdmin = true, for hidden fields - hide from schema don't hide from report
 
@@ -300,17 +323,7 @@ export class DataConnectorReport {
 
     if (this.params.options.aggregate) {
       const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name));
-      let fs: string[] = [];
-      requestedSchema.filter(s => s.formula).forEach(s => fs = fs.concat((s.formula || '').split(/[^a-zA-Z0-9_]/g)));
-      if (fs.length > 0) {
-        const fsSet = new Set(fs);
-
-        for (const field of schemaFieldNames) {
-          if (fsSet.has(field)) {
-            this.auxFields.add(field);
-          }
-        }
-      }
+      this.extractFormulaFields(requestedSchema);
 
       Array.from(this.auxFields).forEach(f => {
         if (this.params.fields.has(f)) {

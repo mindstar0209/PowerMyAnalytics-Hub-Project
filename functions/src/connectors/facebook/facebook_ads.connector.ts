@@ -5,22 +5,7 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {
-  adsetsCurrencyFields,
-  adsetsFields,
-  adsFields,
-  availableActionBreakdowns,
-  availableBreakdowns,
-  campaignsCurrencyFields, campaignsEffectiveStatus,
-  campaignsFields,
-  creativesFields,
-  insightsFields,
-  noneCustomInsights,
-  pixelsFields,
-  standardEvents,
-  utmFields,
-  utmVariableMapping
-} from './facebook.config';
+import {adsetsCurrencyFields, adsetsFields, adsFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsEffectiveStatus, campaignsFields, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
 import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -76,7 +61,12 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         keys: ['campaign_id']
       },
       adsets: {
-        keys: ['adset_id']
+        keys: ['adset_id'],
+        extra: {
+          campaigns: {
+            keys: ['campaign_id']
+          },
+        }
       },
       ads: {
         keys: ['ad_id'],
@@ -542,6 +532,13 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             d.adset_id = d.id;
             delete d.id;
           }
+
+          // Update fields names
+          d.adset_name = d.name;
+          delete d.name;
+
+          d.stop_time = d.end_time; // Don't remove end_time, people might be using
+
           adsetsCurrencyFields.forEach(f => d[f] = d[f] ? Number(d[f]) / 100 : null);
 
           // This field can be very long

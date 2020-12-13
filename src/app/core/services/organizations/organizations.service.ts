@@ -155,7 +155,9 @@ export class OrganizationsService extends BaseService {
     return this.afs
       .collection<OrganizationDocument>('organizations', this.queryByUser(user))
       .valueChanges({idField: OrganizationsService.primaryKey}).pipe(
-        map(this.transformAll.bind(this))
+        map(this.transformAll.bind(this)),
+        map((organizations: OrganizationModel[]) =>
+          organizations.sort((org1, org2) => org1.billing.isActive > org2.billing.isActive && org1.name > org2.name ? -1 : 1))
       );
   }
 

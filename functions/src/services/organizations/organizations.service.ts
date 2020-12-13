@@ -19,12 +19,8 @@ const billingLimits = ['dataSources', 'accounts', 'members', 'businessLocations'
 export class OrganizationsService {
   static collection = admin.firestore().collection('organizations');
 
-  /**
-   * TODO docs
-   * @param snapshot
-   */
-  static getPublicData(snapshot: FirebaseFirestore.DocumentSnapshot) {
-    return pick(snapshot.data(), ['name']);
+  static getPublicData(data: any) {
+    return pick(data, ['name']);
   }
 
   /**

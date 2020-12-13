@@ -526,6 +526,10 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           fixed.custom = JSON.stringify(custom);
           fixed.company_hs_object_id = fixed.associatedcompanyid; // for join
 
+          if (fixed.total_revenue) {
+            fixed.total_revenue = Number(fixed.total_revenue);
+          }
+
           delete contacts[index]; // clean memory
 
           return fixed;

@@ -170,7 +170,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
 
         return new DataResponse(reportsData, reports.extras, timezone);
       case 'campaigns_dimensions':
-        const campaigns = await this.provider.request(client, '/campaigns?exclude_fields=campaigns.emails_sent,campaigns.recipients,campaigns.variate_settings,campaigns.tracking,campaigns.rss_opts,campaigns.ab_split_opts,campaigns.social_card,campaigns.report_summary,campaigns._links,campaigns.delivery_status,_links,total_items', 1000, 'campaigns', config.page || 0);
+        const campaigns = await this.provider.request(client, '/campaigns?exclude_fields=campaigns.emails_sent,campaigns.recipients,campaigns.variate_settings,campaigns.rss_opts,campaigns.ab_split_opts,campaigns.social_card,campaigns.report_summary,campaigns._links,campaigns.delivery_status,_links,total_items', 1000, 'campaigns', config.page || 0);
         const campaignsData = campaigns.data.map((c: any) => {
           c.campaign_id = c.id;
           c.campaign_title = c.settings.title;
@@ -178,8 +178,11 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
           c.preview_text = c.settings.preview_text;
           c.from_name = c.settings.from_name;
           c.reply_to = c.settings.reply_to;
+          c.tracking_google_analytics = c.tracking.google_analytics;
+          c.tracking_clicktale = c.tracking.clicktale;
           delete c.id;
           delete c.settings;
+          delete c.tracking;
 
           let send_time;
           if (c.send_time.charAt(0) === '-') { // mailchimp-32823450 campaign send time start with '-' #1030

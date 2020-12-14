@@ -16,6 +16,8 @@ export interface HubSpotAccount extends ProviderAccountDocument {
   dealStages?: Dictionary;
   ticketStages?: Dictionary;
   scopes: string[];
+  timezone: string;
+  currency: string;
 }
 
 export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAccount, HubSpotAuthenticationConfig> {
@@ -129,11 +131,18 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
   }
 
   async account(token: Token) {
+    // scopes and domain
     const accessReq = await this.request(`oauth/v1/access-tokens/${token.access_token}`, token, 'access token data');
     const access = accessReq.data as any;
+
+    // account data
     const ownerReq = await this.request('owners/v2/owners', token, 'owners');
     const owner = (ownerReq.data as any).find((e: any) => e.email === access.user.toLowerCase());
     delete owner.portalId;
+
+    // timezone and currency
+    const meReq = await this.request(`integrations/v1/me`, token, 'me');
+    const me = meReq.data as any;
 
     return {
       id: String(access.hub_id),
@@ -142,6 +151,8 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
       photoURL: null,
       domain: access.hub_domain,
       scopes: access.scopes,
+      timezone: me.timeZone,
+      currency: me.currency,
       ...owner
     };
   }

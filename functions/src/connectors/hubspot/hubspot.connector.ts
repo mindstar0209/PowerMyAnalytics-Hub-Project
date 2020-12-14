@@ -159,8 +159,10 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
             semantics
           });
         });
-      })
+      });
 
+      const currency = (req as any).accountSnapshot.get('currency');
+      this.accountSchemaCurrency(schema, [currency]);
     }
 
     return schema;
@@ -535,7 +537,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           return fixed;
         });
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       case 'companies': // lifetime
         customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
         properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
@@ -562,7 +564,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           return datum;
         });
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       case 'deals':
       case 'tickets':
         if (config.type === 'tickets' && !account.scopes.includes('tickets')) { // new optional_scope 16/08/2020
@@ -660,7 +662,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           return datum;
         });
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       case 'posts': // TODO may need pagination
         if (account.scopes.includes('social')) {
           // https://developers.hubspot.com/docs/methods/social_media/get_broadcasts

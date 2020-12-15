@@ -660,7 +660,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     const results: Dictionary = {};
     const indexKey = breakdowns.length === 0 ? () => '' : (actionObj: any) => breakdowns.map(b => actionObj[b]).join('_');
 
-    console.log('allowedChildren', allowedChildren)
     Object.keys(datum).forEach(k => {
       const v = datum[k];
       if (Array.isArray(v)) {

@@ -660,6 +660,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     const results: Dictionary = {};
     const indexKey = breakdowns.length === 0 ? () => '' : (actionObj: any) => breakdowns.map(b => actionObj[b]).join('_');
 
+    console.log('allowedChildren', allowedChildren)
     Object.keys(datum).forEach(k => {
       const v = datum[k];
       if (Array.isArray(v)) {
@@ -677,7 +678,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             value = Number(relevantVals.map(val => o[val]).map(Number).reduce((a, b) => a + b, 0));
           }
 
-          if ((allowNoneCustom && o[key].indexOf('custom') === -1) || (allowedChildren && allowedChildren.has(o[key]))) {
+          if ((allowNoneCustom && (o[key].indexOf('custom') === -1 || o[key].indexOf('app_custom_event') > -1)) || (allowedChildren && allowedChildren.has(o[key]))) {
             results[iKey][k + '_' + o[key]] = value;
           } else {
             results[iKey].custom[k + '_' + o[key]] = String(value); // Cast to string purposefully, for JSON

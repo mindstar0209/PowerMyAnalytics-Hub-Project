@@ -98,7 +98,8 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         amount: subscription.amount || 0,
         date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
       },
-      users: users || []
+      users: users || [],
+      lastUpdatedSpreadsheet: new Date('1970-01-01')
     };
   }
 

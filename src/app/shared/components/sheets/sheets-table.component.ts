@@ -11,6 +11,7 @@ import {OrganizationModel} from '@sharedRoot/types/organization';
 import {PublicUserData} from '@sharedRoot/types/user';
 import {UserModel} from '@sharedRoot/types/user';
 import {SheetModel} from '@sharedRoot/types/sheets';
+import {SheetsService} from '@core/services/sheets/sheets.service';
 
 @Component({
   selector: 'app-sheets-table',
@@ -26,6 +27,7 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
   private sheetsVal: SheetModel[] = [];
   dataSource: MatTableDataSource<SheetModel>;
 
+  organizationId = '';
   user: UserModel;
   usersData: PublicUserData[];
   userIsOwner = false;
@@ -69,7 +71,8 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
     return sheetsFiltered;
   }
 
-  constructor(private store: Store) {
+  constructor(private store: Store,
+              private sheetsService: SheetsService) {
     super();
   }
 
@@ -90,6 +93,8 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
     this.organization$.pipe(
       filter(Boolean),
       tap((organization: OrganizationModel) => {
+        this.organizationId = organization.id;
+        
         if (this.user && this.user.uid in organization.users) {
           if (organization.users[this.user.uid] === 'owner') {
             this.userIsOwner = true;
@@ -178,5 +183,9 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
     } else {
       return false;
     }
+  }
+
+  deleteScheduledRefresh(spreadsheetId: string) {
+    this.sheetsService.deleteScheduledRefresh(this.organizationId, spreadsheetId);
   }
 }

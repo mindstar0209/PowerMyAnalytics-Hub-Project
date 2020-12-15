@@ -205,14 +205,16 @@ class OnWriteOrganization extends OnWriteDocument {
     const limits = {
       accounts: plan.accounts as number,
       members: plan.members as number,
-      businesses: plan.businessLocations as number
+      businesses: plan.businessLocations as number,
+      spreadsheets: plan.spreadsheets as number || 0
     };
 
     const addons: any = {
       account: 0,
       member: 0,
       location: 0,
-      accountAgency: 0
+      accountAgency: 0,
+      spreadsheets: 0
     };
 
     const accountNumbers = Object.values(dataSources).sort().reverse();
@@ -241,6 +243,17 @@ class OnWriteOrganization extends OnWriteDocument {
     while (limits.businesses < businesses) {
       addons.location += 1;
       limits.businesses += 1;
+    }
+
+    // Calculate spreadsheet addon
+
+    let lastPeriod = new Date();
+    lastPeriod.setDate(lastPeriod.getDate() - 30);
+    const spreadsheetWasUsedThisPeriod = org.billing.lastUpdatedSpreadsheet && org.billing.lastUpdatedSpreadsheet.toMillis() > lastPeriod.getTime();
+    const planIncludesSpreadsheet = plan.spreadsheets && plan.spreadsheets === 1;
+
+    if (!planIncludesSpreadsheet && spreadsheetWasUsedThisPeriod) {
+      addons.spreadsheets = 1;
     }
 
     const isSame = Object.keys(org.billing.addons).length === 0 && Object.values(addons).every(a => a === 0);

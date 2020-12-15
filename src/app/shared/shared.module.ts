@@ -53,6 +53,7 @@ import {faExclamationTriangle} from '@fortawesome/pro-solid-svg-icons/faExclamat
 import {faArrowCircleLeft} from '@fortawesome/pro-solid-svg-icons/faArrowCircleLeft';
 import {faSignOut} from '@fortawesome/pro-solid-svg-icons/faSignOut';
 import {faUserCircle} from '@fortawesome/pro-solid-svg-icons/faUserCircle';
+import {faClock} from '@fortawesome/pro-solid-svg-icons/faClock';
 import {IconComponent} from './components/icon/icon.component';
 import {faDatabase} from '@fortawesome/pro-solid-svg-icons/faDatabase';
 import {faTimesSquare} from '@fortawesome/pro-solid-svg-icons/faTimesSquare';
@@ -146,7 +147,7 @@ export class SharedModule {
     const lightIcons = [falChevronDown, faTimes];
     const regularIcons = [faSearch];
     const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faMinus, faPlus, faCheckCircle, faInfoCircle,
-      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle];
+      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

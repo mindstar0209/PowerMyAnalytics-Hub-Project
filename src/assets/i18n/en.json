@@ -121,6 +121,7 @@
   "organizations.organization.integrations.google-sheets.actions.openSheetGoogle": "Open In Google Sheets",
   "organizations.organization.integrations.google-sheets.actions.openSheetExcel": "Open In Microsoft Excel",
   "organizations.organization.integrations.google-sheets.actions.openSheetExcelDesktop": "Desktop files cannot be opened",
+  "organizations.organization.integrations.google-sheets.actions.deleteScheduledRefresh": "Delete scheduled refresh",
   "organizations.organization.members.settings.changeRole": "Promote to Owner",
   "organizations.organization.members.settings.remove": "Remove Member",
 

@@ -13,6 +13,7 @@ export interface SubscriptionPlan {
   members?: number;
   accounts?: number;
   businessLocations?: number;
+  spreadsheets?: number;
   monthlyPrice: number;
   yearlyPrice: number;
 }
@@ -44,6 +45,7 @@ export interface OrganizationBilling<Time = Date> {
     id: string
   };
   users: string[];
+  lastUpdatedSpreadsheet: Time;
 }
 
 export interface OrganizationConnection<Time = Date> {

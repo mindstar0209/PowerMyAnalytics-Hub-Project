@@ -90,4 +90,14 @@ export class OrganizationsController {
     return res.send({url: await subscriptionService.getManageUrl(billing, req.organizationSnapshot, addons)});
   }
 
+  /**
+   * Update spreadsheet last usage
+   * @param req
+   * @param res
+   */
+  static async updateUsageSpreadsheet(req: Request, res: Response) {
+    const organization = req.organizationSnapshot;
+    await OrganizationsService.updateUsageSpreadsheet(organization.id);
+    res.status(201).send('');
+  }
 }

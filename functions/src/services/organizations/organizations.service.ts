@@ -53,7 +53,8 @@ export class OrganizationsService {
           amount: oldUser.zoho.data.cost || 0,
           date: nextBilling
         },
-        users: [user.uid]
+        users: [user.uid],
+        lastUpdatedSpreadsheet: new Date('1970-01-01')
       }
     } else {
       billing = await subscriptionService.createForUser(user);
@@ -97,6 +98,14 @@ export class OrganizationsService {
       this.update(id, updateObj),
       LogsService.log(ref, 'organization.usageUpdated', {type, usageNames, date})
     ]);
+  }
+
+  /**
+   * Update usage for spreadsheet
+   */
+  static async updateUsageSpreadsheet(organizationId: string): Promise<any> {
+    const ref = OrganizationsService.organizationRef(organizationId);
+    return ref.update({'billing.lastUpdatedSpreadsheet': new Date()});
   }
 
   /**

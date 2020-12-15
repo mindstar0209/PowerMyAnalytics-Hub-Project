@@ -112,6 +112,14 @@
                   [routerLink]="" [queryParams]="{'logs': 'sheets/' + imp.id}" [queryParamsHandling]="'merge'">
             <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
           </button>
+
+          <!-- Delete scheduled refresh -->
+          <button mat-icon-button class="mat-icon-button mat-button-base"
+                  *ngIf="imp.platform == 'sheets' && imp.refreshScheduleParsed != ''"
+                  [matTooltip]="t('actions.deleteScheduledRefresh')"
+                  (click)="deleteScheduledRefresh(imp.spreadsheetId)">
+            <fa-icon [icon]="['fas', 'clock']"></fa-icon>
+          </button>
         </div>
       </td>
     </ng-container>

@@ -78,3 +78,13 @@ app-picture {
 .td-padding-left {
   padding-left: 30px;
 }
+
+.td-totals {
+  border-top-style: double !important;
+  border-top-width: unset !important;
+  border-color: rgb(0,0,0,.1);
+}
+
+.totals-width {
+  width: 200px;
+}

@@ -10,7 +10,6 @@ import {Analytics} from '../../utils/ga/ga';
 import * as express from 'express';
 import {ItemParams, TransactionParams} from 'universal-analytics';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import { wait } from '../../../../shared/utils/wait/wait';
 
 const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
 
@@ -162,9 +161,12 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     // Update Invoices
     const invoices = await this.getInvoices(billing.subscriptionId);
-    await Promise.all(invoices.map(async (invoice, i) => {
-      await wait(i * 1000); // Pause between requests to avoid too many simulaenous requests
-      await this.request(`invoices/${invoice.invoice_id}/address`, 'PUT', address);
+
+    // await Promise.all(invoices.map(async invoice => {
+    for (const invoice of invoices) {
+      console.log('Update invoice billing address for customer:', billing.customerId);
+      const zohoResponse = await this.request(`invoices/${invoice.invoice_id}/address`, 'PUT', address);
+      console.log('Update invoice billing address for customer result:', billing.customerId, zohoResponse);
 
       // Delete cached PDF
       const filePath = `invoices/${invoice.invoice_id}.pdf`;
@@ -173,7 +175,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       if (exists) {
         await file.delete();
       }
-    }));
+    }
   }
 
   private async getScheduledChangesAmount(subscriptionId: string) {
@@ -434,10 +436,9 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         console.log('Subscription', subscription.subscription_id, subscription.status);
         if (dunningStatuses.has(subscription.status)) {
           const invoices = await this.getInvoices(subscription.subscription_id);
-          await Promise.all(invoices.map( async (inv, i) => {
+          await Promise.all(invoices.map(async inv => {
             if (dunningStatuses.has(inv.status)) {
               console.log('Collecting business_management voice', inv);
-              await wait(i * 1000); // Pause between requests to avoid too many simulaenous requests
               await this.request(`/invoices/${inv.invoice_id}/collect`, 'POST');
             }
           }));

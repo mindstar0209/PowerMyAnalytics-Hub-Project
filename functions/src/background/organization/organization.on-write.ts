@@ -214,6 +214,9 @@ class OnWriteOrganization extends OnWriteDocument {
       member: 0,
       location: 0,
       accountAgency: 0,
+      accountPro: 0,
+      accountBiz: 0,
+      accountCart: 0,
       spreadsheets: 0
     };
 
@@ -228,12 +231,25 @@ class OnWriteOrganization extends OnWriteDocument {
     // Calculate how many extra accounts they need to pay for.
     const accountAddons = accountNumbers.reduce((a, b) => a + b, 0);
 
+    /*
     if (!org.billing.addons || !org.billing.addons.accountAgency || org.billing.addons.accountAgency === 0) {
       addons.account += accountAddons;
       limits.accounts += accountAddons;
     } else {
       addons.accountAgency += accountAddons;
       limits.accounts += accountAddons;
+    }
+    */
+
+    // Use the type of account addon that matches the plan
+
+    limits.accounts += accountAddons;
+
+    switch (planCode.split('-')[0]) {
+      case 'CART': addons.accountCart += accountAddons;  break;
+      case 'BIZ': addons.accountBiz += accountAddons; break;
+      case 'PRO': addons.accountPro += accountAddons; break;
+      case 'AGEN': addons.accountAgency += accountAddons; break;
     }
 
     while (limits.members < members) {
@@ -245,7 +261,7 @@ class OnWriteOrganization extends OnWriteDocument {
       limits.businesses += 1;
     }
 
-    // Calculate spreadsheet addon
+    // Determine if spreadsheet is an addon in current period.  TODO BILLING: How do I handle the period (monthly vs yearly)?
 
     let lastPeriod = new Date();
     lastPeriod.setDate(lastPeriod.getDate() - 30);

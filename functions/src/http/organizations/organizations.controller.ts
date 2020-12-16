@@ -92,8 +92,6 @@ export class OrganizationsController {
 
   /**
    * Update spreadsheet last usage
-   * @param req
-   * @param res
    */
   static async updateUsageSpreadsheet(req: Request, res: Response) {
     const organization = req.organizationSnapshot;

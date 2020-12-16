@@ -147,7 +147,7 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
           level: 4
         });
 
-        // Set plan levels to make easy comparison of current planCode
+        // Set plan level numbers to allow easy comparison of current planCode
 
         this.plans.forEach(plan => {
           plan.level = this.getPlanLevel(plan);
@@ -193,7 +193,7 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
   }
 
   setPlanProperties() {
-    // Set plan level and plan-code prefix and suffix for easy comparison of plans
+    // Set plan-level and plan-code prefix and suffix for easy comparison of plans
 
     this.planCurrentLevel = this.getPlanLevel(this.planCurrent);
 

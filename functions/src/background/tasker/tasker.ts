@@ -508,9 +508,9 @@ export class Tasker {
             toUpdate[task.tracker] = (toUpdate[task.tracker] || 0) + 1;
           }
         });
-        await Promise.all(Object.keys(toUpdate).map(async k => {
+        await Promise.all(Object.entries(toUpdate).map(async ([k, v]) => {
           const trackerRef = this.trackerRef.child(k);
-          const update = () => trackerRef.transaction(value => (value || 0) + toUpdate[k]);
+          const update = () => trackerRef.transaction(value => (value || 0) + v);
           return retry(update);
         }));
       }

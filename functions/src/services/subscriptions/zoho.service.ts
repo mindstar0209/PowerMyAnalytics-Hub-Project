@@ -9,7 +9,6 @@ import {OrganizationsService} from '../organizations/organizations.service';
 import {Analytics} from '../../utils/ga/ga';
 import * as express from 'express';
 import {ItemParams, TransactionParams} from 'universal-analytics';
-import {toShortISO} from '../../../../shared/utils/date/date';
 
 const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
 
@@ -163,7 +162,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const invoices = await this.getInvoices(billing.subscriptionId);
 
     // await Promise.all(invoices.map(async invoice => {
-    for (const invoice of invoices) {
+    for (const invoice of invoices) { // Update invoices synchronously
       console.log('Update invoice billing address for customer:', billing.customerId);
       const zohoResponse = await this.request(`invoices/${invoice.invoice_id}/address`, 'PUT', address);
       console.log('Update invoice billing address for customer result:', billing.customerId, zohoResponse);
@@ -214,6 +213,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 
   async get(subscriptionId: string, organizationSnapshot?: FirebaseFirestore.DocumentSnapshot): Promise<ZohoSubscription> {
+    console.log('Get subscription');
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + subscriptionId);
 
     if (organizationSnapshot) {
@@ -309,8 +309,8 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 
   cancelSubscription(subscriptionId: string) {
-    //return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel`, 'POST');
-    return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel?cancel_at_end=true`, 'POST');
+    return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel`, 'POST');
+    // return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel?cancel_at_end=true`, 'POST'); // Allow re-activate during term
   }
 
   async cancel(req: express.Request, res: express.Response) {
@@ -320,54 +320,112 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     res.status(201).send('');
   }
 
-  reactivateSubscription(subscriptionId: string) {
-    return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/reactivate`, 'POST');
-  }
-
-  async reactivate(req: express.Request, res: express.Response) {
-    /*
-    The Zoho API will only allow you to re-activate a cancelled subscription if it was cancelled at the end of the current term (which puts the 
-    subscription into a status of 'non_renewing').  If it was cancelled immediately (which was what the hub does currently), then it gets put into a 
-    status of 'cancelled' and cannot be re-activated through the API. Trying to re-activate it produces the error 'Subscription is in inactive state'.
-    */
-
-    const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
-    const {subscription} = await this.reactivateSubscription(subscriptionId);
-    console.log('Subscription reactivated:', subscription);
-    await OrganizationsService.update(req.organizationSnapshot.id, {'billing.status': 'live'});
-    res.status(201).send('');
-  }
-
   async pauseToggle(req: express.Request, res: express.Response) {
     const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
     const statusNew = (req.organizationSnapshot.get('billing').status === 'paused') ? 'live' : 'paused';
 
-    await this.pauseToggleSubscription(subscriptionId, statusNew);
+    const response = await this.pauseToggleSubscription(subscriptionId, statusNew);
+    console.log('pauseToggleSubscription response:', response);
+
     await OrganizationsService.update(req.organizationSnapshot.id, {'billing.status': statusNew});
     res.status(201).send('');
   }
 
   pauseToggleSubscription(subscriptionId: string, statusNew: string) {
-    const dateEffective = new Date(); // Pause date cannot be earlier than today!
+    // Pause or resume subscription with effective date of today.  "Pause date cannot be earlier than today!"
+
+    const dateEffective = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })); // Use current date in Zoho timezone
+    const dateString = dateEffective.getFullYear().toString() + '-' + (dateEffective.getMonth() + 1).toString() + '-' + dateEffective.getDate().toString();
 
     if (statusNew === 'paused') {
       const payloadPause = {
-        pause_at: toShortISO(dateEffective),
+        pause_at: dateString,
         resume_at: '',
         reason: 'Client request'
       };
 
-      console.log('pauseSubscription:', payloadPause);
+      console.log('pauseToggleSubscription request:', payloadPause);
       return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/pause`, 'POST', payloadPause);
     } else {
       const payloadResume = {
-        resume_at: toShortISO(dateEffective),
+        resume_at: dateString,
         reason: 'Client request'
       };
 
-      console.log('resumeSubscription:', payloadResume);
+      console.log('pauseToggleSubscription request:', payloadResume);
       return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/resume`, 'POST', payloadResume);
     }
+  }
+
+  async reactivate(req: express.Request, res: express.Response) {
+    const billing = <OrganizationDocumentBilling>req.organizationSnapshot.get('billing');
+
+    const updateBody: any = {
+      end_of_term: false,
+      plan: {
+        plan_code: billing.planCode
+      },
+    };
+
+    console.log('Subscription reactivate request:', billing.subscriptionId, updateBody);
+    const {subscription} = await this.reactivateSubscriptionCancelledImmediately(billing.subscriptionId, updateBody);
+    console.log('Subscription reactivate response:', subscription);
+    
+    await OrganizationsService.update(req.organizationSnapshot.id, {'billing.status': 'live'});
+    res.status(201).send('');
+  }
+
+  reactivateSubscriptionCancelledEndOfTerm(subscriptionId: string) {
+    // Re-activate a subscription that was cancelled at the end of the term:  `subscriptions/${subscriptionId}/cancel?cancel_at_end=true`
+    return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/reactivate`, 'POST');
+  }
+
+  reactivateSubscriptionCancelledImmediately(subscriptionId: string, updateBody: any) {
+    // Re-activate a subscription that was cancelled immediately, by updating the subscription
+    return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}`, 'PUT', updateBody);
+  }
+  
+  async removePaymentMethod(req: express.Request, res: express.Response) {
+    const customerId = req.organizationSnapshot.get('billing').customerId;
+    const result = await this.removeCustomerPaymentMethod(customerId);
+    console.log('Customer payment method remove response:', result);
+
+    // Update payment method in firestore
+
+    if (result.code === 0) {
+      await OrganizationsService.update(req.organizationSnapshot.id, {'billing.paymentMethod': null});
+    }
+
+    res.status(201).send('');
+  }
+
+  async removeCustomerPaymentMethod(customerId: string) {
+    // Get customer cards
+
+    const cards = await this.getCustomerCreditCards(customerId);
+    console.log('Customer payment methods:', cards);
+
+    // Delete first active payment method (card or paypal)
+
+    let cardId = '';
+    
+    for (const card of cards) {
+      if (card.status === 'active') {
+        cardId = card.card_id;
+        break;
+      }
+    }
+  
+    let result = {
+      "code": -1,
+      "message": "No active cards"
+    };
+
+    if (cardId !== '') {
+      result = await this.deleteCustomerCreditCard(customerId, cardId);
+    }
+
+    return result;
   }
 
   async subscriptionEvent(req: express.Request, res: express.Response) {

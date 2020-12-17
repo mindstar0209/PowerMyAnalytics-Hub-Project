@@ -123,6 +123,20 @@ export class PauseTogglePlan {
   }
 }
 
+export class RemovePaymentMethod {
+  static readonly type = '[Organizations] Remove Payment Method';
+
+  constructor() {
+  }
+}
+
+export class ReactivateSubscription {
+  static readonly type = '[Organizations] Reactivat Subscription';
+
+  constructor() {
+  }
+}
+
 export class SetTrackerGAInitial {
   static readonly type = '[Organizations] Set Tracker: GA:Initial';
 

@@ -279,7 +279,7 @@ export class OrganizationsService {
 
           for (const addon of addons) {
             if (addon.id in orgAddons) {
-              subscriptionAddons.push({addon_code: addon[period], quantity: orgAddons[addon.id]}); // TODO BILLING: This is for Zoho
+              subscriptionAddons.push({addon_code: addon[period], quantity: orgAddons[addon.id]});
               addLimit(addon, orgAddons[addon.id]);
             }
           }

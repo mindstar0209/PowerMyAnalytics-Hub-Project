@@ -54,7 +54,11 @@ mat-form-field {
   height: 570px;
 }
 
-.billing-payment-width {
+.billing-payment-width-status {
+  max-width: 650px;
+}
+
+.billing-payment-width-payment {
   width: 40%;
 }
 

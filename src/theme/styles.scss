@@ -141,6 +141,10 @@ h6 {
   align-items: center;
 }
 
+.flex-row-align-start {
+  align-items: flex-start;
+}
+
 .spacer {
   width: 10px;
 }
@@ -223,8 +227,12 @@ h6 {
   margin-bottom: 24px;
 }
 
-.billing-card-cancel-pause {
+.billing-card-warn {
   border: 2px solid red;
+}
+
+.billing-card-warn-height {
+  height: 15px;
 }
 
 .billing-button-nav {
@@ -247,7 +255,7 @@ h6 {
   font-size: 12px !important;
 }
 
-.billing-button-cancel-pause {
+.billing-button-warn {
   border: 1px solid #b00120;
   border-radius: 4px;
   color: #b00120;

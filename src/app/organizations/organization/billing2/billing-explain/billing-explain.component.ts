@@ -184,7 +184,9 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
             spreadsheets: 0
           };
 
-          // Spreadsheet addons TODO BILLING
+          // Spreadsheet addon
+          this.planAddons.spreadsheets =
+            (this.planLimits.spreadsheets === 0 && organization.billing.addons.spreadsheets && organization.billing.addons.spreadsheets === 1) ? 1 : 0;
 
           // Member addons
           this.planAddons.members = (this.planLimits.members === -1) ? 0 : Math.max(0, organization.usersData.length - this.planLimits.members);
@@ -194,7 +196,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
             this.planAddons.businessLocations += Math.max(0, breakdown.businessLocations - this.planLimits.businessLocations);
           });
 
-          // Account addons:  Reduce each connector accounts usage by the allowed accounts, but only for the most-used datasources allowed in the plan
+          // Account addons:  Reduce each connector accounts usage by the allowed accounts, but only for the most-used datasources up to the datasource limit of the plan
           this.dataSourceBreadkdownData.sort((a, b) => a.accounts > b.accounts ? -1 : 1);
           console.log('dataSourceBreadkdownData sorted:', this.dataSourceBreadkdownData);
 
@@ -301,7 +303,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
     const addonLocation = this.pricingAddons.find(a => a.id === 'location');
     const addonUser = this.pricingAddons.find(a => a.id === 'member');
     const addonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheet');
-    //const addonAccount = this.pricingAddons.find(a => a.id === 'account');
+    // const addonAccount = this.pricingAddons.find(a => a.id === 'account');
 
     // Get account addon, calculate volume pricing
 
@@ -315,10 +317,10 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
       rowType: 'price',
       rowLabel: this.transloco.translate(this.translationPath + 'column-cost-unit-price'),
       plan: this.planIsYearly ? this.plan.yearlyPrice : this.plan.monthlyPrice,
-      //accounts: this.planIsYearly ? addonAccount.yearlyPrice : addonAccount.monthlyPrice,
+      // accounts: this.planIsYearly ? addonAccount.yearlyPrice : addonAccount.monthlyPrice,
       accounts: addonAccountPrice,
       locations: this.planIsYearly ? addonLocation.yearlyPrice : addonLocation.monthlyPrice,
-      users: this.planIsYearly ? addonUser.yearlyPrice: addonUser.monthlyPrice,
+      users: this.planIsYearly ? addonUser.yearlyPrice : addonUser.monthlyPrice,
       spreadsheets: this.planIsYearly ? addonSpreadsheet.yearlyPrice : addonSpreadsheet.monthlyPrice
     });
 
@@ -343,7 +345,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
     });
 
     this.costBreakdown = new MatTableDataSource(this.costBreakdownData);
- 
+
     // Totals
 
     this.totalAddons =
@@ -358,7 +360,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
 
   calculateAddonAccountPrice(addonQuantity: number, planAddon: any, isYearly: boolean) {
     // Get addon price using volume pricing
-    
+
     let addonPrice = isYearly ? planAddon.yearlyPrice : planAddon.monthlyPrice; // Base pricing (tier 0)
 
     if (planAddon.volumeLimit2 && addonQuantity > planAddon.volumeLimit2) {

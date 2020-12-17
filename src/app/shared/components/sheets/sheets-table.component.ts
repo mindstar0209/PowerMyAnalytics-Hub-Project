@@ -94,7 +94,7 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
       filter(Boolean),
       tap((organization: OrganizationModel) => {
         this.organizationId = organization.id;
-        
+
         if (this.user && this.user.uid in organization.users) {
           if (organization.users[this.user.uid] === 'owner') {
             this.userIsOwner = true;

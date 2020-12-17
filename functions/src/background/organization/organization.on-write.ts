@@ -159,6 +159,8 @@ class OnWriteOrganization extends OnWriteDocument {
       return;
     }
 
+    // The plan code or addons changed, so update the subscription in Zoho
+    
     const {addons, limits} = await OrganizationsService.getAddonsLimits(afterBilling);
 
     await OrganizationsService.update(this.snapshot.after.id, {['billing.limits']: limits});

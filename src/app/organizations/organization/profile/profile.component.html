@@ -36,9 +36,9 @@
         <br/>
         <ng-container *transloco="let t; read: 'organizations.organization.billing.plans'">
           <ng-container *ngIf="billing.status !== 'cancelled'">
-            <mat-card class="billing-card billing-card-cancel-pause">
+            <mat-card class="billing-card billing-card-warn">
               <mat-card-content>
-                <div class="font-20 color-red height-cancel-pause">{{t('cancelPlan')}}</div>
+                <div class="font-20 color-red billing-card-warn-height">{{t('cancelPlan')}}</div>
                 <br/>
 
                 <fa-icon [icon]="['fas', 'exclamation-triangle']" class="color-red"></fa-icon>
@@ -58,7 +58,7 @@
                     </mat-form-field>
 
                     <div class="spacer"></div>
-                    <button mat-stroked-button class="billing-button-cancel-pause" form="form" [disabled]="!form.valid"
+                    <button mat-stroked-button class="billing-button-warn" form="form" [disabled]="!form.valid"
                         (click)="cancelPlan(t('cancelPlanConfirm'))">
                       {{t('cancelPlan') | uppercase}}
                     </button>

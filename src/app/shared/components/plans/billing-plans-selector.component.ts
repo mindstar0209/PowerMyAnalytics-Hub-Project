@@ -8,7 +8,7 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {catchError, filter, switchMap, takeUntil, tap, distinctUntilChanged} from 'rxjs/operators';
 import {FetchPricingInfo} from '@store/app/app.actions';
 import {AppStatePricingModel} from '@store/app/app.state';
-import {CancelPlan, PauseTogglePlan} from '@store/organizations/organizations.actions';
+import {PauseTogglePlan} from '@store/organizations/organizations.actions';
 import {MatDialog} from '@angular/material/dialog';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {MatSnackBar} from '@angular/material/snack-bar';
@@ -49,7 +49,6 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
 
   form: FormGroup;
 
-
   constructor(private store: Store,
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,
@@ -61,7 +60,7 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
     this.updateCurrentOnChange();
     this.store.dispatch(FetchPricingInfo);
 
-    // Form pause/resume subscription
+    // Form for pause/resume subscription
 
     this.form = new FormGroup({
         email: new FormControl(null, {validators: [Validators.required] })
@@ -121,7 +120,7 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
         this.plans = [];
 
         pricing.plans
-          .filter(plan => plan.id !== 'xxx') // != 'volume'); // TODO BILLING: Exclude volume plan
+          .filter(plan => plan.id !== 'xxx') // != 'volume'); // TODO BILLING: Exclude alacarte plan
           .forEach(plan => {
             const spreadsheets = (plan.id === 'agency' || plan.id === 'enterprise') ? 1 : 0;
             this.plans.push({

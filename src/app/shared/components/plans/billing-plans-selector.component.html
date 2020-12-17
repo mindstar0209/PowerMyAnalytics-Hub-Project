@@ -105,7 +105,7 @@
                 <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#&nbsp;{{t('rows.dataSourcesAccounts')}}</span>
                 <span class="color-gray">&nbsp;({{t('rows.dataSourcesPer')}})</span>
               </td>
-              <td><fa-icon [icon]="['fas', 'info-circle']" class="icon-action"matTooltip="{{t('rowsInfo.dataSourcesAccounts')}}" matTooltipPosition="right"></fa-icon></td>
+              <td><fa-icon [icon]="['fas', 'info-circle']" class="icon-action" matTooltip="{{t('rowsInfo.dataSourcesAccounts')}}" matTooltipPosition="right"></fa-icon></td>
               <td *ngFor="let plan of plans" class="td-align-center" [class.plan-selected]="planCurrentCodeMonthly == plan.monthlyCode">
                 <span class="color-gray">{{plan.accounts >= 0 ? plan.accounts || 1 : t('unlimited')}}</span>
               </td>
@@ -116,7 +116,7 @@
                 <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#&nbsp;{{t('rows.dataSourcesLocations')}}</span>
                 <span class="color-gray">&nbsp;({{t('rows.dataSourcesPer')}})</span>
               </td>
-              <td><fa-icon [icon]="['fas', 'info-circle']" class="icon-action"matTooltip="{{t('rowsInfo.dataSourcesLocations')}}" matTooltipPosition="right"></fa-icon></td>
+              <td><fa-icon [icon]="['fas', 'info-circle']" class="icon-action" matTooltip="{{t('rowsInfo.dataSourcesLocations')}}" matTooltipPosition="right"></fa-icon></td>
               <td *ngFor="let plan of plans" class="td-align-center" [class.plan-selected]="planCurrentCodeMonthly == plan.monthlyCode">
                 <span class="color-gray">{{plan.businessLocations >= 0 ? plan.businessLocations || 1 : t('unlimited')}}</span>
               </td>
@@ -124,25 +124,25 @@
             <!-- Users -->
             <tr>
               <td><span class="font-bold">{{t('rows.users')}}</span></td>
-              <td><fa-icon [icon]="['fas', 'info-circle']" class="icon-action"matTooltip="{{t('rowsInfo.users')}}" matTooltipPosition="right"></fa-icon></td>
+              <td><fa-icon [icon]="['fas', 'info-circle']" class="icon-action" matTooltip="{{t('rowsInfo.users')}}" matTooltipPosition="right"></fa-icon></td>
               <td *ngFor="let plan of plans" class="td-align-center" [class.plan-selected]="planCurrentCodeMonthly == plan.monthlyCode">{{plan.members >= 0 ? plan.members || 1 : t('unlimited')}}</td>
             </tr>
             <!-- Access to report hub -->
             <tr>
               <td><span class="font-bold">{{t('rows.accessHub')}}</span></td>
-              <td><fa-icon [icon]="['fas', 'info-circle']" class="icon-action"matTooltip="{{t('rowsInfo.accessHub')}}" matTooltipPosition="right"></fa-icon></td>
+              <td><fa-icon [icon]="['fas', 'info-circle']" class="icon-action" matTooltip="{{t('rowsInfo.accessHub')}}" matTooltipPosition="right"></fa-icon></td>
               <td *ngFor="let plan of plans" class="td-align-center" [class.plan-selected]="planCurrentCodeMonthly == plan.monthlyCode">{{t('included')}}</td>
             </tr>
             <!-- Report outage protection -->
             <tr>
               <td><span class="font-bold">{{t('rows.reportOutage')}}</span></td>
-              <td><fa-icon [icon]="['fas', 'info-circle']" class="icon-action"matTooltip="{{t('rowsInfo.reportOutage')}}" matTooltipPosition="right"></fa-icon></td>
+              <td><fa-icon [icon]="['fas', 'info-circle']" class="icon-action" matTooltip="{{t('rowsInfo.reportOutage')}}" matTooltipPosition="right"></fa-icon></td>
               <td *ngFor="let plan of plans" class="td-align-center" [class.plan-selected]="planCurrentCodeMonthly == plan.monthlyCode">{{t('included')}}</td>
             </tr>
             <!-- Access to PMA Pro-Metrics -->
             <tr>
               <td><span class="font-bold">{{t('rows.accessProMetrics')}}</span></td>
-              <td><fa-icon [icon]="['fas', 'info-circle']" class="icon-action"matTooltip="{{t('rowsInfo.accessProMetrics')}}" matTooltipPosition="right"></fa-icon></td>
+              <td><fa-icon [icon]="['fas', 'info-circle']" class="icon-action" matTooltip="{{t('rowsInfo.accessProMetrics')}}" matTooltipPosition="right"></fa-icon></td>
               <td *ngFor="let plan of plans" class="td-align-center" [class.plan-selected]="planCurrentCodeMonthly == plan.monthlyCode">{{t('included')}}</td>
             </tr>
             <!-- Support -->
@@ -162,7 +162,7 @@
               <td></td>
               <td></td>
               <td *ngFor="let plan of plans" class="td-align-center">
-                <ng-container *ngIf="organization && organization.billing.status !== 'cancelled'">
+                <ng-container *ngIf="organization && organization.billing.status !== 'cancelled' && organization.billing.status !== 'paused'">
                   <button mat-stroked-button class="billing-button-action"
                     *ngIf="planCurrentCodeMonthly == plan.monthlyCode && planCurrentCode == plan.monthlyCode && isYearly"
                     (click)="changePlan(plan, t('changePlanConfirm'))" color="primary">{{t('switchToYearly') | uppercase}}</button>
@@ -246,10 +246,10 @@
     <ng-container *ngIf="organization$ | async as organization">
       <ng-container *ngIf="organization?.billing as billing">
         <ng-container *ngIf="billing.status === 'live' || billing.status === 'paused'">
-          <mat-card class="billing-card billing-card-cancel-pause">
+          <mat-card class="billing-card billing-card-warn">
             <mat-card-content>
-              <div *ngIf="billing.status === 'live'" class="font-20 color-red height-cancel-pause">{{t('pausePlan')}}</div>
-              <div *ngIf="billing.status === 'paused'" class="font-20 color-red height-cancel-pause">{{t('resumePlan')}}</div>
+              <div *ngIf="billing.status === 'live'" class="font-20 color-red billing-card-warn-height">{{t('pausePlan')}}</div>
+              <div *ngIf="billing.status === 'paused'" class="font-20 color-red billing-card-warn-height">{{t('resumePlan')}}</div>
               <br/>
 
               <ng-container *ngIf="billing.status === 'live'">
@@ -271,13 +271,13 @@
                   </mat-form-field>
 
                   <div class="spacer"></div>
-                  <button mat-stroked-button class="billing-button-cancel-pause" form="form" [disabled]="!form.valid"
+                  <button mat-stroked-button class="billing-button-warn" form="form" [disabled]="!form.valid"
                       *ngIf="billing.status === 'live'"
                       (click)="pauseTogglePlan(billing.status, t('pausePlanConfirm', {name: organization.name}))">
                     {{t('pausePlan') | uppercase}}
                   </button>
 
-                  <button mat-stroked-button class="billing-button-cancel-pause" form="form" [disabled]="!form.valid"
+                  <button mat-stroked-button class="billing-button-warn" form="form" [disabled]="!form.valid"
                       *ngIf="billing.status === 'paused'"
                       (click)="pauseTogglePlan(billing.status, t('resumePlanConfirm', {name: organization.name}))">
                     {{t('resumePlan') | uppercase}}

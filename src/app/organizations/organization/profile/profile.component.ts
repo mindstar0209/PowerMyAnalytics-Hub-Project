@@ -12,6 +12,7 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {CancelPlan, RemoveOrganizationMember} from '@store/organizations/organizations.actions';
+import {ActivatedRoute, Router} from '@angular/router';
 
 @Component({
   selector: 'app-profile',
@@ -35,7 +36,8 @@ export class ProfileComponent extends BaseComponent implements OnInit {
   constructor(private store: Store,
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,
-              private dialog: MatDialog) {
+              private dialog: MatDialog,
+              private router: Router) {
     super();
   }
 
@@ -106,13 +108,15 @@ export class ProfileComponent extends BaseComponent implements OnInit {
   }
 
   cancelPlan(title: string, message: string = '') {
-    // Remove member (when user is not an organization owner) or terminate hub (when user is an organization owner)
+    // Remove member (when user is not an organization owner) or cancel subscription (when user is an organization owner)
 
     let sub;
     let dialogRef;
 
-    if (this.userEmail === this.ownerEmail && this.userEmail !== '') {
-      dialogRef = this.dialog.open(ConfirmDialogComponent);
+    console.log('Remove user or cancel subscription (when equal):', this.userEmail, this.ownerEmail);
+
+    if (this.userEmail !== this.ownerEmail) {
+      dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
       sub = dialogRef.componentInstance.action.pipe(
         filter(Boolean),
@@ -134,6 +138,8 @@ export class ProfileComponent extends BaseComponent implements OnInit {
             panelClass: 'danger-background',
             duration: 5000
           });
+
+          this.router.navigate(['/']);
         }),
         takeUntil(this.ngUnsubscribe)
       ).subscribe();

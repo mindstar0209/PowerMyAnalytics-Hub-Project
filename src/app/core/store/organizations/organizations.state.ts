@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, PauseTogglePlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails, ListCustomerTransactions, GetCustomerTransaction} from '@store/organizations/organizations.actions';
+import {CancelPlan, PauseTogglePlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails, ListCustomerTransactions, GetCustomerTransaction, RemovePaymentMethod, ReactivateSubscription} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, first, map, tap} from 'rxjs/operators';
@@ -183,8 +183,7 @@ export class OrganizationsState implements NgxsOnInit {
   @Action(RemoveOrganizationMember)
   async removeMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid}: RemoveOrganizationMember) {
     try {
-      // return of(await this.service.removeMember(getState().selectedId, uid));
-      return Promise.resolve('OK'); // TODO BILLING: Remove this
+      return of(await this.service.removeMember(getState().selectedId, uid));
     } catch (e) {
       dispatch(new DisplayError(e));
     }
@@ -226,11 +225,9 @@ export class OrganizationsState implements NgxsOnInit {
     updatePrice();
 
     try {
-      /*const promise = await this.service.changeBillingCode(getState().selectedId, planCode);
+      const promise = await this.service.changeBillingCode(getState().selectedId, planCode);
       updatePrice();
       return promise;
-      */
-     return Promise.resolve('OK'); // TODO BILLING: Remove this
     } catch (e) {
       dispatch(new DisplayError(e));
     }
@@ -347,8 +344,7 @@ export class OrganizationsState implements NgxsOnInit {
 
     let cancellation;
     try {
-      // cancellation = await this.service.cancelPlan(selectedId);
-      return Promise.resolve('OK'); // TODO BILLING: Remove this
+      cancellation = await this.service.cancelPlan(selectedId);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
@@ -366,6 +362,40 @@ export class OrganizationsState implements NgxsOnInit {
     let pause;
     try {
       pause = await this.service.pauseTogglePlan(selectedId);
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+    }
+
+    return of(pause);
+  }
+
+  /**
+   * Remove existing payment method to allow switch from paypal to card and vice versa
+   */
+  @Action(RemovePaymentMethod)
+  async removePaymentMethod({getState, dispatch}: StateContext<OrganizationsStateModel>) {
+    const {selectedId} = getState();
+
+    let pause;
+    try {
+      pause = await this.service.removePaymentMethod(selectedId);
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+    }
+
+    return of(pause);
+  }
+
+  /**
+   * Reactivate a cancelled subscription
+   */
+  @Action(ReactivateSubscription)
+  async reactivateSubscription({getState, dispatch}: StateContext<OrganizationsStateModel>) {
+    const {selectedId} = getState();
+
+    let pause;
+    try {
+      pause = await this.service.reactivateSubscription(selectedId);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }

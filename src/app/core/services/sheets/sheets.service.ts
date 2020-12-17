@@ -15,7 +15,8 @@ import {environment} from '@environments/environment';
 })
 export class SheetsService extends BaseService {
 
-  readonly endpoint = environment.apiEndpoint + '/http-sheets';
+  // readonly endpoint = environment.apiEndpoint + '/http-sheets';
+  endpoint = environment.apiEndpoint + '/http-sheets'; // TODO BILLING: remove
 
   constructor(private http: HttpClient,
               private afs: AngularFirestore,
@@ -44,17 +45,20 @@ export class SheetsService extends BaseService {
     );
   }
 
+  /**
+   * Delete scheduled refresh for the spreadsheet
+   */
   deleteScheduledRefresh(organizationId: string, spreadsheetId: string) {
     const body = {
-      'platform': 'sheets',
-      'refreshTriggerId': '',
-      'refreshSchedule': '',
-      'refreshTimezone': '',
-      'refreshApiKey': ''
+      platform: 'sheets',
+      refreshTriggerId: '',
+      refreshSchedule: '',
+      refreshTimezone: '',
+      refreshApiKey: ''
     };
 
-    //const url = this.endpoint + 'http-sheets/' + spreadsheetId + '/trigger?organizationId=' + organizationId; // TODO BILLING
-    const url = 'http://localhost:5000/power-my-analytics/us-central1/' + 'http-sheets/' + spreadsheetId + '/trigger?organizationId=' + organizationId;
+    this.endpoint = 'http://localhost:5000/power-my-analytics/us-central1/'; // TODO BILLING: remove
+    const url = this.endpoint + 'http-sheets/' + spreadsheetId + '/trigger?organizationId=' + organizationId;
     return this.http.post(url, body).pipe(first()).toPromise() as Promise<unknown>;
   }
 }

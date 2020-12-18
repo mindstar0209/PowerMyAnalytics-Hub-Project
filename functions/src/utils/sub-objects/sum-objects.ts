@@ -186,18 +186,23 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
 export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: Set<string>, formulas?: Dictionary<string>) {
   const metricsSet = new Set(metrics);
 
-  console.log(metrics, auxDimensions, formulas)
-
   // First, calc formulas for dimensions only
   if (formulas) {
     Object.entries(formulas).forEach(([f, formula]) => {
       if (!metricsSet.has(f)) {
-        arr.forEach(o => {
-          o[f] = calcFormula(o, [], {}, formula);
-        });
+        arr.forEach(o => o[f] = calcFormula(o, [], {}, formula));
+      } else {
+        // Special behavior for metric "CASE" formulas
+        const auxField = `${f}_dim_calc`
+        auxDimensions.add(auxField);
+        metricsSet.add(auxField);
+        arr.forEach(o => o[auxField] = calcFormula(o, [], {}, formula));
+        formulas[f] = `SUM(${auxField})`;
       }
     });
   }
+
+  console.log(arr, metricsSet, auxDimensions, formulas)
 
   const dimensionsSet = new Set<string>();
   arr.forEach(o => Object.keys(o).forEach(d => {
@@ -218,7 +223,7 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
       };
     }
     const oMetrics: Dictionary<number> = {};
-    metrics.forEach(m => oMetrics[m] = Number(o[m]) || 0);
+    metricsSet.forEach(m => oMetrics[m] = Number(o[m]) || 0);
     index[key].metrics.push(oMetrics);
   });
 

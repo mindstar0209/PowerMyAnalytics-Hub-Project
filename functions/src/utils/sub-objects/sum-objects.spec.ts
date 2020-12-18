@@ -58,11 +58,11 @@ describe('Sum objects by Metrics', () => {
       {date: '2020-11-13T14:52:55.000Z', m1: 2}
     ];
 
-    const formulas = {date_actual: "TODATE(date, '%Y%m%d%H', '%Y%m%d')"}
+    const formulas = {date_actual: 'TODATE(date, \'%Y%m%d%H\', \'%Y%m%d\')'}
     const sums = sumObjectsMetrics(objs, ['m1'], new Set(['date']), formulas);
     expect(sums.length).toBe(1);
 
-    expect(sums[0].date_actual).toEqual("20201113");
+    expect(sums[0].date_actual).toEqual('20201113');
     expect(sums[0].m1).toEqual(3);
   });
 });
@@ -177,5 +177,16 @@ describe('Calculated Formulas', () => {
 
     const calc = calcFormula(dimensions, data, dimensions, formula);
     expect(calc).toEqual(6);
+  });
+
+  it('Should calculate aggregated case formula - regression 1484', () => {
+    const formulas = {fees: 'CASE  WHEN category = "ItemFees" THEN amount ELSE 0 END'};
+    const data = [
+      {category: 'test', amount: 5},
+      {category: 'ItemFees', amount: 10},
+    ];
+
+    const calc: any = sumObjectsMetrics(data, ['fees'], new Set(['category', 'amount']), formulas);
+    expect(calc[0].fees).toEqual(10);
   });
 });

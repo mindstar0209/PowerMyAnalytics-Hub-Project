@@ -141,6 +141,8 @@ export interface ZohoHostedPageResponse extends ZohoResponse {
   };
 }
 
+export type TransactionType = 'All' | 'INVOICE' | 'PAYMENT' | 'CREDIT' | 'REFUND';
+
 export interface ZohoCustomerTransaction {
   transaction_id: string;
   reference_id: string;

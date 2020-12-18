@@ -16,12 +16,7 @@ export interface SubscriptionPlan {
   spreadsheets?: number;
   monthlyPrice: number;
   yearlyPrice: number;
-  volumeLimit1?: number; // Volume pricing with 3 tiers. This is tier 1 limit. E.G. When volume ranges are  1-2, 3-7, 8-unlimited  then this will be 2
-  volumeLimit2?: number; // Volume pricing with 3 tiers. This is tier 2 limit. E.G. When volume ranges are  1-2, 3-7, 8-unlimited  then this will be 7
-  monthlyPriceVolume1?: number;
-  monthlyPriceVolume2?: number;
-  yearlyPriceVolume1?: number;
-  yearlyPriceVolume2?: number;
+  volumePricing?: number | Dictionary<number>;
 }
 
 export interface PublicOrganizationData {
@@ -51,7 +46,7 @@ export interface OrganizationBilling<Time = Date> {
     id: string
   };
   users: string[];
-  lastUpdatedSpreadsheet: Time;
+  lastUpdatedSpreadsheet?: Time;
 }
 
 export interface OrganizationConnection<Time = Date> {

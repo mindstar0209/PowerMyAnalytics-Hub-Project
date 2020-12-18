@@ -263,14 +263,25 @@ class OnWriteOrganization extends OnWriteDocument {
       limits.businesses += 1;
     }
 
-    // Determine if spreadsheet is an addon in current period.  TODO BILLING: How do I handle the period (monthly vs yearly)?
+    // Determine if spreadsheet is a billable addon in the current billing period
+    
+    let spreadsheetBillableBegin = new Date('20201-01-01');
+    let lastPeriodEnd = new Date();
 
-    let lastPeriod = new Date();
-    lastPeriod.setDate(lastPeriod.getDate() - 30);
-    const spreadsheetWasUsedThisPeriod = org.billing.lastUpdatedSpreadsheet && org.billing.lastUpdatedSpreadsheet.toMillis() > lastPeriod.getTime();
+    if (org.billing.lastBilling && org.billing.lastBilling.date) {
+      lastPeriodEnd = org.billing.lastBilling.date.toDate();
+    }
+    else {
+      lastPeriodEnd.setDate(lastPeriodEnd.getDate() - 30);
+    }
+
+    const spreadsheetIsBillable = org.billing.lastUpdatedSpreadsheet &&
+      org.billing.lastUpdatedSpreadsheet.toMillis() > lastPeriodEnd.getTime() &&
+      org.billing.lastUpdatedSpreadsheet.toMillis() > spreadsheetBillableBegin.getTime();
+
     const planIncludesSpreadsheet = plan.spreadsheets && plan.spreadsheets === 1;
 
-    if (!planIncludesSpreadsheet && spreadsheetWasUsedThisPeriod) {
+    if (!planIncludesSpreadsheet && spreadsheetIsBillable) {
       addons.spreadsheets = 1;
     }
 

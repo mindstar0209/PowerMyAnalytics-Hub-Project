@@ -2,7 +2,7 @@ import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
-import {ZohoCustomer, ZohoCustomerContact, ZohoCustomerContactResponse, ZohoCustomerContactsResponse, ZohoCustomerResponse, ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse, ZohoCustomerTransactionsResponse, ZohoCustomerTransaction, ZohoCustomerCardsResponse, ZohoCustomerCreditCard} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomer, ZohoCustomerContact, ZohoCustomerContactResponse, ZohoCustomerContactsResponse, ZohoCustomerResponse, ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse, ZohoCustomerTransactionsResponse, ZohoCustomerTransaction, TransactionType, ZohoCustomerCardsResponse, ZohoCustomerCreditCard} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {OrganizationBilling, OrganizationDocumentBilling, OrganizationModelBilling, OrganizationModelBillingDetails} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
@@ -96,8 +96,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         amount: subscription.amount || 0,
         date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
       },
-      users: users || [],
-      lastUpdatedSpreadsheet: new Date('1970-01-01')
+      users: users || []
     };
   }
 
@@ -161,9 +160,8 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     // Update Invoices
     const invoices = await this.getInvoices(billing.subscriptionId);
 
-    // await Promise.all(invoices.map(async invoice => {
-    for (const invoice of invoices) { // Update invoices synchronously
-      console.log('Update invoice billing address for customer:', billing.customerId);
+    console.log('Update invoice billing address for customer:', billing.customerId);
+    for (const invoice of invoices) {
       const zohoResponse = await this.request(`invoices/${invoice.invoice_id}/address`, 'PUT', address);
       console.log('Update invoice billing address for customer result:', billing.customerId, zohoResponse);
 
@@ -310,7 +308,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
   cancelSubscription(subscriptionId: string) {
     return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel`, 'POST');
-    // return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel?cancel_at_end=true`, 'POST'); // Allow re-activate during term
   }
 
   async cancel(req: express.Request, res: express.Response) {
@@ -377,6 +374,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
   reactivateSubscriptionCancelledEndOfTerm(subscriptionId: string) {
     // Re-activate a subscription that was cancelled at the end of the term:  `subscriptions/${subscriptionId}/cancel?cancel_at_end=true`
+    // NOTE: This is not used currently
     return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/reactivate`, 'POST');
   }
 
@@ -401,31 +399,20 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
   async removeCustomerPaymentMethod(customerId: string) {
     // Get customer cards
-
     const cards = await this.getCustomerCreditCards(customerId);
     console.log('Customer payment methods:', cards);
 
     // Delete first active payment method (card or paypal)
-
-    let cardId = '';
-    
     for (const card of cards) {
       if (card.status === 'active') {
-        cardId = card.card_id;
-        break;
+        return await this.deleteCustomerCreditCard(customerId, card.card_id);
       }
     }
   
-    let result = {
+    return {
       "code": -1,
       "message": "No active cards"
     };
-
-    if (cardId !== '') {
-      result = await this.deleteCustomerCreditCard(customerId, cardId);
-    }
-
-    return result;
   }
 
   async subscriptionEvent(req: express.Request, res: express.Response) {
@@ -557,17 +544,16 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 
 
-  async getTransactionsRequest(req: express.Request, res: express.Response) {
+  async getTransactions(req: express.Request, res: express.Response) {
     const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
 
-    const transactions = await this.getCustomerTransactions(billing.customerId, 'All');
+    const transactionType: TransactionType = 'All';
+    const transactions = await this.getCustomerTransactions(billing.customerId, transactionType);
     res.json(transactions);
   }
 
-  async getCustomerTransactions(customerId: string, transactionType: string): Promise<ZohoCustomerTransaction[]> {
-    // TransactionType: [All, INVOICE, PAYMENT, CREDIT, REFUND]
-
-    const endpoint = 'transactions?customer_id=' + customerId + '&filter_by=TransactionType.' + transactionType + '&response_option=1';
+  async getCustomerTransactions(customerId: string, transactionType: TransactionType): Promise<ZohoCustomerTransaction[]> {
+    const endpoint = 'transactions?customer_id=' + customerId + '&filter_by=TransactionType.' + transactionType.toString() + '&response_option=1';
     console.log('getCustomerTransactions endpoint:', endpoint);
 
     const {transactions} = await this.request<ZohoCustomerTransactionsResponse>(endpoint, 'GET');

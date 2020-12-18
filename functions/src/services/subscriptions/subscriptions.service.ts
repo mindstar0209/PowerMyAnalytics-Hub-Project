@@ -52,7 +52,7 @@ export abstract class SubscriptionsService {
   abstract async getInvoicesRequest(req: express.Request, res: express.Response): Promise<void>;
   abstract async getInvoice(req: express.Request, res: express.Response): Promise<void>;
 
-  abstract async getTransactionsRequest(req: express.Request, res: express.Response): Promise<void>;
+  abstract async getTransactions(req: express.Request, res: express.Response): Promise<void>;
   abstract async getTransaction(req: express.Request, res: express.Response): Promise<void>;
 
   abstract async updateOrganizationDetails(organization: FirebaseFirestore.DocumentSnapshot): Promise<void>;

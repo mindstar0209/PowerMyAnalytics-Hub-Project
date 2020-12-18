@@ -123,7 +123,7 @@ export class InvitationsService {
         resolve(result);
       },
       function(e: any) {
-        console.log('Mandrill error:', e);
+        console.error('Mandrill error:', e);
         reject(e.message);
       });
     });

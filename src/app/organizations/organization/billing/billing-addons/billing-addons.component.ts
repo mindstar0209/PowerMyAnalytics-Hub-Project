@@ -74,6 +74,7 @@ export class BillingAddonsComponent extends BaseComponent implements OnInit {
           add(plan, limits);
         }
         const billingAddons = organization.billing.addons;
+        console.log('Addons:', pricing.addons);
         pricing.addons.forEach(p => add(p, limits, billingAddons ? billingAddons[p.id] || 0 : 0));
 
         const usage = this.getUsage(organization);

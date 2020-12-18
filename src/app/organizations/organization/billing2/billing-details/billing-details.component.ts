@@ -59,7 +59,7 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
         if (!details) {
           this.form.reset();
         } else {
-          console.log('Billing details:', details);
+          // console.log('Billing details:', details);
           this.form.patchValue(details);
         }
       }),
@@ -110,7 +110,7 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
   }
 
   navigateBillingExplain() {
-    console.log('Route parent:', this.route.parent.parent.url);
+    // console.log('Route parent:', this.route.parent.parent.url);
     this.router.navigate(['billing-explain'], {relativeTo: this.route.parent.parent});
   }
 

@@ -76,3 +76,34 @@ td {
 ::ng-deep .mat-slide-toggle-bar {
   background-color: rgba(255,220,172,.7) !important;
 }
+
+h2 {
+  margin-top: 0;
+  font-weight: 400;
+}
+
+#exclamation {
+  color: #b00120;
+}
+
+#action-pause {
+  color: #b00120;
+  margin-bottom: 0;
+}
+
+#action-resume {
+  color: #b00120;
+  margin-bottom: 0;
+}
+
+#plan-current {
+  color: #ff9400 !important;
+}
+
+.plan-current {
+  color: #ff9400 !important;
+}
+
+#toggle-period {
+  font-size: 14px;
+}

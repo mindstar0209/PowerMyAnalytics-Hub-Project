@@ -9,24 +9,26 @@
 
         <ng-container *ngIf="organization">
           <ng-container *transloco="let t; read: 'organizations.organization.billing'">
-            <div class="billing-card-margin-bottom">
-              <span class="font-22">{{ t('planCurrent') }}:&nbsp;&nbsp;</span>
-              <span class="font-22 color-orange">{{t('planTitle', {plan: t("planCode." + organization.billing.planCode)})}}</span>
-            </div>
+            <h2>
+              <span>{{ t('planCurrent') }}:&nbsp;&nbsp;</span>
+              <span id="plan-current">{{t('planTitle', {plan: t("planCode." + organization.billing.planCode)})}}</span>
+              <span *ngIf="planCurrentCodeSuffix == 'YRLY' || planCurrentCodeSuffix == 'YRLY2'">&nbsp;&nbsp;({{t('yearly')}})</span>
+              <span *ngIf="planCurrentCodeSuffix == ''">&nbsp;&nbsp;({{t('monthly')}})</span>
+            </h2>
           </ng-container>
         </ng-container>
 
         <!-- Toggle yearly/monthly pricing -->
 
-        <div class="flex-row-between">
-          <div class="font-12 color-gray">
+        <div id="toggle-period" class="flex-row-between">
+          <div class="color-gray">
             {{t('plansMonthlyYearly')}}
           </div>
-          <div class="font-14">
+          <div>
             {{t('showPricing')}}:&nbsp;&nbsp;&nbsp;
-              <span class="font-bold">{{t('monthly') | titlecase}}&nbsp;&nbsp;</span>
-              <mat-slide-toggle [(ngModel)]="isYearly"></mat-slide-toggle>
-              <span class="font-bold">&nbsp;&nbsp;{{t('yearly') | titlecase}}</span>
+            <span class="font-bold">{{t('monthly') | titlecase}}&nbsp;&nbsp;</span>
+            <mat-slide-toggle [(ngModel)]="isYearly"></mat-slide-toggle>
+            <span class="font-bold">&nbsp;&nbsp;{{t('yearly') | titlecase}}</span>
             &nbsp;&nbsp;({{t('showPricingSavings')}})
           </div>
         </div>
@@ -43,10 +45,8 @@
               <td *ngFor="let plan of plans" class="td-align-center"
                 [class.plan-selected]="planCurrentCodeMonthly == plan.monthlyCode"
                 [class.plan-selected-top]="planCurrentCodeMonthly == plan.monthlyCode"
-                [class.color-orange]="planCurrentCodeMonthly == plan.monthlyCode">
+                [class.plan-current]="planCurrentCodeMonthly == plan.monthlyCode">
                 <span class="font-bold">{{t('plans.' + plan.id)}}</span>
-                <span *ngIf="planCurrentCodeMonthly == plan.monthlyCode && (planCurrentCodeSuffix == 'YRLY' || planCurrentCodeSuffix == 'YRLY2')" class="color-black">&nbsp;&nbsp;({{t('yearly')}})</span>
-                <span *ngIf="planCurrentCodeMonthly == plan.monthlyCode && planCurrentCodeSuffix == ''" class="color-black">&nbsp;&nbsp;({{t('monthly')}})</span>
               </td>
             </tr>
             <!-- Pricing -->
@@ -195,9 +195,7 @@
     <br/>
     <mat-card class="billing-card">
       <mat-card-content>
-        <div class="billing-card-margin-bottom">
-          <span class="font-22">{{ t('addons') }}</span>
-        </div>
+        <h2>{{ t('addons') }}</h2>
 
         <table>
           <tr>
@@ -235,7 +233,7 @@
         </table>
 
         <br/>
-        <span class="font-14">*&nbsp;{{t('rowsAddons.noteAlacarte')}}&nbsp;&nbsp;</span>
+        <span>*&nbsp;{{t('rowsAddons.noteAlacarte')}}&nbsp;&nbsp;</span>
         <a href="tel:{{telephone}}">{{telephoneFormatted}}</a>
       </mat-card-content>
     </mat-card>
@@ -248,19 +246,19 @@
         <ng-container *ngIf="billing.status === 'live' || billing.status === 'paused'">
           <mat-card class="billing-card billing-card-warn">
             <mat-card-content>
-              <div *ngIf="billing.status === 'live'" class="font-20 color-red billing-card-warn-height">{{t('pausePlan')}}</div>
-              <div *ngIf="billing.status === 'paused'" class="font-20 color-red billing-card-warn-height">{{t('resumePlan')}}</div>
+              <h2 id="action-pause" *ngIf="billing.status === 'live'">{{t('pausePlan')}}</h2>
+              <h2 id="action-resume" *ngIf="billing.status === 'paused'">{{t('resumePlan')}}</h2>
               <br/>
 
               <ng-container *ngIf="billing.status === 'live'">
-                <fa-icon [icon]="['fas', 'exclamation-triangle']" class="color-red"></fa-icon>
-                <span class="font-14 color-gray">&nbsp;&nbsp;{{ t('pausePlanWarning') }}</span>
+                <fa-icon id="exclamation" [icon]="['fas', 'exclamation-triangle']"></fa-icon>
+                <span class="color-gray">&nbsp;&nbsp;{{ t('pausePlanWarning') }}</span>
                 <br/><br/>
               </ng-container>
 
               <br/>
-              <span class="font-14 color-gray">{{t('cancelInstructions')}}</span>
-              <span class="font-14 color-gray">&nbsp;&nbsp;({{accountEmail}})</span>
+              <span class="color-gray">{{t('cancelInstructions')}}</span>
+              <span class="color-gray">&nbsp;&nbsp;({{accountEmail}})</span>
 
               <br/><br/>
               <form id="form" [formGroup]="form" (keydown.enter)="$event.preventDefault()">

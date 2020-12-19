@@ -19,7 +19,7 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
   @Select(state => state.organizations.invoices) invoices$: Observable<OrganizationsInvoicesStateModel>;
   @Select(state => state.organizations.transactions) transactions$: Observable<OrganizationTransactionsStateModel>;
 
-  // Subscription invoices
+  // Subscription invoices (superceded by customer transactions, but keep this for now)
   // dataSource: MatTableDataSource<ZohoInvoice>;
   // displayedColumns: string[] = ['invoice_date', 'number', 'status', 'total', 'actions'];
 

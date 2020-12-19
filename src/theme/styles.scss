@@ -149,64 +149,12 @@ h6 {
   width: 10px;
 }
 
-.spacer-large {
-  width: 20px;
-}
-
-.cursor-pointer {
-  cursor: pointer;
-}
-
-.color-blue {
-  color: #0180c2 !important;
-}
-
-.color-orange {
-  color: #ff9400 !important;
-}
-
-.color-black {
-  color: black !important;
-}
-
 .color-gray {
-  color: rgb(0,0,0,.5) !important;
-}
-
-.color-red {
-  color: #b00120;
+  color: mat-color($mat-gray, 600);
 }
 
 .font-bold {
   font-weight: bold;
-}
-
-.font-22 {
-  font-size: 22px;
-}
-
-.font-20 {
-  font-size: 20px;
-}
-
-.font-18 {
-  font-size: 18px;
-}
-
-.font-16 {
-  font-size: 16px;
-}
-
-.font-14 {
-  font-size: 14px;
-}
-
-.font-12 {
-  font-size: 12px;
-}
-
-.mat-tooltip {
-  font-size: 12px !important;
 }
 
 .icon-action {
@@ -219,20 +167,8 @@ h6 {
   padding: 20px;
 }
 
-.billing-card-margin-bottom {
-  margin-bottom: 14px;
-}
-
-.billing-card-margin-bottom-large {
-  margin-bottom: 24px;
-}
-
 .billing-card-warn {
-  border: 2px solid red;
-}
-
-.billing-card-warn-height {
-  height: 15px;
+  border: 2px solid #b00120;
 }
 
 .billing-button-nav {

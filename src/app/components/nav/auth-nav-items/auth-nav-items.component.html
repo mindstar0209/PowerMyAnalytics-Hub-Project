@@ -21,16 +21,16 @@
            [matTooltip]="authState.user.displayName"/>
            
       <mat-menu #authDetails="matMenu" xPosition="before" class="auth-menu">
-        <div class="font-18 auth-menu-text">{{authState.user.displayName}}</div>
-        <div class="font-14 color-gray auth-menu-text">{{authState.user.email}}</div> 
+        <h3>{{authState.user.displayName}}</h3>
+        <h5>{{authState.user.email}}</h5>
 
         <hr>
         <div mat-menu-item class="flex-row-start flex-row-align-center pointer-cursor" (click)="navigateProfile()">
-          <fa-icon [icon]="['fas', 'user-circle']" class="color-black"></fa-icon>&nbsp;&nbsp;
+          <fa-icon [icon]="['fas', 'user-circle']"></fa-icon>&nbsp;&nbsp;
           <span>{{ t('actions.profile') }}</span>  
         </div>
         <div mat-menu-item class="flex-row-start flex-row-align-center pointer-cursor" (click)="signOut()">
-          <fa-icon [icon]="['fas', 'sign-out']" class="color-black"></fa-icon>&nbsp;&nbsp;
+          <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>&nbsp;&nbsp;
           <span>{{ t('actions.signOut') }}</span>
         </div>
       </mat-menu>

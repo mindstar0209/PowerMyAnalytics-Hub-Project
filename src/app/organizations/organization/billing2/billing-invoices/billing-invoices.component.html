@@ -4,9 +4,9 @@
     
     <mat-card class="billing-card">
       <mat-card-content>
-        <div class="billing-card-margin-bottom font-22">{{ t('title') }}</div>
+        <h2>{{ t('title') }}</h2>
 
-        <!-- Invoices list 
+        <!-- Invoices list (superceded by customer transactions, but keep this for now)
 
         <ng-container *ngIf="invoices$ | async as invoices; else loadingInvoices">
           <ng-container *ngIf="invoices.list; else loadingInvoices">
@@ -106,14 +106,6 @@
             </table>
 
             <div id="invoice-content" *ngIf="transactions.list.length > 0 && isDetail">
-              <!-- 
-              <div class="flex-row-start flex-row-align-center">
-                <fa-icon [icon]="['fas', 'arrow-circle-left']" class="icon-action" (click)="isDetail = false"></fa-icon>
-                <span class="color-blue cursor-pointer" (click)="isDetail = false">&nbsp;{{ t('backToList') }}</span>
-              </div>
-              <br>
-              -->
-
               <mat-progress-bar mode="indeterminate" *ngIf="transactions.isLoadingInvoice"></mat-progress-bar>
               <iframe *ngIf="transactions.currentInvoiceUrl" [src]="sanitizedInvoiceUrl$ | async"></iframe>
             </div>

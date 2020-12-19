@@ -1,30 +1,19 @@
-@import "../../theme/variables";
+/* Billing status and payment */
 
-mat-form-field {
-  width: 25%;
-}
-
-#manage-billing {
-  float: right;
-}
-
-.details {
-  background-color: mat-color($app-primary, 500, 0.08);
-  color: mat-color($app-primary);
-}
-
-/* Billing next payment */
-
-.billing-next-payment {
+#card-details {
   background-color: #fff6ed;
 }
 
-.billing-next-payment-width {
-  width: 215px;
+#payment{
+  width: 220px;
 }
 
-.billing-next-payment-text {
-  opacity: 0.7;
+#payment-date {
+  color: rgb(0,0,0,.5);
+}
+
+#payment-amount{
+  color: rgb(0,0,0,.5);
 }
 
 /* Billing address */
@@ -41,7 +30,7 @@ mat-form-field {
   width: 20%;
 }
 
-.billing-icon-vat {
+#billing-icon-vat {
   position: relative;
   left: -190px;
   top: 5px;
@@ -50,20 +39,30 @@ mat-form-field {
 
 /* Billing payment */
 
-.billing-payment {
+#billing-payment {
+  min-width: 450px;
   height: 570px;
-}
-
-.billing-payment-width-status {
-  max-width: 650px;
-}
-
-.billing-payment-width-payment {
-  width: 40%;
 }
 
 iframe {
   width: 100%;
   height: 100%;
   border: none;
+}
+
+h2 {
+  margin-top: 0;
+  font-weight: 400;
+}
+
+#action-change-payment {
+  color: #b00120;
+}
+
+#action-reactivate {
+  color: #b00120;
+}
+
+#exclamation {
+  color: #b00120;
 }

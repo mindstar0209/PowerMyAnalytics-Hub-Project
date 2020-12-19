@@ -1,6 +1,10 @@
 
-.explain-summary-width {
-    width: 400px;
+#users {
+  width: 400px;
+}
+
+#data-sources {
+  width: 400px;
 }
 
 .addons-message {
@@ -85,6 +89,25 @@ app-picture {
   border-color: rgb(0,0,0,.1);
 }
 
-.totals-width {
+h2 {
+  margin-top: 0;
+  font-weight: 400;
+}
+
+#plan-name {
+  font-size: 16px;
+}
+
+#totals {
   width: 200px;
+  font-size: 16px;
+  color: rgb(0,0,0,.5) !important;
+}
+
+#totals-grand {
+  font-size: 18px;
+}
+
+.totals {
+  margin-bottom: 6px;
 }

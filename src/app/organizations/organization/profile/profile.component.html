@@ -9,7 +9,7 @@
           <mat-card-content>
             <!-- User info -->
 
-            <div class="flex-row-start font-16">
+            <div id="user-info" class="flex-row-start">
               <img [src]="user.photoURL" alt="avatar" class="auth-avatar large"/>
               <div class="user-info">
                 <div class="user-info-margin-botton">{{user.displayName}}</div>
@@ -20,14 +20,14 @@
             <!-- Customer info -->
 
             <br/>
-            <div *ngIf="organization" class="flex-row-between customer-info-width billing-card-margin-bottom">
+            <p *ngIf="organization" class="flex-row-between customer-info-width">
               <span>Customer ID:</span>
               <span class="color-gray">{{ customerIdHyphenated}}</span>
-            </div>
-            <div *ngIf="organization" class="flex-row-between customer-info-width">
+            </p>
+            <p *ngIf="organization" class="flex-row-between customer-info-width">
               <span>Subscription ID:</span>
               <span class="color-gray">{{ subscriptionIdHyphenated }}</span>
-            </div>
+            </p>
           </mat-card-content>
         </mat-card>
 
@@ -38,16 +38,16 @@
           <ng-container *ngIf="billing.status !== 'cancelled'">
             <mat-card class="billing-card billing-card-warn">
               <mat-card-content>
-                <div class="font-20 color-red billing-card-warn-height">{{t('cancelPlan')}}</div>
+                <h2 id="action-cancel">{{t('cancelPlan')}}</h2>
                 <br/>
 
-                <fa-icon [icon]="['fas', 'exclamation-triangle']" class="color-red"></fa-icon>
-                <span class="font-14 color-gray">&nbsp;&nbsp;{{ t('cancelPlanWarning') }}</span>
+                <fa-icon id="exclamation" [icon]="['fas', 'exclamation-triangle']"></fa-icon>
+                <span class="color-gray">&nbsp;&nbsp;{{ t('cancelPlanWarning') }}</span>
                 <br/><br/>
 
                 <br/>
-                <span class="font-14 color-gray">{{t('cancelInstructions')}}</span>
-                <span class="font-14 color-gray">&nbsp;&nbsp;({{userEmail}})</span>
+                <span class="color-gray">{{t('cancelInstructions')}}</span>
+                <span class="color-gray">&nbsp;&nbsp;({{userEmail}})</span>
 
                 <br/>
                 <form id="form" [formGroup]="form" (keydown.enter)="$event.preventDefault()">

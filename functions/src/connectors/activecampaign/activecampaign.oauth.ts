@@ -13,7 +13,6 @@ export type ActiveCampaignAccount = ProviderAccountDocument;
 export class ActiveCampaignOAuthProvider extends ConnectorCredentialsOAuthProvider<ActiveCampaignAccount, ActiveCampaignAuthenticationConfig> {
   title = 'ActiveCampaign (Beta)';
   color = {base: '#356ae6', contrast: 'white'};
-
   credentialsFields: ConfigItem[] = [
     {
       type: 'INFO_LIST',
@@ -67,24 +66,16 @@ export class ActiveCampaignOAuthProvider extends ConnectorCredentialsOAuthProvid
 
     console.info('requesting ActiveCampaign', url, token, other_params);
 
-    let res;
-    try {
-      res = await fetch(url, {headers: {'Api-Token': token.apiKey}});
-    } catch (e) {
-      throw new BadRequestError('Invalid API URL');
+    const res = await fetch(url, {headers: {'Api-Token': 'token.apiKey'}});
+
+    if (!res.ok) {
+      if (res.status === 403) {
+        throw new AuthorizationError('Invalid API URL or API Key');
+      }
+      throw new Error(String(res.status));
     }
 
     const json = await res.json();
-
-    if (!res.ok) { // TODO
-      const status = json.data.status;
-      const message = `${status} - ${json.message}`;
-      if (json.data && status === 401) {
-        throw new AuthorizationError(message);
-      }
-      console.error(json);
-      throw new Error(message);
-    }
 
     // pagination  // TODO
     const extras: PaginationComplexResponse[] = [];
@@ -93,8 +84,8 @@ export class ActiveCampaignOAuthProvider extends ConnectorCredentialsOAuthProvid
   }
 
   async account(token: oauth2.Token) {
-    // TODO ask for dummy report to validate keys
-    // await this.request('settings', token);
+    // ask for dummy report to validate keys
+    await this.request('configs', token);
 
     const accountName = token.apiURL.split('.')[0];
     return {

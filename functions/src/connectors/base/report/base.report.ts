@@ -32,7 +32,6 @@ export interface ReportRequestParams {
 
 export class DataConnectorReport {
 
-
   fullSchema: SchemaItem[] = [];
   schema: SchemaItem[] = [];
   reqSchema: SchemaItem[] = []; // Filter to fields we can request
@@ -73,6 +72,11 @@ export class DataConnectorReport {
 
     if (this.type) { // If this report is not just predefined schema fields like subscription ID
       this.table = this.connector.type + '_' + this.type;
+
+      // Setup requested date range for "lifetime" like reports
+      if (this.connector.onlyLastDay.has(this.type) && !this.params.fields.has(this.connector.dateColumn)) {
+        this.params.dateRange.start = this.params.dateRange.end;
+      }
 
       // Get queries if exist and not optional
       try {
@@ -283,6 +287,29 @@ export class DataConnectorReport {
     return {data, schema: this.schema};
   }
 
+  extractFormulaFields(checkFields: SchemaItem[]) {
+    if (checkFields.length === 0) {
+      return;
+    }
+
+    const reCheck: SchemaItem[] = [];
+
+    let fs: string[] = [];
+    checkFields.filter(s => s.formula).forEach(s => fs = fs.concat((s.formula || '').split(/[^a-zA-Z0-9_]/g)));
+    if (fs.length > 0) {
+      const fsSet = new Set(fs);
+
+      for (const field of this.fullSchema) {
+        if (fsSet.has(field.name) && !this.auxFields.has(field.name)) {
+          this.auxFields.add(field.name);
+          reCheck.push(field);
+        }
+      }
+    }
+
+    this.extractFormulaFields(reCheck);
+  }
+
   async requestSchema(): Promise<SchemaItem[]> {
     this.fullSchema = await this.connector.schema(this.req, true); // forceAdmin = true, for hidden fields - hide from schema don't hide from report
 
@@ -296,17 +323,7 @@ export class DataConnectorReport {
 
     if (this.params.options.aggregate) {
       const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name));
-      let fs: string[] = [];
-      requestedSchema.filter(s => s.formula).forEach(s => fs = fs.concat((s.formula || '').split(/[^a-zA-Z0-9_]/g)));
-      if (fs.length > 0) {
-        const fsSet = new Set(fs);
-
-        for (const field of schemaFieldNames) {
-          if (fsSet.has(field)) {
-            this.auxFields.add(field);
-          }
-        }
-      }
+      this.extractFormulaFields(requestedSchema);
 
       Array.from(this.auxFields).forEach(f => {
         if (this.params.fields.has(f)) {
@@ -486,7 +503,7 @@ export class DataConnectorReport {
         if (f.dataType === 'NUMBER' && newD[f.name] === null) {
           newD[f.name] = 0;
         }
-        if (f.semantics && f.semantics.semanticGroup === 'DATETIME') {
+        if (f.semantics && f.semantics.semanticGroup === 'DATETIME' && f.semantics.semanticType !== 'YEAR_MONTH') {
           newD[f.name] = newD[f.name] && newD[f.name] !== 'null' ?
             // is date or string of a timestamp
             (isNaN(newD[f.name]) ? new Date(newD[f.name]).toISOString() : new Date(Number(newD[f.name])).toISOString()) :

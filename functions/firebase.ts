@@ -1,6 +1,7 @@
 import * as admin from 'firebase-admin';
 import * as functions from 'firebase-functions';
 import {ServerError} from './src/utils/errors/errors';
+import fetch from 'node-fetch';
 
 // Setup new log
 if (process.env.NODE_ENV === 'production') {
@@ -64,3 +65,17 @@ export const functionsURL = process.env.FIREBASE_CONFIG ?
 
 
 export {admin};
+
+export async function cacheImage(url: string, path: string) {
+  try {
+    const file = assetsCacheBucket.file(path);
+    const res = await fetch(url);
+    const buffer = await res.buffer();
+    await file.save(buffer, {contentType: 'image/jpeg'});
+    return `https://firebasestorage.googleapis.com/v0/b/power-my-analytics-cache/o/${path.replace(/\//g, '%2F')}?alt=media`;
+  } catch (e) {
+    console.log('Failed to cache image', url);
+    console.error(e);
+  }
+  return url;
+}

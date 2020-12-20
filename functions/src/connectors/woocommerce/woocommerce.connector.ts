@@ -134,6 +134,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
           const customerData: any = pick(datum, [
             'date_created', 'date_modified', 'email', 'first_name', 'last_name', 'username', 'is_paying_customer'
           ]);
+          customerData.date = customerData.date_created;
 
           customerData.customer_id = datum.id;
           customerData.customer_full_name = datum.first_name + ' ' + datum.last_name;

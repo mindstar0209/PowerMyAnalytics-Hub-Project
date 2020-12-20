@@ -21,6 +21,38 @@
     ],
     "rewrites": [
       {
+        "source": "/api/connectors-activecampaign-fields",
+        "function": "connectors-activecampaign-fields"
+      },
+      {
+        "source": "/api/connectors-activecampaign-token",
+        "function": "connectors-activecampaign-token"
+      },
+      {
+        "source": "/api/connectors-woocommerce-template",
+        "function": "connectors-woocommerce-template"
+      },
+      {
+        "source": "/api/connectors-woocommerce-report",
+        "function": "connectors-woocommerce-report"
+      },
+      {
+        "source": "/api/connectors-woocommerce-schema",
+        "function": "connectors-woocommerce-schema"
+      },
+      {
+        "source": "/api/connectors-woocommerce-config",
+        "function": "connectors-woocommerce-config"
+      },
+      {
+        "source": "/api/connectors-woocommerce-fields",
+        "function": "connectors-woocommerce-fields"
+      },
+      {
+        "source": "/api/connectors-woocommerce-token",
+        "function": "connectors-woocommerce-token"
+      },
+      {
         "source": "/api/http-gaImports",
         "function": "http-gaImports"
       },

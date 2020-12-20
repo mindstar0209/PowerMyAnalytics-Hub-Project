@@ -13,7 +13,7 @@ import * as url from 'url';
 import {DataResponse} from '../base/data-response/data-response';
 import {FacebookInstagramType} from './facebook_instagram.connector';
 
-type FacebookPagesType = 'pages' | 'posts' | 'videos';
+export type FacebookPagesType = 'pages' | 'pages_lifetime' | 'posts' | 'videos';
 
 export interface FacebookPagesReportDataConfig extends ReportDataConfig {
   type: FacebookPagesType;
@@ -38,6 +38,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
   dateRangeExclusive = new Set(['posts', 'videos']);
   tablesPriority = ['pages', 'posts', 'videos'];
+  onlyLastDay = new Set(['pages_lifetime']);
 
   overrideQueryDays: Dictionary<number> = {posts: 365, videos: 365};
 
@@ -47,7 +48,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     templateId: '17lVjCMGtgeo2nAHIr9UNQ224OzX5XPx_'
   };
 
-  reportTypes: FacebookPagesType[] | FacebookInstagramType[] = ['pages', 'posts', 'videos'];
+  reportTypes: FacebookPagesType[] | FacebookInstagramType[] = ['pages', 'pages_lifetime', 'posts', 'videos'];
 
   constructor(type = 'facebook_pages') {
     super(type, new FacebookOAuthProvider());
@@ -107,11 +108,12 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     let metrics, fields: string[], insights;
     switch (config.type) {
       case 'pages':
+      case 'pages_lifetime':
         // Because of timezone issues, we have to do the following:
         const fakeEnd = new Date(end);
         fakeEnd.setDate(fakeEnd.getDate() + 2);
 
-        metrics = subsetFields(pageMetrics, config.fields);
+        metrics = subsetFields(pageMetrics[config.type] as string[], config.fields);
         if (metrics.length === 0) {
           return new DataResponse([{page_id: config.page_id, date: toShortISO(end)}]);
         }

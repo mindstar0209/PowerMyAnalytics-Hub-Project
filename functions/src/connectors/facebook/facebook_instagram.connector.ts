@@ -9,8 +9,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_pages.connector';
 import {DataResponse} from '../base/data-response/data-response';
-import {assetsCacheBucket, Environment, environment} from '../../../firebase';
-import fetch from 'node-fetch';
+import {cacheImage, Environment, environment} from '../../../firebase';
 
 export type FacebookInstagramType = 'media' | 'stories' | 'account_lifetime' | 'account_daily' | 'hashtags';
 
@@ -180,16 +179,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         // Save stories thumbnail URL in cache
         if (config.type === 'stories') {
           await Promise.all(insightsData.filter(d => d.thumbnail_url).map(async d => {
-            try {
-              const file = assetsCacheBucket.file(`instagram/stories/${d.media_id}.jpeg`);
-              const res = await fetch(d.thumbnail_url);
-              const buffer = await res.buffer();
-              await file.save(buffer, {contentType: 'image/jpeg'});
-              d.thumbnail_url = `https://firebasestorage.googleapis.com/v0/b/power-my-analytics-cache/o/instagram%2Fstories%2F${d.media_id}.jpeg?alt=media`;
-            } catch (e) {
-              console.log('Failed to save thumbnail', d);
-              console.error(e);
-            }
+            d.thumbnail_url = await cacheImage(d.thumbnail_url, `instagram/stories/${d.media_id}.jpeg`);
           }));
         }
 

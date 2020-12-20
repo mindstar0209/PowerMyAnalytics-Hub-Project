@@ -1,9 +1,9 @@
 import {Request, Response} from 'express';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {UsersService} from '../../services/users.service';
-import {OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection} from '../../../../shared/types/organization';
+import {OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection, OrganizationModel} from '../../../../shared/types/organization';
 import {admin} from '../../../firebase';
-import {subscriptionService} from '../../services/subscriptions/zoho.service';
+import {subscriptionService, ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {InvitationsService} from '../../services/invitations.service';
 
 
@@ -51,8 +51,16 @@ export class OrganizationsController {
       return [];
     }
 
-    const docs = importsSnapshot.docs.map(doc => Object.assign(OrganizationsService.getPublicData(doc), {id: doc.id}));
-    return res.json(docs.map((d) => ({name: 'New Organization', ...d})));
+    const docs = importsSnapshot.docs.map(doc => ({id: doc.id, ...doc.data()} as OrganizationModel))
+      .sort((org1, org2) => ZohoSubscriptionsService.isActive(org1.billing.status) > ZohoSubscriptionsService.isActive(org2.billing.status) && org1.name > org2.name ? -1 : 1);
+
+    const publicDocs = docs.map(doc => ({
+      id: doc.id,
+      // @ts-ignore
+      name: 'New Organization',
+      ...OrganizationsService.getPublicData(doc)
+    }));
+    return res.json(publicDocs);
   }
 
 

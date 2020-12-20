@@ -63,7 +63,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     tickets: ['createdate', ['ticket_hs_object_id']]
   };
 
-  noOverride = new Set(['contacts', 'deals', 'tickets']); // do not delete by date range, replace by key. for updated entities.
+  noOverride = new Set(['contacts', 'companies', 'deals', 'tickets']); // do not delete by date range, replace by key. for updated entities.
   dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'pages', 'landing_pages']);
   dateRangeSensitive = {
     utm_campaign: Infinity, // total by date range. don't split.
@@ -159,8 +159,10 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
             semantics
           });
         });
-      })
+      });
 
+      const currency = (req as any).accountSnapshot.get('currency');
+      this.accountSchemaCurrency(schema, [currency]);
     }
 
     return schema;
@@ -526,12 +528,16 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           fixed.custom = JSON.stringify(custom);
           fixed.company_hs_object_id = fixed.associatedcompanyid; // for join
 
+          if (fixed.total_revenue) {
+            fixed.total_revenue = Number(fixed.total_revenue);
+          }
+
           delete contacts[index]; // clean memory
 
           return fixed;
         });
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       case 'companies': // lifetime
         customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
         properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
@@ -558,7 +564,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           return datum;
         });
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       case 'deals':
       case 'tickets':
         if (config.type === 'tickets' && !account.scopes.includes('tickets')) { // new optional_scope 16/08/2020
@@ -656,7 +662,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           return datum;
         });
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       case 'posts': // TODO may need pagination
         if (account.scopes.includes('social')) {
           // https://developers.hubspot.com/docs/methods/social_media/get_broadcasts

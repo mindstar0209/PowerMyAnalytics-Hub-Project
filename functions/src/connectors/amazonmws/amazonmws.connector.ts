@@ -61,7 +61,13 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     fees: 180,
     returns: 60,
     orders: 30,
-    inventory_events_FBA: 60 // no limit by amazon, just to prevent timeout...
+    inventory_events_FBA: 60, // no limit by amazon, just to prevent timeout...
+    inventory: Infinity,
+    estimated_fee: Infinity,
+    inventory_FBA: Infinity,
+    estimated_fee_FBA: Infinity,
+    age_FBA: Infinity,
+    excess_inventory_FBA: Infinity,
   };
   dateRangeExclusive = new Set<AmazonMWSType>(['fees', 'orders', 'returns', 'returns_FBA', 'feedback']);
   manualBackfillIgnoreTypes = new Set<AmazonMWSType>(['estimated_fee_FBA', 'returns', 'returns_FBA', 'feedback', 'inventory_events_FBA', 'inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA']);
@@ -106,7 +112,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     age_FBA: noRegionFBAError('age_FBA'),
     excess_inventory_FBA: noRegionFBAError('excess_inventory_FBA'),
     inventory_FBA: noFBAError
-  }
+  };
 
   dataStudioConfig = {
     appsScriptId: '1wa87ViTLkCgrJ-GPkvRCAYdCYqb-sB5NP9C5AulzyGhMgMJ-DKhEzoFA',

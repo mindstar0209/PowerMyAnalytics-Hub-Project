@@ -7,6 +7,7 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {LinkedInCompaniesSubAccount} from './linkedin.companies.connector';
 import {LinkedInAdsSubAccount} from './linkedin.ads.connector';
 import {AuthorizationError} from '../../utils/errors/errors';
+import {cacheImage} from '../../../firebase';
 
 export interface LinkedInAccount extends ProviderAccountDocument {
   accounts?: LinkedInAdsSubAccount[];
@@ -106,11 +107,16 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
     const primary = handles.find((e: any) => e.primary === true);
     const email = primary.type === 'EMAIL' ? primary['handle~'].emailAddress : primary['handle~'].phoneNumber.number;
 
+    let photoURL = account.profilePicture ? account.profilePicture['displayImage~'].elements[0].identifiers[0].identifier : null;
+    if (photoURL) {
+      photoURL = await cacheImage(photoURL, `linkedin/accounts/${account.id}.jpeg`);
+    }
+
     return {
       id: account.id,
       name: account.name,
       email,
-      photoURL: account.profilePicture ? account.profilePicture['displayImage~'].elements[0].identifiers[0].identifier : null
+      photoURL
     };
   }
 }

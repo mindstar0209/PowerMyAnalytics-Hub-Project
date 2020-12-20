@@ -13,7 +13,6 @@ export type ActiveCampaignAccount = ProviderAccountDocument;
 export class ActiveCampaignOAuthProvider extends ConnectorCredentialsOAuthProvider<ActiveCampaignAccount, ActiveCampaignAuthenticationConfig> {
   title = 'ActiveCampaign (Beta)';
   color = {base: '#356ae6', contrast: 'white'};
-
   credentialsFields: ConfigItem[] = [
     {
       type: 'INFO_LIST',

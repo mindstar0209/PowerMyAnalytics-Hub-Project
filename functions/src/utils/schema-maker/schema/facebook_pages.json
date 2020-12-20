@@ -16,7 +16,7 @@
   {
     "name": "page_fans_age_day_key_formula",
     "tables": [
-      "pages"
+      "pages_lifetime"
     ],
     "label": "Page Fans by Age Key",
     "formula": "REGEXP_EXTRACT(page_fans_gender_age_day_key, '\\\\.(.*)')",
@@ -31,7 +31,7 @@
   {
     "name": "page_fans_gender_day_key_formula",
     "tables": [
-      "pages"
+      "pages_lifetime"
     ],
     "label": "Page Fans by Gender Key",
     "formula": "REGEXP_EXTRACT(page_fans_gender_age_day_key, '(.*)\\\\.')",

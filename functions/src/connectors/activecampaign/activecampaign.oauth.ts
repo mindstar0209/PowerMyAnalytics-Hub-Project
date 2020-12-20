@@ -66,7 +66,7 @@ export class ActiveCampaignOAuthProvider extends ConnectorCredentialsOAuthProvid
 
     console.info('requesting ActiveCampaign', url, token, other_params);
 
-    const res = await fetch(url, {headers: {'Api-Token': 'token.apiKey'}});
+    const res = await fetch(url, {headers: {'Api-Token': token.apiKey}});
 
     if (!res.ok) {
       if (res.status === 403) {

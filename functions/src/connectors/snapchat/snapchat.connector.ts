@@ -6,7 +6,6 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {SnapchatAccount, SnapchatOAuthProvider} from './snapchat.oauth';
-import {AdRollAccount} from '../adroll/adroll.oauth';
 import * as moment from 'moment-timezone';
 import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
@@ -198,7 +197,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     return this.adAccountName(adAccount);
   }
 
-  async accountConfig(account: AdRollAccount): Promise<ConfigItem[]> {
+  async accountConfig(account: SnapchatAccount): Promise<ConfigItem[]> {
     const adAccounts = await this.accounts(account.token);
 
     await AccountsService.update(this.provider.id(account), {adAccounts});

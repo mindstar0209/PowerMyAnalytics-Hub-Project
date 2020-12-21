@@ -69,10 +69,14 @@ export class ActiveCampaignOAuthProvider extends ConnectorCredentialsOAuthProvid
     const res = await fetch(url, {headers: {'Api-Token': token.apiKey}});
 
     if (!res.ok) {
-      if (res.status === 403) {
-        throw new AuthorizationError('Invalid API URL or API Key');
+      switch(res.status) {
+        case 403:
+          throw new AuthorizationError('Invalid API Key');
+        case 404:
+          throw new BadRequestError('Invalid API URL');
+        default:
+          throw new Error(String(res.status));
       }
-      throw new Error(String(res.status));
     }
 
     const json = await res.json();

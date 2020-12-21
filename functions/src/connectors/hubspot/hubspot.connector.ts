@@ -197,6 +197,18 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     return stages;
   }
 
+  // get all contact persona (for resolving 'hubspot_owner_id' in deals report)
+  async contactPersona(token: Token): Promise<Dictionary> {
+    const res = await this.properties(token, 'contacts', HubspotPropertiesTypes['contacts'] as string);
+
+    const contactPersona: Dictionary = {};
+    res.default.find(p => p.name === 'hs_persona').options.forEach((option: any) => {
+      contactPersona[option.value] = option.description;
+    });
+
+    return contactPersona;
+  }
+
   // get all deal owners (for resolving 'hubspot_owner_id' in deals report)
   async dealOwners(token: Token): Promise<Dictionary> {
     const req = await this.provider.request('owners/v2/owners', token, 'dealOwners');
@@ -221,6 +233,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   }
 
   async accountConfig(account: HubSpotAccount): Promise<ConfigItem[]> {
+    const contactPersona = await this.contactPersona(account.token);
     const dealOwners = await this.dealOwners(account.token);
 
     const dealStages = await this.pipelineStages(account.token, 'deals');
@@ -238,7 +251,13 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       }));
     }));
 
-    await AccountsService.update(this.provider.id(account), {dealOwners, dealStages, ticketStages, customproperties});
+    await AccountsService.update(this.provider.id(account), {
+      contactPersona,
+      dealOwners,
+      dealStages,
+      ticketStages,
+      customproperties
+    });
 
     return super.accountConfig(account);
   }
@@ -497,6 +516,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         return new DataResponse(report);
       case 'contacts': // lifetime
+        const contactPersona = account.contactPersona || {};
+
         customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
         properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
 
@@ -531,6 +552,9 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           if (fixed.total_revenue) {
             fixed.total_revenue = Number(fixed.total_revenue);
           }
+
+          // resolve ids
+          fixed.hs_persona = contactPersona[fixed.hs_persona];
 
           delete contacts[index]; // clean memory
 

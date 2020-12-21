@@ -12,6 +12,7 @@ import {canSplitDateRange, canSplitTime, equallySplitDateRange, equallySplitTime
 
 export interface HubSpotAccount extends ProviderAccountDocument {
   customproperties?: Dictionary<HubSpotCustomProperty[]>;
+  contactPersona?: Dictionary;
   dealOwners?: Dictionary;
   dealStages?: Dictionary;
   ticketStages?: Dictionary;

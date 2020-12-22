@@ -19,24 +19,10 @@ import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date'
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
-import {
-  AuthorizationError,
-  BadRequestError,
-  InvalidConfigRequestError,
-  ServerError,
-  TryAgainSoonError,
-  TryAgainSoonResetAuxiliaryError,
-  UnrecoverableError
-} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {
-  AsyncComplexResponse,
-  complexDataResponse,
-  DataResponse,
-  DateSplitComplexResponse,
-  PaginationComplexResponse
-} from './data-response/data-response';
+import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
 import {admin, tasksBucket} from '../../../firebase';
@@ -63,15 +49,15 @@ export interface GoogleAnalyticsConnectorConfig {
   impressions?: string[];
 }
 
-export interface ExtraTablesJoin {
-  [key: string]: {
-    keys: string[],
-    canUseQuery?: boolean; // get all without using specifics ids
-    isUnique?: boolean; // 1 row per key in joined table
-    filters?: string[][],
-    extra?: ExtraTablesJoin
-  }
+export interface ExtraTablesJoinContent<T extends string = string> {
+  keys: string[],
+  canUseQuery?: boolean; // get all without using specifics ids
+  isUnique?: boolean; // 1 row per key in joined table
+  filters?: string[][],
+  extra?: ExtraTablesJoin<T>
 }
+
+export type ExtraTablesJoin<T extends string = string> = TypedDictionary<T, ExtraTablesJoinContent>;
 
 export interface ReportDataConfig {
   type: string;
@@ -84,6 +70,8 @@ export interface DataStudioConfig {
   deploymentId: string;
   templateId?: string;
 }
+
+export type DatesConfig<T extends string = string> = TypedDictionary<T, { label: string, options: ConfigItem['options'] }>;
 
 export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>, S extends ReportDataConfig = ReportDataConfig> implements TaskManager {
   // Connector Metadata
@@ -116,7 +104,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly overrideQueryDays: Dictionary<number> = {}; // In days, what is the default we want to query a specific type
   readonly firstCronDays: number = 31;
   tablesPriority: string[] = []; // Left-to-right priority of table to fetch from, given fields exist in multiple tables
-  tablesJoin: Dictionary<ExtraTablesJoin> = {}; // An object, keyed with the MAIN report table, valued with another object keyed with the OTHER tables, valued with an array of join keys
+  tablesJoin: TypedDictionary<S['type'], ExtraTablesJoin<S['type']>> = {}; // An object, keyed with the MAIN report table, valued with another object keyed with the OTHER tables, valued with an array of join keys
   readonly asyncPollingWait: number = 1000; // For asynchronous tasks, how long to wait between polling
   readonly asyncPrefix: string = 'zzzz'; // Last in the list
   readonly googleAnalyticsConfig?: GoogleAnalyticsConnectorConfig; // Mapping of fields for Google Analytics Imports
@@ -129,6 +117,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   protected readonly tasksCollection: string = 'accounts';
   protected readonly minTaskDays: number = 2;
   protected readonly taskTimes: Dictionary<null | Set<string>> = {0: null};
+  readonly datesConfig: DatesConfig<S['type']> = {};
 
   protected readonly tasksManagementParallelCounter: number | null = null;
 
@@ -257,6 +246,16 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         }
       }]);
     }
+
+    // Add dates config
+    config = config.concat(Object.entries<any>(this.datesConfig).map(([key, {label, options}]) => ({
+      type: 'SELECT_SINGLE',
+      name: 'date_' + key,
+      displayName: label,
+      helpText: label,
+      integrations: {ga: false},
+      options: options.map(({label, value}: any) => ({label, value: value === this.dateColumn ? '' : value}))
+    })));
 
     for (const item of config) {
       if (item.type !== 'INFO_LIST' && item.type !== 'INFO' && !item.parameterControl) {

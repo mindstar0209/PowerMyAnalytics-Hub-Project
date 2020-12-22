@@ -7,14 +7,7 @@ import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {
-  HubSpotDefaultProperties,
-  HubspotPropertiesIdPref,
-  HubspotPropertiesSearchLastModifiedDate,
-  HubspotPropertiesTypes,
-  HubspotRoundingFields,
-  HubSpotTrafficSource
-} from './hubspot.config';
+import {HubSpotDefaultProperties, HubspotPropertiesIdPref, HubspotPropertiesSearchLastModifiedDate, HubspotPropertiesTypes, HubspotRoundingFields, HubSpotTrafficSource} from './hubspot.config';
 import {AccountsService} from '../../services/accounts.service';
 import {Task} from '../../background/tasker/tasker';
 
@@ -92,6 +85,20 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       companies: {
         keys: ['company_hs_object_id']
       }
+    }
+  };
+
+  datesConfig = {
+    contacts: {
+      label: 'Contacts dates based on',
+      options: [{label: 'Create Date', value: 'createdate'}]
+    },
+    deals: {
+      label: 'Deals dates based on',
+      options: [
+        {label: 'Create Date', value: 'createdate'},
+        {label: 'Closed Date', value: 'closedate'}
+      ]
     }
   };
 

@@ -51,7 +51,6 @@ const formulaRegex: Dictionary<RegExp> = {
 };
 
 export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Dictionary<number>, formula: string, sumResult = true): any {
-
   const aggregators = {
     SUM: (res: number[]) => Array.isArray(res) ? res.reduce((a, b) => a + b, 0) : res,
     COUNT: (res: number[]) => data.length,
@@ -169,6 +168,10 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
     return f.replace(match[0], calcFormula(dimensions, data, sum, defaultValue));
   }
 
+  if(data.length === 0) {
+    return [];
+  }
+
   // Eval per row
   const orderedKeys = Object.keys(data[0]).sort((a, b) => a.length > b.length ? -1 : 1);
 
@@ -177,6 +180,7 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
     orderedKeys.forEach(k => localF = localF.replace(new RegExp(k, 'g'), String(d[k])));
     return eval(localF);
   });
+
   if (sumResult) {
     return results.reduce((a, b) => a + b, 0);
   }
@@ -201,8 +205,6 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
       }
     });
   }
-
-  console.log(arr, metricsSet, auxDimensions, formulas)
 
   const dimensionsSet = new Set<string>();
   arr.forEach(o => Object.keys(o).forEach(d => {

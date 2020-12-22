@@ -12,6 +12,7 @@ import * as url from 'url';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import * as express from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
+import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 
 export interface FacebookAdAccount {
   id: string;
@@ -52,7 +53,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   dateRangeInvariant = new Set<FacebookAdsType>(['creatives', 'ads', 'adsets', 'campaigns']);
   tablesPriority = ['insights', 'campaigns', 'adsets'];
   dateRangeSensitive = {
-    insights: 62 // Async report, but can fail with a lot of data
+    insights: Infinity // Async report. If it fails, don't change to 60, instead perform a date range split
   };
 
   tablesJoin = {
@@ -338,11 +339,13 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
         const actionBreakdowns = this.getActionBreakdowns(config);
 
-        const builtData = req.data
+        const dataDates: Set<string> = new Set<string>();
+        let builtData = req.data
           .map((d: any) => this.buildAdsData(d, 'action_type', windows, 'value', noneCustomInsights, true, actionBreakdowns))
           .reduce((a, b) => a.concat(b), [])
           .map((datum: any) => {
             const d = new Date(datum.date_start);
+            dataDates.add(toShortISO(d))
             return {
               date: d,
               month: toShortISO(d, 'month').replace('-', ''),
@@ -350,6 +353,14 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
               ...datum
             }
           });
+
+        // Pad data with not existing dates
+        const dates = splitDateRange(dateRange, 1).map(d => toShortISO(d.start));
+        dates.forEach(date => {
+          if (!dataDates.has(date)) {
+            builtData.push({date})
+          }
+        });
 
         return new DataResponse(builtData, req.extras);
       default:
@@ -621,8 +632,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   }
 
   async formatReportData(data: Dictionary[]) {
+    // Filter out padding data
+    const filteredData = data.filter(d => Object.keys(d).some(k => k !== this.dateColumn && k !== this.configMainKey && d[k]));
+
     // Fix UTM variables like {{campaign.name}}
-    return data.map(datum => {
+    return filteredData.map(datum => {
       utmFields.filter(field => datum[field]).forEach(field => {
         Object.entries(utmVariableMapping).forEach(([k, v]) => {
           const varName = `{{${k}}}`;

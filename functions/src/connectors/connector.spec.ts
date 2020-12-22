@@ -9,7 +9,7 @@ import {sql} from '../services/sql-database/sql-database.service';
 import {DateRange} from '../../../shared/interfaces/date-range';
 import {toShortISO} from '../../../shared/utils/date/date';
 
-const parallel = require('mocha.parallel');
+// const parallel = require('mocha.parallel');
 
 
 export class DataConnectorTest {
@@ -112,6 +112,7 @@ export class DataConnectorTest {
       this.account = await this.connector.provider.getAccount(accountSnapshot);
     });
   }
+
 
   testSchema() {
     it('Should get schema', async () => {
@@ -335,12 +336,12 @@ export class DataConnectorTest {
           // grouping indexes
           const mapIndexes: Dictionary<Set<any>> = {};
           indexes.forEach(element => {
-            if (element.Non_unique) {
-              if (!(element.Key_name in mapIndexes)) {
-                mapIndexes[element.Key_name] = new Set();
-              }
-              mapIndexes[element.Key_name].add(element.Column_name)
+            // if (element.Non_unique) {
+            if (!(element.Key_name in mapIndexes)) {
+              mapIndexes[element.Key_name] = new Set();
             }
+            mapIndexes[element.Key_name].add(element.Column_name)
+            // }
           });
 
           indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
@@ -360,30 +361,45 @@ export class DataConnectorTest {
           expect(exists).toBeTruthy();
         });
 
-        if (!this.connector.dateRangeInvariant.has(type)) {
-          it(`Should include index of query fields + ${this.connector.dateColumn}`, async () => {
-            expect(fields).toBeDefined();
+        let dates: Set<string> = new Set<string>([]);
+        if (type in this.connector.datesConfig) {
+          (this.connector.datesConfig as any)[type].options
+            .map(({value}: { value: string }) => value)
+            .forEach((d: any) => dates.add(d));
+        } else if (!(type in this.connector.lifetimeReporting)) {
+          dates.add(this.connector.dateColumn);
+        }
 
-            const indexFields = [...fields, this.connector.dateColumn];
-            const exists = indexExists(indexFields);
-            if (!exists) {
-              console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
-            }
-            expect(exists).toBeTruthy();
+        if (!this.connector.dateRangeInvariant.has(type)) {
+          dates.forEach(d => {
+            it(`Should include index of query fields + ${d}`, async () => {
+              expect(fields).toBeDefined();
+
+              const indexFields = [...fields, d];
+              const exists = indexExists(indexFields);
+              if (!exists) {
+                console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
+              }
+              expect(exists).toBeTruthy();
+            });
           });
         }
 
         if (type in this.connector.lifetimeReporting) {
-          const lifetimeFields = this.connector.lifetimeReporting[type][1].concat([this.connector.lifetimeReporting[type][0]]);
-          it(`Should lifetime reporting include index of query fields + ${lifetimeFields.join(', ')}`, async () => {
-            expect(fields).toBeDefined();
+          const lifetimeDates: Set<string> = new Set<string>(dates)
+          lifetimeDates.add(this.connector.lifetimeReporting[type][0]);
+          lifetimeDates.forEach(d => {
+            const lifetimeFields = this.connector.lifetimeReporting[type][1].concat([d]);
+            it(`Should lifetime reporting include index of query fields + ${lifetimeFields.join(', ')}`, async () => {
+              expect(fields).toBeDefined();
 
-            const indexFields = Array.from(new Set([...fields, ...lifetimeFields]));
-            const exists = indexExists(indexFields);
-            if (!exists) {
-              console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
-            }
-            expect(exists).toBeTruthy();
+              const indexFields = Array.from(new Set([...fields, ...lifetimeFields]));
+              const exists = indexExists(indexFields);
+              if (!exists) {
+                console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
+              }
+              expect(exists).toBeTruthy();
+            });
           });
         }
 
@@ -450,16 +466,16 @@ await connector.syncData(account, dateRange, config);
     this.testGetAccount();
     describe('Account Profile', this.testAccountProfile.bind(this));
 
-    // describe('Config', this.testAccountConfig.bind(this));
+    describe('Config', this.testAccountConfig.bind(this));
     describe('Schema', this.testSchema.bind(this));
 
     describe('Queries', this.testQueries.bind(this));
     describe('DB Indexes', this.testQueryIndexes.bind(this));
 
-    const that = this;
-    describe('Sync Data', function () {
-      this.timeout(600000);
-      parallel('Reports', that.testReports.bind(that));
-    });
+    // const that = this;
+    // describe('Sync Data', function () {
+    //   this.timeout(600000);
+    //   parallel('Reports', that.testReports.bind(that));
+    // });
   }
 }

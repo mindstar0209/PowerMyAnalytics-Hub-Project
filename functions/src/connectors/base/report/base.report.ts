@@ -1,4 +1,4 @@
-import {DataConnector} from '../base.connector';
+import {DataConnector, ExtraTablesJoin} from '../base.connector';
 import {DateRange} from '../../../../../shared/interfaces/date-range';
 import * as express from 'express';
 import {BadRequestError, ServerError} from '../../../utils/errors/errors';
@@ -41,6 +41,7 @@ export class DataConnectorReport {
 
   type: string = '';
   table: string = '';
+  dateColumn!: string;
 
   account: ProviderAccountDocument = {} as ProviderAccountDocument;
   queries: ReportQuery[] = [];
@@ -73,8 +74,10 @@ export class DataConnectorReport {
     if (this.type) { // If this report is not just predefined schema fields like subscription ID
       this.table = this.connector.type + '_' + this.type;
 
+      this.initDateColumn();
+
       // Setup requested date range for "lifetime" like reports
-      if (this.connector.onlyLastDay.has(this.type) && !this.params.fields.has(this.connector.dateColumn)) {
+      if (this.connector.onlyLastDay.has(this.type) && !this.params.fields.has(this.dateColumn)) {
         this.params.dateRange.start = this.params.dateRange.end;
       }
 
@@ -169,10 +172,20 @@ export class DataConnectorReport {
     });
   }
 
+  initDateColumn() {
+    const dateConfigKey: string = 'date_' + this.type;
+    if (dateConfigKey in this.params.config && this.params.config[dateConfigKey]) {
+      this.dateColumn = this.params.config[dateConfigKey];
+    } else if (this.type in this.connector.lifetimeReporting) {
+      this.dateColumn = this.connector.lifetimeReporting[this.type][0];
+    } else {
+      this.dateColumn = this.connector.dateColumn;
+    }
+  }
 
   async initCoverage() {
     // Check time travel / live
-    const isDateSegmented = Boolean(this.schema.find(c => c.name === this.connector.dateColumn));
+    const isDateSegmented = Boolean(this.schema.find(c => c.name === this.dateColumn));
     this.lifetimeReporting = !isDateSegmented && this.type in this.connector.lifetimeReporting;
     this.forcedLive = (this.params.options && this.params.options.live) || this.schema.some(c => c.live);
     this.forcedCache = this.connector.forcedCache.has(this.type);
@@ -190,7 +203,7 @@ export class DataConnectorReport {
 
     const lifeTimeKeys = this.connector.lifetimeReporting[this.type][1];
 
-    if (!this.params.fields.has(this.connector.dateColumn)) {
+    if (!this.params.fields.has(this.dateColumn)) {
       return data;
     }
 
@@ -203,7 +216,7 @@ export class DataConnectorReport {
       if (!(datumKey in keyDateData)) {
         keyDateData[datumKey] = {};
       }
-      const date = datum[this.connector.dateColumn] && toShortISO(datum[this.connector.dateColumn]);
+      const date = datum[this.dateColumn] && toShortISO(datum[this.dateColumn]);
 
       if (!(date in keyDateData[datumKey])) {
         keyDateData[datumKey][date] = [];
@@ -229,7 +242,7 @@ export class DataConnectorReport {
           if (date < dates[datePtr]) {
             const thisDate = toShortISO(date);
             for (const datum of dateData[toShortISO(dates[datePtr])]) {
-              extraData.push({...datum, [this.connector.dateColumn]: thisDate})
+              extraData.push({...datum, [this.dateColumn]: thisDate})
             }
           }
         }
@@ -433,7 +446,7 @@ export class DataConnectorReport {
     const mainTableSchema = this.reqSchema.filter(f => f.tables.indexOf(this.type) > -1);
     const mainColumnNames = mainTableSchema.map(c => String(c.requestColumn));
 
-    const tablesJoin = this.connector.tablesJoin[this.type];
+    const tablesJoin = this.connector.tablesJoin[this.type] as ExtraTablesJoin;
 
     // Add columns for join
     const joinTablesSchema = this.reqSchema.filter(f => f.join && f.join.includes(this.type));
@@ -441,7 +454,7 @@ export class DataConnectorReport {
       if (!tablesJoin) {
         throw new ServerError('Needs to join tables, but no join is specified');
       }
-      Object.keys(tablesJoin).forEach(c => tablesJoin[c].keys.forEach(f => mainColumnNames.push(f)));
+      Object.values(tablesJoin).forEach((c: any) => c.keys.forEach((f: string) => mainColumnNames.push(f)));
     }
 
     const uniqueMainColumnNames = Array.from(new Set(mainColumnNames));
@@ -476,7 +489,6 @@ export class DataConnectorReport {
 
     return data;
   }
-
 
   formatData(data: any[]): any[] {
     const uniqueFieldNames = new Set(this.schema.map(f => f.name));

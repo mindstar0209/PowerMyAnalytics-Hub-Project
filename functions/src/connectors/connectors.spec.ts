@@ -1,4 +1,4 @@
-/// <reference path="../http/type.d.ts" />
+///  <reference path="../http/type.d.ts" />
 import {DataConnector} from './base/base.connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 import {ConnectorsList} from './index';
@@ -37,7 +37,7 @@ ConnectorsList.forEach(c => connectorInstances[c.type] = c);
 
 const productionConnectors: [string, DataConnector][] = [
   // ['facebook-1580411788887233', connectorInstances.facebook_ads],
-  ['facebook-1788733877929724', connectorInstances.facebook_pages],
+  // ['facebook-1788733877929724', connectorInstances.facebook_pages],
   // ['facebook-1580411788887233', connectorInstances.facebook_instagram],
   // ['bing-94001157', connectorInstances.bing],
   // ['linkedin-GCT-4Fj2RS', connectorInstances.linkedin_companies],
@@ -46,7 +46,7 @@ const productionConnectors: [string, DataConnector][] = [
   // ['adroll-FNRPOM7QYVADDFMZCR4L32', connectorInstances.adroll],
   // ['mailchimp-70467269', connectorInstances.mailchimp],
   // ['twitter-1057843424', connectorInstances.twitter_analytics],
-  // ['hubspot-6242788', connectorInstances.hubspot],
+  ['hubspot-6242788', connectorInstances.hubspot],
   // ['criteo-38696', connectorInstances.criteo],
   // ['pinterest-652107358452877733', connectorInstances.pinterest],
   // ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo_gemini],

@@ -289,7 +289,7 @@ export class ConnectorSchema {
 
     // Setting tables join
     Object.keys(this.connector.tablesJoin).forEach(mainTable => {
-      const m = this.connector.tablesJoin[mainTable];
+      const m = this.connector.tablesJoin[mainTable] as Dictionary;
       const joins = new Set(listJoinTables(m));
 
       columns.forEach((c: any) => {

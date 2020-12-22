@@ -340,12 +340,12 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         const actionBreakdowns = this.getActionBreakdowns(config);
 
         const dataDates: Set<string> = new Set<string>();
-        let builtData = req.data
+        const builtData = req.data
           .map((d: any) => this.buildAdsData(d, 'action_type', windows, 'value', noneCustomInsights, true, actionBreakdowns))
           .reduce((a, b) => a.concat(b), [])
           .map((datum: any) => {
             const d = new Date(datum.date_start);
-            dataDates.add(toShortISO(d))
+            dataDates.add(toShortISO(d));
             return {
               date: d,
               month: toShortISO(d, 'month').replace('-', ''),

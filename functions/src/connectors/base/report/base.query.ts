@@ -331,7 +331,7 @@ export class ReportQuery {
         // join filters
         if (tablesJoin.filters) {
           console.log('join use filters');
-          (tablesJoin.filters as string[][]).forEach(([column, condition, value]) => {
+          tablesJoin.filters.forEach(([column, condition, value]) => {
             where = '(' + where + ')' + ' AND `' + this.report.connector.type + '_' + t + '`.`' + column + '`' + condition + '\'' + value + '\''
           });
         }

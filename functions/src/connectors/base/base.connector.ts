@@ -71,7 +71,7 @@ export interface DataStudioConfig {
   templateId?: string;
 }
 
-export type DatesConfig<T extends string = string> = TypedDictionary<T, { label: string, options: ConfigItem['options'] }>;
+export type DatesConfig<T extends string = string> = TypedDictionary<T, { displayName: string, options: ConfigItem['options'] }>;
 
 export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>, S extends ReportDataConfig = ReportDataConfig> implements TaskManager {
   // Connector Metadata
@@ -101,6 +101,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly dateRangeInvariant: Set<S['type']> = new Set(); // Doesn't matter what date range is given
   readonly dateRangeExclusive: Set<S['type']> = new Set(); // Reports that use exclusive date range (doesn't include last day)
   readonly manualBackfillIgnoreTypes: Set<S['type']> = new Set(); // What report types should not trigger on manual user backfill
+  readonly interpolationIgnoreTypes: Set<S['type']> = new Set(); // What report types should not make interpolation in report
   readonly overrideQueryDays: Dictionary<number> = {}; // In days, what is the default we want to query a specific type
   readonly firstCronDays: number = 31;
   tablesPriority: string[] = []; // Left-to-right priority of table to fetch from, given fields exist in multiple tables
@@ -248,11 +249,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     // Add dates config
-    config = config.concat(Object.entries<any>(this.datesConfig).map(([key, {label, options}]) => ({
+    config = config.concat(Object.entries<any>(this.datesConfig).map(([key, {displayName, options}]) => ({
       type: 'SELECT_SINGLE',
       name: 'date_' + key,
-      displayName: label,
-      helpText: label,
+      displayName: displayName,
+      helpText: displayName,
       integrations: {ga: false},
       options: options.map(({label, value}: any) => ({label, value: value === this.dateColumn ? '' : value}))
     })));

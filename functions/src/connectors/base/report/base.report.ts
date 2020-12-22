@@ -209,40 +209,42 @@ export class DataConnectorReport {
 
     const extraData: any[] = [];
 
-    // Group data by date and lifetime keys
-    const keyDateData: Dictionary<Dictionary<any[]>> = {};
-    for (const datum of data) {
-      const datumKey = lifeTimeKeys.map(k => datum[k]).join('_');
-      if (!(datumKey in keyDateData)) {
-        keyDateData[datumKey] = {};
+    if (!this.connector.interpolationIgnoreTypes.has(this.type)) {
+      // Group data by date and lifetime keys
+      const keyDateData: Dictionary<Dictionary<any[]>> = {};
+      for (const datum of data) {
+        const datumKey = lifeTimeKeys.map(k => datum[k]).join('_');
+        if (!(datumKey in keyDateData)) {
+          keyDateData[datumKey] = {};
+        }
+        const date = datum[this.dateColumn] && toShortISO(datum[this.dateColumn]);
+
+        if (!(date in keyDateData[datumKey])) {
+          keyDateData[datumKey][date] = [];
+        }
+
+        keyDateData[datumKey][date].push(datum);
       }
-      const date = datum[this.dateColumn] && toShortISO(datum[this.dateColumn]);
 
-      if (!(date in keyDateData[datumKey])) {
-        keyDateData[datumKey][date] = [];
-      }
+      for (const dateData of Object.values(keyDateData)) {
+        const dates = Object.keys(dateData).map(d => new Date(d)).sort((a, b) => a.getTime() > b.getTime() ? 1 : -1);
+        if (dates.length > 0) {
+          let datePtr = 0;
+          for (let i = dates[0].getTime(); i < dates[dates.length - 1].getTime(); i += dayTime) {
+            const date = new Date(i);
 
-      keyDateData[datumKey][date].push(datum);
-    }
+            if (date > dates[datePtr]) {
+              datePtr++;
+            }
+            if (datePtr === dates.length) {
+              break;
+            }
 
-    for (const dateData of Object.values(keyDateData)) {
-      const dates = Object.keys(dateData).map(d => new Date(d)).sort((a, b) => a.getTime() > b.getTime() ? 1 : -1);
-      if (dates.length > 0) {
-        let datePtr = 0;
-        for (let i = dates[0].getTime(); i < dates[dates.length - 1].getTime(); i += dayTime) {
-          const date = new Date(i);
-
-          if (date > dates[datePtr]) {
-            datePtr++;
-          }
-          if (datePtr === dates.length) {
-            break;
-          }
-
-          if (date < dates[datePtr]) {
-            const thisDate = toShortISO(date);
-            for (const datum of dateData[toShortISO(dates[datePtr])]) {
-              extraData.push({...datum, [this.dateColumn]: thisDate})
+            if (date < dates[datePtr]) {
+              const thisDate = toShortISO(date);
+              for (const datum of dateData[toShortISO(dates[datePtr])]) {
+                extraData.push({...datum, [this.dateColumn]: thisDate})
+              }
             }
           }
         }

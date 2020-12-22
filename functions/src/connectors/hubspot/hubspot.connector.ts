@@ -73,6 +73,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
   dateRangeExclusive = new Set<HubSpotType>(['deals', 'tickets']);
   dateRangeInvariant = new Set<HubSpotType>(['landing_pages_dimensions']);
+  interpolationIgnoreTypes = new Set<HubSpotType>(['contacts', 'companies', 'deals', 'tickets']);
 
   tablesPriority: HubSpotType[] = ['sources'];
   tablesJoin = {
@@ -90,11 +91,11 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
   datesConfig = {
     contacts: {
-      label: 'Contacts dates based on',
+      displayName: 'Contacts dates based on',
       options: [{label: 'Create Date', value: 'createdate'}]
     },
     deals: {
-      label: 'Deals dates based on',
+      displayName: 'Deals dates based on',
       options: [
         {label: 'Create Date', value: 'createdate'},
         {label: 'Closed Date', value: 'closedate'}

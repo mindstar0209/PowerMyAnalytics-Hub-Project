@@ -335,7 +335,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     switch (config.type) {
       case 'insights':
-        const windows = config.action_attribution_windows.split(',');
+        const windows = config.action_attribution_windows.split(',').filter(Boolean);
 
         const actionBreakdowns = this.getActionBreakdowns(config);
 
@@ -678,7 +678,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       const v = datum[k];
       if (Array.isArray(v)) {
         v.forEach(o => {
-          let value = Number(o[fallbackVal]);
+          // As per issues #1232, #1448 - no fallback required when attribution data
+          let value = valKeys.length === 0 ? Number(o[fallbackVal]) : 0;
           const iKey = indexKey(o);
           if (!(iKey in results)) {
             results[iKey] = {custom: {}};

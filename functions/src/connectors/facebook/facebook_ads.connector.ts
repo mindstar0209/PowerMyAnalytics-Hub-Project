@@ -322,7 +322,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       }
     });
 
-    return Object.values(schemaDict);
+    const newSchema = Object.values(schemaDict);
+    this.fixSchemaCurrency(newSchema, req);
+
+    return newSchema;
   }
 
   async asyncReportData(account: FacebookAccount, dateRange: DateRange, config: FacebookAdsReportDataConfig, reportInfo: any, reportStatus: any) {

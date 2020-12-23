@@ -19,10 +19,24 @@ import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date'
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
-import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {
+  AuthorizationError,
+  BadRequestError,
+  InvalidConfigRequestError,
+  ServerError,
+  TryAgainSoonError,
+  TryAgainSoonResetAuxiliaryError,
+  UnrecoverableError
+} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
+import {
+  AsyncComplexResponse,
+  complexDataResponse,
+  DataResponse,
+  DateSplitComplexResponse,
+  PaginationComplexResponse
+} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
 import {admin, tasksBucket} from '../../../firebase';
@@ -348,6 +362,12 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     const schema: SchemaItem[] = await this.schemaMaker.getCached(lang, !isAdmin);
 
+    this.fixSchemaCurrency(schema, req);
+
+    return schema;
+  }
+
+  fixSchemaCurrency(schema: SchemaItem[], req?: express.Request) {
     if (req && req.query.config) {
       const config = this.getReqConfig(req);
 
@@ -359,8 +379,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         });
       }
     }
-
-    return schema;
   }
 
   async schemaRequest(req: express.Request, res: express.Response) {

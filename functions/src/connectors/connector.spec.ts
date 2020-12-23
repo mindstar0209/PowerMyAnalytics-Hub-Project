@@ -116,10 +116,29 @@ export class DataConnectorTest {
 
   testSchema() {
     it('Should get schema', async () => {
-      this.schema = await this.connector.schema(undefined, false);
+      const config: any = {currency: 'ILS'};
+      if (this.connector.configMainKey) {
+        config[this.connector.configMainKey] = '';
+      }
+      if (this.connector.configSecondaryKey) {
+        config[this.connector.configSecondaryKey] = '';
+      }
+
+      const req: any = {query: {config: JSON.stringify(config)}};
+
+      this.schema = await this.connector.schema(req, false);
       expect(Array.isArray(this.schema)).toBeTruthy();
     });
 
+    it('Should expect currency ILS', () => {
+      expect(this.schema).toBeDefined();
+
+      for (let item of this.schema) {
+        if (item.dataType === 'NUMBER' && item.semantics && item.semantics.semanticGroup === 'CURRENCY') {
+          expect(item.semantics.semanticType).toEqual('CURRENCY_ILS')
+        }
+      }
+    });
 
     it('Should log if there are any fields that should be currency', () => {
       expect(this.schema).toBeDefined();
@@ -419,8 +438,8 @@ export class DataConnectorTest {
           }
         };
 
-        Object.keys(this.connector.tablesJoin).forEach(t => {
-          Object.keys(this.connector.tablesJoin[t]).forEach(n => joinKey(n, this.connector.tablesJoin[t][n]));
+        Object.values<any>(this.connector.tablesJoin).forEach((t: any) => {
+          Object.entries(t).forEach(([n, v]: [string, any]) => joinKey(n, v));
         })
       });
     });

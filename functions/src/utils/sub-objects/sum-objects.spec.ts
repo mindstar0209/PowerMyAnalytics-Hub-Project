@@ -189,4 +189,15 @@ describe('Calculated Formulas', () => {
     const calc: any = sumObjectsMetrics(data, ['fees'], new Set(['category', 'amount']), formulas);
     expect(calc[0].fees).toEqual(10);
   });
+
+  it('Should calculate aggregated sum formula - regression 1493', () => {
+    const formulas = {cpc: 'SUM(cost)/SUM(clicks)'};
+    const data = [
+      {category: 'test', clicks: 0, cost: 1},
+      {category: 'test', clicks: 10, cost: 1},
+    ];
+
+    const calc: any = sumObjectsMetrics(data, ['clicks', 'cost', 'cpc'], new Set(['category']), formulas);
+    expect(calc[0].cpc).toEqual(2/10);
+  });
 });

@@ -160,6 +160,30 @@ describe('Calculated Formulas', () => {
     expect(calc).toEqual('null');
   });
 
+  it('Should handle CAST formula', () => {
+    const formula = 'CAST("1" AS NUMBER)';
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual(1);
+  });
+
+  it('Should handle CAST formula', () => {
+    const formula = 'CAST(fName AS NUMBER)';
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual(NaN);
+  });
+
+  it('Should handle CAST formula over available REGEX - regression 1494', () => {
+    const formula = `CAST(REGEXP_EXTRACT(date, '(.*)') AS NUMBER)`;
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual(2020040113);
+  });
+
+  it('Should handle CAST formula over empty REGEX - regression 1494', () => {
+    const formula = `CAST(REGEXP_EXTRACT(date, '(.*?)') AS NUMBER)`;
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual(0);
+  });
+
   it('Should calculate case formula - regression 1374', () => {
     const formula = 'CASE  WHEN category = "ItemFees" THEN amount ELSE 0 END';
     const dimensions = {category: 'ItemFees'};

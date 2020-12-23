@@ -47,7 +47,8 @@ function fixDateFormat(f: string) {
 const formulaRegex: Dictionary<RegExp> = {
   TODATE: /TODATE\((.*?), ["|'](.*?)["|'], ["|'](.*?)["|']\)/g,
   REGEXP_EXTRACT: /REGEXP_EXTRACT\((.*?), ["|'](.*?)["|']\)/g,
-  CASE: /CASE (.*) ELSE (.*) END/g
+  CASE: /CASE (.*) ELSE (.*) END/g,
+  CAST: /CAST\((.*) AS (.*)\)/g,
 };
 
 export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Dictionary<number>, formula: string, sumResult = true): any {
@@ -108,6 +109,15 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
   if (match) {
     const dim = calcFormula(dimensions, data, sum, match[1]);
     return f.replace(match[0], moment(dim, fixDateFormat(match[2])).format(fixDateFormat(match[3])));
+  }
+
+  // Check CAST
+  match = formulaRegex.CAST.exec(f);
+  formulaRegex.CAST.lastIndex = 0; // Reset Regex
+  if (match) {
+    const casters: any = {'NUMBER': Number, 'STRING': String};
+    const res = casters[match[2]](calcFormula(dimensions, data, sum, match[1]));
+    return match[0] === f ? res : f.replace(match[0], res);
   }
 
   // Check RegExp

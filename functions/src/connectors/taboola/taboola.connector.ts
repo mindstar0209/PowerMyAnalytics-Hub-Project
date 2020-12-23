@@ -26,12 +26,6 @@ export interface TaboolaReportDataConfig extends ReportDataConfig {
   account_id: string;
 }
 
-// because of firebase size limit - id,name,type removed. account_id is actually the name in lowercase (superuser of 16589 accounts)
-export interface TaboolaSubAccount {
-  account_id: string;
-  currency: string;
-}
-
 export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuthProvider, TaboolaReportDataConfig> {
   configMainKey = 'account_id';
 
@@ -85,48 +79,72 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
       const relevantAccountIds = config[this.configMainKey] as Set<string>;
       console.log('relevantAccountIds', relevantAccountIds);
 
-      const allAccounts: TaboolaSubAccount[] = (req as any).accountSnapshot.get('accounts') || [];
-      const accounts = allAccounts.filter(({account_id}: any) => relevantAccountIds.has(account_id));
+      const allAccounts: Dictionary = this.accounts((req as any).accountSnapshot.get('accounts') || {});
+      const accounts = Object.keys(allAccounts).filter(a => relevantAccountIds.has(a));
       if (accounts.length < relevantAccountIds.size) {
         throw new BadRequestError('You seem to not have access to one or more of these taboola accounts');
       }
 
-      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
+      this.accountSchemaCurrency(schema, accounts.map(a => allAccounts[a]));
     }
 
     return schema;
   }
 
-  async accounts(token: Token): Promise<TaboolaSubAccount[]> {
+  // because of firebase size limit - return Dictionary of currency -> subAccounts[] (superuser of `20,000` accounts)
+  async accountsDictionaryByCurrency(token: Token): Promise<Dictionary<string>> {
     const accountsReq = await this.provider.request('/users/current/allowed-accounts', token);
     const accounts = accountsReq.results;
 
-    return accounts.map((a: any) => ({
-      account_id: a.account_id,
-      currency: a.currency,
-    }))
+    const currencies: Dictionary = {};
+    accounts.map((a: any) => {
+      const currency: string = a.currency;
+      if (!currencies[currency]) {
+        currencies[currency] = [];
+      }
+      currencies[currency].push(a.account_id);
+    });
+
+    Object.keys(currencies).forEach(currency => {
+      currencies[currency] = currencies[currency].join(',');
+    });
+
+    return currencies;
+  }
+
+  // reverse dictionary account -> currency
+  accounts(accountsDictionaryByCurrency: Dictionary<string>): Dictionary {
+    const accounts: any = {};
+    Object.keys(accountsDictionaryByCurrency).forEach(currency => {
+      accountsDictionaryByCurrency[currency].split(',').forEach(account => {
+        accounts[account] = currency;
+      })
+    });
+
+    return accounts;
   }
 
   getConfigName(account: TaboolaAccount, config: any) {
-    const accounts = account.accounts || [];
-    const adAccount = accounts.find(a => a.account_id === config[this.configMainKey]);
+    const accounts = Object.keys(account.accounts || {});
+    const adAccount = accounts.find(a => a === config[this.configMainKey]);
     if (!adAccount) {
       return super.getConfigName(account, config);
     }
 
-    return this.adAccountName(adAccount);
+    return adAccount;
   }
 
   async accountConfig(account: TaboolaAccount): Promise<ConfigItem[]> {
-    const accounts = await this.accounts(account.token);
-    await AccountsService.update(this.provider.id(account), {accounts});
+    const accountsDictionaryByCurrency = await this.accountsDictionaryByCurrency(account.token);
+    const accounts: Dictionary = this.accounts(accountsDictionaryByCurrency);
+    await AccountsService.update(this.provider.id(account), {accounts: accountsDictionaryByCurrency});
 
     return [{
       type: 'SELECT_SINGLE',
       name: this.configMainKey,
       displayName: 'Accounts',
       helpText: 'Select the account you want to report on',
-      options: accounts.map(a => ({label: this.adAccountName(a), value: a.account_id}))
+      options: Object.keys(accounts).map(a => ({label: a, value: a}))
     }]
   }
 
@@ -258,17 +276,13 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
   }
 
   async queries(account: TaboolaAccount) {
-    const accounts = account.accounts || [];
+    const accounts = Object.keys(this.accounts(account.accounts || {}));
 
-    const configs = accounts.map(a => ({account_id: a.account_id}));
+    const configs = accounts.map(a => ({account_id: a}));
 
     const tasks: Dictionary<Omit<TaboolaReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
-  }
-
-  private adAccountName(adAccount: TaboolaSubAccount) {
-    return adAccount.account_id
   }
 }

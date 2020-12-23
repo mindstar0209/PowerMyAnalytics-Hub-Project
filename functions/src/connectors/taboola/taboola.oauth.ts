@@ -4,12 +4,12 @@ import fetch from 'node-fetch';
 import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {TaboolaAuthenticationConfig, taboolaAuthenticationConfig} from './taboola.config';
-import {TaboolaSubAccount} from './taboola.connector';
 import {UnrecoverableError} from '../../utils/errors/errors';
 import {ConfigItem} from '../../../../shared/types/connector';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface TaboolaAccount extends ProviderAccountDocument {
-  accounts?: TaboolaSubAccount[];
+  accounts?: Dictionary<string>;
 }
 
 export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<TaboolaAccount, TaboolaAuthenticationConfig> {

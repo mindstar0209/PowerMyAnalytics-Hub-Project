@@ -168,7 +168,7 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
     return f.replace(match[0], calcFormula(dimensions, data, sum, defaultValue));
   }
 
-  if(data.length === 0) {
+  if (data.length === 0) {
     return [];
   }
 
@@ -195,8 +195,7 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
     Object.entries(formulas).forEach(([f, formula]) => {
       if (!metricsSet.has(f)) {
         arr.forEach(o => o[f] = calcFormula(o, [], {}, formula));
-      } else {
-        // Special behavior for metric "CASE" formulas
+      } else if (formula.includes('CASE')) { // Special behavior for metric "CASE" formulas
         const auxField = `${f}_dim_calc`
         auxDimensions.add(auxField);
         metricsSet.add(auxField);
@@ -237,8 +236,14 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
     // Sum formulas for metrics
     if (formulas) {
       Object.entries(formulas).forEach(([field, formula]) => {
-        if (metricsSet.has(field)) {
-          sum[field] = calcFormula(d.original, d.metrics, sum, formula)
+        try {
+
+          if (metricsSet.has(field)) {
+            sum[field] = calcFormula(d.original, d.metrics, sum, formula)
+          }
+        } catch (e) {
+          console.log('calcFormula', d.original, formula, d.metrics)
+          throw e;
         }
       });
     }

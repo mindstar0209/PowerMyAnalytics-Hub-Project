@@ -323,7 +323,7 @@
   "organizations.organization.billing.explain.monthly": "monthly",
   "organizations.organization.billing.explain.addonMessage": "Bolded items indicate that current usage exceeds plan limits and will therefore be billed as addons.",
   "organizations.organization.billing.explain.unlimited": "Unlimited",
-  "organizations.organization.billing.explain.of": "of",
+  "organizations.organization.billing.explain.amountOf": "{{num}}  of  {{limit}}",
   "organizations.organization.billing.explain.column-datasource": "Data Source",
   "organizations.organization.billing.explain.column-accounts": "Accounts",
   "organizations.organization.billing.explain.column-locations": "Business Locations",

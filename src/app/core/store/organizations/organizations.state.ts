@@ -8,7 +8,7 @@ import {catchError, distinctUntilChanged, filter, first, map, tap} from 'rxjs/op
 import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
 import {OrganizationModel} from '../../../../../shared/types/organization';
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
-import {DisplayError} from '@store/app/app.actions';
+import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {ZohoCustomerTransaction, ZohoInvoice} from '../../../../../shared/interfaces/zoho-subscriptions.interface';
 
@@ -376,14 +376,14 @@ export class OrganizationsState implements NgxsOnInit {
   async removePaymentMethod({getState, dispatch}: StateContext<OrganizationsStateModel>) {
     const {selectedId} = getState();
 
-    let pause;
+    let payment;
     try {
-      pause = await this.service.removePaymentMethod(selectedId);
+      payment = await this.service.removePaymentMethod(selectedId);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
 
-    return of(pause);
+    return of(payment);
   }
 
   /**

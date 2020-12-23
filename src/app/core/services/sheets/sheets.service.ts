@@ -15,8 +15,7 @@ import {environment} from '@environments/environment';
 })
 export class SheetsService extends BaseService {
 
-  // readonly endpoint = environment.apiEndpoint + '/http-sheets';
-  endpoint = environment.apiEndpoint + '/http-sheets'; // TODO BILLING: remove
+  readonly endpoint = environment.apiEndpoint + '/http-sheets';
 
   constructor(private http: HttpClient,
               private afs: AngularFirestore,
@@ -57,8 +56,7 @@ export class SheetsService extends BaseService {
       refreshApiKey: ''
     };
 
-    this.endpoint = 'http://localhost:5000/power-my-analytics/us-central1/'; // TODO BILLING: remove
-    const url = this.endpoint + 'http-sheets/' + spreadsheetId + '/trigger?organizationId=' + organizationId;
+    const url = this.endpoint + '/' + spreadsheetId + '/trigger?organizationId=' + organizationId;
     return this.http.post(url, body).pipe(first()).toPromise() as Promise<unknown>;
   }
 }

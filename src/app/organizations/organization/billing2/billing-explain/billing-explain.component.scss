@@ -1,9 +1,6 @@
+@import "variables";
 
-#users {
-  width: 400px;
-}
-
-#data-sources {
+#users, #data-sources {
   width: 400px;
 }
 
@@ -28,27 +25,8 @@ td.mat-footer-cell {
 
 .limit-exceeded {
   font-weight: bold;
-  color: orange;
+  color: mat-color($app-primary, 500);
 }
-
-.auth-avatar {
-    border-radius: 100%;
-    border: 3px solid white;
-    box-sizing: border-box;
-    cursor: pointer;
-    width: 36px;
-    height: 36px;
-    overflow: hidden;
-  
-    :focus {
-      outline: 0;
-    }
-  
-    &.large {
-      width: 72px;
-      height: 72px;
-    }
-  }
 
 app-picture {
     display: block;
@@ -89,16 +67,15 @@ app-picture {
   border-color: rgb(0,0,0,.1);
 }
 
-h2 {
-  margin-top: 0;
-  font-weight: 400;
+.plan-title {
+  font-weight: bold;
 }
 
 #plan-name {
   font-size: 16px;
 }
 
-#totals {
+#totals-section {
   width: 200px;
   font-size: 16px;
   color: rgb(0,0,0,.5) !important;
@@ -108,6 +85,6 @@ h2 {
   font-size: 18px;
 }
 
-.totals {
+.total-line-item {
   margin-bottom: 6px;
 }

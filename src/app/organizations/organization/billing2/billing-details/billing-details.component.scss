@@ -1,45 +1,42 @@
+@import "variables";
+
 /* Billing status and payment */
 
 #card-details {
   background-color: #fff6ed;
 }
 
-#payment{
+#payment {
   width: 220px;
 }
 
-#payment-date {
-  color: rgb(0,0,0,.5);
-}
-
-#payment-amount{
+#payment-date, #payment-amount {
   color: rgb(0,0,0,.5);
 }
 
 /* Billing address */
 
-.billing-address-form-100 {
+.billing-address-form-large {
   width: 100%;
 }
 
-.billing-address-form-50 {
+.billing-address-form-medium {
   width: 40%;
 }
 
-.billing-address-form-25 {
+.billing-address-form-small {
   width: 20%;
 }
 
 #billing-icon-vat {
   position: relative;
   left: -190px;
-  top: 5px;
-  color: #0180c2;
+  color: mat-color($mat-blue-gray, 500);
 }
 
-/* Billing payment */
+/* Billing payment iframe */
 
-#billing-payment {
+#billing-iframe-container {
   min-width: 450px;
   height: 570px;
 }
@@ -48,21 +45,4 @@ iframe {
   width: 100%;
   height: 100%;
   border: none;
-}
-
-h2 {
-  margin-top: 0;
-  font-weight: 400;
-}
-
-#action-change-payment {
-  color: #b00120;
-}
-
-#action-reactivate {
-  color: #b00120;
-}
-
-#exclamation {
-  color: #b00120;
 }

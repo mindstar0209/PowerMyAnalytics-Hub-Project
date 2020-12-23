@@ -18,8 +18,7 @@ import {AngularFireStorage} from '@angular/fire/storage';
 })
 export class OrganizationsService extends BaseService {
 
-  // readonly endpoint = environment.apiEndpoint + '/http-organizations';
-  endpoint = environment.apiEndpoint + '/http-organizations'; // TODO BILLING: Make readonly
+  readonly endpoint = environment.apiEndpoint + '/http-organizations';
 
   constructor(private afs: AngularFirestore,
               private auth: AuthService,
@@ -90,7 +89,6 @@ export class OrganizationsService extends BaseService {
    * @param organizationId the id of the organization
    */
   getCustomerTransactions(organizationId: string): Promise<ZohoCustomerTransaction[]> {
-    this.endpoint = 'http://localhost:5000/power-my-analytics/us-central1'; // TODO BILLING: remove
     const url = `${this.endpoint}/http-organizations/${organizationId}/transactions`;
     console.log('getCustomerTransactions:', url);
 
@@ -104,7 +102,6 @@ export class OrganizationsService extends BaseService {
    * @param transactionType the id of the transaction
    */
   async getTransactionUrl(organizationId: string, transactionId: string, transactionType: string): Promise<string> {
-    this.endpoint = 'http://localhost:5000/power-my-analytics/us-central1'; // TODO BILLING: remove
     const url = `${this.endpoint}/${organizationId}/transactions/${transactionId}/${transactionType}`;
     console.log('getTransactionUrl:', url);
 
@@ -207,7 +204,6 @@ export class OrganizationsService extends BaseService {
    * Makes a request to cancel the subscription
    */
   cancelPlan(organizationId: string) {
-    environment.apiEndpoint = 'http://localhost:5000/power-my-analytics/us-central1'; // TODO BILLING: remove
     const url = environment.apiEndpoint + `/subscriptions-cancel?organizationId=` + organizationId;
     return this.http.get<any>(url).pipe(first()).toPromise();
   }
@@ -216,7 +212,6 @@ export class OrganizationsService extends BaseService {
    * Makes a request to toggle the paused state of the subscription
    */
   pauseTogglePlan(organizationId: string) {
-    environment.apiEndpoint = 'http://localhost:5000/power-my-analytics/us-central1'; // TODO BILLING: remove
     const url = environment.apiEndpoint + '/subscriptions-pauseToggle?organizationId=' + organizationId;
     return this.http.get<any>(url).pipe(first()).toPromise();
   }
@@ -225,7 +220,6 @@ export class OrganizationsService extends BaseService {
    * Makes a request to delete exiting payment method
    */
   removePaymentMethod(organizationId: string) {
-    environment.apiEndpoint = 'http://localhost:5000/power-my-analytics/us-central1'; // TODO BILLING: remove
     const url = environment.apiEndpoint + '/subscriptions-removePaymentMethod?organizationId=' + organizationId;
     return this.http.get<any>(url).pipe(first()).toPromise();
   }
@@ -234,7 +228,6 @@ export class OrganizationsService extends BaseService {
    * Makes a request to re-activate a cancelled subscription
    */
   reactivateSubscription(organizationId: string) {
-    environment.apiEndpoint = 'http://localhost:5000/power-my-analytics/us-central1'; // TODO BILLING: remove
     const url = environment.apiEndpoint + '/subscriptions-reactivate?organizationId=' + organizationId;
     return this.http.get<any>(url).pipe(first()).toPromise();
   }

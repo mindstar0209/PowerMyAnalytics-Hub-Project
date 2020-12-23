@@ -256,35 +256,21 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
       switchMap(() => this.store.dispatch(new ChangeOrganizationBillingCode(planCodeNew))),
-      tap(console.log),
-      tap(() => dialogRef.close()),
-      catchError(this.handleCancelPlanError.bind(this)),
       tap(() => {
-        // Success
-
-        dialogRef.close();
-        this.form.reset();
-
         console.log('Plan updated:', planCodeNew);
         this.planCurrent = plan;
         this.planCurrentCode = planCodeNew;
         this.setPlanProperties();
 
         // Notify user of change
-
         const messageNotify = this.transloco.translate(this.translationPathRoot + 'subscriptionUpdated');
-
         this.snackBar.open(messageNotify, null, {
-          panelClass: 'danger-background',
           duration: 5000
         });
       }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-
-    dialogRef.afterClosed().pipe(
-      tap(() => sub.unsubscribe()),
-      takeUntil(this.ngUnsubscribe)
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
     ).subscribe();
   }
 
@@ -295,35 +281,23 @@ export class BillingPlansSelectorComponent extends BaseComponent implements OnIn
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
       switchMap(() =>  this.store.dispatch(PauseTogglePlan)),
-      tap(console.log),
-      tap(() => dialogRef.close()),
-      catchError(this.handleCancelPlanError.bind(this)),
       tap(() => {
-        // Success
-
-        dialogRef.close();
-        this.form.reset();
-
         // Notify user of change
-
         const translationKey = billingStatus === 'paused' ? 'subscriptionResumed' : 'subscriptionPaused';
         const messageNotify = this.transloco.translate(this.translationPathRoot + translationKey);
-
         this.snackBar.open(messageNotify, null, {
-          panelClass: 'danger-background',
           duration: 5000
         });
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
 
-    dialogRef.afterClosed().pipe(
-      tap(() => sub.unsubscribe()),
-      takeUntil(this.ngUnsubscribe)
+        this.form.reset();
+      }),
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
     ).subscribe();
   }
 
-  private handleCancelPlanError(e: Error) {
+  private handleError(e: Error) {
     this.snackBar.open(e.message, null, {
       panelClass: 'danger-background',
       duration: 5000

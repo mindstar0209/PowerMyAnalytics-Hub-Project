@@ -2,7 +2,7 @@ import {Component, Input, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
 import {FormControl, FormGroup} from '@angular/forms';
 import {Select, Store} from '@ngxs/store';
-import {Observable, of} from 'rxjs';
+import {Observable, of, combineLatest} from 'rxjs';
 import {distinctUntilChanged, filter, map, takeUntil, tap, catchError, switchMap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {UserModel} from '../../../../../../shared/types/user';
@@ -101,6 +101,10 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
     return true;
   }
 
+  save() {
+    this.store.dispatch(new UpdateOrganizationBillingDetails(this.form.value as OrganizationModelBillingDetails));
+  }
+
   isBillingExpired(billing: OrganizationModelBilling) {
     return ['expired', 'trial_expired'].indexOf(billing.status) > -1;
   }
@@ -114,10 +118,6 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
     this.router.navigate(['billing-explain'], {relativeTo: this.route.parent.parent});
   }
 
-  save() {
-    this.store.dispatch(new UpdateOrganizationBillingDetails(this.form.value as OrganizationModelBillingDetails));
-  }
-
   removePaymentMethod(title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
@@ -125,33 +125,21 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
       switchMap(() => this.store.dispatch(RemovePaymentMethod)),
-      tap(() => dialogRef.close()),
-      catchError(this.handleError.bind(this)),
       tap(() => {
-        // Success
-
-        dialogRef.close();
-        this.form.reset();
-
         // Notify user of change
-
         const messageNotify = this.transloco.translate(this.translationPathRoot + 'paymentMethodRemoved');
-
         this.snackBar.open(messageNotify, null, {
-          panelClass: 'danger-background',
           duration: 5000
         });
 
-        // Update billing iFrame
+        this.form.reset();
 
+        // Update billing iFrame
         this.store.dispatch(FetchOrganizationBillingUrl);
       }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-
-    dialogRef.afterClosed().pipe(
-      tap(() => sub.unsubscribe()),
-      takeUntil(this.ngUnsubscribe)
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
     ).subscribe();
   }
 
@@ -162,29 +150,18 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
       switchMap(() => this.store.dispatch(ReactivateSubscription)),
-      tap(() => dialogRef.close()),
-      catchError(this.handleError.bind(this)),
       tap(() => {
-        // Success
-
-        dialogRef.close();
-        this.form.reset();
-
         // Notify user of change
-
         const messageNotify = this.transloco.translate(this.translationPathRoot + 'reactivated');
-
         this.snackBar.open(messageNotify, null, {
-          panelClass: 'danger-background',
           duration: 5000
         });
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
 
-    dialogRef.afterClosed().pipe(
-      tap(() => sub.unsubscribe()),
-      takeUntil(this.ngUnsubscribe)
+        this.form.reset();
+      }),
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
     ).subscribe();
   }
 

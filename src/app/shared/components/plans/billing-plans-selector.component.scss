@@ -1,3 +1,4 @@
+@import "variables";
 
 table {
   width: 100%;
@@ -51,22 +52,26 @@ td {
   line-height: 30px;
 }
 
+.plan-current {
+  color: #ff9400 !important;
+}
+
 .plan-selected {
   border-left: 2px solid !important;
   border-right: 2px solid !important;
-  border-left-color: #ffc779 !important;
-  border-right-color: #ffc779 !important;
+  border-left-color: mat-color($app-primary, 500) !important;
+  border-right-color: mat-color($app-primary, 500) !important;
   background: rgb(255,199,121,.2) !important;
 }
 
 .plan-selected-top {
   border-top: 2px solid !important;
-  border-top-color: #ffc779 !important;
+  border-top-color: mat-color($app-primary, 500) !important;
 }
 
 .plan-selected-bottom {
   border-bottom: 2px solid !important;
-  border-bottom-color: #ffc779 !important;
+  border-bottom-color: mat-color($app-primary, 500) !important;
 }
 
 ::ng-deep .mat-slide-toggle-thumb {
@@ -77,31 +82,9 @@ td {
   background-color: rgba(255,220,172,.7) !important;
 }
 
-h2 {
-  margin-top: 0;
-  font-weight: 400;
-}
-
-#exclamation {
-  color: #b00120;
-}
-
-#action-pause {
-  color: #b00120;
+#action-pause, #action-resume {
+  color: mat-color($app-warn, 800);
   margin-bottom: 0;
-}
-
-#action-resume {
-  color: #b00120;
-  margin-bottom: 0;
-}
-
-#plan-current {
-  color: #ff9400 !important;
-}
-
-.plan-current {
-  color: #ff9400 !important;
 }
 
 #toggle-period {

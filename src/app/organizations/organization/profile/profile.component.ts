@@ -122,26 +122,20 @@ export class ProfileComponent extends BaseComponent implements OnInit {
         filter(Boolean),
         tap(() => dialogRef.componentInstance.isLoading = true),
         switchMap(() => this.store.dispatch(new RemoveOrganizationMember(this.user.uid))),
-        tap(() => dialogRef.close()),
-        catchError(this.handleError.bind(this)),
         tap(() => {
-          // Success
-
-          dialogRef.close();
-          this.form.reset();
-
           // Notify user of change
-
           const messageNotify = this.transloco.translate(this.translationPathRoot + 'userRemoved');
-
           this.snackBar.open(messageNotify, null, {
-            panelClass: 'danger-background',
             duration: 5000
           });
 
+          this.form.reset();
+
           this.router.navigate(['/']);
         }),
-        takeUntil(this.ngUnsubscribe)
+        catchError(this.handleError.bind(this)),
+        tap(() => dialogRef.close()),
+        takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
       ).subscribe();
     }
     else {
@@ -151,32 +145,20 @@ export class ProfileComponent extends BaseComponent implements OnInit {
         filter(Boolean),
         tap(() => dialogRef.componentInstance.isLoading = true),
         switchMap(() => this.store.dispatch(new CancelPlan())),
-        tap(console.log),
-        tap(() => dialogRef.close()),
-        catchError(this.handleError.bind(this)),
         tap(() => {
-          // Success
-
-          dialogRef.close();
-          this.form.reset();
-
           // Notify user of change
-
           const messageNotify = this.transloco.translate(this.translationPathRoot + 'subscriptionCancelled');
-
           this.snackBar.open(messageNotify, null, {
-            panelClass: 'danger-background',
             duration: 5000
           });
+
+          this.form.reset();
         }),
-        takeUntil(this.ngUnsubscribe)
+        catchError(this.handleError.bind(this)),
+        tap(() => dialogRef.close()),
+        takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
       ).subscribe();
     }
-
-    dialogRef.afterClosed().pipe(
-      tap(() => sub.unsubscribe()),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
   }
 
   private handleError(e: Error) {

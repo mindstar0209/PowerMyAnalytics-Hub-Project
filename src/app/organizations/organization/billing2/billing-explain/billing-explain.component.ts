@@ -298,4 +298,15 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
 
     return addonPrice;
   }
+
+  hasAddons(): boolean {
+    if (this.planAddons.accounts > 0 ||
+        this.planAddons.businessLocations > 0 ||
+        this.planAddons.members > 0 ||
+        this.planAddons.spreadsheets > 0) {
+      return true;
+    } else {
+      return false;
+    }
+  }
 }

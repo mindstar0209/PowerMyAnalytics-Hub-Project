@@ -53,7 +53,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
   dataStudioConfig = {
     appsScriptId: '1b3eIrVopNzgppIzG-9TJs2VVBqK9cZgUPprANy836fPosBpmBZAbK3zZ',
     deploymentId: 'AKfycbzSGZZ_OwKVjuYevnhuJfZRALT-xTImgS5NyvMv_iFbKmsQj1IXZjZOYdvJeVwycwk',
-    templateId: '35b1764b-0e4b-4b78-b669-a4398f0dd9b1'  // TODO
+    templateId: '48dee510-2b5f-4a45-b361-a6c3bbeef13b'
   };
 
   reportTypes: WooCommerceType[] = ['orders_line_items', 'orders', 'line_items', 'customers', 'inventory'];

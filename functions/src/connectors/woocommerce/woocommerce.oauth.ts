@@ -11,7 +11,7 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 export type WooCommerceAccount = ProviderAccountDocument;
 
 export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<WooCommerceAccount, WooCommerceAuthenticationConfig> {
-  title = 'WooCommerce (Beta)';
+  title = 'WooCommerce';
   color = {base: '#7F54B3', contrast: 'white'};
 
   credentialsFields: ConfigItem[] = [

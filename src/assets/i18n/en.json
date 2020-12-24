@@ -29,6 +29,12 @@
   "app.dialogs.prompt.titles.error": "Error!",
   "app.dialogs.prompt.actions.ok": "Ok",
   "app.profile.profileTitle": "My Profile",
+  "app.profile.organization.organizationName": "Organization",
+  "app.profile.organization.subscriptionId": "Subscription ID",
+  "app.profile.organization.subscriptionStatus": "Subscription Status",
+  "app.profile.organization.customerId": "Customer ID",
+  "app.profile.organization.actions": "Actions",
+
   "app.logsDialog.logsTable.type": "Information",
   "app.logsDialog.logsTable.createdAt": "Logged At",
   "app.logsDialog.logsTable.taskError": "Task Failed {{error}}",
@@ -217,10 +223,15 @@
     "resumePlan": "Resume my subscription",
     "resumePlanConfirm": "Are you sure you want to resume \"{{name}}\"?",
     "cancelPlan": "Delete my account",
-    "cancelPlanConfirm": "Are you sure you want to delete your account permanently?",
     "cancelPlanWarning": "WARNING: This cannot be undone",
     "cancelInstructions": "Type the email address associated with this account to proceed",
     "cancelEmailAddress": "Account email address",
+
+    "cancelSubscription": "Cancel subscription",
+    "cancelPlanConfirm": "Are you sure you want to cancel your subscription?",
+    "removeMember": "Remove membership",
+    "removeMemberConfirm": "Are you sure you want to remove your membership in the organization?",
+
     "plans": {
       "business": "Business",
       "pro": "Pro",

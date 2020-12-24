@@ -52,6 +52,14 @@ export class RemoveOrganizationMember {
   }
 }
 
+export class RemoveOrganizationMemberForOrganization {
+  static readonly type = '[Organizations] Remove Member For Organization';
+  static readonly eventParams = ['emailAddress'];
+
+  constructor(public organizationId: string, public uid: string) {
+  }
+}
+
 export class ChangeOrganizationMemberRole {
   static readonly type = '[Organizations] Change Role';
 
@@ -113,6 +121,13 @@ export class CancelPlan {
   static readonly type = '[Organizations] Cancel Plan';
 
   constructor() {
+  }
+}
+
+export class CancelPlanForOrganization {
+  static readonly type = '[Organizations] Cancel Plan For Organization';
+
+  constructor(public organizationId: string) {
   }
 }
 

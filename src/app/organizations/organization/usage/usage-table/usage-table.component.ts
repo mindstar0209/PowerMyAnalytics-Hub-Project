@@ -57,11 +57,11 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
     this.dataSource = new MatTableDataSource(this.usage);
     this.dataSource.sort = this.sort;
     this.dataSource.paginator = this.paginator;
-    this.dataSource.sortingDataAccessor = this.getSortingDataAccessor(this.usage);
+    this.dataSource.sortingDataAccessor = this.getSortingDataAccessor();
   }
 
 
-  private getSortingDataAccessor(usage: ConnectorUsage[]) {
+  private getSortingDataAccessor() {
     return (data: ConnectorUsage, sortHeaderId: string) => {
       switch (sortHeaderId) {
         case 'account':

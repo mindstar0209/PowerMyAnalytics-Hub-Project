@@ -243,7 +243,7 @@ export class DataConnectorReport {
             if (date < dates[datePtr]) {
               const thisDate = toShortISO(date);
               for (const datum of dateData[toShortISO(dates[datePtr])]) {
-                extraData.push({...datum, [this.dateColumn]: thisDate})
+                extraData.push({...datum, [this.dateColumn]: thisDate, isInterpolated: true})
               }
             }
           }
@@ -510,6 +510,9 @@ export class DataConnectorReport {
       this.schema.forEach(f => {
         if (typeof newD[f.name] === 'string' && f.dataType === 'NUMBER') {
           newD[f.name] = Number(newD[f.name].replace(',', ''))
+        }
+        if (f.dataType === 'BOOLEAN' && !newD[f.name]) {
+          newD[f.name] = false;
         }
         if (f.dataType === 'STRING' && newD[f.name] === null) {
           newD[f.name] = '';

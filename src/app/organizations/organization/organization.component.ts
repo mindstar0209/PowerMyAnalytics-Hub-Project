@@ -6,7 +6,7 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {SelectOrganization} from '@store/organizations/organizations.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable} from 'rxjs';
-import {distinctUntilChanged, filter, first, takeUntil, tap} from 'rxjs/operators';
+import {distinctUntilChanged, filter, takeUntil, tap} from 'rxjs/operators';
 import {OrganizationModel} from '../../../../shared/types/organization';
 import {OrganizationNameDialogComponent} from './components/organization-name-dialog/organization-name-dialog.component';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
@@ -32,7 +32,8 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
 
   checkOrganizationName() {
     return this.organization$.pipe(
-      first(organization => Boolean(organization)),
+      filter(Boolean),
+      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
       filter(organization => !organization.name),
       tap(this.openOrganizationNameDialog.bind(this)),
       takeUntil(this.ngUnsubscribe)

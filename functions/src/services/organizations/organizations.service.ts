@@ -216,9 +216,6 @@ export class OrganizationsService {
     return query.docs[0];
   }
 
-  /**
-   * List all organizations
-   */
   static async list(): Promise<OrganizationDocument[]> {
     const query = await OrganizationsService.collection.get();
 
@@ -229,9 +226,6 @@ export class OrganizationsService {
     return query.docs.map(d => d.data() as OrganizationDocument);
   }
 
-  /**
-   * List all active organizations
-   */
   static async listActive(): Promise<string[]> {
     const query = await OrganizationsService.collection.where('billing.status', 'in', ['live', 'trial']).get();
 
@@ -242,6 +236,14 @@ export class OrganizationsService {
     return query.docs.map(d => d.id);
   }
 
+  static async listActiveWithSQLDatabases(): Promise<string[]> {
+    const query = await OrganizationsService.collection
+      .where('billing.status', 'in', ['live', 'trial'])
+      .where('sqlDatabase.database', '>', '')
+      .get();
+
+    return query.docs.map(d => d.id);
+  }
 
   static async getAddonsLimits(billing: OrganizationDocumentBilling) {
     const limits: Dictionary<number> = {};

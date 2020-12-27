@@ -61,6 +61,17 @@ export interface OrganizationTrackers {
   };
 }
 
+export interface OrganizationSQLDatabase<Time = Date> {
+  host: string;
+  database: string;
+  user: string;
+  password: string;
+  status: {
+    isValid: boolean;
+    lastCheck: Time;
+  };
+}
+
 export interface Organization<Time = Date> {
   name: string;
   billing: OrganizationBilling<Time>;
@@ -68,4 +79,5 @@ export interface Organization<Time = Date> {
   usersData?: PublicUserData[];
   connections: Map<string, OrganizationConnection<Time>>;
   trackers: OrganizationTrackers;
+  sqlDatabase?: OrganizationSQLDatabase<Time>;
 }

@@ -3,6 +3,8 @@ export interface DatabaseServiceConfigModel {
   database: string;
   user: string;
   password: string;
+  connectionLimit?: number;
+  connectTimeout?: number;
 }
 
 export const DatabaseServiceConfig: DatabaseServiceConfigModel = {

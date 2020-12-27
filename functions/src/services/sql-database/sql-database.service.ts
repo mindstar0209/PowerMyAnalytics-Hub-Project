@@ -5,6 +5,9 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {LogsService} from '../logs/logs.service';
+import {decrypt} from '../../utils/encryption/encryption';
+import {OrganizationsService} from '../organizations/organizations.service';
+import {OrganizationDocumentSQLDatabase} from '../../../../shared/types/organization';
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED', 'ER_CON_COUNT_ERROR']);
 
@@ -14,15 +17,46 @@ export class SQLDatabaseService {
   db: Pool;
   database: string;
 
-  constructor(private config: DatabaseServiceConfigModel) {
+  constructor(public config: DatabaseServiceConfigModel, private destructor?: CallableFunction) {
     this.db = mysqlCreatePool({
-      ...this.config,
       connectionLimit: 10, // Per cloud function, this might be too many.
       connectTimeout: 60000,
-      charset: 'utf8mb4_unicode_ci'
+      ...this.config,
+      charset: 'utf8mb4_unicode_ci',
+      multipleStatements: true
     });
 
     this.database = config.database;
+  }
+
+  static async fromOrganizationSQL(orgConfig: OrganizationDocumentSQLDatabase, organizationId: string) {
+    const destructor = (isConnected: boolean) => {
+      return OrganizationsService.update(organizationId, {
+        'sqlDatabase.status': {
+          isValid: isConnected,
+          lastCheck: new Date()
+        }
+      });
+    };
+
+    const config = {...orgConfig};
+    if ('status' in config) {
+      delete config.status;
+    }
+    const db = new SQLDatabaseService({
+      ...config,
+      password: decrypt(config.password),
+      connectionLimit: 1
+    }, destructor);
+
+    try {
+      await db.query(`SET sql_mode = 'STRICT_TRANS_TABLES';`);
+    } catch (e) {
+      await db.destroy(false);
+      throw e;
+    }
+
+    return db;
   }
 
   query(rawSql: string, values: any[][] = [], log: boolean = true): Promise<any[]> {
@@ -235,6 +269,13 @@ export class SQLDatabaseService {
     }
 
     return s;
+  }
+
+  async destroy(isConnected: boolean = true) {
+    this.db.end();
+    if (this.destructor) {
+      await this.destructor(isConnected);
+    }
   }
 }
 

@@ -7,6 +7,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {woocommerceAuthenticationConfig, WooCommerceAuthenticationConfig} from './woocommerce.config';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {base64encode} from '../../utils/base64/base64';
 
 export type WooCommerceAccount = ProviderAccountDocument;
 
@@ -72,18 +73,14 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
   }
 
   async request(path: string, token: oauth2.Token, other_params: any = {}) {
-    const urlParams = {
-      consumer_key: token.consumerKey,
-      consumer_secret: token.consumerSecret,
-      ...other_params
-    };
-    const url = 'https://' + token.siteAddress + this.config.apiUrl + path + '?' + new URLSearchParams(urlParams);
+    const authorization = base64encode(token.consumerKey + ':' + token.consumerSecret);
+    const url = 'https://' + token.siteAddress + this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
 
     console.info('requesting WooCommerce', url, token, other_params);
 
     let res;
     try {
-      res = await fetch(url);
+      res = await fetch(url, {headers: {'Authorization': 'Basic '+ authorization}});
     } catch (e) {
       throw new BadRequestError('Invalid Site Address');
     }

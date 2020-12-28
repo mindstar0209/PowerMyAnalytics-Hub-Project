@@ -53,7 +53,8 @@
     "formula": "total - total_tax - shipping_total",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY"
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
     }
   },
   {
@@ -67,7 +68,8 @@
     "formula": "net_sales + discount_total + total_refunds",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY"
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
     }
   },
   {
@@ -81,7 +83,8 @@
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY"
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
     }
   },
   {
@@ -93,6 +96,21 @@
     "description": "The Average items per order, Total items of all orders divided by the total number of orders.",
     "formula": "SUM(quantity)/SUM(num_of_orders)",
     "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "is_discounted_order",
+    "tables": [
+      "orders"
+    ],
+    "label": "Is Discounted Order",
+    "description": "",
+    "dataType": "NUMBER",
+    "formula": "CASE  WHEN discount_total > 0 THEN 1 ELSE 0 END",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",

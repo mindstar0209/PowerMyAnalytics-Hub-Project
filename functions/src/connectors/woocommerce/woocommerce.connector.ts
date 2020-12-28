@@ -104,9 +104,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
             orderData.number_of_coupons = numberOfCoupons;
           }
 
-          const isCustomer = Boolean(datum.customer_id);
-          orderData.ordered_by_customer = isCustomer;
-          orderData.ordered_by_guest = !isCustomer;
+          orderData.ordered_by = Boolean(datum.customer_id) ? 'Customer' : 'Guest';
 
           return orderData;
         });

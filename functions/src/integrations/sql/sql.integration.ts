@@ -15,9 +15,11 @@ export class SQLIntegration implements TaskManager {
   }
 
   localPreRun(task: Task, management: any, exists: boolean) {
+    return;
   }
 
   async preRun(task: Task, managerRef: admin.database.Reference) {
+    return;
   }
 
   private indexDiff(existingIndexes: any[], otherIndexes: any[]) {

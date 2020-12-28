@@ -39,7 +39,7 @@ export class SQLDatabaseService {
       });
     };
 
-    const config = {...orgConfig};
+    const config: any = {...orgConfig};
     if ('status' in config) {
       delete config.status;
     }

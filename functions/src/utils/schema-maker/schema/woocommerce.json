@@ -10,5 +10,93 @@
       "semanticType": "YEAR_MONTH_DAY",
       "semanticGroup": "DATETIME"
     }
+  },
+  {
+    "name": "num_of_orders",
+    "tables": [
+      "line_items",
+      "orders"
+    ],
+    "label": "Number Of Orders",
+    "description": "The number of orders.",
+    "formula": "COUNT_DISTINCT(order_id)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "signups",
+    "tables": [
+      "customers"
+    ],
+    "label": "Signups",
+    "description": "The number of customers registered.",
+    "formula": "COUNT_DISTINCT(customer_id)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "net_sales",
+    "tables": [
+      "orders"
+    ],
+    "label": "Order Net Amount",
+    "description": "Order Net Amount = Order Total - Order Tax - Order Shipping Price",
+    "dataType": "NUMBER",
+    "formula": "total - total_tax - shipping_total",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "gross_amount",
+    "tables": [
+      "orders"
+    ],
+    "label": "Order Gross Amount",
+    "description": "Order Gross Amount = Order Net Amount + Order Discounts + Order Refunds",
+    "dataType": "NUMBER",
+    "formula": "net_sales + discount_total + total_refunds",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "AOV",
+    "tables": [
+      "orders"
+    ],
+    "label": "Average Order Value",
+    "description": "The Average order value, Net Sales of all orders divided by the total number of orders.",
+    "formula": "SUM(net_sales)/SUM(num_of_orders)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "avg_items_per_order",
+    "tables": [
+      "line_items"
+    ],
+    "label": "Average Items Per Order",
+    "description": "The Average items per order, Total items of all orders divided by the total number of orders.",
+    "formula": "SUM(quantity)/SUM(num_of_orders)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

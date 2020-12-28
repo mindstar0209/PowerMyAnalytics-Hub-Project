@@ -80,7 +80,7 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
 
     let res;
     try {
-      res = await fetch(url, {headers: {'Authorization': 'Basic '+ authorization}});
+      res = await fetch(url, {headers: {'Authorization': 'Basic ' + authorization}});
     } catch (e) {
       throw new BadRequestError('Invalid Site Address');
     }

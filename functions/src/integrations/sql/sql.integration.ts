@@ -1,0 +1,112 @@
+import {InitialTask, Task, TaskManager} from '../../background/tasker/tasker';
+import {admin} from '../../../firebase';
+import {OrganizationsService} from '../../services/organizations/organizations.service';
+import mysqldump from 'mysqldump';
+import {DatabaseServiceConfig} from '../../config/sql-database';
+import {OrganizationDocument} from '../../../../shared/types/organization';
+import {sql, SQLDatabaseService} from '../../services/sql-database/sql-database.service';
+
+export class SQLIntegration implements TaskManager {
+  type = 'sql_integration';
+
+
+  canRun(task: Task, management: any) {
+    return true;
+  }
+
+  localPreRun(task: Task, management: any, exists: boolean) {
+  }
+
+  async preRun(task: Task, managerRef: admin.database.Reference) {
+  }
+
+  private indexDiff(existingIndexes: any[], otherIndexes: any[]) {
+    const indexKey = (row: any) => [row.TABLE_NAME, row.INDEX_NAME, row.COLUMNS, row.NON_UNIQUE].join('-');
+    const existing: Set<string> = new Set<string>(existingIndexes.map(r => indexKey(r))); // What indexes exist
+    return otherIndexes.filter(row => !existing.has(indexKey(row)));
+  }
+
+  async run(task: Task): Promise<Task[]> {
+    const organization = (await OrganizationsService.organizationRef(task.refId).get()).data() as OrganizationDocument;
+    if (!organization.sqlDatabase) {
+      throw new Error('Organization does not have an SQL database connection');
+    }
+
+    const orgSql = await SQLDatabaseService.fromOrganizationSQL(organization.sqlDatabase, task.refId);
+
+    switch (task.subType) {
+      case 'sync_schema':
+        const ourSchema = await mysqldump({
+          connection: DatabaseServiceConfig,
+          dump: {schema: {}, data: false, trigger: {}}
+        });
+
+        const allSchema = (ourSchema.dump.schema || '');
+        const rollingSQL: string[] = [allSchema]; // Create table if not exists for all of our tables
+
+
+        // Add and remove indexes
+        const indexSql = `SELECT TABLE_SCHEMA, TABLE_NAME, INDEX_NAME, GROUP_CONCAT(COLUMN_NAME ORDER BY COLUMN_NAME ASC) COLUMNS, INDEX_TYPE, NON_UNIQUE FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = 'CONNECTION_SCHEMA' AND INDEX_NAME != 'PRIMARY' GROUP BY TABLE_NAME, INDEX_NAME`
+        const [ourIndexes, theirIndexes] = await Promise.all([
+          await sql.query(indexSql.replace('CONNECTION_SCHEMA', sql.config.database)),
+          await orgSql.query(indexSql.replace('CONNECTION_SCHEMA', orgSql.config.database))
+        ]);
+        const addIndexes = this.indexDiff(theirIndexes, ourIndexes) // What indexes we have and they don't
+
+        // What indexes they have and we don't
+        this.indexDiff(ourIndexes, theirIndexes).forEach(row => rollingSQL.push(`ALTER TABLE ${row.TABLE_NAME} DROP INDEX \`${row.INDEX_NAME}\`;`));
+
+        // ALTER TABLE for all columns
+        const regexp = new RegExp('CREATE TABLE IF NOT EXISTS([\\s\\S]*?)PRIMARY KEY', 'gmi');
+        ourSchema.tables.forEach(({name, schema}) => {
+          if (schema) {
+            const match = regexp.exec(schema);
+            regexp.lastIndex = 0;
+            if (match) {
+              let alterSQL = `ALTER TABLE ${match[1].replace('(', '').slice(0, -4).replace(/\n/g, '\n MODIFY COLUMN ')}`
+              const tableIndexes = addIndexes.filter(row => row.TABLE_NAME === name);
+              if (tableIndexes.length > 0) {
+                alterSQL += ',\n';
+                alterSQL += tableIndexes.map(row => `ADD ${row.NON_UNIQUE === 0 ? 'UNIQUE' : ''} INDEX \`${row.INDEX_NAME}\` (${row.COLUMNS})`).join(',\n');
+              }
+              rollingSQL.push(alterSQL + ';')
+            } else {
+              console.error('NO MATCH', name);
+            }
+          }
+        });
+
+        await orgSql.query(rollingSQL.join('\n\n'));
+        break;
+
+      default:
+        throw new Error('Unknown task type for SQLIntegration');
+    }
+
+    await orgSql.destroy();
+
+    return [];
+  }
+
+  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number): Promise<InitialTask<any>[]> {
+    return [];
+  }
+
+  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
+    const taskTimeOffset: number = 21 * 60;
+    if (timeOffset !== null && timeOffset !== taskTimeOffset) {
+      return [];
+    }
+
+    const databaseOrganizations: string[] = await OrganizationsService.listActiveWithSQLDatabases();
+
+    const dateRange = {start: new Date(), end: new Date()};
+    return databaseOrganizations.map(organization => ({
+      refId: organization,
+      type: this.type,
+      subType: 'sync_schema',
+      dates: dateRange,
+      priority: true
+    }));
+  }
+}

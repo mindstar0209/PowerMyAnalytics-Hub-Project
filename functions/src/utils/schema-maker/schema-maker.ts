@@ -58,6 +58,11 @@ const POST_EXTRA_COLUMNS = [{
     semanticType: 'YEAR_MONTH_DAY',
     semanticGroup: 'DATETIME'
   }
+}, {
+  name: 'isInterpolated',
+  label: 'Is Interpolated?',
+  description: 'Used by Power My Analytics to indicate weather lifetime data might be interpolated',
+  dataType: 'BOOLEAN'
 }];
 
 interface DBColumn {

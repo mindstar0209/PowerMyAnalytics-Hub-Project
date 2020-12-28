@@ -14,6 +14,7 @@ import {ZohoSubscriptionsService} from '../../../services/subscriptions/zoho.ser
 import {flatArrayList} from '../../../utils/flat-array/flat-array';
 import {SchemaItem} from '../../../../../shared/types/connector';
 import {dayTime, toShortISO} from '../../../../../shared/utils/date/date';
+import {sql, SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
 
 // const fs = require('fs');
 
@@ -42,6 +43,7 @@ export class DataConnectorReport {
   type: string = '';
   table: string = '';
   dateColumn!: string;
+  sql!: SQLDatabaseService;
 
   account: ProviderAccountDocument = {} as ProviderAccountDocument;
   queries: ReportQuery[] = [];
@@ -70,6 +72,11 @@ export class DataConnectorReport {
 
     this.type = this.schemaType();
     this.account = await this.connector.provider.getAccount(accountSnapshot);
+
+    // Init SQL database
+    const orgSql = this.organization.get('sqlDatabase');
+    this.sql = orgSql ? await SQLDatabaseService.fromOrganizationSQL(orgSql, this.organization.id) : sql;
+
 
     if (this.type) { // If this report is not just predefined schema fields like subscription ID
       this.table = this.connector.type + '_' + this.type;

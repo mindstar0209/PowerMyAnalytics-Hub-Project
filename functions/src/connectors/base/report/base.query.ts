@@ -1,4 +1,4 @@
-import {sql, SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
+import {SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
 import {timeSplits} from '../../../utils/cache-live-range/cache-live-range';
 import {DataConnectorReport} from './base.report';
 import {DateRange} from '../../../../../shared/interfaces/date-range';
@@ -38,7 +38,7 @@ export class ReportQuery {
     } else if ((this.report.type in this.report.connector.lifetimeReporting && !this.report.connector.lifetimeReporting[this.report.type][2]) || this.report.forcedCache) {
       this.coverage = {start: new Date(0), end: new Date()}; // Only cache request
     } else {
-      this.coverage = await sql.getCoverage(this.report.table, this.report.dateColumn, [this.query]);
+      this.coverage = await this.report.sql.getCoverage(this.report.table, this.report.dateColumn, [this.query]);
     }
     console.info('Coverage', this.coverage);
 
@@ -174,7 +174,7 @@ export class ReportQuery {
     const query = this.buildQuery(this.getMainDataQuery(columns));
     console.log('Getting main data', query);
 
-    return sql.query(query);
+    return this.report.sql.query(query);
   }
 
   async getLiveData(columns: string[]): Promise<any[]> {
@@ -299,7 +299,7 @@ export class ReportQuery {
     const query = this.buildQuery(mainQuery);
     console.log('getJoinedCachedData', query);
 
-    return sql.query(query);
+    return this.report.sql.query(query);
   }
 
 
@@ -341,7 +341,7 @@ export class ReportQuery {
 
         const isUniqueJoin = tablesJoin.isUnique ? '' : ` GROUP BY ${joinKeysNames.map(k => `\`${table}\`.\`${k}\``).join(',')}`;
 
-        const rows = await sql.query(`SELECT ${uniqueSubSchemaNames} FROM ${table} ${extraJoins} WHERE ${where} ${isUniqueJoin}`);
+        const rows = await this.report.sql.query(`SELECT ${uniqueSubSchemaNames} FROM ${table} ${extraJoins} WHERE ${where} ${isUniqueJoin}`);
 
         rows.forEach(row => index[indexKey(row)] = row);
 

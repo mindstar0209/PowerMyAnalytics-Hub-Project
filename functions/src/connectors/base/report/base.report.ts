@@ -306,6 +306,11 @@ export class DataConnectorReport {
       data = data.slice(0, limit);
     }
 
+    // If user custom database, destory it
+    if (this.organization.get('sqlDatabase')) {
+      await this.sql.destroy();
+    }
+
     return {data, schema: this.schema};
   }
 

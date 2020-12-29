@@ -19,24 +19,10 @@ import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date'
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
-import {
-  AuthorizationError,
-  BadRequestError,
-  InvalidConfigRequestError,
-  ServerError,
-  TryAgainSoonError,
-  TryAgainSoonResetAuxiliaryError,
-  UnrecoverableError
-} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {
-  AsyncComplexResponse,
-  complexDataResponse,
-  DataResponse,
-  DateSplitComplexResponse,
-  PaginationComplexResponse
-} from './data-response/data-response';
+import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
 import {admin, tasksBucket} from '../../../firebase';
@@ -543,6 +529,21 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
   }
 
+  calcChunkDateRange(type: string, data: Dictionary[]): DateRange {
+    if (!this.dateRangeInvariant.has(type)) {
+      const dates = data.map(d => new Date(d[this.dateColumn]).getTime());
+      return {
+        start: new Date(dates.reduce((a, b) => Math.min(a, b), Infinity)), // Min date - Math.min causes call stack exceeded
+        end: new Date(dates.reduce((a, b) => Math.max(a, b), -Infinity)), // Max date - Math.max causes call stack exceeded
+      };
+    } else {
+      return {
+        start: new Date(0),
+        end: new Date(Date.now() + dayTime)
+      };
+    }
+  }
+
   /**
    * Run a single task
    */
@@ -586,13 +587,19 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         const chunks = chunkArray(data, 10000);
         console.log('Chunks', chunks.length);
         for (const chunk of chunks) {
+          const chunkDateRange: DateRange = this.calcChunkDateRange(task.subType, chunk);
+          const metadata: Dictionary<string> = {
+            start: chunkDateRange.start.toISOString(),
+            end: chunkDateRange.end.toISOString()
+          };
+
           // Save data to file
           console.log('Saving chunk');
           const strChunkPtr = {str: JSON.stringify(chunk)};
           const chunkId = this.calcChunkId(task.subType, chunk, strChunkPtr);
 
           const file = tasksBucket.file(chunkBasePath + '/' + chunkId + '.json');
-          await file.save(strChunkPtr.str, {gzip: true});
+          await file.save(strChunkPtr.str, {gzip: true, metadata: {metadata}});
         }
       }
     }
@@ -615,31 +622,47 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What should happen after a task is executed, to free the tasks lock, or insert to database
    */
-  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
-    if (tracker === null && task.tracker) {
-      // If child tables, make DB task per table
-      if (task.subType in this.childTables) {
-        const childTables = this.childTables[task.subType as S['type']] as S['type'][];
-        return childTables.map(c => {
-          const fakeTask = {...task, subType: c, tracker: task.tracker + '/' + c};
-          return {
-            type: 'db',
-            dates: task.dates,
-            priority: true,
-            query: fakeTask,
-          };
-        });
-      }
-
-      return [{
-        type: 'db',
-        dates: task.dates,
-        priority: true,
-        query: task,
-      }];
+  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number | null) {
+    if (tracker !== null || !task.tracker) {
+      return [];
     }
 
-    return [];
+    if (task.collection !== 'accounts') {
+      throw new Error('Only run DB tasks for accounts');
+    }
+    const account = await AccountsService.accountRef(task.refId).get();
+    const accountOrgs: admin.firestore.DocumentReference[] = account.get('organizations') || [];
+    const organizations: any[] = await Promise.all(accountOrgs.map(orgRef => orgRef.get()));
+    const dbs: string[] = organizations.filter(o => o.get('sqlDatabase')).map((o: any) => o.id);
+    if (dbs.length < organizations.length) {
+      dbs.push('');
+    }
+
+    const dbTask = (t: Task, orgId: string) => {
+      const dbT: Partial<Task> = {
+        type: 'db',
+        dates: t.dates,
+        priority: true,
+        query: t,
+        tracker: t.tracker + '/db'
+      };
+      if (orgId) {
+        dbT.refId = orgId;
+        dbT.collection = 'organizations';
+      }
+      return dbT;
+    };
+
+    // If child tables, make DB task per table
+    if (task.subType in this.childTables) {
+      const childTables = this.childTables[task.subType as S['type']] as S['type'][];
+      return flatArrayList(dbs.map(db => childTables.map(c => {
+        const fakeTask = {...task, subType: c, tracker: task.tracker + '/' + c};
+        return dbTask(fakeTask, db);
+      })));
+    }
+
+    return dbs.map(db => dbTask(task, db));
   }
 
   async formatReportData(data: Dictionary[]): Promise<Dictionary[]> {

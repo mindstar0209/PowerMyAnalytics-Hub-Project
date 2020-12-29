@@ -90,7 +90,7 @@ export class SQLIntegration implements TaskManager {
     return [];
   }
 
-  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number): Promise<InitialTask<any>[]> {
+  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number|null): Promise<InitialTask<any>[]> {
     return [];
   }
 

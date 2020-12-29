@@ -89,7 +89,7 @@ export interface TaskManager {
 
   run(task: Task): Promise<Task[]>;
 
-  postRun(task: Task, managerRef: admin.database.Reference, tracker?: number): Promise<InitialTask<any>[]>;
+  postRun(task: Task, managerRef: admin.database.Reference, tracker?: number|null): Promise<InitialTask<any>[]>;
 
   getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]>;
 }

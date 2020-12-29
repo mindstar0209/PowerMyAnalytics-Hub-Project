@@ -65,7 +65,7 @@ export class SQLDatabaseService {
       const now = Date.now();
       this.db.query({sql: rawSql, values}, function (err: MysqlError | null, res?: any) {
         if (log) {
-          console.info('SQL Config', that.config.host, that.config.database);
+          console.info('SQL Config', that.config.database, that.config.host);
           // @ts-ignore - yes, `this` refers to the `function`, not the class.
           console.info('SQL Executed (truncated)', this.sql.slice(0, 1000));
           console.info('SQL Took', (Date.now() - now) / 1000, 'seconds');

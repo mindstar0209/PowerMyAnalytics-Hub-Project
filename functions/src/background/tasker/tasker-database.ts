@@ -193,8 +193,6 @@ export class TaskerSQLDatabase implements TaskManager {
       await db.destroy();
     }
 
-    console.log("DONEEEEE");
-
     return [];
   }
 

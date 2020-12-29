@@ -411,7 +411,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     return report.extras.map(e => this.mutateTask(task, e))
   }
 
-  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
+  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number|null) {
     if (tracker === 0) {
       await LogsService.log(GaImportsService.importRef(task.refId), 'importSuccess');
     }

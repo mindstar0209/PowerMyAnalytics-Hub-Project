@@ -89,7 +89,7 @@ export interface TaskManager {
 
   run(task: Task): Promise<Task[]>;
 
-  postRun(task: Task, managerRef: admin.database.Reference, tracker?: number): Promise<InitialTask<any>[]>;
+  postRun(task: Task, managerRef: admin.database.Reference, tracker?: number|null): Promise<InitialTask<any>[]>;
 
   getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]>;
 }
@@ -422,7 +422,7 @@ export class Tasker {
 
   taskID(task: Task, prefixSuggestion?: string): string {
     // MD5 returns "input is invalid type" if given undefined
-    const queryString = md5(JSON.stringify(task.query || ''));
+    const queryString = md5((task.refId || '') + JSON.stringify(task.query || ''));
     const dateString = md5(JSON.stringify(task.dates));
     const prefix = task.priority ? '-priority' : prefixSuggestion || this.randomTaskPrefix();
 
@@ -520,6 +520,7 @@ export class Tasker {
     this.setTasksIds(tasks);
 
     console.log('Creating chunks');
+    console.log(tasks);
     await this.chunkUpdate(this.queueRef, tasks);
 
     return tasks.length;

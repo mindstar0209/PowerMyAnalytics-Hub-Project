@@ -5,11 +5,13 @@ import {CodedError, TryAgainSoonError, UnrecoverableError} from '../../utils/err
 import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataConnector} from '../../connectors/base/base.connector';
-import {sql} from '../../services/sql-database/sql-database.service';
-import {DateRange} from '../../../../shared/interfaces/date-range';
-import {dayTime} from '../../../../shared/utils/date/date';
+import {sql, SQLDatabaseService} from '../../services/sql-database/sql-database.service';
 import {File} from '@google-cloud/storage/build/src/file';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {OrganizationsService} from '../../services/organizations/organizations.service';
 
+const MAX_STORAGE_FILES = Math.pow(2, 30);
 
 export class TaskerSQLDatabase implements TaskManager {
   readonly type: string = 'db';
@@ -59,9 +61,13 @@ export class TaskerSQLDatabase implements TaskManager {
   /**
    * What should happen after a task is executed, to free the tasks lock, or insert to database
    */
-  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number) {
-    // const key = task.query.type + '_' + task.query.subType;
-    // await managerRef.child(key).transaction(c => Math.max((c || 0) - 1, 0) || null);
+  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number | null) {
+    if (tracker === null && task.tracker) {
+      console.log('Deleting files');
+      const trackerFiles = await this.getTrackerFiles(task.query.tracker);
+      await Promise.all(trackerFiles.map(f => f.delete().catch()));
+    }
+
     return [];
   }
 
@@ -74,23 +80,8 @@ export class TaskerSQLDatabase implements TaskManager {
     return this.runnersByType[type];
   }
 
-  private async getAllTrackerData(tracker: string): Promise<{ files: File[], filesData: any[], isNext: boolean }> {
-    const MAX_PAGE = 50;
 
-    const query = {directory: tracker, maxResults: MAX_PAGE + 1};
-    let files: File[];
-    try {
-      files = (await tasksBucket.getFiles(query))[0];
-    } catch (e) {
-      return {files: [], filesData: [], isNext: false};
-    }
-
-    const isNext = files.length > MAX_PAGE;
-    if (isNext) {
-      console.log(`Batching only ${MAX_PAGE} files`);
-      files = files.slice(0, MAX_PAGE);
-    }
-
+  private async getFilesData(files: File[]): Promise<any[]> {
     const fileNames = files.map(({name}) => name);
     console.log('File names', fileNames);
     const filesText = await Promise.all(fileNames.map(async (name) => String(await tasksBucket.file(name).download())));
@@ -108,22 +99,16 @@ export class TaskerSQLDatabase implements TaskManager {
         throw new UnrecoverableError('File can\'t contain `id`');
       }
     });
-
-    return {files, filesData: data, isNext};
+    return data;
   }
 
-  getDeletionDateRange(task: Task, data: Dictionary[], runner: DataConnector): DateRange {
-    if (!runner.dateRangeInvariant.has(task.subType)) {
-      const dates = data.map(d => new Date(d[runner.dateColumn]).getTime());
-      return {
-        start: new Date(dates.reduce((a, b) => Math.min(a, b), Infinity)), // Min date - Math.min causes call stack exceeded
-        end: new Date(dates.reduce((a, b) => Math.max(a, b), -Infinity)), // Max date - Math.max causes call stack exceeded
-      };
-    } else {
-      return {
-        start: new Date(0),
-        end: new Date(Date.now() + dayTime)
-      };
+
+  private async getTrackerFiles(tracker: string): Promise<File[]> {
+    const query = {directory: tracker, maxResults: MAX_STORAGE_FILES, autoPaginate: true};
+    try {
+      return (await tasksBucket.getFiles(query))[0];
+    } catch (e) {
+      return [];
     }
   }
 
@@ -138,29 +123,38 @@ export class TaskerSQLDatabase implements TaskManager {
     }
 
     const runner = this.getRunner(query.type);
-    const {files, filesData, isNext} = await this.getAllTrackerData(tracker);
+    const table = query.type + '_' + query.subType;
 
-    if (filesData.length === 0) {
+    const trackerFiles = await this.getTrackerFiles(tracker);
+    if (trackerFiles.length === 0) {
       return [];
     }
 
-    console.log('Got all files data', filesData.length);
 
-    const table = query.type + '_' + query.subType;
-    const data = await sql.formatDataByTable(table, filesData);
+    // Connect to custom database if refId is defined
+    let db: SQLDatabaseService = sql;
+    if (task.refId) {
+      const organization = await OrganizationsService.organizationRef(task.refId).get();
+      const sqlDatabase = organization.get('sqlDatabase');
+      if (sqlDatabase) {
+        db = await SQLDatabaseService.fromOrganizationSQL(sqlDatabase, task.refId);
+      }
+    }
 
-    const auxDelete = !task.auxiliary || task.auxiliary.delete !== false;
+    const metadataDateRanges: DateRange<string>[] = (await Promise.all(trackerFiles.map(f => f.getMetadata()))).map(m => m[0].metadata);
+    const deletionDateRange: DateRange = {
+      start: new Date(metadataDateRanges.map(r => r.start).reduce((a, b) => a < b ? a : b, 'z')),
+      end: new Date(metadataDateRanges.map(r => r.end).reduce((a, b) => a > b ? a : b, '')),
+    };
 
     // Only delete if not forced otherwise
-    if (!runner.noOverride.has(query.subType) && auxDelete) {
-      const dateRange = this.getDeletionDateRange(query, data, runner);
-
+    if (!runner.noOverride.has(query.subType)) {
       const formatDate = (date: Date) => date.toISOString().substr(0, 19).replace('T', ' ');
 
       try {
-        const where = runner.dateRangeInvariant.has(query.subType) ? undefined : `${runner.dateColumn} BETWEEN "${formatDate(dateRange.start)}" AND "${formatDate(dateRange.end)}"`;
+        const where = runner.dateRangeInvariant.has(query.subType) ? undefined : `${runner.dateColumn} BETWEEN "${formatDate(deletionDateRange.start)}" AND "${formatDate(deletionDateRange.end)}"`;
 
-        await sql.remove(table, flatten(query.query, true), where);
+        await db.remove(table, flatten(query.query, true), where);
       } catch (e) {
         if (e.code === 'ER_OPTION_PREVENTS_STATEMENT') {
           console.warn(e);
@@ -174,31 +168,32 @@ export class TaskerSQLDatabase implements TaskManager {
       }
     }
 
-    try {
-      await sql.insert(table, data);
-      console.log('Updated the database');
-    } catch (e) {
-      if (e.code === 'ER_DATA_TOO_LONG') {
-        const field = e.message.split('\'')[1];
-        const maxLength = data.map(d => String(d[field]).length).reduce((a, b) => Math.max(a, b), 0);
-        throw new CodedError(e.code, e.message + ' - Max length found - ' + maxLength);
+    const filesChunks = chunkArray(trackerFiles, 50);
+    for (const chunk of filesChunks) {
+      const filesData = await this.getFilesData(chunk);
+      console.log('Got all files data', filesData.length);
+      const data = await db.formatDataByTable(table, filesData);
+
+      try {
+        await db.insert(table, data);
+        console.log('Updated the database');
+      } catch (e) {
+        if (e.code === 'ER_DATA_TOO_LONG') {
+          const field = e.message.split('\'')[1];
+          const maxLength = data.map(d => String(d[field]).length).reduce((a, b) => Math.max(a, b), 0);
+          throw new CodedError(e.code, e.message + ' - Max length found - ' + maxLength);
+        }
+
+        console.error('Could not update the database');
+        throw e;
       }
-
-      console.error('Could not update the database');
-      throw e;
     }
 
-    console.log('Deleting files');
-    await Promise.all(files.map(f => f.delete().catch()));
-
-    if (isNext) {
-      task.auxiliary = {delete: false};
-      return [task];
-    } else {
-      console.log('Deleting tracker');
-      await admin.database().ref().child(tracker).remove();
-      return []; // No new tasks
+    if (task.refId) {
+      await db.destroy();
     }
+
+    return [];
   }
 
   /**

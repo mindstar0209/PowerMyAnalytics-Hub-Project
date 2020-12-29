@@ -11,7 +11,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
-import {CancelPlanForOrganization, RemoveOrganizationMemberForOrganization} from '@store/organizations/organizations.actions';
+import {CancelPlan, RemoveOrganizationMember} from '@store/organizations/organizations.actions';
 
 @Component({
   selector: 'app-profile',
@@ -55,9 +55,7 @@ export class ProfileComponent extends BaseComponent implements OnInit {
       filter(Boolean),
       distinctUntilChanged(),
       tap((organizations: OrganizationModel[]) => {
-        this.userOrganizations = [];
-
-        organizations.forEach(organization => {
+        this.userOrganizations = organizations.map(organization => {
           let ownerEmail = '';
 
           if (organization.usersData) {
@@ -68,14 +66,14 @@ export class ProfileComponent extends BaseComponent implements OnInit {
             }
           }
 
-          this.userOrganizations.push({
+          return {
             organizationId: organization.id,
             organizationName: organization.name,
             organizationOwnerEmail: ownerEmail,
             subscriptionStatus: organization.billing.status,
             subscriptionId: this.hyphenateId(organization.billing.subscriptionId),
             customerId: this.hyphenateId(organization.billing.customerId)
-          });
+          };
         });
 
         // console.log('User organizations:', this.userOrganizations);
@@ -101,10 +99,10 @@ export class ProfileComponent extends BaseComponent implements OnInit {
   cancelSubscription(organizationId: string, title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
-    const sub = dialogRef.componentInstance.action.pipe(
+    dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new CancelPlanForOrganization(organizationId))),
+      switchMap(() => this.store.dispatch(new CancelPlan(organizationId))),
       tap(() => {
         // Notify user of change
         const messageNotify = this.transloco.translate(this.translationPathRoot + 'subscriptionCancelled');
@@ -121,10 +119,10 @@ export class ProfileComponent extends BaseComponent implements OnInit {
   removeMember(organizationId: string, title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
-    const sub = dialogRef.componentInstance.action.pipe(
+    dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new RemoveOrganizationMemberForOrganization(organizationId, this.user.uid))),
+      switchMap(() => this.store.dispatch(new RemoveOrganizationMember(this.user.uid, organizationId))),
       tap(() => {
         // Notify user of change
         const messageNotify = this.transloco.translate(this.translationPathRoot + 'userRemoved');

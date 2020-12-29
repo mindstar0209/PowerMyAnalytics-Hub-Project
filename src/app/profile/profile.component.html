@@ -2,13 +2,13 @@
   <div class="container-vertical">
 
     <ng-container *transloco="let t; read: 'app.profile'">
-      <h1>{{ t('profileTitle') }}</h1>
+      <h1>{{ t('title') }}</h1>
       
       <!-- User info -->
 
       <mat-card class="billing-card">
         <mat-card-content>
-          <div id="user-info" class="flex-row-start">
+          <div *ngIf="user" id="user-info" class="flex-row-start">
             <img [src]="user.photoURL" alt="avatar" class="auth-avatar large"/>
             <div class="user-info">
               <div class="user-info-margin-botton">{{user.displayName}}</div>
@@ -33,9 +33,7 @@
 
           <ng-container matColumnDef="subscriptionStatus">
             <th mat-header-cell *matHeaderCellDef>{{ t('subscriptionStatus') }}</th>
-            <ng-container *transloco="let t; read: 'organizations.organization.billing.status'">
-              <td mat-cell *matCellDef="let org">{{ t(org.subscriptionStatus) }}</td>
-            </ng-container>
+            <td mat-cell *matCellDef="let org">{{ 'organizations.organization.billing.status.' + org.subscriptionStatus | transloco }}</td>
           </ng-container>
 
           <ng-container matColumnDef="subscriptionId">
@@ -54,6 +52,7 @@
       
               <div class="flex-row" *transloco="let t; read: 'organizations.organization.billing.plans'">
                 <button mat-icon-button class="mat-icon-button mat-button-base billing-warn"
+                        *ngIf="org.organizationOwnerEmail !== user.email"
                         [matTooltip]="t('removeMember')"
                         (click)="removeMember(org.organizationId, t('removeMemberConfirm'))">
                   <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>

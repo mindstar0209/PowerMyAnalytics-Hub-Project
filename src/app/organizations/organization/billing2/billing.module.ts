@@ -3,6 +3,7 @@ import {CommonModule} from '@angular/common';
 import {TranslocoModule} from '@ngneat/transloco';
 import {SharedModule} from '@shared/shared.module';
 import {ReactiveFormsModule} from '@angular/forms';
+import {FormsModule} from '@angular/forms';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
 import {MatCardModule} from '@angular/material/card';
@@ -15,16 +16,23 @@ import {MatTableModule} from '@angular/material/table';
 
 import {BillingRoutingModule} from './billing-routing.module';
 import {BillingComponent} from './billing.component';
+import {BillingDetailsComponent} from './billing-details/billing-details.component';
+import {BillingExplainComponent} from './billing-explain//billing-explain.component';
+import {BillingInvoicesComponent} from './billing-invoices//billing-invoices.component';
 
 @NgModule({
   declarations: [
-    BillingComponent
+    BillingComponent,
+    BillingDetailsComponent,
+    BillingExplainComponent,
+    BillingInvoicesComponent
   ],
   imports: [
     CommonModule,
     TranslocoModule,
     SharedModule,
     ReactiveFormsModule,
+    FormsModule,
     BillingRoutingModule,
     MatFormFieldModule,
     MatInputModule,
@@ -37,5 +45,5 @@ import {BillingComponent} from './billing.component';
     MatTableModule
   ]
 })
-export class BillingNewModule {
+export class BillingModule {
 }

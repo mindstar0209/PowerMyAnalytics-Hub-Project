@@ -1,6 +1,9 @@
 import {NgModule} from '@angular/core';
 import {RouterModule, Routes} from '@angular/router';
 import {BillingComponent} from './billing.component';
+import {BillingDetailsComponent} from './billing-details/billing-details.component';
+import {BillingExplainComponent} from './billing-explain/billing-explain.component';
+import {BillingInvoicesComponent} from './billing-invoices/billing-invoices.component';
 
 const routes: Routes = [
   {
@@ -13,19 +16,19 @@ const routes: Routes = [
       },
       {
         path: 'billing-details',
-        loadChildren: () => import('./billing-details/billing-details.module').then(mod => mod.BillingDetailsModule),
+        component: BillingDetailsComponent
       },
       {
         path: 'billing-plans',
-        loadChildren: () => import('./billing-plans/billing-plans.module').then(mod => mod.BillingPlansModule),
+        loadChildren: () => import('../../../plans/plans.module').then(mod => mod.PlansModule),
       },
       {
         path: 'billing-explain',
-        loadChildren: () => import('./billing-explain/billing-explain.module').then(mod => mod.BillingExplainModule),
+        component: BillingExplainComponent
       },
       {
         path: 'billing-invoices/:transactionId/:transactionType',
-        loadChildren: () => import('./billing-invoices/billing-invoices.module').then(mod => mod.BillingInvoicesModule),
+        component: BillingInvoicesComponent
       }
     ]
   },

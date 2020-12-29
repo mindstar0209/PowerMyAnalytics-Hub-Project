@@ -48,15 +48,7 @@ export class RemoveOrganizationMember {
   static readonly type = '[Organizations] Remove Member';
   static readonly eventParams = ['emailAddress'];
 
-  constructor(public uid: string) {
-  }
-}
-
-export class RemoveOrganizationMemberForOrganization {
-  static readonly type = '[Organizations] Remove Member For Organization';
-  static readonly eventParams = ['emailAddress'];
-
-  constructor(public organizationId: string, public uid: string) {
+  constructor(public uid: string, public organizationId?: string) {
   }
 }
 
@@ -120,14 +112,7 @@ export class FetchOrganizationBillingUrl {
 export class CancelPlan {
   static readonly type = '[Organizations] Cancel Plan';
 
-  constructor() {
-  }
-}
-
-export class CancelPlanForOrganization {
-  static readonly type = '[Organizations] Cancel Plan For Organization';
-
-  constructor(public organizationId: string) {
+  constructor(public organizationId?: string) {
   }
 }
 

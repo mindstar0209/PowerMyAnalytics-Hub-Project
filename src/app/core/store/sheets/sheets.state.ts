@@ -8,7 +8,7 @@ import {OrganizationModel} from '../../../../../shared/types/organization';
 import {PublicUserData} from '../../../../../shared/types/user';
 import {SheetModel} from '../../../../../shared/types/sheets';
 import {SheetsService} from '@core/services/sheets/sheets.service';
-import {StreamSheetsData} from '@store/sheets/sheets.actions';
+import {StreamSheetsData, DeleteScheduledRefresh} from '@store/sheets/sheets.actions';
 
 export interface SheetsStateModel {
   isInitialized: boolean;
@@ -67,5 +67,21 @@ export class SheetsState implements NgxsOnInit {
       })),
       catchError(e => dispatch(new DisplayError(e)))
     );
+  }
+
+  @Action(DeleteScheduledRefresh)
+  async deleteScheduledRefresh({dispatch}: StateContext<SheetsStateModel>, {organizationId, spreadsheetId}) {
+    dispatch(StartLoading);
+
+    let deleteSchedule;
+    try {
+      deleteSchedule = await this.sheetsService.deleteScheduledRefresh(organizationId, spreadsheetId);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+
+    dispatch(StopLoading);
+
+    return of(deleteSchedule);
   }
 }

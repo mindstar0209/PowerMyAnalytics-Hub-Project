@@ -83,7 +83,7 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
       distinctUntilChanged(),
       filter(Boolean),
       map((url: string) => {
-        console.log('Billing URL:', url);
+        //console.log('Billing URL:', url);
         return this.sanitizer.bypassSecurityTrustResourceUrl(url);
       })
     );
@@ -121,7 +121,7 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
   removePaymentMethod(title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
-    const sub = dialogRef.componentInstance.action.pipe(
+    dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
       switchMap(() => this.store.dispatch(RemovePaymentMethod)),
@@ -146,7 +146,7 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
   reactivateSubscription(title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
-    const sub = dialogRef.componentInstance.action.pipe(
+    dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
       switchMap(() => this.store.dispatch(ReactivateSubscription)),

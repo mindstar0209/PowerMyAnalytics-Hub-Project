@@ -11,7 +11,7 @@ import {OrganizationModel} from '@sharedRoot/types/organization';
 import {PublicUserData} from '@sharedRoot/types/user';
 import {UserModel} from '@sharedRoot/types/user';
 import {SheetModel} from '@sharedRoot/types/sheets';
-import {SheetsService} from '@core/services/sheets/sheets.service';
+import {DeleteScheduledRefresh} from '@store/sheets/sheets.actions';
 
 @Component({
   selector: 'app-sheets-table',
@@ -71,8 +71,7 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
     return sheetsFiltered;
   }
 
-  constructor(private store: Store,
-              private sheetsService: SheetsService) {
+  constructor(private store: Store) {
     super();
   }
 
@@ -186,6 +185,6 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
   }
 
   deleteScheduledRefresh(spreadsheetId: string) {
-    this.sheetsService.deleteScheduledRefresh(this.organizationId, spreadsheetId);
+    this.store.dispatch(new DeleteScheduledRefresh(this.organizationId, spreadsheetId));
   }
 }

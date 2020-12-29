@@ -11,6 +11,13 @@ import {AppStatePricingModel} from '@store/app/app.state';
 import {TranslocoService} from '@ngneat/transloco';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 
+interface PlanInfo {
+  plan: SubscriptionPlan,
+  title: string;
+  code: string;
+  isYearly: boolean
+}
+
 @Component({
   selector: 'app-billing-explain',
   templateUrl: './billing-explain.component.html',
@@ -24,12 +31,15 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
   translationPathRoot = 'organizations.organization.billing.';
   translationPath = 'organizations.organization.billing.explain.';
 
-  // Pricing plans
+  // Pricing plan
 
-  pricingAddons: any[];
-  plan: any;
-  planCurrentCode: string;
-  planIsYearly: boolean;
+  planInfo: PlanInfo = {
+    plan: null,
+    title: '',
+    code: '',
+    isYearly: false
+  }
+
   planLimits = { accounts: 0, businessLocations: 0, members: 0, dataSources: 0, spreadsheets: 0 };
   planAddons = { accounts: 0, businessLocations: 0, members: 0, spreadsheets: 0 };
 
@@ -42,7 +52,6 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
 
   // Cost breakdown
 
-  planTitle = 'Plan';
   totalGrand = 0;
   totalPlan = 0;
   totalAddons = 0;
@@ -64,30 +73,26 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
     combineLatest([this.pricing$, this.organization$]).pipe(
       filter(all => all.every(a => Boolean(a))),
       tap(([pricing, organization]) => {
-        this.pricingAddons = Array.from(pricing.addons);
-
         // Get datasource usage breakdown
         this.getUsageBreakdown(organization);
-        // console.log('Datasource breakdown data:', this.dataSourceBreadkdownData);
 
         // Get current plan info
-        this.plan = pricing.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(organization.billing.planCode) > -1);
-        this.planCurrentCode = organization.billing.planCode;
+        const plan = pricing.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(organization.billing.planCode) > -1);
+        if (plan) {
+          this.planInfo = {
+            plan: plan,
+            title: this.transloco.translate(this.translationPathRoot + 'planCode.' + organization.billing.planCode),
+            code: organization.billing.planCode,
+            isYearly: organization.billing.planCode.indexOf("YRLY") > -1 ? true : false
+          }
 
-        this.planIsYearly = false;
-        if (organization.billing.planCode.match(/YRLY/)) {
-          this.planIsYearly = true;
-        }
-        // console.log('Pricing plan:', organization.billing.planCode, this.plan, this.planIsYearly);
-
-        if (this.plan) {
           // Set plan limits explicitly, using -1 to mean inifinity for easy comparison in HTML template
           this.planLimits = {
-            accounts: this.plan.accounts,
-            businessLocations: this.plan.businessLocations,
-            members: this.plan.members || -1,
-            dataSources: this.plan.dataSources || -1,
-            spreadsheets: this.plan.spreadsheets || 0
+            accounts: this.planInfo.plan.accounts,
+            businessLocations: this.planInfo.plan.businessLocations,
+            members: this.planInfo.plan.members || -1,
+            dataSources: this.planInfo.plan.dataSources || -1,
+            spreadsheets: this.planInfo.plan.spreadsheets || 0
           };
 
           // Calculate addons
@@ -99,8 +104,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
           };
 
           // Spreadsheet addon
-          this.planAddons.spreadsheets =
-            (this.planLimits.spreadsheets === 0 && organization.billing.addons.spreadsheets && organization.billing.addons.spreadsheets === 1) ? 1 : 0;
+          this.planAddons.spreadsheets = (this.planLimits.spreadsheets === 0 && organization.billing.addons.spreadsheets === 1) ? 1 : 0;
 
           // Member addons
           this.planAddons.members = (this.planLimits.members === -1) ? 0 : Math.max(0, organization.usersData.length - this.planLimits.members);
@@ -117,8 +121,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
             if (this.planLimits.dataSources === -1 || i < this.planLimits.dataSources) {
               connectorUsage.accountsAllowed = this.planLimits.accounts;
               connectorUsage.accountsAddon = Math.max(0, connectorUsage.accounts - this.planLimits.accounts);
-            }
-            else {
+            } else {
               connectorUsage.accountsAllowed = 0;
               connectorUsage.accountsAddon = connectorUsage.accounts;
             }
@@ -127,23 +130,18 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
           });
           // console.log('planLimits, planAddons:', this.planLimits, this.planAddons);
 
-          // Cost breakdown
-          const translationPathPlan = this.translationPathRoot + 'planCode.' + organization.billing.planCode;
-          this.planTitle = this.transloco.translate(translationPathPlan);
+          // Get cost breakdown. Don't show columns for 'user' and 'spreadsheet' in cost breakdown when umlimited
           this.calculateCostBreakdown(pricing);
-
-          // Don't show columns for 'user' and 'spreadsheet' in cost breakdown when umlimited
           this.costBreakdownColumns = ['rowLabel', 'plan', 'accounts', 'locations'];
 
-          if (this.plan.members) {
+          if (this.planInfo.plan.members) {
             this.costBreakdownColumns.push('users');
           }
 
-          if (this.plan.spreadsheets && this.plan.spreadsheets === 0) {
+          if (this.planInfo.plan.spreadsheets && this.planInfo.plan.spreadsheets === 0) {
             this.costBreakdownColumns.push('spreadsheets');
           }
 
-          // Set table datasource
           this.dataSourceBreakdown = new MatTableDataSource(this.dataSourceBreadkdownData);
         }
       }),
@@ -186,11 +184,8 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
 
     // Sort connectors by name
 
-    this.dataSourceBreadkdownData = this.dataSourceBreadkdownData
-      .slice()
-      .sort((a, b) => a.connector < b.connector ? -1 : a.connector > b.connector ? 1 : 0);
-
-    this.dataSources = Object.keys(data).sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
+    this.dataSourceBreadkdownData = this.dataSourceBreadkdownData.sort((a, b) => a.connector < b.connector ? -1 : 1);
+    this.dataSources = Object.keys(data).sort((a, b) => a < b ? -1 : 1);
   }
 
   calculateCostBreakdown(pricing: any) {
@@ -199,39 +194,39 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
     this.costBreakdownData.push({
       rowType: 'header',
       rowLabel: '',
-      plan: this.planTitle,
-      accounts: this.transloco.translate(this.translationPath + 'column-cost-accounts'),
-      locations: this.transloco.translate(this.translationPath + 'column-cost-locations'),
-      users: this.transloco.translate(this.translationPath + 'column-cost-users'),
-      spreadsheets: this.transloco.translate(this.translationPath + 'column-cost-spreadsheets'),
+      plan: this.planInfo.title,
+      accounts: this.transloco.translate(this.translationPath + 'columnCostAccounts'),
+      locations: this.transloco.translate(this.translationPath + 'columnCostLocations'),
+      users: this.transloco.translate(this.translationPath + 'columnCostUsers'),
+      spreadsheets: this.transloco.translate(this.translationPath + 'columnCostSpreadsheets'),
     });
 
     // Get addons
 
-    const addonLocation = this.pricingAddons.find(a => a.id === 'location');
-    const addonUser = this.pricingAddons.find(a => a.id === 'member');
-    const addonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheet');
+    const addonLocation = pricing.addons.find(a => a.id === 'location');
+    const addonUser = pricing.addons.find(a => a.id === 'member');
+    const addonSpreadsheet = pricing.addons.find(a => a.id === 'spreadsheet');
 
     // Get account addon, handling volume pricing
 
-    const planCurrentCodeBase = this.planCurrentCode.split('-')[0];
+    const planCurrentCodeBase = this.planInfo.code.split('-')[0];
     const addonAccountId = 'account-' + planCurrentCodeBase.toLowerCase(); // account-cart, account-biz, account-pro, account-agen
-    const addonAccount = this.pricingAddons.find(a => a.id === addonAccountId);
-    const addonAccountPrice = this.calculateAddonAccountPrice(this.planAddons.accounts, addonAccount, this.planIsYearly);
+    const addonAccount = pricing.addons.find(a => a.id === addonAccountId);
+    const addonAccountPrice = this.calculateAddonAccountPrice(this.planAddons.accounts, addonAccount, this.planInfo.isYearly);
 
     this.costBreakdownData.push({
       rowType: 'price',
-      rowLabel: this.transloco.translate(this.translationPath + 'column-cost-unit-price'),
-      plan: this.planIsYearly ? this.plan.yearlyPrice : this.plan.monthlyPrice,
+      rowLabel: this.transloco.translate(this.translationPath + 'columnCostUnitPrice'),
+      plan: this.planInfo.isYearly ? this.planInfo.plan.yearlyPrice : this.planInfo.plan.monthlyPrice,
       accounts: addonAccountPrice,
-      locations: this.planIsYearly ? addonLocation.yearlyPrice : addonLocation.monthlyPrice,
-      users: this.planIsYearly ? addonUser.yearlyPrice : addonUser.monthlyPrice,
-      spreadsheets: this.planIsYearly ? addonSpreadsheet.yearlyPrice : addonSpreadsheet.monthlyPrice
+      locations: this.planInfo.isYearly ? addonLocation.yearlyPrice : addonLocation.monthlyPrice,
+      users: this.planInfo.isYearly ? addonUser.yearlyPrice : addonUser.monthlyPrice,
+      spreadsheets: this.planInfo.isYearly ? addonSpreadsheet.yearlyPrice : addonSpreadsheet.monthlyPrice
     });
 
     this.costBreakdownData.push({
       rowType: 'quantity',
-      rowLabel: this.transloco.translate(this.translationPath + 'column-cost-quantity'),
+      rowLabel: this.transloco.translate(this.translationPath + 'columnCostQuantity'),
       plan: 1,
       accounts: this.planAddons.accounts,
       locations: this.planAddons.businessLocations,
@@ -241,7 +236,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
 
     this.costBreakdownData.push({
       rowType: 'total',
-      rowLabel: this.transloco.translate(this.translationPath + 'column-cost-totals'),
+      rowLabel: this.transloco.translate(this.translationPath + 'columnCostTotals'),
       plan: this.costBreakdownData[2].plan * this.costBreakdownData[1].plan,
       accounts: this.costBreakdownData[2].accounts * this.costBreakdownData[1].accounts,
       locations: this.costBreakdownData[2].locations * this.costBreakdownData[1].locations,
@@ -264,36 +259,28 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
   }
 
   calculateAddonAccountPrice(addonQuantity: number, planAddon: any, isYearly: boolean) {
-    // Get addon price, handling volume pricing: {1: 9.95, 3: 8.35, 8: 6.25}
+    // Get addon price, handling volume pricing. E.G. {1: 9.95, 3: 8.35, 8: 6.25}
 
     let addonPrice = 0;
+    let volumePricing;
+    
+    if (isYearly && planAddon.yearlyPriceVolume) {
+      volumePricing = planAddon.yearlyPriceVolume;
+    } else if (!isYearly && planAddon.monthlyPriceVolume) {
+      volumePricing = planAddon.monthlyPriceVolume;
+    }
 
-    if (isYearly) {
-      addonPrice = planAddon.yearlyPrice;
-
-      if (planAddon.yearlyPriceVolume) {
-        const volumeMinimums = Object.keys(planAddon.yearlyPriceVolume).sort().reverse();
-
-        for (const volumeMininum of volumeMinimums) {
-          if (addonQuantity >= parseInt(volumeMininum, 10)) {
-            addonPrice = planAddon.yearlyPriceVolume[volumeMininum];
-            break;
-          }
+    if (volumePricing) {
+      for (const volumeMininum of Object.keys(volumePricing).sort().reverse()) {
+        if (addonQuantity >= parseInt(volumeMininum, 10)) {
+          addonPrice = volumePricing[volumeMininum];
+          break;
         }
       }
+    } else if (isYearly) {
+      addonPrice = planAddon.yearlyPrice;
     } else {
       addonPrice = planAddon.monthlyPrice;
-
-      if (planAddon.monthlyPriceVolume) {
-        const volumeMinimums = Object.keys(planAddon.monthlyPriceVolume).sort().reverse();
-
-        for (const volumeMininum of volumeMinimums) {
-          if (addonQuantity >= parseInt(volumeMininum, 10)) {
-            addonPrice = planAddon.monthlyPriceVolume[volumeMininum];
-            break;
-          }
-        }
-      }
     }
 
     return addonPrice;

@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, CancelPlanForOrganization, PauseTogglePlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, RemoveOrganizationMember, RemoveOrganizationMemberForOrganization, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails, ListCustomerTransactions, GetCustomerTransaction, RemovePaymentMethod, ReactivateSubscription} from '@store/organizations/organizations.actions';
+import {CancelPlan, PauseTogglePlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails, ListCustomerTransactions, GetCustomerTransaction, RemovePaymentMethod, ReactivateSubscription} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, first, map, tap} from 'rxjs/operators';
@@ -181,21 +181,15 @@ export class OrganizationsState implements NgxsOnInit {
    * Remove member from current organization
    */
   @Action(RemoveOrganizationMember)
-  async removeMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid}: RemoveOrganizationMember) {
+  async removeMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid, organizationId}: RemoveOrganizationMember) {
     try {
-      return of(await this.service.removeMember(getState().selectedId, uid));
-    } catch (e) {
-      dispatch(new DisplayError(e));
-    }
-  }
-
-  /**
-   * Remove member from specific organization
-   */
-  @Action(RemoveOrganizationMemberForOrganization)
-  async removeMemberForOrganization({dispatch}: StateContext<OrganizationsStateModel>, {organizationId, uid}: RemoveOrganizationMemberForOrganization) {
-    try {
-      return of(await this.service.removeMember(organizationId, uid));
+      if (organizationId) {
+        // When called from the profile page (outside the organization route)
+        return of(await this.service.removeMember(organizationId, uid));
+      } else {
+        // When called from the organization members page
+        return of(await this.service.removeMember(getState().selectedId, uid));
+      }
     } catch (e) {
       dispatch(new DisplayError(e));
     }
@@ -350,27 +344,18 @@ export class OrganizationsState implements NgxsOnInit {
    * Cancel subscription for current organization
    */
   @Action(CancelPlan)
-  async cancelPlan({getState, dispatch}: StateContext<OrganizationsStateModel>) {
+  async cancelPlan({getState, dispatch}: StateContext<OrganizationsStateModel>, {organizationId}) {
     const {selectedId} = getState();
 
     let cancellation;
     try {
-      cancellation = await this.service.cancelPlan(selectedId);
-    } catch (e) {
-      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
-    }
-
-    return of(cancellation);
-  }
-
-  /**
-   * Cancel subscription for specfic organization
-   */
-  @Action(CancelPlanForOrganization)
-  async cancelPlanForOrganization({dispatch}: StateContext<OrganizationsStateModel>, {organizationId}) {
-    let cancellation;
-    try {
-      cancellation = await this.service.cancelPlan(organizationId);
+      if (organizationId) {
+        // When called from the profile page (outside the organization route)
+        cancellation = await this.service.cancelPlan(organizationId);
+      } else {
+        // When called from the organization members page
+        cancellation = await this.service.cancelPlan(selectedId);
+      }
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }

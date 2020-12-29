@@ -16,7 +16,7 @@ import {ActivatedRoute, Router} from '@angular/router';
   styleUrls: ['./billing-invoices.component.scss']
 })
 export class BillingInvoicesComponent extends BaseComponent implements OnInit {
-  @Select(state => state.organizations.invoices) invoices$: Observable<OrganizationsInvoicesStateModel>;
+  // @Select(state => state.organizations.invoices) invoices$: Observable<OrganizationsInvoicesStateModel>;
   @Select(state => state.organizations.transactions) transactions$: Observable<OrganizationTransactionsStateModel>;
 
   // Subscription invoices (superceded by customer transactions, but keep this for now)
@@ -111,7 +111,7 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
       tap((transactions: OrganizationTransactionsStateModel) => {
         if (transactions.list) {
           const transactionsData = transactions.list.filter(t => ['invoice', 'credit'].indexOf(t.type) > -1);
-          console.log('Transactions:', transactions.list, transactionsData);
+          // console.log('Transactions:', transactions.list, transactionsData);
           this.dataSource = new MatTableDataSource(transactionsData);
 
           // Get transaction detail
@@ -136,12 +136,12 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
   }
 
   navigateTransaction(transactionId: string, transactionType: string) {
-    console.log('Route parent:', this.route.parent.parent);
+    // console.log('Route parent:', this.route.parent.parent);
     this.router.navigate(['billing-invoices', transactionId.toString(), transactionType.toString()], {relativeTo: this.route.parent.parent});
   }
 
   getTransaction() {
-    console.log('Get transaction:', this.transactionId, this.transactionType);
+    // console.log('Get transaction:', this.transactionId, this.transactionType);
     this.isDetail = true;
     // this.store.dispatch(new GetOrganizationInvoice(this.transactionId));
     this.store.dispatch(new GetCustomerTransaction(this.transactionId, this.transactionType));

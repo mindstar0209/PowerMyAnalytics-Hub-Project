@@ -76,7 +76,7 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
 
   // Fast sum if only summing a metric
   Object.entries(sum).forEach(([k, v]) => f = f.replace(new RegExp(`SUM\\(${k}\\)`, 'g'), String(v)));
-  if (!/[a-zA-Z]/g.test(f)) { // If only numbers
+  if (!/[a-zA-Z]/g.test(f) || /[+-]?\d(\.\d+)?[Ee][+-]?\d+/.test(f)) { // If only numbers (or scientific notation)
     return eval(f);
   }
 
@@ -252,7 +252,6 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
             sum[field] = calcFormula(d.original, d.metrics, sum, formula)
           }
         } catch (e) {
-          console.log('calcFormula', d.original, formula, d.metrics)
           throw e;
         }
       });

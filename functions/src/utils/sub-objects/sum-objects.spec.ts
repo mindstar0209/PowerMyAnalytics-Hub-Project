@@ -222,6 +222,14 @@ describe('Calculated Formulas', () => {
     ];
 
     const calc: any = sumObjectsMetrics(data, ['clicks', 'cost', 'cpc'], new Set(['category']), formulas);
-    expect(calc[0].cpc).toEqual(2/10);
+    expect(calc[0].cpc).toEqual(2 / 10);
+  });
+
+  it('Should handle extremely low numbers - regression 1500', () => {
+    const formula = 'SUM(t)';
+    const sum = {t: 7e-15};
+
+    const calc: any = calcFormula({}, [sum], sum, formula);
+    expect(calc).toEqual(7e-15);
   });
 });

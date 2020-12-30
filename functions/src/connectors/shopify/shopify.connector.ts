@@ -138,7 +138,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           delete o.totalPriceSet;
           delete o.totalTaxSet;
 
-          o.order_refunded_amount = o.refunds.map((t: any) => t.totalRefundedSet.shopMoney.amount).reduce((a: string, b: string) => Number(a) + Number(b), 0);
+          o.order_refunded_amount = o.refunds.map((t: any) => Number(t.totalRefundedSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0);
           delete o.refunds;
 
           o.tags = o.tags.join(', ');
@@ -174,10 +174,10 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           delete datum.__parentId;
           datum.date = orderDate[datum.order_id];
 
-          datum.line_item_taxes = datum.taxLines.map((t: any) => t.priceSet.shopMoney.amount).reduce((a: string, b: string) => Number(a) + Number(b), 0);
+          datum.line_item_taxes = datum.taxLines.map((t: any) => Number(t.priceSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0);
           delete datum.taxLines;
 
-          datum.line_item_discount = datum.discountAllocations.length > 0 ? datum.discountAllocations.map((d: any) => Number(d.allocatedAmountSet.shopMoney.amount)).reduce((a: any, b: any) => a + b, 0) : 0;
+          datum.line_item_discount = datum.discountAllocations.length > 0 ? datum.discountAllocations.map((d: any) => Number(d.allocatedAmountSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0) : 0;
           delete datum.discountAllocations;
           datum.line_item_amount = Number(datum.originalTotalSet.shopMoney.amount);
           delete datum.originalTotalSet;

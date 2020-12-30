@@ -177,8 +177,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           datum.line_item_taxes = datum.taxLines.map((t: any) => t.priceSet.shopMoney.amount).reduce((a: string, b: string) => Number(a) + Number(b), 0);
           delete datum.taxLines;
 
-          datum.line_item_discount = datum.totalDiscountSet.shopMoney.amount;
-          delete datum.totalDiscountSet;
+          datum.line_item_discount = datum.discountAllocations.length > 0 ? datum.discountAllocations.map((d: any) => Number(d.allocatedAmountSet.shopMoney.amount)).reduce((a: any, b: any) => a + b, 0) : 0;
+          delete datum.discountAllocations;
           datum.line_item_amount = Number(datum.originalTotalSet.shopMoney.amount);
           delete datum.originalTotalSet;
 

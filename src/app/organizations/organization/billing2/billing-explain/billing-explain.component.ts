@@ -12,10 +12,10 @@ import {TranslocoService} from '@ngneat/transloco';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 
 interface PlanInfo {
-  plan: SubscriptionPlan,
+  plan: SubscriptionPlan;
   title: string;
   code: string;
-  isYearly: boolean
+  isYearly: boolean;
 }
 
 @Component({
@@ -38,7 +38,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
     title: '',
     code: '',
     isYearly: false
-  }
+  };
 
   planLimits = { accounts: 0, businessLocations: 0, members: 0, dataSources: 0, spreadsheets: 0 };
   planAddons = { accounts: 0, businessLocations: 0, members: 0, spreadsheets: 0 };
@@ -80,11 +80,11 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
         const plan = pricing.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(organization.billing.planCode) > -1);
         if (plan) {
           this.planInfo = {
-            plan: plan,
+            plan,
             title: this.transloco.translate(this.translationPathRoot + 'planCode.' + organization.billing.planCode),
             code: organization.billing.planCode,
-            isYearly: organization.billing.planCode.indexOf("YRLY") > -1 ? true : false
-          }
+            isYearly: organization.billing.planCode.indexOf('YRLY') > -1 ? true : false
+          };
 
           // Set plan limits explicitly, using -1 to mean inifinity for easy comparison in HTML template
           this.planLimits = {
@@ -263,7 +263,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
 
     let addonPrice = 0;
     let volumePricing;
-    
+
     if (isYearly && planAddon.yearlyPriceVolume) {
       volumePricing = planAddon.yearlyPriceVolume;
     } else if (!isYearly && planAddon.monthlyPriceVolume) {

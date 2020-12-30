@@ -312,6 +312,8 @@ export class OrganizationsState implements NgxsOnInit {
   @Action(ListCustomerTransactions)
   async listOrganizationTransactions({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>) {
     const {transactions, selectedId} = getState();
+    patchState({transactions: {...transactions, isLoadingInvoice: false, currentInvoiceUrl: undefined}});
+
     if (transactions.list) {
       return;
     }

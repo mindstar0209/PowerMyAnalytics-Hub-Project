@@ -27,7 +27,7 @@ const routes: Routes = [
         component: BillingExplainComponent
       },
       {
-        path: 'billing-invoices/:transactionId/:transactionType',
+        path: 'billing-invoices',
         component: BillingInvoicesComponent
       }
     ]

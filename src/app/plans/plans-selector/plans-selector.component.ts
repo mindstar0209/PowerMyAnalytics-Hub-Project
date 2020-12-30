@@ -18,11 +18,11 @@ import {ChangeOrganizationBillingCode} from '@store/organizations/organizations.
 import {Router} from '@angular/router';
 
 interface PlanInfo {
-  plan: SubscriptionPlan,
+  plan: SubscriptionPlan;
   code: string;
   codeMonthly: string;
-  isYearly: boolean,
-  level: number
+  isYearly: boolean;
+  level: number;
 }
 
 @Component({
@@ -46,7 +46,7 @@ export class PlansSelectorComponent extends BaseComponent implements OnInit {
     codeMonthly: '',
     isYearly: false,
     level: 0
-  }
+  };
 
   pricingAddons: any[];
   priceAddonSpreadsheet = 49.95;
@@ -56,7 +56,7 @@ export class PlansSelectorComponent extends BaseComponent implements OnInit {
   isYearly = false;
 
   form: FormGroup;
-  isBillingRoute = false;
+  isBillingRoute: boolean;
 
   constructor(private store: Store,
               private snackBar: MatSnackBar,
@@ -70,7 +70,6 @@ export class PlansSelectorComponent extends BaseComponent implements OnInit {
     this.updateCurrentOnChange();
     this.store.dispatch(FetchPricingInfo);
 
-    console.log('Route:', this.router.url, this.router.url.split('/').slice(-1));
     this.isBillingRoute = this.router.url.split('/').slice(-1).indexOf('billing-plans') > -1;
 
     // Form for pause/resume subscription
@@ -98,7 +97,6 @@ export class PlansSelectorComponent extends BaseComponent implements OnInit {
       filter(Boolean),
       distinctUntilChanged(),
       tap((organization: OrganizationModel) => {
-        console.log('Organization:', organization);
         this.organization = organization;
 
         // Get subscription owner email
@@ -176,8 +174,8 @@ export class PlansSelectorComponent extends BaseComponent implements OnInit {
 
     this.planCurrent.level = this.getPlanLevel(this.planCurrent.plan);
     this.planCurrent.codeMonthly = this.planCurrent.code.split('-')[0];
-    this.planCurrent.isYearly = this.planCurrent.code.indexOf("YRLY") > -1;
-    console.log('Current plan:', this.planCurrent.plan, this.planCurrent.code, this.planCurrent.codeMonthly, this.planCurrent.level, );
+    this.planCurrent.isYearly = this.planCurrent.code.indexOf('YRLY') > -1;
+    // console.log('Current plan:', this.planCurrent.plan, this.planCurrent.code, this.planCurrent.codeMonthly, this.planCurrent.level);
   }
 
   getMonthlyPrice(plan: SubscriptionPlan): string {

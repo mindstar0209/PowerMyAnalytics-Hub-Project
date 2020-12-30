@@ -17,15 +17,17 @@ import {MatTableModule} from '@angular/material/table';
 import {BillingRoutingModule} from './billing-routing.module';
 import {BillingComponent} from './billing.component';
 import {BillingDetailsComponent} from './billing-details/billing-details.component';
-import {BillingExplainComponent} from './billing-explain//billing-explain.component';
-import {BillingInvoicesComponent} from './billing-invoices//billing-invoices.component';
+import {BillingExplainComponent} from './billing-explain/billing-explain.component';
+import {BillingInvoicesComponent} from './billing-invoices/billing-invoices.component';
+import {TransactionDialogComponent} from './billing-invoices/components/transaction-dialog/transaction-dialog.component';
 
 @NgModule({
   declarations: [
     BillingComponent,
     BillingDetailsComponent,
     BillingExplainComponent,
-    BillingInvoicesComponent
+    BillingInvoicesComponent,
+    TransactionDialogComponent
   ],
   imports: [
     CommonModule,

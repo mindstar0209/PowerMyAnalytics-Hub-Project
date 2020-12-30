@@ -8,7 +8,9 @@ import {OrganizationsInvoicesStateModel, OrganizationTransactionsStateModel} fro
 import {ZohoCustomerTransaction, ZohoInvoice} from '@sharedRoot/interfaces/zoho-subscriptions.interface';
 import {MatTableDataSource} from '@angular/material/table';
 import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
-import {ActivatedRoute, Router} from '@angular/router';
+import {Router} from '@angular/router';
+import {MatDialog} from '@angular/material/dialog';
+import {TransactionDialogComponent} from './components/transaction-dialog/transaction-dialog.component';
 
 @Component({
   selector: 'app-billing-invoices',
@@ -19,59 +21,25 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
   // @Select(state => state.organizations.invoices) invoices$: Observable<OrganizationsInvoicesStateModel>;
   @Select(state => state.organizations.transactions) transactions$: Observable<OrganizationTransactionsStateModel>;
 
-  // Subscription invoices (superceded by customer transactions, but keep this for now)
+  // Subscription invoices
   // dataSource: MatTableDataSource<ZohoInvoice>;
   // displayedColumns: string[] = ['invoice_date', 'number', 'status', 'total', 'actions'];
 
-  // Customer transactions: type in ['invoice', 'credit']
+  // Customer transactions
   dataSource: MatTableDataSource<ZohoCustomerTransaction>;
   displayedColumns: string[] = ['date', 'type', 'reference_id', 'status', 'amount', 'actions'];
 
-  isGetTransaction = false;
-  isDetail = false;
-  transactionId: string;
-  transactionType: string;
-  sanitizedInvoiceUrl$: Observable<SafeUrl>;
-
   constructor(private store: Store,
               private router: Router,
-              private route: ActivatedRoute,
+              private dialog: MatDialog,
               private sanitizer: DomSanitizer) {
     super();
   }
 
   ngOnInit() {
-    // Allow direct router link to transaction detail PDF
-
-    this.route.params.subscribe(params => {
-      const paramTransactionId = 'transactionId';
-      const paramTransactionType = 'transactionType';
-      const transactionIdRoute = params[paramTransactionId];
-      const transactionTypeRoute = params[paramTransactionType];
-      console.log('Transaction route:', transactionIdRoute, transactionTypeRoute);
-
-      if (transactionIdRoute === '0') {
-        // List of transacions
-
-        this.isGetTransaction = false;
-        this.isDetail = false;
-      } else if (transactionIdRoute !== this.transactionId) {
-        // Transaction detail
-
-        this.transactionId = transactionIdRoute;
-        this.transactionType = transactionTypeRoute;
-
-        if (this.dataSource) {
-          this.getTransaction();
-          this.isGetTransaction = false;
-        } else {
-          this.isGetTransaction = true;
-        }
-      }
-    });
-
-    // Invoices list
+    // Subscription invoices are superceded by customer transactions
     /*
+    // Invoices list
     this.store.dispatch(ListOrganizationInvoices);
 
     this.invoices$.pipe(
@@ -81,24 +49,21 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
         if (organizationInvoices.list) {
           console.log('Invoices:', organizationInvoices);
           this.dataSource = new MatTableDataSource(organizationInvoices.list);
-
-          if (this.isGetTransaction) {
-            this.isGetTransaction = false;
-            this.getTransaction();
-          }
         }
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
     // Invoice detail URL
-
-    this.sanitizedInvoiceUrl$ = this.invoices$.pipe(
+    this.invoices$.pipe(
       map(invoices => invoices.currentInvoiceUrl),
       distinctUntilChanged(),
       filter(Boolean),
       map((url: string) => this.sanitizer.bypassSecurityTrustResourceUrl(url + '&embedded=true'))
-    );
+      tap((urlSanitized: string) => {
+        this.openTransactionDialog(urlSanitized);
+      })
+    ).subscribe();
     */
 
     // Transactions list
@@ -113,13 +78,6 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
           const transactionsData = transactions.list.filter(t => ['invoice', 'credit'].indexOf(t.type) > -1);
           // console.log('Transactions:', transactions.list, transactionsData);
           this.dataSource = new MatTableDataSource(transactionsData);
-
-          // Get transaction detail
-
-          if (this.isGetTransaction) {
-            this.isGetTransaction = false;
-            this.getTransaction();
-          }
         }
       }),
       takeUntil(this.ngUnsubscribe)
@@ -127,23 +85,33 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
 
     // Transaction detail URL
 
-    this.sanitizedInvoiceUrl$ = this.transactions$.pipe(
+    this.transactions$.pipe(
       map(transactions => transactions.currentInvoiceUrl),
       distinctUntilChanged(),
       filter(Boolean),
-      map((url: string) => this.sanitizer.bypassSecurityTrustResourceUrl(url + '&embedded=true'))
-    );
+      map((url: string) => this.sanitizer.bypassSecurityTrustResourceUrl(url + '&embedded=true')),
+      tap((urlSanitized: string) => {
+        // console.log('urlSanitized:', urlSanitized);
+        this.openTransactionDialog(urlSanitized);
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
-  navigateTransaction(transactionId: string, transactionType: string) {
-    // console.log('Route parent:', this.route.parent.parent);
-    this.router.navigate(['billing-invoices', transactionId.toString(), transactionType.toString()], {relativeTo: this.route.parent.parent});
-  }
-
-  getTransaction() {
-    // console.log('Get transaction:', this.transactionId, this.transactionType);
-    this.isDetail = true;
+  getTransaction(transactionId: string, transactionType: string) {
     // this.store.dispatch(new GetOrganizationInvoice(this.transactionId));
-    this.store.dispatch(new GetCustomerTransaction(this.transactionId, this.transactionType));
+    this.store.dispatch(new GetCustomerTransaction(transactionId, transactionType));
+  }
+
+  private openTransactionDialog(urlSanitized: string) {
+    const dialogRef = this.dialog.open(TransactionDialogComponent, {
+      data: { urlSanitized },
+      panelClass: ['main-dialog']
+    });
+
+    dialogRef.afterClosed().pipe(
+      tap(() => this.router.navigate([])),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 }

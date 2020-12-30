@@ -83,7 +83,7 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
       distinctUntilChanged(),
       filter(Boolean),
       map((url: string) => {
-        //console.log('Billing URL:', url);
+        // console.log('Billing URL:', url);
         return this.sanitizer.bypassSecurityTrustResourceUrl(url);
       })
     );

@@ -33,14 +33,15 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
           label: 'Edit ADMIN API PERMISSIONS. Go to \'Review disabled Admin API permissions\', Grant Read Access for read_products, read_orders, read_customers and read_inventory',
           value: ''
         },
-        {label: 'Use your Store address and Admin API Password as an input.', value: ''}
+        {label: 'Use your Store address and Admin API Password as an input.', value: ''},
+        {label: 'How To Connect Shopify Manual', value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-shopify'}
       ]
     },
     {
       type: 'TEXTINPUT',
       name: 'shop_id',
       displayName: 'Store address',
-      helpText: 'myshop.myshopify.com'
+      helpText: 'greekmarket.myshopify.com'
     }, {
       type: 'TEXTINPUT',
       name: 'admin_api_password',

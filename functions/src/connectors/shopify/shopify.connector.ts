@@ -5,7 +5,7 @@ import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
 import {TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {innerQuery, ShopifyDateFields} from './shopify.config';
+import {innerQuery} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
 import moment = require('moment-timezone');
@@ -87,18 +87,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   buildData(res: any[], type: ShopifyType, timezone: string) {
     const today = new Date();
 
-    // convert date fields to the store timezone
-    const dateFields = ShopifyDateFields[type];
-    if (dateFields && dateFields.length > 0) {
-      res.forEach(datum => {
-        dateFields.forEach(f => {
-          if (datum[f]) {
-            datum[f] = moment.tz(datum[f], timezone).format().substr(0, 19);
-          }
-        });
-      });
-    }
-
     switch (type) {
       case 'inventory':
         return res.map(datum => {
@@ -138,7 +126,12 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           delete o.totalPriceSet;
           delete o.totalTaxSet;
 
-          o.order_refunded_amount = o.refunds.map((t: any) => Number(t.totalRefundedSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0);
+          o.order_refund_created_at = undefined; // find latest refund date
+          o.order_refunded_amount = 0; // sum up the refunds
+          o.refunds.forEach((r: any) => {
+            o.order_refund_created_at = o.order_refund_created_at > r.createdAt ?  o.order_refund_created_at : r.createdAt;
+            o.order_refunded_amount += Number(r.totalRefundedSet.shopMoney.amount);
+          });
           delete o.refunds;
 
           o.tags = o.tags.join(', ');
@@ -237,7 +230,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     const report = this.buildData(content, config.type, account.timezone);
 
-    return new DataResponse(report);
+    return new DataResponse(report, [], account.timezone);
   }
 
   async reportData(account: ShopifyAccount, dateRange: DateRange, config: ShopifyReportDataConfig): Promise<DataResponse> {
@@ -247,7 +240,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     let query, res;
     switch (config.type) {
-      // TODO multi tables report will help here
       case 'orders':
       case 'line_items':
         query = `

@@ -152,6 +152,8 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
             }
             refunds
             {
+              id
+              createdAt
               totalRefundedSet
               {
                 shopMoney

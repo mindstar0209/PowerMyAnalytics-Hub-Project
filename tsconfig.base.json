@@ -11,13 +11,8 @@
     "moduleResolution": "node",
     "importHelpers": true,
     "target": "es5",
-    "typeRoots": [
-      "node_modules/@types"
-    ],
-    "lib": [
-      "es2018",
-      "dom"
-    ],
+    "typeRoots": ["node_modules/@types"],
+    "lib": ["es2018", "dom"],
     "paths": {
       "@shared/*": ["src/app/shared/*"],
       "@sharedRoot/*": ["shared/*"],
@@ -30,10 +25,6 @@
     "fullTemplateTypeCheck": true,
     "strictInjectionParameters": true
   },
-  "files": [
-    "functions/src/http/type.d.ts"
-  ],
-  "types": [
-    "functions/src/http/type.d.ts"
-  ]
+  "files": ["functions/src/http/type.d.ts"],
+  "types": ["functions/src/http/type.d.ts"]
 }

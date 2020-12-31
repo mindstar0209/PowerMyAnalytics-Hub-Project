@@ -4,13 +4,13 @@ import {AsyncDataResponse, DataResponse} from '../base/data-response/data-respon
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
 import {TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
-import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {innerQuery} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
 import moment = require('moment-timezone');
 
-export type ShopifyType = 'orders_refunds' | 'orders' | 'refunds' | 'line_items' | 'inventory' | 'inventory_variations';
+export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
 
 export interface ShopifyReportDataConfig extends ReportDataConfig {
   type: ShopifyType;
@@ -21,17 +21,13 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
   firstCronDays = 90;
 
-  childTables: TypedDictionary<ShopifyType, ShopifyType[]> = {
-    orders_refunds: ['orders', 'refunds']
-  };
-
   dateRangeSensitive = {
     orders: Infinity,
     line_items: Infinity
   };
   dateRangeInvariant = new Set<ShopifyType>(['inventory', 'inventory_variations']);
-  dateRangeExclusive = new Set<ShopifyType>(['orders_refunds', 'orders', 'refunds', 'line_items']);
-  forcedCache = new Set<ShopifyType>(['orders_refunds', 'orders', 'refunds', 'line_items', 'inventory', 'inventory_variations']); // All shopify reports are cached because of rate limit
+  dateRangeExclusive = new Set<ShopifyType>(['orders', 'line_items']);
+  forcedCache = new Set<ShopifyType>(['orders', 'line_items', 'inventory', 'inventory_variations']); // All shopify reports are cached because of rate limit
 
   tablesPriority = ['orders', 'inventory'];
   tablesJoin = {
@@ -66,7 +62,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     templateId: 'ed3ae7b3-bf3b-4bb3-bfaa-cfeb68a3fcbc'
   };
 
-  reportTypes: ShopifyType[] = ['orders_refunds', 'orders', 'refunds', 'line_items', 'inventory', 'inventory_variations'];
+  reportTypes: ShopifyType[] = ['orders', 'line_items', 'inventory', 'inventory_variations'];
 
   constructor() {
     super('shopify', new ShopifyOAuthProvider());
@@ -112,11 +108,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
           return datum;
         });
-      case 'orders_refunds':
       case 'orders':
-      case 'refunds': // TODO refunds report
-        const report: any = {orders: [], refunds: []};
-        report.orders = res.map(o => {
+        return res.map(o => {
           o.date = o.createdAt;
           o.order_id = o.id;
           delete o.id;
@@ -133,7 +126,12 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           delete o.totalPriceSet;
           delete o.totalTaxSet;
 
-          o.order_refunded_amount = o.refunds.map((t: any) => Number(t.totalRefundedSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0);
+          o.order_refund_created_at = undefined; // find latest refund date
+          o.order_refunded_amount = 0; // sum up the refunds
+          o.refunds.forEach((r: any) => {
+            o.order_refund_created_at = o.order_refund_created_at > r.createdAt ?  o.order_refund_created_at : r.createdAt;
+            o.order_refunded_amount += Number(r.totalRefundedSet.shopMoney.amount);
+          });
           delete o.refunds;
 
           o.tags = o.tags.join(', ');
@@ -154,7 +152,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           return o;
         });
 
-        return report;
       case 'line_items':
         // JSONL contains lines of Orders and separate lines for the LineItems (line item contains _parentID)
         const orderDate: Dictionary = {}; // map of order and it create date
@@ -242,11 +239,8 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).utc().format();
 
     let query, res;
-    const innerQueryType: string = ['orders_refunds', 'orders', 'refunds'].includes(config.type) ? 'orders' : config.type;
-    switch (innerQueryType) {
-      case 'orders_refunds':
+    switch (config.type) {
       case 'orders':
-      case 'refunds':
       case 'line_items':
         query = `
      orders(query:"created_at:>'${start}' created_at:<'${end}'")
@@ -257,7 +251,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           {
             id
             createdAt
-            ${innerQuery[innerQueryType]}
+            ${innerQuery[config.type]}
           }
         }
       }

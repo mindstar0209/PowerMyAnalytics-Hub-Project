@@ -84,6 +84,10 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     return account.token.shop_id; // The identifier of the store (unique shop name)
   }
 
+  extractId(id: string) {
+    return id.split('/')[4];
+  }
+
   buildData(res: any[], type: ShopifyType, timezone: string) {
     const today = new Date();
 
@@ -91,7 +95,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       case 'inventory':
         return res.map(datum => {
           datum.date = today;
-          datum.product_id = datum.id;
+          datum.product_id = this.extractId(datum.id);
           delete datum.id;
 
           return datum;
@@ -100,7 +104,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         // filter only Variants from JSONL
         return res.filter(variant => variant.__parentId).map(datum => {
           datum.date = today;
-          datum.product_id = datum.__parentId;
+          datum.product_id = this.extractId(datum.__parentId);
           delete datum.__parentId;
 
           datum.variantTitle = datum.title;
@@ -111,7 +115,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       case 'orders':
         return res.map(o => {
           o.date = o.createdAt;
-          o.order_id = o.id;
+          o.order_id = this.extractId(o.id);
           delete o.id;
 
           o.channel = o.publication; // channel is deprecated. use publication instead.
@@ -129,7 +133,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           o.order_refund_created_at = undefined; // find latest refund date
           o.order_refunded_amount = 0; // sum up the refunds
           o.refunds.forEach((r: any) => {
-            o.order_refund_created_at = o.order_refund_created_at > r.createdAt ?  o.order_refund_created_at : r.createdAt;
+            o.order_refund_created_at = o.order_refund_created_at > r.createdAt ? o.order_refund_created_at : r.createdAt;
             o.order_refunded_amount += Number(r.totalRefundedSet.shopMoney.amount);
           });
           delete o.refunds;
@@ -156,16 +160,19 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         // JSONL contains lines of Orders and separate lines for the LineItems (line item contains _parentID)
         const orderDate: Dictionary = {}; // map of order and it create date
         res.filter(line => !line.__parentId).forEach(o => {
-          orderDate[o.id] = o.createdAt;
+          orderDate[this.extractId(o.id)] = o.createdAt;
         });
 
         // filter only LineItems from JSONL
         return res.filter(line => line.__parentId).map(datum => {
-          datum.line_item_id = datum.id;
+          datum.line_item_id = this.extractId(datum.id);
           delete datum.id;
-          datum.order_id = datum.__parentId;
+          datum.order_id = this.extractId(datum.__parentId);
           delete datum.__parentId;
           datum.date = orderDate[datum.order_id];
+          if (datum.product) {
+            datum.product.id = this.extractId(datum.product.id);
+          }
 
           datum.line_item_taxes = datum.taxLines.map((t: any) => Number(t.priceSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0);
           delete datum.taxLines;

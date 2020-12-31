@@ -57,7 +57,7 @@
         <ng-container *ngIf="transactions$ | async as transactions; else loadingInvoices">
           <ng-container *ngIf="transactions.list; else loadingInvoices">
             
-            <div *ngIf="transactions && transactions.isLoadingInvoice">
+            <div *ngIf="transactions.isLoadingInvoice">
               <mat-progress-bar mode="indeterminate" ></mat-progress-bar>
               <br/>
             </div>
@@ -97,7 +97,8 @@
               <ng-container matColumnDef="actions">
                 <th mat-header-cell *matHeaderCellDef>{{ t('columnTransactionActions') }}</th>
                 <td mat-cell *matCellDef="let transaction">
-                  <fa-icon [icon]="['fas', 'eye']" class="icon-action" (click)="getTransaction(transaction.transaction_id, transaction.type)"></fa-icon>
+                  <fa-icon [icon]="['fas', 'eye']" class="icon-action"
+                            [routerLink]="" [queryParams]="{transactionId: transaction.transaction_id, transactionType: transaction.type}"></fa-icon>
                 </td>
               </ng-container>
 

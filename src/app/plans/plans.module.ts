@@ -3,7 +3,6 @@ import {CommonModule} from '@angular/common';
 import {SharedModule} from '@shared/shared.module';
 import {PlansRoutingModule} from './plans-routing.module';
 import {PlansComponent} from './plans.component';
-import {PlansSelectorComponent} from './plans-selector/plans-selector.component';
 
 import {TranslocoModule} from '@ngneat/transloco';
 import {ReactiveFormsModule} from '@angular/forms';
@@ -20,9 +19,9 @@ import {MatTableModule} from '@angular/material/table';
 import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 
 @NgModule({
-  declarations: [PlansComponent, PlansSelectorComponent],
+  declarations: [PlansComponent],
   exports: [
-    PlansSelectorComponent
+    PlansComponent
   ],
   imports: [
     CommonModule,

@@ -8,7 +8,7 @@ import {OrganizationsInvoicesStateModel, OrganizationTransactionsStateModel} fro
 import {ZohoCustomerTransaction, ZohoInvoice} from '@sharedRoot/interfaces/zoho-subscriptions.interface';
 import {MatTableDataSource} from '@angular/material/table';
 import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
-import {Router} from '@angular/router';
+import {Router, ActivatedRoute} from '@angular/router';
 import {MatDialog} from '@angular/material/dialog';
 import {TransactionDialogComponent} from './components/transaction-dialog/transaction-dialog.component';
 
@@ -31,6 +31,7 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
 
   constructor(private store: Store,
               private router: Router,
+              private route: ActivatedRoute,
               private dialog: MatDialog,
               private sanitizer: DomSanitizer) {
     super();
@@ -76,7 +77,6 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
       tap((transactions: OrganizationTransactionsStateModel) => {
         if (transactions.list) {
           const transactionsData = transactions.list.filter(t => ['invoice', 'credit'].indexOf(t.type) > -1);
-          // console.log('Transactions:', transactions.list, transactionsData);
           this.dataSource = new MatTableDataSource(transactionsData);
         }
       }),
@@ -91,16 +91,30 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
       filter(Boolean),
       map((url: string) => this.sanitizer.bypassSecurityTrustResourceUrl(url + '&embedded=true')),
       tap((urlSanitized: string) => {
-        // console.log('urlSanitized:', urlSanitized);
         this.openTransactionDialog(urlSanitized);
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+
+    this.onQueryParams();
   }
 
   getTransaction(transactionId: string, transactionType: string) {
     // this.store.dispatch(new GetOrganizationInvoice(this.transactionId));
     this.store.dispatch(new GetCustomerTransaction(transactionId, transactionType));
+  }
+
+  private onQueryParams() {
+    this.route.queryParams.pipe(
+      distinctUntilChanged(),
+      filter(Boolean),
+      tap((params: any) => {
+        if (params.transactionId && params.transactionType) {
+          this.getTransaction(params.transactionId, params.transactionType);
+        }
+      }),
+      takeUntil((this.ngUnsubscribe))
+    ).subscribe();
   }
 
   private openTransactionDialog(urlSanitized: string) {

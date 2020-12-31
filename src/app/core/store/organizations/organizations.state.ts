@@ -132,7 +132,7 @@ export class OrganizationsState implements NgxsOnInit {
    */
   @Action(SelectOrganization)
   select({patchState}: StateContext<OrganizationsStateModel>, {selectedId}: SelectOrganization) {
-    return patchState({selectedId, billingUrl: undefined, invoices: initialState.invoices});
+    return patchState({selectedId, billingUrl: undefined, invoices: initialState.invoices, transactions: initialState.transactions});
   }
 
   /**
@@ -312,8 +312,6 @@ export class OrganizationsState implements NgxsOnInit {
   @Action(ListCustomerTransactions)
   async listOrganizationTransactions({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>) {
     const {transactions, selectedId} = getState();
-    patchState({transactions: {...transactions, isLoadingInvoice: false, currentInvoiceUrl: undefined}});
-
     if (transactions.list) {
       return;
     }
@@ -336,7 +334,8 @@ export class OrganizationsState implements NgxsOnInit {
 
     try {
       const currentInvoice = await this.service.getTransactionUrl(selectedId, transactionId, transactionType);
-      patchState({transactions: {...transactions, isLoadingInvoice: false, currentInvoiceUrl: currentInvoice}});
+      const state = getState(); // Get updated state since the list of transactions may have been patched in the meantime (when a URL directly to a transaction is used)
+      patchState({transactions: {list: state.transactions.list, isLoadingInvoice: false, currentInvoiceUrl: currentInvoice}});
     } catch (e) {
       dispatch(new DisplayError(e));
     }

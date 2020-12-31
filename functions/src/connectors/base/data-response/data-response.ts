@@ -17,7 +17,10 @@ export class DataResponse<T=any> {
       data.forEach(datum => this.fixDateData(datum, timezone));
     } else {
       Object.keys(data).forEach(key => {
-        if (data[key] instanceof Date && data[key].getTime() % dayTime !== 0) { // we want to convert DATETIME but not DATE
+        const isDateTime = data[key] instanceof Date && data[key].getTime() % dayTime !== 0; // we want to convert DATETIME but not DATE
+        const isDateString = typeof data[key] === 'string' && /^\d{4}-\d{2}-\d{2}[T| ]?\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/.test(data[key]);
+        if (isDateTime || isDateString) {
+          console.log(timezone, data[key], moment.tz(data[key], timezone).format().substr(0, 19))
           data[key] = moment.tz(data[key], timezone).format().substr(0, 19); // convert + trim the timezone info
         } else if (data[key] && typeof data[key] === 'object') {
           this.fixDateData(data[key], timezone);

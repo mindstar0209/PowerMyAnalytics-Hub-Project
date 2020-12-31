@@ -4,13 +4,13 @@ import {AsyncDataResponse, DataResponse} from '../base/data-response/data-respon
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
 import {TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {innerQuery, ShopifyDateFields} from './shopify.config';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {innerQuery} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
 import moment = require('moment-timezone');
 
-export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
+export type ShopifyType = 'orders_refunds' | 'orders' | 'refunds' | 'line_items' | 'inventory' | 'inventory_variations';
 
 export interface ShopifyReportDataConfig extends ReportDataConfig {
   type: ShopifyType;
@@ -21,13 +21,17 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
   firstCronDays = 90;
 
+  childTables: TypedDictionary<ShopifyType, ShopifyType[]> = {
+    orders_refunds: ['orders', 'refunds']
+  };
+
   dateRangeSensitive = {
     orders: Infinity,
     line_items: Infinity
   };
   dateRangeInvariant = new Set<ShopifyType>(['inventory', 'inventory_variations']);
-  dateRangeExclusive = new Set<ShopifyType>(['orders', 'line_items']);
-  forcedCache = new Set<ShopifyType>(['orders', 'line_items', 'inventory', 'inventory_variations']); // All shopify reports are cached because of rate limit
+  dateRangeExclusive = new Set<ShopifyType>(['orders_refunds', 'orders', 'refunds', 'line_items']);
+  forcedCache = new Set<ShopifyType>(['orders_refunds', 'orders', 'refunds', 'line_items', 'inventory', 'inventory_variations']); // All shopify reports are cached because of rate limit
 
   tablesPriority = ['orders', 'inventory'];
   tablesJoin = {
@@ -62,7 +66,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     templateId: 'ed3ae7b3-bf3b-4bb3-bfaa-cfeb68a3fcbc'
   };
 
-  reportTypes: ShopifyType[] = ['orders', 'line_items', 'inventory', 'inventory_variations'];
+  reportTypes: ShopifyType[] = ['orders_refunds', 'orders', 'refunds', 'line_items', 'inventory', 'inventory_variations'];
 
   constructor() {
     super('shopify', new ShopifyOAuthProvider());
@@ -87,18 +91,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   buildData(res: any[], type: ShopifyType, timezone: string) {
     const today = new Date();
 
-    // convert date fields to the store timezone
-    const dateFields = ShopifyDateFields[type];
-    if (dateFields && dateFields.length > 0) {
-      res.forEach(datum => {
-        dateFields.forEach(f => {
-          if (datum[f]) {
-            datum[f] = moment.tz(datum[f], timezone).format().substr(0, 19);
-          }
-        });
-      });
-    }
-
     switch (type) {
       case 'inventory':
         return res.map(datum => {
@@ -120,8 +112,11 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
           return datum;
         });
+      case 'orders_refunds':
       case 'orders':
-        return res.map(o => {
+      case 'refunds': // TODO refunds report
+        const report: any = {orders: [], refunds: []};
+        report.orders = res.map(o => {
           o.date = o.createdAt;
           o.order_id = o.id;
           delete o.id;
@@ -159,6 +154,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           return o;
         });
 
+        return report;
       case 'line_items':
         // JSONL contains lines of Orders and separate lines for the LineItems (line item contains _parentID)
         const orderDate: Dictionary = {}; // map of order and it create date
@@ -237,7 +233,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     const report = this.buildData(content, config.type, account.timezone);
 
-    return new DataResponse(report);
+    return new DataResponse(report, [], account.timezone);
   }
 
   async reportData(account: ShopifyAccount, dateRange: DateRange, config: ShopifyReportDataConfig): Promise<DataResponse> {
@@ -246,9 +242,11 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).utc().format();
 
     let query, res;
-    switch (config.type) {
-      // TODO multi tables report will help here
+    const innerQueryType: string = ['orders_refunds', 'orders', 'refunds'].includes(config.type) ? 'orders' : config.type;
+    switch (innerQueryType) {
+      case 'orders_refunds':
       case 'orders':
+      case 'refunds':
       case 'line_items':
         query = `
      orders(query:"created_at:>'${start}' created_at:<'${end}'")
@@ -259,7 +257,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           {
             id
             createdAt
-            ${innerQuery[config.type]}
+            ${innerQuery[innerQueryType]}
           }
         }
       }

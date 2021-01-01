@@ -1,0 +1,90 @@
+@import "variables";
+
+#users, #data-sources {
+  width: 400px;
+}
+
+.addons-message {
+  background-color: #fff6ed;
+  margin-left: -17px;
+  margin-right: -17px;
+  height: 48px
+}
+
+/* Connector breakdown */
+
+th.mat-header-cell {
+  color: rgb(0,0,0,.5);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+td.mat-footer-cell {
+  border-bottom-width: 0px;
+}
+
+.limit-exceeded {
+  font-weight: bold;
+  color: mat-color($app-primary, 500);
+}
+
+app-picture {
+    display: block;
+    margin-left: 6px;
+    width: 36px;
+}
+
+/* Cost breakdown */
+
+#table-cost-breakdown {
+  background-color: white;
+  
+  tr.mat-row {
+    height: 42px;
+  }
+
+  td.mat-cell {
+    color: rgb(0,0,0,.5);
+    font-size: 14px;
+    text-align: left;
+  }
+}
+
+.td-border-left {
+  border-left-style: solid;
+  border-left-width: 1px;
+  padding-left: 30px;
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+.td-padding-left {
+  padding-left: 30px;
+}
+
+.td-totals {
+  border-top-style: double !important;
+  border-top-width: unset !important;
+  border-color: rgb(0,0,0,.1);
+}
+
+.plan-title {
+  font-weight: bold;
+}
+
+#plan-name {
+  font-size: 16px;
+}
+
+#totals-section {
+  width: 200px;
+  font-size: 16px;
+  color: rgb(0,0,0,.5) !important;
+}
+
+#totals-grand {
+  font-size: 18px;
+}
+
+.total-line-item {
+  margin-bottom: 6px;
+}

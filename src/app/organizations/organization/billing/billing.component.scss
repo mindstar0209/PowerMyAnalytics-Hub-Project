@@ -1,11 +1,10 @@
-app-billing-management {
-  min-width: 350px;
+@import "variables";
+
+.nav-button {
+  align-self: flex-start;
+  margin-left: 12px;
 }
 
-.flex {
-  display: flex;
-}
-
-app-billing-addons {
-  margin-left: 16px;
+.nav-active {
+  border: 1px solid mat-color($app-primary, 500) !important;
 }

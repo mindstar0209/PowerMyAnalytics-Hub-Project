@@ -46,9 +46,14 @@ export abstract class SubscriptionsService {
 
   abstract async cancel(req: express.Request, res: express.Response): Promise<void>;
   abstract async pauseToggle(req: express.Request, res: express.Response): Promise<void>;
+  abstract async reactivate(req: express.Request, res: express.Response): Promise<void>;
+  abstract async removePaymentMethod(req: express.Request, res: express.Response): Promise<void>;
 
   abstract async getInvoicesRequest(req: express.Request, res: express.Response): Promise<void>;
   abstract async getInvoice(req: express.Request, res: express.Response): Promise<void>;
+
+  abstract async getTransactions(req: express.Request, res: express.Response): Promise<void>;
+  abstract async getTransaction(req: express.Request, res: express.Response): Promise<void>;
 
   abstract async updateOrganizationDetails(organization: FirebaseFirestore.DocumentSnapshot): Promise<void>;
 
@@ -99,11 +104,35 @@ export abstract class SubscriptionsService {
     return functions.https.onRequest(app)
   }
 
+  exportReactivate() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(anyAuthMiddleware);
+    app.use(organizationMiddlewareNoSubscriptionCheck);
+    app.use(pageViewMiddleware('', 'zoho-reactivate', 'Zoho Re-activate Subscription')); // Track Page View
+    app.get('/', this.reactivate.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app)
+  }
+
+  exportRemovePaymentMethod() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(anyAuthMiddleware);
+    app.use(organizationMiddlewareNoSubscriptionCheck);
+    app.use(pageViewMiddleware('', 'zoho-pause', 'Zoho Remove Payment Method')); // Track Page View
+    app.get('/', this.removePaymentMethod.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app)
+  }
+
   exports() {
     return {
       webhook: this.exportWebhook(),
       cancel: this.exportCancel(),
-      pauseToggle: this.exportPauseToggle()
+      reactivate: this.exportReactivate(),
+      pauseToggle: this.exportPauseToggle(),
+      removePaymentMethod: this.exportRemovePaymentMethod()
     };
   }
 }

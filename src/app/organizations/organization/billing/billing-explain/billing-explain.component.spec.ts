@@ -1,20 +1,20 @@
 import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import {BillingAddonsComponent} from './billing-addons.component';
+import {BillingExplainComponent} from './billing-explain.component';
 
-describe('BillingAddonsComponent', () => {
-  let component: BillingAddonsComponent;
-  let fixture: ComponentFixture<BillingAddonsComponent>;
+describe('BillingExplainComponent', () => {
+  let component: BillingExplainComponent;
+  let fixture: ComponentFixture<BillingExplainComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [BillingAddonsComponent]
+      declarations: [BillingExplainComponent]
     })
       .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(BillingAddonsComponent);
+    fixture = TestBed.createComponent(BillingExplainComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

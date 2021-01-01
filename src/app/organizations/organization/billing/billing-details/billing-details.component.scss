@@ -1,11 +1,48 @@
-mat-form-field {
-  width: 25%;
+@import "variables";
+
+/* Billing status and payment */
+
+#card-details {
+  background-color: #fff6ed;
 }
 
-h6 {
-  margin-top: 32px;
+#payment {
+  width: 220px;
 }
 
-#manage-billing {
-  float: right;
+#payment-date, #payment-amount {
+  color: rgb(0,0,0,.5);
+}
+
+/* Billing address */
+
+.billing-address-form-large {
+  width: 100%;
+}
+
+.billing-address-form-medium {
+  width: 40%;
+}
+
+.billing-address-form-small {
+  width: 20%;
+}
+
+#billing-icon-vat {
+  position: relative;
+  left: -190px;
+  color: mat-color($mat-blue-gray, 500);
+}
+
+/* Billing payment iframe */
+
+#billing-iframe-container {
+  min-width: 450px;
+  height: 570px;
+}
+
+iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
 }

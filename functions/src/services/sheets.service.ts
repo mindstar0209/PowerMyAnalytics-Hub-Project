@@ -106,6 +106,10 @@ export class SheetsService {
       // Log report create/update
 
       await LogsService.log(docRef, 'sheets.updateReport', { spreadsheetId });
+
+      // Also update spreadsheet usage in organization document
+
+      await OrganizationsService.updateUsageSpreadsheet(organizationId);
     } else if (updateType === 'access') {
       await docRef.update({
         ...updateFields,

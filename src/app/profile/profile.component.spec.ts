@@ -1,20 +1,20 @@
 import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import {InvoiceHistoryComponent} from './invoice-history.component';
+import {ProfileComponent} from './profile.component';
 
-describe('InvoiceHistoryComponent', () => {
-  let component: InvoiceHistoryComponent;
-  let fixture: ComponentFixture<InvoiceHistoryComponent>;
+describe('ProfileComponent', () => {
+  let component: ProfileComponent;
+  let fixture: ComponentFixture<ProfileComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [InvoiceHistoryComponent]
+      declarations: [ProfileComponent]
     })
       .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(InvoiceHistoryComponent);
+    fixture = TestBed.createComponent(ProfileComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

@@ -10,7 +10,7 @@ import {Observable} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
 import {OrganizationDocument, OrganizationModel, OrganizationModelBillingDetails} from '../../../../../shared/types/organization';
 import {UserRole} from '../../../../../shared/types/user';
-import {ZohoInvoice} from '../../../../../shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomerTransaction, ZohoInvoice} from '../../../../../shared/interfaces/zoho-subscriptions.interface';
 import {AngularFireStorage} from '@angular/fire/storage';
 
 @Injectable({
@@ -82,6 +82,27 @@ export class OrganizationsService extends BaseService {
    */
   getInvoices(organizationId: string): Promise<ZohoInvoice[]> {
     return this.http.get<ZohoInvoice[]>(`${this.endpoint}/${organizationId}/invoices`).pipe(first()).toPromise();
+  }
+
+  /**
+   * Get transactions from customer
+   * @param organizationId the id of the organization
+   */
+  getCustomerTransactions(organizationId: string): Promise<ZohoCustomerTransaction[]> {
+    const url = `${this.endpoint}/${organizationId}/transactions`;
+    return this.http.get<ZohoCustomerTransaction[]>(url).pipe(first()).toPromise();
+  }
+
+  /**
+   * Get invoice url from subscription provider
+   * @param organizationId the id of the organization
+   * @param transactionId the id of the transaction
+   * @param transactionType the id of the transaction
+   */
+  async getTransactionUrl(organizationId: string, transactionId: string, transactionType: string): Promise<string> {
+    const url = `${this.endpoint}/${organizationId}/transactions/${transactionId}/${transactionType}`;
+    const {path} = await this.http.get<{ path: string }>(url).pipe(first()).toPromise();
+    return this.storage.storage.ref(path).getDownloadURL();
   }
 
   /**
@@ -181,7 +202,8 @@ export class OrganizationsService extends BaseService {
    * Makes a request to cancel the subscription
    */
   cancelPlan(organizationId: string) {
-    return this.http.get<any>(environment.apiEndpoint + `/subscriptions-cancel?organizationId=` + organizationId).pipe(first()).toPromise();
+    const url = environment.apiEndpoint + `/subscriptions-cancel?organizationId=` + organizationId;
+    return this.http.get<any>(url).pipe(first()).toPromise();
   }
 
   /**
@@ -189,6 +211,22 @@ export class OrganizationsService extends BaseService {
    */
   pauseTogglePlan(organizationId: string) {
     const url = environment.apiEndpoint + '/subscriptions-pauseToggle?organizationId=' + organizationId;
+    return this.http.get<any>(url).pipe(first()).toPromise();
+  }
+
+  /**
+   * Makes a request to delete exiting payment method
+   */
+  removePaymentMethod(organizationId: string) {
+    const url = environment.apiEndpoint + '/subscriptions-removePaymentMethod?organizationId=' + organizationId;
+    return this.http.get<any>(url).pipe(first()).toPromise();
+  }
+
+  /**
+   * Makes a request to re-activate a cancelled subscription
+   */
+  reactivateSubscription(organizationId: string) {
+    const url = environment.apiEndpoint + '/subscriptions-reactivate?organizationId=' + organizationId;
     return this.http.get<any>(url).pipe(first()).toPromise();
   }
 

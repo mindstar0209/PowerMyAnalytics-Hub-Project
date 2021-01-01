@@ -159,6 +159,8 @@ class OnWriteOrganization extends OnWriteDocument {
       return;
     }
 
+    // The plan code or addons changed, so update the subscription in Zoho
+    
     const {addons, limits} = await OrganizationsService.getAddonsLimits(afterBilling);
 
     await OrganizationsService.update(this.snapshot.after.id, {['billing.limits']: limits});
@@ -205,14 +207,19 @@ class OnWriteOrganization extends OnWriteDocument {
     const limits = {
       accounts: plan.accounts as number,
       members: plan.members as number,
-      businesses: plan.businessLocations as number
+      businesses: plan.businessLocations as number,
+      spreadsheets: plan.spreadsheets as number || 0
     };
 
     const addons: any = {
       account: 0,
       member: 0,
       location: 0,
-      accountAgency: 0
+      accountAgency: 0,
+      accountPro: 0,
+      accountBiz: 0,
+      accountCart: 0,
+      spreadsheets: 0
     };
 
     const accountNumbers = Object.values(dataSources).sort().reverse();
@@ -226,12 +233,25 @@ class OnWriteOrganization extends OnWriteDocument {
     // Calculate how many extra accounts they need to pay for.
     const accountAddons = accountNumbers.reduce((a, b) => a + b, 0);
 
+    /*
     if (!org.billing.addons || !org.billing.addons.accountAgency || org.billing.addons.accountAgency === 0) {
       addons.account += accountAddons;
       limits.accounts += accountAddons;
     } else {
       addons.accountAgency += accountAddons;
       limits.accounts += accountAddons;
+    }
+    */
+
+    // Use the type of account addon that matches the plan
+
+    limits.accounts += accountAddons;
+
+    switch (planCode.split('-')[0]) {
+      case 'CART': addons.accountCart += accountAddons;  break;
+      case 'BIZ': addons.accountBiz += accountAddons; break;
+      case 'PRO': addons.accountPro += accountAddons; break;
+      case 'AGEN': addons.accountAgency += accountAddons; break;
     }
 
     while (limits.members < members) {
@@ -241,6 +261,28 @@ class OnWriteOrganization extends OnWriteDocument {
     while (limits.businesses < businesses) {
       addons.location += 1;
       limits.businesses += 1;
+    }
+
+    // Determine if spreadsheet is a billable addon in the current billing period
+    
+    let spreadsheetBillableBegin = new Date('20201-01-01');
+    let lastPeriodEnd = new Date();
+
+    if (org.billing.lastBilling && org.billing.lastBilling.date) {
+      lastPeriodEnd = org.billing.lastBilling.date.toDate();
+    }
+    else {
+      lastPeriodEnd.setDate(lastPeriodEnd.getDate() - 30);
+    }
+
+    const spreadsheetIsBillable = org.billing.lastUpdatedSpreadsheet &&
+      org.billing.lastUpdatedSpreadsheet.toMillis() > lastPeriodEnd.getTime() &&
+      org.billing.lastUpdatedSpreadsheet.toMillis() > spreadsheetBillableBegin.getTime();
+
+    const planIncludesSpreadsheet = plan.spreadsheets && plan.spreadsheets === 1;
+
+    if (!planIncludesSpreadsheet && spreadsheetIsBillable) {
+      addons.spreadsheets = 1;
     }
 
     const isSame = Object.keys(org.billing.addons).length === 0 && Object.values(addons).every(a => a === 0);

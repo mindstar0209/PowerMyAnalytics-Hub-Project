@@ -29,7 +29,7 @@ const routes: Routes = [
       },
       {
         path: 'billing',
-        loadChildren: () => import('./billing2/billing.module').then(mod => mod.BillingModule),
+        loadChildren: () => import('./billing/billing.module').then(mod => mod.BillingModule),
       },
     ]
   },

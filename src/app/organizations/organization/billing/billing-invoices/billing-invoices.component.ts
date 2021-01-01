@@ -108,11 +108,8 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
     this.route.queryParams.pipe(
       distinctUntilChanged(),
       filter(Boolean),
-      tap((params: any) => {
-        if (params.transactionId && params.transactionType) {
-          this.getTransaction(params.transactionId, params.transactionType);
-        }
-      }),
+      filter((params: any) => params.transactionId && params.transactionType),
+      tap((params) => this.getTransaction(params.transactionId, params.transactionType)),
       takeUntil((this.ngUnsubscribe))
     ).subscribe();
   }

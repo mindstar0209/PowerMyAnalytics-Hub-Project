@@ -5,7 +5,7 @@ import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
 import {TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {innerQuery, ShopifyDateFields} from './shopify.config';
+import {innerQuery} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
 import moment = require('moment-timezone');
@@ -84,26 +84,18 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     return account.token.shop_id; // The identifier of the store (unique shop name)
   }
 
+  extractId(id: string) {
+    return id.split('/')[4];
+  }
+
   buildData(res: any[], type: ShopifyType, timezone: string) {
     const today = new Date();
-
-    // convert date fields to the store timezone
-    const dateFields = ShopifyDateFields[type];
-    if (dateFields && dateFields.length > 0) {
-      res.forEach(datum => {
-        dateFields.forEach(f => {
-          if (datum[f]) {
-            datum[f] = moment.tz(datum[f], timezone).format().substr(0, 19);
-          }
-        });
-      });
-    }
 
     switch (type) {
       case 'inventory':
         return res.map(datum => {
           datum.date = today;
-          datum.product_id = datum.id;
+          datum.product_id = this.extractId(datum.id);
           delete datum.id;
 
           return datum;
@@ -112,7 +104,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         // filter only Variants from JSONL
         return res.filter(variant => variant.__parentId).map(datum => {
           datum.date = today;
-          datum.product_id = datum.__parentId;
+          datum.product_id = this.extractId(datum.__parentId);
           delete datum.__parentId;
 
           datum.variantTitle = datum.title;
@@ -123,7 +115,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       case 'orders':
         return res.map(o => {
           o.date = o.createdAt;
-          o.order_id = o.id;
+          o.order_id = this.extractId(o.id);
           delete o.id;
 
           o.channel = o.publication; // channel is deprecated. use publication instead.
@@ -138,7 +130,12 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           delete o.totalPriceSet;
           delete o.totalTaxSet;
 
-          o.order_refunded_amount = o.refunds.map((t: any) => t.totalRefundedSet.shopMoney.amount).reduce((a: string, b: string) => Number(a) + Number(b), 0);
+          o.order_refund_created_at = undefined; // find latest refund date
+          o.order_refunded_amount = 0; // sum up the refunds
+          o.refunds.forEach((r: any) => {
+            o.order_refund_created_at = o.order_refund_created_at > r.createdAt ? o.order_refund_created_at : r.createdAt;
+            o.order_refunded_amount += Number(r.totalRefundedSet.shopMoney.amount);
+          });
           delete o.refunds;
 
           o.tags = o.tags.join(', ');
@@ -163,22 +160,25 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         // JSONL contains lines of Orders and separate lines for the LineItems (line item contains _parentID)
         const orderDate: Dictionary = {}; // map of order and it create date
         res.filter(line => !line.__parentId).forEach(o => {
-          orderDate[o.id] = o.createdAt;
+          orderDate[this.extractId(o.id)] = o.createdAt;
         });
 
         // filter only LineItems from JSONL
         return res.filter(line => line.__parentId).map(datum => {
-          datum.line_item_id = datum.id;
+          datum.line_item_id = this.extractId(datum.id);
           delete datum.id;
-          datum.order_id = datum.__parentId;
+          datum.order_id = this.extractId(datum.__parentId);
           delete datum.__parentId;
           datum.date = orderDate[datum.order_id];
+          if (datum.product) {
+            datum.product.id = this.extractId(datum.product.id);
+          }
 
-          datum.line_item_taxes = datum.taxLines.map((t: any) => t.priceSet.shopMoney.amount).reduce((a: string, b: string) => Number(a) + Number(b), 0);
+          datum.line_item_taxes = datum.taxLines.map((t: any) => Number(t.priceSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0);
           delete datum.taxLines;
 
-          datum.line_item_discount = datum.totalDiscountSet.shopMoney.amount;
-          delete datum.totalDiscountSet;
+          datum.line_item_discount = datum.discountAllocations.length > 0 ? datum.discountAllocations.map((d: any) => Number(d.allocatedAmountSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0) : 0;
+          delete datum.discountAllocations;
           datum.line_item_amount = Number(datum.originalTotalSet.shopMoney.amount);
           delete datum.originalTotalSet;
 
@@ -237,7 +237,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     const report = this.buildData(content, config.type, account.timezone);
 
-    return new DataResponse(report);
+    return new DataResponse(report, [], account.timezone);
   }
 
   async reportData(account: ShopifyAccount, dateRange: DateRange, config: ShopifyReportDataConfig): Promise<DataResponse> {
@@ -247,7 +247,6 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     let query, res;
     switch (config.type) {
-      // TODO multi tables report will help here
       case 'orders':
       case 'line_items':
         query = `

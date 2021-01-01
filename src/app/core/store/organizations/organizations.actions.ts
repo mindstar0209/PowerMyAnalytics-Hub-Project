@@ -48,7 +48,7 @@ export class RemoveOrganizationMember {
   static readonly type = '[Organizations] Remove Member';
   static readonly eventParams = ['emailAddress'];
 
-  constructor(public uid: string) {
+  constructor(public uid: string, public organizationId?: string) {
   }
 }
 
@@ -73,7 +73,6 @@ export class UpdateOrganizationBillingDetails {
   }
 }
 
-
 export class ListOrganizationInvoices {
   static readonly type = '[Organizations] List Invoices';
 }
@@ -82,6 +81,17 @@ export class GetOrganizationInvoice {
   static readonly type = '[Organizations] Get Invoice';
 
   constructor(public invoiceId: string) {
+  }
+}
+
+export class ListCustomerTransactions {
+  static readonly type = '[Organizations] List Customer Transactions';
+}
+
+export class GetCustomerTransaction {
+  static readonly type = '[Organizations] Get Customer Transaction';
+
+  constructor(public transactionId: string, public transactionType: string) {
   }
 }
 
@@ -102,12 +112,26 @@ export class FetchOrganizationBillingUrl {
 export class CancelPlan {
   static readonly type = '[Organizations] Cancel Plan';
 
-  constructor() {
+  constructor(public organizationId?: string) {
   }
 }
 
 export class PauseTogglePlan {
   static readonly type = '[Organizations] Pause Toggle Plan';
+
+  constructor() {
+  }
+}
+
+export class RemovePaymentMethod {
+  static readonly type = '[Organizations] Remove Payment Method';
+
+  constructor() {
+  }
+}
+
+export class ReactivateSubscription {
+  static readonly type = '[Organizations] Reactivate Subscription';
 
   constructor() {
   }

@@ -1,8 +1,36 @@
-<div class="container-vertical">
-  <div class="flex">
-    <app-billing-management></app-billing-management>
-    <app-billing-addons></app-billing-addons>
+
+<ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
+  <div class="container-vertical">
+    <div class="flex-row-between">
+      <div class="flex-row-start">
+        <h1>{{ t('title') }}</h1>
+      </div>
+
+      <div class="flex-row-end">
+          <button mat-stroked-button class="nav-button billing-button-nav"
+          [routerLink]="'billing-details'" routerLinkActive="nav-active">
+          {{ t('home') | uppercase }}
+        </button>
+
+        <button mat-stroked-button class="nav-button billing-button-nav"
+          [routerLink]="'billing-plans'" routerLinkActive="nav-active">
+          {{ t('plans') | uppercase }}
+        </button>
+
+        <button mat-stroked-button class="nav-button billing-button-nav"
+          [routerLink]="'billing-explain'" routerLinkActive="nav-active">
+          {{ t('explain') | uppercase }}
+        </button>
+
+        <button mat-stroked-button class="nav-button billing-button-nav"
+          [routerLink]="'billing-invoices'" routerLinkActive="nav-active">
+          {{ t('invoices') | uppercase }}
+        </button>
+      </div>
+    </div>
   </div>
-  <app-billing-details></app-billing-details>
-  <app-invoice-history></app-invoice-history>
+</ng-container>
+
+<div id="billing-outlet">
+  <router-outlet></router-outlet>
 </div>

@@ -96,6 +96,14 @@ export class OrganizationsService {
   }
 
   /**
+   * Update usage for spreadsheet
+   */
+  static async updateUsageSpreadsheet(organizationId: string): Promise<any> {
+    const ref = OrganizationsService.organizationRef(organizationId);
+    return ref.update({'billing.lastUpdatedSpreadsheet': new Date()});
+  }
+
+  /**
    * Refresh organization's "cached" users data
    * @param snapshot admin.firestore.DocumentSnapshot
    */

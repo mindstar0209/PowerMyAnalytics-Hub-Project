@@ -37,6 +37,13 @@ class OnWriteAccount extends OnWriteDocument {
     return connectors;
   }
 
+  initialDateRange(): DateRange {
+    return {
+      start: new Date(Date.now() - yearTime - monthTime), // 13 months
+      end: new Date()
+    }
+  }
+
   async onCreate(): Promise<any> {
     const account: ProviderAccountDocument = this.snapshot.after.data() as ProviderAccountDocument;
 
@@ -45,10 +52,7 @@ class OnWriteAccount extends OnWriteDocument {
 
     // Add account tasks for accounts with no config
     await Promise.all(connectors.filter(c => !c.configMainKey).map(async c => {
-      const defaultDateRange: DateRange = {
-        start: new Date(Date.now() - yearTime - monthTime), // 13 months
-        end: new Date()
-      };
+      const defaultDateRange: DateRange = this.initialDateRange();
 
       tasks = tasks.concat(await c.getAccountTasks(account, defaultDateRange, false));
     }));
@@ -62,8 +66,6 @@ class OnWriteAccount extends OnWriteDocument {
 
     const tasks: InitialTask[] = [];
 
-    const now = new Date();
-
     await Promise.all(this.getAccountConnectors(after).map(async connector => {
       // Check if there are any new tasks to run, from this change.
       const beforeQueries: Dictionary<any[]> = await connector.queries(before) as Dictionary<any[]>;
@@ -71,11 +73,12 @@ class OnWriteAccount extends OnWriteDocument {
 
       const queryKey = (obj: any) => Object.keys(obj).map(k => obj[k]).join('@@');
 
+      const initialDateRange: DateRange = this.initialDateRange();
       Object.keys(afterQueries).forEach(type => {
         // Only create tasks for date invariant / lifetime reporting types
-        if (connector.dontFetch.has(type) || (!connector.dateRangeInvariant.has(type) && !(type in connector.lifetimeReporting) && !connector.forcedCache.has(type))) {
-          return;
-        }
+        // if (connector.dontFetch.has(type) || (!connector.dateRangeInvariant.has(type) && !(type in connector.lifetimeReporting) && !connector.forcedCache.has(type))) {
+        //   return;
+        // }
 
         const beforeTasks = new Set();
         if (type in beforeQueries) {
@@ -84,7 +87,7 @@ class OnWriteAccount extends OnWriteDocument {
         afterQueries[type].forEach(q => {
           const k = queryKey(q);
           if (!beforeTasks.has(k)) {
-            tasks.push(connector.getSingleTask(after, {start: now, end: now}, type, q));
+            tasks.push(connector.getSingleTask(after, initialDateRange, type, q));
           }
         });
       });
@@ -173,17 +176,17 @@ class OnWriteAccount extends OnWriteDocument {
 
         const templateName = 'Hub owner alert';
         const templateContent = [{
-            name: 'This is not used',
-            content: ''
-          }];
+          name: 'This is not used',
+          content: ''
+        }];
 
         const templateVariables = [{
-            name: 'ALERT_MESSAGE',
-            content: message
-          }, {
-            name: 'ALERT_LINK',
-            content: link
-          }];
+          name: 'ALERT_MESSAGE',
+          content: message
+        }, {
+          name: 'ALERT_LINK',
+          content: link
+        }];
 
         await InvitationsService.emailTemplate(templateName, templateContent, templateVariables, email, subject);
       }

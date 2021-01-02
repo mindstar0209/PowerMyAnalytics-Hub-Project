@@ -97,8 +97,8 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
 
   async redirect(req: express.Request, res: express.Response): Promise<express.Response> {
     const organizationId = req.query.organizationId as string;
-    if(!organizationId) {
-      throw new BadRequestError("Missing organization ID");
+    if (!organizationId) {
+      throw new BadRequestError('Missing organization ID');
     }
     let redirectUri = this.simpleOAuth2Client.authorizationCode.authorizeURL({
       redirect_uri: this.redirectUri,
@@ -125,7 +125,7 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     app.use(cookieParser()); // Add cookies
     app.get('/', this.redirect.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app)
+    return functions.https.onRequest(app);
   }
 
   exports() {

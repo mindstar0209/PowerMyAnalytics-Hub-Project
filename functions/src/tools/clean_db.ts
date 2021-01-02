@@ -37,12 +37,12 @@ async function main() {
       sqlQueries.push(query);
     }
   }
-  await Promise.all(sqlQueries.map(query => sql.query(query)))
+  await Promise.all(sqlQueries.map(query => sql.query(query)));
 }
 
 main()
   .then(() => process.exit(0))
   .catch((e) => {
     console.error(e);
-    process.exit(1)
+    process.exit(1);
   });

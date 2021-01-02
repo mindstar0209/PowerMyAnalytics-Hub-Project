@@ -16,9 +16,9 @@ export class CleanupCron {
       if (files.length === 0) {
         break;
       }
-      startOffset = files[files.length - 1].name
+      startOffset = files[files.length - 1].name;
       await Promise.all(files.filter(f => new Date(f.metadata.timeCreated) < delDate).map(f => f.delete().catch()));
-      console.log('page done', startOffset, files.length)
+      console.log('page done', startOffset, files.length);
     }
   }
 

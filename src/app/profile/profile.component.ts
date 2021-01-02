@@ -1,7 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {combineLatest, Observable, of} from 'rxjs';
-import {distinctUntilChanged, filter, map, takeUntil, tap, catchError, switchMap, first} from 'rxjs/operators';
+import {catchError, distinctUntilChanged, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {UserModel} from '@sharedRoot/types/user';
 import {OrganizationModel} from '@sharedRoot/types/organization';

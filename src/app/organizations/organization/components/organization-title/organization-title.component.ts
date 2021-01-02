@@ -26,14 +26,14 @@ export class OrganizationTitleComponent implements OnDestroy {
   constructor(private store: Store, private formBuilder: FormBuilder) {
   }
 
+  get organization() {
+    return this.organizationValue;
+  }
+
   @Input()
   set organization(organization: OrganizationModel) {
     this.organizationValue = organization;
     this.orgNameControl.setValue(organization.name);
-  }
-
-  get organization() {
-    return this.organizationValue;
   }
 
   toggleEdit() {

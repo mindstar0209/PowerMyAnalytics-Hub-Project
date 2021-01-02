@@ -30,7 +30,7 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
       data = data.concat(response.results);
 
       pagination = req.extras.length > 0 ? req.extras[0] as PaginationComplexResponse : null;
-      actualOtherParams= {};
+      actualOtherParams = {};
     }
 
     return data;
@@ -75,6 +75,6 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
       email: account.email,
       photoURL: null,
       timezone: account.time_zone
-    }
+    };
   }
 }

@@ -5,10 +5,10 @@
     </ng-container>
 
     <ng-container *ngIf="authState.isLoggedIn === false">
-      <button mat-raised-button color="primary" class="auth-button" [matMenuTriggerFor]="guestMenu">
+      <button [matMenuTriggerFor]="guestMenu" class="auth-button" color="primary" mat-raised-button>
         {{ t('actions.signIn') }}
       </button>
-      <mat-menu #guestMenu="matMenu" xPosition="before" class="guest-menu">
+      <mat-menu #guestMenu="matMenu" class="guest-menu" xPosition="before">
         <app-sign-in-with-google (click)="signInWithGoogle()"></app-sign-in-with-google>
       </mat-menu>
     </ng-container>
@@ -16,26 +16,26 @@
     <ng-container *ngIf="authState.isLoggedIn">
       <app-notifications></app-notifications>
 
-      <img [src]="authState.user.photoURL" alt="avatar" class="auth-avatar"
-           [matMenuTriggerFor]="authDetails"
-           [matTooltip]="authState.user.displayName"/>
-           
-      <mat-menu #authDetails="matMenu" xPosition="before" class="auth-menu">
+      <img [matMenuTriggerFor]="authDetails" [matTooltip]="authState.user.displayName" [src]="authState.user.photoURL"
+           alt="avatar"
+           class="auth-avatar"/>
+
+      <mat-menu #authDetails="matMenu" class="auth-menu" xPosition="before">
         <h3>{{authState.user.displayName}}</h3>
         <h5>{{authState.user.email}}</h5>
 
         <hr>
-        <div mat-menu-item class="flex-row-start flex-row-align-center pointer-cursor" (click)="navigateProfile()">
+        <div (click)="navigateProfile()" class="flex-row-start flex-row-align-center pointer-cursor" mat-menu-item>
           <fa-icon [icon]="['fas', 'user-circle']"></fa-icon>&nbsp;&nbsp;
-          <span>{{ t('actions.profile') }}</span>  
+          <span>{{ t('actions.profile') }}</span>
         </div>
-        <div mat-menu-item class="flex-row-start flex-row-align-center pointer-cursor" (click)="signOut()">
+        <div (click)="signOut()" class="flex-row-start flex-row-align-center pointer-cursor" mat-menu-item>
           <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>&nbsp;&nbsp;
           <span>{{ t('actions.signOut') }}</span>
         </div>
       </mat-menu>
 
-      <button (click)="signOut()" mat-button class="auth-button">{{ t('actions.signOut') }}</button>
+      <button (click)="signOut()" class="auth-button" mat-button>{{ t('actions.signOut') }}</button>
     </ng-container>
   </li>
 </ng-container>

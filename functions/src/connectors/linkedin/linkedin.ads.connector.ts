@@ -10,16 +10,7 @@ import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
 import fetch from 'node-fetch';
 import * as url from 'url';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
-import {
-  LinkedInAdsCampaignType,
-  LinkedInAdsCompanySizeMap,
-  LinkedInAdsDictionary,
-  LinkedInAdsMetrics,
-  LinkedInAdsNonDemographicMetrics,
-  LinkedInAdsReportKey,
-  LinkedInAdsRequiredFields,
-  LinkedInAdsURNPrefix
-} from './linkedin.config';
+import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap, LinkedInAdsDictionary, LinkedInAdsMetrics, LinkedInAdsNonDemographicMetrics, LinkedInAdsReportKey, LinkedInAdsRequiredFields, LinkedInAdsURNPrefix} from './linkedin.config';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {Request} from 'express';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
@@ -233,7 +224,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
   async creatives(token: Token, campaign_id: string): Promise<any[]> {
     const searchParams: any = {};
-    searchParams[`search.campaign.values[0]`] = this.buildURN('campaign', campaign_id);
+    searchParams['search.campaign.values[0]'] = this.buildURN('campaign', campaign_id);
 
     const creatives = await this.provider.requestSync('/v2/adCreativesV2', token, 'creatives', {
       q: 'search',
@@ -247,7 +238,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
   async campaigngroups(token: Token, account_id: number): Promise<any[]> {
     const searchParams: any = {};
-    searchParams[`search.account.values[0]`] = this.buildURN('account', account_id);
+    searchParams['search.account.values[0]'] = this.buildURN('account', account_id);
 
     return this.provider.requestSync('/v2/adCampaignGroupsV2', token, 'campaigngroups', {
       q: 'search',
@@ -256,9 +247,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     });
   }
 
-  async campaigns(token: Token, account_id: number, activeOnly: boolean = false): Promise<any[]> {
+  async campaigns(token: Token, account_id: number, activeOnly = false): Promise<any[]> {
     const searchParams: any = {};
-    searchParams[`search.account.values[0]`] = this.buildURN('account', account_id);
+    searchParams['search.account.values[0]'] = this.buildURN('account', account_id);
 
     return this.provider.requestSync('/v2/adCampaignsV2', token, 'campaigns', {
       q: 'search',
@@ -279,7 +270,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         name: a.name,
         reference: a.reference,
         currency: a.currency
-      }
+      };
     });
 
     return Promise.all(reducedAccounts.map(async account => {
@@ -298,7 +289,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       return {
         ...account,
         campaigns
-      }
+      };
     }));
   }
 
@@ -322,7 +313,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       displayName: 'Accounts',
       helpText: 'Select the account you want to report on',
       options: accounts.map(a => ({label: this.adAccountName(a, true), value: String(a.id)}))
-    }]
+    }];
   }
 
   /* support new reports with account_id and old reports with account_urn
@@ -352,7 +343,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     return `${year}-${d_month}-${d_day}`;
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}, useStringParams: boolean = false): Promise<any> {
+  async request(path: string, token: Token, type: string, otherParams: any = {}, useStringParams = false): Promise<any> {
     const reqUrl = useStringParams ? this.provider.config.apiUrl + path : this.provider.config.apiUrl + path + '?' + this.provider.queryString(otherParams);
     const headers: any = type === 'geo' || type === 'shares' ? {
       'authorization': 'Bearer ' + token.access_token,
@@ -390,7 +381,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           return await this.request(path, token, type, {
             ...otherParams,
             campaignType: t
-          })
+          });
         }));
 
         return {elements: reports.map(r => r.elements).reduce((a, b) => a.concat(b), [])};
@@ -708,7 +699,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   async reportData(account: LinkedInAccount, dateRange: DateRange, config: LinkedInAdsReportDataConfig): Promise<DataResponse> {
     const adAccount = (account.accounts || []).find(a => this.buildURN('account', a.id) === config.account_urn);
     if (!adAccount) {
-      throw new UnrecoverableError('Ad account not found')
+      throw new UnrecoverableError('Ad account not found');
     }
 
     // dimensions tables
@@ -930,7 +921,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 type: c.type,
               },
               ...datum
-            }
+            };
           });
         }))).reduce((a, b) => a.concat(b), []);
 
@@ -1102,6 +1093,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   }
 
   private adAccountName(adAccount: LinkedInAdsSubAccount, extended: boolean) {
-    return extended ? `${adAccount.name} (${adAccount.id} - ${adAccount.currency})` : `${adAccount.name} (${adAccount.id})`
+    return extended ? `${adAccount.name} (${adAccount.id} - ${adAccount.currency})` : `${adAccount.name} (${adAccount.id})`;
   }
 }

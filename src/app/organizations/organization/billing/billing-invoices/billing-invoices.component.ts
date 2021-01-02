@@ -1,14 +1,14 @@
 import {Component, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {Observable} from 'rxjs';
-import {distinctUntilChanged, filter, map, tap, takeUntil} from 'rxjs/operators';
+import {distinctUntilChanged, filter, map, takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {GetOrganizationInvoice, ListOrganizationInvoices, ListCustomerTransactions, GetCustomerTransaction} from '@store/organizations/organizations.actions';
-import {OrganizationsInvoicesStateModel, OrganizationTransactionsStateModel} from '@store/organizations/organizations.state';
-import {ZohoCustomerTransaction, ZohoInvoice} from '@sharedRoot/interfaces/zoho-subscriptions.interface';
+import {GetCustomerTransaction, ListCustomerTransactions} from '@store/organizations/organizations.actions';
+import {OrganizationTransactionsStateModel} from '@store/organizations/organizations.state';
+import {ZohoCustomerTransaction} from '@sharedRoot/interfaces/zoho-subscriptions.interface';
 import {MatTableDataSource} from '@angular/material/table';
-import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
-import {Router, ActivatedRoute} from '@angular/router';
+import {DomSanitizer} from '@angular/platform-browser';
+import {ActivatedRoute, Router} from '@angular/router';
 import {MatDialog} from '@angular/material/dialog';
 import {TransactionDialogComponent} from './components/transaction-dialog/transaction-dialog.component';
 
@@ -116,7 +116,7 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
 
   private openTransactionDialog(urlSanitized: string) {
     const dialogRef = this.dialog.open(TransactionDialogComponent, {
-      data: { urlSanitized },
+      data: {urlSanitized},
       panelClass: ['main-dialog']
     });
 

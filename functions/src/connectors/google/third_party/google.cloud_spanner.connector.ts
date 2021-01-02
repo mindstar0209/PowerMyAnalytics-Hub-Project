@@ -32,6 +32,6 @@ export class GoogleCloudSpannerConnector extends DataConnector<GoogleAccount, Go
   }
 
   exports() {
-    return {}
+    return {};
   }
 }

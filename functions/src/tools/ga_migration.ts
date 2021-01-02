@@ -26,7 +26,7 @@ let resetRange = {
 const V3DIMENSIONS = {
   bing: ['date', 'sourceMedium', 'campaign', 'adContent', 'keyword', 'adMatchedQuery', 'adDestinationUrl'],
   facebook_ads: ['date', 'sourceMedium', 'campaign', 'adContent', 'keyword', 'adDestinationUrl']
-}
+};
 
 const DIMENSIONS = ['date', 'source', 'medium', 'campaign', 'adContent'];
 /* @ts-ignore */
@@ -34,7 +34,7 @@ const EXTRA_DIMENSIONS = {
   bing: ['keyword', 'adDestinationUrl'],
   facebook_ads: ['keyword']
 
-}
+};
 const METRICS = ['impressions', 'adClicks', 'adCost'];
 
 
@@ -120,7 +120,7 @@ async function getImport(datum: any): Promise<[GoogleAccount, string, GoogleAnal
   const [providerAccountRef, providerAccount, providerOrgId] = await getAccount(datum.data_source + '-' + datum.provider.user_id);
 
   if (googleOrgId !== providerOrgId) {
-    console.log(googleOrgId, providerOrgId)
+    console.log(googleOrgId, providerOrgId);
     throw new Error('Google and provider account does not belong to the same organization');
   }
 
@@ -140,7 +140,7 @@ async function getImport(datum: any): Promise<[GoogleAccount, string, GoogleAnal
       await importRef.set(gaImport);
     }
   } else {
-    importId = datum.import_id
+    importId = datum.import_id;
   }
 
   // console.log(providerAccount);
@@ -155,7 +155,7 @@ async function uploadCorrectionFileV3(v3ImportId: string, googleAccount: GoogleA
   const token = await importer.provider.getTokenByData(googleAccount);
   googleAccount.token = token;
 
-  const dimensions = Object.assign([], V3DIMENSIONS[gaImport.connector.type as 'bing' | 'facebook_ads']) // Create local copy so we can push() onto it.
+  const dimensions = Object.assign([], V3DIMENSIONS[gaImport.connector.type as 'bing' | 'facebook_ads']); // Create local copy so we can push() onto it.
   const viewData = await importer.getViewData(v3ImportId, gaImport.ga.profileId, resetRange, token, dimensions, METRICS);
   const newData = viewData.filter(datum => datum['ga:sourceMedium'].substring(0, datum['ga:sourceMedium'].indexOf('/')).trim() !== 'google').map(datum => Object.assign(datum, {
     'ga:source': datum['ga:sourceMedium'].substring(0, datum['ga:sourceMedium'].indexOf('/')).trim(),
@@ -165,7 +165,10 @@ async function uploadCorrectionFileV3(v3ImportId: string, googleAccount: GoogleA
     'ga:adClicks': 0,
     'ga:adCost': 0,
     'ga:importBehavior': 'OVERWRITE'
-  })).map(datum => {delete datum['ga:sourceMedium']; return datum});
+  })).map(datum => {
+    delete datum['ga:sourceMedium'];
+    return datum;
+  });
 
   const title = `PowerMyAnalytics Data Reset File - ${toShortISO(resetRange.start)} - ${toShortISO(resetRange.end)}.csv`;
 
@@ -185,18 +188,18 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
   const token = await importer.provider.getTokenByData(googleAccount);
   googleAccount.token = token;
 
-  const dimensions = Object.assign([], DIMENSIONS) // Create local copy so we can push() onto it.
+  const dimensions = Object.assign([], DIMENSIONS); // Create local copy so we can push() onto it.
   const dataSlices: any[] = [];
   dataSlices.push(await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS));
 
   if (extraDimensions) {
     for (const dim of extraDimensions) {
-      dimensions.push(dim)
+      dimensions.push(dim);
       dataSlices.push(await importer.getViewData(null, gaImport.ga.profileId, resetRange, token, dimensions, METRICS));
     }
   }
 
-  const viewData = [].concat(...dataSlices).filter(datum => datum['ga:source'] !== 'google').reverse() // reverse so viewData[0] has the max set of dimensions of the dataset
+  const viewData = [].concat(...dataSlices).filter(datum => datum['ga:source'] !== 'google').reverse(); // reverse so viewData[0] has the max set of dimensions of the dataset
 
   const missingDimensions = [...dimensions, ...METRICS].filter(dim => Object.keys(viewData[0]).indexOf('ga:' + dim) < 0);
   for (const dim of missingDimensions) {
@@ -260,7 +263,7 @@ async function runSingleMigration(datum: any) {
         'exclusive': false
       },
       'priority': false
-    }, 1000)
+    }, 1000);
 
   await (subscriptionService as ZohoSubscriptionsService).cancelSubscription(datum.subscription_id);
 }
@@ -268,7 +271,7 @@ async function runSingleMigration(datum: any) {
 /* @ts-ignore */
 async function runMigration() {
   // const datum = JSON.parse(String(fs.readFileSync('src/tools/ga_migration_buenavista_bing.json')));
-  const data = (JSON.parse(String(fs.readFileSync('src/tools/left_migrations.json'))) as any[])
+  const data = (JSON.parse(String(fs.readFileSync('src/tools/left_migrations.json'))) as any[]);
   // .filter(d => d.data_source === 'facebook');
 
   for (const datum of data) {
@@ -296,10 +299,10 @@ export async function runResetFile() {
   };
 
 
-  const gaImportSnapshot = await GaImportsService.importRef(v3ImportId).get()
-  const googleAccountRef = gaImportSnapshot.get('account')
+  const gaImportSnapshot = await GaImportsService.importRef(v3ImportId).get();
+  const googleAccountRef = gaImportSnapshot.get('account');
   const googleAccountSnapshot = await googleAccountRef.get();
-  const organizationRef = gaImportSnapshot.get('organization')
+  const organizationRef = gaImportSnapshot.get('organization');
   const organizationSnapshot = await organizationRef.get();
   // const gaImport = gaImportSnapshot.data();
 
@@ -319,7 +322,7 @@ export async function runResetFile() {
       property_id: gaImportSnapshot.get('ga.webPropertyId'),
       data_source_id: gaImportSnapshot.get('ga.dataSourceId'),
     }
-  }
+  };
 
   console.log(datum);
   const [googleAccount, importId, gaImport] = await getImport(datum);
@@ -339,5 +342,5 @@ main()
   .then(() => process.exit(0))
   .catch((e) => {
     console.error(e);
-    process.exit(1)
+    process.exit(1);
   });

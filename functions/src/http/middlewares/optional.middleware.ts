@@ -7,7 +7,7 @@ export const optionalMiddleware = (middleware: RequestHandler) => {
     } catch (e) {
       console.log('Skipping', e.message);
 
-      next()
+      next();
     }
   };
 

@@ -59,20 +59,6 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
     this.redirectThirdParty();
   }
 
-  private redirectThirdParty() {
-    this.route.queryParams.pipe(
-      first(),
-      filter(params => params.redirect_uri && params.state && params.scope),
-      switchMap(params => {
-        return this.connections$.pipe(
-          filter(connections => connections.length > 0),
-          tap(() => this.store.dispatch(new RedirectThirdParty(params.redirect_uri, params.state))),
-        );
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-  }
-
   async addAccount() {
     const organizationId = this.store.snapshot().organizations.selectedId;
     const provider = this.store.snapshot().connectorsProviders.entities[this.data.type];
@@ -98,5 +84,19 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
 
   close() {
     return this.dialogRef.close();
+  }
+
+  private redirectThirdParty() {
+    this.route.queryParams.pipe(
+      first(),
+      filter(params => params.redirect_uri && params.state && params.scope),
+      switchMap(params => {
+        return this.connections$.pipe(
+          filter(connections => connections.length > 0),
+          tap(() => this.store.dispatch(new RedirectThirdParty(params.redirect_uri, params.state))),
+        );
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 }

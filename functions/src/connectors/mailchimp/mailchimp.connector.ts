@@ -13,7 +13,14 @@ interface MailchimpEntity {
   name: string;
 }
 
-type MailChimpType = 'lists' | 'list_growth' | 'campaigns' | 'campaigns_dimensions' | 'unsubscribes' | 'automations' | 'automation_emails';
+type MailChimpType =
+  'lists'
+  | 'list_growth'
+  | 'campaigns'
+  | 'campaigns_dimensions'
+  | 'unsubscribes'
+  | 'automations'
+  | 'automation_emails';
 
 export interface MailChimpReportDataConfig extends ReportDataConfig {
   type: MailChimpType;
@@ -154,7 +161,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
           if (c.send_time.charAt(0) === '-') { // mailchimp-32823450 campaign send time start with '-' #1030
             send_time = null;
           } else { // empty send time
-            send_time = c.send_time !== '' ? new Date(c.send_time) : null
+            send_time = c.send_time !== '' ? new Date(c.send_time) : null;
           }
 
           return {
@@ -165,7 +172,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
             },
             ...c,
             send_time
-          }
+          };
         });
 
         return new DataResponse(reportsData, reports.extras, timezone);
@@ -188,13 +195,13 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
           if (c.send_time.charAt(0) === '-') { // mailchimp-32823450 campaign send time start with '-' #1030
             send_time = null;
           } else { // empty send time
-            send_time = c.send_time !== '' ? new Date(c.send_time) : null
+            send_time = c.send_time !== '' ? new Date(c.send_time) : null;
           }
 
           return {
             ...c,
             send_time
-          }
+          };
         });
 
         return new DataResponse(campaignsData, campaigns.extras, timezone);

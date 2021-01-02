@@ -1,20 +1,20 @@
 import {async, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import {GoogleSheetsComponent} from './google-sheets.component';
+import {ExcelComponent} from './excel.component';
 
-describe('GoogleSheetsComponent', () => {
-  let component: GoogleSheetsComponent;
-  let fixture: ComponentFixture<GoogleSheetsComponent>;
+describe('ExcelComponent', () => {
+  let component: ExcelComponent;
+  let fixture: ComponentFixture<ExcelComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [GoogleSheetsComponent]
+      declarations: [ExcelComponent]
     })
       .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(GoogleSheetsComponent);
+    fixture = TestBed.createComponent(ExcelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

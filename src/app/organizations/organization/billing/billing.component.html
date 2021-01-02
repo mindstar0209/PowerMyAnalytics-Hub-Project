@@ -1,4 +1,3 @@
-
 <ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
   <div class="container-vertical">
     <div class="flex-row-between">
@@ -7,23 +6,23 @@
       </div>
 
       <div class="flex-row-end">
-          <button mat-stroked-button class="nav-button billing-button-nav"
-          [routerLink]="'billing-details'" routerLinkActive="nav-active">
+        <button [routerLink]="'billing-details'" class="nav-button billing-button-nav"
+                mat-stroked-button routerLinkActive="nav-active">
           {{ t('home') | uppercase }}
         </button>
 
-        <button mat-stroked-button class="nav-button billing-button-nav"
-          [routerLink]="'billing-plans'" routerLinkActive="nav-active">
+        <button [routerLink]="'billing-plans'" class="nav-button billing-button-nav"
+                mat-stroked-button routerLinkActive="nav-active">
           {{ t('plans') | uppercase }}
         </button>
 
-        <button mat-stroked-button class="nav-button billing-button-nav"
-          [routerLink]="'billing-explain'" routerLinkActive="nav-active">
+        <button [routerLink]="'billing-explain'" class="nav-button billing-button-nav"
+                mat-stroked-button routerLinkActive="nav-active">
           {{ t('explain') | uppercase }}
         </button>
 
-        <button mat-stroked-button class="nav-button billing-button-nav"
-          [routerLink]="'billing-invoices'" routerLinkActive="nav-active">
+        <button [routerLink]="'billing-invoices'" class="nav-button billing-button-nav"
+                mat-stroked-button routerLinkActive="nav-active">
           {{ t('invoices') | uppercase }}
         </button>
       </div>

@@ -2,7 +2,7 @@ import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
-import {ZohoCustomer, ZohoCustomerContact, ZohoCustomerContactResponse, ZohoCustomerContactsResponse, ZohoCustomerResponse, ZohoCustomersResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse, ZohoCustomerTransactionsResponse, ZohoCustomerTransaction, TransactionType, ZohoCustomerCardsResponse, ZohoCustomerCreditCard} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {TransactionType, ZohoCustomer, ZohoCustomerCardsResponse, ZohoCustomerContact, ZohoCustomerContactResponse, ZohoCustomerContactsResponse, ZohoCustomerCreditCard, ZohoCustomerResponse, ZohoCustomersResponse, ZohoCustomerTransaction, ZohoCustomerTransactionsResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {OrganizationBilling, OrganizationDocumentBilling, OrganizationModelBilling, OrganizationModelBillingDetails} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
@@ -18,18 +18,10 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     super('zoho');
   }
 
-  private getHeaders() {
-    return {
-      'Authorization': 'Zoho-authtoken ' + this.config.authToken,
-      'X-com-zoho-subscriptions-organizationid': this.config.organizationId,
-      'Content-Type': 'application/json'
-    };
-  }
-
   /**
    * Makes a general request to Zoho Subscriptions
    */
-  async request<T = ZohoResponse>(endPoint: string, method = 'GET', body: any = undefined, paginate?: string, page: number = 1, retries: number = 5): Promise<T> {
+  async request<T = ZohoResponse>(endPoint: string, method = 'GET', body: any = undefined, paginate?: string, page = 1, retries = 5): Promise<T> {
     console.info('Requesting ZOHO', endPoint, method, body, paginate, page);
 
     let url = this.config.api + endPoint;
@@ -63,43 +55,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return json as unknown as T;
   }
 
-  private createPaymentMethod(subscription: ZohoSubscription): any | null {
-    // Credit card
-    if (subscription.card && subscription.card.card_id) {
-      return {
-        type: 'creditCard',
-        id: subscription.card.card_id
-      }
-    }
-
-    // Paypal
-    if (subscription.paypal_account && subscription.paypal_account.paypal_id) {
-      return {
-        type: 'paypal',
-        id: subscription.paypal_account.paypal_id
-      }
-    }
-
-    return null
-  }
-
-  private createBilling(subscription: ZohoSubscription, planCode: string, addons = {}, users: string[]): Omit<OrganizationBilling, 'lastBilling'> {
-    return {
-      provider: this.provider,
-      customerId: <string>subscription.customer.customer_id,
-      subscriptionId: subscription.subscription_id,
-      status: subscription.status,
-      planCode: planCode,
-      addons: addons,
-      paymentMethod: this.createPaymentMethod(subscription),
-      nextBilling: {
-        amount: subscription.amount || 0,
-        date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
-      },
-      users: users || []
-    };
-  }
-
   async createForUser(user: admin.auth.UserRecord): Promise<OrganizationModelBilling> {
     if (!user.email) {
       throw new Error('Can not create subscription without user having email');
@@ -109,7 +64,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const body: Partial<ZohoSubscription> = {plan: {plan_code: this.config.defaultPlan}};
 
     // Escape the email address as ZOHO can't handle these characters..
-    const escapedEmail = user.email.replace(/[\%]/g, '');
+    const escapedEmail = user.email.replace(/[%]/g, '');
 
     // Check if a user with this email already exists
     const {customers} = await this.request<ZohoCustomersResponse>('customers/?email=' + encodeURIComponent(escapedEmail));
@@ -173,41 +128,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         await file.delete();
       }
     }
-  }
-
-  private async getScheduledChangesAmount(subscriptionId: string) {
-    try {
-      const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + subscriptionId + '/scheduledchanges');
-      console.log('Scheduled amount', subscription.amount);
-      return subscription.amount;
-    } catch (e) {
-      console.warn('Scheduled Changes', e);
-    }
-    return null;
-  }
-
-  private async updateOrganizationBilling(subscription: ZohoSubscription, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
-    const currentBilling: OrganizationDocumentBilling = organizationSnapshot.get('billing');
-
-    // Check if there are scheduled changes
-    const scheduledAmount = await this.getScheduledChangesAmount(subscription.subscription_id);
-    if (scheduledAmount) {
-      subscription.amount = scheduledAmount;
-    }
-
-    const updateBody = {
-      billing: {
-        ...this.createBilling(subscription, currentBilling.planCode || this.config.defaultPlan, currentBilling.addons, currentBilling.users),
-        lastBilling: {
-          amount: currentBilling.lastBilling.amount,
-          date: subscription.last_billing_at ? new Date(subscription.last_billing_at) : currentBilling.lastBilling.date
-        }
-      }
-    };
-
-    console.log('Updating organization billing', updateBody);
-
-    return OrganizationsService.update(organizationSnapshot.ref.id, updateBody);
   }
 
   async get(subscriptionId: string, organizationSnapshot?: FirebaseFirestore.DocumentSnapshot): Promise<ZohoSubscription> {
@@ -331,7 +251,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   pauseToggleSubscription(subscriptionId: string, statusNew: string) {
     // Pause or resume subscription with effective date of today.  "Pause date cannot be earlier than today!"
 
-    const dateEffective = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' })); // Use current date in Zoho timezone
+    const dateEffective = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/New_York'})); // Use current date in Zoho timezone
     const dateString = dateEffective.getFullYear().toString() + '-' + (dateEffective.getMonth() + 1).toString() + '-' + dateEffective.getDate().toString();
 
     if (statusNew === 'paused') {
@@ -367,7 +287,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     console.log('Subscription reactivate request:', billing.subscriptionId, updateBody);
     const {subscription} = await this.reactivateSubscriptionCancelledImmediately(billing.subscriptionId, updateBody);
     console.log('Subscription reactivate response:', subscription);
-    
+
     await OrganizationsService.update(req.organizationSnapshot.id, {'billing.status': 'live'});
     res.status(201).send('');
   }
@@ -382,7 +302,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     // Re-activate a subscription that was cancelled immediately, by updating the subscription
     return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}`, 'PUT', updateBody);
   }
-  
+
   async removePaymentMethod(req: express.Request, res: express.Response) {
     const customerId = req.organizationSnapshot.get('billing').customerId;
     const result = await this.removeCustomerPaymentMethod(customerId);
@@ -408,10 +328,10 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         return await this.deleteCustomerCreditCard(customerId, card.card_id);
       }
     }
-  
+
     return {
-      "code": -1,
-      "message": "No active cards"
+      'code': -1,
+      'message': 'No active cards'
     };
   }
 
@@ -469,7 +389,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     console.log('Payment Method Changed', JSON.stringify(req.body));
 
     if (!('data' in req.body)) {
-      throw new Error('no data in payload')
+      throw new Error('no data in payload');
     }
 
     if (req.body.data.customer) {
@@ -543,7 +463,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     res.json({path: filePath});
   }
 
-
   async getTransactions(req: express.Request, res: express.Response) {
     const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
 
@@ -582,8 +501,12 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       let pdfUrl = '';
 
       switch (transactionType) {
-        case 'invoice': pdfUrl = `${this.config.api}invoices/${req.params.transactionId}?accept=pdf`; break;
-        case 'credit': pdfUrl = `${this.config.api}creditnotes/${req.params.transactionId}?accept=pdf`; break;
+        case 'invoice':
+          pdfUrl = `${this.config.api}invoices/${req.params.transactionId}?accept=pdf`;
+          break;
+        case 'credit':
+          pdfUrl = `${this.config.api}creditnotes/${req.params.transactionId}?accept=pdf`;
+          break;
       }
 
       const proxy = await fetch(pdfUrl, {
@@ -597,27 +520,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     res.json({path: filePath});
   }
-
-  private getGaTransactionParams(eventId: string, subscription: ZohoSubscription) {
-    const transactionParams: TransactionParams = {
-      ti: eventId,
-      tr: subscription.amount
-    };
-    return transactionParams;
-  }
-
-  private getGaItemParams(eventId: string, subscription: ZohoSubscription) {
-    const itemParams: ItemParams = {
-      ti: eventId,
-      ip: subscription.amount,
-      iq: '1',
-      ic: subscription.product_id,
-      in: subscription.name
-    };
-    return itemParams;
-  }
-
-  // Manage customer contacts and subscription notification contacts
 
   async setSubscriptionContacts(customerId: string, subscriptionId: string, userEmails: string[]) {
     // Update the set of subscription contacts which will receive notifications (including billing notifications)
@@ -645,7 +547,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         contactIds.push(contactId);
       }
     }
-    ;
+
 
     // Now set the subscription contacts
 
@@ -653,24 +555,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       const subscription = await this.updateSubscriptionContacts(subscriptionId, contactIds);
       console.log('Subscription contacts updated:', subscription);
     }
-  }
-
-  private async getContactId(customerId: string, contacts: any[], email: string): Promise<string> {
-    // Get the contact ID for the email if it exists, or create a new customer contact
-
-    let contactId = '';
-    const contact = contacts.find(f => f.email === email);
-
-    if (contact) {
-      contactId = contact.contactperson_id;
-    } else {
-      const contactNew = await (subscriptionService as ZohoSubscriptionsService).createCustomerContact(customerId, email);
-      if (contactNew.contactperson_id) {
-        contactId = contactNew.contactperson_id;
-      }
-    }
-
-    return contactId;
   }
 
   async getCustomer(customerId: string): Promise<ZohoCustomer> {
@@ -704,9 +588,11 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return result;
   }
 
+  // Manage customer contacts and subscription notification contacts
+
   async updateSubscriptionContacts(subscriptionId: string, contactPersonIds: string[]): Promise<ZohoSubscription> {
     const contacts = contactPersonIds.map(contact => {
-      return {contactperson_id: contact}
+      return {contactperson_id: contact};
     });
     const body = {contactpersons: contacts};
     console.log('updateSubscriptionContacts:', body);
@@ -723,6 +609,123 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   async deleteCustomerCreditCard(customerId: string, cardId: string): Promise<any> {
     const result = await this.request(`customers/${customerId}/cards/${cardId}`, 'DELETE');
     return result;
+  }
+
+  private getHeaders() {
+    return {
+      'Authorization': 'Zoho-authtoken ' + this.config.authToken,
+      'X-com-zoho-subscriptions-organizationid': this.config.organizationId,
+      'Content-Type': 'application/json'
+    };
+  }
+
+  private createPaymentMethod(subscription: ZohoSubscription): any | null {
+    // Credit card
+    if (subscription.card && subscription.card.card_id) {
+      return {
+        type: 'creditCard',
+        id: subscription.card.card_id
+      };
+    }
+
+    // Paypal
+    if (subscription.paypal_account && subscription.paypal_account.paypal_id) {
+      return {
+        type: 'paypal',
+        id: subscription.paypal_account.paypal_id
+      };
+    }
+
+    return null;
+  }
+
+  private createBilling(subscription: ZohoSubscription, planCode: string, addons = {}, users: string[]): Omit<OrganizationBilling, 'lastBilling'> {
+    return {
+      provider: this.provider,
+      customerId: <string>subscription.customer.customer_id,
+      subscriptionId: subscription.subscription_id,
+      status: subscription.status,
+      planCode: planCode,
+      addons: addons,
+      paymentMethod: this.createPaymentMethod(subscription),
+      nextBilling: {
+        amount: subscription.amount || 0,
+        date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
+      },
+      users: users || []
+    };
+  }
+
+  private async getScheduledChangesAmount(subscriptionId: string) {
+    try {
+      const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + subscriptionId + '/scheduledchanges');
+      console.log('Scheduled amount', subscription.amount);
+      return subscription.amount;
+    } catch (e) {
+      console.warn('Scheduled Changes', e);
+    }
+    return null;
+  }
+
+  private async updateOrganizationBilling(subscription: ZohoSubscription, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
+    const currentBilling: OrganizationDocumentBilling = organizationSnapshot.get('billing');
+
+    // Check if there are scheduled changes
+    const scheduledAmount = await this.getScheduledChangesAmount(subscription.subscription_id);
+    if (scheduledAmount) {
+      subscription.amount = scheduledAmount;
+    }
+
+    const updateBody = {
+      billing: {
+        ...this.createBilling(subscription, currentBilling.planCode || this.config.defaultPlan, currentBilling.addons, currentBilling.users),
+        lastBilling: {
+          amount: currentBilling.lastBilling.amount,
+          date: subscription.last_billing_at ? new Date(subscription.last_billing_at) : currentBilling.lastBilling.date
+        }
+      }
+    };
+
+    console.log('Updating organization billing', updateBody);
+
+    return OrganizationsService.update(organizationSnapshot.ref.id, updateBody);
+  }
+
+  private getGaTransactionParams(eventId: string, subscription: ZohoSubscription) {
+    const transactionParams: TransactionParams = {
+      ti: eventId,
+      tr: subscription.amount
+    };
+    return transactionParams;
+  }
+
+  private getGaItemParams(eventId: string, subscription: ZohoSubscription) {
+    const itemParams: ItemParams = {
+      ti: eventId,
+      ip: subscription.amount,
+      iq: '1',
+      ic: subscription.product_id,
+      in: subscription.name
+    };
+    return itemParams;
+  }
+
+  private async getContactId(customerId: string, contacts: any[], email: string): Promise<string> {
+    // Get the contact ID for the email if it exists, or create a new customer contact
+
+    let contactId = '';
+    const contact = contacts.find(f => f.email === email);
+
+    if (contact) {
+      contactId = contact.contactperson_id;
+    } else {
+      const contactNew = await (subscriptionService as ZohoSubscriptionsService).createCustomerContact(customerId, email);
+      if (contactNew.contactperson_id) {
+        contactId = contactNew.contactperson_id;
+      }
+    }
+
+    return contactId;
   }
 }
 

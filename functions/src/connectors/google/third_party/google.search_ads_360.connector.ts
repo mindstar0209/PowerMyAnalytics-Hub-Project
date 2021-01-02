@@ -32,6 +32,6 @@ export class GoogleSearchAds360Connector extends DataConnector<GoogleAccount, Go
   }
 
   exports() {
-    return {}
+    return {};
   }
 }

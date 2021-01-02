@@ -32,6 +32,6 @@ export class GoogleExtractDataConnector extends DataConnector<GoogleAccount, Goo
   }
 
   exports() {
-    return {}
+    return {};
   }
 }

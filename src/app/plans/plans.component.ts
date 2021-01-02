@@ -5,16 +5,15 @@ import {OrganizationsState} from '@store/organizations/organizations.state';
 import {combineLatest, Observable, of} from 'rxjs';
 import {OrganizationModel, SubscriptionPlan} from '@sharedRoot/types/organization';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {catchError, filter, switchMap, takeUntil, tap, distinctUntilChanged} from 'rxjs/operators';
+import {catchError, distinctUntilChanged, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {FetchPricingInfo} from '@store/app/app.actions';
 import {AppStatePricingModel} from '@store/app/app.state';
-import {PauseTogglePlan} from '@store/organizations/organizations.actions';
+import {ChangeOrganizationBillingCode, PauseTogglePlan} from '@store/organizations/organizations.actions';
 import {MatDialog} from '@angular/material/dialog';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
-import {ChangeOrganizationBillingCode} from '@store/organizations/organizations.actions';
 import {Router} from '@angular/router';
 
 interface PlanInfo {
@@ -75,19 +74,141 @@ export class PlansComponent extends BaseComponent implements OnInit {
     // Form for pause/resume subscription
 
     this.form = new FormGroup({
-        email: new FormControl(null, {validators: [Validators.required] })
+        email: new FormControl(null, {validators: [Validators.required]})
       },
-      { validators: this.formCancelValidator.bind(this) });
+      {validators: this.formCancelValidator.bind(this)});
   }
 
   formCancelValidator: ValidatorFn = (control: FormGroup): ValidationErrors | null => {
     const fieldEmail = control.get('email');
 
     if (this.accountEmail === '' || fieldEmail.value !== this.accountEmail) {
-      return { error: 'Error' };
+      return {error: 'Error'};
     } else {
       return null;
     }
+  }
+
+  setPlan() {
+    this.planCurrent.plan = this.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(this.organization.billing.planCode) > -1);
+    this.planCurrent.code = this.organization.billing.planCode;
+    this.setPlanProperties();
+  }
+
+  setPlanProperties() {
+    // Set plan-level and monthly plan-code for easy comparison of plans
+
+    this.planCurrent.level = this.getPlanLevel(this.planCurrent.plan);
+    this.planCurrent.codeMonthly = this.planCurrent.code.split('-')[0];
+    this.planCurrent.isYearly = this.planCurrent.code.indexOf('YRLY') > -1;
+    // console.log('Current plan:', this.planCurrent.plan, this.planCurrent.code, this.planCurrent.codeMonthly, this.planCurrent.level);
+  }
+
+  getMonthlyPrice(plan: SubscriptionPlan): string {
+    if (this.isYearly) {
+      return (plan.yearlyPrice / 12).toFixed(2);
+    }
+    return plan.monthlyPrice.toFixed(2);
+  }
+
+  getPlanCode(plan: SubscriptionPlan) {
+    if (this.isYearly) {
+      return plan.yearlyCode;
+    }
+    return plan.monthlyCode;
+  }
+
+  getPlanLevel(plan: SubscriptionPlan) {
+    let level = 0; // 0 - volume, 1 = business, 2 = pro, 3 = agency, 4 = enterprise
+
+    switch (plan.id) {
+      case 'volume':
+        level = 0;
+        break;
+      case 'business':
+        level = 1;
+        break;
+      case 'pro':
+        level = 2;
+        break;
+      case 'agency':
+        level = 3;
+        break;
+      case 'enterprise':
+        level = 4;
+        break;
+    }
+
+    return level;
+  }
+
+  getQuote(contactUs: string, contactTelephone: string) {
+    this.dialog.open(PromptDialogComponent, {
+      panelClass: 'app-error-dialog',
+      data: {
+        title: 'information',
+        content: contactUs + ' ' + contactTelephone
+      }
+    });
+  }
+
+  changePlan(plan: SubscriptionPlan, title: string, message: string = '') {
+    // Get new plan code/period
+
+    const planCodeNew = this.isYearly ? plan.yearlyCode : plan.monthlyCode;
+    const planPeriod = this.isYearly ? 'yearly' : 'monthly';
+
+    // Translate new plan name
+
+    const planTitle = this.transloco.translate(this.translationPathRoot + 'planCode.' + planCodeNew);
+    const planTitlePeriod = this.transloco.translate(this.translationPathRoot + planPeriod);
+    title = title + '  ' + planTitle + ' (' + planTitlePeriod + ') ?';
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
+
+    dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new ChangeOrganizationBillingCode(planCodeNew))),
+      tap(() => {
+        console.log('Plan updated:', planCodeNew);
+        this.planCurrent.plan = plan;
+        this.planCurrent.code = planCodeNew;
+        this.setPlanProperties();
+
+        // Notify user of change
+        const messageNotify = this.transloco.translate(this.translationPathRoot + 'subscriptionUpdated');
+        this.snackBar.open(messageNotify, null, {
+          duration: 5000
+        });
+      }),
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
+  }
+
+  pauseTogglePlan(billingStatus: string, title: string, message: string = '') {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
+
+    dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(PauseTogglePlan)),
+      tap(() => {
+        // Notify user of change
+        const translationKey = billingStatus === 'paused' ? 'subscriptionResumed' : 'subscriptionPaused';
+        const messageNotify = this.transloco.translate(this.translationPathRoot + translationKey);
+        this.snackBar.open(messageNotify, null, {
+          duration: 5000
+        });
+
+        this.form.reset();
+      }),
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
   }
 
   private updateCurrentOnChange() {
@@ -160,118 +281,6 @@ export class PlansComponent extends BaseComponent implements OnInit {
         }
       }),
       takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-  }
-
-  setPlan() {
-    this.planCurrent.plan = this.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(this.organization.billing.planCode) > -1);
-    this.planCurrent.code = this.organization.billing.planCode;
-    this.setPlanProperties();
-  }
-
-  setPlanProperties() {
-    // Set plan-level and monthly plan-code for easy comparison of plans
-
-    this.planCurrent.level = this.getPlanLevel(this.planCurrent.plan);
-    this.planCurrent.codeMonthly = this.planCurrent.code.split('-')[0];
-    this.planCurrent.isYearly = this.planCurrent.code.indexOf('YRLY') > -1;
-    // console.log('Current plan:', this.planCurrent.plan, this.planCurrent.code, this.planCurrent.codeMonthly, this.planCurrent.level);
-  }
-
-  getMonthlyPrice(plan: SubscriptionPlan): string {
-    if (this.isYearly) {
-      return (plan.yearlyPrice / 12).toFixed(2);
-    }
-    return plan.monthlyPrice.toFixed(2);
-  }
-
-  getPlanCode(plan: SubscriptionPlan) {
-    if (this.isYearly) {
-      return plan.yearlyCode;
-    }
-    return plan.monthlyCode;
-  }
-
-  getPlanLevel(plan: SubscriptionPlan) {
-    let level = 0; // 0 - volume, 1 = business, 2 = pro, 3 = agency, 4 = enterprise
-
-    switch (plan.id) {
-      case 'volume': level = 0; break;
-      case 'business': level = 1; break;
-      case 'pro': level = 2; break;
-      case 'agency': level = 3; break;
-      case 'enterprise': level = 4; break;
-    }
-
-    return level;
-  }
-
-  getQuote(contactUs: string, contactTelephone: string) {
-    this.dialog.open(PromptDialogComponent, {
-      panelClass: 'app-error-dialog',
-      data: {
-        title: 'information',
-        content: contactUs + ' ' + contactTelephone
-      }
-    });
-  }
-
-  changePlan(plan: SubscriptionPlan, title: string, message: string = '') {
-    // Get new plan code/period
-
-    const planCodeNew = this.isYearly ? plan.yearlyCode : plan.monthlyCode;
-    const planPeriod = this.isYearly ? 'yearly' : 'monthly';
-
-    // Translate new plan name
-
-    const planTitle = this.transloco.translate(this.translationPathRoot + 'planCode.' + planCodeNew);
-    const planTitlePeriod = this.transloco.translate(this.translationPathRoot + planPeriod);
-    title = title + '  ' + planTitle + ' (' + planTitlePeriod + ') ?';
-
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
-
-    dialogRef.componentInstance.action.pipe(
-      filter(Boolean),
-      tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new ChangeOrganizationBillingCode(planCodeNew))),
-      tap(() => {
-        console.log('Plan updated:', planCodeNew);
-        this.planCurrent.plan = plan;
-        this.planCurrent.code = planCodeNew;
-        this.setPlanProperties();
-
-        // Notify user of change
-        const messageNotify = this.transloco.translate(this.translationPathRoot + 'subscriptionUpdated');
-        this.snackBar.open(messageNotify, null, {
-          duration: 5000
-        });
-      }),
-      catchError(this.handleError.bind(this)),
-      tap(() => dialogRef.close()),
-      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
-    ).subscribe();
-  }
-
-  pauseTogglePlan(billingStatus: string, title: string, message: string = '') {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
-
-    dialogRef.componentInstance.action.pipe(
-      filter(Boolean),
-      tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() =>  this.store.dispatch(PauseTogglePlan)),
-      tap(() => {
-        // Notify user of change
-        const translationKey = billingStatus === 'paused' ? 'subscriptionResumed' : 'subscriptionPaused';
-        const messageNotify = this.transloco.translate(this.translationPathRoot + translationKey);
-        this.snackBar.open(messageNotify, null, {
-          duration: 5000
-        });
-
-        this.form.reset();
-      }),
-      catchError(this.handleError.bind(this)),
-      tap(() => dialogRef.close()),
-      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
     ).subscribe();
   }
 

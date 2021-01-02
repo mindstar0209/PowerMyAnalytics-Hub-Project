@@ -63,6 +63,17 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
     return str1.toLowerCase().indexOf(str2) > -1;
   }
 
+  setBillingUsers(user: PublicUserData, isBilling: boolean = true) {
+    // Update set of users which should receive billing notifications, when there is a chnange
+
+    if (this.usersBilling[user.uid] !== isBilling) {
+      this.usersBilling[user.uid] = isBilling;
+      const usersBillingIds = Object.keys(this.usersBilling).filter(uid => this.usersBilling[uid]);
+
+      this.organizationService.updateBillingUsers(this.organization.id, usersBillingIds);
+    }
+  }
+
   /**
    * TODO docs
    */
@@ -96,16 +107,5 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
         ? organization.users[data.uid]
         : data[sortHeaderId];
     };
-  }
-
-  setBillingUsers(user: PublicUserData, isBilling: boolean = true) {
-    // Update set of users which should receive billing notifications, when there is a chnange
-
-    if (this.usersBilling[user.uid] !== isBilling) {
-      this.usersBilling[user.uid] = isBilling;
-      const usersBillingIds = Object.keys(this.usersBilling).filter(uid => this.usersBilling[uid]);
-
-      this.organizationService.updateBillingUsers(this.organization.id, usersBillingIds);
-    }
   }
 }

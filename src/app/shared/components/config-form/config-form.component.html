@@ -11,12 +11,12 @@
     </ng-container>
 
     <ng-container *ngSwitchDefault>
-      <mat-form-field *ngIf="isField(field)" [matTooltip]="t('helpText.' + field.name) || field.helpText"
-                      [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">
+      <mat-form-field *ngIf="isField(field)" [matTooltipClass]="'explanation-tooltip'"
+                      [matTooltipPosition]="'right'" [matTooltip]="t('helpText.' + field.name) || field.helpText">
         <mat-label>{{t(field.name) || field.displayName }}</mat-label>
         <ng-container [ngSwitch]="field.type">
-          <input matInput *ngSwitchCase="'TEXTINPUT'" [placeholder]="field.helpText"
-                 [formControlName]="field.name"/>
+          <input *ngSwitchCase="'TEXTINPUT'" [formControlName]="field.name" [placeholder]="field.helpText"
+                 matInput/>
 
           <mat-select *ngSwitchCase="'SELECT_SINGLE'" [formControlName]="field.name" [placeholder]="field.helpText">
             <mat-option *ngFor="let option of field.options"

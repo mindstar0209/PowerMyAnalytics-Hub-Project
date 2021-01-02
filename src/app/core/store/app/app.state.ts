@@ -27,7 +27,7 @@ const initialState: AppStateModel = {
 })
 export class AppState {
 
-  constructor(private pricingService: PricingService, ) {
+  constructor(private pricingService: PricingService) {
   }
 
   @Action(StartLoading)

@@ -1,16 +1,16 @@
-<div class="provider {{provider.type}}" [style.backgroundColor]="provider.color.base + '14'">
-  <div class="provider-container" matRipple [matRippleColor]="provider.color.base + '8a'">
+<div [style.backgroundColor]="provider.color.base + '14'" class="provider {{provider.type}}">
+  <div [matRippleColor]="provider.color.base + '8a'" class="provider-container" matRipple>
     <div class="logo-wrapper">
-      <div class="badge"
+      <div [hidden]="!counter[provider.type]"
            [style.backgroundColor]="provider.color.base"
            [style.color]="provider.color.contrast"
-           [hidden]="!counter[provider.type]">
+           class="badge">
         {{ counter[provider.type] }}
       </div>
-      <app-picture [srcset]="provider.logoPath" [encapsulate]="'height'"></app-picture>
+      <app-picture [encapsulate]="'height'" [srcset]="provider.logoPath"></app-picture>
     </div>
 
-    <strong class="provider-name"
-            [style.color]="provider.color.text || provider.color.base">{{ provider.title }}</strong>
+    <strong [style.color]="provider.color.text || provider.color.base"
+            class="provider-name">{{ provider.title }}</strong>
   </div>
 </div>

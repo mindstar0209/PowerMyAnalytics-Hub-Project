@@ -1,8 +1,8 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
-import {Select, Store} from '@ngxs/store';
+import {Select} from '@ngxs/store';
 import {Observable} from 'rxjs';
-import {distinctUntilChanged, filter, map, tap, takeUntil} from 'rxjs/operators';
+import {distinctUntilChanged, filter, takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {SheetsStateModel} from '@store/sheets/sheets.state';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';

@@ -1,17 +1,17 @@
-<form [formGroup]="form" [hidden]="isLoading" (ngSubmit)="submit()">
+<form (ngSubmit)="submit()" [formGroup]="form" [hidden]="isLoading">
   <ng-container *transloco="let t; read: 'organizations.organization.dialogs.setName'">
     <h2 mat-dialog-title>{{ t('title') }}</h2>
 
     <div mat-dialog-content>
       <p id="explanation">{{ t('p') }}</p>
       <mat-form-field>
-        <input matInput [placeholder]="t('form.placeholder')" formControlName="name">
+        <input [placeholder]="t('form.placeholder')" formControlName="name" matInput>
         <mat-error *ngIf="form.controls['name'].invalid">{{ 'forms.errors.required' | transloco }}</mat-error>
       </mat-form-field>
     </div>
 
     <mat-dialog-actions align="end">
-      <button [disabled]="!this.form.valid" mat-flat-button color="primary" type="submit">
+      <button [disabled]="!this.form.valid" color="primary" mat-flat-button type="submit">
         {{ t('button.value') }}
       </button>
     </mat-dialog-actions>

@@ -10,7 +10,7 @@ import {NgxsModule} from '@ngxs/store';
 import {SharedModule} from '@shared/shared.module';
 import {GoogleAnalyticsComponent} from './google-analytics.component';
 import {GoogleAnalyticsRoutingModule} from './google-analytics-routing.module';
-import {GoogleAnalyticsState, } from '@store/google-analytics/google-analytics.state';
+import {GoogleAnalyticsState} from '@store/google-analytics/google-analytics.state';
 import {ImportDialogComponent} from './components/import-dialog/import-dialog.component';
 import {MatSelectModule} from '@angular/material/select';
 import {MatStepperModule} from '@angular/material/stepper';

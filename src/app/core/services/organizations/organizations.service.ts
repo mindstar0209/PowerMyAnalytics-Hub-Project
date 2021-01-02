@@ -28,14 +28,6 @@ export class OrganizationsService extends BaseService {
     super();
   }
 
-  ref(organizationId: string) {
-    return this.afs.collection<OrganizationDocument>('organizations').doc(organizationId);
-  }
-
-  update(organizationId: string, data: any) {
-    return this.ref(organizationId).update(data);
-  }
-
   /**
    * Listen to a stream of user's organizations
    */
@@ -44,6 +36,14 @@ export class OrganizationsService extends BaseService {
       filter(user => Boolean(user)),
       switchMap(this.getByUser.bind(this))
     );
+  }
+
+  ref(organizationId: string) {
+    return this.afs.collection<OrganizationDocument>('organizations').doc(organizationId);
+  }
+
+  update(organizationId: string, data: any) {
+    return this.ref(organizationId).update(data);
   }
 
   /**
@@ -169,36 +169,6 @@ export class OrganizationsService extends BaseService {
   }
 
   /**
-   * Get a stream of documents of user's organizations
-   * @param user the user to be queried for
-   */
-  private getByUser(user: firebase.User) {
-    return this.afs
-      .collection<OrganizationDocument>('organizations', this.queryByUser(user))
-      .valueChanges({idField: OrganizationsService.primaryKey}).pipe(
-        map(this.transformAll.bind(this)),
-        map((organizations: OrganizationModel[]) =>
-          organizations.sort((org1, org2) => org1.billing.isActive > org2.billing.isActive && org1.name > org2.name ? -1 : 1))
-      );
-  }
-
-  /**
-   * Transform an array of organizations documents to models
-   * @param organizations a collection of organizations documents
-   */
-  private transformAll(organizations: OrganizationDocument[]): OrganizationModel[] {
-    return organizations.map(this.organizationPipe.transform.bind(this.organizationPipe));
-  }
-
-  /**
-   * Build a query to get only the organizations that the user is participated in
-   * @param user the user to be queried for
-   */
-  private queryByUser(user): QueryFn {
-    return ref => ref.where(`users.${user.uid}`, '>', '');
-  }
-
-  /**
    * Makes a request to cancel the subscription
    */
   cancelPlan(organizationId: string) {
@@ -249,5 +219,35 @@ export class OrganizationsService extends BaseService {
    */
   updateBillingUsers(organizationId: string, usersBillingIds: string[]) {
     return this.ref(organizationId).update({'billing.users': usersBillingIds});
+  }
+
+  /**
+   * Get a stream of documents of user's organizations
+   * @param user the user to be queried for
+   */
+  private getByUser(user: firebase.User) {
+    return this.afs
+      .collection<OrganizationDocument>('organizations', this.queryByUser(user))
+      .valueChanges({idField: OrganizationsService.primaryKey}).pipe(
+        map(this.transformAll.bind(this)),
+        map((organizations: OrganizationModel[]) =>
+          organizations.sort((org1, org2) => org1.billing.isActive > org2.billing.isActive && org1.name > org2.name ? -1 : 1))
+      );
+  }
+
+  /**
+   * Transform an array of organizations documents to models
+   * @param organizations a collection of organizations documents
+   */
+  private transformAll(organizations: OrganizationDocument[]): OrganizationModel[] {
+    return organizations.map(this.organizationPipe.transform.bind(this.organizationPipe));
+  }
+
+  /**
+   * Build a query to get only the organizations that the user is participated in
+   * @param user the user to be queried for
+   */
+  private queryByUser(user): QueryFn {
+    return ref => ref.where(`users.${user.uid}`, '>', '');
   }
 }

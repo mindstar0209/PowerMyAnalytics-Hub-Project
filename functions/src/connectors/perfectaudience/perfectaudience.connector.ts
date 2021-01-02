@@ -100,7 +100,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
       displayName: 'Sites',
       helpText: 'Select the site you want to report on',
       options: sites.map(a => ({label: this.adAccountName(a), value: a.id}))
-    }]
+    }];
   }
 
   async reportData(account: PerfectAudienceAccount, dateRange: DateRange, config: PerfectAudienceReportDataConfig): Promise<DataResponse> {
@@ -169,6 +169,6 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
   }
 
   private adAccountName(adAccount: PerfectAudienceSubAccount) {
-    return adAccount.name + ' (' + adAccount.url + ')'
+    return adAccount.name + ' (' + adAccount.url + ')';
   }
 }

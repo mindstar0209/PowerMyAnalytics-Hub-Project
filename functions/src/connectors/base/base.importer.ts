@@ -12,6 +12,6 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
   async queries(account: T) {
     return {
       imports: [{}]
-    }
+    };
   }
 }

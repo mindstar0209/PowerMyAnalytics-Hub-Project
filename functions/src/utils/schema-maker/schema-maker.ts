@@ -81,6 +81,18 @@ export class ConnectorSchema {
   constructor(public connector: DataConnector, public ttl: number) {
   }
 
+  static consolidateType(dataType: string): string {
+    if (NUMBER_FIELDS.has(dataType.toLowerCase())) {
+      return 'double';
+    }
+
+    if (TEXT_FIELDS.has(dataType.toLowerCase())) {
+      return 'text';
+    }
+
+    return dataType;
+  }
+
   formatColumnName(name: string) {
     return name.split('.').join('__');
   }
@@ -92,18 +104,6 @@ export class ConnectorSchema {
     });
 
     return schema;
-  }
-
-  static consolidateType(dataType: string): string {
-    if (NUMBER_FIELDS.has(dataType.toLowerCase())) {
-      return 'double';
-    }
-
-    if (TEXT_FIELDS.has(dataType.toLowerCase())) {
-      return 'text';
-    }
-
-    return dataType;
   }
 
   async dbColumns(): Promise<DBColumn[]> {
@@ -122,7 +122,7 @@ export class ConnectorSchema {
         tables: TABLE_NAMES.split(',').map((t: string) => t.replace(this.connector.type + '_', '')),
         dataType: ConnectorSchema.consolidateType(typeComment ? typeComment.substr(5) : DATA_TYPE),
         comments: new Set(comments)
-      }
+      };
     });
   }
 
@@ -139,7 +139,7 @@ export class ConnectorSchema {
       let breakouts: any = {'': c.dataType};
       const isCollection = c.comments.has('collection');
       if (isCollection) {
-        breakouts = {key: 'text', value: 'double'}
+        breakouts = {key: 'text', value: 'double'};
       }
 
       // TODO manually go over database fields with "hide" comment
@@ -220,7 +220,7 @@ export class ConnectorSchema {
     return [metadataRef, metadata];
   }
 
-  async get(lang: string = DEFAULT_LANG, hideFields: boolean = true) {
+  async get(lang: string = DEFAULT_LANG, hideFields = true) {
     let columns: Partial<SchemaItem>[] = this.buildColumns(await this.dbColumns());
     const [metadataRef, metadata] = await this.getMetadata(lang);
 
@@ -274,7 +274,7 @@ export class ConnectorSchema {
 
     // Hide columns for regular users
     if (hideFields) {
-      columns = columns.filter(c => !newMetadata[c.name as string].isHidden)
+      columns = columns.filter(c => !newMetadata[c.name as string].isHidden);
     }
 
     // Add label suffix
@@ -288,7 +288,7 @@ export class ConnectorSchema {
       c.join = new Set();
 
       if (c.tables.length !== tables.length) {
-        c.label += ' (' + c.tables.join(', ') + ')'
+        c.label += ' (' + c.tables.join(', ') + ')';
       }
     });
 
@@ -299,7 +299,7 @@ export class ConnectorSchema {
 
       columns.forEach((c: any) => {
         if (!c.tables.includes(mainTable) && c.tables.some((t: string) => joins.has(t))) {
-          c.join.add(mainTable)
+          c.join.add(mainTable);
         }
       });
     });
@@ -314,7 +314,7 @@ export class ConnectorSchema {
     return columns;
   }
 
-  async getCached(lang: string = DEFAULT_LANG, hideFields: boolean = true) {
+  async getCached(lang: string = DEFAULT_LANG, hideFields = true) {
     const cacheName = this.connector.type + '-schema-' + lang + '-' + String(hideFields);
     return cachedMethod<SchemaItem[]>(cacheName, async () => this.get(lang, hideFields), this.ttl);
   }
@@ -323,7 +323,7 @@ export class ConnectorSchema {
 
 function loadFileOrDefault(filePath: string, defaultValue: any): any {
   try {
-    return JSON.parse(String(fs.readFileSync(filePath)))
+    return JSON.parse(String(fs.readFileSync(filePath)));
   } catch (e) {
     return defaultValue;
   }

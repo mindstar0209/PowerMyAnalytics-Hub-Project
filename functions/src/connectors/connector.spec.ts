@@ -4,7 +4,7 @@ import * as expect from 'expect';
 import {AccountsService} from '../services/accounts.service';
 import {ConfigItem, SchemaItem} from '../../../shared/types/connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
-import {calcFormula} from '../utils/sub-objects/sum-objects';
+import {calcFormula} from '../utils/sum-objects/sum-objects';
 import {sql} from '../services/sql-database/sql-database.service';
 import {DateRange} from '../../../shared/interfaces/date-range';
 import {toShortISO} from '../../../shared/utils/date/date';
@@ -333,7 +333,7 @@ export class DataConnectorTest {
   }
 
   testQueryIndexes() {
-    const TablesWithIndexes = this.connector.reportTypes.filter(t => !this.connector.dontFetch.has(t));
+    const TablesWithIndexes = this.connector.reportTypes.filter(t => !this.connector.dontFetch.has(t) && !(t in this.connector.childTables));
 
     TablesWithIndexes.forEach(type => {
       describe(type, () => {
@@ -479,7 +479,6 @@ await connector.syncData(account, dateRange, config);
   }
 
   test() {
-
     this.testReportTypes();
 
     this.testGetAccount();

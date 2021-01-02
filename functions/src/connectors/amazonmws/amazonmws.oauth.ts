@@ -96,7 +96,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
     console.info('code', code);
 
-    let usingOwnKeys: Boolean = false;
+    let usingOwnKeys = false;
     let keys;
     if (code.awsAccessKeyId !== '' && code.secretKey !== '') {
       keys = {
@@ -118,7 +118,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
     try {
       await this.userMarketplaces(token); // dummy for checking keys
     } catch (e) {
-      throw new BadRequestError(e.message)
+      throw new BadRequestError(e.message);
     }
 
     return this.simpleOAuth2Client.accessToken.create(token);
@@ -157,7 +157,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       try {
         if ((Date.now() - started) / 1000 / 60 > 6) { // run sync 6 minutes and then create new run
           console.log('in before timeout');
-          return new DataResponse(data, [new PaginationComplexResponse(pagination.page)])
+          return new DataResponse(data, [new PaginationComplexResponse(pagination.page)]);
         }
 
         req = await this.request(token, type, method, otherParams);
@@ -165,7 +165,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       } catch (e) {
         if (e instanceof TryAgainSoonError) {
           console.log('in tryAgainSoon');
-          return new DataResponse(data, [new PaginationComplexResponse(pagination.page)])
+          return new DataResponse(data, [new PaginationComplexResponse(pagination.page)]);
         }
         throw e;
       }
@@ -212,7 +212,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       }
       console.error(e);
       if (e.OriginalError && e.OriginalError.Code === 'AccessDenied') {
-        throw new AuthorizationError(e.Message)
+        throw new AuthorizationError(e.Message);
       }
       throw new Error(e.Message);
     }
@@ -250,6 +250,6 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       email: null,
       photoURL: null,
       isFBA: token.isFBA === undefined ? true : token.isFBA // Checking undefined for v2 users
-    }
+    };
   }
 }

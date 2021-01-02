@@ -32,6 +32,6 @@ export class GoogleFileUploadConnector extends DataConnector<GoogleAccount, Goog
   }
 
   exports() {
-    return {}
+    return {};
   }
 }

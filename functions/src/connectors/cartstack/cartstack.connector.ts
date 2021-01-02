@@ -48,7 +48,7 @@ export class CartStackConnector extends DataConnector<CartStackAccount, CartStac
   }
 
   async reportData(account: CartStackAccount, dateRange: DateRange, config: CartStackReportDataConfig): Promise<DataResponse> {
-    let req, res, earliest, start, end;
+    let req, res;
 
     let multiplier: number;
     switch (config.type) {
@@ -62,15 +62,15 @@ export class CartStackConnector extends DataConnector<CartStackAccount, CartStac
         throw new Error('Must supply type');
     }
 
-    earliest = new Date(Date.now() - multiplier * yearTime);
+    const earliest = new Date(Date.now() - multiplier * yearTime);
     if (dateRange.start < earliest) {
       dateRange.start = earliest;
     }
     if (dateRange.start > dateRange.end) {
       return new DataResponse([]);
     }
-    start = toShortISO(dateRange.start);
-    end = toShortISO(dateRange.end);
+    const start = toShortISO(dateRange.start);
+    const end = toShortISO(dateRange.end);
 
     switch (config.type) {
       case 'sites':
@@ -94,7 +94,7 @@ export class CartStackConnector extends DataConnector<CartStackAccount, CartStac
             email_address: datum['Email Address'],
             date: datum['Recovery Date'],
             order_amount: datum['Order Amount']
-          }
+          };
         });
 
         // generate null rows for dates that not in the report
@@ -103,7 +103,7 @@ export class CartStackConnector extends DataConnector<CartStackAccount, CartStac
 
         dates.forEach((date: any) => {
           if (!reportDates.has(date)) {
-            report.push({date})
+            report.push({date});
           }
         });
 

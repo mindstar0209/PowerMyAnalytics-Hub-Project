@@ -1,7 +1,8 @@
 <app-page-title>
   {{'app.nav.menu.products.children.dataStudio' | transloco}}
-  <fa-icon id="downtime-status" [icon]="['fas', 'info-circle']" [routerLink]="'status'"
-           [matTooltip]="'products.data-studio.downtime-status.title' | transloco"></fa-icon>
+  <fa-icon [icon]="['fas', 'info-circle']" [matTooltip]="'products.data-studio.downtime-status.title' | transloco"
+           [routerLink]="'status'"
+           id="downtime-status"></fa-icon>
 </app-page-title>
 
 <div class="container-vertical">
@@ -13,7 +14,7 @@
 
     <section id="providers-grid">
       <div *ngFor="let connector of connectors.collection">
-        <app-provider-card [provider]="connector" [counter]="{}" [routerLink]="connector.type"></app-provider-card>
+        <app-provider-card [counter]="{}" [provider]="connector" [routerLink]="connector.type"></app-provider-card>
       </div>
     </section>
   </div>

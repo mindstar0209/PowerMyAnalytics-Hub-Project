@@ -61,7 +61,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     } catch (e) {
       console.error(e);
       console.log(text);
-      throw new TryAgainSoonError('could not parse json, got html')
+      throw new TryAgainSoonError('could not parse json, got html');
     }
 
     if ('status' in json && json.status === 'error') {
@@ -96,7 +96,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
 
           return new DataResponse([], dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end)));
         }
-        throw new Error('Investigate. Split by days or time is not enough...')
+        throw new Error('Investigate. Split by days or time is not enough...');
       }
     }
 
@@ -142,7 +142,7 @@ export class HubSpotOAuthProvider extends ConnectorGrantOAuthProvider<HubSpotAcc
     delete owner.portalId;
 
     // timezone and currency
-    const meReq = await this.request(`integrations/v1/me`, token, 'me');
+    const meReq = await this.request('integrations/v1/me', token, 'me');
     const me = meReq.data as any;
 
     return {

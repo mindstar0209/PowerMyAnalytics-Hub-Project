@@ -87,6 +87,6 @@ export class NoAccountError extends UnrecoverableError {
   code = 400;
 
   constructor(service: string) {
-    super(`Please re-authenticate to ${service} at ${OAUTH_REDIRECT_URI}${service}`)
+    super(`Please re-authenticate to ${service} at ${OAUTH_REDIRECT_URI}${service}`);
   }
 }

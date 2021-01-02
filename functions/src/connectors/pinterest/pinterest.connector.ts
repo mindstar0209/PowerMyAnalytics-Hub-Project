@@ -42,7 +42,7 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
     const today = toShortISO(new Date());
     switch (config.type) {
       case 'users':
-        req = await this.provider.request(`users/me/`, account.token);
+        req = await this.provider.request('users/me/', account.token);
         res = req.data;
 
         res.created_at = new Date(res.created_at);
@@ -52,7 +52,7 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
         res.date = today;
         return new DataResponse([res], req.extras);
       case 'boards':
-        req = await this.provider.request(`users/me/boards/feed/`, account.token, {
+        req = await this.provider.request('users/me/boards/feed/', account.token, {
           page_size: 150,
           ...config.page
         });
@@ -70,7 +70,7 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
 
         return new DataResponse(res, req.extras);
       case 'pins':
-        req = await this.provider.request(`users/me/pins/`, account.token, {
+        req = await this.provider.request('users/me/pins/', account.token, {
           page_size: 150,
           ...config.page
         });

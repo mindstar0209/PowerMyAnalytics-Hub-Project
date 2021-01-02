@@ -32,6 +32,6 @@ export class GoogleSheetsConnector extends DataConnector<GoogleAccount, GoogleOA
   }
 
   exports() {
-    return {}
+    return {};
   }
 }

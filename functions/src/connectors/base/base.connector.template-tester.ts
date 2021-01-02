@@ -86,7 +86,7 @@ export class DataConnectorTemplateTester {
       // Go to other page
       await wait(1000); // Wait for nav to exist
       console.log('Navigating to', i + 1, 'Page');
-      await page.$eval(`page-item:nth-of-type(${i + 1})`, nav => (nav.children[0] as any).click())
+      await page.$eval(`page-item:nth-of-type(${i + 1})`, nav => (nav.children[0] as any).click());
     }
 
     console.log('Page', i + 1, 'URL', page.url());
@@ -96,7 +96,7 @@ export class DataConnectorTemplateTester {
     // Wait until loading is over
     while (true) {
       await wait(1000);
-      const isHidden = await page.$eval(`mat-progress-bar`, loader => loader.hasAttribute('hidden'))
+      const isHidden = await page.$eval('mat-progress-bar', loader => loader.hasAttribute('hidden'));
       if (isHidden) {
         break;
       }
@@ -106,7 +106,7 @@ export class DataConnectorTemplateTester {
 
     const numberOfErrors = errorElements.length;
     if (numberOfErrors > 0) {
-      await page.$eval(`.wrench-error-icon, .triangle-error-icon`, icon => (icon as any).click()); // Click on the error
+      await page.$eval('.wrench-error-icon, .triangle-error-icon', icon => (icon as any).click()); // Click on the error
 
       // Get error text
       const paragraphs = await page.$$('.apps-script-message-dialog p, .errorDialog p');
@@ -127,7 +127,7 @@ export class DataConnectorTemplateTester {
   }
 
   async getInnerText(el: ElementHandle) {
-    return (await (await el.getProperty('textContent')).jsonValue() as string).trim()
+    return (await (await el.getProperty('textContent')).jsonValue() as string).trim();
   }
 
   async test() {
@@ -225,7 +225,7 @@ export class DataConnectorTemplateTester {
       memory: '2GB' // Chrome takes lots of memory
     };
 
-    return functions.runWith(options).pubsub.schedule(this.atMinute + ' * * * *').timeZone('Europe/London').onRun(() => this.test())
+    return functions.runWith(options).pubsub.schedule(this.atMinute + ' * * * *').timeZone('Europe/London').onRun(() => this.test());
   }
 
   private async getReportBBOX(page: Page) {

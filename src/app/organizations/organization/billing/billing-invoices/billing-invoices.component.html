@@ -1,7 +1,6 @@
-
 <div class="container-vertical">
   <ng-container *transloco="let t; read: 'organizations.organization.billing.invoices'">
-    
+
     <mat-card class="billing-card">
       <mat-card-content>
         <h2>{{ t('title') }}</h2>
@@ -10,7 +9,7 @@
 
         <ng-container *ngIf="invoices$ | async as invoices; else loadingInvoices">
           <ng-container *ngIf="invoices.list; else loadingInvoices">
-            
+
             <div *ngIf="invoices.list.length === 0">
               {{t('noInvoices')}}
             </div>
@@ -20,12 +19,12 @@
                 <th mat-header-cell *matHeaderCellDef>{{ t('columnInvoiceDate') }}</th>
                 <td mat-cell *matCellDef="let invoice">{{ invoice.invoice_date  | date}}</td>
               </ng-container>
-          
+
               <ng-container matColumnDef="number">
                 <th mat-header-cell *matHeaderCellDef>{{ t('columnInvoiceNumber') }}</th>
                 <td mat-cell *matCellDef="let invoice" class="th-left">{{ invoice.number }}</td>
               </ng-container>
-              
+
               <ng-container matColumnDef="status">
                 <th mat-header-cell *matHeaderCellDef>{{ t('columnInvoiceStatus') }}</th>
                 <td mat-cell *matCellDef="let invoice" class="th-left">{{t('status.' + invoice.status)}}</td>
@@ -37,7 +36,7 @@
                   {{ 'currency.' + invoice.currency_code | transloco}}{{ invoice.total.toFixed(2) }}
                 </td>
               </ng-container>
-          
+
               <ng-container matColumnDef="actions">
                 <th mat-header-cell *matHeaderCellDef>{{ t('columnInvoiceActions') }}</th>
                 <td mat-cell *matCellDef="let invoice">
@@ -56,9 +55,9 @@
 
         <ng-container *ngIf="transactions$ | async as transactions; else loadingInvoices">
           <ng-container *ngIf="transactions.list; else loadingInvoices">
-            
+
             <div *ngIf="transactions.isLoadingInvoice">
-              <mat-progress-bar mode="indeterminate" ></mat-progress-bar>
+              <mat-progress-bar mode="indeterminate"></mat-progress-bar>
               <br/>
             </div>
 
@@ -66,48 +65,50 @@
               {{t('noInvoices')}}
             </div>
 
-            <table mat-table *ngIf="transactions.list.length > 0" [dataSource]="dataSource">
+            <table *ngIf="transactions.list.length > 0" [dataSource]="dataSource" mat-table>
               <ng-container matColumnDef="date">
-                <th mat-header-cell *matHeaderCellDef>{{ t('columnTransactionDate') }}</th>
-                <td mat-cell *matCellDef="let transaction">{{ transaction.date  | date}}</td>
+                <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionDate') }}</th>
+                <td *matCellDef="let transaction" mat-cell>{{ transaction.date  | date}}</td>
               </ng-container>
-          
+
               <ng-container matColumnDef="type">
-                <th mat-header-cell *matHeaderCellDef>{{ t('columnTransactionType') }}</th>
-                <td mat-cell *matCellDef="let transaction" class="th-left">{{ transaction.type | uppercase }} </td>
+                <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionType') }}</th>
+                <td *matCellDef="let transaction" class="th-left" mat-cell>{{ transaction.type | uppercase }} </td>
               </ng-container>
 
               <ng-container matColumnDef="reference_id">
-                <th mat-header-cell *matHeaderCellDef>{{ t('columnTransactionNumber') }}</th>
-                <td mat-cell *matCellDef="let transaction" class="th-left">{{ transaction.reference_id }}</td>
+                <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionNumber') }}</th>
+                <td *matCellDef="let transaction" class="th-left" mat-cell>{{ transaction.reference_id }}</td>
               </ng-container>
-              
+
               <ng-container matColumnDef="status">
-                <th mat-header-cell *matHeaderCellDef>{{ t('columnTransactionStatus') }}</th>
-                <td mat-cell *matCellDef="let transaction" class="th-left">{{t('status.' + transaction.status)}}</td>
+                <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionStatus') }}</th>
+                <td *matCellDef="let transaction" class="th-left" mat-cell>{{t('status.' + transaction.status)}}</td>
               </ng-container>
 
               <ng-container matColumnDef="amount">
-                <th mat-header-cell *matHeaderCellDef>{{ t('columnTransactionTotal') }}</th>
-                <td mat-cell *matCellDef="let transaction">
+                <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionTotal') }}</th>
+                <td *matCellDef="let transaction" mat-cell>
                   {{ 'currency.USD' | transloco}}{{ transaction.amount.toFixed(2) }}
                 </td>
               </ng-container>
-          
+
               <ng-container matColumnDef="actions">
-                <th mat-header-cell *matHeaderCellDef>{{ t('columnTransactionActions') }}</th>
-                <td mat-cell *matCellDef="let transaction">
-                  <fa-icon [icon]="['fas', 'eye']" class="icon-action"
-                            [routerLink]="" [queryParams]="{transactionId: transaction.transaction_id, transactionType: transaction.type}"></fa-icon>
+                <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionActions') }}</th>
+                <td *matCellDef="let transaction" mat-cell>
+                  <fa-icon [icon]="['fas', 'eye']"
+                           [queryParams]="{transactionId: transaction.transaction_id, transactionType: transaction.type}"
+                           [routerLink]=""
+                           class="icon-action"></fa-icon>
                 </td>
               </ng-container>
 
-              <tr mat-header-row *matHeaderRowDef="displayedColumns" id="table-columns-invoices"></tr>
-              <tr mat-row *matRowDef="let datum; columns: displayedColumns;"></tr>
+              <tr *matHeaderRowDef="displayedColumns" id="table-columns-invoices" mat-header-row></tr>
+              <tr *matRowDef="let datum; columns: displayedColumns;" mat-row></tr>
             </table>
           </ng-container>
         </ng-container>
-  
+
         <ng-template #loadingInvoices>
           <mat-progress-bar mode="indeterminate"></mat-progress-bar>
         </ng-template>

@@ -30,9 +30,9 @@ app.get('/backfill', async (req: express.Request, res: express.Response) => {
   const tasks = await importer.getAccountTasks({id: importId} as GoogleAccount, dateRange, false);
   console.log('GA import tasks:', tasks);
   await tasker.create(tasks);
- 
+
   res.status(200).json({
-    message: `Successfully created backfill task`
+    message: 'Successfully created backfill task'
   });
 });
 

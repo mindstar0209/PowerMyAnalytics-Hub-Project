@@ -3,7 +3,7 @@ import {dayTime} from '../../../../../shared/utils/date/date';
 
 export type complexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
 
-export class DataResponse<T=any> {
+export class DataResponse<T = any> {
   constructor(public data: T, public extras: complexDataResponse[] = [], timezone?: string) {
     console.info('Created DataResponse', Array.isArray(this.data) ? this.data.length : 'Object', extras);
 
@@ -24,7 +24,7 @@ export class DataResponse<T=any> {
         } else if (data[key] && typeof data[key] === 'object') {
           this.fixDateData(data[key], timezone);
         }
-      })
+      });
     }
   }
 }

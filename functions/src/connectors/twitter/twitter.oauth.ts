@@ -34,7 +34,7 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
           resolve(oauthToken);
         }
       });
-    })
+    });
   }
 
   async redirect(req: express.Request, res: express.Response): Promise<express.Response> {
@@ -70,7 +70,7 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
           resolve({
             access_token: oauthAccessToken,
             access_token_secret: oauthAccessTokenSecret
-          })
+          });
         }
       });
     });
@@ -80,7 +80,7 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
 
   // tweetId is a bigInt, so we have problem with doing tweetId -1.
   // in function: tweetId as a String - returns tweetId -1
-  nextTweet(tweetId: String): string {
+  nextTweet(tweetId: string): string {
     // tweetId without last digit
     const number1 = tweetId.slice(0, tweetId.length - 1);
     let number2;
@@ -143,6 +143,6 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
       name: account.name,
       email: account.email,
       photoURL: account.profile_image_url_https,
-    }
+    };
   }
 }

@@ -48,13 +48,6 @@ export class BackfillMenuComponent extends BaseComponent {
     }
   }
 
-  private handleBackfillSuccess() {
-    const translationPath = 'app.backfill-menu.alertSuccess';
-    const message = this.transloco.translate(translationPath);
-
-    this.snackBar.open(message, null, {duration: 5000});
-  }
-
   backfillDays(days: number) {
     const start = new Date(Date.now() - dayTime * days);
     const end = new Date();
@@ -75,5 +68,12 @@ export class BackfillMenuComponent extends BaseComponent {
       e.preventDefault();
       e.stopPropagation();
     }
+  }
+
+  private handleBackfillSuccess() {
+    const translationPath = 'app.backfill-menu.alertSuccess';
+    const message = this.transloco.translate(translationPath);
+
+    this.snackBar.open(message, null, {duration: 5000});
   }
 }

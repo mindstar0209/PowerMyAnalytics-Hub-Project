@@ -61,7 +61,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     // Use name_with_location_descriptor if exists
     return pages.map(p => {
       if (p.name_with_location_descriptor) {
-        const p2 = {...p, name: p.name_with_location_descriptor}
+        const p2 = {...p, name: p.name_with_location_descriptor};
         delete p2.name_with_location_descriptor;
         return p2;
       }
@@ -257,7 +257,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           if (offsetTimezone) {
             dateObj.setDate(dateObj.getDate() - 1); // Timezone issues
           }
-          dates[date] = {page_id, date: dateObj}
+          dates[date] = {page_id, date: dateObj};
         }
 
         if (['page_positive_feedback_by_type', 'page_positive_feedback_by_type_unique'].indexOf(metric.name) > -1) {
@@ -278,12 +278,12 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     const out: Dictionary<any> = {};
     insights.forEach(({name, values}) => {
       const value = values[0].value;
-      out[name + '_lifetime'] = typeof value === 'object' ? JSON.stringify(value) : value
+      out[name + '_lifetime'] = typeof value === 'object' ? JSON.stringify(value) : value;
     });
     return out;
   }
 
   private pageName(page: FacebookPage) {
-    return page.name
+    return page.name;
   }
 }

@@ -80,9 +80,9 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     const marketers = req.data.marketers;
 
     return marketers.filter((marketer: any) => marketer.enabled).map((marketer: any) => ({
-        id: marketer.id,
-        name: marketer.name
-      })
+      id: marketer.id,
+      name: marketer.name
+    })
     );
   }
 
@@ -106,7 +106,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
       displayName: 'Marketers',
       helpText: 'Select the marketer you want to report on',
       options: marketers.map(a => ({label: this.adAccountName(a), value: a.id}))
-    }]
+    }];
   }
 
   buildData(res: any[], type: string, startDate: string) {
@@ -117,7 +117,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             date: datum.metadata.id,
             campaign_id: campaign.campaignId,
             ...datum.metrics
-          }))
+          }));
         }).reduce((a, b) => a.concat(b), []);
       case 'performance_publishers':
         return res.map(campaign => {
@@ -126,7 +126,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             publisher: datum.metadata,
             campaign_id: campaign.campaignId,
             ...datum.metrics
-          }))
+          }));
         }).reduce((a, b) => a.concat(b), []);
       case 'performance_platforms':
         return res.map(campaign => {
@@ -135,7 +135,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             platform: datum.metadata.platform,
             campaign_id: campaign.campaignId,
             ...datum.metrics
-          }))
+          }));
         }).reduce((a, b) => a.concat(b), []);
       case 'performance_geo':
         return res.map(campaign => {
@@ -147,7 +147,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
             country_name: datum.metadata.countryName,
             campaign_id: campaign.campaignId,
             ...datum.metrics
-          }))
+          }));
         }).reduce((a, b) => a.concat(b), []);
     }
   }
@@ -196,7 +196,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
 
           destination_url,
           utm
-        }
+        };
       });
 
       return new DataResponse(report, req.extras);
@@ -229,7 +229,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
       }
 
       // because of rate limit, prevent live request for today and yesterday (break the report because of ~14 components)
-      const diff: boolean = Boolean((moment(new Date()).diff(moment(new Date(dateRange.start)), 'hours') + 1) < 48);
+      const diff = Boolean((moment(new Date()).diff(moment(new Date(dateRange.start)), 'hours') + 1) < 48);
       if (config.fields && config.type === 'performance' && diff) {
         return new DataResponse([]);
       }
@@ -261,6 +261,6 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
   }
 
   private adAccountName(adAccount: OutbrainSubAccount) {
-    return adAccount.name
+    return adAccount.name;
   }
 }

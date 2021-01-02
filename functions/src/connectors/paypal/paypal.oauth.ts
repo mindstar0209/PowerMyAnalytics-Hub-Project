@@ -6,10 +6,10 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {paypalAuthenticationConfig, PayPalAuthenticationConfig} from './paypal.config';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {AuthorizationError} from '../../utils/errors/errors';
-// @ts-ignore
-import * as paypalClient from 'paypal-nvp-api';
 import {DataResponse} from '../base/data-response/data-response';
 import {DateRange} from '../../../../shared/interfaces/date-range';
+// @ts-ignore
+import * as paypalClient from 'paypal-nvp-api';
 
 export type PayPalAccount = ProviderAccountDocument;
 
@@ -112,9 +112,9 @@ export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPa
     if (json.ACK === 'Failure') {
       console.error(json, other_params);
       if (json.L_ERRORCODE0 === '10002') {
-        throw new AuthorizationError(json.L_SHORTMESSAGE0 + ' - ' + json.L_LONGMESSAGE0)
+        throw new AuthorizationError(json.L_SHORTMESSAGE0 + ' - ' + json.L_LONGMESSAGE0);
       }
-      throw new Error(json.L_SHORTMESSAGE0 + ' - ' + json.L_LONGMESSAGE0)
+      throw new Error(json.L_SHORTMESSAGE0 + ' - ' + json.L_LONGMESSAGE0);
     }
 
     if (type === 'transactions') {
@@ -176,6 +176,6 @@ export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPa
       name: token.name,
       email: null,
       photoURL: null
-    }
+    };
   }
 }

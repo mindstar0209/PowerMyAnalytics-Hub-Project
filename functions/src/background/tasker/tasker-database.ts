@@ -71,47 +71,6 @@ export class TaskerSQLDatabase implements TaskManager {
     return [];
   }
 
-
-  private getRunner(type: string): DataConnector {
-    if (!(type in this.runnersByType)) {
-      throw new UnrecoverableError('No connector for task type - ' + type);
-    }
-
-    return this.runnersByType[type];
-  }
-
-
-  private async getFilesData(files: File[]): Promise<any[]> {
-    const fileNames = files.map(({name}) => name);
-    console.log('File names', fileNames);
-    const filesText = await Promise.all(fileNames.map(async (name) => String(await tasksBucket.file(name).download())));
-
-    const filesJson = filesText.map(text => JSON.parse(text));
-    filesJson.forEach(json => {
-      if (!Array.isArray(json)) {
-        throw new UnrecoverableError('File must contain an array');
-      }
-    });
-
-    const data = filesJson.reduce((a, b) => a.concat(b), []).map((d: Dictionary) => flatten(d));
-    data.forEach((datum: any) => {
-      if ('id' in datum) {
-        throw new UnrecoverableError('File can\'t contain `id`');
-      }
-    });
-    return data;
-  }
-
-
-  private async getTrackerFiles(tracker: string): Promise<File[]> {
-    const query = {directory: tracker, maxResults: MAX_STORAGE_FILES, autoPaginate: true};
-    try {
-      return (await tasksBucket.getFiles(query))[0];
-    } catch (e) {
-      return [];
-    }
-  }
-
   /**
    * Run a single task
    */
@@ -201,5 +160,43 @@ export class TaskerSQLDatabase implements TaskManager {
    */
   async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
     return [];
+  }
+
+  private getRunner(type: string): DataConnector {
+    if (!(type in this.runnersByType)) {
+      throw new UnrecoverableError('No connector for task type - ' + type);
+    }
+
+    return this.runnersByType[type];
+  }
+
+  private async getFilesData(files: File[]): Promise<any[]> {
+    const fileNames = files.map(({name}) => name);
+    console.log('File names', fileNames);
+    const filesText = await Promise.all(fileNames.map(async (name) => String(await tasksBucket.file(name).download())));
+
+    const filesJson = filesText.map(text => JSON.parse(text));
+    filesJson.forEach(json => {
+      if (!Array.isArray(json)) {
+        throw new UnrecoverableError('File must contain an array');
+      }
+    });
+
+    const data = filesJson.reduce((a, b) => a.concat(b), []).map((d: Dictionary) => flatten(d));
+    data.forEach((datum: any) => {
+      if ('id' in datum) {
+        throw new UnrecoverableError('File can\'t contain `id`');
+      }
+    });
+    return data;
+  }
+
+  private async getTrackerFiles(tracker: string): Promise<File[]> {
+    const query = {directory: tracker, maxResults: MAX_STORAGE_FILES, autoPaginate: true};
+    try {
+      return (await tasksBucket.getFiles(query))[0];
+    } catch (e) {
+      return [];
+    }
   }
 }

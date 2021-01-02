@@ -1,4 +1,5 @@
 import {ErrorRequestHandler} from 'express';
+// eslint-disable-next-line
 import 'express-async-errors';
 
 /**

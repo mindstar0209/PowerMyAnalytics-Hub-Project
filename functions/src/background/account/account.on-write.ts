@@ -29,19 +29,11 @@ class OnWriteAccount extends OnWriteDocument {
     }
   ];
 
-  private getAccountConnectors(account: ProviderAccountDocument) {
-    const connectors = ConnectorsList.filter(p => p.provider.type === account.type);
-    if (connectors.length === 0) {
-      throw new ServerError(`Missing connectors with provider for account type '${account.type}'`);
-    }
-    return connectors;
-  }
-
   initialDateRange(): DateRange {
     return {
       start: new Date(Date.now() - yearTime - monthTime), // 13 months
       end: new Date()
-    }
+    };
   }
 
   async onCreate(): Promise<any> {
@@ -194,6 +186,14 @@ class OnWriteAccount extends OnWriteDocument {
 
     return Promise.all(account.organizations.map(org =>
       OrganizationsService.updateConnectionTokenValidity(org.id, this.snapshot.after.ref.id, !account.token.invalid)));
+  }
+
+  private getAccountConnectors(account: ProviderAccountDocument) {
+    const connectors = ConnectorsList.filter(p => p.provider.type === account.type);
+    if (connectors.length === 0) {
+      throw new ServerError(`Missing connectors with provider for account type '${account.type}'`);
+    }
+    return connectors;
   }
 }
 

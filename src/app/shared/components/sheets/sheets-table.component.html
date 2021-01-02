@@ -1,4 +1,3 @@
-
 <!-- Filter -->
 
 <div class="filter-menu">
@@ -7,28 +6,28 @@
     <fa-icon [icon]="['fal', 'chevron-down']"></fa-icon>
   </button>
   <mat-menu #menuFilter="matMenu">
-    <button mat-menu-item
-      *ngFor="let filter of filters" 
-      [disabled]="!userIsOwner"
-      (click)="filterData(filter.value)">{{filter.name}}</button>
+    <button (click)="filterData(filter.value)"
+            *ngFor="let filter of filters"
+            [disabled]="!userIsOwner"
+            mat-menu-item>{{filter.name}}</button>
   </mat-menu>
 </div>
 
-<div class="table-wrapper" *transloco="let t; read: 'organizations.organization.integrations.google-sheets'">
-  
-  <table mat-table [dataSource]="dataSource" matSort>
+<div *transloco="let t; read: 'organizations.organization.integrations.google-sheets'" class="table-wrapper">
+
+  <table [dataSource]="dataSource" mat-table matSort>
     <!-- Connectors Column -->
     <ng-container matColumnDef="connectors">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('connectors') }}</th>
-      <td mat-cell *matCellDef="let imp">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('connectors') }}</th>
+      <td *matCellDef="let imp" mat-cell>
 
         <ng-container *ngIf="connectors$ | async as connectors">
           <div class="flex-row">
             <app-picture *ngFor="let sheetConnector of imp.connectors | slice:0:5"
-              [srcset]="connectors.entities[sheetConnector]?.logoPath"
-              [alt]="connectors.entities[sheetConnector]?.title"
-              [formats]="['png']"
-              [matTooltip]="connectors.entities[sheetConnector]?.title"></app-picture>
+                         [alt]="connectors.entities[sheetConnector]?.title"
+                         [formats]="['png']"
+                         [matTooltip]="connectors.entities[sheetConnector]?.title"
+                         [srcset]="connectors.entities[sheetConnector]?.logoPath"></app-picture>
           </div>
 
           <div *ngIf="imp.connectors.length > 5" class="connectors-more additional_info">
@@ -40,30 +39,32 @@
 
     <!-- Spreadhsheet ID Column, test only -->
     <ng-container matColumnDef="spreadsheet">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('spreadsheet') }}</th>
-      <td mat-cell *matCellDef="let imp">{{ imp.spreadsheetId }}</td>
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('spreadsheet') }}</th>
+      <td *matCellDef="let imp" mat-cell>{{ imp.spreadsheetId }}</td>
     </ng-container>
 
     <!-- Spreadhsheet NameColumn -->
     <ng-container matColumnDef="spreadsheetName">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('spreadsheet') }}</th>
-      <td mat-cell *matCellDef="let imp" class="th-left">{{ imp.spreadsheetName }}</td>
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('spreadsheet') }}</th>
+      <td *matCellDef="let imp" class="th-left" mat-cell>{{ imp.spreadsheetName }}</td>
     </ng-container>
 
     <!-- Owner Column -->
     <ng-container matColumnDef="owner">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('owner') }}</th>
-      <td mat-cell *matCellDef="let imp">
-        <img *ngIf="imp.ownerPhotoURL" [src]="imp.ownerPhotoURL" alt="avatar" class="auth-avatar" [matTooltip]="imp.ownerDisplayName"/>
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('owner') }}</th>
+      <td *matCellDef="let imp" mat-cell>
+        <img *ngIf="imp.ownerPhotoURL" [matTooltip]="imp.ownerDisplayName" [src]="imp.ownerPhotoURL" alt="avatar"
+             class="auth-avatar"/>
         <span *ngIf="!imp.ownerPhotoURL && imp.ownerDisplayName != ''">{{ imp.ownerDisplayName }}</span>
-        <span *ngIf="!imp.ownerPhotoURL && imp.ownerDisplayName == ''">{{'organizations.organization.integrations.google-sheets.user-outside-organization' | transloco}}</span>
+        <span
+          *ngIf="!imp.ownerPhotoURL && imp.ownerDisplayName == ''">{{'organizations.organization.integrations.google-sheets.user-outside-organization' | transloco}}</span>
       </td>
     </ng-container>
 
     <!-- Schedule Column -->
     <ng-container matColumnDef="schedule">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('schedule') }}</th>
-      <td mat-cell *matCellDef="let imp">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('schedule') }}</th>
+      <td *matCellDef="let imp" mat-cell>
         <span>{{ imp.refreshScheduleParsed }}</span>
         <div *ngIf="imp.refreshScheduleParsed != ''" class="additional_info">({{ imp.refreshTimezone }})</div>
       </td>
@@ -71,61 +72,63 @@
 
     <!-- Created Date Column -->
     <ng-container matColumnDef="createdAt">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('createdAt') }}</th>
-      <td mat-cell *matCellDef="let imp">{{ imp.createdAt | date }}</td>
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('createdAt') }}</th>
+      <td *matCellDef="let imp" mat-cell>{{ imp.createdAt | date }}</td>
     </ng-container>
 
     <!-- Updated Date Column -->
     <ng-container matColumnDef="updatedAt">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('updatedAt') }}</th>
-      <td mat-cell *matCellDef="let imp">{{ imp.updatedAt | date }}</td>
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('updatedAt') }}</th>
+      <td *matCellDef="let imp" mat-cell>{{ imp.updatedAt | date }}</td>
     </ng-container>
 
     <!-- Accessed Date Column -->
     <ng-container matColumnDef="accessedAt">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('accessedAt') }}</th>
-      <td mat-cell *matCellDef="let imp">{{ imp.accessedAt | date }}</td>
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('accessedAt') }}</th>
+      <td *matCellDef="let imp" mat-cell>{{ imp.accessedAt | date }}</td>
     </ng-container>
-    
+
     <!-- Actions column -->
     <ng-container matColumnDef="actions">
-      <th mat-header-cell *matHeaderCellDef>{{ t('actions') }}</th>
-      <td mat-cell *matCellDef="let imp">
+      <th *matHeaderCellDef mat-header-cell>{{ t('actions') }}</th>
+      <td *matCellDef="let imp" mat-cell>
 
         <div class="flex-row">
           <!-- View Sheet Button (Google Sheets) -->
-          <img src="assets/icons/google-sheets.png" class="icon-sheets"
-            *ngIf="imp.platform == 'sheets'"
-            [matTooltip]="t('actions.openSheetGoogle')" (click)="openSheetGoogle(imp)"/>
+          <img (click)="openSheetGoogle(imp)" *ngIf="imp.platform == 'sheets'"
+               [matTooltip]="t('actions.openSheetGoogle')"
+               class="icon-sheets" src="assets/icons/google-sheets.png"/>
 
           <!-- View Sheet Button (Excel, online and desktop) -->
-          <img src="assets/icons/excel.png" class="icon-sheets"
-            *ngIf="imp.platform == 'excel' && !isExcelDesktop(imp)"
-            [matTooltip]="t('actions.openSheetExcel')" (click)="openSheetExcel(imp)">
+          <img (click)="openSheetExcel(imp)" *ngIf="imp.platform == 'excel' && !isExcelDesktop(imp)"
+               [matTooltip]="t('actions.openSheetExcel')"
+               class="icon-sheets" src="assets/icons/excel.png">
 
-          <img src="assets/icons/excel-desktop.png" class="icon-sheets"
-            *ngIf="imp.platform == 'excel' && isExcelDesktop(imp)"
-            [matTooltip]="t('actions.openSheetExcelDesktop')">
-          
+          <img *ngIf="imp.platform == 'excel' && isExcelDesktop(imp)" [matTooltip]="t('actions.openSheetExcelDesktop')"
+               class="icon-sheets"
+               src="assets/icons/excel-desktop.png">
+
           <!-- View Logs Button -->
-          <button mat-icon-button class="mat-icon-button mat-button-base" [matTooltip]="'actions.viewLogs' | transloco"
-                  [routerLink]="" [queryParams]="{'logs': 'sheets/' + imp.id}" [queryParamsHandling]="'merge'">
+          <button [matTooltip]="'actions.viewLogs' | transloco" [queryParamsHandling]="'merge'"
+                  [queryParams]="{'logs': 'sheets/' + imp.id}"
+                  [routerLink]="" class="mat-icon-button mat-button-base" mat-icon-button>
             <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
           </button>
 
           <!-- Delete scheduled refresh -->
-          <button mat-icon-button class="mat-icon-button mat-button-base"
+          <button (click)="deleteScheduledRefresh(imp.spreadsheetId)"
                   *ngIf="imp.platform == 'sheets' && imp.refreshScheduleParsed != ''"
                   [matTooltip]="t('actions.deleteScheduledRefresh')"
-                  (click)="deleteScheduledRefresh(imp.spreadsheetId)">
+                  class="mat-icon-button mat-button-base"
+                  mat-icon-button>
             <fa-icon [icon]="['fas', 'clock']"></fa-icon>
           </button>
         </div>
       </td>
     </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns" id="table-columns"></tr>
-    <tr mat-row *matRowDef="let log; columns: displayedColumns;"></tr>
+    <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
+    <tr *matRowDef="let log; columns: displayedColumns;" mat-row></tr>
   </table>
 
   <!--  <mat-paginator [pageSizeOptions]="[10, 25, 100]"></mat-paginator>-->

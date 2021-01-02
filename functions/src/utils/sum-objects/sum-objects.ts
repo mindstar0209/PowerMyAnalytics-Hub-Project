@@ -27,10 +27,10 @@ export function sumObjects(arr: any[]) {
   arr.forEach(o => {
     Object.keys(o).forEach(k => {
       if (!(k in newObject)) {
-        newObject[k] = 0
+        newObject[k] = 0;
       }
       newObject[k] += o[k];
-    })
+    });
   });
   return newObject;
 }
@@ -41,7 +41,7 @@ function fixDateFormat(f: string) {
     .replace('%Y', 'YYYY')
     .replace('%m', 'MM')
     .replace('%d', 'DD')
-    .replace('%H', 'HH')
+    .replace('%H', 'HH');
 }
 
 const formulaRegex: Dictionary<RegExp> = {
@@ -51,10 +51,10 @@ const formulaRegex: Dictionary<RegExp> = {
   CAST: /CAST\((.*) AS (.*)\)/g,
 };
 
-export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Dictionary<number>, formula: string, sumResult = true): any {
+export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], sum: Dictionary<number>, formula: string, sumResult = true): any {
   const aggregators = {
     SUM: (res: number[]) => Array.isArray(res) ? res.reduce((a, b) => a + b, 0) : res,
-    COUNT: (res: number[]) => data.length,
+    COUNT: (res: number[]) => res.length,
     COUNT_DISTINCT: (res: number[]) => new Set(res).size,
     MAX: (res: number[]) => res.reduce((a: number, b: number) => Math.max(a, b), -Infinity),
     CONCAT: (arg0: string, arg1: string) => '"' + arg0 + arg1 + '"'
@@ -115,7 +115,7 @@ export function calcFormula(dimensions: any, data: Dictionary<number>[], sum: Di
   match = formulaRegex.CAST.exec(f);
   formulaRegex.CAST.lastIndex = 0; // Reset Regex
   if (match) {
-    const casters: any = {'NUMBER': Number, 'STRING': String};
+    const casters: Dictionary = {'NUMBER': Number, 'STRING': String};
     const res = casters[match[2]](calcFormula(dimensions, data, sum, match[1]));
     return match[0] === f ? res : f.replace(match[0], res);
   }
@@ -206,7 +206,7 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
       if (!metricsSet.has(f)) {
         arr.forEach(o => o[f] = calcFormula(o, [], {}, formula));
       } else if (formula.includes('CASE')) { // Special behavior for metric "CASE" formulas
-        const auxField = `${f}_dim_calc`
+        const auxField = `${f}_dim_calc`;
         auxDimensions.add(auxField);
         metricsSet.add(auxField);
         arr.forEach(o => o[auxField] = calcFormula(o, [], {}, formula));
@@ -246,13 +246,8 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
     // Sum formulas for metrics
     if (formulas) {
       Object.entries(formulas).forEach(([field, formula]) => {
-        try {
-
-          if (metricsSet.has(field)) {
-            sum[field] = calcFormula(d.original, d.metrics, sum, formula)
-          }
-        } catch (e) {
-          throw e;
+        if (metricsSet.has(field)) {
+          sum[field] = calcFormula(d.original, d.metrics, sum, formula);
         }
       });
     }

@@ -30,20 +30,19 @@ export class ImportsTableComponent extends BaseComponent implements AfterViewIni
 
   private importsVal: GoogleAnalyticsImportModel[] = [];
 
-  @Input()
-  set imports(imports: GoogleAnalyticsImportModel[]) {
-    this.importsVal = imports;
-    this.updateDataSource();
+  constructor(private dialog: MatDialog, private store: Store, private snackBar: MatSnackBar) {
+    super();
   }
 
   get imports() {
     return this.importsVal;
   }
 
-  constructor(private dialog: MatDialog, private store: Store, private snackBar: MatSnackBar) {
-    super();
+  @Input()
+  set imports(imports: GoogleAnalyticsImportModel[]) {
+    this.importsVal = imports;
+    this.updateDataSource();
   }
-
 
   ngAfterViewInit() {
     this.updateDataSource();
@@ -79,6 +78,18 @@ export class ImportsTableComponent extends BaseComponent implements AfterViewIni
     ).subscribe();
   }
 
+  gaID(gaImport: GoogleAnalyticsImportModel) {
+    return `a${gaImport.ga.accountId}w${gaImport.gaData.internalWebPropertyId}p${gaImport.ga.profileId}`;
+  }
+
+  openGAView(gaImport: GoogleAnalyticsImportModel) {
+    window.open(`https://analytics.google.com/analytics/web/#/report/trafficsources-clicks-cost/${this.gaID(gaImport)}/explorer-table-dataTable.sortColumnName=analytics.impressions&explorer-table-dataTable.sortDescending=true`);
+  }
+
+  openGADataSource(gaImport: GoogleAnalyticsImportModel) {
+    window.open(`https://analytics.google.com/analytics/web/#/${this.gaID(gaImport)}/admin/dataimport/datasets/${gaImport.ga.dataSourceId}/records`);
+  }
+
   private handleAccountRemovalError(e: Error) {
     this.snackBar.open(e.message, null, {
       panelClass: 'danger-background',
@@ -99,17 +110,5 @@ export class ImportsTableComponent extends BaseComponent implements AfterViewIni
           return data[sortHeaderId];
       }
     };
-  }
-
-  gaID(gaImport: GoogleAnalyticsImportModel) {
-    return `a${gaImport.ga.accountId}w${gaImport.gaData.internalWebPropertyId}p${gaImport.ga.profileId}`;
-  }
-
-  openGAView(gaImport: GoogleAnalyticsImportModel) {
-    window.open(`https://analytics.google.com/analytics/web/#/report/trafficsources-clicks-cost/${this.gaID(gaImport)}/explorer-table-dataTable.sortColumnName=analytics.impressions&explorer-table-dataTable.sortDescending=true`);
-  }
-
-  openGADataSource(gaImport: GoogleAnalyticsImportModel) {
-    window.open(`https://analytics.google.com/analytics/web/#/${this.gaID(gaImport)}/admin/dataimport/datasets/${gaImport.ga.dataSourceId}/records`);
   }
 }

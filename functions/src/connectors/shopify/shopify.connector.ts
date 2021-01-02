@@ -245,7 +245,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).utc().format();
     const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).utc().format();
 
-    let query, res;
+    let query;
     switch (config.type) {
       case 'orders':
       case 'line_items':
@@ -304,7 +304,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       }
     }`;
 
-    res = await this.provider.requestReport(account.token, createAsyncQuery);
+    const res = await this.provider.requestReport(account.token, createAsyncQuery);
 
     if (res.bulkOperationRunQuery.bulkOperation) {
       return new AsyncDataResponse(res.bulkOperationRunQuery.bulkOperation.id);

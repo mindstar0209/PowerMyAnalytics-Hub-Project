@@ -1,0 +1,12 @@
+runs:
+  using: "composite"
+  steps:
+    - name: Cache shared node_modules
+      uses: actions/cache@v2
+      with:
+        path: node_modules
+        key: ${{ runner.os }}-${{ hashFiles('package.json') }}
+
+    - name: Install Shared Dependencies
+      working-directory: ./
+      run: '[ ! -d "node_modules" ] && npm install || echo "node_modules cached"'

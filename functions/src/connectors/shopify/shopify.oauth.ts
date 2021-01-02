@@ -34,7 +34,10 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
           value: ''
         },
         {label: 'Use your Store address and Admin API Password as an input.', value: ''},
-        {label: 'How To Connect Shopify Manual', value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-shopify'}
+        {
+          label: 'How To Connect Shopify Manual',
+          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-shopify'
+        }
       ]
     },
     {
@@ -72,7 +75,7 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
     });
 
     if (missingScopes.length > 0) {
-      throw new Error(`Please edit app permissions. Scopes required: ${missingScopes.join(',')}`)
+      throw new Error(`Please edit app permissions. Scopes required: ${missingScopes.join(',')}`);
     }
 
     token.scopes = [...scopes]; // store user scopes
@@ -112,12 +115,12 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
       return await graphQLClient.request(query);
     } catch (e) {
       if (e.response.errors === 'Unavailable Shop') { // 402 Payment Required
-        throw new UnrecoverableError(e.response.errors)
+        throw new UnrecoverableError(e.response.errors);
       }
       if (e.response.errors.indexOf('Invalid API key') > -1) {
-        throw new AuthorizationError(e.response.errors)
+        throw new AuthorizationError(e.response.errors);
       }
-      throw new Error(e)
+      throw new Error(e);
     }
   }
 

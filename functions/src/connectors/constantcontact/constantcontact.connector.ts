@@ -92,14 +92,14 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
 
         return new DataResponse(report);
       case 'lists':
-        req = await this.provider.request(`lists`, account.token, 'lists');
+        req = await this.provider.request('lists', account.token, 'lists');
         res = req.data;
 
         report = res.map((datum: any) => {
           return {
             date: today,
             list: datum
-          }
+          };
         });
 
         return new DataResponse(report);

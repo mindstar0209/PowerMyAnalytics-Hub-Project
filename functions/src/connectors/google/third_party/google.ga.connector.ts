@@ -32,6 +32,6 @@ export class GoogleGAConnector extends DataConnector<GoogleAccount, GoogleOAuthP
   }
 
   exports() {
-    return {}
+    return {};
   }
 }

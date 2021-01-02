@@ -15,7 +15,7 @@ table {
 }
 
 tr {
-  height: 36px; 
+  height: 36px;
 }
 
 tr:nth-child(even) {
@@ -66,7 +66,7 @@ td {
   border-right: 2px solid !important;
   border-left-color: mat-color($app-primary, 500) !important;
   border-right-color: mat-color($app-primary, 500) !important;
-  background: rgb(255,199,121,.2) !important;
+  background: rgb(255, 199, 121, .2) !important;
 }
 
 .plan-selected-top {
@@ -84,7 +84,7 @@ td {
 }
 
 ::ng-deep .mat-slide-toggle-bar {
-  background-color: rgba(255,220,172,.7) !important;
+  background-color: rgba(255, 220, 172, .7) !important;
 }
 
 #action-pause, #action-resume {

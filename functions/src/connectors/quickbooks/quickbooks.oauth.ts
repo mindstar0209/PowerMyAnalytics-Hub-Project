@@ -92,6 +92,6 @@ export class QuickBooksOAuthProvider extends ConnectorGrantOAuthProvider<QuickBo
       email: account.email,
       photoURL: null,
       ...account
-    }
+    };
   }
 }

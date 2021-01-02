@@ -2,11 +2,12 @@
   <h6>
     {{'organizations.organization.tabs.usage.title' | transloco}}
     <fa-icon [icon]="['fas', 'info-circle']"
-             [matTooltipPosition]="'right'" [matTooltipClass]="'large-wide-tooltip'"
+             [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'"
              [matTooltip]="'organizations.organization.usage.description' | transloco"></fa-icon>
-    <button mat-button [matTooltip]="'actions.viewLogs' | transloco" *ngIf="organization$ | async as organization"
-            [routerLink]="" [queryParams]="{'logs': 'organizations/' + organization.id}" id="logs"
-            [queryParamsHandling]="'merge'">
+    <button *ngIf="organization$ | async as organization" [matTooltip]="'actions.viewLogs' | transloco"
+            [queryParamsHandling]="'merge'"
+            [queryParams]="{'logs': 'organizations/' + organization.id}" [routerLink]="" id="logs"
+            mat-button>
       <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
     </button>
   </h6>

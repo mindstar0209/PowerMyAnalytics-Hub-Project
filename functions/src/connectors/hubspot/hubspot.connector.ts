@@ -184,7 +184,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     return {
       default: properties.filter((p: any) => p.hubspotDefined),
       custom: properties.filter((p: any) => !p.hubspotDefined)
-    }
+    };
   }
 
   // get all customised deal stages (for resolving 'dealstage' id in deals report)
@@ -199,7 +199,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       stages[pipelineId] = {label: pipeline.label, stages: {}};
       pipeline.stages.forEach((stage: any) => {
         stages[pipelineId].stages[stage.stageId] = stage.label;
-      })
+      });
     });
 
     return stages;
@@ -278,7 +278,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           date: date,
           ...datum
         });
-      })
+      });
     });
 
     return report;
@@ -288,7 +288,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     return {
       form_name: form.name,
       form_type: form.formType,
-    }
+    };
   }
 
   collectCustomProperties(datum: any, customProperties: Set<string>) {
@@ -331,7 +331,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
             list_type: datum.listType,
             lastSizeChangeAt: new Date(datum.metaData.lastSizeChangeAt),
             size: datum.metaData.size
-          }
+          };
         });
 
         return new DataResponse(report, req.extras);
@@ -459,7 +459,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         return new DataResponse(report);
       case 'forms':
-        req = await this.provider.request(`analytics/v2/reports/forms/total`, account.token, 'analytics', {
+        req = await this.provider.request('analytics/v2/reports/forms/total', account.token, 'analytics', {
           start,
           end
         });
@@ -469,7 +469,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         const formsDimensionsMap: Dictionary = {};
         if (account.scopes.includes('forms') && // new scope "forms" added (2020-05-10). old users that not have this scope will get only form_id without dimensions
           config.fields && (config.fields.includes('form_name') || config.fields.includes('form_type'))) { // query form dimensions only if needed
-          const formsReq = await this.provider.request(`forms/v2/forms`, account.token, 'forms');
+          const formsReq = await this.provider.request('forms/v2/forms', account.token, 'forms');
           const formsRes = formsReq.data;
           formsRes.forEach(form => {
             formsDimensionsMap[form.guid] = this.formDimensions(form);
@@ -505,7 +505,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         return new DataResponse(report);
       case 'pages':
-        req = await this.provider.request(`analytics/v2/reports/pages/total`, account.token, 'analytics', {
+        req = await this.provider.request('analytics/v2/reports/pages/total', account.token, 'analytics', {
           start,
           end
         });
@@ -698,7 +698,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       case 'posts': // TODO may need pagination
         if (account.scopes.includes('social')) {
           // https://developers.hubspot.com/docs/methods/social_media/get_broadcasts
-          req = await this.provider.request(`broadcast/v1/broadcasts`, account.token, 'social');
+          req = await this.provider.request('broadcast/v1/broadcasts', account.token, 'social');
           res = req.data;
 
           report = res.map((datum: any) => {

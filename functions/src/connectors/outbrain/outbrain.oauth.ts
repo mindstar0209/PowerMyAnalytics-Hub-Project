@@ -121,7 +121,7 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
       }
       if ('errorMessage' in json) {
         if (json.errorMessage === 'Unauthorized') {
-          throw new AuthorizationError(json.moreInfo)
+          throw new AuthorizationError(json.moreInfo);
         }
         throw new Error(json.errorMessage + ' - ' + json.moreInfo);
       }
@@ -155,6 +155,6 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
       name: email,
       email: null,
       photoURL: null
-    }
+    };
   }
 }

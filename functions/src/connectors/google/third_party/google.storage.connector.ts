@@ -32,6 +32,6 @@ export class GoogleStorageConnector extends DataConnector<GoogleAccount, GoogleO
   }
 
   exports() {
-    return {}
+    return {};
   }
 }

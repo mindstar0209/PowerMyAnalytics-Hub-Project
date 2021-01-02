@@ -51,7 +51,7 @@ app.get('/backfill', async (req: express.Request, res: express.Response) => {
 
   res.status(201).json({
     message: `Successfully created ${tasks.length} backfill tasks`
-  })
+  });
 });
 
 app.use(errorMiddleware); // Handle errors

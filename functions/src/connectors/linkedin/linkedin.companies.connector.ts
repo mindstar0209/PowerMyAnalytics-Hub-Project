@@ -94,7 +94,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         urn: o.organization,
         id: o.organization.split(':').pop(),
         name: o['organization~'].localizedName
-      }
+      };
     });
   }
 
@@ -118,7 +118,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
       displayName: 'Company',
       helpText: 'Select the company you want to report on',
       options: companies.map(a => ({label: this.adAccountName(a), value: a.urn}))
-    }]
+    }];
   }
 
   buildFollowerData(followerResponse: any[], type: string, dictionary?: any) {
@@ -143,7 +143,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         if (data[k][name] === 0) {
           delete data[k][name];
         }
-      })
+      });
     });
 
     Object.keys(data).forEach(k =>
@@ -153,13 +153,11 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
   }
 
   async buildPagesData(res: any, token: Token) {
-    let data: any, entitiesDictionary;
-
-    data = {};
+    const data: Dictionary = {};
     await Promise.all(Object.keys(LinkedInCompaniesPage).map(async type => {
       const {name, map} = LinkedInCompaniesPage[type];
       if (type in res) {
-        entitiesDictionary = await cachedMethod(map, () => this.provider.dictionary(token, map));
+        const entitiesDictionary = await cachedMethod(map, () => this.provider.dictionary(token, map));
         if (type === 'totalPageStatistics') {
           data[type] = res[type];
           this.pageViewsRemove(data[type].views);
@@ -410,7 +408,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
                 organic: datum.followerGains.organicFollowerGain,
                 paid: datum.followerGains.paidFollowerGain,
                 total: datum.followerGains.organicFollowerGain + datum.followerGains.paidFollowerGain
-              }
+              };
             });
 
             return new DataResponse(report);
@@ -431,7 +429,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
                 date: new Date(datum.timeRange.start),
                 company_urn: config.company_urn,
                 ...datum.totalPageStatistics
-              }
+              };
             });
 
             return new DataResponse(report);
@@ -468,7 +466,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
                 date: new Date(datum.timeRange.start),
                 company_urn: config.company_urn,
                 ...datum.totalShareStatistics
-              }
+              };
             });
 
             return new DataResponse(report);
@@ -481,7 +479,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         req = await this.request('/v2/ugcPosts', account.token, 'ugc', {
           q: 'authors',
           authors: `List(${config.company_urn})`,
-          projection: `(*,elements(*(*,created(*,actor~(localizedFirstName,localizedLastName)))))`,
+          projection: '(*,elements(*(*,created(*,actor~(localizedFirstName,localizedLastName)))))',
           start: config.page || 0,
           count: 50 // socialActionsReq of more then 50 entities got 500 error
         });
@@ -565,7 +563,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             main_media_image,
             metrics: socialActionsMap[datum.id],
             ...statisticsMap[datum.id]
-          }
+          };
         });
 
         return new DataResponse(report, req.extras);
@@ -587,7 +585,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
           case 'video': // daily
             shareVideoResMetrics = (await Promise.all(shareVideo.map(async (video: any) => {
               metrics = (await Promise.all(LinkedInCompaniesVideoMetrics.map(async metric => {
-                let videoMetricArray, videoMetricArrayRes;
+                let videoMetricArrayRes;
                 try {
                   videoMetricArrayRes = await this.request('/v2/videoAnalytics', account.token, 'ugc_videoAnalytics', {
                     q: 'entity',
@@ -604,13 +602,13 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
                   throw new Error(e.message);
                 }
 
-                videoMetricArray = videoMetricArrayRes.data.elements;
+                const videoMetricArray = videoMetricArrayRes.data.elements;
                 return videoMetricArray.map((m: any) => {
                   return {
                     date: new Date(m.timeRange.start).toISOString().substr(0, 10),
                     metric: {[m['statisticsType']]: m.value}
-                  }
-                })
+                  };
+                });
               }))).reduce((a, b) => a.concat(b), []);
 
               // group metrics by date
@@ -642,7 +640,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
               dates.forEach(date => {
                 if (!reportDates.has(date)) {
-                  report.push({date})
+                  report.push({date});
                 }
               });
             }
@@ -697,6 +695,6 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
   }
 
   private adAccountName(adAccount: LinkedInCompaniesSubAccount) {
-    return `${adAccount.name} (${adAccount.urn.split(':')[2]} - ${adAccount.id})`
+    return `${adAccount.name} (${adAccount.urn.split(':')[2]} - ${adAccount.id})`;
   }
 }

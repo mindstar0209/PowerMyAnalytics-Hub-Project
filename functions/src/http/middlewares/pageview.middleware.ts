@@ -22,8 +22,8 @@ export const pageViewMiddleware = (type: string, action: string, title: string):
     const extraParams = {cd7: type};
 
     // No need to wait for this
-    Analytics.pageView(latestClientId, userId, organizationId, {path, title}, extraParams).then().catch();
+    void Analytics.pageView(latestClientId, userId, organizationId, {path, title}, extraParams).then().catch();
 
     next();
-  }
+  };
 };

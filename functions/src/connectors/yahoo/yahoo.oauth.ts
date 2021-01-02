@@ -59,7 +59,7 @@ export class YahooOAuthProvider extends ConnectorGrantOAuthProvider<YahooAccount
   }
 
   async account(token: Token) {
-    const accountReq = await this.request(`https://api.login.yahoo.com/openid/v1/userinfo`, token, 'profile', 'GET');
+    const accountReq = await this.request('https://api.login.yahoo.com/openid/v1/userinfo', token, 'profile', 'GET');
     const account = accountReq;
 
     return {

@@ -53,7 +53,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
             charges[charge.chargeName] = {
               chargeAmount: charge.chargeAmount,
               tax: charge.tax
-            }
+            };
           });
 
           const status = orderLine.orderLineStatuses.orderLineStatus[0];
@@ -86,7 +86,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
             ...fulfillment
           });
         });
-      })
+      });
     }
 
     return report;

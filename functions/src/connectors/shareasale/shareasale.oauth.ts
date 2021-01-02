@@ -117,6 +117,6 @@ export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<S
       name: token.name,
       email: null,
       photoURL: null
-    }
+    };
   }
 }

@@ -115,11 +115,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly noQueriesCustomErrors: TypedDictionary<S['type'], string> = {};
   readonly templateTester: DataConnectorTemplateTester = new DataConnectorTemplateTester(this);
   readonly schemaMaker: ConnectorSchema = new ConnectorSchema(this, hourTime);
+  readonly datesConfig: DatesConfig<S['type']> = {};
   protected readonly tasksCollection: string = 'accounts';
   protected readonly minTaskDays: number = 2;
   protected readonly taskTimes: Dictionary<null | Set<string>> = {0: null};
-  readonly datesConfig: DatesConfig<S['type']> = {};
-
   protected readonly tasksManagementParallelCounter: number | null = null;
 
   protected constructor(public type: string, public provider: R) {
@@ -128,11 +127,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       if (!(report in this.dateRangeSensitive)) {
         this.dateRangeSensitive[report] = Infinity;
       }
-    })
+    });
   }
 
   // Get data live from the connector for a given account
-  abstract async reportData(account: T, dateRange: DateRange, config: S): Promise<DataResponse>;
+  abstract reportData(account: T, dateRange: DateRange, config: S): Promise<DataResponse>;
 
   // Check if asynchronous report detailed in `reportInfo` is ready
   async asyncReportStatus(account: T, dateRange: DateRange, config: S, reportInfo: any): Promise<any> {
@@ -514,7 +513,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return [];
   }
 
-  async runSync(task: Task, waitTime: number = 0): Promise<void> {
+  async runSync(task: Task, waitTime = 0): Promise<void> {
     try {
       const newTasks = await this.run(task);
       await wait(waitTime);
@@ -522,9 +521,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     } catch (e) {
       if (e.temporary) {
         await wait(waitTime);
-        await this.runSync(task, waitTime)
+        await this.runSync(task, waitTime);
       } else {
-        throw e
+        throw e;
       }
     }
   }
@@ -750,11 +749,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What are the tasks for a given account
    */
-  async getAccountTasks(account: T, dateRange: DateRange, isUsage: boolean = true): Promise<InitialTask[]> {
+  async getAccountTasks(account: T, dateRange: DateRange, isUsage = true): Promise<InitialTask[]> {
     const queries = await this.queries(account);
 
     // Also don't fetch child tables of main reports
-    const dontFetch: Set<S['type']> = new Set([...this.dontFetch, ...flatArrayList(Object.values(this.childTables))])
+    const dontFetch: Set<S['type']> = new Set([...this.dontFetch, ...flatArrayList(Object.values(this.childTables))]);
 
     // Remove don't fetch types
     dontFetch.forEach(type => delete queries[type]);

@@ -30,11 +30,11 @@
         </td>
         <td *ngFor="let day of days">
           <ng-container *ngFor="let log of getByTime(connector.type, day)">
-            <fa-icon [icon]="['fas', 'times-square']" class="historic"
+            <fa-icon [icon]="['fas', 'times-square']" [matMenuTriggerFor]="errorMenu"
+                     [matTooltip]="log.createdAt | date: 'shortTime'"
                      [style.color]="logColor(log)"
-                     [matMenuTriggerFor]="errorMenu"
                      [style.left]="getLogOffset(log) + '%'"
-                     [matTooltip]="log.createdAt | date: 'shortTime'"></fa-icon>
+                     class="historic"></fa-icon>
             <mat-menu #errorMenu>
               <div class="error-menu">
                 <ng-container *ngFor="let page of log.params.pages; let i = index">

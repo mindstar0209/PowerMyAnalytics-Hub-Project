@@ -7,7 +7,7 @@ import {intersect} from '../../../utils/intersect/intersect';
 import {ProviderAccountDocument} from '../account.document';
 import {flatten} from '../../../../../shared/utils/flatten/flatten';
 import {dmaName2Code} from '../../../utils/dma/dma';
-import {sumObjectsMetrics} from '../../../utils/sub-objects/sum-objects';
+import {sumObjectsMetrics} from '../../../utils/sum-objects/sum-objects';
 import {ReportQuery} from './base.query';
 import {OrganizationDocumentBilling} from '../../../../../shared/types/organization';
 import {ZohoSubscriptionsService} from '../../../services/subscriptions/zoho.service';
@@ -40,18 +40,18 @@ export class DataConnectorReport {
 
   auxFields: Set<string> = new Set<string>()
 
-  type: string = '';
-  table: string = '';
+  type = '';
+  table = '';
   dateColumn!: string;
   sql!: SQLDatabaseService;
 
   account: ProviderAccountDocument = {} as ProviderAccountDocument;
   queries: ReportQuery[] = [];
 
-  lifetimeReporting: boolean = false;
-  forcedLive: boolean = false;
-  forcedCache: boolean = false;
-  isDateInvariant: boolean = false;
+  lifetimeReporting = false;
+  forcedLive = false;
+  forcedCache = false;
+  isDateInvariant = false;
 
 
   constructor(public connector: DataConnector, public params: ReportRequestParams, public organization: FirebaseFirestore.DocumentSnapshot, private req?: express.Request) {
@@ -250,7 +250,7 @@ export class DataConnectorReport {
             if (date < dates[datePtr]) {
               const thisDate = toShortISO(date);
               for (const datum of dateData[toShortISO(dates[datePtr])]) {
-                extraData.push({...datum, [this.dateColumn]: thisDate, isInterpolated: true})
+                extraData.push({...datum, [this.dateColumn]: thisDate, isInterpolated: true});
               }
             }
           }
@@ -361,7 +361,7 @@ export class DataConnectorReport {
       });
     }
 
-    return this.fullSchema.filter(field => this.params.fields.has(field.name))
+    return this.fullSchema.filter(field => this.params.fields.has(field.name));
   }
 
   sharedTables(tables: string[][]) {
@@ -446,7 +446,7 @@ export class DataConnectorReport {
       .filter(k => !reportFields.has(k))
       .forEach(k => delete extra[k]);
 
-    return extra
+    return extra;
   }
 
   async getData() {
@@ -521,7 +521,7 @@ export class DataConnectorReport {
       // Treat types correctly
       this.schema.forEach(f => {
         if (typeof newD[f.name] === 'string' && f.dataType === 'NUMBER') {
-          newD[f.name] = Number(newD[f.name].replace(',', ''))
+          newD[f.name] = Number(newD[f.name].replace(',', ''));
         }
         if (f.dataType === 'BOOLEAN' && !newD[f.name]) {
           newD[f.name] = false;
@@ -546,7 +546,7 @@ export class DataConnectorReport {
             newD[f.name] = newObj[fullFieldName.join('_')];
           }
 
-          newD[f.name] = String(dmaName2Code(newD[f.name] || '0'))
+          newD[f.name] = String(dmaName2Code(newD[f.name] || '0'));
         }
       });
 

@@ -80,7 +80,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
       displayName: 'Advertiser',
       helpText: 'Select the Advertiser you want to report on',
       options: advertisers.map(a => ({label: this.adAccountName(a), value: a.id}))
-    }]
+    }];
   }
 
   dimensionsByFields(criteoFields?: string[]) {
@@ -184,6 +184,6 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
   }
 
   private adAccountName(adAccount: CriteoSubAccount) {
-    return adAccount.name + ' (' + adAccount.id + ')'
+    return adAccount.name + ' (' + adAccount.id + ')';
   }
 }

@@ -26,7 +26,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AccountsService} from '../../services/accounts.service';
 import {DataConnectorReport, ReportRequestParams} from '../base/report/base.report';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {sumObjectsMetrics} from '../../utils/sub-objects/sum-objects';
+import {sumObjectsMetrics} from '../../utils/sum-objects/sum-objects';
 import {Token} from 'simple-oauth2';
 import {isEqual} from 'lodash';
 import {Parser as JSONParser} from 'json2csv';
@@ -126,7 +126,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
 
   async gaDataSourcesReq(req: express.Request, res: express.Response) {
     const token = await this.provider.getToken(req.accountSnapshot);
-    const dataSources = await this.gaDataSources(token, req.query.gaAccountId as string, req.query.gaWebPropertyId  as string);
+    const dataSources = await this.gaDataSources(token, req.query.gaAccountId as string, req.query.gaWebPropertyId as string);
     res.json(dataSources);
   }
 
@@ -190,7 +190,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
       const newDatum: Dictionary<string> = {};
       Object.entries(gaFieldsObj).forEach(([gaName, schemaNames]) => {
         const values = schemaNames.map((f: string) => datum[f]).filter(Boolean);
-        newDatum['ga:' + gaName] = values.length > 0 ? values[0] : (GAMetricFields.indexOf(values) > -1 ? '0' : '')
+        newDatum['ga:' + gaName] = values.length > 0 ? values[0] : (GAMetricFields.indexOf(values) > -1 ? '0' : '');
       });
 
       try {
@@ -310,9 +310,9 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
 
     const dimensions = gaFieldNames.filter(f => GAMainDimensionsFields.indexOf(f) === -1 && GAMetricFields.indexOf(f) === -1);
     // Format data dimensions to not have new lines
-    data.forEach(datum => Object.entries(datum)
-      .filter(([k, v]) => typeof v === 'string' && v.indexOf('\n') > -1)
-      .forEach(([k, v]) => datum[k] = datum[k].replace(/\n/g, ' ')));
+    data.forEach(datum => Object.entries<string>(datum)
+      .filter(([_, v]) => typeof v === 'string' && v.indexOf('\n') > -1)
+      .forEach(([k, v]) => datum[k] = v.replace(/\n/g, ' ')));
 
     // Get GA Data after connector data, to avoid quotas from GA if no data
     const gaSummaryData = await this.getGASummaryData(config.id, config.ga.profileId, dateRange, account);
@@ -328,7 +328,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
 
     const resetData: Dictionary[] = [];
     const summaryDifferences = Object.entries(gaSummaryData).filter(([k, v]: [string, Dictionary]) => !(k in groupedReducedData) || !isEqual(groupedReducedData[k], v));
-    console.log('Summary length', Object.keys(gaSummaryData).length)
+    console.log('Summary length', Object.keys(gaSummaryData).length);
     console.log('Summary difference length', summaryDifferences.length);
     await concurrentPromises(10, summaryDifferences.map(([k, v]: [string, Dictionary]) => {
       return async () => {
@@ -408,10 +408,10 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
 
     const report = await this.runDataTask({...task, query: importConfig}, googleAccount);
 
-    return report.extras.map(e => this.mutateTask(task, e))
+    return report.extras.map(e => this.mutateTask(task, e));
   }
 
-  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number|null) {
+  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number | null) {
     if (tracker === 0) {
       await LogsService.log(GaImportsService.importRef(task.refId), 'importSuccess');
     }
@@ -430,7 +430,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     app.get('/data-sources', this.gaDataSourcesReq.bind(this));
     app.get('/profiles', this.gaProfilesReq.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app)
+    return functions.https.onRequest(app);
   }
 
   exportOnWrite() {

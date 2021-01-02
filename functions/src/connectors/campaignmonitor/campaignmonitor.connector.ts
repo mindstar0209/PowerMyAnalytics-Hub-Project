@@ -133,7 +133,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
 
   async clients(token: Token): Promise<CampaignMonitorSubAccount[]> {
     // https://www.campaignmonitor.com/api/account/#getting-your-clients
-    const clients = await this.provider.request(`clients.json`, token, 'clients');
+    const clients = await this.provider.request('clients.json', token, 'clients');
 
     const clientsDetails = await Promise.all(clients.map(async (client: any) => {
       // https://www.campaignmonitor.com/api/clients/#getting-clients-details
@@ -152,7 +152,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
         journeys,
         segments,
         currency: details.BillingDetails.Currency,
-      }
+      };
     }));
 
     return clientsDetails as CampaignMonitorSubAccount[];
@@ -178,7 +178,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
       displayName: 'Clients',
       helpText: 'Select the client you want to report on',
       options: clients.map(a => ({label: this.accountName(a), value: a.id}))
-    }]
+    }];
   }
 
   async reportData(account: CampaignMonitorAccount, dateRange: DateRange, config: CampaignMonitorReportDataConfig): Promise<DataResponse> {
@@ -231,7 +231,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
           return {
             date: today,
             automation: e,
-          }
+          };
         });
 
         return new DataResponse(report);

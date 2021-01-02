@@ -31,16 +31,6 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
 
   private usageValue: ConnectorUsage[] = [];
 
-  @Input()
-  set usage(usage: ConnectorUsage[]) {
-    this.usageValue = usage;
-    this.updateDataSource();
-  }
-
-  get usage() {
-    return this.usageValue;
-  }
-
   constructor(private store: Store,
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,
@@ -48,6 +38,15 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
     super();
   }
 
+  get usage() {
+    return this.usageValue;
+  }
+
+  @Input()
+  set usage(usage: ConnectorUsage[]) {
+    this.usageValue = usage;
+    this.updateDataSource();
+  }
 
   ngAfterViewInit() {
     this.updateDataSource();
@@ -58,18 +57,6 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
     this.dataSource.sort = this.sort;
     this.dataSource.paginator = this.paginator;
     this.dataSource.sortingDataAccessor = this.getSortingDataAccessor();
-  }
-
-
-  private getSortingDataAccessor() {
-    return (data: ConnectorUsage, sortHeaderId: string) => {
-      switch (sortHeaderId) {
-        case 'account':
-          return data.account.displayName;
-        default:
-          return data[sortHeaderId];
-      }
-    };
   }
 
   async removeUsage(usage: ConnectorUsage) {
@@ -90,6 +77,17 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
       tap(() => sub.unsubscribe()),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
+
+  private getSortingDataAccessor() {
+    return (data: ConnectorUsage, sortHeaderId: string) => {
+      switch (sortHeaderId) {
+        case 'account':
+          return data.account.displayName;
+        default:
+          return data[sortHeaderId];
+      }
+    };
   }
 
   private notifyUsageRemoved(usage: ConnectorUsage) {

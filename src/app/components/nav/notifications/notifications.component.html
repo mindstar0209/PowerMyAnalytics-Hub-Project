@@ -1,16 +1,16 @@
 <ng-container *ngIf="notificationsState$ | async as notificationsState">
-  <button mat-icon-button class="notifications-icon" [matMenuTriggerFor]="notificationsMenu">
+  <button [matMenuTriggerFor]="notificationsMenu" class="notifications-icon" mat-icon-button>
     <fa-icon [icon]="['fas', 'inbox']"></fa-icon>
     <span *ngIf="unreadCount$ | async as count" [hidden]="!count" class="badge">{{ count }}</span>
   </button>
 
-  <mat-menu #notificationsMenu="matMenu" xPosition="before" class="notifications-panel">
+  <mat-menu #notificationsMenu="matMenu" class="notifications-panel" xPosition="before">
     <ng-container *ngIf="notificationsState.isInitialized">
       <ng-container *transloco="let t; read: 'app.nav.auth.notifications'">
 
-        <div id="wrapper" (click)="$event.stopPropagation()">
+        <div (click)="$event.stopPropagation()" id="wrapper">
           <!-- Notifications title -->
-          <div class="title" [class.new]="notificationsState.unreadCount">
+          <div [class.new]="notificationsState.unreadCount" class="title">
             {{ t('title', {count: notificationsState.unreadCount}) }}
           </div>
 
@@ -23,8 +23,8 @@
           <div id="notifications-list">
 
             <!-- Notification Item -->
-            <div *ngFor="let notification of notificationsState.collection" class="notification-item"
-                 [class.new]="!notification.hasRead">
+            <div *ngFor="let notification of notificationsState.collection" [class.new]="!notification.hasRead"
+                 class="notification-item">
 
               <!-- Notification type -->
               <div class="type">{{ t(notification.type + '.title') }}</div>
@@ -50,13 +50,13 @@
                     <ng-template #buttonTemplate>{{ t('actions.' + action.value) }}</ng-template>
 
                     <!-- Primary action button -->
-                    <button *ngIf="action.primary" (click)="dispatch(notification, action.value)" mat-flat-button
-                            color="primary">
+                    <button (click)="dispatch(notification, action.value)" *ngIf="action.primary" color="primary"
+                            mat-flat-button>
                       <ng-container *ngTemplateOutlet="buttonTemplate"></ng-container>
                     </button>
 
                     <!-- Secondary action button -->
-                    <button *ngIf="!action.primary" (click)="dispatch(notification, action.value)" mat-stroked-button>
+                    <button (click)="dispatch(notification, action.value)" *ngIf="!action.primary" mat-stroked-button>
                       <ng-container *ngTemplateOutlet="buttonTemplate"></ng-container>
                     </button>
 

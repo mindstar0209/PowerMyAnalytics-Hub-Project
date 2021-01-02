@@ -25,21 +25,7 @@ export class RemoteUnZipper {
     });
   }
 
-  // NodeJS can handle gunzip without 3rd party
-  private async loadGunzip(): Promise<string> {
-    const gunzip = zlib.createGunzip();
-    fs.createReadStream(this.path).pipe(gunzip);
-
-    return new Promise((resolve, reject) => {
-      const buffer: string[] = [];
-      gunzip
-        .on('data', (data) => buffer.push(data.toString()))
-        .on('end', () => resolve(buffer.join('')))
-        .on('error', (e) => reject(e));
-    })
-  }
-
-  async load(retries: number = 5, download = true): Promise<string | Dictionary> {
+  async load(retries = 5, download = true): Promise<string | Dictionary> {
     if (retries < 0) {
       throw new ServerError('Failed to open ZIP file, even after retries');
     }
@@ -82,7 +68,7 @@ export class RemoteUnZipper {
         files[entry.fileName] = content;
       });
       stream.on('error', (e: any) => {
-        throw e
+        throw e;
       });
     });
 
@@ -90,11 +76,8 @@ export class RemoteUnZipper {
       // Note! Don't use then, this is NOT a promise
       zipFile.readEntry();
 
-      while (true) { // check when end to read entry
-        if (Object.keys(files).length > i) {
-          break;
-        }
-        await wait(1)
+      while (Object.keys(files).length <= i) { // check when end to read entry
+        await wait(1);
       }
     }
 
@@ -104,5 +87,19 @@ export class RemoteUnZipper {
     } else {
       return files;
     }
+  }
+
+  // NodeJS can handle gunzip without 3rd party
+  private async loadGunzip(): Promise<string> {
+    const gunzip = zlib.createGunzip();
+    fs.createReadStream(this.path).pipe(gunzip);
+
+    return new Promise((resolve, reject) => {
+      const buffer: string[] = [];
+      gunzip
+        .on('data', (data) => buffer.push(data.toString()))
+        .on('end', () => resolve(buffer.join('')))
+        .on('error', (e) => reject(e));
+    });
   }
 }

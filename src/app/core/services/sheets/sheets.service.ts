@@ -1,13 +1,13 @@
 import {HttpClient} from '@angular/common/http';
 import {Injectable} from '@angular/core';
 import {Observable} from 'rxjs';
-import {map, first} from 'rxjs/operators';
-import {AngularFirestore, DocumentReference} from '@angular/fire/firestore';
+import {first, map} from 'rxjs/operators';
+import {AngularFirestore} from '@angular/fire/firestore';
 import {DocumentChangeAction} from '@angular/fire/firestore/interfaces';
 import {BaseService} from '@core/services/base.service';
 import {SheetPipe} from '@shared/pipes/sheet/sheet.pipe';
-import {SheetModel, SheetDocument} from '../../../../../shared/types/sheets';
-import {UserDocument, PublicUserData} from '../../../../../shared/types/user';
+import {SheetDocument, SheetModel} from '../../../../../shared/types/sheets';
+import {PublicUserData} from '../../../../../shared/types/user';
 import {environment} from '@environments/environment';
 
 @Injectable({
@@ -34,14 +34,14 @@ export class SheetsService extends BaseService {
       q = q.where(`organizations`, 'array-contains', organizationRef);
       return q;
     })
-    .snapshotChanges()
-    .pipe(
-      map((sheets: DocumentChangeAction<SheetDocument>[]) => sheets.map(s => {
-        const data = s.payload.doc.data();
-        const id = s.payload.doc.id;
-        return this.sheetPipe.transform(data, id, userData);
-      }))
-    );
+      .snapshotChanges()
+      .pipe(
+        map((sheets: DocumentChangeAction<SheetDocument>[]) => sheets.map(s => {
+          const data = s.payload.doc.data();
+          const id = s.payload.doc.id;
+          return this.sheetPipe.transform(data, id, userData);
+        }))
+      );
   }
 
   /**

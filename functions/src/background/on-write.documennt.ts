@@ -7,7 +7,7 @@ import {events} from '../services/events/events';
 interface UpdateTrigger {
   description: string;
   fields: string[];
-  handler: Function
+  handler: CallableFunction;
 }
 
 export abstract class OnWriteDocument {
@@ -30,6 +30,27 @@ export abstract class OnWriteDocument {
     this.context = context;
 
     return this.determineChange(snapshot, context);
+  }
+
+  /**
+   * On create document
+   */
+  async onCreate(): Promise<any> {
+    return;
+  }
+
+  /**
+   * On Update document
+   */
+  async onUpdate(): Promise<any> {
+    return;
+  }
+
+  /**
+   * On Delete document
+   */
+  async onDelete(): Promise<any> {
+    return;
   }
 
   /**
@@ -62,7 +83,7 @@ export abstract class OnWriteDocument {
 
       this.updateFieldsTriggers.forEach(({description, fields, handler}) => {
         if (!isEqual(pick(beforeData, fields), pick(afterData, fields))) {
-          console.log(`[${this.entity} Updated]: ${description}`)
+          console.log(`[${this.entity} Updated]: ${description}`);
           actions.push(handler());
         }
       });
@@ -71,26 +92,5 @@ export abstract class OnWriteDocument {
     }
 
     return Promise.resolve();
-  }
-
-  /**
-   * On create document
-   */
-  async onCreate(): Promise<any> {
-    return;
-  }
-
-  /**
-   * On Update document
-   */
-  async onUpdate(): Promise<any> {
-    return;
-  }
-
-  /**
-   * On Delete document
-   */
-  async onDelete(): Promise<any> {
-    return;
   }
 }

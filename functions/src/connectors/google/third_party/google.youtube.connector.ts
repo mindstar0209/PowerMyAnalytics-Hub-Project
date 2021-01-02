@@ -32,6 +32,6 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
   }
 
   exports() {
-    return {}
+    return {};
   }
 }

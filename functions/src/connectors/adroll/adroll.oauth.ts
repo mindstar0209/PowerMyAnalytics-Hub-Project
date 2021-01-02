@@ -78,6 +78,6 @@ export class AdRollOAuthProvider extends ConnectorGrantOAuthProvider<AdRollAccou
       name: res.name,
       email: null, // Couldn't find a way to get email
       photoURL: null
-    }
+    };
   }
 }

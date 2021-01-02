@@ -207,7 +207,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   async reportData(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig): Promise<DataResponse> {
     const adAccount = (account.advertisers || []).find(a => a.id === config.account_id);
     if (!adAccount) {
-      throw new UnrecoverableError('Ad account not found')
+      throw new UnrecoverableError('Ad account not found');
     }
 
     const start = toShortISO(dateRange.start);
@@ -257,7 +257,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
         dates.forEach(date => {
           if (!reportDates.has(date)) {
-            report.push({date})
+            report.push({date});
           }
         });
 
@@ -303,7 +303,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           adGroupData.adgroup_status = tiktokStatus[datum.opt_status] ? tiktokStatus[datum.opt_status] : readableName(datum.opt_status);
           adGroupData.budget_mode = readableName(datum.budget_mode.substr(12)); // enum BUDGET_MODE_XXXXX
 
-          return adGroupData
+          return adGroupData;
         });
 
         return new DataResponse(report, req.extras);
@@ -328,29 +328,29 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           // TODO host for images ids (need to be tested): https://p21-ad-sg.ibyteimg.com/origin/${image_id}
           // TODO: http://p0.ipstatp.com/origin/${image_id}
           adData.image_url = `http://p0.ipstatp.com/origin/${datum.image_ids[0]}`;
-          return adData
+          return adData;
         });
 
         return new DataResponse(report, req.extras);
 
-      // case 'ads_audience':
-      //   otherParams = {
-      //     advertiser_id: config.account_id,
-      //     start_date: start,
-      //     end_date: end,
-      //     ad_ids: '[1671678826893366]', // limited to 100 ad ids
-      //     // fields: '["stat_datetime", "age", "country_id", "gender", "language", "platform"]',
-      //     dimensions: '["DAY", "AGE", "GENDER"]' // more dimensions: Country, Language, Placements, Platform, DAY
-      //   };
-      //
-      //   res = await this.provider.request('audience/ad/get/', account.token, 'ads_dimensions', otherParams);
-      //
-      //   console.log("ads_audience INFO: ", require('util').inspect(res, {showHidden: false, depth: null}))
-      //
-      //   report = [];
-      //   return new DataResponse(report, res.extras);
+        // case 'ads_audience':
+        //   otherParams = {
+        //     advertiser_id: config.account_id,
+        //     start_date: start,
+        //     end_date: end,
+        //     ad_ids: '[1671678826893366]', // limited to 100 ad ids
+        //     // fields: '["stat_datetime", "age", "country_id", "gender", "language", "platform"]',
+        //     dimensions: '["DAY", "AGE", "GENDER"]' // more dimensions: Country, Language, Placements, Platform, DAY
+        //   };
+        //
+        //   res = await this.provider.request('audience/ad/get/', account.token, 'ads_dimensions', otherParams);
+        //
+        //   console.log("ads_audience INFO: ", require('util').inspect(res, {showHidden: false, depth: null}))
+        //
+        //   report = [];
+        //   return new DataResponse(report, res.extras);
 
-      case "balance":
+      case 'balance':
         report = [{
           date: toShortISO(new Date()),
           balance: adAccount.balance

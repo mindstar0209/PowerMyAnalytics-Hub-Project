@@ -20,7 +20,7 @@ async function main() {
 
       const table = connector.type + '_' + type;
 
-      const keys = value[1].concat(([connector.configMainKey, connector.configSecondaryKey] as string[]).filter(Boolean))
+      const keys = value[1].concat(([connector.configMainKey, connector.configSecondaryKey] as string[]).filter(Boolean));
 
       queries[table] = `DELETE a FROM ${table} a
         INNER JOIN ${table} b ON ${keys.map(v => `a.${v} = b.${v}`).join(' AND ')}
@@ -39,7 +39,7 @@ main()
   .then(() => process.exit(0))
   .catch((e) => {
     console.error(e);
-    process.exit(1)
+    process.exit(1);
   });
 
 

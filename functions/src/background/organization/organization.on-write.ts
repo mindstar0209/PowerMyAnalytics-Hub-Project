@@ -48,16 +48,16 @@ class OnWriteOrganization extends OnWriteDocument {
 
   async handleTagsChange() {
     const connections = this.snapshot.after.get('connections');
-    const usersData = this.snapshot.after.get('usersData')
-    const users = this.snapshot.after.get('users')
-    const billing = this.snapshot.after.get('billing')
-    const mailchimp = new MailchimpListService()
+    const usersData = this.snapshot.after.get('usersData');
+    const users = this.snapshot.after.get('users');
+    const billing = this.snapshot.after.get('billing');
+    const mailchimp = new MailchimpListService();
 
     // Add hub owners to list
     if (usersData) {
       for (const userData of usersData) {
         if (users[userData.uid] === 'owner') {
-          mailchimp.addMember(userData.email)
+          mailchimp.addMember(userData.email);
         }
       }
     }
@@ -65,24 +65,24 @@ class OnWriteOrganization extends OnWriteDocument {
     const tags: Dictionary<string> = {
       progress: 'none',
       payment: billing.paymentMethod ? 'yes' : 'no'
-    }
+    };
 
     Object.values(connections).forEach((connection: any) => {
-      tags[connection.type] = 'auth'
-      tags.progress = 'auth'
-    })
+      tags[connection.type] = 'auth';
+      tags.progress = 'auth';
+    });
     Object.values(connections).forEach((connection: any) => {
       if (Object.keys(connection.usage).length > 0) {
-        tags[connection.type] = 'report'
-        tags.progress = 'report'
+        tags[connection.type] = 'report';
+        tags.progress = 'report';
       }
-    })
+    });
 
-    Object.entries(tags).map(([connector, status]) => connector + ':' + status).forEach(tag => mailchimp.addTag(tag))
-    mailchimp.addTag('status:' + billing.status)
-    mailchimp.addTag('plan:' + billing.planCode)
+    Object.entries(tags).map(([connector, status]) => connector + ':' + status).forEach(tag => mailchimp.addTag(tag));
+    mailchimp.addTag('status:' + billing.status);
+    mailchimp.addTag('plan:' + billing.planCode);
 
-    return await mailchimp.updateList()
+    return await mailchimp.updateList();
   }
 
   async handleAddedUsers() {
@@ -123,7 +123,7 @@ class OnWriteOrganization extends OnWriteDocument {
     const removedConnectionsIds = beforeConnectionIds.filter(connectionId => !afterConnectionIds.includes(connectionId));
 
     if (removedConnectionsIds.length) {
-      return Promise.all(removedConnectionsIds.map(id => AccountsService.removeOrganization(id, this.context.params.id)))
+      return Promise.all(removedConnectionsIds.map(id => AccountsService.removeOrganization(id, this.context.params.id)));
     }
 
     return;
@@ -151,7 +151,7 @@ class OnWriteOrganization extends OnWriteDocument {
           }
         }
       }
-      
+
       await (subscriptionService as ZohoSubscriptionsService).setSubscriptionContacts(afterBilling.customerId, afterBilling.subscriptionId, userEmails);
     }
 
@@ -160,7 +160,7 @@ class OnWriteOrganization extends OnWriteDocument {
     }
 
     // The plan code or addons changed, so update the subscription in Zoho
-    
+
     const {addons, limits} = await OrganizationsService.getAddonsLimits(afterBilling);
 
     await OrganizationsService.update(this.snapshot.after.id, {['billing.limits']: limits});
@@ -227,7 +227,7 @@ class OnWriteOrganization extends OnWriteDocument {
     const accountsDiscount: number = plan.accounts === null ? Infinity : plan.accounts as number;
     accountNumbers.forEach((n, i) => {
       if (!plan.dataSources || i < plan.dataSources) {
-        accountNumbers[i] = Math.max(0, n - accountsDiscount)
+        accountNumbers[i] = Math.max(0, n - accountsDiscount);
       }
     });
     // Calculate how many extra accounts they need to pay for.
@@ -248,10 +248,18 @@ class OnWriteOrganization extends OnWriteDocument {
     limits.accounts += accountAddons;
 
     switch (planCode.split('-')[0]) {
-      case 'CART': addons.accountCart += accountAddons;  break;
-      case 'BIZ': addons.accountBiz += accountAddons; break;
-      case 'PRO': addons.accountPro += accountAddons; break;
-      case 'AGEN': addons.accountAgency += accountAddons; break;
+      case 'CART':
+        addons.accountCart += accountAddons;
+        break;
+      case 'BIZ':
+        addons.accountBiz += accountAddons;
+        break;
+      case 'PRO':
+        addons.accountPro += accountAddons;
+        break;
+      case 'AGEN':
+        addons.accountAgency += accountAddons;
+        break;
     }
 
     while (limits.members < members) {
@@ -264,14 +272,13 @@ class OnWriteOrganization extends OnWriteDocument {
     }
 
     // Determine if spreadsheet is a billable addon in the current billing period
-    
-    let spreadsheetBillableBegin = new Date('20201-01-01');
+
+    const spreadsheetBillableBegin = new Date('20201-01-01');
     let lastPeriodEnd = new Date();
 
     if (org.billing.lastBilling && org.billing.lastBilling.date) {
       lastPeriodEnd = org.billing.lastBilling.date.toDate();
-    }
-    else {
+    } else {
       lastPeriodEnd.setDate(lastPeriodEnd.getDate() - 30);
     }
 

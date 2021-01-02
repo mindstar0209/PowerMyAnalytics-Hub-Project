@@ -38,6 +38,10 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
     this.store.dispatch(new OpenOAuthWindow('google', organizationId));
   }
 
+  addImportDialog() {
+    return this.router.navigate([], {queryParams: {'new-import': ''}, queryParamsHandling: 'merge'});
+  }
+
   private onNoImports() {
     this.googleAnalytics$.pipe(
       filter(ga => ga.isAccountsInitialized && ga.isImportsInitialized),
@@ -47,11 +51,6 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }
-
-  addImportDialog() {
-    return this.router.navigate([], {queryParams: {'new-import': ''}, queryParamsHandling: 'merge'});
-  }
-
 
   private onQueryParams() {
     this.route.queryParams.pipe(

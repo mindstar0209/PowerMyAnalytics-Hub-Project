@@ -81,7 +81,7 @@ export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<Tabo
       if ('http_status' in json) {
         const errorMessage = json.http_status + ' - ' + json.message;
         if (json.http_status === 404 && json.message === 'Resource not found') {
-          throw new UnrecoverableError(errorMessage)
+          throw new UnrecoverableError(errorMessage);
         }
         throw new Error(errorMessage);
       }
@@ -101,6 +101,6 @@ export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<Tabo
       name: account.full_name,
       email: account.username,
       photoURL: null
-    }
+    };
   }
 }

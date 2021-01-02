@@ -55,7 +55,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
 
   protected readonly oAuthScope: string | string[] | null = this.config.authScope || null;
   // Some connectors need a delay between getting access token and profile
-  protected tokenProfileDelay: number = 0;
+  protected tokenProfileDelay = 0;
 
   protected readonly authenticationInterfaceUrl = 'TODO'; // TODO
 
@@ -122,7 +122,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     console.info('Got account', account);
 
     if (!('id' in account)) {
-      throw new ServerError('Account ID undefined')
+      throw new ServerError('Account ID undefined');
     }
 
     // id cannot contain period for database reasons
@@ -134,7 +134,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
 
     // Set default image if doesn't exist
     if (!account.photoURL && account.email) {
-      account.photoURL = 'https://www.gravatar.com/avatar/' + md5(account.email)
+      account.photoURL = 'https://www.gravatar.com/avatar/' + md5(account.email);
     }
 
     const accountId = this.id(account);
@@ -219,7 +219,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     return token.token;
   }
 
-  abstract async account(tokenObj: oauth2.Token, organizationRef?: FirebaseFirestore.DocumentReference): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
+  abstract account(tokenObj: oauth2.Token, organizationRef?: FirebaseFirestore.DocumentReference): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
 
   id(account: T): string {
     return this.type + '-' + String(account.id);
@@ -242,7 +242,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     return Object.keys(obj).reduce((a, k) => {
       const values: any[] = Array.isArray(obj[k]) ? obj[k] : [obj[k]];
       return values.reduce((b, v) => b.concat([k + '=' + encodeURIComponent(v)]), a);
-    }, []).join('&')
+    }, []).join('&');
   }
 
   exportToken() {
@@ -270,8 +270,8 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
   protected async requestToken(client: OAuth2, code: any, details: any, grantType: GRANT_TYPE): Promise<oauth2.AccessToken> {
     return new Promise((resolve, reject) => {
 
-      console.info({code})
-      console.info({details})
+      console.info({code});
+      console.info({details});
 
       client.getOAuthAccessToken(code, details, (e, access, refresh, oauth_result) => {
         console.info('getOAuthAccessToken', {access, refresh, oauth_result});

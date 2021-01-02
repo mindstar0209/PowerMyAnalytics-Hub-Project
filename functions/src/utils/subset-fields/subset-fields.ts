@@ -14,5 +14,5 @@ export function subsetFields(allowedFields: string[], requestedFields?: string[]
     }
   });
 
-  return allowedFields.filter(f => requestedFieldsPrefixSet.has(f) || requiredFieldsSet.has(f))
+  return allowedFields.filter(f => requestedFieldsPrefixSet.has(f) || requiredFieldsSet.has(f));
 }

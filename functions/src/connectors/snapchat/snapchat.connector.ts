@@ -163,7 +163,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
   }
 
   async accounts(token: Token): Promise<SnapchatSubAccount[]> {
-    const organizationsReq = await this.provider.request(`me/organizations`, token, 'organizations');
+    const organizationsReq = await this.provider.request('me/organizations', token, 'organizations');
     const organizations = organizationsReq.data.organizations;
 
     const reducedOrganizations = organizations.map((org: any) => ({
@@ -180,7 +180,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         return {
           ...org,
           ...account.adaccount
-        }
+        };
       });
     }));
 
@@ -210,7 +210,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         label: this.adAccountName(a),
         value: a.id
       }))
-    }]
+    }];
   }
 
   buildData(res: any, granularity: string) {
@@ -228,8 +228,8 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
           date: toShortISO(datum.start_time),
           ad_id: ad.id,
           ...stats
-        })
-      })
+        });
+      });
     });
 
     return report;
@@ -258,8 +258,8 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
           date,
           campaign_id,
           ...datum
-        })
-      })
+        });
+      });
     });
 
     return report;
@@ -268,7 +268,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
   async reportData(account: SnapchatAccount, dateRange: DateRange, config: SnapchatReportDataConfig): Promise<DataResponse> {
     const adAccount = (account.adAccounts || []).find(a => a.id === config.ad_account);
     if (!adAccount) {
-      throw new UnrecoverableError('Ad account not found')
+      throw new UnrecoverableError('Ad account not found');
     }
 
     // use adAccount timezone (API demands)
@@ -436,6 +436,6 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
   }
 
   private adAccountName(adAccount: SnapchatSubAccount) {
-    return `${adAccount.name} - ${adAccount.organization_name}`
+    return `${adAccount.name} - ${adAccount.organization_name}`;
   }
 }

@@ -32,6 +32,6 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   }
 
   exports() {
-    return {}
+    return {};
   }
 }

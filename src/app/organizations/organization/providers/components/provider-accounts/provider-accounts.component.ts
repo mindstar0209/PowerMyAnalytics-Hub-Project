@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, Input, Output, OnInit, ViewChild, EventEmitter} from '@angular/core';
+import {AfterViewInit, Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
 import {MatSort} from '@angular/material/sort';
 import {MatTableDataSource} from '@angular/material/table';
 import {ConnectorProvider} from '../../../../../../../shared/types/connector-provider';
@@ -34,14 +34,6 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
   displayedColumns: string[] = ['connections', 'integrations', 'actions'];
 
   supportsGoogleAnalytics = false;
-
-  @Input()
-  set connections(value: OrganizationModelConnection[]) {
-    this.dataSource = new MatTableDataSource<OrganizationModelConnection>(value);
-    this.dataSource.sort = this.sort;
-    this.dataSource.sortingDataAccessor = this.getSortingDataAccessor;
-  }
-
   @Output() addAccount: EventEmitter<any> = new EventEmitter();
 
   constructor(private dialog: MatDialog,
@@ -51,6 +43,13 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
               private dialogRef: MatDialogRef<ProviderAccountsComponent>,
               private store: Store) {
     super();
+  }
+
+  @Input()
+  set connections(value: OrganizationModelConnection[]) {
+    this.dataSource = new MatTableDataSource<OrganizationModelConnection>(value);
+    this.dataSource.sort = this.sort;
+    this.dataSource.sortingDataAccessor = this.getSortingDataAccessor;
   }
 
   ngOnInit(): void {
@@ -66,17 +65,6 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
 
   ngAfterViewInit(): void {
     this.dataSource.sort = this.sort;
-  }
-
-  /**
-   * TODO docs
-   * @param connection PublicOrganizationConnectionData
-   * @param sortHeaderId string
-   */
-  private getSortingDataAccessor(connection: OrganizationModelConnection, sortHeaderId: string) {
-    return sortHeaderId === 'connections'
-      ? connection.data.displayName
-      : connection[sortHeaderId];
   }
 
   async refreshToken() {
@@ -103,6 +91,33 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
     ).subscribe();
   }
 
+  openDataStudio(connector: ConnectorModel) {
+    this.store.dispatch(new OpenConnectorInDataStudio(connector));
+  }
+
+  navigateToNewGAImport(account: OrganizationModelConnection) {
+    const organizationId = this.store.selectSnapshot(store => store.organizations.selectedId);
+    this.dialogRef.close();
+    return this.router.navigate(['organizations', organizationId, 'integrations', 'google-analytics'], {
+      queryParams: {
+        'new-import': '',
+        accountId: account.id,
+        type: account.type
+      }
+    });
+  }
+
+  /**
+   * TODO docs
+   * @param connection PublicOrganizationConnectionData
+   * @param sortHeaderId string
+   */
+  private getSortingDataAccessor(connection: OrganizationModelConnection, sortHeaderId: string) {
+    return sortHeaderId === 'connections'
+      ? connection.data.displayName
+      : connection[sortHeaderId];
+  }
+
   /**
    * TODO docs
    */
@@ -121,21 +136,5 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
     });
 
     return of(e);
-  }
-
-  openDataStudio(connector: ConnectorModel) {
-    this.store.dispatch(new OpenConnectorInDataStudio(connector));
-  }
-
-  navigateToNewGAImport(account: OrganizationModelConnection) {
-    const organizationId = this.store.selectSnapshot(store => store.organizations.selectedId);
-    this.dialogRef.close();
-    return this.router.navigate(['organizations', organizationId, 'integrations', 'google-analytics'], {
-      queryParams: {
-        'new-import': '',
-        accountId: account.id,
-        type: account.type
-      }
-    });
   }
 }

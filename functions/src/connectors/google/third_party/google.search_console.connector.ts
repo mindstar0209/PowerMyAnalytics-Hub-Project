@@ -32,6 +32,6 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
   }
 
   exports() {
-    return {}
+    return {};
   }
 }

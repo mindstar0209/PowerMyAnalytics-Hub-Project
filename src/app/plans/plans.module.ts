@@ -5,8 +5,7 @@ import {PlansRoutingModule} from './plans-routing.module';
 import {PlansComponent} from './plans.component';
 
 import {TranslocoModule} from '@ngneat/transloco';
-import {ReactiveFormsModule} from '@angular/forms';
-import {FormsModule} from '@angular/forms';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import {MatInputModule} from '@angular/material/input';
 import {MatCardModule} from '@angular/material/card';

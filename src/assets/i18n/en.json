@@ -35,7 +35,6 @@
   "app.profile.organization.subscriptionStatus": "Subscription Status",
   "app.profile.organization.customerId": "Customer ID",
   "app.profile.organization.actions": "Actions",
-
   "app.logsDialog.logsTable.type": "Information",
   "app.logsDialog.logsTable.createdAt": "Logged At",
   "app.logsDialog.logsTable.taskError": "Task Failed {{error}}",
@@ -131,7 +130,6 @@
   "organizations.organization.integrations.google-sheets.actions.deleteScheduledRefresh": "Delete scheduled refresh",
   "organizations.organization.members.settings.changeRole": "Promote to Owner",
   "organizations.organization.members.settings.remove": "Remove Member",
-
   "app.plans.selector": {
     "unlimited": "Unlimited",
     "plans": {
@@ -170,7 +168,6 @@
   "organizations.organization.billing.pauseTitle": "Are you sure you want to pause \"{{name}}\"?",
   "organizations.organization.billing.resumePlan": "Resume Plan",
   "organizations.organization.billing.resumeTitle": "Are you sure you want to resume \"{{name}}\"?",
-
   "organizations.organization.billing.planCurrent": "My Plan",
   "organizations.organization.billing.planTitle": "{{plan}}",
   "organizations.organization.billing.planCode": {
@@ -373,7 +370,6 @@
   "organizations.organization.billing.invoices.columnTransactionStatus": "Transaction Status",
   "organizations.organization.billing.invoices.columnTransactionTotal": "Total",
   "organizations.organization.billing.invoices.columnTransactionActions": "Actions",
-
   "organizations.organization.members.dialogs.invite.form.email": "Enter Email Address",
   "organizations.organization.members.dialogs.invite.form.role": "Select User Role",
   "organizations.organization.members.dialogs.invite.form.submit": "Send Invitation",
@@ -410,7 +406,6 @@
   "app.dialogs.confirm.actions.cancel": "Cancel",
   "app.dialogs.confirm.actions.payLater": "Pay Later",
   "app.dialogs.confirm.actions.payNow": "Pay Now",
-
   "api.errors.notFound.user": "We could not find an account in our system with that email. Please have this email create an account with us first, then add them to your organization.",
   "api.errors.notFound.organization": "We couldn't find the desired organization.",
   "api.errors.user_already_exists": "The member already exists.",
@@ -451,7 +446,6 @@
   "organizations.organization.tabs.members.title": "Members",
   "organizations.organization.tabs.billing.title": "Billing",
   "organizations.organization.tabs.profile.title": "Profile",
-
   "organizations.organization.dialogs.setName.form.value": "My Organization",
   "products.data-studio.downtime-status.title": "Downtime Status",
   "products.data-studio.downtime-status.description": "Downtime Status is designed to monitor the uptime of the templates. Each template is checked hourly for errors, which we show for the last 7 days, including the last known status. If you are experiencing any problem not mentioned here, please contact our support staff.",

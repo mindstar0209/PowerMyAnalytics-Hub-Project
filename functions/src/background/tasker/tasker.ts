@@ -21,13 +21,13 @@ export class TaskerLock {
 
   memoryLocked = false;
 
-  lock() {
+  lock(): Promise<any> {
     if (this.memoryLocked) {
       throw new Error('Lock exists');
     }
     this.memoryLocked = true;
 
-    return new Promise(async (resolve, reject) => {
+    return new Promise<void>(async (resolve, reject) => {
       await this.ref.transaction((lock) => {
         if (lock && Date.now() - new Date(lock).getTime() < 60 * 1000) {
           this.memoryLocked = false;
@@ -89,18 +89,14 @@ export interface TaskManager {
 
   run(task: Task): Promise<Task[]>;
 
-  postRun(task: Task, managerRef: admin.database.Reference, tracker?: number|null): Promise<InitialTask<any>[]>;
+  postRun(task: Task, managerRef: admin.database.Reference, tracker?: number | null): Promise<InitialTask<any>[]>;
 
   getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]>;
 }
 
 export class Tasker {
   lock: TaskerLock = new TaskerLock();
-
-  private readonly splitTaskErrors = new Set(['Timeout', 'Maximum call stack size exceeded', 'Something went wrong']);
-
   readonly tasksRef: admin.database.Reference = admin.database().ref().child('tasks');
-
   readonly counterRef: admin.database.Reference = this.tasksRef.child('counter');
   readonly trackerRef: admin.database.Reference = this.tasksRef.child('tracker');
   readonly manageRef: admin.database.Reference = this.tasksRef.child('management');
@@ -108,7 +104,7 @@ export class Tasker {
   readonly unrecoverableRef: admin.database.Reference = this.tasksRef.child('unrecoverable');
   readonly queueRef: admin.database.Reference = this.tasksRef.child('queue');
   readonly runRef: admin.database.Reference = this.tasksRef.child('run');
-
+  private readonly splitTaskErrors = new Set(['Timeout', 'Maximum call stack size exceeded', 'Something went wrong']);
   private runnersByType: Dictionary<TaskManager> = {};
 
   constructor(private runners: TaskManager[]) {
@@ -117,12 +113,34 @@ export class Tasker {
     });
   }
 
-  private getRunner(type: string): TaskManager {
-    if (!(type in this.runnersByType)) {
-      throw new UnrecoverableError('No runner for task type - ' + type);
+  static taskDaysByDate(): number {
+    // const date = new Date();
+    // return 2 * (date.getDate() === 1 ? 30 : (date.getDay() === 1 ? 7 : 1));
+    return 7;
+  }
+
+  static taskDateRange(days_?: number, from?: Date, minDays?: number): DateRange {
+    let days = days_ || Tasker.taskDaysByDate();
+    if (minDays) {
+      days = Math.max(days, minDays);
     }
 
-    return this.runnersByType[type];
+    // If specified from date
+    if (from) {
+      return {
+        start: from,
+        end: new Date(from.getTime() + days * dayTime)
+      };
+    }
+
+    // Because today isn't over yet, lets get data up to yesterday
+    const end = new Date();
+    end.setHours(0, 0, 0, -1);
+
+    return {
+      start: new Date(end.getTime() - days * dayTime),
+      end
+    };
   }
 
   incrementCounter(task: Task, counter: any) {
@@ -184,7 +202,7 @@ export class Tasker {
     const queueUpdate: { [key: string]: null } = {};
     const promises: Promise<any>[] = [];
 
-    let lastTaskKey: string = '';
+    let lastTaskKey = '';
 
     while (true) {
       const queue: Dictionary<Task> = queueSnapshot.val();
@@ -217,7 +235,7 @@ export class Tasker {
       }
 
       console.log('Next page, after', lastTaskKey);
-      queueSnapshot = await this.queueRef.orderByKey().startAt(lastTaskKey).limitToFirst(limit).once('value')
+      queueSnapshot = await this.queueRef.orderByKey().startAt(lastTaskKey).limitToFirst(limit).once('value');
 
       const val = queueSnapshot.val();
       if (Object.keys(val).length <= 1) {
@@ -306,7 +324,6 @@ export class Tasker {
     return this.create(tasks, false, false);
   }
 
-
   async execTask(taskId: string, task: Task) {
     const runner: TaskManager = this.getRunner(task.type);
 
@@ -388,7 +405,7 @@ export class Tasker {
           await this.unrecoverableRef.child(context.params.taskId).set(task);
         } else {
           console.log('Error, send to failed');
-          await this.failedRef.child(context.params.taskId).set(task)
+          await this.failedRef.child(context.params.taskId).set(task);
         }
       }
     }
@@ -570,36 +587,6 @@ export class Tasker {
     res.json({message: 'Successfully removed all tasks'});
   }
 
-  static taskDaysByDate(): number {
-    // const date = new Date();
-    // return 2 * (date.getDate() === 1 ? 30 : (date.getDay() === 1 ? 7 : 1));
-    return 7;
-  }
-
-  static taskDateRange(days_?: number, from?: Date, minDays?: number): DateRange {
-    let days = days_ || Tasker.taskDaysByDate();
-    if (minDays) {
-      days = Math.max(days, minDays);
-    }
-
-    // If specified from date
-    if (from) {
-      return {
-        start: from,
-        end: new Date(from.getTime() + days * dayTime)
-      };
-    }
-
-    // Because today isn't over yet, lets get data up to yesterday
-    const end = new Date();
-    end.setHours(0, 0, 0, -1);
-
-    return {
-      start: new Date(end.getTime() - days * dayTime),
-      end
-    };
-  }
-
   async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, from?: Date, refId?: string, isUsage?: boolean, except?: string[]) {
     // if (!overrideOffset) {
     //   return;
@@ -689,6 +676,14 @@ export class Tasker {
       onRun: functions.runWith(opts).database.ref('tasks/run/{taskId}').onCreate(this.onRun.bind(this)),
       onRunFinish: functions.database.ref('tasks/run/{taskId}').onDelete(this.onRunFinished.bind(this)),
     };
+  }
+
+  private getRunner(type: string): TaskManager {
+    if (!(type in this.runnersByType)) {
+      throw new UnrecoverableError('No runner for task type - ' + type);
+    }
+
+    return this.runnersByType[type];
   }
 }
 

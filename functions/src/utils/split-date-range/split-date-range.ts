@@ -20,7 +20,7 @@ export function splitDateRange(dateRange: DateRange, dateSensitive?: any, type?:
       start: moment(dates[i + 1]).add(1, 'day').toDate(),
       end: moment(dates[i]).add(endOffset, 'day').toDate(),
       exclusive: dateRange.exclusive
-    })
+    });
   }
   dateRanges[0].end = moment(dateRanges[0].end).add(-endOffset, 'day').toDate(); // for exclusive date range in **recursive** split call
 

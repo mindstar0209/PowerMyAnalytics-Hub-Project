@@ -1,10 +1,10 @@
 <div *transloco="let t; read: 'organizations.organization.providers.accounts'">
-  <table mat-table [dataSource]="dataSource" matSort>
+  <table [dataSource]="dataSource" mat-table matSort>
 
     <!-- Connections column -->
     <ng-container matColumnDef="connections">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ t('columns.connections') }}</th>
-      <td mat-cell *matCellDef="let account">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.connections') }}</th>
+      <td *matCellDef="let account" mat-cell>
         <app-table-user-cell [userData]="account.data"></app-table-user-cell>
       </td>
     </ng-container>
@@ -19,25 +19,26 @@
 
     <!-- Actions column -->
     <ng-container matColumnDef="integrations">
-      <th mat-header-cell *matHeaderCellDef>{{ t('columns.integrations') }}</th>
-      <td mat-cell *matCellDef="let account" class="integrations">
+      <th *matHeaderCellDef mat-header-cell>{{ t('columns.integrations') }}</th>
+      <td *matCellDef="let account" class="integrations" mat-cell>
 
         <ng-container *ngIf="account.data.isTokenValid !== false">
           <ng-container *ngIf="relevantConnectors$ | async as connectors">
             <!-- Open Data Studio -->
 
-            <button mat-icon-button [matTooltip]="t('actions.openDataStudio')" *ngIf="connectors.length === 1"
-                    (click)="openDataStudio(connectors[0])">
+            <button (click)="openDataStudio(connectors[0])" *ngIf="connectors.length === 1"
+                    [matTooltip]="t('actions.openDataStudio')"
+                    mat-icon-button>
               <app-icon [name]="'google-data-studio'"></app-icon>
             </button>
 
-            <button mat-icon-button [matTooltip]="t('actions.openDataStudio')"
-                    [matMenuTriggerFor]="menu" *ngIf="connectors.length > 1">
+            <button *ngIf="connectors.length > 1" [matMenuTriggerFor]="menu"
+                    [matTooltip]="t('actions.openDataStudio')" mat-icon-button>
               <app-icon [name]="'google-data-studio'"></app-icon>
 
               <mat-menu #menu="matMenu">
-                <button *ngFor="let connector of relevantConnectors$ | async" mat-menu-item
-                        (click)="openDataStudio(connector)">
+                <button (click)="openDataStudio(connector)" *ngFor="let connector of relevantConnectors$ | async"
+                        mat-menu-item>
                   {{connector.title}}
                 </button>
               </mat-menu>
@@ -45,8 +46,9 @@
           </ng-container>
 
           <!-- Make a GA import -->
-          <button mat-icon-button [matTooltip]="t('actions.createGAImport')" (click)="navigateToNewGAImport(account)"
-                  *ngIf="supportsGoogleAnalytics">
+          <button (click)="navigateToNewGAImport(account)" *ngIf="supportsGoogleAnalytics"
+                  [matTooltip]="t('actions.createGAImport')"
+                  mat-icon-button>
             <app-icon [name]="'google-analytics'"></app-icon>
           </button>
         </ng-container>
@@ -55,29 +57,29 @@
 
     <!-- Actions column -->
     <ng-container matColumnDef="actions">
-      <th mat-header-cell *matHeaderCellDef>{{ t('columns.actions') }}</th>
-      <td mat-cell *matCellDef="let account">
+      <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
+      <td *matCellDef="let account" mat-cell>
         <!-- View Logs Button -->
-        <button mat-icon-button [matTooltip]="'actions.viewLogs' | transloco"
-                [routerLink]="" [queryParams]="{'logs': 'accounts/'+account.id}" [queryParamsHandling]="'merge'">
+        <button [matTooltip]="'actions.viewLogs' | transloco" [queryParamsHandling]="'merge'"
+                [queryParams]="{'logs': 'accounts/'+account.id}" [routerLink]="" mat-icon-button>
           <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
         </button>
 
         <!-- Refresh access token -->
-        <button mat-icon-button color="primary" [matTooltip]="t('actions.refresh')" 
-                *ngIf="account.data.isTokenValid === false"
-                (click)="refreshToken()">
+        <button (click)="refreshToken()" *ngIf="account.data.isTokenValid === false" [matTooltip]="t('actions.refresh')"
+                color="primary"
+                mat-icon-button>
           <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>
         </button>
 
         <!-- Disconnect Button -->
-        <button mat-icon-button color="warn" [matTooltip]="t('actions.disconnect')" (click)="removeAccount(account)">
+        <button (click)="removeAccount(account)" [matTooltip]="t('actions.disconnect')" color="warn" mat-icon-button>
           <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>
         </button>
       </td>
     </ng-container>
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+    <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row></tr>
+    <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
   </table>
 </div>

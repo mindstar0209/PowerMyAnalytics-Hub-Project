@@ -354,14 +354,14 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
               month: toShortISO(d, 'month').replace('-', ''),
               action_attribution_windows: config.action_attribution_windows,
               ...datum
-            }
+            };
           });
 
         // Pad data with not existing dates
         const dates = splitDateRange(dateRange, 1).map(d => toShortISO(d.start));
         dates.forEach(date => {
           if (!dataDates.has(date)) {
-            builtData.push({date})
+            builtData.push({date});
           }
         });
 
@@ -381,7 +381,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     if (fieldsPrefixSet.has('objective')) {
       return 'campaign';
     }
-    return 'account'
+    return 'account';
   }
 
   timeIncrement(fields?: string[]): string {
@@ -445,7 +445,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     // For URL Tags
     if (d.url_tags) {
-      allParams.push(new url.URLSearchParams(d.url_tags))
+      allParams.push(new url.URLSearchParams(d.url_tags));
     }
 
     d.utm = this.provider.urlParamsUTM(allParams);
@@ -567,10 +567,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       case 'campaigns':
         fields = subsetFields(campaignsFields.concat(campaignsCurrencyFields), config.fields);
         const campaigns = await this.provider.request(config.account + '/campaigns', account.token, fields, {
-            limit,
-            effective_status: campaignsEffectiveStatus
-          },
-          false, after);
+          limit,
+          effective_status: campaignsEffectiveStatus
+        },
+        false, after);
 
         const campaignsData = campaigns.data.map((c: any) => {
           c.campaign_id = c.id;
@@ -607,7 +607,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           dateRange.start = earliest;
         }
         if (dateRange.start > dateRange.end) {
-          return new DataResponse([])
+          return new DataResponse([]);
         }
 
         pixels = await this.getPixels(config.account, account.token);

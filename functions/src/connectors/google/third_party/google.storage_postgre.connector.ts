@@ -32,6 +32,6 @@ export class GoogleStoragePostgreConnector extends DataConnector<GoogleAccount, 
   }
 
   exports() {
-    return {}
+    return {};
   }
 }

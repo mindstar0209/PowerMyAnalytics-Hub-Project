@@ -129,6 +129,6 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
       name: email,
       email,
       photoURL: null
-    }
+    };
   }
 }

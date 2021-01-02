@@ -19,11 +19,19 @@ export abstract class SubscriptionsService {
   constructor(protected provider: string) {
   }
 
-  abstract async createForUser(user: admin.auth.UserRecord): Promise<OrganizationModelBilling>;
-
   static isActive(status: string) {
     return ['live', 'trial'].indexOf(status) > -1;
   }
+
+  static billingURL(organization: FirebaseFirestore.DocumentSnapshot): string {
+    return `https://hub.powermyanalytics.com/organizations/${organization.id}/billing`;
+  }
+
+  static paymentURL(organization: FirebaseFirestore.DocumentSnapshot): string {
+    return `${SubscriptionsService.billingURL(organization)}?manage`;
+  }
+
+  abstract createForUser(user: admin.auth.UserRecord): Promise<OrganizationModelBilling>;
 
   async getPricing(): Promise<PricingInterface> {
     if (!this.pricing) {
@@ -38,37 +46,36 @@ export abstract class SubscriptionsService {
     return this.pricing as PricingInterface;
   }
 
-  abstract async update(organization: admin.firestore.DocumentSnapshot, addons: any): Promise<any>;
+  abstract update(organization: admin.firestore.DocumentSnapshot, addons: any): Promise<any>;
 
-  abstract async webhook(req: express.Request, res: express.Response): Promise<void>;
-  abstract async subscriptionEvent(req: express.Request, res: express.Response): Promise<void>;
-  abstract async paymentMethodChanged(req: express.Request, res: express.Response): Promise<void>;
+  abstract webhook(req: express.Request, res: express.Response): Promise<void>;
 
-  abstract async cancel(req: express.Request, res: express.Response): Promise<void>;
-  abstract async pauseToggle(req: express.Request, res: express.Response): Promise<void>;
-  abstract async reactivate(req: express.Request, res: express.Response): Promise<void>;
-  abstract async removePaymentMethod(req: express.Request, res: express.Response): Promise<void>;
+  abstract subscriptionEvent(req: express.Request, res: express.Response): Promise<void>;
 
-  abstract async getInvoicesRequest(req: express.Request, res: express.Response): Promise<void>;
-  abstract async getInvoice(req: express.Request, res: express.Response): Promise<void>;
+  abstract paymentMethodChanged(req: express.Request, res: express.Response): Promise<void>;
 
-  abstract async getTransactions(req: express.Request, res: express.Response): Promise<void>;
-  abstract async getTransaction(req: express.Request, res: express.Response): Promise<void>;
+  abstract cancel(req: express.Request, res: express.Response): Promise<void>;
 
-  abstract async updateOrganizationDetails(organization: FirebaseFirestore.DocumentSnapshot): Promise<void>;
+  abstract pauseToggle(req: express.Request, res: express.Response): Promise<void>;
 
-  static billingURL(organization: FirebaseFirestore.DocumentSnapshot): string {
-    return `https://hub.powermyanalytics.com/organizations/${organization.id}/billing`;
-  }
+  abstract reactivate(req: express.Request, res: express.Response): Promise<void>;
 
-  static paymentURL(organization: FirebaseFirestore.DocumentSnapshot): string {
-    return `${SubscriptionsService.billingURL(organization)}?manage`;
-  }
+  abstract removePaymentMethod(req: express.Request, res: express.Response): Promise<void>;
 
-  abstract async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, addons: any[]): Promise<string>;
+  abstract getInvoicesRequest(req: express.Request, res: express.Response): Promise<void>;
 
-  abstract async setSubscriptionContacts(customerId: string, subscriptionId: string, userEmails: string[]): Promise<void>;
-  
+  abstract getInvoice(req: express.Request, res: express.Response): Promise<void>;
+
+  abstract getTransactions(req: express.Request, res: express.Response): Promise<void>;
+
+  abstract getTransaction(req: express.Request, res: express.Response): Promise<void>;
+
+  abstract updateOrganizationDetails(organization: FirebaseFirestore.DocumentSnapshot): Promise<void>;
+
+  abstract getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, addons: any[]): Promise<string>;
+
+  abstract setSubscriptionContacts(customerId: string, subscriptionId: string, userEmails: string[]): Promise<void>;
+
   updateForOrganization(organization: FirebaseFirestore.DocumentSnapshot, addons: any[]) {
     return this.update(organization, addons);
   }
@@ -79,7 +86,7 @@ export abstract class SubscriptionsService {
     app.post('/event', this.subscriptionEvent.bind(this));
     app.post('/payment-method-updated', this.paymentMethodChanged.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app)
+    return functions.https.onRequest(app);
   }
 
   exportCancel() {
@@ -90,7 +97,7 @@ export abstract class SubscriptionsService {
     app.use(pageViewMiddleware('', 'zoho-cancel', 'Zoho Cancel Subscription')); // Track Page View
     app.get('/', this.cancel.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app)
+    return functions.https.onRequest(app);
   }
 
   exportPauseToggle() {
@@ -101,7 +108,7 @@ export abstract class SubscriptionsService {
     app.use(pageViewMiddleware('', 'zoho-pause', 'Zoho Pause Toggle Subscription')); // Track Page View
     app.get('/', this.pauseToggle.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app)
+    return functions.https.onRequest(app);
   }
 
   exportReactivate() {
@@ -112,7 +119,7 @@ export abstract class SubscriptionsService {
     app.use(pageViewMiddleware('', 'zoho-reactivate', 'Zoho Re-activate Subscription')); // Track Page View
     app.get('/', this.reactivate.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app)
+    return functions.https.onRequest(app);
   }
 
   exportRemovePaymentMethod() {
@@ -123,7 +130,7 @@ export abstract class SubscriptionsService {
     app.use(pageViewMiddleware('', 'zoho-pause', 'Zoho Remove Payment Method')); // Track Page View
     app.get('/', this.removePaymentMethod.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app)
+    return functions.https.onRequest(app);
   }
 
   exports() {

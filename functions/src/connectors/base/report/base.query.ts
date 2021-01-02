@@ -142,7 +142,7 @@ export class ReportQuery {
         select: `SELECT ${fields}`,
         from: `FROM ${this.report.table} a`,
         join: `INNER JOIN (${innerSelect}) b ON a.id = b.id`
-      }
+      };
     } else {
       return {
         select: `SELECT ${fields}`,
@@ -240,7 +240,7 @@ export class ReportQuery {
       .filter(k => !reportFields.has(k))
       .forEach(k => delete extra[k]);
 
-    return extra
+    return extra;
   }
 
   joinInfo(type: string, schema: SchemaItem[], skip: string[] = [], concatJoinKeys = true, groupMetrics = false) {
@@ -279,7 +279,7 @@ export class ReportQuery {
 
     const subRequests = this.minimumSchemaTables(Object.keys(this.tablesJoin), schema);
 
-    console.log('subRequests', subRequests)
+    console.log('subRequests', subRequests);
 
     Object.keys(subRequests).forEach(t => {
       const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(t, subRequests[t], Object.keys(subRequests), false, true);
@@ -332,7 +332,7 @@ export class ReportQuery {
         if (tablesJoin.filters) {
           console.log('join use filters');
           tablesJoin.filters.forEach(([column, condition, value]) => {
-            where = '(' + where + ')' + ' AND `' + this.report.connector.type + '_' + t + '`.`' + column + '`' + condition + '\'' + value + '\''
+            where = '(' + where + ')' + ' AND `' + this.report.connector.type + '_' + t + '`.`' + column + '`' + condition + '\'' + value + '\'';
           });
         }
 
@@ -368,8 +368,8 @@ export class ReportQuery {
       arr = arr.concat(types);
 
       Object.values(join).forEach((joinT: any) => { // recursive call
-        arr = arr.concat(this.getOtherTables(joinT.extra))
-      })
+        arr = arr.concat(this.getOtherTables(joinT.extra));
+      });
     }
     return arr;
   }
@@ -396,7 +396,7 @@ export class ReportQuery {
         console.error('Current tables', tables);
         console.error('Counter', counter);
         console.error('Fields', s.map(f => f.name));
-        throw new Error('Couldn\'t join tables, missing top-level join')
+        throw new Error('Couldn\'t join tables, missing top-level join');
       }
       tables[largest] = counter[largest];
       s = s.filter(f => f.allTables.indexOf(largest) === -1);
@@ -413,7 +413,7 @@ export class ReportQuery {
         onStr += ` AND ${this.report.connector.type}_${type2}.${col} ${comparator} "${val}"`;
       });
     }
-    return onStr
+    return onStr;
   }
 
   joinTables(name: string, obj: Dictionary, skip: string[]) {
@@ -429,6 +429,6 @@ export class ReportQuery {
           }
         });
     }
-    return joins
+    return joins;
   }
 }

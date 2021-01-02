@@ -26,6 +26,9 @@ const initialState: NotificationsStateModel = {
 })
 export class NotificationsState implements NgxsOnInit {
 
+  constructor(private service: NotificationsService) {
+  }
+
   @Selector()
   static count(state: NotificationsStateModel): number {
     return state.collection ? state.collection.length : undefined;
@@ -37,9 +40,6 @@ export class NotificationsState implements NgxsOnInit {
   @Selector()
   static countUnread(state: NotificationsStateModel): number {
     return state.unreadCount;
-  }
-
-  constructor(private service: NotificationsService) {
   }
 
   ngxsOnInit({dispatch}: StateContext<NotificationsStateModel>): void {

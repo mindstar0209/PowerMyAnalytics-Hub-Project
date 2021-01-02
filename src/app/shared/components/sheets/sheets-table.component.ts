@@ -1,15 +1,14 @@
-import {AfterViewInit, OnInit, Component, Input, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, Input, OnInit, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {Observable} from 'rxjs';
-import {distinctUntilChanged, filter, map, tap, takeUntil} from 'rxjs/operators';
+import {distinctUntilChanged, filter, takeUntil, tap} from 'rxjs/operators';
 import {Select, Store} from '@ngxs/store';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel} from '@sharedRoot/types/organization';
-import {PublicUserData} from '@sharedRoot/types/user';
-import {UserModel} from '@sharedRoot/types/user';
+import {PublicUserData, UserModel} from '@sharedRoot/types/user';
 import {SheetModel} from '@sharedRoot/types/sheets';
 import {DeleteScheduledRefresh} from '@store/sheets/sheets.actions';
 
@@ -24,27 +23,24 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
   @Select(state => state.auth.user) user$: Observable<UserModel>;
 
   displayedColumns: string[] = [];
-  private sheetsVal: SheetModel[] = [];
   dataSource: MatTableDataSource<SheetModel>;
-
   organizationId = '';
   user: UserModel;
   usersData: PublicUserData[];
   userIsOwner = false;
-
   filter = 'user';
   filterName = 'Owned by me';
   filters: any[] = [
-    { name: 'Owned by anyone', value: 'organization'},
-    { name: 'Owned by me', value: 'user'},
-    { name: 'Not owned by me', value: 'userNot'}
+    {name: 'Owned by anyone', value: 'organization'},
+    {name: 'Owned by me', value: 'user'},
+    {name: 'Not owned by me', value: 'userNot'}
   ];
-
   @ViewChild(MatSort, {static: false}) sort: MatSort;
   @Input() platform: string;
-  @Input() set sheets(sheets: SheetModel[]) {
-    this.sheetsVal = sheets;
-    this.updateDataSource();
+  private sheetsVal: SheetModel[] = [];
+
+  constructor(private store: Store) {
+    super();
   }
 
   get sheets() {
@@ -71,8 +67,9 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
     return sheetsFiltered;
   }
 
-  constructor(private store: Store) {
-    super();
+  @Input() set sheets(sheets: SheetModel[]) {
+    this.sheetsVal = sheets;
+    this.updateDataSource();
   }
 
   ngOnInit() {
@@ -131,34 +128,9 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
         break;
 
       case 'excel':
-        this.displayedColumns = ['connectors', 'spreadsheetName', 'owner',  'accessedAt', 'actions'];
+        this.displayedColumns = ['connectors', 'spreadsheetName', 'owner', 'accessedAt', 'actions'];
         break;
     }
-  }
-
-  private getSortingDataAccessor(sheets: SheetModel[]) {
-    return (data: SheetModel, sortHeaderId: string) => {
-      switch (sortHeaderId) {
-        case 'spreadsheet':
-          return data.spreadsheetId;
-        case 'spreadsheetName':
-          return data.spreadsheetName;
-        case 'connectors':
-          return data.connectors[0];
-        case 'owner':
-            return data.ownerDisplayName;
-        case 'createdAt':
-          return data.createdAt;
-        case 'updatedAt':
-          return data.updatedAt;
-        case 'accessedAt':
-          return data.accessedAt;
-        case 'schedule':
-          return data.refreshScheduleParsed;
-        default:
-          return data[sortHeaderId];
-      }
-    };
   }
 
   openSheetGoogle(sheet: SheetModel) {
@@ -186,5 +158,30 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
 
   deleteScheduledRefresh(spreadsheetId: string) {
     this.store.dispatch(new DeleteScheduledRefresh(this.organizationId, spreadsheetId));
+  }
+
+  private getSortingDataAccessor(sheets: SheetModel[]) {
+    return (data: SheetModel, sortHeaderId: string) => {
+      switch (sortHeaderId) {
+        case 'spreadsheet':
+          return data.spreadsheetId;
+        case 'spreadsheetName':
+          return data.spreadsheetName;
+        case 'connectors':
+          return data.connectors[0];
+        case 'owner':
+          return data.ownerDisplayName;
+        case 'createdAt':
+          return data.createdAt;
+        case 'updatedAt':
+          return data.updatedAt;
+        case 'accessedAt':
+          return data.accessedAt;
+        case 'schedule':
+          return data.refreshScheduleParsed;
+        default:
+          return data[sortHeaderId];
+      }
+    };
   }
 }

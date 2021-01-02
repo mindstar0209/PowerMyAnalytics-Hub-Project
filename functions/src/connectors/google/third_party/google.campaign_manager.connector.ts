@@ -32,6 +32,6 @@ export class GoogleCampaignManagerConnector extends DataConnector<GoogleAccount,
   }
 
   exports() {
-    return {}
+    return {};
   }
 }

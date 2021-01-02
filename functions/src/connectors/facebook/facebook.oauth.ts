@@ -80,7 +80,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
     return false;
   }
 
-  async asyncReportData(account: FacebookAccount, dateRange: DateRange, config: any, reportInfo: any, reportStatus: any, limit: number = 1000, after?: string) {
+  async asyncReportData(account: FacebookAccount, dateRange: DateRange, config: any, reportInfo: any, reportStatus: any, limit = 1000, after?: string) {
     return this.request(reportInfo + '/insights', account.token, [], {limit: limit}, false, after);
   }
 

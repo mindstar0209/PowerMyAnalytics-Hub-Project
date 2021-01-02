@@ -83,7 +83,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
   }
 
   async accounts(token: Token): Promise<QuoraSubAccount[]> {
-    const accountsReq = await this.provider.request(`accounts/`, token, 'accounts');
+    const accountsReq = await this.provider.request('accounts/', token, 'accounts');
     const accounts = accountsReq.data.data;
 
     const accountsDetails = await Promise.all(accounts.map(async (account: any) => {
@@ -100,7 +100,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
         name: account.accountName,
         campaigns,
         currency: currency,
-      }
+      };
     }));
 
     return accountsDetails as QuoraSubAccount[];
@@ -152,7 +152,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
         },
         options: Object.entries(windows).map(([value, label]) => ({label: label, value}))
       }
-    ]
+    ];
   }
 
   // quora currencyFields are in local currency, in units of one ten-thousandth of the local base currency
@@ -161,7 +161,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
       if (datum[currencyField]) {
         datum[currencyField] /= 10000;
       }
-    })
+    });
   }
 
   reportLevel(fields: string[]): string {
@@ -170,7 +170,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
         return level;
       }
     }
-    return 'ACCOUNT'
+    return 'ACCOUNT';
   }
 
   async reportData(account: QuoraAccount, dateRange: DateRange, config: QuoraReportDataConfig): Promise<DataResponse> {
@@ -268,6 +268,6 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
   }
 
   private accountName(account: QuoraSubAccount) {
-    return `${account.name} (${account.campaigns ? account.campaigns.length : 0} campaigns)`
+    return `${account.name} (${account.campaigns ? account.campaigns.length : 0} campaigns)`;
   }
 }

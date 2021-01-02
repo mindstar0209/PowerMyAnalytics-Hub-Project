@@ -2,22 +2,22 @@
   <ng-container *ngIf="isEdit">
     <form (submit)="setOrganizationName()">
       <mat-form-field id="org-title">
-        <input matInput [formControl]="orgNameControl" [value]="organization.name"/>
+        <input [formControl]="orgNameControl" [value]="organization.name" matInput/>
       </mat-form-field>
-      <button mat-raised-button (click)="setOrganizationName()" [disabled]="!orgNameControl.valid">Save</button>
+      <button (click)="setOrganizationName()" [disabled]="!orgNameControl.valid" mat-raised-button>Save</button>
     </form>
 
 
   </ng-container>
   <ng-container *ngIf="!isEdit">
     <span (click)="toggleEdit()">{{organization.name}}</span>
-    <button mat-icon-button [matMenuTriggerFor]="menu">
+    <button [matMenuTriggerFor]="menu" mat-icon-button>
       <fa-icon [icon]="['fal', 'chevron-down']"></fa-icon>
     </button>
 
     <mat-menu #menu="matMenu" xPosition="before">
       <ng-container *ngFor="let organization of organizations$ | async">
-        <button mat-menu-item (click)="switchOrganization(organization)">
+        <button (click)="switchOrganization(organization)" mat-menu-item>
           {{ organization.name }}
           <mat-chip [color]="statusColor(organization.billing.status)" selected>
             {{ 'organizations.organization.billing.status.' + organization.billing.status | transloco}}

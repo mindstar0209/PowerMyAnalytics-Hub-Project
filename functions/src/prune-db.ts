@@ -63,7 +63,7 @@ async function main() {
     if (zeroColumns.length === 0) {
       console.log(`Table '${table}' has all columns used!`);
     } else {
-      console.log(`ALTER TABLE ${table} ${zeroColumns.map(c => `DROP \`${c}\``).join(', ')}`)
+      console.log(`ALTER TABLE ${table} ${zeroColumns.map(c => `DROP \`${c}\``).join(', ')}`);
     }
 
 
@@ -75,5 +75,5 @@ main()
   .then(() => process.exit(0))
   .catch((e) => {
     console.error(e);
-    process.exit(1)
+    process.exit(1);
   });

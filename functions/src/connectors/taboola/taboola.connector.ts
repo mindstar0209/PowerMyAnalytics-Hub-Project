@@ -118,7 +118,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     Object.keys(accountsDictionaryByCurrency).forEach(currency => {
       accountsDictionaryByCurrency[currency].split(',').forEach(account => {
         accounts[account] = currency;
-      })
+      });
     });
 
     return accounts;
@@ -145,7 +145,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
       displayName: 'Accounts',
       helpText: 'Select the account you want to report on',
       options: Object.keys(accounts).map(a => ({label: a, value: a}))
-    }]
+    }];
   }
 
   async reportData(account: TaboolaAccount, dateRange: DateRange, config: TaboolaReportDataConfig): Promise<DataResponse> {

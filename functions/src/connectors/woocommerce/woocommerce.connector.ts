@@ -103,6 +103,9 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
             orderData.coupon = datum.coupon_lines.map((coupon: any) => coupon.code).join(', ');
             orderData.number_of_coupons = numberOfCoupons;
           }
+
+          orderData.ordered_by = datum.customer_id ? 'Customer' : 'Guest';
+
           return orderData;
         });
 

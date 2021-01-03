@@ -11,5 +11,5 @@ export function generateOrganizationByUser(user: UserRecord): Partial<Organizati
     usage: {},
     createdAt: new Date(),
     updatedAt: new Date()
-  }
+  };
 }

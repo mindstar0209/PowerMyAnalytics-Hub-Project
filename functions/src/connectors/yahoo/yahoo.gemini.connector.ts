@@ -104,7 +104,7 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
       displayName: 'Advertiser',
       helpText: 'Select the advertiser you want to report on',
       options: activeAccounts.map(a => ({label: this.adAccountName(a), value: String(a.id)}))
-    }]
+    }];
   }
 
   buildData(content: any, dateRange: DateRange) {
@@ -142,7 +142,7 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
 
     dates.forEach(date => {
       if (!reportDates.has(date)) {
-        report.push({Day: date})
+        report.push({Day: date});
       }
     });
 
@@ -208,9 +208,9 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
           return {
             field: f,
             alias: f.replace(/ /g, '_')
-          }
+          };
         } else {
-          return {field: f}
+          return {field: f};
         }
       }),
       'filters': [
@@ -246,6 +246,6 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
   }
 
   private adAccountName(adAccount: YahooGeminiSubAccount) {
-    return adAccount.advertiserName + ' (' + adAccount.id + ')'
+    return adAccount.advertiserName + ' (' + adAccount.id + ')';
   }
 }

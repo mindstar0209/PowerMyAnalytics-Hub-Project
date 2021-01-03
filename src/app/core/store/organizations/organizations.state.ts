@@ -1,19 +1,25 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, PauseTogglePlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetOrganizationInvoice, InviteOrganizationMember, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, RemoveOrganizationMember, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemovePaymentMethod, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of} from 'rxjs';
-import {catchError, distinctUntilChanged, filter, first, map, tap} from 'rxjs/operators';
+import {catchError, distinctUntilChanged, filter, map, tap} from 'rxjs/operators';
 import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
 import {OrganizationModel} from '../../../../../shared/types/organization';
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
 import {DisplayError} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
-import {ZohoInvoice} from '../../../../../shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomerTransaction, ZohoInvoice} from '../../../../../shared/interfaces/zoho-subscriptions.interface';
 
 export interface OrganizationsInvoicesStateModel {
   list: ZohoInvoice[];
+  isLoadingInvoice: boolean;
+  currentInvoiceUrl: string;
+}
+
+export interface OrganizationTransactionsStateModel {
+  list: ZohoCustomerTransaction[];
   isLoadingInvoice: boolean;
   currentInvoiceUrl: string;
 }
@@ -24,6 +30,7 @@ export interface OrganizationsStateModel {
   selectedId: string;
   billingUrl: string;
   invoices: OrganizationsInvoicesStateModel;
+  transactions: OrganizationTransactionsStateModel;
 }
 
 const initialState: OrganizationsStateModel = {
@@ -32,6 +39,11 @@ const initialState: OrganizationsStateModel = {
   selectedId: undefined,
   billingUrl: undefined,
   invoices: {
+    list: undefined,
+    isLoadingInvoice: false,
+    currentInvoiceUrl: undefined
+  },
+  transactions: {
     list: undefined,
     isLoadingInvoice: false,
     currentInvoiceUrl: undefined
@@ -120,7 +132,12 @@ export class OrganizationsState implements NgxsOnInit {
    */
   @Action(SelectOrganization)
   select({patchState}: StateContext<OrganizationsStateModel>, {selectedId}: SelectOrganization) {
-    return patchState({selectedId, billingUrl: undefined, invoices: initialState.invoices});
+    return patchState({
+      selectedId,
+      billingUrl: undefined,
+      invoices: initialState.invoices,
+      transactions: initialState.transactions
+    });
   }
 
   /**
@@ -166,17 +183,22 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   /**
-   * TODO docs
+   * Remove member from current organization
    */
   @Action(RemoveOrganizationMember)
-  async removeMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid}: RemoveOrganizationMember) {
+  async removeMember({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid, organizationId}: RemoveOrganizationMember) {
     try {
-      return of(await this.service.removeMember(getState().selectedId, uid));
+      if (organizationId) {
+        // When called from the profile page (outside the organization route)
+        return of(await this.service.removeMember(organizationId, uid));
+      } else {
+        // When called from the organization members page
+        return of(await this.service.removeMember(getState().selectedId, uid));
+      }
     } catch (e) {
       dispatch(new DisplayError(e));
     }
   }
-
 
   @Action(ChangeOrganizationMemberRole)
   async changeMemberRole({getState, dispatch}: StateContext<OrganizationsStateModel>, {uid, role}: ChangeOrganizationMemberRole) {
@@ -256,7 +278,7 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   /**
-   * List invoices if didn't already
+   * List subscription invoices if didn't already
    */
   @Action(ListOrganizationInvoices)
   async listOrganizationInvoices({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>) {
@@ -274,7 +296,7 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   /**
-   * List invoices if didn't already
+   * Get subscription invoice
    */
   @Action(GetOrganizationInvoice)
   async getOrganizationInvoice({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {invoiceId}: GetOrganizationInvoice) {
@@ -290,15 +312,62 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   /**
-   * Cancel subscription
+   * List customer transactions
+   */
+  @Action(ListCustomerTransactions)
+  async listOrganizationTransactions({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>) {
+    const {transactions, selectedId} = getState();
+    if (transactions.list) {
+      return;
+    }
+
+    try {
+      const list = await this.service.getCustomerTransactions(selectedId);
+      patchState({transactions: {...transactions, list}});
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  /**
+   * Get customer transaction
+   */
+  @Action(GetCustomerTransaction)
+  async getCustomerTransaction({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>, {transactionId, transactionType}: GetCustomerTransaction) {
+    const {selectedId, transactions} = getState();
+    patchState({transactions: {...transactions, isLoadingInvoice: true, currentInvoiceUrl: undefined}});
+
+    try {
+      const currentInvoice = await this.service.getTransactionUrl(selectedId, transactionId, transactionType);
+      const state = getState(); // Get updated state since the list of transactions may have been patched in the meantime (when a URL directly to a transaction is used)
+      patchState({
+        transactions: {
+          list: state.transactions.list,
+          isLoadingInvoice: false,
+          currentInvoiceUrl: currentInvoice
+        }
+      });
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  /**
+   * Cancel subscription for current organization
    */
   @Action(CancelPlan)
-  async cancelPlan({getState, dispatch}: StateContext<OrganizationsStateModel>) {
+  async cancelPlan({getState, dispatch}: StateContext<OrganizationsStateModel>, {organizationId}) {
     const {selectedId} = getState();
 
     let cancellation;
     try {
-      cancellation = await this.service.cancelPlan(selectedId);
+      if (organizationId) {
+        // When called from the profile page (outside the organization route)
+        cancellation = await this.service.cancelPlan(organizationId);
+      } else {
+        // When called from the organization members page
+        cancellation = await this.service.cancelPlan(selectedId);
+      }
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
@@ -316,6 +385,40 @@ export class OrganizationsState implements NgxsOnInit {
     let pause;
     try {
       pause = await this.service.pauseTogglePlan(selectedId);
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+    }
+
+    return of(pause);
+  }
+
+  /**
+   * Remove existing payment method to allow switch from paypal to card and vice versa
+   */
+  @Action(RemovePaymentMethod)
+  async removePaymentMethod({getState, dispatch}: StateContext<OrganizationsStateModel>) {
+    const {selectedId} = getState();
+
+    let payment;
+    try {
+      payment = await this.service.removePaymentMethod(selectedId);
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+    }
+
+    return of(payment);
+  }
+
+  /**
+   * Reactivate a cancelled subscription
+   */
+  @Action(ReactivateSubscription)
+  async reactivateSubscription({getState, dispatch}: StateContext<OrganizationsStateModel>) {
+    const {selectedId} = getState();
+
+    let pause;
+    try {
+      pause = await this.service.reactivateSubscription(selectedId);
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }

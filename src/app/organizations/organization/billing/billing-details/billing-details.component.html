@@ -1,38 +1,210 @@
-<ng-container *transloco="let t; read: 'organizations.organization.billing.details'">
-  <ng-container *ngIf="organization$ | async as organization">
-    <ng-container *ngIf="organization?.billing as billing">
-      <h6>
-        {{t('title')}}
-        <button mat-flat-button [routerLink]="" [queryParams]="{'manage': ''}"
-                [queryParamsHandling]="'merge'" id="manage-billing" color="primary">
-          {{ t('manage') }}
-        </button>
-      </h6>
+<div class="container-vertical">
+  <ng-container *transloco="let t; read: 'organizations.organization.billing.details'">
+    <ng-container *ngIf="organization$ | async as organization">
+      <ng-container *ngIf="organization?.billing as billing">
 
-      <mat-card *ngIf="form">
-        <mat-card-content [formGroup]="form">
+        <div class="flex-row-between flex-row-align-start">
+          <div>
+            <!-- Billing details and payment -->
 
-          <mat-form-field>
-            <mat-label>{{t('fields.customerId')}}</mat-label>
-            <input matInput disabled [value]="organization.billing.customerId"/>
-          </mat-form-field>
-          <mat-form-field>
-            <mat-label>{{t('fields.subscriptionId')}}</mat-label>
-            <input matInput disabled [value]="organization.billing.subscriptionId"/>
-          </mat-form-field>
-          <br/>
-          <mat-form-field *ngFor="let f of fields">
-            <mat-label>{{t('fields.' + f)}}</mat-label>
-            <input matInput [formControlName]="f"/>
-          </mat-form-field>
+            <mat-card class="billing-card" id="card-details">
+              <mat-card-content>
 
-          <br/>
+                <!-- Status: Paused -->
 
-          <button mat-stroked-button (click)="save()" [disabled]="isDisabled(form.value, organization.details)">
-            {{ t('save') }}
-          </button>
-        </mat-card-content>
-      </mat-card>
+                <ng-container *ngIf="billing.status == 'paused'">
+                  <h2>{{ t('pausedTitle') }}</h2>
+                </ng-container>
+
+                <!-- Status: Expired -->
+
+                <ng-container *ngIf="isBillingExpired(billing)">
+                  <h2>{{ t('expiredTitle') }}</h2>
+                  <p>{{ t('trialText2') }} {{ t('trialExpired') }}</p>
+                </ng-container>
+
+                <!-- Status: Cancelled -->
+
+                <ng-container *ngIf="isBillingCancelled(billing)">
+                  <h2>{{ t('cancelledTitle') }}</h2>
+                </ng-container>
+
+                <!-- Status: Trial -->
+
+                <ng-container *ngIf="billing.status == 'trial' && billing['nextBilling'] as billingPeriod">
+                  <div class="flex-row-between">
+                    <div>
+                      <h2>{{ t('trialTitle') }}</h2>
+                      <p>
+                        <span>{{ t('trialText1') }}&nbsp;&nbsp;</span>
+                        <strong *ngIf="billingPeriod.date">{{ billingPeriod.date | date }}</strong>
+                      </p>
+                      <p>
+                        <strong>{{ t('trialText2') }}&nbsp;</strong>
+                        <span>{{ t('trialText3') }}.</span>
+                      </p>
+                    </div>
+                    <div>
+                      <ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
+                        <img alt="Explain billing" src="/assets/images/billing-explain.png" width="100">
+                      </ng-container>
+                    </div>
+                  </div>
+                </ng-container>
+
+                <!-- Status: Live -->
+
+                <ng-container *ngIf="billing.status == 'live' && billing['nextBilling'] as billingPeriod">
+                  <div class="flex-row-between">
+                    <div id="payment">
+                      <h2>{{ t('titlePayment') }}</h2>
+                      <p class="flex-row-between">
+                        <span>{{ t('paymentNext') }}:</span>
+                        <span *ngIf="billingPeriod.date" id="payment-date">{{ billingPeriod.date | date }}</span>
+                      </p>
+                      <p class="flex-row-between">
+                        <span>{{ t('paymentAmount') }}:</span>
+                        <span *ngIf="billingPeriod.amount"
+                              id="payment-amount">${{ billingPeriod.amount.toFixed(2) }}</span>
+                        <span *ngIf="!billingPeriod.amount" id="payment-amount">$0.00</span>
+                      </p>
+                    </div>
+                    <div>
+                      <ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
+                        <img alt="Explain billing" src="/assets/images/billing-explain.png" width="100">
+                        <br/>
+                        <button (click)="navigateBillingExplain()" class="billing-button-nav" mat-stroked-button>
+                          <!-- routerLink="../../../billing-explain" -->
+                          {{ t('explain') | uppercase }}
+                        </button>
+                      </ng-container>
+                    </div>
+                  </div>
+                </ng-container>
+
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Billing address -->
+
+            <br/>
+            <mat-card>
+              <mat-card-content [formGroup]="form">
+                <h2>{{t('titleAddress')}}</h2>
+
+                <mat-form-field class="billing-address-form-large">
+                  <mat-label>{{t('fields.companyName')}}</mat-label>
+                  <input formControlName="companyName" matInput/>
+                </mat-form-field>
+
+                <mat-form-field class="billing-address-form-large">
+                  <mat-label>{{t('fields.streetAddress')}}</mat-label>
+                  <input formControlName="streetAddress" matInput/>
+                </mat-form-field>
+
+                <div class="flex-row-start">
+                  <mat-form-field class="billing-address-form-medium">
+                    <mat-label>{{t('fields.city')}}</mat-label>
+                    <input formControlName="city" matInput/>
+                  </mat-form-field>
+                  <div class="spacer"></div>
+
+                  <mat-form-field class="billing-address-form-small">
+                    <mat-label>{{t('fields.state')}}</mat-label>
+                    <input formControlName="state" matInput/>
+                  </mat-form-field>
+                  <div class="spacer"></div>
+
+                  <mat-form-field class="billing-address-form-small">
+                    <mat-label>{{t('fields.zip')}}</mat-label>
+                    <input formControlName="zip" matInput/>
+                  </mat-form-field>
+                </div>
+
+                <div class="flex-row-start">
+                  <mat-form-field class="billing-address-form-medium">
+                    <mat-label>{{t('fields.country')}}</mat-label>
+                    <input formControlName="country" matInput/>
+                  </mat-form-field>
+                  <div class="spacer"></div>
+
+                  <mat-form-field class="billing-address-form-medium">
+                    <mat-label>{{t('fields.VAT')}}</mat-label>
+                    <input formControlName="VAT" matInput/>
+                  </mat-form-field>
+
+                  <fa-icon [icon]="['fas', 'info-circle']"
+                           [matTooltipClass]="'large-wide-tooltip'"
+                           [matTooltipPosition]="'right'"
+                           [matTooltip]="'organizations.organization.billing.details.fields.VAT.info' | transloco"
+                           id="billing-icon-vat"></fa-icon>
+                </div>
+
+                <mat-form-field class="billing-address-form-large">
+                  <mat-label>{{t('fields.phoneNumber')}}</mat-label>
+                  <input formControlName="phoneNumber" matInput/>
+                </mat-form-field>
+
+                <br/><br/>
+                <button (click)="save()" [disabled]="isDisabled(form.value, organization.details)"
+                        class="billing-button-action"
+                        mat-stroked-button>
+                  {{ t('save') | uppercase }}
+                </button>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Remove payment method -->
+
+            <ng-container *ngIf="billing.isActive && billing.paymentMethod">
+              <br/>
+              <mat-card class="billing-card billing-card-warn">
+                <mat-card-content>
+                  <h2 class="billing-warn">{{t('paymentMethodChange')}}</h2>
+
+                  <fa-icon [icon]="['fas', 'exclamation-triangle']" class="billing-warn"></fa-icon>
+                  <span class="color-info">&nbsp;&nbsp;{{ t('paymentMethodChangeWarning') }}</span>
+                  <br/><br/>
+
+                  <button (click)="removePaymentMethod(t('paymentMethodChangeConfirm'))" class="billing-button-warn"
+                          mat-stroked-button>
+                    {{t('paymentMethodChange') | uppercase}}
+                  </button>
+                </mat-card-content>
+              </mat-card>
+            </ng-container>
+
+            <!-- Re-activate cancelled subscription -->
+
+            <ng-container *ngIf="billing.status == 'cancelled'">
+              <br/>
+              <mat-card class="billing-card billing-card-warn">
+                <mat-card-content>
+                  <h2 class="billing-warn">{{t('reactivate')}}</h2>
+                  <br/><br/>
+
+                  <button (click)="reactivateSubscription(t('reactivateConfirm'))" class="billing-button-warn"
+                          mat-stroked-button>
+                    {{t('reactivate') | uppercase}}
+                  </button>
+                </mat-card-content>
+              </mat-card>
+            </ng-container>
+          </div>
+
+          <!-- Billing payment (when subscription is active. Paused subscriptions cannot be edited)-->
+
+          <div *ngIf="billing.isActive || isBillingExpired(billing)" id="billing-iframe-container">
+            <ng-container *ngIf="sanitizedBillingUrl$ | async as url; else loadingUrl">
+              <iframe [src]="url"></iframe>
+            </ng-container>
+
+            <ng-template #loadingUrl>
+              <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+            </ng-template>
+          </div>
+        </div>
+      </ng-container>
     </ng-container>
   </ng-container>
-</ng-container>
+</div>

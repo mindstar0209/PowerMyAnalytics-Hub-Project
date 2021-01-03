@@ -30,32 +30,13 @@ app-picture {
   font-weight: lighter;
 }
 
-.auth-avatar {
-  border-radius: 100%;
-  border: 3px solid white;
-  box-sizing: border-box;
-  cursor: pointer;
-  width: 36px;
-  height: 36px;
-  overflow: hidden;
-
-  :focus {
-    outline: 0;
-  }
-
-  &.large {
-    width: 72px;
-    height: 72px;
-  }
-}
-
 .filter-menu {
   margin: -30px 0 12px;
 }
 
 .filter-button {
   border: none;
-  background-color: rgb(0,0,0,0);
+  background-color: rgb(0, 0, 0, 0);
 }
 
 *:focus {
@@ -64,5 +45,5 @@ app-picture {
 
 .filter-name {
   font-size: 16px;
-  color: rgb(0,0,0,.6);
+  color: rgb(0, 0, 0, .6);
 }

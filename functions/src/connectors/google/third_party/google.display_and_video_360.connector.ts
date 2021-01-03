@@ -32,6 +32,6 @@ export class GoogleDisplayAndVideo360Connector extends DataConnector<GoogleAccou
   }
 
   exports() {
-    return {}
+    return {};
   }
 }

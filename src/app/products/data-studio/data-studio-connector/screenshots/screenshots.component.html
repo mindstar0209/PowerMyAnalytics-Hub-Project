@@ -1,6 +1,6 @@
-<mat-tab-group *ngIf="files; else loadingFiles" (selectedTabChange)="tabChanged($event)">
+<mat-tab-group (selectedTabChange)="tabChanged($event)" *ngIf="files; else loadingFiles">
   <mat-tab *ngFor="let file of files" [label]="file.title">
-    <app-picture [src]="file.src" [alt]="file.title" [external]="true" [showSpinner]="true"
+    <app-picture [alt]="file.title" [external]="true" [showSpinner]="true" [src]="file.src"
                  class="screenshot"></app-picture>
   </mat-tab>
 </mat-tab-group>

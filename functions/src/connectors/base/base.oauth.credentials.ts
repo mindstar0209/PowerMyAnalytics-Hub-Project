@@ -49,7 +49,7 @@ export abstract class ConnectorCredentialsOAuthProvider<T extends ProviderAccoun
     app.use(pageViewMiddleware(this.type, 'fields', 'Fields ' + this.title)); // Track Page View
     app.get('/', this.credentialsFieldsRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app)
+    return functions.https.onRequest(app);
   }
 
   exports() {

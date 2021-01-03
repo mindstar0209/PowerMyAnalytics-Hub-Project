@@ -104,7 +104,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
             all_media,
             retweet_count: datum.retweet_count,
             favorite_count: datum.favorite_count
-          }
+          };
         });
 
         return new DataResponse(report, req.extras);

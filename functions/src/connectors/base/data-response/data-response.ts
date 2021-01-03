@@ -3,7 +3,7 @@ import {dayTime} from '../../../../../shared/utils/date/date';
 
 export type complexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
 
-export class DataResponse<T=any> {
+export class DataResponse<T = any> {
   constructor(public data: T, public extras: complexDataResponse[] = [], timezone?: string) {
     console.info('Created DataResponse', Array.isArray(this.data) ? this.data.length : 'Object', extras);
 
@@ -17,12 +17,14 @@ export class DataResponse<T=any> {
       data.forEach(datum => this.fixDateData(datum, timezone));
     } else {
       Object.keys(data).forEach(key => {
-        if (data[key] instanceof Date && data[key].getTime() % dayTime !== 0) { // we want to convert DATETIME but not DATE
+        const isDateTime = data[key] instanceof Date && data[key].getTime() % dayTime !== 0; // we want to convert DATETIME but not DATE
+        const isDateString = typeof data[key] === 'string' && /^\d{4}-\d{2}-\d{2}[T| ]?\d{2}:\d{2}:\d{2}(\.\d{3})?Z?$/.test(data[key]);
+        if (isDateTime || isDateString) {
           data[key] = moment.tz(data[key], timezone).format().substr(0, 19); // convert + trim the timezone info
         } else if (data[key] && typeof data[key] === 'object') {
           this.fixDateData(data[key], timezone);
         }
-      })
+      });
     }
   }
 }

@@ -3,13 +3,13 @@
     <app-organization-title [organization]="organization"></app-organization-title>
   </app-page-title>
 
-  <nav mat-tab-nav-bar *transloco="let t; read: 'organizations.organization'">
+  <nav *transloco="let t; read: 'organizations.organization'" mat-tab-nav-bar>
     <div class="container">
-      <a mat-tab-link
+      <a #rla="routerLinkActive"
          *ngFor="let link of ['providers', 'integrations', 'members', 'usage', 'billing']"
-         [routerLink]="link"
-         routerLinkActive #rla="routerLinkActive"
-         [active]="rla.isActive">
+         [active]="rla.isActive"
+         [routerLink]="link" mat-tab-link
+         routerLinkActive>
         {{t('tabs.' + link + '.title') }}
       </a>
     </div>

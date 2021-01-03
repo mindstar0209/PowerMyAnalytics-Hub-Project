@@ -1,6 +1,8 @@
-const columnPattern = /^[a-z|A-Z|0-9|_|\.]*$/;
+import {Dictionary} from 'express-serve-static-core';
 
-const sqlTypeToJavascriptType = {
+const columnPattern = /^[a-zA-Z0-9_.]*$/;
+
+const sqlTypeToJavascriptType: Dictionary<string> = {
   datetime: 'DATETIME',
   date: 'DATE',
   text: 'TEXT',
@@ -83,7 +85,6 @@ export class SQLGenerator {
     if (!(type in sqlTypeToJavascriptType)) {
       throw new Error(`${type} is not a known sql type`);
     }
-    // @ts-ignore
     return sqlTypeToJavascriptType[type];
   }
 }

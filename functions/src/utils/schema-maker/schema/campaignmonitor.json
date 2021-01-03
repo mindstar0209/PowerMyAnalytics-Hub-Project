@@ -179,20 +179,20 @@
     }
   },
   {
-  "name": "automation_Arrived",
-  "tables": [
-    "automations"
-  ],
-  "label": "Automation Arrived",
-  "description": "",
-  "formula": "automation_Sent - automation_Bounced",
-  "dataType": "NUMBER",
-  "semantics": {
-    "conceptType": "METRIC",
-    "semanticGroup": "NUMERIC",
-    "semanticType": "NUMBER"
-  }
-},
+    "name": "automation_Arrived",
+    "tables": [
+      "automations"
+    ],
+    "label": "Automation Arrived",
+    "description": "",
+    "formula": "automation_Sent - automation_Bounced",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
   {
     "name": "automation_NotOpened",
     "tables": [

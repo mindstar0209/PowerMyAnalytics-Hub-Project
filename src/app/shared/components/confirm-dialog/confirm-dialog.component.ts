@@ -21,6 +21,7 @@ export class ConfirmDialogComponent extends BaseComponent implements OnInit {
   @Input() closeOnFalseyAction = true;
   @Input() title?: string;
   @Input() content?: string;
+  @Output() action: Subject<boolean> = new Subject();
   @Input() actions?: ConfirmDialogActions[] = [
     {
       primary: false,
@@ -33,8 +34,6 @@ export class ConfirmDialogComponent extends BaseComponent implements OnInit {
       callback: () => this.action.next(true)
     }
   ];
-
-  @Output() action: Subject<boolean> = new Subject();
 
   constructor(private dialogRef: MatDialogRef<ConfirmDialogComponent>, @Inject(MAT_DIALOG_DATA) private data) {
     super();

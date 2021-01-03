@@ -21,7 +21,7 @@ export class UsersService {
   static getByIds(ids: string[]): Promise<admin.firestore.DocumentSnapshot[]> {
     return Promise.all(
       ids.map(id => UsersService.userRef(id).get())
-    )
+    );
   }
 
   /**
@@ -72,7 +72,7 @@ export class UsersService {
       createdAt: new Date(),
       updatedAt: new Date(),
       ...additionalProps
-    })
+    });
   }
 
 }

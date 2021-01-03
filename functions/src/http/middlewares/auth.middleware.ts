@@ -7,7 +7,7 @@ const getAuthToken = (req: Request) => {
   const authHeader = req.headers.authorization;
 
   if (authHeader && authHeader.startsWith('Bearer ')) {
-    return authHeader.split(' ')[1]
+    return authHeader.split(' ')[1];
   }
 
   throw new AuthorizationError('No valid authorization header');

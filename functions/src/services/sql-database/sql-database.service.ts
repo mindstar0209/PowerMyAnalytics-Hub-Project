@@ -39,7 +39,7 @@ export class SQLDatabaseService {
       });
     };
 
-    const config = {...orgConfig};
+    const config: any = {...orgConfig};
     if ('status' in config) {
       delete config.status;
     }
@@ -50,7 +50,7 @@ export class SQLDatabaseService {
     }, destructor);
 
     try {
-      await db.query(`SET sql_mode = 'STRICT_TRANS_TABLES';`);
+      await db.query('SET sql_mode = \'STRICT_TRANS_TABLES\';');
     } catch (e) {
       await db.destroy(false);
       throw e;
@@ -59,15 +59,43 @@ export class SQLDatabaseService {
     return db;
   }
 
-  query(rawSql: string, values: any[][] = [], log: boolean = true): Promise<any[]> {
+  static buildWhere(obj: any, table?: string) {
+    return Object.keys(obj)
+      .map(k => {
+        const col = table ? `\`${table}\`.\`${k}\`` : k;
+        if (Array.isArray(obj[k])) {
+          return col + ' IN ("' + obj[k].join('","') + '")';
+        }
+
+        const mainWhere = col + '=' + (typeof obj[k] === 'string' ? '"' + obj[k] + '"' : obj[k]);
+
+        if (!obj[k]) {
+          return `(${mainWhere} OR ${col} IS NULL)`;
+        }
+
+        return mainWhere;
+      }).join(' AND ');
+  }
+
+  static buildWhereFromKeys(keys: any[], table?: string) {
+    return '(' + Array.from(new Set(keys.map((k) => SQLDatabaseService.buildWhere(k, table)))).join(') OR (') + ')';
+  }
+
+  query(rawSql: string, values: any[][] = [], log = true): Promise<any[]> {
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
     const that = this;
     return new Promise((resolve, reject) => {
       const now = Date.now();
       this.db.query({sql: rawSql, values}, function (err: MysqlError | null, res?: any) {
         if (log) {
-          // @ts-ignore - yes, `this` refers to the `function`, not the class.
-          console.info('SQL Executed (truncated)', this.sql.slice(0, 1000));
-          console.info('SQL Took', (Date.now() - now) / 1000, 'seconds');
+          // @ts-ignore
+          const executedSql = this.sql.slice(0, 1000); //  yes, `this` refers to the `function`, not the class.
+
+          console.info('SQL Executed', {
+            seconds: (Date.now() - now) / 1000,
+            truncated: executedSql,
+            config: {database: that.config.database, host: that.config.host},
+          });
         }
 
         if (err) {
@@ -101,28 +129,6 @@ export class SQLDatabaseService {
     return this.query('REPLACE INTO `' + table + '` (' + keys + ') VALUES ? ', [values]);
   }
 
-  static buildWhere(obj: any, table?: string) {
-    return Object.keys(obj)
-      .map(k => {
-        const col = table ? `\`${table}\`.\`${k}\`` : k;
-        if (Array.isArray(obj[k])) {
-          return col + ' IN ("' + obj[k].join('","') + '")';
-        }
-
-        const mainWhere = col + '=' + (typeof obj[k] === 'string' ? '"' + obj[k] + '"' : obj[k]);
-
-        if (!obj[k]) {
-          return `(${mainWhere} OR ${col} IS NULL)`
-        }
-
-        return mainWhere;
-      }).join(' AND ');
-  }
-
-  static buildWhereFromKeys(keys: any[], table?: string) {
-    return '(' + Array.from(new Set(keys.map((k) => SQLDatabaseService.buildWhere(k, table)))).join(') OR (') + ')'
-  }
-
   remove(table: string, obj: Dictionary, additionalWhere?: string) {
     let where = SQLDatabaseService.buildWhere(obj);
 
@@ -140,7 +146,7 @@ export class SQLDatabaseService {
     return this.query(`SELECT COLUMN_NAME, DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '${table}' AND TABLE_SCHEMA = '${this.database}'`);
   }
 
-  async createTable(table: string, sampleData: object[]) {
+  async createTable(table: string, sampleData: Dictionary[]) {
     console.log('Creating table', table);
     return this.query(SQLGenerator.createTable(table, sampleData));
   }
@@ -156,7 +162,7 @@ export class SQLDatabaseService {
     return {
       start: new Date(coverage.start),
       end: new Date(coverage.end)
-    }
+    };
   }
 
   async formatDataByTable(table: string, data: Dictionary[]): Promise<Dictionary[]> {
@@ -181,7 +187,7 @@ export class SQLDatabaseService {
 
           if (isNaN(newDatum[c]) || newDatum[c] > Number.MAX_SAFE_INTEGER) {
             const message = `Changing '${table} - ${c}' to be a text field - Number is not parsable - '${datum[c]}' or greater than max safe integer`;
-            LogsService.log(null, 'database.schemaChange', {message}).then().catch();
+            void LogsService.log(null, 'database.schemaChange', {message}).then().catch();
             console.error(message);
             newDatum[c] = datum[c];
             type = modifications[c] = tableSchema[c] = 'TEXT';
@@ -229,13 +235,6 @@ export class SQLDatabaseService {
     return newData;
   }
 
-  private getAllKeys(data: Dictionary[]): string[] {
-    // Fast way to make sure we have all of the keys in one set
-    const allKeysSet: Set<string> = new Set<string>();
-    data.map(o => Object.keys(o).forEach(k => allKeysSet.add(k)));
-    return [...allKeysSet]
-  }
-
   async getTableSchema(table: string, sampleData: Dictionary[]): Promise<Dictionary<string>> {
     let columns = await this.getTableColumns(table);
     if (columns.length === 0) { // If no such table exists, create it
@@ -255,7 +254,7 @@ export class SQLDatabaseService {
         console.warn('Table', table, 'Does not include', key, 'but data does');
         newColumns = true;
         try {
-          await this.addColumn(table, key, sampleData.map(r => r[key]))
+          await this.addColumn(table, key, sampleData.map(r => r[key]));
         } catch (e) {
           if (e.code !== 'ER_DUP_FIELDNAME') { // Another task already added this field
             throw e;
@@ -271,11 +270,18 @@ export class SQLDatabaseService {
     return s;
   }
 
-  async destroy(isConnected: boolean = true) {
+  async destroy(isConnected = true) {
     this.db.end();
     if (this.destructor) {
       await this.destructor(isConnected);
     }
+  }
+
+  private getAllKeys(data: Dictionary[]): string[] {
+    // Fast way to make sure we have all of the keys in one set
+    const allKeysSet: Set<string> = new Set<string>();
+    data.map(o => Object.keys(o).forEach(k => allKeysSet.add(k)));
+    return [...allKeysSet];
   }
 }
 

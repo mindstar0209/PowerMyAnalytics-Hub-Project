@@ -1,0 +1,235 @@
+import * as expect from 'expect';
+import {calcFormula, sumObjects, sumObjectsMetrics} from './sum-objects';
+
+describe('Sum objects', () => {
+  it(`Sum object with empty first object`, () => {
+    const firstObject = {};
+    const secondObject = {'a': 5, 'b': 0};
+
+    const sum = sumObjects([firstObject, secondObject]);
+
+    expect(sum['a']).toBe(5);
+    expect(sum['b']).toBe(0);
+  });
+
+  it(`Sum object with empty second object`, () => {
+    const firstObject = {'a': 5, 'b': 0};
+    const secondObject = {};
+
+    const sum = sumObjects([firstObject, secondObject]);
+
+    expect(sum['a']).toBe(5);
+    expect(sum['b']).toBe(0);
+  });
+
+  it(`Sum two objects`, () => {
+    const firstObject = {'a': 5, 'b': 0};
+    const secondObject = {'a': 1, 'b': 3};
+
+    const sum = sumObjects([firstObject, secondObject]);
+
+    expect(sum['a']).toBe(6);
+    expect(sum['b']).toBe(3);
+  });
+});
+
+describe('Sum objects by Metrics', () => {
+  const objs = [
+    {d1: 'some text', d2: 'nothing', m1: '1'},
+    {d1: 'some text', d2: 'nothing', m2: 2},
+    {d1: 'some text', d2: 'nothing', m1: 3, m2: '4'},
+    {d1: 'some text', m1: 5, m2: 6},
+    {d2: 'some text', m2: 7},
+    {d2: 'some text', m2: 8},
+  ];
+
+  it(`Sum object by metrics should equal sum`, () => {
+    const sums = sumObjectsMetrics(objs, ['m1', 'm2'], new Set());
+    expect(sums.length).toBe(3);
+
+    expect(sums[0]).toEqual({d1: 'some text', d2: 'nothing', m1: 4, m2: 6});
+    expect(sums[1]).toEqual({d1: 'some text', m1: 5, m2: 6});
+    expect(sums[2]).toEqual({d2: 'some text', m1: 0, m2: 15});
+  });
+
+  it(`Sum object by metrics, ignoring aux should equal sum`, () => {
+    const objs = [
+      {date: '2020-11-13T00:38:32.000Z', m1: 1},
+      {date: '2020-11-13T14:52:55.000Z', m1: 2}
+    ];
+
+    const formulas = {date_actual: 'TODATE(date, \'%Y%m%d%H\', \'%Y%m%d\')'}
+    const sums = sumObjectsMetrics(objs, ['m1'], new Set(['date']), formulas);
+    expect(sums.length).toBe(1);
+
+    expect(sums[0].date_actual).toEqual('20201113');
+    expect(sums[0].m1).toEqual(3);
+  });
+});
+
+
+describe('Calculated Formulas', () => {
+  const dimensions = {
+    date: '2020040113',
+    age_gender: 'age.gender',
+    fName: 'A',
+    lName: 'B'
+  };
+
+  const data = [
+    {cost: 1, clicks: 1, costLong: 2},
+    {cost: 0, clicks: 2, costLong: 1},
+    {cost: 2, clicks: 1, costLong: 3}
+  ];
+  const sums = {cost: 3, clicks: 4, costLong: 6};
+
+  it('Should Replace longer key first', () => {
+    const costLong = calcFormula(dimensions, data, sums, 'costLong');
+    expect(costLong).toEqual(6);
+  });
+
+  it('Should calculate sums', () => {
+    const cpc = calcFormula(dimensions, data, sums, 'SUM(cost)/SUM(clicks)');
+    expect(cpc).toEqual(3 / 4);
+  });
+
+  it('Should calculate sums with balanced parenthesis', () => {
+    const cpc = calcFormula(dimensions, data, sums, 'SUM(cost + (cost + (cost)))');
+    expect(cpc).toEqual(9);
+  });
+
+  it('Should calculate count', () => {
+    const count = calcFormula(dimensions, data, sums, 'COUNT(cost)');
+    expect(count).toEqual(3);
+  });
+
+  it('Should calculate distinct count', () => {
+    const countDistinct = calcFormula(dimensions, data, sums, 'COUNT_DISTINCT(clicks)');
+    expect(countDistinct).toEqual(2);
+  });
+
+  it('Should calculate max', () => {
+    const max = calcFormula(dimensions, data, sums, 'MAX(clicks)');
+    expect(max).toEqual(2);
+  });
+
+  it('Should change date format', () => {
+    let date = calcFormula(dimensions, data, sums, 'TODATE(date, "%Y%m%d%H", "%Y%m%d")');
+    expect(date).toEqual('20200401');
+    date = calcFormula(dimensions, data, sums, 'TODATE(date, \'%Y%m%d%H\', \'%Y%m%d\')');
+    expect(date).toEqual('20200401');
+  });
+
+  it('Should get regex value', () => {
+    const max = calcFormula(dimensions, data, sums, 'REGEXP_EXTRACT(age_gender, \'\\\\.(.*)\')');
+    expect(max).toEqual('gender');
+  });
+
+  it('Should concatenate dimensions', () => {
+    const name1 = calcFormula(dimensions, data, sums, 'CONCAT(fName, CONCAT(\' \', lName))');
+    expect(name1).toEqual('A B');
+    const name2 = calcFormula(dimensions, data, sums, 'CONCAT(CONCAT(fName, \' \'), lName)');
+    expect(name2).toEqual('A B');
+  });
+
+  it('Should sum each datum separately', () => {
+    const max = calcFormula(dimensions, data, sums, 'cost + clicks');
+    expect(max).toEqual(7);
+  });
+
+  it('Should calculate recursive formulas MAX', () => {
+    const max = calcFormula(dimensions, data, sums, 'MAX(cost + clicks)');
+    expect(max).toEqual(3);
+  });
+
+  it('Should return value depending on true condition', () => {
+    const formula = 'CASE  WHEN fName = "A" THEN clicks ELSE 2 END';
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual('4');
+  });
+
+  it('Should return value depending on false condition', () => {
+    const formula = 'CASE  WHEN fName = "B" THEN clicks ELSE 2 END';
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual('2');
+  });
+
+  it('Should handle NULL in CASE formula', () => {
+    const formula = 'CASE  WHEN fName = "B" THEN clicks ELSE NULL END';
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual('null');
+  });
+
+  it('Should handle CAST formula', () => {
+    const formula = 'CAST("1" AS NUMBER)';
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual(1);
+  });
+
+  it('Should handle CAST formula', () => {
+    const formula = 'CAST(fName AS NUMBER)';
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual(NaN);
+  });
+
+  it('Should handle CAST formula over available REGEX - regression 1494', () => {
+    const formula = `CAST(REGEXP_EXTRACT(date, '(.*)') AS NUMBER)`;
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual(2020040113);
+  });
+
+  it('Should handle CAST formula over empty REGEX - regression 1494', () => {
+    const formula = `CAST(REGEXP_EXTRACT(date, '(.*?)') AS NUMBER)`;
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual(0);
+  });
+
+  it('Should calculate case formula - regression 1374', () => {
+    const formula = 'CASE  WHEN category = "ItemFees" THEN amount ELSE 0 END';
+    const dimensions = {category: 'ItemFees'};
+    const data = [{fees: 0, amount: 2.21}, {fees: 0, amount: 4.58}];
+    const sums = {fees: 0, amount: 6.79}
+
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual('6.79');
+  });
+
+  it('Should calculate simple formula - regression 1381', () => {
+    const formula = 'INVENTORY_COUNT*PRICE';
+    const dimensions = {INVENTORY_COUNT: 3, PRICE: 2};
+    const data = [dimensions];
+
+    const calc = calcFormula(dimensions, data, dimensions, formula);
+    expect(calc).toEqual(6);
+  });
+
+  it('Should calculate aggregated case formula - regression 1484', () => {
+    const formulas = {fees: 'CASE  WHEN category = "ItemFees" THEN amount ELSE 0 END'};
+    const data = [
+      {category: 'test', amount: 5},
+      {category: 'ItemFees', amount: 10},
+    ];
+
+    const calc: any = sumObjectsMetrics(data, ['fees'], new Set(['category', 'amount']), formulas);
+    expect(calc[0].fees).toEqual(10);
+  });
+
+  it('Should calculate aggregated sum formula - regression 1493', () => {
+    const formulas = {cpc: 'SUM(cost)/SUM(clicks)'};
+    const data = [
+      {category: 'test', clicks: 0, cost: 1},
+      {category: 'test', clicks: 10, cost: 1},
+    ];
+
+    const calc: any = sumObjectsMetrics(data, ['clicks', 'cost', 'cpc'], new Set(['category']), formulas);
+    expect(calc[0].cpc).toEqual(2 / 10);
+  });
+
+  it('Should handle extremely low numbers - regression 1500', () => {
+    const formula = 'SUM(t)';
+    const sum = {t: 7e-15};
+
+    const calc: any = calcFormula({}, [sum], sum, formula);
+    expect(calc).toEqual(7e-15);
+  });
+});

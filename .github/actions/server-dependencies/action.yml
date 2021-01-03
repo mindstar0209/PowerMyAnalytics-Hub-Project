@@ -1,0 +1,12 @@
+runs:
+  using: "composite"
+  steps:
+    - name: Cache functions node_modules
+      uses: actions/cache@v2
+      with:
+        path: functions/node_modules
+        key: ${{ runner.os }}-${{ hashFiles('functions/package.json') }}
+
+    - name: Install dependencies
+      working-directory: functions
+      run: '[ ! -d "node_modules" ] && npm ci || echo "node_modules cached"'

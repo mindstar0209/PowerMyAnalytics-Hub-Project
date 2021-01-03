@@ -3,8 +3,8 @@ import {zohoDeskConfig} from '../../config/zoho';
 
 export class FeedbackController {
 
-  private static accessToken: string = '';
-  private static accessTokenExpiry: number = 0;
+  private static accessToken = '';
+  private static accessTokenExpiry = 0;
 
   static async createTicket(req: Request, res: Response) {
     // Create ticket in Zoho Desk
@@ -24,13 +24,13 @@ export class FeedbackController {
       'departmentId': departmentID,
       'assigneeId': agentID,
       'email': req.userSnapshot.get('email'),
-      'contact': { 'lastName': req.userSnapshot.get('displayName') },
+      'contact': {'lastName': req.userSnapshot.get('displayName')},
       'subject': req.body.subject,
       'description': req.body.description +
         '<br/><br/>' + req.body.linkSpreadsheet +
         '<br/><br/>' + req.body.config +
         '<br/><br/>' + req.body.bugId,
-      'cf' : {
+      'cf': {
         'Custom ID': req.body.bugId
       }
     };
@@ -46,7 +46,8 @@ export class FeedbackController {
       headers: {
         'orgId': zohoDeskConfig.organizationId,
         'Authorization': 'Zoho-oauthtoken ' + accessToken,
-        'Content-Type': 'application/json' },
+        'Content-Type': 'application/json'
+      },
       body: JSON.stringify(ticketData)
     });
     const jsonTicket = await responseTicket.json();
@@ -70,7 +71,7 @@ export class FeedbackController {
 
       const responseToken = await fetch(urlToken, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
+        headers: {'Content-Type': 'application/json'}
       });
       const jsonToken = await responseToken.json();
       console.log('Zoho access token request:', urlToken);
@@ -81,8 +82,8 @@ export class FeedbackController {
       this.accessTokenExpiry = Date.now() + jsonToken.expires_in * 1000;
     }
 
-    console.log("Zoho access token:", this.accessToken);
-    console.log("Zoho access token expiry:", this.accessTokenExpiry);
+    console.log('Zoho access token:', this.accessToken);
+    console.log('Zoho access token expiry:', this.accessTokenExpiry);
 
     return this.accessToken;
   }

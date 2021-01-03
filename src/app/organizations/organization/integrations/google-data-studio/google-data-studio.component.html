@@ -2,7 +2,7 @@
   <h6>
     {{'organizations.organization.tabs.integrations.tabs.google-data-studio.title' | transloco}}
     <fa-icon [icon]="['fas', 'info-circle']"
-             [matTooltipPosition]="'right'" [matTooltipClass]="'large-wide-tooltip'"
+             [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'"
              [matTooltip]="'organizations.organization.integrations.google-data-studio.description' | transloco"></fa-icon>
   </h6>
 
@@ -10,8 +10,8 @@
     <mat-progress-bar *ngIf="!connectors.isInitialized" mode="indeterminate"></mat-progress-bar>
 
     <section id="providers-grid">
-      <div *ngFor="let connector of connectors.collection" (click)="openDataStudio(connector)">
-        <app-provider-card [provider]="connector" [counter]="{}"></app-provider-card>
+      <div (click)="openDataStudio(connector)" *ngFor="let connector of connectors.collection">
+        <app-provider-card [counter]="{}" [provider]="connector"></app-provider-card>
       </div>
     </section>
   </div>

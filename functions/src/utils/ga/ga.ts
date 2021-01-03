@@ -1,4 +1,4 @@
-import * as ua from 'universal-analytics'
+import * as ua from 'universal-analytics';
 import {GoogleAnalyticsConfig} from './ga.config';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
@@ -17,7 +17,7 @@ export class Analytics {
       cd1: userId,
       cd2: organizationId,
       cd9: clientId
-    }
+    };
     // If no document path in extraParams then set to home page.
     if (!('dp' in options)) {
       options.dp = '/';
@@ -25,13 +25,13 @@ export class Analytics {
 
     const visitor = Analytics.visitor(clientId, organizationId);
 
-    return new Promise((resolve, reject) => {
+    return new Promise<void>((resolve) => {
       try {
         visitor.event(event.category, event.action, event.label || '', event.value || '', options, (err) => {
           if (err) {
             throw err;
           } else {
-            resolve()
+            resolve();
           }
         });
       } catch (err) {
@@ -56,13 +56,13 @@ export class Analytics {
 
     const visitor = Analytics.visitor(clientId, organizationId);
 
-    return new Promise((resolve, reject) => {
+    return new Promise<void>((resolve) => {
       try {
         visitor.pageview(options, (err) => {
           if (err) {
             throw err;
           } else {
-            resolve()
+            resolve();
           }
         });
       } catch (err) {
@@ -73,7 +73,7 @@ export class Analytics {
   }
 
 
-  static error(clientId: string | null, userId: string, organizationId: string, category: string, message: string, fatal: boolean = true) {
+  static error(clientId: string | null, userId: string, organizationId: string, category: string, message: string, fatal = true) {
     console.info('Tracking GA error', userId, organizationId, message, fatal);
 
     const visitor = Analytics.visitor(clientId, organizationId);
@@ -85,13 +85,13 @@ export class Analytics {
         label: message,
         value: Number(fatal)
       }),
-      new Promise((resolve, reject) => {
+      new Promise<void>((resolve) => {
         try {
           visitor.exception(category + ': ' + message, fatal, (err) => {
             if (err) {
               throw err;
             } else {
-              resolve()
+              resolve();
             }
           });
         } catch (err) {
@@ -104,16 +104,16 @@ export class Analytics {
 
   static transaction(clientId: string | null, userId: string | null, organizationId: string | null, transaction: { order: ua.TransactionParams, item: ua.ItemParams }) {
     const visitor = Analytics.visitor(clientId, organizationId);
-    console.info('transaction order', transaction.order)
-    console.info('transaction item', transaction.item)
-    return new Promise((resolve, reject) => {
+    console.info('transaction order', transaction.order);
+    console.info('transaction item', transaction.item);
+    return new Promise<void>((resolve) => {
       try {
         visitor.transaction(transaction.order, (err) => {
           if (err) {
             throw err;
           } else {
             visitor.item(transaction.item).send();
-            resolve()
+            resolve();
           }
         });
       } catch (err) {

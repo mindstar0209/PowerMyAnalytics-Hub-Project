@@ -52,6 +52,6 @@ export class CampaignMonitorOAuthProvider extends ConnectorGrantOAuthProvider<Ca
       name: primaryDetails.Name,
       email: primaryEmail,
       photoURL: null
-    }
+    };
   }
 }

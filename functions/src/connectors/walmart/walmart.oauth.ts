@@ -97,7 +97,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async request(path: string, token: oauth2.Token, type: string, method?: string, otherParams: any = {}, useStringParams: boolean = false): Promise<DataResponse> {
+  async request(path: string, token: oauth2.Token, type: string, method?: string, otherParams: any = {}, useStringParams = false): Promise<DataResponse> {
     const url = useStringParams ? this.config.apiUrl + path : this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
     console.info('requesting Walmart', url, token.access_token, type, method, otherParams);
@@ -163,6 +163,6 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       name: token.credentials.name,
       email: null,
       photoURL: null
-    }
+    };
   }
 }

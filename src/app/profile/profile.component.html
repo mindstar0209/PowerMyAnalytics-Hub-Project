@@ -1,0 +1,80 @@
+<div class="container">
+  <div class="container-vertical">
+
+    <ng-container *transloco="let t; read: 'app.profile'">
+      <h1>{{ t('title') }}</h1>
+
+      <!-- User info -->
+
+      <mat-card class="billing-card">
+        <mat-card-content>
+          <div *ngIf="user" class="flex-row-start" id="user-info">
+            <img [src]="user.photoURL" alt="avatar" class="auth-avatar large"/>
+            <div class="user-info">
+              <div class="user-info-margin-botton">{{user.displayName}}</div>
+              <div>{{user.email}}</div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </ng-container>
+
+    <!-- User organizations -->
+
+    <br/>
+    <ng-container *ngIf="userOrganizations.length > 0">
+      <div *transloco="let t; read: 'app.profile.organization'" class="table-wrapper">
+
+        <table [dataSource]="dataSource" mat-table matSort>
+          <ng-container matColumnDef="name">
+            <th *matHeaderCellDef mat-header-cell>{{ t('organizationName') }}</th>
+            <td *matCellDef="let org" mat-cell><strong>{{ org.organizationName }}</strong></td>
+          </ng-container>
+
+          <ng-container matColumnDef="subscriptionStatus">
+            <th *matHeaderCellDef mat-header-cell>{{ t('subscriptionStatus') }}</th>
+            <td *matCellDef="let org"
+                mat-cell>{{ 'organizations.organization.billing.status.' + org.subscriptionStatus | transloco }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="subscriptionId">
+            <th *matHeaderCellDef mat-header-cell>{{ t('subscriptionId') }}</th>
+            <td *matCellDef="let org" mat-cell>{{ org.subscriptionId }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="customerId">
+            <th *matHeaderCellDef mat-header-cell>{{ t('customerId') }}</th>
+            <td *matCellDef="let org" mat-cell>{{ org.customerId }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th *matHeaderCellDef mat-header-cell>{{ t('actions') }}</th>
+            <td *matCellDef="let org" mat-cell>
+
+              <div *transloco="let t; read: 'organizations.organization.billing.plans'" class="flex-row">
+                <button (click)="removeMember(org.organizationId, t('removeMemberConfirm'))"
+                        *ngIf="org.organizationOwnerEmail !== user.email"
+                        [matTooltip]="t('removeMember')"
+                        class="mat-icon-button mat-button-base billing-warn"
+                        mat-icon-button>
+                  <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>
+                </button>
+
+                <button (click)="cancelSubscription(org.organizationId, t('cancelPlanConfirm'))"
+                        *ngIf="org.organizationOwnerEmail == user.email && org.subscriptionStatus !== 'cancelled'"
+                        [matTooltip]="t('cancelSubscription')"
+                        class="mat-icon-button mat-button-base billing-warn"
+                        mat-icon-button>
+                  <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+                </button>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
+          <tr *matRowDef="let datum; columns: displayedColumns;" mat-row></tr>
+        </table>
+      </div>
+    </ng-container>
+  </div>
+</div>

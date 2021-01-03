@@ -2,7 +2,7 @@ export type DateRange = { start: Date, end: Date };
 
 
 export function cacheLiveRange(cachedRange: DateRange, requestRange: DateRange): DateRange[][] {
-  console.log(cachedRange, requestRange)
+  console.log(cachedRange, requestRange);
 
 
   if (!cachedRange.start || !cachedRange.end) {
@@ -66,6 +66,6 @@ export function timeSplits(data: DateRange, request: DateRange, isTimeTravel: bo
     return onlyCache;
   }
 
-  return cacheLiveRange(data, request)
+  return cacheLiveRange(data, request);
 }
 

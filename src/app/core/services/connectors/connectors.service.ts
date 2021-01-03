@@ -31,10 +31,6 @@ export class ConnectorsService extends BaseService {
     ).toPromise();
   }
 
-  private connectorEndpoint(type: string) {
-    return `connectors-${type.replace('_', '-')}`;
-  }
-
   getConfig(type: string, organizationId: string, accountId: string) {
     const path = `/${this.connectorEndpoint(type)}-config/?organizationId=${organizationId}&accountId=${accountId}`;
     return this.http.get(environment.apiEndpoint + path).pipe(first()).toPromise();
@@ -65,5 +61,9 @@ export class ConnectorsService extends BaseService {
   getTemplateHistoricStatuses(days: number = 7) {
     const after = new Date(Date.now() - dayTime * days);
     return this.logs.list([], ['templateError'], after, 1000);
+  }
+
+  private connectorEndpoint(type: string) {
+    return `connectors-${type.replace('_', '-')}`;
   }
 }

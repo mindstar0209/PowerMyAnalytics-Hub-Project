@@ -39,7 +39,7 @@ export class DataStudioAuth {
   exports() {
     return {
       token: this.exportToken()
-    }
+    };
   }
 }
 

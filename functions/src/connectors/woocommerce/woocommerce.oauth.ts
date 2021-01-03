@@ -7,6 +7,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {woocommerceAuthenticationConfig, WooCommerceAuthenticationConfig} from './woocommerce.config';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {base64encode} from '../../utils/base64/base64';
 
 export type WooCommerceAccount = ProviderAccountDocument;
 

@@ -126,7 +126,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
         const locationsMap: Dictionary = {};
         locations.forEach(l => {
           const locationId = this.extractLocationId(l.name);
-          locationsMap[locationId] = l.locationName
+          locationsMap[locationId] = l.locationName;
         });
 
         return {id: a.name, name: a.accountName || 'Unknown', locations: locationsMap};
@@ -137,7 +137,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       reducedAccounts = account.myBusinessAccounts; // fetching failed, try to take from DB
 
       if (!reducedAccounts) {
-        throw new Error('Failed in fetching google my business config')
+        throw new Error('Failed in fetching google my business config');
       }
     }
 
@@ -168,10 +168,10 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
           return Object.keys(a.locations).map(l => ({
             label: this.locationName(a, a.locations[l]),
             value: l
-          }))
+          }));
         }).reduce((a, b) => a.concat(b), [])
       }
-    ]
+    ];
   }
 
   // Arrange report by days (not by metrics)
@@ -206,7 +206,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   buildLocationPath(accountId: string, locationId: string) {
-    return `${accountId}/locations/${locationId}`
+    return `${accountId}/locations/${locationId}`;
   }
 
   extractLocationId(locationPath: string) {
@@ -220,7 +220,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
     const myBusinessAccount = account.myBusinessAccounts.find(a => a.id === config.account_id);
     if (!myBusinessAccount) {
-      throw new BadRequestError('Account not found')
+      throw new BadRequestError('Account not found');
     }
 
     let locations: string[];
@@ -272,7 +272,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
           dateRange.start = earliest;
         }
         if (new Date(dateRange.start.getTime() + dayTime) > dateRange.end) { // At least one day between start and end
-          return new DataResponse([])
+          return new DataResponse([]);
         }
 
         // 10 locations per request
@@ -295,7 +295,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
           const insights = await this.client.request(config.account_id + '/locations:reportInsights', account.token, body, 'POST');
 
           if (!('locationMetrics' in insights)) {
-            return []
+            return [];
           }
 
           return insights.locationMetrics;
@@ -331,7 +331,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
           try {
             // request and add the location info to the response
             const locationReviews = await this.client.request(this.buildLocationPath(config.account_id, location) + '/reviews', account.token);
-            return {...locationReviews, location}
+            return {...locationReviews, location};
           } catch (e) { // deal with removed locations when config is not up to date - error "Requested entity was not found"
             console.error(e);
           }
@@ -384,6 +384,6 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
   }
 
   private locationName(adAccount: GoogleMyBusinessSubAccount, locationName: string) {
-    return `${locationName} (${adAccount.name})`
+    return `${locationName} (${adAccount.name})`;
   }
 }

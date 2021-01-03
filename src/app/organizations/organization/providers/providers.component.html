@@ -2,15 +2,15 @@
   <h6>
     {{'organizations.organization.tabs.providers.title' | transloco}}
     <fa-icon [icon]="['fas', 'info-circle']"
-             [matTooltipPosition]="'right'" [matTooltipClass]="'large-wide-tooltip'"
+             [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'"
              [matTooltip]="'organizations.organization.providers.description' | transloco"></fa-icon>
   </h6>
   <div *ngIf="providersState$ | async as providers">
     <mat-progress-bar *ngIf="!providers.isInitialized" mode="indeterminate"></mat-progress-bar>
 
     <section id="providers-grid">
-      <div *ngFor="let provider of providers.collection" [routerLink]="" [queryParams]="{provider: provider.type}">
-        <app-provider-card [provider]="provider" [counter]="accountsCounter"></app-provider-card>
+      <div *ngFor="let provider of providers.collection" [queryParams]="{provider: provider.type}" [routerLink]="">
+        <app-provider-card [counter]="accountsCounter" [provider]="provider"></app-provider-card>
       </div>
     </section>
   </div>

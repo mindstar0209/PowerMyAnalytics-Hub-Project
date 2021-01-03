@@ -31,7 +31,7 @@ export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatA
     return data;
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}, isPaging: boolean = false): Promise<DataResponse> {
+  async request(path: string, token: Token, type: string, otherParams: any = {}, isPaging = false): Promise<DataResponse> {
     const reqUrl = isPaging ? path : this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
     console.info('Requesting Snapchat', reqUrl, token, type, otherParams);
@@ -43,7 +43,7 @@ export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatA
     if (!res.ok) {
       console.error(json);
       if (json.error_code) { // weird non-standard error
-        throw new Error(`${json.error_code}: ${json.display_message}, ${json.debug_message}`)
+        throw new Error(`${json.error_code}: ${json.display_message}, ${json.debug_message}`);
       }
       throw new Error(json.code + ': ' + json.message);
     }
@@ -68,6 +68,6 @@ export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatA
       name: account.display_name,
       email: account.email,
       photoURL: null
-    }
+    };
   }
 }

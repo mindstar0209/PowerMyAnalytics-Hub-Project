@@ -96,7 +96,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
       displayName: 'Advertisables',
       helpText: 'Select the advertisable you want to report on',
       options: advertisables.map(a => ({label: this.adAccountName(a), value: a.eid}))
-    }]
+    }];
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
@@ -284,6 +284,6 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
   }
 
   private adAccountName(adAccount: AdRollSubAccount) {
-    return adAccount.name + ' (' + adAccount.eid + ')'
+    return adAccount.name + ' (' + adAccount.eid + ')';
   }
 }

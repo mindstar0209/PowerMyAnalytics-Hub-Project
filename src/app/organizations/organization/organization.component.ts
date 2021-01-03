@@ -45,7 +45,7 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
       filter(organization => Boolean(organization)),
       distinctUntilChanged((prev, curr) => prev.id === curr.id),
       filter((organization: OrganizationModel) =>
-        !organization.billing.isActive && organization.billing.status !== 'cancelled'),
+        !organization.billing.isActive && organization.billing.status !== 'cancelled' && organization.billing.status !== 'paused'),
       tap(this.promptPayment.bind(this)),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();

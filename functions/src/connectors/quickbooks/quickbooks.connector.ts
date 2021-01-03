@@ -43,7 +43,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
     super('quickbooks', new QuickBooksOAuthProvider());
   }
 
-  buildDataTotalByDays(res: any, realmId: string, columns?: any, level: any = {}, levelIndex: number = 0, prevName?: string) {
+  buildDataTotalByDays(res: any, realmId: string, columns?: any, level: any = {}, levelIndex = 0, prevName?: string) {
     let data: any[] = [];
     let resColumns = columns ? columns : null;
     const rows = res.Rows.Row;
@@ -107,7 +107,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
     return data;
   }
 
-  buildDataSummary(res: any, type: string, columns?: any, level: any = {}, levelIndex: number = 0) {
+  buildDataSummary(res: any, type: string, columns?: any, level: any = {}, levelIndex = 0) {
     let data: any[] = [];
     let resColumns = columns ? columns : null;
     const rows = res.Rows.Row;

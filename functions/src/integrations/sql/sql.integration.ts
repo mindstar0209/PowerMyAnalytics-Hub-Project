@@ -15,15 +15,11 @@ export class SQLIntegration implements TaskManager {
   }
 
   localPreRun(task: Task, management: any, exists: boolean) {
+    return;
   }
 
   async preRun(task: Task, managerRef: admin.database.Reference) {
-  }
-
-  private indexDiff(existingIndexes: any[], otherIndexes: any[]) {
-    const indexKey = (row: any) => [row.TABLE_NAME, row.INDEX_NAME, row.COLUMNS, row.NON_UNIQUE].join('-');
-    const existing: Set<string> = new Set<string>(existingIndexes.map(r => indexKey(r))); // What indexes exist
-    return otherIndexes.filter(row => !existing.has(indexKey(row)));
+    return;
   }
 
   async run(task: Task): Promise<Task[]> {
@@ -46,12 +42,12 @@ export class SQLIntegration implements TaskManager {
 
 
         // Add and remove indexes
-        const indexSql = `SELECT TABLE_SCHEMA, TABLE_NAME, INDEX_NAME, GROUP_CONCAT(COLUMN_NAME ORDER BY COLUMN_NAME ASC) COLUMNS, INDEX_TYPE, NON_UNIQUE FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = 'CONNECTION_SCHEMA' AND INDEX_NAME != 'PRIMARY' GROUP BY TABLE_NAME, INDEX_NAME`
+        const indexSql = 'SELECT TABLE_SCHEMA, TABLE_NAME, INDEX_NAME, GROUP_CONCAT(COLUMN_NAME ORDER BY COLUMN_NAME ASC) COLUMNS, INDEX_TYPE, NON_UNIQUE FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = \'CONNECTION_SCHEMA\' AND INDEX_NAME != \'PRIMARY\' GROUP BY TABLE_NAME, INDEX_NAME';
         const [ourIndexes, theirIndexes] = await Promise.all([
           await sql.query(indexSql.replace('CONNECTION_SCHEMA', sql.config.database)),
           await orgSql.query(indexSql.replace('CONNECTION_SCHEMA', orgSql.config.database))
         ]);
-        const addIndexes = this.indexDiff(theirIndexes, ourIndexes) // What indexes we have and they don't
+        const addIndexes = this.indexDiff(theirIndexes, ourIndexes); // What indexes we have and they don't
 
         // What indexes they have and we don't
         this.indexDiff(ourIndexes, theirIndexes).forEach(row => rollingSQL.push(`ALTER TABLE ${row.TABLE_NAME} DROP INDEX \`${row.INDEX_NAME}\`;`));
@@ -63,13 +59,13 @@ export class SQLIntegration implements TaskManager {
             const match = regexp.exec(schema);
             regexp.lastIndex = 0;
             if (match) {
-              let alterSQL = `ALTER TABLE ${match[1].replace('(', '').slice(0, -4).replace(/\n/g, '\n MODIFY COLUMN ')}`
+              let alterSQL = `ALTER TABLE ${match[1].replace('(', '').slice(0, -4).replace(/\n/g, '\n MODIFY COLUMN ')}`;
               const tableIndexes = addIndexes.filter(row => row.TABLE_NAME === name);
               if (tableIndexes.length > 0) {
                 alterSQL += ',\n';
                 alterSQL += tableIndexes.map(row => `ADD ${row.NON_UNIQUE === 0 ? 'UNIQUE' : ''} INDEX \`${row.INDEX_NAME}\` (${row.COLUMNS})`).join(',\n');
               }
-              rollingSQL.push(alterSQL + ';')
+              rollingSQL.push(alterSQL + ';');
             } else {
               console.error('NO MATCH', name);
             }
@@ -88,7 +84,7 @@ export class SQLIntegration implements TaskManager {
     return [];
   }
 
-  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number): Promise<InitialTask<any>[]> {
+  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number | null): Promise<InitialTask<any>[]> {
     return [];
   }
 
@@ -108,5 +104,11 @@ export class SQLIntegration implements TaskManager {
       dates: dateRange,
       priority: true
     }));
+  }
+
+  private indexDiff(existingIndexes: any[], otherIndexes: any[]) {
+    const indexKey = (row: any) => [row.TABLE_NAME, row.INDEX_NAME, row.COLUMNS, row.NON_UNIQUE].join('-');
+    const existing: Set<string> = new Set<string>(existingIndexes.map(r => indexKey(r))); // What indexes exist
+    return otherIndexes.filter(row => !existing.has(indexKey(row)));
   }
 }

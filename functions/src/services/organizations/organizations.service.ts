@@ -31,7 +31,7 @@ export class OrganizationsService {
     if (oldUser && oldUser.zoho && ZohoSubscriptionsService.isActive(oldUser.zoho.data.status)) {
       let nextBilling = new Date(oldUser.zoho.data.next_billing_at);
       if (isNaN(nextBilling as any)) {
-        nextBilling = new Date()
+        nextBilling = new Date();
       }
 
       billing = {
@@ -50,7 +50,7 @@ export class OrganizationsService {
           date: nextBilling
         },
         users: [user.uid]
-      }
+      };
     } else {
       billing = await subscriptionService.createForUser(user);
     }
@@ -64,7 +64,7 @@ export class OrganizationsService {
 
     await LogsService.log(organizationRef, 'organization.created');
 
-    return organizationRef
+    return organizationRef;
   }
 
   /**
@@ -93,6 +93,14 @@ export class OrganizationsService {
       this.update(id, updateObj),
       LogsService.log(ref, 'organization.usageUpdated', {type, usageNames, date}) // TODO move to organizationOnWrite
     ]);
+  }
+
+  /**
+   * Update usage for spreadsheet
+   */
+  static async updateUsageSpreadsheet(organizationId: string): Promise<any> {
+    const ref = OrganizationsService.organizationRef(organizationId);
+    return ref.update({'billing.lastUpdatedSpreadsheet': new Date()});
   }
 
   /**
@@ -281,7 +289,7 @@ export class OrganizationsService {
     return {
       addons: subscriptionAddons.filter(a => a.quantity > 0),
       limits
-    }
+    };
   }
 
 }

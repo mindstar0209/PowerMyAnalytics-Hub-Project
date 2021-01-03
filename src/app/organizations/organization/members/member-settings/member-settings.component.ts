@@ -1,13 +1,13 @@
-import {Component, Input, OnInit, Output, EventEmitter} from '@angular/core';
+import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
-import {Store, Select} from '@ngxs/store';
+import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {ChangeOrganizationMemberRole, RemoveOrganizationMember} from '@store/organizations/organizations.actions';
 import {Observable, of} from 'rxjs';
-import {catchError, filter, switchMap, takeUntil, tap, distinctUntilChanged} from 'rxjs/operators';
+import {catchError, distinctUntilChanged, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {PublicUserData, UserModel, UserRole} from '../../../../../../shared/types/user';
 import {OrganizationModel} from '../../../../../../shared/types/organization';
 

@@ -13,7 +13,7 @@ export const tiktokAuthenticationConfig: TikTokAuthenticationConfig = {
   tokenHost: 'https://ads.tiktok.com/',
   tokenPath: 'open_api/oauth2/access_token_v2/',
   authorizationPath: 'marketing_api/auth',
-  authScope: `[1,2,3,4]`,
+  authScope: '[1,2,3,4]',
   apiUrl: 'https://ads.tiktok.com/open_api/v1.1/'
 };
 

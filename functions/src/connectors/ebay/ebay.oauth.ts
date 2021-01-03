@@ -121,15 +121,15 @@ export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, 
     Object.keys(obj).forEach(k => {
       if (typeof obj[k] === 'object') {
         if ('text' in obj[k]) {
-          obj[k] = obj[k].text
+          obj[k] = obj[k].text;
         } else {
-          this.xmlobj2json(obj[k])
+          this.xmlobj2json(obj[k]);
         }
       }
     });
   }
 
-  async xmlRequest(token: oauth2.Token, type: string, page: number = 1) {
+  async xmlRequest(token: oauth2.Token, type: string, page = 1) {
     const call: Dictionary<string> = {
       profile: 'GetUser',
       items: 'GetMyeBaySelling'
@@ -138,7 +138,6 @@ export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, 
       profile: '<?xml version="1.0" encoding="utf-8"?> <GetUserRequest xmlns="urn:ebay:apis:eBLBaseComponents"> <ErrorLanguage>en_US</ErrorLanguage> <WarningLevel>High</WarningLevel> </GetUserRequest>',
       items: `<?xml version="1.0" encoding="utf-8"?> <GetMyeBaySellingRequest xmlns="urn:ebay:apis:eBLBaseComponents"> <ErrorLanguage>en_US</ErrorLanguage> <WarningLevel>High</WarningLevel> <ActiveList> <Pagination> <PageNumber>${page}</PageNumber> </Pagination> </ActiveList> </GetMyeBaySellingRequest>`
     };
-    let json;
 
     console.info('Requesting ebay XML', call[type], body[type]);
 
@@ -156,7 +155,7 @@ export class EbayOAuthProvider extends ConnectorGrantOAuthProvider<EbayAccount, 
 
     const text = await res.text();
 
-    json = JSON.parse(convert.xml2json(text, {
+    const json = JSON.parse(convert.xml2json(text, {
       compact: true,
       nativeType: true,
       ignoreAttributes: true,

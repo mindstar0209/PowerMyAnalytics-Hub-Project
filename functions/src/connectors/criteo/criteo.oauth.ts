@@ -56,7 +56,7 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
     } catch (e) {
       console.error(e);
       if (e.errno === 'ECONNRESET') { // try to catch fetch econnreset TODO Amit try again live
-        throw new TryAgainSoonError('fetch error, econnreset')
+        throw new TryAgainSoonError('fetch error, econnreset');
       }
       throw new Error('Investigate unknown fetch error');
     }
@@ -84,6 +84,6 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
       name: advertisers[0].advertiserName,
       email: null,
       photoURL: null
-    }
+    };
   }
 }

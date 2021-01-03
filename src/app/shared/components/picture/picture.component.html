@@ -1,8 +1,8 @@
 <picture [class.loading]="this.loading">
   <ng-container *ngIf="!external">
-    <source *ngFor="let format of formats" [type]="'image/' + format" [srcset]="srcset + '.' + format">
+    <source *ngFor="let format of formats" [srcset]="srcset + '.' + format" [type]="'image/' + format">
   </ng-container>
-  <img [src]="src || (srcset + '.' + formats[formats.length - 1])" [alt]="alt" (load)="presentImage()"
+  <img (load)="presentImage()" [alt]="alt" [src]="src || (srcset + '.' + formats[formats.length - 1])"
        [style]="encapsulate == 'width' ? {width: '100%'} : {height: '100%'}"/>
 </picture>
 

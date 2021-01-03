@@ -1,5 +1,6 @@
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
+import {RouterModule} from '@angular/router';
 import {ReactiveFormsModule} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
 import {MatRippleModule} from '@angular/material/core';
@@ -20,7 +21,6 @@ import {faCog} from '@fortawesome/pro-solid-svg-icons/faCog';
 import {faEdit} from '@fortawesome/pro-solid-svg-icons/faEdit';
 import {faInbox} from '@fortawesome/pro-solid-svg-icons/faInbox';
 import {faPrintSearch} from '@fortawesome/pro-solid-svg-icons/faPrintSearch';
-import {faSignOut} from '@fortawesome/pro-solid-svg-icons/faSignOut';
 import {faTrash} from '@fortawesome/pro-solid-svg-icons/faTrash';
 import {faPlus} from '@fortawesome/pro-solid-svg-icons/faPlus';
 import {TranslocoModule} from '@ngneat/transloco';
@@ -47,6 +47,12 @@ import {NotificationPipe} from './pipes/notification/notification.pipe';
 import {SignInWithGoogleComponent} from '../components/nav/auth-nav-items/sign-in-with-google/sign-in-with-google.component';
 import {faCheckCircle} from '@fortawesome/pro-solid-svg-icons/faCheckCircle';
 import {faInfoCircle} from '@fortawesome/pro-solid-svg-icons/faInfoCircle';
+import {faEye} from '@fortawesome/pro-solid-svg-icons/faEye';
+import {faExclamationTriangle} from '@fortawesome/pro-solid-svg-icons/faExclamationTriangle';
+import {faArrowCircleLeft} from '@fortawesome/pro-solid-svg-icons/faArrowCircleLeft';
+import {faSignOut} from '@fortawesome/pro-solid-svg-icons/faSignOut';
+import {faUserCircle} from '@fortawesome/pro-solid-svg-icons/faUserCircle';
+import {faClock} from '@fortawesome/pro-solid-svg-icons/faClock';
 import {IconComponent} from './components/icon/icon.component';
 import {faDatabase} from '@fortawesome/pro-solid-svg-icons/faDatabase';
 import {faTimesSquare} from '@fortawesome/pro-solid-svg-icons/faTimesSquare';
@@ -60,7 +66,9 @@ import {SheetsTableComponent} from './components/sheets/sheets-table.component';
 import {MatTableModule} from '@angular/material/table';
 import {MatSortModule} from '@angular/material/sort';
 import {MatMenuModule} from '@angular/material/menu';
-import {RouterModule} from '@angular/router';
+import {MatPaginatorModule} from '@angular/material/paginator';
+import {MatCardModule} from '@angular/material/card';
+import {MatRadioModule} from '@angular/material/radio';
 
 const sharedPipes = [
   UserPipe,
@@ -102,6 +110,7 @@ const sharedComponents = [
   ],
   imports: [
     CommonModule,
+    RouterModule,
     TranslocoModule,
     MatDialogModule,
     MatButtonModule,
@@ -120,7 +129,9 @@ const sharedComponents = [
     MatTableModule,
     MatSortModule,
     MatMenuModule,
-    RouterModule
+    MatRadioModule,
+    MatCardModule,
+    MatPaginatorModule,
   ],
   providers: [
     ...sharedPipes,
@@ -132,7 +143,7 @@ export class SharedModule {
     const lightIcons = [falChevronDown, faTimes];
     const regularIcons = [faSearch];
     const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faMinus, faPlus, faCheckCircle, faInfoCircle,
-      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt];
+      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

@@ -1,10 +1,10 @@
-<button mat-icon-button class="close-dialog" (click)="close()">
+<button (click)="close()" class="close-dialog" mat-icon-button>
   <fa-icon [icon]="['fal', 'times']"></fa-icon>
 </button>
 
 <ng-container *ngIf="provider$ | async as provider">
   <ng-container *transloco="let t; read: 'organizations.organization.providers.dialogs.provider'">
-    <app-picture id="logo" [srcset]="provider.logoPath" [formats]="['png']" [encapsulate]="'height'"></app-picture>
+    <app-picture [encapsulate]="'height'" [formats]="['png']" [srcset]="provider.logoPath" id="logo"></app-picture>
 
     <ng-container *ngIf="connections$ | async as connections">
       <div id="title">
@@ -13,13 +13,13 @@
       </div>
 
       <ng-container>
-        <button mat-flat-button class="add-account" (click)="addAccount()">
+        <button (click)="addAccount()" class="add-account" mat-flat-button>
           <fa-icon [icon]="['fas', 'plus']"></fa-icon>
           {{ t('new') }}
         </button>
-        <app-provider-accounts *ngIf="connections.length > 0" [provider]="provider"
-                              (addAccount)="addAccount()"
-                              [connections]="connections"></app-provider-accounts>
+        <app-provider-accounts (addAccount)="addAccount()" *ngIf="connections.length > 0"
+                               [connections]="connections"
+                               [provider]="provider"></app-provider-accounts>
       </ng-container>
     </ng-container>
 

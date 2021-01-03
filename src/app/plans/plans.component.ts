@@ -1,16 +1,295 @@
 import {Component, OnInit} from '@angular/core';
+import {FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators} from '@angular/forms';
+import {Select, Store} from '@ngxs/store';
+import {OrganizationsState} from '@store/organizations/organizations.state';
+import {combineLatest, Observable, of} from 'rxjs';
+import {OrganizationModel, SubscriptionPlan} from '@sharedRoot/types/organization';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {catchError, distinctUntilChanged, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {FetchPricingInfo} from '@store/app/app.actions';
+import {AppStatePricingModel} from '@store/app/app.state';
+import {ChangeOrganizationBillingCode, PauseTogglePlan} from '@store/organizations/organizations.actions';
+import {MatDialog} from '@angular/material/dialog';
+import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
+import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {TranslocoService} from '@ngneat/transloco';
+import {Router} from '@angular/router';
+
+interface PlanInfo {
+  plan: SubscriptionPlan;
+  code: string;
+  codeMonthly: string;
+  isYearly: boolean;
+  level: number;
+}
 
 @Component({
   selector: 'app-plans',
   templateUrl: './plans.component.html',
   styleUrls: ['./plans.component.scss']
 })
-export class PlansComponent implements OnInit {
+export class PlansComponent extends BaseComponent implements OnInit {
+  @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(state => state.app.pricing) pricing$: Observable<AppStatePricingModel>;
 
-  constructor() {
+  translationPathRoot = 'organizations.organization.billing.';
+
+  organization: OrganizationModel;
+  accountEmail = '';
+
+  plans: any[];
+  planCurrent: PlanInfo = {
+    plan: null,
+    code: '',
+    codeMonthly: '',
+    isYearly: false,
+    level: 0
+  };
+
+  pricingAddons: any[];
+  priceAddonSpreadsheet = 49.95;
+  priceAddonAccount = 9.95;
+  priceAddonUser = 4.95;
+  priceAddonLocation = 0.95;
+  isYearly = false;
+
+  form: FormGroup;
+  isBillingRoute: boolean;
+
+  constructor(private store: Store,
+              private snackBar: MatSnackBar,
+              private transloco: TranslocoService,
+              private dialog: MatDialog,
+              private router: Router) {
+    super();
   }
 
-  ngOnInit() {
+  ngOnInit(): void {
+    this.updateCurrentOnChange();
+    this.store.dispatch(FetchPricingInfo);
+
+    this.isBillingRoute = this.router.url.split('/').slice(-1).indexOf('billing-plans') > -1;
+
+    // Form for pause/resume subscription
+
+    this.form = new FormGroup({
+        email: new FormControl(null, {validators: [Validators.required]})
+      },
+      {validators: this.formCancelValidator.bind(this)});
   }
 
+  formCancelValidator: ValidatorFn = (control: FormGroup): ValidationErrors | null => {
+    const fieldEmail = control.get('email');
+
+    if (this.accountEmail === '' || fieldEmail.value !== this.accountEmail) {
+      return {error: 'Error'};
+    } else {
+      return null;
+    }
+  }
+
+  setPlan() {
+    this.planCurrent.plan = this.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(this.organization.billing.planCode) > -1);
+    this.planCurrent.code = this.organization.billing.planCode;
+    this.setPlanProperties();
+  }
+
+  setPlanProperties() {
+    // Set plan-level and monthly plan-code for easy comparison of plans
+
+    this.planCurrent.level = this.getPlanLevel(this.planCurrent.plan);
+    this.planCurrent.codeMonthly = this.planCurrent.code.split('-')[0];
+    this.planCurrent.isYearly = this.planCurrent.code.indexOf('YRLY') > -1;
+    // console.log('Current plan:', this.planCurrent.plan, this.planCurrent.code, this.planCurrent.codeMonthly, this.planCurrent.level);
+  }
+
+  getMonthlyPrice(plan: SubscriptionPlan): string {
+    if (this.isYearly) {
+      return (plan.yearlyPrice / 12).toFixed(2);
+    }
+    return plan.monthlyPrice.toFixed(2);
+  }
+
+  getPlanCode(plan: SubscriptionPlan) {
+    if (this.isYearly) {
+      return plan.yearlyCode;
+    }
+    return plan.monthlyCode;
+  }
+
+  getPlanLevel(plan: SubscriptionPlan) {
+    let level = 0; // 0 - volume, 1 = business, 2 = pro, 3 = agency, 4 = enterprise
+
+    switch (plan.id) {
+      case 'volume':
+        level = 0;
+        break;
+      case 'business':
+        level = 1;
+        break;
+      case 'pro':
+        level = 2;
+        break;
+      case 'agency':
+        level = 3;
+        break;
+      case 'enterprise':
+        level = 4;
+        break;
+    }
+
+    return level;
+  }
+
+  getQuote(contactUs: string, contactTelephone: string) {
+    this.dialog.open(PromptDialogComponent, {
+      panelClass: 'app-error-dialog',
+      data: {
+        title: 'information',
+        content: contactUs + ' ' + contactTelephone
+      }
+    });
+  }
+
+  changePlan(plan: SubscriptionPlan, title: string, message: string = '') {
+    // Get new plan code/period
+
+    const planCodeNew = this.isYearly ? plan.yearlyCode : plan.monthlyCode;
+    const planPeriod = this.isYearly ? 'yearly' : 'monthly';
+
+    // Translate new plan name
+
+    const planTitle = this.transloco.translate(this.translationPathRoot + 'planCode.' + planCodeNew);
+    const planTitlePeriod = this.transloco.translate(this.translationPathRoot + planPeriod);
+    title = title + '  ' + planTitle + ' (' + planTitlePeriod + ') ?';
+
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
+
+    dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new ChangeOrganizationBillingCode(planCodeNew))),
+      tap(() => {
+        console.log('Plan updated:', planCodeNew);
+        this.planCurrent.plan = plan;
+        this.planCurrent.code = planCodeNew;
+        this.setPlanProperties();
+
+        // Notify user of change
+        const messageNotify = this.transloco.translate(this.translationPathRoot + 'subscriptionUpdated');
+        this.snackBar.open(messageNotify, null, {
+          duration: 5000
+        });
+      }),
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
+  }
+
+  pauseTogglePlan(billingStatus: string, title: string, message: string = '') {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
+
+    dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(PauseTogglePlan)),
+      tap(() => {
+        // Notify user of change
+        const translationKey = billingStatus === 'paused' ? 'subscriptionResumed' : 'subscriptionPaused';
+        const messageNotify = this.transloco.translate(this.translationPathRoot + translationKey);
+        this.snackBar.open(messageNotify, null, {
+          duration: 5000
+        });
+
+        this.form.reset();
+      }),
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
+  }
+
+  private updateCurrentOnChange() {
+    // Organization (available when user is logged in)
+
+    this.organization$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((organization: OrganizationModel) => {
+        this.organization = organization;
+
+        // Get subscription owner email
+
+        if (organization.usersData) {
+          for (const userData of organization.usersData) {
+            if (organization.users[userData.uid] === 'owner') {
+              this.accountEmail = userData.email;
+            }
+          }
+        }
+
+        // Set current plan info
+
+        if (this.plans) {
+          this.setPlan();
+        }
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Pringing
+
+    this.pricing$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((pricing: AppStatePricingModel) => {
+        // Plans info
+
+        this.plans = [];
+
+        pricing.plans
+          .filter(plan => plan.id !== 'enterprise')
+          .forEach(plan => {
+            const spreadsheets = (plan.id === 'agency' || plan.id === 'enterprise') ? 1 : 0;
+            this.plans.push({
+              ...plan,
+              spreadsheets,
+              level: 0
+            });
+          });
+
+        // Set plan level numbers to allow easy comparison of current planCode
+
+        this.plans.forEach(plan => {
+          plan.level = this.getPlanLevel(plan);
+        });
+
+        // Set addon pricing (monthly)
+
+        this.pricingAddons = Array.from(pricing.addons);
+        this.priceAddonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheet').monthlyPrice;
+        this.priceAddonAccount = this.pricingAddons.find(a => a.id === 'account').monthlyPrice;
+        this.priceAddonUser = this.pricingAddons.find(a => a.id === 'member').monthlyPrice;
+        this.priceAddonLocation = this.pricingAddons.find(a => a.id === 'location').monthlyPrice;
+
+        // Set current plan info
+
+        if (this.organization) {
+          this.setPlan();
+        }
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  private handleError(e: Error) {
+    this.snackBar.open(e.message, null, {
+      panelClass: 'danger-background',
+      duration: 5000
+    });
+
+    return of(e);
+  }
 }

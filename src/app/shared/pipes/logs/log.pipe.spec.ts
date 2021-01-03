@@ -1,8 +1,8 @@
-import {LogsPipe} from '@shared/pipes/logs/logs.pipe';
+import {LogPipe} from '@shared/pipes/logs/log.pipe';
 
-describe('LogsPipe', () => {
+describe('LogPipe', () => {
   it('create an instance', () => {
-    const pipe = new LogsPipe();
+    const pipe = new LogPipe();
     expect(pipe).toBeTruthy();
   });
 });

@@ -11,6 +11,13 @@ export interface ZohoCustomerContact {
   email: string;
 }
 
+export interface ZohoCustomerCreditCard {
+  card_id: string;
+  status: string;
+  last_four_digits: string;
+  payment_gateway: string;
+}
+
 export interface ZohoSubscriptionAddon {
   addon_code: string;
   quantity: number;
@@ -86,7 +93,6 @@ export interface ZohoCustomersResponse extends ZohoResponse {
   customers: ZohoCustomer[];
 }
 
-
 export interface ZohoCustomerResponse extends ZohoResponse {
   customer: ZohoCustomer;
 }
@@ -99,6 +105,9 @@ export interface ZohoCustomerContactResponse extends ZohoResponse {
   contactperson: ZohoCustomerContact;
 }
 
+export interface ZohoCustomerCardsResponse extends ZohoResponse {
+  cards: ZohoCustomerCreditCard[];
+}
 
 export interface ZohoSubscriptionResponse extends ZohoResponse {
   subscription: ZohoSubscription;
@@ -115,8 +124,34 @@ export interface ZohoInvoiceResponse extends ZohoResponse {
   };
 }
 
+export interface ZohoInvoice {
+  invoice_id: string;
+  number: string;
+  invoice_date: string;
+  due_date: string;
+  total: number;
+  currency_code: string;
+  created_time: string;
+  status: 'paid' | 'invoiced' | 'open' | 'unpaid' | 'dunning' | 'overdue' | 'partiallypaid';
+}
+
 export interface ZohoHostedPageResponse extends ZohoResponse {
   hostedpage: {
     url: string;
   };
+}
+
+export type TransactionType = 'All' | 'INVOICE' | 'PAYMENT' | 'CREDIT' | 'REFUND';
+
+export interface ZohoCustomerTransaction {
+  transaction_id: string;
+  reference_id: string;
+  date: string;
+  type: string;
+  status: string;
+  amount: number;
+}
+
+export interface ZohoCustomerTransactionsResponse extends ZohoResponse {
+  transactions: ZohoCustomerTransaction[];
 }

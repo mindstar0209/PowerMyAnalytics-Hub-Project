@@ -6,7 +6,7 @@ export function fixKeysName(data: { [key: string]: any }, lowerCase = false) { /
       .replace(/\+/g, '_')
       .replace(/-/g, '_')
       .replace(/ _ /g, '_')
-      .replace(/  /g, ' ')
+      .replace(/ {2}/g, ' ')
       .replace(/\. /g, '.')
       .replace(/ /g, '_')
       .replace(/__/g, '.')

@@ -10,11 +10,11 @@
       <h6>
         {{'organizations.organization.tabs.integrations.tabs.google-analytics.title' | transloco}}
         <fa-icon [icon]="['fas', 'info-circle']"
-                 [matTooltipPosition]="'right'" [matTooltipClass]="'large-wide-tooltip'"
+                 [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'"
                  [matTooltip]="'organizations.organization.integrations.google-analytics.descriptionPostLogin' | transloco"></fa-icon>
       </h6>
 
-      <button mat-raised-button (click)="addImportDialog()" class="add-import">
+      <button (click)="addImportDialog()" class="add-import" mat-raised-button>
         <fa-icon [icon]="['fas', 'plus']"></fa-icon>
         Add Import
       </button>
@@ -26,6 +26,6 @@
   </ng-container>
 
   <ng-container *ngIf="analytics.isImportsInitialized">
-    <app-imports-table [imports]="analytics.imports" *ngIf="analytics.imports.length > 0"></app-imports-table>
+    <app-imports-table *ngIf="analytics.imports.length > 0" [imports]="analytics.imports"></app-imports-table>
   </ng-container>
 </div>

@@ -54,7 +54,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
     this.reportTypes.forEach(t => {
       this.noQueriesCustomErrors[t] = 'This Instagram account is not connected to a Facebook Page. (https://help.instagram.com/356902681064399)';
-    })
+    });
   }
 
   info(account: FacebookAccount) {
@@ -141,7 +141,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         endPoint = 'insights';
         metrics = subsetFields(instagramMetrics.account, config.fields);
         if (metrics.length === 0) {
-          metrics = [instagramMetrics.account[0]] //(#100) For field 'insights': The parameter metric is required
+          metrics = [instagramMetrics.account[0]]; //(#100) For field 'insights': The parameter metric is required
         }
 
         otherParams.metric = metrics.join(',');

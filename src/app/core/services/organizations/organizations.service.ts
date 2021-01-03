@@ -10,7 +10,7 @@ import {Observable} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
 import {OrganizationDocument, OrganizationModel, OrganizationModelBillingDetails} from '../../../../../shared/types/organization';
 import {UserRole} from '../../../../../shared/types/user';
-import {ZohoInvoice} from '../../../../../shared/interfaces/zoho-subscriptions.interface';
+import {ZohoCustomerTransaction, ZohoInvoice} from '../../../../../shared/interfaces/zoho-subscriptions.interface';
 import {AngularFireStorage} from '@angular/fire/storage';
 
 @Injectable({
@@ -28,14 +28,6 @@ export class OrganizationsService extends BaseService {
     super();
   }
 
-  ref(organizationId: string) {
-    return this.afs.collection<OrganizationDocument>('organizations').doc(organizationId);
-  }
-
-  update(organizationId: string, data: any) {
-    return this.ref(organizationId).update(data);
-  }
-
   /**
    * Listen to a stream of user's organizations
    */
@@ -44,6 +36,14 @@ export class OrganizationsService extends BaseService {
       filter(user => Boolean(user)),
       switchMap(this.getByUser.bind(this))
     );
+  }
+
+  ref(organizationId: string) {
+    return this.afs.collection<OrganizationDocument>('organizations').doc(organizationId);
+  }
+
+  update(organizationId: string, data: any) {
+    return this.ref(organizationId).update(data);
   }
 
   /**
@@ -82,6 +82,27 @@ export class OrganizationsService extends BaseService {
    */
   getInvoices(organizationId: string): Promise<ZohoInvoice[]> {
     return this.http.get<ZohoInvoice[]>(`${this.endpoint}/${organizationId}/invoices`).pipe(first()).toPromise();
+  }
+
+  /**
+   * Get transactions from customer
+   * @param organizationId the id of the organization
+   */
+  getCustomerTransactions(organizationId: string): Promise<ZohoCustomerTransaction[]> {
+    const url = `${this.endpoint}/${organizationId}/transactions`;
+    return this.http.get<ZohoCustomerTransaction[]>(url).pipe(first()).toPromise();
+  }
+
+  /**
+   * Get invoice url from subscription provider
+   * @param organizationId the id of the organization
+   * @param transactionId the id of the transaction
+   * @param transactionType the id of the transaction
+   */
+  async getTransactionUrl(organizationId: string, transactionId: string, transactionType: string): Promise<string> {
+    const url = `${this.endpoint}/${organizationId}/transactions/${transactionId}/${transactionType}`;
+    const {path} = await this.http.get<{ path: string }>(url).pipe(first()).toPromise();
+    return this.storage.storage.ref(path).getDownloadURL();
   }
 
   /**
@@ -148,6 +169,59 @@ export class OrganizationsService extends BaseService {
   }
 
   /**
+   * Makes a request to cancel the subscription
+   */
+  cancelPlan(organizationId: string) {
+    const url = environment.apiEndpoint + `/subscriptions-cancel?organizationId=` + organizationId;
+    return this.http.get<any>(url).pipe(first()).toPromise();
+  }
+
+  /**
+   * Makes a request to toggle the paused state of the subscription
+   */
+  pauseTogglePlan(organizationId: string) {
+    const url = environment.apiEndpoint + '/subscriptions-pauseToggle?organizationId=' + organizationId;
+    return this.http.get<any>(url).pipe(first()).toPromise();
+  }
+
+  /**
+   * Makes a request to delete exiting payment method
+   */
+  removePaymentMethod(organizationId: string) {
+    const url = environment.apiEndpoint + '/subscriptions-removePaymentMethod?organizationId=' + organizationId;
+    return this.http.get<any>(url).pipe(first()).toPromise();
+  }
+
+  /**
+   * Makes a request to re-activate a cancelled subscription
+   */
+  reactivateSubscription(organizationId: string) {
+    const url = environment.apiEndpoint + '/subscriptions-reactivate?organizationId=' + organizationId;
+    return this.http.get<any>(url).pipe(first()).toPromise();
+  }
+
+  /**
+   * Modify an addon's quantity
+   */
+  modifyAddon(organizationId: string, addon: string, quantity: number) {
+    return this.ref(organizationId).update({['billing.addons.' + addon]: quantity});
+  }
+
+  /**
+   * Sets a tracker value
+   */
+  setTracker(organizationId: string, type: string, tracker: string, value: string) {
+    return this.ref(organizationId).update({[`trackers.${type}.${tracker}`]: value});
+  }
+
+  /**
+   * Sets the billing users
+   */
+  updateBillingUsers(organizationId: string, usersBillingIds: string[]) {
+    return this.ref(organizationId).update({'billing.users': usersBillingIds});
+  }
+
+  /**
    * Get a stream of documents of user's organizations
    * @param user the user to be queried for
    */
@@ -175,41 +249,5 @@ export class OrganizationsService extends BaseService {
    */
   private queryByUser(user): QueryFn {
     return ref => ref.where(`users.${user.uid}`, '>', '');
-  }
-
-  /**
-   * Makes a request to cancel the subscription
-   */
-  cancelPlan(organizationId: string) {
-    return this.http.get<any>(environment.apiEndpoint + `/subscriptions-cancel?organizationId=` + organizationId).pipe(first()).toPromise();
-  }
-
-  /**
-   * Makes a request to toggle the paused state of the subscription
-   */
-  pauseTogglePlan(organizationId: string) {
-    const url = environment.apiEndpoint + '/subscriptions-pauseToggle?organizationId=' + organizationId;
-    return this.http.get<any>(url).pipe(first()).toPromise();
-  }
-
-  /**
-   * Modify an addon's quantity
-   */
-  modifyAddon(organizationId: string, addon: string, quantity: number) {
-    return this.ref(organizationId).update({['billing.addons.' + addon]: quantity});
-  }
-
-  /**
-   * Sets a tracker value
-   */
-  setTracker(organizationId: string, type: string, tracker: string, value: string) {
-    return this.ref(organizationId).update({[`trackers.${type}.${tracker}`]: value});
-  }
-
-  /**
-   * Sets the billing users
-   */
-  updateBillingUsers(organizationId: string, usersBillingIds: string[]) {
-    return this.ref(organizationId).update({'billing.users': usersBillingIds});
   }
 }

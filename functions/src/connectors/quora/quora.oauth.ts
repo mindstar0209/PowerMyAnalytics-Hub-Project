@@ -32,7 +32,7 @@ export class QuoraOAuthProvider extends ConnectorGrantOAuthProvider<QuoraAccount
     return data;
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}, isPaging: boolean = false): Promise<DataResponse> {
+  async request(path: string, token: Token, type: string, otherParams: any = {}, isPaging = false): Promise<DataResponse> {
     const reqUrl = isPaging ? path : this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
     console.info('Requesting Quora', reqUrl, token, type, otherParams);
@@ -69,6 +69,6 @@ export class QuoraOAuthProvider extends ConnectorGrantOAuthProvider<QuoraAccount
       name: account.publicName,
       email: null,
       photoURL: null
-    }
+    };
   }
 }

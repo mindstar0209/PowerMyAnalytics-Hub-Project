@@ -32,6 +32,6 @@ export class GoogleBigQueryConnector extends DataConnector<GoogleAccount, Google
   }
 
   exports() {
-    return {}
+    return {};
   }
 }

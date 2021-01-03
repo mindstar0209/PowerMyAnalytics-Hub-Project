@@ -6,6 +6,4 @@ import {Component} from '@angular/core';
   styleUrls: ['./billing.component.scss']
 })
 export class BillingComponent {
-
-
 }

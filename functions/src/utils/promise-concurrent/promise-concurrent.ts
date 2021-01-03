@@ -6,7 +6,7 @@ export async function concurrentPromises(maxConcurrent: number, promiseMakers: P
   let didReject = false;
   const results = [];
 
-  return new Promise((resolve, reject) => {
+  return new Promise<void>((resolve, reject) => {
     const runPromise = () => {
       if (didReject) {
         return;
@@ -30,6 +30,6 @@ export async function concurrentPromises(maxConcurrent: number, promiseMakers: P
     for (let i = 0; i < maxConcurrent; i++) {
       runPromise();
     }
-  })
+  });
 
 }

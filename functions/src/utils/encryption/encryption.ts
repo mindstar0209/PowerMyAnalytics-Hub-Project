@@ -21,6 +21,6 @@ function decryptOld(key: string) {
   try {
     return rsa.decryptPublic(key).toString();
   } catch (e) {
-    throw new ServerError('Decryption failed')
+    throw new ServerError('Decryption failed');
   }
 }

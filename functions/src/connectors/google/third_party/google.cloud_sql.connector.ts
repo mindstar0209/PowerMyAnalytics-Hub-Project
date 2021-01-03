@@ -32,6 +32,6 @@ export class GoogleCloudSQLConnector extends DataConnector<GoogleAccount, Google
   }
 
   exports() {
-    return {}
+    return {};
   }
 }

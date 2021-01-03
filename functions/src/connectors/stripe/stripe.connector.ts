@@ -64,7 +64,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
             datum.amount = datum.amount / 100; // amount is in cent
 
             if (datum.source_types) { // amount is in cent
-              Object.keys(datum.source_types).forEach(k => datum.source_types[k] = datum.source_types[k] / 100)
+              Object.keys(datum.source_types).forEach(k => datum.source_types[k] = datum.source_types[k] / 100);
             }
 
             const currency = datum.currency.toUpperCase();
@@ -76,7 +76,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
               balance: datum,
               currency // make currency common field for all reports - use it on template currency filter
             });
-          })
+          });
         });
 
         return new DataResponse(report);

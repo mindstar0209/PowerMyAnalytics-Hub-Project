@@ -26,22 +26,16 @@ interface DialogData {
 })
 export class ImportDialogComponent extends BaseComponent implements OnInit, OnDestroy {
 
-  private importId: string;
-
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
   @Select(state => state.googleAnalytics) googleAnalytics$: Observable<GoogleAnalyticsStateModel>;
-
   connections$: Observable<OrganizationModelConnection[]>;
   availableConnectors$: Observable<ConnectorModel[]>;
-
   /**
    * Array of times of day in local time compared to UTC
    */
   timesOfDay: number[] = new Array(24).fill(undefined).map((_, i) => i * 60);
-
   configGroup: FormGroup = new FormGroup({});
-
   form: FormGroup = new FormGroup({
     account: new FormControl(undefined, [Validators.required]),
     ga: new FormGroup({
@@ -61,10 +55,9 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
       defaultMedium: new FormControl(null, [Validators.required])
     }),
   });
-
   // @ts-ignore AB Test
   isLinearABTest = window.gaLinear || false;
-
+  private importId: string;
 
   constructor(@Inject(MAT_DIALOG_DATA) private data: DialogData,
               private dialogRef: MatDialogRef<ImportDialogComponent>,

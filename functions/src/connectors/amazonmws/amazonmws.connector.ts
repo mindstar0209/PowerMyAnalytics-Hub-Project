@@ -290,6 +290,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           report = report.map(datum => {
             const translated: any = {};
             Object.keys(datum).forEach(key => {
+              // eslint-disable-next-line no-control-regex
               const key_ = key.replace(/[^\x00-\x7F]/g, ''); // remove non ascii characters
               translated[amazonMWSInventoryDictionary[key_] || key] = datum[key]; // translate key name if needed
             });
@@ -311,7 +312,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           const fixed = fixKeysName(datum);
 
           if (isNaN(fixed.quantity) || isNaN(fixed.pending_quantity)) {
-            throw new TryAgainSoonResetAuxiliaryError()
+            throw new TryAgainSoonResetAuxiliaryError();
           }
 
           fixed.date = today;
@@ -341,7 +342,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         return report.map((datum: any) => {
           const fixed = fixKeysName(datum);
 
-          if (!Boolean(Number(fixed.Return_quantity))) { // getting the name in the quantity field (amazon oder id: 112-9839305-4540205, account: amazonmws-A36V129THKWMHL)
+          if (!Number(fixed.Return_quantity)) { // getting the name in the quantity field (amazon oder id: 112-9839305-4540205, account: amazonmws-A36V129THKWMHL)
             throw new Error('return quantity should be a number');
           }
 
@@ -395,7 +396,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           date = fixed.Date.split('/');
 
           fixed.date = amazonMWSMarketplaces[token.marketplace].format
-            .replace('XX', `20`) // 21st century
+            .replace('XX', '20') // 21st century
             .replace('YY', date[2])
             .replace('MM', date[0].length === 1 ? `0${date[0]}` : date[0])
             .replace('DD', date[1].length === 1 ? `0${date[1]}` : date[1]);

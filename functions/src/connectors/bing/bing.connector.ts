@@ -17,7 +17,7 @@ import {DataConnectorReport, ReportRequestParams} from '../base/report/base.repo
 
 export type BingType =
   'account'
-  |'search'
+  | 'search'
   | 'campaigns'
   | 'adgroups'
   | 'keywords'

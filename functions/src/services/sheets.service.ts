@@ -10,35 +10,11 @@ export class SheetsService {
   static collection = admin.firestore().collection('sheets');
 
   /**
-   * Get doc ref from spreadsheetId
-   */
-  private static async getDocFromSpreadsheet(spreadsheetId: string) {
-    const query = await SheetsService.collection
-      .where('spreadsheetId', '==', spreadsheetId)
-      .limit(1)
-      .get();
-
-    // Create a doc if it does not exist
-    
-    if (query.docs.length === 0) {
-      const docRef = await SheetsService.collection.add({
-        spreadsheetId,
-        createdAt: new Date()
-      });
-
-      await LogsService.log(docRef, 'sheets.create', { spreadsheetId });
-      return docRef;
-    }
-
-    return query.docs[0].ref;
-  }
-
-  /**
    * Get all docs for organizationId
    */
   static async getFromOrganization(organizationId: string) {
     const organizationRef = OrganizationsService.organizationRef(organizationId);
-    
+
     const query = await SheetsService.collection
       .where('organizations', 'array-contains', organizationRef)
       .get();
@@ -59,7 +35,7 @@ export class SheetsService {
     if (query.docs.length === 0) {
       throw new EntityNotFoundError(`Spreadsheet ${spreadsheetId} not found for user ${userId}`);
     }
-    
+
     return query.docs[0];
   }
 
@@ -105,7 +81,11 @@ export class SheetsService {
 
       // Log report create/update
 
-      await LogsService.log(docRef, 'sheets.updateReport', { spreadsheetId });
+      await LogsService.log(docRef, 'sheets.updateReport', {spreadsheetId});
+
+      // Also update spreadsheet usage in organization document
+
+      await OrganizationsService.updateUsageSpreadsheet(organizationId);
     } else if (updateType === 'access') {
       await docRef.update({
         ...updateFields,
@@ -133,7 +113,7 @@ export class SheetsService {
 
     // Log schedule update
 
-    await LogsService.log(docRef, 'sheets.updateSchedule', { spreadsheetId, refreshSchedule });
+    await LogsService.log(docRef, 'sheets.updateSchedule', {spreadsheetId, refreshSchedule});
 
     return docRef.id;
   }
@@ -148,8 +128,32 @@ export class SheetsService {
 
     // Log delete
 
-    await LogsService.log(docRef, 'sheets.delete', { spreadsheetId });
+    await LogsService.log(docRef, 'sheets.delete', {spreadsheetId});
 
     return 'deleted';
+  }
+
+  /**
+   * Get doc ref from spreadsheetId
+   */
+  private static async getDocFromSpreadsheet(spreadsheetId: string) {
+    const query = await SheetsService.collection
+      .where('spreadsheetId', '==', spreadsheetId)
+      .limit(1)
+      .get();
+
+    // Create a doc if it does not exist
+
+    if (query.docs.length === 0) {
+      const docRef = await SheetsService.collection.add({
+        spreadsheetId,
+        createdAt: new Date()
+      });
+
+      await LogsService.log(docRef, 'sheets.create', {spreadsheetId});
+      return docRef;
+    }
+
+    return query.docs[0].ref;
   }
 }

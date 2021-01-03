@@ -48,16 +48,16 @@ class OnWriteOrganization extends OnWriteDocument {
 
   async handleTagsChange() {
     const connections = this.snapshot.after.get('connections');
-    const usersData = this.snapshot.after.get('usersData')
-    const users = this.snapshot.after.get('users')
-    const billing = this.snapshot.after.get('billing')
-    const mailchimp = new MailchimpListService()
+    const usersData = this.snapshot.after.get('usersData');
+    const users = this.snapshot.after.get('users');
+    const billing = this.snapshot.after.get('billing');
+    const mailchimp = new MailchimpListService();
 
     // Add hub owners to list
     if (usersData) {
       for (const userData of usersData) {
         if (users[userData.uid] === 'owner') {
-          mailchimp.addMember(userData.email)
+          mailchimp.addMember(userData.email);
         }
       }
     }
@@ -65,24 +65,24 @@ class OnWriteOrganization extends OnWriteDocument {
     const tags: Dictionary<string> = {
       progress: 'none',
       payment: billing.paymentMethod ? 'yes' : 'no'
-    }
+    };
 
     Object.values(connections).forEach((connection: any) => {
-      tags[connection.type] = 'auth'
-      tags.progress = 'auth'
-    })
+      tags[connection.type] = 'auth';
+      tags.progress = 'auth';
+    });
     Object.values(connections).forEach((connection: any) => {
       if (Object.keys(connection.usage).length > 0) {
-        tags[connection.type] = 'report'
-        tags.progress = 'report'
+        tags[connection.type] = 'report';
+        tags.progress = 'report';
       }
-    })
+    });
 
-    Object.entries(tags).map(([connector, status]) => connector + ':' + status).forEach(tag => mailchimp.addTag(tag))
-    mailchimp.addTag('status:' + billing.status)
-    mailchimp.addTag('plan:' + billing.planCode)
+    Object.entries(tags).map(([connector, status]) => connector + ':' + status).forEach(tag => mailchimp.addTag(tag));
+    mailchimp.addTag('status:' + billing.status);
+    mailchimp.addTag('plan:' + billing.planCode);
 
-    return await mailchimp.updateList()
+    return await mailchimp.updateList();
   }
 
   async handleAddedUsers() {
@@ -123,7 +123,7 @@ class OnWriteOrganization extends OnWriteDocument {
     const removedConnectionsIds = beforeConnectionIds.filter(connectionId => !afterConnectionIds.includes(connectionId));
 
     if (removedConnectionsIds.length) {
-      return Promise.all(removedConnectionsIds.map(id => AccountsService.removeOrganization(id, this.context.params.id)))
+      return Promise.all(removedConnectionsIds.map(id => AccountsService.removeOrganization(id, this.context.params.id)));
     }
 
     return;
@@ -151,13 +151,15 @@ class OnWriteOrganization extends OnWriteDocument {
           }
         }
       }
-      
+
       await (subscriptionService as ZohoSubscriptionsService).setSubscriptionContacts(afterBilling.customerId, afterBilling.subscriptionId, userEmails);
     }
 
     if (beforeBilling.planCode === afterBilling.planCode && isEqual(beforeBilling.addons, afterBilling.addons)) {
       return;
     }
+
+    // The plan code or addons changed, so update the subscription in Zoho
 
     const {addons, limits} = await OrganizationsService.getAddonsLimits(afterBilling);
 
@@ -205,14 +207,19 @@ class OnWriteOrganization extends OnWriteDocument {
     const limits = {
       accounts: plan.accounts as number,
       members: plan.members as number,
-      businesses: plan.businessLocations as number
+      businesses: plan.businessLocations as number,
+      spreadsheets: plan.spreadsheets as number || 0
     };
 
     const addons: any = {
       account: 0,
       member: 0,
       location: 0,
-      accountAgency: 0
+      accountAgency: 0,
+      accountPro: 0,
+      accountBiz: 0,
+      accountCart: 0,
+      spreadsheets: 0
     };
 
     const accountNumbers = Object.values(dataSources).sort().reverse();
@@ -220,18 +227,39 @@ class OnWriteOrganization extends OnWriteDocument {
     const accountsDiscount: number = plan.accounts === null ? Infinity : plan.accounts as number;
     accountNumbers.forEach((n, i) => {
       if (!plan.dataSources || i < plan.dataSources) {
-        accountNumbers[i] = Math.max(0, n - accountsDiscount)
+        accountNumbers[i] = Math.max(0, n - accountsDiscount);
       }
     });
     // Calculate how many extra accounts they need to pay for.
     const accountAddons = accountNumbers.reduce((a, b) => a + b, 0);
 
+    /*
     if (!org.billing.addons || !org.billing.addons.accountAgency || org.billing.addons.accountAgency === 0) {
       addons.account += accountAddons;
       limits.accounts += accountAddons;
     } else {
       addons.accountAgency += accountAddons;
       limits.accounts += accountAddons;
+    }
+    */
+
+    // Use the type of account addon that matches the plan
+
+    limits.accounts += accountAddons;
+
+    switch (planCode.split('-')[0]) {
+      case 'CART':
+        addons.accountCart += accountAddons;
+        break;
+      case 'BIZ':
+        addons.accountBiz += accountAddons;
+        break;
+      case 'PRO':
+        addons.accountPro += accountAddons;
+        break;
+      case 'AGEN':
+        addons.accountAgency += accountAddons;
+        break;
     }
 
     while (limits.members < members) {
@@ -241,6 +269,27 @@ class OnWriteOrganization extends OnWriteDocument {
     while (limits.businesses < businesses) {
       addons.location += 1;
       limits.businesses += 1;
+    }
+
+    // Determine if spreadsheet is a billable addon in the current billing period
+
+    const spreadsheetBillableBegin = new Date('20201-01-01');
+    let lastPeriodEnd = new Date();
+
+    if (org.billing.lastBilling && org.billing.lastBilling.date) {
+      lastPeriodEnd = org.billing.lastBilling.date.toDate();
+    } else {
+      lastPeriodEnd.setDate(lastPeriodEnd.getDate() - 30);
+    }
+
+    const spreadsheetIsBillable = org.billing.lastUpdatedSpreadsheet &&
+      org.billing.lastUpdatedSpreadsheet.toMillis() > lastPeriodEnd.getTime() &&
+      org.billing.lastUpdatedSpreadsheet.toMillis() > spreadsheetBillableBegin.getTime();
+
+    const planIncludesSpreadsheet = plan.spreadsheets && plan.spreadsheets === 1;
+
+    if (!planIncludesSpreadsheet && spreadsheetIsBillable) {
+      addons.spreadsheets = 1;
     }
 
     const isSame = Object.keys(org.billing.addons).length === 0 && Object.values(addons).every(a => a === 0);

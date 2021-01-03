@@ -30,7 +30,7 @@
       }
     ],
     "linebreak-style": [
-      "error",
+      "warn",
       "unix"
     ],
     "quotes": [
@@ -42,6 +42,7 @@
       "always"
     ],
     "no-case-declarations": "off",
+    "no-console": "off",
     "no-fallthrough": "off",
     "no-constant-condition": "off",
     "no-async-promise-executor": "off",

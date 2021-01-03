@@ -7,7 +7,6 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {woocommerceAuthenticationConfig, WooCommerceAuthenticationConfig} from './woocommerce.config';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
-import {base64encode} from '../../utils/base64/base64';
 
 export type WooCommerceAccount = ProviderAccountDocument;
 
@@ -72,15 +71,19 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async request(path: string, token: oauth2.Token, other_params: any = {}) {
-    const authorization = base64encode(token.consumerKey + ':' + token.consumerSecret);
-    const url = 'https://' + token.siteAddress + this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
+  async request(path: string, token: oauth2.Token, otherParams: any = {}) {
+    const urlParams = {
+      consumer_key: token.consumerKey,
+      consumer_secret: token.consumerSecret,
+      ...otherParams
+    };
+    const url = 'https://' + token.siteAddress + this.config.apiUrl + path + '?' + new URLSearchParams(urlParams);
 
-    console.info('requesting WooCommerce', url, token, other_params);
+    console.info('requesting WooCommerce', url, token, otherParams);
 
     let res;
     try {
-      res = await fetch(url, {headers: {'Authorization': 'Basic ' + authorization}});
+      res = await fetch(url);
     } catch (e) {
       throw new BadRequestError('Invalid Site Address');
     }
@@ -101,7 +104,7 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     const extras = [];
     const totalPages = Number(res.headers.get('x-wp-totalpages'));
     // parallel pagination
-    if (other_params.page === 1 && totalPages > 1) {
+    if (otherParams.page === 1 && totalPages > 1) {
       for (let i = 2; i <= totalPages; i++) {
         extras.push(new PaginationComplexResponse(i));
       }

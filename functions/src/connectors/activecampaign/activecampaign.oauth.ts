@@ -61,10 +61,10 @@ export class ActiveCampaignOAuthProvider extends ConnectorCredentialsOAuthProvid
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async request(path: string, token: oauth2.Token, other_params: any = {}) {
-    const url = 'https://' + token.apiURL + this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
+  async request(path: string, token: oauth2.Token, otherParams: any = {}) {
+    const url = 'https://' + token.apiURL + this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
-    console.info('requesting ActiveCampaign', url, token, other_params);
+    console.info('requesting ActiveCampaign', url, token, otherParams);
 
     const res = await fetch(url, {headers: {'Api-Token': token.apiKey}});
 

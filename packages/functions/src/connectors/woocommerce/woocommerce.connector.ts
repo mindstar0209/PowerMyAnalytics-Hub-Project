@@ -39,7 +39,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
       orders: {
         keys: ['order_id'],
         extra: {
-          customer: {
+          customers: {
             keys: ['customer_id']
           }
         }

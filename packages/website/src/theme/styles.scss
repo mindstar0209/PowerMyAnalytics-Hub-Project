@@ -1,0 +1,226 @@
+// Custom Theming for Angular Material
+// For more information: https://material.angular.io/guide/theming
+@import '../../node_modules/@angular/material/theming';
+// Plus imports for other components in your app.
+
+// Include the common styles for Angular Material. We include this here so that you only
+// have to load a single css file for Angular Material in your app.
+// Be sure that you only ever include this mixin once!
+@include mat-core();
+
+
+/* You can add global styles to this file, and also import other style files */
+@import "../assets/fonts/product-sans/style.css";
+@import "overrides/buttons";
+@import "overrides/cards";
+@import "overrides/menus";
+@import "overrides/inputs";
+@import "overrides/tables";
+@import "overrides/dialogs";
+@import "variables";
+@import "shared/dialog";
+@import "shared/tooltip";
+
+// Include theme styles for core and each component used in your app.
+// Alternatively, you can import and @include the theme mixins for each component
+// that you are using.
+@include angular-material-theme($pma-theme);
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+  background-color: mat-color($mat-gray, 50);
+}
+
+app-root {
+  height: 100%
+}
+
+h6 {
+  color: mat-color($mat-blue-gray, 900, 0.87);
+  font-family: 'Product Sans', Roboto, sans-serif;
+  font-weight: 500;
+  font-size: 24px;
+  margin: 0 0 32px;
+}
+
+.container {
+  display: flex;
+  box-sizing: border-box;
+  max-width: 1200px;
+  margin: auto;
+  padding: 0 32px;
+  width: 100%;
+}
+
+.container-vertical {
+  @extend .container;
+  flex-direction: column;
+}
+
+.space-between {
+  display: flex;
+  justify-content: space-between;
+}
+
+.padding-8 {
+  padding: 16px;
+}
+
+.padding-16 {
+  padding: 16px;
+}
+
+.padding-24 {
+  padding: 32px;
+}
+
+.padding-32 {
+  padding: 32px;
+}
+
+.padding-64 {
+  padding: 32px;
+}
+
+.padding-128 {
+  padding: 32px;
+}
+
+.align-center {
+  display: flex;
+  justify-content: center;
+}
+
+.align-end {
+  justify-content: flex-end;
+}
+
+.text-start {
+  text-align: start;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-end {
+  text-align: end;
+}
+
+.danger-background {
+  background-color: mat-color($app-warn, 800);
+}
+
+/* Billing 2.0 */
+
+.flex-row-between {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.flex-row-start {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: flex-start;
+}
+
+.flex-row-end {
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: flex-end;
+}
+
+.flex-row-align-center {
+  align-items: center;
+}
+
+.flex-row-align-start {
+  align-items: flex-start;
+}
+
+.spacer {
+  width: 10px;
+}
+
+.color-info {
+  color: mat-color($mat-gray, 600);
+}
+
+.icon-action {
+  margin: 6px;
+  color: #0180c2;
+  cursor: pointer;
+  outline-width: 0px;
+}
+
+.billing-card {
+  padding: 20px;
+
+  h2 {
+    font-weight: 400;
+  }
+}
+
+.billing-card-warn {
+  border: 2px solid mat-color($app-warn, 800);
+}
+
+.billing-warn {
+  color: mat-color($app-warn, 800);
+}
+
+.billing-button-nav {
+  border: 1px solid #0180c2;
+  border-radius: 4px;
+  color: rgb(0, 0, 0, .5);
+  background-color: rgb(0, 0, 0, 0);
+  height: 30px;
+  line-height: 28px !important;
+  font-size: 12px !important;
+}
+
+.billing-button-action {
+  border: 0px !important;
+  border-radius: 4px;
+  color: rgb(0, 0, 0, .5) !important;
+  background-color: mat-color($app-primary, 200);
+  height: 30px;
+  line-height: 28px !important;
+  font-size: 12px !important;
+}
+
+.billing-button-warn {
+  border: 1px solid mat-color($app-warn, 800) !important;
+  border-radius: 4px;
+  color: mat-color($app-warn, 800);
+  background-color: rgb(0, 0, 0, 0);
+  height: 30px;
+  line-height: 28px !important;
+  font-size: 12px !important;
+}
+
+.auth-avatar {
+  border-radius: 100%;
+  border: 3px solid white;
+  box-sizing: border-box;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+
+  :focus {
+    outline: 0;
+  }
+
+  &.large {
+    width: 72px;
+    height: 72px;
+  }
+}

@@ -1,7 +1,5 @@
 {
   "projects": {
-    "default": "power-my-analytics",
-    "production": "power-my-analytics",
-    "staging": "pma-auth-dev"
+    "default": "power-my-analytics"
   }
 }

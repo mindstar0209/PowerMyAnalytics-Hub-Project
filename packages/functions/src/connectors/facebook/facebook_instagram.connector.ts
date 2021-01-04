@@ -1,0 +1,221 @@
+import {ReportDataConfig} from '../base/base.connector';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {FacebookAccount} from './facebook.oauth';
+import {BadRequestError} from '../../utils/errors/errors';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {instagramFields, instagramMetrics} from './facebook.config';
+import {toShortISO} from '../../../../shared/utils/date/date';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_pages.connector';
+import {DataResponse} from '../base/data-response/data-response';
+import {cacheImage, Environment, environment} from '../../firebase';
+
+export type FacebookInstagramType = 'media' | 'stories' | 'account_lifetime' | 'account_daily' | 'hashtags';
+
+export interface FacebookInstagramReportDataConfig extends Omit<FacebookPagesReportDataConfig, 'type'> {
+  type: FacebookInstagramType;
+  hashtag?: string;
+}
+
+export class FacebookInstagramConnector extends FacebookPagesConnector {
+  title = 'Instagram Insights';
+  logoName = 'instagram/instagram';
+  color = {base: '#E1306C', contrast: 'white', iconColors: ['#515BD4', '#8134AF', '#DD2A7B', '#FEDA77', '#F58529']};
+
+  noOverride = new Set(['stories']);
+  dontFetch = new Set(['hashtags']);
+
+  lifetimeReporting: any = {
+    account_lifetime: [this.dateColumn, [this.configMainKey]],
+    stories: [this.dateColumn, ['media_id']] // Only show a story once
+  };
+  tablesPriority = ['account', 'account_lifetime', 'media', 'stories', 'hashtags'];
+
+  dateRangeSensitive = {media: Infinity, account_daily: 30};
+  overrideQueryDays = {media: 365};
+  taskTimes = {
+    0: null, // Midnight
+    360: new Set(['stories']),  // 6am
+    720: new Set(['stories']), // 12pm
+    1080: new Set(['stories']), // 6pm
+  };
+
+  dataStudioConfig = {
+    appsScriptId: '13U-PGM6CuGsl5ib6h-Fo7YwB1eW--wS-xWp9pjt56VN7JvTll-13-T67',
+    deploymentId: 'AKfycby-ydSIUIGX0O5gbU7Y0qbdG43B7F7XgRju8YVYz9_uNPHOjcmiSQ7uDH_76l3rY4gy',
+    templateId: 'b4e42d8e-83d4-40c1-b3d4-5c742e35c2a9'
+  };
+
+  reportTypes: FacebookInstagramType[] = ['media', 'stories', 'account_lifetime', 'account_daily', 'hashtags'];
+
+  constructor() {
+    super('facebook_instagram');
+
+    this.reportTypes.forEach(t => {
+      this.noQueriesCustomErrors[t] = 'This Instagram account is not connected to a Facebook Page. (https://help.instagram.com/356902681064399)';
+    });
+  }
+
+  info(account: FacebookAccount) {
+    const info = super.info(account);
+    const instagramInfo: ConfigItem[] = [{
+      type: 'INFO',
+      name: 'info',
+      displayName: 'Note: If you do not see your Instagram account in the list, or the list is blank, please confirm you have linked your Instagram account to the Facebook page by following this guide: https://help.instagram.com/356902681064399'
+    }];
+
+    return info.concat(instagramInfo);
+  }
+
+  async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
+    const config = await super.accountConfig(account);
+
+    if (environment === Environment.staging) {
+      return config.concat([{
+        type: 'TEXTINPUT',
+        name: 'hashtag',
+        displayName: 'Hashtag Search',
+        helpText: 'What Hashtag would you like to report on?'
+      }]);
+    }
+
+    return config;
+  }
+
+
+  async reportData(account: FacebookAccount, dateRange: DateRange, config: { type: string, page_id: string, page?: any, hashtag?: string, fields?: string[] }): Promise<DataResponse> {
+    const {start, end} = dateRange;
+    const token = this.getPageToken(account, config.page_id);
+
+    const businessAccountId = token.instagram_business_account ? token.instagram_business_account.id : null;
+    if (!businessAccountId) {
+      throw new BadRequestError('This page is not associated with an Instagram Business Account');
+    }
+
+    // Hashtags
+    if (config.type === 'hashtags') {
+      if (!config.hashtag) {
+        return new DataResponse([]);
+      }
+
+      return await this.provider.request('ig_hashtag_search', token, [], {
+        user_id: businessAccountId,
+        q: config.hashtag
+      });
+    }
+
+    let fields: string[] = [], metrics: string[], endPoint = '';
+
+    const otherParams: Dictionary<any> = {
+      limit: (config.page && config.page.limit) || 100, // Must not exceed 100!
+      since: toShortISO(start),
+      until: toShortISO(end)
+    };
+
+    switch (config.type) {
+      case 'media':
+      case'stories':
+        metrics = subsetFields(instagramMetrics[config.type], config.fields);
+        fields = subsetFields(instagramFields[config.type], config.fields, ['timestamp']);
+        if (fields.indexOf('thumbnail_url') > -1 && fields.indexOf('media_url') === -1) {
+          fields.push('media_url');
+        }
+
+        if (metrics.length > 0) {
+          fields.push('insights.metric(' + metrics.join(',') + ').period(lifetime)');
+        }
+
+        endPoint = config.type;
+        break;
+
+      case 'account_lifetime':
+        fields = subsetFields(instagramFields.account, config.fields);
+        metrics = subsetFields(instagramMetrics.account_lifetime, config.fields);
+        if (metrics.length > 0) {
+          fields.push('insights.metric(' + metrics.join(',') + ').period(lifetime)');
+        }
+        break;
+
+      case 'account_daily':
+        endPoint = 'insights';
+        metrics = subsetFields(instagramMetrics.account, config.fields);
+        if (metrics.length === 0) {
+          metrics = [instagramMetrics.account[0]]; //(#100) For field 'insights': The parameter metric is required
+        }
+
+        otherParams.metric = metrics.join(',');
+        otherParams.period = 'day';
+        break;
+
+      default:
+        throw new Error('Must supply valid report type');
+    }
+
+    const exclusive = this.dateRangeExclusive.has(config.type);
+    const afterDate = config.type === 'media' ? 'timestamp' : undefined;
+    const after = (config.page && config.page.after) || undefined;
+    const insights = await this.provider.request(businessAccountId + '/' + endPoint, token, fields, otherParams, exclusive, after, afterDate);
+
+    switch (config.type) {
+      case 'media':
+      case'stories':
+        const insightsData = insights.data.map((d: any) => {
+          let obj = {
+            page_id: config.page_id,
+            media_id: d.id,
+            date: d.timestamp,
+            ...d,
+            thumbnail_url: d.thumbnail_url ? d.thumbnail_url : d.media_url
+          };
+          if (obj.insights) {
+            obj = {...obj, ...this.buildLifetimeInsights(d.insights.data)};
+            delete obj.insights;
+          }
+          delete obj.id;
+          return obj;
+        });
+
+        // Save stories thumbnail URL in cache
+        if (config.type === 'stories') {
+          await Promise.all(insightsData.filter(d => d.thumbnail_url).map(async d => {
+            d.thumbnail_url = await cacheImage(d.thumbnail_url, `instagram/stories/${d.media_id}.jpeg`);
+          }));
+        }
+
+        return new DataResponse(insightsData, insights.extras);
+
+      case 'account_lifetime':
+        const today = toShortISO(new Date());
+        const accountData = insights.data as any;
+
+        delete accountData.id;
+        let insightMetrics = {};
+        if (accountData.insights) {
+          insightMetrics = this.buildLifetimeInsights(accountData.insights.data);
+          delete accountData.insights;
+        }
+        return new DataResponse([{
+          page_id: config.page_id,
+          date: today,
+          ...accountData,
+          ...insightMetrics
+        }]);
+
+      case 'account_daily':
+        const dailyData = this.buildMetricsResponse(insights.data, config.page_id, 'day', false);
+        return new DataResponse(dailyData, insights.extras);
+    }
+  }
+
+  async queries(account: FacebookAccount): Promise<Dictionary<any[]>> {
+    const pages = account.pages || [];
+
+    const configs = pages.filter(p => p.instagram_business_account).map(p => ({page_id: p.id}));
+
+    const tasks: Dictionary<Omit<FacebookInstagramReportDataConfig, keyof ReportDataConfig>[]> = {};
+    this.reportTypes.forEach(t => tasks[t] = configs);
+
+    return tasks;
+  }
+}

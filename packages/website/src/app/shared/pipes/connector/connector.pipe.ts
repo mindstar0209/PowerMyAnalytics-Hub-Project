@@ -1,0 +1,19 @@
+import {Pipe, PipeTransform} from '@angular/core';
+import {DocumentPipe} from '@shared/pipes/document/document.pipe';
+import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
+import {Connector} from '@pma/shared/types/connector';
+
+@Pipe({
+  name: 'connectorsProvider'
+})
+export class ConnectorPipe extends DocumentPipe<Connector, ConnectorModel> implements PipeTransform {
+
+  transform(doc: Connector, ...args: any[]): ConnectorModel {
+    const transformed = super.transform(doc);
+
+    transformed.logoPath = `assets/images/providers/${doc.logoName}`;
+
+    return transformed;
+  }
+
+}

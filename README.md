@@ -1,27 +1,20 @@
-# Pma
+# Power My Analytics
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 8.3.19.
+This project contains all the code related to the firebase project, which includes the `hub` client side code, 
+and all firebase `cloud functions`.
 
-## Development server
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The app will automatically reload if you change any of the source files.
+### Other Repositories:
 
-## Code scaffolding
+While this repository is using packages, other repositories are still not-migrated.
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+- [pma-auth](https://github.com/AmitMY/pma-auth) - Manage all the issues using GitHub issues with ZenHub
+- [pma-google-sheets](https://github.com/AmitMY/pma-google-sheets) - Code for our Google Sheets & Microsoft Excel integration.
+- [pma-google-data-studio](https://github.com/AmitMY/pma-google-data-studio) - Code for our Google Data Studio integration.
 
-## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory. Use the `--prod` flag for a production build.
+## Current Status
 
-## Running unit tests
-
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-## Running end-to-end tests
-
-Run `ng e2e` to execute the end-to-end tests via [Protractor](http://www.protractortest.org/).
-
-## Further help
-
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI README](https://github.com/angular/angular-cli/blob/master/README.md).
+- Need to init firebase project
+- Rename "app" to "website" in all places
+d

@@ -1,0 +1,92 @@
+import {Injectable} from '@angular/core';
+import {AngularFireAnalytics} from '@angular/fire/analytics';
+import {AngularFireAuth} from '@angular/fire/auth';
+import {AngularFirestore} from '@angular/fire/firestore';
+import {UserPipe} from '@shared/pipes/auth/user.pipe';
+import {Observable, of} from 'rxjs';
+import {filter, map, switchMap, tap} from 'rxjs/operators';
+import {UserDocument, UserModel} from '@pma/shared/types/user';
+import firebase from 'firebase/app';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+
+  constructor(private afAuth: AngularFireAuth,
+              private userPipe: UserPipe,
+              private afs: AngularFirestore,
+              private analytics: AngularFireAnalytics) {
+  }
+
+  get uid(): string | undefined {
+    return firebase.auth().currentUser?.uid;
+  }
+
+  /**
+   * Get the current logged in authenticated user
+   */
+  get user$(): Observable<UserModel | null> {
+    return this.afAuth.authState.pipe(
+      switchMap((firebaseUser: firebase.User | null) => {
+        return !firebaseUser
+          ? of(null)
+          : this.getDoc$(firebaseUser).pipe(
+            filter((doc: any) => Boolean(doc)),
+            map<UserDocument, UserModel>((doc: UserDocument) => this.mapToModel(doc, firebaseUser)),
+            tap(user => this.trackUserAnalytics(user))
+          );
+      })
+    );
+  }
+
+  isAuthenticated(): Observable<boolean> {
+    return this.afAuth.authState.pipe(
+      map(firebaseUser => Boolean(firebaseUser))
+    );
+  }
+
+  /**
+   * Signs in the user via Google Provider
+   */
+  signInWithGoogle(isPopup: boolean): Promise<any> {
+    const googleAuth = new firebase.auth.GoogleAuthProvider();
+
+    if (isPopup) {
+      return this.afAuth.signInWithPopup(googleAuth);
+    }
+
+    return this.afAuth.signInWithRedirect(googleAuth);
+  }
+
+  /**
+   * Logs the user out
+   */
+  signOut(): Promise<void> {
+    return this.afAuth.signOut();
+  }
+
+  /**
+   * Get the document of the current active user
+   */
+  private getDoc$(firebaseUser: firebase.User): Observable<UserDocument | undefined> {
+    return this.afs.doc<UserDocument>(`users/${firebaseUser.uid}`).valueChanges();
+  }
+
+  /**
+   * Map `UserDocument` and `User` to `UserModel`
+   */
+  private mapToModel(doc: UserDocument, firebaseUser: firebase.User): UserModel {
+    return this.userPipe.transform({firebaseUser, doc});
+  }
+
+  /**
+   * Set UserId for analytics
+   */
+  private trackUserAnalytics(user: UserModel): Promise<void> {
+    if (!this.analytics || !('setUserId' in this.analytics)) {
+      return Promise.resolve(); // For IE11
+    }
+    return this.analytics.setUserId(user.uid);
+  }
+}

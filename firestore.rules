@@ -76,10 +76,12 @@ service cloud.firestore {
 	    								canReadAccount(resource);
     }
     
- 		// Make sheets only visible to their users
+    
+ 		// TODO make sheets only visible to their users
 		match /sheets/{sheetId} {
     	allow read: if request.auth.uid in resource.data.users ||
       	canReadOrganizations(resource.data.organizations);
+      
     }
   }
 }

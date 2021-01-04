@@ -1,0 +1,98 @@
+import * as functions from 'firebase-functions';
+import {UserRecord} from 'firebase-functions/lib/providers/auth';
+import {admin} from '../../firebase';
+import {OrganizationsService} from '../../services/organizations/organizations.service';
+import {UsersService} from '../../services/users.service';
+import fetch from 'node-fetch';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {ProvidersList} from '../../connectors';
+import {events} from '../../services/events/events';
+import {InvitationsService} from '../../services/invitations.service';
+
+export class OnCreateAuth {
+
+  static migrateableAccountsProviders = new Set(['facebook', 'cartstack', 'amazonmws', 'paypal', 'shareasale', 'criteo']);
+
+  constructor(private user: UserRecord) {
+  }
+
+  /**
+   * Initialize event
+   */
+  async init() {
+    // Reinforce uniqueness of event
+    if (!events.isUnique(this.user.uid)) {
+      return;
+    }
+
+    const oldUser = await this.getOldUser();
+
+    const organizations: FirebaseFirestore.DocumentReference[] = await this.getUserOrganizations(this.user, oldUser);
+    await this.registerUserWithOrganizations(organizations, Boolean(oldUser), oldUser ? oldUser.token : null);
+
+    // Migrate old accounts
+    if (oldUser && oldUser.accounts) {
+      await Promise.all(Object.entries(oldUser.accounts).map(async ([k, accounts]: [string, any]) => {
+        if (OnCreateAuth.migrateableAccountsProviders.has(k)) {
+          const provider = ProvidersList.find(p => p.type === k);
+          if (provider) {
+            try {
+              await Promise.all(Object.values(accounts).map((account: any) =>
+                Promise.all(organizations.map(org => provider.createAccount(org.id, account.token)))));
+            } catch (e) {
+              console.error('Couldn\'t migrate account to new organization');
+              console.error(e);
+            }
+          } else {
+            console.warn('Couldn\'t migrate unknown provider', k);
+          }
+        }
+      }));
+    }
+  }
+
+  async getUserOrganizations(user: admin.auth.UserRecord, oldUser?: any): Promise<FirebaseFirestore.DocumentReference[]> {
+    // Check if user has invitations
+    const userInvitations = await InvitationsService.listForEmail(user.email);
+    if (userInvitations.length > 0) {
+      // Add the new user as a member
+      await Promise.all(userInvitations.map(invite => {
+        const organization = OrganizationsService.organizationRef(invite.organizationId);
+        return OrganizationsService.addMember(organization, user.uid, invite.role);
+      }));
+
+      return userInvitations.map(invite => OrganizationsService.organizationRef(invite.organizationId));
+    }
+
+    // If no invites, create a new organization
+    const org = await OrganizationsService.createForUser(this.user, oldUser);
+    return [org];
+  }
+
+  async getOldUser() {
+    const email = encodeURIComponent(String(this.user.email));
+    const req = await fetch('https://us-central1-pma-auth.cloudfunctions.net/user-adminInfo?email=' + email);
+    if (req.status !== 200) {
+      return null;
+    }
+
+    return req.json();
+  }
+
+  /**
+   * Create a new document for the user and add its initial organization
+   */
+  private registerUserWithOrganizations(organizations: admin.firestore.DocumentReference[], isMigrated: boolean, apiToken?: string) {
+    const additionalProps: Dictionary = {
+      organizations: organizations,
+      isMigrated
+    };
+    if (apiToken) {
+      additionalProps.apiToken = apiToken;
+    }
+    return UsersService.create(this.user, additionalProps);
+  }
+
+}
+
+export const onCreateAuth = functions.auth.user().onCreate((user: UserRecord) => new OnCreateAuth(user).init());

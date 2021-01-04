@@ -1,0 +1,97 @@
+import {admin} from '../../firebase';
+import {OrganizationsService} from '../organizations/organizations.service';
+import {UserRole} from '../../../../shared/types/user';
+import {InvitationNotificationDocument, NotificationType} from '../../../../shared/types/notification';
+import {ConnectorOAuthProvider} from '../../connectors/base/base.oauth';
+import {UsersService} from '../users.service';
+
+export class NotificationsService {
+
+  /**
+   * TODO docs
+   * @param user FirebaseFirestore.DocumentSnapshot
+   * @param organization FirebaseFirestore.DocumentSnapshot
+   * @param role UserRole
+   */
+  static sendInvitation(organization: FirebaseFirestore.DocumentSnapshot,
+                        user: FirebaseFirestore.DocumentSnapshot,
+                        role: UserRole) {
+    return admin.firestore().collection('notifications').add({
+      type: NotificationType.Invitation,
+      to: [user.ref],
+      organization: organization.ref,
+      organizationData: OrganizationsService.getPublicData(organization),
+      user: user.ref,
+      userData: UsersService.getPublicData(user),
+      role: role,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+  }
+
+  static notifyInvitationAcceptance(notification: FirebaseFirestore.DocumentSnapshot) {
+    // TODO think on something smart to do.
+  }
+
+  static notifyGeneric(ref: FirebaseFirestore.DocumentReference, message: string) {
+    return admin.firestore().collection('notifications').add({
+      type: NotificationType.Generic,
+      to: [ref],
+      message: message,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+  }
+
+  static notifyInvitationDismissal(notification: FirebaseFirestore.DocumentSnapshot) {
+    const data: InvitationNotificationDocument = notification.data() as InvitationNotificationDocument;
+    return admin.firestore().collection('notifications').add({
+      ...data,
+      type: NotificationType.InvitationDismissal,
+      to: [data.organization],
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
+  }
+
+  static notifyRemoval(organization: FirebaseFirestore.DocumentSnapshot,
+                       user: FirebaseFirestore.DocumentSnapshot) {
+    return admin.firestore().collection('notifications').add({
+      type: NotificationType.Removal,
+      to: [user.ref],
+      organization: organization.ref,
+      organizationData: OrganizationsService.getPublicData(organization),
+      user: user.ref,
+      userData: UsersService.getPublicData(user),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+  }
+
+
+  static notifyTemplateError(users: string[], title: string, type: string, page: number, errors: number) {
+    return Promise.all(users.map(uid => admin.firestore().collection('notifications').add({
+      type: NotificationType.DataStudioTemplateError,
+      to: [UsersService.userRef(uid)],
+      connector: {title, type},
+      page,
+      errors,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })));
+  }
+
+  static async notifyAccountTokenExpired(accountRef: FirebaseFirestore.DocumentReference, provider: ConnectorOAuthProvider, name: string, organizations: FirebaseFirestore.DocumentReference[]) {
+    await admin.firestore().collection('notifications').add({
+      type: NotificationType.AccountTokenExpired,
+      to: organizations,
+      provider: {
+        type: provider.type,
+        title: provider.title
+      },
+      name: name,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    });
+  }
+}

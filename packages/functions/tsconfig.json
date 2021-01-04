@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "skipLibCheck": true,
+    "outDir": "lib",
+    "sourceMap": true,
+    "strict": true,
+    "target": "es2017",
+    "resolveJsonModule": true
+  },
+  "compileOnSave": true,
+  "include": [
+    "src/**/*",
+    "src/**/*.json",
+    "../shared/**/*.ts"
+  ],
+  "exclude": [
+    "**/*.spec.ts",
+    "../shared/**/*.spec.ts"
+  ],
+  "files": [
+    "src/http/type.d.ts"
+  ],
+  "types": [
+    "src/http/type.d.ts"
+  ]
+}

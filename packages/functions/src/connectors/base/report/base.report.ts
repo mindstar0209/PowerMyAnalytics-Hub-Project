@@ -192,7 +192,7 @@ export class DataConnectorReport {
 
   async initCoverage() {
     // Check time travel / live
-    const isDateSegmented = Boolean(this.schema.find(c => c.name === this.dateColumn));
+    const isDateSegmented = Boolean(this.schema.find(c => c.name === this.connector.dateColumn));
     this.lifetimeReporting = !isDateSegmented && this.type in this.connector.lifetimeReporting;
     this.forcedLive = (this.params.options && this.params.options.live) || this.schema.some(c => c.live);
     this.forcedCache = this.connector.forcedCache.has(this.type);
@@ -210,7 +210,7 @@ export class DataConnectorReport {
 
     const lifeTimeKeys = this.connector.lifetimeReporting[this.type][1];
 
-    if (!this.params.fields.has(this.dateColumn)) {
+    if (!this.params.fields.has(this.connector.dateColumn)) {
       return data;
     }
 
@@ -224,7 +224,7 @@ export class DataConnectorReport {
         if (!(datumKey in keyDateData)) {
           keyDateData[datumKey] = {};
         }
-        const date = datum[this.dateColumn] && toShortISO(datum[this.dateColumn]);
+        const date = datum[this.connector.dateColumn] && toShortISO(datum[this.connector.dateColumn]);
 
         if (!(date in keyDateData[datumKey])) {
           keyDateData[datumKey][date] = [];
@@ -250,7 +250,7 @@ export class DataConnectorReport {
             if (date < dates[datePtr]) {
               const thisDate = toShortISO(date);
               for (const datum of dateData[toShortISO(dates[datePtr])]) {
-                extraData.push({...datum, [this.dateColumn]: thisDate, isInterpolated: true});
+                extraData.push({...datum, [this.connector.dateColumn]: thisDate, isInterpolated: true});
               }
             }
           }

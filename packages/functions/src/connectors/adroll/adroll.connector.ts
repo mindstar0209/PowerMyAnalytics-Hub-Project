@@ -87,7 +87,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
   }
 
   async accountConfig(account: AdRollAccount): Promise<ConfigItem[]> {
-    let advertisables: AdRollSubAccount[] = [];
+    let advertisables: AdRollSubAccount[] = account.advertisables || [];
     try {
       advertisables = await this.advertisables(account.token);
       await AccountsService.update(this.provider.id(account), {advertisables});

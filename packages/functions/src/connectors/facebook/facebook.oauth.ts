@@ -69,9 +69,10 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
     if (status.async_status === 'Job Completed') {
       return true;
     }
+    console.log(status);
     if (status.async_status === 'Job Failed') {
       if (toShortISO(dateRange.start) !== toShortISO(dateRange.end)) {
-        throw new Error('Timeout');
+        throw new Error('Split Dates'); // Error to split dates
       }
 
       throw new TryAgainSoonResetAuxiliaryError();

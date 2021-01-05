@@ -296,8 +296,13 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   getReqConfig(req: express.Request) {
-    let config;
+    // For POST requests
+    if (req.body && 'config' in req.body) {
+      return this.parseConfig(req.body.config);
+    }
 
+    // For GET requests
+    let config;
     try {
       config = JSON.parse(req.query.config as string);
     } catch (e) {
@@ -353,7 +358,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   fixSchemaCurrency(schema: SchemaItem[], req?: express.Request) {
-    if (req && req.query.config) {
+    if (req && (req.query.config || req.body.config)) {
       const config = this.getReqConfig(req);
 
       if (config.currency) {
@@ -866,6 +871,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     app.use(optionalMiddleware(accountMiddleware));  // Add account if exists
     app.use(pageViewMiddleware(this.type, 'schema', 'Schema ' + this.title)); // Track Page View
     app.get('/', this.schemaRequest.bind(this));
+    app.post('/', this.schemaRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
     return functions.https.onRequest(app);
   }
@@ -879,6 +885,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     // app.use(pageViewMiddleware(this.type, 'report', 'Report ' + this.title)); // Track Page View
     app.use(accountMiddleware); // Validate account
     app.get('/', this.reportRequest.bind(this));
+    app.post('/', this.reportRequest.bind(this));
     app.use(errorMiddleware); // Handle errors
 
     return app;

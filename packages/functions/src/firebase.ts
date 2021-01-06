@@ -13,7 +13,8 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 
-const projectId = process.env.GCLOUD_PROJECT;
+// const projectId = process.env.GCLOUD_PROJECT;
+const projectId = 'power-my-analytics';
 if (!projectId) {
   throw new Error('Must set GCLOUD_PROJECT');
 }

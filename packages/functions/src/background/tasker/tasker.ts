@@ -29,6 +29,7 @@ export class TaskerLock {
 
     return new Promise<void>(async (resolve, reject) => {
       await this.ref.transaction((lock) => {
+        console.log('Lock', lock);
         if (lock && Date.now() - new Date(lock).getTime() < 60 * 1000) {
           this.memoryLocked = false;
           reject(new Error('Lock exists'));

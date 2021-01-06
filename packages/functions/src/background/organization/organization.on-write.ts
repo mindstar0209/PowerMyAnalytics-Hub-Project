@@ -273,7 +273,7 @@ class OnWriteOrganization extends OnWriteDocument {
 
     // Determine if spreadsheet is a billable addon in the current billing period
 
-    const spreadsheetBillableBegin = new Date('20201-01-01');
+    const spreadsheetBillableBegin = new Date('2021-01-01');
     let lastPeriodEnd = new Date();
 
     if (org.billing.lastBilling && org.billing.lastBilling.date) {

@@ -145,6 +145,10 @@ h6 {
   align-items: flex-start;
 }
 
+.flex-row-align-baseline {
+  align-items: baseline;
+}
+
 .spacer {
   width: 10px;
 }
@@ -186,24 +190,15 @@ h6 {
   font-size: 12px !important;
 }
 
-.billing-button-action {
-  border: 0px !important;
-  border-radius: 4px;
+.billing-button-action:not(.mat-button-disabled) {
   color: rgb(0, 0, 0, .5) !important;
   background-color: mat-color($app-primary, 200);
-  height: 30px;
-  line-height: 28px !important;
-  font-size: 12px !important;
 }
 
-.billing-button-warn {
+.billing-button-warn:not(.mat-button-disabled) {
   border: 1px solid mat-color($app-warn, 800) !important;
-  border-radius: 4px;
   color: mat-color($app-warn, 800);
   background-color: rgb(0, 0, 0, 0);
-  height: 30px;
-  line-height: 28px !important;
-  font-size: 12px !important;
 }
 
 .auth-avatar {

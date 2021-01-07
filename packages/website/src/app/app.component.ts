@@ -35,6 +35,7 @@ export class AppComponent implements OnInit {
               private snackBar: MatSnackBar,
               private dialog: MatDialog,
               private store: Store) {
+    (window as any).store = this.store.select(state => state);
   }
 
   ngOnInit() {

@@ -76,9 +76,9 @@
   {
     "name": "post_video_avg_time_watched_lifetime",
     "tables": [
-      "posts"
+      "videos"
     ],
-    "label": "Post Video Avg Time Watched",
+    "label": "Video Avg Time Watched",
     "formula": "SUM(total_video_view_total_time_lifetime)/(1000*SUM(total_video_play_count_lifetime))",
     "description": "The average time, in milliseconds, people viewed your videos. Only available for videos created after August 25th 2016. Returns 0 for reshared videos.",
     "dataType": "NUMBER",

@@ -55,14 +55,13 @@
                 </span>
               </div>
               <br/>
-              <div class="flex-row-start">
-                <div class="spacer"></div>
-
+              <div id="connectors-row-wrap" class="flex-row-start">
                 <app-picture *ngFor="let connector of dataSources"
                              [alt]="connectors.entities[connector]?.title"
                              [formats]="['png']"
                              [matTooltip]="connectors.entities[connector]?.title"
-                             [srcset]="connectors.entities[connector]?.logoPath"></app-picture>
+                             [srcset]="connectors.entities[connector]?.logoPath"
+                             [encapsulate]="'height'"></app-picture>
               </div>
             </ng-container>
 
@@ -81,13 +80,15 @@
                   class="limit-exceeded">{{ t('columnCostAddons') }}</span></td>
                 <td *matCellDef="let data" mat-cell>
                   <div class="flex-row-start flex-row-align-center">
-                    <span>&nbsp;&nbsp;</span>
-                    <app-picture
-                      [alt]="connectors.entities[data.connector]?.title"
-                      [formats]="['png']"
-                      [matTooltip]="connectors.entities[data.connector]?.title"
-                      [srcset]="connectors.entities[data.connector]?.logoPath"></app-picture>
-                    <span class="color-info">&nbsp;&nbsp;&nbsp;{{connectors.entities[data.connector]?.title}}</span>
+                    <div class="logo-container-wide">
+                      <app-picture
+                        [alt]="connectors.entities[data.connector]?.title"
+                        [formats]="['png']"
+                        [matTooltip]="connectors.entities[data.connector]?.title"
+                        [srcset]="connectors.entities[data.connector]?.logoPath"
+                        [encapsulate]="'height'"></app-picture>
+                    </div>
+                    <span class="color-info">{{connectors.entities[data.connector]?.title}}</span>
                   </div>
                 </td>
               </ng-container>

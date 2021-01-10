@@ -39,6 +39,7 @@ jobs:
 
   website-deploy:
     name: Deploy to Firebase
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     needs: website-build
     steps:

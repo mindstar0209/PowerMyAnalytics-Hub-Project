@@ -31,7 +31,18 @@ td.mat-footer-cell {
 app-picture {
   display: block;
   margin-left: 6px;
-  width: 36px;
+  height: 32px;
+}
+
+.logo-container-wide {
+  width: 80px;
+  display: flex;
+  flex-flow: row;
+  justify-content: center;
+}
+
+#connectors-row-wrap > app-picture {
+  margin-top: 6px;
 }
 
 /* Cost breakdown */

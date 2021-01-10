@@ -29,6 +29,7 @@ export class TaskerLock {
 
     return new Promise<void>(async (resolve, reject) => {
       await this.ref.transaction((lock) => {
+        console.log('Lock', lock);
         if (lock && Date.now() - new Date(lock).getTime() < 60 * 1000) {
           this.memoryLocked = false;
           reject(new Error('Lock exists'));
@@ -104,7 +105,7 @@ export class Tasker {
   readonly unrecoverableRef: admin.database.Reference = this.tasksRef.child('unrecoverable');
   readonly queueRef: admin.database.Reference = this.tasksRef.child('queue');
   readonly runRef: admin.database.Reference = this.tasksRef.child('run');
-  private readonly splitTaskErrors = new Set(['Timeout', 'Maximum call stack size exceeded', 'Something went wrong']);
+  private readonly splitTaskErrors = new Set(['Split Dates', 'Timeout', 'Maximum call stack size exceeded', 'Something went wrong']);
   private runnersByType: Dictionary<TaskManager> = {};
 
   constructor(private runners: TaskManager[]) {

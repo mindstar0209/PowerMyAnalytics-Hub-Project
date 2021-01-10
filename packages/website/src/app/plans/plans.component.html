@@ -315,7 +315,7 @@
 
                 <br/><br/>
                 <form (keydown.enter)="$event.preventDefault()" [formGroup]="form" id="form">
-                  <div class="flex-row-start flex-row-align-center">
+                  <div class="flex-row-start flex-row-align-baseline">
                     <mat-form-field [style.width.px]="250">
                       <mat-label>{{t('cancelEmailAddress')}}</mat-label>
                       <input formControlName="email" matInput>

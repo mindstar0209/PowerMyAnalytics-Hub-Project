@@ -115,7 +115,7 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
 
   navigateBillingExplain() {
     // console.log('Route parent:', this.route.parent.parent.url);
-    this.router.navigate(['billing-explain'], {relativeTo: this.route.parent.parent});
+    this.router.navigate(['explain'], {relativeTo: this.route.parent.parent});
   }
 
   removePaymentMethod(title: string, message: string = '') {

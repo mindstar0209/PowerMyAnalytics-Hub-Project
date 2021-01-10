@@ -195,7 +195,7 @@
     "name": "contactToCustomerRate",
     "tables": [
       "sources",
-      "utm_campaigns",
+      "utm_campaign",
       "utm_source",
       "utm_medium",
       "utm_content",
@@ -216,7 +216,7 @@
     "name": "timePerSession",
     "tables": [
       "sources",
-      "utm_campaigns",
+      "utm_campaign",
       "utm_source",
       "utm_medium",
       "utm_content",
@@ -236,7 +236,7 @@
     "name": "pageviewsPerSession",
     "tables": [
       "sources",
-      "utm_campaigns",
+      "utm_campaign",
       "utm_source",
       "utm_medium",
       "utm_content",
@@ -256,7 +256,7 @@
     "name": "bounceRate",
     "tables": [
       "sources",
-      "utm_campaigns",
+      "utm_campaign",
       "utm_source",
       "utm_medium",
       "utm_content",
@@ -276,7 +276,7 @@
     "name": "newVisitorSessionRate",
     "tables": [
       "sources",
-      "utm_campaigns",
+      "utm_campaign",
       "utm_source",
       "utm_medium",
       "utm_content",
@@ -311,7 +311,7 @@
     "name": "contactsPerPageview",
     "tables": [
       "sources",
-      "utm_campaigns",
+      "utm_campaign",
       "utm_source",
       "utm_medium",
       "utm_content",
@@ -332,7 +332,7 @@
     "name": "sessionToContactRate",
     "tables": [
       "sources",
-      "utm_campaigns",
+      "utm_campaign",
       "utm_source",
       "utm_medium",
       "utm_content",
@@ -352,7 +352,7 @@
     "name": "customersPerPageview",
     "tables": [
       "sources",
-      "utm_campaigns",
+      "utm_campaign",
       "utm_source",
       "utm_medium",
       "utm_content",
@@ -373,7 +373,7 @@
     "name": "leadsPerView",
     "tables": [
       "sources",
-      "utm_campaigns",
+      "utm_campaign",
       "utm_source",
       "utm_medium",
       "utm_content",

@@ -311,6 +311,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       case 'ads_dimensions':
         otherParams = {
           advertiser_id: config.account_id,
+          filtering: JSON.stringify({primary_status: "STATUS_ALL"}), // get also deleted ads
           page_size: 1000,
           ...config.page
         };

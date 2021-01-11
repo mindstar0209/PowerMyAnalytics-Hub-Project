@@ -69,7 +69,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
     this.updateCurrentOnChange();
     this.store.dispatch(FetchPricingInfo);
 
-    this.isBillingRoute = this.router.url.split('/').slice(-1).indexOf('billing-plans') > -1;
+    this.isBillingRoute = this.router.url.split('/').slice(-2).indexOf('billing') > -1;
 
     // Form for pause/resume subscription
 

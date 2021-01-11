@@ -40,7 +40,7 @@ export const authMiddleware: RequestHandler = async (req, res, next) => {
  * Authentication middleware when using our own jwt tokens
  */
 export const jwtAuthMiddleware: RequestHandler = async (req, res, next) => {
-  console.info({url: req.url, authorization: req.headers.authorization});
+  console.info({url: req.url, authorization: req.headers.authorization, body: req.body});
 
   const token = getAuthToken(req);
 

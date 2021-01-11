@@ -12,22 +12,22 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'billing-details'
+        redirectTo: 'details'
       },
       {
-        path: 'billing-details',
+        path: 'details',
         component: BillingDetailsComponent
       },
       {
-        path: 'billing-plans',
+        path: 'plans',
         loadChildren: () => import('../../../plans/plans.module').then(mod => mod.PlansModule),
       },
       {
-        path: 'billing-explain',
+        path: 'explain',
         component: BillingExplainComponent
       },
       {
-        path: 'billing-invoices',
+        path: 'invoices',
         component: BillingInvoicesComponent
       }
     ]

@@ -186,22 +186,22 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   }
 
   requestLevel(fields: string[]): string {
-    const fieldsPrefixSet = new Set(fields.map(f => f.split('_')[0]));
-    for (const level of ['ad', 'adgroup']) {
-      if (fieldsPrefixSet.has(level)) {
+    const fieldsSet = new Set(fields);
+    for (const level of ['ad_id', 'adgroup_id']) {
+      if (fieldsSet.has(level)) {
         return level;
       }
     }
 
-    if (fieldsPrefixSet.has('result')) { //result metric cant be reached in campaign of advertiser level
-      return 'adgroup';
+    if (fieldsSet.has('real_time_result')) { // result metric cant be reached in campaign of advertiser level
+      return 'adgroup_id';
     }
 
-    if (fieldsPrefixSet.has('campaign')) {
-      return 'campaign';
+    if (fieldsSet.has('campaign_id')) {
+      return 'campaign_id';
     }
 
-    return 'advertiser';
+    return 'advertiser_id';
   }
 
   async reportData(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig): Promise<DataResponse> {
@@ -216,27 +216,27 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     let req: DataResponse, res: any, report: any[], otherParams: any;
     switch (config.type) {
       case 'ads':
-        let requestedLevel = 'ad';
+        let requestedLevel = 'ad_id';
         let level = tiktokLevels[requestedLevel];
         if (config.fields) {
           requestedLevel = this.requestLevel(config.fields);
           level = tiktokLevels[requestedLevel];
         }
-        const requestedLevelWithId = `${requestedLevel}_id`;
+
         otherParams = {
           advertiser_id: config.account_id,
           report_type: 'BASIC',
           data_level: level,
           start_date: start,
           end_date: end,
-          metrics: this.arrayToString(subsetFields(tiktokDimensions.concat(tiktokMetrics), config.fields).filter(f => !(f === requestedLevelWithId))),
+          metrics: this.arrayToString(subsetFields(tiktokDimensions.concat(tiktokMetrics), config.fields).filter(f => (f !== requestedLevel))),
           page_size: 1000,
           ...config.page
         };
 
         // Group by optimization - case that id not asked by the client
         const groupBy = tiktokGroupBy.slice(); // clone tiktok group array (not by pointer)
-        groupBy.push(requestedLevelWithId);
+        groupBy.push(requestedLevel);
         otherParams.dimensions = this.arrayToString(groupBy);
 
         req = await this.provider.request(`reports/integrated/get/`, account.token, otherParams);

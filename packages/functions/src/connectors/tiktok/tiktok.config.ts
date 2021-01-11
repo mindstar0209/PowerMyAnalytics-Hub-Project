@@ -27,8 +27,8 @@ export const tiktokStatus: Dictionary = {
 };
 
 export const tiktokLevels: Dictionary = {
-  'ad': 'AUCTION_AD',
-  'adgroup': 'AUCTION_ADGROUP',
-  'advertiser': 'AUCTION_ADVERTISER',
-  'campaign': 'AUCTION_CAMPAIGN'
+  'advertiser_id': 'AUCTION_ADVERTISER',
+  'campaign_id': 'AUCTION_CAMPAIGN',
+  'adgroup_id': 'AUCTION_ADGROUP',
+  'ad_id': 'AUCTION_AD'
 };

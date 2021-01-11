@@ -17,11 +17,18 @@ export const tiktokAuthenticationConfig: TikTokAuthenticationConfig = {
   apiUrl: 'https://ads.tiktok.com/open_api/v1.1/'
 };
 
-export const tiktokDimensions = ['ad_id', 'campaign_id', 'adgroup_id'];
-export const tiktokMetrics = ['click_cnt', 'show_cnt', 'convert_cnt', 'stat_cost', 'show_uv', 'effect_cnt'];
-export const tiktokGroupBy = ['STAT_GROUP_BY_FIELD_STAT_TIME'];
+export const tiktokDimensions: string[] = ['ad_id', 'campaign_id', 'adgroup_id'];
+export const tiktokMetrics: string[] = ['clicks', 'impressions', 'real_time_conversion', 'spend', 'reach', 'real_time_result', 'video_play_actions', 'video_watched_2s', 'video_watched_6s', 'video_views_p25', 'video_views_p50', 'video_views_p75', 'video_views_p100'];
+export const tiktokGroupBy: string[] = ['stat_time_day'];
 
 export const tiktokStatus: Dictionary = {
   'ENABLE': 'Active',
   'DISABLE': 'Inactive'
+};
+
+export const tiktokLevels: Dictionary = {
+  'ad': 'AUCTION_AD',
+  'adgroup': 'AUCTION_ADGROUP',
+  'advertiser': 'AUCTION_ADVERTISER',
+  'campaign': 'AUCTION_CAMPAIGN'
 };

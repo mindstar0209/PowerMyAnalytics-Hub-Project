@@ -9,7 +9,7 @@ import fetch from 'node-fetch';
 import {AccountsService} from '../../services/accounts.service';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {tiktokDimensions, tiktokGroupBy, tiktokMetrics, tiktokStatus} from './tiktok.config';
+import {tiktokDimensions, tiktokGroupBy, tiktokLevels, tiktokMetrics, tiktokStatus} from './tiktok.config';
 import {pick} from 'lodash';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';
@@ -193,7 +193,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       }
     }
 
-    if (fieldsPrefixSet.has('effect')) { //effect_cnt metric cant be reached in campaign of advertiser level
+    if (fieldsPrefixSet.has('result')) { //result metric cant be reached in campaign of advertiser level
       return 'adgroup';
     }
 
@@ -216,39 +216,39 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     let req: DataResponse, res: any, report: any[], otherParams: any;
     switch (config.type) {
       case 'ads':
-        let level = 'ad';
+        let requestedLevel = 'ad';
+        let level = tiktokLevels[requestedLevel];
         if (config.fields) {
-          level = this.requestLevel(config.fields);
+          requestedLevel = this.requestLevel(config.fields);
+          level = tiktokLevels[requestedLevel];
         }
-
+        const requestedLevelWithId = `${requestedLevel}_id`;
         otherParams = {
           advertiser_id: config.account_id,
+          report_type: 'BASIC',
+          data_level: level,
           start_date: start,
           end_date: end,
-          fields: this.arrayToString(subsetFields(tiktokDimensions.concat(tiktokMetrics), config.fields)),
+          metrics: this.arrayToString(subsetFields(tiktokDimensions.concat(tiktokMetrics), config.fields).filter(f => !(f === requestedLevelWithId))),
           page_size: 1000,
           ...config.page
         };
 
         // Group by optimization - case that id not asked by the client
         const groupBy = tiktokGroupBy.slice(); // clone tiktok group array (not by pointer)
+        groupBy.push(requestedLevelWithId);
+        otherParams.dimensions = this.arrayToString(groupBy);
 
-        if (subsetFields(tiktokDimensions, config.fields).length > 0 ||
-          (config.fields && config.fields.includes('effect_cnt'))) {
-          groupBy.push('STAT_GROUP_BY_FIELD_ID');
-        }
-        otherParams.group_by = this.arrayToString(groupBy);
-
-        req = await this.provider.request(`reports/${level}/get/`, account.token, otherParams);
+        req = await this.provider.request(`reports/integrated/get/`, account.token, otherParams);
         res = req.data.list;
 
         report = res.map((datum: any) => {
-          datum.date = datum.stat_datetime;
-          delete datum.stat_datetime;
+          datum.dimensions.date = datum.dimensions.stat_time_day;
+          delete datum.dimensions.stat_time_day;
 
-          datum.effect_cnt = datum.effect_cnt === '-' ? null : datum.effect_cnt;
+          datum.metrics.real_time_result = datum.metrics.real_time_result === '-' ? null : datum.metrics.real_time_result;
 
-          return datum;
+          return {...datum.metrics, ...datum.dimensions};
         });
 
         // generate null rows for dates that not in the report
@@ -261,9 +261,9 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           }
         });
 
-
         return new DataResponse(report, req.extras);
       case 'campaigns_dimensions':
+        level = tiktokLevels['campaign'];
         otherParams = {
           advertiser_id: config.account_id,
           page_size: 1000,
@@ -334,22 +334,22 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
         return new DataResponse(report, req.extras);
 
-        // case 'ads_audience':
-        //   otherParams = {
-        //     advertiser_id: config.account_id,
-        //     start_date: start,
-        //     end_date: end,
-        //     ad_ids: '[1671678826893366]', // limited to 100 ad ids
-        //     // fields: '["stat_datetime", "age", "country_id", "gender", "language", "platform"]',
-        //     dimensions: '["DAY", "AGE", "GENDER"]' // more dimensions: Country, Language, Placements, Platform, DAY
-        //   };
-        //
-        //   res = await this.provider.request('audience/ad/get/', account.token, 'ads_dimensions', otherParams);
-        //
-        //   console.log("ads_audience INFO: ", require('util').inspect(res, {showHidden: false, depth: null}))
-        //
-        //   report = [];
-        //   return new DataResponse(report, res.extras);
+      // case 'ads_audience':
+      //   otherParams = {
+      //     advertiser_id: config.account_id,
+      //     start_date: start,
+      //     end_date: end,
+      //     ad_ids: '[1671678826893366]', // limited to 100 ad ids
+      //     // fields: '["stat_datetime", "age", "country_id", "gender", "language", "platform"]',
+      //     dimensions: '["DAY", "AGE", "GENDER"]' // more dimensions: Country, Language, Placements, Platform, DAY
+      //   };
+      //
+      //   res = await this.provider.request('audience/ad/get/', account.token, 'ads_dimensions', otherParams);
+      //
+      //   console.log("ads_audience INFO: ", require('util').inspect(res, {showHidden: false, depth: null}))
+      //
+      //   report = [];
+      //   return new DataResponse(report, res.extras);
 
       case 'balance':
         report = [{
@@ -382,4 +382,5 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   private arrayToString(arr: string[]): string {
     return `[${arr.map(f => `"${f}"`).join(',')}]`;
   }
+
 }

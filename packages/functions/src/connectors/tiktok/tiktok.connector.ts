@@ -241,7 +241,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
             reportType = 'AUDIENCE';
             requestedLevel = 'advertiser_id';
             level = tiktokLevels[requestedLevel];
-            metrics = subsetFields(tiktokMetrics, config.fields);
+            metrics = subsetFields(tiktokMetrics, config.fields); // override metrics in case that client want campaign/adgroup/ad id (force to advertiser level)
 
             if (configAudienceDimensions.length === 1 || subsetFields(['age', 'gender'], configAudienceDimensions).length === 2) {
               dimensions = dimensions.concat(configAudienceDimensions);
@@ -290,7 +290,6 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
         return new DataResponse(report, req.extras);
       case 'campaigns_dimensions':
-        level = tiktokLevels['campaign'];
         otherParams = {
           advertiser_id: config.account_id,
           page_size: 1000,

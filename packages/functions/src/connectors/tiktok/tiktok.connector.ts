@@ -10,7 +10,7 @@ import {AccountsService} from '../../services/accounts.service';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {
-  tiktokAgeRange,
+  tiktokAudience,
   tiktokAudienceDimensions,
   tiktokDimensions,
   tiktokLevels,
@@ -238,16 +238,16 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           // Audience breakdowns
           const configAudienceDimensions = subsetFields(tiktokAudienceDimensions, config.fields);
           if (configAudienceDimensions.length > 0) {
-            reportType = 'AUDIENCE';
-            requestedLevel = 'advertiser_id';
-            level = tiktokLevels[requestedLevel];
-            metrics = subsetFields(tiktokMetrics, config.fields); // override metrics in case that client want campaign/adgroup/ad id (force to advertiser level)
-
             if (configAudienceDimensions.length === 1 || subsetFields(['age', 'gender'], configAudienceDimensions).length === 2) {
               dimensions = dimensions.concat(configAudienceDimensions);
             } else {
               throw new BadRequestError('Can\'t mix and match audience dimensions beside age and gender');
             }
+
+            reportType = 'AUDIENCE';
+            requestedLevel = 'advertiser_id';
+            level = tiktokLevels[requestedLevel];
+            metrics = subsetFields(tiktokMetrics, config.fields); // override metrics in case that client want campaign/adgroup/ad id (force to advertiser level)
           }
         }
         dimensions.push(requestedLevel);
@@ -276,10 +276,14 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           return {...datum.metrics, ...datum.dimensions};
         });
 
-        // readable age group name
-        if (dimensions.includes('age')) {
-          report.forEach(datum => {
-            datum['age'] = tiktokAgeRange[datum['age']];
+        // readable audience dimensions
+        if (reportType === 'AUDIENCE') {
+          Object.keys(tiktokAudience).forEach(d => {
+            if (dimensions.includes(d.split('_')[0])) { // placement is actually placement_id
+              report.forEach(datum => {
+                datum[d] = tiktokAudience[d][datum[d]];
+              });
+            }
           });
         }
 

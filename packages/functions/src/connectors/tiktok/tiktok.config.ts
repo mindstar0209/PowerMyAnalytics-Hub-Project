@@ -33,11 +33,26 @@ export const tiktokLevels: Dictionary = {
   'ad_id': 'AUCTION_AD'
 };
 
-export const tiktokAgeRange: Dictionary = {
-  'AGE_13_17': '13-17 years old',
-  'AGE_18_24': '18-24 years old',
-  'AGE_25_34': '25-34 years old',
-  'AGE_35_44': '35-44 years old',
-  'AGE_45_54': '45-54 years old',
-  'AGE_55_100': '55+'
+export const tiktokAudience: Dictionary = {
+  'age': {
+    'AGE_13_17': '13-17 years old',
+    'AGE_18_24': '18-24 years old',
+    'AGE_25_34': '25-34 years old',
+    'AGE_35_44': '35-44 years old',
+    'AGE_45_54': '45-54 years old',
+    'AGE_55_100': '55+'
+  },
+  'placement_id': {
+    'PLACEMENT_TOPBUZZ': 'TopBuzz',
+    'PLACEMENT_VIGO': 'Vigo',
+    'PLACEMENT_TIKTOK': 'TikTok',
+    'PLACEMENT_HELO': 'Helo',
+    'PLACEMENT_PANGLE': 'Pangle'
+  },
+  'platform': {
+    'ANDROID': 'android',
+    'IOS': 'iOS',
+    'PC': 'PC'
+  }
 };
+

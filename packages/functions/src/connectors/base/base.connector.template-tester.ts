@@ -20,6 +20,8 @@ export class DataConnectorTemplateTester {
   maxRetries = 3;
   atMinute = 0;
 
+  memoryRequired: '2GB' | '4GB' = '2GB';
+
   style = `
     page-navigation, header-zone, .dataUpdateInfo {display: none;}
     .mainBlock {padding: 0 !important;}
@@ -190,7 +192,7 @@ export class DataConnectorTemplateTester {
             console.log('Retrying page', i + 1, '.', retires, 'more retry left');
           } else {
             errorPages.push(i + 1);
-            errorMessages.push(e.text);
+            errorMessages.push(e.text || 'No Error Text');
             await NotificationsService.notifyTemplateError(systemNotificationUsers, this.connector.title, this.connector.type, i + 1, e.errors);
             break;
           }
@@ -222,7 +224,7 @@ export class DataConnectorTemplateTester {
   exports() {
     const options: RuntimeOptions = {
       timeoutSeconds: 540, // We wait at least 60 seconds after opening the pages for taking the screenshot
-      memory: '2GB' // Chrome takes lots of memory
+      memory: this.memoryRequired // Chrome takes lots of memory
     };
 
     return functions.runWith(options).pubsub.schedule(this.atMinute + ' * * * *').timeZone('Europe/London').onRun(() => this.test());

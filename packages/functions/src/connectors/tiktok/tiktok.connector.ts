@@ -9,7 +9,14 @@ import fetch from 'node-fetch';
 import {AccountsService} from '../../services/accounts.service';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {tiktokDimensions, tiktokGroupBy, tiktokLevels, tiktokMetrics, tiktokStatus} from './tiktok.config';
+import {
+  tiktokAgeRange,
+  tiktokAudienceDimensions,
+  tiktokDimensions,
+  tiktokLevels,
+  tiktokMetrics,
+  tiktokStatus
+} from './tiktok.config';
 import {pick} from 'lodash';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';
@@ -215,35 +222,53 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     let req: DataResponse, res: any, report: any[], otherParams: any;
     switch (config.type) {
       case 'ads':
+        let metrics = subsetFields(tiktokDimensions.concat(tiktokMetrics), config.fields);
+        let dimensions: string[] = [];
+        if (!config.fields || config.fields.includes((this.dateColumn))) { // Ask for totals if live request and date not in fields
+          dimensions.push('stat_time_day');
+        }
+
+        let reportType = 'BASIC';
         let requestedLevel = 'ad_id';
         let level = tiktokLevels[requestedLevel];
         if (config.fields) {
           requestedLevel = this.requestLevel(config.fields);
           level = tiktokLevels[requestedLevel];
+
+          // Audience breakdowns
+          const configAudienceDimensions = subsetFields(tiktokAudienceDimensions, config.fields);
+          if (configAudienceDimensions.length > 0) {
+            reportType = 'AUDIENCE';
+            requestedLevel = 'advertiser_id';
+            level = tiktokLevels[requestedLevel];
+            metrics = subsetFields(tiktokMetrics, config.fields);
+
+            if (configAudienceDimensions.length === 1 || subsetFields(['age', 'gender'], configAudienceDimensions).length === 2) {
+              dimensions = dimensions.concat(configAudienceDimensions);
+            } else {
+              throw new BadRequestError('Can\'t mix and match audience dimensions beside age and gender');
+            }
+          }
         }
+        dimensions.push(requestedLevel);
 
         otherParams = {
           advertiser_id: config.account_id,
-          report_type: 'BASIC',
+          report_type: reportType,
           data_level: level,
           start_date: start,
           end_date: end,
-          metrics: this.arrayToString(subsetFields(tiktokDimensions.concat(tiktokMetrics), config.fields).filter(f => (f !== requestedLevel))),
-          page_size: 7,
+          metrics: this.arrayToString(metrics.filter(f => (f !== requestedLevel))),
+          dimensions: this.arrayToString(dimensions),
+          page_size: 1000,
           ...config.page
         };
-        // TODO for gender and age dimensions - report_type need to be AUDIENCE and data_level AUCTION_ADVERTISER
-
-        // Group by optimization - case that id not asked by the client
-        const groupBy = tiktokGroupBy.slice(); // clone tiktok group array (not by pointer)
-        groupBy.push(requestedLevel);
-        otherParams.dimensions = this.arrayToString(groupBy);
 
         req = await this.provider.request(`reports/integrated/get/`, account.token, otherParams);
         res = req.data.list;
 
         report = res.map((datum: any) => {
-          datum.dimensions.date = datum.dimensions.stat_time_day;
+          datum.dimensions.date = datum.dimensions.stat_time_day ? datum.dimensions.stat_time_day : toShortISO(dateRange.start); // totals case use date range start
           delete datum.dimensions.stat_time_day;
 
           datum.metrics.real_time_result = datum.metrics.real_time_result === '-' ? null : datum.metrics.real_time_result;
@@ -251,8 +276,15 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           return {...datum.metrics, ...datum.dimensions};
         });
 
+        // readable age group name
+        if (dimensions.includes('age')) {
+          report.forEach(datum => {
+            datum['age'] = tiktokAgeRange[datum['age']];
+          });
+        }
+
         // generate null rows for dates that not in the report
-        if (!config.page) { // padding only on first page with start and end date
+        if (!config.page && !config.fields) { // padding only on first page with start and end date
           report = report.concat([{date: toShortISO(dateRange.start)}, {date: toShortISO(dateRange.end)}]);
         }
 

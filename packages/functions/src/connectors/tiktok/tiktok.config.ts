@@ -18,8 +18,8 @@ export const tiktokAuthenticationConfig: TikTokAuthenticationConfig = {
 };
 
 export const tiktokDimensions: string[] = ['ad_id', 'campaign_id', 'adgroup_id'];
+export const tiktokAudienceDimensions: string[] = ['gender', 'age', 'country_code', 'platform', 'placement'];
 export const tiktokMetrics: string[] = ['clicks', 'impressions', 'real_time_conversion', 'spend', 'reach', 'real_time_result', 'video_play_actions', 'video_watched_2s', 'video_watched_6s', 'video_views_p25', 'video_views_p50', 'video_views_p75', 'video_views_p100'];
-export const tiktokGroupBy: string[] = ['stat_time_day'];
 
 export const tiktokStatus: Dictionary = {
   'ENABLE': 'Active',
@@ -31,4 +31,13 @@ export const tiktokLevels: Dictionary = {
   'campaign_id': 'AUCTION_CAMPAIGN',
   'adgroup_id': 'AUCTION_ADGROUP',
   'ad_id': 'AUCTION_AD'
+};
+
+export const tiktokAgeRange: Dictionary = {
+  'AGE_13_17': '13-17 years old',
+  'AGE_18_24': '18-24 years old',
+  'AGE_25_34': '25-34 years old',
+  'AGE_35_44': '35-44 years old',
+  'AGE_45_54': '45-54 years old',
+  'AGE_55_100': '55+'
 };

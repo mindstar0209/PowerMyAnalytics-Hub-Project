@@ -13,7 +13,6 @@ import {tiktokDimensions, tiktokGroupBy, tiktokLevels, tiktokMetrics, tiktokStat
 import {pick} from 'lodash';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';
-import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {readableName} from '../../utils/snake-to-camel/readable-name';
 
 
@@ -230,9 +229,10 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           start_date: start,
           end_date: end,
           metrics: this.arrayToString(subsetFields(tiktokDimensions.concat(tiktokMetrics), config.fields).filter(f => (f !== requestedLevel))),
-          page_size: 1000,
+          page_size: 7,
           ...config.page
         };
+        // TODO for gender and age dimensions - report_type need to be AUDIENCE and data_level AUCTION_ADVERTISER
 
         // Group by optimization - case that id not asked by the client
         const groupBy = tiktokGroupBy.slice(); // clone tiktok group array (not by pointer)
@@ -252,14 +252,9 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         });
 
         // generate null rows for dates that not in the report
-        const dates = splitDateRange(dateRange, 1).map(d => toShortISO(d.start));
-        const reportDates = new Set(report.map((datum: any) => toShortISO(datum.date)));
-
-        dates.forEach(date => {
-          if (!reportDates.has(date)) {
-            report.push({date});
-          }
-        });
+        if (!config.page) { // padding only on first page with start and end date
+          report = report.concat([{date: toShortISO(dateRange.start)}, {date: toShortISO(dateRange.end)}]);
+        }
 
         return new DataResponse(report, req.extras);
       case 'campaigns_dimensions':
@@ -311,7 +306,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       case 'ads_dimensions':
         otherParams = {
           advertiser_id: config.account_id,
-          filtering: JSON.stringify({primary_status: "STATUS_ALL"}), // get also deleted ads
+          filtering: JSON.stringify({primary_status: 'STATUS_ALL'}), // get also deleted ads
           page_size: 1000,
           ...config.page
         };

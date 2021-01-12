@@ -55,7 +55,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   const aggregators = {
     SUM: (res: number[]) => Array.isArray(res) ? res.reduce((a, b) => a + b, 0) : res,
     COUNT: (res: number[]) => res.length,
-    COUNT_DISTINCT: (res: number[]) => new Set(res).size,
+    COUNT_DISTINCT: (res: number[]) => Array.isArray(res) ? new Set(res).size : 1,
     MAX: (res: number[]) => res.reduce((a: number, b: number) => Math.max(a, b), -Infinity),
     CONCAT: (arg0: string, arg1: string) => '"' + arg0 + arg1 + '"'
   };

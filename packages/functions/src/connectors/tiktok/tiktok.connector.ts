@@ -264,7 +264,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           ...config.page
         };
 
-        req = await this.provider.request(`reports/integrated/get/`, account.token, otherParams);
+        req = await this.provider.request('reports/integrated/get/', account.token, otherParams);
         res = req.data.list;
 
         report = res.map((datum: any) => {
@@ -363,24 +363,6 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         });
 
         return new DataResponse(report, req.extras);
-
-      // case 'ads_audience':
-      //   otherParams = {
-      //     advertiser_id: config.account_id,
-      //     start_date: start,
-      //     end_date: end,
-      //     ad_ids: '[1671678826893366]', // limited to 100 ad ids
-      //     // fields: '["stat_datetime", "age", "country_id", "gender", "language", "platform"]',
-      //     dimensions: '["DAY", "AGE", "GENDER"]' // more dimensions: Country, Language, Placements, Platform, DAY
-      //   };
-      //
-      //   res = await this.provider.request('audience/ad/get/', account.token, 'ads_dimensions', otherParams);
-      //
-      //   console.log("ads_audience INFO: ", require('util').inspect(res, {showHidden: false, depth: null}))
-      //
-      //   report = [];
-      //   return new DataResponse(report, res.extras);
-
       case 'balance':
         report = [{
           date: toShortISO(new Date()),

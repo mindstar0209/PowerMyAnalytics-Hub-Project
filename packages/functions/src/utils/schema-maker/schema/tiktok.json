@@ -6,7 +6,7 @@
     ],
     "label": "CTR",
     "description": "The percentage of times people saw your ad and performed a click",
-    "formula": "SUM(click_cnt)/SUM(show_cnt)",
+    "formula": "SUM(clicks)/SUM(reach)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -21,7 +21,7 @@
     ],
     "label": "CPC",
     "description": "The average amount of money you've spent on a click",
-    "formula": "SUM(stat_cost)/SUM(click_cnt)",
+    "formula": "SUM(spend)/SUM(clicks)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -35,7 +35,7 @@
     ],
     "label": "CPM",
     "description": "The average amount of money you've spent per 1,000 impressions",
-    "formula": "SUM(stat_cost)/SUM(show_cnt) * 1000",
+    "formula": "SUM(spend)/SUM(reach) * 1000",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -49,7 +49,7 @@
     ],
     "label": "Cost per 1,000 People Reached",
     "description": "The average cost to reach 1,000 unique users",
-    "formula": "SUM(stat_cost)/SUM(show_cnt) * 1000",
+    "formula": "SUM(spend)/SUM(reach) * 1000",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -63,7 +63,7 @@
     ],
     "label": "CPA",
     "description": "The average amount of money you've spent on a conversion",
-    "formula": "SUM(stat_cost)/SUM(convert_cnt)",
+    "formula": "SUM(spend)/SUM(real_time_conversion)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -77,7 +77,7 @@
     ],
     "label": "Conversion Rate",
     "description": "The percentage of results you received out of all the clicks of your ads",
-    "formula": "SUM(convert_cnt)/SUM(click_cnt)",
+    "formula": "SUM(real_time_conversion)/SUM(clicks)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -92,7 +92,7 @@
     ],
     "label": "Cost Per Result",
     "description": "The average amount of money you've spent on a result",
-    "formula": "SUM(stat_cost)/SUM(effect_cnt)",
+    "formula": "SUM(spend)/SUM(real_time_result)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -106,7 +106,7 @@
     ],
     "label": "Effect Rate",
     "description": "The percentage of results you received out of all the impressions of your ads",
-    "formula": "SUM(effect_cnt)/SUM(show_cnt)",
+    "formula": "SUM(real_time_result)/SUM(reach)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

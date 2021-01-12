@@ -9,11 +9,17 @@ import fetch from 'node-fetch';
 import {AccountsService} from '../../services/accounts.service';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {tiktokDimensions, tiktokGroupBy, tiktokMetrics, tiktokStatus} from './tiktok.config';
+import {
+  tiktokAudience,
+  tiktokAudienceDimensions,
+  tiktokDimensions,
+  tiktokLevels,
+  tiktokMetrics,
+  tiktokStatus
+} from './tiktok.config';
 import {pick} from 'lodash';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';
-import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {readableName} from '../../utils/snake-to-camel/readable-name';
 
 
@@ -186,22 +192,22 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   }
 
   requestLevel(fields: string[]): string {
-    const fieldsPrefixSet = new Set(fields.map(f => f.split('_')[0]));
-    for (const level of ['ad', 'adgroup']) {
-      if (fieldsPrefixSet.has(level)) {
+    const fieldsSet = new Set(fields);
+    for (const level of ['ad_id', 'adgroup_id']) {
+      if (fieldsSet.has(level)) {
         return level;
       }
     }
 
-    if (fieldsPrefixSet.has('effect')) { //effect_cnt metric cant be reached in campaign of advertiser level
-      return 'adgroup';
+    if (fieldsSet.has('real_time_result')) { // result metric cant be reached in campaign of advertiser level
+      return 'adgroup_id';
     }
 
-    if (fieldsPrefixSet.has('campaign')) {
-      return 'campaign';
+    if (fieldsSet.has('campaign_id')) {
+      return 'campaign_id';
     }
 
-    return 'advertiser';
+    return 'advertiser_id';
   }
 
   async reportData(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig): Promise<DataResponse> {
@@ -216,51 +222,75 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     let req: DataResponse, res: any, report: any[], otherParams: any;
     switch (config.type) {
       case 'ads':
-        let level = 'ad';
-        if (config.fields) {
-          level = this.requestLevel(config.fields);
+        let metrics = subsetFields(tiktokDimensions.concat(tiktokMetrics), config.fields);
+        let dimensions: string[] = [];
+        if (!config.fields || config.fields.includes((this.dateColumn))) { // Ask for totals if live request and date not in fields
+          dimensions.push('stat_time_day');
         }
+
+        let reportType = 'BASIC';
+        let requestedLevel = 'ad_id';
+        let level = tiktokLevels[requestedLevel];
+        if (config.fields) {
+          requestedLevel = this.requestLevel(config.fields);
+          level = tiktokLevels[requestedLevel];
+
+          // Audience breakdowns
+          const configAudienceDimensions = subsetFields(tiktokAudienceDimensions, config.fields);
+          if (configAudienceDimensions.length > 0) {
+            if (configAudienceDimensions.length === 1 || subsetFields(['age', 'gender'], configAudienceDimensions).length === 2) {
+              dimensions = dimensions.concat(configAudienceDimensions);
+            } else {
+              throw new BadRequestError('Can\'t mix and match audience dimensions beside age and gender');
+            }
+
+            reportType = 'AUDIENCE';
+            requestedLevel = 'advertiser_id';
+            level = tiktokLevels[requestedLevel];
+            metrics = subsetFields(tiktokMetrics, config.fields); // override metrics in case that client want campaign/adgroup/ad id (force to advertiser level)
+          }
+        }
+        dimensions.push(requestedLevel);
 
         otherParams = {
           advertiser_id: config.account_id,
+          report_type: reportType,
+          data_level: level,
           start_date: start,
           end_date: end,
-          fields: this.arrayToString(subsetFields(tiktokDimensions.concat(tiktokMetrics), config.fields)),
+          metrics: this.arrayToString(metrics.filter(f => (f !== requestedLevel))),
+          dimensions: this.arrayToString(dimensions),
           page_size: 1000,
           ...config.page
         };
 
-        // Group by optimization - case that id not asked by the client
-        const groupBy = tiktokGroupBy.slice(); // clone tiktok group array (not by pointer)
-
-        if (subsetFields(tiktokDimensions, config.fields).length > 0 ||
-          (config.fields && config.fields.includes('effect_cnt'))) {
-          groupBy.push('STAT_GROUP_BY_FIELD_ID');
-        }
-        otherParams.group_by = this.arrayToString(groupBy);
-
-        req = await this.provider.request(`reports/${level}/get/`, account.token, otherParams);
+        req = await this.provider.request('reports/integrated/get/', account.token, otherParams);
         res = req.data.list;
 
         report = res.map((datum: any) => {
-          datum.date = datum.stat_datetime;
-          delete datum.stat_datetime;
+          datum.dimensions.date = datum.dimensions.stat_time_day ? datum.dimensions.stat_time_day : toShortISO(dateRange.start); // totals case use date range start
+          delete datum.dimensions.stat_time_day;
 
-          datum.effect_cnt = datum.effect_cnt === '-' ? null : datum.effect_cnt;
+          datum.metrics.real_time_result = datum.metrics.real_time_result === '-' ? null : datum.metrics.real_time_result;
 
-          return datum;
+          return {...datum.metrics, ...datum.dimensions};
         });
+
+        // readable audience dimensions
+        if (reportType === 'AUDIENCE') {
+          Object.keys(tiktokAudience).forEach(d => {
+            if (dimensions.includes(d.split('_')[0])) { // placement is actually placement_id
+              report.forEach(datum => {
+                datum[d] = tiktokAudience[d][datum[d]];
+              });
+            }
+          });
+        }
 
         // generate null rows for dates that not in the report
-        const dates = splitDateRange(dateRange, 1).map(d => toShortISO(d.start));
-        const reportDates = new Set(report.map((datum: any) => toShortISO(datum.date)));
-
-        dates.forEach(date => {
-          if (!reportDates.has(date)) {
-            report.push({date});
-          }
-        });
-
+        if (!config.page && !config.fields) { // padding only on first page with start and end date
+          report = report.concat([{date: toShortISO(dateRange.start)}, {date: toShortISO(dateRange.end)}]);
+        }
 
         return new DataResponse(report, req.extras);
       case 'campaigns_dimensions':
@@ -311,6 +341,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       case 'ads_dimensions':
         otherParams = {
           advertiser_id: config.account_id,
+          filtering: JSON.stringify({primary_status: 'STATUS_ALL'}), // get also deleted ads
           page_size: 1000,
           ...config.page
         };
@@ -332,24 +363,6 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         });
 
         return new DataResponse(report, req.extras);
-
-        // case 'ads_audience':
-        //   otherParams = {
-        //     advertiser_id: config.account_id,
-        //     start_date: start,
-        //     end_date: end,
-        //     ad_ids: '[1671678826893366]', // limited to 100 ad ids
-        //     // fields: '["stat_datetime", "age", "country_id", "gender", "language", "platform"]',
-        //     dimensions: '["DAY", "AGE", "GENDER"]' // more dimensions: Country, Language, Placements, Platform, DAY
-        //   };
-        //
-        //   res = await this.provider.request('audience/ad/get/', account.token, 'ads_dimensions', otherParams);
-        //
-        //   console.log("ads_audience INFO: ", require('util').inspect(res, {showHidden: false, depth: null}))
-        //
-        //   report = [];
-        //   return new DataResponse(report, res.extras);
-
       case 'balance':
         report = [{
           date: toShortISO(new Date()),
@@ -381,4 +394,5 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   private arrayToString(arr: string[]): string {
     return `[${arr.map(f => `"${f}"`).join(',')}]`;
   }
+
 }

@@ -1,5 +1,6 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {TikTokType} from './tiktok.connector';
 
 export interface TikTokAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
@@ -20,11 +21,6 @@ export const tiktokAuthenticationConfig: TikTokAuthenticationConfig = {
 export const tiktokDimensions: string[] = ['ad_id', 'campaign_id', 'adgroup_id'];
 export const tiktokAudienceDimensions: string[] = ['gender', 'age', 'country_code', 'platform', 'placement'];
 export const tiktokMetrics: string[] = ['clicks', 'impressions', 'real_time_conversion', 'spend', 'reach', 'real_time_result', 'video_play_actions', 'video_watched_2s', 'video_watched_6s', 'video_views_p25', 'video_views_p50', 'video_views_p75', 'video_views_p100'];
-
-export const tiktokStatus: Dictionary = {
-  'ENABLE': 'Active',
-  'DISABLE': 'Inactive'
-};
 
 export const tiktokLevels: Dictionary = {
   'advertiser_id': 'AUCTION_ADVERTISER',
@@ -56,3 +52,52 @@ export const tiktokAudience: Dictionary = {
   }
 };
 
+export const tiktokStatus: TypedDictionary<TikTokType> = {
+  'campaigns_dimensions': {
+    'CAMPAIGN_STATUS_DELETE': 'Deleted',
+    'CAMPAIGN_STATUS_ADVERTISER_AUDIT_DENY': 'Advertiser review failed',
+    'CAMPAIGN_STATUS_ADVERTISER_AUDIT': 'Advertiser review in progress',
+    'CAMPAIGN_STATUS_BUDGET_EXCEED': 'Over budget',
+    'CAMPAIGN_STATUS_DISABLE': 'Suspended',
+    'CAMPAIGN_STATUS_ENABLE': 'Advertising in delivery',
+  },
+  'adsgroups_dimensions': {
+    'ADGROUP_STATUS_DELETE': 'Deleted',
+    'ADGROUP_STATUS_CAMPAIGN_DELETE': 'Campaign deleted',
+    'ADGROUP_STATUS_ADVERTISER_AUDIT_DENY': 'Advertiser review failed',
+    'ADGROUP_STATUS_ADVERTISER_AUDIT': 'Advertiser review in progress',
+    'ADGROUP_STATUS_CAMPAIGN_EXCEED': 'Campaign over budget',
+    'ADGROUP_STATUS_BUDGET_EXCEED': 'Ad group over budget',
+    'ADGROUP_STATUS_BALANCE_EXCEED': 'Insufficient account balance',
+    'ADGROUP_STATUS_AUDIT_DENY': 'Ad group review failed',
+    'ADGROUP_STATUS_REAUDIT': 'Review of modifications in progress',
+    'ADGROUP_STATUS_AUDIT': 'New review created',
+    'ADGROUP_STATUS_CREATE': 'New ad group created',
+    'ADGROUP_STATUS_NOT_START': 'The scheduled delivery time has not started',
+    'ADGROUP_STATUS_TIME_DONE': 'Completed',
+    'ADGROUP_STATUS_CAMPAIGN_DISABLE': 'Campaign suspended',
+    'ADGROUP_STATUS_DISABLE': 'Suspended',
+    'ADGROUP_STATUS_DELIVERY_OK': 'Advertising in delivery',
+    'ADGROUP_STATUS_SHADOW_ADGROUP_REAUDIT': 'Ad group in re-review progress',
+  },
+  'ads_dimensions': {
+    'AD_STATUS_CAMPAIGN_DELETE': 'Campaign deleted',
+    'AD_STATUS_ADGROUP_DELETE': 'Ad group deleted',
+    'AD_STATUS_DELETE': 'Deleted',
+    'AD_STATUS_ADVERTISER_AUDIT_DENY': 'Account review failed',
+    'AD_STATUS_ADVERTISER_AUDIT': 'Account review summary released',
+    'AD_STATUS_BALANCE_EXCEED': 'Insufficient account balance',
+    'AD_STATUS_CAMPAIGN_EXCEED': 'Campaign over budget',
+    'AD_STATUS_BUDGET_EXCEED': 'Ad group over budget',
+    'AD_STATUS_AUDIT': 'Under review',
+    'AD_STATUS_REAUDIT': 'Modifications under review',
+    'AD_STATUS_AUDIT_DENY': 'Review failed',
+    'AD_STATUS_ADGROUP_AUDIT_DENY': 'Ad group review failed',
+    'AD_STATUS_NOT_START': 'The scheduled delivery time has not started',
+    'AD_STATUS_DONE': 'Completed',
+    'AD_STATUS_CAMPAIGN_DISABLE': 'Campaign suspended',
+    'AD_STATUS_ADGROUP_DISABLE': 'Ad group suspended',
+    'AD_STATUS_DISABLE': 'Ad suspended',
+    'AD_STATUS_DELIVERY_OK': 'Advertising in delivery',
+  }
+};

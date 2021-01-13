@@ -306,7 +306,8 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         report = res.map((datum: any) => {
           delete datum.advertiser_id;
 
-          datum.opt_status = tiktokStatus[datum.opt_status] ? tiktokStatus[datum.opt_status] : readableName(datum.opt_status);
+          datum.status = tiktokStatus[config.type][datum.status];
+          datum.opt_status = readableName(datum.opt_status);
           datum.budget_mode = readableName(datum.budget_mode.substr(12)); // enum BUDGET_MODE_XXXXX
 
           return datum;
@@ -327,10 +328,11 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           const adGroupData: any = pick(datum, [
             'create_time', 'modify_time', 'schedule_start_time', 'schedule_end_time',
             'schedule_type', 'adgroup_id', 'campaign_id', 'adgroup_name',
-            'bid_type', 'conversion_bid', 'budget', 'budget_mode', 'bid', 'status', 'optimize_goal', 'opt_status'
+            'bid_type', 'conversion_bid', 'budget', 'budget_mode', 'bid', 'optimize_goal'
           ]);
 
-          adGroupData.adgroup_status = tiktokStatus[datum.opt_status] ? tiktokStatus[datum.opt_status] : readableName(datum.opt_status);
+          adGroupData.adgroup_status = tiktokStatus[config.type][datum.status];
+          adGroupData.opt_status = readableName(datum.opt_status);
           adGroupData.budget_mode = readableName(datum.budget_mode.substr(12)); // enum BUDGET_MODE_XXXXX
 
           return adGroupData;
@@ -351,10 +353,11 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         report = res.map((datum: any) => {
           const adData: any = pick(datum, [
             'ad_id', 'adgroup_id', 'campaign_id', 'create_time', 'modify_time',
-            'landing_page_url', 'ad_text', 'ad_name', 'call_to_action', 'status', 'opt_status'
+            'landing_page_url', 'ad_text', 'ad_name', 'call_to_action'
           ]);
 
-          adData.ad_status = tiktokStatus[datum.opt_status] ? tiktokStatus[datum.opt_status] : readableName(datum.opt_status);
+          adData.ad_status = tiktokStatus[config.type][datum.status];
+          adData.opt_status = readableName(datum.opt_status);
 
           // TODO host for images ids (need to be tested): https://p21-ad-sg.ibyteimg.com/origin/${image_id}
           // TODO: http://p0.ipstatp.com/origin/${image_id}

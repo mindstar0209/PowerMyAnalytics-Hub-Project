@@ -121,7 +121,7 @@
     ],
     "label": "Active Campaign Count",
     "description": "The number of active campaigns.",
-    "formula": "SUM(CASE  WHEN opt_status = \"Active\" THEN 1 ELSE 0 END)",
+    "formula": "SUM(CASE  WHEN opt_status = \"Enable\" THEN 1 ELSE 0 END)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -136,7 +136,7 @@
     ],
     "label": "Active Ad Group Count",
     "description": "The number of active adsgroups.",
-    "formula": "SUM(CASE  WHEN adgroup_status = \"Active\" THEN 1 ELSE 0 END)",
+    "formula": "SUM(CASE  WHEN opt_status = \"Enable\" THEN 1 ELSE 0 END)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -151,7 +151,7 @@
     ],
     "label": "Active Ad Count",
     "description": "The number of active ads.",
-    "formula": "SUM(CASE  WHEN ad_status = \"Active\" THEN 1 ELSE 0 END)",
+    "formula": "SUM(CASE  WHEN opt_status = \"Enable\" THEN 1 ELSE 0 END)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

@@ -6,7 +6,7 @@
     ],
     "label": "CTR",
     "description": "The percentage of times people saw your ad and performed a click",
-    "formula": "SUM(clicks)/SUM(reach)",
+    "formula": "SUM(clicks)/SUM(impressions)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -35,7 +35,7 @@
     ],
     "label": "CPM",
     "description": "The average amount of money you've spent per 1,000 impressions",
-    "formula": "SUM(spend)/SUM(reach) * 1000",
+    "formula": "SUM(spend)/SUM(impressions) * 1000",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -75,7 +75,7 @@
     "tables": [
       "ads"
     ],
-    "label": "Conversion Rate",
+    "label": "CVR",
     "description": "The percentage of results you received out of all the clicks of your ads",
     "formula": "SUM(real_time_conversion)/SUM(clicks)",
     "dataType": "NUMBER",
@@ -106,7 +106,7 @@
     ],
     "label": "Effect Rate",
     "description": "The percentage of results you received out of all the impressions of your ads",
-    "formula": "SUM(real_time_result)/SUM(reach)",
+    "formula": "SUM(real_time_result)/SUM(impressions)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

@@ -38,7 +38,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
   dateRangeExclusive = new Set(['posts', 'videos']);
   tablesPriority = ['pages', 'posts', 'videos'];
-  onlyLastDay = new Set(['pages_lifetime']);
+  onlyLastDay = {pages_lifetime: 2}; // only the day before yesterday have collections data
 
   overrideQueryDays: Dictionary<number> = {posts: 365, videos: 365};
 

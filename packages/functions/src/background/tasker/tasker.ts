@@ -271,7 +271,7 @@ export class Tasker {
     return this.lock.unlock();
   }
 
-  async addRunsFromFailed(resetFailed = false, type?: string) {
+  async  addRunsFromFailed(resetFailed = false, type?: string) {
     const failedSnapshot = await this.failedRef.once('value');
     if (!failedSnapshot.exists()) {
       return Promise.resolve();
@@ -292,20 +292,22 @@ export class Tasker {
       .map((k): { k: string, v: Task } => ({k, v: {...failed[k], failed: resetFailed ? 0 : failed[k].failed}}))
       .filter(({v}) => !v.failed || v.failed < 3)
       .forEach(({k, v}) => {
-        console.log('FailedCounter', v.failed);
-
         const [lastError] = v.errors || ['NONE'];
 
         // If failure is of time-limit nature, split into 2 tasks
-        if (this.splitTaskErrors.has(lastError) && canSplitDateRange(v.dates)) {
+        if (v.type !== 'db' && this.splitTaskErrors.has(lastError) && canSplitDateRange(v.dates)) {
           const dateRanges = equallySplitDateRange(v.dates);
-          console.log('Failed because of timeout. Trying to split into two tasks', dateRanges);
+          // console.log('Failed because of timeout. Trying to split into two tasks', dateRanges);
 
           if (v.auxiliary && v.auxiliary.async && !v.auxiliary.page) {
             delete v.auxiliary;
           }
 
-          dateRanges.forEach((dates: DateRange) => tasks.push({...v, dates: dateRangeToStringRange(dates)}));
+          dateRanges.forEach((dates: DateRange) => tasks.push({
+            ...v,
+            dates: dateRangeToStringRange(dates),
+            failed: v.failed ? v.failed - 1 : 0
+          }));
 
           if (v.tracker) {
             const trackerRef = this.trackerRef.child(v.tracker);

@@ -232,4 +232,12 @@ describe('Calculated Formulas', () => {
     const calc: any = calcFormula({}, [sum], sum, formula);
     expect(calc).toEqual(7e-15);
   });
+
+  it('Should handle count distinct of dimensions - regression 1518', () => {
+    const formula = 'COUNT_DISTINCT(t)';
+    const sum = {t: 123};
+
+    const calc: any = calcFormula(sum, [sum], {}, formula);
+    expect(calc).toEqual(1);
+  });
 });

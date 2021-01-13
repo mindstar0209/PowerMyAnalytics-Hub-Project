@@ -139,6 +139,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
   constructor() {
     super('facebook_ads', new FacebookOAuthProvider());
+    this.templateTester.memoryRequired = '4GB'; // Facebook ads template is large and requires a lot of memory
   }
 
 
@@ -569,8 +570,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         const campaigns = await this.provider.request(config.account + '/campaigns', account.token, fields, {
           limit,
           effective_status: campaignsEffectiveStatus
-        },
-        false, after);
+        }, false, after);
 
         const campaignsData = campaigns.data.map((c: any) => {
           c.campaign_id = c.id;

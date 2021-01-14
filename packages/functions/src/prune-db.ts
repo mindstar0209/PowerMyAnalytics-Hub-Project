@@ -40,7 +40,7 @@ async function main() {
     const columns: string[] = columnsRows.map(r => r.COLUMN_NAME).sort();
 
     // For speedup, instead of querying by dataFreshness, id is used as proxy
-    const firstIdQuery = `SELECT id FROM ${table} WHERE dataFreshness > '${dateThreshold}' ORDER BY \`id\` ASC LIMIT 1`
+    const firstIdQuery = `SELECT id FROM ${table} WHERE dataFreshness > '${dateThreshold}' ORDER BY \`id\` ASC LIMIT 1`;
     const firstId = (await sql.query(firstIdQuery, undefined, false))[0].id;
     // const firstId = 147488535;
 

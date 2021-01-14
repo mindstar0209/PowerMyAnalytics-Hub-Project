@@ -13,14 +13,19 @@ interface MailchimpEntity {
   name: string;
 }
 
-type MailChimpType =
-  'lists'
-  | 'list_growth'
-  | 'campaigns'
-  | 'campaigns_dimensions'
-  | 'unsubscribes'
-  | 'automations'
-  | 'automation_emails';
+
+
+const reports = {
+  lists: new MailchimpListsReport(),
+  list_growth: new MailchimpListsReport(),
+  campaigns: new MailchimpListsReport(),
+  campaigns_dimensions: new MailchimpListsReport(),
+  unsubscribes: new MailchimpListsReport(),
+  automations: new MailchimpListsReport(),
+  automation_emails: new MailchimpListsReport(),
+};
+
+type MailChimpType = keyof typeof reports;
 
 export interface MailChimpReportDataConfig extends ReportDataConfig {
   type: MailChimpType;

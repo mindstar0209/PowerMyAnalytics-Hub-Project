@@ -50,8 +50,8 @@ export class MailchimpAPIClient {
   }
 
   async metadata() {
-    const {tokenHost, metadataPath} = mailChimpAuthenticationConfig;
-    const res = await fetch(tokenHost + metadataPath, {headers: {'Authorization': 'OAuth ' + this.accessToken}});
+    const {tokenHost} = mailChimpAuthenticationConfig;
+    const res = await fetch(tokenHost + 'metadata', {headers: {'Authorization': 'OAuth ' + this.accessToken}});
     const metadata = await res.json();
 
     if (metadata.error) {
@@ -69,35 +69,6 @@ export class MailchimpAPIClient {
 
   async me() {
     const root = await this.request('/');
-    return root.data
+    return root.data;
   }
 }
-
-//
-// export class MailChimpOAuthProvider extends ConnectorGrantOAuthProvider<MailChimpAccount, MailChimpAuthenticationConfig> {
-//   title = 'Mailchimp';
-//   color = {base: '#111111', contrast: 'white'};
-//
-//   constructor() {
-//     super('mailchimp', mailChimpAuthenticationConfig);
-//   }
-//
-//   async account(token: Token) {
-//     const client = new MailchimpAPIClient(token.access_token);
-//
-//     const metadata = await client.getMetadata();
-//     const account: Partial<MailChimpAccount> = {
-//       id: metadata.user_id,
-//       name: metadata.accountname,
-//       email: metadata.login && metadata.login.email ? metadata.login.email : null,
-//       photoURL: metadata.login && metadata.login.avatar ? metadata.login.avatar : null,
-//       metadata
-//     };
-//
-//     // ask for timezone
-//     const me = await client.me();
-//     account.timezone = me.account_timezone;
-//
-//     return account as MailChimpAccount;
-//   }
-// }

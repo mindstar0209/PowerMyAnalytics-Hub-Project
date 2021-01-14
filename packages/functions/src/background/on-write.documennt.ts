@@ -12,12 +12,12 @@ interface UpdateTrigger {
 
 export abstract class OnWriteDocument {
 
-  protected snapshot!: Change<DocumentSnapshot>;
-  protected context!: EventContext;
-  protected abstract entity: string = 'Document';
+  snapshot!: Change<DocumentSnapshot>;
+  context!: EventContext;
+  abstract entity: string = 'Document';
 
-  protected ignoreTriggerFields = ['createdAt', 'updatedAt'];
-  protected updateFieldsTriggers: Array<UpdateTrigger> = [];
+  ignoreTriggerFields = ['createdAt', 'updatedAt'];
+  updateFieldsTriggers: Array<UpdateTrigger> = [];
 
   init(snapshot: Change<DocumentSnapshot>, context: EventContext) {
     // TODO make sure this event is unique

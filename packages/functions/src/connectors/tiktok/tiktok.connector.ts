@@ -21,6 +21,7 @@ import {pick} from 'lodash';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';
 import {readableName} from '../../utils/snake-to-camel/readable-name';
+import {Task} from '../../background/tasker/tasker';
 
 
 export type TikTokType =
@@ -385,6 +386,18 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;
+  }
+
+  canRun(task: Task, management: any): boolean {
+    const counter = management.all || 0;
+    return counter < 10; // 20 requests per second, 250,000 requests per day (all limits are per app)
+  }
+
+  localPreRun(task: Task, management: any, exists = false): void {
+    if (!management.all) {
+      management.all = 0;
+    }
+    management.all++;
   }
 
   private adAccountName(adAccount: TikTokSubAccount) {

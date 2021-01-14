@@ -218,7 +218,12 @@ export class ReportQuery {
         throw e;
       } else {
         console.error('Live data error!', e);
-        throw new ServerError('We were unable to get live data for this component. Please try again in a few minutes.');
+
+        let msg = 'We were unable to get live data for this component. Please try again in a few minutes.';
+        if (!this.report.forcedLive) {
+          msg += ` If this repeats, You may try backfilling at https://hub.powermyanalytics.com/organizations/${this.report.organization.id}/usage`
+        }
+        throw new ServerError(msg);
       }
     }
   }

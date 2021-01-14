@@ -392,18 +392,19 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       throw new Error('no data in payload');
     }
 
-    if (req.body.data.customer) {
-      const customerId = req.body.data.customer.customer_id;
+    if (req.body.data.payment_method && req.body.data.payment_method.customer) {
+      const customerId = req.body.data.payment_method.customer.customer_id;
 
       const {subscriptions} = await this.request<{ subscriptions: ZohoSubscription[] }>('subscriptions?customer_id=' + customerId);
 
       await Promise.all(subscriptions.map(async subscription => {
-        console.log('Subscription', subscription.subscription_id, subscription.status);
+        console.log('Collect invoices for subscription:', subscription.subscription_id, subscription.status);
         if (dunningStatuses.has(subscription.status)) {
           const invoices = await this.getInvoices(subscription.subscription_id);
           await Promise.all(invoices.map(async inv => {
+            console.log('Collect invoices for subscription invoice status?', subscription.subscription_id, inv.status);
             if (dunningStatuses.has(inv.status)) {
-              console.log('Collecting business_management voice', inv);
+              console.log('Collect invoices for subscription invoice:', subscription.subscription_id, inv);
               await this.request(`/invoices/${inv.invoice_id}/collect`, 'POST');
             }
           }));

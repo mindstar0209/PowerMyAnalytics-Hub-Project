@@ -55,7 +55,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   };
   dateRangeInvariant = new Set<TikTokType>(['campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions']);
 
-  tablesPriority = ['ads', 'campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions'];
+  tablesPriority = ['campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions', 'ads'];
   tablesJoin = {
     ads: {
       ads_dimensions: {
@@ -222,7 +222,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     let req: DataResponse, res: any, report: any[], otherParams: any;
     switch (config.type) {
       case 'ads':
-        let metrics = subsetFields(tiktokDimensions.concat(tiktokMetrics), config.fields);
+        let metrics = subsetFields(tiktokDimensions.concat(tiktokMetrics), config.fields, ['clicks']);
         let dimensions: string[] = [];
         if (!config.fields || config.fields.includes((this.dateColumn))) { // Ask for totals if live request and date not in fields
           dimensions.push('stat_time_day');

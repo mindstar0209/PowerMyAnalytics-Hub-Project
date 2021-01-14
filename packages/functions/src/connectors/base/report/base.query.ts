@@ -134,9 +134,11 @@ export class ReportQuery {
 
     if (this.report.lifetimeReporting) {
       console.info('Lifetime Reporting', this.report.lifetimeReporting);
+
+      // @ts-ignore
       const [travelColumn, groupKeysArray, isOnlyLastDay] = this.report.connector.lifetimeReporting[this.report.type];
       const groupKeys = groupKeysArray.join(', ');
-      const dateWhere = isOnlyLastDay ? `a.date >= "${toShortISO((this.coverage as DateRange).end)}"` : this.dateWhere(travelColumn);
+      const dateWhere = isOnlyLastDay ? `a.date >= "${toShortISO((this.coverage as DateRange).end)}"` : this.dateWhere(this.report.dateColumn);
       const innerSelect = `SELECT MAX(id) as id FROM ${this.report.table} a WHERE (${where}) AND ${dateWhere} GROUP BY ${groupKeys}`;
       return {
         select: `SELECT ${fields}`,

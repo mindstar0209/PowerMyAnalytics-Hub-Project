@@ -55,6 +55,7 @@ jobs:
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_POWER_MY_ANALYTICS }}'
+          expires: 30d
           projectId: power-my-analytics
         env:
           FIREBASE_CLI_PREVIEWS: hostingchannels

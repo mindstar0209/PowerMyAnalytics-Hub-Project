@@ -307,7 +307,6 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           delete datum.advertiser_id;
 
           datum.status = tiktokStatus[config.type][datum.status];
-          datum.opt_status = readableName(datum.opt_status);
           datum.budget_mode = readableName(datum.budget_mode.substr(12)); // enum BUDGET_MODE_XXXXX
 
           return datum;
@@ -331,8 +330,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
             'bid_type', 'conversion_bid', 'budget', 'budget_mode', 'bid', 'optimize_goal'
           ]);
 
-          adGroupData.adgroup_status = tiktokStatus[config.type][datum.status];
-          adGroupData.opt_status = readableName(datum.opt_status);
+          adGroupData.status = tiktokStatus[config.type][datum.status];
           adGroupData.budget_mode = readableName(datum.budget_mode.substr(12)); // enum BUDGET_MODE_XXXXX
 
           return adGroupData;
@@ -356,8 +354,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
             'landing_page_url', 'ad_text', 'ad_name', 'call_to_action'
           ]);
 
-          adData.ad_status = tiktokStatus[config.type][datum.status];
-          adData.opt_status = readableName(datum.opt_status);
+          adData.status = tiktokStatus[config.type][datum.status];
 
           // TODO host for images ids (need to be tested): https://p21-ad-sg.ibyteimg.com/origin/${image_id}
           // TODO: http://p0.ipstatp.com/origin/${image_id}

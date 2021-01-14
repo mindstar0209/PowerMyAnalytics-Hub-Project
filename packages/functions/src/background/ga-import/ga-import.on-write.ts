@@ -6,9 +6,9 @@ import {GaImportsService} from '../../services/ga-imports.service';
 import {importer, tasker} from '../../connectors';
 
 export class OnWriteGAImport extends OnWriteDocument {
-  protected entity = 'Google Analytics Import';
+  entity = 'Google Analytics Import';
 
-  protected updateFieldsTriggers = [
+  updateFieldsTriggers = [
     {
       description: 'Import Google Analytics Settings Changed',
       fields: ['ga'],

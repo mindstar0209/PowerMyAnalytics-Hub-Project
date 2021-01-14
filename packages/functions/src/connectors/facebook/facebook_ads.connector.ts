@@ -527,7 +527,19 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
       case 'ads':
         fields = subsetFields(adsFields, config.fields);
-        const ads = await this.provider.request(config.account + '/ads', account.token, fields, {limit}, false, after);
+        let ads;
+        try {
+          ads = await this.provider.request(config.account + '/ads', account.token, fields, {limit}, false, after);
+        } catch (e) {
+          // Ads can fail if requesting preview link.
+          if (fields.includes('preview_shareable_link')) {
+            fields = fields.filter(f => f !== 'preview_shareable_link');
+            ads = await this.provider.request(config.account + '/ads', account.token, fields, {limit}, false, after);
+
+          } else {
+            throw e;
+          }
+        }
         const adsData = ads.data.map((d: any) => {
           if (d.id) {
             d.ad_id = d.id;

@@ -6,9 +6,9 @@ import {NotificationAction, NotificationType} from '../../../../shared/types/not
 import {UserRole} from '../../../../shared/types/user';
 
 class OnWriteNotification extends OnWriteDocument {
-  protected entity = 'Notification';
+  entity = 'Notification';
 
-  protected updateFieldsTriggers = [
+  updateFieldsTriggers = [
     {description: 'Notification Status Changed', fields: ['status'], handler: this.onUpdateStatus.bind(this)}
   ];
 

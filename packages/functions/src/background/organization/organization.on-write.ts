@@ -11,9 +11,9 @@ import {MailchimpListService} from '../../services/mailchimp.service';
 import {subscriptionService, ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
 
 class OnWriteOrganization extends OnWriteDocument {
-  protected entity = 'Organization';
+  entity = 'Organization';
 
-  protected updateFieldsTriggers = [
+  updateFieldsTriggers = [
     {description: 'On Update Users', fields: ['users'], handler: this.onUpdateUsers.bind(this)},
     {description: 'On Added Users', fields: ['users'], handler: this.handleAddedUsers.bind(this)},
     {description: 'On Removed Users', fields: ['users'], handler: this.handleRemovedUsers.bind(this)},

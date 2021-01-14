@@ -13,10 +13,10 @@ import {monthTime, yearTime} from '../../../../shared/utils/date/date';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {InvitationsService} from '../../services/invitations.service';
 
-class OnWriteAccount extends OnWriteDocument {
-  protected entity = 'Account';
+export class OnWriteAccount extends OnWriteDocument {
+  entity = 'Account';
 
-  protected updateFieldsTriggers = [
+  updateFieldsTriggers = [
     {
       description: 'Account Organizations Changed',
       fields: ['organizations'],
@@ -87,7 +87,9 @@ class OnWriteAccount extends OnWriteDocument {
 
     console.log('Account update triggered', tasks.length, 'tasks');
 
-    return tasker.create(tasks);
+    console.log(tasks);
+
+    // return tasker.create(tasks);
   }
 
   async onDelete(): Promise<any> {

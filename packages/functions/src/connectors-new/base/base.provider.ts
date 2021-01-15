@@ -1,4 +1,5 @@
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
+import {Auth} from './base.auth';
 
 export class MetadataColor {
   constructor(public base: string, public contrast: string) {
@@ -19,10 +20,8 @@ export class Metadata {
 
 
 export abstract class Provider<T = ProviderAccountDocument> {
+  abstract type: string;
   abstract metadata: Metadata;
-
-  constructor(public type: string) {
-
-  }
+  abstract auth: Auth;
 }
 

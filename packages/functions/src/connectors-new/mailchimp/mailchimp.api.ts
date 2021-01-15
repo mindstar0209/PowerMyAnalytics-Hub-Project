@@ -2,8 +2,15 @@ import {mailChimpAuthenticationConfig} from './mailchimp.config';
 import fetch from 'node-fetch';
 import {AuthorizationError, CodedError, ForbiddenError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../../connectors/base/data-response/data-response';
+import {yearTime} from '../../../../shared/utils/date/date';
 
 const Mailchimp = require('mailchimp-api-v3');
+
+interface MailchimpEntity {
+  id: string;
+  name: string;
+}
+
 
 export class MailchimpAPIClient {
   client?: any;
@@ -49,6 +56,18 @@ export class MailchimpAPIClient {
     }
   }
 
+  private async requestSync(path: string, count: number | null = null, objectName?: string): Promise<any[]> {
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
+    let data: any[] = [];
+    while (pagination) {
+      const response: DataResponse = await this.request(path, count, objectName, pagination.page);
+      data = data.concat(response.data);
+
+      pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
+    }
+    return data;
+  }
+
   async metadata() {
     const {tokenHost} = mailChimpAuthenticationConfig;
     const res = await fetch(tokenHost + 'metadata', {headers: {'Authorization': 'OAuth ' + this.accessToken}});
@@ -70,5 +89,49 @@ export class MailchimpAPIClient {
   async me() {
     const root = await this.request('/');
     return root.data;
+  }
+
+  async lists(): Promise<MailchimpEntity[]> {
+    const res = await this.requestSync('/lists?fields=lists.id,lists.name', 1000, 'lists');
+    return res.map((l: any) => ({id: l.id, name: l.name}));
+  }
+
+  async campaigns(): Promise<MailchimpEntity[]> {
+    const yearAgo = new Date(Date.now() - yearTime);
+    const res = await this.requestSync('/campaigns?fields=campaigns.id,campaigns.settings.title&since_send_time=' + yearAgo.toISOString(), 1000, 'campaigns');
+    return res.map((c: any) => ({id: c.id, name: c.settings.title}));
+  }
+
+  async automations(): Promise<MailchimpEntity[]> {
+    const res = await this.requestSync('/automations?fields=automations.id,automations.settings.title', 1000, 'automations');
+    return res.map((c: any) => ({id: c.id, name: c.settings.title}));
+  }
+
+  async listsReport(page?: number) {
+    return this.request('/lists?exclude_fields=lists._links,_links,total_items', 1000, 'lists', page || 0);
+  }
+
+  async campaignsReport(page?: number) {
+    return this.request('/reports?exclude_fields=reports._links,reports.timeseries,_links,total_items', 1000, 'reports', page || 0);
+  }
+
+  async unsubscribesReport(campaignId: string, page?: number) {
+    return this.request(`reports/${campaignId}/unsubscribed`, 1000, 'unsubscribes', page || 0)
+  }
+
+  async automationsReport(page?: number) {
+    return this.request('/automations?exclude_fields=automations._links,_links,total_items', 1000, 'automations', page || 0);
+  }
+
+  async automationEmailsReport(automationId: string, page?: number) {
+    return this.request(`automations/${automationId}/emails`, 1000, 'emails', page || 0);
+  }
+
+  async listGrowthReport(listId: string, page?: number) {
+    return this.request(`/lists/${listId}/growth-history?exclude_fields=history._links`, 1000, 'history', page || 0)
+  }
+
+  async campaignsDimensionsReport(page?: number) {
+    return this.request('/campaigns?exclude_fields=campaigns.emails_sent,campaigns.recipients,campaigns.variate_settings,campaigns.rss_opts,campaigns.ab_split_opts,campaigns.social_card,campaigns.report_summary,campaigns._links,campaigns.delivery_status,_links,total_items', 1000, 'campaigns', page || 0)
   }
 }

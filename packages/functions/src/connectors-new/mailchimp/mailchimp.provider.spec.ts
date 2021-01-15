@@ -34,7 +34,7 @@ describe('Mailchimp Provider', () => {
   let metadataSpy: jest.SpyInstance;
 
   beforeEach(() => {
-    getClientSpy = jest.spyOn(provider, 'getClient').mockImplementation(() => api);
+    getClientSpy = jest.spyOn(MailChimpProvider, 'getClient').mockImplementation(() => api);
     meSpy = jest.spyOn(api, 'me');
     metadataSpy = jest.spyOn(api, 'metadata');
   });

@@ -2,6 +2,7 @@ import {Token} from 'simple-oauth2';
 import {MailchimpAPIClient} from './mailchimp.api';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
 import {Metadata, MetadataColor, Provider} from '../base/base.provider';
+import {MailchimpAuth} from './mailchimp.auth';
 
 export interface MailChimpAccount extends ProviderAccountDocument {
   metadata: {
@@ -16,16 +17,12 @@ export interface MailChimpAccount extends ProviderAccountDocument {
 }
 
 export class MailChimpProvider extends Provider<MailChimpAccount> {
+  type = 'mailchimp';
 
   metadata: Metadata = new Metadata(this.type, 'Mailchimp', new MetadataColor('#111111', 'white'));
+  auth = new MailchimpAuth();
 
-  // oAuthProvider: OAuthProvider = new CredentialsOAuthProvider(mailChimpAuthenticationConfig);
-
-  constructor() {
-    super('mailchimp');
-  }
-
-  getClient(account: Partial<MailChimpAccount>) {
+  static getClient(account: Partial<MailChimpAccount>) {
     if (!account.token) {
       throw new Error('Missing account token');
     }
@@ -38,7 +35,7 @@ export class MailChimpProvider extends Provider<MailChimpAccount> {
   }
 
   async account(token: Token) {
-    const client = this.getClient({token});
+    const client = MailChimpProvider.getClient({token});
 
     const metadata = await client.metadata();
     delete metadata.login;

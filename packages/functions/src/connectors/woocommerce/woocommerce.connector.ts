@@ -14,6 +14,7 @@ export interface WooCommerceReportDataConfig extends ReportDataConfig {
 export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooCommerceOAuthProvider> {
   mainKey = 'siteId';
   firstCronDays = 90;
+  isCurrencySupported = true;
 
   lifetimeReporting: any = {
     customers: ['date_created', ['customer_id']]

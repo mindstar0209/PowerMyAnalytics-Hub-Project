@@ -89,7 +89,6 @@ export class TaskerSQLDatabase implements TaskManager {
       return [];
     }
 
-
     // Connect to custom database if refId is defined
     let db: SQLDatabaseService = sql;
     if (task.refId) {
@@ -127,11 +126,13 @@ export class TaskerSQLDatabase implements TaskManager {
       }
     }
 
+
     const filesChunks = chunkArray(trackerFiles, 50);
     for (const chunk of filesChunks) {
-      const filesData = await this.getFilesData(chunk);
-      console.log('Got all files data', filesData.length);
-      const data = await db.formatDataByTable(table, filesData);
+      const data = await this.getFilesData(chunk);
+      console.log('Got all files data', data.length);
+
+      await db.formatDataByTable(table, data); // Format data in place
 
       try {
         await db.insert(table, data);

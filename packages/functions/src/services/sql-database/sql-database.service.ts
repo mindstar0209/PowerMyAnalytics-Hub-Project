@@ -3,11 +3,11 @@ import {SQLGenerator} from './sql-database.service.utils';
 import {DatabaseServiceConfig, DatabaseServiceConfigModel} from '../../config/sql-database';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {toShortISO} from '../../../../shared/utils/date/date';
-import {LogsService} from '../logs/logs.service';
 import {decrypt} from '../../utils/encryption/encryption';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {OrganizationDocumentSQLDatabase} from '../../../../shared/types/organization';
+import {LogsService} from '../logs/logs.service';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED', 'ER_CON_COUNT_ERROR']);
 
@@ -165,62 +165,63 @@ export class SQLDatabaseService {
     };
   }
 
-  async formatDataByTable(table: string, data: Dictionary[]): Promise<Dictionary[]> {
+  async formatDataByTable(table: string, data: Dictionary[]): Promise<void> {
+
     const tableSchema = await this.getTableSchema(table, data);
     console.log('Get table schema done');
 
     const modifications: Dictionary = {};
-    const newData = data.map((datum, i) => {
-      const newDatum: Dictionary = {};
-
+    data.forEach((datum) => {
       Object.keys(tableSchema).forEach(c => {
+        const value = datum[c];
+
         let type = tableSchema[c];
-        if (!(c in datum) || datum[c] === '') {
-          newDatum[c] = null;
-        } else if ((type === 'INTEGER' || type === 'DOUBLE') && typeof datum[c] === 'string') {
-          const noComma = datum[c].replace(',', '').trim();
-          newDatum[c] = Number(noComma);
+        if (!(c in datum)) {
+          // Do nothing
+        } else if (!value) {
+          delete datum[c];
+        } else if ((type === 'INTEGER' || type === 'DOUBLE') && typeof value === 'string') {
+          const noComma = value.replace(',', '').trim();
+          datum[c] = Number(noComma);
           let noTrailingZeros = noComma;
-          if (noTrailingZeros.indexOf('.') > -1) {
+          if (noTrailingZeros.includes('.')) {
             noTrailingZeros = noTrailingZeros.replace(/(0*$)/g, '').replace(/(\.$)/g, '');
           }
 
-          if (isNaN(newDatum[c]) || newDatum[c] > Number.MAX_SAFE_INTEGER) {
-            const message = `Changing '${table} - ${c}' to be a text field - Number is not parsable - '${datum[c]}' or greater than max safe integer`;
+          if (isNaN(datum[c]) || datum[c] > Number.MAX_SAFE_INTEGER) {
+            const message = `Changing '${table} - ${c}' to be a text field - Number is not parsable - '${value}' or greater than max safe integer`;
             void LogsService.log(null, 'database.schemaChange', {message}).then().catch();
             console.error(message);
-            newDatum[c] = datum[c];
+            datum[c] = value; // save original
             type = modifications[c] = tableSchema[c] = 'TEXT';
           }
 
-          if (String(newDatum[c]) !== noTrailingZeros && noTrailingZeros !== '-0' && noTrailingZeros !== '') {
+          if (String(datum[c]) !== noTrailingZeros && noTrailingZeros !== '-0' && noTrailingZeros !== '') {
             if (!noTrailingZeros.match(SCIENTIFIC_NUMBER)) {
-              console.error(`You should consider changing '${table} - ${c}' to be a text field. Parsing as a number does not retain its value - '${noTrailingZeros}' is not equal to '${String(newDatum[c])}'`);
+              console.error(`You should consider changing '${table} - ${c}' to be a text field. Parsing as a number does not retain its value - '${noTrailingZeros}' is not equal to '${String(datum[c])}'`);
             }
           }
         } else if (type === 'DATETIME' || type === 'DATE') {
           try {
             // If date is not parsable, convert to text
             if (type === 'DATE') {
-              newDatum[c] = toShortISO(new Date(datum[c]));
+              datum[c] = toShortISO(new Date(value));
             } else {
-              newDatum[c] = new Date(datum[c]).toISOString().substr(0, 19).replace('T', ' ');
+              datum[c] = new Date(value).toISOString().substr(0, 19).replace('T', ' ');
             }
           } catch (e) {
-            newDatum[c] = datum[c];
+            datum[c] = value;
             type = modifications[c] = tableSchema[c] = 'TEXT';
           }
         } else {
-          newDatum[c] = datum[c];
+          datum[c] = value;
         }
 
         // If type is integer but number s float
-        if (newDatum[c] && type === 'INTEGER' && !Number.isInteger(newDatum[c])) {
+        if (datum[c] && type === 'INTEGER' && !Number.isInteger(datum[c])) {
           type = modifications[c] = tableSchema[c] = 'DOUBLE';
         }
       });
-
-      return newDatum;
     });
 
     console.log('Done formatting data');
@@ -231,8 +232,6 @@ export class SQLDatabaseService {
       console.log('Modifying column', query);
       return this.query(query);
     }));
-
-    return newData;
   }
 
   async getTableSchema(table: string, sampleData: Dictionary[]): Promise<Dictionary<string>> {
@@ -250,7 +249,7 @@ export class SQLDatabaseService {
     const allKeys = this.getAllKeys(sampleData);
 
     await Promise.all(allKeys.map(async key => {
-      if (!(key in s) && key.length <= 63) {
+      if (!(key in s)) {
         console.warn('Table', table, 'Does not include', key, 'but data does');
         newColumns = true;
         try {
@@ -281,7 +280,7 @@ export class SQLDatabaseService {
     // Fast way to make sure we have all of the keys in one set
     const allKeysSet: Set<string> = new Set<string>();
     data.map(o => Object.keys(o).forEach(k => allKeysSet.add(k)));
-    return [...allKeysSet];
+    return [...allKeysSet].filter(k => k.length <= 63); // Filter out long keys
   }
 }
 

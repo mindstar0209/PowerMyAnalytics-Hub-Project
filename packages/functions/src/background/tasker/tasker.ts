@@ -293,7 +293,6 @@ export class Tasker {
       .filter(({v}) => !v.failed || v.failed < 3)
       .forEach(({k, v}) => {
         const [lastError] = v.errors || ['NONE'];
-
         // If failure is of time-limit nature, split into 2 tasks
         if (v.type !== 'db' && this.splitTaskErrors.has(lastError) && canSplitDateRange(v.dates)) {
           v.failed = v.failed ? v.failed - 1 : 0;
@@ -304,8 +303,9 @@ export class Tasker {
             delete v.auxiliary;
           }
 
-          dateRanges.forEach((dates: DateRange) => tasks.push({
+          dateRanges.forEach((dates: DateRange, i) => tasks.push({
             ...v,
+            taskId: v.taskId + '-' + i,
             dates: dateRangeToStringRange(dates)
           }));
 
@@ -669,7 +669,7 @@ export class Tasker {
       cronRemoveTimedoutRuns: functions.pubsub.schedule('every 5 minutes').timeZone('Europe/London').onRun(this.removeTimedoutRuns.bind(this)),
 
       onQueueCreate: functions.database.ref('tasks/queue').onCreate(runTasks),
-      cronRunFromQueue: functions.pubsub.schedule('* * * * *').timeZone('Europe/London').onRun(runTasks),
+      cronRunFromQueue: functions.runWith(opts).pubsub.schedule('* * * * *').timeZone('Europe/London').onRun(runTasks),
       onRunsFinish: functions.database.ref('tasks/run').onDelete(runTasks),
 
       cron: functions.runWith(opts).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.cronCreateTasks()),

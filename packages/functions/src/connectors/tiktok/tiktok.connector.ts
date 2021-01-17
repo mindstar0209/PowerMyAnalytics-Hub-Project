@@ -153,11 +153,14 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
     const ids = json.data.list.map((advertiser: any) => advertiser.advertiser_id);
 
-    const accountsReq = await this.provider.request('advertiser/info/', token, {
-      advertiser_ids: this.arrayToString(ids)
-    });
+    let accounts = [];
+    if (ids.length > 0) { // case of no accounts
+      const accountsReq = await this.provider.request('advertiser/info/', token, {
+        advertiser_ids: this.arrayToString(ids)
+      });
 
-    const accounts = accountsReq.data;
+      accounts = accountsReq.data;
+    }
 
     return accounts.map((a: any) => ({
       id: a.id,

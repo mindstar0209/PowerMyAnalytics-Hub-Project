@@ -11,7 +11,7 @@ export interface SnapchatAccount extends ProviderAccountDocument {
 }
 
 export class SnapchatOAuthProvider extends ConnectorGrantOAuthProvider<SnapchatAccount, SnapchatAuthenticationConfig> {
-  title = 'Snapchat Ads';
+  title = 'Snapchat';
   color = {base: '#fffc00', contrast: 'black', text: 'black'};
 
   constructor() {

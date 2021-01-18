@@ -105,7 +105,7 @@ export class Tasker {
   readonly unrecoverableRef: admin.database.Reference = this.tasksRef.child('unrecoverable');
   readonly queueRef: admin.database.Reference = this.tasksRef.child('queue');
   readonly runRef: admin.database.Reference = this.tasksRef.child('run');
-  private readonly splitTaskErrors = new Set(['Split Dates', 'Timeout', 'Maximum call stack size exceeded', 'Something went wrong']);
+  private readonly splitTaskErrors = new Set(['Split Dates', 'Something went wrong']);
   private runnersByType: Dictionary<TaskManager> = {};
 
   constructor(private runners: TaskManager[]) {

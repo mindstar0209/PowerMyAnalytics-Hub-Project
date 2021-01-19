@@ -8,7 +8,7 @@ import {OAuth} from 'oauth';
 import * as express from 'express';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 // @ts-ignore
-import * as TwitterRequest from 'twitter-lite';
+import * as TwitterRequest from 'twitter-lite/dist/twitter';
 
 export type TwitterAccount = ProviderAccountDocument;
 

@@ -8,7 +8,7 @@ import {OAuth} from 'oauth';
 import * as express from 'express';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 // @ts-ignore
-import * as TwitterRequest from 'twitter-lite';
+import * as TwitterRequest from 'twitter-lite/dist/twitter';
 
 export type TwitterAccount = ProviderAccountDocument;
 
@@ -98,11 +98,12 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
     }
   }
 
-  async request(path: string, token: oauth2.Token, type: string, other_params: any = {}, start?: Date): Promise<DataResponse> {
+  async request(path: string, token: oauth2.Token, type: string, other_params: any = {}, api_params: any = {}, start?: Date): Promise<DataResponse> {
     console.info('requesting Twitter', path, token, type, other_params, start);
 
     const twitterRequest = new TwitterRequest({
       subdomain: 'api',
+      ...api_params, // version, extension
       consumer_key: this.config.clientId,
       consumer_secret: this.config.clientSecret,
       access_token_key: token.access_token,
@@ -110,19 +111,18 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
     });
 
     try {
-      const extras = [];
+      const extras: PaginationComplexResponse[] = [];
       const json = await twitterRequest.get(path, Object.keys(other_params).length > 0 ? other_params : undefined);
       delete json._headers;
 
+      // TODO pagination of 100 entities at time, stop fetching when get to start date
       // tweets pagination by next tweet id, in this case 'json' is a tweets array
-      if (type === 'tweets' && json.length > 0) {
-        const lastTweetDate = new Date(json[json.length - 1].created_at);
-        const lastTweetId = json[json.length - 1].id_str;
-
-        if (start && lastTweetDate > start) { // if we have more dates of tweets to fetch
-          extras.push(new PaginationComplexResponse(this.nextTweet(lastTweetId)));
-        }
-      }
+      // if (type === 'tweets' && json.length > 0) {
+      //   const lastTweetDate = new Date(json[json.length - 1].created_at);
+      //   const lastTweetId = json[json.length - 1].id_str;
+      //
+      //   extras.push(new PaginationComplexResponse(this.nextTweet(lastTweetId)));
+      // }
 
       return new DataResponse(json, extras);
     } catch (e) {

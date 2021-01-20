@@ -78,28 +78,8 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  // tweetId is a bigInt, so we have problem with doing tweetId -1.
-  // in function: tweetId as a String - returns tweetId -1
-  nextTweet(tweetId: string): string {
-    // tweetId without last digit
-    const number1 = tweetId.slice(0, tweetId.length - 1);
-    let number2;
-    // last digit check
-    const x = Number(tweetId.substr(tweetId.length - 1));
-    if (x === 0) {
-      return this.nextTweet(number1).concat('', '9');
-    } else {
-      number2 = (x - 1).toString();
-      // case zero ms-digit
-      if (number1.length === 0 && number2 === '0') {
-        return '';
-      }
-      return number1.concat('', number2);
-    }
-  }
-
-  async request(path: string, token: oauth2.Token, type: string, other_params: any = {}, api_params: any = {}, start?: Date): Promise<DataResponse> {
-    console.info('requesting Twitter', path, token, type, other_params, start);
+  async request(path: string, token: oauth2.Token, type: string, other_params: any = {}, api_params: any = {}): Promise<DataResponse> {
+    console.info('requesting Twitter', path, token, type, other_params);
 
     const twitterRequest = new TwitterRequest({
       subdomain: 'api',
@@ -109,20 +89,16 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
       access_token_key: token.access_token,
       access_token_secret: token.access_token_secret
     });
-
     try {
-      const extras: PaginationComplexResponse[] = [];
       const json = await twitterRequest.get(path, Object.keys(other_params).length > 0 ? other_params : undefined);
       delete json._headers;
 
-      // TODO pagination of 100 entities at time, stop fetching when get to start date
-      // tweets pagination by next tweet id, in this case 'json' is a tweets array
-      // if (type === 'tweets' && json.length > 0) {
-      //   const lastTweetDate = new Date(json[json.length - 1].created_at);
-      //   const lastTweetId = json[json.length - 1].id_str;
-      //
-      //   extras.push(new PaginationComplexResponse(this.nextTweet(lastTweetId)));
-      // }
+      // pagination
+      const extras: PaginationComplexResponse[] = [];
+      const next = json.meta.next_token;
+      if (type === 'tweets' && next) {
+          extras.push(new PaginationComplexResponse(next));
+      }
 
       return new DataResponse(json, extras);
     } catch (e) {

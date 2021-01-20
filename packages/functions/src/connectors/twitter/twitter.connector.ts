@@ -69,17 +69,15 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
         return new DataResponse(report);
       case 'tweets':
         // TODO make 2 tables of clicks with unique key, one it this table and one with date, tweetId and Organic metrics. add join.
-        // TODO pagination of 100 entities at time, stop fetching when get to start date
-        // const next = config.page ? {max_id: config.page} : undefined; // pagination next tweet id
+        const next = config.page ? {pagination_token: config.page} : undefined;
         const params: any = {
           // exclude_replies: true, // TODO find how to make it in V2
           max_results: 100,
           start_time: dateRange.start.toISOString(),
           'tweet.fields': 'created_at,author_id,public_metrics,entities,attachments',
-          'media.fields': 'preview_image_url,url', // TODO Don't work - more investigation - account with media twitter-99683253
-          // ...next
+          // 'media.fields': 'preview_image_url,url', // TODO Don't work - more investigation - account with media twitter-99683253
+          ...next
         };
-
         // TODO check 3200 tweets condition. returns [] / error ?
         req = await this.provider.request(`users/${account.id}/tweets`, account.token, 'tweets', params, {
             version: '2',
@@ -102,7 +100,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
           return {
             date: new Date(datum.created_at),
             tweet_id: datum.id,
-            text: datum.text,
+            text: datum.text.split('\n').join(' '),
             author_id: datum.author_id,
             url,
             attachedUrl,

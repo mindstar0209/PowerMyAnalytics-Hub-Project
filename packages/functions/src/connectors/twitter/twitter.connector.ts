@@ -5,7 +5,7 @@ import {TwitterAccount, TwitterOAuthProvider} from './twitter.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
-type TwitterType = 'account' | 'tweets';
+type TwitterType = 'account' | 'tweets' | 'tweets_organic';
 
 export interface TwitterReportDataConfig extends ReportDataConfig {
   type: TwitterType;
@@ -32,15 +32,81 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
     templateId: 'a0afda86-b7dc-4448-9f9d-cc13358f307f'
   };
 
-  reportTypes: TwitterType[] = ['account', 'tweets'];
+  // TODO insert tweets organic to DB, make unique key for both tables
+  tablesJoin = {
+    tweets_organic: {
+      tweets: {
+        keys: ['tweet_id']
+      }
+    }
+  };
+
+  reportTypes: TwitterType[] = ['account', 'tweets', 'tweets_organic'];
 
   constructor() {
     super('twitter_analytics', new TwitterOAuthProvider());
   }
 
+  getUniqueParams(type: string): any {
+    switch (type) {
+      case 'tweets':
+        return {
+          expansions: 'attachments.media_keys',
+          'tweet.fields': 'created_at,author_id,entities,attachments,public_metrics',
+          'media.fields': 'url',
+        };
+      case 'tweets_organic':
+        return {
+          'tweet.fields': 'created_at,organic_metrics'
+        };
+    }
+  }
+
+  buildData(type: 'tweets' | 'tweets_organic', data: any): any[] {
+    switch (type) {
+      case 'tweets':
+        return data.data.map((datum: any) => {
+          const url = 'https://twitter.com/i/web/status/' + datum.id;
+          const attachedUrl = datum.entities ? datum.entities.urls ? datum.entities.urls[0].url : null : null;
+
+          // Create an images dictionary
+          const imageUrlDict: Dictionary<string> = {};
+          data.includes.media.forEach((media: any) => imageUrlDict[media.media_key] = media.url);
+
+          // tweet media
+          let imageUrl, allImagesUrl;
+          if (datum.attachments && datum.attachments.media_keys) {
+            imageUrl = imageUrlDict[datum.attachments.media_keys[0]];
+            allImagesUrl = datum.attachments.media_keys.map((k: any) => imageUrlDict[String(k)]).join(', ');
+          }
+
+          return {
+            date: new Date(datum.created_at),
+            tweet_id: datum.id,
+            text: datum.text.split('\n').join(' '),
+            author_id: datum.author_id,
+            url,
+            attachedUrl,
+
+            main_media_url: imageUrl,
+            all_media: allImagesUrl,
+
+            ...datum.public_metrics // metrics
+          };
+        });
+      case 'tweets_organic':
+        return data.data.map((datum: any) => {
+          return {
+            date: new Date(datum.created_at),
+            tweet_id: datum.id,
+            ...datum.organic_metrics
+          };
+        });
+    }
+  }
+
   async reportData(account: TwitterAccount, dateRange: DateRange, config: TwitterReportDataConfig) {
     let req: DataResponse, res: any[] | any, report: any[];
-
     switch (config.type) {
       case 'account':
         req = await this.provider.request('account/verify_credentials', account.token, 'account');
@@ -69,53 +135,25 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
 
         return new DataResponse(report);
       case 'tweets':
+      case 'tweets_organic':
         // TODO make 2 tables of clicks with unique key, one it this table and one with date, tweetId and Organic metrics. add join.
         const next = config.page ? {pagination_token: config.page} : undefined;
         const params: any = {
-          // exclude_replies: true, // TODO find how to make it in V2
-          expansions: 'attachments.media_keys',
+          // exclude: 'replies', // (in v1 exclude_replies: true,)
           max_results: 100,
           start_time: dateRange.start.toISOString(),
-          'tweet.fields': 'created_at,author_id,entities,attachments,public_metrics',
-          'media.fields': 'url',
+          ...this.getUniqueParams(config.type),
           ...next
         };
+
         // TODO check 3200 tweets condition. returns [] / error ?
         req = await this.provider.request(`users/${account.id}/tweets`, account.token, 'tweets', params, {
           version: '2',
           extension: false,
         });
-        res = req.data.data;
+        res = req.data;
 
-        report = res.map((datum: any) => {
-          const url = 'https://twitter.com/i/web/status/' + datum.id;
-          const attachedUrl = datum.entities ? datum.entities.urls ? datum.entities.urls[0].url : null : null;
-
-          // Create an images dictionary
-          const imageUrlDict: Dictionary<string> = {};
-          req.data.includes.media.forEach((media: any) => imageUrlDict[media.media_key] = media.url);
-
-          // tweet media
-          let imageUrl, allImagesUrl;
-          if (datum.attachments && datum.attachments.media_keys) {
-            imageUrl = imageUrlDict[datum.attachments.media_keys[0]];
-            allImagesUrl = datum.attachments.media_keys.map((k: any) => imageUrlDict[String(k)]).join(', ');
-          }
-
-          return {
-            date: new Date(datum.created_at),
-            tweet_id: datum.id,
-            text: datum.text.split('\n').join(' '),
-            author_id: datum.author_id,
-            url,
-            attachedUrl,
-
-            main_media_url: imageUrl,
-            all_media: allImagesUrl,
-
-            ...datum.public_metrics // metrics
-          };
-        });
+        report = this.buildData(config.type, res);
 
         return new DataResponse(report, req.extras);
       default:

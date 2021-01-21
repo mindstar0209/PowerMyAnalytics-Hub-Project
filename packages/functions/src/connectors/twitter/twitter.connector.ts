@@ -3,6 +3,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {TwitterAccount, TwitterOAuthProvider} from './twitter.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 type TwitterType = 'account' | 'tweets';
 
@@ -72,30 +73,34 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
         const next = config.page ? {pagination_token: config.page} : undefined;
         const params: any = {
           // exclude_replies: true, // TODO find how to make it in V2
+          expansions: 'attachments.media_keys',
           max_results: 100,
           start_time: dateRange.start.toISOString(),
-          'tweet.fields': 'created_at,author_id,public_metrics,entities,attachments',
-          // 'media.fields': 'preview_image_url,url', // TODO Don't work - more investigation - account with media twitter-99683253
+          'tweet.fields': 'created_at,author_id,entities,attachments,public_metrics',
+          'media.fields': 'url',
           ...next
         };
         // TODO check 3200 tweets condition. returns [] / error ?
         req = await this.provider.request(`users/${account.id}/tweets`, account.token, 'tweets', params, {
-            version: '2',
-            extension: false,
-          });
+          version: '2',
+          extension: false,
+        });
         res = req.data.data;
 
         report = res.map((datum: any) => {
           const url = 'https://twitter.com/i/web/status/' + datum.id;
-          const attachedUrl = datum.entities ? datum.entities.urls ? datum.entities.urls[0].expanded_url : null : null;
+          const attachedUrl = datum.entities ? datum.entities.urls ? datum.entities.urls[0].url : null : null;
 
-          // // tweet media
-          // let main_media_url = null;
-          // let all_media = null;
-          // if ('extended_entities' in datum && 'media' in datum.extended_entities) {
-          //   main_media_url = datum.extended_entities.media[0].media_url_https;
-          //   all_media = datum.extended_entities.media.map((m: any) => m.media_url_https).join(', ');
-          // }
+          // Create an images dictionary
+          const imageUrlDict: Dictionary<string> = {};
+          req.data.includes.media.forEach((media: any) => imageUrlDict[media.media_key] = media.url);
+
+          // tweet media
+          let imageUrl, allImagesUrl;
+          if (datum.attachments && datum.attachments.media_keys) {
+            imageUrl = imageUrlDict[datum.attachments.media_keys[0]];
+            allImagesUrl = datum.attachments.media_keys.map((k: any) => imageUrlDict[String(k)]).join(', ');
+          }
 
           return {
             date: new Date(datum.created_at),
@@ -104,9 +109,11 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
             author_id: datum.author_id,
             url,
             attachedUrl,
-            // main_media_url,
-            // all_media,
-            ...datum.public_metrics
+
+            main_media_url: imageUrl,
+            all_media: allImagesUrl,
+
+            ...datum.public_metrics // metrics
           };
         });
 

@@ -22,7 +22,7 @@ class OnWriteOrganization extends OnWriteDocument {
     {description: 'On Details Changed', fields: ['details'], handler: this.handleDetailsChange.bind(this)},
     {
       description: 'On Tags Changed',
-      fields: ['billing', 'connections', 'usersData'],
+      fields: ['billing', 'connections', 'usersData', 'integrations'],
       handler: this.handleTagsChange.bind(this)
     }
   ];
@@ -51,6 +51,7 @@ class OnWriteOrganization extends OnWriteDocument {
     const usersData = this.snapshot.after.get('usersData');
     const users = this.snapshot.after.get('users');
     const billing = this.snapshot.after.get('billing');
+    const integrations = this.snapshot.after.get('integrations');
     const mailchimp = new MailchimpListService();
 
     // Add hub owners to list
@@ -62,26 +63,32 @@ class OnWriteOrganization extends OnWriteDocument {
       }
     }
     // Add tags based on current state of organization.
-    const tags: Dictionary<string> = {
-      progress: 'none',
-      payment: billing.paymentMethod ? 'yes' : 'no'
+    const tags: Dictionary<string[]> = {
+      progress: ['none'],
+      payment: billing.paymentMethod ? ['yes'] : ['no'],
+      status: [billing.status],
+      plan: [billing.planCode]
     };
 
     Object.values(connections).forEach((connection: any) => {
-      tags[connection.type] = 'auth';
-      tags.progress = 'auth';
+      tags[connection.type] = ['auth'];
+      tags['progress'] = ['auth'];
     });
+
     Object.values(connections).forEach((connection: any) => {
       if (Object.keys(connection.usage).length > 0) {
-        tags[connection.type] = 'report';
-        tags.progress = 'report';
+        tags['progress'] = ['report'];
+        tags[connection.type] = ['report'];
+        Object.keys(connection.usage).forEach(usageKey => tags[usageKey] = ['report']);
       }
     });
 
-    Object.entries(tags).map(([connector, status]) => connector + ':' + status).forEach(tag => mailchimp.addTag(tag));
-    mailchimp.addTag('status:' + billing.status);
-    mailchimp.addTag('plan:' + billing.planCode);
+    // Add progress tags for each integration
+    if (integrations) {
+      tags['progress'] = [...tags['progress'], ...Object.keys(integrations)];
+    }
 
+    Object.entries(tags).forEach(([key, values]) => { values.forEach(value => mailchimp.addTag(key + ':' + value)); });
     return await mailchimp.updateList();
   }
 

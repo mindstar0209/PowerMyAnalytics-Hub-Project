@@ -1,11 +1,11 @@
-import {AccountsService} from '../services/accounts.service';
-import {admin} from '../firebase';
-import {GoogleAnalyticsImportDocument} from '../../../shared/types/import';
-import {ConnectorsList, importer} from '../connectors';
-import {GoogleAccount} from '../connectors/google/google.oauth';
-import {toShortISO} from '../../../shared/utils/date/date';
-import {wait} from '../../../shared/utils/wait/wait';
-import {GaImportsService} from '../services/ga-imports.service';
+import {AccountsService} from './services/accounts.service';
+import {admin} from './firebase';
+import {GoogleAnalyticsImportDocument} from '../../shared/types/import';
+import {ConnectorsList, importer} from './connectors';
+import {GoogleAccount} from './connectors/google/google.oauth';
+import {toShortISO} from '../../shared/utils/date/date';
+import {wait} from '../../shared/utils/wait/wait';
+import {GaImportsService} from './services/ga-imports.service';
 import DocumentReference = admin.firestore.DocumentReference;
 
 
@@ -289,13 +289,12 @@ async function main() {
 
 export async function runResetFile() {
 
-  const v3ImportId = 'v1-165442000003269001';
-  const isV3CostData = true;  // Set to true to reset data imported by V3 system.
+  const v3ImportId = 'ObjCVU0ctAkllctS1aCz';
+  const isV3CostData = false;  // Set to true to reset data imported by V3 system.
   resetRange = {
-    start: new Date('2020-09-01'),
-    end: new Date('2020-10-29')
+    start: new Date('2020-12-01'),
+    end: new Date('2020-12-31')
   };
-
 
   const gaImportSnapshot = await GaImportsService.importRef(v3ImportId).get();
   const googleAccountRef = gaImportSnapshot.get('account');

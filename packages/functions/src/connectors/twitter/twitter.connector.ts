@@ -22,8 +22,9 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
   };
 
   dateRangeSensitive = {
+    account: Infinity,
     tweets: Infinity,
-    account: Infinity
+    tweets_organic: Infinity
   };
 
   dataStudioConfig = {

@@ -97,7 +97,7 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
       const extras: PaginationComplexResponse[] = [];
       const next = json.meta.next_token;
       if (type === 'tweets' && next) {
-          extras.push(new PaginationComplexResponse(next));
+        extras.push(new PaginationComplexResponse(next));
       }
 
       return new DataResponse(json, extras);

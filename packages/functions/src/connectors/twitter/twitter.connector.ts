@@ -153,7 +153,10 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
         });
         res = req.data;
 
-        report = this.buildData(config.type, res);
+        report = [];
+        if (res.data) {
+          report = this.buildData(config.type, res);
+        }
 
         return new DataResponse(report, req.extras);
       default:

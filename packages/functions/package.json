@@ -8,6 +8,7 @@
     "test:connectors": "ts-mocha -p tsconfig.json 'src/connectors/**/*.spec.ts' --exit",
     "test:others": "ts-mocha -p tsconfig.json 'src/**/*.spec.ts' --exclude 'src/connectors/connectors.spec.ts' --exit",
     "playground": "node --max-old-space-size=500 lib/functions/src/playground.js",
+    "ga-migration": "node --max-old-space-size=500 lib/functions/src/ga-migration.js",
     "prune-db": "node --max-old-space-size=500 lib/functions/src/prune-db.js",
     "serve:functions": "firebase serve --only=functions",
     "deploy:functions:tasker": "firebase deploy --only=functions:tasker",

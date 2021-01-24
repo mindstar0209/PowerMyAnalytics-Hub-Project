@@ -170,9 +170,14 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           datum.order_id = this.extractId(datum.__parentId);
           delete datum.__parentId;
           datum.date = orderDate[datum.order_id];
+
           if (datum.product) {
             datum.product.id = this.extractId(datum.product.id);
+          } else { // fallback for deleted products - get only title and vendor #1426
+            datum.product = {title: datum.title, vendor: datum.vendor};
           }
+          delete datum.title;
+          delete datum.vendor;
 
           datum.line_item_taxes = datum.taxLines.map((t: any) => Number(t.priceSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0);
           delete datum.taxLines;

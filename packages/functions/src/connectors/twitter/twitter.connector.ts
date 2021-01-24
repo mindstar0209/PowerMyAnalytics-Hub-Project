@@ -32,7 +32,6 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
     templateId: 'a0afda86-b7dc-4448-9f9d-cc13358f307f'
   };
 
-  // TODO insert tweets organic to DB, make unique key for both tables
   tablesJoin = {
     tweets_organic: {
       tweets: {
@@ -136,7 +135,6 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
         return new DataResponse(report);
       case 'tweets':
       case 'tweets_organic':
-        // TODO make 2 tables of clicks with unique key, one it this table and one with date, tweetId and Organic metrics. add join.
         const next = config.page ? {pagination_token: config.page} : undefined;
         const params: any = {
           // exclude: 'replies', // (in v1 exclude_replies: true,)

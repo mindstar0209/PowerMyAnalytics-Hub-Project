@@ -89,9 +89,18 @@ export class MailchimpListService {
     return MailchimpListService.batch(payload, {
       wait: true,
       interval: 2000,
-      unpack: true
+      unpack: true,
+      verbose: false
     });
   }
+
+  // Used for debugging only.
+  setMembers(members: string[]){
+    if(members.length){
+      this.members = members;
+    }
+  }
+
 }
 
 

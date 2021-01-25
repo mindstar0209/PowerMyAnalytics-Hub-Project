@@ -105,7 +105,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
           return {
             date: new Date(datum.created_at),
             tweet_id: datum.id,
-            ...datum.organic_metrics
+            organic: datum.organic_metrics
           };
         });
     }

@@ -71,7 +71,9 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
 
           // Create an images dictionary
           const imageUrlDict: Dictionary<string> = {};
-          data.includes.media.forEach((media: any) => imageUrlDict[media.media_key] = media.url);
+          if (data.includes && data.includes.media) {
+            data.includes.media.forEach((media: any) => imageUrlDict[media.media_key] = media.url);
+          }
 
           // tweet media
           let imageUrl, allImagesUrl;
@@ -79,6 +81,9 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
             imageUrl = imageUrlDict[datum.attachments.media_keys[0]];
             allImagesUrl = datum.attachments.media_keys.map((k: any) => imageUrlDict[String(k)]).join(', ');
           }
+
+          const likeCount = datum.public_metrics.like_count;
+          delete datum.public_metrics.like_count;
 
           return {
             date: new Date(datum.created_at),
@@ -91,7 +96,8 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
             main_media_url: imageUrl,
             all_media: allImagesUrl,
 
-            ...datum.public_metrics // metrics
+            ...datum.public_metrics, // metrics
+            favorite_count: likeCount // preserve v1 metric name
           };
         });
       case 'tweets_organic':

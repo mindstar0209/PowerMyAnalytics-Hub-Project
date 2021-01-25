@@ -63,7 +63,7 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     }
 
     const token = {
-      siteAddress: url.host,
+      siteAddress: url.pathname === '/' ? url.host : url.host + url.pathname,
       consumerKey: code.consumerKey,
       consumerSecret: code.consumerSecret
     };

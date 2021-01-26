@@ -10,7 +10,7 @@ import {
   pageMetrics,
   postFields,
   postInsightsReactions,
-  postMetrics,
+  postMetrics, postMetricsReactions,
   postReactions,
   videoFields
 } from './facebook.config';
@@ -134,23 +134,27 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         return new DataResponse(this.buildMetricsResponse(insights.data, config.page_id, 'day'));
 
       case 'posts':
-        metrics = subsetFields(postMetrics, config.fields);
+        metrics = subsetFields(postMetrics.concat(postMetricsReactions), config.fields);
         fields = subsetFields(postFields, config.fields, ['created_time']);
 
-        if (!config.fields || config.fields.some(s => s.startsWith('comments')) || config.fields.some(s => s.startsWith('shares'))) {
+        const isCommentsAnsShares = !config.fields || config.fields.some(s => s.startsWith('comments')) || config.fields.some(s => s.startsWith('shares'))
+        if (isCommentsAnsShares) {
           fields.push('comments.limit(0).summary(true)');
           fields.push('shares');
           metrics.push('post_activity_by_action_type');
         }
+        const isReactions = !config.fields || config.fields.some(s => s.startsWith('on_post_'));
+        if (isReactions) {
+          postReactions.forEach(f => fields.push(`reactions.type(${f.toUpperCase()}).limit(0).summary(1).as(${f})`));
+          metrics = metrics.concat(postMetricsReactions);
+        }
         if (!config.fields || config.fields.some(s => s.startsWith('post_utm_'))) {
           fields.push('attachments{unshimmed_url}');
-        }
-        if (!config.fields || config.fields.some(s => s.startsWith('on_post_'))) {
-          postReactions.forEach(f => fields.push(`reactions.type(${f.toUpperCase()}).limit(0).summary(1).as(${f})`));
         }
 
         // add metrics to fields
         if (metrics.length > 0) {
+          metrics = Array.from(new Set(metrics)); // remove duplicates
           fields.push('insights.metric(' + metrics.join(',') + ').period(lifetime)');
         }
 
@@ -201,25 +205,29 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           // build "on post" and "on post share" reactions
           const onPostReactions: Dictionary = {};
           const onShareReactions: Dictionary = {};
-          postReactions.forEach(reaction => {
-            const onPost = d[reaction].summary.total_count;
-            onPostReactions[reaction] = onPost;
+          if (isReactions) {
+            postReactions.forEach(reaction => {
+              const onPost = d[reaction].summary.total_count;
+              onPostReactions[reaction] = onPost;
 
-            const insightsReactionName = postInsightsReactions[reaction] ? postInsightsReactions[reaction] : reaction;
-            onShareReactions[reaction] = dInsights[`post_reactions_${insightsReactionName}_total_lifetime`] - onPost;
+              const insightsReactionName = postInsightsReactions[reaction] ? postInsightsReactions[reaction] : reaction;
+              onShareReactions[reaction] = dInsights[`post_reactions_${insightsReactionName}_total_lifetime`] - onPost;
 
-            delete d[reaction];
-          });
+              delete d[reaction];
+            });
+          }
 
           // build "total" and "on post share" comments and shares
-          const activities = JSON.parse(dInsights['post_activity_by_action_type_lifetime']);
-          d.comments_total = activities['comment'] || 0;
-          d.comments_on_post_share = d.comments_total - comments;
-          d.shares_total = activities['share'] || 0;
-          d.shares_on_post_share = d.shares_total - d.shares ? d.shares.count : 0;
+          if (isCommentsAnsShares) {
+            const activities = JSON.parse(dInsights['post_activity_by_action_type_lifetime']);
+            d.comments_total = activities['comment'] || 0;
+            d.comments_on_post_share = d.comments_total - comments;
+            d.shares_total = activities['share'] || 0;
+            d.shares_on_post_share = d.shares_total - d.shares ? d.shares.count : 0;
+          }
 
           // post targeting
-          d.privacy = d.privacy.description;
+          d.privacy = d.privacy ? d.privacy.description : null;
 
           let obj = {
             page_id: config.page_id,

@@ -137,7 +137,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         metrics = subsetFields(postMetrics.concat(postMetricsReactions), config.fields);
         fields = subsetFields(postFields, config.fields, ['created_time']);
 
-        const isCommentsAnsShares = !config.fields || config.fields.some(s => s.startsWith('comments')) || config.fields.some(s => s.startsWith('shares'))
+        const isCommentsAnsShares = !config.fields || config.fields.some(s => s.startsWith('comments')) || config.fields.some(s => s.startsWith('shares'));
         if (isCommentsAnsShares) {
           fields.push('comments.limit(0).summary(true)');
           fields.push('shares');
@@ -229,7 +229,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           // post targeting
           d.privacy = d.privacy ? d.privacy.description : null;
 
-          let obj = {
+          const obj = {
             page_id: config.page_id,
             post_id: d.id,
             date: d.created_time.substr(0, 10),

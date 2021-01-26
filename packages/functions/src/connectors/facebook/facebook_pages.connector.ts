@@ -136,17 +136,22 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
       case 'posts':
         metrics = subsetFields(postMetrics, config.fields);
         fields = subsetFields(postFields, config.fields, ['created_time']);
-        if (metrics.length > 0) {
-          fields.push('insights.metric(' + metrics.join(',') + ').period(lifetime)');
-        }
-        if (!config.fields || config.fields.indexOf('comments') > -1) {
+
+        if (!config.fields || config.fields.some(s => s.startsWith('comments')) || config.fields.some(s => s.startsWith('shares'))) {
           fields.push('comments.limit(0).summary(true)');
+          fields.push('shares');
+          metrics.push('post_activity_by_action_type');
         }
         if (!config.fields || config.fields.some(s => s.startsWith('post_utm_'))) {
           fields.push('attachments{unshimmed_url}');
         }
         if (!config.fields || config.fields.some(s => s.startsWith('on_post_'))) {
           postReactions.forEach(f => fields.push(`reactions.type(${f.toUpperCase()}).limit(0).summary(1).as(${f})`));
+        }
+
+        // add metrics to fields
+        if (metrics.length > 0) {
+          fields.push('insights.metric(' + metrics.join(',') + ').period(lifetime)');
         }
 
         const params = {

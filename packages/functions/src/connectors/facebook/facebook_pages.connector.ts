@@ -6,7 +6,14 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {UnrecoverableError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {pageMetrics, postFields, postMetrics, videoFields} from './facebook.config';
+import {
+  pageMetrics,
+  postFields,
+  postInsightsReactions,
+  postMetrics,
+  postReactions,
+  videoFields
+} from './facebook.config';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -138,6 +145,9 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         if (!config.fields || config.fields.some(s => s.startsWith('post_utm_'))) {
           fields.push('attachments{unshimmed_url}');
         }
+        if (!config.fields || config.fields.some(s => s.startsWith('on_post_'))) {
+          postReactions.forEach(f => fields.push(`reactions.type(${f.toUpperCase()}).limit(0).summary(1).as(${f})`));
+        }
 
         const params = {
           limit: 100, // Must not exceed 100!
@@ -177,17 +187,46 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
             delete d.attachments;
           }
 
+          let dInsights: Dictionary = {};
+          if (d.insights) {
+            dInsights = this.buildLifetimeInsights(d.insights.data);
+            delete d.insights;
+          }
+
+          // build "on post" and "on post share" reactions
+          const onPostReactions: Dictionary = {};
+          const onShareReactions: Dictionary = {};
+          postReactions.forEach(reaction => {
+            const onPost = d[reaction].summary.total_count;
+            onPostReactions[reaction] = onPost;
+
+            const insightsReactionName = postInsightsReactions[reaction] ? postInsightsReactions[reaction] : reaction;
+            onShareReactions[reaction] = dInsights[`post_reactions_${insightsReactionName}_total_lifetime`] - onPost;
+
+            delete d[reaction];
+          });
+
+          // build "total" and "on post share" comments and shares
+          const activities = JSON.parse(dInsights['post_activity_by_action_type_lifetime']);
+          d.comments_total = activities['comment'] || 0;
+          d.comments_on_post_share = d.comments_total - comments;
+          d.shares_total = activities['share'] || 0;
+          d.shares_on_post_share = d.shares_total - d.shares ? d.shares.count : 0;
+
+
           let obj = {
             page_id: config.page_id,
             post_id: d.id,
             date: d.created_time.substr(0, 10),
             ...d,
-            comments
+            ...dInsights,
+            comments,
+            on_post: onPostReactions,
+            on_post_reactions_collection: JSON.stringify(onPostReactions),
+            on_post_share: onShareReactions,
+            on_post_share_reactions_collection: JSON.stringify(onShareReactions),
           };
-          if (obj.insights) {
-            obj = {...obj, ...this.buildLifetimeInsights(d.insights.data)};
-            delete obj.insights;
-          }
+
           delete obj.id;
           return obj;
         });

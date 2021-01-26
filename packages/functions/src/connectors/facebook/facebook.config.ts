@@ -1,5 +1,5 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
-import {TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {FacebookPagesType} from './facebook_pages.connector';
 
 
@@ -69,6 +69,11 @@ export const postMetrics = ['post_activity', 'post_activity_unique', 'post_activ
 export const postFields = ['admin_creator', 'application', 'backdated_time', 'call_to_action', 'child_attachments', 'comments_mirroring_domain', 'coordinates', 'created_time', 'event', 'expanded_height', 'expanded_width', 'feed_targeting', 'from', 'full_picture', 'height', 'icon', 'id', 'instagram_eligibility', 'is_app_share', 'is_expired', 'is_hidden', 'is_instagram_eligible', 'is_popular', 'is_published', 'is_spherical', 'message', 'message_tags', 'multi_share_end_card', 'multi_share_optimized', 'parent_id', 'picture', 'place', 'promotable_id', 'promotion_status', 'properties', 'scheduled_publish_time', 'shares', 'status_type', 'story', 'story_tags', 'subscribed', 'target', 'targeting', 'timeline_visibility', 'updated_time', 'via', 'video_buying_eligibility', 'width', 'permalink_url'];
 export const videoFields = ['title', 'video_insights', 'from', 'id', 'icon', 'length', 'picture', 'place', 'source', 'created_time', 'description'];
 
+export const postReactions = ['like', 'love', 'wow', 'haha', 'sad', 'angry']; // THANKFUL, PRIDE, CARE
+export const postInsightsReactions: Dictionary = {
+  'sad': 'sorry',
+  'angry': 'anger'
+};
 
 // For facebook instagram
 export const instagramMetrics = {

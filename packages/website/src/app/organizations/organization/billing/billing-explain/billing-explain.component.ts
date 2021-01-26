@@ -137,6 +137,13 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
 
     this.totalPlan = this.costBreakdownData[3].plan;
     this.totalGrand = this.totalPlan + this.totalAddons;
+
+    // Include addon pricing in datasource breakdown
+
+    this.dataSourceBreadkdownData.forEach(data => {
+      data.accountsCost = addonAccountPrice;
+      data.businessLocationsCost = this.planInfo.isYearly ? addonLocation.yearlyPrice : addonLocation.monthlyPrice;
+    });
   }
 
   calculateAddonAccountPrice(addonQuantity: number, planAddon: any, isYearly: boolean) {
@@ -285,9 +292,11 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
       this.dataSourceBreadkdownData.push({
         connector,
         businessLocations: data[connector].businessLocations,
+        businessLocationsCost: 0,
         accounts: data[connector].accounts,
         accountsAddon: 0, // The number of account addons that will be counted towards the bill
-        accountsAllowed: 0 // The number of accounts allowed by the plan
+        accountsAllowed: 0, // The number of accounts allowed by the plan
+        accountsCost: 0
       });
     });
 

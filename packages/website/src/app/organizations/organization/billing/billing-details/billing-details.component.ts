@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute, Router} from '@angular/router';
-import {FormControl, FormGroup} from '@angular/forms';
+import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {Select, Store} from '@ngxs/store';
 import {combineLatest, Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
@@ -44,7 +44,7 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
     // Billing address form
 
     this.fields.forEach(field => {
-      this.form.registerControl(field, new FormControl(''));
+      this.form.registerControl(field, new FormControl('', [Validators.maxLength(200)]));
     });
   }
 
@@ -66,15 +66,13 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
-    // Billing payment, get payment URL only when the subscription is active
+    // Billing payment
 
     this.organization$.pipe(
       filter(Boolean),
       distinctUntilChanged(),
       tap((organization: OrganizationModel) => {
-        if (organization.billing.isActive) {
-          this.store.dispatch(new FetchOrganizationBillingUrl());
-        }
+        this.store.dispatch(new FetchOrganizationBillingUrl());
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -90,6 +88,9 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
   }
 
   isDisabled(value: any, details: OrganizationBillingDetails) {
+    if (!this.form.valid) {
+      return true;
+    }
     if (!details) {
       return false;
     }

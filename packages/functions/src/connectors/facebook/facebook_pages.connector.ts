@@ -213,6 +213,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           d.shares_total = activities['share'] || 0;
           d.shares_on_post_share = d.shares_total - d.shares ? d.shares.count : 0;
 
+          // privacy
+          d.post_privacy = d.privacy.description;
 
           let obj = {
             page_id: config.page_id,

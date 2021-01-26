@@ -133,7 +133,7 @@ export class RemovePaymentMethod {
 export class ReactivateSubscription {
   static readonly type = '[Organizations] Reactivate Subscription';
 
-  constructor() {
+  constructor(public organizationId?: string) {
   }
 }
 

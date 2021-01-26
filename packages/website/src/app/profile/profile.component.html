@@ -50,7 +50,7 @@
           <ng-container matColumnDef="actions">
             <th *matHeaderCellDef mat-header-cell>{{ t('actions') }}</th>
             <td *matCellDef="let org" mat-cell>
-
+              <!-- Remove self from organization -->
               <div *transloco="let t; read: 'organizations.organization.billing.plans'" class="flex-row">
                 <button (click)="removeMember(org.organizationId, t('removeMemberConfirm'))"
                         *ngIf="org.organizationOwnerEmail !== user.email"
@@ -60,12 +60,22 @@
                   <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>
                 </button>
 
-                <button (click)="cancelSubscription(org.organizationId, t('cancelPlanConfirm'))"
+                <!-- Cancel subscription (for organization owner only) -->
+                <button (click)="cancelSubscription(org.organizationId, t('cancelPlanConfirm'), t('cancelPlanWarning'))"
                         *ngIf="org.organizationOwnerEmail == user.email && org.subscriptionStatus !== 'cancelled'"
                         [matTooltip]="t('cancelSubscription')"
                         class="mat-icon-button mat-button-base billing-warn"
                         mat-icon-button>
                   <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+                </button>
+
+                <!-- Re-activate subscription when a payment method to exists (for organization owner only) -->
+                <button (click)="reactivateSubscription(org.organizationId, t('reactivateSubscriptionConfirm'))"
+                        *ngIf="org.organizationOwnerEmail == user.email && org.subscriptionStatus === 'cancelled' && org.subscriptionPaymentMethod"
+                        [matTooltip]="t('reactivateSubscription')"
+                        class="mat-icon-button mat-button-base billing-warn"
+                        mat-icon-button>
+                  <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>
                 </button>
               </div>
             </td>

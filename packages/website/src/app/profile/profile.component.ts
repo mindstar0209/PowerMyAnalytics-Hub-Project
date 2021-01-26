@@ -11,7 +11,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
-import {CancelPlan, RemoveOrganizationMember} from '@store/organizations/organizations.actions';
+import {CancelPlan, ReactivateSubscription, RemoveOrganizationMember} from '@store/organizations/organizations.actions';
 
 @Component({
   selector: 'app-profile',
@@ -71,6 +71,7 @@ export class ProfileComponent extends BaseComponent implements OnInit {
             organizationName: organization.name,
             organizationOwnerEmail: ownerEmail,
             subscriptionStatus: organization.billing.status,
+            subscriptionPaymentMethod: organization.billing.paymentMethod,
             subscriptionId: this.hyphenateId(organization.billing.subscriptionId),
             customerId: this.hyphenateId(organization.billing.customerId)
           };
@@ -106,6 +107,27 @@ export class ProfileComponent extends BaseComponent implements OnInit {
       tap(() => {
         // Notify user of change
         const messageNotify = this.transloco.translate(this.translationPathRoot + 'subscriptionCancelled');
+        this.snackBar.open(messageNotify, null, {
+          duration: 3000
+        });
+      }),
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
+  }
+
+  reactivateSubscription(organizationId: string, title: string, message: string = '') {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
+
+    console.log('reactivateSubscription ...');
+    dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new ReactivateSubscription(organizationId))),
+      tap(() => {
+        // Notify user of change
+        const messageNotify = this.transloco.translate(this.translationPathRoot + 'subscriptionReativated');
         this.snackBar.open(messageNotify, null, {
           duration: 3000
         });

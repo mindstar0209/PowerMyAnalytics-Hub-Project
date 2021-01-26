@@ -415,17 +415,22 @@ export class OrganizationsState implements NgxsOnInit {
    * Reactivate a cancelled subscription
    */
   @Action(ReactivateSubscription)
-  async reactivateSubscription({getState, dispatch}: StateContext<OrganizationsStateModel>) {
+  async reactivateSubscription({getState, dispatch}: StateContext<OrganizationsStateModel>, {organizationId}: ReactivateSubscription) {
     const {selectedId} = getState();
 
-    let pause;
+    let reactivate;
     try {
-      pause = await this.service.reactivateSubscription(selectedId);
+      if (organizationId) {
+        // When called from the profile page (outside the organization route)
+        reactivate = await this.service.reactivateSubscription(organizationId);
+      } else {
+        reactivate = await this.service.reactivateSubscription(selectedId);
+      }
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
 
-    return of(pause);
+    return of(reactivate);
   }
 
   /**

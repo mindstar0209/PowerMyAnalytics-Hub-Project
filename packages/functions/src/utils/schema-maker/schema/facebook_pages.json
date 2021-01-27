@@ -48,9 +48,84 @@
     "tables": [
       "posts"
     ],
-    "label": "Total Post Reactions",
+    "label": "Post Reactions Total",
     "description": "Total reactions of a post.",
     "formula": "post_reactions_like_total_lifetime + post_reactions_love_total_lifetime + post_reactions_wow_total_lifetime + post_reactions_haha_total_lifetime + post_reactions_sorry_total_lifetime + post_reactions_anger_total_lifetime",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "on_post_reactions_total_lifetime",
+    "tables": [
+      "posts"
+    ],
+    "label": "On Post Reactions Total",
+    "description": "Total reactions of a post - on post.",
+    "formula": "on_post_like + on_post_love + on_post_wow + on_post_haha + on_post_sad + on_post_angry",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "on_post_share_reactions_total_lifetime",
+    "tables": [
+      "posts"
+    ],
+    "label": "On Post Share Reactions Total",
+    "description": "Total reactions of a post - on post share.",
+    "formula": "on_post_share_like + on_post_share_love + on_post_share_wow + on_post_share_haha + on_post_share_sad + on_post_share_angry",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "post_engagements_total_lifetime",
+    "tables": [
+      "posts"
+    ],
+    "label": "Post Engagements Total",
+    "description": "Total engagements of a post.",
+    "formula": "post_reactions_total_lifetime + comments_total + shares_total",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "on_post_engagements_total_lifetime",
+    "tables": [
+      "posts"
+    ],
+    "label": "On Post Engagements Total",
+    "description": "Total engagements of a post - on post.",
+    "formula": "on_post_reactions_total_lifetime + comments + shares_count",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "on_post_share_engagements_total_lifetime",
+    "tables": [
+      "posts"
+    ],
+    "label": "On Post Share Engagements Total",
+    "description": "Total engagements of a post - on post share.",
+    "formula": "on_post_reactions_total_lifetime + comments_on_post_share + shares_on_post_share",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

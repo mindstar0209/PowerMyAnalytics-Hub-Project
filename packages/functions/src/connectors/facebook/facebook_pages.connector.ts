@@ -137,8 +137,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         metrics = subsetFields(postMetrics.concat(postMetricsReactions), config.fields);
         fields = subsetFields(postFields, config.fields, ['created_time']);
 
-        const isCommentsAnsShares = !config.fields || config.fields.some(s => s.startsWith('comments')) || config.fields.some(s => s.startsWith('shares'));
-        if (isCommentsAnsShares) {
+        const isCommentsOrShares = !config.fields || config.fields.some(s => s.startsWith('comments')) || config.fields.some(s => s.startsWith('shares'));
+        if (isCommentsOrShares) {
           fields.push('comments.limit(0).summary(true)');
           fields.push('shares');
           metrics.push('post_activity_by_action_type');
@@ -218,7 +218,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           }
 
           // build "total" and "on post share" comments and shares
-          if (isCommentsAnsShares) {
+          if (isCommentsOrShares) {
             const activities = JSON.parse(dInsights['post_activity_by_action_type_lifetime']);
             d.comments_total = activities['comment'] || 0;
             d.comments_on_post_share = d.comments_total - comments;

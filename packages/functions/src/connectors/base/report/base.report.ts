@@ -469,11 +469,13 @@ export class DataConnectorReport {
 
     // Add columns for join
     const joinTablesSchema = this.reqSchema.filter(f => f.join && f.join.includes(this.type));
+    const minimumJoin = this.queries[0].minimumSchemaTables(Object.keys(tablesJoin), joinTablesSchema);
+    console.log(Object.keys(minimumJoin));
     if (joinTablesSchema.length > 0) {
       if (!tablesJoin) {
         throw new ServerError('Needs to join tables, but no join is specified');
       }
-      Object.values(tablesJoin).forEach((c: any) => c.keys.forEach((f: string) => mainColumnNames.push(f)));
+      Object.keys(minimumJoin).forEach((k: string) => (tablesJoin as any)[k].keys.forEach((f: string) => mainColumnNames.push(f)));
     }
 
     const uniqueMainColumnNames = Array.from(new Set(mainColumnNames));

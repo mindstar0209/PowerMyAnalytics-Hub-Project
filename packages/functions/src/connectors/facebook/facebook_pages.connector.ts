@@ -6,14 +6,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {UnrecoverableError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {
-  pageMetrics,
-  postFields,
-  postInsightsReactions,
-  postMetrics, postMetricsReactions,
-  postReactions,
-  videoFields
-} from './facebook.config';
+import {pageMetrics, postFields, postInsightsReactions, postMetrics, postMetricsReactions, postReactions, videoFields} from './facebook.config';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -45,10 +38,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
   dateRangeExclusive = new Set(['posts', 'videos']);
   tablesPriority = ['pages', 'posts', 'videos'];
-  dateRangeSensitive = {
-    posts: Infinity,
-    videos: Infinity,
-  };
+  // dateRangeSensitive: Dictionary<number> = {posts: Infinity, videos: Infinity}; TODO uncomment after making pagination
   onlyLastDay = {pages_lifetime: 2}; // only the day before yesterday have collections data
 
   overrideQueryDays: Dictionary<number> = {posts: 365, videos: 365};
@@ -168,7 +158,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           until: toShortISO(end)
         };
 
-        const getInsights = async () => await this.provider.request(config.page_id + '/posts', token, fields, params);
+        const getInsights = async () => await this.provider.request(config.page_id + '/posts', token, fields, params,false,);
 
         // For some reason, posts can fail on a single day, sometimes. Try again with another day.
         try {

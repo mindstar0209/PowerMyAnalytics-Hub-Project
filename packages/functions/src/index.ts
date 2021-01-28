@@ -20,7 +20,7 @@ module.exports = {
     onCreate: onCreateAuth
   },
   organization: {
-    onWrite: onWriteOrganization
+    onWrite: onWriteOrganization,
   },
   account: {
     onWrite: onWriteAccount,

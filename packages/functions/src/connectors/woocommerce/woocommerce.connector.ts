@@ -33,20 +33,20 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
   tablesJoin = {
     orders: {
       customers: {
-        keys: ['customer_id']
+        keys: ['customer_id', 'siteId']
       }
     },
     line_items: {
       orders: {
-        keys: ['order_id'],
+        keys: ['order_id', 'siteId'],
         extra: {
           customers: {
-            keys: ['customer_id']
+            keys: ['customer_id', 'siteId']
           }
         }
       },
       inventory: {
-        keys: ['product_id']
+        keys: ['product_id', 'siteId']
       }
     }
   };

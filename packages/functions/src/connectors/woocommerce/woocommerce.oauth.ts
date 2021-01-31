@@ -7,6 +7,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {woocommerceAuthenticationConfig, WooCommerceAuthenticationConfig} from './woocommerce.config';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import * as https from 'https';
 
 export type WooCommerceAccount = ProviderAccountDocument;
 
@@ -81,15 +82,16 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
 
     console.info('requesting WooCommerce', url, token, otherParams);
 
+    const agent = new https.Agent({rejectUnauthorized: false});
+
     let res;
     try {
-      res = await fetch(url);
+      res = await fetch(url, {agent});
     } catch (e) {
       throw new BadRequestError('Invalid Site Address');
     }
 
     const json = await res.json();
-
     if (!res.ok) {
       const status = json.data.status;
       const message = `${status} - ${json.message}`;

@@ -91,7 +91,21 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       throw new BadRequestError('Invalid Site Address');
     }
 
-    const json = await res.json();
+    const text = await res.text();
+    let json;
+
+    try {
+      json = JSON.parse(text);
+    } catch (e) {
+      let error = text;
+      const regex = new RegExp('<h1>(.*?)<\/h1>');
+      const match = regex.exec(text);
+      if (match) {
+        error = match[1];
+      }
+      throw new Error(error);
+    }
+
     if (!res.ok) {
       const status = json.data.status;
       const message = `${status} - ${json.message}`;

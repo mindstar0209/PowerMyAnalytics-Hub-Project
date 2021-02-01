@@ -1,9 +1,9 @@
 ///  <reference path="../http/type.d.ts" />
 
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
+import {DataConnector} from './base/base.connector';
 import {ConnectorsList} from './index';
 import {DataConnectorTest} from './connector.spec';
-import {DataConnector} from './base/base.connector';
 
 const connectorInstances: Dictionary<DataConnector> = {};
 ConnectorsList.forEach(c => connectorInstances[c.type] = c);
@@ -46,7 +46,7 @@ const productionConnectors: [string, DataConnector][] = [
   // ['google-108261413761964836678', connectorInstances.google_mybusiness],
   // ['adroll-FNRPOM7QYVADDFMZCR4L32', connectorInstances.adroll],
   // ['mailchimp-70467269', connectorInstances.mailchimp],
-  ['twitter-1057843424', connectorInstances.twitter_analytics],
+  // ['twitter-1057843424', connectorInstances.twitter_analytics],
   // ['hubspot-6242788', connectorInstances.hubspot],
   // ['criteo-38696', connectorInstances.criteo],
   // ['pinterest-652107358452877733', connectorInstances.pinterest],
@@ -68,7 +68,7 @@ const productionConnectors: [string, DataConnector][] = [
   // ['constantcontact-info@idfa-org', connectorInstances.constantcontact],
   // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
   // ['tiktok-6818763178366714885', connectorInstances.tiktok],
-  // ['woocommerce-floridahillnursery-com', connectorInstances.woocommerce],
+  ['woocommerce-floridahillnursery-com', connectorInstances.woocommerce],
 ];
 
 const connectors = productionConnectors;

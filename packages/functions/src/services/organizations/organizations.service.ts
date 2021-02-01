@@ -11,6 +11,7 @@ import {NotFoundError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {zohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 const periodCodes: ('monthlyCode' | 'yearlyCode')[] = ['monthlyCode', 'yearlyCode'];
 const billingLimits = ['dataSources', 'accounts', 'members', 'businessLocations'];
@@ -292,4 +293,28 @@ export class OrganizationsService {
     };
   }
 
+  static async updateIntegrationUsage(organization: FirebaseFirestore.DocumentSnapshot, integration: string) {
+    const now = new Date();
+    const today = toShortISO(now);
+    const currentIntegrations = organization.get('integrations');
+
+    if (!currentIntegrations || !(integration in currentIntegrations)) {
+      // Set up new integration
+      return OrganizationsService.update(organization.id, {
+        [`integrations.${integration}`]: {
+          usedFirst: now,
+          usedLast: now,
+          status: 'trial'
+        }
+      });
+    } else {
+      // Update last used if necessary
+      const lastUsedDate = toShortISO(currentIntegrations[integration].usedLast.toDate());
+      if (lastUsedDate !== today) {
+        return OrganizationsService.update(organization.id, {
+          [`integrations.${integration}.usedLast`]: now
+        });
+      }
+    }
+  }
 }

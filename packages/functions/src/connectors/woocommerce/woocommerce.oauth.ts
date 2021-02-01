@@ -98,7 +98,7 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       json = JSON.parse(text);
     } catch (e) {
       let error = text;
-      const regex = new RegExp('<h1>(.*?)<\/h1>');
+      const regex = new RegExp('<h1>(.*?)</h1>');
       const match = regex.exec(text);
       if (match) {
         error = match[1];

@@ -13,8 +13,7 @@
     "serve:functions": "firebase serve --only=functions",
     "deploy:functions:tasker": "firebase deploy --only=functions:tasker",
     "deploy:functions:tasker:onRun": "firebase deploy --only=functions:tasker.onRun",
-    "deploy": "firebase deploy --except=functions",
-    "deploy:hosting": "firebase deploy --only=hosting"
+    "deploy": "firebase deploy --except=functions"
   },
   "engines": {
     "node": "12"

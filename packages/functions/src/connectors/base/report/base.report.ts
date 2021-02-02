@@ -15,10 +15,12 @@ import {flatArrayList} from '../../../utils/flat-array/flat-array';
 import {SchemaItem} from '../../../../../shared/types/connector';
 import {dayTime, toShortISO} from '../../../../../shared/utils/date/date';
 import {sql, SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
+import {OrganizationsService} from '../../../services/organizations/organizations.service';
 
 // const fs = require('fs');
 
 export interface ReportRequestParams {
+  source?: 'google_data_studio' | 'google_sheets' | 'excel',
   dateRange: DateRange,
   fields: Set<string>,
   config: any,
@@ -107,6 +109,7 @@ export class DataConnectorReport {
       }
 
       await this.updateUserUsage();
+      await this.updateIntegrationUsage();
 
       await this.initCoverage();
     }
@@ -433,6 +436,19 @@ export class DataConnectorReport {
     }
 
     return Promise.all(this.queries.map(q => q.updateUserUsage(accountId, usage[this.connector.type])));
+  }
+
+  async updateIntegrationUsage() {
+    const integrations: Dictionary<string> = {
+      'google_sheets': 'sheets',
+      'excel': 'sheets'
+    };
+    const integration = this.params.source && this.params.source in integrations ? integrations[this.params.source] : null;
+    if(!integration) {
+      return;
+    }
+
+    return OrganizationsService.updateIntegrationUsage(this.organization, integration);
   }
 
   extraReportParameters(): Dictionary<string | number> {

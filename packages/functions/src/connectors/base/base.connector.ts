@@ -400,8 +400,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     const fields: Set<string> = new Set((req.query.fields as string).split(','));
 
     const options = 'options' in req.query ? JSON.parse(req.query.options as string) : {};
+    const source = 'source' in req.query ? req.query.source as any : null;
 
     return {
+      source,
       dateRange: {start, end},
       fields,
       config,

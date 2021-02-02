@@ -29,6 +29,11 @@ export const tiktokLevels: Dictionary = {
   'ad_id': 'AUCTION_AD'
 };
 
+export const tiktokOnOffStatus: Dictionary = {
+  'ENABLE': 'Active',
+  'DISABLE': 'Inactive'
+};
+
 export const tiktokAudience: Dictionary = {
   'age': {
     'AGE_13_17': '13-17 years old',

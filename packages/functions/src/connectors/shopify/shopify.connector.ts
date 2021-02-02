@@ -29,7 +29,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   dateRangeExclusive = new Set<ShopifyType>(['orders', 'line_items']);
   forcedCache = new Set<ShopifyType>(['orders', 'line_items', 'inventory', 'inventory_variations']); // All shopify reports are cached because of rate limit
 
-  tablesPriority = ['orders', 'inventory'];
+  tablesPriority = ['orders', 'line_items', 'inventory', 'inventory_variations'];
   tablesJoin = {
     line_items: {
       orders: {

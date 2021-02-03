@@ -316,7 +316,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     } else {
       const message = res.bulkOperationRunQuery.userErrors[0].message;
       // TODO update in management...
-      if (message.indexOf('A bulk operation for this app and shop is already in progress') > -1) { // only one bulk report aloud at a time
+      if (message.indexOf('is already in progress') > -1) { // A bulk operation for this app and shop is already in progress
         throw new TryAgainSoonError(message);
       } else {
         throw new Error('Investigate report creation failed: ' + message);

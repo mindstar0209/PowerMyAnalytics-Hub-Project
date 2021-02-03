@@ -154,7 +154,7 @@ export class Tasker {
     counter[task.type][task.subType] += 1;
   }
 
-  async addRunsFromQueue(limit = 1500) {
+  async addRunsFromQueue(limit = 1000) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();

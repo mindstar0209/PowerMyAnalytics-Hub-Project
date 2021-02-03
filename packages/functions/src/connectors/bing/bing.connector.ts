@@ -215,10 +215,16 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   }
 
   async accountConfig(account: BingAccount): Promise<ConfigItem[]> {
-    const accounts = await this.getAccounts(account.token);
-    const activeAccounts = accounts; //.filter(a => a.AccountLifeCycleStatus === 'Active');
-
-    await AccountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});
+    let activeAccounts: BingSubAccount[] = account.activeAccounts || [];
+    try {
+      const accounts = await this.getAccounts(account.token);
+      activeAccounts = accounts; //.filter(a => a.AccountLifeCycleStatus === 'Active');
+      await AccountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});
+    } catch (e) {
+      if (!account.activeAccounts) {
+        throw e;
+      }
+    }
 
     return [{
       type: 'SELECT_MULTIPLE',

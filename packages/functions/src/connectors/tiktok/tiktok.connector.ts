@@ -9,14 +9,7 @@ import fetch from 'node-fetch';
 import {AccountsService} from '../../services/accounts.service';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {
-  tiktokAudience,
-  tiktokAudienceDimensions,
-  tiktokDimensions,
-  tiktokLevels,
-  tiktokMetrics,
-  tiktokStatus
-} from './tiktok.config';
+import {tiktokAudience, tiktokAudienceDimensions, tiktokDimensions, tiktokLevels, tiktokMetrics, tiktokOnOffStatus, tiktokStatus} from './tiktok.config';
 import {pick} from 'lodash';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';
@@ -24,12 +17,7 @@ import {readableName} from '../../utils/snake-to-camel/readable-name';
 import {Task} from '../../background/tasker/tasker';
 
 
-export type TikTokType =
-  'ads'
-  | 'campaigns_dimensions'
-  | 'adsgroups_dimensions'
-  | 'ads_dimensions'
-  | 'balance';
+export type TikTokType = 'ads' | 'campaigns_dimensions' | 'adsgroups_dimensions' | 'ads_dimensions' | 'balance';
 
 export interface TikTokReportDataConfig extends ReportDataConfig {
   type: TikTokType;
@@ -312,6 +300,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
           datum.status = tiktokStatus[config.type][datum.status];
           datum.budget_mode = readableName(datum.budget_mode.substr(12)); // enum BUDGET_MODE_XXXXX
+          datum.opt_status = tiktokOnOffStatus[datum.opt_status];
 
           return datum;
         });

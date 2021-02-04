@@ -341,12 +341,13 @@ export class Tasker {
       extraTasks[0].taskId = newTaskPrefix + taskId;
 
       // Creating additional tasks
+      console.log('Creating extra tasks', extraTasks.length);
       await this.create(extraTasks);
     }
 
     if (task.tracker) {
       const trackerRef = this.trackerRef.child(task.tracker);
-      const update = () => trackerRef.transaction(value => Math.max((value || 0) - 1, 0));
+      const update = () => trackerRef.transaction(value => Math.max((value || 0) - 1, 0) || 0);
       await retry(update);
     }
   }

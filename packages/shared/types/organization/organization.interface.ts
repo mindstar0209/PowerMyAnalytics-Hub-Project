@@ -59,6 +59,7 @@ export interface OrganizationBillingDetails {
   phoneNumber: string;
   VAT: string;
   website: string;
+  customerDisplayName?: string;
 }
 
 export interface OrganizationConnection<Time = Date> {

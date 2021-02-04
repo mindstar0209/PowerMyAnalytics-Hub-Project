@@ -145,6 +145,11 @@
                   <input formControlName="phoneNumber" matInput/>
                 </mat-form-field>
 
+                <mat-form-field class="billing-address-form-large">
+                  <mat-label>{{t('fields.customerDisplayName')}}</mat-label>
+                  <input formControlName="customerDisplayName" matInput/>
+                </mat-form-field>
+
                 <br/><br/>
                 <button (click)="save()" [disabled]="isDisabled(form.value, organization.details)"
                         class="billing-button-action"

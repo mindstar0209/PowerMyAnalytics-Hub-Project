@@ -53,7 +53,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     super('facebook_instagram');
 
     this.reportTypes.forEach(t => {
-      this.noQueriesCustomErrors[t] = 'This Instagram account is not connected to a Facebook Page. (https://help.instagram.com/356902681064399)';
+      this.noQueriesCustomErrors[t] = 'This Instagram account is not connected to a Facebook Page. (https://help.instagram.com/399237934150902)';
     });
   }
 
@@ -62,7 +62,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     const instagramInfo: ConfigItem[] = [{
       type: 'INFO',
       name: 'info',
-      displayName: 'Note: If you do not see your Instagram account in the list, or the list is blank, please confirm you have linked your Instagram account to the Facebook page by following this guide: https://help.instagram.com/356902681064399'
+      displayName: 'Note: If you do not see your Instagram account in the list, or the list is blank, please confirm you have linked your Instagram account to the Facebook page by following this guide: https://help.instagram.com/399237934150902'
     }];
 
     return info.concat(instagramInfo);

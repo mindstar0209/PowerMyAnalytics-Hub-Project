@@ -111,7 +111,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     await this.request(`customers/${billing.customerId}`, 'PUT', {
       phone: sanitize(details.phoneNumber),
       company_name: companyName,
-      display_name: customerDisplayName === '' ? companyName : customerDisplayName,
+      display_name: customerDisplayName || companyName,
       // website: details.website,
       ...address,
       custom_fields: [{label: 'VAT #', value: sanitize(details.VAT)}]

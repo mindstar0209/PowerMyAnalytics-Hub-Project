@@ -218,7 +218,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     let activeAccounts: BingSubAccount[] = account.activeAccounts || [];
     try {
       const accounts = await this.getAccounts(account.token);
-      activeAccounts = accounts; //.filter(a => a.AccountLifeCycleStatus === 'Active');
+      activeAccounts = accounts.filter(a => Boolean(a.Id)); // Some accounts have no ID
       await AccountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});
     } catch (e) {
       if (!account.activeAccounts) {

@@ -4,7 +4,7 @@
       <ng-container *ngIf="organization?.billing as billing">
 
         <div class="flex-row-between flex-row-align-start">
-          <div>
+          <div id="billing-details">
             <!-- Billing details and payment -->
 
             <mat-card class="billing-card" id="card-details">
@@ -158,15 +158,10 @@
 
             <ng-container *ngIf="billing.isActive && billing.paymentMethod">
               <br/>
-              <mat-card class="billing-card billing-card-warn">
+              <mat-card class="billing-card">
                 <mat-card-content>
-                  <h2 class="billing-warn">{{t('paymentMethodChange')}}</h2>
-
-                  <fa-icon [icon]="['fas', 'exclamation-triangle']" class="billing-warn"></fa-icon>
-                  <span class="color-info">&nbsp;&nbsp;{{ t('paymentMethodChangeWarning') }}</span>
-                  <br/><br/>
-
-                  <button (click)="removePaymentMethod(t('paymentMethodChangeConfirm'))" class="billing-button-warn"
+                  <h2><fa-icon [icon]="['fas', 'check-circle']" class="color-success"></fa-icon>&nbsp;&nbsp;{{t('paymentMethodCurrent', {paymentMethod: billing.paymentMethod.type === 'creditCard' ? 'Credit Card' : 'PayPal'})}}</h2>
+                  <button (click)="removePaymentMethod(t('paymentMethodChangeConfirm'), t('paymentMethodChangeWarning'))" class="billing-button-action"
                           mat-stroked-button>
                     {{t('paymentMethodChange') | uppercase}}
                   </button>

@@ -103,10 +103,15 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       }
     };
 
+    // Ensure customer display name for invoices is not empty
+    const companyName = sanitize(details.companyName || organizationSnapshot.get('name'));
+    const customerDisplayName = sanitize(details.customerDisplayName || '');
+    
     // Update Customer
     await this.request(`customers/${billing.customerId}`, 'PUT', {
       phone: sanitize(details.phoneNumber),
-      company_name: sanitize(details.companyName || organizationSnapshot.get('name')),
+      company_name: companyName,
+      display_name: customerDisplayName || companyName,
       // website: details.website,
       ...address,
       custom_fields: [{label: 'VAT #', value: sanitize(details.VAT)}]

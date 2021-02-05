@@ -308,6 +308,7 @@
   "organizations.organization.billing.details.paymentAmount": "Amount",
   "organizations.organization.billing.details.save": "Update Billing Information",
   "organizations.organization.billing.details.fields.customerId": "Customer ID",
+  "organizations.organization.billing.details.fields.customerDisplayName": "Customer Display Name",
   "organizations.organization.billing.details.fields.subscriptionId": "Subscription ID",
   "organizations.organization.billing.details.fields.companyName": "Company Name",
   "organizations.organization.billing.details.fields.streetAddress": "Street Address",

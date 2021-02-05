@@ -27,7 +27,7 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
 
   form: FormGroup = new FormGroup({});
-  fields = ['companyName', 'streetAddress', 'city', 'state', 'country', 'zip', 'phoneNumber', 'VAT'];
+  fields = ['companyName', 'streetAddress', 'city', 'state', 'country', 'zip', 'phoneNumber', 'VAT', 'customerDisplayName'];
 
   sanitizedBillingUrl$: Observable<SafeUrl>;
   translationPathRoot = 'organizations.organization.billing.details.';

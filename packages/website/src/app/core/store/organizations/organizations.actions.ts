@@ -1,6 +1,6 @@
 import {OrganizationsStateModel} from '@store/organizations/organizations.state';
 import {UserRole} from '@pma/shared/types/user';
-import {OrganizationBillingDetails} from '@pma/shared/types/organization';
+import {OrganizationBillingDetails, OrganizationBillingStatus} from '@pma/shared/types/organization';
 
 export class StreamOrganizations {
   static readonly type = '[Organizations] Stream Organizations Data';
@@ -148,5 +148,12 @@ export class SetTrackerGALatest {
   static readonly type = '[Organizations] Set Tracker: GA:Latest';
 
   constructor(public clientId: string) {
+  }
+}
+
+export class SetIntegrationStatus {
+  static readonly type = '[Organizations] Set Integration Status';
+
+  constructor(public type: OrganizationBillingStatus, public status: string) {
   }
 }

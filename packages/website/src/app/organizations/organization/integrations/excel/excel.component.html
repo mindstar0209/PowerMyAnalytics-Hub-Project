@@ -1,11 +1,26 @@
 <div class="container-vertical">
-  <h6>
-    {{'organizations.organization.tabs.integrations.tabs.excel.title' | transloco}}
-    <fa-icon [icon]="['fas', 'info-circle']"
-             [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'"
-             [matTooltip]="'organizations.organization.integrations.excel.description' | transloco"></fa-icon>
-  </h6>
 
+  <div class="flex-row-between flex-row-align-start">
+    <div>
+      <h6>
+        {{'organizations.organization.tabs.integrations.tabs.excel.title' | transloco}}
+        <fa-icon [icon]="['fas', 'info-circle']"
+                 [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'"
+                 [matTooltip]="'organizations.organization.integrations.excel.description' | transloco"></fa-icon>
+      </h6>
+      <p class="integration-source-link">
+        <img alt="Source" src="/assets/images/square-green.png" width="20">&nbsp;&nbsp;
+        <a href="https://appsource.microsoft.com/en-us/product/office/WA200002101" target="_blank">
+          Excel Data Connector add-in
+        </a>
+      </p>
+    </div>
+
+    <!-- Integration status -->
+    <app-integration type="sheets"></app-integration>
+  </div>
+
+  <br/><br/>
   <div *ngIf="sheetsData$ | async as sheetsData">
     <ng-container *ngIf="!sheetsData.isInitialized">
       <mat-progress-bar mode="indeterminate"></mat-progress-bar>
@@ -34,13 +49,6 @@
       </div>
 
       <!-- Sheets table -->
-
-      <p *ngIf="sheetsData.sheets.length > 0" class="integration-source-link">
-        <img alt="Source" src="/assets/images/square-green.png" width="20">&nbsp;&nbsp;
-        <a href="https://appsource.microsoft.com/en-us/product/office/WA200002101" target="_blank">
-          Excel Data Connector add-in
-        </a>
-      </p>
 
       <app-sheets-table *ngIf="sheetsData.excel.length > 0" [sheets]="sheetsData.excel"
                         platform="excel"></app-sheets-table>

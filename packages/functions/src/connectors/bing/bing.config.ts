@@ -28,6 +28,13 @@ export const bingAuthenticationConfig: BingAuthenticationConfig = {
   }
 };
 
+export const bingRequestOptions = {
+  postProcess: (_xml: string) => {
+    // Apparently, when there are more than 40~ of these attributes, requests fail. And these are not necessary.
+    return _xml.replace(/ xmlns:q1=.*?>/g, '>');
+  }
+};
+
 export const bingReportTypeName: TypedDictionary<BingType, string> = {
   account: 'AccountPerformanceReport',
 

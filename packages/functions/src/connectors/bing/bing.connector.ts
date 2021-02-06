@@ -1,5 +1,5 @@
 import * as soap from 'soap';
-import {bingAuthenticationConfig, bingDimensionsReportTypeName, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables} from './bing.config';
+import {bingAuthenticationConfig, bingDimensionsReportTypeName, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, bingRequestOptions, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables} from './bing.config';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
@@ -194,7 +194,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
     let result;
     try {
-      result = await client.GetAccountsInfoAsync();
+      result = await client.GetAccountsInfoAsync({}, bingRequestOptions);
     } catch (e) {
       const serializedError = JSON.stringify(e);
       console.error(serializedError);

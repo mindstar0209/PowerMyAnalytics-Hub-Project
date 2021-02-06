@@ -1,6 +1,6 @@
 import * as soap from 'soap';
 import {Token} from 'simple-oauth2';
-import {BingAuthenticationConfig, bingAuthenticationConfig} from './bing.config';
+import {BingAuthenticationConfig, bingAuthenticationConfig, bingRequestOptions} from './bing.config';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {BingSubAccount} from './bing.connector';
@@ -35,20 +35,20 @@ export class MicrosoftOAuthProvider extends ConnectorGrantOAuthProvider<BingAcco
         }
       }],
       PageInfo: {Index: 0, Size: 1000}
-    });
+    }, bingRequestOptions);
 
     return res[0].Customers.Customer[0].Name;
   }
 
   async accountRequest(token: string) {
     console.info('accountRequest', token);
-    const client = await soap.createClientAsync(bingAuthenticationConfig.api.customer);
+    const client = await soap.createClientAsync(bingAuthenticationConfig.api.customer, {overrideRootElement: {namespace: 'tns'}});
     client.addSoapHeader({
       'tns:AuthenticationToken': token,
       'tns:DeveloperToken': bingAuthenticationConfig.devToken
     });
 
-    const res = await client.GetUserAsync({});
+    const res = await client.GetUserAsync({}, bingRequestOptions);
     return res[0].User;
   }
 

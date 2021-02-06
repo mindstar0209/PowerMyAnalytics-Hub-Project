@@ -42,7 +42,7 @@ export class MicrosoftOAuthProvider extends ConnectorGrantOAuthProvider<BingAcco
 
   async accountRequest(token: string) {
     console.info('accountRequest', token);
-    const client = await soap.createClientAsync(bingAuthenticationConfig.api.customer, {overrideRootElement: {namespace: 'tns'}});
+    const client = await soap.createClientAsync(bingAuthenticationConfig.api.customer);
     client.addSoapHeader({
       'tns:AuthenticationToken': token,
       'tns:DeveloperToken': bingAuthenticationConfig.devToken

@@ -97,11 +97,11 @@ export class OrganizationsService {
   }
 
   /**
-   * Update usage for spreadsheet
+   * Update integration status
    */
-  static async updateUsageSpreadsheet(organizationId: string): Promise<any> {
-    const ref = OrganizationsService.organizationRef(organizationId);
-    return ref.update({'billing.lastUpdatedSpreadsheet': new Date()});
+  static async updateIntegrationStatus(organizationId: string, integrationType: string, status: string): Promise<any> {
+    const organizationRef = OrganizationsService.organizationRef(organizationId);
+    return organizationRef.update({['integrations.' + integrationType + '.status']: status});
   }
 
   /**
@@ -252,6 +252,15 @@ export class OrganizationsService {
       .get();
 
     return query.docs.map(d => d.id);
+  }
+
+  static async listActiveWithIntegration(): Promise<FirebaseFirestore.DocumentData[]> {
+    const query = await OrganizationsService.collection
+      .where('billing.status', 'in', ['live', 'trial'])
+      .where('integrations', '!=', '')
+      .get();
+
+    return query.docs;
   }
 
   static async getAddonsLimits(billing: OrganizationDocumentBilling) {

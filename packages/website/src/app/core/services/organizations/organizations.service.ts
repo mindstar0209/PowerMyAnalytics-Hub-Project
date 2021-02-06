@@ -220,6 +220,13 @@ export class OrganizationsService extends BaseService {
   }
 
   /**
+   * Sets the status of an integration
+   */
+  setIntegrationStatus(organizationId: string, integrationType: string, integrationStatus: string) {
+    return this.ref(organizationId).update({['integrations.' + integrationType + '.status']: integrationStatus});
+  }
+
+  /**
    * Get a stream of documents of user's organizations
    * @param user the user to be queried for
    */

@@ -278,25 +278,23 @@ class OnWriteOrganization extends OnWriteDocument {
       limits.businesses += 1;
     }
 
-    // Determine if spreadsheet is a billable addon in the current billing period
-
-    const spreadsheetBillableBegin = new Date('2022-01-01');
-
-    let lastPeriodEnd = new Date();
-    if (org.billing.lastBilling && org.billing.lastBilling.date) {
-      lastPeriodEnd = org.billing.lastBilling.date.toDate();
-    } else {
-      lastPeriodEnd.setDate(lastPeriodEnd.getDate() - 30);
-    }
-
-    const spreadsheetIsBillable = org.billing.lastUpdatedSpreadsheet &&
-      org.billing.lastUpdatedSpreadsheet.toMillis() > lastPeriodEnd.getTime() &&
-      org.billing.lastUpdatedSpreadsheet.toMillis() > spreadsheetBillableBegin.getTime();
-
+    // The spreadsheet addon is billable when the lastUsed date is within the current billing period and when the integration status is 'live'
     const planIncludesSpreadsheet = plan.spreadsheets && plan.spreadsheets === 1;
 
-    if (!planIncludesSpreadsheet && spreadsheetIsBillable) {
-      addons.spreadsheets = 1;
+    if (!planIncludesSpreadsheet && org.integrations && org.integrations.sheets) {
+      const integrationStatus = org.integrations.sheets.status;
+      const integrationUsedLast = org.integrations.sheets.usedLast.toDate();
+
+      if (integrationStatus === 'live') {
+        let lastPeriodEnd = new Date('2020-01-01');
+        if (org.billing.lastBilling && org.billing.lastBilling.date) {
+          lastPeriodEnd = org.billing.lastBilling.date.toDate();
+        }
+
+        if (integrationUsedLast.getTime() > lastPeriodEnd.getTime()) {
+          addons.spreadsheets = 1;
+        }
+      }
     }
 
     const isSame = Object.keys(org.billing.addons).length === 0 && Object.values(addons).every(a => a === 0);

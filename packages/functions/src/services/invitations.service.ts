@@ -3,6 +3,7 @@ import {LogsService} from './logs/logs.service';
 import {UserRole} from '../../../shared/types/user';
 import {NotificationsService} from './notifications/notifications.service';
 import {mailchimpEmailCredentials} from '../connectors/mailchimp/mailchimp.config';
+import {EmailsService} from './emails.service';
 
 const mandrill = require('mandrill-api/mandrill');
 
@@ -43,36 +44,15 @@ export class InvitationsService {
   }
 
   static async inviteEmail(organization: FirebaseFirestore.DocumentSnapshot, inviterUser: FirebaseFirestore.DocumentSnapshot, email: string) {
-    const templateName = 'Organization Invitation';
     const organizationName = organization.get('name');
     const inviterName = inviterUser.get('displayName');
-    const templateContent = [{
-      'organization': organizationName,
-      'organization_name': organizationName,
-      'inviter_name': inviterName
-    }];
 
-    const message = {
-      merge: true,
-      merge_language: 'mailchimp',
-      subject: inviterName + ' added you as a team member to \'' + organizationName + '\'',
-      from_email: mailchimpEmailCredentials.from.email,
-      from_name: mailchimpEmailCredentials.from.name,
-      to: [{
-        email: email,
-        type: 'to'
-      }]
+    const emailSubstitutions = {
+      'INVITER-NAME': inviterName,
+      'ORG-NAME': organizationName
     };
 
-
-    await new Promise((resolve, reject) => {
-      this.mailClient.messages.sendTemplate({
-        template_name: templateName,
-        template_content: templateContent,
-        async: false,
-        message
-      }, resolve, reject);
-    });
+    await EmailsService.sendEmails('hub', 'orgInvite', [email], emailSubstitutions);
   }
 
   static async listForEmail(email?: string) {

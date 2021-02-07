@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemovePaymentMethod, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemovePaymentMethod, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails, SetIntegrationStatus} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, tap} from 'rxjs/operators';
@@ -475,6 +475,17 @@ export class OrganizationsState implements NgxsOnInit {
 
     try {
       await this.service.setTracker(selectedId, 'ga', 'initialClientId', clientId);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  @Action(SetIntegrationStatus)
+  async setIntegrationStatus({getState, dispatch}: StateContext<OrganizationsStateModel>, {type, status}) {
+    const {selectedId} = getState();
+
+    try {
+      await this.service.setIntegrationStatus(selectedId, type, status);
     } catch (e) {
       dispatch(new DisplayError(e));
     }

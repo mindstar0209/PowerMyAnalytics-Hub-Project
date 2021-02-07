@@ -348,7 +348,7 @@ export class Tasker {
     if (task.tracker) {
       const trackerRef = this.trackerRef.child(task.tracker);
       const update = () => trackerRef.transaction(value => {
-        if(isNaN(value)) {
+        if (isNaN(value)) {
           console.warn('Tracker before update', value);
         }
         return Math.max((value || 0) - 1, 0) || 0;
@@ -501,9 +501,21 @@ export class Tasker {
     }
   }
 
+  isValidTask(task: InitialTask<any>) {
+    // If a task object, by any chance have ANY `undefined` property, no tasks will be created for everyone.
+    const isValid = Object.values(task.query || {}).every(v => v !== undefined);
+    if (!isValid) {
+      console.error('Invalid Task', task);
+    }
+    return isValid;
+  }
+
   // Do not update all tasks at once: Error: trigger_payload_too_large
-  async create(tasks: InitialTask<any>[], isNewTasks = false, track = true) {
-    console.log('Creating', tasks.length, 'tasks');
+  async create(allTasks: InitialTask<any>[], isNewTasks = false, track = true) {
+    console.log('Creating', allTasks.length, 'tasks');
+
+    const tasks = allTasks.filter(this.isValidTask.bind(this));
+
     if (tasks.length === 0) {
       return 0;
     }
@@ -596,9 +608,6 @@ export class Tasker {
   }
 
   async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, from?: Date, refId?: string, isUsage?: boolean, except?: string[]) {
-    // if (!overrideOffset) {
-    //   return;
-    // }
 
     const timeOffset = overrideOffset ? null : new Date().getHours() * 60;
     console.log('Creating tasks at offset', timeOffset);
@@ -692,6 +701,23 @@ export class Tasker {
     }
 
     return this.runnersByType[type];
+  }
+
+  async removeTaskerChild(childRef: admin.database.Reference) {
+    try {
+      await childRef.remove();
+    } catch (e) {
+      const childValue = await childRef.once('value');
+      const children = Object.keys(childValue.val());
+      console.log('Expanding to', children);
+      for (const chunk of chunkArray(children, 1000)) {
+        await Promise.all(chunk.map(k => this.removeTaskerChild(childRef.child(k))));
+      }
+    }
+  }
+
+  async removeTasker() {
+    await this.removeTaskerChild(this.tasksRef);
   }
 }
 

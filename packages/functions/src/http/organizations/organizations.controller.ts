@@ -5,6 +5,7 @@ import {OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentC
 import {admin} from '../../firebase';
 import {subscriptionService, ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {InvitationsService} from '../../services/invitations.service';
+import {BadRequestError} from '../../utils/errors/errors';
 
 
 export class OrganizationsController {
@@ -99,11 +100,15 @@ export class OrganizationsController {
   }
 
   /**
-   * Update spreadsheet last usage
+   * Get integration status (called from Sheets)
    */
-  static async updateUsageSpreadsheet(req: Request, res: Response) {
-    const organization = req.organizationSnapshot;
-    await OrganizationsService.updateUsageSpreadsheet(organization.id);
-    res.status(201).send('');
+  static async getIntegrationStatus(req: Request, res: Response) {
+    const organization = req.organizationSnapshot.data() as OrganizationDocument;
+    
+    if (organization.integrations && Object.keys(organization.integrations).indexOf(req.params.integrationType) > -1) {
+      res.json(organization.integrations[req.params.integrationType].status as string);
+    }
+
+    throw new BadRequestError('Organization does not have this integration');
   }
 }

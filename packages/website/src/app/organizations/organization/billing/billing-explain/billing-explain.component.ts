@@ -93,14 +93,19 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
     const planCurrentCodeBase = this.planInfo.code.split('-')[0];
     const addonAccountId = 'account-' + planCurrentCodeBase.toLowerCase(); // account-cart, account-biz, account-pro, account-agen
     const addonAccount = pricing.addons.find(a => a.id === addonAccountId);
-    const addonAccountPrice = this.calculateAddonAccountPrice(this.planAddons.accounts, addonAccount, this.planInfo.isYearly);
+    const addonAccountPrice = this.calculateAddonPrice(this.planAddons.accounts, addonAccount, this.planInfo.isYearly);
+    const addonLocationPrice = this.calculateAddonPrice(this.planAddons.businessLocations, addonLocation, this.planInfo.isYearly);
+
+    // Set plan price, showing 0 for alacarte
+
+    const planPrice = planCurrentCodeBase === 'CART' ? 0 : (this.planInfo.isYearly ? this.planInfo.plan.yearlyPrice : this.planInfo.plan.monthlyPrice);
 
     this.costBreakdownData.push({
       rowType: 'price',
       rowLabel: this.transloco.translate(this.translationPath + 'columnCostUnitPrice'),
-      plan: this.planInfo.isYearly ? this.planInfo.plan.yearlyPrice : this.planInfo.plan.monthlyPrice,
+      plan: planPrice,
       accounts: addonAccountPrice,
-      locations: this.planInfo.isYearly ? addonLocation.yearlyPrice : addonLocation.monthlyPrice,
+      locations: addonLocationPrice,
       users: this.planInfo.isYearly ? addonUser.yearlyPrice : addonUser.monthlyPrice,
       spreadsheets: this.planInfo.isYearly ? addonSpreadsheet.yearlyPrice : addonSpreadsheet.monthlyPrice
     });
@@ -142,11 +147,11 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
 
     this.dataSourceBreadkdownData.forEach(data => {
       data.accountsCost = addonAccountPrice;
-      data.businessLocationsCost = this.planInfo.isYearly ? addonLocation.yearlyPrice : addonLocation.monthlyPrice;
+      data.businessLocationsCost = addonLocationPrice;
     });
   }
 
-  calculateAddonAccountPrice(addonQuantity: number, planAddon: any, isYearly: boolean) {
+  calculateAddonPrice(addonQuantity: number, planAddon: any, isYearly: boolean) {
     // Get addon price, handling volume pricing. E.G. {1: 9.95, 3: 8.35, 8: 6.25}
 
     let addonPrice = 0;
@@ -159,9 +164,10 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
     }
 
     if (volumePricing) {
-      for (const volumeMininum of Object.keys(volumePricing).sort().reverse()) {
-        if (addonQuantity >= parseInt(volumeMininum, 10)) {
-          addonPrice = volumePricing[volumeMininum];
+      const volumeMinimums = Object.keys(volumePricing).map(volume => parseInt(volume, 10)).sort((a, b) => b - a);
+      for (const volumeMininum of volumeMinimums) {
+        if (addonQuantity >= volumeMininum) {
+          addonPrice = volumePricing[volumeMininum.toString()];
           break;
         }
       }

@@ -30,7 +30,7 @@
                       [class.limit-exceeded]="organization.usersData.length > planLimits.members">
                   {{ t('amountOf', {num: organization.usersData.length, limit: planLimits.members}) }}
                 </span>
-                <span *ngIf="planLimits.members > -1 && organization.usersData.length > planLimits.members && costBreakdownData" class="limit-exceeded-note">
+                <span *ngIf="planLimits.members > -1 && organization.usersData.length > planLimits.members && costBreakdownData && costBreakdownData.length > 0" class="limit-exceeded-note">
                   &nbsp;&nbsp;&nbsp;({{ t('costPerUser', {cost: costBreakdownData[1].users.toFixed(2), costTotal: costBreakdownData[3].users.toFixed(2)}) }})
                 </span>
               </div>

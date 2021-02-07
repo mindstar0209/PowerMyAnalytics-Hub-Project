@@ -320,6 +320,16 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return 'UNKNOWN';
   }
 
+  getReqFilters(req: express.Request) {
+    // For POST requests
+    if (req.body && 'filters' in req.body) {
+      return req.body.filters;
+    }
+
+    // For GET requests
+    return 'filters' in req.query ? JSON.parse(req.query.filters as string) : {};
+  }
+
   // Updates the schema currency fields to be in the account's currency
   accountSchemaCurrency(schema: SchemaItem[], currencyOptions: (string | undefined)[]) {
     const strCurrencies = currencyOptions.filter(Boolean);
@@ -398,8 +408,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     const fields: Set<string> = new Set((req.query.fields as string).split(','));
-
     const options = 'options' in req.query ? JSON.parse(req.query.options as string) : {};
+    const filters = this.getReqFilters(req);
     const source = 'source' in req.query ? req.query.source as any : null;
 
     return {
@@ -407,6 +417,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       dateRange: {start, end},
       fields,
       config,
+      filters,
       options: {
         ...options,
         aggregate: 'aggregate' in req.query

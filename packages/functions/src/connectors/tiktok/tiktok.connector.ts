@@ -40,7 +40,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     balance: ['date', [this.configMainKey]]
   };
   dateRangeSensitive = {
-    ads: 30
+    ads: 29
   };
   dateRangeInvariant = new Set<TikTokType>(['campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions']);
 

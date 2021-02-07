@@ -72,8 +72,8 @@ export class ProfileComponent extends BaseComponent implements OnInit {
             organizationOwnerEmail: ownerEmail,
             subscriptionStatus: organization.billing.status,
             subscriptionPaymentMethod: organization.billing.paymentMethod,
-            subscriptionId: this.hyphenateId(organization.billing.subscriptionId),
-            customerId: this.hyphenateId(organization.billing.customerId)
+            subscriptionId: organization.billing.subscriptionId, // this.hyphenateId(organization.billing.subscriptionId),
+            customerId: organization.billing.customerId // this.hyphenateId(organization.billing.customerId)
           };
         });
 
@@ -87,7 +87,7 @@ export class ProfileComponent extends BaseComponent implements OnInit {
   hyphenateId(id: string): string {
     let hyphenated = '';
 
-    for (let i = 1; i <= id.length; i++) {
+    for (let i = 0; i <= id.length; i++) {
       hyphenated += id.charAt(i);
       if (i % 5 === 0) {
         hyphenated += '-';

@@ -1,4 +1,4 @@
-import {Organization, OrganizationBilling, OrganizationBillingEvent, OrganizationConnection} from './organization.interface';
+import {Organization, OrganizationBilling, OrganizationBillingEvent, OrganizationConnection, OrganizationIntegration} from './organization.interface';
 import {WithId} from '../../interfaces/with-id';
 import {BaseModel} from '../base';
 import {Dictionary} from '../../interfaces/dictionary.interface';
@@ -11,6 +11,9 @@ export interface OrganizationModelBilling extends OrganizationBilling<Date> {
 }
 
 export interface OrganizationModelConnection extends WithId<OrganizationConnection<Date>> {
+}
+
+export interface OrganizationModelIntegration extends OrganizationIntegration<Date> {
 }
 
 export interface OrganizationModel extends BaseModel, WithId<Omit<Organization<Date>, 'connections'>> {

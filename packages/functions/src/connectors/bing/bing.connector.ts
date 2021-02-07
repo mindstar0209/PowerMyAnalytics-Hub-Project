@@ -1,5 +1,5 @@
 import * as soap from 'soap';
-import {bingAuthenticationConfig, bingDimensionsReportTypeName, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables} from './bing.config';
+import {bingAuthenticationConfig, bingDimensionsReportTypeName, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, bingRequestOptions, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables} from './bing.config';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
@@ -194,7 +194,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
     let result;
     try {
-      result = await client.GetAccountsInfoAsync();
+      result = await client.GetAccountsInfoAsync({}, bingRequestOptions);
     } catch (e) {
       const serializedError = JSON.stringify(e);
       console.error(serializedError);
@@ -215,10 +215,16 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   }
 
   async accountConfig(account: BingAccount): Promise<ConfigItem[]> {
-    const accounts = await this.getAccounts(account.token);
-    const activeAccounts = accounts; //.filter(a => a.AccountLifeCycleStatus === 'Active');
-
-    await AccountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});
+    let activeAccounts: BingSubAccount[] = account.activeAccounts || [];
+    try {
+      const accounts = await this.getAccounts(account.token);
+      activeAccounts = accounts.filter(a => Boolean(a.Id)); // Some accounts have no ID
+      await AccountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});
+    } catch (e) {
+      if (!account.activeAccounts) {
+        throw e;
+      }
+    }
 
     return [{
       type: 'SELECT_MULTIPLE',

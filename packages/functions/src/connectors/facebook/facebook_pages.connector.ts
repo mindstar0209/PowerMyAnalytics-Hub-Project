@@ -201,7 +201,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           const onShareReactions: Dictionary = {};
           if (isReactions) {
             postReactions.forEach(reaction => {
-              const onPost = d[reaction].summary.total_count;
+              const onPost = d[reaction] ? d[reaction].summary.total_count : 0;
               onPostReactions[reaction] = onPost;
 
               const insightsReactionName = postInsightsReactions[reaction] ? postInsightsReactions[reaction] : reaction;

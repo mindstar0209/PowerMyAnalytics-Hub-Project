@@ -349,9 +349,9 @@ export class Tasker {
       const trackerRef = this.trackerRef.child(task.tracker);
       const update = () => trackerRef.transaction(value => {
         if(isNaN(value)) {
-          console.warn("Tracker before update", value);
+          console.warn('Tracker before update', value);
         }
-        return Math.max((value || 0) - 1, 0) || 0
+        return Math.max((value || 0) - 1, 0) || 0;
       });
       await retry(update);
     }

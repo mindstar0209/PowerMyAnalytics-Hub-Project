@@ -620,7 +620,7 @@ export class Tasker {
       throw new ServerError('No runner of this type exists');
     }
 
-    const activateOrganizations = new Set(await OrganizationsService.listActive());
+    const activateOrganizations = new Set(await OrganizationsService.listActiveIds());
 
     const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r =>
       r.getTasks(timeOffset, activateOrganizations, days, from, subType, isUsage)));

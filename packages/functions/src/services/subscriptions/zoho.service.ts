@@ -3,7 +3,7 @@ import {admin, defaultBucket} from '../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
 import {TransactionType, ZohoCustomer, ZohoCustomerCardsResponse, ZohoCustomerContact, ZohoCustomerContactResponse, ZohoCustomerContactsResponse, ZohoCustomerCreditCard, ZohoCustomerResponse, ZohoCustomersResponse, ZohoCustomerTransaction, ZohoCustomerTransactionsResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
-import {OrganizationBilling, OrganizationDocumentBilling, OrganizationModelBilling, OrganizationBillingDetails} from '../../../../shared/types/organization';
+import {OrganizationBilling, OrganizationBillingDetails, OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Analytics} from '../../utils/ga/ga';
@@ -106,7 +106,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     // Ensure customer display name for invoices is not empty
     const companyName = sanitize(details.companyName || organizationSnapshot.get('name'));
     const customerDisplayName = sanitize(details.customerDisplayName || '');
-    
+
     // Update Customer
     await this.request(`customers/${billing.customerId}`, 'PUT', {
       phone: sanitize(details.phoneNumber),
@@ -144,6 +144,11 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     }
 
     return subscription;
+  }
+
+  async list(status = 'SubscriptionStatus.ACTIVE'): Promise<ZohoSubscription[]> {
+    const {subscriptions} = await this.request<{ subscriptions: any[] }>('subscriptions?filter_by=' + status, 'GET', undefined, 'subscriptions');
+    return subscriptions;
   }
 
   async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, addons: any[]) {
@@ -735,4 +740,4 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 }
 
-export const subscriptionService: SubscriptionsService = new ZohoSubscriptionsService(zohoSubscriptionsServiceConfig);
+export const subscriptionService: ZohoSubscriptionsService = new ZohoSubscriptionsService(zohoSubscriptionsServiceConfig);

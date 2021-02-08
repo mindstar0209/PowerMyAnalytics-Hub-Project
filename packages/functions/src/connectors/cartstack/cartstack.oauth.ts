@@ -70,7 +70,9 @@ export class CartStackOAuthProvider extends ConnectorCredentialsOAuthProvider<Ca
     const json = await res.json();
 
     if ('resp' in json && json.resp === 'ERROR') {
-      if (json.err_txt === 'Invalid Site ID' || json.err_txt === 'Invalid Site ID or Site is not Active') {
+      if (json.err_txt === 'Invalid Site ID' ||
+        json.err_txt === 'Invalid Site ID or Site is not Active' ||
+        json.err_txt === 'Invalid API Key or Site not active') {
         throw new AuthorizationError(json.err_txt);
       }
       console.error(json);

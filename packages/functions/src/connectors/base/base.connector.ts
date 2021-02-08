@@ -128,6 +128,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         this.dateRangeSensitive[report] = Infinity;
       }
     });
+
+    // add child table to dontFetch
+    flatArrayList(Object.values(this.childTables)).forEach(t => this.dontFetch.add(t));
   }
 
   // Get data live from the connector for a given account
@@ -770,11 +773,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   async getAccountTasks(account: T, dateRange: DateRange, isUsage = true): Promise<InitialTask[]> {
     const queries = await this.queries(account);
 
-    // Also don't fetch child tables of main reports
-    const dontFetch: Set<S['type']> = new Set([...this.dontFetch, ...flatArrayList(Object.values(this.childTables))]);
-
     // Remove don't fetch types
-    dontFetch.forEach(type => delete queries[type]);
+    this.dontFetch.forEach(type => delete queries[type]);
 
     // Account usage
     let isQueryUsed = (query: Dictionary) => true;

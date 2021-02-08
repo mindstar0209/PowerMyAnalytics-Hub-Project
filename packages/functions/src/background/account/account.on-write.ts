@@ -72,6 +72,11 @@ export class OnWriteAccount extends OnWriteDocument {
         //   return;
         // }
 
+        // Remove don't fetch types
+        if (connector.dontFetch.has(type)) {
+          return;
+        }
+
         const beforeTasks = new Set();
         if (type in beforeQueries) {
           beforeQueries[type].forEach(q => beforeTasks.add(queryKey(q)));

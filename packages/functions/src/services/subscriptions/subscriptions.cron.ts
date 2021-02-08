@@ -21,7 +21,7 @@ export async function subscriptionsCron() {
   await subscriptionService.getPricing();
 
   await Promise.all(organizations.map(async orgSnapshot => {
-    let organization = orgSnapshot.data() as OrganizationDocument;
+    const organization = orgSnapshot.data() as OrganizationDocument;
 
     if ([0, 29.95, 74.95, 224.95].includes(organization.billing.nextBilling.amount)) { // Suspicious
       const {addons} = await OrganizationsService.getAddonsLimits(organization.billing);
@@ -31,14 +31,14 @@ export async function subscriptionsCron() {
       }
 
       console.log('WILL update', orgSnapshot.id);
-      toUpdate.push([orgSnapshot, addons])
+      toUpdate.push([orgSnapshot, addons]);
     }
-  }))
+  }));
 
   // 100 API calls per minute
   for (const orgUpdates of chunkArray(toUpdate, 10)) {
     await Promise.all(orgUpdates.map(([orgSnapshot, addons]) => subscriptionService.update(orgSnapshot, addons)));
-    await wait(Math.random() * 10000)
+    await wait(Math.random() * 10000);
   }
 }
 

@@ -246,7 +246,7 @@ export class OrganizationsService {
   }
 
   static async listActiveIds(): Promise<string[]> {
-    return (await this.listActive()).map(d => d.id)
+    return (await this.listActive()).map(d => d.id);
   }
 
   static async listActiveWithSQLDatabases(): Promise<string[]> {

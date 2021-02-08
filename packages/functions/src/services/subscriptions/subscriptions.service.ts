@@ -35,7 +35,7 @@ export abstract class SubscriptionsService {
 
   async getPricing(): Promise<PricingInterface> {
     if (!this.pricing) {
-      console.log("Getting pricing from database")
+      // console.log('Getting pricing from database');
       const snapshot = await admin.database().ref().child('pricing').once('value');
 
       if (!snapshot.exists()) {

@@ -119,11 +119,8 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     // pagination
     const extras = [];
     const totalPages = Number(res.headers.get('x-wp-totalpages'));
-    // parallel pagination
-    if (otherParams.page === 1 && totalPages > 1) {
-      for (let i = 2; i <= totalPages; i++) {
-        extras.push(new PaginationComplexResponse(i));
-      }
+    if (otherParams.page < totalPages) {
+      extras.push(new PaginationComplexResponse(otherParams.page + 1));
     }
 
     return new DataResponse(json, extras);

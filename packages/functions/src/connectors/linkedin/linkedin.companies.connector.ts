@@ -10,7 +10,7 @@ import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
 import {LinkedInAdsCompanySizeMap, LinkedInCompaniesFollower, LinkedInCompaniesPage, LinkedInCompaniesVideoMetrics} from './linkedin.config';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import fetch from 'node-fetch';
-import {AuthorizationError} from '../../utils/errors/errors';
+import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {flatten} from '../../../../shared/utils/flatten/flatten';
 
@@ -270,6 +270,9 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
       console.error(res.headers);
       console.error(json);
       if (json.status === 401) {
+        if (json.message === 'access to the content is restricted to the company admins') {
+          throw new UnrecoverableError(json.message);
+        }
         throw new AuthorizationError(json.message);
       }
       if (type === 'posts_share' && json.status === 404 && json.message === 'Unable to get activityIds from any of the given shares. Either the shares/ugcPosts do not have corresponding activities or the organizational entity did not post them.') {

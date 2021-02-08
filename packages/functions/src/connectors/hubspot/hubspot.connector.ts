@@ -657,6 +657,12 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         report = res.map((entity: any) => entity.properties);
         report.forEach((datum: any) => {
+          // fallback for createdate (hs_createdate is hubspot api-hidden field)
+          if (datum.createdate === '') {
+            datum.createdate = datum.hs_createdate;
+          }
+          delete datum.hs_createdate;
+
           datum.date = datum.createdate;
           datum[`${HubspotPropertiesIdPref[config.type]}hs_object_id`] = datum.hs_object_id; // unique name for object id
 

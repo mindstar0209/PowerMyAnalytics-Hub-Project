@@ -193,6 +193,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
 
 export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'ASIN 1': 'asin1',
+  'ASIN1': 'asin1',
 
   // Spanish
   'Ttulo del producto': 'item_name', // Título del producto

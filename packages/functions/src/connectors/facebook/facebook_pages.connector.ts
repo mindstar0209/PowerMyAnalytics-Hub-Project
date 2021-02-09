@@ -178,7 +178,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           }
         }
 
-        insights = insights.data.map((d: any) => {
+        insights = insights.data.filter(d => d.created_time).map((d: any) => {
           const comments = d.comments ? d.comments.summary.total_count : null;
           if (d.attachments) {
             if (d.attachments.data && d.attachments.data.length > 0) {

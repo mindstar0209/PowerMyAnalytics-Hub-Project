@@ -91,7 +91,10 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
     // Get account addon, handling volume pricing
 
     const planCurrentCodeBase = this.planInfo.code.split('-')[0];
-    const addonAccountId = 'account-' + planCurrentCodeBase.toLowerCase(); // account-cart, account-biz, account-pro, account-agen
+    const planCurrentCodeLower = planCurrentCodeBase.toLowerCase();
+    const planCurrentCodeCapitalized = planCurrentCodeLower.charAt(0).toUpperCase() + planCurrentCodeLower.slice(1);
+    const addonAccountId = 'account' + planCurrentCodeCapitalized; // accountCart, accountBiz, accountPro, accountAgen
+
     const addonAccount = pricing.addons.find(a => a.id === addonAccountId);
     const addonAccountPrice = this.calculateAddonPrice(this.planAddons.accounts, addonAccount, this.planInfo.isYearly);
     const addonLocationPrice = this.calculateAddonPrice(this.planAddons.businessLocations, addonLocation, this.planInfo.isYearly);

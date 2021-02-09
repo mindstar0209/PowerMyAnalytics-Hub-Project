@@ -110,6 +110,10 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
     return ['expired', 'trial_expired'].indexOf(billing.status) > -1;
   }
 
+  isBillingUnpaid(billing: OrganizationModelBilling) {
+    return ['dunning', 'unpaid'].indexOf(billing.status) > -1;
+  }
+
   isBillingCancelled(billing: OrganizationModelBilling) {
     return ['cancelled', 'cancelled_from_dunning'].indexOf(billing.status) > -1;
   }

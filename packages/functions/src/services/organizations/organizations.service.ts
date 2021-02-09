@@ -235,14 +235,18 @@ export class OrganizationsService {
     return query.docs.map(d => d.data() as OrganizationDocument);
   }
 
-  static async listActive(): Promise<string[]> {
+  static async listActive(): Promise<FirebaseFirestore.QueryDocumentSnapshot[]> {
     const query = await OrganizationsService.collection.where('billing.status', 'in', ['live', 'trial']).get();
 
     if (query.docs.length === 0) {
       throw new NotFoundError('Couldn\'t find any active organization');
     }
 
-    return query.docs.map(d => d.id);
+    return query.docs;
+  }
+
+  static async listActiveIds(): Promise<string[]> {
+    return (await this.listActive()).map(d => d.id);
   }
 
   static async listActiveWithSQLDatabases(): Promise<string[]> {

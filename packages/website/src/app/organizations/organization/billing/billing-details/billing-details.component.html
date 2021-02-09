@@ -38,9 +38,9 @@
                   </div>
                 </ng-container>
 
-                <!-- Status: Live, Expired, Paused  (Show payment information even for expired and paused subscriptions) -->
+                <!-- Status: Live, Paused, Expired, Unpaid, Dunning -->
 
-                <ng-container *ngIf="(billing.status == 'live' || billing.status == 'paused' || isBillingExpired(billing)) && billing['nextBilling'] as billingPeriod">
+                <ng-container *ngIf="(billing.status == 'live' || billing.status == 'paused' || isBillingExpired(billing) || isBillingUnpaid(billing)) && billing['nextBilling'] as billingPeriod">
                   <div class="flex-row-between">
                     <div>
                       <!-- Status: Live -->
@@ -55,6 +55,11 @@
                       <ng-container *ngIf="isBillingExpired(billing)">
                         <h2>{{ t('expiredTitle') }}</h2>
                         <p id="expired-message">{{ t('trialText2') }} {{ t('trialExpired') }}</p>
+                      </ng-container>
+
+                      <!-- Status: Unpaid, Dunning -->
+                      <ng-container *ngIf="isBillingUnpaid(billing)">
+                        <h2>{{ t('unpaidTitle') }}</h2>
                       </ng-container>
 
                       <!-- Payment: There is no payment date for expired subscriptions -->
@@ -161,7 +166,7 @@
 
             <!-- Remove payment method -->
 
-            <ng-container *ngIf="billing.isActive && billing.paymentMethod">
+            <ng-container *ngIf="(billing.isActive || isBillingExpired(billing) || isBillingUnpaid(billing)) && billing.paymentMethod">
               <br/>
               <mat-card class="billing-card">
                 <mat-card-content>
@@ -194,9 +199,9 @@
 
           <!-- Billing payment -->
 
-          <div *ngIf="billing.isActive || isBillingExpired(billing)" id="billing-iframe-container"
+          <div *ngIf="billing.isActive || isBillingExpired(billing) || isBillingUnpaid(billing)" id="billing-iframe-container"
             [class.billing-iframe-height-trial]="billing.status === 'trial'"
-            [class.billing-iframe-height-expired]="isBillingExpired(billing)">
+            [class.billing-iframe-height-expired]="isBillingExpired(billing) || isBillingUnpaid(billing)">
             <ng-container *ngIf="sanitizedBillingUrl$ | async as url; else loadingUrl">
               <iframe [src]="url"></iframe>
             </ng-container>

@@ -23,7 +23,7 @@ export class TaskerLock {
 
   lock(): Promise<any> {
     if (this.memoryLocked) {
-      throw new Error('Lock exists');
+      throw new Error('Memory Lock exists');
     }
     this.memoryLocked = true;
 
@@ -31,7 +31,7 @@ export class TaskerLock {
       await this.ref.transaction((lock) => {
         console.log('Lock', lock);
         if (lock && Date.now() - new Date(lock).getTime() < 60 * 1000) {
-          this.memoryLocked = false;
+          this.memoryLocked = true;
           reject(new Error('Lock exists'));
           return; // Abort transaction
         }
@@ -159,7 +159,7 @@ export class Tasker {
     try {
       await this.lock.lock();
     } catch (e) {
-      console.log('Lock is already set');
+      console.log(e.message);
       return;
     }
 
@@ -178,7 +178,13 @@ export class Tasker {
 
       // Augment management using existing runs
       runTasks.forEach(task => {
-        const runner: TaskManager = this.getRunner(task.type);
+        let runner: TaskManager;
+        try {
+          runner = this.getRunner(task.type);
+        } catch (e) {
+          // if task doesn't have runner, skip the task
+          return;
+        }
 
         if (!(task.type in management)) {
           management[task.type] = {};
@@ -211,7 +217,15 @@ export class Tasker {
       // Check for each task if it can be ran
       for (const [tId, task] of Object.entries(queue)) {
         this.incrementCounter(task, counter);
-        const runner: TaskManager = this.getRunner(task.type);
+
+        let runner: TaskManager;
+        try {
+          runner = this.getRunner(task.type);
+        } catch (e) {
+          // if task doesn't have runner, skip the task
+          console.error(e);
+          continue;
+        }
 
         if (!(task.type in management)) {
           management[task.type] = {};

@@ -18,6 +18,7 @@ export type FacebookPagesType = 'pages' | 'pages_lifetime' | 'posts' | 'videos';
 export interface FacebookPagesReportDataConfig extends ReportDataConfig {
   type: FacebookPagesType;
   page_id: string;
+  page?: any;
 }
 
 export interface FacebookPage {
@@ -38,7 +39,12 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
   dateRangeExclusive = new Set(['posts', 'videos']);
   tablesPriority = ['pages', 'posts', 'videos'];
-  // dateRangeSensitive: Dictionary<number> = {posts: Infinity, videos: Infinity}; TODO uncomment after making pagination
+  dateRangeSensitive: Dictionary<number> = {
+    pages: 90, // There cannot be more than 93 days between since and from.
+    pages_lifetime: 90,
+    posts: Infinity,
+    videos: Infinity
+  };
   onlyLastDay = {pages_lifetime: 2}; // only the day before yesterday have collections data
 
   overrideQueryDays: Dictionary<number> = {posts: 365, videos: 365};
@@ -106,7 +112,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     const {start, end} = dateRange;
     const token = this.getPageToken(account, config.page_id);
 
-    let metrics, fields: string[], insights;
+    let metrics, fields: string[], insights, extra;
     switch (config.type) {
       case 'pages':
       case 'pages_lifetime':
@@ -121,10 +127,14 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         insights = await this.provider.request(config.page_id + '/insights', token, [], {
           metric: metrics.join(','),
           period: 'day',
-          limit: 1000,
           since: toShortISO(start),
           until: toShortISO(fakeEnd)
         });
+
+        // no pagination needed for these reports
+        if (insights.extras) {
+          throw new Error(`Investigate ${config.type} pagination`);
+        }
         return new DataResponse(this.buildMetricsResponse(insights.data, config.page_id, 'day'));
 
       case 'posts':
@@ -155,10 +165,11 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         const params = {
           limit: 100, // Must not exceed 100!
           since: toShortISO(start),
-          until: toShortISO(end)
+          until: toShortISO(end),
+          ...config.page
         };
 
-        const getInsights = async () => await this.provider.request(config.page_id + '/posts', token, fields, params,false,);
+        const getInsights = async () => await this.provider.request(config.page_id + '/posts', token, fields, params, false,);
 
         // For some reason, posts can fail on a single day, sometimes. Try again with another day.
         try {
@@ -178,6 +189,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           }
         }
 
+        extra = insights.extras;
         insights = insights.data.filter(d => d.created_time).map((d: any) => {
           const comments = d.comments ? d.comments.summary.total_count : null;
           if (d.attachments) {
@@ -240,7 +252,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           return obj;
         });
 
-        return new DataResponse(insights);
+        return new DataResponse(insights, extra);
 
       case 'videos':
         fields = subsetFields(videoFields, config.fields, ['created_time', 'video_insights']);
@@ -255,8 +267,11 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         insights = await this.provider.request(config.page_id + '/videos', token, fields, {
           limit: 100, // Must not exceed 100!
           since: toShortISO(start),
-          until: toShortISO(end)
+          until: toShortISO(end),
+          ...config.page
         });
+
+        extra = insights.extras;
         insights = insights.data.map((d: any) => {
           const comments = d.comments ? d.comments.summary.total_count : null;
           const likes = d.likes ? d.likes.summary.total_count : null;
@@ -277,7 +292,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           return obj;
         });
 
-        return new DataResponse(insights);
+        return new DataResponse(insights, extra);
 
       default:
         throw new Error('Must supply valid report type');

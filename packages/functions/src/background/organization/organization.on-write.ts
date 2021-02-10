@@ -46,13 +46,12 @@ class OnWriteOrganization extends OnWriteDocument {
     return OrganizationsService.patchUsersData(this.snapshot.after);
   }
 
-  async handleTagsChange() {
-    const connections = this.snapshot.after.get('connections');
-    const usersData = this.snapshot.after.get('usersData');
-    const users = this.snapshot.after.get('users');
-    const billing = this.snapshot.after.get('billing');
-    const integrations = this.snapshot.after.get('integrations');
-    const mailchimp = new MailchimpListService();
+  async stageMailchimpTags(organization: FirebaseFirestore.DocumentData, mailchimp: any) {
+    const connections = organization.get('connections');
+    const integrations = organization.get('integrations');
+    const usersData = organization.get('usersData');
+    const users = organization.get('users');
+    const billing = organization.get('billing');
 
     // Add hub owners to list
     if (usersData) {
@@ -62,6 +61,7 @@ class OnWriteOrganization extends OnWriteDocument {
         }
       }
     }
+
     // Add tags based on current state of organization.
     const tags: Dictionary<string[]> = {
       progress: ['none'],
@@ -89,7 +89,22 @@ class OnWriteOrganization extends OnWriteDocument {
     }
 
     Object.entries(tags).forEach(([key, values]) => { values.forEach(value => mailchimp.addTag(key + ':' + value)); });
-    return await mailchimp.updateList();
+
+    return mailchimp.getStagedTags();
+  }
+
+  async handleTagsChange() {
+    const organizationBefore = this.snapshot.before;
+    const organizationAfter = this.snapshot.after;
+
+    const mailchimp = new MailchimpListService();
+    const oldTags = await this.stageMailchimpTags(organizationBefore, mailchimp);
+    mailchimp.clearStagedTags();
+    const newTags = await this.stageMailchimpTags(organizationAfter, mailchimp);
+
+    if (!isEqual(oldTags, newTags)) {
+      await mailchimp.updateTags();
+    }
   }
 
   async handleAddedUsers() {

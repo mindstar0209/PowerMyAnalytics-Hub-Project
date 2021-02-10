@@ -22,6 +22,7 @@ export class TaskerLock {
   memoryLocked = false;
 
   lock(): Promise<any> {
+    // Memory lock is used so no two functions come here at the same time
     if (this.memoryLocked) {
       throw new Error('Memory Lock exists');
     }
@@ -31,7 +32,7 @@ export class TaskerLock {
       await this.ref.transaction((lock) => {
         console.log('Lock', lock);
         if (lock && Date.now() - new Date(lock).getTime() < 60 * 1000) {
-          this.memoryLocked = true;
+          this.memoryLocked = false;
           reject(new Error('Lock exists'));
           return; // Abort transaction
         }

@@ -9,6 +9,7 @@ import {OrganizationsService} from '../organizations/organizations.service';
 import {Analytics} from '../../utils/ga/ga';
 import * as express from 'express';
 import {ItemParams, TransactionParams} from 'universal-analytics';
+import {wait} from '../../../../shared/utils/wait/wait';
 
 const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
 
@@ -132,6 +133,9 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       if (exists) {
         await file.delete();
       }
+
+      // Delay a few seconds between Zoho requests
+      await wait(2000);
     }
   }
 

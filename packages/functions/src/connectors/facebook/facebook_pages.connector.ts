@@ -131,10 +131,10 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           until: toShortISO(fakeEnd)
         });
 
-        // no pagination needed for these reports
-        if (insights.extras) {
-          throw new Error(`Investigate ${config.type} pagination`);
-        }
+        // // no pagination needed for these reports
+        // if (insights.extras) {
+        //   throw new Error(`Investigate ${config.type} pagination`);
+        // }
         return new DataResponse(this.buildMetricsResponse(insights.data, config.page_id, 'day'));
 
       case 'posts':

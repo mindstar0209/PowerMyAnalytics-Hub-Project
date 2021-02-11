@@ -1,0 +1,243 @@
+import {Organization, SubscriptionPlan} from '../../types/organization';
+import {PricingInterface} from '../../interfaces/zoho-subscriptions.interface';
+import {Dictionary} from "../../interfaces/dictionary.interface";
+
+export function calculateBilling(organization: Organization, pricing: PricingInterface) {
+  // Return data for backend process or for billing webpage
+  
+  // Set plan info
+  const planCode = organization.billing.planCode;
+  const planIsYearly = planCode.indexOf('YRLY') > -1 ? true : false;
+  const plan = pricing.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(planCode) > -1);
+  
+  if (!plan) {
+    throw new Error(`Unrecognized subscription plan code '${planCode}' for organization '${organization.name}'`);
+  }
+
+  // Set plan addon limits explicitly, using -1 to mean inifinity
+  const planLimits = {
+    accounts: plan.accounts || 0,
+    businessLocations: plan.businessLocations || 0,
+    members: plan.members || -1,
+    dataSources: plan.dataSources || -1,
+    spreadsheets: plan.spreadsheets || 0
+  };
+
+  // Calculate addons used
+  const planAddons = {
+    accounts: 0,
+    businessLocations: 0,
+    members: 0,
+    dataSources: 0, // Even though dataSource is not an addon, include for consistency with the plan limits
+    spreadsheets: 0
+  };
+
+  // Spreadsheet addon
+  planAddons.spreadsheets = (planLimits.spreadsheets === 0 && organization.billing.addons.spreadsheets === 1) ? 1 : 0;
+
+  // Member addons (exclude powermyanalytics)
+  const usersCount = organization.usersData ? organization.usersData.filter(u => u.email && !u.email.endsWith('@powermyanalytics.com')).length : 0;
+  planAddons.members = (planLimits.members === -1) ? 0 : Math.max(0, usersCount - planLimits.members);
+
+  // Business location addons
+  const {dataSources, dataSourceBreadkdownData} = calculateUsageBreakdown(organization);
+  dataSourceBreadkdownData.forEach(breakdown => {
+    planAddons.businessLocations += Math.max(0, breakdown.businessLocations - planLimits.businessLocations);
+  });
+
+  // Account addons:  Reduce each connector accounts usage by the allowed accounts, but only for the most-used datasources up to the datasource limit of the plan
+  dataSourceBreadkdownData.sort((a, b) => a.accounts > b.accounts ? -1 : 1);
+
+  dataSourceBreadkdownData.forEach((connectorUsage, i) => {
+    if (planLimits.dataSources === -1 || i < planLimits.dataSources) {
+      connectorUsage.accountsAllowed = planLimits.accounts;
+      connectorUsage.accountsAddon = Math.max(0, connectorUsage.accounts - planLimits.accounts);
+    } else {
+      connectorUsage.accountsAllowed = 0;
+      connectorUsage.accountsAddon = connectorUsage.accounts;
+    }
+
+    planAddons.accounts += connectorUsage.accountsAddon;
+  });
+
+  // Build cost breakdown
+  const costBreakDown = calculateCostBreakdown(planCode, planIsYearly, plan, planAddons, pricing);
+
+  // Return data
+  return {
+    planCode: planCode,
+    planIsYearly: planIsYearly,
+    plan: plan,
+    dataSources: dataSources,
+    dataSourceBreadkdownData: dataSourceBreadkdownData,
+    costBreakDown: costBreakDown,
+    totalCost: costBreakDown.totals.totalGrand,
+    addons: planAddons,
+    limits: planLimits
+  }
+}
+
+function calculateUsageBreakdown(org: Organization) {
+  // Get connector usage
+  const dataSourceBreadkdownData: any[] = [];
+  const data: Dictionary = {};
+
+  // Ensure connections property is a Map
+  // console.log('Connections is Map', org.connections instanceof Map);
+  let connectionsMap = org.connections;
+  if (!(org.connections instanceof Map)) {
+    connectionsMap = new Map(Object.entries(org.connections));
+  }
+
+  for (const con of connectionsMap.values()) {
+    for (const [connector, usage] of Object.entries(con.usage)) {
+      if (!(connector in data)) {
+        data[connector] = {
+          accounts: 0,
+          businessLocations: 0
+        };
+      }
+
+      if (connector !== 'google_mybusiness') {
+        data[connector].accounts += Object.keys(usage as any).length; // Add count of distinct accounts
+      } else {
+        data[connector].businessLocations += Object.keys(usage as any).length;
+      }
+    }
+  }
+
+  // Build connector usage breakdown
+  Object.keys(data).forEach(connector => {
+    dataSourceBreadkdownData.push({
+      connector,
+      businessLocations: data[connector].businessLocations,
+      businessLocationsCost: 0,
+      accounts: data[connector].accounts,
+      accountsAddon: 0, // The number of account addons that will be counted towards the bill
+      accountsAllowed: 0, // The number of accounts allowed by the plan
+      accountsCost: 0
+    });
+  });
+
+  return {
+    dataSources: data,
+    dataSourceBreadkdownData: dataSourceBreadkdownData
+  };
+}
+
+function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: SubscriptionPlan, planAddons: any, pricing: any): any {
+  // Plan
+  const planCurrentCodeBase = planCode.split('-')[0];
+  const planCurrentCodeLower = planCurrentCodeBase.toLowerCase();
+  const planCurrentCodeCapitalized = planCurrentCodeLower.charAt(0).toUpperCase() + planCurrentCodeLower.slice(1);
+  const planAddonAccountId = 'account' + planCurrentCodeCapitalized; // accountCart, accountBiz, accountPro, accountAgen
+  const planPrice = planCurrentCodeBase === 'CART' ? 0 : (planIsYearly ? plan.yearlyPrice : plan.monthlyPrice); // Plan price, 0 for alacarte
+  
+  // Addons
+  const addonLocation = pricing.addons.find((a: any) => a.id === 'location');
+  const addonUser = pricing.addons.find((a: any) => a.id === 'member');
+  const addonSpreadsheet = pricing.addons.find((a: any) => a.id === 'spreadsheet');
+  const addonAccount = pricing.addons.find((a: any) => a.id === planAddonAccountId);
+
+  // Addons pricing
+  const addonAccountPrice = calculateAddonPrice(planAddons.accounts, addonAccount, planIsYearly);
+  const addonLocationPrice = calculateAddonPrice(planAddons.businessLocations, addonLocation, planIsYearly);
+  
+  // Totals
+  const totalPlan = planPrice;
+  const totalAddonAccounts = planAddons.accounts * addonAccountPrice;
+  const totalAddonLocations = planAddons.businessLocations * addonLocationPrice;
+  const totalAddonMembers = planAddons.members * (planIsYearly ? addonUser.yearlyPrice : addonUser.monthlyPrice);
+  const totalAddonSpreadsheets = planAddons.spreadsheets * (planIsYearly ? addonSpreadsheet.yearlyPrice : addonSpreadsheet.monthlyPrice);
+  const totalAddons = totalAddonAccounts + totalAddonLocations + totalAddonMembers + totalAddonSpreadsheets;
+
+  const totals = {
+    totalPlan: totalPlan,
+    totalAddons: totalAddons,
+    totalGrand: totalPlan + totalAddons
+  };
+
+  // Build cost breakdown
+  const costBreakdownData = [];
+
+  // Header
+  costBreakdownData.push({
+    rowType: 'header',
+    rowLabel: '',
+    plan: 'planTitle',
+    accounts: 'columnCostAccounts',
+    locations: 'columnCostLocations',
+    users: 'columnCostUsers',
+    spreadsheets: 'columnCostSpreadsheets'
+  });
+
+  // Price
+  costBreakdownData.push({
+    rowType: 'price',
+    rowLabel: 'columnCostUnitPrice',
+    plan: planPrice,
+    accounts: addonAccountPrice,
+    locations: addonLocationPrice,
+    users: planIsYearly ? addonUser.yearlyPrice : addonUser.monthlyPrice,
+    spreadsheets: planIsYearly ? addonSpreadsheet.yearlyPrice : addonSpreadsheet.monthlyPrice
+  });
+
+  // Quantity
+  costBreakdownData.push({
+    rowType: 'quantity',
+    rowLabel: 'columnCostQuantity',
+    plan: 1,
+    accounts: planAddons.accounts,
+    locations: planAddons.businessLocations,
+    users: planAddons.members,
+    spreadsheets: planAddons.spreadsheets
+  });
+
+  // Totals
+  costBreakdownData.push({
+    rowType: 'total',
+    rowLabel: 'columnCostTotals',
+    plan: totalPlan,
+    accounts: totalAddonAccounts,
+    locations: totalAddonLocations,
+    users: totalAddonMembers,
+    spreadsheets: totalAddonSpreadsheets,
+  });
+
+  // Return data
+  return {
+    totals: totals,
+    costBreakdownData: costBreakdownData,
+    addonAccountPrice: addonAccountPrice,
+    addonLocationPrice: addonLocationPrice
+  };
+}
+
+ function calculateAddonPrice(addonQuantity: number, planAddon: any, planIsYearly: boolean) {
+  // Get addon price, handling volume pricing. E.G. {1: 9.95, 3: 8.35, 8: 6.25}
+
+  let addonPrice = 0;
+  let volumePricing;
+
+  if (planIsYearly && planAddon.yearlyPriceVolume) {
+    volumePricing = planAddon.yearlyPriceVolume;
+  } else if (!planIsYearly && planAddon.monthlyPriceVolume) {
+    volumePricing = planAddon.monthlyPriceVolume;
+  }
+
+  if (volumePricing) {
+    const volumeMinimums = Object.keys(volumePricing).map(volume => parseInt(volume, 10)).sort((a, b) => b - a);
+    for (const volumeMininum of volumeMinimums) {
+      if (addonQuantity >= volumeMininum) {
+        addonPrice = volumePricing[volumeMininum.toString()];
+        break;
+      }
+    }
+  } else if (planIsYearly) {
+    addonPrice = planAddon.yearlyPrice;
+  } else {
+    addonPrice = planAddon.monthlyPrice;
+  }
+
+  return addonPrice;
+}

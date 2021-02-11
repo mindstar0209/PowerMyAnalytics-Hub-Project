@@ -1,6 +1,14 @@
+#integration-header {
+  height: 140px;
+}
+
 .integration-source-link {
   display: flex;
   flex-direction: row;
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: center;
+}
+
+h6 {
+  margin-bottom: 24px;
 }

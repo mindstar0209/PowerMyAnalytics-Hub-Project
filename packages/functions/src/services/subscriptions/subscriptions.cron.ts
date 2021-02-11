@@ -38,7 +38,7 @@ export async function subscriptionsCron() {
   // 100 API calls per minute
   for (const orgUpdates of chunkArray(toUpdate, 10)) {
     await Promise.all(orgUpdates.map(([orgSnapshot, addons]) => subscriptionService.update(orgSnapshot, addons)));
-    await wait(Math.random() * 10000);
+    await wait(10000);
   }
 }
 

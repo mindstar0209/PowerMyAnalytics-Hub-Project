@@ -193,6 +193,7 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
 
 export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'ASIN 1': 'asin1',
+  'ASIN1': 'asin1',
 
   // Spanish
   'Ttulo del producto': 'item_name', // Título del producto
@@ -226,6 +227,9 @@ export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'Lmite inferior 5 por cantidad': 'Quantity_Lower_Bound_5', // Límite inferior 5 por cantidad
   'Precio 5 por cantidad': 'Quantity_Price_5',
   'merchant-shipping-group': 'merchant_shipping_group',
+  'Tipo de precio progresivo': 'type_price_progressive', // TODO not amazon name, change when got the English one
+  'Cantidad de pedido mnima': 'minimum_order_quantity', // Cantidad de pedido mínima TODO not amazon name, change when got the English one
+  'Vender el resto': 'sell_the_rest', // TODO not amazon name, change when got the English one
 
   // German
   'Artikelbezeichnung': 'item_name',

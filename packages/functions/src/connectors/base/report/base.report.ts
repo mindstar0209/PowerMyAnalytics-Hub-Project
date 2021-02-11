@@ -505,8 +505,10 @@ export class DataConnectorReport {
       if (!tablesJoin) {
         throw new ServerError('Needs to join tables, but no join is specified');
       }
-      const minimumJoin = this.queries[0].minimumSchemaTables(Object.keys(tablesJoin), joinTablesSchema);
-      Object.keys(minimumJoin).forEach((k: string) => (tablesJoin as any)[k].keys.forEach((f: string) => mainColumnNames.push(f)));
+      if(this.queries.length > 0) {
+        const minimumJoin = this.queries[0].minimumSchemaTables(Object.keys(tablesJoin), joinTablesSchema);
+        Object.keys(minimumJoin).forEach((k: string) => (tablesJoin as any)[k].keys.forEach((f: string) => mainColumnNames.push(f)));
+      }
     }
 
     const uniqueMainColumnNames = Array.from(new Set(mainColumnNames));

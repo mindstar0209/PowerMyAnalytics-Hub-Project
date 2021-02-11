@@ -10,6 +10,18 @@ export class MailchimpListService {
   private members: string[] = []
   private newTags: string[] = []
 
+  getStagedTags(){
+    return {
+      tags: this.newTags,
+      members: this.members
+    };
+  }
+
+  clearStagedTags(){
+    this.newTags = [];
+    this.members = [];
+  }
+
   static hashEmail(email: string) {
     return md5(email.toLowerCase());
   }
@@ -53,7 +65,7 @@ export class MailchimpListService {
     this.newTags.push(name);
   }
 
-  async updateList() {
+  async updateTags() {
     if (this.members.length === 0) {
       console.warn('No members to update');
       return;

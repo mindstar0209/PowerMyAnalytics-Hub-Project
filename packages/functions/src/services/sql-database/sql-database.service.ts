@@ -7,7 +7,7 @@ import {decrypt} from '../../utils/encryption/encryption';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {OrganizationDocumentSQLDatabase} from '../../../../shared/types/organization';
 import {LogsService} from '../logs/logs.service';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED', 'ER_CON_COUNT_ERROR']);
 
@@ -129,6 +129,16 @@ export class SQLDatabaseService {
     return this.query('REPLACE INTO `' + table + '` (' + keys + ') VALUES ? ', [values]);
   }
 
+  update(table: string, obj: Dictionary, where: Dictionary) {
+    const whereStr = SQLDatabaseService.buildWhere(where);
+
+
+    const values = Object.values(obj);
+    const set = Object.keys(obj).map(k => '`' + k + '` = ?').join(', ');
+
+    return this.query('UPDATE `' + table + '` SET ' + set + ' WHERE ' + whereStr, values);
+  }
+
   remove(table: string, obj: Dictionary, additionalWhere?: string) {
     let where = SQLDatabaseService.buildWhere(obj);
 
@@ -207,7 +217,7 @@ export class SQLDatabaseService {
             if (type === 'DATE') {
               datum[c] = toShortISO(new Date(value));
             } else {
-              datum[c] = new Date(value).toISOString().substr(0, 19).replace('T', ' ');
+              datum[c] = mysqlDate(new Date(value));
             }
           } catch (e) {
             datum[c] = value;

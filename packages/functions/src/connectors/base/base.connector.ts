@@ -431,8 +431,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   async reportRequest(req: express.Request, res: express.Response) {
     const report = new DataConnectorReport(this, this.reportRequestParams(req), req.organizationSnapshot, req);
     await report.init(req.accountSnapshot);
-    const json = await report.get();
-    res.send(JSON.stringify(json));
+    const jsonStr = await report.get(true);
+    res.send(jsonStr);
   }
 
   /**

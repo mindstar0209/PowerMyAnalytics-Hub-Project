@@ -10,6 +10,7 @@ import {File} from '@google-cloud/storage/build/src/file';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
+import {mysqlDate} from '../../../../shared/utils/date/date';
 
 const MAX_STORAGE_FILES = Math.pow(2, 30);
 
@@ -107,10 +108,8 @@ export class TaskerSQLDatabase implements TaskManager {
 
     // Only delete if not forced otherwise
     if (!runner.noOverride.has(query.subType)) {
-      const formatDate = (date: Date) => date.toISOString().substr(0, 19).replace('T', ' ');
-
       try {
-        const where = runner.dateRangeInvariant.has(query.subType) ? undefined : `${runner.dateColumn} BETWEEN "${formatDate(deletionDateRange.start)}" AND "${formatDate(deletionDateRange.end)}"`;
+        const where = runner.dateRangeInvariant.has(query.subType) ? undefined : `${runner.dateColumn} BETWEEN "${mysqlDate(deletionDateRange.start)}" AND "${mysqlDate(deletionDateRange.end)}"`;
 
         await db.remove(table, flatten(query.query, true), where);
       } catch (e) {

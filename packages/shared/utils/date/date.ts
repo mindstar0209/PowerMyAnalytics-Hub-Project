@@ -28,6 +28,10 @@ export function toShortISO(date: Date | string, format: ShortISOFormat = 'day'):
   return (dateString as string).substr(0, limit);
 }
 
+export function mysqlDate(date: Date) {
+  return date.toISOString().substr(0, 19).replace('T', ' ');
+}
+
 export function dateRangeToStringRange(dates: DateRange<any>): DateRange<string> {
   return {
     exclusive: dates.exclusive,

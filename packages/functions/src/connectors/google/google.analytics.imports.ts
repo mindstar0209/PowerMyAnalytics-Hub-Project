@@ -473,11 +473,17 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   }
 
   private async getConnectorData(connector: DataConnector, accountSnapshot: FirebaseFirestore.DocumentSnapshot, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, dateRange: DateRange, fields: Set<string>, config: any): Promise<any[]> {
-    const params: ReportRequestParams = {dateRange, fields, config, options: {aggregate: true, live: true}};
+    const params: ReportRequestParams = {
+      source: 'google_analytics',
+      dateRange,
+      fields,
+      config,
+      options: {aggregate: true, live: true}
+    };
     const report = new DataConnectorReport(connector, params, organizationSnapshot);
     await report.init(accountSnapshot);
 
-    const mainData = (await report.get()).data.filter(d => Object.keys(d).length > 0);
+    const mainData = (await report.get() as any).data.filter((d: any) => Object.keys(d).length > 0);
 
     return connector.augmentReportData(organizationSnapshot, accountSnapshot, dateRange, fields, config, mainData);
   }

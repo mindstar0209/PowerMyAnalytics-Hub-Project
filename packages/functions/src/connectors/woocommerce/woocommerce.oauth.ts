@@ -99,10 +99,11 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     } catch (e) {
       let error = text;
       const regex = new RegExp('<h1>(.*?)</h1>');
-      const match = regex.exec(text);
+      const match = regex.exec(text.toLowerCase());
       if (match) {
         error = match[1];
       }
+      console.error(text);
       throw new Error(error);
     }
 

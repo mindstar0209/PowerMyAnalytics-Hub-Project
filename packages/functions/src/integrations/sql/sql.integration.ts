@@ -96,7 +96,7 @@ export class SQLIntegration implements TaskManager {
 
     const databaseOrganizations: string[] = await OrganizationsService.listActiveWithSQLDatabases();
 
-    const dateRange = {start: new Date(), end: new Date()};
+    const dateRange = {start: new Date(), end: new Date(), exclusive: false};
     return databaseOrganizations.map(organization => ({
       refId: organization,
       type: this.type,

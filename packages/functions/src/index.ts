@@ -10,6 +10,7 @@ import {thirdPartyHTTP} from './http/3rd-party/auth';
 import {subscriptionService} from './services/subscriptions/zoho.service';
 import {accountsHttp} from './http/accounts';
 import {cronUpdateAccountUsage} from './background/account/account.cron';
+import {cronUpdateOrganization} from './background/organization/organization.cron';
 import {feedbackHttp} from './http/feedback';
 import {sheetsHttp} from './http/sheets';
 import {gaImportsHttp} from './http/ga-imports';
@@ -20,7 +21,8 @@ module.exports = {
     onCreate: onCreateAuth
   },
   organization: {
-    onWrite: onWriteOrganization
+    onWrite: onWriteOrganization,
+    cron: cronUpdateOrganization
   },
   account: {
     onWrite: onWriteAccount,

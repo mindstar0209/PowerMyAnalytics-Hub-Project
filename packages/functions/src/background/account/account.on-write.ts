@@ -11,7 +11,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {InitialTask} from '../tasker/tasker';
 import {monthTime, yearTime} from '../../../../shared/utils/date/date';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {InvitationsService} from '../../services/invitations.service';
+import {EmailsService} from '../../services/emails.service';
 
 export class OnWriteAccount extends OnWriteDocument {
   entity = 'Account';
@@ -71,6 +71,11 @@ export class OnWriteAccount extends OnWriteDocument {
         // if (connector.dontFetch.has(type) || (!connector.dateRangeInvariant.has(type) && !(type in connector.lifetimeReporting) && !connector.forcedCache.has(type))) {
         //   return;
         // }
+
+        // Remove don't fetch types
+        if (connector.dontFetch.has(type)) {
+          return;
+        }
 
         const beforeTasks = new Set();
         if (type in beforeQueries) {
@@ -164,25 +169,14 @@ export class OnWriteAccount extends OnWriteDocument {
 
         // Compose the email
 
-        const subject = 'Access token expired for Power My Analytics';
-        const message = `The access token has expired for ${providerName} account '${account.name}'.`;
-        const link = `https://hub.powermyanalytics.com/organizations/${organizationPrimary.id}/providers?provider=${account.type}`;
+        const emailSubstitutions = {
+          'ORG-ID': organizationPrimary.id,
+          'PROVIDER-NAME': providerName,
+          'PROVIDER-TYPE': account.type,
+          'ACCOUNT-NAME': account.name
+        };
 
-        const templateName = 'Hub owner alert';
-        const templateContent = [{
-          name: 'This is not used',
-          content: ''
-        }];
-
-        const templateVariables = [{
-          name: 'ALERT_MESSAGE',
-          content: message
-        }, {
-          name: 'ALERT_LINK',
-          content: link
-        }];
-
-        await InvitationsService.emailTemplate(templateName, templateContent, templateVariables, email, subject);
+        await EmailsService.sendEmails('hub', 'tokenExpired', [email], emailSubstitutions);
       }
     }
 

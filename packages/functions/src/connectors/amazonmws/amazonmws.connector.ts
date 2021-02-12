@@ -11,7 +11,7 @@ import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReturnsDictionary} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
-import {TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 
 type AmazonMWSType =
@@ -312,7 +312,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           const fixed = fixKeysName(datum);
 
           if (isNaN(fixed.quantity) || isNaN(fixed.pending_quantity)) {
-            throw new TryAgainSoonResetAuxiliaryError();
+            throw new BadRequestError('quantity should be a number');
           }
 
           fixed.date = today;

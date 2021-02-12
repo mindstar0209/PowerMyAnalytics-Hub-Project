@@ -1,10 +1,14 @@
 import {Request, Response} from 'express';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {UsersService} from '../../services/users.service';
-import {OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection, OrganizationModel} from '../../../../shared/types/organization';
+import {OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection, OrganizationDocumentSQLDatabase, OrganizationModel} from '../../../../shared/types/organization';
 import {admin} from '../../firebase';
 import {subscriptionService, ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {InvitationsService} from '../../services/invitations.service';
+import {encrypt} from '../../utils/encryption/encryption';
+import {SQLDatabaseService} from '../../services/sql-database/sql-database.service';
+import {BadRequestError} from '../../utils/errors/errors';
+import {tasker} from '../../connectors';
 
 
 export class OrganizationsController {
@@ -63,7 +67,6 @@ export class OrganizationsController {
     return res.json(publicDocs);
   }
 
-
   /**
    * List accounts in organization of type
    * @param req
@@ -101,9 +104,57 @@ export class OrganizationsController {
   /**
    * Update spreadsheet last usage
    */
-  static async updateUsageSpreadsheet(req: Request, res: Response) {
-    const organization = req.organizationSnapshot;
-    await OrganizationsService.updateUsageSpreadsheet(organization.id);
+  static async updateSQLDetails(req: Request, res: Response) {
+    const {host, database, user, password} = req.body;
+
+    const sqlDatabase: OrganizationDocumentSQLDatabase = {host, user, password: encrypt(password)} as any;
+
+    const orgId = req.organizationSnapshot.ref.id;
+    let orgSql: SQLDatabaseService;
+    try {
+      orgSql = await SQLDatabaseService.fromOrganizationSQL(sqlDatabase, orgId, true);
+    } catch (e) {
+      console.log(e);
+      if (e.code === 'ENOTFOUND') {
+        throw new BadRequestError('Could not connect to MySQL Database Host');
+      } else if (e.code === 'ER_ACCESS_DENIED_ERROR') {
+        throw new BadRequestError('Access Denied for given credentials');
+      } else {
+        throw new BadRequestError('Unknown error - ' + e.message);
+      }
+    }
+
+    try {
+      await orgSql.query('CREATE DATABASE IF NOT EXISTS `' + database + '` CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci');
+    } catch (e) {
+      throw new BadRequestError('Could not create database. Missing write permission.');
+    }
+
+    sqlDatabase.database = database;
+    await req.organizationSnapshot.ref.update({sqlDatabase});
+    await orgSql.destroy();
+
+    // Create schema syncing task
+    const initTasks = [{
+      refId: orgId,
+      type: 'sql_integration',
+      subType: 'sync_schema',
+      dates: {start: new Date(), end: new Date(), exclusive: false},
+      priority: true
+    }];
+    await tasker.create(initTasks);
+
     res.status(201).send('');
+  }
+
+
+  static async getIntegrationStatus(req: Request, res: Response) {
+    const organization = req.organizationSnapshot.data() as OrganizationDocument;
+
+    if (organization.integrations && Object.keys(organization.integrations).indexOf(req.params.integrationType) > -1) {
+      res.json(organization.integrations[req.params.integrationType].status as string);
+    }
+
+    throw new BadRequestError('Organization does not have this integration');
   }
 }

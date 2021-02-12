@@ -1,5 +1,5 @@
 import * as soap from 'soap';
-import {bingAuthenticationConfig, bingDimensionsReportTypeName, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables} from './bing.config';
+import {bingAuthenticationConfig, bingDimensionsReportTypeName, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, bingRequestOptions, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables} from './bing.config';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
 import {AccountsService} from '../../services/accounts.service';
@@ -194,7 +194,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
     let result;
     try {
-      result = await client.GetAccountsInfoAsync();
+      result = await client.GetAccountsInfoAsync({}, bingRequestOptions);
     } catch (e) {
       const serializedError = JSON.stringify(e);
       console.error(serializedError);
@@ -215,10 +215,16 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
   }
 
   async accountConfig(account: BingAccount): Promise<ConfigItem[]> {
-    const accounts = await this.getAccounts(account.token);
-    const activeAccounts = accounts; //.filter(a => a.AccountLifeCycleStatus === 'Active');
-
-    await AccountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});
+    let activeAccounts: BingSubAccount[] = account.activeAccounts || [];
+    try {
+      const accounts = await this.getAccounts(account.token);
+      activeAccounts = accounts.filter(a => Boolean(a.Id)); // Some accounts have no ID
+      await AccountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});
+    } catch (e) {
+      if (!account.activeAccounts) {
+        throw e;
+      }
+    }
 
     return [{
       type: 'SELECT_MULTIPLE',
@@ -533,7 +539,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     const params: ReportRequestParams = {dateRange, fields: newFields, config, options: {aggregate: true, live: true}};
     const report = new DataConnectorReport(this, params, organizationSnapshot);
     await report.init(accountSnapshot);
-    const levelData = (await report.get()).data;
+    const levelData = (await report.get() as any).data;
 
     // Get dimensions set
     const dimensions: Set<string> = new Set(newFields);
@@ -546,7 +552,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
     // Index the level data
     const levelDataMap: Dictionary = {};
-    levelData.forEach(row => {
+    levelData.forEach((row: any) => {
       dimensionsToIgnore.forEach(dim => row[dim] = null);
       levelDataMap[index(row)] = row;
     });

@@ -29,6 +29,10 @@ const routes: Routes = [
         loadChildren: () => import('./excel/excel.module').then(mod => mod.ExcelModule),
       },
       {
+        path: 'sql',
+        loadChildren: () => import('./sql/sql.module').then(mod => mod.SqlIntegrationModule),
+      },
+      {
         path: 'api',
         loadChildren: () => import('./api/api.module').then(mod => mod.ApiModule),
       }

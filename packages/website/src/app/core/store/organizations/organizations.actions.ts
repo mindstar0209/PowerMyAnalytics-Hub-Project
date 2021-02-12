@@ -1,6 +1,6 @@
 import {OrganizationsStateModel} from '@store/organizations/organizations.state';
 import {UserRole} from '@pma/shared/types/user';
-import {OrganizationBillingDetails} from '@pma/shared/types/organization';
+import {OrganizationBillingDetails, OrganizationSQLDatabase, OrganizationBillingStatus} from '@pma/shared/types/organization';
 
 export class StreamOrganizations {
   static readonly type = '[Organizations] Stream Organizations Data';
@@ -133,7 +133,7 @@ export class RemovePaymentMethod {
 export class ReactivateSubscription {
   static readonly type = '[Organizations] Reactivate Subscription';
 
-  constructor() {
+  constructor(public organizationId?: string) {
   }
 }
 
@@ -148,5 +148,23 @@ export class SetTrackerGALatest {
   static readonly type = '[Organizations] Set Tracker: GA:Latest';
 
   constructor(public clientId: string) {
+  }
+}
+
+export class UpdateSQLDatabaseDetails {
+  static readonly type = '[Organizations] Update SQL Database Details';
+
+  constructor(public dbDetails: OrganizationSQLDatabase) {
+  }
+}
+
+export class RemoveSQLDatabase {
+  static readonly type = '[Organizations] Remove SQL Database';
+}
+
+export class SetIntegrationStatus {
+  static readonly type = '[Organizations] Set Integration Status';
+
+  constructor(public type: OrganizationBillingStatus, public status: string) {
   }
 }

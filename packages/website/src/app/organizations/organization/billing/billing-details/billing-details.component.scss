@@ -2,6 +2,10 @@
 
 /* Billing status and payment */
 
+#billing-details {
+  max-width: 660px;
+}
+
 #card-details {
   background-color: #fff6ed;
 }
@@ -12,6 +16,10 @@
 
 #payment-date, #payment-amount {
   color: rgb(0, 0, 0, .5);
+}
+
+#expired-message {
+  padding-bottom: 8px;
 }
 
 /* Billing address */
@@ -29,20 +37,32 @@
 }
 
 #billing-icon-vat {
-  position: relative;
-  left: -190px;
   color: mat-color($mat-blue-gray, 500);
+}
+
+.billing-warning {
+  line-height: 22px;
 }
 
 /* Billing payment iframe */
 
 #billing-iframe-container {
-  min-width: 450px;
-  height: 570px;
+  min-width: 460px;
+  height: 800px;
+}
+
+.billing-iframe-height-expired {
+  height: 960px !important;
+}
+
+.billing-iframe-height-trial {
+  height: 1100px !important;
 }
 
 iframe {
   width: 100%;
   height: 100%;
   border: none;
+  border-radius: 8px;
+  box-shadow: 0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 1px 3px 0px rgba(0, 0, 0, 0.12);
 }

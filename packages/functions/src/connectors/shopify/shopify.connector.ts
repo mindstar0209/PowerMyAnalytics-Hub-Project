@@ -29,7 +29,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   dateRangeExclusive = new Set<ShopifyType>(['orders', 'line_items']);
   forcedCache = new Set<ShopifyType>(['orders', 'line_items', 'inventory', 'inventory_variations']); // All shopify reports are cached because of rate limit
 
-  tablesPriority = ['orders', 'inventory'];
+  tablesPriority = ['orders', 'line_items', 'inventory', 'inventory_variations'];
   tablesJoin = {
     line_items: {
       orders: {
@@ -170,9 +170,14 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           datum.order_id = this.extractId(datum.__parentId);
           delete datum.__parentId;
           datum.date = orderDate[datum.order_id];
+
           if (datum.product) {
             datum.product.id = this.extractId(datum.product.id);
+          } else { // fallback for deleted products - get only title and vendor #1426
+            datum.product = {title: datum.title, vendor: datum.vendor};
           }
+          delete datum.title;
+          delete datum.vendor;
 
           datum.line_item_taxes = datum.taxLines.map((t: any) => Number(t.priceSet.shopMoney.amount)).reduce((a: number, b: number) => a + b, 0);
           delete datum.taxLines;
@@ -311,7 +316,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     } else {
       const message = res.bulkOperationRunQuery.userErrors[0].message;
       // TODO update in management...
-      if (message.indexOf('A bulk operation for this app and shop is already in progress') > -1) { // only one bulk report aloud at a time
+      if (message.indexOf('is already in progress') > -1) { // A bulk operation for this app and shop is already in progress
         throw new TryAgainSoonError(message);
       } else {
         throw new Error('Investigate report creation failed: ' + message);

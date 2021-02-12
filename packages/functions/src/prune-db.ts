@@ -36,10 +36,18 @@ async function main() {
       continue;
     }
 
-    const columnsRows = await sql.query(`SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '${table}' AND TABLE_SCHEMA = '${sql.database}' AND COLUMN_NAME != 'id'`, undefined, false);
-    const columns: string[] = columnsRows.map(r => r.COLUMN_NAME);
+    const columnsRows = await sql.query(`SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '${table}' AND TABLE_SCHEMA = '${sql.database}' AND COLUMN_NAME != 'id'`, undefined);
+    const columns: string[] = columnsRows.map(r => r.COLUMN_NAME).sort();
+
+    // For speedup, instead of querying by dataFreshness, id is used as proxy
+    const firstIdQuery = `SELECT id FROM ${table} WHERE dataFreshness > '${dateThreshold}' ORDER BY \`id\` ASC LIMIT 1`;
+    const firstId = (await sql.query(firstIdQuery, undefined, false))[0].id;
+    // const firstId = 147488535;
+
+    console.log(firstId);
 
     const zeroColumns: string[] = [];
+    let counter = 0;
     for (const c of columns) {
       if (c === 'action_attribution_windows') {
         continue;
@@ -49,9 +57,10 @@ async function main() {
       //   continue;
       // }
 
-      process.stdout.write('Running ' + c + '... ');
+      process.stdout.write('Running ' + c + '... ' + (counter++) + '/' + columns.length + ' ');
 
-      const query = `SELECT 1 FROM ${table} WHERE \`${c}\` IS NOT NULL AND dataFreshness > '${dateThreshold}' ORDER BY \`id\` DESC LIMIT 1`;
+
+      const query = `SELECT 1 FROM ${table} WHERE \`id\` > ${firstId} AND \`${c}\` IS NOT NULL DESC LIMIT 1`;
       const rows = await sql.query(query, undefined, false);
       if (rows.length === 0) {
         process.stdout.write(' x ');

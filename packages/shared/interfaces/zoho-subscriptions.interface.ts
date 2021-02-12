@@ -1,4 +1,4 @@
-import {OrganizationBillingStatus} from '../types/organization/organization.interface';
+import {OrganizationBillingStatus, SubscriptionPlan} from '../types/organization/organization.interface';
 
 export interface ZohoCustomer {
   customer_id?: string;
@@ -154,4 +154,9 @@ export interface ZohoCustomerTransaction {
 
 export interface ZohoCustomerTransactionsResponse extends ZohoResponse {
   transactions: ZohoCustomerTransaction[];
+}
+
+export interface PricingInterface {
+  plans: SubscriptionPlan[];
+  addons: SubscriptionPlan[];
 }

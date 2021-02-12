@@ -1,14 +1,14 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemovePaymentMethod, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, SetIntegrationStatus, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemovePaymentMethod, RemoveSQLDatabase, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails, UpdateSQLDatabaseDetails} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, tap} from 'rxjs/operators';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
-import {DisplayError} from '@store/app/app.actions';
+import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {ZohoCustomerTransaction, ZohoInvoice} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 
@@ -317,6 +317,8 @@ export class OrganizationsState implements NgxsOnInit {
   @Action(ListCustomerTransactions)
   async listOrganizationTransactions({getState, patchState, dispatch}: StateContext<OrganizationsStateModel>) {
     const {transactions, selectedId} = getState();
+
+    patchState({transactions: {...transactions, currentInvoiceUrl: undefined}});
     if (transactions.list) {
       return;
     }
@@ -413,17 +415,22 @@ export class OrganizationsState implements NgxsOnInit {
    * Reactivate a cancelled subscription
    */
   @Action(ReactivateSubscription)
-  async reactivateSubscription({getState, dispatch}: StateContext<OrganizationsStateModel>) {
+  async reactivateSubscription({getState, dispatch}: StateContext<OrganizationsStateModel>, {organizationId}: ReactivateSubscription) {
     const {selectedId} = getState();
 
-    let pause;
+    let reactivate;
     try {
-      pause = await this.service.reactivateSubscription(selectedId);
+      if (organizationId) {
+        // When called from the profile page (outside the organization route)
+        reactivate = await this.service.reactivateSubscription(organizationId);
+      } else {
+        reactivate = await this.service.reactivateSubscription(selectedId);
+      }
     } catch (e) {
       dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
     }
 
-    return of(pause);
+    return of(reactivate);
   }
 
   /**
@@ -468,6 +475,46 @@ export class OrganizationsState implements NgxsOnInit {
 
     try {
       await this.service.setTracker(selectedId, 'ga', 'initialClientId', clientId);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  @Action(UpdateSQLDatabaseDetails)
+  async updateSQLDatabase({getState, dispatch}: StateContext<OrganizationsStateModel>, {dbDetails}: UpdateSQLDatabaseDetails) {
+    const {selectedId} = getState();
+
+    dispatch(StartLoading);
+    let update;
+    try {
+      update = await this.service.updateSQLDatabase(selectedId, dbDetails);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+    dispatch(StopLoading);
+
+    return of(update);
+  }
+
+  @Action(RemoveSQLDatabase)
+  async removeSQLDatabase({getState, dispatch}: StateContext<OrganizationsStateModel>) {
+    const {selectedId} = getState();
+
+    let removal;
+    try {
+      removal = await this.service.removeSQLDatabase(selectedId);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+    return of(removal);
+  }
+
+  @Action(SetIntegrationStatus)
+  async setIntegrationStatus({getState, dispatch}: StateContext<OrganizationsStateModel>, {type, status}) {
+    const {selectedId} = getState();
+
+    try {
+      await this.service.setIntegrationStatus(selectedId, type, status);
     } catch (e) {
       dispatch(new DisplayError(e));
     }

@@ -10,6 +10,7 @@ import {File} from '@google-cloud/storage/build/src/file';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
+import {mysqlDate} from '../../../../shared/utils/date/date';
 
 const MAX_STORAGE_FILES = Math.pow(2, 30);
 
@@ -89,7 +90,6 @@ export class TaskerSQLDatabase implements TaskManager {
       return [];
     }
 
-
     // Connect to custom database if refId is defined
     let db: SQLDatabaseService = sql;
     if (task.refId) {
@@ -108,10 +108,8 @@ export class TaskerSQLDatabase implements TaskManager {
 
     // Only delete if not forced otherwise
     if (!runner.noOverride.has(query.subType)) {
-      const formatDate = (date: Date) => date.toISOString().substr(0, 19).replace('T', ' ');
-
       try {
-        const where = runner.dateRangeInvariant.has(query.subType) ? undefined : `${runner.dateColumn} BETWEEN "${formatDate(deletionDateRange.start)}" AND "${formatDate(deletionDateRange.end)}"`;
+        const where = runner.dateRangeInvariant.has(query.subType) ? undefined : `${runner.dateColumn} BETWEEN "${mysqlDate(deletionDateRange.start)}" AND "${mysqlDate(deletionDateRange.end)}"`;
 
         await db.remove(table, flatten(query.query, true), where);
       } catch (e) {
@@ -127,11 +125,13 @@ export class TaskerSQLDatabase implements TaskManager {
       }
     }
 
+
     const filesChunks = chunkArray(trackerFiles, 50);
     for (const chunk of filesChunks) {
-      const filesData = await this.getFilesData(chunk);
-      console.log('Got all files data', filesData.length);
-      const data = await db.formatDataByTable(table, filesData);
+      const data = await this.getFilesData(chunk);
+      console.log('Got all files data', data.length);
+
+      await db.formatDataByTable(table, data); // Format data in place
 
       try {
         await db.insert(table, data);

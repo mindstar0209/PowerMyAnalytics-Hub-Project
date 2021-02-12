@@ -126,7 +126,8 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     }
 
     // id cannot contain period for database reasons
-    account.id = String(account.id).replace(/\./g, '-');
+    account.id = String(account.id)
+      .replace(/[./]/g, '-');
 
     // make sure properties are not undefined
     account.email = account.email || null;

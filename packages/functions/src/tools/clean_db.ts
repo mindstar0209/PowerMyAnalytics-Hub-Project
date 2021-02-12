@@ -7,7 +7,7 @@ import {ConnectorsList} from '../connectors';
 
 
 async function main() {
-  const organizations = new Set(await OrganizationsService.listActive());
+  const organizations = new Set(await OrganizationsService.listActiveIds());
 
   const sqlQueries: string[] = [];
   for (const connector of ConnectorsList.slice(0, 5)) {

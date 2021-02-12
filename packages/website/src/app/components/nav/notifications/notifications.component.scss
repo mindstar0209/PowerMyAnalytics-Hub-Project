@@ -115,8 +115,8 @@ button.notifications-icon {
 ::ng-deep {
   .notifications-panel {
     border-radius: 8px;
-    max-width: 320px;
-
+    min-width: 400px;
+  
     .mat-menu-content {
       padding: 0 !important;
     }

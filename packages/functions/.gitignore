@@ -14,4 +14,4 @@ node_modules/
 lib/
 
 src/playground.ts
-/firebase-debug.log
+firebase-debug.log

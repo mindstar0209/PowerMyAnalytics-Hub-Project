@@ -51,7 +51,7 @@ export class AuthorizationError extends UnrecoverableError {
   }
 }
 
-export class ForbiddenError extends Error {
+export class ForbiddenError extends UnrecoverableError {
   code = 403;
 }
 

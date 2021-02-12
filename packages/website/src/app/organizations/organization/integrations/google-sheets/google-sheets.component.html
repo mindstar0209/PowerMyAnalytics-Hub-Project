@@ -1,19 +1,34 @@
 <div class="container-vertical">
-  <h6>
-    {{'organizations.organization.tabs.integrations.tabs.google-sheets.title' | transloco}}
-    <fa-icon [icon]="['fas', 'info-circle']"
-             [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'"
-             [matTooltip]="'organizations.organization.integrations.google-sheets.description' | transloco"></fa-icon>
-  </h6>
 
+  <div id="integration-header" class="flex-row-between flex-row-align-start">
+    <div>
+      <h6>
+        {{'organizations.organization.tabs.integrations.tabs.google-sheets.title' | transloco}}
+        <fa-icon [icon]="['fas', 'info-circle']"
+                [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'"
+                [matTooltip]="'organizations.organization.integrations.google-sheets.description' | transloco"></fa-icon>
+      </h6>
+      <p class="integration-source-link">
+        <img alt="Source" src="/assets/images/square-green.png" width="20">&nbsp;&nbsp;
+        <a href="https://gsuite.google.com/marketplace/app/sheets_data_connector_by_power_my_analyt/606653648723" target="_blank">Sheets Data Connector add-on</a>
+      </p>
+      <p class="integration-source-link">
+        <img alt="Source" src="/assets/images/square-green.png" width="20">&nbsp;&nbsp;
+        <a href="https://support.powermyanalytics.com/portal/en/kb/articles/google-sheets-data-integration-guide" target="_blank">Sheets Integration Guide</a>
+      </p>
+    </div>
+
+    <!-- Integration status -->
+    <app-integration type="sheets"></app-integration>
+  </div>
+
+  <br/><br/>
   <div *ngIf="sheetsData$ | async as sheetsData">
     <ng-container *ngIf="!sheetsData.isInitialized">
       <mat-progress-bar mode="indeterminate"></mat-progress-bar>
     </ng-container>
 
     <ng-container *ngIf="sheetsData.isInitialized">
-      <!-- {{ sheetsData.sheets | json }} -->
-
       <!-- Integration messages -->
 
       <div *ngIf="connectionsCount == 0">
@@ -35,12 +50,6 @@
       </div>
 
       <!-- Sheets table -->
-
-      <p *ngIf="sheetsData.sheets.length > 0" class="integration-source-link">
-        <img alt="Source" src="/assets/images/square-green.png" width="20">&nbsp;&nbsp;
-        <a href="https://gsuite.google.com/marketplace/app/sheets_data_connector_by_power_my_analyt/606653648723"
-           target="_blank">Sheets Data Connector add-on</a>
-      </p>
 
       <app-sheets-table *ngIf="sheetsData.sheets.length > 0" [sheets]="sheetsData.sheets"
                         platform="sheets"></app-sheets-table>

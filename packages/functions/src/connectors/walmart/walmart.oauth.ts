@@ -23,9 +23,11 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       name: 'walmartInstructions',
       displayName: 'Obtain your Client ID and Client Secret',
       options: [
-        {label: 'Log into the Developer Center.', value: ''},
-        {label: 'Go To  API\'s Keys Page', value: 'https://developer.walmart.com/#/generateKey'},
-        {label: 'Retrieve Client ID and Client Secret', value: ''},
+        {
+          label: 'Log into the portal to create your API key. Click My Account and select login type \'Marketplace\'',
+          value: ''
+        },
+        {label: 'Create your Client ID and Client Secret here', value: 'https://developer.walmart.com/generateKey'},
         {
           label: 'The Client ID/Client Secret is not the same as Consumer ID/Private Key used in the old authentication method.',
           value: ''

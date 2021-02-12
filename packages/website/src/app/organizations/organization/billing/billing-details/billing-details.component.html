@@ -4,25 +4,11 @@
       <ng-container *ngIf="organization?.billing as billing">
 
         <div class="flex-row-between flex-row-align-start">
-          <div>
+          <div id="billing-details">
             <!-- Billing details and payment -->
 
             <mat-card class="billing-card" id="card-details">
               <mat-card-content>
-
-                <!-- Status: Paused -->
-
-                <ng-container *ngIf="billing.status == 'paused'">
-                  <h2>{{ t('pausedTitle') }}</h2>
-                </ng-container>
-
-                <!-- Status: Expired -->
-
-                <ng-container *ngIf="isBillingExpired(billing)">
-                  <h2>{{ t('expiredTitle') }}</h2>
-                  <p>{{ t('trialText2') }} {{ t('trialExpired') }}</p>
-                </ng-container>
-
                 <!-- Status: Cancelled -->
 
                 <ng-container *ngIf="isBillingCancelled(billing)">
@@ -52,22 +38,43 @@
                   </div>
                 </ng-container>
 
-                <!-- Status: Live -->
+                <!-- Status: Live, Paused, Expired, Unpaid, Dunning -->
 
-                <ng-container *ngIf="billing.status == 'live' && billing['nextBilling'] as billingPeriod">
+                <ng-container *ngIf="(billing.status == 'live' || billing.status == 'paused' || isBillingExpired(billing) || isBillingUnpaid(billing)) && billing['nextBilling'] as billingPeriod">
                   <div class="flex-row-between">
-                    <div id="payment">
-                      <h2>{{ t('titlePayment') }}</h2>
-                      <p class="flex-row-between">
-                        <span>{{ t('paymentNext') }}:</span>
-                        <span *ngIf="billingPeriod.date" id="payment-date">{{ billingPeriod.date | date }}</span>
-                      </p>
-                      <p class="flex-row-between">
-                        <span>{{ t('paymentAmount') }}:</span>
-                        <span *ngIf="billingPeriod.amount"
-                              id="payment-amount">${{ billingPeriod.amount.toFixed(2) }}</span>
-                        <span *ngIf="!billingPeriod.amount" id="payment-amount">$0.00</span>
-                      </p>
+                    <div>
+                      <!-- Status: Live -->
+                      <h2 *ngIf="billing.status == 'live'">{{ t('titlePayment') }}</h2>
+
+                      <!-- Status: Paused -->
+                      <ng-container *ngIf="billing.status == 'paused'">
+                        <h2>{{ t('pausedTitle') }}</h2>
+                      </ng-container>
+
+                      <!-- Status: Expired -->
+                      <ng-container *ngIf="isBillingExpired(billing)">
+                        <h2>{{ t('expiredTitle') }}</h2>
+                        <p id="expired-message">{{ t('trialText2') }} {{ t('trialExpired') }}</p>
+                      </ng-container>
+
+                      <!-- Status: Unpaid, Dunning -->
+                      <ng-container *ngIf="isBillingUnpaid(billing)">
+                        <h2>{{ t('unpaidTitle') }}</h2>
+                      </ng-container>
+
+                      <!-- Payment: There is no payment date for expired subscriptions -->
+                      <div id="payment">
+                        <p *ngIf="billingPeriod.date" class="flex-row-between">
+                          <span>{{ t('paymentNext') }}:</span>
+                          <span *ngIf="billingPeriod.date" id="payment-date">{{ billingPeriod.date | date }}</span>
+                        </p>
+                        <p class="flex-row-between">
+                          <span>{{ t('paymentAmount') }}:</span>
+                          <span *ngIf="billingPeriod.amount"
+                                id="payment-amount">${{ billingPeriod.amount.toFixed(2) }}</span>
+                          <span *ngIf="!billingPeriod.amount" id="payment-amount">$0.00</span>
+                        </p>
+                      </div>
                     </div>
                     <div>
                       <ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
@@ -129,19 +136,23 @@
 
                   <mat-form-field class="billing-address-form-medium">
                     <mat-label>{{t('fields.VAT')}}</mat-label>
-                    <input formControlName="VAT" matInput/>
-                  </mat-form-field>
-
-                  <fa-icon [icon]="['fas', 'info-circle']"
+                    <fa-icon matSuffix [icon]="['fas', 'info-circle']"
                            [matTooltipClass]="'large-wide-tooltip'"
                            [matTooltipPosition]="'right'"
                            [matTooltip]="'organizations.organization.billing.details.fields.VAT.info' | transloco"
                            id="billing-icon-vat"></fa-icon>
+                    <input formControlName="VAT" matInput/>
+                  </mat-form-field>
                 </div>
 
                 <mat-form-field class="billing-address-form-large">
                   <mat-label>{{t('fields.phoneNumber')}}</mat-label>
                   <input formControlName="phoneNumber" matInput/>
+                </mat-form-field>
+
+                <mat-form-field class="billing-address-form-large">
+                  <mat-label>{{t('fields.customerDisplayName')}}</mat-label>
+                  <input formControlName="customerDisplayName" matInput/>
                 </mat-form-field>
 
                 <br/><br/>
@@ -155,17 +166,12 @@
 
             <!-- Remove payment method -->
 
-            <ng-container *ngIf="billing.isActive && billing.paymentMethod">
+            <ng-container *ngIf="(billing.isActive || isBillingExpired(billing) || isBillingUnpaid(billing)) && billing.paymentMethod">
               <br/>
-              <mat-card class="billing-card billing-card-warn">
+              <mat-card class="billing-card">
                 <mat-card-content>
-                  <h2 class="billing-warn">{{t('paymentMethodChange')}}</h2>
-
-                  <fa-icon [icon]="['fas', 'exclamation-triangle']" class="billing-warn"></fa-icon>
-                  <span class="color-info">&nbsp;&nbsp;{{ t('paymentMethodChangeWarning') }}</span>
-                  <br/><br/>
-
-                  <button (click)="removePaymentMethod(t('paymentMethodChangeConfirm'))" class="billing-button-warn"
+                  <h2><fa-icon [icon]="['fas', 'check-circle']" class="color-success"></fa-icon>&nbsp;&nbsp;{{t('paymentMethodCurrent', {paymentMethod: billing.paymentMethod.type === 'creditCard' ? 'Credit Card' : 'PayPal'})}}</h2>
+                  <button (click)="removePaymentMethod(t('paymentMethodChangeConfirm'), t('paymentMethodChangeWarning'))" class="billing-button-action"
                           mat-stroked-button>
                     {{t('paymentMethodChange') | uppercase}}
                   </button>
@@ -173,9 +179,9 @@
               </mat-card>
             </ng-container>
 
-            <!-- Re-activate cancelled subscription -->
+            <!-- Re-activate cancelled subscription when a payment method to exists -->
 
-            <ng-container *ngIf="billing.status == 'cancelled'">
+            <ng-container *ngIf="billing.status == 'cancelled' && billing.paymentMethod">
               <br/>
               <mat-card class="billing-card billing-card-warn">
                 <mat-card-content>
@@ -191,9 +197,11 @@
             </ng-container>
           </div>
 
-          <!-- Billing payment (when subscription is active. Paused subscriptions cannot be edited)-->
+          <!-- Billing payment -->
 
-          <div *ngIf="billing.isActive || isBillingExpired(billing)" id="billing-iframe-container">
+          <div *ngIf="billing.isActive || isBillingExpired(billing) || isBillingUnpaid(billing)" id="billing-iframe-container"
+            [class.billing-iframe-height-trial]="billing.status === 'trial'"
+            [class.billing-iframe-height-expired]="isBillingExpired(billing) || isBillingUnpaid(billing)">
             <ng-container *ngIf="sanitizedBillingUrl$ | async as url; else loadingUrl">
               <iframe [src]="url"></iframe>
             </ng-container>

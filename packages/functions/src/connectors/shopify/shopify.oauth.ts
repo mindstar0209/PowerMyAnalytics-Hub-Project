@@ -105,7 +105,7 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
 
   async requestReport(token: oauth2.Token, query: string): Promise<any> {
     console.info('Request Shopify report', token, query);
-    const graphQLClient = new GraphQLClient(`https://${token.shop_id}.myshopify.com/admin/api/2019-10/graphql.json`, {
+    const graphQLClient = new GraphQLClient(`https://${token.shop_id}.myshopify.com/admin/api/2021-01/graphql.json`, {
       headers: {
         'x-shopify-access-token': token.admin_api_password,
       },
@@ -125,7 +125,7 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
   }
 
   async account(token: oauth2.Token) {
-    const req = await this.request('.myshopify.com/admin/api/2019-10/shop.json', token);
+    const req = await this.request('.myshopify.com/admin/api/2021-01/shop.json', token);
     const res = req.shop;
 
     return {

@@ -61,7 +61,7 @@ const POST_EXTRA_COLUMNS = [{
 }, {
   name: 'isInterpolated',
   label: 'Is Interpolated?',
-  description: 'Used by Power My Analytics to indicate weather lifetime data might be interpolated',
+  description: 'Used by Power My Analytics to indicate whether lifetime data might be interpolated',
   dataType: 'BOOLEAN'
 }];
 

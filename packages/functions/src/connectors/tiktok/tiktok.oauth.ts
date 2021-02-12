@@ -12,7 +12,7 @@ export interface TikTokAccount extends ProviderAccountDocument {
 }
 
 export class TikTokOAuthProvider extends ConnectorGrantOAuthProvider<TikTokAccount, TikTokAuthenticationConfig> {
-  title = 'TikTok';
+  title = 'TikTok Ads';
   color = {base: '#111111', contrast: 'white'};
 
   additionalRedirectAuthFields = {

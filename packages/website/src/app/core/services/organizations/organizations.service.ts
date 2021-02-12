@@ -8,7 +8,7 @@ import {OrganizationPipe} from '@shared/pipes/organization/organization.pipe';
 import firebase from 'firebase/app';
 import {Observable} from 'rxjs';
 import {filter, first, map, switchMap} from 'rxjs/operators';
-import {OrganizationDocument, OrganizationModel, OrganizationBillingDetails} from '@pma/shared/types/organization';
+import {OrganizationBillingDetails, OrganizationDocument, OrganizationModel, OrganizationSQLDatabase} from '@pma/shared/types/organization';
 import {UserRole} from '@pma/shared/types/user';
 import {ZohoCustomerTransaction, ZohoInvoice} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 import {AngularFireStorage} from '@angular/fire/storage';
@@ -217,6 +217,28 @@ export class OrganizationsService extends BaseService {
    */
   updateBillingUsers(organizationId: string, usersBillingIds: string[]) {
     return this.ref(organizationId).update({'billing.users': usersBillingIds} as any);
+  }
+
+  /**
+   * Update SQL Database Details to Organization
+   */
+  updateSQLDatabase(organizationId: string, dbDetails: OrganizationSQLDatabase) {
+    const url = this.endpoint + `/${organizationId}/update-sql-details`;
+    return this.http.post<any>(url, dbDetails).pipe(first()).toPromise();
+  }
+
+  /**
+   * Remove SQL Database from Organization
+   */
+  removeSQLDatabase(organizationId: string) {
+    return this.ref(organizationId).update({sqlDatabase: null});
+  }
+
+  /**
+   * Sets the status of an integration
+   */
+  setIntegrationStatus(organizationId: string, integrationType: string, integrationStatus: string) {
+    return this.ref(organizationId).update({['integrations.' + integrationType + '.status']: integrationStatus});
   }
 
   /**

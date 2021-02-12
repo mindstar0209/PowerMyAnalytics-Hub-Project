@@ -43,6 +43,18 @@ export class MailchimpListService {
     throw new Error(' Status: ' + status + ' ' + title + ': ' + detail);
   }
 
+  getStagedTags() {
+    return {
+      tags: this.newTags,
+      members: this.members
+    };
+  }
+
+  clearStagedTags() {
+    this.newTags = [];
+    this.members = [];
+  }
+
   addMember(email: string) {
     if (email) {
       this.members.push(email);
@@ -53,7 +65,7 @@ export class MailchimpListService {
     this.newTags.push(name);
   }
 
-  async updateList() {
+  async updateTags() {
     if (this.members.length === 0) {
       console.warn('No members to update');
       return;
@@ -89,9 +101,18 @@ export class MailchimpListService {
     return MailchimpListService.batch(payload, {
       wait: true,
       interval: 2000,
-      unpack: true
+      unpack: true,
+      verbose: false
     });
   }
+
+  // Used for debugging only.
+  setMembers(members: string[]) {
+    if (members.length) {
+      this.members = members;
+    }
+  }
+
 }
 
 

@@ -18,10 +18,11 @@ app.get('/:organizationId/billing', OrganizationsHandlers.manageBilling, Organiz
 app.get('/:organizationId/invoices', OrganizationsHandlers.getInvoices, subscriptionService.getInvoicesRequest.bind(subscriptionService));
 app.get('/:organizationId/invoices/:invoiceId', OrganizationsHandlers.getInvoices, subscriptionService.getInvoice.bind(subscriptionService));
 app.get('/:organizationId/accounts/:provider', OrganizationsHandlers.listAccounts, OrganizationsController.listAccounts);
-
-app.post('/:organizationId/spreadsheet', OrganizationsHandlers.manageBilling, OrganizationsController.updateUsageSpreadsheet);
+app.get('/:organizationId/integration/:integrationType', OrganizationsHandlers.manageBilling, OrganizationsController.getIntegrationStatus);
 app.get('/:organizationId/transactions', OrganizationsHandlers.getInvoices, subscriptionService.getTransactions.bind(subscriptionService));
 app.get('/:organizationId/transactions/:transactionId/:transactionType', OrganizationsHandlers.getInvoices, subscriptionService.getTransaction.bind(subscriptionService));
+
+app.post('/:organizationId/update-sql-details', OrganizationsHandlers.updateSQLDetails, OrganizationsController.updateSQLDetails);
 
 app.use(errorMiddleware); // Handle errors
 

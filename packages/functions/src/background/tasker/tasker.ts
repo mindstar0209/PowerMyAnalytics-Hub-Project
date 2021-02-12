@@ -22,8 +22,9 @@ export class TaskerLock {
   memoryLocked = false;
 
   lock(): Promise<any> {
+    // Memory lock is used so no two functions come here at the same time
     if (this.memoryLocked) {
-      throw new Error('Lock exists');
+      throw new Error('Memory Lock exists');
     }
     this.memoryLocked = true;
 
@@ -105,7 +106,7 @@ export class Tasker {
   readonly unrecoverableRef: admin.database.Reference = this.tasksRef.child('unrecoverable');
   readonly queueRef: admin.database.Reference = this.tasksRef.child('queue');
   readonly runRef: admin.database.Reference = this.tasksRef.child('run');
-  private readonly splitTaskErrors = new Set(['Split Dates', 'Timeout', 'Maximum call stack size exceeded', 'Something went wrong']);
+  private readonly splitTaskErrors = new Set(['Split Dates', 'Something went wrong']);
   private runnersByType: Dictionary<TaskManager> = {};
 
   constructor(private runners: TaskManager[]) {
@@ -154,12 +155,12 @@ export class Tasker {
     counter[task.type][task.subType] += 1;
   }
 
-  async addRunsFromQueue(limit = 1500) {
+  async addRunsFromQueue(limit = 1000) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();
     } catch (e) {
-      console.log('Lock is already set');
+      console.log(e.message);
       return;
     }
 
@@ -178,7 +179,13 @@ export class Tasker {
 
       // Augment management using existing runs
       runTasks.forEach(task => {
-        const runner: TaskManager = this.getRunner(task.type);
+        let runner: TaskManager;
+        try {
+          runner = this.getRunner(task.type);
+        } catch (e) {
+          // if task doesn't have runner, skip the task
+          return;
+        }
 
         if (!(task.type in management)) {
           management[task.type] = {};
@@ -211,7 +218,15 @@ export class Tasker {
       // Check for each task if it can be ran
       for (const [tId, task] of Object.entries(queue)) {
         this.incrementCounter(task, counter);
-        const runner: TaskManager = this.getRunner(task.type);
+
+        let runner: TaskManager;
+        try {
+          runner = this.getRunner(task.type);
+        } catch (e) {
+          // if task doesn't have runner, skip the task
+          console.error(e);
+          continue;
+        }
 
         if (!(task.type in management)) {
           management[task.type] = {};
@@ -293,7 +308,6 @@ export class Tasker {
       .filter(({v}) => !v.failed || v.failed < 3)
       .forEach(({k, v}) => {
         const [lastError] = v.errors || ['NONE'];
-
         // If failure is of time-limit nature, split into 2 tasks
         if (v.type !== 'db' && this.splitTaskErrors.has(lastError) && canSplitDateRange(v.dates)) {
           v.failed = v.failed ? v.failed - 1 : 0;
@@ -304,8 +318,9 @@ export class Tasker {
             delete v.auxiliary;
           }
 
-          dateRanges.forEach((dates: DateRange) => tasks.push({
+          dateRanges.forEach((dates: DateRange, i) => tasks.push({
             ...v,
+            taskId: v.taskId + '-' + i,
             dates: dateRangeToStringRange(dates)
           }));
 
@@ -341,12 +356,18 @@ export class Tasker {
       extraTasks[0].taskId = newTaskPrefix + taskId;
 
       // Creating additional tasks
+      console.log('Creating extra tasks', extraTasks.length);
       await this.create(extraTasks);
     }
 
     if (task.tracker) {
       const trackerRef = this.trackerRef.child(task.tracker);
-      const update = () => trackerRef.transaction(value => Math.max((value || 0) - 1, 0));
+      const update = () => trackerRef.transaction(value => {
+        if (isNaN(value)) {
+          console.warn('Tracker before update', value);
+        }
+        return Math.max((value || 0) - 1, 0) || 0;
+      });
       await retry(update);
     }
   }
@@ -495,9 +516,21 @@ export class Tasker {
     }
   }
 
+  isValidTask(task: InitialTask<any>) {
+    // If a task object, by any chance have ANY `undefined` property, no tasks will be created for everyone.
+    const isValid = Object.values(task.query || {}).every(v => v !== undefined);
+    if (!isValid) {
+      console.error('Invalid Task', task);
+    }
+    return isValid;
+  }
+
   // Do not update all tasks at once: Error: trigger_payload_too_large
-  async create(tasks: InitialTask<any>[], isNewTasks = false, track = true) {
-    console.log('Creating', tasks.length, 'tasks');
+  async create(allTasks: InitialTask<any>[], isNewTasks = false, track = true) {
+    console.log('Creating', allTasks.length, 'tasks');
+
+    const tasks = allTasks.filter(this.isValidTask.bind(this));
+
     if (tasks.length === 0) {
       return 0;
     }
@@ -590,9 +623,6 @@ export class Tasker {
   }
 
   async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, from?: Date, refId?: string, isUsage?: boolean, except?: string[]) {
-    // if (!overrideOffset) {
-    //   return;
-    // }
 
     const timeOffset = overrideOffset ? null : new Date().getHours() * 60;
     console.log('Creating tasks at offset', timeOffset);
@@ -605,7 +635,7 @@ export class Tasker {
       throw new ServerError('No runner of this type exists');
     }
 
-    const activateOrganizations = new Set(await OrganizationsService.listActive());
+    const activateOrganizations = new Set(await OrganizationsService.listActiveIds());
 
     const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r =>
       r.getTasks(timeOffset, activateOrganizations, days, from, subType, isUsage)));
@@ -669,7 +699,7 @@ export class Tasker {
       cronRemoveTimedoutRuns: functions.pubsub.schedule('every 5 minutes').timeZone('Europe/London').onRun(this.removeTimedoutRuns.bind(this)),
 
       onQueueCreate: functions.database.ref('tasks/queue').onCreate(runTasks),
-      cronRunFromQueue: functions.pubsub.schedule('* * * * *').timeZone('Europe/London').onRun(runTasks),
+      cronRunFromQueue: functions.runWith(opts).pubsub.schedule('* * * * *').timeZone('Europe/London').onRun(runTasks),
       onRunsFinish: functions.database.ref('tasks/run').onDelete(runTasks),
 
       cron: functions.runWith(opts).pubsub.schedule('0 * * * *').timeZone('Europe/London').onRun(() => this.cronCreateTasks()),
@@ -678,6 +708,23 @@ export class Tasker {
       onRun: functions.runWith(opts).database.ref('tasks/run/{taskId}').onCreate(this.onRun.bind(this)),
       onRunFinish: functions.database.ref('tasks/run/{taskId}').onDelete(this.onRunFinished.bind(this)),
     };
+  }
+
+  async removeTaskerChild(childRef: admin.database.Reference) {
+    try {
+      await childRef.remove();
+    } catch (e) {
+      const childValue = await childRef.once('value');
+      const children = Object.keys(childValue.val());
+      console.log('Expanding to', children);
+      for (const chunk of chunkArray(children, 1000)) {
+        await Promise.all(chunk.map(k => this.removeTaskerChild(childRef.child(k))));
+      }
+    }
+  }
+
+  async removeTasker() {
+    await this.removeTaskerChild(this.tasksRef);
   }
 
   private getRunner(type: string): TaskManager {

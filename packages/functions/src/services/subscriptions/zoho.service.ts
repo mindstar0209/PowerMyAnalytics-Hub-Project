@@ -3,12 +3,13 @@ import {admin, defaultBucket} from '../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
 import {TransactionType, ZohoCustomer, ZohoCustomerCardsResponse, ZohoCustomerContact, ZohoCustomerContactResponse, ZohoCustomerContactsResponse, ZohoCustomerCreditCard, ZohoCustomerResponse, ZohoCustomersResponse, ZohoCustomerTransaction, ZohoCustomerTransactionsResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
-import {OrganizationBilling, OrganizationDocumentBilling, OrganizationModelBilling, OrganizationBillingDetails} from '../../../../shared/types/organization';
+import {OrganizationBilling, OrganizationBillingDetails, OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Analytics} from '../../utils/ga/ga';
 import * as express from 'express';
 import {ItemParams, TransactionParams} from 'universal-analytics';
+import {wait} from '../../../../shared/utils/wait/wait';
 
 const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
 
@@ -103,10 +104,15 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       }
     };
 
+    // Ensure customer display name for invoices is not empty
+    const companyName = sanitize(details.companyName || organizationSnapshot.get('name'));
+    const customerDisplayName = sanitize(details.customerDisplayName || '');
+
     // Update Customer
     await this.request(`customers/${billing.customerId}`, 'PUT', {
       phone: sanitize(details.phoneNumber),
-      company_name: sanitize(details.companyName || organizationSnapshot.get('name')),
+      company_name: companyName,
+      display_name: customerDisplayName || companyName,
       // website: details.website,
       ...address,
       custom_fields: [{label: 'VAT #', value: sanitize(details.VAT)}]
@@ -127,6 +133,9 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       if (exists) {
         await file.delete();
       }
+
+      // Delay a few seconds between Zoho requests
+      await wait(2000);
     }
   }
 
@@ -139,6 +148,11 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     }
 
     return subscription;
+  }
+
+  async list(status = 'SubscriptionStatus.ACTIVE'): Promise<ZohoSubscription[]> {
+    const {subscriptions} = await this.request<{ subscriptions: any[] }>('subscriptions?filter_by=' + status, 'GET', undefined, 'subscriptions');
+    return subscriptions;
   }
 
   async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, addons: any[]) {
@@ -392,18 +406,19 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       throw new Error('no data in payload');
     }
 
-    if (req.body.data.customer) {
-      const customerId = req.body.data.customer.customer_id;
+    if (req.body.data.payment_method && req.body.data.payment_method.customer) {
+      const customerId = req.body.data.payment_method.customer.customer_id;
 
       const {subscriptions} = await this.request<{ subscriptions: ZohoSubscription[] }>('subscriptions?customer_id=' + customerId);
 
       await Promise.all(subscriptions.map(async subscription => {
-        console.log('Subscription', subscription.subscription_id, subscription.status);
+        console.log('Collect invoices for subscription:', subscription.subscription_id, subscription.status);
         if (dunningStatuses.has(subscription.status)) {
           const invoices = await this.getInvoices(subscription.subscription_id);
           await Promise.all(invoices.map(async inv => {
+            console.log('Collect invoices for subscription invoice status?', subscription.subscription_id, inv.status);
             if (dunningStatuses.has(inv.status)) {
-              console.log('Collecting business_management voice', inv);
+              console.log('Collect invoices for subscription invoice:', subscription.subscription_id, inv);
               await this.request(`/invoices/${inv.invoice_id}/collect`, 'POST');
             }
           }));
@@ -729,4 +744,4 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 }
 
-export const subscriptionService: SubscriptionsService = new ZohoSubscriptionsService(zohoSubscriptionsServiceConfig);
+export const subscriptionService: ZohoSubscriptionsService = new ZohoSubscriptionsService(zohoSubscriptionsServiceConfig);

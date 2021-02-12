@@ -6,6 +6,7 @@ import {QuickBooksAuthenticationConfig, quickbooksAuthenticationConfig} from './
 import fetch from 'node-fetch';
 // @ts-ignore
 import * as QuickBooksNode from 'node-quickbooks';
+import {BadRequestError, TryAgainSoonError} from '../../utils/errors/errors';
 
 export type QuickBooksAccount = ProviderAccountDocument;
 
@@ -67,7 +68,18 @@ export class QuickBooksOAuthProvider extends ConnectorGrantOAuthProvider<QuickBo
       }
     });
 
-    const json = await res.json();
+    const text = await res.text();
+    let json;
+    try {
+      json = JSON.parse(text);
+    } catch (e) {
+      console.error(e);
+      console.log(text);
+      if (text.indexOf('11014') > -1) {
+        throw new BadRequestError('Authorization Failure, You do not have access to use QuickBooks Online Plus');
+      }
+      throw new TryAgainSoonError('could not parse json, got html');
+    }
 
     if ('fault' in json) {
       console.error(json);

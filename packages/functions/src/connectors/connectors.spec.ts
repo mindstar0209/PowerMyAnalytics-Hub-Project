@@ -1,6 +1,7 @@
 ///  <reference path="../http/type.d.ts" />
+
+import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 import {DataConnector} from './base/base.connector';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorsList} from './index';
 import {DataConnectorTest} from './connector.spec';
 

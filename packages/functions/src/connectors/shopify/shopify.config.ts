@@ -170,6 +170,8 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
               {
                 node
                 {
+                  title
+                  vendor
                   fulfillmentStatus
                   requiresShipping
                   taxable

@@ -46,7 +46,6 @@ export interface OrganizationBilling<Time = Date> {
     id: string
   };
   users: string[];
-  lastUpdatedSpreadsheet?: Time;
 }
 
 export interface OrganizationBillingDetails {
@@ -59,6 +58,7 @@ export interface OrganizationBillingDetails {
   phoneNumber: string;
   VAT: string;
   website: string;
+  customerDisplayName?: string;
 }
 
 export interface OrganizationConnection<Time = Date> {
@@ -81,10 +81,16 @@ export interface OrganizationSQLDatabase<Time = Date> {
   database: string;
   user: string;
   password: string;
-  status: {
+  status?: {
     isValid: boolean;
     lastCheck: Time;
   };
+}
+
+export interface OrganizationIntegration<Time = Date> {
+  usedFirst: Time;
+  usedLast: Time;
+  status: OrganizationBillingStatus;
 }
 
 export interface Organization<Time = Date> {
@@ -96,4 +102,5 @@ export interface Organization<Time = Date> {
   connections: Map<string, OrganizationConnection<Time>>;
   trackers: OrganizationTrackers;
   sqlDatabase?: OrganizationSQLDatabase<Time>;
+  integrations?: { [key: string]: OrganizationIntegration<Time> };
 }

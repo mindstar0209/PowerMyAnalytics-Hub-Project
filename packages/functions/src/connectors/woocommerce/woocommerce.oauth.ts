@@ -7,6 +7,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {woocommerceAuthenticationConfig, WooCommerceAuthenticationConfig} from './woocommerce.config';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import * as https from 'https';
 
 export type WooCommerceAccount = ProviderAccountDocument;
 
@@ -63,7 +64,7 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     }
 
     const token = {
-      siteAddress: url.host,
+      siteAddress: url.pathname === '/' ? url.host : url.host + url.pathname,
       consumerKey: code.consumerKey,
       consumerSecret: code.consumerSecret
     };
@@ -81,14 +82,30 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
 
     console.info('requesting WooCommerce', url, token, otherParams);
 
+    const agent = new https.Agent({rejectUnauthorized: false});
+
     let res;
     try {
-      res = await fetch(url);
+      res = await fetch(url, {agent});
     } catch (e) {
       throw new BadRequestError('Invalid Site Address');
     }
 
-    const json = await res.json();
+    const text = await res.text();
+    let json;
+
+    try {
+      json = JSON.parse(text);
+    } catch (e) {
+      let error = text;
+      const regex = new RegExp('<h1>(.*?)</h1>');
+      const match = regex.exec(text.toLowerCase());
+      if (match) {
+        error = match[1];
+      }
+      console.error(text);
+      throw new Error(error);
+    }
 
     if (!res.ok) {
       const status = json.data.status;
@@ -103,11 +120,8 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     // pagination
     const extras = [];
     const totalPages = Number(res.headers.get('x-wp-totalpages'));
-    // parallel pagination
-    if (otherParams.page === 1 && totalPages > 1) {
-      for (let i = 2; i <= totalPages; i++) {
-        extras.push(new PaginationComplexResponse(i));
-      }
+    if (otherParams.page < totalPages) {
+      extras.push(new PaginationComplexResponse(otherParams.page + 1));
     }
 
     return new DataResponse(json, extras);

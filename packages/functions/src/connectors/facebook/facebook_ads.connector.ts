@@ -12,7 +12,6 @@ import * as url from 'url';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import * as express from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
-import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 
 export interface FacebookAdAccount {
   id: string;
@@ -245,8 +244,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
       fbAccounts.forEach((fbAccount: FacebookAdAccount) => {
         if (fbAccount.custom) {
-          console.log('custom', fbAccount.custom);
-
           const customTables = ['insights'];
           Object.keys(fbAccount.custom).forEach(convId => {
             schema.push({
@@ -343,13 +340,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
         const actionBreakdowns = this.getActionBreakdowns(config);
 
-        const dataDates: Set<string> = new Set<string>();
         const builtData = req.data
           .map((d: any) => this.buildAdsData(d, 'action_type', windows, 'value', noneCustomInsights, true, actionBreakdowns))
           .reduce((a, b) => a.concat(b), [])
           .map((datum: any) => {
             const d = new Date(datum.date_start);
-            dataDates.add(toShortISO(d));
             return {
               date: d,
               month: toShortISO(d, 'month').replace('-', ''),
@@ -358,13 +353,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             };
           });
 
-        // Pad data with not existing dates
-        const dates = splitDateRange(dateRange, 1).map(d => toShortISO(d.start));
-        dates.forEach(date => {
-          if (!dataDates.has(date)) {
-            builtData.push({date});
-          }
-        });
+        // Pad data with none existing dates
+        builtData.push({date: toShortISO(dateRange.start)});
+        builtData.push({date: toShortISO(dateRange.end)});
 
         return new DataResponse(builtData, req.extras);
       default:

@@ -1,0 +1,33 @@
+<div class="container-vertical" *transloco="let t; read: 'organizations.organization.integrations.sql'">
+  <h6>
+    {{'organizations.organization.tabs.integrations.tabs.sql.title' | transloco}}
+    <fa-icon [icon]="['fas', 'info-circle']"
+             [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'"
+             [matTooltip]="t('description')"></fa-icon>
+  </h6>
+
+  <ng-container *ngIf="organization$ | async as organization">
+    <div id="remove-sql"  *ngIf="organization.sqlDatabase">
+      <button mat-raised-button color="warn" (click)="removeDatabase()">
+        {{t('form.submit.remove')}}
+      </button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <mat-form-field *ngFor="let f of ['host', 'database', 'user']">
+        <input [placeholder]="t('form.'+f+'.placeholder')" [formControlName]="f" matInput>
+        <mat-error *ngIf="form.controls[f].invalid">{{ 'forms.errors.required' | transloco }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <input [placeholder]="t('form.password.placeholder')" formControlName="password" type="password" matInput
+               autocomplete="new-password">
+        <mat-error *ngIf="form.controls['password'].invalid">{{ 'forms.errors.required' | transloco }}</mat-error>
+      </mat-form-field>
+
+      <button [disabled]="!form.valid" color="primary" mat-raised-button>
+        {{t('form.submit.' + (organization.sqlDatabase ? 'update' : 'create'))}}
+      </button>
+    </form>
+  </ng-container>
+</div>

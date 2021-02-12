@@ -128,6 +128,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         this.dateRangeSensitive[report] = Infinity;
       }
     });
+
+    // add child table to dontFetch
+    flatArrayList(Object.values(this.childTables)).forEach(t => this.dontFetch.add(t));
   }
 
   // Get data live from the connector for a given account
@@ -320,6 +323,16 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return 'UNKNOWN';
   }
 
+  getReqFilters(req: express.Request) {
+    // For POST requests
+    if (req.body && 'filters' in req.body) {
+      return req.body.filters;
+    }
+
+    // For GET requests
+    return 'filters' in req.query ? JSON.parse(req.query.filters as string) : {};
+  }
+
   // Updates the schema currency fields to be in the account's currency
   accountSchemaCurrency(schema: SchemaItem[], currencyOptions: (string | undefined)[]) {
     const strCurrencies = currencyOptions.filter(Boolean);
@@ -398,13 +411,16 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     const fields: Set<string> = new Set((req.query.fields as string).split(','));
-
     const options = 'options' in req.query ? JSON.parse(req.query.options as string) : {};
+    const filters = this.getReqFilters(req);
+    const source = 'source' in req.query ? req.query.source as any : null;
 
     return {
+      source,
       dateRange: {start, end},
       fields,
       config,
+      filters,
       options: {
         ...options,
         aggregate: 'aggregate' in req.query
@@ -415,8 +431,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   async reportRequest(req: express.Request, res: express.Response) {
     const report = new DataConnectorReport(this, this.reportRequestParams(req), req.organizationSnapshot, req);
     await report.init(req.accountSnapshot);
-    const json = await report.get();
-    res.send(JSON.stringify(json));
+    const jsonStr = await report.get(true);
+    res.send(jsonStr);
   }
 
   /**
@@ -757,11 +773,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   async getAccountTasks(account: T, dateRange: DateRange, isUsage = true): Promise<InitialTask[]> {
     const queries = await this.queries(account);
 
-    // Also don't fetch child tables of main reports
-    const dontFetch: Set<S['type']> = new Set([...this.dontFetch, ...flatArrayList(Object.values(this.childTables))]);
-
     // Remove don't fetch types
-    dontFetch.forEach(type => delete queries[type]);
+    this.dontFetch.forEach(type => delete queries[type]);
 
     // Account usage
     let isQueryUsed = (query: Dictionary) => true;

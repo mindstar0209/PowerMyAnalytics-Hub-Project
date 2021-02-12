@@ -134,9 +134,11 @@ export class ReportQuery {
 
     if (this.report.lifetimeReporting) {
       console.info('Lifetime Reporting', this.report.lifetimeReporting);
+
+      // @ts-ignore
       const [travelColumn, groupKeysArray, isOnlyLastDay] = this.report.connector.lifetimeReporting[this.report.type];
       const groupKeys = groupKeysArray.join(', ');
-      const dateWhere = isOnlyLastDay ? `a.date >= "${toShortISO((this.coverage as DateRange).end)}"` : this.dateWhere(travelColumn);
+      const dateWhere = isOnlyLastDay ? `a.date >= "${toShortISO((this.coverage as DateRange).end)}"` : this.dateWhere(this.report.dateColumn);
       const innerSelect = `SELECT MAX(id) as id FROM ${this.report.table} a WHERE (${where}) AND ${dateWhere} GROUP BY ${groupKeys}`;
       return {
         select: `SELECT ${fields}`,
@@ -216,7 +218,12 @@ export class ReportQuery {
         throw e;
       } else {
         console.error('Live data error!', e);
-        throw new ServerError('We were unable to get live data for this component. Please try again in a few minutes.');
+
+        let msg = 'We were unable to get live data for this component. Please try again in a few minutes.';
+        if (!this.report.forcedLive) {
+          msg += ` If this repeats, You may try backfilling at https://hub.powermyanalytics.com/organizations/${this.report.organization.id}/usage`;
+        }
+        throw new ServerError(msg);
       }
     }
   }

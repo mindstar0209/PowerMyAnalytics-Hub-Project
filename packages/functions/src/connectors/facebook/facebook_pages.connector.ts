@@ -6,7 +6,7 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {UnrecoverableError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {pageMetrics, postFields, postMetrics, videoFields} from './facebook.config';
+import {pageMetrics, postFields, postInsightsReactions, postMetrics, postMetricsReactions, postReactions, videoFields} from './facebook.config';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -18,6 +18,7 @@ export type FacebookPagesType = 'pages' | 'pages_lifetime' | 'posts' | 'videos';
 export interface FacebookPagesReportDataConfig extends ReportDataConfig {
   type: FacebookPagesType;
   page_id: string;
+  page?: any;
 }
 
 export interface FacebookPage {
@@ -38,6 +39,12 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
   dateRangeExclusive = new Set(['posts', 'videos']);
   tablesPriority = ['pages', 'posts', 'videos'];
+  dateRangeSensitive: Dictionary<number> = {
+    pages: 90, // There cannot be more than 93 days between since and from.
+    pages_lifetime: 90,
+    posts: Infinity,
+    videos: Infinity
+  };
   onlyLastDay = {pages_lifetime: 2}; // only the day before yesterday have collections data
 
   overrideQueryDays: Dictionary<number> = {posts: 365, videos: 365};
@@ -45,7 +52,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   dataStudioConfig = {
     appsScriptId: '1sqtIPqQlgKbc41VrQ5g7r7LJjg9tfjLnJXWSEfjP21YrJIO71MovYslF',
     deploymentId: 'AKfycbz9nO9WcFo2ARNg8aU0M6p6ABn-TT86c5ucSJy-a3r02SE6V2jA_y7E',
-    templateId: '17lVjCMGtgeo2nAHIr9UNQ224OzX5XPx_'
+    templateId: '1WnkDZfjqaIH4u2EdGVCAmOVPFakyBcs2'
   };
 
   reportTypes: FacebookPagesType[] | FacebookInstagramType[] = ['pages', 'pages_lifetime', 'posts', 'videos'];
@@ -105,7 +112,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     const {start, end} = dateRange;
     const token = this.getPageToken(account, config.page_id);
 
-    let metrics, fields: string[], insights;
+    let metrics, fields: string[], insights, extra;
     switch (config.type) {
       case 'pages':
       case 'pages_lifetime':
@@ -120,32 +127,49 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         insights = await this.provider.request(config.page_id + '/insights', token, [], {
           metric: metrics.join(','),
           period: 'day',
-          limit: 1000,
           since: toShortISO(start),
           until: toShortISO(fakeEnd)
         });
+
+        // // no pagination needed for these reports
+        // if (insights.extras) {
+        //   throw new Error(`Investigate ${config.type} pagination`);
+        // }
         return new DataResponse(this.buildMetricsResponse(insights.data, config.page_id, 'day'));
 
       case 'posts':
-        metrics = subsetFields(postMetrics, config.fields);
+        metrics = subsetFields(postMetrics.concat(postMetricsReactions), config.fields);
         fields = subsetFields(postFields, config.fields, ['created_time']);
-        if (metrics.length > 0) {
-          fields.push('insights.metric(' + metrics.join(',') + ').period(lifetime)');
-        }
-        if (!config.fields || config.fields.indexOf('comments') > -1) {
+
+        const isCommentsOrShares = !config.fields || config.fields.some(s => s.startsWith('comments')) || config.fields.some(s => s.startsWith('shares'));
+        if (isCommentsOrShares) {
           fields.push('comments.limit(0).summary(true)');
+          fields.push('shares');
+          metrics.push('post_activity_by_action_type');
+        }
+        const isReactions = !config.fields || config.fields.some(s => s.startsWith('on_post_'));
+        if (isReactions) {
+          postReactions.forEach(f => fields.push(`reactions.type(${f.toUpperCase()}).limit(0).summary(1).as(${f})`));
+          metrics = metrics.concat(postMetricsReactions);
         }
         if (!config.fields || config.fields.some(s => s.startsWith('post_utm_'))) {
           fields.push('attachments{unshimmed_url}');
         }
 
+        // add metrics to fields
+        if (metrics.length > 0) {
+          metrics = Array.from(new Set(metrics)); // remove duplicates
+          fields.push('insights.metric(' + metrics.join(',') + ').period(lifetime)');
+        }
+
         const params = {
           limit: 100, // Must not exceed 100!
           since: toShortISO(start),
-          until: toShortISO(end)
+          until: toShortISO(end),
+          ...config.page
         };
 
-        const getInsights = async () => await this.provider.request(config.page_id + '/posts', token, fields, params);
+        const getInsights = async () => await this.provider.request(config.page_id + '/posts', token, fields, params, false,);
 
         // For some reason, posts can fail on a single day, sometimes. Try again with another day.
         try {
@@ -165,7 +189,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           }
         }
 
-        insights = insights.data.map((d: any) => {
+        extra = insights.extras;
+        insights = insights.data.filter(d => d.created_time).map((d: any) => {
           const comments = d.comments ? d.comments.summary.total_count : null;
           if (d.attachments) {
             if (d.attachments.data && d.attachments.data.length > 0) {
@@ -177,22 +202,57 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
             delete d.attachments;
           }
 
-          let obj = {
+          let dInsights: Dictionary = {};
+          if (d.insights) {
+            dInsights = this.buildLifetimeInsights(d.insights.data);
+            delete d.insights;
+          }
+
+          // build "on post" and "on post share" reactions
+          const onPostReactions: Dictionary = {};
+          const onShareReactions: Dictionary = {};
+          if (isReactions) {
+            postReactions.forEach(reaction => {
+              const onPost = d[reaction] ? d[reaction].summary.total_count : 0;
+              onPostReactions[reaction] = onPost;
+
+              const insightsReactionName = postInsightsReactions[reaction] ? postInsightsReactions[reaction] : reaction;
+              onShareReactions[reaction] = dInsights[`post_reactions_${insightsReactionName}_total_lifetime`] - onPost;
+
+              delete d[reaction];
+            });
+          }
+
+          // build "total" and "on post share" comments and shares
+          if (isCommentsOrShares) {
+            const activities = JSON.parse(dInsights['post_activity_by_action_type_lifetime']);
+            d.comments_total = activities['comment'] || 0;
+            d.comments_on_post_share = d.comments_total - comments;
+            d.shares_total = activities['share'] || 0;
+            d.shares_on_post_share = d.shares_total - d.shares ? d.shares.count : 0;
+          }
+
+          // post targeting
+          d.privacy = d.privacy ? d.privacy.description : null;
+
+          const obj = {
             page_id: config.page_id,
             post_id: d.id,
             date: d.created_time.substr(0, 10),
             ...d,
-            comments
+            ...dInsights,
+            comments,
+            on_post: onPostReactions,
+            on_post_reactions_collection: JSON.stringify(onPostReactions),
+            on_post_share: onShareReactions,
+            on_post_share_reactions_collection: JSON.stringify(onShareReactions),
           };
-          if (obj.insights) {
-            obj = {...obj, ...this.buildLifetimeInsights(d.insights.data)};
-            delete obj.insights;
-          }
+
           delete obj.id;
           return obj;
         });
 
-        return new DataResponse(insights);
+        return new DataResponse(insights, extra);
 
       case 'videos':
         fields = subsetFields(videoFields, config.fields, ['created_time', 'video_insights']);
@@ -207,8 +267,11 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         insights = await this.provider.request(config.page_id + '/videos', token, fields, {
           limit: 100, // Must not exceed 100!
           since: toShortISO(start),
-          until: toShortISO(end)
+          until: toShortISO(end),
+          ...config.page
         });
+
+        extra = insights.extras;
         insights = insights.data.map((d: any) => {
           const comments = d.comments ? d.comments.summary.total_count : null;
           const likes = d.likes ? d.likes.summary.total_count : null;
@@ -229,7 +292,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           return obj;
         });
 
-        return new DataResponse(insights);
+        return new DataResponse(insights, extra);
 
       default:
         throw new Error('Must supply valid report type');

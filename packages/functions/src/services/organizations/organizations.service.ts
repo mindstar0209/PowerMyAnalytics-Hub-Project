@@ -11,6 +11,7 @@ import {NotFoundError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {zohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 const periodCodes: ('monthlyCode' | 'yearlyCode')[] = ['monthlyCode', 'yearlyCode'];
 const billingLimits = ['dataSources', 'accounts', 'members', 'businessLocations'];
@@ -96,11 +97,11 @@ export class OrganizationsService {
   }
 
   /**
-   * Update usage for spreadsheet
+   * Update integration status
    */
-  static async updateUsageSpreadsheet(organizationId: string): Promise<any> {
-    const ref = OrganizationsService.organizationRef(organizationId);
-    return ref.update({'billing.lastUpdatedSpreadsheet': new Date()});
+  static async updateIntegrationStatus(organizationId: string, integrationType: string, status: string): Promise<any> {
+    const organizationRef = OrganizationsService.organizationRef(organizationId);
+    return organizationRef.update({['integrations.' + integrationType + '.status']: status});
   }
 
   /**
@@ -234,14 +235,18 @@ export class OrganizationsService {
     return query.docs.map(d => d.data() as OrganizationDocument);
   }
 
-  static async listActive(): Promise<string[]> {
+  static async listActive(): Promise<FirebaseFirestore.QueryDocumentSnapshot[]> {
     const query = await OrganizationsService.collection.where('billing.status', 'in', ['live', 'trial']).get();
 
     if (query.docs.length === 0) {
       throw new NotFoundError('Couldn\'t find any active organization');
     }
 
-    return query.docs.map(d => d.id);
+    return query.docs;
+  }
+
+  static async listActiveIds(): Promise<string[]> {
+    return (await this.listActive()).map(d => d.id);
   }
 
   static async listActiveWithSQLDatabases(): Promise<string[]> {
@@ -251,6 +256,15 @@ export class OrganizationsService {
       .get();
 
     return query.docs.map(d => d.id);
+  }
+
+  static async listActiveWithIntegration(): Promise<FirebaseFirestore.DocumentData[]> {
+    const query = await OrganizationsService.collection
+      .where('billing.status', 'in', ['live', 'trial'])
+      .where('integrations', '!=', '')
+      .get();
+
+    return query.docs;
   }
 
   static async getAddonsLimits(billing: OrganizationDocumentBilling) {
@@ -292,4 +306,28 @@ export class OrganizationsService {
     };
   }
 
+  static async updateIntegrationUsage(organization: FirebaseFirestore.DocumentSnapshot, integration: string) {
+    const now = new Date();
+    const today = toShortISO(now);
+    const currentIntegrations = organization.get('integrations');
+
+    if (!currentIntegrations || !(integration in currentIntegrations)) {
+      // Set up new integration
+      return OrganizationsService.update(organization.id, {
+        [`integrations.${integration}`]: {
+          usedFirst: now,
+          usedLast: now,
+          status: 'trial'
+        }
+      });
+    } else {
+      // Update last used if necessary
+      const lastUsedDate = toShortISO(currentIntegrations[integration].usedLast.toDate());
+      if (lastUsedDate !== today) {
+        return OrganizationsService.update(organization.id, {
+          [`integrations.${integration}.usedLast`]: now
+        });
+      }
+    }
+  }
 }

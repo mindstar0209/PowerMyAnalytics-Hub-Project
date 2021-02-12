@@ -1,8 +1,9 @@
 import {Token} from 'simple-oauth2';
 import {MailchimpAPIClient} from './mailchimp.api';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
-import {Metadata, MetadataColor, Provider} from '../base/base.provider';
 import {MailchimpAuth} from './mailchimp.auth';
+import {Metadata, MetadataColor} from '../base/base.metadata';
+import {Provider} from '../base/base.provider';
 
 export interface MailChimpAccount extends ProviderAccountDocument {
   metadata: {

@@ -35,13 +35,6 @@ export class CodedError extends Error {
   }
 }
 
-export class InvalidConfigRequestError extends Error {
-  code = 400;
-
-  constructor(message?: string) {
-    super('You must select a valid config when connecting to the data-source' + message ? ' - ' + message : '');
-  }
-}
 
 export class AuthorizationError extends UnrecoverableError {
   code = 401;

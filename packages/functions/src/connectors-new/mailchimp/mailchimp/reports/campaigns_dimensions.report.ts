@@ -1,7 +1,7 @@
 import {DateRange} from '../../../../../../shared/interfaces/date-range';
 import {MailChimpAccount, MailChimpProvider} from '../../mailchimp.provider';
 import {ReportDataConfig} from '../../../../connectors/base/base.connector';
-import {DateInvariantReport} from '../../../base/base.report';
+import {DateInvariantReport} from '../../../base/connector.report';
 
 type MailchimpCampaignsDimensionsReportConfig = ReportDataConfig;
 

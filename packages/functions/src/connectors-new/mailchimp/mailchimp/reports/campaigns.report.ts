@@ -2,7 +2,7 @@ import {DateRange} from '../../../../../../shared/interfaces/date-range';
 import {MailChimpAccount, MailChimpProvider} from '../../mailchimp.provider';
 import {toShortISO} from '../../../../../../shared/utils/date/date';
 import {ReportDataConfig} from '../../../../connectors/base/base.connector';
-import {LifetimeReport} from '../../../base/base.report';
+import {LifetimeReport} from '../../../base/connector.report';
 
 type MailchimpCampaignsReportConfig = ReportDataConfig;
 

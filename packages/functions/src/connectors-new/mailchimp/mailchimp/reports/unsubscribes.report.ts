@@ -2,7 +2,8 @@ import {DateRange} from '../../../../../../shared/interfaces/date-range';
 import {MailChimpAccount, MailChimpProvider} from '../../mailchimp.provider';
 import {toShortISO} from '../../../../../../shared/utils/date/date';
 import {ReportDataConfig} from '../../../../connectors/base/base.connector';
-import {LifetimeReport} from '../../../base/base.report';
+import {LifetimeReport} from '../../../base/connector.report';
+import {BadRequestError} from '../../../../utils/errors/errors';
 
 interface MailchimpUnsubscribesReportConfig extends ReportDataConfig {
   campaign_id: string;
@@ -13,8 +14,6 @@ export class MailchimpUnsubscribesReport extends LifetimeReport {
   type = 'unsubscribes';
   dateColumns = ['day'];
   groupKeys = ['day'];
-
-  noQueriesError = 'Only "admin" or "owner" mailchimp accounts can view unsubscribes.';
 
   async report(account: MailChimpAccount, dateRange: DateRange, config: MailchimpUnsubscribesReportConfig) {
     const client = MailChimpProvider.getClient(account);
@@ -32,7 +31,7 @@ export class MailchimpUnsubscribesReport extends LifetimeReport {
 
   queries(account: MailChimpAccount) {
     if (['admin', 'owner'].indexOf(account.metadata.role) === -1) {
-      return null;
+      throw new BadRequestError('Only "admin" or "owner" mailchimp accounts can view unsubscribes.')
     }
 
     const campaigns = account.campaigns ? account.campaigns : [];

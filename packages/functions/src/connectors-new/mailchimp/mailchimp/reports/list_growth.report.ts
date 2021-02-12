@@ -1,6 +1,6 @@
 import {DateRange} from '../../../../../../shared/interfaces/date-range';
 import {MailChimpAccount, MailChimpProvider} from '../../mailchimp.provider';
-import {DateInvariantReport} from '../../../base/base.report';
+import {DateInvariantReport} from '../../../base/connector.report';
 import {ReportDataConfig} from '../../../../connectors/base/base.connector';
 
 interface MailchimpListGrowthReportConfig extends ReportDataConfig {

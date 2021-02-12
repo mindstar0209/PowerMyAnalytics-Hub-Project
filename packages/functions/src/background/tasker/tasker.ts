@@ -710,14 +710,6 @@ export class Tasker {
     };
   }
 
-  private getRunner(type: string): TaskManager {
-    if (!(type in this.runnersByType)) {
-      throw new UnrecoverableError('No runner for task type - ' + type);
-    }
-
-    return this.runnersByType[type];
-  }
-
   async removeTaskerChild(childRef: admin.database.Reference) {
     try {
       await childRef.remove();
@@ -733,6 +725,14 @@ export class Tasker {
 
   async removeTasker() {
     await this.removeTaskerChild(this.tasksRef);
+  }
+
+  private getRunner(type: string): TaskManager {
+    if (!(type in this.runnersByType)) {
+      throw new UnrecoverableError('No runner for task type - ' + type);
+    }
+
+    return this.runnersByType[type];
   }
 }
 

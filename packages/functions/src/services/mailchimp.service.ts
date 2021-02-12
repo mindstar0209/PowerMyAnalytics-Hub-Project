@@ -10,18 +10,6 @@ export class MailchimpListService {
   private members: string[] = []
   private newTags: string[] = []
 
-  getStagedTags(){
-    return {
-      tags: this.newTags,
-      members: this.members
-    };
-  }
-
-  clearStagedTags(){
-    this.newTags = [];
-    this.members = [];
-  }
-
   static hashEmail(email: string) {
     return md5(email.toLowerCase());
   }
@@ -53,6 +41,18 @@ export class MailchimpListService {
     const title: string = error.title;
     const detail: string = error.detail;
     throw new Error(' Status: ' + status + ' ' + title + ': ' + detail);
+  }
+
+  getStagedTags() {
+    return {
+      tags: this.newTags,
+      members: this.members
+    };
+  }
+
+  clearStagedTags() {
+    this.newTags = [];
+    this.members = [];
   }
 
   addMember(email: string) {
@@ -107,8 +107,8 @@ export class MailchimpListService {
   }
 
   // Used for debugging only.
-  setMembers(members: string[]){
-    if(members.length){
+  setMembers(members: string[]) {
+    if (members.length) {
       this.members = members;
     }
   }

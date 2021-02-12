@@ -20,6 +20,14 @@ export class OrganizationsHandlers {
     organizationMiddlewareNoSubscriptionCheck
   ];
 
+  static updateSQLDetails = [
+    check('host').exists(),
+    check('database').exists(),
+    check('user').exists(),
+    check('password').exists(),
+    organizationMiddleware
+  ];
+
   static getInvoices = [
     organizationMiddlewareNoSubscriptionCheck
   ];

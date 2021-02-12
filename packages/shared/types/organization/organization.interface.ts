@@ -81,7 +81,7 @@ export interface OrganizationSQLDatabase<Time = Date> {
   database: string;
   user: string;
   password: string;
-  status: {
+  status?: {
     isValid: boolean;
     lastCheck: Time;
   };

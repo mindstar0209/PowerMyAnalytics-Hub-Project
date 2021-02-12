@@ -157,7 +157,7 @@ export class OnWriteAccount extends OnWriteDocument {
         let email = account.email as string;
         const organizationPrimary = await account.organizations[0].get();
         const organization = organizationPrimary.data() as OrganizationDocument;
-                
+
         if (organization.usersData) {
           const organizationOwnerId = Object.keys(organization.users).find((userId: string) => organization.users[userId] === 'owner');
           const organizationOwnerData = organization.usersData.find(u => u.uid === organizationOwnerId);
@@ -168,7 +168,7 @@ export class OnWriteAccount extends OnWriteDocument {
         }
 
         // Compose the email
-        
+
         const emailSubstitutions = {
           'ORG-ID': organizationPrimary.id,
           'PROVIDER-NAME': providerName,

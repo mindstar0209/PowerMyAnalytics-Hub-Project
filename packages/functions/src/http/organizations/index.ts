@@ -22,6 +22,8 @@ app.get('/:organizationId/integration/:integrationType', OrganizationsHandlers.m
 app.get('/:organizationId/transactions', OrganizationsHandlers.getInvoices, subscriptionService.getTransactions.bind(subscriptionService));
 app.get('/:organizationId/transactions/:transactionId/:transactionType', OrganizationsHandlers.getInvoices, subscriptionService.getTransaction.bind(subscriptionService));
 
+app.post('/:organizationId/update-sql-details', OrganizationsHandlers.updateSQLDetails, OrganizationsController.updateSQLDetails);
+
 app.use(errorMiddleware); // Handle errors
 
 // Expose Express API as a single Cloud Function:

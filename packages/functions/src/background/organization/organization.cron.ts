@@ -60,7 +60,7 @@ async function manageIntegrationsTrial() {
           isTrialEnding = true;
           trialDaysRemaining = Math.ceil((dateEndTrial.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
         }
-        
+
         // Notify organization users via hub and email
 
         if (org.usersData) {
@@ -70,7 +70,7 @@ async function manageIntegrationsTrial() {
             const emailSubstitutions = {
               'TRIAL-DATE-END': toShortISO(dateEndTrial)
             };
-            
+
             const hubNotification = await EmailsService.sendEmails(integrationType, 'trialStarted', emailAddresses, emailSubstitutions);
             if (hubNotification !== '') {
               await NotificationsService.notifyGeneric(OrganizationsService.organizationRef(organizationId), hubNotification);
@@ -83,7 +83,7 @@ async function manageIntegrationsTrial() {
               'TRIAL-DAYS-REMAINING': trialDaysRemaining.toString()
             };
 
-            const hubNotification = await EmailsService.sendEmails(integrationType, 'trialEnding', emailAddresses, emailSubstitutions);     
+            const hubNotification = await EmailsService.sendEmails(integrationType, 'trialEnding', emailAddresses, emailSubstitutions);
             if (hubNotification !== '') {
               await NotificationsService.notifyGeneric(OrganizationsService.organizationRef(organizationId), hubNotification);
             }
@@ -94,7 +94,7 @@ async function manageIntegrationsTrial() {
               'ORG-ID': organizationId
             };
 
-            const hubNotification = await EmailsService.sendEmails(integrationType, 'trialEnded', emailAddresses, emailSubstitutions);     
+            const hubNotification = await EmailsService.sendEmails(integrationType, 'trialEnded', emailAddresses, emailSubstitutions);
             if (hubNotification !== '') {
               await NotificationsService.notifyGeneric(OrganizationsService.organizationRef(organizationId), hubNotification);
             }

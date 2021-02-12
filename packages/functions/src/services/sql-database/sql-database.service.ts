@@ -29,12 +29,24 @@ export class SQLDatabaseService {
     this.database = config.database;
   }
 
-  static async fromOrganizationSQL(orgConfig: OrganizationDocumentSQLDatabase, organizationId: string) {
+  static async fromOrganizationSQL(orgConfig: OrganizationDocumentSQLDatabase, organizationId: string, failOk = false) {
     const destructor = (isConnected: boolean) => {
+      if (!isConnected && failOk) {
+        return;
+      }
+      const now = new Date();
+      if (orgConfig.status) {
+        const statusChanged = orgConfig.status.isValid !== isConnected;
+        const dateDiff = toShortISO(orgConfig.status.lastCheck.toDate()) !== toShortISO(now);
+        if (!statusChanged && !dateDiff) {
+          return;
+        }
+      }
+
       return OrganizationsService.update(organizationId, {
         'sqlDatabase.status': {
           isValid: isConnected,
-          lastCheck: new Date()
+          lastCheck: now
         }
       });
     };

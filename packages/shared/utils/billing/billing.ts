@@ -1,15 +1,15 @@
 import {Organization, SubscriptionPlan} from '../../types/organization';
 import {PricingInterface} from '../../interfaces/zoho-subscriptions.interface';
-import {Dictionary} from "../../interfaces/dictionary.interface";
+import {Dictionary} from '../../interfaces/dictionary.interface';
 
 export function calculateBilling(organization: Organization, pricing: PricingInterface) {
   // Return data for backend process or for billing webpage
-  
+
   // Set plan info
   const planCode = organization.billing.planCode;
   const planIsYearly = planCode.indexOf('YRLY') > -1 ? true : false;
   const plan = pricing.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(planCode) > -1);
-  
+
   if (!plan) {
     throw new Error(`Unrecognized subscription plan code '${planCode}' for organization '${organization.name}'`);
   }
@@ -132,7 +132,7 @@ function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: S
   const planCurrentCodeCapitalized = planCurrentCodeLower.charAt(0).toUpperCase() + planCurrentCodeLower.slice(1);
   const planAddonAccountId = 'account' + planCurrentCodeCapitalized; // accountCart, accountBiz, accountPro, accountAgen
   const planPrice = planCurrentCodeBase === 'CART' ? 0 : (planIsYearly ? plan.yearlyPrice : plan.monthlyPrice); // Plan price, 0 for alacarte
-  
+
   // Addons
   const addonLocation = pricing.addons.find((a: any) => a.id === 'location');
   const addonUser = pricing.addons.find((a: any) => a.id === 'member');
@@ -142,7 +142,7 @@ function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: S
   // Addons pricing
   const addonAccountPrice = calculateAddonPrice(planAddons.accounts, addonAccount, planIsYearly);
   const addonLocationPrice = calculateAddonPrice(planAddons.businessLocations, addonLocation, planIsYearly);
-  
+
   // Totals
   const totalPlan = planPrice;
   const totalAddonAccounts = planAddons.accounts * addonAccountPrice;
@@ -213,7 +213,7 @@ function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: S
   };
 }
 
- function calculateAddonPrice(addonQuantity: number, planAddon: any, planIsYearly: boolean) {
+function calculateAddonPrice(addonQuantity: number, planAddon: any, planIsYearly: boolean) {
   // Get addon price, handling volume pricing. E.G. {1: 9.95, 3: 8.35, 8: 6.25}
 
   let addonPrice = 0;

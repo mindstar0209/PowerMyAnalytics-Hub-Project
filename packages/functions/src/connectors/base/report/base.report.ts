@@ -155,7 +155,7 @@ export class DataConnectorReport {
       // Setup requested date range for "lifetime" like reports
       if (this.type in this.connector.onlyLastDay && !this.params.fields.has(this.dateColumn)) {
         const days = this.connector.onlyLastDay[this.type] as number;
-        const latest = new Date(Date.now() - days * dayTime);
+        const latest = new Date(toShortISO(new Date(Date.now() - days * dayTime))); // latest date as 00:00:00
         if (this.params.dateRange.end > latest) { // shift dates window
           this.params.dateRange.end = latest;
         }

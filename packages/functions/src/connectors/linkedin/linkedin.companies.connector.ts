@@ -688,7 +688,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     }
   }
 
-  async queries(account: LinkedInAccount) {
+  queries(account: LinkedInAccount) {
     const companies = account.companies || [];
 
     const configs: any[] = companies.map(a => ({company_urn: a.urn}));

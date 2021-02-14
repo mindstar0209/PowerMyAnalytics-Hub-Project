@@ -1051,7 +1051,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     }
   }
 
-  async queries(account: LinkedInAccount, dateRange?: DateRange): Promise<Dictionary<any[]>> { // TODO find where to send dateRange to queries
+  queries(account: LinkedInAccount, dateRange?: DateRange): Dictionary<any[]> { // TODO find where to send dateRange to queries
     const accounts = account.accounts || [];
 
     const configs = accounts.map(a => ({account_urn: this.buildURN('account', a.id)}));

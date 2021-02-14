@@ -23,7 +23,7 @@ export class GoogleBigQueryConnector extends DataConnector<GoogleAccount, Google
     return new DataResponse([]);
   }
 
-  async queries(account: GoogleAccount): Promise<Dictionary<any[]>> {
+  queries(account: GoogleAccount): Dictionary<any[]> {
     return {};
   }
 

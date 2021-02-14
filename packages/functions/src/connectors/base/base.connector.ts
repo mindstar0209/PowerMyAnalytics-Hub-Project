@@ -34,6 +34,7 @@ import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
 import {currencies} from '../../utils/currencies/currencies';
 import * as md5 from 'js-md5';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
+import {currentTotalMemory} from '../../utils/inspect/memory';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -694,7 +695,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   // What tasks exist for this connector
-  async queries(account: T, dateRange?: DateRange): Promise<TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>> {
+  queries(account: T, dateRange?: DateRange): TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]> {
     if (this.configMainKey) {
       throw new Error('Queries must be overwritten when configMainKey is set');
     }
@@ -770,8 +771,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What are the tasks for a given account
    */
-  async getAccountTasks(account: T, dateRange: DateRange, isUsage = true): Promise<InitialTask[]> {
-    const queries = await this.queries(account);
+  getAccountTasks(account: T, dateRange: DateRange, isUsage = true): InitialTask[] {
+    const queries = this.queries(account);
 
     // Remove don't fetch types
     this.dontFetch.forEach(type => delete queries[type]);
@@ -834,6 +835,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     let accounts: T[] = await AccountsService.listByProvider(this.provider.type) as T[];
 
+    console.log('Got all accounts', currentTotalMemory());
+
     // Filter out accounts that have no usage
     accounts = accounts.filter(a => (a.usage && Object.keys(a.usage).length > 0) || !isUsage);
 
@@ -851,7 +854,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     const dateRange = Tasker.taskDateRange(days, from, this.minTaskDays);
 
-    const allTasks: InitialTask[][] = await Promise.all(activeAccounts.map(account => this.getAccountTasks(account, dateRange, isUsage)));
+    const allTasks: InitialTask[][] = activeAccounts.map(account => this.getAccountTasks(account, dateRange, isUsage));
     const tasks = allTasks.reduce((a, b) => a.concat(b), []);
     if (timeOffset !== null && timeOffset in this.taskTimes) {
       const taskTypes = this.taskTimes[timeOffset];

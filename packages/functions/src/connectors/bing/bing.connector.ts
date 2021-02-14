@@ -574,7 +574,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return mainData.filter((_, i) => !rowsToRemove.has(i)).concat(levelData);
   }
 
-  async queries(account: BingAccount) {
+  queries(account: BingAccount) {
     const accounts = account.activeAccounts || [];
     const accountQueries: any[] = accounts.map(a => ({account: a.Id}));
 

@@ -274,7 +274,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
     }
   }
 
-  async queries(account: CampaignMonitorAccount) {
+  queries(account: CampaignMonitorAccount) {
     const clients = account.clients || [];
 
     const tasks: Dictionary<Omit<CampaignMonitorReportDataConfig, keyof ReportDataConfig>[]> = {};

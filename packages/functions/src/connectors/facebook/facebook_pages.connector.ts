@@ -299,7 +299,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     }
   }
 
-  async queries(account: FacebookAccount): Promise<Dictionary<any[]>> {
+  queries(account: FacebookAccount): Dictionary<any[]> {
     const pages = account.pages || [];
 
     const configs = pages.map(a => ({page_id: a.id}));

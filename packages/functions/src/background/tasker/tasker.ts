@@ -14,6 +14,7 @@ import {LogsService} from '../../services/logs/logs.service';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {retry} from '../../utils/retry/retry';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
+import {currentTotalMemory} from '../../utils/inspect/memory';
 
 
 export class TaskerLock {
@@ -572,7 +573,6 @@ export class Tasker {
     this.setTasksIds(tasks);
 
     console.log('Creating chunks');
-    console.log(tasks);
     await this.chunkUpdate(this.queueRef, tasks);
 
     return tasks.length;
@@ -634,11 +634,17 @@ export class Tasker {
     if (runners.length === 0) {
       throw new ServerError('No runner of this type exists');
     }
-
     const activateOrganizations = new Set(await OrganizationsService.listActiveIds());
 
-    const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r =>
-      r.getTasks(timeOffset, activateOrganizations, days, from, subType, isUsage)));
+    const groupedTasks = [];
+
+    for (const runner of runners) {
+      const now = Date.now();
+      const runnerTasks = await runner.getTasks(timeOffset, activateOrganizations, days, from, subType, isUsage);
+      groupedTasks.push(runnerTasks);
+      console.log(runner.type, (Date.now() - now) / 1000, runnerTasks.length, currentTotalMemory());
+    }
+
     const allTasks = groupedTasks.reduce((a, b) => a.concat(b), []);
     let tasks = allTasks.filter(task => !subType || task.subType === subType);
     if (allTasks.length > 0 && tasks.length === 0) {
@@ -687,7 +693,7 @@ export class Tasker {
   exports() {
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
-      memory: '2GB',
+      memory: '4GB',
       maxInstances: 150
     };
 

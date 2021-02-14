@@ -25,7 +25,7 @@ export class InstagramAdsConnector extends FacebookAdsConnector {
     throw new ServerError('Really shouldn\'t get here, instagram ads shouldn\'t have tasks');
   }
 
-  async queries(account: FacebookAccount): Promise<Dictionary<any[]>> {
+  queries(account: FacebookAccount): Dictionary<any[]> {
     return {};
   }
 

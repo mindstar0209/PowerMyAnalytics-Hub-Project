@@ -208,7 +208,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     }
   }
 
-  async queries(account: FacebookAccount): Promise<Dictionary<any[]>> {
+  queries(account: FacebookAccount): Dictionary<any[]> {
     const pages = account.pages || [];
 
     const configs = pages.filter(p => p.instagram_business_account).map(p => ({page_id: p.id}));

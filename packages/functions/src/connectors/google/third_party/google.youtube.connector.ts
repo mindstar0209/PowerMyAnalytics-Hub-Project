@@ -23,7 +23,7 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
     return new DataResponse([]);
   }
 
-  async queries(account: GoogleAccount): Promise<Dictionary<any[]>> {
+  queries(account: GoogleAccount): Dictionary<any[]> {
     return {};
   }
 

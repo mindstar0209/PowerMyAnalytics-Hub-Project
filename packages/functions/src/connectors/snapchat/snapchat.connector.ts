@@ -424,7 +424,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     }
   }
 
-  async queries(account: SnapchatAccount) {
+  queries(account: SnapchatAccount) {
     const adAccounts = account.adAccounts || [];
 
     const configs = adAccounts.map(a => ({ad_account: a.id}));

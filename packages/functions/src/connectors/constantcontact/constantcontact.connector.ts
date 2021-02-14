@@ -120,7 +120,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
     management.all++;
   }
 
-  async queries(account: ConstantContactAccount) {
+  queries(account: ConstantContactAccount) {
     const campaigns = account.campaigns ? account.campaigns : [];
 
     const configs = [{[this.mainKey]: account.id}];

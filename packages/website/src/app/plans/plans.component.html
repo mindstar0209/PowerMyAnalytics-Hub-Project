@@ -29,7 +29,7 @@
             <div>
               {{t('showPricing')}}:&nbsp;&nbsp;&nbsp;
               <strong>{{t('monthly') | titlecase}}&nbsp;&nbsp;</strong>
-              <mat-slide-toggle [(ngModel)]="isYearly" (change)="changeIsYearly($event)"></mat-slide-toggle>
+              <mat-slide-toggle [(ngModel)]="isYearly" (change)="changeIsYearly()"></mat-slide-toggle>
               <strong>&nbsp;&nbsp;{{t('yearly') | titlecase}}</strong>
               &nbsp;&nbsp;({{t('showPricingSavings')}})
             </div>

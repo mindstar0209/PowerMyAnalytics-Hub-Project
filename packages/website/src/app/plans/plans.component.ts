@@ -188,7 +188,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
-  changeIsYearly(event: any) {
+  changeIsYearly() {
     // Set addon pricing for the period
     const addonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheet');
     const addonAccount = this.pricingAddons.find(a => a.id === 'account');

@@ -97,6 +97,7 @@ export class DataConnectorReport {
       accountId: accountId,
       connector: this.connector.type,
       type: this.type,
+      executionId: this.req ? this.req.header('function-execution-id') || null : null,
       source: this.params.source || null,
       start: toShortISO(this.params.dateRange.start),
       end: toShortISO(this.params.dateRange.end),

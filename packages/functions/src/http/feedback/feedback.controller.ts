@@ -9,12 +9,13 @@ export class FeedbackController {
   static async createTicket(req: Request, res: Response) {
     // Create ticket in Zoho Desk
 
-    // Get department IDs: curl -H "orgId:685971516" -H "Authorization:Zoho-oauthtoken 1000.0154e17fdbf05ca2df0cbbfb2f6f996b.9e27c742cfe6b7c66f17de822229e9a1" -X GET https://desk.zoho.com/api/v1/departments?isEnabled=true&chatStatus=AVAILABLE
-    // Get agent IDs: curl -H "orgId:685971516" -H "Authorization:Zoho-oauthtoken 1000.0154e17fdbf05ca2df0cbbfb2f6f996b.9e27c742cfe6b7c66f17de822229e9a1" -X GET https://desk.zoho.com/api/v1/agents
+    // Get department IDs: curl -H "orgId:685971516" -H "Authorization:Zoho-oauthtoken 1000.a56265e2f134c11271b5c2cdf9bad3d2.a36c338c20c46ed101809069a464a39c" -X GET https://desk.zoho.com/api/v1/departments?isEnabled=true&chatStatus=AVAILABLE
+    // Get agent IDs: curl -H "orgId:685971516" -H "Authorization:Zoho-oauthtoken 1000.a56265e2f134c11271b5c2cdf9bad3d2.a36c338c20c46ed101809069a464a39c" -X GET https://desk.zoho.com/api/v1/agents
 
     const departmentID = '376603000000006907'; // Support
-    const agentID = '376603000009395308'; // brian.diloreto@powermyanalytics.com
-
+    //const agentID = '376603000009395308'; // brian.diloreto@powermyanalytics.com
+    const agentID = '376603000011426206'; // matthew.kretman@powermyanalytics.com
+    
     const ticketData = {
       'classification': 'Problem',
       'status': 'Open',

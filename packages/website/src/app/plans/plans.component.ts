@@ -188,6 +188,19 @@ export class PlansComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
+  changeIsYearly(event: any) {
+    // Set addon pricing for the period
+    const addonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheet');
+    const addonAccount = this.pricingAddons.find(a => a.id === 'account');
+    const addonUser = this.pricingAddons.find(a => a.id === 'member');
+    const addonLocation = this.pricingAddons.find(a => a.id === 'location');
+
+    this.priceAddonSpreadsheet = this.isYearly ? (addonSpreadsheet.yearlyPrice / 12) : addonSpreadsheet.monthlyPrice;
+    this.priceAddonAccount = this.isYearly ? (addonAccount.yearlyPrice / 12) : addonAccount.monthlyPrice;
+    this.priceAddonUser = this.isYearly ? (addonUser.yearlyPrice / 12) : addonUser.monthlyPrice;
+    this.priceAddonLocation = this.isYearly ? (addonLocation.yearlyPrice / 12) : addonLocation.monthlyPrice;
+  }
+
   pauseTogglePlan(billingStatus: string, title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
@@ -239,7 +252,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
-    // Pringing
+    // Pricing
 
     this.pricing$.pipe(
       filter(Boolean),

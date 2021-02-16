@@ -274,6 +274,7 @@
       "planName": "Plan name",
       "pricing": "Package pricing",
       "pricingPerMonth": "per month",
+      "pricingPerMonthPrepaid": "per month pre-paid",
       "pricingPerAccount": "per account",
       "pricingPerUser": "per user",
       "pricingPerLocation": "per location",
@@ -309,9 +310,11 @@
       "titleAccounts": "Accounts",
       "titleUsers": "Users",
       "titleLocations": "Business Locations",
+      "titleSpreadsheets": "Spreadsheets",
       "users": "Increase your user limit",
       "accounts": "Purchase a single data source or increase your plan's account limit",
       "locations": "Increase your business location limit",
+      "spreadsheets": "Import data into Google Sheets and/or Microsoft Excel",
       "noteAlacarte": "To buy addons à la carte rather than use a plan, please contact support for assistance at"
     }
   },

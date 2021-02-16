@@ -35,6 +35,11 @@ export interface ZohoSubscriptionEvent {
   };
 }
 
+export interface ZohoSubscriptionCoupon {
+  coupon_code: string;
+  discount_amount: number;
+}
+
 export interface ZohoSubscription {
   subscription_id: string;
   status: OrganizationBillingStatus;
@@ -59,6 +64,7 @@ export interface ZohoSubscription {
     label: string;
     value: string;
   }>;
+  coupon?: ZohoSubscriptionCoupon;
 }
 
 export interface ZohoInvoice {

@@ -63,6 +63,12 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
   // Build cost breakdown
   const costBreakDown = calculateCostBreakdown(planCode, planIsYearly, plan, planAddons, pricing);
 
+  // Handle coupon
+  let totalCost = costBreakDown.totals.totalGrand;
+  if (organization.billing.coupon) {
+    totalCost = totalCost - organization.billing.coupon.discountAmount;
+  }
+
   // Return data
   return {
     planCode: planCode,
@@ -71,7 +77,7 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
     dataSources: dataSources,
     dataSourceBreadkdownData: dataSourceBreadkdownData,
     costBreakDown: costBreakDown,
-    totalCost: costBreakDown.totals.totalGrand,
+    totalCost: totalCost,
     addons: planAddons,
     limits: planLimits
   }
@@ -128,15 +134,35 @@ function calculateUsageBreakdown(org: Organization) {
 function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: SubscriptionPlan, planAddons: any, pricing: any): any {
   // Plan
   const planCurrentCodeBase = planCode.split('-')[0];
-  const planCurrentCodeLower = planCurrentCodeBase.toLowerCase();
-  const planCurrentCodeCapitalized = planCurrentCodeLower.charAt(0).toUpperCase() + planCurrentCodeLower.slice(1);
-  const planAddonAccountId = 'account' + planCurrentCodeCapitalized; // accountCart, accountBiz, accountPro, accountAgen
   const planPrice = planCurrentCodeBase === 'CART' ? 0 : (planIsYearly ? plan.yearlyPrice : plan.monthlyPrice); // Plan price, 0 for alacarte
 
   // Addons
   const addonLocation = pricing.addons.find((a: any) => a.id === 'location');
   const addonUser = pricing.addons.find((a: any) => a.id === 'member');
   const addonSpreadsheet = pricing.addons.find((a: any) => a.id === 'spreadsheet');
+
+  let planAddonAccountId = '';
+  switch (planCurrentCodeBase) {
+    case 'CART':
+      planAddonAccountId = 'accountCart';
+      break;
+
+    case 'BIZ':
+      planAddonAccountId = 'accountBiz';
+      break;
+
+    case 'PRO':
+      planAddonAccountId = 'accountPro';
+      break;
+
+    case 'AGEN':
+      planAddonAccountId = 'accountAgency';
+      break;
+
+    default:
+      throw new Error(`Unrecognized subscription plan code '${planCode}'`);
+  }
+  
   const addonAccount = pricing.addons.find((a: any) => a.id === planAddonAccountId);
 
   // Addons pricing

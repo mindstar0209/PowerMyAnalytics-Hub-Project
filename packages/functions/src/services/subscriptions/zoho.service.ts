@@ -655,7 +655,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 
   private createBilling(subscription: ZohoSubscription, planCode: string, addons = {}, users: string[]): Omit<OrganizationBilling, 'lastBilling'> {
-    return {
+    const billing: any = {
       provider: this.provider,
       customerId: <string>subscription.customer.customer_id,
       subscriptionId: subscription.subscription_id,
@@ -669,6 +669,16 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       },
       users: users || []
     };
+
+    // Include coupon when one exists
+    if (subscription.coupon) {
+      billing.coupon = {
+        code: subscription.coupon.coupon_code,
+        discountAmount: subscription.coupon.discount_amount
+      };
+    }
+
+    return billing;
   }
 
   private async getScheduledChangesAmount(subscriptionId: string) {

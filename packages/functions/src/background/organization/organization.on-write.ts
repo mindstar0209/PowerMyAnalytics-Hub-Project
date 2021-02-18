@@ -4,7 +4,7 @@ import {OnWriteDocument} from '../on-write.documennt';
 import {AccountsService} from '../../services/accounts.service';
 import {LogsService} from '../../services/logs/logs.service';
 import {UsersService} from '../../services/users.service';
-import {OrganizationDocument, OrganizationDocumentBilling, SubscriptionPlan} from '../../../../shared/types/organization';
+import {OrganizationDocument, SubscriptionPlan} from '../../../../shared/types/organization';
 import {isEqual} from 'lodash';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {MailchimpListService} from '../../services/mailchimp.service';
@@ -279,7 +279,7 @@ class OnWriteOrganization extends OnWriteDocument {
       await OrganizationsService.update(this.snapshot.after.id, body);
     }
 
-    // Handle change in billing contacts
+    // Update Zoho billing contacts if they changed
     if (orgBefore.billing.users && !isEqual(orgBefore.billing.users, org.billing.users)) {
       const userEmails: string[] = [];
       const organization = this.snapshot.after.data() as OrganizationDocument;
@@ -296,7 +296,7 @@ class OnWriteOrganization extends OnWriteDocument {
       await (subscriptionService as ZohoSubscriptionsService).setSubscriptionContacts(org.billing.customerId, org.billing.subscriptionId, userEmails);
     }
 
-    // Update the Zoho subscription if the plan code or addons changed
+    // Update Zoho subscription if the plan code or addons changed
     if (orgBefore.billing.planCode === org.billing.planCode && isEqual(addonsCalculation, org.billing.addons)) {
       return;
     }

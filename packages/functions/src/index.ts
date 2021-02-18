@@ -46,8 +46,8 @@ module.exports = {
   importer: importerFunctions,
   subscriptions: subscriptionService.exports(),
   tasker: taskerFunctions,
-  cleanup: new CleanupCron().exports(),
   cron: {
-    billing: cronBilling
+    billing: cronBilling,
+    cleanup: new CleanupCron().exports()
   }
 };

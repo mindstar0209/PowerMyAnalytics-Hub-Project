@@ -41,8 +41,8 @@ export async function billingCron() {
         organizationId: orgSnapshot.id,
         planCode: organization.billing.planCode,
         addons: addonsInfo,
-        couponCode: organization.billing.coupon ? organization.billing.coupon.code : '',
-        couponAmount: organization.billing.coupon ? organization.billing.coupon.discountAmount : 0,
+        couponCode: organization.billing.coupon ? organization.billing.coupon.code : null,
+        couponAmount: organization.billing.coupon ? organization.billing.coupon.discountAmount : null,
         totalCostZoho: organization.billing.nextBilling.amount,
         totalCostPma: billingTotalCost
       });

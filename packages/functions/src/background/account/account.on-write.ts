@@ -9,9 +9,10 @@ import {ConnectorsList, tasker} from '../../connectors';
 import {ServerError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {InitialTask} from '../tasker/tasker';
-import {monthTime, yearTime} from '../../../../shared/utils/date/date';
+import {dayTime} from '../../../../shared/utils/date/date';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {EmailsService} from '../../services/emails.service';
+import {DataConnector} from '../../connectors/base/base.connector';
 
 export class OnWriteAccount extends OnWriteDocument {
   entity = 'Account';
@@ -29,9 +30,9 @@ export class OnWriteAccount extends OnWriteDocument {
     }
   ];
 
-  initialDateRange(): DateRange {
+  initialDateRange(connector: DataConnector): DateRange {
     return {
-      start: new Date(Date.now() - yearTime - monthTime), // 13 months
+      start: new Date(Date.now() - connector.firstCronDays * dayTime),
       end: new Date()
     };
   }
@@ -44,7 +45,7 @@ export class OnWriteAccount extends OnWriteDocument {
 
     // Add account tasks for accounts with no config
     await Promise.all(connectors.filter(c => !c.configMainKey).map(async c => {
-      const defaultDateRange: DateRange = this.initialDateRange();
+      const defaultDateRange: DateRange = this.initialDateRange(c);
 
       tasks = tasks.concat(await c.getAccountTasks(account, defaultDateRange, false));
     }));
@@ -65,7 +66,7 @@ export class OnWriteAccount extends OnWriteDocument {
 
       const queryKey = (obj: any) => Object.keys(obj).map(k => obj[k]).join('@@');
 
-      const initialDateRange: DateRange = this.initialDateRange();
+      const initialDateRange: DateRange = this.initialDateRange(connector);
       Object.keys(afterQueries).forEach(type => {
         // Only create tasks for date invariant / lifetime reporting types
         // if (connector.dontFetch.has(type) || (!connector.dateRangeInvariant.has(type) && !(type in connector.lifetimeReporting) && !connector.forcedCache.has(type))) {

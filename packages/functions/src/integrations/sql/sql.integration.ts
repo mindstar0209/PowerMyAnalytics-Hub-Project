@@ -59,6 +59,7 @@ export class SQLIntegration implements TaskManager {
             const match = regexp.exec(schema);
             regexp.lastIndex = 0;
             if (match) {
+              console.log(name, match);
               let alterSQL = `ALTER TABLE ${match[1].replace('(', '').slice(0, -4).replace(/\n/g, '\n MODIFY COLUMN ')}`;
               const tableIndexes = addIndexes.filter(row => row.TABLE_NAME === name);
               if (tableIndexes.length > 0) {

@@ -16,10 +16,7 @@ import {SchemaItem} from '../../../../../shared/types/connector';
 import {dayTime, mysqlDate, toShortISO} from '../../../../../shared/utils/date/date';
 import {sql, SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
 import {OrganizationsService} from '../../../services/organizations/organizations.service';
-
-// const fs = require('fs');
-
-const REPORTS_TABLE = 'pma-meta`.`reports';
+import {SystemLogEntry, SystemLogsService} from '../../../services/system-logs/system-logs.service';
 
 
 export interface ReportRequestParams {
@@ -72,7 +69,7 @@ export class DataConnectorReport {
   isDateInvariant = false;
 
   createdTime = Date.now(); // When was this report created
-  reportLogId!: number;
+  log!: SystemLogEntry;
 
   constructor(public connector: DataConnector, public params: ReportRequestParams, public organization: FirebaseFirestore.DocumentSnapshot, private req?: express.Request) {
     // TODO remove these checks after deploying all connectors (not done 2021-02-11)
@@ -90,7 +87,7 @@ export class DataConnectorReport {
     const configArrays: Dictionary = {};
     Object.entries(this.params.config).forEach(([k, v]) => configArrays[k] = v instanceof Set ? [...v] : v);
 
-    const okPacket: any = await sql.insert(REPORTS_TABLE, {
+    this.log = await SystemLogsService.log('reports', {
       date: mysqlDate(new Date()),
       userId: (this.req?.uid) || null,
       organizationId: this.organization.id,
@@ -106,18 +103,16 @@ export class DataConnectorReport {
       filters: JSON.stringify(this.params.filters),
       options: JSON.stringify(this.params.options),
     });
-
-    this.reportLogId = okPacket.insertId;
   }
 
   async updateLog(payload: Dictionary) {
-    return sql.update(REPORTS_TABLE, {
+    return this.log.update({
       executionTime: (Date.now() - this.createdTime) / 1000,
       type: this.type,
       daysCached: this.countDays(this.queries.map(q => q.cachedRanges)),
       daysLive: this.countDays(this.queries.map(q => q.liveRanges)),
       ...payload
-    }, {id: this.reportLogId});
+    });
   }
 
   async init(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {

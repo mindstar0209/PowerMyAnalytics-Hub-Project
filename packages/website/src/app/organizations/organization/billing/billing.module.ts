@@ -12,6 +12,7 @@ import {MatButtonModule} from '@angular/material/button';
 import {MatListModule} from '@angular/material/list';
 import {MatSelectModule} from '@angular/material/select';
 import {MatTableModule} from '@angular/material/table';
+import {MatMenuModule} from '@angular/material/menu';
 
 import {BillingRoutingModule} from './billing-routing.module';
 import {BillingComponent} from './billing.component';
@@ -43,7 +44,8 @@ import {TransactionDialogComponent} from './billing-invoices/components/transact
     MatButtonModule,
     MatListModule,
     MatSelectModule,
-    MatTableModule
+    MatTableModule,
+    MatMenuModule
   ]
 })
 export class BillingModule {

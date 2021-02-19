@@ -522,6 +522,9 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         case 'credit':
           pdfUrl = `${this.config.api}creditnotes/${req.params.transactionId}?accept=pdf`;
           break;
+        case 'payment':
+          pdfUrl = `${this.config.api}payments/${req.params.transactionId}?accept=pdf`;
+          break;
       }
 
       const proxy = await fetch(pdfUrl, {

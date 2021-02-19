@@ -14,7 +14,6 @@ import {ProviderAccountDocument} from '../../connectors/base/account.document';
 import {toShortISO} from '../../../../shared/utils/date/date';
 
 const periodCodes: ('monthlyCode' | 'yearlyCode')[] = ['monthlyCode', 'yearlyCode'];
-const billingLimits = ['dataSources', 'accounts', 'members', 'businessLocations'];
 
 
 export class OrganizationsService {
@@ -267,43 +266,26 @@ export class OrganizationsService {
     return query.docs;
   }
 
-  static async getAddonsLimits(billing: OrganizationDocumentBilling) {
-    const limits: Dictionary<number> = {};
+  static async getZohoAddons(billing: OrganizationDocumentBilling) {
     const orgAddons = billing.addons || {};
     const subscriptionAddons = [];
 
-    const addLimit = (plan: SubscriptionPlan, quantity = 1) => {
-      for (const limit of billingLimits) {
-        if (!(limit in limits)) {
-          limits[limit] = 0;
-        }
-        limits[limit] += plan[limit as keyof SubscriptionPlan] as number * quantity;
-      }
-    };
-
-    // Calculate limits
     const {plans, addons} = await subscriptionService.getPricing();
+
     for (const period of periodCodes) {
       for (const plan of plans) {
         if (plan[period] === billing.planCode) {
-          addLimit(plan);
 
           for (const addon of addons) {
             if (addon.id in orgAddons) {
               subscriptionAddons.push({addon_code: addon[period], quantity: orgAddons[addon.id]});
-              addLimit(addon, orgAddons[addon.id]);
             }
           }
         }
       }
     }
 
-    Object.keys(limits).forEach(k => limits[k] = limits[k] !== 0 && !limits[k] ? 999999 : limits[k]);
-
-    return {
-      addons: subscriptionAddons.filter(a => a.quantity > 0),
-      limits
-    };
+    return subscriptionAddons.filter(a => a.quantity > 0);
   }
 
   static async updateIntegrationUsage(organization: FirebaseFirestore.DocumentSnapshot, integration: string) {

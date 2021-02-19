@@ -10,6 +10,7 @@ import {Analytics} from '../../utils/ga/ga';
 import * as express from 'express';
 import {ItemParams, TransactionParams} from 'universal-analytics';
 import {wait} from '../../../../shared/utils/wait/wait';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
 
@@ -266,7 +267,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     // Pause or resume subscription with effective date of today.  "Pause date cannot be earlier than today!"
 
     const dateEffective = new Date(new Date().toLocaleString('en-US', {timeZone: 'America/New_York'})); // Use current date in Zoho timezone
-    const dateString = dateEffective.getFullYear().toString() + '-' + (dateEffective.getMonth() + 1).toString() + '-' + dateEffective.getDate().toString();
+    const dateString = toShortISO(dateEffective);
 
     if (statusNew === 'paused') {
       const payloadPause = {

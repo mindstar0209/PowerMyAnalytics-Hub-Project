@@ -220,8 +220,7 @@ class OnWriteOrganization extends OnWriteDocument {
     }
 
     // Update billing addons in Firestore if they changed
-    const isSame = Object.keys(org.billing.addons).length === 0 && Object.values(addonsNew).every(a => a === 0);
-    if (!isEqual(addonsNew, org.billing.addons) && !isSame) {
+    if (!isEqual(addonsNew, org.billing.addons)) {
       const body = {
         'billing.addons': addonsNew
       };
@@ -236,7 +235,7 @@ class OnWriteOrganization extends OnWriteDocument {
 
     // Update Zoho subscription with newly-calculated addons
     org.billing.addons = addonsNew;
-    const {addons} = await OrganizationsService.getAddonsLimits(org.billing);
+    const addons = await OrganizationsService.getZohoAddons(org.billing);
     console.log('Updating addons in Zoho subscription', this.snapshot.after.id, addons);
     return subscriptionService.updateForOrganization(this.snapshot.after, addons);
   }

@@ -26,7 +26,7 @@ export async function billingCron() {
     const billingTotalCost = Number(billing.totalCost.toFixed(2));
 
     if (organization.billing.nextBilling.amount !== billingTotalCost) {
-      const {addons} = await OrganizationsService.getAddonsLimits(organization.billing);
+      const addons = await OrganizationsService.getZohoAddons(organization.billing);
       if (addons.length === 0) {
         return;
       }

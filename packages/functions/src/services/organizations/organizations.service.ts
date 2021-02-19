@@ -1,5 +1,5 @@
 import {pick} from 'lodash';
-import {OrganizationBilling, OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection, SubscriptionPlan} from '../../../../shared/types/organization';
+import {OrganizationBilling, OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection} from '../../../../shared/types/organization';
 import {UserDocument, UserRole} from '../../../../shared/types/user';
 import {admin} from '../../firebase';
 import {NotificationsService} from '../notifications/notifications.service';

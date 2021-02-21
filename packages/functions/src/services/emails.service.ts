@@ -40,15 +40,15 @@ export class EmailsService {
 
       // Set Mandrill template variables
       const templateVariables = [
-        { name: 'TITLE_TEXT', content: emailData.titleText || '' },
-        { name: 'SUBTITLE_HTML', content: emailData.subtitleHtml || '' },
-        { name: 'BUTTON_TEXT', content: emailData.buttonText || '' },
-        { name: 'BUTTON_LINK', content: emailData.buttonUrl || '' },
-        { name: 'FOOTER_HTML', content: emailData.footerHtml || '' }
+        {name: 'TITLE_TEXT', content: emailData.titleText || ''},
+        {name: 'SUBTITLE_HTML', content: emailData.subtitleHtml || ''},
+        {name: 'BUTTON_TEXT', content: emailData.buttonText || ''},
+        {name: 'BUTTON_LINK', content: emailData.buttonUrl || ''},
+        {name: 'FOOTER_HTML', content: emailData.footerHtml || ''}
       ];
 
       // Send emails
-      await Promise.all(emailAddresses.map(email => 
+      await Promise.all(emailAddresses.map(email =>
         EmailsService.sendEmailTemplate(emailData.template, [{}], templateVariables, email, emailData.subject)
       ));
 
@@ -79,7 +79,7 @@ export class EmailsService {
       }],
       global_merge_vars: templateVariables
     };
-    
+
     await new Promise((resolve, reject) => {
       this.mailClient.messages.sendTemplate(
         {

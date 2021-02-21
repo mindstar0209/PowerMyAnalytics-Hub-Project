@@ -55,7 +55,7 @@
 
         <ng-container *ngIf="transactions$ | async as transactions; else loadingInvoices">
           <ng-container *ngIf="transactions.list; else loadingInvoices">
-
+            
             <div *ngIf="transactions.isLoadingInvoice">
               <mat-progress-bar mode="indeterminate"></mat-progress-bar>
               <br/>
@@ -65,9 +65,22 @@
               {{t('noInvoices')}}
             </div>
 
+            <br/>
+            <div *ngIf="transactions.list.length > 0" class="filter-menu">
+              <button [matMenuTriggerFor]="menuFilter" class="filter-button">
+                <span class="filter-name">{{filterName}}&nbsp;&nbsp;</span>
+                <fa-icon [icon]="['fal', 'chevron-down']"></fa-icon>
+              </button>
+              <mat-menu #menuFilter="matMenu">
+                <button (click)="filterTransactions(filter.value)"
+                        *ngFor="let filter of filters"
+                        mat-menu-item>{{filter.name}}</button>
+              </mat-menu>
+            </div>
+
             <table *ngIf="transactions.list.length > 0" [dataSource]="dataSource" mat-table>
               <ng-container matColumnDef="date">
-                <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionDate') }}</th>
+                <th *matHeaderCellDef mat-header-cell id="table-column-date">{{ t('columnTransactionDate') }}</th>
                 <td *matCellDef="let transaction" mat-cell>{{ transaction.date  | date}}</td>
               </ng-container>
 
@@ -96,7 +109,8 @@
               <ng-container matColumnDef="actions">
                 <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionActions') }}</th>
                 <td *matCellDef="let transaction" mat-cell>
-                  <fa-icon [icon]="['fas', 'eye']"
+                  <fa-icon *ngIf="transaction.type != 'refund'"
+                           [icon]="['fas', 'eye']"
                            [queryParams]="{transactionId: transaction.transaction_id, transactionType: transaction.type}"
                            [routerLink]=""
                            class="icon-action"></fa-icon>

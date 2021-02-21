@@ -23,7 +23,7 @@ export class GoogleSheetsConnector extends DataConnector<GoogleAccount, GoogleOA
     return new DataResponse([]);
   }
 
-  async queries(account: GoogleAccount): Promise<Dictionary<any[]>> {
+  queries(account: GoogleAccount): Dictionary<any[]> {
     return {};
   }
 

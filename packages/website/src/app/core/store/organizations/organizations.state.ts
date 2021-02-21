@@ -1,14 +1,14 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemovePaymentMethod, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails, SetIntegrationStatus} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, SetIntegrationStatus, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemovePaymentMethod, RemoveSQLDatabase, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails, UpdateSQLDatabaseDetails} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, tap} from 'rxjs/operators';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {RemoveProviderAccount} from '@store/providers/providers.actions';
-import {DisplayError} from '@store/app/app.actions';
+import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {ZohoCustomerTransaction, ZohoInvoice} from '@pma/shared/interfaces/zoho-subscriptions.interface';
 
@@ -478,6 +478,35 @@ export class OrganizationsState implements NgxsOnInit {
     } catch (e) {
       dispatch(new DisplayError(e));
     }
+  }
+
+  @Action(UpdateSQLDatabaseDetails)
+  async updateSQLDatabase({getState, dispatch}: StateContext<OrganizationsStateModel>, {dbDetails}: UpdateSQLDatabaseDetails) {
+    const {selectedId} = getState();
+
+    dispatch(StartLoading);
+    let update;
+    try {
+      update = await this.service.updateSQLDatabase(selectedId, dbDetails);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+    dispatch(StopLoading);
+
+    return of(update);
+  }
+
+  @Action(RemoveSQLDatabase)
+  async removeSQLDatabase({getState, dispatch}: StateContext<OrganizationsStateModel>) {
+    const {selectedId} = getState();
+
+    let removal;
+    try {
+      removal = await this.service.removeSQLDatabase(selectedId);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+    return of(removal);
   }
 
   @Action(SetIntegrationStatus)

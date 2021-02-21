@@ -655,7 +655,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     });
   }
 
-  async queries(account: FacebookAccount): Promise<Dictionary<any[]>> {
+  queries(account: FacebookAccount): Dictionary<any[]> {
     const accounts = account.accounts || [];
 
     const attributionData = accounts.map(a => ({

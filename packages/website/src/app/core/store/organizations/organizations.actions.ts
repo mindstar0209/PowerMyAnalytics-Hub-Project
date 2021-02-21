@@ -1,6 +1,6 @@
 import {OrganizationsStateModel} from '@store/organizations/organizations.state';
 import {UserRole} from '@pma/shared/types/user';
-import {OrganizationBillingDetails, OrganizationBillingStatus} from '@pma/shared/types/organization';
+import {OrganizationBillingDetails, OrganizationSQLDatabase, OrganizationBillingStatus} from '@pma/shared/types/organization';
 
 export class StreamOrganizations {
   static readonly type = '[Organizations] Stream Organizations Data';
@@ -149,6 +149,17 @@ export class SetTrackerGALatest {
 
   constructor(public clientId: string) {
   }
+}
+
+export class UpdateSQLDatabaseDetails {
+  static readonly type = '[Organizations] Update SQL Database Details';
+
+  constructor(public dbDetails: OrganizationSQLDatabase) {
+  }
+}
+
+export class RemoveSQLDatabase {
+  static readonly type = '[Organizations] Remove SQL Database';
 }
 
 export class SetIntegrationStatus {

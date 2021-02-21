@@ -34,9 +34,9 @@ export class NotificationsService {
   getNotifications(user: UserModel, organizationId: string) {
     const refs = this.getRelevantRefs(user, organizationId);
 
-
     return this.afs.collection<NotificationDocument>('notifications', (ref: CollectionReference) => ref
       .where('to', 'array-contains-any', refs)
+      .orderBy('createdAt', 'desc')
       .limit(NotificationsService.MAX_LIMIT))
       .valueChanges({idField: 'id'})
       .pipe(

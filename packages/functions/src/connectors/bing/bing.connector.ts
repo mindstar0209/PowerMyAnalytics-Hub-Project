@@ -539,7 +539,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     const params: ReportRequestParams = {dateRange, fields: newFields, config, options: {aggregate: true, live: true}};
     const report = new DataConnectorReport(this, params, organizationSnapshot);
     await report.init(accountSnapshot);
-    const levelData = (await report.get()).data;
+    const levelData = (await report.get() as any).data;
 
     // Get dimensions set
     const dimensions: Set<string> = new Set(newFields);
@@ -552,7 +552,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
     // Index the level data
     const levelDataMap: Dictionary = {};
-    levelData.forEach(row => {
+    levelData.forEach((row: any) => {
       dimensionsToIgnore.forEach(dim => row[dim] = null);
       levelDataMap[index(row)] = row;
     });
@@ -574,7 +574,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return mainData.filter((_, i) => !rowsToRemove.has(i)).concat(levelData);
   }
 
-  async queries(account: BingAccount) {
+  queries(account: BingAccount) {
     const accounts = account.activeAccounts || [];
     const accountQueries: any[] = accounts.map(a => ({account: a.Id}));
 

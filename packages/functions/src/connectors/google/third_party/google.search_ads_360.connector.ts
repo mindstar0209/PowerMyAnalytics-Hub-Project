@@ -23,7 +23,7 @@ export class GoogleSearchAds360Connector extends DataConnector<GoogleAccount, Go
     return new DataResponse([]);
   }
 
-  async queries(account: GoogleAccount): Promise<Dictionary<any[]>> {
+  queries(account: GoogleAccount): Dictionary<any[]> {
     return {};
   }
 

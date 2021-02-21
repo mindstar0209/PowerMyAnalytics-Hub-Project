@@ -252,7 +252,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     }
   }
 
-  async queries(account: MailChimpAccount) {
+  queries(account: MailChimpAccount) {
     const lists = account.lists ? account.lists : [];
     const campaigns = account.campaigns ? account.campaigns : [];
     const automations = account.automations ? account.automations : [];

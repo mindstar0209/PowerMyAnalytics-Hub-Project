@@ -23,7 +23,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
     return new DataResponse([]);
   }
 
-  async queries(account: GoogleAccount): Promise<Dictionary<any[]>> {
+  queries(account: GoogleAccount): Dictionary<any[]> {
     return {};
   }
 

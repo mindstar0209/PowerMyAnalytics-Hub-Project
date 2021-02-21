@@ -256,7 +256,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
     }
   }
 
-  async queries(account: QuoraAccount) {
+  queries(account: QuoraAccount) {
     const adAccounts = account.accounts || [];
 
     const configs = adAccounts.map(a => ({account_id: a.id, attribution_windows: ''}));

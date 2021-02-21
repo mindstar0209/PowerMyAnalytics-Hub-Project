@@ -1,6 +1,6 @@
 import {admin} from '../../firebase';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {dateRangeToStringRange, dayTime} from '../../../../shared/utils/date/date';
+import {dateRangeToStringRange, dayTime, mysqlDate} from '../../../../shared/utils/date/date';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import * as functions from 'firebase-functions';
@@ -14,6 +14,8 @@ import {LogsService} from '../../services/logs/logs.service';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {retry} from '../../utils/retry/retry';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
+import {currentTotalMemory} from '../../utils/inspect/memory';
+import {SystemLogsService} from '../../services/system-logs/system-logs.service';
 
 
 export class TaskerLock {
@@ -56,6 +58,7 @@ export interface InitialTask<D = Date> {
   subType?: string;
   dates: DateRange<D>;
   priority: boolean;
+  jobId?: number;
   query?: any;
   tracker?: string;
 }
@@ -342,7 +345,7 @@ export class Tasker {
     return this.create(tasks, false, false);
   }
 
-  async execTask(taskId: string, task: Task) {
+  async execTask(taskId: string, task: Task): Promise<number> {
     const runner: TaskManager = this.getRunner(task.type);
 
     const extraTasks: Task[] = await runner.run(task);
@@ -370,6 +373,8 @@ export class Tasker {
       });
       await retry(update);
     }
+
+    return extraTasks.length;
   }
 
   async onRun(snapshot: DataSnapshot, context: EventContext) {
@@ -382,14 +387,25 @@ export class Tasker {
       return;
     }
 
+    const startTime = Date.now();
+
     // Make sure status is updated
-    await snapshot.ref.update({startedRunning: true, time: Date.now()});
+    await snapshot.ref.update({startedRunning: true, time: startTime});
 
     const task: Task = snapshot.val();
     console.log('Found task', task);
 
+    const log = await SystemLogsService.log('jobs_tasks', {
+      jobId: task.jobId || null,
+      date: mysqlDate(new Date(startTime)),
+      type: task.type,
+      auxiliary: task.auxiliary ? JSON.stringify(task.auxiliary) : null
+    });
+
+    const updatePayload: Dictionary = {};
+
     try {
-      await this.execTask(context.params.taskId, task);
+      updatePayload.extraTasks = await this.execTask(context.params.taskId, task);
     } catch (e) {
       task.time = Date.now(); // Set last change time
 
@@ -398,6 +414,8 @@ export class Tasker {
         task.errors = [];
       }
       task.errors.unshift(e.message ? e.message : 'UNKNOWN');
+      updatePayload.error = e.message;
+
 
       if (e.temporary) { // Reset Temporary Errors
         if (e instanceof TryAgainSoonResetAuxiliaryError) {
@@ -412,10 +430,12 @@ export class Tasker {
 
         console.log('Temporary error, back to queue', e.message);
         await this.queueRef.child(context.params.taskId).set(task);
+        updatePayload.errorType = 'temp';
       } else { // Move task to failed
         console.error(e);
 
         task.failed = (task.failed || 0) + 1;
+        updatePayload.errorCount = task.failed;
 
         if (task.refId && task.collection) {
           await LogsService.log(admin.firestore().collection(task.collection).doc(task.refId), 'taskError', {
@@ -426,13 +446,17 @@ export class Tasker {
 
         if (e.permanent) {
           console.log('Error, send to unrecoverable');
+          updatePayload.errorType = 'unrecoverable';
           await this.unrecoverableRef.child(context.params.taskId).set(task);
         } else {
           console.log('Error, send to failed');
+          updatePayload.errorType = 'failed';
           await this.failedRef.child(context.params.taskId).set(task);
         }
       }
     }
+    updatePayload.executionTime = (Date.now() - startTime) / 1000;
+    await log.update(updatePayload);
 
     return snapshot.ref.remove();
   }
@@ -516,6 +540,30 @@ export class Tasker {
     }
   }
 
+  async logNewJobs(tasks: InitialTask[]) {
+    const newTasks = tasks.filter(t => !t.jobId);
+
+    if (newTasks.length > 0) {
+      const now = mysqlDate(new Date());
+      const jobs = newTasks.map(t => ({
+        date: now,
+        collection: t.collection || null,
+        refId: t.refId,
+        start: t.dates.start,
+        end: t.dates.end,
+        type: t.type,
+        subType: t.subType || null,
+        query: t.query ? JSON.stringify(t.query) : null,
+        tracker: t.tracker
+      }));
+      const log = await SystemLogsService.log('jobs', jobs);
+      let insertId = log.insertId as number;
+      for (const task of newTasks) {
+        task.jobId = insertId++;
+      }
+    }
+  }
+
   isValidTask(task: InitialTask<any>) {
     // If a task object, by any chance have ANY `undefined` property, no tasks will be created for everyone.
     const isValid = Object.values(task.query || {}).every(v => v !== undefined);
@@ -539,6 +587,9 @@ export class Tasker {
     tasks.forEach(task => {
       task.dates = dateRangeToStringRange(task.dates);
     });
+
+    // log new jobs if any
+    await this.logNewJobs(tasks);
 
 
     if (track) {
@@ -572,7 +623,6 @@ export class Tasker {
     this.setTasksIds(tasks);
 
     console.log('Creating chunks');
-    console.log(tasks);
     await this.chunkUpdate(this.queueRef, tasks);
 
     return tasks.length;
@@ -634,11 +684,17 @@ export class Tasker {
     if (runners.length === 0) {
       throw new ServerError('No runner of this type exists');
     }
-
     const activateOrganizations = new Set(await OrganizationsService.listActiveIds());
 
-    const groupedTasks: InitialTask[][] = await Promise.all(runners.map(r =>
-      r.getTasks(timeOffset, activateOrganizations, days, from, subType, isUsage)));
+    const groupedTasks = [];
+
+    for (const runner of runners) {
+      const now = Date.now();
+      const runnerTasks = await runner.getTasks(timeOffset, activateOrganizations, days, from, subType, isUsage);
+      groupedTasks.push(runnerTasks);
+      console.log(runner.type, (Date.now() - now) / 1000, runnerTasks.length, currentTotalMemory());
+    }
+
     const allTasks = groupedTasks.reduce((a, b) => a.concat(b), []);
     let tasks = allTasks.filter(task => !subType || task.subType === subType);
     if (allTasks.length > 0 && tasks.length === 0) {
@@ -687,7 +743,7 @@ export class Tasker {
   exports() {
     const opts: functions.RuntimeOptions = {
       timeoutSeconds: 540,
-      memory: '2GB',
+      memory: '4GB',
       maxInstances: 150
     };
 
@@ -710,14 +766,6 @@ export class Tasker {
     };
   }
 
-  private getRunner(type: string): TaskManager {
-    if (!(type in this.runnersByType)) {
-      throw new UnrecoverableError('No runner for task type - ' + type);
-    }
-
-    return this.runnersByType[type];
-  }
-
   async removeTaskerChild(childRef: admin.database.Reference) {
     try {
       await childRef.remove();
@@ -733,6 +781,14 @@ export class Tasker {
 
   async removeTasker() {
     await this.removeTaskerChild(this.tasksRef);
+  }
+
+  private getRunner(type: string): TaskManager {
+    if (!(type in this.runnersByType)) {
+      throw new UnrecoverableError('No runner for task type - ' + type);
+    }
+
+    return this.runnersByType[type];
   }
 }
 

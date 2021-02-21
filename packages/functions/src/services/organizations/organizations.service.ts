@@ -252,7 +252,7 @@ export class OrganizationsService {
   static async listActiveWithSQLDatabases(): Promise<string[]> {
     const query = await OrganizationsService.collection
       .where('billing.status', 'in', ['live', 'trial'])
-      .where('sqlDatabase.database', '>', '')
+      .where('sqlDatabase', '!=', '')
       .get();
 
     return query.docs.map(d => d.id);

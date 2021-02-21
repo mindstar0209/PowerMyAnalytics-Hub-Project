@@ -49,9 +49,9 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   forcedCache = new Set([...amazonMWSTypes, ...amazonMWSListingsTypes]); // All amazon reports are cached because of joins
 
   lifetimeReporting: any = {
-    inventory: ['date', ['account_id', 'seller_sku', 'marketplace_id']],
+    // inventory: ['date', ['account_id', 'seller_sku', 'marketplace_id']],
     estimated_fee: ['date', ['account_id', 'seller_sku', 'marketplace_id']],
-    inventory_FBA: ['date', ['account_id', 'sku', 'marketplace_id']],
+    // inventory_FBA: ['date', ['account_id', 'sku', 'marketplace_id']],
     estimated_fee_FBA: ['date', ['account_id', 'sku']],
     age_FBA: ['date', ['account_id', 'sku', 'marketplace_id']],
     excess_inventory_FBA: ['date', ['account_id', 'sku', 'marketplace_id']]
@@ -71,6 +71,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   };
   dateRangeExclusive = new Set<AmazonMWSType>(['fees', 'orders', 'returns', 'returns_FBA', 'feedback']);
   manualBackfillIgnoreTypes = new Set<AmazonMWSType>(['estimated_fee_FBA', 'returns', 'returns_FBA', 'feedback', 'inventory_events_FBA', 'inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA']);
+
+  dateRangeInvariant = new Set<AmazonMWSType>(['inventory', 'inventory_FBA'])
 
   tablesPriority = ['orders'];
   tablesJoin = {
@@ -677,7 +679,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     return super.preRun(task, managerRef);
   }
 
-  async queries(account: AmazonMWSAccount): Promise<Dictionary<any[]>> {
+  queries(account: AmazonMWSAccount): Dictionary<any[]> {
     const marketplaces = account.marketplaces || [];
 
     const isFBA = account.isFBA !== 'false'; // isFBA true also if it undefined (for old users)

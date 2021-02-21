@@ -13,14 +13,14 @@ import {OrganizationDocumentBilling} from '../../../../../shared/types/organizat
 import {ZohoSubscriptionsService} from '../../../services/subscriptions/zoho.service';
 import {flatArrayList} from '../../../utils/flat-array/flat-array';
 import {SchemaItem} from '../../../../../shared/types/connector';
-import {dayTime, toShortISO} from '../../../../../shared/utils/date/date';
+import {dayTime, mysqlDate, toShortISO} from '../../../../../shared/utils/date/date';
 import {sql, SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
 import {OrganizationsService} from '../../../services/organizations/organizations.service';
+import {SystemLogEntry, SystemLogsService} from '../../../services/system-logs/system-logs.service';
 
-// const fs = require('fs');
 
 export interface ReportRequestParams {
-  source?: 'google_data_studio' | 'google_sheets' | 'excel',
+  source?: 'google_data_studio' | 'google_sheets' | 'excel' | 'google_analytics',
   dateRange: DateRange,
   fields: Set<string>,
   config: any,
@@ -68,9 +68,11 @@ export class DataConnectorReport {
   forcedCache = false;
   isDateInvariant = false;
 
+  createdTime = Date.now(); // When was this report created
+  log!: SystemLogEntry;
 
   constructor(public connector: DataConnector, public params: ReportRequestParams, public organization: FirebaseFirestore.DocumentSnapshot, private req?: express.Request) {
-    // TODO remove these checks after deploying all connectors
+    // TODO remove these checks after deploying all connectors (not done 2021-02-11)
     if ('organizationId' in this.params.config) {
       delete this.params.config.organizationId;
     }
@@ -80,7 +82,55 @@ export class DataConnectorReport {
     }
   }
 
+  async logReport(accountId: string) {
+    // Sets don't stringify correctly, so convert sets to arrays
+    const configArrays: Dictionary = {};
+    Object.entries(this.params.config).forEach(([k, v]) => configArrays[k] = v instanceof Set ? [...v] : v);
+
+    this.log = await SystemLogsService.log('reports', {
+      date: mysqlDate(new Date()),
+      userId: (this.req?.uid) || null,
+      organizationId: this.organization.id,
+      accountId: accountId,
+      connector: this.connector.type,
+      type: this.type,
+      executionId: this.req ? this.req.header('function-execution-id') || null : null,
+      source: this.params.source || null,
+      start: toShortISO(this.params.dateRange.start),
+      end: toShortISO(this.params.dateRange.end),
+      config: JSON.stringify(configArrays),
+      fields: [...this.params.fields].join(','),
+      filters: JSON.stringify(this.params.filters),
+      options: JSON.stringify(this.params.options),
+    });
+  }
+
+  async updateLog(payload: Dictionary) {
+    return this.log.update({
+      executionTime: (Date.now() - this.createdTime) / 1000,
+      type: this.type,
+      daysCached: this.countDays(this.queries.map(q => q.cachedRanges)),
+      daysLive: this.countDays(this.queries.map(q => q.liveRanges)),
+      ...payload
+    });
+  }
+
   async init(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {
+    await this.logReport(accountSnapshot.id);
+
+    try {
+      return await this.initWrap(accountSnapshot);
+    } catch (e) {
+      await this.updateLog({
+        status: e.code || 500,
+        error: e.message
+      });
+
+      throw e;
+    }
+  }
+
+  async initWrap(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {
     this.schema = await this.requestSchema();
     this.reqSchema = this.schema.filter(field => field.requestColumn);
     this.collectionColumn = this.verifyCollectionColumns(); // What collection is requested if any
@@ -101,7 +151,7 @@ export class DataConnectorReport {
       // Setup requested date range for "lifetime" like reports
       if (this.type in this.connector.onlyLastDay && !this.params.fields.has(this.dateColumn)) {
         const days = this.connector.onlyLastDay[this.type] as number;
-        const latest = new Date(Date.now() - days * dayTime);
+        const latest = new Date(toShortISO(new Date(Date.now() - days * dayTime))); // latest date as 00:00:00
         if (this.params.dateRange.end > latest) { // shift dates window
           this.params.dateRange.end = latest;
         }
@@ -282,7 +332,7 @@ export class DataConnectorReport {
     return data.concat(extraData);
   }
 
-  async get(): Promise<{ data: any[], schema: SchemaItem[] }> {
+  async getWrapped(): Promise<{ data: any[], schema: SchemaItem[] }> {
     let data = await this.getData();
     data = this.formatData(data);
 
@@ -330,12 +380,41 @@ export class DataConnectorReport {
       data = data.slice(0, limit);
     }
 
-    // If user custom database, destory it
+    // If user custom database, destroy it
     if (this.organization.get('sqlDatabase')) {
       await this.sql.destroy();
     }
 
     return {data, schema: this.schema};
+  }
+
+  countDays(ranges: DateRange[][]) {
+    const rangeCounter = (range: DateRange) => (range.end.getTime() - range.start.getTime()) / dayTime + 1;
+    return ranges.map(rs => rs.map(r => rangeCounter(r)).reduce((a, b) => a + b, 0)).reduce((a, b) => a + b, 0);
+  }
+
+  async get(asString = false) {
+    // This method wraps `getWrapped`, and logs the report request to the database
+
+
+    try {
+      const report = await this.getWrapped();
+      const response = asString ? JSON.stringify(report) : report;
+
+      await this.updateLog({
+        status: 200,
+        responseBytes: typeof response === 'string' ? response.length : null
+      });
+
+      return response;
+    } catch (e) {
+      await this.updateLog({
+        status: e.code || 500,
+        error: e.message
+      });
+
+      throw e;
+    }
   }
 
   extractFormulaFields(checkFields: SchemaItem[]) {
@@ -460,7 +539,7 @@ export class DataConnectorReport {
       'excel': 'sheets'
     };
     const integration = this.params.source && this.params.source in integrations ? integrations[this.params.source] : null;
-    if(!integration) {
+    if (!integration) {
       return;
     }
 
@@ -505,7 +584,7 @@ export class DataConnectorReport {
       if (!tablesJoin) {
         throw new ServerError('Needs to join tables, but no join is specified');
       }
-      if(this.queries.length > 0) {
+      if (this.queries.length > 0) {
         const minimumJoin = this.queries[0].minimumSchemaTables(Object.keys(tablesJoin), joinTablesSchema);
         Object.keys(minimumJoin).forEach((k: string) => (tablesJoin as any)[k].keys.forEach((f: string) => mainColumnNames.push(f)));
       }
@@ -533,7 +612,7 @@ export class DataConnectorReport {
     // Prepare filter conditions
     const filters = this.params.filters;
     for (const condition of filters.conditions) {
-      if (typeof(condition.value) === 'string' && condition.value.match(/^\d{4}-\d{2}-\d{2}/)) {
+      if (typeof (condition.value) === 'string' && condition.value.match(/^\d{4}-\d{2}-\d{2}/)) {
         condition.value = new Date(condition.value as string);
       }
     }
@@ -553,12 +632,12 @@ export class DataConnectorReport {
 
         // Convert date value from string
         let rowConditionValue = row[condition.field];
-        if (condition.value instanceof Date && typeof(rowConditionValue) === 'string') {
+        if (condition.value instanceof Date && typeof (rowConditionValue) === 'string') {
           rowConditionValue = new Date(rowConditionValue);
         }
 
         // Skip condition if the data types don't match (excluding array type)
-        if (typeof(rowConditionValue) !== typeof(condition.value) && !Array.isArray(condition.value)) {
+        if (typeof (rowConditionValue) !== typeof (condition.value) && !Array.isArray(condition.value)) {
           return false;
         }
 

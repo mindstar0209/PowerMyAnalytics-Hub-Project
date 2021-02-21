@@ -51,6 +51,8 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     lifetime_video: ['date', ['ugc_urn']] // actually this table behave as dateInvariant
   };
 
+  interpolationIgnoreTypes = new Set<LinkedInCompaniesType>(['posts']);
+
   dontFetch = new Set<LinkedInCompaniesType>(['period_page']);
   dateRangeExclusive = new Set<LinkedInCompaniesType>(['daily_follower', 'daily_page', 'daily_share']);
 
@@ -688,7 +690,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     }
   }
 
-  async queries(account: LinkedInAccount) {
+  queries(account: LinkedInAccount) {
     const companies = account.companies || [];
 
     const configs: any[] = companies.map(a => ({company_urn: a.urn}));

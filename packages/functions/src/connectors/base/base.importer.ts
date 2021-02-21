@@ -9,7 +9,7 @@ export abstract class DataImporter<T extends ProviderAccountDocument = ProviderA
     templateId: ''
   };
 
-  async queries(account: T) {
+  queries(account: T) {
     return {
       imports: [{}]
     };

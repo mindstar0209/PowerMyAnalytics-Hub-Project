@@ -249,7 +249,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     }
   }
 
-  async queries(account: OutbrainAccount) {
+  queries(account: OutbrainAccount) {
     const marketers = account.marketers || [];
 
     const configs = marketers.map(a => ({marketer_id: a.id}));

@@ -275,7 +275,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     }
   }
 
-  async queries(account: TaboolaAccount) {
+  queries(account: TaboolaAccount) {
     const accounts = Object.keys(this.accounts(account.accounts || {}));
 
     const configs = accounts.map(a => ({account_id: a}));

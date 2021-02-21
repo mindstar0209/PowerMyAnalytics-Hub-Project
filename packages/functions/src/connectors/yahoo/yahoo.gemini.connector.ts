@@ -234,7 +234,7 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
     return new AsyncDataResponse({jobId: job.jobId, advertiserId: config.account_id});
   }
 
-  async queries(account: YahooAccount) {
+  queries(account: YahooAccount) {
     const advertisers = account.advertisers || [];
 
     const configs: any[] = advertisers.map(a => ({account_id: a.id}));

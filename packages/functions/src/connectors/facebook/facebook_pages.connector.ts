@@ -131,12 +131,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
           until: toShortISO(fakeEnd)
         });
 
-        // no pagination needed for these reports
-        if (insights.extras) {
-          throw new Error(`Investigate ${config.type} pagination`);
-        }
+        // no pagination needed for these reports #1605
         return new DataResponse(this.buildMetricsResponse(insights.data, config.page_id, 'day'));
-
       case 'posts':
         metrics = subsetFields(postMetrics.concat(postMetricsReactions), config.fields);
         fields = subsetFields(postFields, config.fields, ['created_time']);
@@ -299,7 +295,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     }
   }
 
-  async queries(account: FacebookAccount): Promise<Dictionary<any[]>> {
+  queries(account: FacebookAccount): Dictionary<any[]> {
     const pages = account.pages || [];
 
     const configs = pages.map(a => ({page_id: a.id}));

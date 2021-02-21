@@ -88,7 +88,9 @@ class OnWriteOrganization extends OnWriteDocument {
       tags['progress'] = [...tags['progress'], ...Object.keys(integrations)];
     }
 
-    Object.entries(tags).forEach(([key, values]) => { values.forEach(value => mailchimp.addTag(key + ':' + value)); });
+    Object.entries(tags).forEach(([key, values]) => {
+      values.forEach(value => mailchimp.addTag(key + ':' + value));
+    });
 
     return mailchimp.getStagedTags();
   }

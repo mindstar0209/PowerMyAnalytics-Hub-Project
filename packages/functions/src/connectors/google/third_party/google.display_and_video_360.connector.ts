@@ -23,7 +23,7 @@ export class GoogleDisplayAndVideo360Connector extends DataConnector<GoogleAccou
     return new DataResponse([]);
   }
 
-  async queries(account: GoogleAccount): Promise<Dictionary<any[]>> {
+  queries(account: GoogleAccount): Dictionary<any[]> {
     return {};
   }
 

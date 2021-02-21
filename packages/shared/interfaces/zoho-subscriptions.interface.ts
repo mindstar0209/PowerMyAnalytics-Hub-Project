@@ -1,4 +1,4 @@
-import {OrganizationBillingStatus} from '../types/organization/organization.interface';
+import {OrganizationBillingStatus, SubscriptionPlan} from '../types/organization/organization.interface';
 
 export interface ZohoCustomer {
   customer_id?: string;
@@ -35,6 +35,11 @@ export interface ZohoSubscriptionEvent {
   };
 }
 
+export interface ZohoSubscriptionCoupon {
+  coupon_code: string;
+  discount_amount: number;
+}
+
 export interface ZohoSubscription {
   subscription_id: string;
   status: OrganizationBillingStatus;
@@ -59,6 +64,7 @@ export interface ZohoSubscription {
     label: string;
     value: string;
   }>;
+  coupon?: ZohoSubscriptionCoupon;
 }
 
 export interface ZohoInvoice {
@@ -154,4 +160,9 @@ export interface ZohoCustomerTransaction {
 
 export interface ZohoCustomerTransactionsResponse extends ZohoResponse {
   transactions: ZohoCustomerTransaction[];
+}
+
+export interface PricingInterface {
+  plans: SubscriptionPlan[];
+  addons: SubscriptionPlan[];
 }

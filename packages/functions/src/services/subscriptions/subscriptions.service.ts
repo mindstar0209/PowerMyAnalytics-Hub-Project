@@ -1,5 +1,5 @@
 import {admin} from '../../firebase';
-import {OrganizationDocumentBilling, OrganizationModelBilling, SubscriptionPlan} from '../../../../shared/types/organization';
+import {OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import * as functions from 'firebase-functions';
 import * as express from 'express';
@@ -7,11 +7,7 @@ import {anyAuthMiddleware} from '../../http/middlewares/auth.middleware';
 import {organizationMiddlewareNoSubscriptionCheck} from '../../http/middlewares/organization.middleware';
 import * as cors from 'cors';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
-
-interface PricingInterface {
-  plans: SubscriptionPlan[];
-  addons: SubscriptionPlan[];
-}
+import {PricingInterface} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 
 export abstract class SubscriptionsService {
   pricing?: PricingInterface;

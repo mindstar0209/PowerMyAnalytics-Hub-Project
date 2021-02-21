@@ -1,7 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, CodedError, UnrecoverableError} from '../../utils/errors/errors';
 import {dayTime, yearTime} from '../../../../shared/utils/date/date';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -47,7 +47,8 @@ export type LinkedInAdsType =
   | 'campaigngroups_dimensions'
   | 'campaigns_dimensions'
   | 'creatives_dimensions'
-  | 'conversions_dimensions';
+  | 'conversions_dimensions'
+  | 'geo_resolver';
 const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions'];
 const linkedInAdsByCampaignTypes: LinkedInAdsType[] = ['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns'];
 
@@ -393,7 +394,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       if (json.status === 401) {
         throw new AuthorizationError(json.message);
       }
-      throw new Error('Error ' + res.status + ': ' + json.message);
+      throw new CodedError(res.status, json.message);
     }
 
     return json;
@@ -581,13 +582,15 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
 
-          datum[typeCampaigns || type] = geoResolver[datum.pivotValues[0].split(':')[3]].defaultLocalizedName.value;
+          const geo_id = datum.pivotValues[0].split(':')[3];
+          datum[typeCampaigns || type] = geoResolver[geo_id].defaultLocalizedName.value;
 
           delete datum.dateRange;
           delete datum.pivotValues;
 
           return {
             date,
+            geo_id,
             ...datum
           };
         });
@@ -1051,7 +1054,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     }
   }
 
-  async queries(account: LinkedInAccount, dateRange?: DateRange): Promise<Dictionary<any[]>> { // TODO find where to send dateRange to queries
+  queries(account: LinkedInAccount, dateRange?: DateRange): Dictionary<any[]> { // TODO find where to send dateRange to queries
     const accounts = account.accounts || [];
 
     const configs = accounts.map(a => ({account_urn: this.buildURN('account', a.id)}));

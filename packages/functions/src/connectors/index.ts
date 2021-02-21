@@ -85,6 +85,7 @@ import {TikTokConnector} from './tiktok/tiktok.connector';
 import {WooCommerceOAuthProvider} from './woocommerce/woocommerce.oauth';
 import {WooCommerceConnector} from './woocommerce/woocommerce.connector';
 import {ActiveCampaignOAuthProvider} from './activecampaign/activecampaign.oauth';
+import {SQLIntegration} from '../integrations/sql/sql.integration';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -205,9 +206,11 @@ ConnectorsList.forEach(connector => {
 export const importer = new GoogleAnalyticsImporter(ConnectorsList);
 export const importerFunctions: any = importer.exports();
 
+export const sqlIntegration = new SQLIntegration();
+
 const connectorRunners: DataConnector[] = [...ConnectorsList, importer];
 export const taskerSQLDatabase = new TaskerSQLDatabase(connectorRunners);
 
-const taskRunners: TaskManager[] = [...connectorRunners, taskerSQLDatabase];
+const taskRunners: TaskManager[] = [...connectorRunners, taskerSQLDatabase, sqlIntegration];
 export const tasker = new Tasker(taskRunners);
 export const taskerFunctions = tasker.exports();

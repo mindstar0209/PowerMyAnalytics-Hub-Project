@@ -34,6 +34,7 @@ import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
 import {currencies} from '../../utils/currencies/currencies';
 import * as md5 from 'js-md5';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
+import {currentTotalMemory} from '../../utils/inspect/memory';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -103,7 +104,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   readonly manualBackfillIgnoreTypes: Set<S['type']> = new Set(); // What report types should not trigger on manual user backfill
   readonly interpolationIgnoreTypes: Set<S['type']> = new Set(); // What report types should not make interpolation in report
   readonly overrideQueryDays: Dictionary<number> = {}; // In days, what is the default we want to query a specific type
-  readonly firstCronDays: number = 31;
+  readonly firstCronDays: number = 365 + 30; // 13 months
   tablesPriority: string[] = []; // Left-to-right priority of table to fetch from, given fields exist in multiple tables
   tablesJoin: TypedDictionary<S['type'], ExtraTablesJoin<S['type']>> = {}; // An object, keyed with the MAIN report table, valued with another object keyed with the OTHER tables, valued with an array of join keys
   readonly asyncPollingWait: number = 1000; // For asynchronous tasks, how long to wait between polling
@@ -431,8 +432,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   async reportRequest(req: express.Request, res: express.Response) {
     const report = new DataConnectorReport(this, this.reportRequestParams(req), req.organizationSnapshot, req);
     await report.init(req.accountSnapshot);
-    const json = await report.get();
-    res.send(JSON.stringify(json));
+    const jsonStr = await report.get(true);
+    res.send(jsonStr);
   }
 
   /**
@@ -663,6 +664,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         type: 'db',
         dates: t.dates,
         priority: true,
+        jobId: t.jobId, // Continue parent's job
         query: t,
         tracker: t.tracker + '/db'
       };
@@ -694,7 +696,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   // What tasks exist for this connector
-  async queries(account: T, dateRange?: DateRange): Promise<TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>> {
+  queries(account: T, dateRange?: DateRange): TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]> {
     if (this.configMainKey) {
       throw new Error('Queries must be overwritten when configMainKey is set');
     }
@@ -770,8 +772,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What are the tasks for a given account
    */
-  async getAccountTasks(account: T, dateRange: DateRange, isUsage = true): Promise<InitialTask[]> {
-    const queries = await this.queries(account);
+  getAccountTasks(account: T, dateRange: DateRange, isUsage = true): InitialTask[] {
+    const queries = this.queries(account);
 
     // Remove don't fetch types
     this.dontFetch.forEach(type => delete queries[type]);
@@ -834,6 +836,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     let accounts: T[] = await AccountsService.listByProvider(this.provider.type) as T[];
 
+    console.log('Got all accounts', currentTotalMemory());
+
     // Filter out accounts that have no usage
     accounts = accounts.filter(a => (a.usage && Object.keys(a.usage).length > 0) || !isUsage);
 
@@ -851,7 +855,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     const dateRange = Tasker.taskDateRange(days, from, this.minTaskDays);
 
-    const allTasks: InitialTask[][] = await Promise.all(activeAccounts.map(account => this.getAccountTasks(account, dateRange, isUsage)));
+    const allTasks: InitialTask[][] = activeAccounts.map(account => this.getAccountTasks(account, dateRange, isUsage));
     const tasks = allTasks.reduce((a, b) => a.concat(b), []);
     if (timeOffset !== null && timeOffset in this.taskTimes) {
       const taskTypes = this.taskTimes[timeOffset];

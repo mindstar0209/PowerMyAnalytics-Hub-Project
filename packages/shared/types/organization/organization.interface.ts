@@ -32,6 +32,11 @@ export interface OrganizationBillingEvent<Time = Date> {
   date: Time | null;
 }
 
+export interface OrganizationBillingCoupon {
+  code: string;
+  discountAmount: number;
+}
+
 export interface OrganizationBilling<Time = Date> {
   provider: string;
   customerId: string;
@@ -45,6 +50,7 @@ export interface OrganizationBilling<Time = Date> {
     type: 'creditCard' | 'paypal';
     id: string
   };
+  coupon?: OrganizationBillingCoupon;
   users: string[];
 }
 
@@ -81,7 +87,7 @@ export interface OrganizationSQLDatabase<Time = Date> {
   database: string;
   user: string;
   password: string;
-  status: {
+  status?: {
     isValid: boolean;
     lastCheck: Time;
   };

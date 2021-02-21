@@ -4,7 +4,7 @@ import {DataResponse} from '../base/data-response/data-response';
 import {TwitterAccount, TwitterOAuthProvider} from './twitter.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
 
-type TwitterType = 'account' | 'tweets'; //  | 'tweets_organic'
+type TwitterType = 'account' | 'tweets' | 'tweets_organic';
 
 export interface TwitterReportDataConfig extends ReportDataConfig {
   type: TwitterType;
@@ -23,7 +23,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
   dateRangeSensitive = {
     account: Infinity,
     tweets: Infinity,
-    // tweets_organic: Infinity
+    tweets_organic: Infinity
   };
 
   dataStudioConfig = {
@@ -32,34 +32,34 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
     templateId: 'a0afda86-b7dc-4448-9f9d-cc13358f307f'
   };
 
-  // tablesJoin = {
-  //   tweets_organic: {
-  //     tweets: {
-  //       keys: ['tweet_id']
-  //     }
-  //   }
-  // };
+  tablesJoin = {
+    tweets_organic: {
+      tweets: {
+        keys: ['tweet_id']
+      }
+    }
+  };
 
-  reportTypes: TwitterType[] = ['account', 'tweets']; // , 'tweets_organic'
+  reportTypes: TwitterType[] = ['account', 'tweets', 'tweets_organic'];
 
   constructor() {
     super('twitter_analytics', new TwitterOAuthProvider());
   }
 
-  getUniqueParams(type: string): any {
-    switch (type) {
-      case 'tweets':
-        return {
-          expansions: 'attachments.media_keys',
-          'tweet.fields': 'created_at,author_id,entities,attachments,public_metrics',
-          'media.fields': 'url',
-        };
-      case 'tweets_organic':
-        return {
-          'tweet.fields': 'created_at,organic_metrics'
-        };
-    }
-  }
+  // getUniqueParams(type: string): any {
+  //   switch (type) {
+  //     case 'tweets':
+  //       return {
+  //         expansions: 'attachments.media_keys',
+  //         'tweet.fields': 'created_at,author_id,entities,attachments,public_metrics',
+  //         'media.fields': 'url',
+  //       };
+  //     case 'tweets_organic':
+  //       return {
+  //         'tweet.fields': 'created_at,organic_metrics'
+  //       };
+  //   }
+  // }
 
   // buildData(type: 'tweets' | 'tweets_organic', data: any): any[] {
   //   switch (type) {
@@ -139,6 +139,8 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
         report = [{...accountReport, ...statusReport}];
 
         return new DataResponse(report);
+      case 'tweets_organic':
+        return new DataResponse([]);
       case 'tweets':
 //       case 'tweets_organic':
 //         // const next = config.page ? {pagination_token: config.page} : undefined;
@@ -172,8 +174,8 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
           count: 200,
           ...next
         };
-// TODO check 3200 tweets condition. returns [] / error ?
-//
+
+        // TODO check 3200 tweets condition. returns [] / error ?
         req = await this.provider.request('statuses/user_timeline', account.token, 'tweets', params, dateRange.start);
         res = req.data;
 
@@ -203,7 +205,6 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
 
         return new DataResponse(report, req.extras);
       // end v1 report
-
       default:
         throw new Error('Must supply type');
     }

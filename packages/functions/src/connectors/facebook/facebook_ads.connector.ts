@@ -553,7 +553,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
           // Update fields names
           d.adset_name = d.name;
+          d.adset_daily_budget = d.daily_budget;
           delete d.name;
+          delete d.daily_budget;
 
           d.stop_time = d.end_time; // Don't remove end_time, people might be using
 

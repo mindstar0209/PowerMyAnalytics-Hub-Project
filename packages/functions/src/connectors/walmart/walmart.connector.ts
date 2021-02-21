@@ -37,6 +37,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
 
   constructor() {
     super('walmart', new WalmartOAuthProvider());
+    this.init();
   }
 
   buildDataOrders(res: any): any[] {

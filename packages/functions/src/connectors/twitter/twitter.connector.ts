@@ -45,6 +45,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
 
   constructor() {
     super('twitter_analytics', new TwitterOAuthProvider());
+    this.init();
   }
 
   getUniqueParams(type: string): any {

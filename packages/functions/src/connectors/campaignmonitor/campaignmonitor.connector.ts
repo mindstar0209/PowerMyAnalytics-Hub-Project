@@ -89,6 +89,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
 
   constructor() {
     super('campaignmonitor', new CampaignMonitorOAuthProvider());
+    this.init();
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {

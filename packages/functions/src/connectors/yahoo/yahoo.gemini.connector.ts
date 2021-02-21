@@ -75,6 +75,7 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
 
   constructor() {
     super('yahoo_gemini', new YahooOAuthProvider());
+    this.init();
   }
 
   async advertisers(token: Token): Promise<YahooGeminiSubAccount[]> {

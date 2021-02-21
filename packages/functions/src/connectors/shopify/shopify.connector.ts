@@ -66,6 +66,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
   constructor() {
     super('shopify', new ShopifyOAuthProvider());
+    this.init();
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {

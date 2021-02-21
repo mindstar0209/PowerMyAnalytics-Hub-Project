@@ -17,6 +17,7 @@ export class GoogleDisplayAndVideo360Connector extends DataConnector<GoogleAccou
 
   constructor() {
     super('google_display_and_video_360', new GoogleOAuthProvider());
+    this.init();
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: any): Promise<DataResponse> {

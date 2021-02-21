@@ -126,6 +126,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
   constructor() {
     super('amazonmws', new AmazonMWSOAuthProvider());
+    this.init();
   }
 
   async accountConfig(account: AmazonMWSAccount): Promise<ConfigItem[]> {

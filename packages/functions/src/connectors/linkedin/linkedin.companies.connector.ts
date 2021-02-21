@@ -80,6 +80,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
   constructor() {
     super('linkedin_companies', new LinkedInOAuthProvider());
+    this.init();
   }
 
   //returns array of companies URN's and names that user is approved admin

@@ -17,6 +17,7 @@ export class GoogleSheetsConnector extends DataConnector<GoogleAccount, GoogleOA
 
   constructor() {
     super('google_sheets', new GoogleOAuthProvider());
+    this.init();
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: any): Promise<DataResponse> {

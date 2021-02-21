@@ -67,6 +67,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
 
   constructor() {
     super('adroll', new AdRollOAuthProvider());
+    this.init();
   }
 
   async advertisables(token: Token): Promise<AdRollSubAccount[]> {

@@ -17,6 +17,7 @@ export class GoogleCloudStorageConnector extends DataConnector<GoogleAccount, Go
 
   constructor() {
     super('google_cloud_storage', new GoogleOAuthProvider());
+    this.init();
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: any): Promise<DataResponse> {

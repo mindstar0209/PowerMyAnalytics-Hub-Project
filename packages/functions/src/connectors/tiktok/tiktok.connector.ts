@@ -112,6 +112,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
   constructor() {
     super('tiktok', new TikTokOAuthProvider());
+    this.init();
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {

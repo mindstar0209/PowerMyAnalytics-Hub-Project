@@ -61,6 +61,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
 
   constructor() {
     super('woocommerce', new WooCommerceOAuthProvider());
+    this.init();
   }
 
   async reportData(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceReportDataConfig): Promise<AsyncDataResponse> {

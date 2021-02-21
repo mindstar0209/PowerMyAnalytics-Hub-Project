@@ -41,6 +41,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
 
   constructor() {
     super('quickbooks', new QuickBooksOAuthProvider());
+    this.init();
   }
 
   buildDataTotalByDays(res: any, realmId: string, columns?: any, level: any = {}, levelIndex = 0, prevName?: string) {

@@ -123,6 +123,11 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   protected readonly tasksManagementParallelCounter: number | null = null;
 
   protected constructor(public type: string, public provider: R) {
+  }
+
+  // Init is applying some settings automatically based on other settings.
+  // It cannot be called by the constructor here, because it relies on child classes overriding properties.
+  public init() {
     // all lifetime reports are by default not split
     Object.keys(this.lifetimeReporting).forEach((report: S['type']) => {
       if (!(report in this.dateRangeSensitive)) {

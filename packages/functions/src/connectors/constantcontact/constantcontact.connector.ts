@@ -31,6 +31,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
 
   constructor() {
     super('constantcontact', new ConstantContactOAuthProvider());
+    this.init();
   }
 
   async campaigns(token: Token) {

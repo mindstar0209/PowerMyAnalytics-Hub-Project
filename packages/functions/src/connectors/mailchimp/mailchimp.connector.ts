@@ -72,6 +72,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
 
   constructor() {
     super('mailchimp', new MailChimpOAuthProvider());
+    this.init();
   }
 
   async getLists(client: any): Promise<MailchimpEntity[]> {

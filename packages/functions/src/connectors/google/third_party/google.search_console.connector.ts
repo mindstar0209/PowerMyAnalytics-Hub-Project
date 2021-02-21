@@ -17,6 +17,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
 
   constructor() {
     super('google_search_console', new GoogleOAuthProvider());
+    this.init();
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: any): Promise<DataResponse> {

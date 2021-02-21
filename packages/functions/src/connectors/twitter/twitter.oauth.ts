@@ -78,46 +78,104 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async request(path: string, token: oauth2.Token, type: string, other_params: any = {}, api_params: any = {}): Promise<DataResponse> {
-    console.info('requesting Twitter', path, token, type, other_params);
+  // async request(path: string, token: oauth2.Token, type: string, other_params: any = {}, api_params: any = {}): Promise<DataResponse> {
+  //   console.info('requesting Twitter', path, token, type, other_params);
+  //
+  //   const twitterRequest = new TwitterRequest({
+  //     subdomain: 'api',
+  //     ...api_params, // version, extension
+  //     consumer_key: this.config.clientId,
+  //     consumer_secret: this.config.clientSecret,
+  //     access_token_key: token.access_token,
+  //     access_token_secret: token.access_token_secret
+  //   });
+  //   try {
+  //     const json = await twitterRequest.get(path, Object.keys(other_params).length > 0 ? other_params : undefined);
+  //     delete json._headers;
+  //
+  //     // pagination
+  //     const extras: PaginationComplexResponse[] = [];
+  //     let next;
+  //     // meta is only in v2
+  //     if (json.meta) {
+  //       next = json.meta.next_token;
+  //     }
+  //
+  //     if (type === 'tweets' && next) {
+  //       extras.push(new PaginationComplexResponse(next));
+  //     }
+  //
+  //     return new DataResponse(json, extras);
+  //   } catch (e) {
+  //     if (e.errors && e.errors.find((err: any) => err.code === 89 || err.code === 326)) {
+  //       throw new AuthorizationError(e.errors[0].message);
+  //     } else if (e.isArray){
+  //       console.error(e);
+  //       throw new Error(e.errors[0].message);
+  //     } else {
+  //       console.error(e);
+  //       throw new Error(e.detail);
+  //     }
+  //   }
+  // }
 
+  // start v1 request
+  async request(path: string, token: oauth2.Token, type: string, other_params: any = {}, start?: Date): Promise<DataResponse> {
+    console.info('requesting Twitter', path, token, type, other_params, start);
     const twitterRequest = new TwitterRequest({
       subdomain: 'api',
-      ...api_params, // version, extension
+      // ...api_params, // version, extension
       consumer_key: this.config.clientId,
       consumer_secret: this.config.clientSecret,
       access_token_key: token.access_token,
       access_token_secret: token.access_token_secret
     });
+
     try {
+      const extras = [];
       const json = await twitterRequest.get(path, Object.keys(other_params).length > 0 ? other_params : undefined);
       delete json._headers;
 
-      // pagination
-      const extras: PaginationComplexResponse[] = [];
-      let next;
-      // meta is only in v2
-      if (json.meta) {
-        next = json.meta.next_token;
+      // tweets pagination by next tweet id, in this case 'json' is a tweets array
+      if (type === 'tweets' && json.length > 0) {
+        const lastTweetDate = new Date(json[json.length - 1].created_at);
+        const lastTweetId = json[json.length - 1].id_str;
+        if (start && lastTweetDate > start) { // if we have more dates of tweets to fetch
+          extras.push(new PaginationComplexResponse(this.nextTweet(lastTweetId)));
+        }
       }
-
-      if (type === 'tweets' && next) {
-        extras.push(new PaginationComplexResponse(next));
-      }
-
       return new DataResponse(json, extras);
     } catch (e) {
       if (e.errors && e.errors.find((err: any) => err.code === 89 || err.code === 326)) {
         throw new AuthorizationError(e.errors[0].message);
-      } else if (e.isArray){
-        console.error(e);
-        throw new Error(e.errors[0].message);
       } else {
         console.error(e);
-        throw new Error(e.detail);
+        throw new Error(e.errors[0].message);
       }
     }
   }
+
+  // tweetId is a bigInt, so we have problem with doing tweetId -1.
+// in function: tweetId as a String - returns tweetId -1
+  nextTweet(tweetId: string): string {
+    // tweetId without last digit
+    const number1 = tweetId.slice(0, tweetId.length - 1);
+    let number2;
+    // last digit check
+    const x = Number(tweetId.substr(tweetId.length - 1));
+    if (x === 0) {
+      return this.nextTweet(number1).concat('', '9');
+    } else {
+      number2 = (x - 1).toString();
+      // case zero ms-digit
+      if (number1.length === 0 && number2 === '0') {
+        return '';
+      }
+      return number1.concat('', number2);
+    }
+  }
+
+  // end v1 request
 
   async account(token: oauth2.Token) {
     const accountReq = await this.request('account/verify_credentials', token, 'profile', {include_email: true});

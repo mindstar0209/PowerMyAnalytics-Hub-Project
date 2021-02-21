@@ -17,7 +17,8 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
   mainKey = 'accountId';
 
   lifetimeReporting: any = {
-    account: ['date', [this.mainKey]]
+    account: ['date', [this.mainKey]],
+    // tweets: ['date', ['tweet_id']] // TODO at 2021-02-26 roll to V2 as lifetime and monitor the limits at https://developer.twitter.com/en/portal/dashboard
   };
 
   dateRangeSensitive = {

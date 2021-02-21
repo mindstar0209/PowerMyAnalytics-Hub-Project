@@ -156,7 +156,7 @@ export class TwitterOAuthProvider extends ConnectorGrantOAuthProvider<TwitterAcc
   }
 
   // tweetId is a bigInt, so we have problem with doing tweetId -1.
-// in function: tweetId as a String - returns tweetId -1
+  // in function: tweetId as a String - returns tweetId -1
   nextTweet(tweetId: string): string {
     // tweetId without last digit
     const number1 = tweetId.slice(0, tweetId.length - 1);

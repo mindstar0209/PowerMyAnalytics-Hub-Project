@@ -25,7 +25,18 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
   // dataSource: MatTableDataSource<ZohoInvoice>;
   // displayedColumns: string[] = ['invoice_date', 'number', 'status', 'total', 'actions'];
 
-  // Customer transactions
+  // Customer transactions, filtered by transaction type
+  filters: any[] = [
+    {name: 'All types', value: 'all'},
+    {name: 'Invoice', value: 'invoice'},
+    {name: 'Payment', value: 'payment'},
+    {name: 'Credit', value: 'credit'},
+    {name: 'Refund', value: 'refund'}
+  ];
+  filterValue = 'all';
+  filterName = 'All types';
+
+  transactions: ZohoCustomerTransaction[] = [];
   dataSource: MatTableDataSource<ZohoCustomerTransaction>;
   displayedColumns: string[] = ['date', 'type', 'reference_id', 'status', 'amount', 'actions'];
 
@@ -76,8 +87,8 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
       filter(Boolean),
       tap((transactions: OrganizationTransactionsStateModel) => {
         if (transactions.list) {
-          const transactionsData = transactions.list.filter(t => ['invoice', 'credit'].indexOf(t.type) > -1);
-          this.dataSource = new MatTableDataSource(transactionsData);
+          this.transactions = transactions.list;
+          this.filterTransactions(this.filterValue);
         }
       }),
       takeUntil(this.ngUnsubscribe)
@@ -99,6 +110,17 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
     this.onQueryParams();
   }
 
+  filterTransactions(transactionType: string) {
+    this.setFilter(transactionType);
+    const transactionsData = (transactionType !== 'all') ? this.transactions.filter(t => t.type === transactionType) : this.transactions;
+    this.dataSource = new MatTableDataSource(transactionsData);
+  }
+
+  setFilter(transactionType: string) {
+    this.filterValue = transactionType;
+    this.filterName = this.filters.find(f => f.value === this.filterValue).name;
+  }
+
   getTransaction(transactionId: string, transactionType: string) {
     // this.store.dispatch(new GetOrganizationInvoice(this.transactionId));
     this.store.dispatch(new GetCustomerTransaction(transactionId, transactionType));
@@ -109,7 +131,10 @@ export class BillingInvoicesComponent extends BaseComponent implements OnInit {
       distinctUntilChanged(),
       filter(Boolean),
       filter((params: any) => params.transactionId && params.transactionType),
-      tap((params) => this.getTransaction(params.transactionId, params.transactionType)),
+      tap((params) => {
+        this.setFilter(params.transactionType);
+        this.getTransaction(params.transactionId, params.transactionType);
+      }),
       takeUntil((this.ngUnsubscribe))
     ).subscribe();
   }

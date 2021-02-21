@@ -664,6 +664,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         type: 'db',
         dates: t.dates,
         priority: true,
+        jobId: t.jobId, // Continue parent's job
         query: t,
         tracker: t.tracker + '/db'
       };

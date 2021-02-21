@@ -1,7 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, CodedError, UnrecoverableError} from '../../utils/errors/errors';
 import {dayTime, yearTime} from '../../../../shared/utils/date/date';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -394,7 +394,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       if (json.status === 401) {
         throw new AuthorizationError(json.message);
       }
-      throw new Error('Error ' + res.status + ': ' + json.message);
+      throw new CodedError(res.status, json.message);
     }
 
     return json;

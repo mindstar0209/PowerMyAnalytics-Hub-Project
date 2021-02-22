@@ -5,8 +5,13 @@ import {subscriptionService} from './zoho.service';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {calculateBilling} from '../../../../shared/utils/billing/billing';
+import {sql} from '../sql-database/sql-database.service';
+import {mysqlDate} from '../../../../shared/utils/date/date';
 
-export async function subscriptionsCron() {
+const BILLING_LOG_TABLE = 'pma-meta`.`billing';
+
+export async function billingCron() {
+  // Compare Zoho billing to PMA billing
   const organizations = await OrganizationsService.listActive();
 
   const toUpdate: [FirebaseFirestore.QueryDocumentSnapshot, any[]][] = [];
@@ -21,24 +26,37 @@ export async function subscriptionsCron() {
     const billingTotalCost = Number(billing.totalCost.toFixed(2));
 
     if (organization.billing.nextBilling.amount !== billingTotalCost) {
-      const {addons} = await OrganizationsService.getAddonsLimits(organization.billing);
+      const addons = await OrganizationsService.getZohoAddons(organization.billing);
       if (addons.length === 0) {
         return;
       }
 
       console.log('Billing incorrect:', orgSnapshot.id, organization.billing.planCode, organization.billing.nextBilling.amount, billingTotalCost);
       toUpdate.push([orgSnapshot, addons]);
+
+      // Log to SQL
+      const addonsInfo = addons.map(a => a.quantity == 0 ? '' : a.addon_code + '=' + a.quantity.toString()).join(',');
+      await sql.insert(BILLING_LOG_TABLE, {
+        date: mysqlDate(new Date()),
+        organizationId: orgSnapshot.id,
+        planCode: organization.billing.planCode,
+        addons: addonsInfo,
+        couponCode: organization.billing.coupon ? organization.billing.coupon.code : null,
+        couponAmount: organization.billing.coupon ? organization.billing.coupon.discountAmount : null,
+        totalCostZoho: organization.billing.nextBilling.amount,
+        totalCostPma: billingTotalCost
+      });
     }
   }));
 
   console.log('Billing updates to make:', toUpdate.length);
 
-  // 100 API calls per minute
+  // Update Zoho, max 100 API calls per minute
   for (const orgUpdates of chunkArray(toUpdate, 10)) {
     await Promise.all(orgUpdates.map(([orgSnapshot, addons]) => subscriptionService.update(orgSnapshot, addons)));
     await wait(10000);
   }
 }
 
-export const cronUpdateSubscriptions = functions.pubsub.schedule('0 0 * * *').onRun(() => subscriptionsCron());
+export const cronBilling = functions.pubsub.schedule('0 0 * * *').onRun(() => billingCron());
 

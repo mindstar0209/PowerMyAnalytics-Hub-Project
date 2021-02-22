@@ -15,6 +15,7 @@ import {feedbackHttp} from './http/feedback';
 import {sheetsHttp} from './http/sheets';
 import {gaImportsHttp} from './http/ga-imports';
 import {CleanupCron} from './background/cleanup';
+import {cronBilling} from './services/subscriptions/subscriptions.cron';
 
 module.exports = {
   auth: {
@@ -45,5 +46,8 @@ module.exports = {
   importer: importerFunctions,
   subscriptions: subscriptionService.exports(),
   tasker: taskerFunctions,
-  cleanup: new CleanupCron().exports()
+  cron: {
+    billing: cronBilling,
+    cleanup: new CleanupCron().exports()
+  }
 };

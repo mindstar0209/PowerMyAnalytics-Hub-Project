@@ -22,6 +22,7 @@ export class OrganizationsController {
    */
   static async invite(req: Request, res: Response) {
     const organization = req.organizationSnapshot;
+    console.log('Invite to organization', organization.get('name'));
     const inviter = req.userSnapshot;
     const role = req.body.role;
 

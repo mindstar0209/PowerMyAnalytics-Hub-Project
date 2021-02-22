@@ -95,8 +95,7 @@ export class OrganizationsController {
   static async manageBilling(req: Request, res: Response) {
     const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
 
-    const {addons} = await OrganizationsService.getAddonsLimits(billing);
-
+    const addons = await OrganizationsService.getZohoAddons(billing);
 
     return res.send({url: await subscriptionService.getManageUrl(billing, req.organizationSnapshot, addons)});
   }

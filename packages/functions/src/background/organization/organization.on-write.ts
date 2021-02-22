@@ -4,11 +4,12 @@ import {OnWriteDocument} from '../on-write.documennt';
 import {AccountsService} from '../../services/accounts.service';
 import {LogsService} from '../../services/logs/logs.service';
 import {UsersService} from '../../services/users.service';
-import {OrganizationDocument, OrganizationDocumentBilling, SubscriptionPlan} from '../../../../shared/types/organization';
+import {Organization, OrganizationDocument} from '../../../../shared/types/organization';
 import {isEqual} from 'lodash';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {MailchimpListService} from '../../services/mailchimp.service';
 import {subscriptionService, ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
+import {calculateBilling} from '../../../../shared/utils/billing/billing';
 
 class OnWriteOrganization extends OnWriteDocument {
   entity = 'Organization';
@@ -18,7 +19,6 @@ class OnWriteOrganization extends OnWriteDocument {
     {description: 'On Added Users', fields: ['users'], handler: this.handleAddedUsers.bind(this)},
     {description: 'On Removed Users', fields: ['users'], handler: this.handleRemovedUsers.bind(this)},
     {description: 'On Removed Connection', fields: ['connections'], handler: this.handleRemovedConnections.bind(this)},
-    {description: 'On Billing Changed', fields: ['billing'], handler: this.handleBillingChange.bind(this)},
     {description: 'On Details Changed', fields: ['details'], handler: this.handleDetailsChange.bind(this)},
     {
       description: 'On Tags Changed',
@@ -35,7 +35,7 @@ class OnWriteOrganization extends OnWriteDocument {
   }
 
   async onUpdate(): Promise<any> {
-    return this.correctAddons();
+    return this.correctBilling();
   }
 
   /**
@@ -157,18 +157,27 @@ class OnWriteOrganization extends OnWriteDocument {
     return subscriptionService.updateOrganizationDetails(this.snapshot.after);
   }
 
-  async handleBillingChange() {
-    const beforeBilling: OrganizationDocumentBilling = this.snapshot.before.get('billing');
-    const afterBilling: OrganizationDocumentBilling = this.snapshot.after.get('billing');
+  /**
+   * This function listens to every change in the organization and:
+   * 1) Updates Zoho billing contacts if they changed
+   * 2) Calculates billing addons and updates Firestore if they changed
+   * 3) Updates Zoho subscription if the plan or addons changed
+   */
+  async correctBilling() {
+    const orgBefore: OrganizationDocument = this.snapshot.before.data() as OrganizationDocument;
+    const org: OrganizationDocument = this.snapshot.after.data() as OrganizationDocument;
 
-    if (beforeBilling.users && !isEqual(beforeBilling.users, afterBilling.users)) {
-      // Update the set contacts in the Zoho subscription which should receive notifications
+    if (!org.usersData) {
+      return;
+    }
 
+    // Update Zoho billing contacts if they changed
+    if (orgBefore.billing.users && !isEqual(orgBefore.billing.users, org.billing.users)) {
       const userEmails: string[] = [];
       const organization = this.snapshot.after.data() as OrganizationDocument;
 
       if (organization.usersData) {
-        for (const uid of afterBilling.users) {
+        for (const uid of org.billing.users) {
           const userData = organization.usersData.find(u => u.uid === uid);
           if (userData) {
             userEmails.push(userData.email as string);
@@ -176,152 +185,59 @@ class OnWriteOrganization extends OnWriteDocument {
         }
       }
 
-      await (subscriptionService as ZohoSubscriptionsService).setSubscriptionContacts(afterBilling.customerId, afterBilling.subscriptionId, userEmails);
+      await (subscriptionService as ZohoSubscriptionsService).setSubscriptionContacts(org.billing.customerId, org.billing.subscriptionId, userEmails);
     }
 
-    if (beforeBilling.planCode === afterBilling.planCode && isEqual(beforeBilling.addons, afterBilling.addons)) {
-      return;
-    }
+    // Calculate billing
+    const pricing = await subscriptionService.getPricing();
+    const billing = calculateBilling(org as any as Organization, pricing);
 
-    // The plan code or addons changed, so update the subscription in Zoho
-
-    const {addons, limits} = await OrganizationsService.getAddonsLimits(afterBilling);
-
-    await OrganizationsService.update(this.snapshot.after.id, {['billing.limits']: limits});
-    return subscriptionService.updateForOrganization(this.snapshot.after, addons);
-  }
-
-  /**
-   * This function listens to every change in the organization and corrects the number of addons to match usage
-   */
-  async correctAddons() {
-    const org: OrganizationDocument = this.snapshot.after.data() as OrganizationDocument;
-    if (!org.usersData) {
-      return;
-    }
-    const members = org.usersData.filter(u => u.email && !u.email.endsWith('@powermyanalytics.com')).length;
-    let businesses = 0;
-    const dataSources: Dictionary<number> = {};
-    for (const con of Object.values(org.connections)) {
-      for (const [connector, usage] of Object.entries(con.usage)) {
-        const useLen = Object.keys(usage as any).length;
-        if (useLen === 0) {
-          continue;
-        }
-        if (!(connector in dataSources)) {
-          dataSources[connector] = 0;
-        }
-        if (connector !== 'google_mybusiness') {
-          dataSources[connector] += useLen;
-        } else {
-          businesses += useLen;
-        }
-      }
-    }
-
-    const planCode = (org.billing as any).planCode;
-
-    const {plans} = await subscriptionService.getPricing();
-    const plan = plans.find(p => p.monthlyCode === planCode || p.yearlyCode === planCode) as SubscriptionPlan;
-    if (!plan) {
-      console.log('No plan, skipping -', planCode);
-      return;
-    }
-
-    const limits = {
-      accounts: plan.accounts as number,
-      members: plan.members as number,
-      businesses: plan.businessLocations as number,
-      spreadsheets: plan.spreadsheets as number || 0
-    };
-
-    const addons: any = {
-      account: 0,
-      member: 0,
-      location: 0,
+    // Set billing addons, using the account addon that matches the plan
+    const addonsNew: any = {
+      member: billing.addons.members,
+      location: billing.addons.businessLocations,
+      spreadsheets: billing.addons.spreadsheets,
+      account: 0, // OBSOLETE, but don't remove because the comparison will trigger an update to Firstore and Zoho
       accountAgency: 0,
       accountPro: 0,
       accountBiz: 0,
-      accountCart: 0,
-      spreadsheets: 0
+      accountCart: 0
     };
 
-    const accountNumbers = Object.values(dataSources).sort().reverse();
-    // Remove accounts covered by plan
-    const accountsDiscount: number = plan.accounts === null ? Infinity : plan.accounts as number;
-    accountNumbers.forEach((n, i) => {
-      if (!plan.dataSources || i < plan.dataSources) {
-        accountNumbers[i] = Math.max(0, n - accountsDiscount);
-      }
-    });
-    // Calculate how many extra accounts they need to pay for.
-    const accountAddons = accountNumbers.reduce((a, b) => a + b, 0);
-
-    /*
-    if (!org.billing.addons || !org.billing.addons.accountAgency || org.billing.addons.accountAgency === 0) {
-      addons.account += accountAddons;
-      limits.accounts += accountAddons;
-    } else {
-      addons.accountAgency += accountAddons;
-      limits.accounts += accountAddons;
-    }
-    */
-
-    // Use the type of account addon that matches the plan
-
-    limits.accounts += accountAddons;
-
-    switch (planCode.split('-')[0]) {
+    switch (billing.planCode.split('-')[0]) {
       case 'CART':
-        addons.accountCart += accountAddons;
+        addonsNew.accountCart += billing.addons.accounts;
         break;
       case 'BIZ':
-        addons.accountBiz += accountAddons;
+        addonsNew.accountBiz += billing.addons.accounts;
         break;
       case 'PRO':
-        addons.accountPro += accountAddons;
+        addonsNew.accountPro += billing.addons.accounts;
         break;
       case 'AGEN':
-        addons.accountAgency += accountAddons;
+        addonsNew.accountAgency += billing.addons.accounts;
         break;
     }
 
-    while (limits.members < members) {
-      addons.member += 1;
-      limits.members += 1;
-    }
-    while (limits.businesses < businesses) {
-      addons.location += 1;
-      limits.businesses += 1;
-    }
-
-    // The spreadsheet addon is billable when the lastUsed date is within the current billing period and when the integration status is 'live'
-    const planIncludesSpreadsheet = plan.spreadsheets && plan.spreadsheets === 1;
-
-    if (!planIncludesSpreadsheet && org.integrations && org.integrations.sheets) {
-      const integrationStatus = org.integrations.sheets.status;
-      const integrationUsedLast = org.integrations.sheets.usedLast.toDate();
-
-      if (integrationStatus === 'live') {
-        let lastPeriodEnd = new Date('2020-01-01');
-        if (org.billing.lastBilling && org.billing.lastBilling.date) {
-          lastPeriodEnd = org.billing.lastBilling.date.toDate();
-        }
-
-        if (integrationUsedLast.getTime() > lastPeriodEnd.getTime()) {
-          addons.spreadsheets = 1;
-        }
-      }
-    }
-
-    const isSame = Object.keys(org.billing.addons).length === 0 && Object.values(addons).every(a => a === 0);
-    if (!isEqual(addons, org.billing.addons) && !isSame) {
+    // Update billing addons in Firestore if they changed
+    if (!isEqual(addonsNew, org.billing.addons)) {
       const body = {
-        'billing.addons': addons
+        'billing.addons': addonsNew
       };
-      console.log('Updating', body);
-      return OrganizationsService.update(this.snapshot.after.id, body);
+      console.log('Updating addons in Firestore', this.snapshot.after.id, body);
+      await OrganizationsService.update(this.snapshot.after.id, body);
     }
+
+    // Update Zoho subscription if the plan code or addons changed
+    if (orgBefore.billing.planCode === org.billing.planCode && isEqual(addonsNew, org.billing.addons)) {
+      return;
+    }
+
+    // Update Zoho subscription with newly-calculated addons
+    org.billing.addons = addonsNew;
+    const addons = await OrganizationsService.getZohoAddons(org.billing);
+    console.log('Updating addons in Zoho subscription', this.snapshot.after.id, addons);
+    return subscriptionService.updateForOrganization(this.snapshot.after, addons);
   }
 }
 

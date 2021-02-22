@@ -140,31 +140,31 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
 
         return new DataResponse(report);
       case 'tweets':
-//       case 'tweets_organic':
-//         // const next = config.page ? {pagination_token: config.page} : undefined;
-//         // const params: any = {
-//         //   // exclude: 'replies', // (in v1 exclude_replies: true,)
-//         //   max_results: 100,
-//         //   start_time: dateRange.start.toISOString(),
-//         //   ...this.getUniqueParams(config.type),
-//         //   ...next
-//         // };
-//         //
-//         // // TODO check 3200 tweets condition. returns [] / error ?
-//         // req = await this.provider.request(`users/${account.id}/tweets`, account.token, 'tweets', params, {
-//         //   version: '2',
-//         //   extension: false,
-//         // });
-//         // res = req.data;
-//         //
-//         // report = [];
-//         // if (res.data) {
-//         //   report = this.buildData(config.type, res);
-//         // }
-//         //
-//         // return new DataResponse(report, req.extras);
-//
-//         // start v1 report
+        //       case 'tweets_organic':
+        //         // const next = config.page ? {pagination_token: config.page} : undefined;
+        //         // const params: any = {
+        //         //   // exclude: 'replies', // (in v1 exclude_replies: true,)
+        //         //   max_results: 100,
+        //         //   start_time: dateRange.start.toISOString(),
+        //         //   ...this.getUniqueParams(config.type),
+        //         //   ...next
+        //         // };
+        //         //
+        //         // // TODO check 3200 tweets condition. returns [] / error ?
+        //         // req = await this.provider.request(`users/${account.id}/tweets`, account.token, 'tweets', params, {
+        //         //   version: '2',
+        //         //   extension: false,
+        //         // });
+        //         // res = req.data;
+        //         //
+        //         // report = [];
+        //         // if (res.data) {
+        //         //   report = this.buildData(config.type, res);
+        //         // }
+        //         //
+        //         // return new DataResponse(report, req.extras);
+        //
+        //         // start v1 report
         const next = config.page ? {max_id: config.page} : undefined; // pagination next tweet id
         const params: any = {
           trim_user: true,
@@ -172,8 +172,8 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
           count: 200,
           ...next
         };
-// TODO check 3200 tweets condition. returns [] / error ?
-//
+        // TODO check 3200 tweets condition. returns [] / error ?
+        //
         req = await this.provider.request('statuses/user_timeline', account.token, 'tweets', params, dateRange.start);
         res = req.data;
 
@@ -202,7 +202,7 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
         });
 
         return new DataResponse(report, req.extras);
-      // end v1 report
+        // end v1 report
 
       default:
         throw new Error('Must supply type');

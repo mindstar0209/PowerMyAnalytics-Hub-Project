@@ -41,6 +41,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
 
   constructor() {
     super('stripe', new StripeOAuthProvider());
+    this.init();
   }
 
   async reportData(account: StripeAccount, dateRange: DateRange, config: StripeReportDataConfig): Promise<DataResponse> {

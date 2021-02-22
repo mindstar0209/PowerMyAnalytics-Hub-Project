@@ -69,6 +69,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
 
   constructor() {
     super('taboola', new TaboolaOAuthProvider());
+    this.init();
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {

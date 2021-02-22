@@ -17,6 +17,7 @@ export class GoogleCampaignManagerConnector extends DataConnector<GoogleAccount,
 
   constructor() {
     super('google_campaign_manager', new GoogleOAuthProvider());
+    this.init();
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: any): Promise<DataResponse> {

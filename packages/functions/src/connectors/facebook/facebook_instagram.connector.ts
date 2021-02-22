@@ -51,6 +51,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
   constructor() {
     super('facebook_instagram');
+    this.init();
 
     this.reportTypes.forEach(t => {
       this.noQueriesCustomErrors[t] = 'This Instagram account is not connected to a Facebook Page. See the following article for how to resolve this error: https://help.instagram.com/399237934150902';

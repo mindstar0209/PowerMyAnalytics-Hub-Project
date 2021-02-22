@@ -50,6 +50,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
 
   constructor() {
     super('criteo', new CriteoOAuthProvider());
+    this.init();
   }
 
   async advertisers(token: Token): Promise<CriteoSubAccount[]> {

@@ -29,6 +29,7 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
 
   constructor() {
     super('paypal', new PayPalOAuthProvider());
+    this.init();
   }
 
   buildDataTransactionDetails(t: any, details: any) {

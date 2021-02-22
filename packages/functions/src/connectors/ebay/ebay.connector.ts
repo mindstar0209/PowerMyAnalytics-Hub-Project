@@ -46,6 +46,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
 
   constructor() {
     super('ebay', new EbayOAuthProvider());
+    this.init();
   }
 
   // convert date: YYYYMMDD to YYYY-MM-DD

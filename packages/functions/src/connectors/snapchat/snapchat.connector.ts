@@ -140,6 +140,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
 
   constructor() {
     super('snapchat', new SnapchatOAuthProvider());
+    this.init();
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {

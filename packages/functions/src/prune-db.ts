@@ -25,16 +25,18 @@ const dateThreshold = toShortISO(new Date(Date.now() - monthTime));
 
 async function main() {
   //  table_name NOT LIKE 'amazon_%' AND
-  const tablesRows = await sql.query(`SELECT table_name FROM information_schema.tables WHERE table_name LIKE 'facebook_ads_insights%' AND table_name NOT LIKE 'amazon_%' AND table_type = 'base table' AND table_schema='${sql.database}'`);
+  const tablesRows = await sql.query(`SELECT table_name FROM information_schema.tables WHERE table_name LIKE 'woocommerce_or%' AND table_name NOT LIKE 'amazon_%' AND table_type = 'base table' AND table_schema='${sql.database}'`);
+
+  console.log(tablesRows);
 
   // const tableNames = tablesRows.map(row => row.table_name);
   // console.log("ANALYZE TABLE " + tableNames.join(", "));
 
   for (const row of tablesRows) {
     const table = row.table_name;
-    if (skipTables.has(table)) {
-      continue;
-    }
+    // if (skipTables.has(table)) {
+    //   continue;
+    // }
 
     const columnsRows = await sql.query(`SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '${table}' AND TABLE_SCHEMA = '${sql.database}' AND COLUMN_NAME != 'id'`, undefined);
     const columns: string[] = columnsRows.map(r => r.COLUMN_NAME).sort();
@@ -60,7 +62,7 @@ async function main() {
       process.stdout.write('Running ' + c + '... ' + (counter++) + '/' + columns.length + ' ');
 
 
-      const query = `SELECT 1 FROM ${table} WHERE \`id\` > ${firstId} AND \`${c}\` IS NOT NULL DESC LIMIT 1`;
+      const query = `SELECT 1 FROM ${table} WHERE \`id\` > ${firstId} AND \`${c}\` IS NOT NULL ORDER BY id DESC LIMIT 1`;
       const rows = await sql.query(query, undefined, false);
       if (rows.length === 0) {
         process.stdout.write(' x ');

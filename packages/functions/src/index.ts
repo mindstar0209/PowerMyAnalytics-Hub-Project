@@ -15,6 +15,7 @@ import {feedbackHttp} from './http/feedback';
 import {sheetsHttp} from './http/sheets';
 import {gaImportsHttp} from './http/ga-imports';
 import {CleanupCron} from './background/cleanup';
+import {cronBackupFirestore} from './background/maintenance/firestore-backup';
 import {cronBilling} from './services/subscriptions/subscriptions.cron';
 
 module.exports = {
@@ -47,6 +48,7 @@ module.exports = {
   subscriptions: subscriptionService.exports(),
   tasker: taskerFunctions,
   cron: {
+    backupFirestore: cronBackupFirestore,
     billing: cronBilling,
     cleanup: new CleanupCron().exports()
   }

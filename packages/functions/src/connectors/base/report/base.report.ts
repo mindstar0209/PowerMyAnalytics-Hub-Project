@@ -356,7 +356,7 @@ export class DataConnectorReport {
     }
 
     // Format data by connector rules
-    data = await this.connector.formatReportData(data);
+    data = await this.connector.formatReportData(data, this.account);
 
     // Remove empty data rows (because padding rows in db)
     data = data.filter(d => Object.values(d).some(Boolean));

@@ -597,6 +597,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           return {
             date,
             geo_id,
+            [typeCampaigns || type]: '', // important for formatReportData to figure out geoType
             ...datum
           };
         });
@@ -1128,7 +1129,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
       // update data with geo name
       for (const datum of data) {
-        if(datum.geo_id in geoResolver){
+        if (datum.geo_id in geoResolver) {
           datum[geoType] = geoResolver[datum.geo_id].defaultLocalizedName.value;
         }
       }

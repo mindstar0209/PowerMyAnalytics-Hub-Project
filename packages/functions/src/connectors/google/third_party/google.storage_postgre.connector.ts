@@ -17,6 +17,7 @@ export class GoogleStoragePostgreConnector extends DataConnector<GoogleAccount, 
 
   constructor() {
     super('google_storage_postgre', new GoogleOAuthProvider());
+    this.init();
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: any): Promise<DataResponse> {

@@ -17,6 +17,7 @@ export class GoogleGAConnector extends DataConnector<GoogleAccount, GoogleOAuthP
 
   constructor() {
     super('google_ga', new GoogleOAuthProvider());
+    this.init();
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: any): Promise<DataResponse> {

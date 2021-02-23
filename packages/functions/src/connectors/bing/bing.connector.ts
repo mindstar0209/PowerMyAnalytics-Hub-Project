@@ -181,6 +181,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
   constructor() {
     super('bing', new MicrosoftOAuthProvider());
+    this.init();
   }
 
   async getAccounts(token: Token): Promise<BingSubAccount[]> {

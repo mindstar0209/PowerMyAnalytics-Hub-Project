@@ -73,6 +73,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
 
   constructor() {
     super('outbrain', new OutbrainOAuthProvider());
+    this.init();
   }
 
   async marketers(token: Token): Promise<OutbrainSubAccount[]> {

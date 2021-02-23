@@ -61,6 +61,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
 
   constructor() {
     super('woocommerce', new WooCommerceOAuthProvider());
+    this.init();
   }
 
   async reportData(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceReportDataConfig): Promise<AsyncDataResponse> {
@@ -86,7 +87,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
           const orderData: any = pick(datum, [
             'order_key', 'created_via', 'status', 'currency', 'date_created', 'date_modified', 'discount_total',
             'discount_tax', 'shipping_total', 'shipping_tax', 'cart_tax', 'total', 'total_tax', 'prices_include_tax',
-            'customer_id', 'customer_ip_address', 'customer_user_agent', 'billing', 'shipping', 'payment_method_title',
+            'customer_id', 'customer_ip_address', 'customer_user_agent', 'payment_method_title',
             'date_paid', 'date_completed'
           ]);
 
@@ -95,8 +96,38 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
 
           orderData.total_refunds = datum.refunds.map((r: any) => r.total).reduce((a: string, b: string) => Number(a) + Number(b), 0);
 
+          if (datum.billing) {
+            orderData.billing = {
+              first_name: datum.billing.first_name,
+              last_name: datum.billing.last_name,
+              company: datum.billing.company,
+              address_1: datum.billing.address_1,
+              address_2: datum.billing.address_2,
+              city: datum.billing.city,
+              state: datum.billing.state,
+              postcode: datum.billing.postcode,
+              country: datum.billing.country,
+              email: datum.billing.email,
+              phone: datum.billing.phone
+            };
+          }
+
           if (datum.shipping_lines.length > 0) {
             orderData.shipping_method = datum.shipping_lines[0].method_title;
+          }
+
+          if (datum.shipping) {
+            orderData.shipping = {
+              first_name: datum.shipping.first_name,
+              last_name: datum.shipping.last_name,
+              company: datum.shipping.company,
+              address_1: datum.shipping.address_1,
+              address_2: datum.shipping.address_2,
+              city: datum.shipping.city,
+              state: datum.shipping.state,
+              postcode: datum.shipping.postcode,
+              country: datum.shipping.country
+            };
           }
 
           const numberOfCoupons = datum.coupon_lines.length;

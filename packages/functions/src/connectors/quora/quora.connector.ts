@@ -51,6 +51,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
 
   constructor() {
     super('quora', new QuoraOAuthProvider());
+    this.init();
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {

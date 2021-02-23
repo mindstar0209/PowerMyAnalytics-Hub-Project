@@ -65,6 +65,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
 
   constructor() {
     super('perfectaudience', new PerfectAudienceOAuthProvider());
+    this.init();
   }
 
   async sites(token: Token): Promise<PerfectAudienceSubAccount[]> {

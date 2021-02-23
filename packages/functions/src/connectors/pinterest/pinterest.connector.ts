@@ -34,6 +34,7 @@ export class PinterestConnector extends DataConnector<PinterestAccount, Pinteres
 
   constructor() {
     super('pinterest', new PinterestOAuthProvider());
+    this.init();
   }
 
   async reportData(account: PinterestAccount, dateRange: DateRange, config: PinterestReportDataConfig) {

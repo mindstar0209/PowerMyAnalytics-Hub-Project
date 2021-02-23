@@ -59,6 +59,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
   constructor(type = 'facebook_pages') {
     super(type, new FacebookOAuthProvider());
+    this.init();
   }
 
   async getPages(token: Token): Promise<FacebookPage[]> {

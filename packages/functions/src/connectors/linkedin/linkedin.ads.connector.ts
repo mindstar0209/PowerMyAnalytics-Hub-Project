@@ -1117,7 +1117,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       const geoIds = new Set<string>();
       data.forEach((datum: any) => {
         if (!datum[geoType]) {
-          geoIds.add(datum.geo_id)
+          geoIds.add(datum.geo_id);
         }
       });
 

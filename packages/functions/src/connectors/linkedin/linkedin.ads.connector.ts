@@ -1109,6 +1109,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   }
 
   async formatReportData(data: Dictionary[], account: ProviderAccountDocument) {
+    console.log('data', data)
     // if there are rows with geo_id and the member_country/member_region null collect them and resolve
     // determine if in geo report and which geo resolver table
     const geoType = 'member_country' in data[0] ? 'member_country' : 'member_region' in data[0] ? 'member_region' : null;

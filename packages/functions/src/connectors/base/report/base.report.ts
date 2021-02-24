@@ -334,7 +334,8 @@ export class DataConnectorReport {
 
   async getWrapped(): Promise<{ data: any[], schema: SchemaItem[] }> {
     let data = await this.getData();
-    data = this.formatData(data);
+    data = await this.connector.formatReportData(data, this.account); // Format data by connector rules
+    data = this.formatData(data); // Fix data types and remove redundant fields
 
     // Aggregate data
     if (this.params.options.aggregate) {
@@ -354,9 +355,6 @@ export class DataConnectorReport {
         });
       }
     }
-
-    // Format data by connector rules
-    data = await this.connector.formatReportData(data);
 
     // Remove empty data rows (because padding rows in db)
     data = data.filter(d => Object.values(d).some(Boolean));

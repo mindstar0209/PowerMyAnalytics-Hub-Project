@@ -34,6 +34,7 @@ export type HubSpotType =
 export interface HubSpotReportDataConfig extends ReportDataConfig {
   type: HubSpotType;
   page?: any;
+  filter?: 'created' | 'modified'
 }
 
 export interface HubSpotCustomProperty {
@@ -611,36 +612,51 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
         properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
 
+        // make 2 reports with different queries - for created and modified reports. if modified failed at list we got the created
+        let filter = {};
+        switch (config.filter) {
+          case 'created':
+            filter = {
+              filters: [
+                {
+                  propertyName: 'createdate',
+                  operator: 'GTE',
+                  value: dateRange.start.getTime()
+                },
+                {
+                  propertyName: 'createdate',
+                  operator: 'LT',
+                  value: dateRange.end.getTime()
+                }
+              ]
+            };
+            break;
+          case 'modified':
+            filter = {
+              filters: [
+                {
+                  propertyName: HubspotPropertiesSearchLastModifiedDate[config.type],
+                  operator: 'GTE',
+                  value: dateRange.start.getTime()
+                },
+                {
+                  propertyName: HubspotPropertiesSearchLastModifiedDate[config.type],
+                  operator: 'LT',
+                  value: dateRange.end.getTime()
+                },
+                {
+                  propertyName: 'createdate',
+                  operator: 'LT',
+                  value: dateRange.start.getTime()
+                }
+              ]
+            };
+            break;
+        }
+
         body = {
           filterGroups: [
-            {
-              filters: [
-                {
-                  propertyName: 'createdate',
-                  operator: 'GTE',
-                  value: dateRange.start.getTime()
-                },
-                {
-                  propertyName: 'createdate',
-                  operator: 'LT',
-                  value: dateRange.end.getTime()
-                }
-              ]
-            },
-            {
-              filters: [
-                {
-                  propertyName: HubspotPropertiesSearchLastModifiedDate[config.type],
-                  operator: 'GTE',
-                  value: dateRange.start.getTime()
-                },
-                {
-                  propertyName: HubspotPropertiesSearchLastModifiedDate[config.type],
-                  operator: 'LT',
-                  value: dateRange.end.getTime()
-                }
-              ]
-            }
+            filter
           ],
           properties: properties,
           limit: 100,
@@ -734,6 +750,18 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       default:
         throw new Error('Must supply type');
     }
+  }
+
+  queries(account: HubSpotAccount) {
+    const tasks = super.queries(account);
+    ['deals', 'tickets'].forEach(type => {
+      tasks[type] = [
+        {[this.mainKey]: account.id, filter: 'created'},
+        {[this.mainKey]: account.id, filter: 'modified'}
+      ];
+    });
+
+    return tasks;
   }
 
   canRun(task: Task, management: any): boolean {

@@ -32,8 +32,24 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
     spreadsheets: 0
   };
 
-  // Spreadsheet addon
-  planAddons.spreadsheets = (planLimits.spreadsheets === 0 && organization.billing.addons.spreadsheets === 1) ? 1 : 0;
+  // Spreadsheet addon is billable when the lastUsed date is within the current billing period and when the integration status is 'live'
+  const planIncludesSpreadsheet = plan.spreadsheets && plan.spreadsheets === 1;
+
+  if (!planIncludesSpreadsheet && organization.integrations && organization.integrations.sheets) {
+    const integrationStatus = organization.integrations.sheets.status;
+    const integrationUsedLast = organization.integrations.sheets.usedLast;
+
+    if (integrationStatus === 'live') {
+      let lastPeriodEnd = new Date('2020-01-01');
+      if (organization.billing.lastBilling && organization.billing.lastBilling.date) {
+        lastPeriodEnd = organization.billing.lastBilling.date;
+      }
+
+      if (integrationUsedLast.getTime() > lastPeriodEnd.getTime()) {
+        planAddons.spreadsheets = 1;
+      }
+    }
+  }
 
   // Member addons (exclude powermyanalytics)
   const usersCount = organization.usersData ? organization.usersData.filter(u => u.email && !u.email.endsWith('@powermyanalytics.com')).length : 0;

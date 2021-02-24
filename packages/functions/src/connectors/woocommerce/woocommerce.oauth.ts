@@ -23,6 +23,7 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       options: [
         {label: 'In your WP site Go To WooCommerce -> Settings -> Advanced -> REST API -> Add key', value: ''},
         {label: 'Generate API Keys (Consumer Key and Consumer Secret)', value: ''},
+        {label: 'Generate API Keys Manual', value: 'https://woocommerce.github.io/woocommerce-rest-api-docs/#rest-api-keys'},
         {label: 'Find your Site Address in your site Settings', value: ''},
         {label: 'Use them as an input.', value: ''}
       ]

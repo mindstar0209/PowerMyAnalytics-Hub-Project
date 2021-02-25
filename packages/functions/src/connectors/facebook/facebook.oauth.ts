@@ -132,8 +132,6 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
     const res = await fetch(url, {headers: {'authorization': 'Bearer ' + accessToken}});
     const json = await res.json();
 
-    console.log('4',json)
-
     // In case limit error
     const splitLimit = () => {
       const newLimit = Math.floor(otherParams.limit / 2);
@@ -202,8 +200,6 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       throw new Error(json.error.error_user_msg ? json.error.error_user_msg : json.error.message);
     }
 
-    console.log('1',!afterDate || (json.data.length > 0 && new Date(json.data[json.data.length - 1][afterDate]) > new Date(otherParams.since)))
-    console.log('2',json.paging && json.paging.next && json.paging.cursors)
     const extras = [];
     if (!afterDate || (json.data.length > 0 && new Date(json.data[json.data.length - 1][afterDate]) > new Date(otherParams.since))) {
       if (json.paging && json.paging.next && json.paging.cursors) {
@@ -212,7 +208,6 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
         extras.push(new PaginationComplexResponse({limit: otherParams.limit, after: json.paging.cursors.after}));
       }
     }
-    console.log('3',extras)
 
     return new DataResponse('data' in json ? json.data : json, extras);
   }

@@ -7,6 +7,11 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
 
   // Set plan info
   const planCode = organization.billing.planCode;
+
+  if (!planCode) {
+    throw new Error(`Subscription has no plan code for organization '${organization.name}'`);
+  }
+
   const planIsYearly = planCode.indexOf('YRLY') > -1 ? true : false;
   const plan = pricing.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(planCode) > -1);
 
@@ -37,12 +42,20 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
 
   if (!planIncludesSpreadsheet && organization.integrations && organization.integrations.sheets) {
     const integrationStatus = organization.integrations.sheets.status;
-    const integrationUsedLast = organization.integrations.sheets.usedLast;
+    let integrationUsedLast = organization.integrations.sheets.usedLast;
+
+    if (!(integrationUsedLast instanceof Date)) {
+      integrationUsedLast = integrationUsedLast.toDate();
+    }
 
     if (integrationStatus === 'live') {
       let lastPeriodEnd = new Date('2020-01-01');
       if (organization.billing.lastBilling && organization.billing.lastBilling.date) {
         lastPeriodEnd = organization.billing.lastBilling.date;
+
+        if (!(lastPeriodEnd instanceof Date)) {
+          lastPeriodEnd = lastPeriodEnd.toDate();
+        }
       }
 
       if (integrationUsedLast.getTime() > lastPeriodEnd.getTime()) {

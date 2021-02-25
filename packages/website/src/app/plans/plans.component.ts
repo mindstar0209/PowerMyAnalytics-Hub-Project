@@ -190,7 +190,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
 
   changeIsYearly() {
     // Set addon pricing for the period
-    const addonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheet');
+    const addonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheets');
     const addonAccount = this.pricingAddons.find(a => a.id === 'account');
     const addonUser = this.pricingAddons.find(a => a.id === 'member');
     const addonLocation = this.pricingAddons.find(a => a.id === 'location');
@@ -282,7 +282,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
         // Set addon pricing (monthly)
 
         this.pricingAddons = Array.from(pricing.addons);
-        this.priceAddonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheet').monthlyPrice;
+        this.priceAddonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheets').monthlyPrice;
         this.priceAddonAccount = this.pricingAddons.find(a => a.id === 'account').monthlyPrice;
         this.priceAddonUser = this.pricingAddons.find(a => a.id === 'member').monthlyPrice;
         this.priceAddonLocation = this.pricingAddons.find(a => a.id === 'location').monthlyPrice;

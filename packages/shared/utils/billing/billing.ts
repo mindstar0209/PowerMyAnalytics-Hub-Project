@@ -1,6 +1,7 @@
 import {Organization, SubscriptionPlan} from '../../types/organization';
 import {PricingInterface} from '../../interfaces/zoho-subscriptions.interface';
 import {Dictionary} from '../../interfaces/dictionary.interface';
+import firebase from 'firebase';
 
 export function calculateBilling(organization: Organization, pricing: PricingInterface) {
   // Return data for backend process or for billing webpage
@@ -45,7 +46,7 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
     let integrationUsedLast = organization.integrations.sheets.usedLast;
 
     if (!(integrationUsedLast instanceof Date)) {
-      integrationUsedLast = integrationUsedLast.toDate();
+      integrationUsedLast = (integrationUsedLast as firebase.firestore.Timestamp).toDate();
     }
 
     if (integrationStatus === 'live') {
@@ -54,7 +55,7 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
         lastPeriodEnd = organization.billing.lastBilling.date;
 
         if (!(lastPeriodEnd instanceof Date)) {
-          lastPeriodEnd = lastPeriodEnd.toDate();
+          lastPeriodEnd = (lastPeriodEnd as firebase.firestore.Timestamp).toDate();
         }
       }
 
@@ -168,7 +169,7 @@ function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: S
   // Addons
   const addonLocation = pricing.addons.find((a: any) => a.id === 'location');
   const addonUser = pricing.addons.find((a: any) => a.id === 'member');
-  const addonSpreadsheet = pricing.addons.find((a: any) => a.id === 'spreadsheet');
+  const addonSpreadsheet = pricing.addons.find((a: any) => a.id === 'spreadsheets');
 
   let planAddonAccountId = '';
   switch (planCurrentCodeBase) {

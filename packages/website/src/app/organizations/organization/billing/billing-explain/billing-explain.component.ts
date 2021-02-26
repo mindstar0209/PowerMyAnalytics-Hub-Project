@@ -124,7 +124,7 @@ export class BillingExplainComponent extends BaseComponent implements OnInit {
           this.costBreakdownColumns.push('users');
         }
 
-        if (this.planInfo.plan.spreadsheets && this.planInfo.plan.spreadsheets === 0) {
+        if (this.planInfo.plan.spreadsheets !== undefined && this.planInfo.plan.spreadsheets === 0) {
           this.costBreakdownColumns.push('spreadsheets');
         }
 

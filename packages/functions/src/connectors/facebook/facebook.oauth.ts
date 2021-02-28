@@ -144,7 +144,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
           })
         ]);
       } else {
-        return new DataResponse([]); // TODO Wrong handling because we don't catch the error if can't split
+        throw new Error('Can\'t split. Limit is 1. Consider split fields too');
       }
     };
 

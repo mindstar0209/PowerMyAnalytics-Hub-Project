@@ -1,12 +1,18 @@
 import {Organization, SubscriptionPlan} from '../../types/organization';
 import {PricingInterface} from '../../interfaces/zoho-subscriptions.interface';
 import {Dictionary} from '../../interfaces/dictionary.interface';
+import firebase from 'firebase';
 
 export function calculateBilling(organization: Organization, pricing: PricingInterface) {
   // Return data for backend process or for billing webpage
 
   // Set plan info
   const planCode = organization.billing.planCode;
+
+  if (!planCode) {
+    throw new Error(`Subscription has no plan code for organization '${organization.name}'`);
+  }
+
   const planIsYearly = planCode.indexOf('YRLY') > -1 ? true : false;
   const plan = pricing.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(planCode) > -1);
 
@@ -37,12 +43,20 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
 
   if (!planIncludesSpreadsheet && organization.integrations && organization.integrations.sheets) {
     const integrationStatus = organization.integrations.sheets.status;
-    const integrationUsedLast = organization.integrations.sheets.usedLast;
+    let integrationUsedLast = organization.integrations.sheets.usedLast;
+
+    if (!(integrationUsedLast instanceof Date)) {
+      integrationUsedLast = (integrationUsedLast as firebase.firestore.Timestamp).toDate();
+    }
 
     if (integrationStatus === 'live') {
       let lastPeriodEnd = new Date('2020-01-01');
       if (organization.billing.lastBilling && organization.billing.lastBilling.date) {
         lastPeriodEnd = organization.billing.lastBilling.date;
+
+        if (!(lastPeriodEnd instanceof Date)) {
+          lastPeriodEnd = (lastPeriodEnd as firebase.firestore.Timestamp).toDate();
+        }
       }
 
       if (integrationUsedLast.getTime() > lastPeriodEnd.getTime()) {
@@ -155,7 +169,7 @@ function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: S
   // Addons
   const addonLocation = pricing.addons.find((a: any) => a.id === 'location');
   const addonUser = pricing.addons.find((a: any) => a.id === 'member');
-  const addonSpreadsheet = pricing.addons.find((a: any) => a.id === 'spreadsheet');
+  const addonSpreadsheet = pricing.addons.find((a: any) => a.id === 'spreadsheets');
 
   let planAddonAccountId = '';
   switch (planCurrentCodeBase) {

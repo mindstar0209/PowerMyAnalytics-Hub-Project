@@ -2,7 +2,7 @@ import {PublicUserData, UserRole} from '../user';
 import {Dictionary} from '../../interfaces/dictionary.interface';
 
 export type OrganizationBillingStatus = 'live' | 'trial' | 'dunning' | 'unpaid' | 'non_renewing' | 'cancelled' |
-  'creation_failed' | 'cancelled_from_dunning' | 'expired' | 'trial_expired ' | 'future' | 'paused';
+  'creation_failed' | 'cancelled_from_dunning' | 'expired' | 'trial_expired' | 'future' | 'paused';
 export type PublicOrganizationConnectionData = PublicUserData;
 
 export interface SubscriptionPlan {

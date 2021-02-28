@@ -1,5 +1,5 @@
 import {DataConnector} from './base.connector';
-import {BoundingBox, Browser, ElementHandle, launch, Page} from 'puppeteer';
+import {BoundingBox, Browser, ElementHandle, JSHandle, launch, Page, Viewport} from 'puppeteer';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {admin, defaultBucket, environment, Environment} from '../../firebase';
 import * as functions from 'firebase-functions';
@@ -23,8 +23,8 @@ export class DataConnectorTemplateTester {
   memoryRequired: '2GB' | '4GB' = '2GB';
 
   style = `
-    page-navigation, header-zone, .dataUpdateInfo {display: none;}
-    .mainBlock {padding: 0 !important;}
+    report-navigation-drawer, header-zone, .dataUpdateInfo {display: none;}
+    .mainBlock {padding: 0 !important; padding-left: 0 !important;}
     .scaleSizeHolder {margin-top: 0 !important;}
     .down-scaled {transform: none !important;}
   `;
@@ -37,7 +37,10 @@ export class DataConnectorTemplateTester {
   }
 
   openBrowser(): Promise<Browser> {
+    console.log('Open Browser');
+
     return launch({
+      headless: true,
       args: [
         `--window-size=${this.pageDim},${this.pageDim}`,
         '--disable-gpu',
@@ -61,7 +64,6 @@ export class DataConnectorTemplateTester {
       page = await browser.newPage();
       await page.setViewport({width: this.pageDim, height: this.pageDim}); // Must set this for Chrome to figure out the size
 
-
       try {
         await page.goto('https://datastudio.google.com/u/0/reporting/' + this.connector.dataStudioConfig.templateId, {
           timeout: 60000
@@ -82,26 +84,40 @@ export class DataConnectorTemplateTester {
     return page;
   }
 
-  async getPageScreenshot(browser: Browser, i: number, name: string) {
+  async getPageScreenshot(browser: Browser, i: number, name: string): Promise<void> {
     const page: Page = await this.openTemplate(browser);
     if (i > 0) {
-      // Go to other page
-      await wait(1000); // Wait for nav to exist
+      // Wait for nav to exist
+      while(await page.$('.xap-nav-menu-content') === null) {
+        await wait(1000);
+      }
       console.log('Navigating to', i + 1, 'Page');
-      await page.$eval(`page-item:nth-of-type(${i + 1})`, nav => (nav.children[0] as any).click());
+      await page.$eval(`.xap-nav-menu-content div.ng-star-inserted:nth-of-type(${i + 1})`, nav => (nav.children[0].children[0] as any).click());
     }
 
     console.log('Page', i + 1, 'URL', page.url());
     await page.addStyleTag({content: this.style});
-
+    await wait(5000); // initial wait for angular to load the page
 
     // Wait until loading is over
+    // const start = Date.now();
     while (true) {
       await wait(1000);
-      const isHidden = await page.$eval('mat-progress-bar', loader => loader.hasAttribute('hidden'));
-      if (isHidden) {
+      // Check if page is rendered
+      const isPageRendered = (await page.$$('.page-rendered')).length > 0;
+      // or if loading is hidden
+      const isLoaderHidden = await page.$eval('mat-progress-bar', (elem: any) => elem.style.display === 'none');
+      if (isPageRendered || isLoaderHidden) {
+        await wait(1000); // final wait, to make sure
         break;
       }
+
+      // // polling for more than 1 minute
+      // if(Date.now() - start > 60*1000) {
+      //   // Polling got stuck :(
+      //   await page.close();
+      //   return this.getPageScreenshot(browser, i, name);
+      // }
     }
 
     const errorElements = await page.$$('.error');
@@ -120,16 +136,18 @@ export class DataConnectorTemplateTester {
     }
 
     const base64 = await page.screenshot({encoding: 'base64', clip: await this.getReportBBOX(page)});
-    const buffer = Buffer.from(base64, 'base64');
+    const buffer = Buffer.from(base64 as any, 'base64');
 
     const file = defaultBucket.file(`screenshots/${this.connector.type}/${i + 1}. ${name}.png`);
     await file.save(buffer);
+
+    console.log('Page', i + 1, 'Done');
 
     return page.close();
   }
 
   async getInnerText(el: ElementHandle) {
-    return (await (await el.getProperty('textContent')).jsonValue() as string).trim();
+    return (await ((await el.getProperty('textContent')) as JSHandle).jsonValue() as string).trim();
   }
 
   async test() {
@@ -146,7 +164,7 @@ export class DataConnectorTemplateTester {
 
     // Get available pages
     await wait(1000); // Wait for nav to exist
-    const navPages = await template.$$('.page-name'); // Get a list of all pages
+    const navPages = await template.$$('.xap-nav-item-label'); // Get a list of all pages
     const pagesNames: string[] = await Promise.all(navPages.map(async pageEl => this.getInnerText(pageEl)));
 
     await template.close();
@@ -234,12 +252,14 @@ export class DataConnectorTemplateTester {
     const mainEl: ElementHandle = await page.$('lego-report') as ElementHandle;
     const bbox = await mainEl.boundingBox() as BoundingBox;
 
+    const viewport= page.viewport() as Viewport;
+
     // Get report's dimensions
     return {
       x: bbox.x,
       y: bbox.y,
-      width: Math.min(bbox.width, page.viewport().width),
-      height: Math.min(bbox.height, page.viewport().height),
+      width: Math.min(bbox.width, viewport.width),
+      height: Math.min(bbox.height, viewport.height),
     };
   }
 }

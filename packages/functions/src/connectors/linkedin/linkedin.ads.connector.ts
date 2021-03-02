@@ -360,17 +360,22 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     return `${year}-${d_month}-${d_day}`;
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}, useStringParams = false): Promise<any> {
-    const reqUrl = useStringParams ? this.provider.config.apiUrl + path : this.provider.config.apiUrl + path + '?' + this.provider.queryString(otherParams);
-    const headers: any = type === 'geo' || type === 'shares' ? {
-      'authorization': 'Bearer ' + token.access_token,
-      'X-Restli-Protocol-Version': '2.0.0'
-    } : {'authorization': 'Bearer ' + token.access_token};
+  async request(path: string, token: Token, type: string, otherParams: any = {}): Promise<any> {
+    const url = this.provider.config.apiUrl + path;
+    const headers: any = type === 'geo' || type === 'shares' ? {'X-Restli-Protocol-Version': '2.0.0'} : {};
 
-    console.info('requesting LinkedIn Ads', reqUrl, token.access_token, type, otherParams, headers);
+    console.info('requesting LinkedIn Ads', url, token.access_token, type, otherParams);
 
-    const res = await fetch(reqUrl, {headers});
-    const json = await res.json();
+    const res = await fetch(url, {
+      headers: {
+        ...headers,
+        'authorization': 'Bearer ' + token.access_token,
+        'content-type': 'application/x-www-form-urlencoded',
+        'x-http-method-override': 'GET',
+      },
+      method: 'POST',
+      body: typeof otherParams === 'string' ? otherParams : this.provider.queryString(otherParams)
+    });    const json = await res.json();
 
     if (json.status === 400 && json.message === 'The request returns too much data. Try reducing the amount of data returned by requesting fewer metrics, or by batching with a smaller date range or number of search entities.') {
       const dateRange: DateRange = {
@@ -406,7 +411,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     }
 
     if (res.status !== 200) {
-      console.error('Failing request', reqUrl, token.access_token, type, otherParams, headers);
+      console.error('Failing request', url, token.access_token, type, otherParams, headers);
       if (json.status === 401) {
         throw new AuthorizationError(json.message);
       }
@@ -491,7 +496,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         });
         if (companiesIds.size > 0) {
           companiesMap = (await Promise.all(chunkArray([...companiesIds], 200).map(async companiesIdsChunk => {
-            return (await this.request(`/v2/organizationsLookup?ids=List(${companiesIdsChunk.join(',')})`, token, 'shares', {}, true)).results;
+            return (await this.request('/v2/organizationsLookup', token, 'shares', `ids=List(${companiesIdsChunk.join(',')})`)).results;
           }))).reduce((a, o) => Object.assign(a, o), {});
         }
 
@@ -793,7 +798,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           let sharesMap: any = null;
           const sharesIds = [...shares].filter(Boolean).map(s => s.split(':')[3]);
           if (sharesIds.length > 0) {
-            sharesMap = (await this.request(`/v2/shares?ids=List(${sharesIds.join(',')})`, account.token, 'shares', {}, true)).results;
+            sharesMap = (await this.request('/v2/shares', account.token, 'shares', `ids=List(${sharesIds.join(',')})`)).results;
           }
 
           let variables, entity, destinationUrl;
@@ -1123,7 +1128,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       });
 
       const geoResolver: Dictionary = (await Promise.all(chunkArray([...geoIds], 150).map(async geoIdsChunk => {
-        const geo = await this.request('/v2/geo?ids=' + `List(${geoIdsChunk.join(',')})`, account.token, 'geo', {}, true);
+        const geo = await this.request('/v2/geo', account.token, 'geo', `ids=List(${geoIdsChunk.join(',')})`);
         return geo.results;
       }))).reduce((a, o) => Object.assign(a, o), {});
 

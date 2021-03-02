@@ -64,29 +64,30 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       helpText: 'Is using Fulfillment By Amazon services',
       default: true
     },
-    {
-      type: 'INFO_LIST',
-      name: 'amazonmwsDeveloperKeysInstructions',
-      displayName: 'Optional:',
-    },
-    {
-      type: 'INFO_LIST',
-      name: 'amazonmwsDeveloperKeysInstructions1',
-      displayName: 'Use your own developer AWS access keys',
-    },
-    {
-      type: 'TEXTINPUT',
-      name: 'awsAccessKeyId',
-      displayName: 'AWS Access Key Id',
-      helpText: 'Your AWS Access Key Id',
-      optional: true
-    }, {
-      type: 'TEXTINPUT',
-      name: 'secretKey',
-      displayName: 'Secret Key',
-      helpText: 'Your Secret Key',
-      optional: true
-    },
+    // #1663 violation of Acceptable Use Policies
+    // {
+    //   type: 'INFO_LIST',
+    //   name: 'amazonmwsDeveloperKeysInstructions',
+    //   displayName: 'Optional:',
+    // },
+    // {
+    //   type: 'INFO_LIST',
+    //   name: 'amazonmwsDeveloperKeysInstructions1',
+    //   displayName: 'Use your own developer AWS access keys',
+    // },
+    // {
+    //   type: 'TEXTINPUT',
+    //   name: 'awsAccessKeyId',
+    //   displayName: 'AWS Access Key Id',
+    //   helpText: 'Your AWS Access Key Id',
+    //   optional: true
+    // }, {
+    //   type: 'TEXTINPUT',
+    //   name: 'secretKey',
+    //   displayName: 'Secret Key',
+    //   helpText: 'Your Secret Key',
+    //   optional: true
+    // },
   ];
 
   constructor() {

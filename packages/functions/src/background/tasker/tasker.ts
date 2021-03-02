@@ -16,6 +16,7 @@ import {retry} from '../../utils/retry/retry';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {currentTotalMemory} from '../../utils/inspect/memory';
 import {SystemLogsService} from '../../services/system-logs/system-logs.service';
+import {sql} from '../../services/sql-database/sql-database.service';
 
 
 export class TaskerLock {
@@ -84,7 +85,6 @@ export interface Task extends InitialTask<string> {
 export interface TaskManager {
   type: string;
 
-  asyncPrefix?: string;
 
   canRun(task: Task, management: any): boolean;
 
@@ -355,7 +355,7 @@ export class Tasker {
       const isPreviousAsync = task.auxiliary && task.auxiliary.async;
       const isNextAsync = extraTasks[0].auxiliary && extraTasks[0].auxiliary.async;
 
-      const newTaskPrefix = (!isPreviousAsync && isNextAsync) ? (runner.asyncPrefix || 'zzzz') + '-' : '';
+      const newTaskPrefix = (!isPreviousAsync && isNextAsync) ? (extraTasks[0].priority ? '-zzzz' : 'zzzz') + '-' : '';
       extraTasks[0].taskId = newTaskPrefix + taskId;
 
       // Creating additional tasks
@@ -776,6 +776,25 @@ export class Tasker {
       for (const chunk of chunkArray(children, 1000)) {
         await Promise.all(chunk.map(k => this.removeTaskerChild(childRef.child(k))));
       }
+    }
+  }
+
+  async taskFromLog(jobId: number): Promise<InitialTask> {
+    const jobs = await sql.query('SELECT * FROM `pma-meta`.`jobs` WHERE `id` = ' + jobId);
+    const job = jobs[0];
+    return {
+      collection: job.collection,
+      refId: job.refId,
+      type: job.type,
+      subType: job.subType,
+      dates: {
+        start: new Date(job.start),
+        end: new Date(job.end),
+        exclusive: false
+      },
+      query: JSON.parse(job.query),
+      tracker: job.tracker,
+      priority: true
     }
   }
 

@@ -1,6 +1,6 @@
 import {admin} from '../../firebase';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {dateRangeToStringRange, dayTime, mysqlDate} from '../../../../shared/utils/date/date';
+import {dateRangeToStringRange, dayTime, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import * as functions from 'firebase-functions';
@@ -17,6 +17,7 @@ import {OrganizationsService} from '../../services/organizations/organizations.s
 import {currentTotalMemory} from '../../utils/inspect/memory';
 import {SystemLogsService} from '../../services/system-logs/system-logs.service';
 import {sql} from '../../services/sql-database/sql-database.service';
+import { cloneDeep } from 'lodash';
 
 
 export class TaskerLock {
@@ -370,7 +371,7 @@ export class Tasker {
         if (isNaN(value)) {
           console.warn('Tracker before update', value);
         }
-        trackerValue = Math.max((value || 0) - 1, 0) || 0
+        trackerValue = Math.max((value || 0) - 1, 0) || 0;
         return trackerValue;
       });
       await retry(update);
@@ -401,6 +402,8 @@ export class Tasker {
       jobId: task.jobId || null,
       date: mysqlDate(new Date(startTime)),
       type: task.type,
+      start: toShortISO(task.dates.start),
+      end: toShortISO(task.dates.end),
       auxiliary: task.auxiliary ? JSON.stringify(task.auxiliary) : null
     });
 
@@ -565,7 +568,7 @@ export class Tasker {
     const jobsToCreate: InitialTask[] = Array.from(noTrackers);
     const trackerTasks: InitialTask[][] = Object.values(newTrackers) as any;
     for (const tasks of trackerTasks) {
-      const task = tasks[0];
+      const task = cloneDeep(tasks[0]);
       task.dates.start = tasks.map(t => t.dates.start).sort()[0];
       task.dates.end = tasks.map(t => t.dates.end).sort()[tasks.length - 1];
       jobsToCreate.push(task);
@@ -635,7 +638,7 @@ export class Tasker {
         const trackers: Dictionary<number> = {};
         tasks.forEach(t => {
           if(t.tracker) {
-            trackers[t.tracker] = (trackers[t.tracker] || 0) + 1
+            trackers[t.tracker] = (trackers[t.tracker] || 0) + 1;
           }
         });
 
@@ -644,7 +647,6 @@ export class Tasker {
         await Promise.all(chunks.map(chunk => {
           const chunkTrackers: Dictionary<number> = {};
           chunk.forEach(t => chunkTrackers[t] = trackers[t]);
-          console.log("Setting trackers", chunkTrackers);
           return this.trackerRef.update(chunkTrackers);
         }));
       } else {

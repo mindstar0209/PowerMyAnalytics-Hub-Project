@@ -185,7 +185,15 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
   queries(account: CriteoAccount) {
     const advertisers = account.advertisers || [];
 
-    const configs = advertisers.map(a => ({account_id: a.id}));
+    let configs: any;
+    if (account.currency) {
+      configs = advertisers.map(a => ({
+        account_id: a.id,
+        Currency: account.currency
+      }));
+    } else { // TODO old users - remove after April 1 2021
+      configs = advertisers.map(a => ({account_id: a.id}));
+    }
 
     const tasks: Dictionary<Omit<CriteoReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

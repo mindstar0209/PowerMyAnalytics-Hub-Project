@@ -55,7 +55,7 @@ export const fieldsToCriteoMetrics: { [key: string]: string } = {
   COV: 'CostOfAdvertiserValue',
 };
 
-// There are more currencies supported by criteo. We take only the ones that DS support too.
+// There are more currencies supported by criteo. We take only the ones that DS supports too.
 // https://developers.criteo.com/marketing-solutions/docs/currencies-supported
 export const criteoSupportedCurrencies: Dictionary<Currency> = {
   'USD': {name: 'US Dollar', symbol: '$'},

@@ -56,7 +56,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
   async advertisers(token: Token): Promise<CriteoSubAccount[]> {
     let advertisers: any [];
     if (token.credentials.currency) { // new users
-      advertisers = (await this.provider.request('2020-10/advertisers/me', token, 'advertisers')).data;
+      advertisers = (await this.provider.request('2021-01/advertisers/me', token, 'advertisers')).data;
       return advertisers.map(a => ({
         id: a.id,
         name: a.attributes.advertiserName
@@ -167,6 +167,8 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     const dimensions = this.dimensionsByFields(fields);
     const metrics = subsetFields(criteoMetrics, fields, criteoRequiredFields);
 
+    // new customers requires adding 'legacy/' to the path while old ones do not
+    // old API supports default currency, new API requires us to specify
     let path = 'marketing/v1/statistics';
     const reportedCurrency: Dictionary = {};
     if (account.currency) { // TODO change to this option only - after April 1 2021

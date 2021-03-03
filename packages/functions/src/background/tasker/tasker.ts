@@ -795,7 +795,7 @@ export class Tasker {
       query: JSON.parse(job.query),
       tracker: job.tracker,
       priority: true
-    }
+    };
   }
 
   async removeTasker() {

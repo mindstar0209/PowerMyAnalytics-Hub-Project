@@ -169,7 +169,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
 
     let path = 'marketing/v1/statistics';
     const reportedCurrency: Dictionary = {};
-    if (account.currency) { // TODO old users - change after April 1 2021
+    if (account.currency) { // TODO change to this option only - after April 1 2021
       path = 'legacy/' + path;
       reportedCurrency.currency = account.currency;
     }

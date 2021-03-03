@@ -17,8 +17,6 @@ const MAX_STORAGE_FILES = Math.pow(2, 30);
 export class TaskerSQLDatabase implements TaskManager {
   readonly type: string = 'db';
 
-  readonly asyncPrefix: string = 'zzzz';
-
   private runnersByType: Dictionary<DataConnector> = {};
 
 

@@ -334,48 +334,51 @@ export class DataConnectorReport {
 
   async getWrapped(): Promise<{ data: any[], schema: SchemaItem[] }> {
     let data = await this.getData();
-    data = await this.connector.formatReportData(data, this.account); // Format data by connector rules
-    data = this.formatData(data); // Fix data types and remove redundant fields
 
-    // Aggregate data
-    if (this.params.options.aggregate) {
-      const metrics = this.schema.filter(f => f.semantics && f.semantics.conceptType === 'METRIC').map(f => f.name);
-      const formulas: Dictionary<string> = {};
-      this.schema.filter(s => s.formula).forEach(s => formulas[s.name] = s.formula as string);
+    if (data.length > 0) {
+      data = await this.connector.formatReportData(data, this.account); // Format data by connector rules
+      data = this.formatData(data); // Fix data types and remove redundant fields
 
-      data = sumObjectsMetrics(data, metrics, this.auxFields, formulas);
-      console.info('Aggregated data', data.length, 'rows');
+      // Aggregate data
+      if (this.params.options.aggregate) {
+        const metrics = this.schema.filter(f => f.semantics && f.semantics.conceptType === 'METRIC').map(f => f.name);
+        const formulas: Dictionary<string> = {};
+        this.schema.filter(s => s.formula).forEach(s => formulas[s.name] = s.formula as string);
 
-      // Remove auxiliary fields
-      if (this.auxFields.size > 0) {
-        data.forEach(datum => {
-          for (const f of this.auxFields) {
-            delete datum[f];
-          }
-        });
+        data = sumObjectsMetrics(data, metrics, this.auxFields, formulas);
+        console.info('Aggregated data', data.length, 'rows');
+
+        // Remove auxiliary fields
+        if (this.auxFields.size > 0) {
+          data.forEach(datum => {
+            for (const f of this.auxFields) {
+              delete datum[f];
+            }
+          });
+        }
       }
-    }
 
-    // Remove empty data rows (because padding rows in db)
-    data = data.filter(d => Object.values(d).some(Boolean));
+      // Remove empty data rows (because padding rows in db)
+      data = data.filter(d => Object.values(d).some(Boolean));
 
-    // Fill in gaps in lifetime data
-    data = this.fillLifetimeGaps(data);
+      // Fill in gaps in lifetime data
+      data = this.fillLifetimeGaps(data);
 
-    // Filter data now that it has been aggregated
-    data = this.applyFilters(data);
+      // Filter data now that it has been aggregated
+      data = this.applyFilters(data);
 
-    // Order By
-    const orderBy = this.params.options.orderBy;
-    if (orderBy) {
-      const asc = this.params.options.descending ? -1 : 1;
-      data.sort((a, b) => a[orderBy] > b[orderBy] ? asc : -asc);
-    }
+      // Order By
+      const orderBy = this.params.options.orderBy;
+      if (orderBy) {
+        const asc = this.params.options.descending ? -1 : 1;
+        data.sort((a, b) => a[orderBy] > b[orderBy] ? asc : -asc);
+      }
 
-    // Limit data
-    const limit = this.params.options.limit;
-    if (limit) {
-      data = data.slice(0, limit);
+      // Limit data
+      const limit = this.params.options.limit;
+      if (limit) {
+        data = data.slice(0, limit);
+      }
     }
 
     // If user custom database, destroy it

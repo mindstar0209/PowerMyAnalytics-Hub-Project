@@ -98,7 +98,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
 
     let usingOwnKeys = false;
     let keys;
-    if (code.awsAccessKeyId !== '' && code.secretKey !== '') {
+    if (code.awsAccessKeyId && code.awsAccessKeyId !== '' && code.secretKey && code.secretKey !== '') {
       keys = {
         id: code.awsAccessKeyId,
         secret: code.secretKey

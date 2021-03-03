@@ -9,7 +9,7 @@ export interface CriteoAuthenticationConfig extends CredentialsAuthenticationCon
 export const criteoAuthenticationConfig: CriteoAuthenticationConfig = {
   tokenHost: 'https://api.criteo.com/',
   tokenPath: 'oauth2/token',
-  apiUrl: 'https://api.criteo.com/marketing/'
+  apiUrl: 'https://api.criteo.com/'
 };
 
 export const criteoMetrics = ['Clicks', 'Displays', 'AdvertiserCost', 'SalesPc', 'SameSalesPc', 'SalesPcNd', 'SalesPv', 'SalesPvNd', 'SalesPcPv', 'SalesAllPc', 'RevenueGeneratedPc', 'RevenueGeneratedPv', 'RevenueGeneratedPcPv', 'RevenueGeneratedPcNd', 'RevenueGeneratedPvNd', 'ExposedUsers', 'OverallCompetitionWin', 'Audience', 'Reach', 'AverageCart', 'ClickThroughRate', 'ConversionRate', 'ConversionRatePv', 'ECos', 'ECosPv', 'ECosPcPv', 'CostPerOrder', 'CostPerOrderPv', 'CostPerOrderPcPv', 'ECpc', 'ECpm', 'ReturnOnAdvertisingSpending', 'AdvertiserValue', 'CostOfAdvertiserValue'];

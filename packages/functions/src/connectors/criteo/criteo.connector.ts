@@ -54,11 +54,20 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
   }
 
   async advertisers(token: Token): Promise<CriteoSubAccount[]> {
-    const advertisers: any[] = await this.provider.request('v1/portfolio', token, 'advertisers');
-    return advertisers.map(a => ({
-      id: a.advertiserId,
-      name: a.advertiserName
-    }));
+    let advertisers: any [];
+    if (token.credentials.currency) { // new users
+      advertisers = (await this.provider.request('2020-10/advertisers/me', token, 'advertisers')).data;
+      return advertisers.map(a => ({
+        id: a.id,
+        name: a.attributes.advertiserName
+      }));
+    } else { // TODO old users - remove after April 1 2021
+      advertisers = await this.provider.request('marketing/v1/portfolio', token, 'advertisers');
+      return advertisers.map(a => ({
+        id: a.advertiserId,
+        name: a.advertiserName
+      }));
+    }
   }
 
   getConfigName(account: CriteoAccount, config: any) {
@@ -159,7 +168,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     const metrics = subsetFields(criteoMetrics, fields, criteoRequiredFields);
 
 
-    const res = await this.provider.request('v1/statistics', account.token, 'report', 'POST', {
+    const res = await this.provider.request('marketing/v1/statistics', account.token, 'report', 'POST', {
       reportType: reportTypeName[config.type],
       ignoreXDevice: false,
       advertiserIds: config.account_id,

@@ -345,7 +345,7 @@ export class Tasker {
     return this.create(tasks, false, false);
   }
 
-  async execTask(taskId: string, task: Task): Promise<number> {
+  async execTask(taskId: string, task: Task): Promise<{ extraTasks: number, trackerValue: number | null }> {
     const runner: TaskManager = this.getRunner(task.type);
 
     const extraTasks: Task[] = await runner.run(task);
@@ -363,18 +363,20 @@ export class Tasker {
       await this.create(extraTasks);
     }
 
+    let trackerValue = null;
     if (task.tracker) {
       const trackerRef = this.trackerRef.child(task.tracker);
       const update = () => trackerRef.transaction(value => {
         if (isNaN(value)) {
           console.warn('Tracker before update', value);
         }
-        return Math.max((value || 0) - 1, 0) || 0;
+        trackerValue = Math.max((value || 0) - 1, 0) || 0
+        return trackerValue;
       });
       await retry(update);
     }
 
-    return extraTasks.length;
+    return {extraTasks: extraTasks.length, trackerValue};
   }
 
   async onRun(snapshot: DataSnapshot, context: EventContext) {
@@ -402,10 +404,11 @@ export class Tasker {
       auxiliary: task.auxiliary ? JSON.stringify(task.auxiliary) : null
     });
 
-    const updatePayload: Dictionary = {};
+    let updatePayload: Dictionary = {};
 
     try {
-      updatePayload.extraTasks = await this.execTask(context.params.taskId, task);
+      const taskInfo = await this.execTask(context.params.taskId, task);
+      updatePayload = {...updatePayload, ...taskInfo};
     } catch (e) {
       task.time = Date.now(); // Set last change time
 
@@ -543,9 +546,35 @@ export class Tasker {
   async logNewJobs(tasks: InitialTask[]) {
     const newTasks = tasks.filter(t => !t.jobId);
 
-    if (newTasks.length > 0) {
+    // Make all jobs with the same tracker the same jobId
+    const newTrackers: Dictionary<InitialTask[]> = {};
+    const noTrackers: InitialTask[] = [];
+    for (const task of newTasks) {
+      const tracker = task.tracker;
+      if (tracker) {
+        if (!(tracker in newTrackers)) {
+          newTrackers[tracker] = [];
+        }
+        newTrackers[tracker].push(task);
+      } else {
+        noTrackers.push(task);
+      }
+    }
+
+    // Make tasks ready for insert
+    const jobsToCreate: InitialTask[] = Array.from(noTrackers);
+    const trackerTasks: InitialTask[][] = Object.values(newTrackers) as any;
+    for (const tasks of trackerTasks) {
+      const task = tasks[0];
+      task.dates.start = tasks.map(t => t.dates.start).sort()[0];
+      task.dates.end = tasks.map(t => t.dates.end).sort()[tasks.length - 1];
+      jobsToCreate.push(task);
+    }
+
+    // Actually create the jobs
+    if (jobsToCreate.length > 0) {
       const now = mysqlDate(new Date());
-      const jobs = newTasks.map(t => ({
+      const jobs = jobsToCreate.map(t => ({
         date: now,
         collection: t.collection || null,
         refId: t.refId,
@@ -558,8 +587,16 @@ export class Tasker {
       }));
       const log = await SystemLogsService.log('jobs', jobs);
       let insertId = log.insertId as number;
-      for (const task of newTasks) {
+      // First add jobId to noTrackers tasks
+      for (const task of noTrackers) {
         task.jobId = insertId++;
+      }
+      // First add jobId to noTrackers tasks
+      for (const tasks of trackerTasks) {
+        const jobId = insertId++;
+        for (const task of tasks) {
+          task.jobId = jobId;
+        }
       }
     }
   }
@@ -595,12 +632,20 @@ export class Tasker {
     if (track) {
       if (isNewTasks) {
         console.log('Updating tracker for new tasks');
-        const chunks = chunkArray(tasks, 5000);
+        const trackers: Dictionary<number> = {};
+        tasks.forEach(t => {
+          if(t.tracker) {
+            trackers[t.tracker] = (trackers[t.tracker] || 0) + 1
+          }
+        });
+
+        const chunks = chunkArray(Object.keys(trackers), 5000);
         console.log(chunks.length, 'chunks');
         await Promise.all(chunks.map(chunk => {
-          const trackers: Dictionary<number> = {};
-          chunk.forEach(t => trackers[t.tracker] = 1);
-          return this.trackerRef.update(trackers);
+          const chunkTrackers: Dictionary<number> = {};
+          chunk.forEach(t => chunkTrackers[t] = trackers[t]);
+          console.log("Setting trackers", chunkTrackers);
+          return this.trackerRef.update(chunkTrackers);
         }));
       } else {
         console.log('Running individual tracker transactions');
@@ -795,7 +840,7 @@ export class Tasker {
       query: JSON.parse(job.query),
       tracker: job.tracker,
       priority: true
-    }
+    };
   }
 
   async removeTasker() {

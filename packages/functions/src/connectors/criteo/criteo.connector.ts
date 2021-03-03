@@ -167,8 +167,14 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     const dimensions = this.dimensionsByFields(fields);
     const metrics = subsetFields(criteoMetrics, fields, criteoRequiredFields);
 
+    let path = 'marketing/v1/statistics';
+    const reportedCurrency: Dictionary = {};
+    if (account.currency) { // TODO old users - change after April 1 2021
+      path = 'legacy/' + path;
+      reportedCurrency.currency = account.currency;
+    }
 
-    const res = await this.provider.request('marketing/v1/statistics', account.token, 'report', 'POST', {
+    const res = await this.provider.request(path, account.token, 'report', 'POST', {
       reportType: reportTypeName[config.type],
       ignoreXDevice: false,
       advertiserIds: config.account_id,
@@ -176,7 +182,8 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
       endDate: toShortISO(end),
       dimensions,
       metrics,
-      format: 'Json'
+      format: 'Json',
+      ...reportedCurrency
     });
 
     return new DataResponse(res.Rows.map(this.buildData.bind(this)));

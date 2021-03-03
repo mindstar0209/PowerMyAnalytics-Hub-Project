@@ -9,7 +9,7 @@ import {CriteoSubAccount} from './criteo.connector';
 
 export interface CriteoAccount extends ProviderAccountDocument {
   advertisers?: CriteoSubAccount[];
-  currency?: string; // TODO remove '?' after moving to new statistics endpoint
+  currency?: string; // TODO remove '?' after April 1 2021 after removing old users
 }
 
 export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<CriteoAccount, CriteoAuthenticationConfig> {

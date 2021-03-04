@@ -20,7 +20,8 @@ type MailChimpType =
   | 'campaigns_dimensions'
   | 'unsubscribes'
   | 'automations'
-  | 'automation_emails';
+  | 'automation_emails'
+  | 'landing_pages';
 
 export interface MailChimpReportDataConfig extends ReportDataConfig {
   type: MailChimpType;
@@ -37,7 +38,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
 
   dateColumn = 'day';
 
-  reportTypes: MailChimpType[] = ['campaigns', 'campaigns_dimensions', 'lists', 'list_growth', 'unsubscribes', 'automations', 'automation_emails'];
+  reportTypes: MailChimpType[] = ['landing_pages', 'campaigns', 'campaigns_dimensions', 'lists', 'list_growth', 'unsubscribes', 'automations', 'automation_emails'];
   tablesPriority = ['campaigns', 'lists'];
   noQueriesCustomErrors = {
     unsubscribes: 'Only "admin" or "owner" mailchimp accounts can view unsubscribes.'
@@ -49,6 +50,9 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     unsubscribes: [this.dateColumn, [this.dateColumn]],
     automations: ['start_time', ['automation_id']],
     automation_emails: ['start_time', ['email_id']],
+
+    // landing_pages: ['start_time', ['landingPage_id']] ?
+
   };
 
   tasksIncludeQuery = false;
@@ -177,6 +181,36 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
         });
 
         return new DataResponse(reportsData, reports.extras, timezone);
+
+
+      case 'landing_pages':
+        const reporting = await this.provider.request(client, '/reporting/landing-pages?exclude_fields=landing_pages._links,landing_pages.signup_tags,landing_pages.timeseries,total_items', 1000, 'landing_pages', config.page || 0);
+        // exclude_fields - signup_tags[tag_id, tag_name]
+
+        // TODO Lists of subscribers to landing pages - total ??
+        let totalSubscribes = 0;
+        const landingPagesData: any = reporting.data.map((l: any) => {
+          const landingPage_id = l.id;
+          const landingPage_name = l.name;
+          delete l.id;
+          delete l.name;
+
+          l.publishedAt = l.published_at.substr(0, 10);
+          l.unpublishedAt = l.unpublished_at.substr(0, 10);
+          delete l.publishedAt;
+          delete l.unpublishedAt;
+
+          totalSubscribes += l.subscribes;
+          return {
+            landingPage_id,
+            landingPage_name,
+            ...l
+          };
+        });
+        landingPagesData.totalSubscribes = totalSubscribes;
+
+        return new DataResponse(landingPagesData, reporting.extras, timezone);
+
       case 'campaigns_dimensions':
         const campaigns = await this.provider.request(client, '/campaigns?exclude_fields=campaigns.emails_sent,campaigns.recipients,campaigns.variate_settings,campaigns.rss_opts,campaigns.ab_split_opts,campaigns.social_card,campaigns.report_summary,campaigns._links,campaigns.delivery_status,_links,total_items', 1000, 'campaigns', config.page || 0);
         const campaignsData = campaigns.data.map((c: any) => {

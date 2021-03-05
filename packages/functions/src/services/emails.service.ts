@@ -1,5 +1,6 @@
 import {admin} from '../firebase';
 import {mailchimpEmailCredentials} from '../connectors/mailchimp/mailchimp.config';
+import { cloneDeep } from 'lodash';
 
 const mandrill = require('mandrill-api/mandrill');
 
@@ -29,7 +30,7 @@ export class EmailsService {
       EmailsService.emailTemplates[emailTemplateGroup][emailTemplateName] &&
       EmailsService.emailTemplates[emailTemplateGroup][emailTemplateName][language]) {
       // Set email template
-      const emailData = EmailsService.emailTemplates[emailTemplateGroup][emailTemplateName][language];
+      const emailData = cloneDeep(EmailsService.emailTemplates[emailTemplateGroup][emailTemplateName][language]);
 
       // Make email substitutions
       Object.keys(emailSubstitutions).forEach(substitution => {

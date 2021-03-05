@@ -849,7 +849,6 @@ export class Tasker {
       const task = tasks[0];
       if (task.auxiliary) {
         jobTask.auxiliary = JSON.parse(task.auxiliary);
-        console.log(jobTask.auxiliary)
       }
     }
     return jobTask;

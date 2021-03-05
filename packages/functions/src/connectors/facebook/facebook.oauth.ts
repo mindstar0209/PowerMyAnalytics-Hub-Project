@@ -12,6 +12,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import * as crypto from 'crypto';
 import {toShortISO} from '../../../../shared/utils/date/date';
+import {chunkArray} from '../../utils/chunk-array/chunk-array';
 
 
 export interface FacebookAccount extends ProviderAccountDocument {
@@ -133,7 +134,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
     const json = await res.json();
 
     // In case limit error
-    const splitLimit = () => {
+    const splitLimit = async () => {
       const newLimit = Math.floor(otherParams.limit / 2);
       if (newLimit !== 0) {
         console.info('Data limit reached. Reducing request limit to', newLimit);
@@ -144,7 +145,16 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
           })
         ]);
       } else {
-        throw new Error('Can\'t split. Limit is 1. Consider split fields too');
+        if (fields.length === 1) {
+          throw new Error(`Can't split. Limit is 1. 1 Field only (${fields[0]}`);
+        }
+
+        // Limit is 1. In that case, we split by fields, and make 2 synchronous request
+        console.log('\nLimit 1. Splitting by fields', after);
+        const fieldChunks = chunkArray(fields, Math.ceil(fields.length / 2));
+        const responses = await Promise.all(fieldChunks.map(f => this.request(path, token, f, otherParams, exclusive, after, afterDate)));
+        const data = [{...responses[0].data[0], ...responses[1].data[0]}];
+        return new DataResponse(data, responses[0].extras);
       }
     };
 

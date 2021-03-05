@@ -17,7 +17,7 @@ import {OrganizationsService} from '../../services/organizations/organizations.s
 import {currentTotalMemory} from '../../utils/inspect/memory';
 import {SystemLogsService} from '../../services/system-logs/system-logs.service';
 import {sql} from '../../services/sql-database/sql-database.service';
-import { cloneDeep } from 'lodash';
+import {cloneDeep} from 'lodash';
 
 
 export class TaskerLock {
@@ -159,7 +159,7 @@ export class Tasker {
     counter[task.type][task.subType] += 1;
   }
 
-  async addRunsFromQueue(limit = 1000) {
+  async addRunsFromQueue(limit = 1500) {
     // Lock this function from happening if lock doesn't exist
     try {
       await this.lock.lock();
@@ -637,7 +637,7 @@ export class Tasker {
         console.log('Updating tracker for new tasks');
         const trackers: Dictionary<number> = {};
         tasks.forEach(t => {
-          if(t.tracker) {
+          if (t.tracker) {
             trackers[t.tracker] = (trackers[t.tracker] || 0) + 1;
           }
         });
@@ -826,10 +826,10 @@ export class Tasker {
     }
   }
 
-  async taskFromLog(jobId: number): Promise<InitialTask> {
+  async taskFromLog(jobId: number, taskId?: number): Promise<InitialTask> {
     const jobs = await sql.query('SELECT * FROM `pma-meta`.`jobs` WHERE `id` = ' + jobId);
     const job = jobs[0];
-    return {
+    const jobTask: any = {
       collection: job.collection,
       refId: job.refId,
       type: job.type,
@@ -843,6 +843,16 @@ export class Tasker {
       tracker: job.tracker,
       priority: true
     };
+
+    if (taskId) {
+      const tasks = await sql.query('SELECT * FROM `pma-meta`.`jobs_tasks` WHERE `id` = ' + taskId);
+      const task = tasks[0];
+      if (task.auxiliary) {
+        jobTask.auxiliary = JSON.parse(task.auxiliary);
+        console.log(jobTask.auxiliary)
+      }
+    }
+    return jobTask;
   }
 
   async removeTasker() {

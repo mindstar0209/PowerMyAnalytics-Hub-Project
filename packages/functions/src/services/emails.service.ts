@@ -1,6 +1,6 @@
 import {admin} from '../firebase';
 import {mailchimpEmailCredentials} from '../connectors/mailchimp/mailchimp.config';
-import { cloneDeep } from 'lodash';
+import {cloneDeep} from 'lodash';
 
 const mandrill = require('mandrill-api/mandrill');
 

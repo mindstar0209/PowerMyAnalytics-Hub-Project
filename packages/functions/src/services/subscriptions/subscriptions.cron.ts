@@ -2,11 +2,11 @@ import * as functions from 'firebase-functions';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Organization, OrganizationDocument} from '../../../../shared/types/organization';
 import {subscriptionService} from './zoho.service';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
-import {wait} from '../../../../shared/utils/wait/wait';
 import {calculateBilling} from '../../../../shared/utils/billing/billing';
 import {mysqlDate} from '../../../../shared/utils/date/date';
+import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {SystemLogsService} from '../system-logs/system-logs.service';
+import {wait} from '../../../../shared/utils/wait/wait';
 
 
 export async function billingCron() {
@@ -28,7 +28,7 @@ export async function billingCron() {
     if (organization.billing.nextBilling.amount !== billingTotalCost) {
       const addons = await OrganizationsService.getZohoAddons(organization.billing);
 
-      console.log('Billing incorrect:', orgSnapshot.id, organization.billing.planCode, organization.billing.nextBilling.amount, billingTotalCost);
+      console.log('Billing incorrect:', orgSnapshot.id, organization.billing.status, organization.billing.planCode, organization.billing.nextBilling.amount, billingTotalCost);
       toUpdate.push([orgSnapshot, addons]);
 
       // Log to SQL

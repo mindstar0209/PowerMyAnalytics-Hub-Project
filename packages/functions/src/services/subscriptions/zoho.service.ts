@@ -140,9 +140,17 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     }
   }
 
-  async get(subscriptionId: string): Promise<ZohoSubscription> {
+  async get(subscriptionId: string, organization: FirebaseFirestore.DocumentSnapshot): Promise<ZohoSubscription> {
     console.log('Get subscription');
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + subscriptionId);
+
+    // Update organization status if different
+    if (subscription.status !== organization.get('billing').status) {
+      const body = {'billing.status': subscription.status};
+      console.log('Updating organization', organization.id, body);
+      await OrganizationsService.update(organization.id, body);
+    }
+
     return subscription;
   }
 
@@ -154,7 +162,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   async getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, addons: any[]) {
     const billingUrl = SubscriptionsService.billingURL(organizationSnapshot);
 
-    const zohoSubscription = await this.get(billing.subscriptionId);
+    const zohoSubscription = await this.get(billing.subscriptionId, organizationSnapshot);
 
     try {
       if (zohoSubscription.status === 'live') {
@@ -199,7 +207,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   async update(organization: admin.firestore.DocumentSnapshot, addons: any): Promise<any> {
     // Get subscription information
     const billing = <OrganizationDocumentBilling>organization.get('billing');
-    const currentSubscription = await this.get(billing.subscriptionId);
+    const currentSubscription = await this.get(billing.subscriptionId, organization);
 
     // Can't update Zoho if subscription isn't active
     if (!SubscriptionsService.isActive(currentSubscription.status)) {
@@ -240,11 +248,19 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
     // Check if there are scheduled changes
     if (updateBody.end_of_term) {
-      const scheduledAmount = await this.getScheduledChangesAmount(subscription.subscription_id);
-      if (scheduledAmount) {
-        const body = {'billing.nextBilling.amount': scheduledAmount};
-        console.log('Updating organization', organization.id, body);
+      try {
+        const scheduledChanges = await this.getScheduledChanges(subscription.subscription_id);
+        subscription.coupon = scheduledChanges.coupon;
+        const body = {
+          'billing.nextBilling.amount': scheduledChanges.amount,
+          'billing.coupon': !scheduledChanges.coupon ? admin.firestore.FieldValue.delete() : {
+            code: scheduledChanges.coupon.coupon_code,
+            discountAmount: scheduledChanges.coupon.discount_amount
+          }
+        };
+        console.log('Updating organization for scheduled changes', organization.id, body);
         await OrganizationsService.update(organization.id, body);
+      } catch (e) {
       }
     }
 
@@ -695,15 +711,10 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return billing;
   }
 
-  private async getScheduledChangesAmount(subscriptionId: string) {
-    try {
-      const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + subscriptionId + '/scheduledchanges');
-      console.log('Scheduled amount', subscription.amount);
-      return subscription.amount;
-    } catch (e) {
-      console.warn('Scheduled Changes', e);
-    }
-    return null;
+  private async getScheduledChanges(subscriptionId: string): Promise<ZohoSubscription> {
+    const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + subscriptionId + '/scheduledchanges');
+    console.log('Scheduled amount', subscription.amount);
+    return subscription;
   }
 
   private async updateOrganizationBilling(subscription: ZohoSubscription, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
@@ -712,9 +723,11 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const subscriptionAmount = subscription.amount;
 
     // Check if there are scheduled changes
-    const scheduledAmount = await this.getScheduledChangesAmount(subscription.subscription_id);
-    if (scheduledAmount) {
-      subscription.amount = scheduledAmount;
+    try {
+      const scheduledChanges = await this.getScheduledChanges(subscription.subscription_id);
+      subscription.amount = scheduledChanges.amount;
+      subscription.coupon = scheduledChanges.coupon;
+    } catch (e) {
     }
 
     const updateBody = {

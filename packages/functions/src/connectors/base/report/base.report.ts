@@ -339,7 +339,9 @@ export class DataConnectorReport {
       data = await this.connector.formatReportData(data, this.account); // Format data by connector rules
       data = this.formatData(data); // Fix data types and remove redundant fields
 
-      // Aggregate data
+      // Apply filters on dimensions before aggregation
+      data = this.applyFilters(data, true);
+
       if (this.params.options.aggregate) {
         const metrics = this.schema.filter(f => f.semantics && f.semantics.conceptType === 'METRIC').map(f => f.name);
         const formulas: Dictionary<string> = {};
@@ -347,15 +349,6 @@ export class DataConnectorReport {
 
         data = sumObjectsMetrics(data, metrics, this.auxFields, formulas);
         console.info('Aggregated data', data.length, 'rows');
-
-        // Remove auxiliary fields
-        if (this.auxFields.size > 0) {
-          data.forEach(datum => {
-            for (const f of this.auxFields) {
-              delete datum[f];
-            }
-          });
-        }
       }
 
       // Remove empty data rows (because padding rows in db)
@@ -364,8 +357,17 @@ export class DataConnectorReport {
       // Fill in gaps in lifetime data
       data = this.fillLifetimeGaps(data);
 
-      // Filter data now that it has been aggregated
-      data = this.applyFilters(data);
+      // Apply filters on metrics after aggregation
+      data = this.applyFilters(data, false);
+
+      // Remove auxiliary fields
+      if (this.auxFields.size > 0) {
+        data.forEach(datum => {
+          for (const f of this.auxFields) {
+            delete datum[f];
+          }
+        });
+      }
 
       // Order By
       const orderBy = this.params.options.orderBy;
@@ -452,18 +454,25 @@ export class DataConnectorReport {
       }
     });
 
+    // Add auxillary fields for formulas
     if (this.params.options.aggregate) {
       const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name));
       this.extractFormulaFields(requestedSchema);
-
-      Array.from(this.auxFields).forEach(f => {
-        if (this.params.fields.has(f)) {
-          this.auxFields.delete(f);
-        } else {
-          this.params.fields.add(f);
-        }
-      });
     }
+
+    // Add auxillary fields for filters
+    if (this.params.filters && this.params.filters.conditions) {
+      this.params.filters.conditions.map(c => this.auxFields.add(c.field));
+    }
+
+    // Ensure fields and auxFields are mutually exclusive
+    Array.from(this.auxFields).forEach(f => {
+      if (this.params.fields.has(f)) {
+        this.auxFields.delete(f);
+      } else {
+        this.params.fields.add(f);
+      }
+    });
 
     return this.fullSchema.filter(field => this.params.fields.has(field.name));
   }
@@ -604,28 +613,37 @@ export class DataConnectorReport {
     return data;
   }
 
-  applyFilters(data: any[]): any[] {
+  applyFilters(data: any[], isDimensions: boolean): any[] {
     // Check for filters
     if (!this.params.filters || !this.params.filters.conditions || this.params.filters.conditions.length == 0) {
       return data;
     }
 
-    // Prepare filter conditions
+    // Set filter conditions
     const filters = this.params.filters;
-    for (const condition of filters.conditions) {
+    const filterPass = isDimensions ? 'dimensions' : 'metrics';
+    const filterTypesMetric = ['NUMBER', 'CURRENCY', 'PERCENT'];
+    const conditions = filters.conditions.filter((c: any) => (isDimensions && filterTypesMetric.indexOf(c.type) === -1) || (!isDimensions && filterTypesMetric.indexOf(c.type) > -1));
+    if (conditions.length == 0) {
+      return data;
+    }
+    
+    // Prepare filter conditions
+    for (const condition of conditions) {
       if (typeof (condition.value) === 'string' && condition.value.match(/^\d{4}-\d{2}-\d{2}/)) {
         condition.value = new Date(condition.value as string);
       }
     }
 
     // Filter the data
-    console.log('Filters to apply:', filters);
+    // console.log('Filters: Pass = ' + filterPass + ', before:', data);
+    // console.log('Filters: Conditions to apply:', conditions);
     const behavior = filters.behaviorAndOr === 'or' ? 'some' : 'every';
     const isInclude = filters.behaviorIncludeExclude === 'include';
     let regex;
 
     const newData = data.filter(row => {
-      const doesPassFilters = filters.conditions[behavior](condition => {
+      const doesPassFilters = conditions[behavior](condition => {
         // Skip condition if the field is missing from the data or if the field value is null
         if (!(condition.field in row) || row[condition.field] == null) {
           return false;
@@ -688,7 +706,9 @@ export class DataConnectorReport {
       return isInclude ? doesPassFilters : !doesPassFilters;
     });
 
-    console.log('Filtered', newData.length, 'out of', data.length);
+    console.log('Filters: Pass = ' + filterPass + ', remaining rows = ', newData.length, 'out of', data.length);
+    //console.log('Filters: Pass = ' + filterPass + ', after:', newData);
+
     return newData;
   }
 

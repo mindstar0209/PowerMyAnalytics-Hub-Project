@@ -375,7 +375,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       },
       method: 'POST',
       body: typeof otherParams === 'string' ? otherParams : this.provider.queryString(otherParams)
-    });    const json = await res.json();
+    });
+    const json = await res.json();
 
     if (json.status === 400 && json.message === 'The request returns too much data. Try reducing the amount of data returned by requesting fewer metrics, or by batching with a smaller date range or number of search entities.') {
       const dateRange: DateRange = {
@@ -1115,6 +1116,10 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   }
 
   async formatReportData(data: Dictionary[], account: ProviderAccountDocument) {
+    if (data.length === 0) {
+      return [];
+    }
+
     // if there are rows with geo_id and the member_country/member_region null collect them and resolve
     // determine if in geo report and which geo resolver table
     const geoType = 'member_country' in data[0] ? 'member_country' : 'member_region' in data[0] ? 'member_region' : null;

@@ -2,7 +2,6 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {StripeAccount, StripeOAuthProvider} from './stripe.oauth';
-import * as moment from 'moment-timezone';
 
 type StripeType = 'balance' | 'transactions' | 'charges' | 'customers';
 
@@ -114,7 +113,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           [`${datum.reporting_category}_id`]: datum.source, // for future join
         }));
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       case 'charges':
         // https://stripe.com/docs/api/charges/list
         req = await this.provider.requestReport(account.token, 'charges', 'list', {
@@ -146,7 +145,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           balance_transaction: datum.balance_transaction
         }));
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       case 'customers':
         // https://stripe.com/docs/api/customers/list
         req = await this.provider.requestReport(account.token, 'customers', 'list', {
@@ -161,7 +160,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
 
         report = [];
         res.data.forEach((datum: any) => report.push({
-          date: moment.tz(new Date(datum.created * 1000), account.timezone).format().substr(0, 19), // new Date(datum.created * 1000), // Unix epoch
+          date: new Date(datum.created * 1000), // Unix epoch
           customer: {
             id: datum.id,
 
@@ -172,7 +171,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           },
         }));
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       default:
         throw new Error('Must supply type');
     }

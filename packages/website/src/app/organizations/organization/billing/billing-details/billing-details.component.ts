@@ -118,6 +118,19 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
     return ['cancelled', 'cancelled_from_dunning'].indexOf(billing.status) > -1;
   }
 
+  canReactivate(billing: OrganizationModelBilling): boolean {
+    // A cancelled subscription can be reactivated when it was 'live' and a payment method exists, or when it was cancelled during 'trial'
+    if (billing.status !== 'cancelled') {
+      return false;
+    }
+
+    if (billing.paymentMethod || (billing.lastBilling && billing.lastBilling.date && billing.lastBilling.date === null)) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
   navigateBillingExplain() {
     // console.log('Route parent:', this.route.parent.parent.url);
     this.router.navigate(['explain'], {relativeTo: this.route.parent.parent});

@@ -319,18 +319,38 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   async reactivate(req: express.Request, res: express.Response) {
     const billing = <OrganizationDocumentBilling>req.organizationSnapshot.get('billing');
 
-    const updateBody: any = {
-      end_of_term: false,
-      plan: {
-        plan_code: billing.planCode
-      },
-    };
+    const trialDays = 3;
+    let updateBody: any = {};
+    let statusNew;
 
-    console.log('Subscription reactivate request:', billing.subscriptionId, updateBody);
+    if (!billing.lastBilling || !billing.lastBilling.date || billing.lastBilling.date === null) {
+      // Subscription was cancelled during 'trial', so reactivate as 'trial'
+      statusNew = 'trial';
+
+      updateBody = {
+        end_of_term: false,
+        plan: {
+          plan_code: billing.planCode,
+          trial_days: trialDays
+        }
+      };
+    } else {
+      // Subscription was cancelled when 'live', so reactivate as 'live'
+      statusNew = 'live';
+
+      updateBody = {
+        end_of_term: false,
+        plan: {
+          plan_code: billing.planCode
+        }
+      };
+    }
+    
+    console.log('Subscription reactivate request:', billing.subscriptionId, updateBody, statusNew);
     const {subscription} = await this.reactivateSubscriptionCancelledImmediately(billing.subscriptionId, updateBody);
     console.log('Subscription reactivate response:', subscription);
 
-    await OrganizationsService.update(req.organizationSnapshot.id, {'billing.status': 'live'});
+    await OrganizationsService.update(req.organizationSnapshot.id, {'billing.status': statusNew});
     res.status(201).send('');
   }
 

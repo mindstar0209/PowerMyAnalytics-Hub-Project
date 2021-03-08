@@ -179,9 +179,9 @@
               </mat-card>
             </ng-container>
 
-            <!-- Re-activate cancelled subscription when a payment method to exists -->
+            <!-- Re-activate cancelled subscription when it was 'live' and a payment method exists, or when it was in 'trial' -->
 
-            <ng-container *ngIf="billing.status == 'cancelled' && billing.paymentMethod">
+            <ng-container *ngIf="canReactivate(billing)">
               <br/>
               <mat-card class="billing-card billing-card-warn">
                 <mat-card-content>

@@ -58,6 +58,8 @@ export const utmVariableMapping = {
   'adset.id': 'adset_id',
   'ad.name': 'ad_name',
   'ad.id': 'ad_id',
+  'site_source_name': 'publisher_platform',
+  'placement': 'platform_position',
 };
 
 // For facebook pages

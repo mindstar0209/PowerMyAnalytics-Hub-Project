@@ -10,7 +10,8 @@ import {Analytics} from '../../utils/ga/ga';
 import * as express from 'express';
 import {ItemParams, TransactionParams} from 'universal-analytics';
 import {wait} from '../../../../shared/utils/wait/wait';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
+import {SystemLogsService} from '../system-logs/system-logs.service';
 
 const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
 
@@ -43,7 +44,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       if (json.code === 1000 && retries) { // The requested action could not be completed. Please try again.
         return this.request<T>(endPoint, method, body, paginate, page, retries - 1);
       }
-      console.error('Failed on request', url, method, body);
       throw new CodedError(json.code, method + ' ' + endPoint + ' - ' + json.message);
     }
 
@@ -140,12 +140,15 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     }
   }
 
-  async get(subscriptionId: string, organizationSnapshot?: FirebaseFirestore.DocumentSnapshot): Promise<ZohoSubscription> {
+  async get(subscriptionId: string, organization: FirebaseFirestore.DocumentSnapshot): Promise<ZohoSubscription> {
     console.log('Get subscription');
     const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + subscriptionId);
 
-    if (organizationSnapshot) {
-      await this.updateOrganizationBilling(subscription, organizationSnapshot);
+    // Update organization status if different
+    if (subscription.status !== organization.get('billing').status) {
+      const body = {'billing.status': subscription.status};
+      console.log('Updating organization', organization.id, body);
+      await OrganizationsService.update(organization.id, body);
     }
 
     return subscription;
@@ -204,7 +207,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   async update(organization: admin.firestore.DocumentSnapshot, addons: any): Promise<any> {
     // Get subscription information
     const billing = <OrganizationDocumentBilling>organization.get('billing');
-    const currentSubscription = await this.get(billing.subscriptionId);
+    const currentSubscription = await this.get(billing.subscriptionId, organization);
 
     // Can't update Zoho if subscription isn't active
     if (!SubscriptionsService.isActive(currentSubscription.status)) {
@@ -225,16 +228,39 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       }]
     };
 
-    // Update subscription with new addons
-    const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + billing.subscriptionId, 'PUT', updateBody);
+    const log = await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: organization.id,
+      subscriptionId: billing.subscriptionId,
+      updateType: 'to-zoho',
+      payload: JSON.stringify(updateBody)
+    });
+
+    let subscription: ZohoSubscription;
+    try {
+      // Update subscription with new addons
+      const subscriptionResponse = await this.request<ZohoSubscriptionResponse>('subscriptions/' + billing.subscriptionId, 'PUT', updateBody);
+      subscription = subscriptionResponse.subscription;
+    } catch (e) {
+      await log.update({error: e.message});
+      throw e;
+    }
 
     // Check if there are scheduled changes
     if (updateBody.end_of_term) {
-      const scheduledAmount = await this.getScheduledChangesAmount(subscription.subscription_id);
-      if (scheduledAmount) {
-        const body = {'billing.nextBilling.amount': scheduledAmount};
-        console.log('Updating organization', organization.id, body);
+      try {
+        const scheduledChanges = await this.getScheduledChanges(subscription.subscription_id);
+        subscription.coupon = scheduledChanges.coupon;
+        const body = {
+          'billing.nextBilling.amount': scheduledChanges.amount,
+          'billing.coupon': !scheduledChanges.coupon ? admin.firestore.FieldValue.delete() : {
+            code: scheduledChanges.coupon.coupon_code,
+            discountAmount: scheduledChanges.coupon.discount_amount
+          }
+        };
+        console.log('Updating organization for scheduled changes', organization.id, body);
         await OrganizationsService.update(organization.id, body);
+      } catch (e) {
       }
     }
 
@@ -685,29 +711,32 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return billing;
   }
 
-  private async getScheduledChangesAmount(subscriptionId: string) {
-    try {
-      const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + subscriptionId + '/scheduledchanges');
-      console.log('Scheduled amount', subscription.amount);
-      return subscription.amount;
-    } catch (e) {
-      console.warn('Scheduled Changes', e);
-    }
-    return null;
+  private async getScheduledChanges(subscriptionId: string): Promise<ZohoSubscription> {
+    const {subscription} = await this.request<ZohoSubscriptionResponse>('subscriptions/' + subscriptionId + '/scheduledchanges');
+    console.log('Scheduled amount', subscription.amount);
+    return subscription;
   }
 
   private async updateOrganizationBilling(subscription: ZohoSubscription, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
     const currentBilling: OrganizationDocumentBilling = organizationSnapshot.get('billing');
 
+    const subscriptionAmount = subscription.amount;
+
     // Check if there are scheduled changes
-    const scheduledAmount = await this.getScheduledChangesAmount(subscription.subscription_id);
-    if (scheduledAmount) {
-      subscription.amount = scheduledAmount;
+    try {
+      const scheduledChanges = await this.getScheduledChanges(subscription.subscription_id);
+      subscription.amount = scheduledChanges.amount;
+      subscription.coupon = scheduledChanges.coupon;
+    } catch (e) {
     }
 
     const updateBody = {
       billing: {
         ...this.createBilling(subscription, currentBilling.planCode || this.config.defaultPlan, currentBilling.addons, currentBilling.users),
+        currentBilling: { // To keep a log of the current billing, before end-of-term updates
+          amount: subscriptionAmount,
+          date: null
+        },
         lastBilling: {
           amount: currentBilling.lastBilling.amount,
           date: subscription.last_billing_at ? new Date(subscription.last_billing_at) : currentBilling.lastBilling.date
@@ -715,8 +744,16 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       }
     };
 
-    console.log('Updating organization billing', updateBody);
+    await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: organizationSnapshot.id,
+      subscriptionId: subscription.subscription_id,
+      updateType: 'from-zoho',
+      payload: JSON.stringify(updateBody.billing)
+    });
 
+
+    console.log('Updating organization billing', updateBody);
     return OrganizationsService.update(organizationSnapshot.ref.id, updateBody);
   }
 

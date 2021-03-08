@@ -295,13 +295,14 @@
     }
   },
   {
-    "name": "ImpressionLostToRankPercent",
+    "name": "ImpressionLostToRankAggPercent",
     "tables": [
       "account",
-      "adgroups"
+      "adgroups",
+      "campaigns"
     ],
-    "requestColumn": "ImpressionLostToRankPercent",
-    "column": "`ImpressionLostToRankPercent`",
+    "requestColumn": "ImpressionLostToRankAggPercent",
+    "column": "`ImpressionLostToRankAggPercent`",
     "label": "Impression Lost To Rank Percent",
     "description": "",
     "dataType": "NUMBER",

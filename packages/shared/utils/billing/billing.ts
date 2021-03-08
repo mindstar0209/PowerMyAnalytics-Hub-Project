@@ -13,7 +13,7 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
     throw new Error(`Subscription has no plan code for organization '${organization.name}'`);
   }
 
-  const planIsYearly = planCode.indexOf('YRLY') > -1 ? true : false;
+  const planIsYearly = planCode.indexOf('YRLY') > -1;
   const plan = pricing.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(planCode) > -1);
 
   if (!plan) {

@@ -292,6 +292,9 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
       requiredFields.push('FinalUrlSuffix');
     }
 
+    console.log(requestFields.indexOf(this.dateColumn) > -1 ? 'Daily' : 'Summary');
+    console.log(requestFields);
+    console.log(actualReportType);
     const reportRequest = {
       ReportRequest: {
         attributes: {'xsi:type': actualReportType + 'Request'},

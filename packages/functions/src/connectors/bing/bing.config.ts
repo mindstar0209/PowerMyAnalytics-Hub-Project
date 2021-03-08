@@ -93,10 +93,10 @@ export const bingReportTypes: { [key: string]: string[] } = {
 
 export const bingReportTypesRequiredFields: { [key: string]: string[] } = {
   AccountPerformanceReport: ['AccountId', 'Clicks'],
-  SearchQueryPerformanceReport: ['SearchQuery'],
-  KeywordPerformanceReport: ['DeviceType', 'Clicks'], // Minimal dimension to drill down
-  AdGroupPerformanceReport: ['DeviceType', 'Impressions'], // Minimal dimension to drill down, and a measurement column (at least one is required
-  AdPerformanceReport: ['DeviceType'], // Minimal dimension to drill down
+  SearchQueryPerformanceReport: ['SearchQuery', 'Clicks'],
+  KeywordPerformanceReport: ['KeywordId', 'Clicks'], // Minimal dimension to drill down
+  AdGroupPerformanceReport: ['AdGroupId', 'Clicks'], // Minimal dimension to drill down, and a measurement column (at least one is required
+  AdPerformanceReport: ['AdId', 'Clicks'], // Minimal dimension to drill down
   GoalsAndFunnelsReport: ['Goal', 'AllConversions', 'AllRevenue'], // **Important** must use 'AllConversions', 'AllRevenue' because of changing the fields names and subsetFields handling
   ProductDimensionPerformanceReport: ['MerchantProductId', 'Conversions'],
   AdExtensionDetailReport: ['AdExtensionId', 'Conversions'],

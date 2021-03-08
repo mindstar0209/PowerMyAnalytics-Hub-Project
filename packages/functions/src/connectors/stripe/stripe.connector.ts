@@ -58,25 +58,33 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
         delete res.object;
         delete res.livemode;
 
+        /** Deep console log **/
+        const util = require('util');
+        console.log(util.inspect(res, {showHidden: false, depth: null}));
+
         report = [];
-        Object.keys(res).map(key => {
-          res[key].forEach((datum: any) => {
-            datum.amount = datum.amount / 100; // amount is in cent
 
-            if (datum.source_types) { // amount is in cent
-              Object.keys(datum.source_types).forEach(k => datum.source_types[k] = datum.source_types[k] / 100);
-            }
+        // for each balance types
+        ['available', 'instant_available', 'pending', 'connect_reserve'].forEach(key => {
+          if (key in res) {
+            res[key].forEach((datum: any) => {
+              datum.amount = datum.amount / 100; // amount is in cent
 
-            const currency = datum.currency.toUpperCase();
-            delete datum.currency;
+              if (datum.source_types) { // amount is in cent
+                Object.keys(datum.source_types).forEach(k => datum.source_types[k] = datum.source_types[k] / 100);
+              }
 
-            report.push({
-              date: today,
-              balance_type: key, // available/pending/connect_reserved - add filter in the template (as currency filter)
-              balance: datum,
-              currency // make currency common field for all reports - use it on template currency filter
+              const currency = datum.currency.toUpperCase();
+              delete datum.currency;
+
+              report.push({
+                date: today,
+                balance_type: key, // available/pending/connect_reserved - add filter in the template (as currency filter)
+                balance: datum,
+                currency // make currency common field for all reports - use it on template currency filter
+              });
             });
-          });
+          }
         });
 
         return new DataResponse(report);

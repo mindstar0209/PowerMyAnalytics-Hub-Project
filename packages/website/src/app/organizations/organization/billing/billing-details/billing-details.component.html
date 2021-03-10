@@ -181,12 +181,12 @@
 
             <!-- Re-activate cancelled subscription when it was 'live' and a payment method exists, or when it was in 'trial' -->
 
-            <ng-container *ngIf="canReactivate(billing)">
+            <ng-container *ngIf="canReactivate(organization)">
               <br/>
               <mat-card class="billing-card billing-card-warn">
                 <mat-card-content>
                   <h2 class="billing-warn">{{t('reactivate')}}</h2>
-                  <br/><br/>
+                  <br/>
 
                   <button (click)="reactivateSubscription(t('reactivateConfirm'))" class="billing-button-warn"
                           mat-stroked-button>

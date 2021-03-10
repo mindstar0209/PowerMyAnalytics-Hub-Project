@@ -318,12 +318,13 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
   async reactivate(req: express.Request, res: express.Response) {
     const billing = <OrganizationDocumentBilling>req.organizationSnapshot.get('billing');
+    const createdAt = req.organizationSnapshot.get('createdAt');
 
     const trialDays = 3;
     let updateBody: any = {};
     let statusNew;
 
-    if (!billing.lastBilling || !billing.lastBilling.date || billing.lastBilling.date === null) {
+    if (billing.lastBilling && billing.lastBilling.date && toShortISO(billing.lastBilling.date.toDate()) === toShortISO(createdAt.toDate())) {
       // Subscription was cancelled during 'trial', so reactivate as 'trial'
       statusNew = 'trial';
 

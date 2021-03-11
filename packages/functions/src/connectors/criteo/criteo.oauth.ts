@@ -35,7 +35,7 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
     {
       type: 'SELECT_SINGLE',
       name: 'currency',
-      displayName: 'Supported Reporting Currencies',
+      displayName: 'Reporting Currency',
       helpText: 'Select your reporting currency',
       options: Object.keys(criteoSupportedCurrencies).map((key: string) => ({
         label: `${key} - ${criteoSupportedCurrencies[key].name} (${criteoSupportedCurrencies[key].symbol})`,

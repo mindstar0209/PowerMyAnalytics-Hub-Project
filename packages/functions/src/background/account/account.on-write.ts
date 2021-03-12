@@ -153,23 +153,24 @@ export class OnWriteAccount extends OnWriteDocument {
       if (connectorObj) {
         const providerName = connectorObj.title;
 
-        // Get organization owner email
+        // Get account owner email and primary organization owner emails
+        const emails: string[] = [];
+        if (account.email) {
+          emails.push(account.email as string);
+        }
 
-        let email = account.email as string;
         const organizationPrimary = await account.organizations[0].get();
         const organization = organizationPrimary.data() as OrganizationDocument;
 
         if (organization.usersData) {
-          const organizationOwnerId = Object.keys(organization.users).find((userId: string) => organization.users[userId] === 'owner');
-          const organizationOwnerData = organization.usersData.find(u => u.uid === organizationOwnerId);
-
-          if (organizationOwnerData) {
-            email = organizationOwnerData.email as string;
+          for (const user of organization.usersData) {
+            if (organization.users[user.uid as string] === 'owner') {
+              emails.push(user.email as string);
+            }
           }
         }
 
         // Compose the email
-
         const emailSubstitutions = {
           'ORG-ID': organizationPrimary.id,
           'PROVIDER-NAME': providerName,
@@ -177,7 +178,7 @@ export class OnWriteAccount extends OnWriteDocument {
           'ACCOUNT-NAME': account.name
         };
 
-        await EmailsService.sendEmails('hub', 'tokenExpired', [email], emailSubstitutions);
+        await EmailsService.sendEmails('hub', 'tokenExpired', emails, emailSubstitutions);
       }
     }
 

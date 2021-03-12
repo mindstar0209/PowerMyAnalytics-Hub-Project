@@ -320,7 +320,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     const billing = <OrganizationDocumentBilling>req.organizationSnapshot.get('billing');
     const createdAt = req.organizationSnapshot.get('createdAt');
 
-    const trialDays = 3;
     let updateBody: any = {};
     let statusNew;
 
@@ -332,7 +331,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         end_of_term: false,
         plan: {
           plan_code: billing.planCode,
-          trial_days: trialDays
+          trial_days: 3
         }
       };
     } else {

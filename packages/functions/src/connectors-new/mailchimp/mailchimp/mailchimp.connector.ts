@@ -8,6 +8,7 @@ import {MailchimpCampaignsDimensionsReport} from './reports/campaigns_dimensions
 import {Metadata} from '../../base/base.provider';
 import {MailChimpAccount, MailChimpProvider} from '../mailchimp.provider';
 import {MailchimpConnectorConfig} from './mailchimp.config';
+import {Connector} from '../../base/base.connector';
 
 
 export class MailchimpConnector extends Connector<MailChimpAccount> {

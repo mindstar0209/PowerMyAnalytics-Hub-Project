@@ -19,7 +19,7 @@ import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date'
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
-import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
@@ -34,6 +34,7 @@ import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
 import {currencies} from '../../utils/currencies/currencies';
 import * as md5 from 'js-md5';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
+import {InvalidConfigRequestError} from '../../connectors-new/base/base.config';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];

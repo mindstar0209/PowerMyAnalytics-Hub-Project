@@ -94,7 +94,7 @@ export class OnWriteAccount extends OnWriteDocument {
 
     console.log(tasks);
 
-    // return tasker.create(tasks);
+    return tasker.create(tasks);
   }
 
   async onDelete(): Promise<any> {

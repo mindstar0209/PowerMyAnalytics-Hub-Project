@@ -70,7 +70,7 @@ export class TaskerSQLDatabase implements TaskManager {
       // Update the jobs log for finished job
       const jobLogEntry = new SystemLogEntry('jobs');
       jobLogEntry.insertId = task.jobId;
-      await jobLogEntry.update({finishDate: mysqlDate(new Date())})
+      await jobLogEntry.update({finishDate: mysqlDate(new Date())});
     }
 
     return [];

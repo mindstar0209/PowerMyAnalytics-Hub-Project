@@ -51,6 +51,10 @@ export class OnWriteAccount extends OnWriteDocument {
       tasks = tasks.concat(await c.getAccountTasks(account, defaultDateRange, false));
     }));
 
+    for (const task of tasks) {
+      task.priority = true;
+    }
+
     return tasker.create(tasks, false, true);
   }
 
@@ -97,7 +101,7 @@ export class OnWriteAccount extends OnWriteDocument {
 
     console.log('Account update triggered', tasks.length, 'tasks');
     console.log(tasks);
-    return tasker.create(tasks);
+    return tasker.create(tasks, false, true);
   }
 
   async onDelete(): Promise<any> {

@@ -1,11 +1,11 @@
 import {DateRange} from '../../../../../../shared/interfaces/date-range';
 import {MailChimpAccount, MailChimpProvider} from '../../mailchimp.provider';
 import {ReportDataConfig} from '../../../../connectors/base/base.connector';
-import {DateInvariantReport} from '../../../base/connector.report';
+import {DateInvariantConnectorReport} from '../../../base/connector.report';
 
 type MailchimpCampaignsDimensionsReportConfig = ReportDataConfig;
 
-export class MailchimpCampaignsDimensionsReport extends DateInvariantReport {
+export class MailchimpCampaignsDimensionsReport extends DateInvariantConnectorReport {
   type = 'campaigns_dimensions';
 
   async report(account: MailChimpAccount, dateRange: DateRange, config: MailchimpCampaignsDimensionsReportConfig) {

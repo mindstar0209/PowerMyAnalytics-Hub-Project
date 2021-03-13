@@ -1,0 +1,76 @@
+import * as express from 'express';
+import * as oauth2 from 'simple-oauth2';
+import * as cors from 'cors';
+import * as functions from 'firebase-functions';
+import {ConfigItem} from '../../../../../shared/types/connector';
+import {Auth, oAuth2Config} from './base.auth';
+import {GRANT_TYPE, OAUTH_TYPES} from '../../../../../shared/interfaces/oauth';
+import {pageViewMiddleware} from '../../../http/middlewares/pageview.middleware';
+import {errorMiddleware} from '../../../http/middlewares/error.middleware';
+
+
+export const defaultCredentialsFields: ConfigItem[] = [
+  {
+    type: 'TEXTINPUT',
+    name: 'clientId',
+    displayName: 'Client ID',
+    helpText: 'Your Client ID'
+  }, {
+    type: 'TEXTINPUT',
+    name: 'clientSecret',
+    displayName: 'Client Secret',
+    helpText: 'Your Client Secret'
+  }
+];
+
+export abstract class ClientCredentialsAuth extends Auth {
+  oAuthType = OAUTH_TYPES.CLIENT_CREDENTIALS;
+
+  credentialsFields: ConfigItem[] = defaultCredentialsFields;
+
+  credentialsFieldsRequest(req: express.Request, res: express.Response) {
+    res.json(this.credentialsFields);
+  }
+
+  async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
+    // Get access token
+    const {token}: oauth2.AccessToken = await this.getAccessToken(req.query);
+
+    await this.createAccount(req.query.organizationId as string, token);
+    res.status(201).send('');
+  }
+
+  protected getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
+    const details: any = {grant_type: grantType};
+
+    if (this.oAuthScope) {
+      details.scope = this.oAuthScope;
+    }
+
+    // Create a new client for these clientId and clientSecret
+    const config: oAuth2Config = Object.assign({}, this.config, {
+      clientId: code.clientId,
+      clientSecret: code.clientSecret,
+      authorizationPath: ''
+    });
+    const client = this.createOAuth2Client(config);
+
+    return this.requestToken(client, code, details, grantType);
+  }
+
+  exportFields() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(pageViewMiddleware(this.provider.type, 'fields', 'Fields ' + this.provider.metadata.title)); // Track Page View
+    app.get('/', this.credentialsFieldsRequest.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app);
+  }
+
+  exports() {
+    const ex: any = super.exports();
+    ex.fields = this.exportFields();
+
+    return ex;
+  }
+}

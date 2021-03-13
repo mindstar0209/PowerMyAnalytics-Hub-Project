@@ -1,4 +1,3 @@
-import {mailChimpAuthenticationConfig} from './mailchimp.config';
 import fetch from 'node-fetch';
 import {AuthorizationError, CodedError, ForbiddenError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../../connectors/base/data-response/data-response';
@@ -69,8 +68,7 @@ export class MailchimpAPIClient {
   }
 
   async metadata() {
-    const {tokenHost} = mailChimpAuthenticationConfig;
-    const res = await fetch(tokenHost + 'metadata', {headers: {'Authorization': 'OAuth ' + this.accessToken}});
+    const res = await fetch('https://login.mailchimp.com/oauth2/metadata', {headers: {'Authorization': 'OAuth ' + this.accessToken}});
     const metadata = await res.json();
 
     if (metadata.error) {
@@ -116,7 +114,7 @@ export class MailchimpAPIClient {
   }
 
   async unsubscribesReport(campaignId: string, page?: number) {
-    return this.request(`reports/${campaignId}/unsubscribed`, 1000, 'unsubscribes', page || 0)
+    return this.request(`/reports/${campaignId}/unsubscribed`, 1000, 'unsubscribes', page || 0)
   }
 
   async automationsReport(page?: number) {
@@ -124,7 +122,7 @@ export class MailchimpAPIClient {
   }
 
   async automationEmailsReport(automationId: string, page?: number) {
-    return this.request(`automations/${automationId}/emails`, 1000, 'emails', page || 0);
+    return this.request(`/automations/${automationId}/emails`, 1000, 'emails', page || 0);
   }
 
   async listGrowthReport(listId: string, page?: number) {

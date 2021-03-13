@@ -2,11 +2,11 @@ import {DateRange} from '../../../../../../shared/interfaces/date-range';
 import {MailChimpAccount, MailChimpProvider} from '../../mailchimp.provider';
 import {toShortISO} from '../../../../../../shared/utils/date/date';
 import {ReportDataConfig} from '../../../../connectors/base/base.connector';
-import {LifetimeReport} from '../../../base/connector.report';
+import {LifetimeConnectorReport} from '../../../base/connector.report';
 
 type MailChimpListReportConfig = ReportDataConfig;
 
-export class MailchimpListsReport extends LifetimeReport {
+export class MailchimpListsReport extends LifetimeConnectorReport {
   type = 'lists';
   dateColumns = ['day'];
   groupKeys = ['list_id'];

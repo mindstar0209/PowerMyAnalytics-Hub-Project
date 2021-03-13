@@ -2,7 +2,7 @@ import {DateRange} from '../../../../../../shared/interfaces/date-range';
 import {MailChimpAccount, MailChimpProvider} from '../../mailchimp.provider';
 import {toShortISO} from '../../../../../../shared/utils/date/date';
 import {ReportDataConfig} from '../../../../connectors/base/base.connector';
-import {LifetimeReport} from '../../../base/connector.report';
+import {LifetimeConnectorReport} from '../../../base/connector.report';
 import {BadRequestError} from '../../../../utils/errors/errors';
 
 interface MailchimpUnsubscribesReportConfig extends ReportDataConfig {
@@ -10,7 +10,7 @@ interface MailchimpUnsubscribesReportConfig extends ReportDataConfig {
 }
 
 
-export class MailchimpUnsubscribesReport extends LifetimeReport {
+export class MailchimpUnsubscribesReport extends LifetimeConnectorReport {
   type = 'unsubscribes';
   dateColumns = ['day'];
   groupKeys = ['day'];

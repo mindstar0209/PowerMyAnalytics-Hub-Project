@@ -1,13 +1,13 @@
 import {DateRange} from '../../../../../../shared/interfaces/date-range';
 import {MailChimpAccount, MailChimpProvider} from '../../mailchimp.provider';
-import {DateInvariantReport} from '../../../base/connector.report';
 import {ReportDataConfig} from '../../../../connectors/base/base.connector';
+import {DateInvariantConnectorReport} from '../../../base/connector.report';
 
 interface MailchimpListGrowthReportConfig extends ReportDataConfig {
   list_id: string;
 }
 
-export class MailchimpListGrowthReport extends DateInvariantReport {
+export class MailchimpListGrowthReport extends DateInvariantConnectorReport {
   type = 'list_growth';
 
   async report(account: MailChimpAccount, dateRange: DateRange, config: MailchimpListGrowthReportConfig) {

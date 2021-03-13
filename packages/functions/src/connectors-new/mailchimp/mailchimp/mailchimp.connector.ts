@@ -5,10 +5,10 @@ import {MailchimpAutomationsReport} from './reports/automations.report';
 import {MailchimpAutomationEmailsReport} from './reports/automation_emails.report';
 import {MailchimpListGrowthReport} from './reports/list_growth.report';
 import {MailchimpCampaignsDimensionsReport} from './reports/campaigns_dimensions.report';
-import {Metadata} from '../../base/base.provider';
 import {MailChimpAccount, MailChimpProvider} from '../mailchimp.provider';
 import {MailchimpConnectorConfig} from './mailchimp.config';
 import {Connector} from '../../base/base.connector';
+import {Metadata} from '../../base/base.metadata';
 
 
 export class MailchimpConnector extends Connector<MailChimpAccount> {

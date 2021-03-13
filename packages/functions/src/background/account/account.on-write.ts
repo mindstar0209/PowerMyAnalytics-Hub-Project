@@ -13,6 +13,7 @@ import {dayTime} from '../../../../shared/utils/date/date';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {EmailsService} from '../../services/emails.service';
 import {DataConnector} from '../../connectors/base/base.connector';
+import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 
 export class OnWriteAccount extends OnWriteDocument {
   entity = 'Account';
@@ -85,17 +86,18 @@ export class OnWriteAccount extends OnWriteDocument {
         afterQueries[type].forEach(q => {
           const k = queryKey(q);
           if (!beforeTasks.has(k)) {
-            tasks.push(connector.getSingleTask(after, initialDateRange, type, q));
+            const task = connector.getSingleTask(after, initialDateRange, type, q);
+            // Split tasks by their maximum date sensitivity
+            splitDateRange(task.dates, connector.dateRangeSensitive, task.subType)
+              .forEach(dates => tasks.push({...task, dates, priority: true}));
           }
         });
       });
     }));
 
     console.log('Account update triggered', tasks.length, 'tasks');
-
     console.log(tasks);
-
-    // return tasker.create(tasks);
+    return tasker.create(tasks);
   }
 
   async onDelete(): Promise<any> {

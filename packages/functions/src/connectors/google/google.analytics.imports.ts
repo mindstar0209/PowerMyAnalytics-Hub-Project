@@ -371,8 +371,12 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
    * What tasks should run at a given time offset?
    */
   async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
-    const imports: GoogleAnalyticsImportDocument[] = await GaImportsService.listByOffset(timeOffset);
+    let imports: GoogleAnalyticsImportDocument[] = await GaImportsService.listByOffset(timeOffset);
     console.log('GA Imports in offset', timeOffset, '=', imports.length);
+
+    // Filter imports not belonging to an active organization
+    imports = imports.filter(_import => organizations.has(_import.organization.id));
+    console.log('GA Imports of active organizations', imports.length);
 
     const dateRange = Tasker.taskDateRange(days, from, this.minTaskDays);
 

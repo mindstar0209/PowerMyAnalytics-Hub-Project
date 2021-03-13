@@ -77,7 +77,7 @@ export const bingReportTypes: { [key: string]: string[] } = {
   ProductDimensionPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdId', 'CurrencyCode', 'DeviceType', 'Language', 'MerchantProductId', 'Title', 'Condition', 'Brand', 'Price', 'ProductType1', 'ProductType2', 'ProductType3', 'ProductType4', 'ProductType5', 'ProductCategory1', 'ProductCategory2', 'ProductCategory3', 'ProductCategory4', 'ProductCategory5', 'Impressions', 'Clicks', 'Spend', 'Conversions', 'Revenue', 'CountryOfSale', 'TopVsOther', 'BidStrategyType'],
   AdExtensionDetailReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdId', 'AdExtensionType', 'AdExtensionTypeId', 'AdExtensionId', 'AdExtensionVersion', 'AdExtensionPropertyValue', 'Impressions', 'DeviceType', 'DeviceOS', 'Clicks', 'Conversions', 'Spend', 'BidMatchType', 'DeliveredMatchType', 'Network', 'TopVsOther', 'Assists', 'Revenue'],
   DSAAutoTargetPerformanceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdGroupStatus', 'AdDistribution', 'Language', 'Network', 'TopVsOther', 'DeviceType', 'DeviceOS', 'BidStrategyType', 'DynamicAdTargetId', 'DynamicAdTarget', 'DynamicAdTargetStatus', 'Impressions', 'Clicks', 'Spend', 'AveragePosition', 'Conversions', 'Assists', 'Revenue'], // 'AdGroupStatus' not exist in adgroups report and no 'adId'
-  CampaignPerformanceReport: ['TimePeriod', 'CampaignId', 'Clicks', 'Spend', 'Impressions', 'Conversions', 'ImpressionSharePercent', 'Assists', 'Revenue'], // "assist table" for calculating Goals fields
+  CampaignPerformanceReport: ['TimePeriod', 'CampaignId', 'Clicks', 'Spend', 'Impressions', 'Conversions', 'Assists', 'Revenue'], // "assist table" for calculating Goals fields
 
   AgeGenderAudienceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdGroupName', 'AccountName', 'AgeGroup', 'Gender', 'Clicks', 'Spend', 'Impressions', 'Conversions', 'Revenue', 'Assists'],
   ProfessionalDemographicsAudienceReport: ['TimePeriod', 'CampaignId', 'AdGroupId', 'AdGroupName', 'AccountName', 'CompanyName', 'IndustryName', 'JobFunctionName', 'Clicks', 'Spend', 'Impressions', 'Conversions', 'Revenue', 'Assists'],
@@ -93,10 +93,10 @@ export const bingReportTypes: { [key: string]: string[] } = {
 
 export const bingReportTypesRequiredFields: { [key: string]: string[] } = {
   AccountPerformanceReport: ['AccountId', 'Clicks'],
-  SearchQueryPerformanceReport: ['SearchQuery'],
-  KeywordPerformanceReport: ['DeviceType', 'Clicks'], // Minimal dimension to drill down
-  AdGroupPerformanceReport: ['DeviceType', 'Impressions'], // Minimal dimension to drill down, and a measurement column (at least one is required
-  AdPerformanceReport: ['DeviceType'], // Minimal dimension to drill down
+  SearchQueryPerformanceReport: ['SearchQuery', 'Clicks'],
+  KeywordPerformanceReport: ['KeywordId', 'Clicks'], // Minimal dimension to drill down
+  AdGroupPerformanceReport: ['AdGroupId', 'Clicks'], // Minimal dimension to drill down, and a measurement column (at least one is required
+  AdPerformanceReport: ['AdId', 'Clicks'], // Minimal dimension to drill down
   GoalsAndFunnelsReport: ['Goal', 'AllConversions', 'AllRevenue'], // **Important** must use 'AllConversions', 'AllRevenue' because of changing the fields names and subsetFields handling
   ProductDimensionPerformanceReport: ['MerchantProductId', 'Conversions'],
   AdExtensionDetailReport: ['AdExtensionId', 'Conversions'],
@@ -113,7 +113,7 @@ export const bingReportTypesRequiredFields: { [key: string]: string[] } = {
   KeywordDimensionsReport: ['KeywordId', 'Clicks'],
 };
 
-export const performanceStatisticsFields = ['ImpressionSharePercent', 'ClickSharePercent', 'ImpressionLostToBudgetPercent', 'ImpressionLostToRankPercent', 'ExactMatchImpressionSharePercent', 'AbsoluteTopImpressionSharePercent']; // fields that I didn't succeed to fetch: 'TopImpressionShareLostToRankPercent', 'TopImpressionShareLostToBudgetPercent', 'AbsoluteTopImpressionShareLostToRankPercent', 'AbsoluteTopImpressionShareLostToBudgetPercent', 'TopImpressionSharePercent'
+export const performanceStatisticsFields = ['ImpressionSharePercent', 'ClickSharePercent', 'ImpressionLostToBudgetPercent', 'ImpressionLostToRankAggPercent', 'ExactMatchImpressionSharePercent', 'AbsoluteTopImpressionSharePercent', 'TopImpressionShareLostToRankPercent', 'TopImpressionShareLostToBudgetPercent', 'AbsoluteTopImpressionShareLostToRankPercent', 'AbsoluteTopImpressionShareLostToBudgetPercent', 'TopImpressionSharePercent', 'AbsoluteTopImpressionRatePercent','TopImpressionRatePercent','AudienceImpressionSharePercent', 'AudienceImpressionLostToRankPercent','AudienceImpressionLostToBudgetPercent'];
 export const removeWhenUsePerformanceStatisticsFields = new Set(['TopVsOther', 'BidMatchType', 'DeviceOS']);
 
 export const urlVariables = {

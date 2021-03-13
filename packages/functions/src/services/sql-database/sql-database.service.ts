@@ -102,7 +102,6 @@ export class SQLDatabaseService {
         if (log) {
           // @ts-ignore
           const executedSql = this.sql.slice(0, 1000); //  yes, `this` refers to the `function`, not the class.
-
           console.info('SQL Executed', {
             seconds: (Date.now() - now) / 1000,
             truncated: executedSql,

@@ -5,6 +5,7 @@ import mysqldump from 'mysqldump';
 import {DatabaseServiceConfig} from '../../config/sql-database';
 import {OrganizationDocument} from '../../../../shared/types/organization';
 import {sql, SQLDatabaseService} from '../../services/sql-database/sql-database.service';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export class SQLIntegration implements TaskManager {
   type = 'sql_integration';
@@ -40,7 +41,6 @@ export class SQLIntegration implements TaskManager {
         const allSchema = (ourSchema.dump.schema || '');
         const rollingSQL: string[] = [allSchema]; // Create table if not exists for all of our tables
 
-
         // Add and remove indexes
         const indexSql = 'SELECT TABLE_SCHEMA, TABLE_NAME, INDEX_NAME, GROUP_CONCAT(COLUMN_NAME ORDER BY COLUMN_NAME ASC) COLUMNS, INDEX_TYPE, NON_UNIQUE FROM INFORMATION_SCHEMA.STATISTICS WHERE TABLE_SCHEMA = \'CONNECTION_SCHEMA\' AND INDEX_NAME != \'PRIMARY\' GROUP BY TABLE_NAME, INDEX_NAME';
         const [ourIndexes, theirIndexes] = await Promise.all([
@@ -48,6 +48,17 @@ export class SQLIntegration implements TaskManager {
           await orgSql.query(indexSql.replace('CONNECTION_SCHEMA', orgSql.config.database))
         ]);
         const addIndexes = this.indexDiff(theirIndexes, ourIndexes); // What indexes we have and they don't
+
+        // Get their columns, to know what to add, what to modify
+        const columnsSql = `SELECT TABLE_NAME, COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = '${orgSql.config.database}'`;
+        const theirColumns = await orgSql.query(columnsSql);
+        const theirColumnsDict: Dictionary<string[]> = {};
+        theirColumns.forEach(row => {
+          if (!(row.TABLE_NAME in theirColumnsDict)) {
+            theirColumnsDict[row.TABLE_NAME] = [];
+          }
+          theirColumnsDict[row.TABLE_NAME].push(row.COLUMN_NAME);
+        });
 
         // What indexes they have and we don't
         this.indexDiff(ourIndexes, theirIndexes).forEach(row => rollingSQL.push(`ALTER TABLE ${row.TABLE_NAME} DROP INDEX \`${row.INDEX_NAME}\`;`));
@@ -59,7 +70,15 @@ export class SQLIntegration implements TaskManager {
             const match = regexp.exec(schema);
             regexp.lastIndex = 0;
             if (match) {
-              let alterSQL = `ALTER TABLE ${match[1].replace('(', '').slice(0, -4).replace(/\n/g, '\n MODIFY COLUMN ')}`;
+              const action = name in theirColumnsDict ? 'ADD' : 'MODIFY';
+              let alterSQL = `ALTER TABLE ${match[1].replace('(', '').slice(0, -4).replace(/\n/g, '\n ' + action + ' COLUMN ')}`;
+              // Modify existing columns
+              if (name in theirColumnsDict) {
+                theirColumnsDict[name].forEach(c => {
+                  const regex = new RegExp('ADD COLUMN\\s*`' + c + '`', 'g');
+                  alterSQL = alterSQL.replace(regex, `MODIFY COLUMN \`${c}\``);
+                });
+              }
               const tableIndexes = addIndexes.filter(row => row.TABLE_NAME === name);
               if (tableIndexes.length > 0) {
                 alterSQL += ',\n';

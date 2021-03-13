@@ -73,6 +73,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
 
   constructor() {
     super('outbrain', new OutbrainOAuthProvider());
+    this.init();
   }
 
   async marketers(token: Token): Promise<OutbrainSubAccount[]> {
@@ -249,7 +250,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     }
   }
 
-  async queries(account: OutbrainAccount) {
+  queries(account: OutbrainAccount) {
     const marketers = account.marketers || [];
 
     const configs = marketers.map(a => ({marketer_id: a.id}));

@@ -65,6 +65,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
 
   constructor() {
     super('perfectaudience', new PerfectAudienceOAuthProvider());
+    this.init();
   }
 
   async sites(token: Token): Promise<PerfectAudienceSubAccount[]> {
@@ -157,7 +158,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
     }
   }
 
-  async queries(account: PerfectAudienceAccount) {
+  queries(account: PerfectAudienceAccount) {
     const sites = account.sites || [];
 
     const configs = sites.map(a => ({site_id: a.id}));

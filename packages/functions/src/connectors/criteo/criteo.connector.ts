@@ -50,6 +50,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
 
   constructor() {
     super('criteo', new CriteoOAuthProvider());
+    this.init();
   }
 
   async advertisers(token: Token): Promise<CriteoSubAccount[]> {
@@ -172,7 +173,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     return new DataResponse(res.Rows.map(this.buildData.bind(this)));
   }
 
-  async queries(account: CriteoAccount) {
+  queries(account: CriteoAccount) {
     const advertisers = account.advertisers || [];
 
     const configs = advertisers.map(a => ({account_id: a.id}));

@@ -17,13 +17,14 @@ export class GoogleFileUploadConnector extends DataConnector<GoogleAccount, Goog
 
   constructor() {
     super('google_file_upload', new GoogleOAuthProvider());
+    this.init();
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: any): Promise<DataResponse> {
     return new DataResponse([]);
   }
 
-  async queries(account: GoogleAccount): Promise<Dictionary<any[]>> {
+  queries(account: GoogleAccount): Dictionary<any[]> {
     return {};
   }
 

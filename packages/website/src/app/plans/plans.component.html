@@ -29,7 +29,7 @@
             <div>
               {{t('showPricing')}}:&nbsp;&nbsp;&nbsp;
               <strong>{{t('monthly') | titlecase}}&nbsp;&nbsp;</strong>
-              <mat-slide-toggle [(ngModel)]="isYearly"></mat-slide-toggle>
+              <mat-slide-toggle [(ngModel)]="isYearly" (change)="changeIsYearly()"></mat-slide-toggle>
               <strong>&nbsp;&nbsp;{{t('yearly') | titlecase}}</strong>
               &nbsp;&nbsp;({{t('showPricingSavings')}})
             </div>
@@ -260,7 +260,8 @@
               <td><strong>{{t('rowsAddons.columnDescription')}}</strong></td>
               <td>
                 <strong>{{t('rowsAddons.columnPrice')}}</strong>
-                <span class="color-info">&nbsp;({{t('rows.pricingPerMonth')}})</span>
+                <span *ngIf="!isYearly" class="color-info">&nbsp;({{t('rows.pricingPerMonth')}})</span>
+                <span *ngIf="isYearly" class="color-info">&nbsp;({{t('rows.pricingPerMonthPrepaid')}})</span>
               </td>
             </tr>
             <tr>
@@ -287,12 +288,14 @@
                 <span class="color-info">&nbsp;({{t('rows.pricingPerLocation')}})</span>
               </td>
             </tr>
+            <tr>
+              <td><strong>{{t('rowsAddons.titleSpreadsheets')}}</strong></td>
+              <td><span>{{t('rowsAddons.spreadsheets')}}</span></td>
+              <td>
+                <span>${{priceAddonSpreadsheet.toFixed(2)}}</span>
+              </td>
+            </tr>
           </table>
-
-          <br/>
-          <span>*&nbsp;{{t('rowsAddons.noteAlacarte')}}&nbsp;&nbsp;</span>
-          <a
-            href="tel:{{ 'organizations.organization.billing.plans.telephone' | transloco }}">{{ 'organizations.organization.billing.plans.telephoneFormatted' | transloco }}</a>
         </mat-card-content>
       </mat-card>
 

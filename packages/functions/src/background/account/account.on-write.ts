@@ -9,9 +9,11 @@ import {ConnectorsList, tasker} from '../../connectors';
 import {ServerError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {InitialTask} from '../tasker/tasker';
-import {monthTime, yearTime} from '../../../../shared/utils/date/date';
+import {dayTime} from '../../../../shared/utils/date/date';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {EmailsService} from '../../services/emails.service';
+import {DataConnector} from '../../connectors/base/base.connector';
+import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 
 export class OnWriteAccount extends OnWriteDocument {
   entity = 'Account';
@@ -29,9 +31,9 @@ export class OnWriteAccount extends OnWriteDocument {
     }
   ];
 
-  initialDateRange(): DateRange {
+  initialDateRange(connector: DataConnector): DateRange {
     return {
-      start: new Date(Date.now() - yearTime - monthTime), // 13 months
+      start: new Date(Date.now() - connector.firstCronDays * dayTime),
       end: new Date()
     };
   }
@@ -44,10 +46,14 @@ export class OnWriteAccount extends OnWriteDocument {
 
     // Add account tasks for accounts with no config
     await Promise.all(connectors.filter(c => !c.configMainKey).map(async c => {
-      const defaultDateRange: DateRange = this.initialDateRange();
+      const defaultDateRange: DateRange = this.initialDateRange(c);
 
       tasks = tasks.concat(await c.getAccountTasks(account, defaultDateRange, false));
     }));
+
+    for (const task of tasks) {
+      task.priority = true;
+    }
 
     return tasker.create(tasks, false, true);
   }
@@ -65,7 +71,7 @@ export class OnWriteAccount extends OnWriteDocument {
 
       const queryKey = (obj: any) => Object.keys(obj).map(k => obj[k]).join('@@');
 
-      const initialDateRange: DateRange = this.initialDateRange();
+      const initialDateRange: DateRange = this.initialDateRange(connector);
       Object.keys(afterQueries).forEach(type => {
         // Only create tasks for date invariant / lifetime reporting types
         // if (connector.dontFetch.has(type) || (!connector.dateRangeInvariant.has(type) && !(type in connector.lifetimeReporting) && !connector.forcedCache.has(type))) {
@@ -84,17 +90,18 @@ export class OnWriteAccount extends OnWriteDocument {
         afterQueries[type].forEach(q => {
           const k = queryKey(q);
           if (!beforeTasks.has(k)) {
-            tasks.push(connector.getSingleTask(after, initialDateRange, type, q));
+            const task = connector.getSingleTask(after, initialDateRange, type, q);
+            // Split tasks by their maximum date sensitivity
+            splitDateRange(task.dates, connector.dateRangeSensitive, task.subType)
+              .forEach(dates => tasks.push({...task, dates, priority: true}));
           }
         });
       });
     }));
 
     console.log('Account update triggered', tasks.length, 'tasks');
-
     console.log(tasks);
-
-    return tasker.create(tasks);
+    return tasker.create(tasks, false, true);
   }
 
   async onDelete(): Promise<any> {
@@ -152,23 +159,24 @@ export class OnWriteAccount extends OnWriteDocument {
       if (connectorObj) {
         const providerName = connectorObj.title;
 
-        // Get organization owner email
+        // Get account owner email and primary organization owner emails
+        const emails: string[] = [];
+        if (account.email) {
+          emails.push(account.email as string);
+        }
 
-        let email = account.email as string;
         const organizationPrimary = await account.organizations[0].get();
         const organization = organizationPrimary.data() as OrganizationDocument;
 
         if (organization.usersData) {
-          const organizationOwnerId = Object.keys(organization.users).find((userId: string) => organization.users[userId] === 'owner');
-          const organizationOwnerData = organization.usersData.find(u => u.uid === organizationOwnerId);
-
-          if (organizationOwnerData) {
-            email = organizationOwnerData.email as string;
+          for (const user of organization.usersData) {
+            if (organization.users[user.uid as string] === 'owner') {
+              emails.push(user.email as string);
+            }
           }
         }
 
         // Compose the email
-
         const emailSubstitutions = {
           'ORG-ID': organizationPrimary.id,
           'PROVIDER-NAME': providerName,
@@ -176,7 +184,7 @@ export class OnWriteAccount extends OnWriteDocument {
           'ACCOUNT-NAME': account.name
         };
 
-        await EmailsService.sendEmails('hub', 'tokenExpired', [email], emailSubstitutions);
+        await EmailsService.sendEmails('hub', 'tokenExpired', emails, emailSubstitutions);
       }
     }
 

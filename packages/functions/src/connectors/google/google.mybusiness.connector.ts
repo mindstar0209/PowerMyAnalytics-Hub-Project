@@ -83,6 +83,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
   constructor() {
     super('google_mybusiness', new GoogleOAuthProvider());
+    this.init();
   }
 
   async accounts(token: Token): Promise<GoogleMyBusinessAccounts[]> {
@@ -350,7 +351,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
     }
   }
 
-  async queries(account: GoogleAccount): Promise<{ [key: string]: { account_id: string }[] }> {
+  queries(account: GoogleAccount): { [key: string]: { account_id: string }[] } {
     const accounts = account.myBusinessAccounts;
     if (!accounts) {
       return {};

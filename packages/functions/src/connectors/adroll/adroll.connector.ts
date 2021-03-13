@@ -67,6 +67,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
 
   constructor() {
     super('adroll', new AdRollOAuthProvider());
+    this.init();
   }
 
   async advertisables(token: Token): Promise<AdRollSubAccount[]> {
@@ -279,7 +280,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
     }
   }
 
-  async queries(account: AdRollAccount) {
+  queries(account: AdRollAccount) {
     const advertisables = account.advertisables || [];
 
     const configs = advertisables.map(a => ({eid: a.eid}));

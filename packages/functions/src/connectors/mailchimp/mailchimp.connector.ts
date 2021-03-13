@@ -20,7 +20,8 @@ type MailChimpType =
   | 'campaigns_dimensions'
   | 'unsubscribes'
   | 'automations'
-  | 'automation_emails';
+  | 'automation_emails'
+  | 'landing_pages';
 
 export interface MailChimpReportDataConfig extends ReportDataConfig {
   type: MailChimpType;
@@ -37,7 +38,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
 
   dateColumn = 'day';
 
-  reportTypes: MailChimpType[] = ['campaigns', 'campaigns_dimensions', 'lists', 'list_growth', 'unsubscribes', 'automations', 'automation_emails'];
+  reportTypes: MailChimpType[] = ['campaigns', 'campaigns_dimensions', 'lists', 'list_growth', 'unsubscribes', 'automations', 'automation_emails', 'landing_pages'];
   tablesPriority = ['campaigns', 'lists'];
   noQueriesCustomErrors = {
     unsubscribes: 'Only "admin" or "owner" mailchimp accounts can view unsubscribes.'
@@ -49,6 +50,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     unsubscribes: [this.dateColumn, [this.dateColumn]],
     automations: ['start_time', ['automation_id']],
     automation_emails: ['start_time', ['email_id']],
+    landing_pages: [this.dateColumn, ['landing_page_id']]
   };
 
   tasksIncludeQuery = false;
@@ -72,6 +74,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
 
   constructor() {
     super('mailchimp', new MailChimpOAuthProvider());
+    this.init();
   }
 
   async getLists(client: any): Promise<MailchimpEntity[]> {
@@ -176,6 +179,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
         });
 
         return new DataResponse(reportsData, reports.extras, timezone);
+
       case 'campaigns_dimensions':
         const campaigns = await this.provider.request(client, '/campaigns?exclude_fields=campaigns.emails_sent,campaigns.recipients,campaigns.variate_settings,campaigns.rss_opts,campaigns.ab_split_opts,campaigns.social_card,campaigns.report_summary,campaigns._links,campaigns.delivery_status,_links,total_items', 1000, 'campaigns', config.page || 0);
         const campaignsData = campaigns.data.map((c: any) => {
@@ -247,12 +251,31 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
         });
         return new DataResponse(eReportData, eReport.extras, timezone);
 
+      case 'landing_pages':
+        const reporting = await this.provider.request(client, '/reporting/landing-pages?exclude_fields=landing_pages._links,landing_pages.signup_tags,landing_pages.timeseries,total_items,_links', 1000, 'landing_pages', config.page || 0);
+
+        const landingPagesData: any = reporting.data.map((l: any) => {
+          const landing_page_id = l.id;
+          const landing_page_name = l.name;
+          delete l.id;
+          delete l.name;
+
+          return {
+            [this.mainKey]: account.id,
+            day,
+            landing_page_id,
+            landing_page_name,
+            ...l
+          };
+        });
+
+        return new DataResponse(landingPagesData, reporting.extras, timezone);
       default:
         throw new Error('Must supply valid report type');
     }
   }
 
-  async queries(account: MailChimpAccount) {
+  queries(account: MailChimpAccount) {
     const lists = account.lists ? account.lists : [];
     const campaigns = account.campaigns ? account.campaigns : [];
     const automations = account.automations ? account.automations : [];
@@ -265,6 +288,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
       list_growth: lists.map(c => ({list_id: c.id})),
       unsubscribes: campaigns.map(c => ({campaign_id: c.id})),
       automation_emails: automations.map(a => ({automation_id: a.id})),
+      landing_pages: [{[this.mainKey]: account.id}]
     };
 
     if (['admin', 'owner'].indexOf(account.metadata.role) === -1) {

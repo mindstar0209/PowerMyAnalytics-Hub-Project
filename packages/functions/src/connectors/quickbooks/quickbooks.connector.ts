@@ -31,6 +31,16 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
   };
   tablesPriority = ['invoice_list'];
 
+  datesConfig = {
+    invoice_list: {
+      displayName: 'Invoices dates based on',
+      options: [
+        {label: 'Create Date', value: 'date'},
+        {label: 'Invoice Date', value: 'txn_date'}
+      ]
+    }
+  };
+
   dataStudioConfig = {
     appsScriptId: '1zLgMBHEoM3iHVwstRBjTAngxh05FRmyZ3yHTchu9R5DJPYTucaPCKgLz',
     deploymentId: 'AKfycbxx4bQ0Qjiv4QfowI42fB6dd22CqIUFyohq6GpZyF5lhafOklA9EYgUuKQdipqq_Dg',
@@ -41,6 +51,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
 
   constructor() {
     super('quickbooks', new QuickBooksOAuthProvider());
+    this.init();
   }
 
   buildDataTotalByDays(res: any, realmId: string, columns?: any, level: any = {}, levelIndex = 0, prevName?: string) {
@@ -208,6 +219,7 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
     return res.map((datum: any) => {
       const invoiceDimensions = {
         date: datum.MetaData.CreateTime,
+        txn_date: datum.TxnDate,
         txn_type: 'Invoice',
         doc_num: datum.DocNumber, /* invoice_id */
         name: datum.CustomerRef.name,

@@ -17,13 +17,14 @@ export class GoogleSearchAds360Connector extends DataConnector<GoogleAccount, Go
 
   constructor() {
     super('google_search_ads_360', new GoogleOAuthProvider());
+    this.init();
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: any): Promise<DataResponse> {
     return new DataResponse([]);
   }
 
-  async queries(account: GoogleAccount): Promise<Dictionary<any[]>> {
+  queries(account: GoogleAccount): Dictionary<any[]> {
     return {};
   }
 

@@ -19,7 +19,11 @@ const PRE_EXTRA_COLUMNS = [{
   name: 'configName',
   label: 'Entity Name',
   description: 'Individual page, profile, ads account or account for the data source.',
-  dataType: 'STRING'
+  dataType: 'STRING',
+  semantics: {
+    conceptType: 'DIMENSION',
+    semanticType: 'TEXT'
+  }
 }];
 
 // Added in the end, does not includes multi language support

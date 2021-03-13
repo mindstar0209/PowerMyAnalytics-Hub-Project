@@ -16,10 +16,7 @@ import {SchemaItem} from '../../../../../shared/types/connector';
 import {dayTime, mysqlDate, toShortISO} from '../../../../../shared/utils/date/date';
 import {sql, SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
 import {OrganizationsService} from '../../../services/organizations/organizations.service';
-
-// const fs = require('fs');
-
-const REPORTS_TABLE = 'pma-meta`.`reports';
+import {SystemLogEntry, SystemLogsService} from '../../../services/system-logs/system-logs.service';
 
 
 export interface ReportRequestParams {
@@ -72,7 +69,7 @@ export class DataConnectorReport {
   isDateInvariant = false;
 
   createdTime = Date.now(); // When was this report created
-  reportLogId!: number;
+  log!: SystemLogEntry;
 
   constructor(public connector: DataConnector, public params: ReportRequestParams, public organization: FirebaseFirestore.DocumentSnapshot, private req?: express.Request) {
     // TODO remove these checks after deploying all connectors (not done 2021-02-11)
@@ -90,13 +87,14 @@ export class DataConnectorReport {
     const configArrays: Dictionary = {};
     Object.entries(this.params.config).forEach(([k, v]) => configArrays[k] = v instanceof Set ? [...v] : v);
 
-    const okPacket: any = await sql.insert(REPORTS_TABLE, {
+    this.log = await SystemLogsService.log('reports', {
       date: mysqlDate(new Date()),
       userId: (this.req?.uid) || null,
       organizationId: this.organization.id,
       accountId: accountId,
       connector: this.connector.type,
       type: this.type,
+      executionId: this.req ? this.req.header('function-execution-id') || null : null,
       source: this.params.source || null,
       start: toShortISO(this.params.dateRange.start),
       end: toShortISO(this.params.dateRange.end),
@@ -105,18 +103,16 @@ export class DataConnectorReport {
       filters: JSON.stringify(this.params.filters),
       options: JSON.stringify(this.params.options),
     });
-
-    this.reportLogId = okPacket.insertId;
   }
 
   async updateLog(payload: Dictionary) {
-    return sql.update(REPORTS_TABLE, {
+    return this.log.update({
       executionTime: (Date.now() - this.createdTime) / 1000,
       type: this.type,
       daysCached: this.countDays(this.queries.map(q => q.cachedRanges)),
       daysLive: this.countDays(this.queries.map(q => q.liveRanges)),
       ...payload
-    }, {id: this.reportLogId});
+    });
   }
 
   async init(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {
@@ -155,7 +151,7 @@ export class DataConnectorReport {
       // Setup requested date range for "lifetime" like reports
       if (this.type in this.connector.onlyLastDay && !this.params.fields.has(this.dateColumn)) {
         const days = this.connector.onlyLastDay[this.type] as number;
-        const latest = new Date(Date.now() - days * dayTime);
+        const latest = new Date(toShortISO(new Date(Date.now() - days * dayTime))); // latest date as 00:00:00
         if (this.params.dateRange.end > latest) { // shift dates window
           this.params.dateRange.end = latest;
         }
@@ -338,16 +334,31 @@ export class DataConnectorReport {
 
   async getWrapped(): Promise<{ data: any[], schema: SchemaItem[] }> {
     let data = await this.getData();
-    data = this.formatData(data);
 
-    // Aggregate data
-    if (this.params.options.aggregate) {
-      const metrics = this.schema.filter(f => f.semantics && f.semantics.conceptType === 'METRIC').map(f => f.name);
-      const formulas: Dictionary<string> = {};
-      this.schema.filter(s => s.formula).forEach(s => formulas[s.name] = s.formula as string);
+    if (data.length > 0) {
+      data = await this.connector.formatReportData(data, this.account); // Format data by connector rules
+      data = this.formatData(data); // Fix data types and remove redundant fields
 
-      data = sumObjectsMetrics(data, metrics, this.auxFields, formulas);
-      console.info('Aggregated data', data.length, 'rows');
+      // Apply filters on dimensions before aggregation
+      data = this.applyFilters(data, true);
+
+      if (this.params.options.aggregate) {
+        const metrics = this.schema.filter(f => f.semantics && f.semantics.conceptType === 'METRIC').map(f => f.name);
+        const formulas: Dictionary<string> = {};
+        this.schema.filter(s => s.formula).forEach(s => formulas[s.name] = s.formula as string);
+
+        data = sumObjectsMetrics(data, metrics, this.auxFields, formulas);
+        console.info('Aggregated data', data.length, 'rows');
+      }
+
+      // Remove empty data rows (because padding rows in db)
+      data = data.filter(d => Object.values(d).some(Boolean));
+
+      // Fill in gaps in lifetime data
+      data = this.fillLifetimeGaps(data);
+
+      // Apply filters on metrics after aggregation
+      data = this.applyFilters(data, false);
 
       // Remove auxiliary fields
       if (this.auxFields.size > 0) {
@@ -357,31 +368,19 @@ export class DataConnectorReport {
           }
         });
       }
-    }
 
-    // Format data by connector rules
-    data = await this.connector.formatReportData(data);
+      // Order By
+      const orderBy = this.params.options.orderBy;
+      if (orderBy) {
+        const asc = this.params.options.descending ? -1 : 1;
+        data.sort((a, b) => a[orderBy] > b[orderBy] ? asc : -asc);
+      }
 
-    // Remove empty data rows (because padding rows in db)
-    data = data.filter(d => Object.values(d).some(Boolean));
-
-    // Fill in gaps in lifetime data
-    data = this.fillLifetimeGaps(data);
-
-    // Filter data now that it has been aggregated
-    data = this.applyFilters(data);
-
-    // Order By
-    const orderBy = this.params.options.orderBy;
-    if (orderBy) {
-      const asc = this.params.options.descending ? -1 : 1;
-      data.sort((a, b) => a[orderBy] > b[orderBy] ? asc : -asc);
-    }
-
-    // Limit data
-    const limit = this.params.options.limit;
-    if (limit) {
-      data = data.slice(0, limit);
+      // Limit data
+      const limit = this.params.options.limit;
+      if (limit) {
+        data = data.slice(0, limit);
+      }
     }
 
     // If user custom database, destroy it
@@ -455,18 +454,25 @@ export class DataConnectorReport {
       }
     });
 
+    // Add auxillary fields for formulas
     if (this.params.options.aggregate) {
       const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name));
       this.extractFormulaFields(requestedSchema);
-
-      Array.from(this.auxFields).forEach(f => {
-        if (this.params.fields.has(f)) {
-          this.auxFields.delete(f);
-        } else {
-          this.params.fields.add(f);
-        }
-      });
     }
+
+    // Add auxillary fields for filters
+    if (this.params.filters && this.params.filters.conditions) {
+      this.params.filters.conditions.map(c => this.auxFields.add(c.field));
+    }
+
+    // Ensure fields and auxFields are mutually exclusive
+    Array.from(this.auxFields).forEach(f => {
+      if (this.params.fields.has(f)) {
+        this.auxFields.delete(f);
+      } else {
+        this.params.fields.add(f);
+      }
+    });
 
     return this.fullSchema.filter(field => this.params.fields.has(field.name));
   }
@@ -607,28 +613,37 @@ export class DataConnectorReport {
     return data;
   }
 
-  applyFilters(data: any[]): any[] {
+  applyFilters(data: any[], isDimensions: boolean): any[] {
     // Check for filters
     if (!this.params.filters || !this.params.filters.conditions || this.params.filters.conditions.length == 0) {
       return data;
     }
 
-    // Prepare filter conditions
+    // Set filter conditions
     const filters = this.params.filters;
-    for (const condition of filters.conditions) {
+    const filterPass = isDimensions ? 'dimensions' : 'metrics';
+    const filterTypesMetric = ['NUMBER', 'CURRENCY', 'PERCENT'];
+    const conditions = filters.conditions.filter((c: any) => (isDimensions && filterTypesMetric.indexOf(c.type) === -1) || (!isDimensions && filterTypesMetric.indexOf(c.type) > -1));
+    if (conditions.length == 0) {
+      return data;
+    }
+    
+    // Prepare filter conditions
+    for (const condition of conditions) {
       if (typeof (condition.value) === 'string' && condition.value.match(/^\d{4}-\d{2}-\d{2}/)) {
         condition.value = new Date(condition.value as string);
       }
     }
 
     // Filter the data
-    console.log('Filters to apply:', filters);
+    // console.log('Filters: Pass = ' + filterPass + ', before:', data);
+    // console.log('Filters: Conditions to apply:', conditions);
     const behavior = filters.behaviorAndOr === 'or' ? 'some' : 'every';
     const isInclude = filters.behaviorIncludeExclude === 'include';
     let regex;
 
     const newData = data.filter(row => {
-      const doesPassFilters = filters.conditions[behavior](condition => {
+      const doesPassFilters = conditions[behavior](condition => {
         // Skip condition if the field is missing from the data or if the field value is null
         if (!(condition.field in row) || row[condition.field] == null) {
           return false;
@@ -691,7 +706,9 @@ export class DataConnectorReport {
       return isInclude ? doesPassFilters : !doesPassFilters;
     });
 
-    console.log('Filtered', newData.length, 'out of', data.length);
+    console.log('Filters: Pass = ' + filterPass + ', remaining rows = ', newData.length, 'out of', data.length);
+    //console.log('Filters: Pass = ' + filterPass + ', after:', newData);
+
     return newData;
   }
 

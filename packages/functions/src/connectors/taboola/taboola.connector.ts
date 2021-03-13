@@ -69,6 +69,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
 
   constructor() {
     super('taboola', new TaboolaOAuthProvider());
+    this.init();
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
@@ -275,7 +276,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
     }
   }
 
-  async queries(account: TaboolaAccount) {
+  queries(account: TaboolaAccount) {
     const accounts = Object.keys(this.accounts(account.accounts || {}));
 
     const configs = accounts.map(a => ({account_id: a}));

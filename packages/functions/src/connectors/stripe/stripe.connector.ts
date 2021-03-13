@@ -2,7 +2,6 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {StripeAccount, StripeOAuthProvider} from './stripe.oauth';
-import * as moment from 'moment-timezone';
 
 type StripeType = 'balance' | 'transactions' | 'charges' | 'customers';
 
@@ -41,6 +40,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
 
   constructor() {
     super('stripe', new StripeOAuthProvider());
+    this.init();
   }
 
   async reportData(account: StripeAccount, dateRange: DateRange, config: StripeReportDataConfig): Promise<DataResponse> {
@@ -58,25 +58,33 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
         delete res.object;
         delete res.livemode;
 
+        /** Deep console log **/
+        const util = require('util');
+        console.log(util.inspect(res, {showHidden: false, depth: null}));
+
         report = [];
-        Object.keys(res).map(key => {
-          res[key].forEach((datum: any) => {
-            datum.amount = datum.amount / 100; // amount is in cent
 
-            if (datum.source_types) { // amount is in cent
-              Object.keys(datum.source_types).forEach(k => datum.source_types[k] = datum.source_types[k] / 100);
-            }
+        // for each balance types
+        ['available', 'instant_available', 'pending', 'connect_reserve'].forEach(key => {
+          if (key in res) {
+            res[key].forEach((datum: any) => {
+              datum.amount = datum.amount / 100; // amount is in cent
 
-            const currency = datum.currency.toUpperCase();
-            delete datum.currency;
+              if (datum.source_types) { // amount is in cent
+                Object.keys(datum.source_types).forEach(k => datum.source_types[k] = datum.source_types[k] / 100);
+              }
 
-            report.push({
-              date: today,
-              balance_type: key, // available/pending/connect_reserved - add filter in the template (as currency filter)
-              balance: datum,
-              currency // make currency common field for all reports - use it on template currency filter
+              const currency = datum.currency.toUpperCase();
+              delete datum.currency;
+
+              report.push({
+                date: today,
+                balance_type: key, // available/pending/connect_reserved - add filter in the template (as currency filter)
+                balance: datum,
+                currency // make currency common field for all reports - use it on template currency filter
+              });
             });
-          });
+          }
         });
 
         return new DataResponse(report);
@@ -113,7 +121,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           [`${datum.reporting_category}_id`]: datum.source, // for future join
         }));
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       case 'charges':
         // https://stripe.com/docs/api/charges/list
         req = await this.provider.requestReport(account.token, 'charges', 'list', {
@@ -145,7 +153,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           balance_transaction: datum.balance_transaction
         }));
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       case 'customers':
         // https://stripe.com/docs/api/customers/list
         req = await this.provider.requestReport(account.token, 'customers', 'list', {
@@ -160,7 +168,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
 
         report = [];
         res.data.forEach((datum: any) => report.push({
-          date: moment.tz(new Date(datum.created * 1000), account.timezone).format().substr(0, 19), // new Date(datum.created * 1000), // Unix epoch
+          date: new Date(datum.created * 1000), // Unix epoch
           customer: {
             id: datum.id,
 
@@ -171,7 +179,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
           },
         }));
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       default:
         throw new Error('Must supply type');
     }

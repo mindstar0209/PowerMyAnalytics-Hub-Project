@@ -9,8 +9,7 @@ import {ConnectorsList} from '../connectors';
 async function main() {
   const organizations = new Set(await OrganizationsService.listActiveIds());
 
-  const sqlQueries: string[] = [];
-  for (const connector of ConnectorsList.slice(0, 5)) {
+  for (const connector of ConnectorsList.slice(3, 5)) {
     let accounts: ProviderAccountDocument[] = await AccountsService.listByProvider(connector.provider.type) as ProviderAccountDocument[];
     console.log('total accounts', accounts.length);
 
@@ -21,10 +20,10 @@ async function main() {
     accounts = accounts.filter(a => a.organizations && a.organizations.length > 0
       && a.organizations.map(org => org.id).some(id => organizations.has(id)));
 
-    accounts = accounts.filter(account => !account.token.invalid);
+    // accounts = accounts.filter(account => !account.token.invalid);
     console.log('active accounts', accounts.length);
 
-    const queries = await Promise.all(accounts.map(a => connector.queries(a)));
+    const queries = accounts.map(a => connector.queries(a));
 
     for (const key of Object.keys(queries[0])) {
       const qs = flatArrayList(queries.map((q: any) => q[key] || []));
@@ -34,10 +33,9 @@ async function main() {
       const where = SQLDatabaseService.buildWhereFromKeys(qs, 'a');
 
       const query = `DELETE \`a\` FROM \`${table}\` a WHERE NOT (${where})`;
-      sqlQueries.push(query);
+      await sql.query(query);
     }
   }
-  await Promise.all(sqlQueries.map(query => sql.query(query)));
 }
 
 main()

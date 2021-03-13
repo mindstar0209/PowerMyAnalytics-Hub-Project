@@ -17,13 +17,14 @@ export class GoogleCloudSQLConnector extends DataConnector<GoogleAccount, Google
 
   constructor() {
     super('google_cloud_sql', new GoogleOAuthProvider());
+    this.init();
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: any): Promise<DataResponse> {
     return new DataResponse([]);
   }
 
-  async queries(account: GoogleAccount): Promise<Dictionary<any[]>> {
+  queries(account: GoogleAccount): Dictionary<any[]> {
     return {};
   }
 

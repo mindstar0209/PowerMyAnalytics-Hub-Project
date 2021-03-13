@@ -1,13 +1,19 @@
 import {Organization, SubscriptionPlan} from '../../types/organization';
 import {PricingInterface} from '../../interfaces/zoho-subscriptions.interface';
 import {Dictionary} from '../../interfaces/dictionary.interface';
+import firebase from 'firebase';
 
 export function calculateBilling(organization: Organization, pricing: PricingInterface) {
   // Return data for backend process or for billing webpage
 
   // Set plan info
   const planCode = organization.billing.planCode;
-  const planIsYearly = planCode.indexOf('YRLY') > -1 ? true : false;
+
+  if (!planCode) {
+    throw new Error(`Subscription has no plan code for organization '${organization.name}'`);
+  }
+
+  const planIsYearly = planCode.indexOf('YRLY') > -1;
   const plan = pricing.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(planCode) > -1);
 
   if (!plan) {
@@ -32,8 +38,32 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
     spreadsheets: 0
   };
 
-  // Spreadsheet addon
-  planAddons.spreadsheets = (planLimits.spreadsheets === 0 && organization.billing.addons.spreadsheets === 1) ? 1 : 0;
+  // Spreadsheet addon is billable when the lastUsed date is within the current billing period and when the integration status is 'live'
+  const planIncludesSpreadsheet = plan.spreadsheets && plan.spreadsheets === 1;
+
+  if (!planIncludesSpreadsheet && organization.integrations && organization.integrations.sheets) {
+    const integrationStatus = organization.integrations.sheets.status;
+    let integrationUsedLast = organization.integrations.sheets.usedLast;
+
+    if (!(integrationUsedLast instanceof Date)) {
+      integrationUsedLast = (integrationUsedLast as firebase.firestore.Timestamp).toDate();
+    }
+
+    if (integrationStatus === 'live') {
+      let lastPeriodEnd = new Date('2020-01-01');
+      if (organization.billing.lastBilling && organization.billing.lastBilling.date) {
+        lastPeriodEnd = organization.billing.lastBilling.date;
+
+        if (!(lastPeriodEnd instanceof Date)) {
+          lastPeriodEnd = (lastPeriodEnd as firebase.firestore.Timestamp).toDate();
+        }
+      }
+
+      if (integrationUsedLast.getTime() > lastPeriodEnd.getTime()) {
+        planAddons.spreadsheets = 1;
+      }
+    }
+  }
 
   // Member addons (exclude powermyanalytics)
   const usersCount = organization.usersData ? organization.usersData.filter(u => u.email && !u.email.endsWith('@powermyanalytics.com')).length : 0;
@@ -63,6 +93,12 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
   // Build cost breakdown
   const costBreakDown = calculateCostBreakdown(planCode, planIsYearly, plan, planAddons, pricing);
 
+  // Handle coupon
+  let totalCost = costBreakDown.totals.totalGrand;
+  if (organization.billing.coupon) {
+    totalCost = totalCost - organization.billing.coupon.discountAmount;
+  }
+
   // Return data
   return {
     planCode: planCode,
@@ -71,7 +107,7 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
     dataSources: dataSources,
     dataSourceBreadkdownData: dataSourceBreadkdownData,
     costBreakDown: costBreakDown,
-    totalCost: costBreakDown.totals.totalGrand,
+    totalCost: totalCost,
     addons: planAddons,
     limits: planLimits
   }
@@ -128,15 +164,35 @@ function calculateUsageBreakdown(org: Organization) {
 function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: SubscriptionPlan, planAddons: any, pricing: any): any {
   // Plan
   const planCurrentCodeBase = planCode.split('-')[0];
-  const planCurrentCodeLower = planCurrentCodeBase.toLowerCase();
-  const planCurrentCodeCapitalized = planCurrentCodeLower.charAt(0).toUpperCase() + planCurrentCodeLower.slice(1);
-  const planAddonAccountId = 'account' + planCurrentCodeCapitalized; // accountCart, accountBiz, accountPro, accountAgen
   const planPrice = planCurrentCodeBase === 'CART' ? 0 : (planIsYearly ? plan.yearlyPrice : plan.monthlyPrice); // Plan price, 0 for alacarte
 
   // Addons
   const addonLocation = pricing.addons.find((a: any) => a.id === 'location');
   const addonUser = pricing.addons.find((a: any) => a.id === 'member');
-  const addonSpreadsheet = pricing.addons.find((a: any) => a.id === 'spreadsheet');
+  const addonSpreadsheet = pricing.addons.find((a: any) => a.id === 'spreadsheets');
+
+  let planAddonAccountId = '';
+  switch (planCurrentCodeBase) {
+    case 'CART':
+      planAddonAccountId = 'accountCart';
+      break;
+
+    case 'BIZ':
+      planAddonAccountId = 'accountBiz';
+      break;
+
+    case 'PRO':
+      planAddonAccountId = 'accountPro';
+      break;
+
+    case 'AGEN':
+      planAddonAccountId = 'accountAgency';
+      break;
+
+    default:
+      throw new Error(`Unrecognized subscription plan code '${planCode}'`);
+  }
+  
   const addonAccount = pricing.addons.find((a: any) => a.id === planAddonAccountId);
 
   // Addons pricing

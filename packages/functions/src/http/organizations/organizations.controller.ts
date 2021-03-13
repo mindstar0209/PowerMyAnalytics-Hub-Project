@@ -22,6 +22,7 @@ export class OrganizationsController {
    */
   static async invite(req: Request, res: Response) {
     const organization = req.organizationSnapshot;
+    console.log('Invite to organization', organization.get('name'));
     const inviter = req.userSnapshot;
     const role = req.body.role;
 
@@ -95,8 +96,7 @@ export class OrganizationsController {
   static async manageBilling(req: Request, res: Response) {
     const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
 
-    const {addons} = await OrganizationsService.getAddonsLimits(billing);
-
+    const addons = await OrganizationsService.getZohoAddons(billing);
 
     return res.send({url: await subscriptionService.getManageUrl(billing, req.organizationSnapshot, addons)});
   }

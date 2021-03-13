@@ -105,5 +105,20 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "conversion_rate",
+    "tables": [
+      "landing_pages"
+    ],
+    "label": "Conversion Rate",
+    "description": "Conversion Rate = Subscribes / Unique Visits",
+    "dataType": "NUMBER",
+    "formula": "SUM(subscribes) / SUM(unique_visits)",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMBER",
+      "semanticType": "PERCENT"
+    }
   }
 ]

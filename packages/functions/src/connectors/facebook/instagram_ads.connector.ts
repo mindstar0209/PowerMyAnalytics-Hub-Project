@@ -21,11 +21,12 @@ export class InstagramAdsConnector extends FacebookAdsConnector {
 
   googleAnalyticsConfig = undefined;
 
+
   getSingleTask(account: FacebookAccount, dateRange: DateRange, subType: string, query: any): any {
     throw new ServerError('Really shouldn\'t get here, instagram ads shouldn\'t have tasks');
   }
 
-  async queries(account: FacebookAccount): Promise<Dictionary<any[]>> {
+  queries(account: FacebookAccount): Dictionary<any[]> {
     return {};
   }
 

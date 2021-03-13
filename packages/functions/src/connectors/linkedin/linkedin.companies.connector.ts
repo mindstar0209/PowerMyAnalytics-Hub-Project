@@ -51,6 +51,8 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     lifetime_video: ['date', ['ugc_urn']] // actually this table behave as dateInvariant
   };
 
+  interpolationIgnoreTypes = new Set<LinkedInCompaniesType>(['posts']);
+
   dontFetch = new Set<LinkedInCompaniesType>(['period_page']);
   dateRangeExclusive = new Set<LinkedInCompaniesType>(['daily_follower', 'daily_page', 'daily_share']);
 
@@ -78,6 +80,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
 
   constructor() {
     super('linkedin_companies', new LinkedInOAuthProvider());
+    this.init();
   }
 
   //returns array of companies URN's and names that user is approved admin
@@ -255,15 +258,21 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
   }
 
   async request(path: string, token: Token, type: string, otherParams: any = {}): Promise<DataResponse> {
-    const url = this.provider.config.apiUrl + path + '?' + this.provider.queryString(otherParams);
-    const headers: any = type === 'ugc' ? {
-      'authorization': 'Bearer ' + token.access_token,
-      'x-restli-protocol-version': '2.0.0'
-    } : {'authorization': 'Bearer ' + token.access_token};
+    const url = this.provider.config.apiUrl + path;
+    const headers: any = type === 'ugc' ? {'x-restli-protocol-version': '2.0.0'} : {};
 
-    console.info('requesting LinkedIn Companies', url, token.access_token, type, otherParams, headers);
+    console.info('requesting LinkedIn Companies', url, token.access_token, type, otherParams);
 
-    const res = await fetch(url, {headers});
+    const res = await fetch(url, {
+      headers: {
+        ...headers,
+        'authorization': 'Bearer ' + token.access_token,
+        'content-type': 'application/x-www-form-urlencoded',
+        'x-http-method-override': 'GET',
+      },
+      method: 'POST',
+      body: this.provider.queryString(otherParams)
+    });
     const json = await res.json();
 
     if (!res.ok) {
@@ -510,7 +519,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         const ugcPosts = res.filter((post: any) => post.id.split(':')[2] === 'ugcPost').map((post: any) => post.id);
         let ugcResults = [];
         if (ugcPosts.length > 0) {
-          try {
+          try { // 404 - Unable to get activityIds from any of the given shares. Either the shares/ugcPosts do not have corresponding activities or the organizational entity did not post them.
             const ugcReq = await this.request('/v2/organizationalEntityShareStatistics', account.token, 'posts_ugc', {
               q: 'organizationalEntity',
               organizationalEntity: config.company_urn,
@@ -688,7 +697,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
     }
   }
 
-  async queries(account: LinkedInAccount) {
+  queries(account: LinkedInAccount) {
     const companies = account.companies || [];
 
     const configs: any[] = companies.map(a => ({company_urn: a.urn}));

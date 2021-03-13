@@ -30,7 +30,7 @@ export class MailChimpOAuthProvider extends ConnectorGrantOAuthProvider<MailChim
   }
 
   static getClient(account: MailChimpAccount) {
-    console.info('Mailchimp Client Created', account);
+    console.info('Mailchimp Client Created');
     return new Mailchimp(account.token.access_token + '-' + account.metadata.dc);
   }
 

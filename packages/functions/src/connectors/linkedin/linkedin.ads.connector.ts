@@ -1,8 +1,8 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {dayTime, yearTime} from '../../../../shared/utils/date/date';
+import {AuthorizationError, BadRequestError, CodedError, UnrecoverableError} from '../../utils/errors/errors';
+import {dayTime, mysqlDate, yearTime} from '../../../../shared/utils/date/date';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
@@ -16,6 +16,8 @@ import {Request} from 'express';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {AccountsService} from '../../services/accounts.service';
+import {ProviderAccountDocument} from '../base/account.document';
+import {sql} from '../../services/sql-database/sql-database.service';
 
 const util = require('util');
 
@@ -47,8 +49,10 @@ export type LinkedInAdsType =
   | 'campaigngroups_dimensions'
   | 'campaigns_dimensions'
   | 'creatives_dimensions'
-  | 'conversions_dimensions';
-const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions'];
+  | 'conversions_dimensions'
+  | 'geo_resolver_country'
+  | 'geo_resolver_region';
+const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions', 'geo_resolver_country', 'geo_resolver_region'];
 const linkedInAdsByCampaignTypes: LinkedInAdsType[] = ['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns'];
 
 export interface LinkedInAdsReportDataConfig extends ReportDataConfig {
@@ -85,6 +89,10 @@ const conversionsDimensionsJoin = {
   keys: ['conversion_urn'],
 };
 
+const geoResolver = {
+  keys: ['geo_id'],
+};
+
 export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedInOAuthProvider, LinkedInAdsReportDataConfig> {
   title = 'LinkedIn Ads';
 
@@ -93,7 +101,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   useRequestedConfig = false; // TODO - Amit
 
   // All demographics tables are live because of the data is approximate
-  dontFetch = new Set<LinkedInAdsType>(['member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns']);
+  dontFetch = new Set<LinkedInAdsType>(['member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns', 'geo_resolver_country', 'geo_resolver_region']);
   dateRangeSensitive = {
     // breakdowns and breakdowns by campaign reports always query totals (ALL) because of the data is approximate
     member_company_size: Infinity,
@@ -149,13 +157,21 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       campaigns_dimensions: campaignsDimensionsJoin
     },
     member_country_campaigns: {
+      geo_resolver_country: geoResolver,
       campaigns_dimensions: campaignsDimensionsJoin
     },
     member_region_campaigns: {
+      geo_resolver_region: geoResolver,
       campaigns_dimensions: campaignsDimensionsJoin
     },
     member_company_campaigns: {
       campaigns_dimensions: campaignsDimensionsJoin
+    },
+    member_country: {
+      geo_resolver_country: geoResolver
+    },
+    member_region: {
+      geo_resolver_region: geoResolver
     },
     conversion: {
       conversions_dimensions: conversionsDimensionsJoin
@@ -187,6 +203,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
   constructor() {
     super('linkedin_ads', new LinkedInOAuthProvider());
+    this.init();
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
@@ -343,16 +360,22 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     return `${year}-${d_month}-${d_day}`;
   }
 
-  async request(path: string, token: Token, type: string, otherParams: any = {}, useStringParams = false): Promise<any> {
-    const reqUrl = useStringParams ? this.provider.config.apiUrl + path : this.provider.config.apiUrl + path + '?' + this.provider.queryString(otherParams);
-    const headers: any = type === 'geo' || type === 'shares' ? {
-      'authorization': 'Bearer ' + token.access_token,
-      'X-Restli-Protocol-Version': '2.0.0'
-    } : {'authorization': 'Bearer ' + token.access_token};
+  async request(path: string, token: Token, type: string, otherParams: any = {}): Promise<any> {
+    const url = this.provider.config.apiUrl + path;
+    const headers: any = type === 'geo' || type === 'shares' ? {'X-Restli-Protocol-Version': '2.0.0'} : {};
 
-    console.info('requesting LinkedIn Ads', reqUrl, token.access_token, type, otherParams, headers);
+    console.info('requesting LinkedIn Ads', url, token.access_token, type, otherParams);
 
-    const res = await fetch(reqUrl, {headers});
+    const res = await fetch(url, {
+      headers: {
+        ...headers,
+        'authorization': 'Bearer ' + token.access_token,
+        'content-type': 'application/x-www-form-urlencoded',
+        'x-http-method-override': 'GET',
+      },
+      method: 'POST',
+      body: typeof otherParams === 'string' ? otherParams : this.provider.queryString(otherParams)
+    });
     const json = await res.json();
 
     if (json.status === 400 && json.message === 'The request returns too much data. Try reducing the amount of data returned by requesting fewer metrics, or by batching with a smaller date range or number of search entities.') {
@@ -389,11 +412,11 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     }
 
     if (res.status !== 200) {
-      console.error('Failing request', reqUrl, token.access_token, type, otherParams, headers);
+      console.error('Failing request', url, token.access_token, type, otherParams, headers);
       if (json.status === 401) {
         throw new AuthorizationError(json.message);
       }
-      throw new Error('Error ' + res.status + ': ' + json.message);
+      throw new CodedError(res.status, json.message);
     }
 
     return json;
@@ -474,7 +497,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         });
         if (companiesIds.size > 0) {
           companiesMap = (await Promise.all(chunkArray([...companiesIds], 200).map(async companiesIdsChunk => {
-            return (await this.request(`/v2/organizationsLookup?ids=List(${companiesIdsChunk.join(',')})`, token, 'shares', {}, true)).results;
+            return (await this.request('/v2/organizationsLookup', token, 'shares', `ids=List(${companiesIdsChunk.join(',')})`)).results;
           }))).reduce((a, o) => Object.assign(a, o), {});
         }
 
@@ -569,25 +592,18 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         });
         res = req.elements;
 
-        // geo resolver id to name - https://docs.microsoft.com/en-us/linkedin/shared/references/v2/standardized-data/locations/geo#supported-methods
-        const geoIds = new Set<string>();
-        res.forEach((datum: any) => geoIds.add(datum.pivotValues[0].split(':')[3]));
-
-        const geoResolver = (await Promise.all(chunkArray([...geoIds], 150).map(async geoIdsChunk => {
-          const geo = await this.request('/v2/geo?ids=' + `List(${geoIdsChunk.join(',')})`, token, 'geo', {}, true);
-          return geo.results;
-        }))).reduce((a, o) => Object.assign(a, o), {});
-
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
 
-          datum[typeCampaigns || type] = geoResolver[datum.pivotValues[0].split(':')[3]].defaultLocalizedName.value;
+          const geo_id = datum.pivotValues[0].split(':')[3];
 
           delete datum.dateRange;
           delete datum.pivotValues;
 
           return {
             date,
+            geo_id,
+            [typeCampaigns || type]: '', // important for formatReportData to figure out geoType
             ...datum
           };
         });
@@ -783,7 +799,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           let sharesMap: any = null;
           const sharesIds = [...shares].filter(Boolean).map(s => s.split(':')[3]);
           if (sharesIds.length > 0) {
-            sharesMap = (await this.request(`/v2/shares?ids=List(${sharesIds.join(',')})`, account.token, 'shares', {}, true)).results;
+            sharesMap = (await this.request('/v2/shares', account.token, 'shares', `ids=List(${sharesIds.join(',')})`)).results;
           }
 
           let variables, entity, destinationUrl;
@@ -959,6 +975,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     // data availability
     switch (config.type) {
+      case 'geo_resolver_country':
+      case 'geo_resolver_region':
+        return new DataResponse([]);
       // Non-Demographic DAILY: 10 years
       case 'company':
       case 'account':
@@ -1030,8 +1049,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     const requestFields = subsetFields(availableFields, config.fields);
 
-    const indexFields = ['date'];
-    indexFields.push(typeCampaigns || LinkedInAdsReportKey[config.type] || config.type);
+    const indexFields = ['date']; // indexes for building the results objects
+    indexFields.push(LinkedInAdsReportKey[config.type] || typeCampaigns || config.type);
 
     // split report to 20 fields per request (dateRang + PivotValues + 18 metrics)
     const data: any[][] = await Promise.all(chunkArray(requestFields, 18).map(async fieldsChunk => {
@@ -1051,7 +1070,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     }
   }
 
-  async queries(account: LinkedInAccount, dateRange?: DateRange): Promise<Dictionary<any[]>> { // TODO find where to send dateRange to queries
+  queries(account: LinkedInAccount, dateRange?: DateRange): Dictionary<any[]> { // TODO find where to send dateRange to queries
     const accounts = account.accounts || [];
 
     const configs = accounts.map(a => ({account_urn: this.buildURN('account', a.id)}));
@@ -1094,5 +1113,53 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
   private adAccountName(adAccount: LinkedInAdsSubAccount, extended: boolean) {
     return extended ? `${adAccount.name} (${adAccount.id} - ${adAccount.currency})` : `${adAccount.name} (${adAccount.id})`;
+  }
+
+  async formatReportData(data: Dictionary[], account: ProviderAccountDocument) {
+    if (data.length === 0) {
+      return [];
+    }
+
+    // if there are rows with geo_id and the member_country/member_region null collect them and resolve
+    // determine if in geo report and which geo resolver table
+    const geoType = 'member_country' in data[0] ? 'member_country' : 'member_region' in data[0] ? 'member_region' : null;
+    if (geoType) {
+      // geo resolver id to name - https://docs.microsoft.com/en-us/linkedin/shared/references/v2/standardized-data/locations/geo#supported-methods
+      const geoIds = new Set<string>();
+      data.forEach((datum: any) => {
+        if (!datum[geoType]) {
+          geoIds.add(datum.geo_id);
+        }
+      });
+
+      const geoResolver: Dictionary = (await Promise.all(chunkArray([...geoIds], 150).map(async geoIdsChunk => {
+        const geo = await this.request('/v2/geo', account.token, 'geo', `ids=List(${geoIdsChunk.join(',')})`);
+        return geo.results;
+      }))).reduce((a, o) => Object.assign(a, o), {});
+
+      // update data with geo name
+      for (const datum of data) {
+        if (datum.geo_id in geoResolver) {
+          datum[geoType] = geoResolver[datum.geo_id].defaultLocalizedName.value;
+        }
+      }
+
+      // update db with new geo entities
+      const dataFreshness = mysqlDate(new Date());
+      const geo = Object.entries(geoResolver).map(([key, value]) => {
+        const geoName = value.defaultLocalizedName.value;
+
+        return {
+          geo_id: value.id,
+          [geoType]: geoName,
+          dataFreshness
+        };
+      });
+
+      const table = geoType === 'member_country' ? 'geo_resolver_country' : 'geo_resolver_region';
+      await sql.insert(`linkedin_ads_${table}`, geo);
+    }
+
+    return data;
   }
 }

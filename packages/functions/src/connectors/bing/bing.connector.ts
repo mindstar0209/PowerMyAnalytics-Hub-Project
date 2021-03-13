@@ -181,6 +181,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
 
   constructor() {
     super('bing', new MicrosoftOAuthProvider());
+    this.init();
   }
 
   async getAccounts(token: Token): Promise<BingSubAccount[]> {
@@ -272,7 +273,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     let requestFields = subsetFields(bingReportTypes[reportType], fields, requiredFields);
 
 
-    if ((reportType === 'AccountPerformanceReport' || reportType === 'AdGroupPerformanceReport') && fields) {
+    if ((reportType === 'AccountPerformanceReport' || reportType === 'AdGroupPerformanceReport' || reportType === 'CampaignPerformanceReport') && fields) {
       const impressionShareRequestFields = subsetFields(performanceStatisticsFields, fields);
       if (impressionShareRequestFields.length > 0) {
         console.log('in performance statistics fields request');
@@ -574,7 +575,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     return mainData.filter((_, i) => !rowsToRemove.has(i)).concat(levelData);
   }
 
-  async queries(account: BingAccount) {
+  queries(account: BingAccount) {
     const accounts = account.activeAccounts || [];
     const accountQueries: any[] = accounts.map(a => ({account: a.Id}));
 

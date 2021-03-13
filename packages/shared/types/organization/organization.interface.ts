@@ -2,7 +2,7 @@ import {PublicUserData, UserRole} from '../user';
 import {Dictionary} from '../../interfaces/dictionary.interface';
 
 export type OrganizationBillingStatus = 'live' | 'trial' | 'dunning' | 'unpaid' | 'non_renewing' | 'cancelled' |
-  'creation_failed' | 'cancelled_from_dunning' | 'expired' | 'trial_expired ' | 'future' | 'paused';
+  'creation_failed' | 'cancelled_from_dunning' | 'expired' | 'trial_expired' | 'future' | 'paused';
 export type PublicOrganizationConnectionData = PublicUserData;
 
 export interface SubscriptionPlan {
@@ -32,6 +32,11 @@ export interface OrganizationBillingEvent<Time = Date> {
   date: Time | null;
 }
 
+export interface OrganizationBillingCoupon {
+  code: string;
+  discountAmount: number;
+}
+
 export interface OrganizationBilling<Time = Date> {
   provider: string;
   customerId: string;
@@ -45,6 +50,7 @@ export interface OrganizationBilling<Time = Date> {
     type: 'creditCard' | 'paypal';
     id: string
   };
+  coupon?: OrganizationBillingCoupon;
   users: string[];
 }
 

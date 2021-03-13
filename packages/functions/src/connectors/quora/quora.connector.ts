@@ -44,13 +44,14 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
   dataStudioConfig = {
     appsScriptId: '1v3fVU7w_MV661U3kzf_OEqA04njCtKvLTJm5fqdVZDXMqn2TWtUbDvFw',
     deploymentId: 'AKfycbyIMmFN8Wq6L8cYOsxBmiTQN8iOcqHfIHmPQRvXXWm69e3WCcf_p1DEjc-oAtv7udFr',
-    templateId: '825b6975-5c7a-4f80-b4d9-2981e33647ca'
+    templateId: '0a4ce4e2-380e-41c4-9e6c-1a48965cec4a'
   };
 
   reportTypes: QuoraType[] = ['daily', 'non_daily'];
 
   constructor() {
     super('quora', new QuoraOAuthProvider());
+    this.init();
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
@@ -256,7 +257,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
     }
   }
 
-  async queries(account: QuoraAccount) {
+  queries(account: QuoraAccount) {
     const adAccounts = account.accounts || [];
 
     const configs = adAccounts.map(a => ({account_id: a.id, attribution_windows: ''}));

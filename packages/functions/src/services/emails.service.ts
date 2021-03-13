@@ -1,5 +1,6 @@
 import {admin} from '../firebase';
 import {mailchimpEmailCredentials} from '../connectors/mailchimp/mailchimp.config';
+import {cloneDeep} from 'lodash';
 
 const mandrill = require('mandrill-api/mandrill');
 
@@ -18,6 +19,8 @@ export class EmailsService {
   }
 
   static async sendEmails(emailTemplateGroup: string, emailTemplateName: string, emailAddresses: string[], emailSubstitutions: any, language = 'en') {
+    console.log('sendEmails', {emailTemplateGroup, emailTemplateName, emailAddresses, emailSubstitutions, language});
+
     // Get email templates from realtime database
     if (!EmailsService.emailTemplates) {
       EmailsService.emailTemplates = await EmailsService.getEmailTemplates();
@@ -27,7 +30,7 @@ export class EmailsService {
       EmailsService.emailTemplates[emailTemplateGroup][emailTemplateName] &&
       EmailsService.emailTemplates[emailTemplateGroup][emailTemplateName][language]) {
       // Set email template
-      const emailData = EmailsService.emailTemplates[emailTemplateGroup][emailTemplateName][language];
+      const emailData = cloneDeep(EmailsService.emailTemplates[emailTemplateGroup][emailTemplateName][language]);
 
       // Make email substitutions
       Object.keys(emailSubstitutions).forEach(substitution => {
@@ -64,6 +67,7 @@ export class EmailsService {
   }
 
   static async sendEmailTemplate(templateName: string, templateContent: any, templateVariables: any, email: string, subject: string) {
+    console.log('sendEmailTemplate', {templateName, templateVariables, email, subject});
     // Send an email using a Mandrill template
     // NOTE: The template_content parameter of sendTemplate() is not used. Instead global_merge_vars are used.
 

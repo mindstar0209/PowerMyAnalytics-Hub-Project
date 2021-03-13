@@ -112,6 +112,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
   constructor() {
     super('tiktok', new TikTokOAuthProvider());
+    this.init();
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
@@ -369,7 +370,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     }
   }
 
-  async queries(account: TikTokAccount) {
+  queries(account: TikTokAccount) {
     const accounts = account.advertisers || [];
 
     const configs = accounts.map(a => ({account_id: a.id}));

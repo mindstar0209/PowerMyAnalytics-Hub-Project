@@ -188,6 +188,19 @@ export class PlansComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
+  changeIsYearly() {
+    // Set addon pricing for the period
+    const addonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheets');
+    const addonAccount = this.pricingAddons.find(a => a.id === 'account');
+    const addonUser = this.pricingAddons.find(a => a.id === 'member');
+    const addonLocation = this.pricingAddons.find(a => a.id === 'location');
+
+    this.priceAddonSpreadsheet = this.isYearly ? (addonSpreadsheet.yearlyPrice / 12) : addonSpreadsheet.monthlyPrice;
+    this.priceAddonAccount = this.isYearly ? (addonAccount.yearlyPrice / 12) : addonAccount.monthlyPrice;
+    this.priceAddonUser = this.isYearly ? (addonUser.yearlyPrice / 12) : addonUser.monthlyPrice;
+    this.priceAddonLocation = this.isYearly ? (addonLocation.yearlyPrice / 12) : addonLocation.monthlyPrice;
+  }
+
   pauseTogglePlan(billingStatus: string, title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
@@ -239,7 +252,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
-    // Pringing
+    // Pricing
 
     this.pricing$.pipe(
       filter(Boolean),
@@ -269,7 +282,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
         // Set addon pricing (monthly)
 
         this.pricingAddons = Array.from(pricing.addons);
-        this.priceAddonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheet').monthlyPrice;
+        this.priceAddonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheets').monthlyPrice;
         this.priceAddonAccount = this.pricingAddons.find(a => a.id === 'account').monthlyPrice;
         this.priceAddonUser = this.pricingAddons.find(a => a.id === 'member').monthlyPrice;
         this.priceAddonLocation = this.pricingAddons.find(a => a.id === 'location').monthlyPrice;

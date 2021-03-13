@@ -38,6 +38,7 @@ export class ShareASaleConnector extends DataConnector<ShareASaleAccount, ShareA
 
   constructor() {
     super('shareasale', new ShareASaleOAuthProvider());
+    this.init();
   }
 
   async reportData(account: ShareASaleAccount, dateRange: DateRange, config: ShareASaleReportDataConfig): Promise<DataResponse> {

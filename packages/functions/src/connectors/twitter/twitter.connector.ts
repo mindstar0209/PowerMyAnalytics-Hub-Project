@@ -3,7 +3,6 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
 import {TwitterAccount, TwitterOAuthProvider} from './twitter.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 type TwitterType = 'account' | 'tweets' | 'tweets_organic';
 
@@ -18,7 +17,8 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
   mainKey = 'accountId';
 
   lifetimeReporting: any = {
-    account: ['date', [this.mainKey]]
+    account: ['date', [this.mainKey]],
+    // tweets: ['date', ['tweet_id']] // TODO at 2021-02-26 roll to V2 as lifetime and monitor the limits at https://developer.twitter.com/en/portal/dashboard
   };
 
   dateRangeSensitive = {
@@ -45,71 +45,72 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
 
   constructor() {
     super('twitter_analytics', new TwitterOAuthProvider());
+    this.init();
   }
 
-  getUniqueParams(type: string): any {
-    switch (type) {
-      case 'tweets':
-        return {
-          expansions: 'attachments.media_keys',
-          'tweet.fields': 'created_at,author_id,entities,attachments,public_metrics',
-          'media.fields': 'url',
-        };
-      case 'tweets_organic':
-        return {
-          'tweet.fields': 'created_at,organic_metrics'
-        };
-    }
-  }
+  // getUniqueParams(type: string): any {
+  //   switch (type) {
+  //     case 'tweets':
+  //       return {
+  //         expansions: 'attachments.media_keys',
+  //         'tweet.fields': 'created_at,author_id,entities,attachments,public_metrics',
+  //         'media.fields': 'url',
+  //       };
+  //     case 'tweets_organic':
+  //       return {
+  //         'tweet.fields': 'created_at,organic_metrics'
+  //       };
+  //   }
+  // }
 
-  buildData(type: 'tweets' | 'tweets_organic', data: any): any[] {
-    switch (type) {
-      case 'tweets':
-        return data.data.map((datum: any) => {
-          const url = 'https://twitter.com/i/web/status/' + datum.id;
-          const attachedUrl = datum.entities ? datum.entities.urls ? datum.entities.urls[0].url : null : null;
-
-          // Create an images dictionary
-          const imageUrlDict: Dictionary<string> = {};
-          if (data.includes && data.includes.media) {
-            data.includes.media.forEach((media: any) => imageUrlDict[media.media_key] = media.url);
-          }
-
-          // tweet media
-          let imageUrl, allImagesUrl;
-          if (datum.attachments && datum.attachments.media_keys) {
-            imageUrl = imageUrlDict[datum.attachments.media_keys[0]];
-            allImagesUrl = datum.attachments.media_keys.map((k: any) => imageUrlDict[String(k)]).join(', ');
-          }
-
-          const likeCount = datum.public_metrics.like_count;
-          delete datum.public_metrics.like_count;
-
-          return {
-            date: new Date(datum.created_at),
-            tweet_id: datum.id,
-            text: datum.text.split('\n').join(' '),
-            author_id: datum.author_id,
-            url,
-            attachedUrl,
-
-            main_media_url: imageUrl,
-            all_media: allImagesUrl,
-
-            ...datum.public_metrics, // metrics
-            favorite_count: likeCount // preserve v1 metric name
-          };
-        });
-      case 'tweets_organic':
-        return data.data.map((datum: any) => {
-          return {
-            date: new Date(datum.created_at),
-            tweet_id: datum.id,
-            organic: datum.organic_metrics
-          };
-        });
-    }
-  }
+  // buildData(type: 'tweets' | 'tweets_organic', data: any): any[] {
+  //   switch (type) {
+  //     case 'tweets':
+  //       return data.data.map((datum: any) => {
+  //         const url = 'https://twitter.com/i/web/status/' + datum.id;
+  //         const attachedUrl = datum.entities ? datum.entities.urls ? datum.entities.urls[0].url : null : null;
+  //
+  //         // Create an images dictionary
+  //         const imageUrlDict: Dictionary<string> = {};
+  //         if (data.includes && data.includes.media) {
+  //           data.includes.media.forEach((media: any) => imageUrlDict[media.media_key] = media.url);
+  //         }
+  //
+  //         // tweet media
+  //         let imageUrl, allImagesUrl;
+  //         if (datum.attachments && datum.attachments.media_keys) {
+  //           imageUrl = imageUrlDict[datum.attachments.media_keys[0]];
+  //           allImagesUrl = datum.attachments.media_keys.map((k: any) => imageUrlDict[String(k)]).join(', ');
+  //         }
+  //
+  //         const likeCount = datum.public_metrics.like_count;
+  //         delete datum.public_metrics.like_count;
+  //
+  //         return {
+  //           date: new Date(datum.created_at),
+  //           tweet_id: datum.id,
+  //           text: datum.text.split('\n').join(' '),
+  //           author_id: datum.author_id,
+  //           url,
+  //           attachedUrl,
+  //
+  //           main_media_url: imageUrl,
+  //           all_media: allImagesUrl,
+  //
+  //           ...datum.public_metrics, // metrics
+  //           favorite_count: likeCount // preserve v1 metric name
+  //         };
+  //       });
+  //     case 'tweets_organic':
+  //       return data.data.map((datum: any) => {
+  //         return {
+  //           date: new Date(datum.created_at),
+  //           tweet_id: datum.id,
+  //           organic: datum.organic_metrics
+  //         };
+  //       });
+  //   }
+  // }
 
   async reportData(account: TwitterAccount, dateRange: DateRange, config: TwitterReportDataConfig) {
     let req: DataResponse, res: any[] | any, report: any[];
@@ -140,30 +141,72 @@ export class TwitterConnector extends DataConnector<TwitterAccount, TwitterOAuth
         report = [{...accountReport, ...statusReport}];
 
         return new DataResponse(report);
-      case 'tweets':
       case 'tweets_organic':
-        const next = config.page ? {pagination_token: config.page} : undefined;
+        return new DataResponse([]);
+      case 'tweets':
+        //       case 'tweets_organic':
+        //         // const next = config.page ? {pagination_token: config.page} : undefined;
+        //         // const params: any = {
+        //         //   // exclude: 'replies', // (in v1 exclude_replies: true,)
+        //         //   max_results: 100,
+        //         //   start_time: dateRange.start.toISOString(),
+        //         //   ...this.getUniqueParams(config.type),
+        //         //   ...next
+        //         // };
+        //         //
+        //         // // TODO check 3200 tweets condition. returns [] / error ?
+        //         // req = await this.provider.request(`users/${account.id}/tweets`, account.token, 'tweets', params, {
+        //         //   version: '2',
+        //         //   extension: false,
+        //         // });
+        //         // res = req.data;
+        //         //
+        //         // report = [];
+        //         // if (res.data) {
+        //         //   report = this.buildData(config.type, res);
+        //         // }
+        //         //
+        //         // return new DataResponse(report, req.extras);
+        //
+        //         // start v1 report
+        const next = config.page ? {max_id: config.page} : undefined; // pagination next tweet id
         const params: any = {
-          // exclude: 'replies', // (in v1 exclude_replies: true,)
-          max_results: 100,
-          start_time: dateRange.start.toISOString(),
-          ...this.getUniqueParams(config.type),
+          trim_user: true,
+          exclude_replies: true,
+          count: 200,
           ...next
         };
 
         // TODO check 3200 tweets condition. returns [] / error ?
-        req = await this.provider.request(`users/${account.id}/tweets`, account.token, 'tweets', params, {
-          version: '2',
-          extension: false,
-        });
+        req = await this.provider.request('statuses/user_timeline', account.token, 'tweets', params, dateRange.start);
         res = req.data;
 
-        report = [];
-        if (res.data) {
-          report = this.buildData(config.type, res);
-        }
+        report = res.map((datum: any) => {
+          const url = 'https://twitter.com/i/web/status/' + datum.id_str;
+          const attachedUrl = datum.entities.urls.length > 0 ? datum.entities.urls[0].expanded_url : null;
+          // tweet media
+          let main_media_url = null;
+          let all_media = null;
+          if ('extended_entities' in datum && 'media' in datum.extended_entities) {
+            main_media_url = datum.extended_entities.media[0].media_url_https;
+            all_media = datum.extended_entities.media.map((m: any) => m.media_url_https).join(', ');
+          }
+          return {
+            date: new Date(datum.created_at),
+            tweet_id: datum.id_str,
+            text: datum.text,
+            author_id: datum.user.id_str,
+            url,
+            attachedUrl,
+            main_media_url,
+            all_media,
+            retweet_count: datum.retweet_count,
+            favorite_count: datum.favorite_count
+          };
+        });
 
         return new DataResponse(report, req.extras);
+      // end v1 report
       default:
         throw new Error('Must supply type');
     }

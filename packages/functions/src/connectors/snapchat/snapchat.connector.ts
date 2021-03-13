@@ -140,6 +140,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
 
   constructor() {
     super('snapchat', new SnapchatOAuthProvider());
+    this.init();
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
@@ -424,7 +425,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     }
   }
 
-  async queries(account: SnapchatAccount) {
+  queries(account: SnapchatAccount) {
     const adAccounts = account.adAccounts || [];
 
     const configs = adAccounts.map(a => ({ad_account: a.id}));

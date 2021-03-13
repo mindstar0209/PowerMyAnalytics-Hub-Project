@@ -28,9 +28,8 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       options: [
         {
           label: 'How to find my API keys',
-          value: 'https://www.powermyanalytics.com/files/Amazon.com.Sales.Cost.Data.Import.-.Obtaining.API.Keys.Version.3.1.pdf'
+          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/amazon-com-import-for-google-data-studio-obtaining-api-keys'
         },
-        {label: 'Use your API keys as an input.', value: ''}
       ]
     },
     {
@@ -64,29 +63,30 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       helpText: 'Is using Fulfillment By Amazon services',
       default: true
     },
-    {
-      type: 'INFO_LIST',
-      name: 'amazonmwsDeveloperKeysInstructions',
-      displayName: 'Optional:',
-    },
-    {
-      type: 'INFO_LIST',
-      name: 'amazonmwsDeveloperKeysInstructions1',
-      displayName: 'Use your own developer AWS access keys',
-    },
-    {
-      type: 'TEXTINPUT',
-      name: 'awsAccessKeyId',
-      displayName: 'AWS Access Key Id',
-      helpText: 'Your AWS Access Key Id',
-      optional: true
-    }, {
-      type: 'TEXTINPUT',
-      name: 'secretKey',
-      displayName: 'Secret Key',
-      helpText: 'Your Secret Key',
-      optional: true
-    },
+    // #1663 violation of Acceptable Use Policies
+    // {
+    //   type: 'INFO_LIST',
+    //   name: 'amazonmwsDeveloperKeysInstructions',
+    //   displayName: 'Optional:',
+    // },
+    // {
+    //   type: 'INFO_LIST',
+    //   name: 'amazonmwsDeveloperKeysInstructions1',
+    //   displayName: 'Use your own developer AWS access keys',
+    // },
+    // {
+    //   type: 'TEXTINPUT',
+    //   name: 'awsAccessKeyId',
+    //   displayName: 'AWS Access Key Id',
+    //   helpText: 'Your AWS Access Key Id',
+    //   optional: true
+    // }, {
+    //   type: 'TEXTINPUT',
+    //   name: 'secretKey',
+    //   displayName: 'Secret Key',
+    //   helpText: 'Your Secret Key',
+    //   optional: true
+    // },
   ];
 
   constructor() {
@@ -98,7 +98,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
 
     let usingOwnKeys = false;
     let keys;
-    if (code.awsAccessKeyId !== '' && code.secretKey !== '') {
+    if (code.awsAccessKeyId && code.awsAccessKeyId !== '' && code.secretKey && code.secretKey !== '') {
       keys = {
         id: code.awsAccessKeyId,
         secret: code.secretKey

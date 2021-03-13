@@ -89,6 +89,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
 
   constructor() {
     super('campaignmonitor', new CampaignMonitorOAuthProvider());
+    this.init();
   }
 
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
@@ -274,7 +275,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
     }
   }
 
-  async queries(account: CampaignMonitorAccount) {
+  queries(account: CampaignMonitorAccount) {
     const clients = account.clients || [];
 
     const tasks: Dictionary<Omit<CampaignMonitorReportDataConfig, keyof ReportDataConfig>[]> = {};

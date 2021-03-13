@@ -23,6 +23,7 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       options: [
         {label: 'In your WP site Go To WooCommerce -> Settings -> Advanced -> REST API -> Add key', value: ''},
         {label: 'Generate API Keys (Consumer Key and Consumer Secret)', value: ''},
+        {label: 'Generate API Keys Manual', value: 'https://woocommerce.github.io/woocommerce-rest-api-docs/#rest-api-keys'},
         {label: 'Find your Site Address in your site Settings', value: ''},
         {label: 'Use them as an input.', value: ''}
       ]
@@ -91,10 +92,12 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       throw new BadRequestError('Invalid Site Address');
     }
 
-    const text = await res.text();
+    let text = await res.text();
     let json;
 
     try {
+      const startIndex = text.indexOf('[{');
+      text = text.substr(startIndex !== -1 ? startIndex : 0); // remove html/xml/php code that come before the actual results array
       json = JSON.parse(text);
     } catch (e) {
       let error = text;

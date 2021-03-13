@@ -17,13 +17,14 @@ export class GoogleExtractDataConnector extends DataConnector<GoogleAccount, Goo
 
   constructor() {
     super('google_extract_data', new GoogleOAuthProvider());
+    this.init();
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: any): Promise<DataResponse> {
     return new DataResponse([]);
   }
 
-  async queries(account: GoogleAccount): Promise<Dictionary<any[]>> {
+  queries(account: GoogleAccount): Dictionary<any[]> {
     return {};
   }
 

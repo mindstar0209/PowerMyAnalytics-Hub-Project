@@ -30,6 +30,7 @@ export class CartStackConnector extends DataConnector<CartStackAccount, CartStac
 
   constructor() {
     super('cartstack', new CartStackOAuthProvider());
+    this.init();
   }
 
   buildData(res: any): any[] {

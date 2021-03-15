@@ -130,6 +130,13 @@ export class RemovePaymentMethod {
   }
 }
 
+export class CollectInvoices {
+  static readonly type = '[Organizations] Collect Invoices';
+
+  constructor() {
+  }
+}
+
 export class ReactivateSubscription {
   static readonly type = '[Organizations] Reactivate Subscription';
 

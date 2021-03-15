@@ -191,6 +191,14 @@ export class OrganizationsService extends BaseService {
   }
 
   /**
+   * Collect invoices
+   */
+  collectInvoices(organizationId: string): Promise<void> {
+    const url = environment.apiEndpoint + '/subscriptions-collectInvoices?organizationId=' + organizationId;
+    return this.http.get<any>(url).pipe(first()).toPromise();
+  }
+
+  /**
    * Makes a request to re-activate a cancelled subscription
    */
   reactivateSubscription(organizationId: string) {

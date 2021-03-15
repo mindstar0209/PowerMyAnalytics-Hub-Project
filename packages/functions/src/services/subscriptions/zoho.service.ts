@@ -3,12 +3,13 @@ import {admin, defaultBucket} from '../../firebase';
 import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
 import {SubscriptionsService} from './subscriptions.service';
 import {TransactionType, ZohoCustomer, ZohoCustomerCardsResponse, ZohoCustomerContact, ZohoCustomerContactResponse, ZohoCustomerContactsResponse, ZohoCustomerCreditCard, ZohoCustomerResponse, ZohoCustomersResponse, ZohoCustomerTransaction, ZohoCustomerTransactionsResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
-import {OrganizationBilling, OrganizationBillingDetails, OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
+import {OrganizationBilling, OrganizationBillingDetails, OrganizationDocument, OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
 import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Analytics} from '../../utils/ga/ga';
 import * as express from 'express';
 import {ItemParams, TransactionParams} from 'universal-analytics';
+import {EmailsService} from '../emails.service';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {SystemLogsService} from '../system-logs/system-logs.service';
@@ -362,19 +363,17 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   async removeCustomerPaymentMethod(customerId: string) {
     // Get customer cards
     const cards = await this.getCustomerCreditCards(customerId);
-    console.log('Customer payment methods:', cards);
 
     // Delete first active payment method (card or paypal)
-    for (const card of cards) {
-      if (card.status === 'active') {
-        return await this.deleteCustomerCreditCard(customerId, card.card_id);
-      }
+    const card = cards.find(card => card.status === 'active');
+    if (card) {
+      return await this.deleteCustomerCreditCard(customerId, card.card_id);
+    } else {
+      return {
+        'code': -1,
+        'message': 'No active cards'
+      };
     }
-
-    return {
-      'code': -1,
-      'message': 'No active cards'
-    };
   }
 
   async subscriptionEvent(req: express.Request, res: express.Response) {
@@ -426,9 +425,8 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     res.send('').status(201);
   }
 
-  // Collect unpaid invoices when payment method changes
   async paymentMethodChanged(req: express.Request, res: express.Response) {
-    console.log('Payment Method Changed', JSON.stringify(req.body));
+    // console.log('Payment Method Changed', JSON.stringify(req.body));
 
     if (!('data' in req.body)) {
       throw new Error('no data in payload');
@@ -437,24 +435,69 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     if (req.body.data.payment_method && req.body.data.payment_method.customer) {
       const customerId = req.body.data.payment_method.customer.customer_id;
 
-      const {subscriptions} = await this.request<{ subscriptions: ZohoSubscription[] }>('subscriptions?customer_id=' + customerId);
+      // Collect unpaid invoices
+      try {
+        await this.collectInvoices(customerId, 'paymentMethodChanged');
+      } catch (e) {
+        console.error(e.message);
+      }
 
-      await Promise.all(subscriptions.map(async subscription => {
-        console.log('Collect invoices for subscription:', subscription.subscription_id, subscription.status);
-        if (dunningStatuses.has(subscription.status)) {
-          const invoices = await this.getInvoices(subscription.subscription_id);
-          await Promise.all(invoices.map(async inv => {
-            console.log('Collect invoices for subscription invoice status?', subscription.subscription_id, inv.status);
-            if (dunningStatuses.has(inv.status)) {
-              console.log('Collect invoices for subscription invoice:', subscription.subscription_id, inv);
-              await this.request(`/invoices/${inv.invoice_id}/collect`, 'POST');
-            }
-          }));
-        }
-      }));
+      // Notify hub owner via email that the payment method was updated
+      const organizationSnapshot = await OrganizationsService.getByCustomerId(customerId);
+      const organization = organizationSnapshot.data() as OrganizationDocument;
+
+      const emails = OrganizationsService.getOwnerEmails(organization);
+      if (emails.length > 0) {
+        const paymentMethod = req.body.data.payment_method.type === 'card' ? 'Credit Card' : 'PayPal';
+
+        const emailSubstitutions = {
+          'ORG-ID': organizationSnapshot.id,
+          'ORG-NAME': organization.name,
+          'PAYMENT-METHOD': paymentMethod
+        };
+  
+        await EmailsService.sendEmails('hub', 'paymentMethodUpdated', emails, emailSubstitutions);
+      }
     }
 
     res.send('').status(201);
+  }
+
+  async collectInvoicesOnDemand(req: express.Request, res: express.Response) {
+    // Collect unpaid invoices on demand
+    const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
+    await this.collectInvoices(billing.customerId, 'onDemand');
+    res.status(201).send('');
+  }
+
+  async collectInvoices(customerId: string, whenExecuted: string) {
+    // Collect 'overdue' invoices for all customer subscriptions with statuses 'unpaid' and 'dunning'
+    const {subscriptions} = await this.request<{ subscriptions: ZohoSubscription[] }>('subscriptions?customer_id=' + customerId);
+
+    // Use first active payment method (card or paypal)
+    const cards = await this.getCustomerCreditCards(customerId);
+    const card = cards.find(card => card.status === 'active');
+
+    if (!card) {
+      throw new Error('No active payment method exists for customer ' + customerId);
+    }
+
+    return Promise.all(subscriptions.map(async subscription => {
+      console.log('Collect invoices for subscription:', whenExecuted, subscription.subscription_id, subscription.status);
+
+      if (dunningStatuses.has(subscription.status)) {
+        const invoices = await this.getInvoices(subscription.subscription_id);
+
+        for (const inv of invoices) {
+          if (dunningStatuses.has(inv.status)) {
+            console.log('Collect invoice for subscription, invoice status:', whenExecuted, subscription.subscription_id, inv.status);
+
+            const body = {card_id: card.card_id};
+            await this.request(`invoices/${inv.invoice_id}/collect`, 'POST', body);
+          }
+        }
+      }
+    }));
   }
 
   async getInvoices(subscriptionId: string): Promise<ZohoInvoice[]> {

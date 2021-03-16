@@ -15,6 +15,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 @Component({
   selector: 'app-billing-details',
@@ -118,8 +119,22 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
     return ['cancelled', 'cancelled_from_dunning'].indexOf(billing.status) > -1;
   }
 
-  isBillingDunning(billing: OrganizationModelBilling) {
-    return ['dunning', 'unpaid'].indexOf(billing.status) > -1;
+  canReactivate(organization: OrganizationModel): boolean {
+    if (organization.billing.status !== 'cancelled') {
+      return false;
+    }
+
+    // A cancelled subscription can be reactivated when it was 'live' and a payment method exists
+    if (organization.billing.paymentMethod) {
+      return true;
+    }
+
+    // A cancelled subscription can be reactivated when it was cancelled during 'trial'
+    if (organization.billing.lastBilling.date && toShortISO(organization.billing.lastBilling.date) === toShortISO(organization.createdAt)) {
+      return true;
+    }
+
+    return false;
   }
 
   navigateBillingExplain() {

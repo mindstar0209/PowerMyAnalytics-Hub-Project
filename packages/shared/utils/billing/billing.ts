@@ -126,18 +126,20 @@ function calculateUsageBreakdown(org: Organization) {
   }
 
   for (const con of connectionsMap.values()) {
-    for (const [connector, usage] of Object.entries(con.usage)) {
-      if (!(connector in data)) {
-        data[connector] = {
-          accounts: 0,
-          businessLocations: 0
-        };
-      }
+    if (con.usage) {
+      for (const [connector, usage] of Object.entries(con.usage)) {
+        if (!(connector in data)) {
+          data[connector] = {
+            accounts: 0,
+            businessLocations: 0
+          };
+        }
 
-      if (connector !== 'google_mybusiness') {
-        data[connector].accounts += Object.keys(usage as any).length; // Add count of distinct accounts
-      } else {
-        data[connector].businessLocations += Object.keys(usage as any).length;
+        if (connector !== 'google_mybusiness') {
+          data[connector].accounts += Object.keys(usage as any).length; // Add count of distinct accounts
+        } else {
+          data[connector].businessLocations += Object.keys(usage as any).length;
+        }
       }
     }
   }

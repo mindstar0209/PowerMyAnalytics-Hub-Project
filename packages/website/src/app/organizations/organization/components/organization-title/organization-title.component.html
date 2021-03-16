@@ -15,7 +15,7 @@
       <fa-icon [icon]="['fal', 'chevron-down']"></fa-icon>
     </button>
 
-    <mat-menu #menu="matMenu" xPosition="before">
+    <mat-menu #menu="matMenu" xPosition="after">
       <ng-container *ngFor="let organization of organizations$ | async">
         <button (click)="switchOrganization(organization)" mat-menu-item>
           {{ organization.name }}

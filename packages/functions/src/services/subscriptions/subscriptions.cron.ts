@@ -22,27 +22,31 @@ export async function billingCron() {
   await Promise.all(organizations.map(async orgSnapshot => {
     const organization = orgSnapshot.data() as OrganizationDocument;
 
-    const billing = calculateBilling(organization as any as Organization, pricing);
-    const billingTotalCost = Number(billing.totalCost.toFixed(2));
+    try {
+      const billing = calculateBilling(organization as any as Organization, pricing);
+      const billingTotalCost = Number(billing.totalCost.toFixed(2));
 
-    if (organization.billing.nextBilling.amount !== billingTotalCost) {
-      const addons = await OrganizationsService.getZohoAddons(organization.billing);
+      if (organization.billing.nextBilling.amount !== billingTotalCost) {
+        const addons = await OrganizationsService.getZohoAddons(organization.billing);
 
-      console.log('Billing incorrect:', orgSnapshot.id, organization.billing.status, organization.billing.planCode, organization.billing.nextBilling.amount, billingTotalCost);
-      toUpdate.push([orgSnapshot, addons]);
+        console.log('Billing incorrect:', orgSnapshot.id, organization.billing.status, organization.billing.planCode, organization.billing.nextBilling.amount, billingTotalCost);
+        toUpdate.push([orgSnapshot, addons]);
 
-      // Log to SQL
-      const addonsInfo = addons.map(a => a.quantity == 0 ? '' : a.addon_code + '=' + a.quantity.toString()).join(',');
-      logEntries.push({
-        date: mysqlDate(new Date()),
-        organizationId: orgSnapshot.id,
-        planCode: organization.billing.planCode,
-        addons: addonsInfo,
-        couponCode: organization.billing.coupon ? organization.billing.coupon.code : null,
-        couponAmount: organization.billing.coupon ? organization.billing.coupon.discountAmount : null,
-        totalCostZoho: organization.billing.nextBilling.amount,
-        totalCostPma: billingTotalCost
-      });
+        // Log to SQL
+        const addonsInfo = addons.map(a => a.quantity == 0 ? '' : a.addon_code + '=' + a.quantity.toString()).join(',');
+        logEntries.push({
+          date: mysqlDate(new Date()),
+          organizationId: orgSnapshot.id,
+          planCode: organization.billing.planCode,
+          addons: addonsInfo,
+          couponCode: organization.billing.coupon ? organization.billing.coupon.code : null,
+          couponAmount: organization.billing.coupon ? organization.billing.coupon.discountAmount : null,
+          totalCostZoho: organization.billing.nextBilling.amount,
+          totalCostPma: billingTotalCost
+        });
+      }
+    } catch(e) {
+      console.error('Billing exception', e);
     }
   }));
 

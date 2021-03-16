@@ -58,7 +58,7 @@ export abstract class OnWriteDocument {
    * @param snapshot
    * @param context
    */
-  private determineChange(snapshot: Change<DocumentSnapshot>, context: EventContext) {
+  determineChange(snapshot: Change<DocumentSnapshot>, context: EventContext) {
     const onCreate = !snapshot.before.exists && snapshot.after.exists;
     const onDelete = snapshot.before.exists && !snapshot.after.exists;
 

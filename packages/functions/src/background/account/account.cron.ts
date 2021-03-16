@@ -37,4 +37,8 @@ export async function accountUsageCron() {
   }));
 }
 
-export const cronUpdateAccountUsage = functions.pubsub.schedule('0 23 * * *').timeZone('Europe/London').onRun(() => accountUsageCron());
+export const cronUpdateAccountUsage = functions.runWith({
+  timeoutSeconds: 120,
+  memory: '4GB',
+  maxInstances: 1
+}).pubsub.schedule('0 23 * * *').timeZone('Europe/London').onRun(() => accountUsageCron());

@@ -224,6 +224,23 @@ export class OrganizationsService {
     return query.docs[0];
   }
 
+  /**
+   * Get organization by customer ID
+   * @param customerId Billing customer ID
+   */
+  static async getByCustomerId(customerId: string): Promise<FirebaseFirestore.DocumentSnapshot> {
+    const query = await OrganizationsService.collection
+      .where('billing.customerId', '==', customerId)
+      .limit(1)
+      .get();
+
+    if (query.docs.length === 0) {
+      throw new NotFoundError('Couldn\'t find organization with customerId Id ' + customerId);
+    }
+
+    return query.docs[0];
+  }
+
   static async list(): Promise<OrganizationDocument[]> {
     const query = await OrganizationsService.collection.get();
 
@@ -311,5 +328,19 @@ export class OrganizationsService {
         });
       }
     }
+  }
+
+  static getOwnerEmails(organization: OrganizationDocument): string[] {
+    const emails: string[] = [];
+    
+    if (organization.usersData) {
+      for (const user of organization.usersData) {
+        if (organization.users[user.uid as string] === 'owner') {
+          emails.push(user.email as string);
+        }
+      }
+    }
+
+    return emails;
   }
 }

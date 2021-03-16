@@ -5,6 +5,23 @@
 
         <div class="flex-row-between flex-row-align-start">
           <div id="billing-details">
+            <!-- "Pay now" for subscriptions with status 'dunning' or 'unpaid', and where a payment method exists -->
+
+            <ng-container *ngIf="isBillingDunning(billing) && billing.paymentMethod">
+              <mat-card class="billing-card">
+                <mat-card-content>
+                  <h2><fa-icon [icon]="['fas', 'exclamation-triangle']" class="billing-warn"></fa-icon>&nbsp;&nbsp;{{t('collectInvoicesWarning')}}</h2>
+                  <span class="color-info">{{ t('collectInvoicesNote') }}</span>
+
+                  <br/><br/>
+                  <button mat-stroked-button class="billing-button-action" (click)="collectInvoices(t('collectInvoicesConfirm'))">
+                    {{t('collectInvoices') | uppercase}}
+                  </button>
+                </mat-card-content>
+              </mat-card>
+              <br/>
+            </ng-container>
+
             <!-- Billing details and payment -->
 
             <mat-card class="billing-card" id="card-details">

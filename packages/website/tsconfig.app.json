@@ -5,12 +5,7 @@
     "outDir": "./out-tsc/app",
     "types": [],
     "strictPropertyInitialization": false,
-    "noImplicitAny": false,
-    "paths": {
-      "@shared/*": ["src/app/shared/*"],
-      "@core/*": ["src/app/core/*"],
-      "@store/*": ["src/app/core/store/*"]
-    }
+    "noImplicitAny": false
   },
   "files": [
     "src/main.ts",

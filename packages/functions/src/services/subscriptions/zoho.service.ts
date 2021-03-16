@@ -342,7 +342,8 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       updateBody = {
         end_of_term: false,
         plan: {
-          plan_code: billing.planCode
+          plan_code: billing.planCode,
+          trial_days: 0
         }
       };
     }

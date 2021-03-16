@@ -7,7 +7,7 @@
           <div id="billing-details">
             <!-- "Pay now" for subscriptions with status 'dunning' or 'unpaid', and where a payment method exists -->
 
-            <ng-container *ngIf="isBillingDunning(billing) && billing.paymentMethod">
+            <ng-container *ngIf="isBillingUnpaid(billing) && billing.paymentMethod">
               <mat-card class="billing-card">
                 <mat-card-content>
                   <h2><fa-icon [icon]="['fas', 'exclamation-triangle']" class="billing-warn"></fa-icon>&nbsp;&nbsp;{{t('collectInvoicesWarning')}}</h2>

@@ -19,7 +19,13 @@ export const tiktokAuthenticationConfig: TikTokAuthenticationConfig = {
 };
 
 export const tiktokDimensions: string[] = ['ad_id', 'campaign_id', 'adgroup_id'];
-export const tiktokAudienceDimensions: string[] = ['gender', 'age', 'country_code', 'platform', 'placement'];
+// export const tiktokAudienceDimensions: string[] = ['gender', 'age', 'country_code', 'platform', 'placement'];
+export const tiktokAudienceDimensions: Dictionary<string[]> = {
+  'ads_age_gender': ['gender', 'age'],
+  'ads_country_code': ['country_code'],
+  'ads_platform': ['platform'],
+  'ads_placement': ['placement']
+};
 export const tiktokMetrics: string[] = ['clicks', 'impressions', 'real_time_conversion', 'spend', 'reach', 'real_time_result', 'video_play_actions', 'video_watched_2s', 'video_watched_6s', 'video_views_p25', 'video_views_p50', 'video_views_p75', 'video_views_p100'];
 
 export const tiktokLevels: Dictionary = {

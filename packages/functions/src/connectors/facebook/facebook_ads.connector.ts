@@ -5,7 +5,7 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {adsetsCurrencyFields, adsetsFields, adsFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsEffectiveStatus, campaignsFields, creativesFields, insightsFields, noneCustomInsights, pixelsFields, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
+import {adsetsCurrencyFields, adsetsFields, adsFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, insightsFields, noneCustomInsights, pixelsFields, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
 import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -119,13 +119,13 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     date: [this.dateColumn],
     source: ['utm_source'],
     medium: ['utm_medium'],
-    campaign: ['utm_campaign', 'campaign_name', 'campaign_id'],
+    campaign: ['utm_campaign', 'campaign_name', 'campaign_id', 'publisher_platform', 'platform_position'], // publisher platform and position are breakdowns. Added to the request, not to the import
     adContent: ['utm_content', 'adset_name', 'adset_id'],
     keyword: ['utm_term', 'ad_name', 'ad_id'],
     adDestinationUrl: ['link_url'],
     adCost: ['spend'],
     adClicks: ['clicks'],
-    impressions: ['impressions']
+    impressions: ['impressions'],
   };
 
   dataStudioConfig = {
@@ -515,13 +515,16 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
           return d;
         });
-        return new DataResponse(creativesData, creatives.extras);
 
+        return new DataResponse(creativesData, creatives.extras);
       case 'ads':
         fields = subsetFields(adsFields, config.fields);
         let ads;
         try {
-          ads = await this.provider.request(config.account + '/ads', account.token, fields, {limit}, false, after);
+          ads = await this.provider.request(config.account + '/ads', account.token, fields, {
+            effective_status: effectiveStatus,
+            limit
+          }, false, after);
         } catch (e) {
           // Ads can fail if requesting preview link.
           if (fields.includes('preview_shareable_link')) {
@@ -541,11 +544,14 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           }
           return d;
         });
-        return new DataResponse(adsData, ads.extras);
 
+        return new DataResponse(adsData, ads.extras);
       case 'adsets':
         fields = subsetFields(adsetsFields.concat(adsetsCurrencyFields), config.fields);
-        const adsets = await this.provider.request(config.account + '/adsets', account.token, fields, {limit}, false, after);
+        const adsets = await this.provider.request(config.account + '/adsets', account.token, fields, {
+          effective_status: effectiveStatus,
+          limit
+        }, false, after);
         const adsetsData = adsets.data.map((d: any) => {
           if (d.id) {
             d.adset_id = d.id;
@@ -569,13 +575,13 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
           return d;
         });
-        return new DataResponse(adsetsData, adsets.extras);
 
+        return new DataResponse(adsetsData, adsets.extras);
       case 'campaigns':
         fields = subsetFields(campaignsFields.concat(campaignsCurrencyFields), config.fields);
         const campaigns = await this.provider.request(config.account + '/campaigns', account.token, fields, {
-          limit,
-          effective_status: campaignsEffectiveStatus
+          effective_status: effectiveStatus,
+          limit
         }, false, after);
 
         const campaignsData = campaigns.data.map((c: any) => {
@@ -592,7 +598,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         });
 
         return new DataResponse(campaignsData, campaigns.extras);
-
       case 'pixels_list':
         fields = subsetFields(pixelsFields, config.fields, ['creation_time']);
         pixels = await this.getPixels(config.account, account.token, fields);

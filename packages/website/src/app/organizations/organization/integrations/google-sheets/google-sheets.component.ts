@@ -19,6 +19,7 @@ export class GoogleSheetsComponent extends BaseComponent implements OnInit {
   @Select(state => state.sheets) sheetsData$: Observable<SheetsStateModel>;
 
   connectionsCount = 0;
+  linkAddonMarketplace = 'https://workspace.google.com/marketplace/app/data_connnector/606653648723';
 
   constructor(private router: Router,
               private route: ActivatedRoute) {

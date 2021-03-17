@@ -11,7 +11,7 @@ import {MailchimpListService} from '../../services/mailchimp.service';
 import {subscriptionService, ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {calculateBilling} from '../../../../shared/utils/billing/billing';
 
-class OnWriteOrganization extends OnWriteDocument {
+export class OnWriteOrganization extends OnWriteDocument {
   entity = 'Organization';
 
   updateFieldsTriggers = [
@@ -220,16 +220,15 @@ class OnWriteOrganization extends OnWriteDocument {
     }
 
     // Update billing addons in Firestore if they changed
-    if (!isEqual(addonsNew, org.billing.addons)) {
-      const body = {
-        'billing.addons': addonsNew
-      };
+    const didAddonsChange = !isEqual(addonsNew, org.billing.addons);
+    if (didAddonsChange) {
+      const body = {'billing.addons': addonsNew};
       console.log('Updating addons in Firestore', this.snapshot.after.id, body);
       await OrganizationsService.update(this.snapshot.after.id, body);
     }
 
     // Update Zoho subscription if the plan code or addons changed
-    if (orgBefore.billing.planCode === org.billing.planCode && isEqual(addonsNew, org.billing.addons)) {
+    if (orgBefore.billing.planCode === org.billing.planCode && !didAddonsChange) {
       return;
     }
 

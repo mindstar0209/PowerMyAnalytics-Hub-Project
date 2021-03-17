@@ -38,11 +38,12 @@ export const pixelsFields = ['name', 'creation_time', 'creator', 'enable_automat
 export const creativesFields = ['name', 'title', 'body', 'object_type', 'object_url', 'status', 'object_id', 'url_tags', 'link_url', 'call_to_action_type', 'image_url', 'template_url', 'applink_treatment', 'instagram_story_id', 'instagram_actor_id', 'thumbnail_url', 'adlabels', 'asset_feed_spec', 'object_story_spec'];
 export const adsFields = ['status', 'creative', 'adset_id', 'preview_shareable_link', 'bid_amount', 'created_time', 'name'];
 // export const adsetsFields = ['created_time', 'campaign', 'account_id', 'adlabels', 'adset_schedule', 'asset_feed_id', 'attribution_spec', 'bid_adjustments', 'bid_constraints', 'bid_info', 'bid_strategy', 'billing_event', 'campaign_id', 'configured_status', 'creative_sequence', 'daily_min_spend_target', 'daily_spend_cap', 'destination_type', 'effective_status', 'end_time', 'frequency_control_specs', 'id', 'instagram_actor_id', 'is_dynamic_creative', 'learning_stage_info', 'lifetime_imps', 'lifetime_min_spend_target', 'lifetime_spend_cap', 'multi_optimization_goal_weight', 'name', 'optimization_goal', 'optimization_sub_event', 'pacing_type', 'promoted_object', 'recommendations', 'recurring_budget_semantics', 'review_feedback', 'rf_prediction_id', 'source_adset', 'source_adset_id', 'start_time', 'status', 'targeting', 'time_based_ad_rotation_id_blocks', 'time_based_ad_rotation_intervals', 'updated_time', 'use_new_app_click'];
-export const adsetsFields = ['created_time', 'campaign', 'account_id', 'adlabels', 'adset_schedule', 'attribution_spec', 'bid_adjustments', 'bid_strategy', 'campaign_id', 'configured_status', 'creative_sequence', 'daily_min_spend_target', 'daily_spend_cap', 'destination_type', 'effective_status', 'end_time', 'frequency_control_specs', 'id', 'instagram_actor_id', 'is_dynamic_creative', 'learning_stage_info', 'lifetime_imps', 'lifetime_min_spend_target', 'lifetime_spend_cap', 'multi_optimization_goal_weight', 'name', 'pacing_type', 'recommendations', 'recurring_budget_semantics', 'source_adset', 'start_time', 'status', 'time_based_ad_rotation_id_blocks', 'time_based_ad_rotation_intervals', 'updated_time', 'use_new_app_click']; // reduce from all below
+export const adsetsFields = ['created_time', 'campaign', 'account_id', 'adlabels', 'adset_schedule', 'bid_adjustments', 'bid_strategy', 'campaign_id', 'configured_status', 'creative_sequence', 'daily_min_spend_target', 'daily_spend_cap', 'destination_type', 'effective_status', 'end_time', 'frequency_control_specs', 'id', 'instagram_actor_id', 'is_dynamic_creative', 'learning_stage_info', 'lifetime_imps', 'lifetime_min_spend_target', 'lifetime_spend_cap', 'multi_optimization_goal_weight', 'name', 'pacing_type', 'recurring_budget_semantics', 'source_adset', 'start_time', 'status', 'time_based_ad_rotation_id_blocks', 'time_based_ad_rotation_intervals', 'updated_time', 'use_new_app_click']; // reduce from all below
 export const adsetsCurrencyFields = ['budget_remaining', 'daily_budget', 'lifetime_budget', 'bid_amount'];
 export const campaignsFields = ['created_time', 'adlabels', 'bid_strategy', 'buying_type', 'effective_status', 'name', 'id', 'objective', 'start_time', 'status', 'stop_time', 'updated_time'];
 export const campaignsCurrencyFields = ['budget_remaining', 'daily_budget', 'lifetime_budget'];
-export const campaignsEffectiveStatus = ['ACTIVE', 'PAUSED', 'PENDING_REVIEW', 'DISAPPROVED', 'PREAPPROVED', 'PENDING_BILLING_INFO', 'CAMPAIGN_PAUSED', 'ARCHIVED', 'ADSET_PAUSED', 'IN_PROCESS', 'WITH_ISSUES'];
+
+export const effectiveStatus = ['ACTIVE', 'PAUSED', 'PENDING_REVIEW', 'DISAPPROVED', 'PREAPPROVED', 'PENDING_BILLING_INFO', 'CAMPAIGN_PAUSED', 'ARCHIVED', 'ADSET_PAUSED', 'IN_PROCESS', 'WITH_ISSUES'];
 
 export const standardEvents = new Set(['AddPaymentInfo', 'AddToCart', 'AddToWishlist', 'CompleteRegistration', 'Contact', 'CustomizeProduct', 'Donate', 'FindLocation', 'InitiateCheckout', 'Lead', 'PageView', 'Purchase', 'Schedule', 'Search', 'StartTrial', 'SubmitApplication', 'Subscribe', 'ViewContent']);
 export const noneCustomInsights = new Set(['offsite_conversion.fb_pixel_custom', 'omni_custom']);
@@ -58,6 +59,8 @@ export const utmVariableMapping = {
   'adset.id': 'adset_id',
   'ad.name': 'ad_name',
   'ad.id': 'ad_id',
+  'site_source_name': 'publisher_platform',
+  'placement': 'platform_position',
 };
 
 // For facebook pages

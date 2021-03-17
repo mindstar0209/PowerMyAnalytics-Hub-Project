@@ -59,6 +59,8 @@ export abstract class SubscriptionsService {
 
   abstract removePaymentMethod(req: express.Request, res: express.Response): Promise<void>;
 
+  abstract collectInvoicesOnDemand(req: express.Request, res: express.Response): Promise<void>;
+
   abstract getInvoicesRequest(req: express.Request, res: express.Response): Promise<void>;
 
   abstract getInvoice(req: express.Request, res: express.Response): Promise<void>;
@@ -130,13 +132,25 @@ export abstract class SubscriptionsService {
     return functions.https.onRequest(app);
   }
 
+  exportCollectInvoices() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(anyAuthMiddleware);
+    app.use(organizationMiddlewareNoSubscriptionCheck);
+    app.use(pageViewMiddleware('', 'zoho-collect-invoices', 'Zoho Collect Invoices On Demand')); // Track Page View
+    app.get('/', this.collectInvoicesOnDemand.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app);
+  }
+
   exports() {
     return {
       webhook: this.exportWebhook(),
       cancel: this.exportCancel(),
       reactivate: this.exportReactivate(),
       pauseToggle: this.exportPauseToggle(),
-      removePaymentMethod: this.exportRemovePaymentMethod()
+      removePaymentMethod: this.exportRemovePaymentMethod(),
+      collectInvoices: this.exportCollectInvoices()
     };
   }
 }

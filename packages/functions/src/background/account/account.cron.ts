@@ -2,22 +2,23 @@ import * as functions from 'firebase-functions';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AccountsService} from '../../services/accounts.service';
-import {SubscriptionsService} from '../../services/subscriptions/subscriptions.service';
+import {OrganizationDocument} from '../../../../shared/types/organization';
 
 export async function accountUsageCron() {
-  const organizations = await OrganizationsService.list();
+  const organizations = await OrganizationsService.listActive();
 
   // Usage accumulator
   const accountUsage: Dictionary<Dictionary<Dictionary<string>>> = {}; // account -> connector -> usage key -> val
 
-  organizations.forEach(org => {
+  organizations.forEach(orgSnap => {
+    const org = orgSnap.data() as OrganizationDocument;
     if (org.connections) {
       Object.entries(org.connections).forEach(([accountId, account]) => {
         if (!(accountId in accountUsage)) {
           accountUsage[accountId] = {};
         }
 
-        if (SubscriptionsService.isActive(org.billing.status) && account.usage) {
+        if (account.usage) {
           Object.entries(account.usage).forEach(([connector, usage]) => {
             if (!(connector in accountUsage[accountId])) {
               accountUsage[accountId][connector] = {};
@@ -37,4 +38,8 @@ export async function accountUsageCron() {
   }));
 }
 
-export const cronUpdateAccountUsage = functions.pubsub.schedule('0 23 * * *').timeZone('Europe/London').onRun(() => accountUsageCron());
+export const cronUpdateAccountUsage = functions.runWith({
+  timeoutSeconds: 120,
+  memory: '4GB',
+  maxInstances: 1
+}).pubsub.schedule('0 23 * * *').timeZone('Europe/London').onRun(() => accountUsageCron());

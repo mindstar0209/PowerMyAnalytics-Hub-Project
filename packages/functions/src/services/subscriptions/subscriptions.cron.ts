@@ -2,19 +2,19 @@ import * as functions from 'firebase-functions';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {Organization, OrganizationDocument} from '../../../../shared/types/organization';
 import {subscriptionService} from './zoho.service';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
-import {wait} from '../../../../shared/utils/wait/wait';
 import {calculateBilling} from '../../../../shared/utils/billing/billing';
-import {sql} from '../sql-database/sql-database.service';
 import {mysqlDate} from '../../../../shared/utils/date/date';
+import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {SystemLogsService} from '../system-logs/system-logs.service';
+import {wait} from '../../../../shared/utils/wait/wait';
 
-const BILLING_LOG_TABLE = 'pma-meta`.`billing';
 
 export async function billingCron() {
   // Compare Zoho billing to PMA billing
   const organizations = await OrganizationsService.listActive();
 
   const toUpdate: [FirebaseFirestore.QueryDocumentSnapshot, any[]][] = [];
+  const logEntries: any[] = [];
 
   // Get pricing so its cached
   const pricing = await subscriptionService.getPricing();
@@ -22,32 +22,35 @@ export async function billingCron() {
   await Promise.all(organizations.map(async orgSnapshot => {
     const organization = orgSnapshot.data() as OrganizationDocument;
 
-    const billing = calculateBilling(organization as any as Organization, pricing);
-    const billingTotalCost = Number(billing.totalCost.toFixed(2));
+    try {
+      const billing = calculateBilling(organization as any as Organization, pricing);
+      const billingTotalCost = Number(billing.totalCost.toFixed(2));
 
-    if (organization.billing.nextBilling.amount !== billingTotalCost) {
-      const addons = await OrganizationsService.getZohoAddons(organization.billing);
-      if (addons.length === 0) {
-        return;
+      if (organization.billing.nextBilling.amount !== billingTotalCost) {
+        const addons = await OrganizationsService.getZohoAddons(organization.billing);
+
+        console.log('Billing incorrect:', orgSnapshot.id, organization.billing.status, organization.billing.planCode, organization.billing.nextBilling.amount, billingTotalCost);
+        toUpdate.push([orgSnapshot, addons]);
+
+        // Log to SQL
+        const addonsInfo = addons.map(a => a.quantity == 0 ? '' : a.addon_code + '=' + a.quantity.toString()).join(',');
+        logEntries.push({
+          date: mysqlDate(new Date()),
+          organizationId: orgSnapshot.id,
+          planCode: organization.billing.planCode,
+          addons: addonsInfo,
+          couponCode: organization.billing.coupon ? organization.billing.coupon.code : null,
+          couponAmount: organization.billing.coupon ? organization.billing.coupon.discountAmount : null,
+          totalCostZoho: organization.billing.nextBilling.amount,
+          totalCostPma: billingTotalCost
+        });
       }
-
-      console.log('Billing incorrect:', orgSnapshot.id, organization.billing.planCode, organization.billing.nextBilling.amount, billingTotalCost);
-      toUpdate.push([orgSnapshot, addons]);
-
-      // Log to SQL
-      const addonsInfo = addons.map(a => a.quantity == 0 ? '' : a.addon_code + '=' + a.quantity.toString()).join(',');
-      await sql.insert(BILLING_LOG_TABLE, {
-        date: mysqlDate(new Date()),
-        organizationId: orgSnapshot.id,
-        planCode: organization.billing.planCode,
-        addons: addonsInfo,
-        couponCode: organization.billing.coupon ? organization.billing.coupon.code : null,
-        couponAmount: organization.billing.coupon ? organization.billing.coupon.discountAmount : null,
-        totalCostZoho: organization.billing.nextBilling.amount,
-        totalCostPma: billingTotalCost
-      });
+    } catch(e) {
+      console.error('Billing exception', e);
     }
   }));
+
+  await SystemLogsService.log('billing', logEntries);
 
   console.log('Billing updates to make:', toUpdate.length);
 
@@ -59,4 +62,3 @@ export async function billingCron() {
 }
 
 export const cronBilling = functions.pubsub.schedule('0 0 * * *').onRun(() => billingCron());
-

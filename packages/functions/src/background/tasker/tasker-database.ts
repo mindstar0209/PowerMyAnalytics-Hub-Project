@@ -11,6 +11,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {mysqlDate} from '../../../../shared/utils/date/date';
+import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
 
 const MAX_STORAGE_FILES = Math.pow(2, 30);
 
@@ -65,6 +66,11 @@ export class TaskerSQLDatabase implements TaskManager {
       console.log('Deleting files');
       const trackerFiles = await this.getTrackerFiles(task.query.tracker);
       await Promise.all(trackerFiles.map(f => f.delete().catch()));
+
+      // Update the jobs log for finished job
+      const jobLogEntry = new SystemLogEntry('jobs');
+      jobLogEntry.insertId = task.jobId;
+      await jobLogEntry.update({finishDate: mysqlDate(new Date())});
     }
 
     return [];

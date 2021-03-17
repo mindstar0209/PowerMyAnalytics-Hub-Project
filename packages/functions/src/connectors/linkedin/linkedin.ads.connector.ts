@@ -247,7 +247,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       q: 'search',
       count: 1000,
       ...searchParams,
-      projection: '(*,elements(*(*,variables(*,data(*,com.linkedin.ads.SponsoredVideoCreativeVariables(*,userGeneratedContentPost~(*)),com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables(*),com.linkedin.ads.SponsoredUpdateCreativeVariables(*),com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables(*,post(*)))))))'
+      projection: '(*,elements(*(*,variables(*,data(*,com.linkedin.ads.TextAdCreativeVariables(*,vectorImage~:playableStreams),com.linkedin.ads.SponsoredVideoCreativeVariables(*,userGeneratedContentPost~(*)),com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables(*),com.linkedin.ads.SponsoredUpdateCreativeVariables(*),com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables(*,post(*)))))))'
     });
 
     return creatives.map(creative => ({urn: this.buildURN('creative', creative.id), ...creative}));
@@ -375,7 +375,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       },
       method: 'POST',
       body: typeof otherParams === 'string' ? otherParams : this.provider.queryString(otherParams)
-    });    const json = await res.json();
+    });
+    const json = await res.json();
 
     if (json.status === 400 && json.message === 'The request returns too much data. Try reducing the amount of data returned by requesting fewer metrics, or by batching with a smaller date range or number of search entities.') {
       const dateRange: DateRange = {
@@ -811,6 +812,10 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 datum.title = entity.title;
                 datum.text = entity.text;
 
+                // TEXT_AD image
+                // https://docs.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-creatives#get-a-creative
+                datum.thumbnail = entity['vectorImage~'] ? entity['vectorImage~'].elements[0].identifiers ? entity['vectorImage~'].elements[0].identifiers[0].identifier : null : null;
+
                 destinationUrl = c.variables.clickUri;
                 this.utmUpdate(datum, destinationUrl);
 
@@ -1048,8 +1053,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     const requestFields = subsetFields(availableFields, config.fields);
 
-    const indexFields = ['date'];
-    indexFields.push(typeCampaigns || LinkedInAdsReportKey[config.type] || config.type);
+    const indexFields = ['date']; // indexes for building the results objects
+    indexFields.push(LinkedInAdsReportKey[config.type] || typeCampaigns || config.type);
 
     // split report to 20 fields per request (dateRang + PivotValues + 18 metrics)
     const data: any[][] = await Promise.all(chunkArray(requestFields, 18).map(async fieldsChunk => {
@@ -1115,6 +1120,10 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   }
 
   async formatReportData(data: Dictionary[], account: ProviderAccountDocument) {
+    if (data.length === 0) {
+      return [];
+    }
+
     // if there are rows with geo_id and the member_country/member_region null collect them and resolve
     // determine if in geo report and which geo resolver table
     const geoType = 'member_country' in data[0] ? 'member_country' : 'member_region' in data[0] ? 'member_region' : null;

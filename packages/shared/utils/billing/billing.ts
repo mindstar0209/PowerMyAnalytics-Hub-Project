@@ -13,7 +13,7 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
     throw new Error(`Subscription has no plan code for organization '${organization.name}'`);
   }
 
-  const planIsYearly = planCode.indexOf('YRLY') > -1 ? true : false;
+  const planIsYearly = planCode.indexOf('YRLY') > -1;
   const plan = pricing.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(planCode) > -1);
 
   if (!plan) {
@@ -126,18 +126,20 @@ function calculateUsageBreakdown(org: Organization) {
   }
 
   for (const con of connectionsMap.values()) {
-    for (const [connector, usage] of Object.entries(con.usage)) {
-      if (!(connector in data)) {
-        data[connector] = {
-          accounts: 0,
-          businessLocations: 0
-        };
-      }
+    if (con.usage) {
+      for (const [connector, usage] of Object.entries(con.usage)) {
+        if (!(connector in data)) {
+          data[connector] = {
+            accounts: 0,
+            businessLocations: 0
+          };
+        }
 
-      if (connector !== 'google_mybusiness') {
-        data[connector].accounts += Object.keys(usage as any).length; // Add count of distinct accounts
-      } else {
-        data[connector].businessLocations += Object.keys(usage as any).length;
+        if (connector !== 'google_mybusiness') {
+          data[connector].accounts += Object.keys(usage as any).length; // Add count of distinct accounts
+        } else {
+          data[connector].businessLocations += Object.keys(usage as any).length;
+        }
       }
     }
   }

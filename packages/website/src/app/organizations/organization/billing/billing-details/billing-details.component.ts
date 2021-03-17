@@ -9,12 +9,13 @@ import {UserModel} from '@pma/shared/types/user';
 import {OrganizationModel, OrganizationModelBilling, OrganizationBillingDetails} from '@pma/shared/types/organization';
 import {UpdateOrganizationBillingDetails} from '@store/organizations/organizations.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
-import {FetchOrganizationBillingUrl, ReactivateSubscription, RemovePaymentMethod} from '@store/organizations/organizations.actions';
+import {FetchOrganizationBillingUrl, ReactivateSubscription, RemovePaymentMethod, CollectInvoices} from '@store/organizations/organizations.actions';
 import {DomSanitizer, SafeUrl} from '@angular/platform-browser';
 import {MatDialog} from '@angular/material/dialog';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 @Component({
   selector: 'app-billing-details',
@@ -118,6 +119,24 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
     return ['cancelled', 'cancelled_from_dunning'].indexOf(billing.status) > -1;
   }
 
+  canReactivate(organization: OrganizationModel): boolean {
+    if (organization.billing.status !== 'cancelled') {
+      return false;
+    }
+
+    // A cancelled subscription can be reactivated when it was 'live' and a payment method exists
+    if (organization.billing.paymentMethod) {
+      return true;
+    }
+
+    // A cancelled subscription can be reactivated when it was cancelled during 'trial'
+    if (organization.billing.lastBilling.date && toShortISO(organization.billing.lastBilling.date) === toShortISO(organization.createdAt)) {
+      return true;
+    }
+
+    return false;
+  }
+
   navigateBillingExplain() {
     // console.log('Route parent:', this.route.parent.parent.url);
     this.router.navigate(['explain'], {relativeTo: this.route.parent.parent});
@@ -141,6 +160,26 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
 
         // Update billing iFrame
         this.store.dispatch(FetchOrganizationBillingUrl);
+      }),
+      catchError(this.handleError.bind(this)),
+      tap(() => dialogRef.close()),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
+  }
+
+  collectInvoices(title: string, message: string = '') {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
+
+    dialogRef.componentInstance.action.pipe(
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(CollectInvoices)),
+      tap(() => {
+        // Notify user of attempt to collect invoices
+        const messageNotify = this.transloco.translate(this.translationPathRoot + 'collectInvoicesMessage');
+        this.snackBar.open(messageNotify, null, {
+          duration: 5000
+        });
       }),
       catchError(this.handleError.bind(this)),
       tap(() => dialogRef.close()),

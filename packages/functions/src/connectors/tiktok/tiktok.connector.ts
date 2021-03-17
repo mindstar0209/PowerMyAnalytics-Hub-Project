@@ -17,7 +17,16 @@ import {readableName} from '../../utils/snake-to-camel/readable-name';
 import {Task} from '../../background/tasker/tasker';
 
 
-export type TikTokType =  'ads' | 'ads_age_gender' | 'ads_country_code' | 'ads_platform' | 'ads_placement' | 'campaigns_dimensions' | 'adsgroups_dimensions' | 'ads_dimensions' | 'balance';
+export type TikTokType =
+  'ads'
+  | 'ads_age_gender'
+  | 'ads_country_code'
+  | 'ads_platform'
+  | 'ads_placement'
+  | 'campaigns_dimensions'
+  | 'adsgroups_dimensions'
+  | 'ads_dimensions'
+  | 'balance';
 
 export interface TikTokReportDataConfig extends ReportDataConfig {
   type: TikTokType;
@@ -108,7 +117,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     templateId: '3f43fa9a-5161-4dbb-8c8d-a72c2d490559'
   };
 
-  reportTypes: TikTokType[] = ['ads', 'ads_age_gender', 'ads_country_code', 'ads_platform', 'ads_placement' ,'campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions', 'balance'];
+  reportTypes: TikTokType[] = ['ads', 'ads_age_gender', 'ads_country_code', 'ads_platform', 'ads_placement', 'campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions', 'balance'];
 
   constructor() {
     super('tiktok', new TikTokOAuthProvider());

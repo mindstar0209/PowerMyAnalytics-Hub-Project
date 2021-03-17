@@ -54,11 +54,20 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
   }
 
   async advertisers(token: Token): Promise<CriteoSubAccount[]> {
-    const advertisers: any[] = await this.provider.request('v1/portfolio', token, 'advertisers');
-    return advertisers.map(a => ({
-      id: a.advertiserId,
-      name: a.advertiserName
-    }));
+    let advertisers: any [];
+    if (token.credentials.currency) { // new users
+      advertisers = (await this.provider.request('2021-01/advertisers/me', token, 'advertisers')).data;
+      return advertisers.map(a => ({
+        id: a.id,
+        name: a.attributes.advertiserName
+      }));
+    } else { // TODO old users - remove after April 1 2021
+      advertisers = await this.provider.request('marketing/v1/portfolio', token, 'advertisers');
+      return advertisers.map(a => ({
+        id: a.advertiserId,
+        name: a.advertiserName
+      }));
+    }
   }
 
   getConfigName(account: CriteoAccount, config: any) {
@@ -158,8 +167,16 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     const dimensions = this.dimensionsByFields(fields);
     const metrics = subsetFields(criteoMetrics, fields, criteoRequiredFields);
 
+    // new customers requires adding 'legacy/' to the path while old ones do not
+    // old API supports default currency, new API requires us to specify
+    let path = 'marketing/v1/statistics';
+    const reportedCurrency: Dictionary = {};
+    if (account.currency) { // TODO change to this option only - after April 1 2021
+      path = 'legacy/' + path;
+      reportedCurrency.currency = account.currency;
+    }
 
-    const res = await this.provider.request('v1/statistics', account.token, 'report', 'POST', {
+    const res = await this.provider.request(path, account.token, 'report', 'POST', {
       reportType: reportTypeName[config.type],
       ignoreXDevice: false,
       advertiserIds: config.account_id,
@@ -167,7 +184,8 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
       endDate: toShortISO(end),
       dimensions,
       metrics,
-      format: 'Json'
+      format: 'Json',
+      ...reportedCurrency
     });
 
     return new DataResponse(res.Rows.map(this.buildData.bind(this)));
@@ -176,7 +194,15 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
   queries(account: CriteoAccount) {
     const advertisers = account.advertisers || [];
 
-    const configs = advertisers.map(a => ({account_id: a.id}));
+    let configs: any;
+    if (account.currency) {
+      configs = advertisers.map(a => ({
+        account_id: a.id,
+        Currency: account.currency
+      }));
+    } else { // TODO old users - remove after April 1 2021
+      configs = advertisers.map(a => ({account_id: a.id}));
+    }
 
     const tasks: Dictionary<Omit<CriteoReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

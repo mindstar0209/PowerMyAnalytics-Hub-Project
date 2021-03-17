@@ -35,7 +35,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   dataStudioConfig = {
     appsScriptId: '1r3ycZxBQ3wo1GB6rPWemVF8LTn1O6k9x3luCbLd2dFAOdZhEuLfmq_UA',
-    deploymentId: 'AKfycbwPPMPObMT5pbSDZqV4vFOdbWt-Bl2Wa4AtE9zmgX7MOQoktSMMOFVDAeTDejSCNxU',
+    deploymentId: '', // TODO
     templateId: '' // TODO
   };
 
@@ -353,6 +353,17 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       default:
         throw new Error('Must supply type');
     }
+  }
+
+  queries(account: GoogleAccount) {
+    const accounts = account.adsAccounts || [];
+
+    const configs = accounts.map(a => ({account_id: a.id}));
+
+    const tasks: Dictionary<Omit< GoogleAdsReportDataConfig, keyof ReportDataConfig>[]> = {};
+    this.reportTypes.forEach(t => tasks[t] = configs);
+
+    return tasks;
   }
 
   private adAccountName(adAccount: GoogleAdsSubAccount) {

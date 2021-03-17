@@ -4,11 +4,13 @@ import {GoogleAPIClient} from './google.helper';
 import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {GoogleMyBusinessSubAccount} from './google.mybusiness.connector';
+import {GoogleAdsSubAccount} from './google.ads.connector';
 
 export interface GoogleAccount extends ProviderAccountDocument {
   metadata: any;
 
   myBusinessAccounts?: GoogleMyBusinessSubAccount[];
+  adsAccounts?: GoogleAdsSubAccount[];
 }
 
 export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccount, GoogleAuthenticationConfig> {

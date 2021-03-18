@@ -89,7 +89,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     return id.split('/')[4];
   }
 
-  buildData(res: any[], type: ShopifyType, timezone: string) {
+  buildData(res: any[], type: ShopifyType) {
     const today = new Date();
 
     switch (type) {
@@ -241,7 +241,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     const content = t.split('\n').filter(rows => Boolean(rows)).map(row => JSON.parse(row));
     console.info('done downloading');
 
-    const report = this.buildData(content, config.type, account.timezone);
+    const report = this.buildData(content, config.type);
 
     return new DataResponse(report, [], account.timezone);
   }

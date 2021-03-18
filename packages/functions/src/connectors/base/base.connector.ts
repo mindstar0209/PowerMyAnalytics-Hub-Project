@@ -353,7 +353,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         semanticGroup = 'NUMERIC';
         semanticType = 'NUMBER';
       } else { // if only one currency in the selected accounts - use it as the currency symbol
-        semanticType = `CURRENCY_${currencySet[0] as string}`;
+        const currency: string = currencySet[0] as string;
+        semanticType = currency in currencies ? `CURRENCY_${currency}` : 'CURRENCY_USD'; // not all currencies supported by DS
       }
     }
 

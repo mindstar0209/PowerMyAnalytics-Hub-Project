@@ -192,6 +192,9 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
           return splitLimit();
         }
       } else if (json.error.code === 100 && json.error.error_subcode === 2108006) {
+        if (otherParams.limit === 1) {
+          return new DataResponse([]);
+        }
         return splitLimit(); // Media Posted Before Business Account Conversion, reducing limit
       } else if (json.error.code === 2) {
         return splitLimit(); // (#2) Service temporarily unavailable

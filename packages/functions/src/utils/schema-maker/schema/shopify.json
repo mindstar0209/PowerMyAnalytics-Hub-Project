@@ -76,7 +76,8 @@
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY"
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
     }
   },
   {

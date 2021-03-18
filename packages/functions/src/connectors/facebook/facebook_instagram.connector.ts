@@ -184,6 +184,8 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
           }));
         }
 
+        const util = require('util')
+        console.log(util.inspect(insightsData, {showHidden: false, depth: null}))
         return new DataResponse(insightsData, insights.extras);
 
       case 'account_lifetime':

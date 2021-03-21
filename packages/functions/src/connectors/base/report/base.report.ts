@@ -150,7 +150,10 @@ export class DataConnectorReport {
 
       // Setup requested date range for "lifetime" like reports
       if (this.type in this.connector.onlyLastDay && !this.params.fields.has(this.dateColumn)) {
-        const days = this.connector.onlyLastDay[this.type] as number;
+        let days = this.connector.onlyLastDay[this.type] as number;
+        if (this.connector.type === 'facebook_pages' && this.params.fields.size === 1 && this.params.fields.has('page_fans_day')) { // TODO remove in new connectors version
+          days -= 1;
+        }
         const latest = new Date(toShortISO(new Date(Date.now() - days * dayTime))); // latest date as 00:00:00
         if (this.params.dateRange.end > latest) { // shift dates window
           this.params.dateRange.end = latest;
@@ -627,7 +630,7 @@ export class DataConnectorReport {
     if (conditions.length == 0) {
       return data;
     }
-    
+
     // Prepare filter conditions
     for (const condition of conditions) {
       if (typeof (condition.value) === 'string' && condition.value.match(/^\d{4}-\d{2}-\d{2}/)) {

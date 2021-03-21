@@ -432,7 +432,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
               }
               break;
 
-            // TODO handle with RESPONSIVE_DISPLAY_AD, RESPONSIVE_SEARCH_AD types (headline and description are [])
+              // TODO handle with RESPONSIVE_DISPLAY_AD, RESPONSIVE_SEARCH_AD types (headline and description are [])
 
             default:
               return adData;

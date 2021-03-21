@@ -1,5 +1,5 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {AuthorizationError, BadRequestError, CodedError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
@@ -13,8 +13,15 @@ import {AccountsService} from '../../services/accounts.service';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {toShortISO} from '../../../../shared/utils/date/date';
+import {Request} from 'express';
 
-export type GoogleAdsType = 'insights' | 'campaigns_dimensions' | 'ad_groups_dimensions' | 'ads_dimensions';
+export type GoogleAdsType =
+  'insights'
+  | 'campaigns_dimensions'
+  | 'ad_groups_dimensions'
+  | 'ads_dimensions'
+  | 'keywords'
+  | 'search';
 
 export interface GoogleAdsReportDataConfig extends ReportDataConfig {
   type: GoogleAdsType;
@@ -30,8 +37,62 @@ export interface GoogleAdsSubAccount {
   loginCustomerId: string;
 }
 
+const campaignsDimensionsJoin = {
+  keys: ['campaign_id'],
+};
+
+const adGroupsDimensionsJoin = {
+  keys: ['adgroup_id'],
+  extra: {
+    campaigns_dimensions: campaignsDimensionsJoin
+  }
+};
+
+const adsDimensionsJoin = {
+  keys: ['ad_id'],
+  extra: {
+    ad_groups_dimensions: adGroupsDimensionsJoin
+  }
+};
+
 export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleAdsReportDataConfig> {
   configMainKey = 'account_id';
+
+  dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions']);
+
+  tablesPriority = ['insights', 'keywords', 'search'];
+
+  tablesJoin = {
+    insights: {
+      ads_dimensions: adsDimensionsJoin,
+      ad_groups_dimensions: adGroupsDimensionsJoin,
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    keywords: {
+      ad_groups_dimensions: adGroupsDimensionsJoin,
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    search: {
+      ad_groups_dimensions: adGroupsDimensionsJoin,
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    ads_dimensions: {
+      ad_groups_dimensions: adGroupsDimensionsJoin,
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    ad_groups_dimensions: {
+      campaigns_dimensions: campaignsDimensionsJoin
+    }
+  };
+
+  googleAnalyticsConfig = {
+    date: [this.dateColumn],
+    keyword: ['keyword'],
+    adMatchedQuery: ['search_term'],
+    adCost: ['cost'],
+    adClicks: ['clicks'],
+    impressions: ['impressions']
+  };
 
   dataStudioConfig = {
     appsScriptId: '1r3ycZxBQ3wo1GB6rPWemVF8LTn1O6k9x3luCbLd2dFAOdZhEuLfmq_UA',
@@ -39,7 +100,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     templateId: '' // TODO
   };
 
-  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions'];
+  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'keywords', 'search'];
 
   constructor() {
     super('google_ads', new GoogleOAuthProvider());
@@ -119,6 +180,26 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     return flatArrayList(accounts);
   }
 
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
+
+    if (req && 'accountSnapshot' in req) {
+      const config = this.getReqConfig(req);
+      const relevantAccountIds = config[this.configMainKey] as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
+
+      const allAccounts: GoogleAdsSubAccount[] = (req as any).accountSnapshot.get('adsAccounts') || [];
+      const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
+      if (accounts.length < relevantAccountIds.size) {
+        throw new BadRequestError('You seem to not have access to one or more of these google ads accounts');
+      }
+
+      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
+    }
+
+    return schema;
+  }
+
   async accounts(token: Token): Promise<GoogleAdsSubAccount[]> {
     const accessibleCustomers: any = await this.request('customers:listAccessibleCustomers', token);
     const accessibleCustomersIds = accessibleCustomers.data.resourceNames.map((a: string) => a.split('/')[1]);
@@ -151,6 +232,15 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       helpText: 'Select the account you want to report on',
       options: accounts.map(a => ({label: this.adAccountName(a), value: a.id}))
     }];
+  }
+
+  camelToSnakeCase(obj: any) {
+    const fixed: any = {};
+    Object.keys(obj).forEach((key: string) => {
+      const camelToSnakeCase = key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+      fixed[camelToSnakeCase] = obj[key];
+    });
+    return fixed;
   }
 
   rewriting(fields: string[]): string[] {
@@ -192,7 +282,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     const end = toShortISO(dateRange.end);
     const DimensionQuery = googleAdsSqlQueries[config.type] + ` BETWEEN '${start}' AND '${end}'`;
 
-    const subAccountQuery = (adsAccount: GoogleAdsSubAccount, token: Token, query: string) => {
+    const reportQuery = (adsAccount: GoogleAdsSubAccount, token: Token, query: string) => {
       return this.request(`customers/${config.account_id}/googleAds:search`, account.token, {query}, 'POST', {'login-customer-id': adsAccount.loginCustomerId}, {
         page_size: 10000,
         ...config.page
@@ -211,21 +301,22 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         }
 
         query = `SELECT ${requestedFields.join(', ')} FROM ${requestedTable} WHERE segments.date BETWEEN '${start}' AND '${end}'`;
-        req = await subAccountQuery(adsAccount, account.token, query);
+        req = await reportQuery(adsAccount, account.token, query);
         res = req.data.results;
 
         report = res.map((datum: any) => {
+          if (datum.metrics && datum.metrics.costMicros) {
+            datum.metrics.cost = datum.metrics.costMicros / 1000000;
+            delete datum.metrics.costMicros;
+          }
+
           const fixed: any = {
             date: (datum.segments ? (datum.segments.date ? datum.segments.date : start) : start),
             ad_id: datum.adGroupAd ? datum.adGroupAd.ad.id : null,
             campaign_id: datum.campaign ? datum.campaign.id : null,
             ad_group_id: datum.adGroup ? datum.adGroup.id : null,
           };
-          Object.keys(datum.metrics).forEach((key: string) => {
-            const camelToSnakeCase = key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
-            fixed[camelToSnakeCase] = datum.metrics[key];
-          });
-          return fixed;
+          return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
         });
 
         // TODO superMetrics have - advertisingChannelSubType, Start date etc. (dimensions)
@@ -234,7 +325,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         return new DataResponse(report, req.extras);
 
       case 'campaigns_dimensions':
-        req = await subAccountQuery(adsAccount, account.token, DimensionQuery);
+        req = await reportQuery(adsAccount, account.token, DimensionQuery);
 
         res = req.data.results;
 
@@ -253,7 +344,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         return new DataResponse(report, req.extras);
 
       case 'ad_groups_dimensions':
-        req = await subAccountQuery(adsAccount, account.token, DimensionQuery);
+        req = await reportQuery(adsAccount, account.token, DimensionQuery);
         res = req.data.results;
 
         report = res.map((datum: any) => ({
@@ -268,7 +359,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         return new DataResponse(report, req.extras);
 
       case 'ads_dimensions':
-        req = await subAccountQuery(adsAccount, account.token, DimensionQuery);
+        req = await reportQuery(adsAccount, account.token, DimensionQuery);
         res = req.data.results;
 
         report = res.map((datum: any) => {
@@ -278,7 +369,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             campaign_id: datum.campaign.id,
             ad_status: datum.adGroupAd.status,
             adGroupType: datum.adGroupAd.ad.type,
-            policySummary: datum.adGroupAd.policySummary.approvalStatus,
+            approvalStatus: datum.adGroupAd.policySummary.approvalStatus,
             adStrength: datum.adGroupAd.adStrength,
             finalUrl: datum.adGroupAd.ad.finalUrls ? datum.adGroupAd.ad.finalUrls[0] : null,
             displayUrl: datum.adGroupAd.ad.displayUrl,
@@ -341,13 +432,57 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
               }
               break;
 
-              // TODO handle with RESPONSIVE_DISPLAY_AD, RESPONSIVE_SEARCH_AD types (headline and description are [])
+            // TODO handle with RESPONSIVE_DISPLAY_AD, RESPONSIVE_SEARCH_AD types (headline and description are [])
 
             default:
               return adData;
           }
           return adData;
         });
+        return new DataResponse(report, req.extras);
+
+      case 'keywords':
+        req = await reportQuery(adsAccount, account.token, DimensionQuery);
+        res = req.data.results;
+
+        report = res.map((datum: any) => {
+          datum.metrics.cost = datum.metrics.costMicros / 1000000;
+          delete datum.metrics.costMicros;
+
+          const fixed: any = {
+            campaign_id: datum.campaign.id,
+            adgroup_id: datum.adGroup.id,
+            keyword_id: datum.adGroupCriterion.resourceName.split('~')[1],
+            date: (datum.segments ? (datum.segments.date ? datum.segments.date : start) : start),
+            keyword_matchType: datum.adGroupCriterion.keyword.matchType,
+            keyword: datum.adGroupCriterion.keyword.text,
+            approvalStatus: datum.adGroupCriterion.approvalStatus,
+            servingStatus: datum.adGroupCriterion.systemServingStatus,
+          };
+          return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
+        });
+        return new DataResponse(report, req.extras);
+
+      case 'search':
+        req = await reportQuery(adsAccount, account.token, DimensionQuery);
+        res = req.data.results;
+
+        report = res.map((datum: any) => {
+          datum.metrics.cost = datum.metrics.costMicros / 1000000;
+          delete datum.metrics.costMicros;
+
+          const fixed: any = {
+            campaign_id: datum.campaign.id,
+            adgroup_id: datum.adGroup.id,
+            date: (datum.segments ? (datum.segments.date ? datum.segments.date : start) : start),
+            status: datum.searchTermView.status,
+            search_term: datum.searchTermView.searchTerm,
+            keyword_matchType: datum.segments.keyword.info.matchType,
+            keyword: datum.segments.keyword.info.text
+          };
+          return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
+        });
+
         return new DataResponse(report, req.extras);
 
       default:
@@ -360,7 +495,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
     const configs = accounts.map(a => ({account_id: a.id}));
 
-    const tasks: Dictionary<Omit< GoogleAdsReportDataConfig, keyof ReportDataConfig>[]> = {};
+    const tasks: Dictionary<Omit<GoogleAdsReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;

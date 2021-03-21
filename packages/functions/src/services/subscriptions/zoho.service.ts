@@ -410,10 +410,18 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     }
     const subscriptionId = subscription.subscription_id;
     const organization = await OrganizationsService.getBySubscriptionId(subscriptionId);
+    const organizationId = organization.id;
+
+    await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: organizationId,
+      subscriptionId: subscription.subscription_id,
+      updateType: 'from-zoho-event',
+      payload: payload
+    });
 
     // Track in Google Analytics.
     const clientId = organization.get('trackers.ga.initialClientId');
-    const organizationId = organization.id;
     const previousStatus = (subscription.previous_attribute) ? subscription.previous_attribute.status : undefined;
     const path = '/vp/subscription/' + event.event_type + '/' + subscription.status + ((previousStatus) ? ('/' + previousStatus) : '');
     const extraParams = {cd8: subscriptionId, cd10: eventId};

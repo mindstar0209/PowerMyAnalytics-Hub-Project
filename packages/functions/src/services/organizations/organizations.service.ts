@@ -45,6 +45,10 @@ export class OrganizationsService {
           amount: 0,
           date: new Date()
         },
+        currentBilling: {
+          amount: 0,
+          date: null,
+        },
         nextBilling: {
           amount: oldUser.zoho.data.cost || 0,
           date: nextBilling

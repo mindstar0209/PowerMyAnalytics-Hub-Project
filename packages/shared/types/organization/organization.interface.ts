@@ -45,6 +45,7 @@ export interface OrganizationBilling<Time = Date> {
   planCode: string;
   addons: Dictionary<number>;
   lastBilling: OrganizationBillingEvent<Time>;
+  currentBilling: OrganizationBillingEvent<Time>;
   nextBilling: OrganizationBillingEvent<Time>;
   paymentMethod?: {
     type: 'creditCard' | 'paypal';

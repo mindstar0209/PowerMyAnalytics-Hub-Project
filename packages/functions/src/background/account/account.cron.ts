@@ -3,6 +3,7 @@ import {OrganizationsService} from '../../services/organizations/organizations.s
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AccountsService} from '../../services/accounts.service';
 import {OrganizationDocument} from '../../../../shared/types/organization';
+import {chunkArray} from '../../utils/chunk-array/chunk-array';
 
 export async function accountUsageCron() {
   const organizations = await OrganizationsService.listActive();
@@ -33,9 +34,11 @@ export async function accountUsageCron() {
   console.log('Updating', Object.keys(accountUsage).length, 'accounts');
 
   // Update all accounts
-  return Promise.all(Object.entries(accountUsage).map(([accountId, usage]) => {
-    return AccountsService.setUsage(accountId, usage);
-  }));
+  for (const chunk of chunkArray(Object.entries(accountUsage), 100)) {
+    await Promise.all(chunk.map(([accountId, usage]) => {
+      return AccountsService.setUsage(accountId, usage);
+    }));
+  }
 }
 
 export const cronUpdateAccountUsage = functions.runWith({

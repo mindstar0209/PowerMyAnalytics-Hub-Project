@@ -68,6 +68,23 @@
     }
   },
   {
+    "name": "impressions_if_video_views_not_zero",
+    "tables": [
+      "insights",
+      "keywords",
+      "search"
+    ],
+    "label": "Impressions if video views not zero",
+    "description": "Take impressions if video views is not zero",
+    "formula": "CASE  WHEN video_views > 0 THEN impressions ELSE 0 END",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
     "name": "view_rate",
     "tables": [
       "insights",
@@ -76,7 +93,7 @@
     ],
     "label": "View Rate",
     "description": "The percentage of people who watched your video after they first saw the video or thumbnail. It equals the number of views your ad receives divided by the number of impressions",
-    "formula": "SUM(video_views)/SUM(CASE  WHEN video_views > 0 THEN impressions ELSE 0 END)",
+    "formula": "SUM(video_views)/SUM(impressions_if_video_views_not_zero)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -126,7 +143,7 @@
     ],
     "label": "Avg. CPM",
     "description": "Average cost-per-thousand impressions is the average amount that you've been charged for 1,000 impressions.",
-    "formula": "SUM(cost)/SUM(impressions) * 1000",
+    "formula": "(SUM(cost)/SUM(impressions)) * 1000",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -150,6 +167,22 @@
     }
   },
   {
+    "name": "cost_if_video_views_not_zero",
+    "tables": [
+      "insights",
+      "keywords",
+      "search"
+    ],
+    "label": "Cost if video views not zero",
+    "description": "Take cost if video views is not zero",
+    "formula": "CASE  WHEN video_views > 0 THEN cost ELSE 0 END",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
     "name": "avg_cpv",
     "tables": [
       "insights",
@@ -158,7 +191,7 @@
     ],
     "label": "Avg. CPV",
     "description": "Average cost-per-view is the average amount you paid each time someone viewed your video ad. It equals the total cost of all views divided by the total number of views.",
-    "formula": "SUM(CASE  WHEN video_views > 0 THEN cost ELSE 0 END)/SUM(video_views)",
+    "formula": "SUM(cost_if_video_views_not_zero)/SUM(video_views)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -284,6 +317,22 @@
     }
   },
   {
+    "name": "cost_if_conv_not_zero",
+    "tables": [
+      "insights",
+      "keywords",
+      "search"
+    ],
+    "label": "Cost if conversion is not zero",
+    "description": "Take cost if conversion is not zero",
+    "formula": "CASE  WHEN conversions > 0 THEN cost ELSE 0 END",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
     "name": "cost_per_conv",
     "tables": [
       "insights",
@@ -292,7 +341,7 @@
     ],
     "label": "Cost/conv.",
     "description": "The average cost of a conversion. It's your cost divided by the number in the Conversions",
-    "formula": "SUM(CASE  WHEN conversions > 0 THEN cost ELSE 0 END)/SUM(conversions)",
+    "formula": "SUM(cost_if_conv_not_zero)/SUM(conversions)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

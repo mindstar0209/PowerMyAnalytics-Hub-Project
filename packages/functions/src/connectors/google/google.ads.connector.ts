@@ -236,10 +236,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   camelToSnakeCase(obj: any) {
     const fixed: any = {};
-    Object.keys(obj).forEach((key: string) => {
-      const camelToSnakeCase = key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
-      fixed[camelToSnakeCase] = obj[key];
-    });
+    if (obj) {
+      Object.keys(obj).forEach((key: string) => {
+        const camelToSnakeCase = key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+        fixed[camelToSnakeCase] = obj[key];
+      });
+    }
     return fixed;
   }
 
@@ -280,9 +282,9 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     let req: any, report: any[], res: any, query;
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
-    const DimensionQuery = googleAdsSqlQueries[config.type] + ` BETWEEN '${start}' AND '${end}'`;
+    const reportTypeQuery = googleAdsSqlQueries[config.type] + ` BETWEEN '${start}' AND '${end}'`;
 
-    const reportQuery = (adsAccount: GoogleAdsSubAccount, token: Token, query: string) => {
+    const reportQuery = (query: string) => {
       return this.request(`customers/${config.account_id}/googleAds:search`, account.token, {query}, 'POST', {'login-customer-id': adsAccount.loginCustomerId}, {
         page_size: 10000,
         ...config.page
@@ -301,7 +303,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         }
 
         query = `SELECT ${requestedFields.join(', ')} FROM ${requestedTable} WHERE segments.date BETWEEN '${start}' AND '${end}'`;
-        req = await reportQuery(adsAccount, account.token, query);
+        req = await reportQuery(query);
         res = req.data.results;
 
         report = res.map((datum: any) => {
@@ -325,7 +327,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         return new DataResponse(report, req.extras);
 
       case 'campaigns_dimensions':
-        req = await reportQuery(adsAccount, account.token, DimensionQuery);
+        req = await reportQuery(reportTypeQuery);
 
         res = req.data.results;
 
@@ -344,7 +346,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         return new DataResponse(report, req.extras);
 
       case 'ad_groups_dimensions':
-        req = await reportQuery(adsAccount, account.token, DimensionQuery);
+        req = await reportQuery(reportTypeQuery);
         res = req.data.results;
 
         report = res.map((datum: any) => ({
@@ -359,7 +361,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         return new DataResponse(report, req.extras);
 
       case 'ads_dimensions':
-        req = await reportQuery(adsAccount, account.token, DimensionQuery);
+        req = await reportQuery(reportTypeQuery);
         res = req.data.results;
 
         report = res.map((datum: any) => {
@@ -432,7 +434,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
               }
               break;
 
-              // TODO handle with RESPONSIVE_DISPLAY_AD, RESPONSIVE_SEARCH_AD types (headline and description are [])
+            // TODO handle with RESPONSIVE_DISPLAY_AD, RESPONSIVE_SEARCH_AD types (headline and description are [])
 
             default:
               return adData;
@@ -442,7 +444,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         return new DataResponse(report, req.extras);
 
       case 'keywords':
-        req = await reportQuery(adsAccount, account.token, DimensionQuery);
+        req = await reportQuery(reportTypeQuery);
         res = req.data.results;
 
         report = res.map((datum: any) => {
@@ -453,7 +455,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             campaign_id: datum.campaign.id,
             adgroup_id: datum.adGroup.id,
             keyword_id: datum.adGroupCriterion.resourceName.split('~')[1],
-            date: (datum.segments ? (datum.segments.date ? datum.segments.date : start) : start),
+            date: (datum.segments && datum.segments.date) || null, // null for live requests without date
             keyword_matchType: datum.adGroupCriterion.keyword.matchType,
             keyword: datum.adGroupCriterion.keyword.text,
             approvalStatus: datum.adGroupCriterion.approvalStatus,
@@ -464,7 +466,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         return new DataResponse(report, req.extras);
 
       case 'search':
-        req = await reportQuery(adsAccount, account.token, DimensionQuery);
+        req = await reportQuery(reportTypeQuery);
         res = req.data.results;
 
         report = res.map((datum: any) => {
@@ -474,7 +476,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           const fixed: any = {
             campaign_id: datum.campaign.id,
             adgroup_id: datum.adGroup.id,
-            date: (datum.segments ? (datum.segments.date ? datum.segments.date : start) : start),
+            date: (datum.segments && datum.segments.date) || null, // null for live requests without date
             status: datum.searchTermView.status,
             search_term: datum.searchTermView.searchTerm,
             keyword_matchType: datum.segments.keyword.info.matchType,

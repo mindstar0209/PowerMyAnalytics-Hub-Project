@@ -372,8 +372,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             approvalStatus: datum.adGroupAd.policySummary.approvalStatus,
             adStrength: datum.adGroupAd.adStrength,
             finalUrl: datum.adGroupAd.ad.finalUrls ? datum.adGroupAd.ad.finalUrls[0] : null,
-            displayUrl: datum.adGroupAd.ad.displayUrl,
-            slot: datum.segments.slot
+            displayUrl: datum.adGroupAd.ad.displayUrl
           };
 
           switch (adData.ad_type) {

@@ -29,9 +29,13 @@ export class SheetsController {
 
       const refreshTriggerId = req.query.refreshTriggerId as string;
       if (refreshTriggerId) {
-        // Get the single sheets document for the refreshTriggerId
-
-        data = await SheetsService.getFromTrigger(refreshTriggerId);
+        if (refreshTriggerId === 'checkStatus') {
+          // Get a list of active Google Sheets documents
+          data = await SheetsService.getListCheckStatus();
+        } else {
+          // Get the single sheets document for the refreshTriggerId
+          data = await SheetsService.getFromTrigger(refreshTriggerId);
+        }
       }
     }
 
@@ -61,7 +65,8 @@ export class SheetsController {
       req.body.apiKey,
       req.organizationSnapshot.id,
       req.userSnapshot.id,
-      req.body.connectors);
+      req.body.connectors,
+      req.body.status);
 
     res.status(201).send('');
   }

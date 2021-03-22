@@ -228,6 +228,7 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
             productType
             publishedAt
             title
+            status
             totalVariants
             totalInventory
             updatedAt`,

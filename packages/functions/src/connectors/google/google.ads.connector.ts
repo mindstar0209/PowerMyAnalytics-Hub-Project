@@ -1,0 +1,507 @@
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
+import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
+import {AuthorizationError, BadRequestError, CodedError} from '../../utils/errors/errors';
+import {Token} from 'simple-oauth2';
+import fetch from 'node-fetch';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {googleAdsFields, googleAdsDimensions, googleAdsSqlQueries} from './google.config';
+import {readableName} from '../../utils/snake-to-camel/readable-name';
+import {AccountsService} from '../../services/accounts.service';
+import {flatArrayList} from '../../utils/flat-array/flat-array';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {toShortISO} from '../../../../shared/utils/date/date';
+import {Request} from 'express';
+
+export type GoogleAdsType =
+  'insights'
+  | 'campaigns_dimensions'
+  | 'ad_groups_dimensions'
+  | 'ads_dimensions'
+  | 'keywords'
+  | 'search';
+
+export interface GoogleAdsReportDataConfig extends ReportDataConfig {
+  type: GoogleAdsType;
+  account_id: string;
+  page?: { page_token: string };
+}
+
+export interface GoogleAdsSubAccount {
+  id: string;
+  name: string;
+  currency: string;
+  timezone: string;
+  loginCustomerId: string;
+}
+
+const campaignsDimensionsJoin = {
+  keys: ['campaign_id'],
+};
+
+const adGroupsDimensionsJoin = {
+  keys: ['adgroup_id'],
+  extra: {
+    campaigns_dimensions: campaignsDimensionsJoin
+  }
+};
+
+const adsDimensionsJoin = {
+  keys: ['ad_id'],
+  extra: {
+    ad_groups_dimensions: adGroupsDimensionsJoin
+  }
+};
+
+export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleAdsReportDataConfig> {
+  configMainKey = 'account_id';
+
+  dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions']);
+
+  tablesPriority = ['insights', 'keywords', 'search'];
+
+  tablesJoin = {
+    insights: {
+      ads_dimensions: adsDimensionsJoin,
+      ad_groups_dimensions: adGroupsDimensionsJoin,
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    keywords: {
+      ad_groups_dimensions: adGroupsDimensionsJoin,
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    search: {
+      ad_groups_dimensions: adGroupsDimensionsJoin,
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    ads_dimensions: {
+      ad_groups_dimensions: adGroupsDimensionsJoin,
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
+    ad_groups_dimensions: {
+      campaigns_dimensions: campaignsDimensionsJoin
+    }
+  };
+
+  googleAnalyticsConfig = {
+    date: [this.dateColumn],
+    keyword: ['keyword'],
+    adMatchedQuery: ['search_term'],
+    adCost: ['cost'],
+    adClicks: ['clicks'],
+    impressions: ['impressions']
+  };
+
+  dataStudioConfig = {
+    appsScriptId: '1r3ycZxBQ3wo1GB6rPWemVF8LTn1O6k9x3luCbLd2dFAOdZhEuLfmq_UA',
+    deploymentId: 'AKfycbywotkjttFfGY5_pWS9gaEbSjdwTa_T9TGX5qyyqvC6GWvsjgMznnM_2xl67PejFvM',
+    templateId: '3f43fa9a-5161-4dbb-8c8d-a72c2d490559' // TODO
+  };
+
+  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'keywords', 'search'];
+
+  constructor() {
+    super('google_ads', new GoogleOAuthProvider());
+  }
+
+  async requestSync(path: string, token: Token, body: any = null, method = 'GET', headers: Dictionary = {}, other_params: any = {}): Promise<any[]> {
+    let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(undefined);
+    let data: any[] = [];
+    while (pagination) {
+      const response: DataResponse = await this.request(path, token, body, method, headers, {...pagination.page, ...other_params});
+      data = data.concat(response.data.results);
+
+      pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
+    }
+
+    return data;
+  }
+
+  async request(path: string, token: Token, body: any = null, method = 'GET', headers: Dictionary = {}, other_params: any = {}): Promise<DataResponse> {
+    const url = this.provider.config.api.ads + path + '?' + new URLSearchParams(other_params);
+
+    headers['developer-token'] = this.provider.config.developerToken;
+    const authorizationHeader = {'authorization': 'Bearer ' + token.access_token, ...headers};
+
+    console.info('Requesting Google Ads', url, token.access_token, JSON.stringify(body), method);
+
+    let res;
+    switch (method) {
+      case 'GET':
+        res = await fetch(url, {headers: {...authorizationHeader}});
+        break;
+      case 'POST':
+        res = await fetch(url, {
+          headers: {
+            ...authorizationHeader,
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify(body),
+          method
+        });
+        break;
+      default:
+        throw new Error('Must supply type');
+    }
+
+    const json = await res.json();
+
+    if ('error' in json) {
+      console.log('Errored in', url);
+      console.error(json.error);
+      throw new CodedError(json.error.code, json.error.message);
+    }
+
+    // pagination
+    const extras = [];
+    if ('nextPageToken' in json) {
+      console.log('In pagination');
+      extras.push(new PaginationComplexResponse({page_token: json.nextPageToken}));
+    }
+    return new DataResponse(json, extras);
+  }
+
+  async subAccounts(token: Token, accountId: string, loginCustomerId: string): Promise<any[]> {
+    const query = googleAdsSqlQueries['customers'];
+    const accountsReq: any = await this.requestSync(`customers/${accountId}/googleAds:search`, token, {query}, 'POST', {'login-customer-id': loginCustomerId}, {
+      page_size: 10000
+    });
+
+    const accountsFilterManger = accountsReq.map((a: any) => a.customerClient).filter((a: any) => !(a.manager && a.level === '0')); // filter out root manager
+    const accounts: any[] = await Promise.all(accountsFilterManger.map(async(a: any) => {
+      if (a.manager) {
+        return this.subAccounts(token, a.id, loginCustomerId); // recursive call
+      }
+      return {...a, loginCustomerId};
+    }));
+
+    return flatArrayList(accounts);
+  }
+
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
+
+    if (req && 'accountSnapshot' in req) {
+      const config = this.getReqConfig(req);
+      const relevantAccountIds = config[this.configMainKey] as Set<string>;
+      console.log('relevantAccountIds', relevantAccountIds);
+
+      const allAccounts: GoogleAdsSubAccount[] = (req as any).accountSnapshot.get('adsAccounts') || [];
+      const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
+      if (accounts.length < relevantAccountIds.size) {
+        throw new BadRequestError('You seem to not have access to one or more of these google ads accounts');
+      }
+
+      this.accountSchemaCurrency(schema, accounts.map(a => a.currency));
+    }
+
+    return schema;
+  }
+
+  async accounts(token: Token): Promise<GoogleAdsSubAccount[]> {
+    const accessibleCustomers: any = await this.request('customers:listAccessibleCustomers', token);
+    const accessibleCustomersIds = accessibleCustomers.data.resourceNames.map((a: string) => a.split('/')[1]);
+
+    const accounts: any [] = await Promise.all(accessibleCustomersIds.map((accountId: string) => {
+      return this.subAccounts(token, accountId, accountId);
+    }));
+    const reducedAccounts = flatArrayList(accounts);
+
+    return reducedAccounts.filter((a: any) => !a.manager).map((a: any) => ({
+      id: a.id,
+      name: a.descriptiveName,
+      currency: a.currencyCode,
+      timezone: a.timeZone,
+      loginCustomerId: a.loginCustomerId
+    }));
+  }
+
+  async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
+    if (account.token.scope.indexOf('https://www.googleapis.com/auth/adwords') === -1) {
+      throw new AuthorizationError('Missing Ads scope');
+    }
+    const accounts = await this.accounts(account.token);
+    await AccountsService.update(this.provider.id(account), {adsAccounts: accounts});
+
+    return [{
+      type: 'SELECT_SINGLE',
+      name: this.configMainKey,
+      displayName: 'Account',
+      helpText: 'Select the account you want to report on',
+      options: accounts.map(a => ({label: this.adAccountName(a), value: a.id}))
+    }];
+  }
+
+  camelToSnakeCase(obj: any) {
+    const fixed: any = {};
+    if (obj) {
+      Object.keys(obj).forEach((key: string) => {
+        const camelToSnakeCase = key.replace(/[A-Z]/g, letter => `_${letter.toLowerCase()}`);
+        fixed[camelToSnakeCase] = obj[key];
+      });
+    }
+    return fixed;
+  }
+
+  rewriting(fields: string[]): string[] {
+    return fields.map((f: string) => (f in googleAdsDimensions) ? googleAdsDimensions[f] : 'metrics.' + f);
+  }
+
+  // Priority by order in this dictionary
+  requestLevelAndFields(fields: string[]): { table: string, fields: Set<string> } {
+    const breakDownByDate: string = fields.includes('segments.date') ? 'segments.date' : '';
+    const types: Dictionary<string[]> = googleAdsFields;
+    const subsetTypes: Dictionary<string[]> = {};
+    Object.entries(types).forEach(([type, f]) => subsetTypes[type] = subsetFields(f, fields));
+    let allFields: Set<string> = new Set(flatArrayList(Object.values(subsetTypes)));
+    if (allFields.size === 0) {
+      return {table: 'customer', fields: allFields.add('customer.id')};
+    } else {
+      const availableTypes = Object.keys(types).filter(t => subsetTypes[t].length === allFields.size);
+      if (availableTypes.length === 0) {
+        throw new BadRequestError('Invalid combination of metrics and dimensions\n' +
+          'Report configuration issue - please select a valid combination of dimensions and/or metrics in the property panel.');
+      }
+      allFields = breakDownByDate ? allFields.add(breakDownByDate) : allFields;
+      return {table: availableTypes[0], fields: allFields};
+    }
+  }
+
+  async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAdsReportDataConfig): Promise<DataResponse> {
+    if (!account.adsAccounts) {
+      throw new BadRequestError('Account has no Google Ads accounts');
+    }
+
+    const adsAccount = account.adsAccounts.find(a => a.id === config.account_id);
+    if (!adsAccount) {
+      throw new BadRequestError('Account not found');
+    }
+
+    let req: any, report: any[], res: any, query;
+    const start = toShortISO(dateRange.start);
+    const end = toShortISO(dateRange.end);
+
+    const reportQuery = (query: string) => {
+      return this.request(`customers/${config.account_id}/googleAds:search`, account.token, {query}, 'POST', {'login-customer-id': adsAccount.loginCustomerId}, {
+        page_size: 10000,
+        ...config.page
+      });
+    };
+
+    switch (config.type) {
+      case 'insights':
+        let requestedTable = 'ad_group_ad';
+        let requestedFields: any[] = googleAdsFields['ad_group_ad'];
+        if (config.fields) {
+          const rewrittenFields = this.rewriting(config.fields);
+          const obj = this.requestLevelAndFields(rewrittenFields);
+          requestedTable = obj.table;
+          requestedFields = Array.from(obj.fields);
+        }
+
+        query = `SELECT ${requestedFields.join(', ')} FROM ${requestedTable} WHERE segments.date BETWEEN '${start}' AND '${end}'`;
+        req = await reportQuery(query);
+        res = req.data.results || [];
+
+        report = res.map((datum: any) => {
+          if (datum.metrics && datum.metrics.costMicros) {
+            datum.metrics.cost = datum.metrics.costMicros / 1000000;
+            delete datum.metrics.costMicros;
+          }
+
+          const fixed: any = {
+            date: (datum.segments ? (datum.segments.date ? datum.segments.date : start) : start),
+            ad_id: datum.adGroupAd ? datum.adGroupAd.ad.id : null,
+            campaign_id: datum.campaign ? datum.campaign.id : null,
+            ad_group_id: datum.adGroup ? datum.adGroup.id : null,
+          };
+          return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
+        });
+
+        // TODO superMetrics have - advertisingChannelSubType, Start date etc. (dimensions)
+        // TODO D.S have - affiliate, assets etc. (dimensions)
+
+        return new DataResponse(report, req.extras);
+
+      case 'campaigns_dimensions':
+        req = await reportQuery(googleAdsSqlQueries[config.type]);
+        res = req.data.results || [];
+
+        report = res.map((datum: any) => ({
+          campaign_id: datum.campaign.id,
+          campaign_name: datum.campaign.name,
+          campaign_status: readableName(datum.campaign.status),
+          servingStatus: readableName(datum.campaign.servingStatus),
+          advertisingChannelType: readableName(datum.campaign.advertisingChannelType),
+          bidingStrategyType: readableName(datum.campaign.biddingStrategyType),
+          optimizationScore: datum.campaign.optimizationScore,
+          budget: datum.campaignBudget.amountMicros / 1000000,
+          targetCPA: datum.campaign.targetCpa ? datum.campaign.targetCpa.targetCpaMicros / 1000000 : null,
+          targetROAS: datum.campaign.targetRoas ? datum.campaign.targetRoas.targetRoas : null
+        }));
+        return new DataResponse(report, req.extras);
+
+      case 'ad_groups_dimensions':
+        req = await reportQuery(googleAdsSqlQueries[config.type]);
+        res = req.data.results || [];
+
+        report = res.map((datum: any) => ({
+          campaign_id: datum.campaign.id,
+          adgroup_id: datum.adGroup.id,
+          adgroup_name: datum.adGroup.name,
+          adRotationMode: datum.adGroup.adRotationMode,
+          adgroup_status: datum.adGroup.status,
+          adgroup_type: datum.adGroup.type,
+        }));
+
+        return new DataResponse(report, req.extras);
+
+      case 'ads_dimensions':
+        req = await reportQuery(googleAdsSqlQueries[config.type]);
+        res = req.data.results || [];
+
+        report = res.map((datum: any) => {
+          const adData: any = {
+            ad_id: datum.adGroupAd.ad.id,
+            adgroup_id: datum.adGroup.id,
+            campaign_id: datum.campaign.id,
+            ad_status: datum.adGroupAd.status,
+            ad_type: datum.adGroupAd.ad.type,
+            approvalStatus: datum.adGroupAd.policySummary.approvalStatus,
+            adStrength: datum.adGroupAd.adStrength,
+            finalUrl: datum.adGroupAd.ad.finalUrls ? datum.adGroupAd.ad.finalUrls[0] : null,
+            displayUrl: datum.adGroupAd.ad.displayUrl,
+            slot: datum.segments.slot
+          };
+
+          switch (adData.ad_type) {
+            case 'TEXT_AD':
+              if (datum.adGroupAd.ad.textAd) {
+                adData.headline1 = datum.adGroupAd.ad.textAd.headline;
+                adData.description1 = datum.adGroupAd.ad.textAd.description1;
+                adData.description2 = datum.adGroupAd.ad.textAd.description2;
+              }
+              break;
+
+            case 'IMAGE_AD':
+              if (datum.adGroupAd.ad.imageAd) {
+                adData.ad_name = datum.adGroupAd.ad.imageAd.name;
+                adData.imageUrl = datum.adGroupAd.ad.imageAd.imageUrl;
+                adData.previewImageUrl = datum.adGroupAd.ad.imageAd.previewImageUrl;
+                // imageAd_mimeType= datum.adGroupAd.ad.imageAd.mimeType;
+              }
+              break;
+
+            case 'EXPANDED_TEXT_AD':
+              if (datum.adGroupAd.ad.expandedTextAd) {
+                adData.headline1 = datum.adGroupAd.ad.expandedTextAd.headlinePart1;
+                adData.headline2 = datum.adGroupAd.ad.expandedTextAd.headlinePart2;
+                adData.headline3 = datum.adGroupAd.ad.expandedTextAd.headlinePart3;
+                adData.description1 = datum.adGroupAd.ad.expandedTextAd.description;
+                adData.description2 = datum.adGroupAd.ad.expandedTextAd.description2;
+
+                if (datum.adGroupAd.ad.expandedTextAd.path1) {
+                  adData.displayUrl = `${adData.finalUrl}/${datum.adGroupAd.ad.expandedTextAd.path1}/${datum.adGroupAd.ad.expandedTextAd.path2 || ''}`;
+                }
+              }
+              break;
+
+            case 'VIDEO_TRUEVIEW_DISCOVERY_AD':
+              if (datum.adGroupAd.ad.videoAd) {
+                adData.headline1 = datum.adGroupAd.ad.videoAd.discovery.headline;
+                adData.description1 = datum.adGroupAd.ad.videoAd.discovery.description1;
+                adData.description2 = datum.adGroupAd.ad.videoAd.discovery.description2;
+              }
+              break;
+
+            case 'CALL_ONLY_AD':
+              if (datum.adGroupAd.ad.callOnlyAd) {
+                adData.headline1 = datum.adGroupAd.ad.callOnlyAd.headline1;
+                adData.headline2 = datum.adGroupAd.ad.callOnlyAd.headline2;
+                adData.description1 = datum.adGroupAd.ad.callOnlyAd.description1;
+                adData.description2 = datum.adGroupAd.ad.callOnlyAd.description2;
+              }
+              break;
+
+            case 'EXPANDED_DYNAMIC_SEARCH_AD':
+              if (datum.adGroupAd.ad.expandedDynamicSearchAd) {
+                adData.description1 = datum.adGroupAd.ad.expandedDynamicSearchAd.description;
+                adData.description2 = datum.adGroupAd.ad.expandedDynamicSearchAd.description2;
+              }
+              break;
+            default:
+              // TODO handle with RESPONSIVE_DISPLAY_AD, RESPONSIVE_SEARCH_AD types (headline and description are [])
+              const util = require('util');
+              console.log(util.inspect(datum, {showHidden: false, depth: null}));
+              throw new Error('Need to investigate new type of ads: ' + adData.ad_type);
+          }
+          return adData;
+        });
+        return new DataResponse(report, req.extras);
+
+      case 'keywords':
+        req = await reportQuery(googleAdsSqlQueries[config.type] + ` BETWEEN '${start}' AND '${end}'`);
+        res = req.data.results || [];
+
+        report = res.map((datum: any) => {
+          datum.metrics.cost = datum.metrics.costMicros / 1000000;
+          delete datum.metrics.costMicros;
+
+          const fixed: any = {
+            campaign_id: datum.campaign.id,
+            adgroup_id: datum.adGroup.id,
+            keyword_id: datum.adGroupCriterion.resourceName.split('~')[1],
+            date: (datum.segments && datum.segments.date) || null, // null for live requests without date
+            keyword_matchType: datum.adGroupCriterion.keyword.matchType,
+            keyword: datum.adGroupCriterion.keyword.text,
+            approvalStatus: datum.adGroupCriterion.approvalStatus,
+            servingStatus: datum.adGroupCriterion.systemServingStatus,
+          };
+          return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
+        });
+        return new DataResponse(report, req.extras);
+
+      case 'search':
+        req = await reportQuery(googleAdsSqlQueries[config.type] + ` BETWEEN '${start}' AND '${end}'`);
+        res = req.data.results || [];
+
+        report = res.map((datum: any) => {
+          datum.metrics.cost = datum.metrics.costMicros / 1000000;
+          delete datum.metrics.costMicros;
+
+          const fixed: any = {
+            campaign_id: datum.campaign.id,
+            adgroup_id: datum.adGroup.id,
+            date: (datum.segments && datum.segments.date) || null, // null for live requests without date
+            status: datum.searchTermView.status,
+            search_term: datum.searchTermView.searchTerm,
+            keyword_matchType: datum.segments.keyword.info.matchType,
+            keyword: datum.segments.keyword.info.text
+          };
+          return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
+        });
+
+        return new DataResponse(report, req.extras);
+
+      default:
+        throw new Error('Must supply type');
+    }
+  }
+
+  queries(account: GoogleAccount) {
+    const accounts = account.adsAccounts || [];
+
+    const configs = accounts.map(a => ({account_id: a.id}));
+
+    const tasks: Dictionary<Omit<GoogleAdsReportDataConfig, keyof ReportDataConfig>[]> = {};
+    this.reportTypes.forEach(t => tasks[t] = configs);
+
+    return tasks;
+  }
+
+  private adAccountName(adAccount: GoogleAdsSubAccount) {
+    return `${adAccount.name} (${adAccount.id})`;
+  }
+}

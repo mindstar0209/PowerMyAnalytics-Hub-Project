@@ -282,7 +282,6 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     let req: any, report: any[], res: any, query;
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
-    const reportTypeQuery = googleAdsSqlQueries[config.type] + ` BETWEEN '${start}' AND '${end}'`;
 
     const reportQuery = (query: string) => {
       return this.request(`customers/${config.account_id}/googleAds:search`, account.token, {query}, 'POST', {'login-customer-id': adsAccount.loginCustomerId}, {
@@ -327,7 +326,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         return new DataResponse(report, req.extras);
 
       case 'campaigns_dimensions':
-        req = await reportQuery(reportTypeQuery);
+        req = await reportQuery(googleAdsSqlQueries[config.type]);
         res = req.data.results || [];
 
         report = res.map((datum: any) => ({
@@ -345,7 +344,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         return new DataResponse(report, req.extras);
 
       case 'ad_groups_dimensions':
-        req = await reportQuery(reportTypeQuery);
+        req = await reportQuery(googleAdsSqlQueries[config.type]);
         res = req.data.results || [];
 
         report = res.map((datum: any) => ({
@@ -354,13 +353,13 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           adgroup_name: datum.adGroup.name,
           adRotationMode: datum.adGroup.adRotationMode,
           adgroup_status: datum.adGroup.status,
-          adGroupType: datum.adGroup.type,
+          adgroup_type: datum.adGroup.type,
         }));
 
         return new DataResponse(report, req.extras);
 
       case 'ads_dimensions':
-        req = await reportQuery(reportTypeQuery);
+        req = await reportQuery(googleAdsSqlQueries[config.type]);
         res = req.data.results || [];
 
         report = res.map((datum: any) => {
@@ -369,7 +368,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             adgroup_id: datum.adGroup.id,
             campaign_id: datum.campaign.id,
             ad_status: datum.adGroupAd.status,
-            adGroupType: datum.adGroupAd.ad.type,
+            ad_type: datum.adGroupAd.ad.type,
             approvalStatus: datum.adGroupAd.policySummary.approvalStatus,
             adStrength: datum.adGroupAd.adStrength,
             finalUrl: datum.adGroupAd.ad.finalUrls ? datum.adGroupAd.ad.finalUrls[0] : null,
@@ -377,7 +376,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             slot: datum.segments.slot
           };
 
-          switch (adData.adGroupType) {
+          switch (adData.ad_type) {
             case 'TEXT_AD':
               if (datum.adGroupAd.ad.textAd) {
                 adData.headline1 = datum.adGroupAd.ad.textAd.headline;
@@ -432,18 +431,18 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
                 adData.description2 = datum.adGroupAd.ad.expandedDynamicSearchAd.description2;
               }
               break;
-
-              // TODO handle with RESPONSIVE_DISPLAY_AD, RESPONSIVE_SEARCH_AD types (headline and description are [])
-
             default:
-              return adData;
+              // TODO handle with RESPONSIVE_DISPLAY_AD, RESPONSIVE_SEARCH_AD types (headline and description are [])
+              const util = require('util');
+              console.log(util.inspect(datum, {showHidden: false, depth: null}));
+              throw new Error('Need to investigate new type of ads: ' + adData.ad_type);
           }
           return adData;
         });
         return new DataResponse(report, req.extras);
 
       case 'keywords':
-        req = await reportQuery(reportTypeQuery);
+        req = await reportQuery(googleAdsSqlQueries[config.type] + ` BETWEEN '${start}' AND '${end}'`);
         res = req.data.results || [];
 
         report = res.map((datum: any) => {
@@ -465,7 +464,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         return new DataResponse(report, req.extras);
 
       case 'search':
-        req = await reportQuery(reportTypeQuery);
+        req = await reportQuery(googleAdsSqlQueries[config.type] + ` BETWEEN '${start}' AND '${end}'`);
         res = req.data.results || [];
 
         report = res.map((datum: any) => {

@@ -540,6 +540,7 @@ export class DataConnectorReport {
       usage[this.connector.type] = {};
     }
 
+    // TODO instead of creating multiple updates, collect them and do one update
     return Promise.all(this.queries.map(q => q.updateUserUsage(accountId, usage[this.connector.type])));
   }
 
@@ -627,7 +628,7 @@ export class DataConnectorReport {
     if (conditions.length == 0) {
       return data;
     }
-    
+
     // Prepare filter conditions
     for (const condition of conditions) {
       if (typeof (condition.value) === 'string' && condition.value.match(/^\d{4}-\d{2}-\d{2}/)) {

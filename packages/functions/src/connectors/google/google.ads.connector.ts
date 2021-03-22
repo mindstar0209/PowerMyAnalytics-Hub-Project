@@ -96,8 +96,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   dataStudioConfig = {
     appsScriptId: '1r3ycZxBQ3wo1GB6rPWemVF8LTn1O6k9x3luCbLd2dFAOdZhEuLfmq_UA',
-    deploymentId: '', // TODO
-    templateId: '' // TODO
+    deploymentId: 'AKfycbywotkjttFfGY5_pWS9gaEbSjdwTa_T9TGX5qyyqvC6GWvsjgMznnM_2xl67PejFvM',
+    templateId: '3f43fa9a-5161-4dbb-8c8d-a72c2d490559' // TODO
   };
 
   reportTypes: GoogleAdsType[] = ['insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'keywords', 'search'];
@@ -294,7 +294,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     switch (config.type) {
       case 'insights':
         let requestedTable = 'ad_group_ad';
-        let requestedFields: any[] = [];
+        let requestedFields: any[] = googleAdsFields['ad_group_ad'];
         if (config.fields) {
           const rewrittenFields = this.rewriting(config.fields);
           const obj = this.requestLevelAndFields(rewrittenFields);
@@ -304,7 +304,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
         query = `SELECT ${requestedFields.join(', ')} FROM ${requestedTable} WHERE segments.date BETWEEN '${start}' AND '${end}'`;
         req = await reportQuery(query);
-        res = req.data.results;
+        res = req.data.results || [];
 
         report = res.map((datum: any) => {
           if (datum.metrics && datum.metrics.costMicros) {
@@ -328,8 +328,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
       case 'campaigns_dimensions':
         req = await reportQuery(reportTypeQuery);
-
-        res = req.data.results;
+        res = req.data.results || [];
 
         report = res.map((datum: any) => ({
           campaign_id: datum.campaign.id,
@@ -347,7 +346,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
       case 'ad_groups_dimensions':
         req = await reportQuery(reportTypeQuery);
-        res = req.data.results;
+        res = req.data.results || [];
 
         report = res.map((datum: any) => ({
           campaign_id: datum.campaign.id,
@@ -362,7 +361,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
       case 'ads_dimensions':
         req = await reportQuery(reportTypeQuery);
-        res = req.data.results;
+        res = req.data.results || [];
 
         report = res.map((datum: any) => {
           const adData: any = {
@@ -445,7 +444,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
       case 'keywords':
         req = await reportQuery(reportTypeQuery);
-        res = req.data.results;
+        res = req.data.results || [];
 
         report = res.map((datum: any) => {
           datum.metrics.cost = datum.metrics.costMicros / 1000000;
@@ -467,7 +466,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
       case 'search':
         req = await reportQuery(reportTypeQuery);
-        res = req.data.results;
+        res = req.data.results || [];
 
         report = res.map((datum: any) => {
           datum.metrics.cost = datum.metrics.costMicros / 1000000;

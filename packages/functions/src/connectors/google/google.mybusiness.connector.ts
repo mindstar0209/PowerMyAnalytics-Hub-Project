@@ -146,7 +146,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
     return [
       {
-        type: 'SELECT_SINGLE',
+        type: 'SELECT_MULTIPLE',
         name: 'account_id',
         displayName: 'Accounts',
         helpText: 'Select the account you want to report on',

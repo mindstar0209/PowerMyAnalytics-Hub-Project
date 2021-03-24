@@ -160,31 +160,24 @@ export class OnWriteAccount extends OnWriteDocument {
         const providerName = connectorObj.title;
 
         // Get account owner email and primary organization owner emails
-        const emails: string[] = [];
-        if (account.email) {
-          emails.push(account.email as string);
-        }
-
         const organizationPrimary = await account.organizations[0].get();
         const organization = organizationPrimary.data() as OrganizationDocument;
 
-        if (organization.usersData) {
-          for (const user of organization.usersData) {
-            if (organization.users[user.uid as string] === 'owner') {
-              emails.push(user.email as string);
-            }
-          }
+        const emails = OrganizationsService.getOwnerEmails(organization);
+        if (account.email && emails.indexOf(account.email) === -1) {
+          emails.push(account.email as string);
         }
 
-        // Compose the email
-        const emailSubstitutions = {
-          'ORG-ID': organizationPrimary.id,
-          'PROVIDER-NAME': providerName,
-          'PROVIDER-TYPE': account.type,
-          'ACCOUNT-NAME': account.name
-        };
+        if (emails.length > 0) {
+          const emailSubstitutions = {
+            'ORG-ID': organizationPrimary.id,
+            'PROVIDER-NAME': providerName,
+            'PROVIDER-TYPE': account.type,
+            'ACCOUNT-NAME': account.name
+          };
 
-        await EmailsService.sendEmails('hub', 'tokenExpired', emails, emailSubstitutions);
+          await EmailsService.sendEmails('hub', 'tokenExpired', emails, emailSubstitutions);
+        }
       }
     }
 

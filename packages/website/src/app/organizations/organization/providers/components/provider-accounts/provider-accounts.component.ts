@@ -65,6 +65,12 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
 
   ngAfterViewInit(): void {
     this.dataSource.sort = this.sort;
+
+    setTimeout(() => { // Avoid error ExpressionChangedAfterItHasBeenCheckedError
+      this.sort.active = 'connections';
+      this.sort.direction = 'asc';
+      this.sort.sortChange.emit();
+    }, 100);
   }
 
   async refreshToken() {

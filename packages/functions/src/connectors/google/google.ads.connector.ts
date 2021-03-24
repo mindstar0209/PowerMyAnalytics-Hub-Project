@@ -1,13 +1,13 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
-import {AuthorizationError, BadRequestError, CodedError} from '../../utils/errors/errors';
+import {BadRequestError, CodedError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {googleAdsFields, googleAdsDimensions, googleAdsSqlQueries} from './google.config';
+import {googleAdsDimensions, googleAdsFields, googleAdsSqlQueries} from './google.config';
 import {readableName} from '../../utils/snake-to-camel/readable-name';
 import {AccountsService} from '../../services/accounts.service';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
@@ -170,7 +170,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     });
 
     const accountsFilterManger = accountsReq.map((a: any) => a.customerClient).filter((a: any) => !(a.manager && a.level === '0')); // filter out root manager
-    const accounts: any[] = await Promise.all(accountsFilterManger.map(async(a: any) => {
+    const accounts: any[] = await Promise.all(accountsFilterManger.map(async (a: any) => {
       if (a.manager) {
         return this.subAccounts(token, a.id, loginCustomerId); // recursive call
       }
@@ -220,7 +220,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
     if (account.token.scope.indexOf('https://www.googleapis.com/auth/adwords') === -1) {
-      throw new AuthorizationError('Missing Ads scope');
+      throw new BadRequestError('This Google account is missing Google Ads permissions. Please go to https://hub.powermyanalytics.com/organizations/?provider=google and "Add Account" again.');
     }
     const accounts = await this.accounts(account.token);
     await AccountsService.update(this.provider.id(account), {adsAccounts: accounts});

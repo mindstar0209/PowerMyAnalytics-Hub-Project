@@ -43,7 +43,7 @@ export abstract class SubscriptionsService {
     return this.pricing as PricingInterface;
   }
 
-  abstract update(organization: admin.firestore.DocumentSnapshot, addons: any): Promise<any>;
+  abstract update(organization: admin.firestore.DocumentSnapshot, addons: any, forceImmediateUpdate: boolean): Promise<any>;
 
   abstract webhook(req: express.Request, res: express.Response): Promise<void>;
 
@@ -74,10 +74,6 @@ export abstract class SubscriptionsService {
   abstract getManageUrl(billing: OrganizationDocumentBilling, organizationSnapshot: FirebaseFirestore.DocumentSnapshot, addons: any[]): Promise<string>;
 
   abstract setSubscriptionContacts(customerId: string, subscriptionId: string, userEmails: string[]): Promise<void>;
-
-  updateForOrganization(organization: FirebaseFirestore.DocumentSnapshot, addons: any[]) {
-    return this.update(organization, addons);
-  }
 
   exportWebhook() {
     const app = express();

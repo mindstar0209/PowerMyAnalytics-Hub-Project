@@ -206,7 +206,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     // return hostedpage.url;
   }
 
-  async update(organization: admin.firestore.DocumentSnapshot, addons: any): Promise<any> {
+  async update(organization: admin.firestore.DocumentSnapshot, addons: any, forceImmediateUpdate = false): Promise<any> {
     // Get subscription information
     const billing = <OrganizationDocumentBilling>organization.get('billing');
     const currentSubscription = await this.get(billing.subscriptionId, organization);
@@ -217,8 +217,10 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       return;
     }
 
+    const endOfTerm = !forceImmediateUpdate && currentSubscription.status !== 'trial';
+
     const updateBody: any = {
-      end_of_term: currentSubscription.status !== 'trial',
+      end_of_term: endOfTerm,
       plan: {
         plan_code: billing.planCode || this.config.defaultPlan,
         trial_days: currentSubscription.trial_remaining_days || 0

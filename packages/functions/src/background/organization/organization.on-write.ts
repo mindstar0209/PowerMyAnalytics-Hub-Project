@@ -227,16 +227,18 @@ export class OnWriteOrganization extends OnWriteDocument {
       await OrganizationsService.update(this.snapshot.after.id, body);
     }
 
-    // Update Zoho subscription if the plan code or addons changed
-    if (orgBefore.billing.planCode === org.billing.planCode && !didAddonsChange) {
-      return;
-    }
+    // For monthy plans update Zoho end-of-term if the plan code or addons changed.
+    // For yearly plans update Zoho immediately if the plan code changed. Otherwise update Zoho end-of-term for addon changes.
+    const isPlanChanged = orgBefore.billing.planCode !== org.billing.planCode;
+    const isYearly = org.billing.planCode !== undefined && org.billing.planCode.indexOf('YRLY') > -1;
+    const forceImmediateUpdate = isYearly && isPlanChanged;
 
-    // Update Zoho subscription with newly-calculated addons
-    org.billing.addons = addonsNew;
-    const addons = await OrganizationsService.getZohoAddons(org.billing);
-    console.log('Updating addons in Zoho subscription', this.snapshot.after.id, addons);
-    return subscriptionService.updateForOrganization(this.snapshot.after, addons);
+    if (orgBefore.billing.planCode !== org.billing.planCode || didAddonsChange) {
+      org.billing.addons = addonsNew;
+      const addons = await OrganizationsService.getZohoAddons(org.billing);
+      console.log('Subscription addon updates to make (organization on-write)', this.snapshot.after.id, forceImmediateUpdate, addons);
+      await subscriptionService.update(this.snapshot.after, addons, forceImmediateUpdate);
+    }
   }
 }
 

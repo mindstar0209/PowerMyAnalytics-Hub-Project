@@ -10,13 +10,14 @@ export class SheetsService {
   static collection = admin.firestore().collection('sheets');
 
   /**
-   * Get all docs for organizationId
+   * Get all active docs for organizationId
    */
   static async getFromOrganization(organizationId: string) {
     const organizationRef = OrganizationsService.organizationRef(organizationId);
 
     const query = await SheetsService.collection
       .where('organizations', 'array-contains', organizationRef)
+      .where('status', '==', 'active')
       .get();
 
     return query.docs;
@@ -56,12 +57,28 @@ export class SheetsService {
   }
 
   /**
+   * Get all active Google sheets documents to check their status
+   */
+  static async getListCheckStatus() {
+    const query = await SheetsService.collection
+      .where('platform', '==', 'sheets')
+      .where('status', '==', 'active')
+      .get();
+
+    if (query.docs.length === 0) {
+      throw new EntityNotFoundError('sheets');
+    }
+
+    return query.docs;
+  }
+  
+  /**
    * Update sheet usage
    */
   static async updateUsage(
     updateType: string, platform: string,
     spreadsheetId: string, spreadsheetName: string, spreadsheetOwner: string, spreadsheetEditors: string,
-    apiKey: string, organizationId: string, userId: string, connectors: string[]): Promise<any> {
+    apiKey: string, organizationId: string, userId: string, connectors: string[], status: string): Promise<any> {
     // Synchronize connectors used, and add to organizations and users
 
     const updateFields = {spreadsheetId, spreadsheetName, spreadsheetOwner, spreadsheetEditors, platform, connectors};
@@ -70,25 +87,35 @@ export class SheetsService {
 
     // This is either an 'update' (report create/update), or 'access' (the add-on was loaded and contained a report)
 
-    if (updateType === 'update') {
-      await docRef.update({
-        ...updateFields,
-        users: admin.firestore.FieldValue.arrayUnion(userId),
-        organizations: admin.firestore.FieldValue.arrayUnion(organizationRef),
-        updatedAt: new Date(),
-        accessedAt: new Date()
-      });
+    switch (updateType) {
+      case 'update':
+        await docRef.update({
+          ...updateFields,
+          users: admin.firestore.FieldValue.arrayUnion(userId),
+          organizations: admin.firestore.FieldValue.arrayUnion(organizationRef),
+          updatedAt: new Date(),
+          accessedAt: new Date()
+        });
 
-      // Log report create/update
+        // Log report create/update
+        await LogsService.log(docRef, 'sheets.updateReport', {spreadsheetId});
+        break;
 
-      await LogsService.log(docRef, 'sheets.updateReport', {spreadsheetId});
-    } else if (updateType === 'access') {
-      await docRef.update({
-        ...updateFields,
-        users: admin.firestore.FieldValue.arrayUnion(userId),
-        organizations: admin.firestore.FieldValue.arrayUnion(organizationRef),
-        accessedAt: new Date()
-      });
+      case 'access':
+        await docRef.update({
+          ...updateFields,
+          users: admin.firestore.FieldValue.arrayUnion(userId),
+          organizations: admin.firestore.FieldValue.arrayUnion(organizationRef),
+          accessedAt: new Date()
+        });
+        break;
+
+      case 'status':
+        await docRef.update({
+          status,
+          updatedAt: new Date(),
+        });
+        break;
     }
 
     return docRef.id;

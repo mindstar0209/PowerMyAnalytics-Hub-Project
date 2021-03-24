@@ -499,7 +499,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
               break;
 
             case 'VIDEO_TRUEVIEW_IN_STREAM_AD':
-              if (datum.adGroupAd.ad.videoAd.inStream) {
+              if (datum.adGroupAd.ad.videoAd && datum.adGroupAd.ad.videoAd.inStream) {
                 adData.headline1 = datum.adGroupAd.ad.videoAd.inStream.actionHeadline;
               }
               adData.ad_name = datum.adGroupAd.ad.name;

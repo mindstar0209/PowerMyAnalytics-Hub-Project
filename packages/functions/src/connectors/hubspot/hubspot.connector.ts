@@ -571,6 +571,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           return fixed;
         });
 
+        const util = require('util')
+        console.log(util.inspect(report, {showHidden: false, depth: null}))
         return new DataResponse(report, req.extras, account.timezone);
       case 'companies': // lifetime
         customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];

@@ -12,3 +12,9 @@ export function* flatArray(array: any[][], depth = 1): any {
 export function flatArrayList(array: any[][], depth = 1): any[] {
   return Array.from(flatArray(array, depth));
 }
+
+export function* mapGenerator(generator: Generator | Array<any>, mapper: CallableFunction) {
+  for (const val of generator) {
+    yield mapper(val);
+  }
+}

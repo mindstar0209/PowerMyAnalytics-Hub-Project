@@ -8,10 +8,10 @@ import {DataConnector} from '../../connectors/base/base.connector';
 import {sql, SQLDatabaseService} from '../../services/sql-database/sql-database.service';
 import {File} from '@google-cloud/storage/build/src/file';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {mysqlDate} from '../../../../shared/utils/date/date';
 import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
+import {flatArrayList, mapGenerator} from '../../utils/flat-array/flat-array';
 
 const MAX_STORAGE_FILES = Math.pow(2, 30);
 
@@ -104,10 +104,14 @@ export class TaskerSQLDatabase implements TaskManager {
       }
     }
 
-    const metadataDateRanges: DateRange<string>[] = (await Promise.all(trackerFiles.map(f => f.getMetadata()))).map(m => m[0].metadata);
+    const metadata: { start: string, end: string, size: string }[] = (await Promise.all(trackerFiles.map(f => f.getMetadata()))).map(m => ({
+      ...m[0].metadata,
+      size: m[0].size
+    }));
+
     const deletionDateRange: DateRange = {
-      start: new Date(metadataDateRanges.map(r => r.start).reduce((a, b) => a < b ? a : b, 'z')),
-      end: new Date(metadataDateRanges.map(r => r.end).reduce((a, b) => a > b ? a : b, '')),
+      start: new Date(metadata.map(r => r.start).reduce((a, b) => a < b ? a : b, 'z')),
+      end: new Date(metadata.map(r => r.end).reduce((a, b) => a > b ? a : b, '')),
     };
 
     // Only delete if not forced otherwise
@@ -129,12 +133,29 @@ export class TaskerSQLDatabase implements TaskManager {
       }
     }
 
+    // Smart chunks based on file sizes
+    const filesChunks = [];
+    let chunk = [], chunkSize = 0;
+    const printChunk = () => console.log('Chunk', chunk.length, (chunkSize / 1000 / 1000).toFixed(2) + 'MB');
+    for (let i = 0; i < trackerFiles.length; i++) {
+      chunk.push(trackerFiles[i]);
+      chunkSize += Number(metadata[i].size);
+      if (chunkSize > 5 * 1000 * 1000) { // 5MB GZIP compressed (more like 100MB uncompressed)
+        filesChunks.push(chunk);
+        printChunk();
+        chunk = [];
+        chunkSize = 0;
+      }
+    }
+    if (chunk.length > 0) {
+      filesChunks.push(chunk);
+      printChunk();
+    }
 
-    const filesChunks = chunkArray(trackerFiles, 50);
+    // Iterate chunks, process and insert
     for (const chunk of filesChunks) {
-      const data = await this.getFilesData(chunk);
+      const data: any[] = Array.from(await this.getFilesData(chunk));
       console.log('Got all files data', data.length);
-
       await db.formatDataByTable(table, data); // Format data in place
 
       try {
@@ -174,9 +195,10 @@ export class TaskerSQLDatabase implements TaskManager {
     return this.runnersByType[type];
   }
 
-  private async getFilesData(files: File[]): Promise<any[]> {
+  private async getFilesData(files: File[]): Promise<Generator> {
     const fileNames = files.map(({name}) => name);
     console.log('File names', fileNames);
+
     const filesText = await Promise.all(fileNames.map(async (name) => String(await tasksBucket.file(name).download())));
 
     const filesJson = filesText.map(text => JSON.parse(text));
@@ -186,13 +208,15 @@ export class TaskerSQLDatabase implements TaskManager {
       }
     });
 
-    const data = filesJson.reduce((a, b) => a.concat(b), []).map((d: Dictionary) => flatten(d));
+    const data = flatArrayList(filesJson);
+
     data.forEach((datum: any) => {
       if ('id' in datum) {
         throw new UnrecoverableError('File can\'t contain `id`');
       }
     });
-    return data;
+
+    return mapGenerator(data, (d: Dictionary) => flatten(d));
   }
 
   private async getTrackerFiles(tracker: string): Promise<File[]> {

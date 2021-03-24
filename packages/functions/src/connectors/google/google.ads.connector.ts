@@ -506,9 +506,9 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
               break;
 
             default:
-              const util = require('util');
-              console.log(util.inspect(datum, {showHidden: false, depth: null}));
-              throw new Error('Need to investigate new type of ads: ' + adData.ad_type);
+              // const util = require('util');
+              // console.log(util.inspect(datum, {showHidden: false, depth: null}));
+              // throw new Error('Need to investigate new type of ads: ' + adData.ad_type);
           }
           return adData;
         });

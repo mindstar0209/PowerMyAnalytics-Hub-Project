@@ -8,6 +8,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {innerQuery} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
+import {filterGenerator, mapGenerator} from '../../utils/flat-array/flat-array';
 import moment = require('moment-timezone');
 
 export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
@@ -89,12 +90,12 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     return id.split('/')[4];
   }
 
-  buildData(res: any[], type: ShopifyType) {
+  buildData(res: any[] | Generator, type: ShopifyType) {
     const today = new Date();
 
     switch (type) {
       case 'inventory':
-        return res.map(datum => {
+        return mapGenerator(res, (datum: any) => {
           datum.date = today;
           datum.product_id = this.extractId(datum.id);
           delete datum.id;
@@ -103,7 +104,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         });
       case 'inventory_variations':
         // filter only Variants from JSONL
-        return res.filter(variant => variant.__parentId).map(datum => {
+        return mapGenerator(filterGenerator(res, (variant: any) => variant.__parentId), (datum: any) => {
           datum.date = today;
           datum.product_id = this.extractId(datum.__parentId);
           delete datum.__parentId;
@@ -114,7 +115,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           return datum;
         });
       case 'orders':
-        return res.map(o => {
+        return mapGenerator(res, (o: any) => {
           o.date = o.createdAt;
           o.order_id = this.extractId(o.id);
           delete o.id;
@@ -160,12 +161,14 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       case 'line_items':
         // JSONL contains lines of Orders and separate lines for the LineItems (line item contains _parentID)
         const orderDate: Dictionary = {}; // map of order and it create date
-        res.filter(line => !line.__parentId).forEach(o => {
+        const data = Array.from(res);
+
+        data.filter((line: any) => !line.__parentId).forEach((o: any) => {
           orderDate[this.extractId(o.id)] = o.createdAt;
         });
 
         // filter only LineItems from JSONL
-        return res.filter(line => line.__parentId).map(datum => {
+        return mapGenerator(filterGenerator(data, (line: any) => line.__parentId), (datum: any) => {
           datum.line_item_id = this.extractId(datum.id);
           delete datum.id;
           datum.order_id = this.extractId(datum.__parentId);
@@ -238,7 +241,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     const r = await fetch(reportStatus.url);
     const t = await r.text();
-    const content = t.split('\n').filter(rows => Boolean(rows)).map(row => JSON.parse(row));
+    const content = mapGenerator(t.split('\n').filter(rows => Boolean(rows)), (row: any) => JSON.parse(row));
     console.info('done downloading');
 
     const report = this.buildData(content, config.type);

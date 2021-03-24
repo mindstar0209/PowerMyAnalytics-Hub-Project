@@ -14,6 +14,7 @@ import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
+import * as url from 'url';
 
 export type GoogleAdsType =
   'insights'
@@ -87,8 +88,13 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   googleAnalyticsConfig = {
     date: [this.dateColumn],
+    source: ['utm_source'],
+    medium: ['utm_medium'],
+    campaign: ['utm_campaign', 'campaign_name'],
+    adContent: ['utm_content'],
     keyword: ['keyword'],
     adMatchedQuery: ['search_term'],
+    adDestinationUrl: ['finalUrl'],
     adCost: ['cost'],
     adClicks: ['clicks'],
     impressions: ['impressions']
@@ -170,7 +176,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     });
 
     const accountsFilterManger = accountsReq.map((a: any) => a.customerClient).filter((a: any) => !(a.manager && a.level === '0')); // filter out root manager
-    const accounts: any[] = await Promise.all(accountsFilterManger.map(async (a: any) => {
+    const accounts: any[] = await Promise.all(accountsFilterManger.map(async(a: any) => {
       if (a.manager) {
         return this.subAccounts(token, a.id, loginCustomerId); // recursive call
       }
@@ -232,6 +238,21 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       helpText: 'Select the account you want to report on',
       options: accounts.map(a => ({label: this.adAccountName(a), value: a.id}))
     }];
+  }
+
+  utmUpdate(datum: any, finalUrl: string) {
+    const utm: any = {};
+    // destinationUrl not always contains utm data.
+    if (finalUrl && finalUrl.indexOf('utm_source') > -1) {
+      const params = new url.URLSearchParams(url.parse(finalUrl).query || undefined);
+      utm.source = params.get('utm_source');
+      utm.medium = params.get('utm_medium');
+      utm.campaign = params.get('utm_campaign');
+      utm.content = params.get('utm_content');
+      utm.term = params.get('utm_term');
+    }
+
+    datum.utm = utm;
   }
 
   camelToSnakeCase(obj: any) {
@@ -375,18 +396,21 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             displayUrl: datum.adGroupAd.ad.displayUrl
           };
 
+          this.utmUpdate(adData, adData.finalUrl);
+
           switch (adData.ad_type) {
             case 'TEXT_AD':
               if (datum.adGroupAd.ad.textAd) {
                 adData.headline1 = datum.adGroupAd.ad.textAd.headline;
                 adData.description1 = datum.adGroupAd.ad.textAd.description1;
                 adData.description2 = datum.adGroupAd.ad.textAd.description2;
+                adData.ad_name = adData.headline1;
               }
               break;
 
             case 'IMAGE_AD':
               if (datum.adGroupAd.ad.imageAd) {
-                adData.ad_name = datum.adGroupAd.ad.imageAd.name;
+                adData.ad_name = datum.adGroupAd.ad.imageAd.name === '' ? datum.adGroupAd.ad.name : '';
                 adData.imageUrl = datum.adGroupAd.ad.imageAd.imageUrl;
                 adData.previewImageUrl = datum.adGroupAd.ad.imageAd.previewImageUrl;
                 // imageAd_mimeType= datum.adGroupAd.ad.imageAd.mimeType;
@@ -400,6 +424,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
                 adData.headline3 = datum.adGroupAd.ad.expandedTextAd.headlinePart3;
                 adData.description1 = datum.adGroupAd.ad.expandedTextAd.description;
                 adData.description2 = datum.adGroupAd.ad.expandedTextAd.description2;
+                adData.ad_name = adData.headline1;
 
                 if (datum.adGroupAd.ad.expandedTextAd.path1) {
                   adData.displayUrl = `${adData.finalUrl}/${datum.adGroupAd.ad.expandedTextAd.path1}/${datum.adGroupAd.ad.expandedTextAd.path2 || ''}`;
@@ -412,6 +437,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
                 adData.headline1 = datum.adGroupAd.ad.videoAd.discovery.headline;
                 adData.description1 = datum.adGroupAd.ad.videoAd.discovery.description1;
                 adData.description2 = datum.adGroupAd.ad.videoAd.discovery.description2;
+                adData.ad_name = adData.headline1;
               }
               break;
 
@@ -421,6 +447,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
                 adData.headline2 = datum.adGroupAd.ad.callOnlyAd.headline2;
                 adData.description1 = datum.adGroupAd.ad.callOnlyAd.description1;
                 adData.description2 = datum.adGroupAd.ad.callOnlyAd.description2;
+                adData.ad_name = adData.headline1;
               }
               break;
 
@@ -428,13 +455,60 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
               if (datum.adGroupAd.ad.expandedDynamicSearchAd) {
                 adData.description1 = datum.adGroupAd.ad.expandedDynamicSearchAd.description;
                 adData.description2 = datum.adGroupAd.ad.expandedDynamicSearchAd.description2;
+                adData.ad_name = adData.description1;
               }
               break;
+
+            case 'RESPONSIVE_DISPLAY_AD':
+              if (datum.adGroupAd.ad.responsiveDisplayAd) {
+                adData.headline1 = datum.adGroupAd.ad.responsiveDisplayAd.headlines[0] ? datum.adGroupAd.ad.responsiveDisplayAd.headlines[0].text : null;
+                adData.headline2 = datum.adGroupAd.ad.responsiveDisplayAd.headlines[1] ? datum.adGroupAd.ad.responsiveDisplayAd.headlines[1].text : null;
+                adData.headline3 = datum.adGroupAd.ad.responsiveDisplayAd.headlines[2] ? datum.adGroupAd.ad.responsiveDisplayAd.headlines[2].text : null;
+                adData.description1 = datum.adGroupAd.ad.responsiveDisplayAd.descriptions[0] ? datum.adGroupAd.ad.responsiveDisplayAd.descriptions[0].text : null;
+                adData.description2 = datum.adGroupAd.ad.responsiveDisplayAd.descriptions[1] ? datum.adGroupAd.ad.responsiveDisplayAd.descriptions[1].text : null;
+                adData.ad_name = adData.headline1;
+              }
+              break;
+
+            case 'RESPONSIVE_SEARCH_AD':
+              if (datum.adGroupAd.ad.responsiveSearchAd) {
+                adData.headline1 = datum.adGroupAd.ad.responsiveSearchAd.headlines[0] ? datum.adGroupAd.ad.responsiveSearchAd.headlines[0].text : null;
+                adData.headline2 = datum.adGroupAd.ad.responsiveSearchAd.headlines[1] ? datum.adGroupAd.ad.responsiveSearchAd.headlines[1].text : null;
+                adData.headline3 = datum.adGroupAd.ad.responsiveSearchAd.headlines[2] ? datum.adGroupAd.ad.responsiveSearchAd.headlines[2].text : null;
+                adData.description1 = datum.adGroupAd.ad.responsiveSearchAd.descriptions[0] ? datum.adGroupAd.ad.responsiveSearchAd.descriptions[0].text : null;
+                adData.description2 = datum.adGroupAd.ad.responsiveSearchAd.descriptions[1] ? datum.adGroupAd.ad.responsiveSearchAd.descriptions[1].text : null;
+                adData.ad_name = adData.headline1;
+                if (datum.adGroupAd.ad.responsiveSearchAd.path1) {
+                  adData.displayUrl = `${adData.finalUrl}/${datum.adGroupAd.ad.responsiveSearchAd.path1}/${datum.adGroupAd.ad.responsiveSearchAd.path2 || ''}`;
+                }
+              }
+              break;
+
+            case 'LEGACY_RESPONSIVE_DISPLAY_AD':
+              adData.ad_name = datum.adGroupAd.ad.imageAd ? datum.adGroupAd.ad.imageAd.name : null;
+              break;
+
+            case 'SHOPPING_SMART_AD': // empty obj
+              break;
+
+            case 'SHOPPING_PRODUCT_AD': // empty obj
+              break;
+
+            case 'UNKNOWN':
+              adData.ad_name = datum.adGroupAd.ad.name;
+              break;
+
+            case 'VIDEO_TRUEVIEW_IN_STREAM_AD':
+              if (datum.adGroupAd.ad.videoAd.inStream) {
+                adData.headline1 = datum.adGroupAd.ad.videoAd.inStream.actionHeadline;
+              }
+              adData.ad_name = datum.adGroupAd.ad.name;
+              break;
+
             default:
-              // TODO handle with RESPONSIVE_DISPLAY_AD, RESPONSIVE_SEARCH_AD types (headline and description are [])
-              const util = require('util');
-              console.log(util.inspect(datum, {showHidden: false, depth: null}));
-              throw new Error('Need to investigate new type of ads: ' + adData.ad_type);
+              // const util = require('util');
+              // console.log(util.inspect(datum, {showHidden: false, depth: null}));
+              // throw new Error('Need to investigate new type of ads: ' + adData.ad_type);
           }
           return adData;
         });

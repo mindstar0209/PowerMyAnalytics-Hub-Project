@@ -300,7 +300,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
         link = json.paging.links.find((l: any) => l.rel === 'next');
         if (link) { // weird share pagination
           if (json.elements.length !== json.paging.total) { // if this will be true it indicate that pagination is required. Right now all data is retrieved.
-            throw new Error('Maybe need pagination')
+            throw new Error('Maybe need pagination');
           }
         }
         break;

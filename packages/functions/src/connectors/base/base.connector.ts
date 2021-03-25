@@ -51,10 +51,11 @@ export interface GoogleAnalyticsConnectorConfig {
 }
 
 export interface ExtraTablesJoinContent<T extends string = string> {
-  keys: string[],
+  keys: string[];
   canUseQuery?: boolean; // get all without using specifics ids
   isUnique?: boolean; // 1 row per key in joined table
-  filters?: string[][],
+  onlyLastRow?: boolean;
+  filters?: string[][];
   extra?: ExtraTablesJoin<T>
 }
 

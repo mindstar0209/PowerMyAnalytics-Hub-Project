@@ -324,6 +324,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           requestedFields = Array.from(obj.fields);
         }
 
+        if (!config.fields || (config.fields && config.fields.includes('date'))) {
+          requestedFields.push('segments.date');
+        }
+
         query = `SELECT ${requestedFields.join(', ')} FROM ${requestedTable} WHERE segments.date BETWEEN '${start}' AND '${end}'`;
         req = await reportQuery(query);
         res = req.data.results || [];
@@ -508,9 +512,9 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
               break;
 
             default:
-              // const util = require('util');
-              // console.log(util.inspect(datum, {showHidden: false, depth: null}));
-              // throw new Error('Need to investigate new type of ads: ' + adData.ad_type);
+            // const util = require('util');
+            // console.log(util.inspect(datum, {showHidden: false, depth: null}));
+            // throw new Error('Need to investigate new type of ads: ' + adData.ad_type);
           }
           return adData;
         });

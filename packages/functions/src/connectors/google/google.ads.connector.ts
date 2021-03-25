@@ -57,6 +57,8 @@ const adsDimensionsJoin = {
 };
 
 export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleAdsReportDataConfig> {
+  title = 'Google Ads';
+
   configMainKey = 'account_id';
 
   dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions']);

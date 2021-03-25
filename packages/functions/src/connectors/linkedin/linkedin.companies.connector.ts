@@ -299,8 +299,7 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
       case 'daily_share':
         link = json.paging.links.find((l: any) => l.rel === 'next');
         if (link) { // weird share pagination
-          console.log(json);
-          throw new Error('in daily weird pagination');
+          console.log('in daily weird pagination but got all data...');
         }
         break;
       case 'ugc':

@@ -42,7 +42,6 @@ export const googleAdsDimensions: Dictionary = {
   'campaign_id': 'campaign.id',
   'ad_group_id': 'ad_group.id',
   'ad_id': 'ad_group_ad.ad.id',
-  'date': 'segments.date',
   'cost': 'metrics.cost_micros'
 };
 

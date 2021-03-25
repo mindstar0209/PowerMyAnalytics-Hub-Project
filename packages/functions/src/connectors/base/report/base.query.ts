@@ -292,8 +292,16 @@ export class ReportQuery {
       const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(t, subRequests[t], Object.keys(subRequests), false, true);
       mainQuery.select += ', ' + uniqueSubSchemaNames;
 
-      const keys = this.sqlJoinKeys(null, t, joinKeysNames, (this.tablesJoin[t] as ExtraTablesJoinContent).filters);
-      mainQuery.join += ` LEFT JOIN ${this.report.connector.type}_${t} ON ${keys} ` + extraJoins;
+      const joinContent = (this.tablesJoin[t] as ExtraTablesJoinContent);
+      const joinTableName = `${this.report.connector.type}_${t}`;
+
+      const keys = this.sqlJoinKeys(null, t, joinKeysNames, joinContent.filters);
+      let extraOn = '';
+      if (joinContent.onlyLastRow) {
+        const innerKeys = keys.replace(new RegExp(joinTableName, 'g'), `${joinTableName}_inner`);
+        extraOn = `AND ${joinTableName}.id = (SELECT MAX(id) FROM ${joinTableName} ${joinTableName}_inner WHERE ${innerKeys} LIMIT 1)`;
+      }
+      mainQuery.join += ` LEFT JOIN ${joinTableName} ON ${keys} ${extraOn} ` + extraJoins;
     });
 
 

@@ -43,7 +43,7 @@ const campaignsDimensionsJoin = {
 };
 
 const adGroupsDimensionsJoin = {
-  keys: ['adgroup_id'],
+  keys: ['ad_group_id'],
   extra: {
     campaigns_dimensions: campaignsDimensionsJoin
   }
@@ -376,7 +376,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
         report = res.map((datum: any) => ({
           campaign_id: datum.campaign.id,
-          adgroup_id: datum.adGroup.id,
+          ad_group_id: datum.adGroup.id,
           adgroup_name: datum.adGroup.name,
           adRotationMode: datum.adGroup.adRotationMode,
           adgroup_status: datum.adGroup.status,
@@ -392,7 +392,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         report = res.map((datum: any) => {
           const adData: any = {
             ad_id: datum.adGroupAd.ad.id,
-            adgroup_id: datum.adGroup.id,
+            ad_group_id: datum.adGroup.id,
             campaign_id: datum.campaign.id,
             ad_status: datum.adGroupAd.status,
             ad_type: datum.adGroupAd.ad.type,
@@ -530,7 +530,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
           const fixed: any = {
             campaign_id: datum.campaign.id,
-            adgroup_id: datum.adGroup.id,
+            ad_group_id: datum.adGroup.id,
             keyword_id: datum.adGroupCriterion.resourceName.split('~')[1],
             date: (datum.segments && datum.segments.date) || null, // null for live requests without date
             keyword_matchType: datum.adGroupCriterion.keyword.matchType,
@@ -552,7 +552,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
           const fixed: any = {
             campaign_id: datum.campaign.id,
-            adgroup_id: datum.adGroup.id,
+            ad_group_id: datum.adGroup.id,
             date: (datum.segments && datum.segments.date) || null, // null for live requests without date
             status: datum.searchTermView.status,
             search_term: datum.searchTermView.searchTerm,

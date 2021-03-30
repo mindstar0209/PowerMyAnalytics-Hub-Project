@@ -6,7 +6,7 @@ import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {ChangeOrganizationMemberRole, RemoveOrganizationMember} from '@store/organizations/organizations.actions';
-import {Observable, of} from 'rxjs';
+import {combineLatest, Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {PublicUserData, UserModel, UserRole} from '@pma/shared/types/user';
 import {OrganizationModel} from '@pma/shared/types/organization';
@@ -59,51 +59,32 @@ export class MemberSettingsComponent extends BaseComponent implements OnInit {
   }
 
   remove() {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent);
+    const title = this.transloco.translate('organizations.organization.members.settings.removeConfirmTitle');
+    const message = this.transloco.translate('organizations.organization.members.settings.removeConfirmMessage', {name: this.member.displayName});
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
     const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
       switchMap(() => this.store.dispatch(new RemoveOrganizationMember(this.member.uid))),
-      tap(this.notifyMemberRemoved.bind(this)),
+      tap(() => {
+        const translation = this.transloco.translate('organizations.organization.members.settings.removeDone', {name: this.member.displayName});
+        this.snackBar.open(translation, null, {
+          duration: 3000
+        });
+      }),
+      catchError(this.handleError.bind(this)),
       tap(() => dialogRef.close()),
-      catchError(err => this.handleRemovalError(err, dialogRef)),
-      tap(() => dialogRef.close()),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-
-    dialogRef.afterClosed().pipe(
-      tap(() => sub.unsubscribe()),
-      takeUntil(this.ngUnsubscribe)
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
     ).subscribe();
   }
 
-  /**
-   * TODO docs
-   * @param error Error
-   * @param dialogRef MatDialogRef<ConfirmDialogComponent>
-   */
-  private handleRemovalError(error: Error, dialogRef: MatDialogRef<ConfirmDialogComponent>) {
-    const translation = this.transloco.translate('api.errors.unknown');
-
-    dialogRef.componentInstance.isLoading = false;
-
-    this.snackBar.open(translation, null, {duration: 3000});
-
-    return of(error);
-  }
-
-  /**
-   * TODO docs
-   */
-  private notifyMemberRemoved() {
-    const translationPath = 'organizations.organization.members.snackbars.memberRemoved';
-    const translationParams = {name: this.member.displayName};
-    const translation = this.transloco.translate(translationPath, translationParams);
-
-    return this.snackBar.open(translation, null, {
-      duration: 3000
+  private handleError(e: Error) {
+    this.snackBar.open(e.message, null, {
+      panelClass: 'danger-background',
+      duration: 5000
     });
-  }
 
+    return of(e);
+  }
 }

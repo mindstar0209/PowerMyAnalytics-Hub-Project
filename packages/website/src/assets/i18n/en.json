@@ -157,6 +157,9 @@
   },
   "organizations.organization.members.settings.changeRole": "Promote to Owner",
   "organizations.organization.members.settings.remove": "Remove Member",
+  "organizations.organization.members.settings.removeConfirmTitle": "Remove member",
+  "organizations.organization.members.settings.removeConfirmMessage": "Are you sure you want to remove '{{name}}'?",
+  "organizations.organization.members.settings.removeDone": "You removed '{{name}}' from your organization",
   "app.plans.selector": {
     "unlimited": "Unlimited",
     "plans": {
@@ -447,7 +450,6 @@
   "organizations.organization.providers.dialogs.provider.new": "Add Account",
   "organizations.organization.providers.description": "Authenticate with data sources to connect your accounts.  Once an account is added, you can create integrations.",
   "organizations.organization.providers.dialogs.provider.snackbars.accountRemoved": "You have removed '{{name}}' from your accounts",
-  "organizations.organization.members.snackbars.memberRemoved": "You have removed '{{name}}' from your organization",
   "app.dialogs.confirm.title": "Are you sure?",
   "app.dialogs.confirm.content": "Are you sure you're willing to do this action?",
   "api.errors.internal": "Something went wrong. Please try again later.",

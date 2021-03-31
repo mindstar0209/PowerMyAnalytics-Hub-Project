@@ -229,7 +229,7 @@ export class OrganizationsService {
   }
 
   /**
-   * Get organization by customer ID
+   * Get first organization by customer ID
    * @param customerId Billing customer ID
    */
   static async getByCustomerId(customerId: string): Promise<FirebaseFirestore.DocumentSnapshot> {
@@ -239,7 +239,7 @@ export class OrganizationsService {
       .get();
 
     if (query.docs.length === 0) {
-      throw new NotFoundError('Couldn\'t find organization with customerId Id ' + customerId);
+      throw new NotFoundError('Couldn\'t find organization with customerId' + customerId);
     }
 
     return query.docs[0];
@@ -253,6 +253,18 @@ export class OrganizationsService {
     }
 
     return query.docs.map(d => d.data() as OrganizationDocument);
+  }
+
+  static async listForCustomerId(customerId: string): Promise<FirebaseFirestore.QueryDocumentSnapshot[]> {
+    const query = await OrganizationsService.collection
+      .where('billing.customerId', '==', customerId)
+      .get();
+
+    if (query.docs.length === 0) {
+      throw new NotFoundError('Couldn\'t find organizations with customerId' + customerId);
+    }
+
+    return query.docs;
   }
 
   static async listActive(): Promise<FirebaseFirestore.QueryDocumentSnapshot[]> {

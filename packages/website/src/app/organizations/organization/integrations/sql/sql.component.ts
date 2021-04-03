@@ -1,15 +1,34 @@
 import {Component, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {combineLatest, Observable, of} from 'rxjs';
-import {OrganizationModel, OrganizationSQLDatabase} from '../../../../../../../shared/types/organization';
+import {OrganizationModel, PublicOrganizationConnectionData, OrganizationSQLDatabase} from '../../../../../../../shared/types/organization';
 import {OrganizationsState} from '../../../../core/store/organizations/organizations.state';
-import {FormControl, FormGroup, Validators} from '@angular/forms';
+import {AbstractControl, FormControl, FormGroup, ValidatorFn, Validators} from '@angular/forms';
 import {BaseComponent} from '../../../../shared/components/base/base.component';
-import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {catchError, distinctUntilChanged, distinctUntilKeyChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {MatDialog} from '@angular/material/dialog';
 import {TranslocoService} from '@ngneat/transloco';
 import {ConfirmDialogComponent} from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import {RemoveSQLDatabase, UpdateSQLDatabaseDetails} from '../../../../core/store/organizations/organizations.actions';
+import {ConnectorsStateModel} from '@store/connectors/connectors.state';
+import {Router} from '@angular/router';
+import {AccountDialogComponent} from './components/account-dialog/account-dialog.component';
+import {ConnectorUsage} from '@pma/shared/types/organization';
+import {MatSnackBar} from '@angular/material/snack-bar';
+
+export function hostValidator(): ValidatorFn {
+  return (control: AbstractControl): {[key: string]: any} | null => {
+    const regexDomain = /^[a-zA-Z0-9][a-zA-Z0-9-]{1,61}[a-zA-Z0-9]\.[a-zA-Z]{2,}$/;
+    const regexIpv4 = /^((25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(\.|$)){4}$/;
+    const regexIpv6 = /^(([0-9a-fA-F]{1,4}:){7,7}[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,7}:|([0-9a-fA-F]{1,4}:){1,6}:[0-9a-fA-F]{1,4}|([0-9a-fA-F]{1,4}:){1,5}(:[0-9a-fA-F]{1,4}){1,2}|([0-9a-fA-F]{1,4}:){1,4}(:[0-9a-fA-F]{1,4}){1,3}|([0-9a-fA-F]{1,4}:){1,3}(:[0-9a-fA-F]{1,4}){1,4}|([0-9a-fA-F]{1,4}:){1,2}(:[0-9a-fA-F]{1,4}){1,5}|[0-9a-fA-F]{1,4}:((:[0-9a-fA-F]{1,4}){1,6})|:((:[0-9a-fA-F]{1,4}){1,7}|:)|fe80:(:[0-9a-fA-F]{0,4}){0,4}%[0-9a-zA-Z]{1,}|::(ffff(:0{1,4}){0,1}:){0,1}((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])|([0-9a-fA-F]{1,4}:){1,4}:((25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9])\.){3,3}(25[0-5]|(2[0-4]|1{0,1}[0-9]){0,1}[0-9]))$/;
+
+    if (!regexDomain.test(control.value) && !regexIpv4.test(control.value) && !regexIpv6.test(control.value)) {
+      return { invalidHost: {value: true} };
+    }
+
+    return null;
+  };
+}
 
 @Component({
   selector: 'app-sql',
@@ -18,17 +37,24 @@ import {RemoveSQLDatabase, UpdateSQLDatabaseDetails} from '../../../../core/stor
 })
 export class SqlComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(state => state.connectors) connectorsState$: Observable<ConnectorsStateModel>;
+  usage$: Observable<ConnectorUsage[]>;
+
+  isConnectionEditing = true;
+  isConnectionConfigured = false;
 
   form: FormGroup = new FormGroup({
-    host: new FormControl(null, [Validators.required]),
+    host: new FormControl(null, [Validators.required, hostValidator()]),
     database: new FormControl({value: 'pma_warehouse', disabled: true}, []),
     user: new FormControl(null, [Validators.required]),
     password: new FormControl(null, [Validators.required])
   });
 
   constructor(private dialog: MatDialog,
+              private snackBar: MatSnackBar,
               private transloco: TranslocoService,
-              private store: Store) {
+              private store: Store,
+              private router: Router) {
     super();
   }
 
@@ -36,6 +62,7 @@ export class SqlComponent extends BaseComponent implements OnInit {
     this.organization$.pipe(
       distinctUntilChanged((x, y) => x.id === y.id && Boolean(x.sqlDatabase) === Boolean(y.sqlDatabase)),
       tap(() => {
+        // Initialize form
         this.form.reset({database: 'pma_warehouse'});
         this.form.markAsPristine();
         this.form.controls.host.enable();
@@ -43,15 +70,56 @@ export class SqlComponent extends BaseComponent implements OnInit {
       map(org => org.sqlDatabase),
       filter(Boolean),
       tap<OrganizationSQLDatabase>(sqlDatabase => {
+        // Populate form values
         this.form.patchValue({
           host: sqlDatabase.host,
           database: sqlDatabase.database,
           user: sqlDatabase.user
         });
         this.form.controls.host.disable();
+        // console.log('Database exists, status:', sqlDatabase.status);
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+
+    this.organization$.pipe(
+      map(org => org.sqlDatabase),
+      filter((x: OrganizationSQLDatabase) => Boolean(x) && Boolean(x.status)),
+      tap(sqlDatabase => {
+        // console.log('Database exists with status:', sqlDatabase.status);
+        if (sqlDatabase.status.isValid) {
+          // When the database is succesfully configured, hide the form and show accounts
+          this.isConnectionConfigured = true;
+          this.isConnectionEditing = false;
+        }
+      }),
+    ).subscribe();
+
+    this.usage$ = this.organization$.pipe(
+      map(organization => {
+          const connections: ConnectorUsage[] = [];
+
+          organization.connections.forEach((connection, accountId) => {
+            Object.entries(connection.usage).forEach(([connector, usage]) => {
+              Object.entries(usage).forEach(([k, date]) => {
+                connections.push({
+                  organizationId: organization.id,
+                  accountId,
+                  account: connection.data,
+                  provider: connection.type,
+                  connector,
+                  lastUsed: new Date(date),
+                  usageKey: k,
+                  usageName: connection.usageNames && connector in connection.usageNames ? connection.usageNames[connector][k] : null
+                });
+              });
+            });
+          });
+
+          return connections;
+        }
+      )
+    );
   }
 
   submit() {
@@ -60,7 +128,7 @@ export class SqlComponent extends BaseComponent implements OnInit {
   }
 
   removeDatabase() {
-    const title = this.transloco.translate('organizations.organization.integrations.sql.form.submit.remove');
+    const title = this.transloco.translate('organizations.organization.integrations.sql.removeSqlConfirm');
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
 
     dialogRef.componentInstance.action.pipe(
@@ -68,8 +136,27 @@ export class SqlComponent extends BaseComponent implements OnInit {
       tap(() => dialogRef.componentInstance.isLoading = true),
       switchMap(() => this.store.dispatch(new RemoveSQLDatabase())),
       catchError(() => of()),
-      tap(() => dialogRef.close()),
+      tap(() => {
+        this.isConnectionConfigured = false;
+        dialogRef.close();
+
+        const messageNotify = this.transloco.translate('organizations.organization.integrations.sql.removeSqlDone');
+        this.snackBar.open(messageNotify, null, {
+          duration: 3000
+        });
+      }),
       takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
+  }
+
+  addAccountDialog() {
+    const dialogRef = this.dialog.open(AccountDialogComponent, {
+      panelClass: ['account-dialog', 'main-dialog']
+    });
+
+    dialogRef.afterClosed().pipe(
+      tap(() => this.router.navigate([])),
+      takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }
 }

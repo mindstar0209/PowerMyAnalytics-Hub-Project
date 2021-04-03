@@ -1,11 +1,44 @@
-mat-form-field {
-  display: block;
+@import "variables";
+
+h3 {
+  font-weight: 400;
 }
 
-#remove-sql {
-  text-align: right;
+#card-beta {
+  background-color: #fff6ed;
+}
+
+.action-button {
+  margin: 20px 0px 20px 0px;
+}
+
+.action-icon {
+  margin-right: 6px;
+}
+
+#action-icon-settings {
+  color: mat-color($app-primary, 500) !important;
+}
+
+#settings-card {
+  padding: 20px;
+  margin-top: 20px;
 }
 
 form {
   text-align: right;
+  margin-top: 20px;
+}
+
+mat-form-field {
+  display: block;
+  margin-bottom: 8px;
+}
+
+mat-error {
+  font-size: 12px;
+}
+
+.color-info {
+  color: mat-color($mat-gray, 600);
 }

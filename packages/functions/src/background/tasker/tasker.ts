@@ -826,6 +826,10 @@ export class Tasker {
     }
   }
 
+  async removeTasker() {
+    await this.removeTaskerChild(this.tasksRef);
+  }
+
   async taskFromLog(jobId: number, taskId?: number): Promise<InitialTask> {
     const jobs = await sql.query('SELECT * FROM `pma-meta`.`jobs` WHERE `id` = ' + jobId);
     const job = jobs[0];
@@ -852,10 +856,6 @@ export class Tasker {
       }
     }
     return jobTask;
-  }
-
-  async removeTasker() {
-    await this.removeTaskerChild(this.tasksRef);
   }
 
   private getRunner(type: string): TaskManager {

@@ -234,7 +234,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     await AccountsService.update(this.provider.id(account), {adsAccounts: accounts});
 
     return [{
-      type: 'SELECT_SINGLE',
+      type: 'SELECT_MULTIPLE',
       name: this.configMainKey,
       displayName: 'Account',
       helpText: 'Select the account you want to report on',

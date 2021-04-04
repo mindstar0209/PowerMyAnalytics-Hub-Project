@@ -62,7 +62,7 @@
 
                 <!-- Cancel subscription (for organization owner only) -->
                 <button (click)="cancelSubscription(org.organizationId, t('cancelPlanConfirm'), t('cancelPlanWarning'))"
-                        *ngIf="org.organizationOwnerEmail == user.email && org.subscriptionStatus !== 'cancelled'"
+                        *ngIf="org.organizationOwnerEmail == user.email && org.subscriptionStatus !== 'cancelled' && org.subscriptionStatus !== 'trial_expired'"
                         [matTooltip]="t('cancelSubscription')"
                         class="mat-icon-button mat-button-base billing-warn"
                         mat-icon-button>

@@ -327,4 +327,19 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       }
     }
   }
+
+  async bulkOperationCancel(account: ShopifyAccount, bulkId: string) {
+    // bulkId is like: "gid://shopify/BulkOperation/338607341635"
+    return this.provider.requestReport(account.token, `mutation {
+      bulkOperationCancel(id: "${bulkId}") {
+        bulkOperation {
+          id
+        }
+        userErrors {
+          field
+          message
+        }
+      }
+    }`);
+  }
 }

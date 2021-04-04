@@ -6,15 +6,16 @@ import {ConnectorsProviderPipe} from '@shared/pipes/connectors-provider/connecto
 import {first, map} from 'rxjs/operators';
 import {ConnectorProvider, ConnectorProviderModel} from '@pma/shared/types/connector-provider';
 import {ConfigItem} from '@pma/shared/types/connector';
-import {Observable} from 'rxjs';
+import {Observable, of} from 'rxjs';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import firebase from 'firebase/app';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ConnectorsProvidersService extends BaseService {
-
 
   constructor(private http: HttpClient,
               private transformer: ConnectorsProviderPipe,
@@ -58,7 +59,24 @@ export class ConnectorsProvidersService extends BaseService {
 
   removeUsage(organizationId: string, accountId: string, connector: string, usageKey: string): Promise<void> {
     const path = ['connections', accountId, 'usage', connector, usageKey].join('.');
-    console.log('Path', path);
     return this.organizations.update(organizationId, {[path]: firebase.firestore.FieldValue.delete()});
+  }
+
+  async addUsage(organizationId: string, accountId: string, connector: string, configType: string, usageKeys: string[], usageNames: string[]): Promise<any> {
+    // Add connector usage directly to Firestore organizations document
+    // NOTE:  This is not currently used. It is an alternative to using the organization HTTP endpoint 'update-usage' but would require changes to Firestore rules
+    const today = toShortISO(new Date());
+    const updateObj: Dictionary<string> = {};
+
+    usageKeys.forEach((k, i) => {
+      updateObj[`connections.${accountId}.usage.${connector}.${k}`] = today;
+      const name = usageNames[i];
+      if (name) {
+        updateObj[`connections.${accountId}.usageNames.${connector}.${k}`] = name;
+      }
+    });
+
+    console.log('Connector usage update:', organizationId, updateObj);
+    return this.organizations.update(organizationId, updateObj);
   }
 }

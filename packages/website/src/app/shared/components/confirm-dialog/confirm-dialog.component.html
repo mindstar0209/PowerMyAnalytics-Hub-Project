@@ -1,8 +1,8 @@
 <div *transloco="let t; read: 'app.dialogs.confirm'" [hidden]="isLoading">
   <h2 mat-dialog-title>{{ title || t('title') }}</h2>
 
-  <mat-dialog-content>
-    <p>{{ content || t('content') }}</p>
+  <mat-dialog-content *ngIf="content">
+    <p>{{ content }}</p>
   </mat-dialog-content>
 
   <mat-dialog-actions class="align-end">

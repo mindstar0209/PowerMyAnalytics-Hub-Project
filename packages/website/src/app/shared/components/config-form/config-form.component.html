@@ -23,10 +23,33 @@
                         [value]="option.value">{{option.label}}</mat-option>
           </mat-select>
 
-          <mat-select *ngSwitchCase="'SELECT_MULTIPLE'" [formControlName]="field.name">
-            <mat-option *ngFor="let option of field.options"
-                        [value]="option.value">{{option.label}}</mat-option>
-          </mat-select>
+          <ng-container *ngIf="integration != 'sql'">
+            <mat-select *ngSwitchCase="'SELECT_MULTIPLE'" [formControlName]="field.name">
+              <mat-option *ngFor="let option of field.options"
+                          [value]="option.value">{{option.label}}</mat-option>
+            </mat-select>
+          </ng-container>
+
+          <!-- SQL integration allows multiple selection of accounts -->
+          <ng-container *ngIf="integration == 'sql'">
+            <mat-select *ngSwitchCase="'SELECT_MULTIPLE'" [formControlName]="field.name" multiple>
+              <!-- Improve trigger label for multiple selection -->
+              <mat-select-trigger>
+                {{ getSelectTriggerLabel(field.options) }}
+                <span *ngIf="accounts.length > 1">
+                  (+ {{accounts.length - 1}} {{accounts.length === 2 ? 'option' : 'options'}} )
+                </span>
+              </mat-select-trigger>
+
+              <!-- Option to select/unselect all (when there are many options) -->
+              <mat-option *ngIf="field.options.length > 3 && accounts.length == 0" (click)="toggleSelectAll(field)" [value]="'toggle'">-- SELECT ALL --</mat-option>
+              <mat-option *ngIf="field.options.length > 3 && accounts.length > 0" (click)="toggleSelectAll(field)" [value]="'toggle'">-- UNSELECT ALL --</mat-option>
+              
+              <!-- Options -->
+              <mat-option *ngFor="let option of field.options"
+                          [value]="option.value">{{option.label}}</mat-option>
+            </mat-select>
+          </ng-container>
 
           <mat-select *ngSwitchCase="'CHECKBOX'" [formControlName]="field.name">
             <mat-option [value]="true">Yes</mat-option>
@@ -37,9 +60,8 @@
             TODO...
           </ng-container>
         </ng-container>
-        <mat-error *ngIf="form.get(field.name).errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
-        <mat-error
-          *ngIf="form.get(field.name).errors?.whitespace">{{ 'forms.errors.whitespace' | transloco }}</mat-error>
+        <mat-error *ngIf="form.get(field.name) && form.get(field.name).errors?.required">{{ 'forms.errors.required' | transloco }}</mat-error>
+        <mat-error *ngIf="form.get(field.name) && form.get(field.name).errors?.whitespace">{{ 'forms.errors.whitespace' | transloco }}</mat-error>
       </mat-form-field>
     </ng-container>
   </ng-container>

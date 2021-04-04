@@ -98,8 +98,10 @@ export class OnWriteOrganization extends OnWriteDocument {
   async handleTagsChange() {
     const organizationBefore = this.snapshot.before;
     const organizationAfter = this.snapshot.after;
+    const organizationId = organizationBefore.id;
 
     const mailchimp = new MailchimpListService();
+    mailchimp.setOrganizationId(organizationId);
     const oldTags = await this.stageMailchimpTags(organizationBefore, mailchimp);
     mailchimp.clearStagedTags();
     const newTags = await this.stageMailchimpTags(organizationAfter, mailchimp);

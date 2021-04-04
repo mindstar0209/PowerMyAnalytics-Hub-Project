@@ -6,13 +6,13 @@ import {Observable, of} from 'rxjs';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {MatPaginator} from '@angular/material/paginator';
-import {ConnectorUsage} from '../usage.component';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
 import {RemoveAccountUsage} from '@store/providers/providers.actions';
+import {ConnectorUsage} from '@pma/shared/types/organization';
 
 @Component({
   selector: 'app-usage-table',
@@ -48,6 +48,8 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
     this.updateDataSource();
   }
 
+  @Input() isBackfillAllowed = false;
+
   ngAfterViewInit() {
     this.updateDataSource();
   }
@@ -60,7 +62,8 @@ export class UsageTableComponent extends BaseComponent implements AfterViewInit 
   }
 
   async removeUsage(usage: ConnectorUsage) {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent);
+    const title = this.transloco.translate('organizations.organization.usage.table.actions.removeConfirm');
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
 
     const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),

@@ -87,6 +87,7 @@ export async function handleProrating(organizations: FirebaseFirestore.QueryDocu
     if (organization.billing.nextBilling.date) {
       const today = new Date();
       const billingDate = organization.billing.nextBilling.date.toDate();
+      billingDate.setFullYear(today.getFullYear());
 
       const todayDayOfMonth = today.getDate();
       let billingDayOfMonth = billingDate.getDate();

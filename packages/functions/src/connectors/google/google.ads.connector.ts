@@ -58,6 +58,7 @@ const adsDimensionsJoin = {
 
 export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleAdsReportDataConfig> {
   title = 'Google Ads';
+  logoName = 'google/google_ads';
 
   configMainKey = 'account_id';
 

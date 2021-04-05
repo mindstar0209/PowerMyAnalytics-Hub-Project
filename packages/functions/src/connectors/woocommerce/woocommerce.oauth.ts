@@ -21,14 +21,15 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       name: 'woocommerceInstructions',
       displayName: 'Obtain your Site Address and API Keys',
       options: [
+        {label: 'Find your Site Address in your site Settings', value: ''},
+        {label: 'Your Site Address must be secure (https) in order to use this connector.', value: ''},
         {label: 'In your WP site Go To WooCommerce -> Settings -> Advanced -> REST API -> Add key', value: ''},
         {label: 'Generate API Keys (Consumer Key and Consumer Secret)', value: ''},
         {
           label: 'Generate API Keys Manual',
           value: 'https://woocommerce.github.io/woocommerce-rest-api-docs/#rest-api-keys'
         },
-        {label: 'Find your Site Address in your site Settings', value: ''},
-        {label: 'Use them as an input.', value: ''}
+        {label: 'Use them as an input', value: ''}
       ]
     },
     {

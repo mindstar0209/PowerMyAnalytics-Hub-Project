@@ -159,8 +159,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
     if ('error' in json) {
       console.log('Errored in', url);
-      console.error(json.error);
-      throw new CodedError(json.error.code, json.error.message);
+      if (json.error.details) {
+        throw new CodedError(json.error.code, json.error.details[0].errors.map((e: any) => e.message).join(','));
+      } else {
+        console.error(json.error);
+        throw new CodedError(json.error.code, json.error.message);
+      }
     }
 
     // pagination

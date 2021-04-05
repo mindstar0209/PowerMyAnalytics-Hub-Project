@@ -68,7 +68,7 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     }
 
     if (url.protocol === 'http:') {
-      throw new BadRequestError('The connector support only secure (https) Woocommerce sites');
+      throw new BadRequestError('The connector support only secure (https) WooCommerce sites');
     }
 
     const token = {

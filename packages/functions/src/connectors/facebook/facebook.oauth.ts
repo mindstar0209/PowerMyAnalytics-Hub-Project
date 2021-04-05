@@ -3,7 +3,7 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {facebookAuthenticationConfig, FacebookAuthenticationConfig} from './facebook.config';
 import fetch from 'node-fetch';
-import {AuthorizationError, BadRequestError, NoAccountError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, NoAccountError, SplitDatesRetryError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {FacebookPage} from './facebook_pages.connector';
 import {FacebookAdAccount} from './facebook_ads.connector';
@@ -11,7 +11,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import * as crypto from 'crypto';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 
 
@@ -70,10 +70,12 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
     if (status.async_status === 'Job Completed') {
       return true;
     }
-    console.log(status);
-    if (status.async_status === 'Job Failed') {
+
+    const isTimeout = status.time_ref * 1000 < Date.now() - dayTime;
+    console.log(status, isTimeout);
+    if (status.async_status === 'Job Failed' || isTimeout) {
       if (toShortISO(dateRange.start) !== toShortISO(dateRange.end)) {
-        throw new Error('Split Dates'); // Error to split dates
+        throw new SplitDatesRetryError();
       }
 
       throw new TryAgainSoonResetAuxiliaryError();

@@ -2,7 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
-import {TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
+import {ServerError, SplitDatesRetryError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {innerQuery} from './shopify.config';
@@ -216,7 +216,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     const req = await this.provider.requestReport(account.token, query);
 
     if (!req.node) {
-      throw new UnrecoverableError('report status return as null');
+      throw new ServerError('report status return as null');
     }
     const reportStatus = req.node;
     console.log('reportStatus', reportStatus);
@@ -225,10 +225,14 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       return reportStatus;
     }
     if (reportStatus.status === 'CANCELLED' || reportStatus.status === 'CANCELED') {
-      throw new UnrecoverableError('Report Cancelled');
+      throw new ServerError('Report Cancelled');
     }
     if (reportStatus.status === 'FAILED' || reportStatus.status === 'EXPIRED') {
-      throw new UnrecoverableError(reportStatus.status + ' - ' + reportStatus.errorCode);
+      console.error(reportStatus.status + ' - ' + reportStatus.errorCode);
+      if (reportStatus.errorCode === 'ACCESS_DENIED') {
+        throw new UnrecoverableError(reportStatus.status + ' - ' + reportStatus.errorCode);
+      }
+      throw new SplitDatesRetryError();
     }
 
     return false;
@@ -253,6 +257,11 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     const timezone = account.timezone;
     const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).utc().format();
     const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).utc().format();
+
+    // no live report live requests because of the bulk operations limit (only 1 at time)
+    if (config.fields) {
+      return new DataResponse([]);
+    }
 
     let query;
     switch (config.type) {

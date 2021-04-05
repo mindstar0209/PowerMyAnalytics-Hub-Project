@@ -121,4 +121,11 @@ export class AccountsService {
 
     return accountsSnapshot.docs.map(doc => doc.data()) as ProviderAccount[];
   }
+
+  /**
+   * delete Account
+   */
+  static async deleteAccount(accountId: string): Promise<void> {
+    await AccountsService.accountRef(accountId).delete();
+  }
 }

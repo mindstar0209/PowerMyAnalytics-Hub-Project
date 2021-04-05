@@ -17,6 +17,7 @@ import {gaImportsHttp} from './http/ga-imports';
 import {CleanupCron} from './background/cleanup';
 import {cronBackupFirestore} from './background/maintenance/firestore-backup';
 import {cronBilling} from './services/subscriptions/subscriptions.cron';
+import {emailsHttp} from './http/emails';
 
 module.exports = {
   auth: {
@@ -41,7 +42,8 @@ module.exports = {
     thirdParty: thirdPartyHTTP,
     feedback: feedbackHttp,
     sheets: sheetsHttp,
-    gaImports: gaImportsHttp
+    gaImports: gaImportsHttp,
+    emails: emailsHttp
   },
   connectors: connectorsFunctions,
   importer: importerFunctions,

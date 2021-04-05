@@ -30,6 +30,12 @@ export class StaticNavItemsComponent implements OnInit {
       title: 'plans',
       link: '/plans',
     },
+    /*
+    {
+      title: 'resources',
+      link: '/resources'
+    },
+    */
     {
       title: 'support',
       href: 'https://support.powermyanalytics.com/portal/kb',

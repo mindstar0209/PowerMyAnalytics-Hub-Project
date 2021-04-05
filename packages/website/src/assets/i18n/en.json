@@ -532,6 +532,7 @@
   "app.nav.menu.home.title": "Home",
   "app.nav.menu.plans.title": "Plans",
   "app.nav.menu.support.title": "Support",
+  "app.nav.menu.resources.title": "Resources",
   "app.footer.links.about": "About us",
   "app.footer.links.affiliates": "Affiliates",
   "app.footer.links.contact": "Contact",
@@ -542,5 +543,24 @@
   "app.get-started.title": "Get Started Today!",
   "app.get-started.description": "Free trial with $500 credit for first 60 days\nPay only for what you use – Plans start at just $9.95/month",
   "app.get-started.buttons.pricing": "View Pricing",
-  "app.get-started.buttons.demo": "Schedule Demo"
+  "app.get-started.buttons.demo": "Schedule Demo",
+
+  "app.emails.title": "Email Templates",
+  "app.emails.filterGroup": "Email Group",
+  "app.emails.filterLanguage": "Language",
+  "app.emails.filterSearch": "Search",
+  "app.emails.test": "Test",
+  "app.emails.testSend": "Send",
+  "app.emails.cloneAs": "Clone As",
+  "app.emails.columns.name": "Name",
+  "app.emails.columns.template": "Mailchimp Template",
+  "app.emails.columns.tokens": "Tokens",
+  "app.emails.columns.subject": "Subject",
+  "app.emails.columns.titleText": "Title Text",
+  "app.emails.columns.subtitleHtml": "Subtitle HTML",
+  "app.emails.columns.footerHtml": "Footer HTML",
+  "app.emails.columns.buttonText": "Button Text",
+  "app.emails.columns.buttonUrl": "Button URL",
+  "app.emails.columns.isHubNotification": "Hub Notify",
+  "app.emails.columns.hubNotification": "Hub Message"
 }

@@ -843,6 +843,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 entity = inMail[inMailId];
                 datum.creative_name = entity.name;
                 datum.title = `${entity.name} - ${entity.subject} (${entity.id})`;
+
+                destinationUrl = entity.subContent ? entity.subContent[Object.keys(entity.subContent)[0]].action : null;
+                this.utmUpdate(datum, destinationUrl);
                 break;
               case 'SPONSORED_VIDEO':
                 datum.ugc_urn = c.reference;

@@ -2,7 +2,7 @@ import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
-import {ServerError, SplitDatesRetryError, TryAgainSoonError} from '../../utils/errors/errors';
+import {ServerError, SplitDatesRetryError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {innerQuery} from './shopify.config';
@@ -229,6 +229,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     }
     if (reportStatus.status === 'FAILED' || reportStatus.status === 'EXPIRED') {
       console.error(reportStatus.status + ' - ' + reportStatus.errorCode);
+      if (reportStatus.errorCode === 'ACCESS_DENIED') {
+        throw new UnrecoverableError(reportStatus.status + ' - ' + reportStatus.errorCode);
+      }
       throw new SplitDatesRetryError();
     }
 

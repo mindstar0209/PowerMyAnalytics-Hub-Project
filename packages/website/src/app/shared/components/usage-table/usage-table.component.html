@@ -37,7 +37,7 @@
       <th *matHeaderCellDef mat-header-cell>{{ t('actions') }}</th>
       <td *matCellDef="let usage" mat-cell>
         <!-- Backfill import, when account token is valid -->
-        <ng-container *ngIf="usage.account.isTokenValid !== false">
+        <ng-container *ngIf="isBackfillAllowed && usage.account.isTokenValid !== false">
           <button [matMenuTriggerFor]="backfillMenu" [matTooltip]="t('actions.backfillConnection')" mat-icon-button>
             <fa-icon [icon]="['fas', 'cloud-upload']"></fa-icon>
           </button>

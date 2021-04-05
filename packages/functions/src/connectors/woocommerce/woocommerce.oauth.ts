@@ -23,7 +23,10 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       options: [
         {label: 'In your WP site Go To WooCommerce -> Settings -> Advanced -> REST API -> Add key', value: ''},
         {label: 'Generate API Keys (Consumer Key and Consumer Secret)', value: ''},
-        {label: 'Generate API Keys Manual', value: 'https://woocommerce.github.io/woocommerce-rest-api-docs/#rest-api-keys'},
+        {
+          label: 'Generate API Keys Manual',
+          value: 'https://woocommerce.github.io/woocommerce-rest-api-docs/#rest-api-keys'
+        },
         {label: 'Find your Site Address in your site Settings', value: ''},
         {label: 'Use them as an input.', value: ''}
       ]
@@ -62,6 +65,10 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       url = new URL(code.siteAddress);
     } catch (e) {
       throw new BadRequestError('Invalid Site Address');
+    }
+
+    if (url.protocol === 'http:') {
+      throw new BadRequestError('The connector support only secure (https) Woocommerce sites');
     }
 
     const token = {

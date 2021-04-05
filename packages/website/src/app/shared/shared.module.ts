@@ -70,6 +70,8 @@ import {MatPaginatorModule} from '@angular/material/paginator';
 import {MatCardModule} from '@angular/material/card';
 import {MatRadioModule} from '@angular/material/radio';
 import {IntegrationComponent} from './components/integration/integration.component';
+import {UsageTableComponent} from './components/usage-table/usage-table.component';
+import {BackfillMenuModule} from '../components/backfill-menu/backfill-menu.module';
 
 const sharedPipes = [
   UserPipe,
@@ -95,7 +97,8 @@ const sharedComponents = [
   SignInWithGoogleComponent,
   IconComponent,
   SheetsTableComponent,
-  IntegrationComponent
+  IntegrationComponent,
+  UsageTableComponent
 ];
 
 @NgModule({
@@ -136,6 +139,7 @@ const sharedComponents = [
     MatCardModule,
     MatTableModule,
     MatPaginatorModule,
+    BackfillMenuModule
   ],
   providers: [
     ...sharedPipes,

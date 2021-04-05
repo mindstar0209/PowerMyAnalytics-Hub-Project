@@ -95,7 +95,7 @@ export class OrganizationsService {
 
     return Promise.all([
       this.update(id, updateObj),
-      LogsService.log(ref, 'organization.usageUpdated', {type, usageNames, date}) // TODO move to organizationOnWrite
+      LogsService.log(ref, 'organization.usageUpdated', {type, usageNames, date})
     ]);
   }
 

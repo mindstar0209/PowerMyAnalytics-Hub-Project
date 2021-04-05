@@ -255,6 +255,11 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).utc().format();
     const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).utc().format();
 
+    // no live report live requests because of the bulk operations limit (only 1 at time)
+    if (config.fields) {
+      return new DataResponse([]);
+    }
+
     let query;
     switch (config.type) {
       case 'orders':

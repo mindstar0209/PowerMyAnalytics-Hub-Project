@@ -9,7 +9,8 @@ import {encrypt} from '../../utils/encryption/encryption';
 import {SQLDatabaseService} from '../../services/sql-database/sql-database.service';
 import {BadRequestError} from '../../utils/errors/errors';
 import {tasker} from '../../connectors';
-
+import {toShortISO} from '../../../../shared/utils/date/date';
+import {AccountsService} from '../../services/accounts.service';
 
 export class OrganizationsController {
 
@@ -102,7 +103,7 @@ export class OrganizationsController {
   }
 
   /**
-   * Update spreadsheet last usage
+   * Update SQL connection
    */
   static async updateSQLDetails(req: Request, res: Response) {
     const {host, database, user, password} = req.body;
@@ -147,6 +148,16 @@ export class OrganizationsController {
     res.status(201).send('');
   }
 
+  static async updateUsage(req: Request, res: Response) {
+    const today = toShortISO(new Date());
+
+    await Promise.all([
+      OrganizationsService.updateUsage(req.organizationSnapshot.id, req.accountSnapshot.id, req.body.type, req.body.usageKeys, req.body.usageNames, today),
+      AccountsService.updateUsage(req.accountSnapshot.id, req.body.type, req.body.usageKeys, req.body.usageNames, today)
+    ]);
+
+    res.status(201).send('');
+  }
 
   static async getIntegrationStatus(req: Request, res: Response) {
     const organization = req.organizationSnapshot.data() as OrganizationDocument;

@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {ConnectorsProvidersService} from '@core/services/conntectors-providers/connectors-providers.service';
 import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
-import {AddProviderCredentialsAccount, FetchProviderCredentialsFields, FetchProviders, OpenConnectorInDataStudio, OpenOAuthWindow, RemoveAccountUsage} from '@store/providers/providers.actions';
+import {AddProviderCredentialsAccount, FetchProviderCredentialsFields, FetchProviders, OpenConnectorInDataStudio, OpenOAuthWindow, RemoveAccountUsage, AddAccountUsage} from '@store/providers/providers.actions';
 import {keyBy} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorProviderModel} from '@pma/shared/types/connector-provider';
@@ -131,6 +131,14 @@ export class ConnectorsProvidersState implements NgxsOnInit {
   @Action(RemoveAccountUsage)
   removeUsage({patchState, dispatch}: StateContext<ProvidersStateModel>, {organizationId, accountId, connector, usageKey}: RemoveAccountUsage) {
     return of(this.service.removeUsage(organizationId, accountId, connector, usageKey));
+  }
+
+  /**
+   * Add usage for given path
+   */
+  @Action(AddAccountUsage)
+  addUsage({patchState, dispatch}: StateContext<ProvidersStateModel>, {organizationId, accountId, connector, configType, usageKeys, usageNames}: AddAccountUsage) {
+    return of(this.service.addUsage(organizationId, accountId, connector, configType, usageKeys, usageNames));
   }
 
   /**

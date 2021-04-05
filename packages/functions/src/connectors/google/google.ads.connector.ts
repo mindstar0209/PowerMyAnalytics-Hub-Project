@@ -159,8 +159,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
     if ('error' in json) {
       console.log('Errored in', url);
-      console.error(json.error);
-      throw new CodedError(json.error.code, json.error.message);
+      if (json.error.details) {
+        throw new CodedError(json.error.code, json.error.details[0].errors.map((e: any) => e.message).join(','));
+      } else {
+        console.error(json.error);
+        throw new CodedError(json.error.code, json.error.message);
+      }
     }
 
     // pagination
@@ -235,7 +239,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     await AccountsService.update(this.provider.id(account), {adsAccounts: accounts});
 
     return [{
-      type: 'SELECT_SINGLE',
+      type: 'SELECT_MULTIPLE',
       name: this.configMainKey,
       displayName: 'Account',
       helpText: 'Select the account you want to report on',

@@ -10,8 +10,16 @@ export const accountMiddleware: RequestHandler = async (req, res, next) => {
     throw new ServerError('Must use organizationMiddleware before accountMiddleware');
   }
 
-  // Take account ID from request parameters or query
-  const accountId: string = 'accountId' in req.params ? req.params.accountId.toString() : req.query.accountId as string;
+  // Take account ID from request body or parameters or query
+  let accountId;
+  
+  if ('accountId' in req.params) {
+    accountId = req.params.accountId.toString();
+  } else if ('accountId' in req.query) {
+    accountId = req.query.accountId as string;
+  } else if (req.body && 'accountId' in req.body) {
+    accountId = req.body.accountId.toString();
+  }
 
   console.log({accountId});
 

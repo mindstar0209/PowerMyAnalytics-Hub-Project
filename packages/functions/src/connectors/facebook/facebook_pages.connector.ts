@@ -310,7 +310,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   protected buildMetricsResponse(metricsResponse: any[], page_id: string, period: string, offsetTimezone = true) {
     const dates: Dictionary<Dictionary<any>> = {};
     metricsResponse.forEach(metric => {
-      metric.values.forEach(({value, end_time}: any) => {
+      metric.values.filter(({end_time}: any) => Boolean(end_time)).forEach(({value, end_time}: any) => {
         const date = end_time.substr(0, 10);
         if (!(date in dates)) {
           const dateObj = new Date(date);
@@ -347,3 +347,5 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     return page.name;
   }
 }
+
+

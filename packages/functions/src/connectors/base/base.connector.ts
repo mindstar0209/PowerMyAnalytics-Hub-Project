@@ -927,7 +927,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return functions.runWith(opts).https.onRequest(this.exportReportApp());
   }
 
-
   exports(): { [key: string]: any } {
     return {
       config: this.exportConfig(),

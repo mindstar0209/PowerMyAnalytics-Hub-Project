@@ -135,7 +135,9 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         });
 
         // no pagination needed for these reports #1605
-        return new DataResponse(this.buildMetricsResponse(insights.data, config.page_id, 'day'));
+        const data = this.buildMetricsResponse(insights.data, config.page_id, 'day');
+        data.push({date: toShortISO(start)}); // Add zero row for start date
+        return new DataResponse(data);
       case 'posts':
         metrics = subsetFields(postMetrics.concat(postMetricsReactions), config.fields);
         fields = subsetFields(postFields, config.fields, ['created_time']);

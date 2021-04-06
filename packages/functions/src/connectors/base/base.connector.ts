@@ -225,7 +225,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   // Get parameters for interface config for an account
-  async accountConfig(account: T): Promise<ConfigItem[]> {
+  async accountConfig(account: T, isTasker = false): Promise<ConfigItem[]> {
     // By default, there is no config per account
     return [];
   }
@@ -530,7 +530,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   async runConfigTask(task: Task, account: T) {
     try {
-      await this.accountConfig(account);
+      await this.accountConfig(account, true);
     } catch (e) {
       // If authorization error in config, don't run any future tasks until user logs in
       if (e instanceof AuthorizationError) {
@@ -926,7 +926,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     return functions.runWith(opts).https.onRequest(this.exportReportApp());
   }
-
 
   exports(): { [key: string]: any } {
     return {

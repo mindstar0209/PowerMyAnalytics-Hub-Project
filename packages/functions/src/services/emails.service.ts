@@ -6,7 +6,6 @@ import {OrganizationsService} from './organizations/organizations.service';
 import {UsersService} from './users.service';
 import {wait} from '../../../shared/utils/wait/wait';
 import {toShortISO} from '../../../shared/utils/date/date';
-import {ConnectorsList} from '../connectors';
 import {NotificationsService} from './notifications/notifications.service';
 
 const mandrill = require('mandrill-api/mandrill');
@@ -157,7 +156,7 @@ export class EmailsService {
             'INVITER-NAME': inviterName,
             'ORG-NAME': organizationName
           };
-      
+
           await EmailsService.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
         } else {
           emailSubstitutions = {
@@ -204,12 +203,13 @@ export class EmailsService {
           const accountName = account.get('name');
 
           const providerType = 'criteo';
-          let providerName = 'Provider type unknown';
-          const connectorObj = ConnectorsList.find(c => c.provider.type === providerType);
-          if (connectorObj) {
-            providerName = connectorObj.title;
-          }
-        
+          const providerName = 'Criteo';
+          // TODO this creates a circular dependency
+          // const connectorObj = ConnectorsList.find(c => c.provider.type === providerType);
+          // if (connectorObj) {
+          //   providerName = connectorObj.title;
+          // }
+
           emailSubstitutions = {
             'ORG-ID': organizationId,
             'ORG-NAME': organizationName,

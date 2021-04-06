@@ -87,10 +87,12 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     return this.pageName(page);
   }
 
-  async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
-    const pages = await this.getPages(account.token);
-
-    await AccountsService.update(this.provider.id(account), {pages});
+  async accountConfig(account: FacebookAccount, isTasker = false): Promise<ConfigItem[]> {
+    let pages = account.pages;
+    if (isTasker || !pages) { // DS config timeout fetching pages https://github.com/AmitMY/pma-auth/issues/1757
+      pages = await this.getPages(account.token);
+      await AccountsService.update(this.provider.id(account), {pages});
+    }
 
     return [{
       type: 'SELECT_MULTIPLE',
@@ -133,7 +135,9 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         });
 
         // no pagination needed for these reports #1605
-        return new DataResponse(this.buildMetricsResponse(insights.data, config.page_id, 'day'));
+        const data = this.buildMetricsResponse(insights.data, config.page_id, 'day');
+        data.push({date: toShortISO(start)}); // Add zero row for start date
+        return new DataResponse(data);
       case 'posts':
         metrics = subsetFields(postMetrics.concat(postMetricsReactions), config.fields);
         fields = subsetFields(postFields, config.fields, ['created_time']);
@@ -310,7 +314,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   protected buildMetricsResponse(metricsResponse: any[], page_id: string, period: string, offsetTimezone = true) {
     const dates: Dictionary<Dictionary<any>> = {};
     metricsResponse.forEach(metric => {
-      metric.values.forEach(({value, end_time}: any) => {
+      metric.values.filter(({end_time}: any) => Boolean(end_time)).forEach(({value, end_time}: any) => {
         const date = end_time.substr(0, 10);
         if (!(date in dates)) {
           const dateObj = new Date(date);
@@ -347,3 +351,5 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     return page.name;
   }
 }
+
+

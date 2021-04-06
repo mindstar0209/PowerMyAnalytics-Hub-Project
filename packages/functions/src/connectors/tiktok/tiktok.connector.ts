@@ -235,26 +235,25 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           dimensions.push('stat_time_day');
         }
 
-        let reportType = 'BASIC';
-        let requestedLevel = 'ad_id';
-        let level = tiktokLevels[requestedLevel];
-        if (config.fields) {
-          requestedLevel = this.requestLevel(config.fields);
+        let reportType = 'AUDIENCE';
+        let requestedLevel = 'advertiser_id';
+        let level = 'AUCTION_ADVERTISER';
+        if (config.type === 'ads') {
+          reportType = 'BASIC';
+          requestedLevel = 'ad_id';
           level = tiktokLevels[requestedLevel];
 
-          // Audience breakdowns
-          const configAudienceDimensions = subsetFields(tiktokAudienceDimensions[config.type], config.fields);
+          if (config.fields) {
+            requestedLevel = this.requestLevel(config.fields);
+            level = tiktokLevels[requestedLevel];
+          }
+        } else { // Audience breakdowns
+          // const configAudienceDimensions = subsetFields(tiktokAudienceDimensions[config.type], config.fields);
+          const configAudienceDimensions = tiktokAudienceDimensions[config.type];
           if (configAudienceDimensions.length > 0) {
             if (configAudienceDimensions.length === 1 || subsetFields(['age', 'gender'], configAudienceDimensions).length === 2) {
               dimensions = dimensions.concat(configAudienceDimensions);
             }
-            //  else {
-            //   throw new BadRequestError('Can\'t mix and match audience dimensions beside age and gender');
-            // }
-
-            reportType = 'AUDIENCE';
-            requestedLevel = 'advertiser_id';
-            level = tiktokLevels[requestedLevel];
             metrics = subsetFields(tiktokMetrics, config.fields); // override metrics in case that client want campaign/adgroup/ad id (force to advertiser level)
           }
         }

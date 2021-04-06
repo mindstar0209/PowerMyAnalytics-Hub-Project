@@ -87,10 +87,12 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     return this.pageName(page);
   }
 
-  async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
-    const pages = await this.getPages(account.token);
-
-    await AccountsService.update(this.provider.id(account), {pages});
+  async accountConfig(account: FacebookAccount, isTasker = false): Promise<ConfigItem[]> {
+    let pages = account.pages;
+    if (isTasker || !pages) { // DS config timeout fetching pages https://github.com/AmitMY/pma-auth/issues/1757
+      pages = await this.getPages(account.token);
+      await AccountsService.update(this.provider.id(account), {pages});
+    }
 
     return [{
       type: 'SELECT_MULTIPLE',

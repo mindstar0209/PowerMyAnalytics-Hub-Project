@@ -27,7 +27,7 @@ export type GoogleAdsType =
 export interface GoogleAdsReportDataConfig extends ReportDataConfig {
   type: GoogleAdsType;
   account_id: string;
-  page?: { page_token: string };
+  page?: { pageToken: string };
 }
 
 export interface GoogleAdsSubAccount {
@@ -119,7 +119,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(undefined);
     let data: any[] = [];
     while (pagination) {
-      const response: DataResponse = await this.request(path, token, body, method, headers, {...pagination.page, ...other_params});
+      const response: DataResponse = await this.request(path, token, {...pagination.page, ...body}, method, headers, other_params);
       data = data.concat(response.data.results);
 
       pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
@@ -134,7 +134,13 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     headers['developer-token'] = this.provider.config.developerToken;
     const authorizationHeader = {'authorization': 'Bearer ' + token.access_token, ...headers};
 
-    console.info('Requesting Google Ads', url, token.access_token, JSON.stringify(body), method);
+    console.info('Requesting Google Ads', JSON.stringify({
+      headers,
+      url,
+      token: token.access_token,
+      body,
+      method
+    }, null, 2));
 
     let res;
     switch (method) {
@@ -159,24 +165,29 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
     if ('error' in json) {
       console.log('Errored in', url);
-      console.error(json.error);
-      throw new CodedError(json.error.code, json.error.message);
+      if (json.error.details) {
+        throw new CodedError(json.error.code, json.error.details[0].errors.map((e: any) => e.message).join(','));
+      } else {
+        console.error(json.error);
+        throw new CodedError(json.error.code, json.error.message);
+      }
     }
 
     // pagination
     const extras = [];
     if ('nextPageToken' in json) {
       console.log('In pagination');
-      extras.push(new PaginationComplexResponse({page_token: json.nextPageToken}));
+      extras.push(new PaginationComplexResponse({pageToken: json.nextPageToken}));
     }
     return new DataResponse(json, extras);
   }
 
   async subAccounts(token: Token, accountId: string, loginCustomerId: string): Promise<any[]> {
     const query = googleAdsSqlQueries['customers'];
-    const accountsReq: any = await this.requestSync(`customers/${accountId}/googleAds:search`, token, {query}, 'POST', {'login-customer-id': loginCustomerId}, {
-      page_size: 10000
-    });
+    const accountsReq: any = await this.requestSync(`customers/${accountId}/googleAds:search`, token, {
+      query,
+      pageSize: 10000
+    }, 'POST', {'login-customer-id': loginCustomerId});
 
     const accountsFilterManger = accountsReq.map((a: any) => a.customerClient).filter((a: any) => !(a.manager && a.level === '0')); // filter out root manager
     const accounts: any[] = await Promise.all(accountsFilterManger.map(async(a: any) => {
@@ -220,7 +231,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
     return reducedAccounts.filter((a: any) => !a.manager).map((a: any) => ({
       id: a.id,
-      name: a.descriptiveName,
+      name: a.descriptiveName ? a.descriptiveName : a.id,
       currency: a.currencyCode,
       timezone: a.timeZone,
       loginCustomerId: a.loginCustomerId
@@ -232,7 +243,9 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       throw new BadRequestError('This Google account is missing Google Ads permissions. Please go to https://hub.powermyanalytics.com/organizations/?provider=google and "Add Account" again.');
     }
     const accounts = await this.accounts(account.token);
-    await AccountsService.update(this.provider.id(account), {adsAccounts: accounts});
+    if (accounts.length > 0) {
+      await AccountsService.update(this.provider.id(account), {adsAccounts: accounts});
+    }
 
     return [{
       type: 'SELECT_MULTIPLE',
@@ -308,16 +321,16 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     const end = toShortISO(dateRange.end);
 
     const reportQuery = (query: string) => {
-      return this.request(`customers/${config.account_id}/googleAds:search`, account.token, {query}, 'POST', {'login-customer-id': adsAccount.loginCustomerId}, {
-        page_size: 10000,
-        ...config.page
-      });
+      return this.request(`customers/${config.account_id}/googleAds:search`, account.token, {
+        query, ...config.page,
+        pageSize: 10000
+      }, 'POST', {'login-customer-id': adsAccount.loginCustomerId});
     };
 
     switch (config.type) {
       case 'insights':
         let requestedTable = 'ad_group_ad';
-        let requestedFields: any[] = googleAdsFields['ad_group_ad'];
+        let requestedFields: any[] = Array.from(googleAdsFields['ad_group_ad']);
         if (config.fields) {
           const rewrittenFields = this.rewriting(config.fields);
           const obj = this.requestLevelAndFields(rewrittenFields);

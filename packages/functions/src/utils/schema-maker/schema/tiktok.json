@@ -1,8 +1,39 @@
 [
   {
-    "name": "CTR",
+    "name": "cost_per_generate_lead",
     "tables": [
       "ads"
+    ],
+    "label": "Cost per Generate Lead",
+    "formula": "SUM(spend)/SUM(total_sales_lead)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "value_per_generate_lead",
+    "tables": [
+      "ads"
+    ],
+    "label": "Value per Generate Lead",
+    "formula": "SUM(total_sales_lead_value)/SUM(total_sales_lead)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "CTR",
+    "tables": [
+      "ads",
+      "ads_age_gender",
+      "ads_country_code",
+      "ads_platform",
+      "ads_placement"
     ],
     "label": "CTR",
     "description": "The percentage of times people saw your ad and performed a click",
@@ -17,7 +48,11 @@
   {
     "name": "CPC",
     "tables": [
-      "ads"
+      "ads",
+      "ads_age_gender",
+      "ads_country_code",
+      "ads_platform",
+      "ads_placement"
     ],
     "label": "CPC",
     "description": "The average amount of money you've spent on a click",
@@ -45,7 +80,11 @@
   {
     "name": "cost_per_show_uv_mille",
     "tables": [
-      "ads"
+      "ads",
+      "ads_age_gender",
+      "ads_country_code",
+      "ads_platform",
+      "ads_placement"
     ],
     "label": "Cost per 1,000 People Reached",
     "description": "The average cost to reach 1,000 unique users",
@@ -59,7 +98,11 @@
   {
     "name": "CPA",
     "tables": [
-      "ads"
+      "ads",
+      "ads_age_gender",
+      "ads_country_code",
+      "ads_platform",
+      "ads_placement"
     ],
     "label": "CPA",
     "description": "The average amount of money you've spent on a conversion",
@@ -73,7 +116,11 @@
   {
     "name": "conversion_rate",
     "tables": [
-      "ads"
+      "ads",
+      "ads_age_gender",
+      "ads_country_code",
+      "ads_platform",
+      "ads_placement"
     ],
     "label": "CVR",
     "description": "The percentage of results you received out of all the clicks of your ads",
@@ -88,7 +135,11 @@
   {
     "name": "effect_cost",
     "tables": [
-      "ads"
+      "ads",
+      "ads_age_gender",
+      "ads_country_code",
+      "ads_platform",
+      "ads_placement"
     ],
     "label": "Cost Per Result",
     "description": "The average amount of money you've spent on a result",
@@ -102,7 +153,11 @@
   {
     "name": "effect_rate",
     "tables": [
-      "ads"
+      "ads",
+      "ads_age_gender",
+      "ads_country_code",
+      "ads_platform",
+      "ads_placement"
     ],
     "label": "Effect Rate",
     "description": "The percentage of results you received out of all the impressions of your ads",

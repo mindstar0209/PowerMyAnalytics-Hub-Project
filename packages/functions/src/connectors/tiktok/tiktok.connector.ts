@@ -8,8 +8,7 @@ import {TikTokAccount, TikTokOAuthProvider} from './tiktok.oauth';
 import fetch from 'node-fetch';
 import {AccountsService} from '../../services/accounts.service';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {tiktokAudience, tiktokAudienceDimensions, tiktokDimensions, tiktokLevels, tiktokMetrics, tiktokOnOffStatus, tiktokStatus} from './tiktok.config';
+import {tiktokAdsMetrics, tiktokAudience, tiktokDimensions, tiktokAudienceMetrics, tiktokOnOffStatus, tiktokStatus} from './tiktok.config';
 import {pick} from 'lodash';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';
@@ -228,36 +227,27 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       case 'ads_country_code':
       case 'ads_platform':
       case 'ads_placement':
-
-        let metrics = subsetFields(tiktokDimensions.concat(tiktokMetrics), config.fields, ['clicks']);
-        let dimensions: string[] = [];
-        if (!config.fields || config.fields.includes((this.dateColumn))) { // Ask for totals if live request and date not in fields
-          dimensions.push('stat_time_day');
+        if (config.fields) {
+          return new DataResponse([]);
         }
 
-        let reportType = 'AUDIENCE';
-        let requestedLevel = 'advertiser_id';
-        let level = 'AUCTION_ADVERTISER';
+        let dimensions: string[] = ['stat_time_day'];
+        let metrics: string[] = [];
+        let reportType, level;
+
+        reportType = 'AUDIENCE';
+        level = 'AUCTION_ADVERTISER';
         if (config.type === 'ads') {
           reportType = 'BASIC';
-          requestedLevel = 'ad_id';
-          level = tiktokLevels[requestedLevel];
+          level = 'AUCTION_AD';
+          metrics = tiktokAdsMetrics;
 
-          if (config.fields) {
-            requestedLevel = this.requestLevel(config.fields);
-            level = tiktokLevels[requestedLevel];
-          }
         } else { // Audience breakdowns
-          // const configAudienceDimensions = subsetFields(tiktokAudienceDimensions[config.type], config.fields);
-          const configAudienceDimensions = tiktokAudienceDimensions[config.type];
-          if (configAudienceDimensions.length > 0) {
-            if (configAudienceDimensions.length === 1 || subsetFields(['age', 'gender'], configAudienceDimensions).length === 2) {
-              dimensions = dimensions.concat(configAudienceDimensions);
-            }
-            metrics = subsetFields(tiktokMetrics, config.fields); // override metrics in case that client want campaign/adgroup/ad id (force to advertiser level)
-          }
+          metrics = tiktokAudienceMetrics;
+          dimensions.push('advertiser_id');
         }
-        dimensions.push(requestedLevel);
+
+        dimensions = dimensions.concat(tiktokDimensions[config.type]);
 
         otherParams = {
           advertiser_id: config.account_id,
@@ -265,7 +255,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           data_level: level,
           start_date: start,
           end_date: end,
-          metrics: this.arrayToString(metrics.filter(f => (f !== requestedLevel))), // ? how can we entered ..._id ?
+          metrics: this.arrayToString(metrics),
           dimensions: this.arrayToString(dimensions),
           page_size: 1000,
           ...config.page
@@ -275,7 +265,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         res = req.data.list;
 
         report = res.map((datum: any) => {
-          datum.dimensions.date = datum.dimensions.stat_time_day ? datum.dimensions.stat_time_day : toShortISO(dateRange.start); // totals case use date range start
+          datum.dimensions.date = datum.dimensions.stat_time_day;
           delete datum.dimensions.stat_time_day;
 
           datum.metrics.real_time_result = datum.metrics.real_time_result === '-' ? null : datum.metrics.real_time_result;
@@ -295,7 +285,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         }
 
         // generate null rows for dates that not in the report
-        if (!config.page && !config.fields) { // padding only on first page with start and end date
+        if (!config.page) { // padding only on first page with start and end date
           report = report.concat([{date: toShortISO(dateRange.start)}, {date: toShortISO(dateRange.end)}]);
         }
 

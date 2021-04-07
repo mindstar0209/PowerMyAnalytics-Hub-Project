@@ -18,22 +18,17 @@ export const tiktokAuthenticationConfig: TikTokAuthenticationConfig = {
   apiUrl: 'https://ads.tiktok.com/open_api/v1.1/'
 };
 
-export const tiktokDimensions: string[] = ['ad_id', 'campaign_id', 'adgroup_id'];
+// export const tiktokDimensions: string[] = ['ad_id', 'campaign_id', 'adgroup_id'];
 // export const tiktokAudienceDimensions: string[] = ['gender', 'age', 'country_code', 'platform', 'placement'];
-export const tiktokAudienceDimensions: Dictionary<string[]> = {
+export const tiktokDimensions: Dictionary<string[]> = {
+  'ads': ['ad_id'],
   'ads_age_gender': ['gender', 'age'],
   'ads_country_code': ['country_code'],
   'ads_platform': ['platform'],
   'ads_placement': ['placement']
 };
-export const tiktokMetrics: string[] = ['clicks', 'impressions', 'real_time_conversion', 'spend', 'reach', 'real_time_result', 'video_play_actions', 'video_watched_2s', 'video_watched_6s', 'video_views_p25', 'video_views_p50', 'video_views_p75', 'video_views_p100'];
-
-export const tiktokLevels: Dictionary = {
-  'advertiser_id': 'AUCTION_ADVERTISER',
-  'campaign_id': 'AUCTION_CAMPAIGN',
-  'adgroup_id': 'AUCTION_ADGROUP',
-  'ad_id': 'AUCTION_AD'
-};
+export const tiktokAdsMetrics: string[] = ['campaign_id', 'adgroup_id', 'total_sales_lead', 'total_sales_lead_value', 'follows', 'profile_visits', 'shares', 'comments', 'likes', 'clicks', 'real_time_conversion', 'impressions', 'spend', 'reach', 'video_play_actions', 'video_watched_2s', 'video_watched_6s', 'video_views_p25', 'video_views_p50', 'video_views_p75', 'video_views_p100'];
+export const tiktokAudienceMetrics: string[] = ['clicks', 'impressions', 'spend', 'real_time_conversion'];
 
 export const tiktokOnOffStatus: Dictionary = {
   'ENABLE': 'Active',

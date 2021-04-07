@@ -247,7 +247,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       q: 'search',
       count: 1000,
       ...searchParams,
-      projection: '(*,elements(*(*,variables(*,data(*,com.linkedin.ads.SponsoredVideoCreativeVariables(*,userGeneratedContentPost~(*)),com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables(*),com.linkedin.ads.SponsoredUpdateCreativeVariables(*),com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables(*,post(*)))))))'
+      projection: '(*,elements(*(*,variables(*,data(*,com.linkedin.ads.TextAdCreativeVariables(*,vectorImage~:playableStreams),com.linkedin.ads.SponsoredVideoCreativeVariables(*,userGeneratedContentPost~(*)),com.linkedin.ads.SponsoredUpdateCarouselCreativeVariables(*),com.linkedin.ads.SponsoredUpdateCreativeVariables(*),com.linkedin.ads.SponsoredUpdateJobPostingCreativeVariables(*,post(*)))))))'
     });
 
     return creatives.map(creative => ({urn: this.buildURN('creative', creative.id), ...creative}));
@@ -812,6 +812,10 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 datum.title = entity.title;
                 datum.text = entity.text;
 
+                // TEXT_AD image
+                // https://docs.microsoft.com/en-us/linkedin/marketing/integrations/ads/account-structure/create-and-manage-creatives#get-a-creative
+                datum.thumbnail = entity['vectorImage~'] ? entity['vectorImage~'].elements[0].identifiers ? entity['vectorImage~'].elements[0].identifiers[0].identifier : null : null;
+
                 destinationUrl = c.variables.clickUri;
                 this.utmUpdate(datum, destinationUrl);
 
@@ -839,6 +843,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 entity = inMail[inMailId];
                 datum.creative_name = entity.name;
                 datum.title = `${entity.name} - ${entity.subject} (${entity.id})`;
+
+                destinationUrl = entity.subContent ? entity.subContent[Object.keys(entity.subContent)[0]].action : null;
+                this.utmUpdate(datum, destinationUrl);
                 break;
               case 'SPONSORED_VIDEO':
                 datum.ugc_urn = c.reference;

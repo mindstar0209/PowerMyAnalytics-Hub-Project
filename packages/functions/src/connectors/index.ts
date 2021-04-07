@@ -1,7 +1,7 @@
 import {MicrosoftOAuthProvider} from './bing/bing.oauth';
-import {MailChimpConnector} from './mailchimp/mailchimp.connector';
 import {BingConnector} from './bing/bing.connector';
 import {MailChimpOAuthProvider} from './mailchimp/mailchimp.oauth';
+import {MailChimpConnector} from './mailchimp/mailchimp.connector';
 import {ConnectorOAuthProvider} from './base/base.oauth';
 import {DataConnector} from './base/base.connector';
 import {GoogleOAuthProvider} from './google/google.oauth';
@@ -60,7 +60,7 @@ import {ShopifyConnector} from './shopify/shopify.connector';
 import {ShopifyOAuthProvider} from './shopify/shopify.oauth';
 import {StripeOAuthProvider} from './stripe/stripe.oauth';
 import {QuoraConnector} from './quora/quora.connector';
-import {GoogleAdsConnector} from './google/third_party/google.ads.connector';
+import {GoogleAdsConnector} from './google/google.ads.connector';
 import {GoogleBigQueryConnector} from './google/third_party/google.bigquery.connector';
 import {GoogleCampaignManagerConnector} from './google/third_party/google.campaign_manager.connector';
 import {GoogleCloudSpannerConnector} from './google/third_party/google.cloud_spanner.connector';
@@ -127,6 +127,7 @@ export const ConnectorsList: DataConnector[] = [
   new AmazonMWSConnector(),
   new LinkedInCompaniesConnector(),
   new LinkedInAdsConnector(),
+  new GoogleAdsConnector(),
   new GoogleMybusinessConnector(),
   new AdRollConnector(),
   new MailChimpConnector(),
@@ -154,7 +155,6 @@ export const ConnectorsList: DataConnector[] = [
   new WooCommerceConnector(),
 
   // free google connectors
-  new GoogleAdsConnector(),
   new GoogleBigQueryConnector(),
   new GoogleCampaignManagerConnector(),
   new GoogleCloudSpannerConnector(),

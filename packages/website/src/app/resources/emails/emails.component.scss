@@ -1,0 +1,141 @@
+@import "variables";
+
+#container-emails {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: auto;
+  padding: 0 32px;
+  padding-top: 100px;
+}
+
+#header {
+  position: relative;
+  top: -5px;
+}
+
+#clone-div {
+  min-width: 200px;
+}
+
+#input-action {
+  border: 1px solid black;
+  padding: 4px;
+  height: 24px;
+  width: 80px;
+}
+
+#input-test {
+  border: 1px solid black;
+  padding: 4px;
+  height: 24px;
+  width: 300px; 
+}
+
+.action-button {
+  background-color: mat-color($app-primary, 500);
+}
+
+tr:hover {
+  background: #ccc;
+}
+
+tr.mat-row {
+  height: 70px;
+}
+
+td.mat-cell {
+  padding-right: 20px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  max-width: 300px;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.overflow {
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+
+.td-action {
+  padding: 6px !important;
+}
+
+td.mat-column-action {
+  width: 10%;
+  min-width: 80px;
+}
+
+td.mat-column-name {
+  width: 5%;
+}
+
+td.mat-column-buttonText {
+  width: 5%;
+}
+
+td.mat-column-buttonUrl {
+  width: 5%;
+  max-width: 200px;
+}
+
+td.mat-column-template {
+  width: 5%;
+}
+
+td.mat-column-tokens {
+  width: 5%;
+  min-width: 130px;
+}
+
+td.mat-column-subject {
+  width: 15%;
+}
+
+td.mat-column-titleText {
+  width: 15%;
+}
+
+td.mat-column-subtitleHtml {
+  width: 15%;
+}
+
+td.mat-column-footerHtml {
+  width: 10%;
+}
+
+td.mat-column-hubNotification {
+  width: 10%;
+}
+
+td.mat-column-isHubNotification {
+  width: 5%;
+}
+
+textarea {
+  border: 1px solid black;
+  margin: 6px !important;
+  padding: 4px !important;
+}
+
+.template-name {
+  font-size: 16px;
+}
+
+.action-edit {
+  color: mat-color($app-primary, 700);
+}
+
+.action-delete {
+  color: black;
+}
+
+mat-form-field {
+  margin-left: 20px;
+}
+
+.test-control {
+  margin-left: 20px;
+}

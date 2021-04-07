@@ -14,7 +14,7 @@
 
   <div *ngIf="connectorsState$ | async as connectors; else loadingConnectors">
     <ng-container *ngIf="connectors.isInitialized; else loadingConnectors">
-      <app-usage-table [usage]="usage$ | async"></app-usage-table>
+      <app-usage-table [usage]="usage$ | async" [isBackfillAllowed]="true"></app-usage-table>
     </ng-container>
   </div>
 

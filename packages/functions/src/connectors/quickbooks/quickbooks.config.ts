@@ -22,6 +22,10 @@ export const quickbooksAuthenticationConfig: QuickBooksAuthenticationConfig = {
   defaultMinorversion: 38
 };
 
+export const quickbooksInvoiceType: Dictionary<string> = {
+  'Invoice': 'findInvoices',
+  'SalesReceipt': 'findSalesReceipts',
+};
 
 export const quickbooksDictionary: Dictionary<string> = {
   // Portuguese

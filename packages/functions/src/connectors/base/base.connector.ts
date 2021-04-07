@@ -29,11 +29,11 @@ import {admin, tasksBucket} from '../../firebase';
 import {DataConnectorTemplateTester} from './base.connector.template-tester';
 import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
-import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {chunkArrayIterator} from '../../utils/chunk-array/chunk-array';
 import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
 import {currencies} from '../../utils/currencies/currencies';
 import * as md5 from 'js-md5';
-import {flatArrayList} from '../../utils/flat-array/flat-array';
+import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 import {currentTotalMemory} from '../../utils/inspect/memory';
 
 export interface GoogleAnalyticsConnectorConfig {
@@ -51,10 +51,11 @@ export interface GoogleAnalyticsConnectorConfig {
 }
 
 export interface ExtraTablesJoinContent<T extends string = string> {
-  keys: string[],
+  keys: string[];
   canUseQuery?: boolean; // get all without using specifics ids
   isUnique?: boolean; // 1 row per key in joined table
-  filters?: string[][],
+  onlyLastRow?: boolean;
+  filters?: string[][];
   extra?: ExtraTablesJoin<T>
 }
 
@@ -224,7 +225,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   // Get parameters for interface config for an account
-  async accountConfig(account: T): Promise<ConfigItem[]> {
+  async accountConfig(account: T, isTasker = false): Promise<ConfigItem[]> {
     // By default, there is no config per account
     return [];
   }
@@ -353,7 +354,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         semanticGroup = 'NUMERIC';
         semanticType = 'NUMBER';
       } else { // if only one currency in the selected accounts - use it as the currency symbol
-        semanticType = `CURRENCY_${currencySet[0] as string}`;
+        const currency: string = currencySet[0] as string;
+        semanticType = currency in currencies ? `CURRENCY_${currency}` : 'CURRENCY_USD'; // not all currencies supported by DS
       }
     }
 
@@ -528,7 +530,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
   async runConfigTask(task: Task, account: T) {
     try {
-      await this.accountConfig(account);
+      await this.accountConfig(account, true);
     } catch (e) {
       // If authorization error in config, don't run any future tasks until user logs in
       if (e instanceof AuthorizationError) {
@@ -594,33 +596,35 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       return this.runConfigTask(task, account);
     }
 
+    console.log('[Memory] before run data', currentTotalMemory());
     const report = await this.runDataTask(task, account);
-    const reportData: Dictionary<any[]> = Array.isArray(report.data) ? {'': report.data} : report.data;
+    console.log('[Memory] after run data', currentTotalMemory());
+
+    const reportData: Dictionary<any[]> = isIterable(report.data) ? {'': report.data} : report.data;
 
     for (const [type, data] of Object.entries(reportData)) {
-      if (data.length > 0) {
-        if (this.tasksIncludeQuery) {
-          data.forEach(d => Object.assign(d, task.query));
-        }
+      const chunkBasePath = type === '' ? task.tracker : (task.tracker + '/' + type);
+      const now = new Date();
 
-        // Add freshness date
-        const now = new Date();
-        data.forEach(d => d.dataFreshness = now);
-
-        const chunkBasePath = type === '' ? task.tracker : (task.tracker + '/' + type);
-
+      console.log('Saving data to file', currentTotalMemory());
+      const chunks = chunkArrayIterator(data, 10000);
+      for (const chunk of chunks) {
         console.log('Saving data to file');
-        const chunks = chunkArray(data, 10000);
-        console.log('Chunks', chunks.length);
-        for (const chunk of chunks) {
-          const chunkDateRange: DateRange = this.calcChunkDateRange(task.subType, chunk);
-          const metadata: Dictionary<string> = {
-            start: chunkDateRange.start.toISOString(),
-            end: chunkDateRange.end.toISOString()
-          };
 
+        if (this.tasksIncludeQuery) {
+          chunk.forEach(d => Object.assign(d, task.query));
+        }
+        chunk.forEach(d => d.dataFreshness = now); // Add freshness date
+
+        const chunkDateRange: DateRange = this.calcChunkDateRange(task.subType, chunk);
+        const metadata: Dictionary<string> = {
+          start: chunkDateRange.start.toISOString(),
+          end: chunkDateRange.end.toISOString()
+        };
+
+        if (chunk.length > 0) {
           // Save data to file
-          console.log('Saving chunk');
+          console.log('Saving chunk', currentTotalMemory());
           const strChunkPtr = {str: JSON.stringify(chunk)};
           const chunkId = this.calcChunkId(task.subType, chunk, strChunkPtr);
 
@@ -628,6 +632,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
           await file.save(strChunkPtr.str, {gzip: true, metadata: {metadata}});
         }
       }
+
     }
 
     return report.extras.map(e => this.mutateTask(task, e));
@@ -921,7 +926,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
     return functions.runWith(opts).https.onRequest(this.exportReportApp());
   }
-
 
   exports(): { [key: string]: any } {
     return {

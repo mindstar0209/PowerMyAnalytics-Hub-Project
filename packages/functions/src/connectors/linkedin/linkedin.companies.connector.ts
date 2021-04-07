@@ -299,8 +299,9 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
       case 'daily_share':
         link = json.paging.links.find((l: any) => l.rel === 'next');
         if (link) { // weird share pagination
-          console.log(json);
-          throw new Error('in daily weird pagination');
+          if (json.elements.length !== json.paging.total) { // if this will be true it indicate that pagination is required. Right now all data is retrieved.
+            throw new Error('Maybe need pagination');
+          }
         }
         break;
       case 'ugc':
@@ -352,8 +353,12 @@ export class LinkedInCompaniesConnector extends DataConnector<LinkedInAccount, L
             }));
 
             // calculate total followers
-            const totalObj = data.followerCountsByAssociationType.total ? JSON.parse(data.followerCountsByAssociationType.total) : {};
-            data['totalFollowerStatistics'] = Object.keys(totalObj).map(k => totalObj[k]).reduce((a, b) => a + b, 0);
+            // https://docs.microsoft.com/en-us/linkedin/marketing/integrations/community-management/organizations/organization-lookup-api#retrieve-organization-follower-count
+            const totalFollowerReq = await this.request(`/v2/networkSizes/${config.company_urn}`, account.token, 'lifetime_follower', {
+              edgeType: 'CompanyFollowedByMember'
+            });
+            const totalFollowerRes = totalFollowerReq.data;
+            data['totalFollowerStatistics'] = totalFollowerRes.firstDegreeSize;
             break;
           case 'lifetime_page':
             req = await this.request('/v2/organizationPageStatistics', account.token, 'lifetime_page', {

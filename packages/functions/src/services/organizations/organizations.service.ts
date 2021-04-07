@@ -45,6 +45,10 @@ export class OrganizationsService {
           amount: 0,
           date: new Date()
         },
+        currentBilling: {
+          amount: 0,
+          date: null,
+        },
         nextBilling: {
           amount: oldUser.zoho.data.cost || 0,
           date: nextBilling
@@ -91,7 +95,7 @@ export class OrganizationsService {
 
     return Promise.all([
       this.update(id, updateObj),
-      LogsService.log(ref, 'organization.usageUpdated', {type, usageNames, date}) // TODO move to organizationOnWrite
+      LogsService.log(ref, 'organization.usageUpdated', {type, usageNames, date})
     ]);
   }
 
@@ -225,7 +229,7 @@ export class OrganizationsService {
   }
 
   /**
-   * Get organization by customer ID
+   * Get first organization by customer ID
    * @param customerId Billing customer ID
    */
   static async getByCustomerId(customerId: string): Promise<FirebaseFirestore.DocumentSnapshot> {
@@ -235,7 +239,7 @@ export class OrganizationsService {
       .get();
 
     if (query.docs.length === 0) {
-      throw new NotFoundError('Couldn\'t find organization with customerId Id ' + customerId);
+      throw new NotFoundError('Couldn\'t find organization with customerId' + customerId);
     }
 
     return query.docs[0];
@@ -249,6 +253,18 @@ export class OrganizationsService {
     }
 
     return query.docs.map(d => d.data() as OrganizationDocument);
+  }
+
+  static async listForCustomerId(customerId: string): Promise<FirebaseFirestore.QueryDocumentSnapshot[]> {
+    const query = await OrganizationsService.collection
+      .where('billing.customerId', '==', customerId)
+      .get();
+
+    if (query.docs.length === 0) {
+      throw new NotFoundError('Couldn\'t find organizations with customerId' + customerId);
+    }
+
+    return query.docs;
   }
 
   static async listActive(): Promise<FirebaseFirestore.QueryDocumentSnapshot[]> {

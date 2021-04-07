@@ -206,7 +206,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     // return hostedpage.url;
   }
 
-  async update(organization: admin.firestore.DocumentSnapshot, addons: any): Promise<any> {
+  async update(organization: admin.firestore.DocumentSnapshot, addons: any, forceImmediateUpdate = false): Promise<any> {
     // Get subscription information
     const billing = <OrganizationDocumentBilling>organization.get('billing');
     const currentSubscription = await this.get(billing.subscriptionId, organization);
@@ -217,8 +217,10 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       return;
     }
 
+    const endOfTerm = !forceImmediateUpdate && currentSubscription.status !== 'trial';
+
     const updateBody: any = {
-      end_of_term: currentSubscription.status !== 'trial',
+      end_of_term: endOfTerm,
       plan: {
         plan_code: billing.planCode || this.config.defaultPlan,
         trial_days: currentSubscription.trial_remaining_days || 0
@@ -410,10 +412,18 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     }
     const subscriptionId = subscription.subscription_id;
     const organization = await OrganizationsService.getBySubscriptionId(subscriptionId);
+    const organizationId = organization.id;
+
+    await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: organizationId,
+      subscriptionId: subscription.subscription_id,
+      updateType: 'from-zoho-event',
+      payload: payload
+    });
 
     // Track in Google Analytics.
     const clientId = organization.get('trackers.ga.initialClientId');
-    const organizationId = organization.id;
     const previousStatus = (subscription.previous_attribute) ? subscription.previous_attribute.status : undefined;
     const path = '/vp/subscription/' + event.event_type + '/' + subscription.status + ((previousStatus) ? ('/' + previousStatus) : '');
     const extraParams = {cd8: subscriptionId, cd10: eventId};
@@ -447,37 +457,72 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 
   async paymentMethodChanged(req: express.Request, res: express.Response) {
-    // console.log('Payment Method Changed', JSON.stringify(req.body));
+    console.log('Payment Method Changed', JSON.stringify(req.body));
 
     if (!('data' in req.body)) {
       throw new Error('no data in payload');
     }
 
+    // Handle updates for all subscriptions associated with the customer
     if (req.body.data.payment_method && req.body.data.payment_method.customer) {
-      const customerId = req.body.data.payment_method.customer.customer_id;
+      const eventType = req.body.event_type;
+      const eventTypeIsAddOrUpdate = ['payment_method_added','payment_method_updated'].indexOf(eventType) > -1;
 
-      // Collect unpaid invoices
-      try {
-        await this.collectInvoices(customerId, 'paymentMethodChanged');
-      } catch (e) {
-        console.error(e.message);
+      const customerId = req.body.data.payment_method.customer.customer_id;
+      const paymentId = req.body.data.payment_method.payment_method_id;
+      const paymentType = req.body.data.payment_method.type === 'card' ? 'creditCard' : 'paypal';
+      const paymentTypeFriendly = req.body.data.payment_method.type === 'card' ? 'Credit Card' : 'PayPal';
+
+      // Update payment method for all subscriptions associated with the customer
+      let updateBody: any = { 'billing.paymentMethod': null };
+
+      if (eventTypeIsAddOrUpdate) {
+        updateBody = {
+          'billing.paymentMethod': {
+            type: paymentType,
+            id: paymentId
+          }
+        };
       }
 
-      // Notify hub owner via email that the payment method was updated
-      const organizationSnapshot = await OrganizationsService.getByCustomerId(customerId);
-      const organization = organizationSnapshot.data() as OrganizationDocument;
+      // Get customer organizations
+      const organizationSnapshots = await OrganizationsService.listForCustomerId(customerId);
 
-      const emails = OrganizationsService.getOwnerEmails(organization);
-      if (emails.length > 0) {
-        const paymentMethod = req.body.data.payment_method.type === 'card' ? 'Credit Card' : 'PayPal';
+      await Promise.all(organizationSnapshots.map(async (orgSnap) => {
+        // Update organization paymentMethod
+        console.log('Updating organization billing payment method', orgSnap.id, updateBody);
+        await OrganizationsService.update(orgSnap.id, updateBody);
 
-        const emailSubstitutions = {
-          'ORG-ID': organizationSnapshot.id,
-          'ORG-NAME': organization.name,
-          'PAYMENT-METHOD': paymentMethod
-        };
-  
-        await EmailsService.sendEmails('hub', 'paymentMethodUpdated', emails, emailSubstitutions);
+        if (eventTypeIsAddOrUpdate) {
+          // Notify organization owners via email of the payment change
+          const organization = orgSnap.data() as OrganizationDocument;
+          const emails = OrganizationsService.getOwnerEmails(organization);
+
+          if (emails.length > 0) {
+            const emailSubstitutions = {
+              'ORG-ID': orgSnap.id,
+              'ORG-NAME': organization.name,
+              'PAYMENT-METHOD': paymentTypeFriendly
+            };
+      
+            await EmailsService.sendEmails('hub', 'paymentMethodUpdated', emails, emailSubstitutions);
+          }
+        }
+      }));
+
+      // When a payment method was added/updated then collect unpaid invoices for all subscriptions associated with the customer
+      if (eventTypeIsAddOrUpdate) {
+        try {
+          await this.collectInvoices(customerId, 'paymentMethodChanged');
+        } catch (e) {
+          console.error(e.message);
+        }
+
+        // After collecting unpaid invoices Zoho may not call our webhook with an updated subscription status, so get the status explicitly
+        await Promise.all(organizationSnapshots.map(async (orgSnap) => {
+          const organization = orgSnap.data() as OrganizationDocument;
+          await this.get(organization.billing.subscriptionId, orgSnap);
+        }));
       }
     }
 
@@ -757,7 +802,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       status: subscription.status,
       planCode: planCode,
       addons: addons,
-      paymentMethod: this.createPaymentMethod(subscription),
+      paymentMethod: this.createPaymentMethod(subscription), // NOTE: Some subscription-edited event payloads do NOT contain correct payment info
       nextBilling: {
         amount: subscription.amount || 0,
         date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
@@ -795,9 +840,11 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     } catch (e) {
     }
 
+    // Because some subscription-edited event payloads do NOT contain correct payment info, do not update payment method here
     const updateBody = {
       billing: {
         ...this.createBilling(subscription, currentBilling.planCode || this.config.defaultPlan, currentBilling.addons, currentBilling.users),
+        paymentMethod: currentBilling.paymentMethod ? currentBilling.paymentMethod : null,
         currentBilling: { // To keep a log of the current billing, before end-of-term updates
           amount: subscriptionAmount,
           date: null

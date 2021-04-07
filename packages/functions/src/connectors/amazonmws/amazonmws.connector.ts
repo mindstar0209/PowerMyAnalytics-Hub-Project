@@ -95,12 +95,14 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     },
     inventory: {
       estimated_fee: {
-        keys: ['seller_sku', 'marketplace_id']
+        keys: ['seller_sku', 'marketplace_id'],
+        onlyLastRow: true
       }
     },
     inventory_FBA: {
       estimated_fee_FBA: {
-        keys: ['sku']
+        keys: ['sku'],
+        onlyLastRow: true
       }
     },
     excess_inventory_FBA: {

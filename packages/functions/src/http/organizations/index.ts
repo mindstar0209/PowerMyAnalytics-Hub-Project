@@ -23,6 +23,7 @@ app.get('/:organizationId/transactions', OrganizationsHandlers.getInvoices, subs
 app.get('/:organizationId/transactions/:transactionId/:transactionType', OrganizationsHandlers.getInvoices, subscriptionService.getTransaction.bind(subscriptionService));
 
 app.post('/:organizationId/update-sql-details', OrganizationsHandlers.updateSQLDetails, OrganizationsController.updateSQLDetails);
+app.post('/:organizationId/update-usage', OrganizationsHandlers.updateUsage, OrganizationsController.updateUsage);
 
 app.use(errorMiddleware); // Handle errors
 

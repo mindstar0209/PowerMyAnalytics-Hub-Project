@@ -41,6 +41,14 @@ export class RemoveAccountUsage {
   }
 }
 
+export class AddAccountUsage {
+  static readonly type = '[Providers] Add Account Usage';
+
+  constructor(public organizationId: string, public accountId: string, public connector: string, public configType: string, public usageKeys: string[], public usageNames: string[]) {
+  }
+}
+
+
 export class OpenConnectorInDataStudio {
   static readonly type = '[Providers] Open Connector In Data Studio';
   static readonly eventParams = ['connectorType'];

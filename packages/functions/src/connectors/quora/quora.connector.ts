@@ -9,7 +9,7 @@ import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
-import {quoraConversionMetrics, quoraCurrencyFields, quoraFields, quoraMetrics, quoraRequiredFields} from './quora.config';
+import {quoraConversionTypes, quoraCurrencyFields, quoraFields, quoraMetrics, quoraRequiredFields} from './quora.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import * as url from 'url';
 
@@ -200,7 +200,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
           level: 'ACCOUNT',
           fields: fields.join(','),
           attributionWindows,
-          conversionTypes: quoraConversionMetrics.join(','),
+          conversionTypes: quoraConversionTypes.join(','),
           ...otherParams
         }, Boolean(config.page));
         res = req.data.data;
@@ -223,7 +223,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
           level: this.reportLevel(fields),
           fields: fields.join(','),
           attributionWindows,
-          conversionTypes: quoraConversionMetrics.join(','),
+          conversionTypes: quoraConversionTypes.join(','),
           ...otherParams
         }, Boolean(config.page));
         res = req.data.data;

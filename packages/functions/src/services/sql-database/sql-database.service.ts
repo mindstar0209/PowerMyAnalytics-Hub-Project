@@ -19,7 +19,7 @@ export class SQLDatabaseService {
 
   constructor(public config: DatabaseServiceConfigModel, private destructor?: CallableFunction) {
     this.db = mysqlCreatePool({
-      connectionLimit: 10, // Per cloud function, this might be too many.
+      connectionLimit: 5, // Per cloud function, this might be too many.
       connectTimeout: 60000,
       ...this.config,
       charset: 'utf8mb4_unicode_ci',
@@ -306,3 +306,6 @@ export class SQLDatabaseService {
 }
 
 export const sql = new SQLDatabaseService(DatabaseServiceConfig);
+
+// End connections on process exit. Not clear if necessary, but keep for good sake.
+process.on('exit', () => sql.db.end());

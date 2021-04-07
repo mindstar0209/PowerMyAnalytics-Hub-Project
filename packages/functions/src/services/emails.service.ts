@@ -1,6 +1,12 @@
 import {admin} from '../firebase';
 import {mailchimpEmailCredentials} from '../connectors/mailchimp/mailchimp.config';
 import {cloneDeep} from 'lodash';
+import {AccountsService} from './accounts.service';
+import {OrganizationsService} from './organizations/organizations.service';
+import {UsersService} from './users.service';
+import {wait} from '../../../shared/utils/wait/wait';
+import {toShortISO} from '../../../shared/utils/date/date';
+import {NotificationsService} from './notifications/notifications.service';
 
 const mandrill = require('mandrill-api/mandrill');
 
@@ -34,7 +40,7 @@ export class EmailsService {
 
       // Make email substitutions
       Object.keys(emailSubstitutions).forEach(substitution => {
-        const fieldsSubstituted = ['subject', 'subtitleHtml', 'titleText', 'buttonUrl', 'footerHtml'];
+        const fieldsSubstituted = ['subject', 'subtitleHtml', 'titleText', 'footerHtml', 'buttonText', 'buttonUrl', 'hubNotification'];
 
         fieldsSubstituted
           .filter(field => emailData[field])
@@ -57,7 +63,7 @@ export class EmailsService {
 
       // Return email subject (after substitutions) as hub notification message
       if (emailData.isHubNotification) {
-        return emailData.subject;
+        return emailData.hubNotification;
       } else {
         return '';
       }
@@ -103,5 +109,170 @@ export class EmailsService {
           reject(e.message);
         });
     });
+  }
+
+  static async sendTest(templateGroup: string, templateName: string, language: string, email: string, isEndToEnd: boolean) {
+    // Test email template
+    console.log('Email send test:', templateGroup, templateName, language, email, isEndToEnd);
+
+    // Some emails implement an end-to-end test using actual organization/user/account.
+    // When there is no end-to-end test simply change the tokens to lowercase.
+    const organizationId = 'LythOlpWZHzQFv6XPeRV'; // Organization 'Power My Analytics'
+    const userId = 'dz26onyyeQR1dlk73bXXbX9xF8s1'; // Brian, used with template 'orgInvite'
+    const accountIdFacebook = 'facebook-145545730534381'; // Chris Facebook account, used with template 'tokenExpired'
+    const accountIdCriteo = 'criteo-22708'; // PMA Criteo account, used with template 'providerNotify'
+
+    const today = toShortISO(new Date());
+    let emailSubstitutions = {};
+    let hubNotification = '';
+
+    switch (templateName) {
+      case 'tokenExpired':
+        if (isEndToEnd) {
+          await AccountsService.accountRef(accountIdFacebook).update({'token.invalid': true});
+          await wait(2000);
+          await AccountsService.accountRef(accountIdFacebook).update({'token.invalid': false});
+        } else {
+          emailSubstitutions = {
+            'ORG-ID': 'ORG-ID'.toLowerCase(),
+            'PROVIDER-NAME': 'PROVIDER-NAME'.toLowerCase(),
+            'PROVIDER-TYPE': 'PROVIDER-TYPE'.toLowerCase(),
+            'ACCOUNT-NAME': 'ACCOUNT-NAME'.toLowerCase()
+          };
+
+          await EmailsService.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        }
+        break;
+
+      case 'orgInvite':
+        if (isEndToEnd) {
+          const organization = await OrganizationsService.organizationRef(organizationId).get();
+          const organizationName = organization.get('name');
+
+          const inviterUser = await UsersService.userRef(userId).get();
+          const inviterName = inviterUser.get('displayName');
+
+          emailSubstitutions = {
+            'INVITER-NAME': inviterName,
+            'ORG-NAME': organizationName
+          };
+
+          await EmailsService.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        } else {
+          emailSubstitutions = {
+            'INVITER-NAME': 'INVITER-NAME'.toLowerCase(),
+            'ORG-NAME': 'ORG-NAME'.toLowerCase()
+          };
+
+          await EmailsService.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        }
+        break;
+
+      case 'paymentMethodUpdated':
+        if (isEndToEnd) {
+          const organization = await OrganizationsService.organizationRef(organizationId).get();
+          const organizationName = organization.get('name');
+
+          emailSubstitutions = {
+            'ORG-ID': organizationId,
+            'ORG-NAME': organizationName,
+            'PAYMENT-METHOD': 'Credit card'
+          };
+
+          hubNotification = await EmailsService.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+          if (hubNotification !== '') {
+            await NotificationsService.notifyGeneric(OrganizationsService.organizationRef(organizationId), hubNotification);
+          }
+        } else {
+          emailSubstitutions = {
+            'ORG-ID': 'ORG-ID'.toLowerCase(),
+            'ORG-NAME': 'ORG-NAME'.toLowerCase(),
+            'PAYMENT-METHOD': 'PAYMENT-METHOD'.toLowerCase()
+          };
+
+          await EmailsService.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        }
+        break;
+
+      case 'providerNotify':
+        if (isEndToEnd) {
+          const organization = await OrganizationsService.organizationRef(organizationId).get();
+          const organizationName = organization.get('name');
+
+          const account = await AccountsService.accountRef(accountIdCriteo).get();
+          const accountName = account.get('name');
+
+          const providerType = 'criteo';
+          const providerName = 'Criteo';
+          // TODO this creates a circular dependency
+          // const connectorObj = ConnectorsList.find(c => c.provider.type === providerType);
+          // if (connectorObj) {
+          //   providerName = connectorObj.title;
+          // }
+
+          emailSubstitutions = {
+            'ORG-ID': organizationId,
+            'ORG-NAME': organizationName,
+            'PROVIDER-NAME': providerName,
+            'PROVIDER-TYPE': providerType,
+            'ACCOUNT-NAME': accountName,
+            'TOKEN-DATE': today
+          };
+
+          hubNotification = await EmailsService.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+          if (hubNotification !== '') {
+            await NotificationsService.notifyGeneric(OrganizationsService.organizationRef(organizationId), hubNotification);
+          }
+        } else {
+          emailSubstitutions = {
+            'ORG-ID': 'ORG-ID'.toLowerCase(),
+            'ORG-NAME': 'ORG-NAME'.toLowerCase(),
+            'PROVIDER-NAME': 'PROVIDER-NAME'.toLowerCase(),
+            'PROVIDER-TYPE': 'PROVIDER-TYPE'.toLowerCase(),
+            'ACCOUNT-NAME': 'ACCOUNT-NAME'.toLowerCase(),
+            'TOKEN-DATE': 'TOKEN-DATE'.toLowerCase()
+          };
+
+          await EmailsService.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        }
+        break;
+
+      case 'trialStarted':
+        // There is no end-to-end test for this email template
+        emailSubstitutions = {
+          'TRIAL-DATE-END': today
+        };
+
+        hubNotification = await EmailsService.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        if (hubNotification !== '') {
+          await NotificationsService.notifyGeneric(OrganizationsService.organizationRef(organizationId), hubNotification);
+        }
+        break;
+
+      case 'trialEnding':
+        // There is no end-to-end test for this email template
+        emailSubstitutions = {
+          'TRIAL-DATE-END': today,
+          'TRIAL-DAYS-REMAINING': '2'
+        };
+
+        hubNotification = await EmailsService.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        if (hubNotification !== '') {
+          await NotificationsService.notifyGeneric(OrganizationsService.organizationRef(organizationId), hubNotification);
+        }
+        break;
+
+      case 'trialEnded':
+        // There is no end-to-end test for this email template
+        emailSubstitutions = {
+          'ORG-ID': organizationId
+        };
+
+        hubNotification = await EmailsService.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        if (hubNotification !== '') {
+          await NotificationsService.notifyGeneric(OrganizationsService.organizationRef(organizationId), hubNotification);
+        }
+        break;
+    }
   }
 }

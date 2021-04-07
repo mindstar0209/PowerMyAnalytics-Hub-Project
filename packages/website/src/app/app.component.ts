@@ -89,11 +89,6 @@ export class AppComponent implements OnInit {
           }
         });
 
-        this.snackBar.open(error, null, {
-          panelClass: 'danger-background',
-          duration: 5000
-        });
-
         return of(error);
       })
     ).subscribe();

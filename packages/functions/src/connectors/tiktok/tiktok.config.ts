@@ -18,8 +18,6 @@ export const tiktokAuthenticationConfig: TikTokAuthenticationConfig = {
   apiUrl: 'https://ads.tiktok.com/open_api/v1.1/'
 };
 
-// export const tiktokDimensions: string[] = ['ad_id', 'campaign_id', 'adgroup_id'];
-// export const tiktokAudienceDimensions: string[] = ['gender', 'age', 'country_code', 'platform', 'placement'];
 export const tiktokDimensions: Dictionary<string[]> = {
   'ads': ['ad_id'],
   'ads_age_gender': ['gender', 'age'],

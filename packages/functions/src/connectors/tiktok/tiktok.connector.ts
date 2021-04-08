@@ -196,25 +196,6 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     }];
   }
 
-  requestLevel(fields: string[]): string {
-    const fieldsSet = new Set(fields);
-    for (const level of ['ad_id', 'adgroup_id']) {
-      if (fieldsSet.has(level)) {
-        return level;
-      }
-    }
-
-    if (fieldsSet.has('real_time_result')) { // result metric cant be reached in campaign of advertiser level
-      return 'adgroup_id';
-    }
-
-    if (fieldsSet.has('campaign_id')) {
-      return 'campaign_id';
-    }
-
-    return 'advertiser_id';
-  }
-
   async reportData(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig): Promise<DataResponse> {
     const adAccount = (account.advertisers || []).find(a => a.id === config.account_id);
     if (!adAccount) {

@@ -48,7 +48,11 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     balance: ['date', [this.configMainKey]]
   };
   dateRangeSensitive = {
-    ads: 29
+    ads: 29,
+    ads_age_gender: 29,
+    ads_country_code: 29,
+    ads_platform: 29,
+    ads_placement: 29
   };
   dateRangeInvariant = new Set<TikTokType>(['campaigns_dimensions', 'adsgroups_dimensions', 'ads_dimensions']);
 
@@ -190,25 +194,6 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       helpText: 'Select the advertiser you want to report on',
       options: advertisers.map(a => ({label: this.adAccountName(a), value: a.id}))
     }];
-  }
-
-  requestLevel(fields: string[]): string {
-    const fieldsSet = new Set(fields);
-    for (const level of ['ad_id', 'adgroup_id']) {
-      if (fieldsSet.has(level)) {
-        return level;
-      }
-    }
-
-    if (fieldsSet.has('real_time_result')) { // result metric cant be reached in campaign of advertiser level
-      return 'adgroup_id';
-    }
-
-    if (fieldsSet.has('campaign_id')) {
-      return 'campaign_id';
-    }
-
-    return 'advertiser_id';
   }
 
   async reportData(account: TikTokAccount, dateRange: DateRange, config: TikTokReportDataConfig): Promise<DataResponse> {

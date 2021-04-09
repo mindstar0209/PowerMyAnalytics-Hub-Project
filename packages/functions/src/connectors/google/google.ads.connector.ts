@@ -184,13 +184,24 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   async subAccounts(token: Token, accountId: string, loginCustomerId: string): Promise<any[]> {
     const query = googleAdsSqlQueries['customers'];
-    const accountsReq: any = await this.requestSync(`customers/${accountId}/googleAds:search`, token, {
-      query,
-      pageSize: 10000
-    }, 'POST', {'login-customer-id': loginCustomerId});
+    let accountsReq: any;
+    let accounts: any[] = [];
+    try {
+      accountsReq = await this.requestSync(`customers/${accountId}/googleAds:search`, token, {
+        query,
+        pageSize: 10000
+      }, 'POST', {'login-customer-id': loginCustomerId});
+    } catch (error) {
+      if (error.message.indexOf('The customer can\'t be used because it isn\'t enabled.') !== -1) {
+        console.error(`The customer can't be used because it isn't enabled. account id - ${accountId}`);
+        return [];
+      } else {
+        throw new Error(error);
+      }
+    }
 
     const accountsFilterManger = accountsReq.map((a: any) => a.customerClient).filter((a: any) => !(a.manager && a.level === '0')); // filter out root manager
-    const accounts: any[] = await Promise.all(accountsFilterManger.map(async(a: any) => {
+    accounts = await Promise.all(accountsFilterManger.map(async(a: any) => {
       if (a.manager) {
         return this.subAccounts(token, a.id, loginCustomerId); // recursive call
       }

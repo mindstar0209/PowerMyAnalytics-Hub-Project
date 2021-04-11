@@ -85,7 +85,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
         report = {};
         report.orders = res.map((datum: any) => {
           const orderData: any = pick(datum, [
-            'order_key', 'created_via', 'status', 'currency', 'date_created', 'date_modified', 'discount_total',
+            'order_key', 'created_via', 'currency', 'date_created', 'date_modified', 'discount_total',
             'discount_tax', 'shipping_total', 'shipping_tax', 'cart_tax', 'total', 'total_tax', 'prices_include_tax',
             'customer_id', 'customer_ip_address', 'customer_user_agent', 'payment_method_title',
             'date_paid', 'date_completed'
@@ -93,6 +93,8 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
 
           orderData.date = datum.date_created;
           orderData.order_id = datum.id;
+
+          orderData.order_status = datum.status;
 
           orderData.total_refunds = datum.refunds.map((r: any) => r.total).reduce((a: string, b: string) => Number(a) + Number(b), 0);
 
@@ -184,12 +186,14 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
 
         report = res.map((datum: any) => {
           const productData: any = pick(datum, [
-            'slug', 'permalink', 'date_created', 'date_modified', 'type', 'status', 'short_description',
+            'slug', 'permalink', 'date_created', 'date_modified', 'type', 'short_description',
             'sku', 'price', 'regular_price', 'sale_price', 'total_sales', 'stock_quantity', 'stock_status'
           ]);
 
           productData.product_id = datum.id;
           productData.product_name = datum.name;
+
+          productData.product_status = datum.status;
 
           if (datum.images.length > 0) {
             productData.image = datum.images[0].src;

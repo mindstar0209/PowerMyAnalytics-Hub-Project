@@ -193,10 +193,11 @@ export class SQLDatabaseService {
 
     const modifications: Dictionary = {};
     data.forEach((datum) => {
-      Object.keys(tableSchema).forEach(c => {
+      Object.keys(datum).forEach(c => {
         const value = datum[c];
 
-        let type = tableSchema[c];
+        const cLower = c.toLowerCase();
+        let type = tableSchema[cLower];
         if (!(c in datum)) {
           // Do nothing
         } else if (!value) {
@@ -214,7 +215,7 @@ export class SQLDatabaseService {
             void LogsService.log(null, 'database.schemaChange', {message}).then().catch();
             console.error(message);
             datum[c] = value; // save original
-            type = modifications[c] = tableSchema[c] = 'TEXT';
+            type = modifications[c] = tableSchema[cLower] = 'TEXT';
           }
 
           if (String(datum[c]) !== noTrailingZeros && noTrailingZeros !== '-0' && noTrailingZeros !== '') {
@@ -232,7 +233,7 @@ export class SQLDatabaseService {
             }
           } catch (e) {
             datum[c] = value;
-            type = modifications[c] = tableSchema[c] = 'TEXT';
+            type = modifications[c] = tableSchema[cLower] = 'TEXT';
           }
         } else {
           datum[c] = value;
@@ -240,7 +241,7 @@ export class SQLDatabaseService {
 
         // If type is integer but number s float
         if (datum[c] && type === 'INTEGER' && !Number.isInteger(datum[c])) {
-          type = modifications[c] = tableSchema[c] = 'DOUBLE';
+          type = modifications[c] = tableSchema[cLower] = 'DOUBLE';
         }
       });
     });
@@ -263,14 +264,14 @@ export class SQLDatabaseService {
     }
 
     const s: { [key: string]: string } = {};
-    columns.forEach(c => s[c.COLUMN_NAME] = SQLGenerator.sqlTypeToJavascriptType(c.DATA_TYPE));
+    columns.forEach(c => s[c.COLUMN_NAME.toLowerCase()] = SQLGenerator.sqlTypeToJavascriptType(c.DATA_TYPE));
 
     let newColumns = false;
 
     const allKeys = this.getAllKeys(sampleData);
 
     await Promise.all(allKeys.map(async key => {
-      if (!(key in s)) {
+      if (!(key.toLowerCase() in s)) {
         console.warn('Table', table, 'Does not include', key, 'but data does');
         newColumns = true;
         try {

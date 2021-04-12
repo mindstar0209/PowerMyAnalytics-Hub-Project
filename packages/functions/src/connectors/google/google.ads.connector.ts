@@ -120,7 +120,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     let data: any[] = [];
     while (pagination) {
       const response: DataResponse = await this.request(path, token, {...pagination.page, ...body}, method, headers, other_params);
-      data = data.concat(response.data.results);
+      data = data.concat(response.data.results || []);
 
       pagination = response.extras.length > 0 ? response.extras[0] as PaginationComplexResponse : null;
     }
@@ -165,6 +165,9 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
     if ('error' in json) {
       console.log('Errored in', url);
+      if (json.error.message.indexOf('Request is missing required authentication credential.') !== -1) {
+        throw new Error('Unauthorized - Please generate another refresh');
+      } else
       if (json.error.details) {
         throw new CodedError(json.error.code, json.error.details[0].errors.map((e: any) => e.message).join(','));
       } else {

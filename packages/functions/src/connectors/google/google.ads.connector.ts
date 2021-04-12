@@ -166,7 +166,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     if ('error' in json) {
       console.log('Errored in', url);
       if (json.error.message.indexOf('Request is missing required authentication credential.') !== -1) {
-        throw new Error('Unauthorized - Please generate another refresh');
+        throw new Error('Unauthorized - Please generate another refresh/access token');
       } else
       if (json.error.details) {
         throw new CodedError(json.error.code, json.error.details[0].errors.map((e: any) => e.message).join(','));

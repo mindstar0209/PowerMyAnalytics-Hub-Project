@@ -61,7 +61,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
         id: a.id,
         name: a.attributes.advertiserName
       }));
-    } else { // TODO old users - remove after April 1 2021
+    } else { // TODO old users - remove after June 15 2021
       advertisers = await this.provider.request('marketing/v1/portfolio', token, 'advertisers');
       return advertisers.map(a => ({
         id: a.advertiserId,
@@ -171,7 +171,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     // old API supports default currency, new API requires us to specify
     let path = 'marketing/v1/statistics';
     const reportedCurrency: Dictionary = {};
-    if (account.currency) { // TODO change to this option only - after April 1 2021
+    if (account.currency) { // TODO change to this option only - after June 15 2021
       path = 'legacy/' + path;
       reportedCurrency.currency = account.currency;
     }
@@ -200,7 +200,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
         account_id: a.id,
         Currency: account.currency
       }));
-    } else { // TODO old users - remove after April 1 2021
+    } else { // TODO old users - remove after June 15 2021
       configs = advertisers.map(a => ({account_id: a.id}));
     }
 

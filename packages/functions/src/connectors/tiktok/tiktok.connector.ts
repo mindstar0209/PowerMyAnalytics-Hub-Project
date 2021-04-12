@@ -255,6 +255,12 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
           datum.metrics.real_time_result = datum.metrics.real_time_result === '-' ? null : datum.metrics.real_time_result;
 
+          datum.dimensions.gender = datum.dimensions.gender === 'None' ? null :  datum.dimensions.gender;
+          datum.dimensions.age = datum.dimensions.age === 'None' ? null :  datum.dimensions.age;
+          datum.dimensions.country_code = datum.dimensions.country_code === 'None' ? null :  datum.dimensions.country_code;
+          datum.dimensions.platform = datum.dimensions.platform === 'None' ? null :  datum.dimensions.platform;
+          datum.dimensions.placement = datum.dimensions.placement === 'None' ? null :  datum.dimensions.placement;
+
           return {...datum.metrics, ...datum.dimensions};
         });
 

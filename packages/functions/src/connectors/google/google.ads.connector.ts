@@ -313,7 +313,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         throw new BadRequestError('Invalid combination of metrics and dimensions\n' +
           'Report configuration issue - please select a valid combination of dimensions and/or metrics in the property panel.');
       }
-      return {table: availableTypes[0], fields:  new Set([ ...allFields, ...breakdowns ])};
+      return {table: availableTypes[0], fields: new Set([...allFields, ...breakdowns])};
     }
   }
 
@@ -563,9 +563,9 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             keyword: datum.adGroupCriterion.keyword.text,
             approvalStatus: datum.adGroupCriterion.approvalStatus,
             servingStatus: datum.adGroupCriterion.systemServingStatus,
-            adGroupCriterionStatus:  datum.adGroupCriterion.status,
+            adGroupCriterionStatus: datum.adGroupCriterion.status,
             firstPageCpcMicros: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPageCpcMicros / 1000000 : null : null,
-            firstPositionCpcMicros: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPositionCpcMicros/ 1000000 : null : null
+            firstPositionCpcMicros: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPositionCpcMicros / 1000000 : null : null
           };
           return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
         });

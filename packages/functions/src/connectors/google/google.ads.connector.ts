@@ -299,11 +299,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   // Priority by order in this dictionary
   requestLevelAndFields(fields: string[]): { table: string, fields: Set<string> } {
-    const breakDownByDate: string = fields.includes('segments.date') ? 'segments.date' : '';
+    const breakdowns: string[] = fields.filter(f => f.startsWith('segments'));
     const types: Dictionary<string[]> = googleAdsFields;
     const subsetTypes: Dictionary<string[]> = {};
+
     Object.entries(types).forEach(([type, f]) => subsetTypes[type] = subsetFields(f, fields));
-    let allFields: Set<string> = new Set(flatArrayList(Object.values(subsetTypes)));
+    const allFields: Set<string> = new Set(flatArrayList(Object.values(subsetTypes)));
     if (allFields.size === 0) {
       return {table: 'customer', fields: allFields.add('customer.id')};
     } else {
@@ -312,8 +313,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         throw new BadRequestError('Invalid combination of metrics and dimensions\n' +
           'Report configuration issue - please select a valid combination of dimensions and/or metrics in the property panel.');
       }
-      allFields = breakDownByDate ? allFields.add(breakDownByDate) : allFields;
-      return {table: availableTypes[0], fields: allFields};
+      return {table: availableTypes[0], fields:  new Set([ ...allFields, ...breakdowns ])};
     }
   }
 
@@ -349,7 +349,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           requestedFields = Array.from(obj.fields);
         }
 
-        if (!config.fields || (config.fields && config.fields.includes('date'))) {
+        if (!config.fields) {
           requestedFields.push('segments.date');
         }
 
@@ -364,6 +364,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           }
 
           const fixed: any = {
+            ...datum.segments,
             date: (datum.segments ? (datum.segments.date ? datum.segments.date : start) : start),
             ad_id: datum.adGroupAd ? datum.adGroupAd.ad.id : null,
             campaign_id: datum.campaign ? datum.campaign.id : null,
@@ -562,6 +563,9 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             keyword: datum.adGroupCriterion.keyword.text,
             approvalStatus: datum.adGroupCriterion.approvalStatus,
             servingStatus: datum.adGroupCriterion.systemServingStatus,
+            adGroupCriterionStatus:  datum.adGroupCriterion.status,
+            firstPageCpcMicros: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPageCpcMicros / 1000000 : null : null,
+            firstPositionCpcMicros: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPositionCpcMicros/ 1000000 : null : null
           };
           return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
         });
@@ -581,6 +585,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             date: (datum.segments && datum.segments.date) || null, // null for live requests without date
             status: datum.searchTermView.status,
             search_term: datum.searchTermView.searchTerm,
+            search_term_match_type: datum.segments.searchTermMatchType,
             keyword_matchType: datum.segments.keyword.info.matchType,
             keyword: datum.segments.keyword.info.text
           };

@@ -255,7 +255,11 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
           datum.metrics.real_time_result = datum.metrics.real_time_result === '-' ? null : datum.metrics.real_time_result;
 
-          return {...datum.metrics, ...datum.dimensions};
+          const allFields = {...datum.metrics, ...datum.dimensions};
+          const array = ['gender', 'age', 'country_code', 'platform', 'placement'];
+          array.forEach(f => allFields[f] === 'None' ? allFields[f] = null : allFields[f]);
+
+          return {allFields};
         });
 
         // readable audience dimensions

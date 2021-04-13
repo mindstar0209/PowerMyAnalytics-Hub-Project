@@ -167,8 +167,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       console.log('Errored in', url);
       if (json.error.message.indexOf('Request is missing required authentication credential.') !== -1) {
         throw new Error('Unauthorized - Please generate another refresh/access token');
-      } else
-      if (json.error.details) {
+      } else if (json.error.details) {
         throw new CodedError(json.error.code, json.error.details[0].errors.map((e: any) => e.message).join(','));
       } else {
         console.error(json.error);
@@ -204,7 +203,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
 
     const accountsFilterManger = accountsReq.map((a: any) => a.customerClient).filter((a: any) => !(a.manager && a.level === '0')); // filter out root manager
-    accounts = await Promise.all(accountsFilterManger.map(async(a: any) => {
+    accounts = await Promise.all(accountsFilterManger.map(async (a: any) => {
       if (a.manager) {
         return this.subAccounts(token, a.id, loginCustomerId); // recursive call
       }
@@ -256,7 +255,17 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     if (account.token.scope.indexOf('https://www.googleapis.com/auth/adwords') === -1) {
       throw new BadRequestError('This Google account is missing Google Ads permissions. Please go to https://hub.powermyanalytics.com/organizations/?provider=google and "Add Account" again.');
     }
-    const accounts = await this.accounts(account.token);
+
+    let accounts = account.adsAccounts || [];
+    try { // remove after getting standard quota
+      accounts = await this.accounts(account.token);
+    } catch (e) {
+      console.error(e);
+      if (!e.message.includes('Too many requests')) {
+        throw new Error(e);
+      }
+    }
+
     if (accounts.length > 0) {
       await AccountsService.update(this.provider.id(account), {adsAccounts: accounts});
     }

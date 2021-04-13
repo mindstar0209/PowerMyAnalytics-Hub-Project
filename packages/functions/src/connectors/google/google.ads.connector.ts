@@ -165,10 +165,9 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
     if ('error' in json) {
       console.log('Errored in', url);
-      if (json.error.message.indexOf('Request is missing required authentication credential.') !== -1) {
-        throw new Error('Unauthorized - Please generate another refresh/access token');
-      } else
-      if (json.error.details) {
+      if (JSON.stringify(json).indexOf('NOT_ADS_USER') !== -1) {
+        throw new Error('NOT ADS USER');
+      } else if (json.error.details) {
         throw new CodedError(json.error.code, json.error.details[0].errors.map((e: any) => e.message).join(','));
       } else {
         console.error(json.error);
@@ -235,9 +234,18 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   }
 
   async accounts(token: Token): Promise<GoogleAdsSubAccount[]> {
-    const accessibleCustomers: any = await this.request('customers:listAccessibleCustomers', token);
-    const accessibleCustomersIds = accessibleCustomers.data.resourceNames.map((a: string) => a.split('/')[1]);
+    let accessibleCustomers: any;
+    try {
+      accessibleCustomers = await this.request('customers:listAccessibleCustomers', token);
+    } catch (error) {
+      if (error.message === 'NOT ADS USER') {
+        return [];
+      } else {
+        throw new Error(error);
+      }
+    }
 
+    const accessibleCustomersIds = accessibleCustomers.data.resourceNames.map((a: string) => a.split('/')[1]);
     const accounts: any [] = await Promise.all(accessibleCustomersIds.map((accountId: string) => {
       return this.subAccounts(token, accountId, accountId);
     }));

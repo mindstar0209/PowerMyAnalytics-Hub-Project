@@ -567,8 +567,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             approvalStatus: datum.adGroupCriterion.approvalStatus,
             servingStatus: datum.adGroupCriterion.systemServingStatus,
             adGroupCriterionStatus: datum.adGroupCriterion.status,
-            firstPageCpcMicros: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPageCpcMicros / 1000000 : null : null,
-            firstPositionCpcMicros: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPositionCpcMicros / 1000000 : null : null
+            firstPageCpc: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPageCpcMicros / 1000000 : null : null,
+            firstPositionCpc: datum.adGroupCriterion ? datum.adGroupCriterion.positionEstimates ? datum.adGroupCriterion.positionEstimates.firstPositionCpcMicros / 1000000 : null : null
           };
           return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
         });

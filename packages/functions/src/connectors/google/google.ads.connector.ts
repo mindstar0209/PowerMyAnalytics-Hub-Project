@@ -106,7 +106,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   dataStudioConfig = {
     appsScriptId: '1r3ycZxBQ3wo1GB6rPWemVF8LTn1O6k9x3luCbLd2dFAOdZhEuLfmq_UA',
     deploymentId: 'AKfycbywotkjttFfGY5_pWS9gaEbSjdwTa_T9TGX5qyyqvC6GWvsjgMznnM_2xl67PejFvM',
-    templateId: '9ceb05fb-c442-4e43-812f-f1570115100c'
+    templateId: 'c196a283-aac3-485b-8b07-dc20a9e1745d'
   };
 
   reportTypes: GoogleAdsType[] = ['insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'keywords', 'search'];

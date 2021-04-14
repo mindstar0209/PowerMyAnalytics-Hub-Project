@@ -88,7 +88,7 @@ export class DataConnectorTemplateTester {
     const page: Page = await this.openTemplate(browser);
     if (i > 0) {
       // Wait for nav to exist
-      while(await page.$('.xap-nav-menu-content') === null) {
+      while (await page.$('.xap-nav-menu-content') === null) {
         await wait(1000);
       }
       console.log('Navigating to', i + 1, 'Page');
@@ -252,7 +252,7 @@ export class DataConnectorTemplateTester {
     const mainEl: ElementHandle = await page.$('lego-report') as ElementHandle;
     const bbox = await mainEl.boundingBox() as BoundingBox;
 
-    const viewport= page.viewport() as Viewport;
+    const viewport = page.viewport() as Viewport;
 
     // Get report's dimensions
     return {

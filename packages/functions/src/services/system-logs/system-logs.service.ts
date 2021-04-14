@@ -11,7 +11,7 @@ export class SystemLogEntry {
     return 'pma-meta`.`' + this._table;
   }
 
-  async insert(entry: Dictionary|Dictionary[]) {
+  async insert(entry: Dictionary | Dictionary[]) {
     const okPacket: any = await sql.insert(this.table, entry);
 
     this.insertId = okPacket.insertId;
@@ -27,7 +27,7 @@ export class SystemLogEntry {
 }
 
 export class SystemLogsService {
-  static async log(table: string, entry: Dictionary|Dictionary[]) {
+  static async log(table: string, entry: Dictionary | Dictionary[]) {
     const log = new SystemLogEntry(table);
     await log.insert(entry);
     return log;

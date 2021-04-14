@@ -1118,10 +1118,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     return tasks;
   }
 
-  private adAccountName(adAccount: LinkedInAdsSubAccount, extended: boolean) {
-    return extended ? `${adAccount.name} (${adAccount.id} - ${adAccount.currency})` : `${adAccount.name} (${adAccount.id})`;
-  }
-
   async formatReportData(data: Dictionary[], account: ProviderAccountDocument) {
     if (data.length === 0) {
       return [];
@@ -1168,5 +1164,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     }
 
     return data;
+  }
+
+  private adAccountName(adAccount: LinkedInAdsSubAccount, extended: boolean) {
+    return extended ? `${adAccount.name} (${adAccount.id} - ${adAccount.currency})` : `${adAccount.name} (${adAccount.id})`;
   }
 }

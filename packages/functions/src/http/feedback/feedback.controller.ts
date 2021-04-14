@@ -15,7 +15,7 @@ export class FeedbackController {
     const departmentID = '376603000000006907'; // Support
     //const agentID = '376603000009395308'; // brian.diloreto@powermyanalytics.com
     const agentID = '376603000011426206'; // matthew.kretman@powermyanalytics.com
-    
+
     const ticketData = {
       'classification': 'Problem',
       'status': 'Open',

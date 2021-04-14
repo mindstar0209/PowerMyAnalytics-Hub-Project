@@ -71,7 +71,7 @@ export class SheetsService {
 
     return query.docs;
   }
-  
+
   /**
    * Update sheet usage
    */

@@ -260,6 +260,16 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }));
   }
 
+  getConfigName(account: GoogleAccount, config: any) {
+    const accounts = account.adsAccounts || [];
+    const adAccount = accounts.find(a => a.id === config[this.configMainKey]);
+    if (!adAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.adAccountName(adAccount);
+  }
+
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
     if (account.token.scope.indexOf('https://www.googleapis.com/auth/adwords') === -1) {
       throw new BadRequestError('This Google account is missing Google Ads permissions. Please go to https://hub.powermyanalytics.com/organizations/?provider=google and "Add Account" again.');

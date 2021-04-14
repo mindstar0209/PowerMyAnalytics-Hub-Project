@@ -18,9 +18,10 @@ export function* mapGenerator(generator: Generator | Array<any>, mapper: Callabl
     yield mapper(val);
   }
 }
+
 export function* filterGenerator(generator: Generator | Array<any>, filter: CallableFunction) {
   for (const val of generator) {
-    if(filter(val)) {
+    if (filter(val)) {
       yield val;
     }
   }

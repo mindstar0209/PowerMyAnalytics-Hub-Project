@@ -18,7 +18,20 @@ export class MailchimpListService {
     return md5(email.toLowerCase());
   }
 
+  static async batch(data: any[], options: any) {
+    try {
+      return retry(() => client.batch(data, options));
+    } catch (error) {
+      MailchimpListService.throwError(error);
+    }
+  }
 
+  private static throwError(error: any) {
+    const status: number = error.status;
+    const title: string = error.title;
+    const detail: string = error.detail;
+    throw new Error(' Status: ' + status + ' ' + title + ': ' + detail);
+  }
 
   async getTagsForMember(email: string) {
     const path = '/lists/' + mailchimpApiConfig.listId + '/members/' + MailchimpListService.hashEmail(email) + '/tags?count=500';
@@ -52,21 +65,6 @@ export class MailchimpListService {
     updatePayload.executionTime = (Date.now() - startTime) / 1000;
     await log.update(updatePayload);
     return tags;
-  }
-
-  static async batch(data: any[], options: any) {
-    try {
-      return retry(() => client.batch(data, options));
-    } catch (error) {
-      MailchimpListService.throwError(error);
-    }
-  }
-
-  private static throwError(error: any) {
-    const status: number = error.status;
-    const title: string = error.title;
-    const detail: string = error.detail;
-    throw new Error(' Status: ' + status + ' ' + title + ': ' + detail);
   }
 
   getStagedTags() {

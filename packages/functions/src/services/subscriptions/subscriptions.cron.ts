@@ -3,11 +3,10 @@ import {OrganizationsService} from '../organizations/organizations.service';
 import {Organization, OrganizationDocument} from '../../../../shared/types/organization';
 import {subscriptionService} from './zoho.service';
 import {calculateBilling} from '../../../../shared/utils/billing/billing';
-import {mysqlDate} from '../../../../shared/utils/date/date';
+import {dayTime, mysqlDate} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {SystemLogsService} from '../system-logs/system-logs.service';
 import {wait} from '../../../../shared/utils/wait/wait';
-import {dayTime} from '../../../../shared/utils/date/date';
 
 export async function billingCron() {
   const organizations = await OrganizationsService.listActive();
@@ -53,7 +52,7 @@ async function handleBillingMismatch(organizations: FirebaseFirestore.QueryDocum
           totalCostPma: billingTotalCost
         });
       }
-    } catch(e) {
+    } catch (e) {
       console.error('Billing exception', e);
     }
   }));
@@ -93,7 +92,7 @@ export async function handleProrating(organizations: FirebaseFirestore.QueryDocu
       let billingDayOfMonth = billingDate.getDate();
 
       // Handle current month with fewer days than the billing day-of-month
-      const lastDayThisMonth = new Date(today.getFullYear(), today.getMonth() +1, 0).getDate();
+      const lastDayThisMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
       if (billingDayOfMonth > lastDayThisMonth) {
         billingDayOfMonth = lastDayThisMonth;
       }

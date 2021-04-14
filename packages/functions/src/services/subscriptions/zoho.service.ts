@@ -349,7 +349,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
         }
       };
     }
-    
+
     console.log('Subscription reactivate request:', billing.subscriptionId, updateBody, statusNew);
     const {subscription} = await this.reactivateSubscriptionCancelledImmediately(billing.subscriptionId, updateBody);
     console.log('Subscription reactivate response:', subscription);
@@ -466,7 +466,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     // Handle updates for all subscriptions associated with the customer
     if (req.body.data.payment_method && req.body.data.payment_method.customer) {
       const eventType = req.body.event_type;
-      const eventTypeIsAddOrUpdate = ['payment_method_added','payment_method_updated'].indexOf(eventType) > -1;
+      const eventTypeIsAddOrUpdate = ['payment_method_added', 'payment_method_updated'].indexOf(eventType) > -1;
 
       const customerId = req.body.data.payment_method.customer.customer_id;
       const paymentId = req.body.data.payment_method.payment_method_id;
@@ -474,7 +474,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       const paymentTypeFriendly = req.body.data.payment_method.type === 'card' ? 'Credit Card' : 'PayPal';
 
       // Update payment method for all subscriptions associated with the customer
-      let updateBody: any = { 'billing.paymentMethod': null };
+      let updateBody: any = {'billing.paymentMethod': null};
 
       if (eventTypeIsAddOrUpdate) {
         updateBody = {
@@ -504,7 +504,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
               'ORG-NAME': organization.name,
               'PAYMENT-METHOD': paymentTypeFriendly
             };
-      
+
             await EmailsService.sendEmails('hub', 'paymentMethodUpdated', emails, emailSubstitutions);
           }
         }

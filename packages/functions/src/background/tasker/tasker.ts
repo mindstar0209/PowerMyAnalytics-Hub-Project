@@ -443,7 +443,7 @@ export class Tasker {
         task.failed = (task.failed || 0) + 1;
         updatePayload.errorCount = task.failed;
 
-        if (task.refId && task.collection) {
+        if (task.refId && task.collection && !e.temporary) {
           await LogsService.log(admin.firestore().collection(task.collection).doc(task.refId), 'taskError', {
             permanent: Boolean(e.permanent),
             error: String(e)

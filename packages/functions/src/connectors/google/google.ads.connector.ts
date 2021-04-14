@@ -260,23 +260,25 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }));
   }
 
-  async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
+  async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
     if (account.token.scope.indexOf('https://www.googleapis.com/auth/adwords') === -1) {
       throw new BadRequestError('This Google account is missing Google Ads permissions. Please go to https://hub.powermyanalytics.com/organizations/?provider=google and "Add Account" again.');
     }
 
     let accounts = account.adsAccounts || [];
-    try { // remove after getting standard quota
-      accounts = await this.accounts(account.token);
-    } catch (e) {
-      console.error(e);
-      if (!e.message.includes('Too many requests')) {
-        throw new Error(e);
+    if (isTasker) { // update config only in the daily task because of quota
+      try {
+        accounts = await this.accounts(account.token);
+      } catch (e) {
+        console.error(e);
+        if (!e.message.includes('Too many requests')) {
+          throw new Error(e);
+        }
       }
-    }
 
-    if (accounts.length > 0) {
-      await AccountsService.update(this.provider.id(account), {adsAccounts: accounts});
+      if (accounts.length > 0) {
+        await AccountsService.update(this.provider.id(account), {adsAccounts: accounts});
+      }
     }
 
     return [{

@@ -259,7 +259,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
           const array = ['gender', 'age', 'country_code', 'platform', 'placement'];
           array.forEach(f => allFields[f] === 'None' ? allFields[f] = null : allFields[f]);
 
-          return {allFields};
+          return allFields;
         });
 
         // readable audience dimensions

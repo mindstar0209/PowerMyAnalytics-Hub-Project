@@ -7,7 +7,7 @@ import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {HubSpotDefaultProperties, HubspotPropertiesIdPref, HubspotPropertiesSearchLastModifiedDate, HubspotPropertiesTypes, HubspotRoundingFields, HubSpotTrafficSource} from './hubspot.config';
+import {HubSpotDefaultProperties, HubSpotForecastCategory, HubspotPropertiesIdPref, HubspotPropertiesSearchLastModifiedDate, HubspotPropertiesTypes, HubspotRoundingFields, HubSpotTrafficSource} from './hubspot.config';
 import {AccountsService} from '../../services/accounts.service';
 import {Task} from '../../background/tasker/tasker';
 
@@ -251,7 +251,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
     // retrieve "contact", "companies", "deal", "ticket" custom properties
     const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
-    await Promise.all(Object.entries(HubspotPropertiesTypes).map(async ([type, version]) => {
+    await Promise.all(Object.entries(HubspotPropertiesTypes).map(async([type, version]) => {
       const properties = await this.properties(account.token, type, version as string);
       customproperties[type] = properties.custom.map((p: any) => ({
         name: p.name,
@@ -478,7 +478,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           });
 
           // not all forms are being retrieved from formsReq endpoint, ask individually. contact hubspot if this solution make problems
-          await Promise.all(res.map((datum: any) => datum.breakdown).filter((f: any) => !formsDimensionsMap[f]).map(async (f: any) => {
+          await Promise.all(res.map((datum: any) => datum.breakdown).filter((f: any) => !formsDimensionsMap[f]).map(async(f: any) => {
             try {
               const formReq = await this.provider.request(`forms/v2/forms/${f}`, account.token, 'form');
               const formRes = formReq.data;
@@ -699,6 +699,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
               pipelineId = datum.pipeline;
               datum.pipeline = dealStages[pipelineId] ? dealStages[pipelineId].label : pipelineId;
               datum.dealstage = dealStages[pipelineId] ? dealStages[pipelineId].stages[datum.dealstage] : datum.dealstage;
+
+              datum.hs_manual_forecast_category = datum.hs_manual_forecast_category ? HubSpotForecastCategory[datum.hs_manual_forecast_category] : null;
 
               datum.hs_is_closed = datum.hs_is_closed === 'true'; // make it boolean not string
               delete datum.hs_object_id;

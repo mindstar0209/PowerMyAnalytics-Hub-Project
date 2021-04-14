@@ -1,7 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
-import {BadRequestError, CodedError} from '../../utils/errors/errors';
+import {BadRequestError, CodedError, UnrecoverableError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -166,7 +166,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     if ('error' in json) {
       console.log('Errored in', url);
       if (JSON.stringify(json).indexOf('NOT_ADS_USER') !== -1) {
-        throw new Error('NOT ADS USER');
+        throw new UnrecoverableError('NOT ADS USER');
       } else if (json.error.details) {
         throw new CodedError(json.error.code, json.error.details[0].errors.map((e: any) => e.message).join(','));
       } else {

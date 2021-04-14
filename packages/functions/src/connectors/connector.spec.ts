@@ -329,6 +329,13 @@ export class DataConnectorTest {
           })
         });
       });
+
+      it('Method getConfigName should be define in the connector', () => {
+        expect(this.queries).toBeDefined();
+
+        const firstQuery = Object.values(this.queries)[0][0];
+        expect(this.connector.getConfigName(this.account,firstQuery)).not.toEqual('UNKNOWN');
+      })
     }
   }
 

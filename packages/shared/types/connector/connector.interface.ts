@@ -9,6 +9,7 @@ export interface Connector {
   logoName: string;
   integrations: {
     dataStudio: string;
+    dataStudioTemplate: string;
     googleAnalytics: boolean;
     googleSheets: boolean;
   };

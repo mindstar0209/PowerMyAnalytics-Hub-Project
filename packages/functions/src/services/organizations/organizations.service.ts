@@ -348,7 +348,7 @@ export class OrganizationsService {
 
   static getOwnerEmails(organization: OrganizationDocument): string[] {
     const emails: string[] = [];
-    
+
     if (organization.usersData) {
       for (const user of organization.usersData) {
         if (organization.users[user.uid as string] === 'owner') {

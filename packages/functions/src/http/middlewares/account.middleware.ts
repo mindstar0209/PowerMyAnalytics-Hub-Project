@@ -12,7 +12,7 @@ export const accountMiddleware: RequestHandler = async (req, res, next) => {
 
   // Take account ID from request body or parameters or query
   let accountId;
-  
+
   if ('accountId' in req.params) {
     accountId = req.params.accountId.toString();
   } else if ('accountId' in req.query) {

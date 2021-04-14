@@ -8,7 +8,7 @@ import {TikTokAccount, TikTokOAuthProvider} from './tiktok.oauth';
 import fetch from 'node-fetch';
 import {AccountsService} from '../../services/accounts.service';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {tiktokAdsMetrics, tiktokAudience, tiktokDimensions, tiktokAudienceMetrics, tiktokOnOffStatus, tiktokStatus} from './tiktok.config';
+import {tiktokAdsMetrics, tiktokAudience, tiktokAudienceMetrics, tiktokDimensions, tiktokOnOffStatus, tiktokStatus} from './tiktok.config';
 import {pick} from 'lodash';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';

@@ -94,7 +94,7 @@
     ],
     "label": "New Customers",
     "description": "Number of new customers created including ones that are no longer active. Inactive customers are customers who have been deleted.",
-    "formula": "COUNT_DISTINCT(customer_email)",
+    "formula": "COUNT_DISTINCT(customer_id)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

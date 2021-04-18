@@ -53,7 +53,7 @@ export class DataConnectorReport {
   reqSchema: SchemaItem[] = []; // Filter to fields we can request
   collectionColumn: string | null = null;
 
-  auxFields: Set<string> = new Set<string>()
+  auxFields: Set<string> = new Set<string>();
 
   type = '';
   table = '';
@@ -70,6 +70,8 @@ export class DataConnectorReport {
 
   createdTime = Date.now(); // When was this report created
   log!: SystemLogEntry;
+
+  executionId: string | null = this.req ? this.req.header('function-execution-id') || null : null;
 
   constructor(public connector: DataConnector, public params: ReportRequestParams, public organization: FirebaseFirestore.DocumentSnapshot, private req?: express.Request) {
     // TODO remove these checks after deploying all connectors (not done 2021-02-11)
@@ -94,7 +96,7 @@ export class DataConnectorReport {
       accountId: accountId,
       connector: this.connector.type,
       type: this.type,
-      executionId: this.req ? this.req.header('function-execution-id') || null : null,
+      executionId: this.executionId,
       source: this.params.source || null,
       start: toShortISO(this.params.dateRange.start),
       end: toShortISO(this.params.dateRange.end),
@@ -335,7 +337,7 @@ export class DataConnectorReport {
     return data.concat(extraData);
   }
 
-  async getWrapped(): Promise<{ data: any[], schema: SchemaItem[] }> {
+  async getWrapped(): Promise<{ data: any[], schema: SchemaItem[], executionId: string | null }> {
     let data = await this.getData();
 
     if (data.length > 0) {
@@ -391,7 +393,11 @@ export class DataConnectorReport {
       await this.sql.destroy();
     }
 
-    return {data, schema: this.schema};
+    return {
+      data,
+      schema: this.schema,
+      executionId: this.executionId
+    };
   }
 
   countDays(ranges: DateRange[][]) {

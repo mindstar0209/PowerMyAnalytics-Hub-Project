@@ -677,15 +677,18 @@ export class Tasker {
 
   async removeTimedoutRuns() {
     // First validate that there are indeed running tasks
-    const runSnapshot = await this.runRef.orderByChild('startedRunning').equalTo(true).once('value');
+    const runSnapshot = await this.runRef.once('value');
     if (!runSnapshot.exists()) {
-      return this.addRunsFromQueue();
+      return;
     }
+
     const run: { [key: string]: Task } = runSnapshot.val();
 
     const promises: Promise<any>[] = Object.keys(run).map(k => {
       const task = run[k];
-      if (Date.now() - task.time > 10 * 60 * 1000) { // 9 Minutes is the maximum for cloud functions
+      const multiplier = task.startedRunning ? 1 : 2;
+
+      if (Date.now() - task.time > 10 * 60 * 1000 * multiplier) { // 9 Minutes is the maximum for cloud functions
         task.failed = (task.failed ? task.failed : 0) + 1;
         if (!task.errors) {
           task.errors = [];

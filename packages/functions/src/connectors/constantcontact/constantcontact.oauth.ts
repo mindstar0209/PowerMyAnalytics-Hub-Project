@@ -4,6 +4,7 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {constantcontactAuthenticationConfig, ConstantContactAuthenticationConfig} from './constantcontact.config';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {AuthorizationError} from '../../utils/errors/errors';
 
 export interface ConstantContactAccount extends ProviderAccountDocument {
   timezone: string;
@@ -52,6 +53,9 @@ export class ConstantContactOAuthProvider extends ConnectorGrantOAuthProvider<Co
     const json = await res.json();
 
     if (!res.ok) {
+      if (json[0].error_message === 'http.user.account.deactivated') {
+        throw new AuthorizationError('User account deactivated');
+      }
       console.error(json);
       throw new Error(json[0].error_message);
     }

@@ -42,13 +42,58 @@
     }
   },
   {
+    "name": "COGS_Amount",
+    "tables": [
+      "profit_loss_detail"
+    ],
+    "label": "COGS Amount",
+    "description": "",
+    "dataType": "NUMBER",
+    "formula": "CASE  WHEN level_1 = \"Cost of Goods Sold\" THEN Amount ELSE 0 END",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "Other_Expense_Amount",
+    "tables": [
+      "profit_loss_detail"
+    ],
+    "label": "Other Expense Amount",
+    "description": "",
+    "dataType": "NUMBER",
+    "formula": "CASE  WHEN level_1 = \"Other Expense\" THEN Amount ELSE 0 END",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "Other_Income_Amount",
+    "tables": [
+      "profit_loss_detail"
+    ],
+    "label": "Other Income Amount",
+    "description": "",
+    "dataType": "NUMBER",
+    "formula": "CASE  WHEN level_1 = \"Other Income\" THEN Amount ELSE 0 END",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
     "name": "Net_Income",
     "tables": [
       "profit_loss_detail"
     ],
     "label": "Net Income",
     "description": "",
-    "formula": "Income_Amount - Expenses_Amount",
+    "formula": "Income_Amount + Other_Income_Amount - Expenses_Amount - COGS_Amount - Other_Expense_Amount",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

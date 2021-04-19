@@ -40,6 +40,8 @@ export const LinkedInAdsReportKey: TypedDictionary<LinkedInAdsType, string> = {
   member_region: 'geo_id',
   member_country_campaigns: 'geo_id',
   member_region_campaigns: 'geo_id',
+  member_company: 'companyId',
+  member_company_campaigns: 'companyId',
 };
 
 export const LinkedInAdsURNPrefix: TypedDictionary<LinkedInAdsType, string> = {

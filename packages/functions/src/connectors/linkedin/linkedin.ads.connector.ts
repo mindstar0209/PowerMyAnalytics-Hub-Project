@@ -507,7 +507,6 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           pivotValue = companiesMap[datum.companyId];
           datum[typeCampaigns || type] = pivotValue ? pivotValue.localizedName : datum.pivotValues[0];
 
-          delete datum.companyId;
           delete datum.dateRange;
           delete datum['pivotValues~'];
           delete datum.pivotValues;

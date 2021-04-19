@@ -4,7 +4,7 @@ import {GoogleAPIClient} from './google.helper';
 import {googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
+import {BadRequestError} from '../../utils/errors/errors';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {ConfigItem} from '../../../../shared/types/connector';
@@ -113,7 +113,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
     if (account.token.scope.indexOf('https://www.googleapis.com/auth/business.manage') === -1) {
-      throw new AuthorizationError('Missing Business Management scope');
+      throw new BadRequestError('Missing Business Management scope');
     }
 
     let reducedAccounts;

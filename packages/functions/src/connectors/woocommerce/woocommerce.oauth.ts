@@ -121,8 +121,13 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     if (!res.ok) {
       const status = json.data.status;
       const message = `${status} - ${json.message}`;
-      if (json.data && status === 401) {
-        throw new AuthorizationError(message);
+      if (json.data) {
+        if (status === 401) {
+          throw new AuthorizationError(message);
+        }
+        if (status === 403 && json.code === 'woocommerce_rest_cannot_view') { // we don't know for sure it's solve the error #1638
+          throw new AuthorizationError('Insufficient permissions for the user. Please try to recreate the API keys for user with Shop Manager role');
+        }
       }
       console.error(json);
       throw new Error(message);

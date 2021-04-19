@@ -203,7 +203,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
 
     const accountsFilterManger = accountsReq.map((a: any) => a.customerClient).filter((a: any) => !(a.manager && a.level === '0')); // filter out root manager
-    accounts = await Promise.all(accountsFilterManger.map(async (a: any) => {
+    accounts = await Promise.all(accountsFilterManger.map(async(a: any) => {
       if (a.manager) {
         return this.subAccounts(token, a.id, loginCustomerId); // recursive call
       }
@@ -245,19 +245,23 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       }
     }
 
-    const accessibleCustomersIds = accessibleCustomers.data.resourceNames.map((a: string) => a.split('/')[1]);
-    const accounts: any [] = await Promise.all(accessibleCustomersIds.map((accountId: string) => {
-      return this.subAccounts(token, accountId, accountId);
-    }));
-    const reducedAccounts = flatArrayList(accounts);
+    if (accessibleCustomers.data.resourceNames) {
+      const accessibleCustomersIds = accessibleCustomers.data.resourceNames.map((a: string) => a.split('/')[1]);
+      const accounts: any [] = await Promise.all(accessibleCustomersIds.map((accountId: string) => {
+        return this.subAccounts(token, accountId, accountId);
+      }));
+      const reducedAccounts = flatArrayList(accounts);
 
-    return reducedAccounts.filter((a: any) => !a.manager).map((a: any) => ({
-      id: a.id,
-      name: a.descriptiveName ? a.descriptiveName : a.id,
-      currency: a.currencyCode,
-      timezone: a.timeZone,
-      loginCustomerId: a.loginCustomerId
-    }));
+      return reducedAccounts.filter((a: any) => !a.manager).map((a: any) => ({
+        id: a.id,
+        name: a.descriptiveName ? a.descriptiveName : a.id,
+        currency: a.currencyCode,
+        timezone: a.timeZone,
+        loginCustomerId: a.loginCustomerId
+      }));
+    } else { // account don't have customers
+      return [];
+    }
   }
 
   getConfigName(account: GoogleAccount, config: any) {

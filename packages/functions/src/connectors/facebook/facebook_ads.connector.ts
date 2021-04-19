@@ -529,8 +529,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           // Ads can fail if requesting preview link.
           if (fields.includes('preview_shareable_link')) {
             fields = fields.filter(f => f !== 'preview_shareable_link');
-            ads = await this.provider.request(config.account + '/ads', account.token, fields, {limit}, false, after);
-
+            ads = await this.provider.request(config.account + '/ads', account.token, fields, {
+              effective_status: effectiveStatus,
+              limit
+            }, false, after);
           } else {
             throw e;
           }

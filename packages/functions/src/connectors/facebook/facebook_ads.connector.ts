@@ -509,6 +509,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           if (d.id) {
             d.creative_id = d.id;
             delete d.id;
+
+            if (!d.object_id) { // for some reason object_id is not populated, trying a hack #1797
+              d.object_id = d.object_story_id ? d.object_story_id.split('_')[0] : null;
+            }
           }
 
           this.creativeUTMParams(d);

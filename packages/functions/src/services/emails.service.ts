@@ -135,9 +135,11 @@ export class EmailsService {
         } else {
           emailSubstitutions = {
             'ORG-ID': 'ORG-ID'.toLowerCase(),
+            'ORG-NAME': 'ORG-NAME'.toLowerCase(),
             'PROVIDER-NAME': 'PROVIDER-NAME'.toLowerCase(),
             'PROVIDER-TYPE': 'PROVIDER-TYPE'.toLowerCase(),
-            'ACCOUNT-NAME': 'ACCOUNT-NAME'.toLowerCase()
+            'ACCOUNT-NAME': 'ACCOUNT-NAME'.toLowerCase(),
+            'ACCOUNT-EMAIL': 'ACCOUNT-EMAIL'.toLowerCase()
           };
 
           await EmailsService.sendEmails(templateGroup, templateName, [email], emailSubstitutions);

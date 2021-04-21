@@ -64,7 +64,7 @@ const POST_EXTRA_COLUMNS = [{
   }
 }, {
   name: 'isInterpolated',
-  label: 'Is Interpolated?',
+  label: 'PMA Is Interpolated?',
   description: 'Used by Power My Analytics to indicate whether lifetime data might be interpolated',
   dataType: 'BOOLEAN'
 }];

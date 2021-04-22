@@ -152,7 +152,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
         campaigns,
         journeys,
         segments,
-        currency: details.BillingDetails.Currency,
+        currency: details.BillingDetails ? details.BillingDetails.Currency : 'USD',
       };
     }));
 

@@ -58,7 +58,7 @@ describe('Sum objects by Metrics', () => {
       {date: '2020-11-13T14:52:55.000Z', m1: 2}
     ];
 
-    const formulas = {date_actual: 'TODATE(date, \'%Y%m%d%H\', \'%Y%m%d\')'}
+    const formulas = {date_actual: 'TODATE(date, \'%Y%m%d%H\', \'%Y%m%d\')'};
     const sums = sumObjectsMetrics(objs, ['m1'], new Set(['date']), formulas);
     expect(sums.length).toBe(1);
 
@@ -188,7 +188,7 @@ describe('Calculated Formulas', () => {
     const formula = 'CASE  WHEN category = "ItemFees" THEN amount ELSE 0 END';
     const dimensions = {category: 'ItemFees'};
     const data = [{fees: 0, amount: 2.21}, {fees: 0, amount: 4.58}];
-    const sums = {fees: 0, amount: 6.79}
+    const sums = {fees: 0, amount: 6.79};
 
     const calc = calcFormula(dimensions, data, sums, formula);
     expect(calc).toEqual('6.79');

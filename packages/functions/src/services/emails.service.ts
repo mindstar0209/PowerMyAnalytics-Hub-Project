@@ -99,12 +99,8 @@ export class EmailsService {
           async: false,
           send_at: '2020-01-01 00:00:00' // Sends immediately if date is in the past
         },
-        function (result: any) {
-          // console.log('Mandrill message:', mailchimpEmailCredentials.token, templateName, templateContent, templateVariables, message);
-          // console.log('Mandrill response:', result);
-          resolve(result);
-        },
-        function (e: any) {
+        resolve,
+        (e: Error) => {
           console.error('Mandrill error:', e);
           reject(e.message);
         });

@@ -35,7 +35,6 @@ export interface GrantAuthenticationConfig extends AuthenticationConfig {
  * https://us-central1-pma-auth-dev.cloudfunctions.net/connectors-{}-token
  * http://127.0.0.1:5000/pma-auth-dev/us-central1/connectors-{}-token
  */
-
 export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocument = ProviderAccountDocument, R extends GrantAuthenticationConfig = GrantAuthenticationConfig> extends ConnectorOAuthProvider<T, R> {
   oAuthType = OAUTH_TYPES.USER_GRANT;
 
@@ -95,12 +94,12 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     return state;
   }
 
-  async redirect(req: express.Request, res: express.Response): Promise<express.Response> {
+  getAuthorizeURL(req: express.Request, res: express.Response) {
     const organizationId = req.query.organizationId as string;
     if (!organizationId) {
       throw new BadRequestError('Missing organization ID');
     }
-    let redirectUri = this.simpleOAuth2Client.authorizationCode.authorizeURL({
+    const redirectUri = this.simpleOAuth2Client.authorizationCode.authorizeURL({
       redirect_uri: this.redirectUri,
       scope: this.oAuthScope || '',
       state: this.getState(organizationId, res),
@@ -108,7 +107,11 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     });
 
     // The simple-oauth2 Library has a bug, might add three slashes which fails on safari
-    redirectUri = redirectUri.replace('http:///', 'http://').replace('https:///', 'https://');
+    return redirectUri.replace('http:///', 'http://').replace('https:///', 'https://');
+  }
+
+  async redirect(req: express.Request, res: express.Response): Promise<express.Response> {
+    const redirectUri = this.getAuthorizeURL(req, res);
 
     console.info('redirectUri', redirectUri);
 

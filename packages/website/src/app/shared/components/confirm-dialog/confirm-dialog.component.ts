@@ -7,6 +7,7 @@ import {filter, takeUntil, takeWhile, tap} from 'rxjs/operators';
 interface ConfirmDialogActions {
   primary: boolean;
   value: string;
+  title?: string;
   callback?: () => any;
 }
 

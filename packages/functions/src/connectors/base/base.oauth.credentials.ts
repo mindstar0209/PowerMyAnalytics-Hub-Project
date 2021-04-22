@@ -29,11 +29,14 @@ export const defaultCredentialsFields: ConfigItem[] = [
 export abstract class ConnectorCredentialsOAuthProvider<T extends ProviderAccountDocument = ProviderAccountDocument, R extends CredentialsAuthenticationConfig = CredentialsAuthenticationConfig> extends ConnectorOAuthProvider<T, R> {
   oAuthType = OAUTH_TYPES.CLIENT_CREDENTIALS;
 
-  credentialsFields: ConfigItem[] = defaultCredentialsFields;
-
-  credentialsFieldsRequest(req: express.Request, res: express.Response) {
-    res.json(this.credentialsFields);
-  }
+  providerDetails: OAuthDetailsProvider = new OAuthDetailsProvider(this, defaultCredentialsFields.concat([
+    {
+      type: 'TEXTINPUT',
+      name: 'name',
+      displayName: 'Name',
+      helpText: 'Give account a nickname'
+    }
+  ]));
 
   async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
     // Get access token
@@ -43,21 +46,6 @@ export abstract class ConnectorCredentialsOAuthProvider<T extends ProviderAccoun
     res.status(201).send('');
   }
 
-  exportFields() {
-    const app = express();
-    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
-    app.use(pageViewMiddleware(this.type, 'fields', 'Fields ' + this.title)); // Track Page View
-    app.get('/', this.credentialsFieldsRequest.bind(this));
-    app.use(errorMiddleware); // Handle errors
-    return functions.https.onRequest(app);
-  }
-
-  exports() {
-    const ex: any = super.exports();
-    ex.fields = this.exportFields();
-
-    return ex;
-  }
 
   protected getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
     const details: any = {grant_type: grantType};
@@ -76,4 +64,34 @@ export abstract class ConnectorCredentialsOAuthProvider<T extends ProviderAccoun
 
     return this.requestToken(client, code, details, grantType);
   }
+
+  exports() {
+    return {
+      ...super.exports(),
+      ...this.providerDetails.exports()
+    };
+  }
+}
+
+export class OAuthDetailsProvider {
+  constructor(private oAuthProvider: ConnectorOAuthProvider, private credentialsFields: ConfigItem[] = defaultCredentialsFields) {
+  }
+
+  credentialsFieldsRequest(req: express.Request, res: express.Response) {
+    res.json(this.credentialsFields);
+  }
+
+  exportFields() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(pageViewMiddleware(this.oAuthProvider.type + '/fields', 'fields', 'Fields ' + this.oAuthProvider.title)); // Track Page View
+    app.get('/', this.credentialsFieldsRequest.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app);
+  }
+
+  exports() {
+    return {fields: this.exportFields()};
+  }
+
 }

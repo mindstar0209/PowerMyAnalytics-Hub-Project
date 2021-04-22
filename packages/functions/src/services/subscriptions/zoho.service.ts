@@ -208,7 +208,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
   async update(organization: admin.firestore.DocumentSnapshot, addons: any, forceImmediateUpdate = false): Promise<any> {
     // Get subscription information
-    const billing = <OrganizationDocumentBilling>organization.get('billing');
+    const billing = <OrganizationDocumentBilling> organization.get('billing');
     const currentSubscription = await this.get(billing.subscriptionId, organization);
 
     // Can't update Zoho if subscription isn't active
@@ -320,7 +320,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 
   async reactivate(req: express.Request, res: express.Response) {
-    const billing = <OrganizationDocumentBilling>req.organizationSnapshot.get('billing');
+    const billing = <OrganizationDocumentBilling> req.organizationSnapshot.get('billing');
     const createdAt = req.organizationSnapshot.get('createdAt');
 
     let updateBody: any = {};
@@ -797,7 +797,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   private createBilling(subscription: ZohoSubscription, planCode: string, addons = {}, users: string[]): Omit<OrganizationBilling, 'lastBilling'> {
     const billing: any = {
       provider: this.provider,
-      customerId: <string>subscription.customer.customer_id,
+      customerId: <string> subscription.customer.customer_id,
       subscriptionId: subscription.subscription_id,
       status: subscription.status,
       planCode: planCode,

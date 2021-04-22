@@ -253,7 +253,9 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         res = await this.provider.request(`v3/company/${realmId}/reports/AccountList`, account.token, 'AccountList');
 
         // empty report case
-        if (this.isEmpty(res)) return new DataResponse([]);
+        if (this.isEmpty(res)) {
+          return new DataResponse([]);
+        }
 
         // no id - all row is the key...
         report = this.buildDataSummary(res, config.type).map(datum => {
@@ -276,7 +278,9 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         });
 
         // empty report case
-        if (this.isEmpty(res)) return new DataResponse([]);
+        if (this.isEmpty(res)) {
+          return new DataResponse([]);
+        }
 
         report = this.buildDataTotalByDays(res, realmId);
 
@@ -289,7 +293,9 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         });
 
         // empty report case
-        if (this.isEmpty(res)) return new DataResponse([]);
+        if (this.isEmpty(res)) {
+          return new DataResponse([]);
+        }
 
         report = this.buildDataTotalByDays(res, realmId).map(r => {
           // balance and profit&loss have the same columns
@@ -314,7 +320,9 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
           });
 
           // empty report case
-          if (this.isEmpty(res)) return [];
+          if (this.isEmpty(res)) {
+            return [];
+          }
 
           return this.buildDataSummary(res, config.type).map(datum => {
             datum.date = new Date();
@@ -337,7 +345,9 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         });
 
         // empty report case
-        if (this.isEmpty(res)) return new DataResponse([]);
+        if (this.isEmpty(res)) {
+          return new DataResponse([]);
+        }
 
         // no id - all row is the key...
         report = this.buildDataSummary(res, config.type).map(datum => {
@@ -374,7 +384,9 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         });
 
         // empty report case
-        if (this.isEmpty(res)) return new DataResponse([]);
+        if (this.isEmpty(res)) {
+          return new DataResponse([]);
+        }
 
         report = this.buildDataTotalByDays(res, realmId);
 

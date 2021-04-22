@@ -15,7 +15,7 @@ describe('Chunk Array', () => {
     });
     chunked.forEach(c => {
       expect(c.length).toBe(2);
-    })
+    });
   });
 
   it(`Chunk array iterator size 10 into 5 arrays size 2`, () => {
@@ -27,6 +27,6 @@ describe('Chunk Array', () => {
     });
     chunked.forEach(c => {
       expect(c.length).toBe(2);
-    })
+    });
   });
 });

@@ -1,9 +1,8 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
-import {ConfigItem} from '../../../../shared/types/connector';
 import {CartStackAuthenticationConfig, cartstackAuthenticationConfig} from './cartstack.config';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {DataResponse} from '../base/data-response/data-response';
@@ -14,30 +13,29 @@ export class CartStackOAuthProvider extends ConnectorCredentialsOAuthProvider<Ca
   title = 'CartStack';
   color = {base: '#52527a', contrast: 'white'};
 
-  credentialsFields: ConfigItem[] = [
-    {
-      type: 'INFO_LIST',
-      name: 'cartstackInstructions',
-      displayName: 'Obtain your encrypted Site ID and API Key',
-      options: [
-        {label: 'Go To account setup page', value: 'https://admin.cartstack.com/setup'},
-        {label: 'Click on the "Site ID / API Key" button on the right sidebar of the settings page.', value: ''},
-        {label: 'From here you can copy the Site ID and generate a new API key.', value: ''},
-        {label: 'Use them as an input.', value: ''}
-      ]
-    },
-    {
-      type: 'TEXTINPUT',
-      name: 'siteId',
-      displayName: 'Site ID',
-      helpText: 'Your Site ID'
-    }, {
-      type: 'TEXTINPUT',
-      name: 'apiKey',
-      displayName: 'API Key',
-      helpText: 'Your API Key'
-    }
-  ];
+  providerDetails = new OAuthDetailsProvider(this, [{
+    type: 'INFO_LIST',
+    name: 'cartstackInstructions',
+    displayName: 'Obtain your encrypted Site ID and API Key',
+    options: [
+      {label: 'Go To account setup page', value: 'https://admin.cartstack.com/setup'},
+      {label: 'Click on the "Site ID / API Key" button on the right sidebar of the settings page.', value: ''},
+      {label: 'From here you can copy the Site ID and generate a new API key.', value: ''},
+      {label: 'Use them as an input.', value: ''}
+    ]
+  },
+  {
+    type: 'TEXTINPUT',
+    name: 'siteId',
+    displayName: 'Site ID',
+    helpText: 'Your Site ID'
+  }, {
+    type: 'TEXTINPUT',
+    name: 'apiKey',
+    displayName: 'API Key',
+    helpText: 'Your API Key'
+  }
+  ]);
 
   constructor() {
     super('cartstack', cartstackAuthenticationConfig);

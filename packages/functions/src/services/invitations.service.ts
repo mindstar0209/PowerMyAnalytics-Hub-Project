@@ -98,11 +98,11 @@ export class InvitationsService {
           async: false,
           send_at: '2020-01-01 00:00:00' // Send immediately if date is in the past
         },
-        function (result: any) {
+        function(result: any) {
           // console.log('Mandrill result:', result);
           resolve(result);
         },
-        function (e: any) {
+        function(e: any) {
           console.error('Mandrill error:', e);
           reject(e.message);
         });

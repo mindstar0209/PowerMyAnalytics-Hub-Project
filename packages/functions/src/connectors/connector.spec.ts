@@ -135,7 +135,7 @@ export class DataConnectorTest {
 
       for (let item of this.schema) {
         if (item.dataType === 'NUMBER' && item.semantics && item.semantics.semanticGroup === 'CURRENCY') {
-          expect(item.semantics.semanticType).toEqual('CURRENCY_ILS')
+          expect(item.semantics.semanticType).toEqual('CURRENCY_ILS');
         }
       }
     });
@@ -168,7 +168,7 @@ export class DataConnectorTest {
               console.error('ALTER TABLE `' + this.connector.type + '_' + table + '` CHANGE ' + item.requestColumn + ' ' + item.requestColumn + ' DOUBLE NULL DEFAULT NULL COMMENT "currency";');
             });
           } else {
-            console.warn('Item Should be Currency?', JSON.stringify(item))
+            console.warn('Item Should be Currency?', JSON.stringify(item));
           }
           console.log('NOT ALL GOOD CURRENCY');
           allGood = false;
@@ -196,7 +196,7 @@ export class DataConnectorTest {
               console.error('ALTER TABLE `' + this.connector.type + '_' + table + '` CHANGE ' + item.requestColumn + ' ' + item.requestColumn + ' DOUBLE NULL DEFAULT NULL COMMENT "percent";');
             });
           } else {
-            console.warn('Item Should be percent?', JSON.stringify(item))
+            console.warn('Item Should be percent?', JSON.stringify(item));
           }
           allGood = false;
         }
@@ -314,7 +314,7 @@ export class DataConnectorTest {
         expect(vals.length).toBeGreaterThan(0);
         vals.forEach(v => {
           expect(Object.keys(v).length).toBeGreaterThan(0);
-        })
+        });
       });
     });
 
@@ -326,7 +326,7 @@ export class DataConnectorTest {
         Object.values(this.queries).forEach((vals: any[]) => {
           vals.forEach(v => {
             expect(v).toHaveProperty(cmk);
-          })
+          });
         });
       });
 
@@ -334,8 +334,8 @@ export class DataConnectorTest {
         expect(this.queries).toBeDefined();
 
         const firstQuery = Object.values(this.queries)[0][0];
-        expect(this.connector.getConfigName(this.account,firstQuery)).not.toEqual('UNKNOWN');
-      })
+        expect(this.connector.getConfigName(this.account, firstQuery)).not.toEqual('UNKNOWN');
+      });
     }
   }
 
@@ -366,7 +366,7 @@ export class DataConnectorTest {
             if (!(element.Key_name in mapIndexes)) {
               mapIndexes[element.Key_name] = new Set();
             }
-            mapIndexes[element.Key_name].add(element.Column_name)
+            mapIndexes[element.Key_name].add(element.Column_name);
             // }
           });
 
@@ -412,7 +412,7 @@ export class DataConnectorTest {
         }
 
         if (type in this.connector.lifetimeReporting) {
-          const lifetimeDates: Set<string> = new Set<string>(dates)
+          const lifetimeDates: Set<string> = new Set<string>(dates);
           lifetimeDates.add(this.connector.lifetimeReporting[type][0]);
           lifetimeDates.forEach(d => {
             const lifetimeFields = this.connector.lifetimeReporting[type][1].concat([d]);
@@ -447,7 +447,7 @@ export class DataConnectorTest {
 
         Object.values<any>(this.connector.tablesJoin).forEach((t: any) => {
           Object.entries(t).forEach(([n, v]: [string, any]) => joinKey(n, v));
-        })
+        });
       });
     });
   }

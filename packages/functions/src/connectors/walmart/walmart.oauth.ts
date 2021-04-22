@@ -1,7 +1,7 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {walmartAuthenticationConfig, WalmartAuthenticationConfig} from './walmart.config';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {base64encode} from '../../utils/base64/base64';
@@ -41,14 +41,14 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     }
   ];
 
-  credentialsFields: ConfigItem[] = this.credentialsInfo.concat(defaultCredentialsFields).concat([
+  providerDetails = new OAuthDetailsProvider(this, this.credentialsInfo.concat(defaultCredentialsFields).concat([
     {
       type: 'TEXTINPUT',
       name: 'name',
       displayName: 'Name',
       helpText: 'Give account a nickname'
     }
-  ]);
+  ]));
 
   constructor() {
     super('walmart', walmartAuthenticationConfig);

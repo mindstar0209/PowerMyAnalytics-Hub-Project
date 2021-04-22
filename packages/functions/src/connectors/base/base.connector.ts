@@ -723,7 +723,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   async reportQueries(account: T, dateRange?: DateRange): Promise<TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>> {
     if (dateRange) {
       return this.queries(account, dateRange);
-    } else return this.queries(account);
+    } else {
+      return this.queries(account);
+    }
   }
 
   getSingleTask(account: T, dateRange: DateRange, subType: string, query: any): InitialTask {

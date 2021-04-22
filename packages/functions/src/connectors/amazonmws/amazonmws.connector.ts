@@ -72,7 +72,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   dateRangeExclusive = new Set<AmazonMWSType>(['fees', 'orders', 'returns', 'returns_FBA', 'feedback']);
   manualBackfillIgnoreTypes = new Set<AmazonMWSType>(['estimated_fee_FBA', 'returns', 'returns_FBA', 'feedback', 'inventory_events_FBA', 'inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA']);
 
-  dateRangeInvariant = new Set<AmazonMWSType>(['inventory', 'inventory_FBA'])
+  dateRangeInvariant = new Set<AmazonMWSType>(['inventory', 'inventory_FBA']);
 
   tablesPriority = ['orders'];
   tablesJoin = {

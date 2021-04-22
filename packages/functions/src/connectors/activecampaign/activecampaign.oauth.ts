@@ -1,8 +1,7 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {activecampaignAuthenticationConfig, ActiveCampaignAuthenticationConfig} from './activecampaign.config';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
@@ -13,7 +12,7 @@ export type ActiveCampaignAccount = ProviderAccountDocument;
 export class ActiveCampaignOAuthProvider extends ConnectorCredentialsOAuthProvider<ActiveCampaignAccount, ActiveCampaignAuthenticationConfig> {
   title = 'ActiveCampaign (Beta)';
   color = {base: '#356ae6', contrast: 'white'};
-  credentialsFields: ConfigItem[] = [
+  providerDetails = new OAuthDetailsProvider(this, [
     {
       type: 'INFO_LIST',
       name: 'activecampaignInstructions',
@@ -36,7 +35,7 @@ export class ActiveCampaignOAuthProvider extends ConnectorCredentialsOAuthProvid
       displayName: 'API Key',
       helpText: 'Your API Key'
     }
-  ];
+  ]);
 
   constructor() {
     super('activecampaign', activecampaignAuthenticationConfig);

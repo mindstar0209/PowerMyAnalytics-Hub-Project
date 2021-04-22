@@ -23,7 +23,7 @@ export class CampaignMonitorOAuthProvider extends ConnectorGrantOrCredentialsOAu
     {
       type: 'INFO_LIST',
       name: 'campaignMonitorInstructions',
-      displayName: 'Fill in API credentials',
+      displayName: 'Obtain your API Key',
       options: []
     }, {
       type: 'TEXTINPUT',
@@ -37,7 +37,6 @@ export class CampaignMonitorOAuthProvider extends ConnectorGrantOrCredentialsOAu
       helpText: 'Give account a nickname'
     }
   ]);
-
 
   constructor() {
     super('campaignmonitor', campaignMonitorAuthenticationConfig);
@@ -54,15 +53,20 @@ export class CampaignMonitorOAuthProvider extends ConnectorGrantOrCredentialsOAu
     }
   }
 
+  async getClients(token: Token): Promise<any[]> {
+    // https://www.campaignmonitor.com/api/account/#getting-your-clients
+    return await this.request('clients.json', token, 'clients');
+  }
+
   async request(path: string, token: Token, type: string, otherParams: any = {}) {
     const reqUrl = this.config.apiUrl + path + '?' + new URLSearchParams(otherParams);
 
     console.info('Requesting Campaign Monitor', reqUrl, token, type, otherParams);
 
     let headers = {};
-    if (token.apiKey) { // API key flow
+    if (token.apiKey) { // Client Credentials
       headers = {'authorization': 'Basic ' + base64encode(`${token.apiKey}:x`)};
-    } else { // App flow
+    } else { // User Grant
       headers = {'authorization': 'Bearer ' + token.access_token};
     }
 
@@ -73,7 +77,8 @@ export class CampaignMonitorOAuthProvider extends ConnectorGrantOrCredentialsOAu
     if (!res.ok) {
       console.error(json);
       const errorDetails = json.Code + ': ' + json.Message;
-      if (json.Message === 'Revoked OAuth Token') {
+      if (json.Message === 'Revoked OAuth Token' // User Grant
+        || json.Message === 'Must supply a valid HTTP Basic Authorization header') { // Client Credentials
         throw new AuthorizationError(errorDetails);
       }
       throw new Error(errorDetails);
@@ -85,7 +90,7 @@ export class CampaignMonitorOAuthProvider extends ConnectorGrantOrCredentialsOAu
 
   async account(token: Token) {
     if (token.apiKey) { // Client Credentials
-      // TODO dummy request to check the key
+      await this.getClients(token); // dummy request for checking keys
       return {
         id: md5(token.apiKey),
         name: token.name,

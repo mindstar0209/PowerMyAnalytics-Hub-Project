@@ -190,7 +190,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       throw new UnrecoverableError('reportData returned an array');
     }
 
-    const data: any[] = Array.isArray(report.data) ? report.data : report.data[config.type];
+    const data: any[] = Array.from(isIterable(report.data) ? report.data : report.data[config.type]);
 
     if (report.extras.length === 0) {
       return data;

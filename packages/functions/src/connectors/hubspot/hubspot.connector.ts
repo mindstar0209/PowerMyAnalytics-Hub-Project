@@ -251,7 +251,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
     // retrieve "contact", "companies", "deal", "ticket" custom properties
     const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
-    await Promise.all(Object.entries(HubspotPropertiesTypes).map(async ([type, version]) => {
+    await Promise.all(Object.entries(HubspotPropertiesTypes).map(async([type, version]) => {
       const properties = await this.properties(account.token, type, version as string);
       customproperties[type] = properties.custom.map((p: any) => ({
         name: p.name,
@@ -471,14 +471,15 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         const formsDimensionsMap: Dictionary = {};
         if (account.scopes.includes('forms') && // new scope "forms" added (2020-05-10). old users that not have this scope will get only form_id without dimensions
           config.fields && (config.fields.includes('form_name') || config.fields.includes('form_type'))) { // query form dimensions only if needed
-          const formsReq = await this.provider.request('forms/v2/forms', account.token, 'forms');
+          const formsReq = await this.provider.request('forms/v2/forms', account.token, 'forms', {formTypes: 'ALL'});
           const formsRes = formsReq.data;
           formsRes.forEach(form => {
             formsDimensionsMap[form.guid] = this.formDimensions(form);
           });
 
+          // TODO after adding formTypes: 'ALL' - shouldn't get to this code
           // not all forms are being retrieved from formsReq endpoint, ask individually. contact hubspot if this solution make problems
-          await Promise.all(res.map((datum: any) => datum.breakdown).filter((f: any) => !formsDimensionsMap[f]).map(async (f: any) => {
+          await Promise.all(res.map((datum: any) => datum.breakdown).filter((f: any) => !formsDimensionsMap[f]).map(async(f: any) => {
             try {
               const formReq = await this.provider.request(`forms/v2/forms/${f}`, account.token, 'form');
               const formRes = formReq.data;

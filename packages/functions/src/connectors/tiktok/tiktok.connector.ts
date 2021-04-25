@@ -148,7 +148,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   }
 
   async accounts(token: Token): Promise<TikTokSubAccount[]> {
-    const res = await fetch(`${this.provider.config.tokenHost}open_api/oauth2/advertiser/get?access_token=${token.access_token}&secret=${this.provider.config.clientSecret}&app_id=${this.provider.config.clientId}`);
+    const res = await fetch(`${this.provider.config.tokenHost}open_api/v1.2/oauth2/advertiser/get?access_token=${token.access_token}&secret=${this.provider.config.clientSecret}&app_id=${this.provider.config.clientId}`);
     const text = this.provider.fixIds(await res.text());
     const json = JSON.parse(text);
 

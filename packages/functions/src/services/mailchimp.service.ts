@@ -10,8 +10,8 @@ const Mailchimp = require('mailchimp-api-v3');
 const client = new Mailchimp(mailchimpApiConfig.apiKey);
 
 export class MailchimpListService {
-  private members: string[] = []
-  private newTags: string[] = []
+  private members: string[] = [];
+  private newTags: string[] = [];
   private organizationId: string | null = null;
 
   static hashEmail(email: string) {

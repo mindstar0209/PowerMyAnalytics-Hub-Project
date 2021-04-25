@@ -1,9 +1,8 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
-import {ConfigItem} from '../../../../shared/types/connector';
 import {perfectAudienceAuthenticationConfig, PerfectAudienceAuthenticationConfig} from './perfectaudience.config';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import {AuthorizationError} from '../../utils/errors/errors';
@@ -18,7 +17,7 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
   title = 'Perfect Audience';
   color = {base: '#696969', contrast: 'white'};
 
-  credentialsFields: ConfigItem[] = [
+  providerDetails = new OAuthDetailsProvider(this, [
     {
       type: 'INFO_LIST',
       name: 'perfectaudienceInstructions',
@@ -38,7 +37,7 @@ export class PerfectAudienceOAuthProvider extends ConnectorCredentialsOAuthProvi
       displayName: 'Password',
       helpText: 'Your Password'
     }
-  ];
+  ]);
 
   constructor() {
     super('perfectaudience', perfectAudienceAuthenticationConfig);

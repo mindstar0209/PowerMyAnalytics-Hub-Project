@@ -3,7 +3,7 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {CriteoAuthenticationConfig, criteoAuthenticationConfig, criteoSupportedCurrencies} from './criteo.config';
 import fetch from 'node-fetch';
 import {AuthorizationError, TryAgainSoonError} from '../../utils/errors/errors';
-import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {CriteoSubAccount} from './criteo.connector';
 
@@ -47,7 +47,7 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
     },
   ];
 
-  credentialsFields: ConfigItem[] = this.credentialsInfo.concat(defaultCredentialsFields);
+  providerDetails = new OAuthDetailsProvider(this, this.credentialsInfo.concat(defaultCredentialsFields));
 
   constructor() {
     super('criteo', criteoAuthenticationConfig);

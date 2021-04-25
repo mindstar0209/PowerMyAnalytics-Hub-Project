@@ -299,10 +299,18 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     Object.entries(schemaDict).forEach(([k, item]) => {
       if (k.startsWith('cost_per_') && !item.formula) {
         let name = k.slice(9);
-        if (name === 'outbound_click_outbound_click') name = 'outbound_clicks_outbound_click';
-        if (name === 'unique_outbound_click_outbound_click') name = 'unique_outbound_clicks_outbound_click';
-        if (name === 'thruplay_video_view') name = 'video_thruplay_watched_actions_video_view';
-        if (name === '10_sec_video_view_video_view') name = 'video_10_sec_watched_actions_video_view';
+        if (name === 'outbound_click_outbound_click') {
+          name = 'outbound_clicks_outbound_click';
+        }
+        if (name === 'unique_outbound_click_outbound_click') {
+          name = 'unique_outbound_clicks_outbound_click';
+        }
+        if (name === 'thruplay_video_view') {
+          name = 'video_thruplay_watched_actions_video_view';
+        }
+        if (name === '10_sec_video_view_video_view') {
+          name = 'video_10_sec_watched_actions_video_view';
+        }
 
         const nameS = name + 's';
 

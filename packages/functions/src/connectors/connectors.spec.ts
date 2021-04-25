@@ -75,7 +75,7 @@ const productionConnectors: [string, DataConnector][] = [
 
 const connectors = productionConnectors;
 
-describe('Connectors', function () {
+describe('Connectors', function() {
   this.timeout(20000);
 
   connectors.forEach(([accountId, connector]: [string, DataConnector]) => {

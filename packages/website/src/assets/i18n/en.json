@@ -147,7 +147,7 @@
   "organizations.organization.integrations.sql": {
     "description": "Store your data in your own MySQL database.",
     "message.beta": "SQL integration is in Beta and will go live approximately in May 2021.",
-    "message.pricing": "Pricing is based on usage. For a quote, please contact us at",
+    "message.pricing": "Pricing is based on usage. For a quote, please contact us",
     "message.configure": "To configure the SQL integration, provide your host and login information.",
     "message.accounts": "Accounts Usage",
     "button.configureConnection": "SQL Settings",
@@ -468,6 +468,14 @@
   "organizations.organization.providers.accounts.actions.createGAImport": "Create Google Analytics Import",
   "organizations.organization.providers.dialogs.provider.accounts": "{count, plural, =0 {No Accounts} one {1 Account} other {# Accounts}}",
   "organizations.organization.providers.dialogs.provider.new": "Add Account",
+  "organizations.organization.providers.dialogs.selectAuth": {
+    "title": "Choose Authentication Method",
+    "actions": {
+      "userGrant": "Login with {{title}}",
+      "clientCredentials": "Use API Keys"
+    }
+  },
+
   "organizations.organization.providers.description": "Authenticate with data sources to connect your accounts.  Once an account is added, you can create integrations.",
   "organizations.organization.providers.dialogs.provider.snackbars.accountRemoved": "You have removed '{{name}}' from your accounts",
   "app.dialogs.confirm.title": "Are you sure?",

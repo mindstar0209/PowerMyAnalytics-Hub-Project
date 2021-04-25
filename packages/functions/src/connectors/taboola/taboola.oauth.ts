@@ -1,7 +1,7 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {TaboolaAuthenticationConfig, taboolaAuthenticationConfig} from './taboola.config';
 import {UnrecoverableError} from '../../utils/errors/errors';
@@ -24,7 +24,7 @@ export class TaboolaOAuthProvider extends ConnectorCredentialsOAuthProvider<Tabo
     }
   ];
 
-  credentialsFields: ConfigItem[] = this.credentialsInfo.concat(defaultCredentialsFields);
+  providerDetails = new OAuthDetailsProvider(this, this.credentialsInfo.concat(defaultCredentialsFields));
 
   constructor() {
     super('taboola', taboolaAuthenticationConfig);

@@ -13,9 +13,15 @@ function getArgs(str: string) {
       lastArg = '';
     } else {
       lastArg += c;
-      if (c === '(') parenCounter++;
-      if (c === ')') parenCounter--;
-      if (c === '\'') isQuotes = !isQuotes;
+      if (c === '(') {
+        parenCounter++;
+      }
+      if (c === ')') {
+        parenCounter--;
+      }
+      if (c === '\'') {
+        isQuotes = !isQuotes;
+      }
     }
   }
   args.push(lastArg);

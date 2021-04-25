@@ -7,7 +7,7 @@ import {SubscriptionPlan} from '../../../../shared/types/organization';
 
 const zoho: ZohoSubscriptionsService = subscriptionService as ZohoSubscriptionsService;
 
-describe('Zoho', async function () {
+describe('Zoho', async function() {
   this.timeout(10000);
 
   const {plans} = await zoho.getPricing();
@@ -18,7 +18,7 @@ describe('Zoho', async function () {
         const res = await zoho.request(`addons?plan_code=${code}`);
         console.log(res);
         expect(res).toBeFalsy();
-      })
+      });
     });
   });
 });

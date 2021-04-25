@@ -64,7 +64,7 @@ const POST_EXTRA_COLUMNS = [{
   }
 }, {
   name: 'isInterpolated',
-  label: 'Is Interpolated?',
+  label: 'PMA Is Interpolated?',
   description: 'Used by Power My Analytics to indicate whether lifetime data might be interpolated',
   dataType: 'BOOLEAN'
 }];
@@ -157,9 +157,15 @@ export class ConnectorSchema {
           dataType: type === 'double' ? 'NUMBER' : 'STRING',
         };
 
-        if (c.comments.has('live')) column.live = true;
-        if (c.comments.has('avg')) column.defaultAggregationType = 'AVG';
-        if (isCollection) column.collection = isCollection;
+        if (c.comments.has('live')) {
+          column.live = true;
+        }
+        if (c.comments.has('avg')) {
+          column.defaultAggregationType = 'AVG';
+        }
+        if (isCollection) {
+          column.collection = isCollection;
+        }
 
         // Set semantics
         if (type === 'date') {
@@ -173,14 +179,30 @@ export class ConnectorSchema {
             column.semantics.semanticType = 'YEAR_MONTH';
             column.semantics.semanticGroup = 'DATETIME';
           }
-          if (c.comments.has('image')) column.semantics.semanticType = 'IMAGE';
-          if (c.comments.has('url')) column.semantics.semanticType = 'URL';
-          if (c.comments.has('country')) column.semantics.semanticType = 'COUNTRY';
-          if (c.comments.has('country_code')) column.semantics.semanticType = 'COUNTRY_CODE';
-          if (c.comments.has('city')) column.semantics.semanticType = 'CITY';
-          if (c.comments.has('region')) column.semantics.semanticType = 'REGION';
-          if (c.comments.has('region_code')) column.semantics.semanticType = 'REGION_CODE';
-          if (c.comments.has('metro')) column.semantics.semanticType = 'METRO';
+          if (c.comments.has('image')) {
+            column.semantics.semanticType = 'IMAGE';
+          }
+          if (c.comments.has('url')) {
+            column.semantics.semanticType = 'URL';
+          }
+          if (c.comments.has('country')) {
+            column.semantics.semanticType = 'COUNTRY';
+          }
+          if (c.comments.has('country_code')) {
+            column.semantics.semanticType = 'COUNTRY_CODE';
+          }
+          if (c.comments.has('city')) {
+            column.semantics.semanticType = 'CITY';
+          }
+          if (c.comments.has('region')) {
+            column.semantics.semanticType = 'REGION';
+          }
+          if (c.comments.has('region_code')) {
+            column.semantics.semanticType = 'REGION_CODE';
+          }
+          if (c.comments.has('metro')) {
+            column.semantics.semanticType = 'METRO';
+          }
 
           if (c.comments.has('metro_code')) {
             // Create another field for the code
@@ -197,7 +219,9 @@ export class ConnectorSchema {
 
         // currency and percent relevant for both metrics and dimensions
         if (column.semantics && column.semantics.semanticType === 'NUMBER') {
-          if (c.comments.has('percent')) column.semantics.semanticType = 'PERCENT';
+          if (c.comments.has('percent')) {
+            column.semantics.semanticType = 'PERCENT';
+          }
           if (c.comments.has('currency')) {
             column.semantics.semanticGroup = 'CURRENCY';
             column.semantics.semanticType = 'CURRENCY_USD';

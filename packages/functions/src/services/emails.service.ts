@@ -99,12 +99,8 @@ export class EmailsService {
           async: false,
           send_at: '2020-01-01 00:00:00' // Sends immediately if date is in the past
         },
-        function (result: any) {
-          // console.log('Mandrill message:', mailchimpEmailCredentials.token, templateName, templateContent, templateVariables, message);
-          // console.log('Mandrill response:', result);
-          resolve(result);
-        },
-        function (e: any) {
+        resolve,
+        (e: Error) => {
           console.error('Mandrill error:', e);
           reject(e.message);
         });
@@ -135,9 +131,11 @@ export class EmailsService {
         } else {
           emailSubstitutions = {
             'ORG-ID': 'ORG-ID'.toLowerCase(),
+            'ORG-NAME': 'ORG-NAME'.toLowerCase(),
             'PROVIDER-NAME': 'PROVIDER-NAME'.toLowerCase(),
             'PROVIDER-TYPE': 'PROVIDER-TYPE'.toLowerCase(),
-            'ACCOUNT-NAME': 'ACCOUNT-NAME'.toLowerCase()
+            'ACCOUNT-NAME': 'ACCOUNT-NAME'.toLowerCase(),
+            'ACCOUNT-EMAIL': 'ACCOUNT-EMAIL'.toLowerCase()
           };
 
           await EmailsService.sendEmails(templateGroup, templateName, [email], emailSubstitutions);

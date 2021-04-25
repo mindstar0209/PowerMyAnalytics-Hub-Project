@@ -12,10 +12,10 @@ export const tiktokAuthenticationConfig: TikTokAuthenticationConfig = {
   clientId: '1665910255785989',
   clientSecret: '4fd4ca3771d5d4ab97ce6f9c4cd593bd35e92ba7',
   tokenHost: 'https://ads.tiktok.com/',
-  tokenPath: 'open_api/oauth2/access_token_v2/',
+  tokenPath: 'open_api/v1.2/oauth2/access_token/',
   authorizationPath: 'marketing_api/auth',
   authScope: '[1,2,3,4]',
-  apiUrl: 'https://ads.tiktok.com/open_api/v1.1/'
+  apiUrl: 'https://ads.tiktok.com/open_api/v1.2/'
 };
 
 export const tiktokDimensions: Dictionary<string[]> = {

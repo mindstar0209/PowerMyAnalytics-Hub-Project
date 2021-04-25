@@ -858,6 +858,8 @@ export class Tasker {
         jobTask.auxiliary = JSON.parse(task.auxiliary);
       }
     }
+
+    console.log(jobTask);
     return jobTask;
   }
 

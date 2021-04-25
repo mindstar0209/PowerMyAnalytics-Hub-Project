@@ -1,9 +1,8 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
-import {ConfigItem} from '../../../../shared/types/connector';
 import {ShopifyAuthenticationConfig, shopifyAuthenticationConfig, shopifyScopes} from './shopify.config';
 import {GraphQLClient} from 'graphql-request';
 import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
@@ -19,7 +18,7 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
   title = 'Shopify';
   color = {base: '#92B558', contrast: 'white'};
 
-  credentialsFields: ConfigItem[] = [
+  providerDetails = new OAuthDetailsProvider(this, [
     {
       type: 'INFO_LIST',
       name: 'shopifyInstructions',
@@ -51,7 +50,7 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
       displayName: 'Admin API Password',
       helpText: 'Your Admin API Password'
     }
-  ];
+  ]);
 
   constructor() {
     super('shopify', shopifyAuthenticationConfig);

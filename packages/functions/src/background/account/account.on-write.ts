@@ -171,9 +171,11 @@ export class OnWriteAccount extends OnWriteDocument {
         if (emails.length > 0) {
           const emailSubstitutions = {
             'ORG-ID': organizationPrimary.id,
+            'ORG-NAME': organization.name,
             'PROVIDER-NAME': providerName,
             'PROVIDER-TYPE': account.type,
-            'ACCOUNT-NAME': account.name
+            'ACCOUNT-NAME': account.name,
+            'ACCOUNT-EMAIL': account.email ? account.email : ''
           };
 
           await EmailsService.sendEmails('hub', 'tokenExpired', emails, emailSubstitutions);

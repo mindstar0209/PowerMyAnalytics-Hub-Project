@@ -98,7 +98,7 @@ export class SQLDatabaseService {
     const that = this;
     return new Promise((resolve, reject) => {
       const now = Date.now();
-      this.db.query({sql: rawSql, values}, function (err: MysqlError | null, res?: any) {
+      this.db.query({sql: rawSql, values}, function(err: MysqlError | null, res?: any) {
         if (log) {
           // @ts-ignore
           const executedSql = this.sql.slice(0, 1000); //  yes, `this` refers to the `function`, not the class.

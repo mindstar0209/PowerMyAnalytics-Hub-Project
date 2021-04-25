@@ -135,7 +135,6 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     region: 'fe',
     format: 'XXMM-DD-YY', // for example, 20/06/19 as 2020-06-19
     apiUrl: 'mws.amazonservices.jp',
-    sales_channel: 'Amazon.co.jp',
     unSupportedReports: new Set(['estimated_fee_FBA'])
   },
   'A2Q3Y263D00KWC': {

@@ -1,9 +1,8 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
-import {ConfigItem} from '../../../../shared/types/connector';
 import {woocommerceAuthenticationConfig, WooCommerceAuthenticationConfig} from './woocommerce.config';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
@@ -15,7 +14,7 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
   title = 'WooCommerce';
   color = {base: '#7F54B3', contrast: 'white'};
 
-  credentialsFields: ConfigItem[] = [
+  providerDetails = new OAuthDetailsProvider(this, [
     {
       type: 'INFO_LIST',
       name: 'woocommerceInstructions',
@@ -50,7 +49,7 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       displayName: 'Consumer Secret',
       helpText: 'Your Consumer Secret'
     }
-  ];
+  ]);
 
   constructor() {
     super('woocommerce', woocommerceAuthenticationConfig);

@@ -749,7 +749,9 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           });
 
           return new DataResponse(report);
-        } else return new DataResponse([]);
+        } else {
+          return new DataResponse([]);
+        }
       default:
         throw new Error('Must supply type');
     }

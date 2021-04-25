@@ -78,7 +78,7 @@ export class SQLGenerator {
       .filter(c => c.length <= 63)
       .map(c => `\`${c}\` ${SQLGenerator.columnType(sampleData.map(r => r[c]))} NULL`);
 
-    return `CREATE TABLE IF NOT EXISTS \`${table}\` (id int NOT NULL AUTO_INCREMENT, ${columnString.join(', ')}, PRIMARY KEY (id))`;
+    return `CREATE TABLE IF NOT EXISTS \`${table}\` (id bigint NOT NULL AUTO_INCREMENT, ${columnString.join(', ')}, PRIMARY KEY (id))`;
   }
 
   static sqlTypeToJavascriptType(type: string): string {

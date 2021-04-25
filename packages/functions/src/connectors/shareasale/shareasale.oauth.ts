@@ -3,9 +3,8 @@ import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {CSV2JSON} from '../../utils/csv/csv-parser';
-import {ConfigItem} from '../../../../shared/types/connector';
 import {ShareASaleAuthenticationConfig, shareASaleAuthenticationConfig} from './shareasale.config';
-import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import * as crypto from 'crypto';
 import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataResponse} from '../base/data-response/data-response';
@@ -16,7 +15,7 @@ export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<S
   title = 'ShareASale';
   color = {base: '#ffcc00', contrast: 'white'};
 
-  credentialsFields: ConfigItem[] = [
+  providerDetails = new OAuthDetailsProvider(this, [
     {
       type: 'INFO_LIST',
       name: 'shareasaleInstructions',
@@ -51,7 +50,7 @@ export class ShareASaleOAuthProvider extends ConnectorCredentialsOAuthProvider<S
       displayName: 'Name',
       helpText: 'Give account a nickname'
     }
-  ];
+  ]);
 
   constructor() {
     super('shareasale', shareASaleAuthenticationConfig);

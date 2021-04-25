@@ -12,6 +12,8 @@ import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {ProviderCredentialsDialogComponent} from '../provider-credentials-dialog/provider-credentials-dialog.component';
 import {ActivatedRoute} from '@angular/router';
 import {RedirectThirdParty} from '@store/auth/auth.actions';
+import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
+import {TranslocoService} from '@ngneat/transloco';
 
 export interface ProviderDialogData {
   type: ProviderType;
@@ -32,6 +34,7 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
               private dialogRef: MatDialogRef<ProviderDialogComponent>,
               private dialog: MatDialog,
               private route: ActivatedRoute,
+              private transloco: TranslocoService,
               private store: Store) {
     super();
   }
@@ -63,18 +66,54 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
     const organizationId = this.store.snapshot().organizations.selectedId;
     const provider = this.store.snapshot().connectorsProviders.entities[this.data.type];
 
+    const userGrantAction = () => {
+      this.store.dispatch(new OpenOAuthWindow(this.data.type, organizationId));
+    };
+
+    const clientCredentialsAction = () => {
+      this.store.dispatch(new FetchProviderCredentialsFields(this.data.type));
+
+      this.dialog.open(ProviderCredentialsDialogComponent, {
+        data: {type: this.data.type},
+        panelClass: ['main-dialog']
+      });
+    };
+
     switch (provider.oAuthType) {
       case OAUTH_TYPES.USER_GRANT:
-        this.store.dispatch(new OpenOAuthWindow(this.data.type, organizationId));
+        userGrantAction();
         break;
-
       case OAUTH_TYPES.CLIENT_CREDENTIALS:
-        this.store.dispatch(new FetchProviderCredentialsFields(this.data.type));
-
-        this.dialog.open(ProviderCredentialsDialogComponent, {
-          data: {type: this.data.type},
-          panelClass: ['main-dialog']
+        clientCredentialsAction();
+        break;
+      case OAUTH_TYPES.GRANT_OR_CREDENTIALS:
+        const t = 'organizations.organization.providers.dialogs.selectAuth';
+        const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+          data: {
+            title: this.transloco.translate(t + '.title'),
+            actions: [
+              {
+                primary: false,
+                value: 'USER_GRANT',
+                title: this.transloco.translate(t + '.actions.userGrant', {title: this.data.type}),
+                callback: () => {
+                  dialogRef.close();
+                  userGrantAction();
+                }
+              },
+              {
+                primary: false,
+                value: 'CLIENT_CREDENTIALS',
+                title: this.transloco.translate(t + '.actions.clientCredentials'),
+                callback: () => {
+                  dialogRef.close();
+                  clientCredentialsAction();
+                }
+              }
+            ]
+          },
         });
+
         break;
 
       default:

@@ -190,7 +190,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       throw new UnrecoverableError('reportData returned an array');
     }
 
-    const data: any[] = Array.isArray(report.data) ? report.data : report.data[config.type];
+    const data: any[] = Array.from(isIterable(report.data) ? report.data : report.data[config.type]);
 
     if (report.extras.length === 0) {
       return data;
@@ -723,7 +723,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   async reportQueries(account: T, dateRange?: DateRange): Promise<TypedDictionary<S['type'], Omit<S, keyof ReportDataConfig>[]>> {
     if (dateRange) {
       return this.queries(account, dateRange);
-    } else return this.queries(account);
+    } else {
+      return this.queries(account);
+    }
   }
 
   getSingleTask(account: T, dateRange: DateRange, subType: string, query: any): InitialTask {

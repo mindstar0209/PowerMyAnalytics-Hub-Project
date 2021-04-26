@@ -1,15 +1,15 @@
 import {Injectable} from '@angular/core';
 import {ConnectorsProvidersService} from '@core/services/conntectors-providers/connectors-providers.service';
 import {Action, NgxsOnInit, State, StateContext} from '@ngxs/store';
-import {AddProviderCredentialsAccount, FetchProviderCredentialsFields, FetchProviders, OpenConnectorInDataStudio, OpenOAuthWindow, RemoveAccountUsage, AddAccountUsage} from '@store/providers/providers.actions';
+import {AddAccountUsage, AddProviderCredentialsAccount, FetchProviderCredentialsFields, FetchProviders, OpenConnectorInDataStudio, OpenOAuthWindow, RemoveAccountUsage} from '@store/providers/providers.actions';
 import {keyBy} from 'lodash';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorProviderModel} from '@pma/shared/types/connector-provider';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
-import {interval, Observable, of} from 'rxjs';
-import {catchError, filter, first, switchMap, tap} from 'rxjs/operators';
+import {interval, Observable, of, throwError} from 'rxjs';
+import {catchError, delay, filter, finalize, first, switchMap, tap} from 'rxjs/operators';
 import {HttpErrorResponse} from '@angular/common/http';
 
 export interface ProvidersStateModel {
@@ -96,16 +96,17 @@ export class ConnectorsProvidersState implements NgxsOnInit {
    * Add an account to a provider
    */
   @Action(AddProviderCredentialsAccount)
-  async addAccountByCredentials({patchState, dispatch}: StateContext<ProvidersStateModel>, {providerType, organizationId, formValue}: AddProviderCredentialsAccount) {
+  addAccountByCredentials({patchState, dispatch}: StateContext<ProvidersStateModel>, {providerType, organizationId, formValue}: AddProviderCredentialsAccount) {
     dispatch(new StartLoading());
 
-    try {
-      await this.service.connectAccount(providerType, organizationId, formValue);
-    } catch (e) {
-      dispatch(new DisplayError(e));
-    } finally {
-      dispatch(new StopLoading());
-    }
+    return this.service.connectAccount(providerType, organizationId, formValue).pipe(
+      delay(5000),
+      finalize(() => dispatch(new StopLoading())),
+      catchError((e) => {
+        dispatch(new DisplayError(e));
+        return throwError(e);
+      }),
+    );
   }
 
   /**

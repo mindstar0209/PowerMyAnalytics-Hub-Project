@@ -43,10 +43,10 @@ export class ConnectorsProvidersService extends BaseService {
   /**
    * TODO docs
    */
-  async connectAccount(type: string, organizationId: string, formValue: any): Promise<void> {
+  connectAccount(type: string, organizationId: string, formValue: any) {
     const params = {...formValue, organizationId};
     const requestUrl = environment.apiEndpoint + `/connectors-${type}-token/?` + new URLSearchParams(params);
-    await this.http.get(requestUrl, {withCredentials: true}).pipe(first()).toPromise();
+    return this.http.get(requestUrl, {withCredentials: true}).pipe(first());
   }
 
   /**

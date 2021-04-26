@@ -1,12 +1,13 @@
 import {Component, Inject} from '@angular/core';
 import {FormGroup} from '@angular/forms';
-import {MAT_DIALOG_DATA} from '@angular/material/dialog';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {AddProviderCredentialsAccount} from '@store/providers/providers.actions';
 import {Observable} from 'rxjs';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {ProviderDialogData} from '../provider-dialog/provider-dialog.component';
+import {catchError, delay, takeUntil, tap} from 'rxjs/operators';
 
 @Component({
   selector: 'app-provider-credentials-dialog',
@@ -20,12 +21,16 @@ export class ProviderCredentialsDialogComponent extends BaseComponent {
   form: FormGroup = new FormGroup({}); // Initialize empty form
 
   constructor(@Inject(MAT_DIALOG_DATA) private data: ProviderDialogData,
+              private dialogRef: MatDialogRef<ProviderCredentialsDialogComponent>,
               private store: Store) {
     super();
   }
 
   async connect() {
     const organizationId = this.store.snapshot().organizations.selectedId;
-    this.store.dispatch(new AddProviderCredentialsAccount(this.data.type, organizationId, this.form.value));
+    this.store.dispatch(new AddProviderCredentialsAccount(this.data.type, organizationId, this.form.value)).pipe(
+      tap(() => this.dialogRef.close()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 }

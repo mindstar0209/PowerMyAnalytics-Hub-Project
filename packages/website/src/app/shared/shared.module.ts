@@ -23,6 +23,7 @@ import {faInbox} from '@fortawesome/pro-solid-svg-icons/faInbox';
 import {faPrintSearch} from '@fortawesome/pro-solid-svg-icons/faPrintSearch';
 import {faTrash} from '@fortawesome/pro-solid-svg-icons/faTrash';
 import {faPlus} from '@fortawesome/pro-solid-svg-icons/faPlus';
+import {faCaretDown} from '@fortawesome/pro-solid-svg-icons/faCaretDown';
 import {TranslocoModule} from '@ngneat/transloco';
 import {NgxsModule} from '@ngxs/store';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
@@ -151,7 +152,7 @@ export class SharedModule {
     const lightIcons = [falChevronDown, faTimes];
     const regularIcons = [faSearch];
     const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faMinus, faPlus, faCheckCircle, faInfoCircle,
-      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock];
+      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock, faCaretDown];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

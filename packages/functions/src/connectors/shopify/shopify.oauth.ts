@@ -57,8 +57,13 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
   }
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
+    let shopId = code.shop_id.split('.')[0];
+    if (shopId.startsWith('https://')) { // remove https:// from shop id #1819
+      shopId = shopId.split('https://')[1];
+    }
+
     const token: any = {
-      shop_id: code.shop_id.split('.')[0],
+      shop_id: shopId,
       admin_api_password: code.admin_api_password
     };
 

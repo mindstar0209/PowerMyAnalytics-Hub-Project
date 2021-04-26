@@ -22,6 +22,7 @@ import {ProvidersRoutingModule} from './providers-routing.module';
 import {ProvidersComponent} from './providers.component';
 import {MatMenuModule} from '@angular/material/menu';
 import {ConnectorsState} from '@store/connectors/connectors.state';
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 
 
 @NgModule({
@@ -48,7 +49,8 @@ import {ConnectorsState} from '@store/connectors/connectors.state';
     ReactiveFormsModule,
     MatSelectModule,
     MatDialogModule,
-    MatMenuModule
+    MatMenuModule,
+    MatProgressSpinnerModule
   ]
 })
 export class ProvidersModule {

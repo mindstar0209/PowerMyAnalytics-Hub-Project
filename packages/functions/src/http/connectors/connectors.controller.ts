@@ -9,6 +9,7 @@ export class ConnectorsController {
   static async list(req: Request, res: Response) {
     res.json(ConnectorsList.map(c => ({
       type: c.type,
+      apiType: c.dataStudioType,
       provider: c.provider.type,
       title: c.title,
       color: c.color,

@@ -34,7 +34,11 @@
     "label": "Readable Return Reason",
     "description": "readable return reason",
     "dataType": "STRING",
-    "formula": "CASE  WHEN Return_reason = \"AMZ-PG-APP-TOO-LARGE\" THEN \"Too Large\" WHEN Return_reason = \"AMZ-PG-MISORDERED\" THEN \"Misordered\"  WHEN Return_reason = \"CR-UNWANTED_ITEM\" THEN \"Unwanted Item\" WHEN Return_reason = \"AMZ-PG-APP-TOO-SMALL\" THEN \"Too Small\" WHEN Return_reason = \"AMZ-PG-APP-STYLE\" THEN \"Style\"  ELSE \"UNKNOWN\" END"
+    "formula": "CASE  WHEN Return_reason = \"AMZ-PG-APP-TOO-LARGE\" THEN \"Too Large\" WHEN Return_reason = \"AMZ-PG-MISORDERED\" THEN \"Misordered\"  WHEN Return_reason = \"CR-UNWANTED_ITEM\" THEN \"Unwanted Item\" WHEN Return_reason = \"AMZ-PG-APP-TOO-SMALL\" THEN \"Too Small\" WHEN Return_reason = \"AMZ-PG-APP-STYLE\" THEN \"Style\"  ELSE \"UNKNOWN\" END",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "TEXT"
+    }
   },
   {
     "name": "fees",
@@ -59,7 +63,11 @@
     "label": "Orders Marketplace Name",
     "description": "orders marketplace name. map by sales channel",
     "dataType": "STRING",
-    "formula": "CASE  WHEN sales_channel = \"Amazon.com\" THEN \"United States\" WHEN sales_channel = \"Non-Amazon\" THEN \"Non Amazon\"  WHEN sales_channel = \"Amazon.ca\" THEN \"Canada\" WHEN sales_channel = \"SI CA Prod Marketplace\" THEN \"Canada\" WHEN sales_channel = \"Amazon.de\" THEN \"Germany\" WHEN sales_channel = \"Amazon.fr\" THEN \"France\" WHEN sales_channel = \"Amazon.es\" THEN \"Spain\" WHEN sales_channel = \"SI Prod ES Marketplace\" THEN \"Spain\" WHEN sales_channel = \"Amazon.it\" THEN \"Italy\" WHEN sales_channel = \"Amazon.co.uk\" THEN \"United Kingdom\" WHEN sales_channel = \"SI UK Prod Marketplace\" THEN \"United Kingdom\" WHEN sales_channel = \"Amazon.in\" THEN \"India\" ELSE sales_channel END"
+    "formula": "CASE  WHEN sales_channel = \"Amazon.com\" THEN \"United States\" WHEN sales_channel = \"Non-Amazon\" THEN \"Non Amazon\"  WHEN sales_channel = \"Amazon.ca\" THEN \"Canada\" WHEN sales_channel = \"SI CA Prod Marketplace\" THEN \"Canada\" WHEN sales_channel = \"Amazon.de\" THEN \"Germany\" WHEN sales_channel = \"Amazon.fr\" THEN \"France\" WHEN sales_channel = \"Amazon.es\" THEN \"Spain\" WHEN sales_channel = \"SI Prod ES Marketplace\" THEN \"Spain\" WHEN sales_channel = \"Amazon.it\" THEN \"Italy\" WHEN sales_channel = \"Amazon.co.uk\" THEN \"United Kingdom\" WHEN sales_channel = \"SI UK Prod Marketplace\" THEN \"United Kingdom\" WHEN sales_channel = \"Amazon.in\" THEN \"India\" ELSE sales_channel END",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "TEXT"
+    }
   },
   {
     "name": "TotalSupplyQuantity",

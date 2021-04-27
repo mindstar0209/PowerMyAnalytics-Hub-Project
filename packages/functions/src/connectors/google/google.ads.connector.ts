@@ -251,14 +251,18 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         return this.subAccounts(token, accountId, accountId);
       }));
       const reducedAccounts = flatArrayList(accounts);
-
-      return reducedAccounts.filter((a: any) => !a.manager).map((a: any) => ({
+      const reducedAccountsWithoutMangers = reducedAccounts.filter((a: any) => !a.manager).map((a: any) => ({
         id: a.id,
         name: a.descriptiveName ? a.descriptiveName : a.id,
         currency: a.currencyCode,
         timezone: a.timeZone,
         loginCustomerId: a.loginCustomerId
       }));
+
+      // reducedAccountsWithoutMangers can contain duplicate accounts from different sources
+      const uniqueAccounts: Dictionary = {};
+      reducedAccountsWithoutMangers.forEach(a => uniqueAccounts[a.id] = a);
+      return Object.values(uniqueAccounts);
     } else { // account don't have customers
       return [];
     }

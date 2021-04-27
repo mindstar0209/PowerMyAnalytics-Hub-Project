@@ -24,9 +24,25 @@ export class SheetsService {
   }
 
   /**
+   * Get all document data from snapshot, mapping organization refs to organizations IDs
+   */
+  static async getDocumentData(docSnapshot: FirebaseFirestore.DocumentSnapshot) {
+    const data = docSnapshot.data();
+    if (!data) {
+      return {};
+    }
+
+    data.organizations = data.organizations.map((org: any) => org.id);
+    data.updatedAt = data.updatedAt.toDate();
+    data.createdAt = data.createdAt.toDate();
+    data.accessedAt = data.accessedAt.toDate();
+    return data;
+  }
+
+  /**
    * Get single doc for spreadsheetId
    */
-  static async getFromSpreadsheet(spreadsheetId: string, userId: string) {
+  static async getFromSpreadsheet(spreadsheetId: string, userId: string, isAllData = false) {
     const query = await SheetsService.collection
       .where('spreadsheetId', '==', spreadsheetId)
       .where('users', 'array-contains', userId)
@@ -37,13 +53,17 @@ export class SheetsService {
       throw new EntityNotFoundError(`Spreadsheet ${spreadsheetId} not found for user ${userId}`);
     }
 
-    return query.docs[0];
+    if (isAllData) {
+      return this.getDocumentData(query.docs[0]);
+    } else {
+      return query.docs[0];
+    }
   }
 
   /**
    * Get single doc for refreshTriggerId
    */
-  static async getFromTrigger(refreshTriggerId: string) {
+  static async getFromTrigger(refreshTriggerId: string, isAllData = false) {
     const query = await SheetsService.collection
       .where('refreshTriggerId', '==', refreshTriggerId)
       .limit(1)
@@ -53,7 +73,11 @@ export class SheetsService {
       throw new EntityNotFoundError('sheets');
     }
 
-    return query.docs[0];
+    if (isAllData) {
+      return this.getDocumentData(query.docs[0]);
+    } else {
+      return query.docs[0];
+    }
   }
 
   /**
@@ -69,7 +93,9 @@ export class SheetsService {
       throw new EntityNotFoundError('sheets');
     }
 
-    return query.docs;
+    return query.docs.map(doc => {
+      return this.getDocumentData(doc);
+    });
   }
 
   /**
@@ -126,10 +152,10 @@ export class SheetsService {
    */
   static async updateTrigger(
     spreadsheetId: string, platform: string,
-    refreshTriggerId: string, refreshSchedule: string, refreshTimezone: string, refreshApiKey: string): Promise<any> {
+    refreshTriggerId: string, refreshSchedule: string, refreshTimezone: string, refreshApiKey: string, email: any): Promise<any> {
     // Update trigger info
 
-    const updateFields = {spreadsheetId, platform, refreshTriggerId, refreshSchedule, refreshTimezone, refreshApiKey};
+    const updateFields = {spreadsheetId, platform, refreshTriggerId, refreshSchedule, refreshTimezone, refreshApiKey, email};
 
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
     await docRef.set(updateFields, {merge: true});

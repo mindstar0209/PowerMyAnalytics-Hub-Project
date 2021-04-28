@@ -1,25 +1,13 @@
+import {CredentialsAuthenticationConfig} from '../base/base.oauth.credentials';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 
-export interface AmazonMWSAuthenticationConfig extends GrantAuthenticationConfig {
-  application_id: string;
-  aws_access_key_id: string;
-  aws_secret_access_key: string;
-  aws_selling_partner_role: string;
+export interface AmazonMWSAuthenticationConfig extends CredentialsAuthenticationConfig {
   pmaKeys: Dictionary<{ id: string, secret: string }>;
 }
 
 export const amazonmwsAuthenticationConfig: AmazonMWSAuthenticationConfig = {
-  clientId: 'amzn1.application-oa2-client.6ab03c81472c47f691f0f56b3eeb032e',
-  clientSecret: 'b67335a2eb6f74887ade99fb04bfbeada341df260010e143bcb8c2a932fd37d8',
-  tokenHost: 'https://api.amazon.com',
-  tokenPath: '/auth/o2/token',
-  authorizationHost: 'https://sellercentral.amazon.com',
-  authorizationPath: '/apps/authorize/consent',
-  application_id: 'amzn1.sp.solution.02320ae3-67cb-455b-ac17-7015e9c88e01',
-  aws_access_key_id:'AKIAQMI26I5PM3AOTZOK',
-  aws_secret_access_key:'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',
-  aws_selling_partner_role:'arn:aws:iam::026363184990:role/SellingPartnerAPIRole',
+  tokenHost: 'https://host',
+  tokenPath: '-',
   pmaKeys: { // region to PMA access key and secret
     'na': {
       id: 'AKIAJN5QEWFQKMCFSS6A',

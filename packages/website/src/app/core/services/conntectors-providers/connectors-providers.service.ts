@@ -6,7 +6,7 @@ import {ConnectorsProviderPipe} from '@shared/pipes/connectors-provider/connecto
 import {first, map} from 'rxjs/operators';
 import {ConnectorProvider, ConnectorProviderModel} from '@pma/shared/types/connector-provider';
 import {ConfigItem} from '@pma/shared/types/connector';
-import {Observable} from 'rxjs';
+import {Observable, of} from 'rxjs';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import firebase from 'firebase/app';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
@@ -35,11 +35,8 @@ export class ConnectorsProvidersService extends BaseService {
   /**
    * TODO docs
    */
-  getRedirectUri(type: string, organizationId: string, extra?: Dictionary): Observable<{ uri: string }> {
-    let requestUrl = environment.apiEndpoint + `/connectors-${type}-redirect/?organizationId=${organizationId}`;
-    if (extra) {
-      requestUrl += '&' + new URLSearchParams(extra);
-    }
+  getRedirectUri(type: string, organizationId: string): Observable<{ uri: string }> {
+    const requestUrl = environment.apiEndpoint + `/connectors-${type}-redirect/?organizationId=${organizationId}`;
     return this.http.get(requestUrl, {withCredentials: true}) as Observable<{ uri: string }>;
   }
 

@@ -82,7 +82,7 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     const {token}: oauth2.AccessToken = await this.getAccessToken(req.query.code, 'authorization_code', req);
 
     let extra;
-    if (this.type === OAUTH_TYPES.TWO_STEP) {
+    if (this.oAuthType === OAUTH_TYPES.TWO_STEP) {
       const temp = await TempService.get(req.cookies.state);
       if (temp.exists) {
         extra = temp.data();

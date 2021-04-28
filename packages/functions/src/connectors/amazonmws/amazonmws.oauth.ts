@@ -109,8 +109,8 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async userMarketplaces(token: oauth2.Token) {
-    const marketplacesReq: DataResponse = await this.requestSync(token, 'sellers', 'search', {
+  async userMarketplaces(account: AmazonMWSAccount) {
+    const marketplacesReq: DataResponse = await this.requestSync(account, 'sellers', 'search', {
       Version: '2011-07-01',
       Action: 'ListMarketplaceParticipations'
     });
@@ -120,7 +120,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
   }
 
   // support regular pagination for non-report entities
-  async requestSync(token: oauth2.Token, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
+  async requestSync(account: AmazonMWSAccount, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
     let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
     const started = Date.now();
 
@@ -145,7 +145,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
           return new DataResponse(data, [new PaginationComplexResponse(pagination.page)]);
         }
 
-        req = await this.request(token, type, method, otherParams);
+        req = await this.request(account, type, method, otherParams);
 
       } catch (e) {
         if (e instanceof TryAgainSoonError) {
@@ -163,29 +163,30 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     return new DataResponse(data);
   }
 
-  async request(token: oauth2.Token, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
+  async request(account: AmazonMWSAccount, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
+    const marketplace = account.marketplace || account.token.marketplace; // default marketplace
     const keys: any = {};
-    if (token.keys) { // use client own keys // TODO Shut down after Morgan OK
-      keys.id = token.keys.id;
-      keys.secret = token.keys.secret;
+    if (account.token.keys) { // use client own keys // TODO Shut down after Morgan OK
+      keys.id = account.token.keys.id;
+      keys.secret = account.token.keys.secret;
     } else { // use pma keys by region
-      keys.id = this.config.pmaKeys[amazonMWSMarketplaces[token.marketplace].region].id;
-      keys.secret = this.config.pmaKeys[amazonMWSMarketplaces[token.marketplace].region].secret;
+      keys.id = this.config.pmaKeys[amazonMWSMarketplaces[marketplace].region].id;
+      keys.secret = this.config.pmaKeys[amazonMWSMarketplaces[marketplace].region].secret;
     }
 
-    const host = amazonMWSMarketplaces[token.marketplace].apiUrl;
+    const host = amazonMWSMarketplaces[marketplace].apiUrl;
 
     const amazonMws: any = new MwsApi();
     amazonMws.setApiKey(keys.id, keys.secret);
     amazonMws.setHost(host); // set apiURL by marketplace
 
-    console.info('requesting Amazon MWS', host, token, type, method, otherParams, keys);
+    console.info('requesting Amazon MWS', host, account.token, type, method, otherParams, keys);
 
     let json, data;
     try {
       json = await amazonMws[type][method]({
-        SellerId: token.seller_id,
-        MWSAuthToken: token.mws_auth_token,
+        SellerId: account.token.seller_id,
+        MWSAuthToken: account.token.mws_auth_token,
         ...otherParams
       });
     } catch (e) {

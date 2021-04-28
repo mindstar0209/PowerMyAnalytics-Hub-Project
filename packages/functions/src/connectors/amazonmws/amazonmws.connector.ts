@@ -132,7 +132,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
   async accountConfig(account: AmazonMWSAccount): Promise<ConfigItem[]> {
     try {
-      const marketplaces = await this.provider.userMarketplaces(account.token);
+      const marketplaces = await this.provider.userMarketplaces(account);
       await AccountsService.update(this.provider.id(account), {marketplaces});
     } catch (e) {
       if (!account.marketplaces) {
@@ -259,7 +259,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
             const otherParams: Dictionary = {};
             asinsChunk.forEach((asin, index) => otherParams[`IdList.Id.${index + 1}`] = asin);
             // https://docs.developer.amazonservices.com/en_UK/products/Products_GetMatchingProductForId.html
-            const productsReq = await this.provider.requestSync(account.token, 'products', 'search', {
+            const productsReq = await this.provider.requestSync(account, 'products', 'search', {
               Version: '2011-10-01',
               Action: 'GetMatchingProductForId',
               IdType: 'ASIN',
@@ -502,7 +502,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   async asyncReportStatus(account: AmazonMWSAccount, dateRange: DateRange, config: any, reportInfo: any) {
     let req: DataResponse;
     try {
-      req = await this.provider.request(account.token, 'reports', 'search', {
+      req = await this.provider.request(account, 'reports', 'search', {
         Version: '2009-01-01',
         Action: 'GetReportRequestList',
         'ReportRequestIdList.Id.1': reportInfo
@@ -537,7 +537,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       return new DataResponse([]);
     }
 
-    const req = await this.provider.request(account.token, 'reports', 'search', {
+    const req = await this.provider.request(account, 'reports', 'search', {
       Version: '2009-01-01',
       Action: 'GetReport',
       ReportId: reportStatus.GeneratedReportId
@@ -583,7 +583,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           PostedBefore: toShortISO(dateRange.end)
         };
 
-        req = await this.provider.requestSync(account.token, 'finances', 'search', {
+        req = await this.provider.requestSync(account, 'finances', 'search', {
           Version: '2015-05-01',
           Action: config.page ? 'ListFinancialEventsByNextToken' : 'ListFinancialEvents',
           ...otherParams
@@ -628,7 +628,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
     if (amazonMWSListingsTypes.indexOf(config.type) > -1) { // if Listings report - only 1 marketplace per report. supported by queries.
       if (config.marketplace_id) {
-        req = await this.provider.request(account.token, 'reports', 'submit', {
+        req = await this.provider.request(account, 'reports', 'submit', {
           Version: '2009-01-01',
           Action: 'RequestReport',
           ReportType: reportTypeName[config.type],
@@ -638,7 +638,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         throw new Error('Listings report must have marketplace_id');
       }
     } else {
-      req = await this.provider.request(account.token, 'reports', 'submit', {
+      req = await this.provider.request(account, 'reports', 'submit', {
         Version: '2009-01-01',
         Action: 'RequestReport',
         ReportType: reportTypeName[config.type],

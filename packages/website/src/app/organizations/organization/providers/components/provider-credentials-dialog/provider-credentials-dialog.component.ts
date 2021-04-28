@@ -28,9 +28,14 @@ export class ProviderCredentialsDialogComponent extends BaseComponent {
 
   async connect() {
     const organizationId = this.store.snapshot().organizations.selectedId;
-    this.store.dispatch(new AddProviderCredentialsAccount(this.data.type, organizationId, this.form.value)).pipe(
-      tap(() => this.dialogRef.close()),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    if (this.data.callback) { // If has explicit callback, for example 2-step-auth
+      this.data.callback(this.form.value);
+      return this.dialogRef.close();
+    } else { // default behavior for client-credentials authentication
+      this.store.dispatch(new AddProviderCredentialsAccount(this.data.type, organizationId, this.form.value)).pipe(
+        tap(() => this.dialogRef.close()),
+        takeUntil(this.ngUnsubscribe)
+      ).subscribe();
+    }
   }
 }

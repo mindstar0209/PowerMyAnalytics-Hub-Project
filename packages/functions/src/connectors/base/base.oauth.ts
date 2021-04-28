@@ -23,6 +23,7 @@ import {LogsService} from '../../services/logs/logs.service';
 import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {ProviderAccount} from '../../../../shared/types/account';
 import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface oAuth2Config {
   clientId: string;
@@ -100,13 +101,13 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     return new OAuth2(config.clientId, config.clientSecret, config.tokenHost, config.authorizationPath, config.tokenPath);
   }
 
-  async createAccount(organizationId: string, token: oauth2.Token) {
+  async createAccount(organizationId: string, token: oauth2.Token, extra?: Dictionary) {
     // Some connectors require a wait time before first token and profile request
     await wait(this.tokenProfileDelay);
 
     // Get profile
     const organizationReference = await OrganizationsService.organizationRef(organizationId);
-    const account = (await this.account(token, organizationReference)) as T;
+    const account = (await this.account(token, organizationReference, extra)) as T;
     account.type = this.type; // Add provider type
 
     // Create GA Page view
@@ -220,7 +221,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     return token.token;
   }
 
-  abstract account(tokenObj: oauth2.Token, organizationRef?: FirebaseFirestore.DocumentReference): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
+  abstract account(tokenObj: oauth2.Token, organizationRef?: FirebaseFirestore.DocumentReference, extra?: Dictionary): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
 
   id(account: T): string {
     return this.type + '-' + String(account.id);

@@ -1,5 +1,4 @@
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
-import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
 
 export class FetchProviders {
   static readonly type = '[Providers] Fetch Providers Data';
@@ -9,7 +8,7 @@ export class FetchProviders {
 export class OpenOAuthWindow {
   static readonly type = '[Providers] Open OAuth Window';
 
-  constructor(public providerType: string, public organizationId: string, public extra?: Dictionary) {
+  constructor(public providerType: string, public organizationId: string) {
   }
 }
 

@@ -9,9 +9,11 @@ import {AuthorizationError, BadRequestError, ServerError, TryAgainSoonError} fro
 import * as MwsApi from 'amazon-mws';
 import {ConnectorTwoStepOAuthProvider} from '../base/base.oauth.two-step';
 import * as express from 'express';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface AmazonMWSAccount extends ProviderAccountDocument {
-  marketplaces?: string[];
+  marketplaces?: string[]; // all client marketplaces
+  marketplace?: string; // default marketplace
   isFBA?: string;
 }
 
@@ -97,16 +99,10 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
       case 'authorization_code':
         token.seller_id = extra.query.selling_partner_id;
         token.mws_auth_token = extra.query.mws_auth_token;
-        token.marketplace = extra.query.marketplace;
-        token.name = extra.query.name;
-        token.isFBA = extra.query.isFBA;
         break;
       case 'refresh_token':
         token.seller_id = extra.token.seller_id;
         token.mws_auth_token = extra.token.mws_auth_token;
-        token.marketplace = extra.token.marketplace;
-        token.name = extra.token.name;
-        token.isFBA = extra.token.isFBA;
         break;
     }
 
@@ -232,13 +228,18 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
     return new DataResponse(json, extras);
   }
 
-  async account(token: oauth2.Token) {
+  async account(token: oauth2.Token, organizationRef?: FirebaseFirestore.DocumentReference, extra?: Dictionary) {
+    if (!extra) {
+      throw new BadRequestError('Missing account configuration');
+    }
+
     return {
       id: token.seller_id,
-      name: token.name,
+      name: extra.name,
+      marketplace: extra.marketplace,
       email: null,
       photoURL: null,
-      isFBA: token.isFBA
+      isFBA: extra.isFBA
     };
   }
 }

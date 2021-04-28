@@ -14,9 +14,11 @@ import {ActivatedRoute} from '@angular/router';
 import {RedirectThirdParty} from '@store/auth/auth.actions';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {TranslocoService} from '@ngneat/transloco';
+import {Dictionary} from '../../../../../../../../shared/interfaces/dictionary.interface';
 
 export interface ProviderDialogData {
   type: ProviderType;
+  callback?: CallableFunction;
 }
 
 @Component({
@@ -66,15 +68,18 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
     const organizationId = this.store.snapshot().organizations.selectedId;
     const provider = this.store.snapshot().connectorsProviders.entities[this.data.type];
 
-    const userGrantAction = () => {
-      this.store.dispatch(new OpenOAuthWindow(this.data.type, organizationId));
+    const userGrantAction = (extra?: Dictionary) => {
+      this.store.dispatch(new OpenOAuthWindow(this.data.type, organizationId, extra));
     };
 
-    const clientCredentialsAction = () => {
+    const clientCredentialsAction = (callback?: CallableFunction) => {
       this.store.dispatch(new FetchProviderCredentialsFields(this.data.type));
 
       this.dialog.open(ProviderCredentialsDialogComponent, {
-        data: {type: this.data.type},
+        data: {
+          type: this.data.type,
+          callback
+        },
         panelClass: ['main-dialog']
       });
     };
@@ -85,6 +90,11 @@ export class ProviderDialogComponent extends BaseComponent implements OnInit {
         break;
       case OAUTH_TYPES.CLIENT_CREDENTIALS:
         clientCredentialsAction();
+        break;
+      case OAUTH_TYPES.TWO_STEP:
+        clientCredentialsAction((form: Dictionary) => {
+          userGrantAction(form);
+        });
         break;
       case OAUTH_TYPES.GRANT_OR_CREDENTIALS:
         const t = 'organizations.organization.providers.dialogs.selectAuth';

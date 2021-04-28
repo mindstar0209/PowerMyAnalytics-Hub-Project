@@ -115,7 +115,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new ShareASaleOAuthProvider(),
   new QuoraOAuthProvider(),
   new PerfectAudienceOAuthProvider(),
-  new CartStackOAuthProvider()
+  new CartStackOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [

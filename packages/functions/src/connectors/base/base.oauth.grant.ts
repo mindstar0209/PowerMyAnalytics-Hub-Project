@@ -17,6 +17,7 @@ import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {functionsURL} from '../../firebase';
 import * as uuid from 'uuid/v4';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
+import {TempService} from '../../services/temp.service';
 
 
 export interface GrantAuthenticationConfig extends AuthenticationConfig {
@@ -80,7 +81,15 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
 
     const {token}: oauth2.AccessToken = await this.getAccessToken(req.query.code, 'authorization_code', req);
 
-    await this.createAccount(organizationId, token);
+    let extra;
+    if (this.type === OAUTH_TYPES.TWO_STEP) {
+      const temp = await TempService.get(req.cookies.state);
+      if (temp.exists) {
+        extra = temp.data();
+      }
+    }
+
+    await this.createAccount(organizationId, token, extra);
     const autoClose = '<script>if (window.top) { window.top.close() }</script>';
     res.send('Success! You can close this tab.' + autoClose);
   }
@@ -94,7 +103,7 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     return state;
   }
 
-  getAuthorizeURL(req: express.Request, res: express.Response) {
+  async getAuthorizeURL(req: express.Request, res: express.Response) {
     const organizationId = req.query.organizationId as string;
     if (!organizationId) {
       throw new BadRequestError('Missing organization ID');
@@ -111,7 +120,7 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
   }
 
   async redirect(req: express.Request, res: express.Response): Promise<express.Response> {
-    const redirectUri = this.getAuthorizeURL(req, res);
+    const redirectUri = await this.getAuthorizeURL(req, res);
 
     console.info('redirectUri', redirectUri);
 

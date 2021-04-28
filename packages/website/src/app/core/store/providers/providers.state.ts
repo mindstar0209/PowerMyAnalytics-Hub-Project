@@ -64,10 +64,10 @@ export class ConnectorsProvidersState implements NgxsOnInit {
    * Add an account to a provider
    */
   @Action(OpenOAuthWindow)
-  openOAuthWindow({getState, patchState, dispatch}: StateContext<ProvidersStateModel>, {providerType, organizationId}: OpenOAuthWindow) {
+  openOAuthWindow({getState, patchState, dispatch}: StateContext<ProvidersStateModel>, {providerType, organizationId, extra}: OpenOAuthWindow) {
     dispatch(StartLoading);
 
-    return this.service.getRedirectUri(providerType, organizationId).pipe(
+    return this.service.getRedirectUri(providerType, organizationId, extra).pipe(
       first(),
       switchMap(({uri}) => {
         // Open popup window

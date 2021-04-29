@@ -12,6 +12,7 @@ import * as url from 'url';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import * as express from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
+import {readableName} from '../../utils/snake-to-camel/readable-name';
 
 export interface FacebookAdAccount {
   id: string;
@@ -725,6 +726,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         delete datum[k];
       }
     });
+
+    if ('quality_ranking' in datum) {
+      datum.quality_ranking = readableName(datum.quality_ranking);
+    }
 
     const resVal = Object.values(results);
     return resVal.length === 0 ? datum : resVal.map(res => ({...datum, ...res, custom: JSON.stringify(res.custom)}));

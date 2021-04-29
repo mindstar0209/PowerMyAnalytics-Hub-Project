@@ -203,7 +203,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
 
     const accountsFilterManger = accountsReq.map((a: any) => a.customerClient).filter((a: any) => !(a.manager && a.level === '0')); // filter out root manager
-    accounts = await Promise.all(accountsFilterManger.map(async (a: any) => {
+    accounts = await Promise.all(accountsFilterManger.map(async(a: any) => {
       if (a.manager) {
         return this.subAccounts(token, a.id, loginCustomerId); // recursive call
       }
@@ -597,11 +597,13 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           datum.metrics.cost = datum.metrics.costMicros / 1000000;
           delete datum.metrics.costMicros;
 
+          const d = (datum.segments && datum.segments.date) || null;
           const fixed: any = {
             campaign_id: datum.campaign.id,
             ad_group_id: datum.adGroup.id,
             keyword_id: datum.adGroupCriterion.resourceName.split('~')[1],
-            date: (datum.segments && datum.segments.date) || null, // null for live requests without date
+            date: d, // null for live requests without date
+            month: toShortISO(d, 'month').replace('-', ''),
             keyword_matchType: datum.adGroupCriterion.keyword.matchType,
             keyword: datum.adGroupCriterion.keyword.text,
             approvalStatus: datum.adGroupCriterion.approvalStatus,
@@ -622,10 +624,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           datum.metrics.cost = datum.metrics.costMicros / 1000000;
           delete datum.metrics.costMicros;
 
+          const d = (datum.segments && datum.segments.date) || null; // null for live requests without date
           const fixed: any = {
             campaign_id: datum.campaign.id,
             ad_group_id: datum.adGroup.id,
-            date: (datum.segments && datum.segments.date) || null, // null for live requests without date
+            date: d,
+            month: toShortISO(d, 'month').replace('-', ''),
             status: datum.searchTermView.status,
             search_term: datum.searchTermView.searchTerm,
             search_term_match_type: datum.segments.searchTermMatchType,

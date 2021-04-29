@@ -404,9 +404,11 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             delete datum.metrics.costMicros;
           }
 
+          const d = (datum.segments ? (datum.segments.date ? datum.segments.date : start) : start);
           const fixed: any = {
             ...datum.segments,
-            date: (datum.segments ? (datum.segments.date ? datum.segments.date : start) : start),
+            date: d,
+            month: toShortISO(d, 'month').replace('-', ''),
             ad_id: datum.adGroupAd ? datum.adGroupAd.ad.id : null,
             campaign_id: datum.campaign ? datum.campaign.id : null,
             ad_group_id: datum.adGroup ? datum.adGroup.id : null,

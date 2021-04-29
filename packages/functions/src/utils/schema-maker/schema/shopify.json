@@ -19,7 +19,11 @@
     "label": "Readable Is Returning Customer",
     "description": "readable is returning customer",
     "dataType": "STRING",
-    "formula": "CASE  WHEN is_returning_customer = 1 THEN \"Returning\"  ELSE \"First-time\" END"
+    "formula": "CASE  WHEN is_returning_customer = 1 THEN \"Returning\"  ELSE \"First-time\" END",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "TEXT"
+    }
   },
   {
     "name": "order_net_amount",

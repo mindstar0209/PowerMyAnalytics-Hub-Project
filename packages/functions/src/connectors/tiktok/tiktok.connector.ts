@@ -191,7 +191,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       type: 'SELECT_MULTIPLE',
       name: this.configMainKey,
       displayName: 'Advertisers',
-      helpText: 'Select the advertiser you want to report on',
+      helpText: 'Select the advertisers you want to report on',
       options: advertisers.map(a => ({label: this.adAccountName(a), value: a.id}))
     }];
   }

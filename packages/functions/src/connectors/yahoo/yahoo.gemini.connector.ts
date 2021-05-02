@@ -100,10 +100,10 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
     await AccountsService.update(this.provider.id(account), {advertisers: activeAccounts});
 
     return [{
-      type: 'SELECT_SINGLE',
+      type: 'SELECT_MULTIPLE',
       name: 'account_id',
-      displayName: 'Advertiser',
-      helpText: 'Select the advertiser you want to report on',
+      displayName: 'Advertisers',
+      helpText: 'Select the advertisers you want to report on',
       options: activeAccounts.map(a => ({label: this.adAccountName(a), value: String(a.id)}))
     }];
   }

@@ -18,7 +18,6 @@ import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {AccountsService} from '../../services/accounts.service';
 import {ProviderAccountDocument} from '../base/account.document';
 import {sql} from '../../services/sql-database/sql-database.service';
-import {readableName} from '../../utils/snake-to-camel/readable-name';
 
 const util = require('util');
 

@@ -18,6 +18,7 @@ import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {AccountsService} from '../../services/accounts.service';
 import {ProviderAccountDocument} from '../base/account.document';
 import {sql} from '../../services/sql-database/sql-database.service';
+import {readableName} from '../../utils/snake-to-camel/readable-name';
 
 const util = require('util');
 
@@ -940,7 +941,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 lastModified_date: new Date(c.changeAuditStamps.lastModified.time),
 
                 status: c.status,
-                type: c.type,
+                type: readableName(c.type),
               },
               ...datum
             };

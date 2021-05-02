@@ -941,7 +941,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 lastModified_date: new Date(c.changeAuditStamps.lastModified.time),
 
                 status: c.status,
-                type: readableName(c.type),
+                type: c.type,
               },
               ...datum
             };

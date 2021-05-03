@@ -45,7 +45,8 @@ export const googleAdsDimensions: Dictionary = {
   'date': 'segments.date',
   'device': 'segments.device',
   'adNetworkType': 'segments.ad_network_type',
-  'cost': 'metrics.cost_micros'
+  'cost': 'metrics.cost_micros',
+  'conversionActionCategory': 'segments.conversion_action_category'
 };
 
 export const googleAdsFields: Dictionary = {

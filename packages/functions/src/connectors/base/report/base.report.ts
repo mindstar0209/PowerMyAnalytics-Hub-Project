@@ -761,6 +761,9 @@ export class DataConnectorReport {
         if (typeof newD[f.name] === 'string' && f.dataType === 'NUMBER') {
           newD[f.name] = Number(newD[f.name].replace(',', ''));
         }
+        if (typeof newD[f.name] === 'number' && f.dataType === 'STRING') {
+          newD[f.name] = String(newD[f.name]);
+        }
         if (f.dataType === 'BOOLEAN' && !newD[f.name]) {
           newD[f.name] = false;
         }

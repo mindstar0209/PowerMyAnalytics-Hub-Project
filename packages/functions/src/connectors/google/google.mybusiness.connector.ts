@@ -244,7 +244,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
         const reportsData = report.map(datum => {
           // build address data #1834
-          let address: Dictionary = {}, fullAddressArray = [];
+          const address: Dictionary = {}, fullAddressArray = [];
           const addressFields = ['sublocality', 'locality', 'administrativeArea', 'postalCode', 'regionCode']; // the order is important for building the fullAddress
           if (datum.address) {
             address.addressLines = datum.address.addressLines ? datum.address.addressLines.join(', ') : null;

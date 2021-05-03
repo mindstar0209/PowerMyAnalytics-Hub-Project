@@ -236,7 +236,7 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
 
     return {
       id: token.seller_id,
-      name: extra.name,
+      name: `${extra.name} (Seller ID ${token.seller_id})`,
       marketplace: extra.marketplace,
       email: null,
       photoURL: null,

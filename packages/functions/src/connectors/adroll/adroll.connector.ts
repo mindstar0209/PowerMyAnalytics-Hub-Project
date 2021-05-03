@@ -11,7 +11,7 @@ import * as url from 'url';
 import {adrollDomainMetrics, adrollDomainRequiredFields, adrollFields, adrollMetrics, adrollRequiredFields} from './adroll.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {Request} from 'express';
-import {BadRequestError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 
 type AdRollType = 'advertisables' | 'campaigns' | 'ads' | 'domain';
 
@@ -93,7 +93,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
       advertisables = await this.advertisables(account.token);
       await AccountsService.update(this.provider.id(account), {advertisables});
     } catch (e) {
-      if (!account.advertisables) {
+      if (e instanceof AuthorizationError || !account.advertisables) {
         throw e;
       }
     }

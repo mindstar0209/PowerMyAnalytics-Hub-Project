@@ -475,7 +475,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     let pixels, fields;
     switch (config.type) {
       case 'insights':
-        if (config.fields && (config.fields.indexOf('custom') > -1 || config.fields.indexOf('results') > -1)) {
+        if (config.fields && (config.fields.indexOf('custom') > -1 || config.fields.indexOf('custom_total') > -1 || config.fields.indexOf('results') > -1)) {
           config.fields.push('actions');
           config.fields.push('action_values');
           config.fields.push('unique_actions');
@@ -732,6 +732,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     }
 
     const resVal = Object.values(results);
-    return resVal.length === 0 ? datum : resVal.map(res => ({...datum, ...res, custom: JSON.stringify(res.custom)}));
+    return resVal.length === 0 ? datum : resVal.map(res => ({
+      ...datum,
+      ...res,
+      custom: JSON.stringify(res.custom),
+      custom_total: Object.values(res.custom).map(Number).reduce((a, b) => a + b, 0) // #1832 sum up all custom conversions
+    }));
   }
 }

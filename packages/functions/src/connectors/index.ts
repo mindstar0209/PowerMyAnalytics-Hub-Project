@@ -202,7 +202,6 @@ ConnectorsList.forEach(connector => {
 });
 
 export const importer = new GoogleAnalyticsImporter(ConnectorsList);
-export const importerFunctions: any = importer.exports();
 
 export const sqlIntegration = new SQLIntegration();
 
@@ -212,3 +211,5 @@ export const taskerSQLDatabase = new TaskerSQLDatabase(connectorRunners);
 const taskRunners: TaskManager[] = [...connectorRunners, taskerSQLDatabase, sqlIntegration];
 export const tasker = new Tasker(taskRunners);
 export const taskerFunctions = tasker.exports();
+
+export const importerFunctions: any = importer.gaExports(tasker);

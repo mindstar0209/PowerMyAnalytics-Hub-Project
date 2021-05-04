@@ -1,19 +1,18 @@
 import * as functions from 'firebase-functions';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {OnWriteDocument} from '../on-write.documennt';
 import {OrganizationDocument, OrganizationDocumentConnection} from '../../../../shared/types/organization';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
 import {admin} from '../../firebase';
-import {ConnectorsList, tasker} from '../../connectors';
 import {ServerError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {InitialTask} from '../tasker/tasker';
 import {dayTime} from '../../../../shared/utils/date/date';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {EmailsService} from '../../services/emails.service';
 import {DataConnector} from '../../connectors/base/base.connector';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {emailsService, organizationsService} from '../../services';
+import {ConnectorsList, tasker} from '../../connectors';
 
 export class OnWriteAccount extends OnWriteDocument {
   entity = 'Account';
@@ -112,7 +111,7 @@ export class OnWriteAccount extends OnWriteDocument {
     }
 
     await Promise.all(before.organizations.map(organization =>
-      OrganizationsService.removeConnection(organization.id, this.snapshot.before.id, before)));
+      organizationsService.removeConnection(organization.id, this.snapshot.before.id, before)));
   }
 
   /**
@@ -143,7 +142,7 @@ export class OnWriteAccount extends OnWriteDocument {
 
     console.log(connection);
 
-    return OrganizationsService.addConnection(organization.id, connection);
+    return organizationsService.addConnection(organization.id, connection);
   }
 
   async onTokenValidityChange() {
@@ -163,7 +162,7 @@ export class OnWriteAccount extends OnWriteDocument {
         const organizationPrimary = await account.organizations[0].get();
         const organization = organizationPrimary.data() as OrganizationDocument;
 
-        const emails = OrganizationsService.getOwnerEmails(organization);
+        const emails = organizationsService.getOwnerEmails(organization);
         if (account.email && emails.indexOf(account.email) === -1) {
           emails.push(account.email as string);
         }
@@ -178,13 +177,13 @@ export class OnWriteAccount extends OnWriteDocument {
             'ACCOUNT-EMAIL': account.email ? account.email : ''
           };
 
-          await EmailsService.sendEmails('hub', 'tokenExpired', emails, emailSubstitutions);
+          await emailsService.sendEmails('hub', 'tokenExpired', emails, emailSubstitutions);
         }
       }
     }
 
     return Promise.all(account.organizations.map(org =>
-      OrganizationsService.updateConnectionTokenValidity(org.id, this.snapshot.after.ref.id, !account.token.invalid)));
+      organizationsService.updateConnectionTokenValidity(org.id, this.snapshot.after.ref.id, !account.token.invalid)));
   }
 
   private getAccountConnectors(account: ProviderAccountDocument) {

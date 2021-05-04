@@ -5,13 +5,13 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {AmazonMWSAccount, AmazonMWSOAuthProvider} from './amazonmws.oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
-import {AccountsService} from '../../services/accounts.service';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReturnsDictionary} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {accountsService} from '../../services';
 
 type AmazonMWSType =
   'fees'
@@ -133,7 +133,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   async accountConfig(account: AmazonMWSAccount): Promise<ConfigItem[]> {
     try {
       const marketplaces = await this.provider.userMarketplaces(account);
-      await AccountsService.update(this.provider.id(account), {marketplaces});
+      await accountsService.update(this.provider.id(account), {marketplaces});
     } catch (e) {
       if (!account.marketplaces) {
         throw e;

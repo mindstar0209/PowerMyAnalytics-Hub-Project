@@ -10,13 +10,13 @@ import {dmaName2Code} from '../../../utils/dma/dma';
 import {sumObjectsMetrics} from '../../../utils/sum-objects/sum-objects';
 import {ReportQuery} from './base.query';
 import {OrganizationDocumentBilling} from '../../../../../shared/types/organization';
-import {ZohoSubscriptionsService} from '../../../services/subscriptions/zoho.service';
+import {SubscriptionsService} from '../../../services/subscriptions/zoho.service';
 import {flatArrayList} from '../../../utils/flat-array/flat-array';
 import {SchemaItem} from '../../../../../shared/types/connector';
 import {dayTime, mysqlDate, toShortISO} from '../../../../../shared/utils/date/date';
-import {sql, SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
-import {OrganizationsService} from '../../../services/organizations/organizations.service';
+import {SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
 import {SystemLogEntry, SystemLogsService} from '../../../services/system-logs/system-logs.service';
+import {organizationsService, sql} from '../../../services';
 
 
 export interface ReportRequestParams {
@@ -563,7 +563,7 @@ export class DataConnectorReport {
       return;
     }
 
-    return OrganizationsService.updateIntegrationUsage(this.organization, integration);
+    return organizationsService.updateIntegrationUsage(this.organization, integration);
   }
 
   extraReportParameters(): Dictionary<string | number> {
@@ -572,8 +572,8 @@ export class DataConnectorReport {
     if (this.req && this.req.organizationSnapshot) {
       const billing = this.req.organizationSnapshot.get('billing') as OrganizationDocumentBilling;
       extra.Subscription = billing.subscriptionId.slice(-8);
-      extra.Trial = ZohoSubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
-      extra.Payment = ZohoSubscriptionsService.paymentURL(this.req.organizationSnapshot);
+      extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
+      extra.Payment = SubscriptionsService.paymentURL(this.req.organizationSnapshot);
     }
 
     // Filter out extra fields that weren't requested

@@ -1,16 +1,15 @@
-import {AccountsService} from '../services/accounts.service';
-import {OrganizationsService} from '../services/organizations/organizations.service';
 import {ProviderAccountDocument} from '../connectors/base/account.document';
 import {flatArrayList} from '../utils/flat-array/flat-array';
-import {sql, SQLDatabaseService} from '../services/sql-database/sql-database.service';
+import {SQLDatabaseService} from '../services/sql-database/sql-database.service';
 import {ConnectorsList} from '../connectors';
+import {accountsService, organizationsService, sql} from '../services';
 
 
 async function main() {
-  const organizations = new Set(await OrganizationsService.listActiveIds());
+  const organizations = new Set(await organizationsService.listActiveIds());
 
   for (const connector of ConnectorsList.slice(3, 5)) {
-    let accounts: ProviderAccountDocument[] = await AccountsService.listByProvider(connector.provider.type) as ProviderAccountDocument[];
+    let accounts: ProviderAccountDocument[] = await accountsService.listByProvider(connector.provider.type) as ProviderAccountDocument[];
     console.log('total accounts', accounts.length);
 
     // Filter out accounts that have no usage

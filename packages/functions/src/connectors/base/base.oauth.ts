@@ -3,7 +3,6 @@ import * as functions from 'firebase-functions';
 import {OAuth2} from 'oauth';
 import * as oauth2 from 'simple-oauth2';
 import {wait} from '../../../../shared/utils/wait/wait';
-import {AccountsService} from '../../services/accounts.service';
 import {AuthorizationError, CodedError, ServerError} from '../../utils/errors/errors';
 import {Analytics} from '../../utils/ga/ga';
 import * as cookieParser from 'cookie-parser';
@@ -18,11 +17,10 @@ import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from './data-response/data-response';
-import {NotificationsService} from '../../services/notifications/notifications.service';
 import {LogsService} from '../../services/logs/logs.service';
-import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {ProviderAccount} from '../../../../shared/types/account';
 import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
+import {accountsService, notificationsService, organizationsService} from '../../services';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface oAuth2Config {
@@ -106,7 +104,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     await wait(this.tokenProfileDelay);
 
     // Get profile
-    const organizationReference = await OrganizationsService.organizationRef(organizationId);
+    const organizationReference = await organizationsService.organizationRef(organizationId);
     const account = (await this.account(token, organizationReference, extra)) as T;
     account.type = this.type; // Add provider type
 
@@ -140,14 +138,14 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     }
 
     const accountId = this.id(account);
-    await AccountsService.create(accountId, account); // Add document to firestore
-    return AccountsService.addOrganization(accountId, organizationId);
+    await accountsService.create(accountId, account); // Add document to firestore
+    return accountsService.addOrganization(accountId, organizationId);
   }
 
   async lostAccountCredentials(account: T) {
     const accountId = this.id(account);
-    await AccountsService.update(accountId, {'token.invalid': true});
-    await NotificationsService.notifyAccountTokenExpired(AccountsService.accountRef(accountId), this, account.name, account.organizations || []);
+    await accountsService.update(accountId, {'token.invalid': true});
+    await notificationsService.notifyAccountTokenExpired(accountsService.accountRef(accountId), this, account.name, account.organizations || []);
   }
 
   async getAccount(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<T> {
@@ -197,13 +195,13 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
         console.info('Expires At', token.token.expires_at);
 
         console.info('Setting token', token.token);
-        await AccountsService.setToken(this.id(account), token.token);
+        await accountsService.setToken(this.id(account), token.token);
       } catch (e) {
         console.warn('Failed to refresh token', e);
         // Wait 5 seconds to check if a parallel process refreshed token successfully
         await wait(5000);
 
-        const newAccountRef = AccountsService.accountRef(this.id(account));
+        const newAccountRef = accountsService.accountRef(this.id(account));
         const newAccountSnapshot = await newAccountRef.get();
         const newAccount = newAccountSnapshot.data() as T;
         ConnectorOAuthProvider.formatExpiresAt(newAccount.token);
@@ -212,7 +210,7 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
 
         if (this.isTokenExpired(token)) {
           await LogsService.log(newAccountRef, 'tokenRefreshFailed');
-          await NotificationsService.notifyAccountTokenExpired(newAccountRef, this, account.name, account.organizations || []);
+          await notificationsService.notifyAccountTokenExpired(newAccountRef, this, account.name, account.organizations || []);
           throw new AuthorizationError('Access Token Expired, could not refresh');
         }
       }

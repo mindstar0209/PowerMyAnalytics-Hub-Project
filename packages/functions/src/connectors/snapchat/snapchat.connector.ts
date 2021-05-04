@@ -12,7 +12,7 @@ import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {snapchatBreakdownConversionMetrics, snapchatBreakdownDimensions, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
 import {Request} from 'express';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {AccountsService} from '../../services/accounts.service';
+import {accountsService} from '../../services';
 
 export type SnapchatType =
   'campaigns'
@@ -201,7 +201,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
   async accountConfig(account: SnapchatAccount): Promise<ConfigItem[]> {
     const adAccounts = await this.accounts(account.token);
 
-    await AccountsService.update(this.provider.id(account), {adAccounts});
+    await accountsService.update(this.provider.id(account), {adAccounts});
     return [{
       type: 'SELECT_MULTIPLE',
       name: this.configMainKey,

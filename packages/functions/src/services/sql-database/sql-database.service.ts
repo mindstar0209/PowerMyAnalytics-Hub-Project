@@ -1,13 +1,13 @@
 import {createPool as mysqlCreatePool, MysqlError, Pool} from 'mysql';
 import {SQLGenerator} from './sql-database.service.utils';
-import {DatabaseServiceConfig, DatabaseServiceConfigModel} from '../../config/sql-database';
+import {DatabaseServiceConfigModel} from '../../config/sql-database';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {decrypt} from '../../utils/encryption/encryption';
-import {OrganizationsService} from '../organizations/organizations.service';
 import {OrganizationDocumentSQLDatabase} from '../../../../shared/types/organization';
 import {LogsService} from '../logs/logs.service';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
+import {OrganizationsService} from '../organizations/organizations.service';
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED', 'ER_CON_COUNT_ERROR']);
 
@@ -17,6 +17,12 @@ export class SQLDatabaseService {
   db: Pool;
   database: string;
 
+  private static organizationsService: OrganizationsService;
+
+  static init(organizationsService: OrganizationsService) {
+    SQLDatabaseService.organizationsService = organizationsService;
+  }
+
   constructor(public config: DatabaseServiceConfigModel, private destructor?: CallableFunction) {
     this.db = mysqlCreatePool({
       connectionLimit: 5, // Per cloud function, this might be too many.
@@ -25,6 +31,9 @@ export class SQLDatabaseService {
       charset: 'utf8mb4_unicode_ci',
       multipleStatements: true
     });
+
+    // End connections on process exit. Not clear if necessary, but keep for good sake.
+    process.on('exit', () => this.db.end());
 
     this.database = config.database;
   }
@@ -43,7 +52,7 @@ export class SQLDatabaseService {
         }
       }
 
-      return OrganizationsService.update(organizationId, {
+      return SQLDatabaseService.organizationsService.update(organizationId, {
         'sqlDatabase.status': {
           isValid: isConnected,
           lastCheck: now
@@ -305,8 +314,3 @@ export class SQLDatabaseService {
     return [...allKeysSet].filter(k => k.length <= 63); // Filter out long keys
   }
 }
-
-export const sql = new SQLDatabaseService(DatabaseServiceConfig);
-
-// End connections on process exit. Not clear if necessary, but keep for good sake.
-process.on('exit', () => sql.db.end());

@@ -3,13 +3,13 @@ import {OrganizationBilling, OrganizationDocument, OrganizationDocumentBilling, 
 import {UserDocument, UserRole} from '../../../../shared/types/user';
 import {admin} from '../../firebase';
 import {NotificationsService} from '../notifications/notifications.service';
-import {subscriptionService, ZohoSubscriptionsService} from '../subscriptions/zoho.service';
+import {SubscriptionsService} from '../subscriptions/zoho.service';
 import {UsersService} from '../users.service';
 import {generateOrganizationByUser} from './oragnizations.service.utils';
 import {LogsService} from '../logs/logs.service';
 import {NotFoundError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {zohoSubscriptionsServiceConfig} from '../../config/zoho';
+import {SubscriptionsServiceConfig} from '../../config/zoho';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
 import {toShortISO} from '../../../../shared/utils/date/date';
 
@@ -17,18 +17,28 @@ const periodCodes: ('monthlyCode' | 'yearlyCode')[] = ['monthlyCode', 'yearlyCod
 
 
 export class OrganizationsService {
-  static collection = admin.firestore().collection('organizations');
+  collection = admin.firestore().collection('organizations');
 
-  static getPublicData(data: any) {
+  private notificationsService!: NotificationsService;
+  private subscriptionService!: SubscriptionsService;
+
+  init(notificationsService: NotificationsService,
+       subscriptionService: SubscriptionsService) {
+    this.notificationsService = notificationsService;
+    this.subscriptionService = subscriptionService;
+  }
+
+
+  getPublicData(data: any) {
     return pick(data, ['name']);
   }
 
   /**
    * Create a new organization on behalf `user`
    */
-  static async createForUser(user: admin.auth.UserRecord, oldUser?: any) {
+  async createForUser(user: admin.auth.UserRecord, oldUser?: any) {
     let billing: OrganizationBilling;
-    if (oldUser && oldUser.zoho && ZohoSubscriptionsService.isActive(oldUser.zoho.data.status)) {
+    if (oldUser && oldUser.zoho && SubscriptionsService.isActive(oldUser.zoho.data.status)) {
       let nextBilling = new Date(oldUser.zoho.data.next_billing_at);
       if (isNaN(nextBilling as any)) {
         nextBilling = new Date();
@@ -39,7 +49,7 @@ export class OrganizationsService {
         customerId: oldUser.zoho.customerId,
         subscriptionId: oldUser.zoho.subscriptionId,
         status: oldUser.zoho.data.status,
-        planCode: zohoSubscriptionsServiceConfig.defaultPlan,
+        planCode: SubscriptionsServiceConfig.defaultPlan,
         addons: {},
         lastBilling: {
           amount: 0,
@@ -56,7 +66,7 @@ export class OrganizationsService {
         users: [user.uid]
       };
     } else {
-      billing = await subscriptionService.createForUser(user);
+      billing = await this.subscriptionService.createForUser(user);
     }
 
     console.log('Created billing', billing);
@@ -64,7 +74,7 @@ export class OrganizationsService {
       ...generateOrganizationByUser(user),
       billing
     };
-    const organizationRef = await OrganizationsService.collection.add(organization);
+    const organizationRef = await this.collection.add(organization);
 
     await LogsService.log(organizationRef, 'organization.created');
 
@@ -74,14 +84,14 @@ export class OrganizationsService {
   /**
    * Update an organization by its id
    */
-  static async update(id: string, organization: any): Promise<any> {
-    return OrganizationsService.organizationRef(id).update(organization);
+  async update(id: string, organization: any): Promise<any> {
+    return this.organizationRef(id).update(organization);
   }
 
   /**
    * Update usage for account, connector and usage key
    */
-  static async updateUsage(id: string, accountId: string, type: string, usageKeys: string[], usageNames: (string | null)[], date: string): Promise<any> {
+  async updateUsage(id: string, accountId: string, type: string, usageKeys: string[], usageNames: (string | null)[], date: string): Promise<any> {
     const updateObj: Dictionary<string> = {};
     usageKeys.forEach((k, i) => {
       updateObj[`connections.${accountId}.usage.${type}.${k}`] = date;
@@ -91,7 +101,7 @@ export class OrganizationsService {
       }
     });
 
-    const ref = OrganizationsService.organizationRef(id);
+    const ref = this.organizationRef(id);
 
     return Promise.all([
       this.update(id, updateObj),
@@ -102,8 +112,8 @@ export class OrganizationsService {
   /**
    * Update integration status
    */
-  static async updateIntegrationStatus(organizationId: string, integrationType: string, status: string): Promise<any> {
-    const organizationRef = OrganizationsService.organizationRef(organizationId);
+  async updateIntegrationStatus(organizationId: string, integrationType: string, status: string): Promise<any> {
+    const organizationRef = this.organizationRef(organizationId);
     return organizationRef.update({['integrations.' + integrationType + '.status']: status});
   }
 
@@ -111,7 +121,7 @@ export class OrganizationsService {
    * Refresh organization's "cached" users data
    * @param snapshot admin.firestore.DocumentSnapshot
    */
-  static async patchUsersData(snapshot: admin.firestore.DocumentSnapshot) {
+  async patchUsersData(snapshot: admin.firestore.DocumentSnapshot) {
     const usersIds = Object.keys(snapshot.get('users'));
     const users = await UsersService.getByIds(usersIds);
     const usersData = users.map(user => ({
@@ -128,8 +138,8 @@ export class OrganizationsService {
   /**
    * Add connection to organization
    */
-  static async addConnection(organizationId: string, connection: OrganizationDocumentConnection): Promise<any[]> {
-    const organizationRef = OrganizationsService.organizationRef(organizationId);
+  async addConnection(organizationId: string, connection: OrganizationDocumentConnection): Promise<any[]> {
+    const organizationRef = this.organizationRef(organizationId);
     return Promise.all([
       organizationRef.update({
         ['connections.' + connection.ref.id]: connection
@@ -141,8 +151,8 @@ export class OrganizationsService {
     ]);
   }
 
-  static async updateConnectionTokenValidity(organizationId: string, connectionId: string, isTokenValid: boolean): Promise<any> {
-    const organizationRef = OrganizationsService.organizationRef(organizationId);
+  async updateConnectionTokenValidity(organizationId: string, connectionId: string, isTokenValid: boolean): Promise<any> {
+    const organizationRef = this.organizationRef(organizationId);
 
     return organizationRef.update({['connections.' + connectionId + '.data.isTokenValid']: isTokenValid});
   }
@@ -150,8 +160,8 @@ export class OrganizationsService {
   /**
    * Removes a connection from the organization
    */
-  static async removeConnection(organizationId: string, accountId: string, account: ProviderAccountDocument): Promise<any> {
-    const organizationRef = OrganizationsService.organizationRef(organizationId);
+  async removeConnection(organizationId: string, accountId: string, account: ProviderAccountDocument): Promise<any> {
+    const organizationRef = this.organizationRef(organizationId);
     return Promise.all([
       organizationRef.update({['connections.' + accountId]: admin.firestore.FieldValue.delete()}),
       LogsService.log(organizationRef, 'organization.connectionRemoved', {
@@ -164,8 +174,8 @@ export class OrganizationsService {
   /**
    * Get organization reference by id
    */
-  static organizationRef(id: string) {
-    return OrganizationsService.collection.doc(id);
+  organizationRef(id: string) {
+    return this.collection.doc(id);
   }
 
 
@@ -175,9 +185,9 @@ export class OrganizationsService {
    * @param user FirebaseFirestore.DocumentReference
    * @param role UserRole
    */
-  static async addMember(organization: FirebaseFirestore.DocumentReference,
-                         user: FirebaseFirestore.DocumentReference | string,
-                         role: UserRole) {
+  async addMember(organization: FirebaseFirestore.DocumentReference,
+                  user: FirebaseFirestore.DocumentReference | string,
+                  role: UserRole) {
 
     // Get the user data
     let userData: UserDocument | null = null, uid: string;
@@ -203,9 +213,9 @@ export class OrganizationsService {
    * @param organization FirebaseFirestore.DocumentSnapshot
    * @param usersIds string[]
    */
-  static async notifyRemovedUsers(organization: FirebaseFirestore.DocumentSnapshot, usersIds: string[]) {
+  async notifyRemovedUsers(organization: FirebaseFirestore.DocumentSnapshot, usersIds: string[]) {
     const users = await UsersService.getByIds(usersIds);
-    const notifiers = users.map(user => NotificationsService.notifyRemoval(organization, user));
+    const notifiers = users.map(user => this.notificationsService.notifyRemoval(organization, user));
 
     return Promise.all(notifiers);
   }
@@ -215,8 +225,8 @@ export class OrganizationsService {
    * Get organization by subscription ID
    * @param subscriptionId Billing subscription ID
    */
-  static async getBySubscriptionId(subscriptionId: string): Promise<FirebaseFirestore.DocumentSnapshot> {
-    const query = await OrganizationsService.collection
+  async getBySubscriptionId(subscriptionId: string): Promise<FirebaseFirestore.DocumentSnapshot> {
+    const query = await this.collection
       .where('billing.subscriptionId', '==', subscriptionId)
       .limit(1)
       .get();
@@ -232,8 +242,8 @@ export class OrganizationsService {
    * Get first organization by customer ID
    * @param customerId Billing customer ID
    */
-  static async getByCustomerId(customerId: string): Promise<FirebaseFirestore.DocumentSnapshot> {
-    const query = await OrganizationsService.collection
+  async getByCustomerId(customerId: string): Promise<FirebaseFirestore.DocumentSnapshot> {
+    const query = await this.collection
       .where('billing.customerId', '==', customerId)
       .limit(1)
       .get();
@@ -245,8 +255,8 @@ export class OrganizationsService {
     return query.docs[0];
   }
 
-  static async list(): Promise<OrganizationDocument[]> {
-    const query = await OrganizationsService.collection.get();
+  async list(): Promise<OrganizationDocument[]> {
+    const query = await this.collection.get();
 
     if (query.docs.length === 0) {
       throw new NotFoundError('Couldn\'t find any organization');
@@ -255,8 +265,8 @@ export class OrganizationsService {
     return query.docs.map(d => d.data() as OrganizationDocument);
   }
 
-  static async listForCustomerId(customerId: string): Promise<FirebaseFirestore.QueryDocumentSnapshot[]> {
-    const query = await OrganizationsService.collection
+  async listForCustomerId(customerId: string): Promise<FirebaseFirestore.QueryDocumentSnapshot[]> {
+    const query = await this.collection
       .where('billing.customerId', '==', customerId)
       .get();
 
@@ -267,8 +277,8 @@ export class OrganizationsService {
     return query.docs;
   }
 
-  static async listActive(): Promise<FirebaseFirestore.QueryDocumentSnapshot[]> {
-    const query = await OrganizationsService.collection.where('billing.status', 'in', ['live', 'trial']).get();
+  async listActive(): Promise<FirebaseFirestore.QueryDocumentSnapshot[]> {
+    const query = await this.collection.where('billing.status', 'in', ['live', 'trial']).get();
 
     if (query.docs.length === 0) {
       throw new NotFoundError('Couldn\'t find any active organization');
@@ -277,12 +287,12 @@ export class OrganizationsService {
     return query.docs;
   }
 
-  static async listActiveIds(): Promise<string[]> {
+  async listActiveIds(): Promise<string[]> {
     return (await this.listActive()).map(d => d.id);
   }
 
-  static async listActiveWithSQLDatabases(): Promise<string[]> {
-    const query = await OrganizationsService.collection
+  async listActiveWithSQLDatabases(): Promise<string[]> {
+    const query = await this.collection
       .where('billing.status', 'in', ['live', 'trial'])
       .where('sqlDatabase', '!=', '')
       .get();
@@ -290,8 +300,8 @@ export class OrganizationsService {
     return query.docs.map(d => d.id);
   }
 
-  static async listActiveWithIntegration(): Promise<FirebaseFirestore.DocumentData[]> {
-    const query = await OrganizationsService.collection
+  async listActiveWithIntegration(): Promise<FirebaseFirestore.DocumentData[]> {
+    const query = await this.collection
       .where('billing.status', 'in', ['live', 'trial'])
       .where('integrations', '!=', '')
       .get();
@@ -299,11 +309,11 @@ export class OrganizationsService {
     return query.docs;
   }
 
-  static async getZohoAddons(billing: OrganizationDocumentBilling) {
+  async getZohoAddons(billing: OrganizationDocumentBilling) {
     const orgAddons = billing.addons || {};
     const subscriptionAddons = [];
 
-    const {plans, addons} = await subscriptionService.getPricing();
+    const {plans, addons} = await this.subscriptionService.getPricing();
 
     for (const period of periodCodes) {
       for (const plan of plans) {
@@ -321,14 +331,14 @@ export class OrganizationsService {
     return subscriptionAddons.filter(a => a.quantity > 0);
   }
 
-  static async updateIntegrationUsage(organization: FirebaseFirestore.DocumentSnapshot, integration: string) {
+  async updateIntegrationUsage(organization: FirebaseFirestore.DocumentSnapshot, integration: string) {
     const now = new Date();
     const today = toShortISO(now);
     const currentIntegrations = organization.get('integrations');
 
     if (!currentIntegrations || !(integration in currentIntegrations)) {
       // Set up new integration
-      return OrganizationsService.update(organization.id, {
+      return this.update(organization.id, {
         [`integrations.${integration}`]: {
           usedFirst: now,
           usedLast: now,
@@ -339,14 +349,14 @@ export class OrganizationsService {
       // Update last used if necessary
       const lastUsedDate = toShortISO(currentIntegrations[integration].usedLast.toDate());
       if (lastUsedDate !== today) {
-        return OrganizationsService.update(organization.id, {
+        return this.update(organization.id, {
           [`integrations.${integration}.usedLast`]: now
         });
       }
     }
   }
 
-  static getOwnerEmails(organization: OrganizationDocument): string[] {
+  getOwnerEmails(organization: OrganizationDocument): string[] {
     const emails: string[] = [];
 
     if (organization.usersData) {

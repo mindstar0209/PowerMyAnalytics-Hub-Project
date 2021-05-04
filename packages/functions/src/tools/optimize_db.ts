@@ -1,4 +1,4 @@
-import {sql} from '../services/sql-database/sql-database.service';
+import {sql} from '../services';
 
 
 async function main() {

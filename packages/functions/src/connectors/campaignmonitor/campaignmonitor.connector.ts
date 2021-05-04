@@ -9,7 +9,7 @@ import {CampaignMonitorAccount, CampaignMonitorOAuthProvider} from './campaignmo
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {CampaignMonitorDimensionsReports} from './campaignmonitor.config';
-import {AccountsService} from '../../services/accounts.service';
+import {accountsService} from '../../services';
 
 export type CampaignMonitorType =
   'lists'
@@ -171,7 +171,7 @@ export class CampaignMonitorConnector extends DataConnector<CampaignMonitorAccou
   async accountConfig(account: CampaignMonitorAccount): Promise<ConfigItem[]> {
     const clients = await this.clients(account.token);
 
-    await AccountsService.update(this.provider.id(account), {clients});
+    await accountsService.update(this.provider.id(account), {clients});
     return [{
       type: 'SELECT_SINGLE',
       name: this.configMainKey,

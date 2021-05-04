@@ -14,7 +14,6 @@ import {accountMiddleware} from '../../http/middlewares/account.middleware';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import * as adminTypes from 'firebase-admin';
-import {AccountsService} from '../../services/accounts.service';
 import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -35,6 +34,7 @@ import {currencies} from '../../utils/currencies/currencies';
 import * as md5 from 'js-md5';
 import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 import {currentTotalMemory} from '../../utils/inspect/memory';
+import {accountsService} from '../../services';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -661,7 +661,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     if (task.collection !== 'accounts') {
       throw new Error('Only run DB tasks for accounts');
     }
-    const account = await AccountsService.accountRef(task.refId).get();
+    const account = await accountsService.accountRef(task.refId).get();
     const accountOrgs: admin.firestore.DocumentReference[] = account.get('organizations') || [];
     const organizations: any[] = await Promise.all(accountOrgs.map(orgRef => orgRef.get()));
     const dbs: string[] = organizations.filter(o => o.get('sqlDatabase')).map((o: any) => o.id);
@@ -846,7 +846,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       return [];
     }
 
-    let accounts: T[] = await AccountsService.listByProvider(this.provider.type) as T[];
+    let accounts: T[] = await accountsService.listByProvider(this.provider.type) as T[];
 
     console.log('Got all accounts', currentTotalMemory());
 

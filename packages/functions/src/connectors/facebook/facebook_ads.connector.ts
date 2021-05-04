@@ -1,5 +1,4 @@
 import {DataConnector, GoogleAnalyticsConnectorConfig, ReportDataConfig} from '../base/base.connector';
-import {AccountsService} from '../../services/accounts.service';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
@@ -12,6 +11,7 @@ import * as url from 'url';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import * as express from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
+import {accountsService} from '../../services';
 import {readableName} from '../../utils/snake-to-camel/readable-name';
 
 export interface FacebookAdAccount {
@@ -195,7 +195,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     const adAccounts = await this.getAdAccounts(account.token);
     const windows = this.buildAttributionWindows();
 
-    await AccountsService.update(this.provider.id(account), {accounts: adAccounts});
+    await accountsService.update(this.provider.id(account), {accounts: adAccounts});
 
     return [
       {

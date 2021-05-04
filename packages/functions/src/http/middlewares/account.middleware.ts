@@ -1,6 +1,6 @@
 import {RequestHandler} from 'express';
-import {AccountsService} from '../../services/accounts.service';
 import {BadRequestError, NotFoundError, ServerError} from '../../utils/errors/errors';
+import {accountsService} from '../../services';
 
 /**
  * Account middleware when passing account ID
@@ -27,7 +27,7 @@ export const accountMiddleware: RequestHandler = async (req, res, next) => {
     throw new BadRequestError('Missing accountId');
   }
 
-  const snapshot = await AccountsService.accountRef(accountId).get();
+  const snapshot = await accountsService.accountRef(accountId).get();
 
   if (!snapshot.exists) {
     const type = accountId.split('-')[0];

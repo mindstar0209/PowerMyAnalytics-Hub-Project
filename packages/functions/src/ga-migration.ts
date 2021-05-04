@@ -1,12 +1,12 @@
-import {AccountsService} from './services/accounts.service';
 import {admin} from './firebase';
 import {GoogleAnalyticsImportDocument} from '../../shared/types/import';
-import {ConnectorsList, importer} from './connectors';
 import {GoogleAccount} from './connectors/google/google.oauth';
 import {toShortISO} from '../../shared/utils/date/date';
 import {wait} from '../../shared/utils/wait/wait';
 import {GaImportsService} from './services/ga-imports.service';
 import DocumentReference = admin.firestore.DocumentReference;
+import {ConnectorsList, importer} from './connectors';
+import {accountsService} from './services';
 
 
 // const cutoffDate = new Date('2020-08-22');
@@ -38,7 +38,7 @@ const METRICS = ['impressions', 'adClicks', 'adCost'];
 
 /* @ts-ignore */
 async function getAccount(id: string) {
-  const accountRef = AccountsService.accountRef(id);
+  const accountRef = accountsService.accountRef(id);
   const accountSnapshot = await accountRef.get();
   if (!accountSnapshot.exists) {
     throw new Error('Account not Found - ' + id);
@@ -231,10 +231,10 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
 //   delete datum['imports_after_2020-05-31'];
 //
 //   /* @ts-ignore */
-//   const subscription = await (subscriptionService as ZohoSubscriptionsService).get(datum.subscription_id);
+//   const subscription = await (subscriptionService as SubscriptionsService).get(datum.subscription_id);
 //
 //   // Verify zoho subscription id
-//   if (!ZohoSubscriptionsService.isActive(subscription.status)) {
+//   if (!SubscriptionsService.isActive(subscription.status)) {
 //     return;
 //     //throw new Error('Subscription status - ' + subscription.status);
 //   }
@@ -263,7 +263,7 @@ async function uploadCorrectionFile(googleAccount: GoogleAccount, gaImport: Goog
 //       'priority': false
 //     }, 1000);
 //
-//   await (subscriptionService as ZohoSubscriptionsService).cancelSubscription(datum.subscription_id);
+//   await (subscriptionService as SubscriptionsService).cancelSubscription(datum.subscription_id);
 // }
 
 /* @ts-ignore */

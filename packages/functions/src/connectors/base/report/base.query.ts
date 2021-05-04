@@ -241,6 +241,8 @@ export class ReportQuery {
       extra.configName = configName;
     }
 
+    extra.dataSource = this.report.connector.title;
+
     // Filter out extra fields that weren't requested
     const reportFields = new Set(this.report.schema.map(s => s.name));
     Object.keys(extra)

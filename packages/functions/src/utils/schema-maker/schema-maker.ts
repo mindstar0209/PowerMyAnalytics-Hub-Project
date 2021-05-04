@@ -67,6 +67,15 @@ const POST_EXTRA_COLUMNS = [{
   label: 'PMA Is Interpolated?',
   description: 'Used by Power My Analytics to indicate whether lifetime data might be interpolated',
   dataType: 'BOOLEAN'
+}, {
+  name: 'dataSource',
+  label: 'Data Source',
+  description: 'Data source title.',
+  dataType: 'STRING',
+  semantics: {
+    conceptType: 'DIMENSION',
+    semanticType: 'TEXT'
+  }
 }];
 
 interface DBColumn {

@@ -239,6 +239,8 @@ export class ReportQuery {
     const configName = this.report.connector.getConfigName(this.report.account, this.query, false);
     if (configName) {
       extra.configName = configName;
+    } else { // for connectors with no sub-accounts - display account name
+      extra.configName = this.report.account.name;
     }
 
     extra.dataSource = this.report.connector.title;

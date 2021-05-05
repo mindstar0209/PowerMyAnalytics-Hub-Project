@@ -11,8 +11,8 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import * as moment from 'moment-timezone';
-import {AccountsService} from '../../services/accounts.service';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
+import {accountsService} from '../../services';
 
 type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
 
@@ -144,7 +144,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       }
     }
 
-    await AccountsService.update(this.provider.id(account), {myBusinessAccounts: reducedAccounts});
+    await accountsService.update(this.provider.id(account), {myBusinessAccounts: reducedAccounts});
 
     return [
       {

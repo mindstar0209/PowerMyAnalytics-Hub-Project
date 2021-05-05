@@ -1,7 +1,7 @@
 import {admin} from '../firebase';
 import {EntityNotFoundError} from '../utils/errors/errors';
 import {LogsService} from './logs/logs.service';
-import {OrganizationsService} from './organizations/organizations.service';
+import {organizationsService} from './index';
 
 export class SheetsService {
   /**
@@ -13,7 +13,7 @@ export class SheetsService {
    * Get all active docs for organizationId
    */
   static async getFromOrganization(organizationId: string) {
-    const organizationRef = OrganizationsService.organizationRef(organizationId);
+    const organizationRef = organizationsService.organizationRef(organizationId);
 
     const query = await SheetsService.collection
       .where('organizations', 'array-contains', organizationRef)
@@ -109,7 +109,7 @@ export class SheetsService {
 
     const updateFields = {spreadsheetId, spreadsheetName, spreadsheetOwner, spreadsheetEditors, platform, connectors};
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
-    const organizationRef = OrganizationsService.organizationRef(organizationId);
+    const organizationRef = organizationsService.organizationRef(organizationId);
 
     // This is either an 'update' (report create/update), or 'access' (the add-on was loaded and contained a report)
 

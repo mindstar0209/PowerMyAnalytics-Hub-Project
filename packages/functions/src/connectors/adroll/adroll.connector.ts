@@ -1,5 +1,4 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {AccountsService} from '../../services/accounts.service';
 import {Token} from 'simple-oauth2';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
@@ -11,6 +10,7 @@ import * as url from 'url';
 import {adrollDomainMetrics, adrollDomainRequiredFields, adrollFields, adrollMetrics, adrollRequiredFields} from './adroll.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {Request} from 'express';
+import {accountsService} from '../../services';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 
 type AdRollType = 'advertisables' | 'campaigns' | 'ads' | 'domain';
@@ -91,7 +91,7 @@ export class AdRollConnector extends DataConnector<AdRollAccount, AdRollOAuthPro
     let advertisables: AdRollSubAccount[] = account.advertisables || [];
     try {
       advertisables = await this.advertisables(account.token);
-      await AccountsService.update(this.provider.id(account), {advertisables});
+      await accountsService.update(this.provider.id(account), {advertisables});
     } catch (e) {
       if (e instanceof AuthorizationError || !account.advertisables) {
         throw e;

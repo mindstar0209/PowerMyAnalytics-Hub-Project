@@ -1,13 +1,12 @@
 import {DataConnector} from './base/base.connector';
 import {ProviderAccountDocument} from './base/account.document';
 import * as expect from 'expect';
-import {AccountsService} from '../services/accounts.service';
 import {ConfigItem, SchemaItem} from '../../../shared/types/connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 import {calcFormula} from '../utils/sum-objects/sum-objects';
-import {sql} from '../services/sql-database/sql-database.service';
 import {DateRange} from '../../../shared/interfaces/date-range';
 import {toShortISO} from '../../../shared/utils/date/date';
+import {accountsService, sql} from '../services';
 
 // const parallel = require('mocha.parallel');
 
@@ -30,7 +29,7 @@ export class DataConnectorTest {
 
   testGetAccount() {
     it('Should get account from account ID', async () => {
-      const accountSnapshot = await AccountsService.accountRef(this.accountId).get();
+      const accountSnapshot = await accountsService.accountRef(this.accountId).get();
       this.account = await this.connector.provider.getAccount(accountSnapshot);
     });
   }
@@ -108,7 +107,7 @@ export class DataConnectorTest {
     });
 
     it('Should re-get account from account ID', async () => {
-      const accountSnapshot = await AccountsService.accountRef(this.accountId).get();
+      const accountSnapshot = await accountsService.accountRef(this.accountId).get();
       this.account = await this.connector.provider.getAccount(accountSnapshot);
     });
   }
@@ -467,7 +466,7 @@ export class DataConnectorTest {
         const reportType = this.connector.constructor.name.replace('Connector', 'ReportDataConfig');
         console.log(`
 const connector = new ${this.connector.constructor.name}();
-const accountSnapshot = await AccountsService.accountRef('${this.accountId}').get();
+const accountSnapshot = await accountsService.accountRef('${this.accountId}').get();
 const account = await  connector.provider.getAccount(accountSnapshot);
 
 const dateRange = {

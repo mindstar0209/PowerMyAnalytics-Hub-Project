@@ -1,0 +1,369 @@
+import {defaultBucket} from '../../firebase';
+import {OrganizationDocument, OrganizationDocumentBilling} from '../../../../shared/types/organization';
+import {errorMiddleware} from '../middlewares/error.middleware';
+import * as functions from 'firebase-functions';
+import * as express from 'express';
+import {anyAuthMiddleware} from '../middlewares/auth.middleware';
+import {organizationMiddlewareNoSubscriptionCheck} from '../middlewares/organization.middleware';
+import * as cors from 'cors';
+import {pageViewMiddleware} from '../middlewares/pageview.middleware';
+import {TransactionType, ZohoSubscription, ZohoSubscriptionEvent} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {BadRequestError, ServerError} from '../../utils/errors/errors';
+import {emailsService, organizationsService, subscriptionService} from '../../services';
+import {SystemLogsService} from '../../services/system-logs/system-logs.service';
+import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
+import {Analytics} from '../../utils/ga/ga';
+
+export class SubscriptionsController {
+  async webhook(req: express.Request, res: express.Response) {
+    console.log('Zoho Webhook', JSON.stringify(req.body));
+
+    const subscription: ZohoSubscription = req.body.subscription;
+    if (!subscription) {
+      throw new ServerError('No subscription for event');
+    }
+
+    const subscriptionId = subscription.subscription_id;
+    const organization = await organizationsService.getBySubscriptionId(subscriptionId);
+    await subscriptionService.updateOrganizationBilling(subscription, organization);
+
+    res.send('').status(201);
+  }
+
+  async subscriptionEvent(req: express.Request, res: express.Response) {
+    const payload = req.body.payload;
+    // event_id is not quoted so we have to pattern match to get it before is parsed as an int.
+    const eventId = payload.match(/"event_id":(\d+)/)[1];
+
+    const event: ZohoSubscriptionEvent = JSON.parse(payload);
+    const subscription: ZohoSubscription = event.data.subscription;
+
+    if (!subscription) {
+      throw new ServerError('No subscription for Subscription event');
+    }
+    const subscriptionId = subscription.subscription_id;
+    const organization = await organizationsService.getBySubscriptionId(subscriptionId);
+    const organizationId = organization.id;
+
+    await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: organizationId,
+      subscriptionId: subscription.subscription_id,
+      updateType: 'from-zoho-event',
+      payload: payload
+    });
+
+    // Track in Google Analytics.
+    const clientId = organization.get('trackers.ga.initialClientId');
+    const previousStatus = (subscription.previous_attribute) ? subscription.previous_attribute.status : undefined;
+    const path = '/vp/subscription/' + event.event_type + '/' + subscription.status + ((previousStatus) ? ('/' + previousStatus) : '');
+    const extraParams = {cd8: subscriptionId, cd10: eventId};
+    await Analytics.pageView(clientId, null, organizationId, {
+      path: path,
+      title: 'Subscription Event ' + event.event_type
+    }, extraParams);
+    if (['subscription_renewed', 'subscription_activation', 'subscription_reactivated'].indexOf(event.event_type) >= 0) {
+      await Analytics.transaction(clientId, null, organizationId, {
+        order: subscriptionService.getGaTransactionParams(eventId, subscription),
+        item: subscriptionService.getGaItemParams(eventId, subscription)
+      });
+    }
+
+    res.send('').status(201);
+  }
+
+  async paymentMethodChanged(req: express.Request, res: express.Response) {
+    console.log('Payment Method Changed', JSON.stringify(req.body));
+
+    if (!('data' in req.body)) {
+      throw new Error('no data in payload');
+    }
+
+    // Handle updates for all subscriptions associated with the customer
+    if (req.body.data.payment_method && req.body.data.payment_method.customer) {
+      const eventType = req.body.event_type;
+      const eventTypeIsAddOrUpdate = ['payment_method_added', 'payment_method_updated'].indexOf(eventType) > -1;
+
+      const customerId = req.body.data.payment_method.customer.customer_id;
+      const paymentId = req.body.data.payment_method.payment_method_id;
+      const paymentType = req.body.data.payment_method.type === 'card' ? 'creditCard' : 'paypal';
+      const paymentTypeFriendly = req.body.data.payment_method.type === 'card' ? 'Credit Card' : 'PayPal';
+
+      // Update payment method for all subscriptions associated with the customer
+      let updateBody: any = {'billing.paymentMethod': null};
+
+      if (eventTypeIsAddOrUpdate) {
+        updateBody = {
+          'billing.paymentMethod': {
+            type: paymentType,
+            id: paymentId
+          }
+        };
+      }
+
+      // Get customer organizations
+      const organizationSnapshots = await organizationsService.listForCustomerId(customerId);
+
+      await Promise.all(organizationSnapshots.map(async (orgSnap) => {
+        // Update organization paymentMethod
+        console.log('Updating organization billing payment method', orgSnap.id, updateBody);
+        await organizationsService.update(orgSnap.id, updateBody);
+
+        if (eventTypeIsAddOrUpdate) {
+          // Notify organization owners via email of the payment change
+          const organization = orgSnap.data() as OrganizationDocument;
+          const emails = organizationsService.getOwnerEmails(organization);
+
+          if (emails.length > 0) {
+            const emailSubstitutions = {
+              'ORG-ID': orgSnap.id,
+              'ORG-NAME': organization.name,
+              'PAYMENT-METHOD': paymentTypeFriendly
+            };
+
+            await emailsService.sendEmails('hub', 'paymentMethodUpdated', emails, emailSubstitutions);
+          }
+        }
+      }));
+
+      // When a payment method was added/updated then collect unpaid invoices for all subscriptions associated with the customer
+      if (eventTypeIsAddOrUpdate) {
+        try {
+          await subscriptionService.collectInvoices(customerId, 'paymentMethodChanged');
+        } catch (e) {
+          console.error(e.message);
+        }
+
+        // After collecting unpaid invoices Zoho may not call our webhook with an updated subscription status, so get the status explicitly
+        await Promise.all(organizationSnapshots.map(async (orgSnap) => {
+          const organization = orgSnap.data() as OrganizationDocument;
+          await subscriptionService.get(organization.billing.subscriptionId, orgSnap);
+        }));
+      }
+    }
+
+    res.send('').status(201);
+  }
+
+  async collectInvoicesOnDemand(req: express.Request, res: express.Response) {
+    // Collect unpaid invoices on demand
+    const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
+    await subscriptionService.collectInvoices(billing.customerId, 'onDemand');
+    res.status(201).send('');
+  }
+
+
+  async cancel(req: express.Request, res: express.Response) {
+    const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
+    const {subscription} = await subscriptionService.cancelSubscription(subscriptionId);
+    await subscriptionService.updateOrganizationBilling(subscription, req.organizationSnapshot);
+    res.status(201).send('');
+  }
+
+  async pauseToggle(req: express.Request, res: express.Response) {
+    const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
+    const statusNew = (req.organizationSnapshot.get('billing').status === 'paused') ? 'live' : 'paused';
+
+    const response = await subscriptionService.pauseToggleSubscription(subscriptionId, statusNew);
+    console.log('pauseToggleSubscription response:', response);
+
+    await organizationsService.update(req.organizationSnapshot.id, {'billing.status': statusNew});
+    res.status(201).send('');
+  }
+
+  async reactivate(req: express.Request, res: express.Response) {
+    const billing = <OrganizationDocumentBilling> req.organizationSnapshot.get('billing');
+    const createdAt = req.organizationSnapshot.get('createdAt');
+
+    let updateBody: any = {};
+    let statusNew;
+
+    if (billing.lastBilling && billing.lastBilling.date && toShortISO(billing.lastBilling.date.toDate()) === toShortISO(createdAt.toDate())) {
+      // Subscription was cancelled during 'trial', so reactivate as 'trial'
+      statusNew = 'trial';
+
+      updateBody = {
+        end_of_term: false,
+        plan: {
+          plan_code: billing.planCode,
+          trial_days: 3
+        }
+      };
+    } else {
+      // Subscription was cancelled when 'live', so reactivate as 'live'
+      statusNew = 'live';
+
+      updateBody = {
+        end_of_term: false,
+        plan: {
+          plan_code: billing.planCode,
+          trial_days: 0
+        }
+      };
+    }
+
+    console.log('Subscription reactivate request:', billing.subscriptionId, updateBody, statusNew);
+    const {subscription} = await subscriptionService.reactivateSubscriptionCancelledImmediately(billing.subscriptionId, updateBody);
+    console.log('Subscription reactivate response:', subscription);
+
+    await organizationsService.update(req.organizationSnapshot.id, {'billing.status': statusNew});
+    res.status(201).send('');
+  }
+
+  async removePaymentMethod(req: express.Request, res: express.Response) {
+    const customerId = req.organizationSnapshot.get('billing').customerId;
+    const result = await subscriptionService.removeCustomerPaymentMethod(customerId);
+    console.log('Customer payment method remove response:', result);
+
+    // Update payment method in firestore
+
+    if (result.code === 0) {
+      await organizationsService.update(req.organizationSnapshot.id, {'billing.paymentMethod': null});
+    }
+
+    res.status(201).send('');
+  }
+
+  async getInvoicesRequest(req: express.Request, res: express.Response) {
+    const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
+
+    const invoices = await subscriptionService.getInvoices(billing.subscriptionId);
+
+    // Update last billing amount
+    const lastPaidInvoice = invoices.find(invoice => invoice.status === 'paid');
+    if (lastPaidInvoice) {
+      if (billing.lastBilling.amount !== lastPaidInvoice.total) {
+        await organizationsService.update(req.organizationSnapshot.id, {'billing.lastBilling.amount': lastPaidInvoice.total});
+      }
+    }
+
+    res.json(invoices);
+  }
+
+  async getInvoice(req: express.Request, res: express.Response) {
+    const invoiceId = req.params.invoiceId;
+    if (!invoiceId) {
+      throw new BadRequestError('No invoiceId for request');
+    }
+
+    const filePath = `invoices/${req.params.invoiceId}.pdf`;
+    const file = defaultBucket.file(filePath);
+
+    // const [exists] = await file.exists(); // TODO perhaps make this more reliable by listening to when an invoice changes
+    const exists = false;
+
+    if (!exists) {
+      await subscriptionService.saveTransactionPDF(req.params.invoiceId, 'invoice', file);
+    }
+
+    res.json({path: filePath});
+  }
+
+  async getTransactions(req: express.Request, res: express.Response) {
+    const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
+
+    const transactionType: TransactionType = 'All';
+    const transactions = await subscriptionService.getCustomerTransactions(billing.customerId, transactionType);
+    res.json(transactions);
+  }
+
+  async getTransaction(req: express.Request, res: express.Response) {
+    const transactionId = req.params.transactionId;
+    const transactionType = req.params.transactionType;
+
+    console.log('getTransaction endpoint:', transactionId, transactionType);
+
+    if (!transactionId) {
+      throw new BadRequestError('No transactionId for request');
+    }
+
+    const filePath = `invoices/${req.params.transactionId}.pdf`;
+    const file = defaultBucket.file(filePath);
+
+    // const [exists] = await file.exists(); // TODO perhaps make this more reliable by listening to when an invoice changes
+    const exists = false;
+
+    if (!exists) {
+      await subscriptionService.saveTransactionPDF(transactionId, transactionType, file);
+    }
+
+    res.json({path: filePath});
+  }
+
+  exportWebhook() {
+    const app = express();
+    app.post('/', this.webhook.bind(this));
+    app.post('/event', this.subscriptionEvent.bind(this));
+    app.post('/payment-method-updated', this.paymentMethodChanged.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app);
+  }
+
+  exportCancel() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(anyAuthMiddleware);
+    app.use(organizationMiddlewareNoSubscriptionCheck);
+    app.use(pageViewMiddleware('', 'zoho-cancel', 'Zoho Cancel Subscription')); // Track Page View
+    app.get('/', this.cancel.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app);
+  }
+
+  exportPauseToggle() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(anyAuthMiddleware);
+    app.use(organizationMiddlewareNoSubscriptionCheck);
+    app.use(pageViewMiddleware('', 'zoho-pause', 'Zoho Pause Toggle Subscription')); // Track Page View
+    app.get('/', this.pauseToggle.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app);
+  }
+
+  exportReactivate() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(anyAuthMiddleware);
+    app.use(organizationMiddlewareNoSubscriptionCheck);
+    app.use(pageViewMiddleware('', 'zoho-reactivate', 'Zoho Re-activate Subscription')); // Track Page View
+    app.get('/', this.reactivate.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app);
+  }
+
+  exportRemovePaymentMethod() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(anyAuthMiddleware);
+    app.use(organizationMiddlewareNoSubscriptionCheck);
+    app.use(pageViewMiddleware('', 'zoho-pause', 'Zoho Remove Payment Method')); // Track Page View
+    app.get('/', this.removePaymentMethod.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app);
+  }
+
+  exportCollectInvoices() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(anyAuthMiddleware);
+    app.use(organizationMiddlewareNoSubscriptionCheck);
+    app.use(pageViewMiddleware('', 'zoho-collect-invoices', 'Zoho Collect Invoices On Demand')); // Track Page View
+    app.get('/', this.collectInvoicesOnDemand.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app);
+  }
+
+  exports() {
+    return {
+      webhook: this.exportWebhook(),
+      cancel: this.exportCancel(),
+      reactivate: this.exportReactivate(),
+      pauseToggle: this.exportPauseToggle(),
+      removePaymentMethod: this.exportRemovePaymentMethod(),
+      collectInvoices: this.exportCollectInvoices()
+    };
+  }
+}
+
+export const subscriptionsController = new SubscriptionsController();

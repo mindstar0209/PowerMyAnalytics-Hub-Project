@@ -9,12 +9,12 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {googleAdsDimensions, googleAdsFields, googleAdsSqlQueries} from './google.config';
 import {readableName} from '../../utils/snake-to-camel/readable-name';
-import {AccountsService} from '../../services/accounts.service';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import * as url from 'url';
+import {accountsService} from '../../services';
 
 export type GoogleAdsType =
   'insights'
@@ -295,7 +295,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       }
 
       if (accounts.length > 0) {
-        await AccountsService.update(this.provider.id(account), {adsAccounts: accounts});
+        await accountsService.update(this.provider.id(account), {adsAccounts: accounts});
       }
     }
 

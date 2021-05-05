@@ -1,7 +1,6 @@
 import {ProviderAccountDocument} from './account.document';
 import {GRANT_TYPE, OAUTH_TYPES} from '../../../../shared/interfaces/oauth';
 import * as express from 'express';
-import {OrganizationsService} from '../../services/organizations/organizations.service';
 import * as oauth2 from 'simple-oauth2';
 import * as cors from 'cors';
 import {authMiddleware} from '../../http/middlewares/auth.middleware';
@@ -17,6 +16,7 @@ import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {functionsURL} from '../../firebase';
 import * as uuid from 'uuid/v4';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
+import {organizationsService} from '../../services';
 import {TempService} from '../../services/temp.service';
 
 
@@ -74,7 +74,7 @@ export abstract class ConnectorGrantOAuthProvider<T extends ProviderAccountDocum
     // Try to decrypt the organization ID from the state cookie
     const organizationId = decrypt(req.cookies.state.split(':')[0]);
 
-    const snapshot = await OrganizationsService.organizationRef(organizationId).get();
+    const snapshot = await organizationsService.organizationRef(organizationId).get();
     if (!snapshot.exists) {
       throw new NotFoundError('organization');
     }

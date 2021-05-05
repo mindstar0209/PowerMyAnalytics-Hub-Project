@@ -1,15 +1,14 @@
 import * as functions from 'firebase-functions';
-import {OrganizationsService} from '../organizations/organizations.service';
 import {Organization, OrganizationDocument} from '../../../../shared/types/organization';
-import {subscriptionService} from './zoho.service';
 import {calculateBilling} from '../../../../shared/utils/billing/billing';
 import {dayTime, mysqlDate} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {SystemLogsService} from '../system-logs/system-logs.service';
 import {wait} from '../../../../shared/utils/wait/wait';
+import {organizationsService, subscriptionService} from '../index';
 
 export async function billingCron() {
-  const organizations = await OrganizationsService.listActive();
+  const organizations = await organizationsService.listActive();
 
   // Handle prorating for yearly 'live' subscriptions with monthly updates
   await handleProrating(organizations);
@@ -34,7 +33,7 @@ async function handleBillingMismatch(organizations: FirebaseFirestore.QueryDocum
       const billingTotalCost = Number(billing.totalCost.toFixed(2));
 
       if (organization.billing.nextBilling.amount !== billingTotalCost) {
-        const addons = await OrganizationsService.getZohoAddons(organization.billing);
+        const addons = await organizationsService.getZohoAddons(organization.billing);
 
         console.log('Billing incorrect:', orgSnapshot.id, organization.billing.status, organization.billing.planCode, organization.billing.nextBilling.amount, billingTotalCost);
         toUpdate.push([orgSnapshot, addons]);
@@ -101,7 +100,7 @@ export async function handleProrating(organizations: FirebaseFirestore.QueryDocu
       const isSafetyWindow = Math.abs(billingDate.getTime() - today.getTime()) <= 2 * dayTime;
 
       if (billingDayOfMonth === todayDayOfMonth && !isSafetyWindow) {
-        const addons = await OrganizationsService.getZohoAddons(organization.billing);
+        const addons = await organizationsService.getZohoAddons(organization.billing);
         console.log('Prorating update:', orgSnapshot.id, organization.billing.status, organization.billing.planCode, billingDayOfMonth, addons);
         toUpdate.push([orgSnapshot, addons]);
       }

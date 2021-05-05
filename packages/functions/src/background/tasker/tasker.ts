@@ -13,11 +13,10 @@ import {DataSnapshot} from 'firebase-functions/lib/providers/database';
 import {LogsService} from '../../services/logs/logs.service';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {retry} from '../../utils/retry/retry';
-import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {currentTotalMemory} from '../../utils/inspect/memory';
 import {SystemLogsService} from '../../services/system-logs/system-logs.service';
-import {sql} from '../../services/sql-database/sql-database.service';
 import {cloneDeep} from 'lodash';
+import {organizationsService, sql} from '../../services';
 
 
 export class TaskerLock {
@@ -734,7 +733,7 @@ export class Tasker {
     if (runners.length === 0) {
       throw new ServerError('No runner of this type exists');
     }
-    const activateOrganizations = new Set(await OrganizationsService.listActiveIds());
+    const activateOrganizations = new Set(await organizationsService.listActiveIds());
 
     const groupedTasks = [];
 

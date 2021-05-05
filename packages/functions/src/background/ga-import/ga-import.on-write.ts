@@ -3,7 +3,7 @@ import {OnWriteDocument} from '../on-write.documennt';
 import {GoogleAnalyticsImportDocument} from '../../../../shared/types/import';
 import {GoogleAnalyticsImporter} from '../../connectors/google/google.analytics.imports';
 import {GaImportsService} from '../../services/ga-imports.service';
-import {importer, tasker} from '../../connectors';
+import {Tasker} from '../tasker/tasker';
 
 export class OnWriteGAImport extends OnWriteDocument {
   entity = 'Google Analytics Import';
@@ -15,9 +15,8 @@ export class OnWriteGAImport extends OnWriteDocument {
       handler: this.onUpdateGAFields.bind(this)
     }
   ];
-
-
-  constructor(private gaImporter: GoogleAnalyticsImporter) {
+  
+  constructor(private gaImporter: GoogleAnalyticsImporter, private tasker: Tasker) {
     super();
   }
 
@@ -37,8 +36,8 @@ export class OnWriteGAImport extends OnWriteDocument {
     }
 
     console.log('Creating initial backfill');
-    const tasks = await importer.initialTasks(this.snapshot.after);
-    return tasker.create(tasks.map(t => ({...t, priority: true})));
+    const tasks = await this.gaImporter.initialTasks(this.snapshot.after);
+    return this.tasker.create(tasks.map(t => ({...t, priority: true})));
   }
 
   async logCreation() {

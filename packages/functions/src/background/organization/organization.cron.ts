@@ -1,10 +1,7 @@
 import * as functions from 'firebase-functions';
-import {OrganizationsService} from '../../services/organizations/organizations.service';
-import {NotificationsService} from '../../services/notifications/notifications.service';
-import {EmailsService} from '../../services/emails.service';
 import {OrganizationDocument, SubscriptionPlan} from '../../../../shared/types/organization';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {subscriptionService} from '../../services/subscriptions/zoho.service';
+import {emailsService, notificationsService, organizationsService, subscriptionService} from '../../services';
 
 export async function organizationCron() {
   await manageIntegrationsTrial();
@@ -19,7 +16,7 @@ async function manageIntegrationsTrial() {
   const {plans} = await subscriptionService.getPricing();
 
   // Get organizations with integrations
-  const organizations: FirebaseFirestore.DocumentData[] = await OrganizationsService.listActiveWithIntegration();
+  const organizations: FirebaseFirestore.DocumentData[] = await organizationsService.listActiveWithIntegration();
 
   // Handle every organization in 'trial' status
   await Promise.all(organizations.map(async (orgSnapshot) => {
@@ -54,7 +51,7 @@ async function manageIntegrationsTrial() {
           isTrialStarted = true;
         } else if (today.getTime() > dateEndTrial.getTime()) {
           // Trial period is over so make integration live
-          await OrganizationsService.updateIntegrationStatus(organizationId, integrationType, 'live');
+          await organizationsService.updateIntegrationStatus(organizationId, integrationType, 'live');
           isTrialEnded = true;
         } else if (today.getTime() - dateEndTrialWarn.getTime() > 0 && today.getTime() - dateEndTrialWarn.getTime() <= 1000 * 60 * 60 * 24) {
           isTrialEnding = true;
@@ -71,9 +68,9 @@ async function manageIntegrationsTrial() {
               'TRIAL-DATE-END': toShortISO(dateEndTrial)
             };
 
-            const hubNotification = await EmailsService.sendEmails(integrationType, 'trialStarted', emailAddresses, emailSubstitutions);
+            const hubNotification = await emailsService.sendEmails(integrationType, 'trialStarted', emailAddresses, emailSubstitutions);
             if (hubNotification !== '') {
-              await NotificationsService.notifyGeneric(OrganizationsService.organizationRef(organizationId), hubNotification);
+              await notificationsService.notifyGeneric(organizationsService.organizationRef(organizationId), hubNotification);
             }
           }
 
@@ -83,9 +80,9 @@ async function manageIntegrationsTrial() {
               'TRIAL-DAYS-REMAINING': trialDaysRemaining.toString()
             };
 
-            const hubNotification = await EmailsService.sendEmails(integrationType, 'trialEnding', emailAddresses, emailSubstitutions);
+            const hubNotification = await emailsService.sendEmails(integrationType, 'trialEnding', emailAddresses, emailSubstitutions);
             if (hubNotification !== '') {
-              await NotificationsService.notifyGeneric(OrganizationsService.organizationRef(organizationId), hubNotification);
+              await notificationsService.notifyGeneric(organizationsService.organizationRef(organizationId), hubNotification);
             }
           }
 
@@ -94,9 +91,9 @@ async function manageIntegrationsTrial() {
               'ORG-ID': organizationId
             };
 
-            const hubNotification = await EmailsService.sendEmails(integrationType, 'trialEnded', emailAddresses, emailSubstitutions);
+            const hubNotification = await emailsService.sendEmails(integrationType, 'trialEnded', emailAddresses, emailSubstitutions);
             if (hubNotification !== '') {
-              await NotificationsService.notifyGeneric(OrganizationsService.organizationRef(organizationId), hubNotification);
+              await notificationsService.notifyGeneric(organizationsService.organizationRef(organizationId), hubNotification);
             }
           }
         }

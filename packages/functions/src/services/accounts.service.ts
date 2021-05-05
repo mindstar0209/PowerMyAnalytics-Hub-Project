@@ -7,20 +7,26 @@ import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 
 export class AccountsService {
 
-  static collection = admin.firestore().collection('accounts');
+  collection = admin.firestore().collection('accounts');
+
+  private organizationsService!: OrganizationsService;
+
+  init(organizationsService: OrganizationsService) {
+    this.organizationsService = organizationsService;
+  }
 
   /**
    * Get account reference by id
    */
-  static accountRef(id: string) {
-    return AccountsService.collection.doc(id);
+  accountRef(id: string) {
+    return this.collection.doc(id);
   }
 
   /**
    * Update or create an account by its id
    */
-  static async updateOrCreate(id: string, account: any): Promise<any> {
-    const accountRef = AccountsService.accountRef(id);
+  async updateOrCreate(id: string, account: any): Promise<any> {
+    const accountRef = this.accountRef(id);
     const accountDoc = await accountRef.get();
     if (accountDoc && accountDoc.exists) {
       return accountRef.update(account);
@@ -31,20 +37,20 @@ export class AccountsService {
   /**
    * Update an account by its id
    */
-  static async update(id: string, account: any): Promise<any> {
-    return AccountsService.accountRef(id).update(account);
+  async update(id: string, account: any): Promise<any> {
+    return this.accountRef(id).update(account);
   }
 
   /**
    * Update usage for account and usage key
    */
-  static async updateUsage(id: string, type: string, usageKeys: string[], usageNames: (string | null)[], date: string): Promise<any> {
+  async updateUsage(id: string, type: string, usageKeys: string[], usageNames: (string | null)[], date: string): Promise<any> {
     const updateObj: Dictionary<string> = {};
     usageKeys.forEach((k, i) => {
       updateObj[`usage.${type}.${k}`] = date;
     });
 
-    const ref = AccountsService.accountRef(id);
+    const ref = this.accountRef(id);
 
     return Promise.all([
       this.update(id, updateObj),
@@ -55,18 +61,18 @@ export class AccountsService {
   /**
    * Set all usage
    */
-  static async setUsage(id: string, usage: any): Promise<any> {
+  async setUsage(id: string, usage: any): Promise<any> {
     return this.update(id, {usage});
   }
 
   /**
    * Create an account by its id
    */
-  static async create(id: string, account: any): Promise<any> {
-    const accountRef = AccountsService.accountRef(id);
+  async create(id: string, account: any): Promise<any> {
+    const accountRef = this.accountRef(id);
 
     return Promise.all([
-      AccountsService.updateOrCreate(id, account),
+      this.updateOrCreate(id, account),
       LogsService.log(accountRef, 'account.accountConnected')
     ]);
   }
@@ -74,8 +80,8 @@ export class AccountsService {
   /**
    * Update an account's token by its id
    */
-  static async setToken(id: string, token: Token): Promise<any[]> {
-    const accountRef = AccountsService.accountRef(id);
+  async setToken(id: string, token: Token): Promise<any[]> {
+    const accountRef = this.accountRef(id);
 
     return Promise.all([
       accountRef.update({token}),
@@ -86,9 +92,9 @@ export class AccountsService {
   /**
    * Add organization to be able to access account
    */
-  static async addOrganization(id: string, organizationId: string): Promise<any[]> {
-    const organizationRef = OrganizationsService.organizationRef(organizationId);
-    const accountRef = AccountsService.accountRef(id);
+  async addOrganization(id: string, organizationId: string): Promise<any[]> {
+    const organizationRef = this.organizationsService.organizationRef(organizationId);
+    const accountRef = this.accountRef(id);
 
     return Promise.all([
       accountRef.update({organizations: admin.firestore.FieldValue.arrayUnion(organizationRef)}),
@@ -99,9 +105,9 @@ export class AccountsService {
   /**
    * Remove organization from accounts
    */
-  static async removeOrganization(id: string, organizationId: string): Promise<any> {
-    const organizationRef = OrganizationsService.organizationRef(organizationId);
-    const accountRef = AccountsService.accountRef(id);
+  async removeOrganization(id: string, organizationId: string): Promise<any> {
+    const organizationRef = this.organizationsService.organizationRef(organizationId);
+    const accountRef = this.accountRef(id);
 
     return Promise.all([
       accountRef.update({organizations: admin.firestore.FieldValue.arrayRemove(organizationRef)}),
@@ -112,8 +118,8 @@ export class AccountsService {
   /**
    * List all accounts of a specific provider
    */
-  static async listByProvider(type: string): Promise<ProviderAccount[]> {
-    const accountsSnapshot = await AccountsService.collection.where('type', '==', type).get();
+  async listByProvider(type: string): Promise<ProviderAccount[]> {
+    const accountsSnapshot = await this.collection.where('type', '==', type).get();
 
     if (accountsSnapshot.empty) {
       return [];
@@ -125,7 +131,7 @@ export class AccountsService {
   /**
    * delete Account
    */
-  static async deleteAccount(accountId: string): Promise<void> {
-    await AccountsService.accountRef(accountId).delete();
+  async deleteAccount(accountId: string): Promise<void> {
+    await this.accountRef(accountId).delete();
   }
 }

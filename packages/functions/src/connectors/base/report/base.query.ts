@@ -222,6 +222,7 @@ export class ReportQuery {
         if (!this.report.forcedLive) {
           msg += ` If this repeats, You may try backfilling at https://hub.powermyanalytics.com/organizations/${this.report.organization.id}/usage`;
         }
+        msg += ` (trace: ${this.report.executionId})`;
         throw new ServerError(msg);
       }
     }

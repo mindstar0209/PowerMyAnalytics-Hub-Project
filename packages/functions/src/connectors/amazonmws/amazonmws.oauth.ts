@@ -1,46 +1,39 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
-import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
+import {OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {amazonmwsAuthenticationConfig, AmazonMWSAuthenticationConfig, amazonMWSMarketplaces} from './amazonmws.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {AuthorizationError, BadRequestError, TryAgainSoonError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, ServerError, TryAgainSoonError} from '../../utils/errors/errors';
 import * as MwsApi from 'amazon-mws';
+import {ConnectorTwoStepOAuthProvider} from '../base/base.oauth.two-step';
+import * as express from 'express';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface AmazonMWSAccount extends ProviderAccountDocument {
-  marketplaces?: string[];
+  marketplaces?: string[]; // all client marketplaces
+  marketplace?: string; // default marketplace
   isFBA?: string;
 }
 
-export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<AmazonMWSAccount, AmazonMWSAuthenticationConfig> {
+export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<AmazonMWSAccount, AmazonMWSAuthenticationConfig> {
   title = 'Amazon MWS';
   color = {base: '#ff9900', contrast: 'black'};
 
   logoName = 'amazon/amazon';
 
+  additionalRedirectAuthFields = {
+    version: 'beta',
+    application_id: this.config.application_id
+  };
+
   providerDetails = new OAuthDetailsProvider(this, [
     {
       type: 'INFO_LIST',
-      name: 'amazonmwsInstructions',
-      displayName: 'Obtain your API Keys',
-      options: [
-        {
-          label: 'How to find my API keys',
-          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/amazon-com-import-for-google-data-studio-obtaining-api-keys'
-        },
-      ]
-    },
-    {
-      type: 'TEXTINPUT',
-      name: 'sellerId',
-      displayName: 'Seller ID',
-      helpText: 'Your Seller ID'
-    }, {
-      type: 'TEXTINPUT',
-      name: 'mwsAuthToken',
-      displayName: 'MWS Auth Token',
-      helpText: 'Your MWS Auth Token'
+      name: 'amazonspInstructions',
+      displayName: 'Configure Your Account',
+      options: []
     },
     {
       type: 'SELECT_SINGLE',
@@ -61,70 +54,63 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
       displayName: 'Using FBA',
       helpText: 'Is using Fulfillment By Amazon services',
       default: true
-    },
-    // #1663 violation of Acceptable Use Policies
-    // {
-    //   type: 'INFO_LIST',
-    //   name: 'amazonmwsDeveloperKeysInstructions',
-    //   displayName: 'Optional:',
-    // },
-    // {
-    //   type: 'INFO_LIST',
-    //   name: 'amazonmwsDeveloperKeysInstructions1',
-    //   displayName: 'Use your own developer AWS access keys',
-    // },
-    // {
-    //   type: 'TEXTINPUT',
-    //   name: 'awsAccessKeyId',
-    //   displayName: 'AWS Access Key Id',
-    //   helpText: 'Your AWS Access Key Id',
-    //   optional: true
-    // }, {
-    //   type: 'TEXTINPUT',
-    //   name: 'secretKey',
-    //   displayName: 'Secret Key',
-    //   helpText: 'Your Secret Key',
-    //   optional: true
-    // },
+    }
   ]);
 
   constructor() {
     super('amazonmws', amazonmwsAuthenticationConfig);
   }
 
-  async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
-    console.info('code', code);
+  async getAuthorizeURL(req: express.Request, res: express.Response): Promise<string> {
+    const url = await super.getAuthorizeURL(req, res);
 
-    let usingOwnKeys = false;
-    let keys;
-    if (code.awsAccessKeyId && code.awsAccessKeyId !== '' && code.secretKey && code.secretKey !== '') {
-      keys = {
-        id: code.awsAccessKeyId,
-        secret: code.secretKey
-      };
-      usingOwnKeys = true;
+    if (!req.query.marketplace || !req.query.name || !('isFBA' in req.query)) {
+      throw new BadRequestError('Missing account configuration');
     }
 
-    const token = {
-      seller_id: code.sellerId,
-      mws_auth_token: code.mwsAuthToken,
-      marketplace: code.marketplace, // default marketplace - require for knowing the url of the dummy request
-      name: code.name,
-      isFBA: code.isFBA,
-      keys: usingOwnKeys ? keys : null // important for asking "if(token.keys)" to be false
-    };
+    const marketplace = req.query.marketplace as string;
+    const region = amazonMWSMarketplaces[marketplace].region;
 
-    try {
-      await this.userMarketplaces(token); // dummy for checking keys
-    } catch (e) {
-      throw new BadRequestError(e.message);
+    switch (region) {
+      case 'na':
+        return url;
+      case 'eu':
+        return url.replace('sellercentral', 'sellercentral-europe');
+      case 'fe':
+        switch (marketplace) {
+          case 'A39IBJ37TRP1C6': // Australia
+            return url.replace('sellercentral.amazon.com', 'sellercentral.amazon.com.au');
+          case 'A1VC38T7YXB528': // Japan
+            return url.replace('sellercentral.amazon.com', 'sellercentral.amazon.co.jp');
+          case 'A19VAU5U5O7RUS': // Singapore
+            return url.replace('sellercentral.amazon.com', 'sellercentral.amazon.sg');
+        }
+      default:
+        throw new ServerError(`Unknown handling for marketplace "${marketplace}" in region "${region}"`);
+    }
+  }
+
+  async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials', extra: any = null): Promise<oauth2.AccessToken> {
+    console.log('extra', extra.query);
+
+    const token = (await super.getAccessToken(extra.query ? extra.query.spapi_oauth_code : code, grantType, extra)).token;
+
+    switch (grantType) { // store keys in token
+      case 'authorization_code':
+        token.seller_id = extra.query.selling_partner_id;
+        token.mws_auth_token = extra.query.mws_auth_token;
+        break;
+      case 'refresh_token':
+        token.seller_id = extra.token.seller_id;
+        token.mws_auth_token = extra.token.mws_auth_token;
+        break;
     }
 
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
-  async userMarketplaces(token: oauth2.Token) {
-    const marketplacesReq: DataResponse = await this.requestSync(token, 'sellers', 'search', {
+  async userMarketplaces(account: AmazonMWSAccount) {
+    const marketplacesReq: DataResponse = await this.requestSync(account, 'sellers', 'search', {
       Version: '2011-07-01',
       Action: 'ListMarketplaceParticipations'
     });
@@ -134,7 +120,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
   }
 
   // support regular pagination for non-report entities
-  async requestSync(token: oauth2.Token, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
+  async requestSync(account: AmazonMWSAccount, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
     let pagination: PaginationComplexResponse | null = new PaginationComplexResponse(0);
     const started = Date.now();
 
@@ -159,7 +145,7 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
           return new DataResponse(data, [new PaginationComplexResponse(pagination.page)]);
         }
 
-        req = await this.request(token, type, method, otherParams);
+        req = await this.request(account, type, method, otherParams);
 
       } catch (e) {
         if (e instanceof TryAgainSoonError) {
@@ -177,29 +163,30 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
     return new DataResponse(data);
   }
 
-  async request(token: oauth2.Token, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
+  async request(account: AmazonMWSAccount, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
+    const marketplace = account.marketplace || account.token.marketplace; // default marketplace
     const keys: any = {};
-    if (token.keys) { // use client own keys
-      keys.id = token.keys.id;
-      keys.secret = token.keys.secret;
+    if (account.token.keys) { // use client own keys // TODO Shut down after Morgan OK
+      keys.id = account.token.keys.id;
+      keys.secret = account.token.keys.secret;
     } else { // use pma keys by region
-      keys.id = this.config.pmaKeys[amazonMWSMarketplaces[token.marketplace].region].id;
-      keys.secret = this.config.pmaKeys[amazonMWSMarketplaces[token.marketplace].region].secret;
+      keys.id = this.config.pmaKeys[amazonMWSMarketplaces[marketplace].region].id;
+      keys.secret = this.config.pmaKeys[amazonMWSMarketplaces[marketplace].region].secret;
     }
 
-    const host = amazonMWSMarketplaces[token.marketplace].apiUrl;
+    const host = amazonMWSMarketplaces[marketplace].apiUrl;
 
     const amazonMws: any = new MwsApi();
     amazonMws.setApiKey(keys.id, keys.secret);
     amazonMws.setHost(host); // set apiURL by marketplace
 
-    console.info('requesting Amazon MWS', host, token, type, method, otherParams, keys);
+    console.info('requesting Amazon MWS', host, account.token, type, method, otherParams, keys);
 
     let json, data;
     try {
       json = await amazonMws[type][method]({
-        SellerId: token.seller_id,
-        MWSAuthToken: token.mws_auth_token,
+        SellerId: account.token.seller_id,
+        MWSAuthToken: account.token.mws_auth_token,
         ...otherParams
       });
     } catch (e) {
@@ -242,13 +229,18 @@ export class AmazonMWSOAuthProvider extends ConnectorCredentialsOAuthProvider<Am
     return new DataResponse(json, extras);
   }
 
-  async account(token: oauth2.Token) {
+  async account(token: oauth2.Token, organizationRef?: FirebaseFirestore.DocumentReference, extra?: Dictionary) {
+    if (!extra) {
+      throw new BadRequestError('Missing account configuration');
+    }
+
     return {
       id: token.seller_id,
-      name: token.name,
+      name: `${extra.name} (Seller ID ${token.seller_id})`,
+      marketplace: extra.marketplace,
       email: null,
       photoURL: null,
-      isFBA: token.isFBA === undefined ? true : token.isFBA // Checking undefined for v2 users
+      isFBA: extra.isFBA
     };
   }
 }

@@ -1,5 +1,4 @@
 import {DataConnector, GoogleAnalyticsConnectorConfig, ReportDataConfig} from '../base/base.connector';
-import {AccountsService} from '../../services/accounts.service';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
@@ -12,6 +11,8 @@ import * as url from 'url';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import * as express from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
+import {accountsService} from '../../services';
+import {readableName} from '../../utils/snake-to-camel/readable-name';
 
 export interface FacebookAdAccount {
   id: string;
@@ -194,7 +195,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     const adAccounts = await this.getAdAccounts(account.token);
     const windows = this.buildAttributionWindows();
 
-    await AccountsService.update(this.provider.id(account), {accounts: adAccounts});
+    await accountsService.update(this.provider.id(account), {accounts: adAccounts});
 
     return [
       {
@@ -243,9 +244,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         throw new BadRequestError('You seem to not have access to one or more of these facebook accounts');
       }
 
+      const customTables = ['insights'];
       fbAccounts.forEach((fbAccount: FacebookAdAccount) => {
         if (fbAccount.custom) {
-          const customTables = ['insights'];
           Object.keys(fbAccount.custom).forEach(convId => {
             schema.push({
               name: 'actions_' + convId,
@@ -260,9 +261,36 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
               }
             });
           });
+
+          // Sum of all custom metrics
+          schema.push({
+            name: 'actions_custom_total_' + fbAccount.id,
+            tables: customTables,
+            label: 'Website Conversions ' + fbAccount.name + ' (' + customTables.join(', ') + ')',
+            description: 'Sum of all custom metrics.',
+            dataType: 'NUMBER',
+            formula: Object.keys(fbAccount.custom).map(c => 'actions_' + c).join(' + '),
+            semantics: {
+              conceptType: 'METRIC',
+              semanticGroup: 'NUMERIC'
+            }
+          });
         }
       });
 
+      // Sum of all custom metrics for all selected accounts.
+      schema.push({
+        name: 'actions_custom_total',
+        tables: customTables,
+        label: 'Website Conversions' + ' (' + customTables.join(', ') + ')',
+        description: 'Sum of all custom metrics for all accounts.',
+        dataType: 'NUMBER',
+        formula: fbAccounts.map((c: FacebookAdAccount) => 'actions_custom_total_' + c.id).join(' + '),
+        semantics: {
+          conceptType: 'METRIC',
+          semanticGroup: 'NUMERIC'
+        }
+      });
     }
 
     // Create a dictionary
@@ -725,6 +753,10 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         delete datum[k];
       }
     });
+
+    if ('quality_ranking' in datum) {
+      datum.quality_ranking = readableName(datum.quality_ranking);
+    }
 
     const resVal = Object.values(results);
     return resVal.length === 0 ? datum : resVal.map(res => ({...datum, ...res, custom: JSON.stringify(res.custom)}));

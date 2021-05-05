@@ -1,5 +1,4 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {AccountsService} from '../../services/accounts.service';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {ConfigItem} from '../../../../shared/types/connector';
@@ -10,6 +9,7 @@ import * as url from 'url';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import * as moment from 'moment-timezone';
+import {accountsService} from '../../services';
 
 export type OutbrainType =
   'campaigns'
@@ -99,7 +99,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
 
   async accountConfig(account: OutbrainAccount): Promise<ConfigItem[]> {
     const marketers: OutbrainSubAccount[] = await this.marketers(account.token);
-    await AccountsService.update(this.provider.id(account), {marketers});
+    await accountsService.update(this.provider.id(account), {marketers});
 
     return [{
       type: 'SELECT_SINGLE',

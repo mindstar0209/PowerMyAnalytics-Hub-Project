@@ -1,6 +1,6 @@
 import {ConnectorsList} from '../connectors';
-import {sql} from '../services/sql-database/sql-database.service';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
+import {sql} from '../services';
 
 
 async function main() {

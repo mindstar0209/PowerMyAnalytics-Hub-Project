@@ -6,9 +6,9 @@ import {PerfectAudienceAccount, PerfectAudienceOAuthProvider} from './perfectaud
 import {Token} from 'simple-oauth2';
 import {CriteoAccount} from '../criteo/criteo.oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
-import {AccountsService} from '../../services/accounts.service';
 import * as url from 'url';
 import {toShortISO} from '../../../../shared/utils/date/date';
+import {accountsService} from '../../services';
 
 type PerfectAudienceType = 'campaigns' | 'ads' | 'ad_data';
 
@@ -93,7 +93,7 @@ export class PerfectAudienceConnector extends DataConnector<PerfectAudienceAccou
 
   async accountConfig(account: CriteoAccount): Promise<ConfigItem[]> {
     const sites: any[] = await this.sites(account.token);
-    await AccountsService.update(this.provider.id(account), {sites});
+    await accountsService.update(this.provider.id(account), {sites});
 
     return [{
       type: 'SELECT_SINGLE',

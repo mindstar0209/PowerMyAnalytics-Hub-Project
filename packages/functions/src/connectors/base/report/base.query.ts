@@ -5,12 +5,11 @@ import {DateRange} from '../../../../../shared/interfaces/date-range';
 import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
 import {escapeDBString} from '../../../utils/escape-db-string/escape-db-string';
 import {dayTime, toShortISO} from '../../../../../shared/utils/date/date';
-import {OrganizationsService} from '../../../services/organizations/organizations.service';
-import {AccountsService} from '../../../services/accounts.service';
 import {splitDateRange} from '../../../utils/split-date-range/split-date-range';
 import {ServerError} from '../../../utils/errors/errors';
 import {ExtraTablesJoin, ExtraTablesJoinContent} from '../base.connector';
 import {SchemaItem} from '../../../../../shared/types/connector';
+import {accountsService, organizationsService} from '../../../services';
 
 interface CachedDataQuery {
   select: string;
@@ -74,8 +73,8 @@ export class ReportQuery {
       const escapedKeys = keys.map(([_, k]) => k);
 
       await Promise.all([
-        OrganizationsService.updateUsage(this.report.organization.id, accountId, type, escapedKeys, names, today),
-        AccountsService.updateUsage(accountId, type, escapedKeys, names, today),
+        organizationsService.updateUsage(this.report.organization.id, accountId, type, escapedKeys, names, today),
+        accountsService.updateUsage(accountId, type, escapedKeys, names, today),
       ]);
     }
   }
@@ -239,7 +238,11 @@ export class ReportQuery {
     const configName = this.report.connector.getConfigName(this.report.account, this.query, false);
     if (configName) {
       extra.configName = configName;
+    } else { // for connectors with no sub-accounts - display account name
+      extra.configName = this.report.account.name;
     }
+
+    extra.dataSource = this.report.connector.title;
 
     // Filter out extra fields that weren't requested
     const reportFields = new Set(this.report.schema.map(s => s.name));

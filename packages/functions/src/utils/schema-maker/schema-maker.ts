@@ -2,12 +2,12 @@ import * as fs from 'fs';
 import * as path from 'path';
 import {readableName} from '../snake-to-camel/readable-name';
 import {DataConnector} from '../../connectors/base/base.connector';
-import {sql} from '../../services/sql-database/sql-database.service';
 import {admin} from '../../firebase';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {SchemaItem} from '../../../../shared/types/connector';
 import {cachedMethod} from '../cached-method/cached-method';
 import {isEqual} from 'lodash';
+import {sql} from '../../services';
 
 export const DEFAULT_LANG = 'en';
 
@@ -67,6 +67,15 @@ const POST_EXTRA_COLUMNS = [{
   label: 'PMA Is Interpolated?',
   description: 'Used by Power My Analytics to indicate whether lifetime data might be interpolated',
   dataType: 'BOOLEAN'
+}, {
+  name: 'dataSource',
+  label: 'Data Source',
+  description: 'Data source title.',
+  dataType: 'STRING',
+  semantics: {
+    conceptType: 'DIMENSION',
+    semanticType: 'TEXT'
+  }
 }];
 
 interface DBColumn {

@@ -1,11 +1,12 @@
 ///<reference path="../../http/type.d.ts" />
 
-import {subscriptionService, ZohoSubscriptionsService} from './zoho.service';
+import {SubscriptionsService} from './zoho.service';
 import * as expect from 'expect';
 import {SubscriptionPlan} from '../../../../shared/types/organization';
+import {subscriptionService} from '../index';
 
 
-const zoho: ZohoSubscriptionsService = subscriptionService as ZohoSubscriptionsService;
+const zoho: SubscriptionsService = subscriptionService as SubscriptionsService;
 
 describe('Zoho', async function() {
   this.timeout(10000);

@@ -15,9 +15,8 @@ import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {Request} from 'express';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {AccountsService} from '../../services/accounts.service';
 import {ProviderAccountDocument} from '../base/account.document';
-import {sql} from '../../services/sql-database/sql-database.service';
+import {accountsService, sql} from '../../services';
 
 const util = require('util');
 
@@ -322,7 +321,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
   async accountConfig(account: LinkedInAccount): Promise<ConfigItem[]> {
     const accounts = await this.accounts(account.token);
-    await AccountsService.update(this.provider.id(account), {accounts});
+    await accountsService.update(this.provider.id(account), {accounts});
 
     return [{
       type: 'SELECT_MULTIPLE',

@@ -8,8 +8,8 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {HubSpotDefaultProperties, HubSpotForecastCategory, HubspotPropertiesIdPref, HubspotPropertiesSearchLastModifiedDate, HubspotPropertiesTypes, HubspotRoundingFields, HubSpotTrafficSource} from './hubspot.config';
-import {AccountsService} from '../../services/accounts.service';
 import {Task} from '../../background/tasker/tasker';
+import {accountsService} from '../../services';
 
 export type HubSpotType =
   'lists'
@@ -261,7 +261,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       }));
     }));
 
-    await AccountsService.update(this.provider.id(account), {
+    await accountsService.update(this.provider.id(account), {
       contactPersona,
       dealOwners,
       dealStages,

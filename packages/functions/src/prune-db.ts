@@ -1,6 +1,6 @@
-import {sql} from './services/sql-database/sql-database.service';
 import {monthTime, toShortISO} from '../../shared/utils/date/date';
 import {ConnectorsList} from './connectors';
+import {sql} from './services';
 
 const skipTables = new Set([
   // Already done

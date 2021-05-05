@@ -5,13 +5,13 @@ import {CodedError, TryAgainSoonError, UnrecoverableError} from '../../utils/err
 import {flatten} from '../../../../shared/utils/flatten/flatten';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataConnector} from '../../connectors/base/base.connector';
-import {sql, SQLDatabaseService} from '../../services/sql-database/sql-database.service';
+import {SQLDatabaseService} from '../../services/sql-database/sql-database.service';
 import {File} from '@google-cloud/storage/build/src/file';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {mysqlDate} from '../../../../shared/utils/date/date';
 import {SystemLogEntry} from '../../services/system-logs/system-logs.service';
 import {flatArrayList, mapGenerator} from '../../utils/flat-array/flat-array';
+import {organizationsService, sql} from '../../services';
 
 const MAX_STORAGE_FILES = Math.pow(2, 30);
 
@@ -68,7 +68,7 @@ export class TaskerSQLDatabase implements TaskManager {
       await Promise.all(trackerFiles.map(f => f.delete().catch()));
 
       // Update the jobs log for finished job
-      const jobLogEntry = new SystemLogEntry('jobs');
+      const jobLogEntry = new SystemLogEntry(sql, 'jobs');
       jobLogEntry.insertId = task.jobId;
       await jobLogEntry.update({finishDate: mysqlDate(new Date())});
     }
@@ -97,7 +97,7 @@ export class TaskerSQLDatabase implements TaskManager {
     // Connect to custom database if refId is defined
     let db: SQLDatabaseService = sql;
     if (task.refId) {
-      const organization = await OrganizationsService.organizationRef(task.refId).get();
+      const organization = await organizationsService.organizationRef(task.refId).get();
       const sqlDatabase = organization.get('sqlDatabase');
       if (sqlDatabase) {
         db = await SQLDatabaseService.fromOrganizationSQL(sqlDatabase, task.refId);

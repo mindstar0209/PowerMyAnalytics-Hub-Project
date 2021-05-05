@@ -1,12 +1,11 @@
 import * as functions from 'firebase-functions';
-import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {AccountsService} from '../../services/accounts.service';
 import {OrganizationDocument} from '../../../../shared/types/organization';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {accountsService, organizationsService} from '../../services';
 
 export async function accountUsageCron() {
-  const organizations = await OrganizationsService.listActive();
+  const organizations = await organizationsService.listActive();
 
   // Usage accumulator
   const accountUsage: Dictionary<Dictionary<Dictionary<string>>> = {}; // account -> connector -> usage key -> val
@@ -36,7 +35,7 @@ export async function accountUsageCron() {
   // Update all accounts
   for (const chunk of chunkArray(Object.entries(accountUsage), 100)) {
     await Promise.all(chunk.map(([accountId, usage]) => {
-      return AccountsService.setUsage(accountId, usage);
+      return accountsService.setUsage(accountId, usage);
     }));
   }
 }

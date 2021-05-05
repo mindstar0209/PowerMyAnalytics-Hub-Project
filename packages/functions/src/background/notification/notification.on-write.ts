@@ -1,9 +1,8 @@
 import * as functions from 'firebase-functions';
-import {NotificationsService} from '../../services/notifications/notifications.service';
-import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {OnWriteDocument} from '../on-write.documennt';
 import {NotificationAction, NotificationType} from '../../../../shared/types/notification';
 import {UserRole} from '../../../../shared/types/user';
+import {notificationsService, organizationsService} from '../../services';
 
 class OnWriteNotification extends OnWriteDocument {
   entity = 'Notification';
@@ -33,10 +32,10 @@ class OnWriteNotification extends OnWriteDocument {
         const organization: FirebaseFirestore.DocumentReference = this.snapshot.after.get('organization');
         const user: FirebaseFirestore.DocumentReference = this.snapshot.after.get('user');
         const role: UserRole = this.snapshot.after.get('role');
-        return OrganizationsService.addMember(organization, user, role);
+        return organizationsService.addMember(organization, user, role);
 
       case NotificationAction.Decline:
-        return NotificationsService.notifyInvitationDismissal(this.snapshot.after);
+        return notificationsService.notifyInvitationDismissal(this.snapshot.after);
 
       default:
         throw new Error(`Unknown Notification Action ${status}`);

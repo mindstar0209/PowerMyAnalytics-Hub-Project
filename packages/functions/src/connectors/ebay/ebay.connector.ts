@@ -7,8 +7,7 @@ import * as express from 'express';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import * as functions from 'firebase-functions';
-import {AccountsService} from '../../services/accounts.service';
-import {sql} from '../../services/sql-database/sql-database.service';
+import {accountsService, sql} from '../../services';
 
 type EbayType = 'orders' | 'profiles' | 'traffic_day' | 'traffic_listing' | 'items' | 'item_variations';
 
@@ -332,14 +331,14 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
 
     const userId = req.body.notification.data.userId;
     const accountId = `ebay-${userId}`;
-    const account = await AccountsService.accountRef(accountId).get();
+    const account = await accountsService.accountRef(accountId).get();
 
     if (!account.exists) {
       res.status(200).send('Account doesn\'t exists');
       return;
     }
 
-    await AccountsService.deleteAccount(accountId);
+    await accountsService.deleteAccount(accountId);
     for (const type of this.reportTypes) {
       const tableName = `${this.type}_${type}`;
       await sql.remove(tableName, {[this.mainKey]: userId});

@@ -4,9 +4,9 @@ import {MailChimpAccount, MailChimpOAuthProvider} from './mailchimp.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {toShortISO, yearTime} from '../../../../shared/utils/date/date';
 import {ConfigItem} from '../../../../shared/types/connector';
-import {AccountsService} from '../../services/accounts.service';
 import {mailchimpListRates} from './mailchimp.config';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {accountsService} from '../../services';
 
 interface MailchimpEntity {
   id: string;
@@ -104,7 +104,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
       this.getAutomations(client),
     ]);
 
-    await AccountsService.update(this.provider.id(account), {lists, campaigns, automations});
+    await accountsService.update(this.provider.id(account), {lists, campaigns, automations});
 
     return config;
   }

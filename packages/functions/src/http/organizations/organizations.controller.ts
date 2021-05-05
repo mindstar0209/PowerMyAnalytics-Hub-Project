@@ -1,16 +1,15 @@
 import {Request, Response} from 'express';
-import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {UsersService} from '../../services/users.service';
 import {OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection, OrganizationDocumentSQLDatabase, OrganizationModel} from '../../../../shared/types/organization';
 import {admin} from '../../firebase';
-import {subscriptionService, ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
+import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {InvitationsService} from '../../services/invitations.service';
 import {encrypt} from '../../utils/encryption/encryption';
 import {SQLDatabaseService} from '../../services/sql-database/sql-database.service';
 import {BadRequestError} from '../../utils/errors/errors';
-import {tasker} from '../../connectors';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {AccountsService} from '../../services/accounts.service';
+import {accountsService, organizationsService, subscriptionService} from '../../services';
+import {tasker} from '../../connectors';
 
 export class OrganizationsController {
 
@@ -58,13 +57,13 @@ export class OrganizationsController {
     }
 
     const docs = importsSnapshot.docs.map(doc => ({id: doc.id, ...doc.data()} as OrganizationModel))
-      .sort((org1, org2) => ZohoSubscriptionsService.isActive(org1.billing.status) > ZohoSubscriptionsService.isActive(org2.billing.status) && org1.name > org2.name ? -1 : 1);
+      .sort((org1, org2) => SubscriptionsService.isActive(org1.billing.status) > SubscriptionsService.isActive(org2.billing.status) && org1.name > org2.name ? -1 : 1);
 
     const publicDocs = docs.map(doc => ({
       id: doc.id,
       // @ts-ignore
       name: 'New Organization',
-      ...OrganizationsService.getPublicData(doc)
+      ...organizationsService.getPublicData(doc)
     }));
     return res.json(publicDocs);
   }
@@ -97,7 +96,7 @@ export class OrganizationsController {
   static async manageBilling(req: Request, res: Response) {
     const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
 
-    const addons = await OrganizationsService.getZohoAddons(billing);
+    const addons = await organizationsService.getZohoAddons(billing);
 
     return res.send({url: await subscriptionService.getManageUrl(billing, req.organizationSnapshot, addons)});
   }
@@ -152,8 +151,8 @@ export class OrganizationsController {
     const today = toShortISO(new Date());
 
     await Promise.all([
-      OrganizationsService.updateUsage(req.organizationSnapshot.id, req.accountSnapshot.id, req.body.type, req.body.usageKeys, req.body.usageNames, today),
-      AccountsService.updateUsage(req.accountSnapshot.id, req.body.type, req.body.usageKeys, req.body.usageNames, today)
+      organizationsService.updateUsage(req.organizationSnapshot.id, req.accountSnapshot.id, req.body.type, req.body.usageKeys, req.body.usageNames, today),
+      accountsService.updateUsage(req.accountSnapshot.id, req.body.type, req.body.usageKeys, req.body.usageNames, today)
     ]);
 
     res.status(201).send('');

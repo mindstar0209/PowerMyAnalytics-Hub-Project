@@ -1,5 +1,4 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {AccountsService} from '../../services/accounts.service';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {ConfigItem} from '../../../../shared/types/connector';
@@ -12,6 +11,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
 import {DataResponse} from '../base/data-response/data-response';
 import {FacebookInstagramType} from './facebook_instagram.connector';
+import {accountsService} from '../../services';
 
 export type FacebookPagesType = 'pages' | 'pages_lifetime' | 'posts' | 'videos';
 
@@ -91,7 +91,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     let pages = account.pages;
     if (isTasker || !pages) { // DS config timeout fetching pages https://github.com/AmitMY/pma-auth/issues/1757
       pages = await this.getPages(account.token);
-      await AccountsService.update(this.provider.id(account), {pages});
+      await accountsService.update(this.provider.id(account), {pages});
     }
 
     return [{

@@ -6,7 +6,6 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {TikTokAccount, TikTokOAuthProvider} from './tiktok.oauth';
 import fetch from 'node-fetch';
-import {AccountsService} from '../../services/accounts.service';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {tiktokAdsMetrics, tiktokAudience, tiktokAudienceMetrics, tiktokDimensions, tiktokOnOffStatus, tiktokStatus} from './tiktok.config';
 import {pick} from 'lodash';
@@ -14,6 +13,7 @@ import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';
 import {readableName} from '../../utils/snake-to-camel/readable-name';
 import {Task} from '../../background/tasker/tasker';
+import {accountsService} from '../../services';
 
 
 export type TikTokType =
@@ -185,13 +185,13 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
   async accountConfig(account: TikTokAccount): Promise<ConfigItem[]> {
     const advertisers = await this.accounts(account.token);
 
-    await AccountsService.update(this.provider.id(account), {advertisers});
+    await accountsService.update(this.provider.id(account), {advertisers});
 
     return [{
       type: 'SELECT_MULTIPLE',
       name: this.configMainKey,
       displayName: 'Advertisers',
-      helpText: 'Select the advertiser you want to report on',
+      helpText: 'Select the advertisers you want to report on',
       options: advertisers.map(a => ({label: this.adAccountName(a), value: a.id}))
     }];
   }

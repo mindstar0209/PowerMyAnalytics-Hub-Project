@@ -1,5 +1,4 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {AccountsService} from '../../services/accounts.service';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
@@ -10,6 +9,7 @@ import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {DataResponse} from '../base/data-response/data-response';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {accountsService} from '../../services';
 
 export type CriteoType = 'campaigns';
 
@@ -82,7 +82,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
 
   async accountConfig(account: CriteoAccount): Promise<ConfigItem[]> {
     const advertisers: any[] = await this.advertisers(account.token);
-    await AccountsService.update(this.provider.id(account), {advertisers});
+    await accountsService.update(this.provider.id(account), {advertisers});
 
     return [{
       type: 'SELECT_SINGLE',

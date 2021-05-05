@@ -9,12 +9,12 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {googleAdsDimensions, googleAdsFields, googleAdsSqlQueries} from './google.config';
 import {readableName} from '../../utils/snake-to-camel/readable-name';
-import {AccountsService} from '../../services/accounts.service';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import * as url from 'url';
+import {accountsService} from '../../services';
 
 export type GoogleAdsType =
   'insights'
@@ -106,7 +106,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   dataStudioConfig = {
     appsScriptId: '1r3ycZxBQ3wo1GB6rPWemVF8LTn1O6k9x3luCbLd2dFAOdZhEuLfmq_UA',
     deploymentId: 'AKfycbywotkjttFfGY5_pWS9gaEbSjdwTa_T9TGX5qyyqvC6GWvsjgMznnM_2xl67PejFvM',
-    templateId: 'c196a283-aac3-485b-8b07-dc20a9e1745d'
+    templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6'
   };
 
   reportTypes: GoogleAdsType[] = ['insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'keywords', 'search'];
@@ -203,7 +203,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
 
     const accountsFilterManger = accountsReq.map((a: any) => a.customerClient).filter((a: any) => !(a.manager && a.level === '0')); // filter out root manager
-    accounts = await Promise.all(accountsFilterManger.map(async (a: any) => {
+    accounts = await Promise.all(accountsFilterManger.map(async(a: any) => {
       if (a.manager) {
         return this.subAccounts(token, a.id, loginCustomerId); // recursive call
       }
@@ -295,7 +295,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       }
 
       if (accounts.length > 0) {
-        await AccountsService.update(this.provider.id(account), {adsAccounts: accounts});
+        await accountsService.update(this.provider.id(account), {adsAccounts: accounts});
       }
     }
 
@@ -404,9 +404,11 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             delete datum.metrics.costMicros;
           }
 
+          const d = (datum.segments ? (datum.segments.date ? datum.segments.date : start) : start);
           const fixed: any = {
             ...datum.segments,
-            date: (datum.segments ? (datum.segments.date ? datum.segments.date : start) : start),
+            date: d,
+            month: toShortISO(d, 'month').replace('-', ''),
             ad_id: datum.adGroupAd ? datum.adGroupAd.ad.id : null,
             campaign_id: datum.campaign ? datum.campaign.id : null,
             ad_group_id: datum.adGroup ? datum.adGroup.id : null,
@@ -595,11 +597,13 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           datum.metrics.cost = datum.metrics.costMicros / 1000000;
           delete datum.metrics.costMicros;
 
+          const d = (datum.segments && datum.segments.date) || null;
           const fixed: any = {
             campaign_id: datum.campaign.id,
             ad_group_id: datum.adGroup.id,
             keyword_id: datum.adGroupCriterion.resourceName.split('~')[1],
-            date: (datum.segments && datum.segments.date) || null, // null for live requests without date
+            date: d, // null for live requests without date
+            month: toShortISO(d, 'month').replace('-', ''),
             keyword_matchType: datum.adGroupCriterion.keyword.matchType,
             keyword: datum.adGroupCriterion.keyword.text,
             approvalStatus: datum.adGroupCriterion.approvalStatus,
@@ -620,10 +624,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           datum.metrics.cost = datum.metrics.costMicros / 1000000;
           delete datum.metrics.costMicros;
 
+          const d = (datum.segments && datum.segments.date) || null; // null for live requests without date
           const fixed: any = {
             campaign_id: datum.campaign.id,
             ad_group_id: datum.adGroup.id,
-            date: (datum.segments && datum.segments.date) || null, // null for live requests without date
+            date: d,
+            month: toShortISO(d, 'month').replace('-', ''),
             status: datum.searchTermView.status,
             search_term: datum.searchTermView.searchTerm,
             search_term_match_type: datum.segments.searchTermMatchType,

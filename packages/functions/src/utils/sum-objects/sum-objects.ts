@@ -57,7 +57,18 @@ const formulaRegex: Dictionary<RegExp> = {
   CAST: /CAST\((.*) AS (.*)\)/g,
 };
 
+const DEBUG = false;
+
 export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], sum: Dictionary<number>, formula: string, sumResult = true): any {
+  if (DEBUG) {
+    console.log(dimensions);
+    console.log(data);
+    console.log(sum);
+    console.log(formula);
+    console.log(sumResult);
+    console.log('\n');
+  }
+
   const aggregators = {
     SUM: (res: number[]) => Array.isArray(res) ? res.reduce((a, b) => a + b, 0) : res,
     COUNT: (res: number[]) => res.length,
@@ -221,6 +232,10 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
     });
   }
 
+  if (DEBUG) {
+    console.log('Array after formulas', arr);
+  }
+
   const dimensionsSet = new Set<string>();
   arr.forEach(o => Object.keys(o).forEach(d => {
     if (!metricsSet.has(d) && !dimensionsSet.has(d)) {
@@ -229,6 +244,10 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
   }));
 
   const dimensions = Array.from(dimensionsSet).filter(d => !auxDimensions.has(d));
+
+  if (DEBUG) {
+    console.log('Grouping by', dimensions);
+  }
 
   const index: Dictionary = {};
   arr.forEach(o => {
@@ -239,9 +258,10 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
         metrics: []
       };
     }
-    const oMetrics: Dictionary<number> = {};
-    metricsSet.forEach(m => oMetrics[m] = Number(o[m]) || 0);
-    index[key].metrics.push(oMetrics);
+
+    const oCopy = {...o};
+    metricsSet.forEach(m => oCopy[m] = Number(oCopy[m]) || null);
+    index[key].metrics.push(oCopy);
   });
 
   const final: Dictionary[] = [];
@@ -256,14 +276,25 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
           sum[field] = calcFormula(d.original, d.metrics, sum, formula);
         }
       });
+
+      // When formulas depend on each other, calculate repeatedly by the *sum* object until convergence.
+      // This loop can be alleviated if we calculate the dependency tree between formulas
+      for (let retry = 0; retry < Object.keys(formulas).length; retry++) {
+        Object.entries(formulas).forEach(([field, formula]) => {
+          if (metricsSet.has(field) && !sum[field]) {
+            sum[field] = calcFormula(d.original, [sum], sum, formula);
+          }
+        });
+      }
     }
 
     Object.keys(sum)
       .filter(c => typeof sum[c] === 'number' && !isNaN(sum[c]))
       .forEach(c => sum[c] = Number(sum[c].toFixed(5)));
-    final.push({...d.original, ...sum});
+    const out = {...d.original};
+    metricsSet.forEach(m => out[m] = sum[m]);
+    final.push(out);
   });
-
 
   return final;
 }

@@ -240,4 +240,38 @@ describe('Calculated Formulas', () => {
     const calc: any = calcFormula(sum, [sum], {}, formula);
     expect(calc).toEqual(1);
   });
+
+  it('Should handle count distinct of dimensions - regression 1791, 1847', () => {
+    const formulas = {
+      date_actual: 'TODATE(date, \'%Y%m%d%H\', \'%Y%m%d\')',
+      num_of_orders: 'COUNT_DISTINCT(order_id)'
+    };
+    const data = [
+      {date: '2021-01-01 09:31:25', order_id: 3077, amount: 54.52},
+      {date: '2021-01-01 15:01:44', order_id: 3078, amount: 121.86},
+    ];
+
+    const aggregated = sumObjectsMetrics(data, ['amount', 'num_of_orders'], new Set(['date', 'order_id']), formulas);
+
+    expect(aggregated[0].date_actual).toEqual('20210101');
+    expect(aggregated[0].num_of_orders).toEqual(2);
+  });
+
+  it('Should calculate dependent formulas in order - regression 1791', () => {
+    const formulas = {
+      d: 'e',
+      c: 'd',
+      b: 'c',
+    };
+    const data = [
+      {a: '1', e: 1},
+      {a: '1', e: 2},
+      {a: '1', e: 3}
+    ];
+
+    const aggregated = sumObjectsMetrics(data, ['b', 'c', 'd', 'e'], new Set(), formulas);
+    expect(aggregated[0].d).toEqual(6);
+    expect(aggregated[0].c).toEqual(6);
+    expect(aggregated[0].b).toEqual(6);
+  });
 });

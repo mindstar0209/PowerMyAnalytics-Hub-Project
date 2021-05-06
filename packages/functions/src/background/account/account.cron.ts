@@ -9,6 +9,7 @@ export async function accountUsageCron() {
 
   // Usage accumulator
   const accountUsage: Dictionary<Dictionary<Dictionary<string>>> = {}; // account -> connector -> usage key -> val
+  const accountOrganizations: Dictionary<Array<FirebaseFirestore.DocumentReference>> = {}; // account -> connector -> usage key -> val
 
   organizations.forEach(orgSnap => {
     const org = orgSnap.data() as OrganizationDocument;
@@ -17,6 +18,10 @@ export async function accountUsageCron() {
         if (!(accountId in accountUsage)) {
           accountUsage[accountId] = {};
         }
+        if (!(accountId in accountOrganizations)) {
+          accountOrganizations[accountId] = [];
+        }
+        accountOrganizations[accountId].push(orgSnap.ref);
 
         if (account.usage) {
           Object.entries(account.usage).forEach(([connector, usage]) => {
@@ -35,7 +40,10 @@ export async function accountUsageCron() {
   // Update all accounts
   for (const chunk of chunkArray(Object.entries(accountUsage), 100)) {
     await Promise.all(chunk.map(([accountId, usage]) => {
-      return accountsService.setUsage(accountId, usage);
+      return accountsService.update(accountId, {
+        organizations: accountOrganizations[accountId],
+        usage
+      });
     }));
   }
 }

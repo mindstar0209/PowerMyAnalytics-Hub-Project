@@ -121,28 +121,28 @@ export class OnWriteAccount extends OnWriteDocument {
     const after = this.snapshot.after.data() as ProviderAccountDocument;
     const before = this.snapshot.before.data() as ProviderAccountDocument;
 
-    if (!after.organizations || (before.organizations && after.organizations.length < before.organizations.length)) {
-      return;
-    }
+    const existingOrgs = new Set((before.organizations || []).map(org => org.id));
 
-    const organization = after.organizations[after.organizations.length - 1];
+    return Promise.all((after.organizations || [])
+      .filter(org => !existingOrgs.has(org.id))
+      .map(organization => {
+        const connection: OrganizationDocumentConnection = {
+          ref: this.snapshot.after.ref,
+          type: after.type,
+          data: {
+            displayName: after.name,
+            email: after.email,
+            photoURL: after.photoURL,
+            isTokenValid: !after.token.invalid
+          },
+          usage: {},
+          createdAt: admin.firestore.Timestamp.fromDate(new Date())
+        };
 
-    const connection: OrganizationDocumentConnection = {
-      ref: this.snapshot.after.ref,
-      type: after.type,
-      data: {
-        displayName: after.name,
-        email: after.email,
-        photoURL: after.photoURL,
-        isTokenValid: !after.token.invalid
-      },
-      usage: {},
-      createdAt: admin.firestore.Timestamp.fromDate(new Date())
-    };
+        console.log(connection);
 
-    console.log(connection);
-
-    return organizationsService.addConnection(organization.id, connection);
+        return organizationsService.addConnection(organization.id, connection);
+      }));
   }
 
   async onTokenValidityChange() {

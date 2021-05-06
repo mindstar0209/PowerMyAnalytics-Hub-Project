@@ -166,9 +166,8 @@ export class AmazonMWSOAuthProvider extends ConnectorTwoStepOAuthProvider<Amazon
   async request(account: AmazonMWSAccount, type: string, method: string, otherParams: any = {}): Promise<DataResponse> {
     const marketplace = account.marketplace || account.token.marketplace; // default marketplace
     const keys: any = {};
-    if (account.token.keys) { // use client own keys // TODO Shut down after Morgan OK
-      keys.id = account.token.keys.id;
-      keys.secret = account.token.keys.secret;
+    if (account.token.keys) { // #1663 added 2021-05-06
+      throw new AuthorizationError('Private developer keys are no longer allowed because of Amazon policy, Please reconnect to the account in the hub.');
     } else { // use pma keys by region
       keys.id = this.config.pmaKeys[amazonMWSMarketplaces[marketplace].region].id;
       keys.secret = this.config.pmaKeys[amazonMWSMarketplaces[marketplace].region].secret;

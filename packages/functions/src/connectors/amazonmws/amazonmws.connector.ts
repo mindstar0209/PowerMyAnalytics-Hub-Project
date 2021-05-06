@@ -9,7 +9,7 @@ import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReturnsDictionary} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
-import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {accountsService} from '../../services';
 
@@ -131,6 +131,9 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   }
 
   async accountConfig(account: AmazonMWSAccount): Promise<ConfigItem[]> {
+    if (account.token.keys) { // #1663 added 2021-05-06
+      throw new AuthorizationError('Private developer keys are no longer allowed because of Amazon policy, Please reconnect to the account in the hub.');
+    }
     try {
       const marketplaces = await this.provider.userMarketplaces(account);
       await accountsService.update(this.provider.id(account), {marketplaces});

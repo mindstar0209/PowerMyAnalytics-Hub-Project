@@ -254,7 +254,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
               label: fbAccount.custom[convId] + ' (' + customTables.join(', ') + ')',
               description: '',
               dataType: 'NUMBER',
-              formula: `CAST(REGEXP_EXTRACT(custom, 'actions_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER)`,
+              formula: `NARY_MAX(CAST(REGEXP_EXTRACT(custom, 'actions_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER), 0)`,
               semantics: {
                 conceptType: 'METRIC',
                 semanticGroup: 'NUMERIC'

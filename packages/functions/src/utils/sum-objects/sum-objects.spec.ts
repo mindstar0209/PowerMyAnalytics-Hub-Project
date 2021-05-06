@@ -77,9 +77,9 @@ describe('Calculated Formulas', () => {
   };
 
   const data = [
-    {cost: 1, clicks: 1, costLong: 2},
-    {cost: 0, clicks: 2, costLong: 1},
-    {cost: 2, clicks: 1, costLong: 3}
+    {cost: 1, clicks: 1, costLong: 2, a: null},
+    {cost: 0, clicks: 2, costLong: 1, a: null},
+    {cost: 2, clicks: 1, costLong: 3, a: null}
   ];
   const sums = {cost: 3, clicks: 4, costLong: 6};
 
@@ -96,6 +96,11 @@ describe('Calculated Formulas', () => {
   it('Should calculate sums with balanced parenthesis', () => {
     const cpc = calcFormula(dimensions, data, sums, 'SUM(cost + (cost + (cost)))');
     expect(cpc).toEqual(9);
+  });
+
+  it('Should calculate nary_max when null', () => {
+    const max = calcFormula(dimensions, data, sums, 'NARY_MAX(a, 0)');
+    expect(max).toEqual(0);
   });
 
   it('Should calculate count', () => {

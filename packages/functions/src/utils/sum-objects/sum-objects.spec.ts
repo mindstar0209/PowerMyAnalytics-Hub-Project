@@ -260,8 +260,8 @@ describe('Calculated Formulas', () => {
   it('Should calculate dependent formulas in order - regression 1791', () => {
     const formulas = {
       d: 'e',
-      c: 'd',
       b: 'c',
+      c: 'd',
     };
     const data = [
       {a: '1', e: 1},
@@ -273,5 +273,17 @@ describe('Calculated Formulas', () => {
     expect(aggregated[0].d).toEqual(6);
     expect(aggregated[0].c).toEqual(6);
     expect(aggregated[0].b).toEqual(6);
+  });
+
+  it('Should calculate dependent formulas in order - regression 1847', () => {
+    const formulas = {
+      a: 'b + c',
+      b: 'd + e'
+    };
+    const data = [{c: 1, d: 2, e: 3}];
+
+    const aggregated = sumObjectsMetrics(data, ['a', 'b', 'c', 'd', 'e'], new Set(), formulas);
+    expect(aggregated[0].b).toEqual(5);
+    expect(aggregated[0].a).toEqual(6);
   });
 });

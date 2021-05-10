@@ -81,7 +81,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   private connectorsByType: Dictionary<DataConnector> = {};
 
   constructor(private connectors: DataConnector[]) {
-    super('google_analytics', new GoogleOAuthProvider());
+    super('google_ga_importer', new GoogleOAuthProvider());
 
     this.connectors.forEach(connector => {
       this.connectorsByType[connector.type] = connector;

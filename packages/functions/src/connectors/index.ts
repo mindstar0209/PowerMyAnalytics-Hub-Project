@@ -69,7 +69,6 @@ import {GoogleDisplayAndVideo360Connector} from './google/third_party/google.dis
 import {GoogleExtractDataConnector} from './google/third_party/google.extract_data.connector';
 import {GoogleFileUploadConnector} from './google/third_party/google.file_upload.connector';
 import {GoogleAdManagerConnector} from './google/third_party/google.ad_manager.connector';
-import {GoogleGAConnector} from './google/third_party/google.ga.connector';
 import {GoogleCloudStorageConnector} from './google/third_party/google.cloud_storage.connector';
 import {GoogleSheetsConnector} from './google/third_party/google.sheets.connector';
 import {GoogleStorageConnector} from './google/third_party/google.storage.connector';
@@ -85,6 +84,7 @@ import {TikTokConnector} from './tiktok/tiktok.connector';
 import {WooCommerceOAuthProvider} from './woocommerce/woocommerce.oauth';
 import {WooCommerceConnector} from './woocommerce/woocommerce.connector';
 import {SQLIntegration} from '../integrations/sql/sql.integration';
+import {GoogleAnalyticsConnector} from './google/google.analytics.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -128,6 +128,7 @@ export const ConnectorsList: DataConnector[] = [
   new LinkedInCompaniesConnector(),
   new LinkedInAdsConnector(),
   new GoogleAdsConnector(),
+  new GoogleAnalyticsConnector(),
   new GoogleMybusinessConnector(),
   new AdRollConnector(),
   new MailChimpConnector(),
@@ -163,7 +164,6 @@ export const ConnectorsList: DataConnector[] = [
   new GoogleExtractDataConnector(),
   new GoogleFileUploadConnector(),
   new GoogleAdManagerConnector(),
-  new GoogleGAConnector(),
   new GoogleCloudStorageConnector(),
   new GoogleSheetsConnector(),
   new GoogleStorageConnector(),

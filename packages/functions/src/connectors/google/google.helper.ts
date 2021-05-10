@@ -7,7 +7,7 @@ export class GoogleAPIClient {
   constructor(private apiUrl: string) {
   }
 
-  async request(path: string, token: Token, body = null, method = 'GET', backoffPower = -1, paginationType?: string, startIndex?: number): Promise<any> {
+  async request(path: string, token: Token, body: any = null, method = 'GET', backoffPower = -1, paginationType?: string, startIndex?: number): Promise<any> {
     let url = path.startsWith('http') ? path : this.apiUrl + path;
     if (startIndex) {
       const delimiter = url.indexOf('?') > -1 ? '&' : '?';
@@ -76,6 +76,22 @@ export class GoogleAPIClient {
       console.log('in pagination');
       const contentType = Object.keys(json)[0];
       const next = await this.request(path.split('?')[0] + '?' + 'pageToken=' + json.nextPageToken, token);
+      json[contentType] = json[contentType].concat(next[contentType]);
+    }
+
+    if ('nextLink' in json) { // GA connector pagination - getting views
+      console.log('in pagination');
+      const contentType = Object.keys(json)[0];
+      const startIndex = json.startIndex + json.itemsPerPage;
+      const next = await this.request(path.split('?')[0] + '?' + 'startIndex=' + startIndex, token);
+      json[contentType] = json[contentType].concat(next[contentType]);
+    }
+
+    if (json.reports && json.reports.length > 0 && json.reports[0].nextPageToken) { // GA connector pagination - reporting
+      console.log('in pagination');
+      const contentType = Object.keys(json)[0];
+      body.reportRequests[0]['pageToken'] = json.reports[0].nextPageToken;
+      const next = await this.request(path, token, body, 'POST');
       json[contentType] = json[contentType].concat(next[contentType]);
     }
 

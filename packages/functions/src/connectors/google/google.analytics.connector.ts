@@ -1,0 +1,177 @@
+import {GoogleAPIClient} from './google.helper';
+import {GoogleAnalyticsFields, googleAuthenticationConfig} from './google.config';
+import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
+import {DateRange} from '../../../../shared/interfaces/date-range';
+import {DataResponse} from '../base/data-response/data-response';
+import {DataConnector, ReportDataConfig} from '../base/base.connector';
+import {Token} from 'simple-oauth2';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {BadRequestError} from '../../utils/errors/errors';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {AccountsService} from '../../services/accounts.service';
+import {toShortISO} from '../../../../shared/utils/date/date';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
+
+export type GoogleAnalyticsType = 'insights';
+
+export interface GoogleAnalyticsReportDataConfig extends ReportDataConfig {
+  type: GoogleAnalyticsType;
+  view_id: string;
+}
+
+export interface GoogleAnalyticsAccounts {
+  id: string;
+  name: string;
+  webProperties: GoogleAnalyticsProperties[];
+}
+
+export interface GoogleAnalyticsProperties {
+  id: string;
+  name: string;
+  profiles: GoogleAnalyticsViews[];
+}
+
+export interface GoogleAnalyticsViews {
+  id: string;
+  name: string;
+}
+
+export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleAnalyticsReportDataConfig> {
+  title = 'Google Analytics';
+  logoName = 'google/google_analytics';
+
+  configMainKey = 'view_id';
+
+  dontFetch = new Set<GoogleAnalyticsType>(['insights']);
+
+  dataStudioConfig = {
+    appsScriptId: '1_1-kjpMoB6oI1ae1bR16SJZEWbaOnoGzhq3ryDVd7D8hc4_jD2_RQ3FO',
+    deploymentId: '', // TODO
+    templateId: '' // TODO
+  };
+
+  reportTypes: GoogleAnalyticsType[] = ['insights'];
+
+  constructor() {
+    super('google_analytics', new GoogleOAuthProvider());
+    this.init();
+  }
+
+  async accounts(token: Token): Promise<GoogleAnalyticsViews[]> {
+    const client = new GoogleAPIClient(googleAuthenticationConfig.api.analytics.main);
+    const data: { items: GoogleAnalyticsAccounts[] } = await client.request('management/accountSummaries', token);
+
+    return data.items.map(account => {
+      return account.webProperties.map(property => {
+        return property.profiles.map(view => {
+          return {
+            id: view.id,
+            name: `${account.name} -> ${property.name} -> ${view.name}`,
+          };
+        });
+      }).reduce((a: any, b: any) => a.concat(b), []);
+    }).reduce((a: any, b: any) => a.concat(b), []);
+  }
+
+  getConfigName(account: GoogleAccount, config: any) {
+    const accounts = account.analyticsAccounts || [];
+    const analyticsAccount = accounts.find(a => a.id === config[this.configMainKey]);
+    if (!analyticsAccount) {
+      return super.getConfigName(account, config);
+    }
+
+    return this.accountName(analyticsAccount);
+  }
+
+  async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
+    if (account.token.scope.indexOf('https://www.googleapis.com/auth/analytics.edit') === -1) {
+      throw new BadRequestError('This Google account is missing Google Analytics permissions. Please go to https://hub.powermyanalytics.com/organizations/?provider=google and "Add Account" again.');
+    }
+
+    const accounts = await this.accounts(account.token);
+    if (accounts.length > 0) {
+      await AccountsService.update(this.provider.id(account), {analyticsAccounts: accounts});
+    }
+
+    return [{
+      type: 'SELECT_MULTIPLE',
+      name: this.configMainKey,
+      displayName: 'Account',
+      helpText: 'Select the account you want to report on',
+      options: accounts.map(a => ({label: this.accountName(a), value: a.id}))
+    }];
+  }
+
+  async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAnalyticsReportDataConfig): Promise<DataResponse> {
+    if (!account.analyticsAccounts) {
+      throw new BadRequestError('Account has no Google Analytics accounts');
+    }
+
+    const analyticsAccount = account.analyticsAccounts.find(a => a.id === config.view_id);
+    if (!analyticsAccount) {
+      throw new BadRequestError('Account not found');
+    }
+
+    let res: any, report: any[];
+    const start = toShortISO(dateRange.start);
+    const end = toShortISO(dateRange.end);
+
+    switch (config.type) {
+      case 'insights':  // live only
+        const requestDimensions = subsetFields(GoogleAnalyticsFields['dimensions'], config.fields).map((d: string) => ({name: 'ga:' + d}));
+        const requestMetrics = subsetFields(GoogleAnalyticsFields['metrics'], config.fields).map((m: string) => ({expression: 'ga:' + m}));
+
+        const query = {
+          'reportRequests': [{
+            'viewId': `${config.view_id}`,
+            'pageSize': 100000,
+            'dateRanges': [{'startDate': `${start}`, 'endDate': `${end}`}],
+            'dimensions': requestDimensions,
+            'metrics': requestMetrics
+          }]
+        };
+
+        const client = new GoogleAPIClient(googleAuthenticationConfig.api.analytics.report);
+        res = await client.request('reports:batchGet', account.token, query, 'POST');
+
+        // Figure out response dimensions and metrics
+        const responseFields = res.reports[0].columnHeader;
+        const responseDimensions = responseFields.dimensions ? responseFields.dimensions.map((d: string) => d.substr(3)) : [];
+        const responseMetrics = responseFields.metricHeader.metricHeaderEntries.map((m: any) => m.name.substr(3));
+
+        const responseData = res.reports[0].data.rows || [];
+
+        report = responseData.map((datum: any) => {
+          const result: Dictionary = {};
+          responseDimensions.forEach((d: any, i: any) => result[d] = datum.dimensions[i]);
+          responseMetrics.forEach((m: any, i: any) => result[m] = datum.metrics[0].values[i]);
+
+          if (result.date) {
+            result.date = result.date.slice(0, 4) + '-' + result.date.slice(4, 6) + '-' + result.date.slice(6, 8);
+          }
+
+          return result;
+        });
+
+        return new DataResponse(report);
+
+      default:
+        throw new Error('Must supply type');
+    }
+  }
+
+  queries(account: GoogleAccount) {
+    const accounts = account.analyticsAccounts || [];
+
+    const configs = accounts.map(a => ({view_id: a.id}));
+
+    const tasks: Dictionary<Omit<GoogleAnalyticsReportDataConfig, keyof ReportDataConfig>[]> = {};
+    this.reportTypes.forEach(t => tasks[t] = configs);
+
+    return tasks;
+  }
+
+  private accountName(account: GoogleAnalyticsViews) {
+    return `${account.name} (${account.id})`;
+  }
+}

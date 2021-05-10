@@ -1,0 +1,167 @@
+[
+  {
+    "name": "pageviewsPerSession",
+    "tables": [
+      "insights"
+    ],
+    "label": "Page Views Per Session",
+    "description": "The average number of pages viewed during a session, including repeated views of a single page.",
+    "formula": "SUM(pageviews)/SUM(sessions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "avgSessionDuration",
+    "tables": [
+      "insights"
+    ],
+    "label": "Avg. Session Duration",
+    "description": "The average duration (in seconds) of users' sessions.",
+    "formula": "SUM(sessionDuration)/SUM(sessions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "transactionsPerSession",
+    "tables": [
+      "insights"
+    ],
+    "label": "Ecommerce Conversion Rate",
+    "description": "The average number of transactions in a session.",
+    "formula": "SUM(transactions)/SUM(sessions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "avgTimeOnPage",
+    "tables": [
+      "insights"
+    ],
+    "label": "Avg. Time on Page",
+    "description": "The average time users spent viewing this page or a set of pages.",
+    "formula": "SUM(sessionDuration)/SUM(pageviews)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "exitRate",
+    "tables": [
+      "insights"
+    ],
+    "label": "% Exit",
+    "description": "The percentage of exits from the property that occurred out of the total pageviews.",
+    "formula": "SUM(exits)/SUM(pageviews)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "num_of_transactions",
+    "tables": [
+      "insights"
+    ],
+    "label": "Number of Transactions",
+    "description": "Unique transactions",
+    "formula": "COUNT_DISTINCT(transactionId)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "revenuePerTransaction",
+    "tables": [
+      "insights"
+    ],
+    "label": "Avg. Order Value",
+    "description": "The average revenue of an ecommerce transaction.",
+    "formula": "SUM(transactionRevenue)/SUM(num_of_transactions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "productRevenuePerPurchase",
+    "tables": [
+      "insights"
+    ],
+    "label": "Product Revenue per Purchase",
+    "description": "Average product revenue per purchase.",
+    "formula": "SUM(itemRevenue)/SUM(uniquePurchases)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "revenuePerUser",
+    "tables": [
+      "insights"
+    ],
+    "label": "Revenue per User",
+    "description": "The total sale revenue (excluding shipping and tax) of the transaction divided by the total number of users.",
+    "formula": "SUM(transactionRevenue)/SUM(users)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "num_of_items",
+    "tables": [
+      "insights"
+    ],
+    "label": "Number of Items",
+    "description": "Unique items.",
+    "formula": "COUNT_DISTINCT(productSku)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "revenuePerItem",
+    "tables": [
+      "insights"
+    ],
+    "label": "Avg. Price",
+    "description": "The average revenue per item.",
+    "formula": "SUM(transactionRevenue)/SUM(num_of_items)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
+    }
+  }
+]

@@ -1,5 +1,5 @@
 import {GoogleAPIClient} from './google.helper';
-import {GoogleAnalyticsFields, googleAuthenticationConfig} from './google.config';
+import {GoogleAnalyticsFields, GoogleAnalyticsRateMetrics, googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
@@ -141,6 +141,9 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
 
         const responseData = res.reports[0].data.rows || [];
 
+        // Find rate metrics for dividing by 100
+        const rateMetrics = subsetFields(GoogleAnalyticsRateMetrics, responseMetrics);
+
         report = responseData.map((datum: any) => {
           const result: Dictionary = {};
           responseDimensions.forEach((d: any, i: any) => result[d] = datum.dimensions[i]);
@@ -149,6 +152,12 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
           if (result.date) {
             result.date = result.date.slice(0, 4) + '-' + result.date.slice(4, 6) + '-' + result.date.slice(6, 8);
           }
+
+          rateMetrics.forEach(m => {
+            if (m in result) {
+              result[m] /= 100;
+            }
+          });
 
           return result;
         });

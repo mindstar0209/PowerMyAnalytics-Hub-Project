@@ -47,7 +47,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
   dataStudioConfig = {
     appsScriptId: '1_1-kjpMoB6oI1ae1bR16SJZEWbaOnoGzhq3ryDVd7D8hc4_jD2_RQ3FO',
     deploymentId: 'AKfycbwebD-1vWo8s3Ybj1iHq5CkEiIc1myd9VZQ2rU3YeGOrZjKgE9MAzmhArdNU5UlkGQ',
-    templateId: '0445d031-82d4-46e2-983b-ce0b79b70b71'
+    templateId: '8541b5e8-6aec-4943-a9a2-af550e2424ce'
   };
 
   reportTypes: GoogleAnalyticsType[] = ['insights'];

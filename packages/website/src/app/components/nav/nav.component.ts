@@ -81,7 +81,15 @@ export class NavComponent implements OnInit {
   }
 
   flatten(notification: NotificationModel): Dictionary {
-    return flatten(notification);
+    const flattened = flatten(notification);
+
+     // Truncate name when it is a string that is too long
+    const maxLengthName = 30;
+    if (flattened.name && typeof(flattened.name) === 'string' && flattened.name.length > maxLengthName) {
+      flattened.name = flattened.name.substr(0, maxLengthName) + '...';
+    }
+
+    return flattened;
   }
 
   bannerNavigate(isNext: boolean) {

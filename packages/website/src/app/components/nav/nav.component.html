@@ -47,7 +47,7 @@
             <div *ngIf="bannerNotificationIndex == 0" class="banner-nav-placeholder"></div>
             <fa-icon *ngIf="bannerNotificationIndex > 0" [icon]="['fal', 'chevron-left']" class="banner-separator banner-nav" (click)="bannerNavigate(false)"></fa-icon>
             
-            ({{bannerNotificationIndex + 1}} of {{bannerNotifications.length}} issues)
+            {{bannerNotificationIndex + 1}} of {{bannerNotifications.length}} issues
             
             <fa-icon *ngIf="bannerNotificationIndex < bannerNotifications.length - 1" [icon]="['fal', 'chevron-right']" class="banner-separator banner-nav" (click)="bannerNavigate(true)"></fa-icon>
             <div *ngIf="bannerNotificationIndex == bannerNotifications.length - 1" class="banner-nav-placeholder"></div>

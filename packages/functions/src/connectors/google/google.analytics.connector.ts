@@ -8,9 +8,9 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {BadRequestError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {AccountsService} from '../../services/accounts.service';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {accountsService} from '../../services';
 
 export type GoogleAnalyticsType = 'insights';
 
@@ -90,7 +90,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
 
     const accounts = await this.accounts(account.token);
     if (accounts.length > 0) {
-      await AccountsService.update(this.provider.id(account), {analyticsAccounts: accounts});
+      await accountsService.update(this.provider.id(account), {analyticsAccounts: accounts});
     }
 
     return [{

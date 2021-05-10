@@ -280,9 +280,9 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
 
       // When formulas depend on each other, calculate repeatedly by the *sum* object until convergence.
       // This loop can be alleviated if we calculate the dependency tree between formulas
-      for (let retry = 0; retry < Object.keys(formulas).length; retry++) {
+      for (let retry = 0; retry < Object.keys(formulas).length - 1; retry++) {
         Object.entries(formulas).forEach(([field, formula]) => {
-          if (metricsSet.has(field) && !sum[field]) {
+          if (metricsSet.has(field) && !formula.includes('COUNT')) {
             sum[field] = calcFormula(d.original, [sum], sum, formula);
           }
         });

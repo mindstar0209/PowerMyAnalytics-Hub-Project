@@ -48,7 +48,7 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
           this.accountsCounter[connection.type]++;
         });
 
-        this.providersSorted = Array.from(providers.collection as ConnectorProviderModel[]).sort((a, b) => {
+        const providersSorted = Array.from(providers.collection as ConnectorProviderModel[]).sort((a, b) => {
           if (this.accountsCounter[a.type] > this.accountsCounter[b.type]) {
             return -1;
           } else if (this.accountsCounter[a.type] < this.accountsCounter[b.type]) {
@@ -56,6 +56,17 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
           } else {
             return 1;
           }
+        });
+
+        // Identify providers which have connections with exired tokens
+        const connections = Array.from(organization.connections.values());
+        const connectionsTokenExpired = connections.filter(c => c.data.isTokenValid !== undefined && !c.data.isTokenValid);
+
+        this.providersSorted = [];
+        providersSorted.forEach((provider: ConnectorProviderModel) => {
+          const providerCopy: ConnectorProviderModel = Object.assign({}, provider) as ConnectorProviderModel;
+          providerCopy.isError = connectionsTokenExpired.find(c => c.type === provider.type) ? true : false;
+          this.providersSorted.push(providerCopy);
         });
       }),
       takeUntil(this.ngUnsubscribe)

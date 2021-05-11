@@ -3,4 +3,5 @@ import {Connector} from './connector.interface';
 
 export interface ConnectorModel extends BaseModel, Connector {
   logoPath: string;
+  isError?: boolean;
 }

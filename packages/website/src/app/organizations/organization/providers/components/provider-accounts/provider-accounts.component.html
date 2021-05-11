@@ -1,13 +1,17 @@
 <div *transloco="let t; read: 'organizations.organization.providers.accounts'">
 
-  <table [dataSource]="dataSource" mat-table matSort>
+  <table [dataSource]="dataSource" mat-table matSort class="table-providers">
 
     <!-- Connections column -->
     <ng-container matColumnDef="connections">
       <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.connections') }}</th>
       <td *matCellDef="let account" mat-cell>
-        <app-table-user-cell [userData]="account.data"></app-table-user-cell>
-      </td>
+        <div class="user-cell">
+          <app-table-user-cell [userData]="account.data"></app-table-user-cell>
+          <fa-icon *ngIf="account.data.isTokenValid === false" [icon]="['fas', 'exclamation-triangle']" class="error-icon"
+            [matTooltip]="t('actions.refresh')"></fa-icon>
+        </div>
+        </td>
     </ng-container>
 
     <!--    &lt;!&ndash; Creation Date column &ndash;&gt;-->
@@ -66,21 +70,23 @@
           <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
         </button>
 
-        <!-- Refresh access token -->
-        <button (click)="refreshToken()" *ngIf="account.data.isTokenValid === false" [matTooltip]="t('actions.refresh')"
-                color="primary"
-                mat-icon-button>
-          <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>
-        </button>
-
         <!-- Disconnect Button -->
         <button (click)="removeAccount(account)" [matTooltip]="t('actions.disconnect')" color="warn" mat-icon-button>
           <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>
+        </button>
+
+        <!-- Refresh access token -->
+        <button *ngIf="account.data.isTokenValid === false" (click)="refreshToken()" [matTooltip]="t('actions.refreshClick')"
+                color="primary"
+                mat-icon-button>
+          <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>
         </button>
       </td>
     </ng-container>
 
     <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row></tr>
-    <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
+    <tr *matRowDef="let row; columns: displayedColumns;" mat-row
+      [class.error-row]="row.data.isTokenValid === false">
+    </tr>
   </table>
 </div>

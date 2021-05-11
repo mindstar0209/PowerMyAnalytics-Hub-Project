@@ -9,7 +9,7 @@
     <mat-progress-bar *ngIf="!providers.isInitialized" mode="indeterminate"></mat-progress-bar>
 
     <section id="providers-grid">
-      <div *ngFor="let provider of providersSorted" [queryParams]="{provider: provider.type}" [routerLink]="">
+      <div *ngFor="let provider of providersSorted" [queryParams]="{provider: provider.type}" [routerLink]="" [class.provider-error]="provider.isError">
         <app-provider-card [counter]="accountsCounter" [provider]="provider"></app-provider-card>
       </div>
     </section>

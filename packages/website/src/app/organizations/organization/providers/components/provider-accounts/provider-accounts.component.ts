@@ -33,6 +33,7 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
   // displayedColumns: string[] = ['connections', 'createdAt', 'actions'];
   displayedColumns: string[] = ['connections', 'integrations', 'actions'];
 
+  isAccountError = false;
   supportsGoogleAnalytics = false;
   @Output() addAccount: EventEmitter<any> = new EventEmitter();
 
@@ -47,6 +48,14 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
 
   @Input()
   set connections(value: OrganizationModelConnection[]) {
+    // Check for account errors
+    for (const connection of value) {
+      if (connection.data.isTokenValid !== undefined && !connection.data.isTokenValid) {
+        this.isAccountError = true;
+        break;
+      }
+    }
+
     this.dataSource = new MatTableDataSource<OrganizationModelConnection>(value);
     this.dataSource.sort = this.sort;
     this.dataSource.sortingDataAccessor = this.getSortingDataAccessor;
@@ -67,7 +76,13 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
     this.dataSource.sort = this.sort;
 
     setTimeout(() => { // Avoid error ExpressionChangedAfterItHasBeenCheckedError
-      this.sort.active = 'connections';
+      // Sort on accounts with errors, otherwise sort alphabetically on displayName
+      if (this.isAccountError) {
+        this.sort.active = 'actions';
+      } else {
+        this.sort.active = 'connections';
+      }
+
       this.sort.direction = 'asc';
       this.sort.sortChange.emit();
     }, 100);
@@ -119,9 +134,14 @@ export class ProviderAccountsComponent extends BaseComponent implements OnInit, 
    * @param sortHeaderId string
    */
   private getSortingDataAccessor(connection: OrganizationModelConnection, sortHeaderId: string) {
-    return sortHeaderId === 'connections'
-      ? connection.data.displayName
-      : connection[sortHeaderId];
+    switch (sortHeaderId) {
+      case 'connections':
+        return connection.data.displayName;
+      case 'actions':
+        return connection.data.isTokenValid !== undefined && !connection.data.isTokenValid ? 'a' : 'z';
+      default:
+        return connection[sortHeaderId];
+    }
   }
 
   /**

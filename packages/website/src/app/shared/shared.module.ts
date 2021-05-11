@@ -15,6 +15,8 @@ import {faFacebookF} from '@fortawesome/free-brands-svg-icons/faFacebookF';
 import {faLinkedinIn} from '@fortawesome/free-brands-svg-icons/faLinkedinIn';
 import {faTwitter} from '@fortawesome/free-brands-svg-icons/faTwitter';
 import {faChevronDown as falChevronDown} from '@fortawesome/pro-light-svg-icons/faChevronDown';
+import {faChevronLeft as falChevronLeft} from '@fortawesome/pro-light-svg-icons/faChevronLeft';
+import {faChevronRight as falChevronRight} from '@fortawesome/pro-light-svg-icons/faChevronRight';
 import {faTimes} from '@fortawesome/pro-light-svg-icons/faTimes';
 import {faSearch} from '@fortawesome/pro-regular-svg-icons/faSearch';
 import {faCog} from '@fortawesome/pro-solid-svg-icons/faCog';
@@ -149,7 +151,7 @@ const sharedComponents = [
 export class SharedModule {
   constructor(library: FaIconLibrary) {
     const brandIcons = [faLinkedinIn, faTwitter, faFacebookF];
-    const lightIcons = [falChevronDown, faTimes];
+    const lightIcons = [falChevronDown, falChevronLeft, falChevronRight, faTimes];
     const regularIcons = [faSearch];
     const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faMinus, faPlus, faCheckCircle, faInfoCircle,
       faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock, faCaretDown];

@@ -3,6 +3,7 @@ import {ConnectorColor} from '../../interfaces/connector-color';
 export interface Connector {
   type: string;
   provider: string;
+  subAccountKey?: string;
   title: string;
   description?: string;
   color: ConnectorColor;

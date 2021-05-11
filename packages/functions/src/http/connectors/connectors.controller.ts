@@ -11,6 +11,7 @@ export class ConnectorsController {
       type: c.type,
       apiType: c.dataStudioType,
       provider: c.provider.type,
+      subAccountKey: c.configMainKey || null,
       title: c.title,
       color: c.color,
       logoName: c.logoName,

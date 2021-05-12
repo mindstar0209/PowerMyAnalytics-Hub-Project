@@ -1,13 +1,16 @@
+@import "variables";
+
 :host {
   display: block;
   width: 100%;
   max-height: calc(100vh - 400px);
   min-height: 200px;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 fa-icon {
-  display: block;
+  display: inline;
   margin: auto;
   font-size: 16px;
 }
@@ -16,4 +19,30 @@ fa-icon {
   button {
     font-size: 25px;
   }
+}
+
+.table-providers {
+  border-collapse: collapse;
+}
+
+.error-row {
+  border: solid mat-color($mat-red, 600);
+  border-width: 3px 5px 3px 4px;
+}
+
+.error-icon {
+  position: absolute;
+  top: 10px;
+  left: 28px;
+  background-color: mat-color($mat-red, 600) !important;
+  color: white;
+  font-size: 14px;
+  border-radius: 12px;
+  padding: 4px;
+}
+
+.user-cell {
+  position: relative;
+  top: 0px;
+  left: 0px;
 }

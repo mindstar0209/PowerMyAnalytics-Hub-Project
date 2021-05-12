@@ -1,4 +1,5 @@
 @import "breakpoints";
+@import "variables";
 
 *:focus {
   outline: none;
@@ -26,3 +27,7 @@
   }
 }
 
+.provider-error {
+  border: 3px solid mat-color($mat-red, 600) !important;
+  border-radius: 10px;
+}

@@ -5,4 +5,5 @@ export interface ConnectorProviderModel extends BaseModel, ConnectorProvider {
   id: string;
   logoPath: string;
   actions: Array<{ value: NotificationAction, primary?: boolean }>;
+  isError?: boolean;
 }

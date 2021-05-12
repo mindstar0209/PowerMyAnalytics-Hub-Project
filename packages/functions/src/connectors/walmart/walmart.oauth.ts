@@ -68,6 +68,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       'WM_SVC.NAME': 'Walmart Marketplace',
       'WM_QOS.CORRELATION_ID': uuid(),
       'WM_SVC.VERSION': '1.0.0',
+      'WM_CONSUMER.CHANNEL.TYPE': this.config.channelType,
     };
 
     console.info('get token', url, headers);
@@ -109,6 +110,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       'WM_SVC.NAME': 'Walmart Marketplace',
       'WM_SEC.ACCESS_TOKEN': token.access_token,
       'WM_QOS.CORRELATION_ID': uuid(),
+      'WM_CONSUMER.CHANNEL.TYPE': this.config.channelType,
       'content-type': 'application/json',
       'accept': 'application/json',
       'host': 'marketplace.walmartapis.com'

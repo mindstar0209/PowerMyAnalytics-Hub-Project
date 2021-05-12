@@ -1,5 +1,5 @@
 import {GoogleAPIClient} from './google.helper';
-import {GoogleAnalyticsFields, googleAuthenticationConfig} from './google.config';
+import {GoogleAnalyticsFields, GoogleAnalyticsRateMetrics, googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
@@ -47,7 +47,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
   dataStudioConfig = {
     appsScriptId: '1_1-kjpMoB6oI1ae1bR16SJZEWbaOnoGzhq3ryDVd7D8hc4_jD2_RQ3FO',
     deploymentId: 'AKfycbwebD-1vWo8s3Ybj1iHq5CkEiIc1myd9VZQ2rU3YeGOrZjKgE9MAzmhArdNU5UlkGQ',
-    templateId: '0445d031-82d4-46e2-983b-ce0b79b70b71'
+    templateId: '8541b5e8-6aec-4943-a9a2-af550e2424ce'
   };
 
   reportTypes: GoogleAnalyticsType[] = ['insights'];
@@ -141,6 +141,9 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
 
         const responseData = res.reports[0].data.rows || [];
 
+        // Find rate metrics for dividing by 100
+        const rateMetrics = subsetFields(GoogleAnalyticsRateMetrics, responseMetrics);
+
         report = responseData.map((datum: any) => {
           const result: Dictionary = {};
           responseDimensions.forEach((d: any, i: any) => result[d] = datum.dimensions[i]);
@@ -149,6 +152,12 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
           if (result.date) {
             result.date = result.date.slice(0, 4) + '-' + result.date.slice(4, 6) + '-' + result.date.slice(6, 8);
           }
+
+          rateMetrics.forEach(m => {
+            if (m in result) {
+              result[m] /= 100;
+            }
+          });
 
           return result;
         });

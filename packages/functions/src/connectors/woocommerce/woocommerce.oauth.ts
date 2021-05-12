@@ -64,6 +64,7 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     try {
       url = new URL(code.siteAddress);
     } catch (e) {
+      console.error(e);
       throw new BadRequestError('Invalid Site Address');
     }
 
@@ -96,7 +97,8 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     try {
       res = await fetch(url, {agent});
     } catch (e) {
-      throw new BadRequestError('Invalid Site Address');
+      console.error(e);
+      throw new BadRequestError(e.message);
     }
 
     let text = await res.text();

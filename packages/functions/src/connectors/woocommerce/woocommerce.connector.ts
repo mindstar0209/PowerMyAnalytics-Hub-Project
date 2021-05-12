@@ -71,6 +71,11 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
       page: config.page || 1
     };
 
+    // no live report live requests because it crash clients server
+    if (config.fields) {
+      return new DataResponse([]);
+    }
+
     switch (config.type) {
       case 'orders_line_items':
       case 'orders':

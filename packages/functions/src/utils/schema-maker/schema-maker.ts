@@ -231,6 +231,9 @@ export class ConnectorSchema {
           if (c.comments.has('percent')) {
             column.semantics.semanticType = 'PERCENT';
           }
+          if (c.comments.has('duration')) {
+            column.semantics.semanticType = 'DURATION';
+          }
           if (c.comments.has('currency')) {
             column.semantics.semanticGroup = 'CURRENCY';
             column.semantics.semanticType = 'CURRENCY_USD';

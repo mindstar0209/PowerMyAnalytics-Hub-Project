@@ -245,20 +245,26 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       }
 
       const customTables = ['insights'];
+      const customTypes: Dictionary = {
+        'actions': '',
+        'action_values': ' Conversion Value'
+      };
       fbAccounts.forEach((fbAccount: FacebookAdAccount) => {
         if (fbAccount.custom) {
           Object.keys(fbAccount.custom).forEach(convId => {
-            schema.push({
-              name: 'actions_' + convId,
-              tables: customTables,
-              label: fbAccount.custom[convId] + ' (' + customTables.join(', ') + ')',
-              description: '',
-              dataType: 'NUMBER',
-              formula: `NARY_MAX(CAST(REGEXP_EXTRACT(custom, 'actions_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER), 0)`,
-              semantics: {
-                conceptType: 'METRIC',
-                semanticGroup: 'NUMERIC'
-              }
+            Object.keys(customTypes).forEach(type => {
+              schema.push({
+                name: type + '_' + convId,
+                tables: customTables,
+                label: fbAccount.custom[convId] + customTypes[type] + ' (' + customTables.join(', ') + ')',
+                description: '',
+                dataType: 'NUMBER',
+                formula: `NARY_MAX(CAST(REGEXP_EXTRACT(custom, '${type}_offsite_conversion.custom.${convId}":"(.*?)"') AS NUMBER), 0)`,
+                semantics: {
+                  conceptType: 'METRIC',
+                  semanticGroup: 'NUMERIC'
+                }
+              });
             });
           });
 

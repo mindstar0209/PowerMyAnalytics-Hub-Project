@@ -98,7 +98,7 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       res = await fetch(url, {agent});
     } catch (e) {
       console.error(e);
-      throw new BadRequestError(e.message);
+      throw new Error(e.message);
     }
 
     let text = await res.text();

@@ -109,9 +109,9 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     source: [],
     medium: [],
     campaign: ['campaign_name'],
-    adCost: ['stat_cost'],
-    adClicks: ['click_cnt'],
-    impressions: ['show_cnt']
+    adCost: ['spend'],
+    adClicks: ['clicks'],
+    impressions: ['impressions']
   };
 
   dataStudioConfig = {

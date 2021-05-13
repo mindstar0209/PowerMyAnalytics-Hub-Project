@@ -64,6 +64,7 @@ export type ExtraTablesJoin<T extends string = string> = TypedDictionary<T, Extr
 export interface ReportDataConfig {
   type: string;
   fields?: string[];
+  live?: boolean;
   page?: any;
 }
 

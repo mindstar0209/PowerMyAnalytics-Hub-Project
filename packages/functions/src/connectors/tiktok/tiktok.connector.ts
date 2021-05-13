@@ -212,7 +212,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       case 'ads_country_code':
       case 'ads_platform':
       case 'ads_placement':
-        if (config.fields) {
+        if (config.fields && !config.live) {
           return new DataResponse([]);
         }
 

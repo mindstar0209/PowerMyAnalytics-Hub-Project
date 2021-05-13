@@ -70,7 +70,9 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
               lastName
               firstName
               email
+              tags
             }
+            tags
             currencyCode
             confirmed
             closedAt

@@ -842,8 +842,6 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
    * What tasks should run at a given time offset?
    */
   async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]> {
-
-    console.log('timeOffset', timeOffset);
     let accounts: T[] = [];
     if (refId) {
       const accountSnapshot = await accountsService.accountRef(refId).get();
@@ -885,15 +883,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
     console.log('filtered accounts', {config: configAccounts.length, report: reportAccounts.length});
 
-    for (const account of configAccounts) {
-      console.log(account.timezone);
-    }
-    for (const account of reportAccounts) {
-      console.log(account.timezone);
-    }
-
     const configTasks = configAccounts.map(account => this.getConfigTask(account));
-
 
     // Filter out accounts that have no usage, for no config tasks
     reportAccounts = reportAccounts.filter(a => (a.usage && Object.keys(a.usage).length > 0) || !isUsage);

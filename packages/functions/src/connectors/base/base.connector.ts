@@ -477,7 +477,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
         res.send(data);
       } catch (e) {
         if (e.code === 202) {
-          res.send({asyncId: req.query.asyncId});
+          res.status(e.code).send({message: e.message, asyncId: req.query.asyncId});
         } else {
           throw e;
         }

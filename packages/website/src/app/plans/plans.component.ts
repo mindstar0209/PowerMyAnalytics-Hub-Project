@@ -186,6 +186,14 @@ export class PlansComponent extends BaseComponent implements OnInit {
       tap(() => dialogRef.close()),
       takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
     ).subscribe();
+
+    // Redirect to billing page
+    dialogRef.afterClosed().pipe(
+      tap(() => {
+        this.router.navigate( ['organizations', this.organization.id, 'billing']);
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   changeIsYearly() {

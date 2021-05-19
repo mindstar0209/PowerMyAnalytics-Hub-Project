@@ -204,7 +204,7 @@
                 <td></td>
                 <td *ngFor="let plan of plans" class="td-align-center">
                   <ng-container
-                    *ngIf="organization && organization.billing.status !== 'cancelled' && organization.billing.status !== 'paused'">
+                    *ngIf="organization && organization.billing.isActive">
                     <button (click)="changePlan(plan, t('changePlanConfirm'))"
                             *ngIf="planCurrent.codeMonthly == plan.monthlyCode && planCurrent.code == plan.monthlyCode && isYearly"
                             class="billing-button-action"

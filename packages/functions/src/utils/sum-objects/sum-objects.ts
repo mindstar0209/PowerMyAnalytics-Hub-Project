@@ -82,7 +82,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
     return formula.substr(1, formula.length - 2);
   }
 
-  if (formula in dimensions && !(formula in sum)) {
+  if (formula in dimensions && (!(formula in sum) || isNaN(dimensions[formula]))) {
     return dimensions[formula];
   }
 

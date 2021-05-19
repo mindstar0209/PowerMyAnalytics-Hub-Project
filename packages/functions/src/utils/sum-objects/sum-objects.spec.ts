@@ -291,4 +291,22 @@ describe('Calculated Formulas', () => {
     expect(aggregated[0].b).toEqual(5);
     expect(aggregated[0].a).toEqual(6);
   });
+
+  it('Should calculate non-existing facebook custom field - regression 1881, 1884, 1892', () => {
+    const formula = `REGEXP_EXTRACT(custom, 'actions_offsite_conversion.custom.1354407858241955":"(.*?)"')`;
+
+    const dimensions: any = {custom: '{"actions_offsite_conversion.custom.1382695908729493":"432"}', actions_1354407858241955: 0};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual("");
+  });
+
+  it('Should calculate existing facebook custom field - regression 1881, 1884, 1892', () => {
+    const formula = `REGEXP_EXTRACT(custom, 'actions_offsite_conversion.custom.1382695908729493":"(.*?)"')`;
+
+    const dimensions: any = {custom: '{"actions_offsite_conversion.custom.1382695908729493":"432"}', actions_1382695908729493: 0};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual("432");
+  });
 });

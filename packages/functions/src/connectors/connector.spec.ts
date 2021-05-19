@@ -26,6 +26,12 @@ export class DataConnectorTest {
     it('reportTypes should be defined', () => {
       expect(this.connector.reportTypes.length).toBeGreaterThan(0);
     });
+    it('reportTypes should not include "config"', () => {
+      expect(this.connector.reportTypes.includes('config')).toBeFalsy();
+    });
+    it('reportTypes should not include "reports"', () => {
+      expect(this.connector.reportTypes.includes('report')).toBeFalsy();
+    });
   }
 
   testGetAccount() {
@@ -307,7 +313,7 @@ export class DataConnectorTest {
         const schemaSet = new Set(this.schema.map(col => col.name));
         gaFields.forEach(f => {
           expect(schemaSet.has(f)).toBeTruthy();
-        })
+        });
       });
     }
   }

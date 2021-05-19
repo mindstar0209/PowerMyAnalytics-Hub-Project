@@ -46,6 +46,12 @@ export interface ReportFilters {
   conditions: ReportFilterCondition[];
 }
 
+export interface ReportResponse {
+  data: any[];
+  schema: SchemaItem[];
+  executionId: string | null;
+}
+
 export class DataConnectorReport {
 
   fullSchema: SchemaItem[] = [];
@@ -337,7 +343,7 @@ export class DataConnectorReport {
     return data.concat(extraData);
   }
 
-  async getWrapped(): Promise<{ data: any[], schema: SchemaItem[], executionId: string | null }> {
+  async getWrapped(): Promise<ReportResponse> {
     let data = await this.getData();
 
     if (data.length > 0) {
@@ -407,7 +413,6 @@ export class DataConnectorReport {
 
   async get(asString = false) {
     // This method wraps `getWrapped`, and logs the report request to the database
-
 
     try {
       const report = await this.getWrapped();

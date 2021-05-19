@@ -183,7 +183,7 @@ export class TaskerSQLDatabase implements TaskManager {
   /**
    * What tasks should run at a given time offset?
    */
-  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]> {
     return [];
   }
 

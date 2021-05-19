@@ -14,7 +14,7 @@ import {accountMiddleware} from '../../http/middlewares/account.middleware';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import * as adminTypes from 'firebase-admin';
-import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {dayOffset, dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
@@ -35,6 +35,7 @@ import * as md5 from 'js-md5';
 import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 import {currentTotalMemory} from '../../utils/inspect/memory';
 import {accountsService} from '../../services';
+import * as moment from 'moment-timezone';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -729,7 +730,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
   }
 
-  getSingleTask(account: T, dateRange: DateRange, subType: string, query: any): InitialTask {
+  getSingleTask(account: T, dateRange: DateRange<string>, subType: string, query: any): InitialTask {
     // dateRange should be immutable
     const dates: DateRange = {
       start: new Date(dateRange.start),
@@ -785,7 +786,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What are the tasks for a given account
    */
-  getAccountTasks(account: T, dateRange: DateRange, isUsage = true): InitialTask[] {
+  getAccountTasks(account: T, dateRange: DateRange<string>, isUsage = true): InitialTask[] {
     const queries = this.queries(account);
 
     // Remove don't fetch types
@@ -840,44 +841,78 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What tasks should run at a given time offset?
    */
-  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
-    const configOffset = 22 * 60;
+  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]> {
 
-    if (timeOffset !== null && !(timeOffset in this.taskTimes) && timeOffset !== configOffset) {
-      return [];
+    console.log('timeOffset', timeOffset);
+    let accounts: T[] = [];
+    if (refId) {
+      const accountSnapshot = await accountsService.accountRef(refId).get();
+      if (accountSnapshot.exists) {
+        const account = accountSnapshot.data() as T;
+        if (account.type === this.type) {
+          accounts = [account];
+        }
+      }
+    } else {
+      accounts = await accountsService.listByProvider(this.provider.type) as T[];
+      console.log('Got all accounts', currentTotalMemory(), accounts.length);
     }
-
-    let accounts: T[] = await accountsService.listByProvider(this.provider.type) as T[];
-
-    console.log('Got all accounts', currentTotalMemory());
-
-    // Filter out accounts that have no usage
-    accounts = accounts.filter(a => (a.usage && Object.keys(a.usage).length > 0) || !isUsage);
 
     // Filter out accounts not belonging to any active organization
     accounts = accounts.filter(a => a.organizations && a.organizations.length > 0
       && a.organizations.map(org => org.id).some(id => organizations.has(id)));
 
-    const activeAccounts = accounts.filter(account => !account.token.invalid
+    accounts = accounts.filter(account => !account.token.invalid
       || this.provider.type === 'facebook'); // TODO remove specific rule
 
-    // Run config tasks 10pm
-    if (timeOffset === configOffset || subType === 'config') {
-      return activeAccounts.map(account => this.getConfigTask(account));
+    const configOffset = 22 * 60;
+
+    const configAccounts = [];
+    let reportAccounts = [];
+
+    // Filter out accounts that have a different time zone and the time is not timeOffset
+    for (const account of accounts) {
+      let offset = timeOffset;
+      if (account.timezone) {
+        offset = dayOffset(moment().tz(account.timezone).hours());
+      }
+      if (timeOffset === null || (offset as number) in this.taskTimes) {
+        reportAccounts.push(account);
+      }
+      if (offset == configOffset) {
+        configAccounts.push(account);
+      }
+    }
+    console.log('filtered accounts', {config: configAccounts.length, report: reportAccounts.length});
+
+    for (const account of configAccounts) {
+      console.log(account.timezone);
+    }
+    for (const account of reportAccounts) {
+      console.log(account.timezone);
     }
 
-    const dateRange = Tasker.taskDateRange(days, from, this.minTaskDays);
+    const configTasks = configAccounts.map(account => this.getConfigTask(account));
 
-    const allTasks: InitialTask[][] = activeAccounts.map(account => this.getAccountTasks(account, dateRange, isUsage));
-    const tasks = allTasks.reduce((a, b) => a.concat(b), []);
+
+    // Filter out accounts that have no usage, for no config tasks
+    reportAccounts = reportAccounts.filter(a => (a.usage && Object.keys(a.usage).length > 0) || !isUsage);
+
+    const defaultDateRange = Tasker.taskDateRange(days, from, this.minTaskDays);
+
+    const allTasks: InitialTask[][] = reportAccounts.map(account => {
+      const dateRange = account.timezone ? Tasker.taskDateRange(days, from, this.minTaskDays, account.timezone) : defaultDateRange;
+      return this.getAccountTasks(account, dateRange, isUsage);
+    });
+    const reportTasks = allTasks.reduce((a, b) => a.concat(b), []);
     if (timeOffset !== null && timeOffset in this.taskTimes) {
       const taskTypes = this.taskTimes[timeOffset];
       if (taskTypes !== null) {
-        return tasks.filter(task => !task.subType || taskTypes.has(task.subType));
+        return reportTasks.filter(task => !task.subType || taskTypes.has(task.subType));
       }
     }
 
-    return tasks;
+    return reportTasks.concat(configTasks);
   }
 
 

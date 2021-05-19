@@ -107,7 +107,7 @@ export class SQLIntegration implements TaskManager {
     return [];
   }
 
-  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]> {
     const taskTimeOffset: number = 21 * 60;
     if (timeOffset !== null && timeOffset !== taskTimeOffset) {
       return [];

@@ -7,7 +7,7 @@ import {admin} from '../../firebase';
 import {ServerError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {InitialTask} from '../tasker/tasker';
-import {dayTime} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataConnector} from '../../connectors/base/base.connector';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
@@ -30,10 +30,10 @@ export class OnWriteAccount extends OnWriteDocument {
     }
   ];
 
-  initialDateRange(connector: DataConnector): DateRange {
+  initialDateRange(connector: DataConnector): DateRange<string> {
     return {
-      start: new Date(Date.now() - connector.firstCronDays * dayTime),
-      end: new Date()
+      start: toShortISO(new Date(Date.now() - connector.firstCronDays * dayTime)),
+      end: toShortISO(new Date())
     };
   }
 
@@ -45,8 +45,7 @@ export class OnWriteAccount extends OnWriteDocument {
 
     // Add account tasks for accounts with no config
     await Promise.all(connectors.filter(c => !c.configMainKey).map(async c => {
-      const defaultDateRange: DateRange = this.initialDateRange(c);
-
+      const defaultDateRange = this.initialDateRange(c);
       tasks = tasks.concat(await c.getAccountTasks(account, defaultDateRange, false));
     }));
 
@@ -70,7 +69,7 @@ export class OnWriteAccount extends OnWriteDocument {
 
       const queryKey = (obj: any) => Object.keys(obj).map(k => obj[k]).join('@@');
 
-      const initialDateRange: DateRange = this.initialDateRange(connector);
+      const initialDateRange: DateRange<string> = this.initialDateRange(connector);
       Object.keys(afterQueries).forEach(type => {
         // Only create tasks for date invariant / lifetime reporting types
         // if (connector.dontFetch.has(type) || (!connector.dateRangeInvariant.has(type) && !(type in connector.lifetimeReporting) && !connector.forcedCache.has(type))) {

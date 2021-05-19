@@ -13,12 +13,14 @@ export const timeZoneOffset = new Date().getTimezoneOffset();
 // Returns a date in ISO 8601 format YYYY-mm-dd
 type ShortISOFormat = 'day' | 'month';
 
-export function toShortISO(date: Date | string, format: ShortISOFormat = 'day'): string {
+export function toShortISO(date: Date | string | any, format: ShortISOFormat = 'day'): string {
   let dateString = date;
 
   if (typeof date !== 'string') {
     if (date instanceof Date) {
       dateString = date.toISOString();
+    } else if(date._isAMomentObject) {
+      dateString = date.format();
     } else {
       throw new Error('toShortISO date is not a Date object');
     }
@@ -55,4 +57,9 @@ export function offsetLabel(offset: number) {
   const hour = Math.floor(absolute / hourMinutes);
 
   return hourLabel(hour);
+}
+
+
+export function dayOffset(hours: number) {
+  return hours * 60;
 }

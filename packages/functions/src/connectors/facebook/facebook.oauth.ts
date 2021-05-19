@@ -129,7 +129,13 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
 
     otherParams.appsecret_proof = crypto.createHmac('sha256', this.config.clientSecret).update(accessToken).digest('hex');
 
-    const url = this.buildURL(path, fields, otherParams, after);
+    // Build new other params, remove date constraints when "afterDate" exists
+    const newOtherParams = {...otherParams};
+    if(afterDate) {
+      delete newOtherParams.since;
+      delete newOtherParams.until;
+    }
+    const url = this.buildURL(path, fields, newOtherParams, after);
 
     console.info('Requesting Facebook', url, accessToken);
     const res = await fetch(url, {headers: {'authorization': 'Bearer ' + accessToken}});

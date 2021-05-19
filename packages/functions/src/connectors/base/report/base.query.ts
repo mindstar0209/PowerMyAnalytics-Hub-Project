@@ -191,7 +191,7 @@ export class ReportQuery {
     }).reduce((a, b) => a.concat(b), []);
 
     const requests = ranges.map(async range => {
-      const config = {type: this.report.type, ...this.query, fields: columns};
+      const config = {type: this.report.type, ...this.query, fields: columns, ...this.report.params.options};
       const data = await this.report.connector.syncData(this.report.account, range, config);
 
       return data.filter(d => { // Only rows in relevant date range

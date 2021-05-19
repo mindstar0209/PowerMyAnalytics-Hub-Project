@@ -141,6 +141,9 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           delete o.refunds;
 
           o.tags = o.tags.join(', ');
+          if (o.customer) {
+            o.customer.tags = o.customer.tags ? o.customer.tags.join(', ') : null;
+          }
           o.payment_method = o.paymentGatewayNames.join(', ');
           delete o.paymentGatewayNames;
 

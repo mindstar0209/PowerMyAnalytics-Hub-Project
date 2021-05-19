@@ -7,6 +7,7 @@ import {calcFormula} from '../utils/sum-objects/sum-objects';
 import {DateRange} from '../../../shared/interfaces/date-range';
 import {toShortISO} from '../../../shared/utils/date/date';
 import {accountsService, sql} from '../services';
+import {flatArrayList} from '../utils/flat-array/flat-array';
 
 // const parallel = require('mocha.parallel');
 
@@ -296,6 +297,19 @@ export class DataConnectorTest {
       }
       expect(didFail).toBeFalsy();
     });
+
+    if (this.connector.googleAnalyticsConfig) {
+      it('Schema should include all googleAnalyticsConfig fields', () => {
+        expect(this.schema).toBeDefined();
+
+        const gaFields = flatArrayList(Object.values(this.connector.googleAnalyticsConfig));
+
+        const schemaSet = new Set(this.schema.map(col => col.name));
+        gaFields.forEach(f => {
+          expect(schemaSet.has(f)).toBeTruthy();
+        })
+      });
+    }
   }
 
   testQueries() {

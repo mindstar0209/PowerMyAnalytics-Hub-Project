@@ -68,10 +68,10 @@ const productionConnectors: [string, DataConnector][] = [
   // ['stripe-acct_1DA3eKGBf6bzWHeN', connectorInstances.stripe],
   // ['constantcontact-info@idfa-org', connectorInstances.constantcontact],
   // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
-  // ['tiktok-6818763178366714885', connectorInstances.tiktok],
+  ['tiktok-6818763178366714885', connectorInstances.tiktok],
   // ['woocommerce-floridahillnursery-com', connectorInstances.woocommerce],
   // ['google-108261413761964836678', connectorInstances.google_ads],
-  ['google-101762309108642442439', connectorInstances.google_analytics],
+  // ['google-101762309108642442439', connectorInstances.google_analytics],
 ];
 
 const connectors = productionConnectors;

@@ -42,6 +42,7 @@ export class AccountDialogComponent extends BaseComponent implements OnInit, OnD
 
   translationPathRoot = 'organizations.organization.integrations.sql.';
   organizationId: string;
+  subAccountKey: string;
   isUpdateAccountsDirectly = false;
 
   constructor(private dialogRef: MatDialogRef<AccountDialogComponent>,
@@ -94,14 +95,19 @@ export class AccountDialogComponent extends BaseComponent implements OnInit, OnD
       startWith([])
     );
 
-    // Get sub-accounts for the selected account
-    combineLatest([this.organization$, connectorType.valueChanges, connectorAccount.valueChanges]).pipe(
-      filter(([organization, type, accountId]) => Boolean(organization && type && accountId)),
+    // Get sub-accounts for the selected account (if sub-accounts exist)
+    combineLatest([this.organization$, connectorType.valueChanges, connectorAccount.valueChanges, this.connectors$]).pipe(
+      filter(([organization, type, accountId, connectorsState]) => Boolean(organization && type && accountId)),
       distinctUntilChanged(),
-      tap(([organization, type, accountId]: [OrganizationModel, string, string]) => {
-        // console.log('Get account config for:', type, accountId);
+      tap(([organization, type, accountId, connectorsState]: [OrganizationModel, string, string, ConnectorsStateModel]) => {
+        // console.log('Get account config for:', type, accountId, connectorsState.entities[type].subAccountKey);
         this.configGroup.reset();
-        this.store.dispatch(new GetConnectorConfig(type, accountId, organization.id));
+        this.subAccountKey = null;
+
+        if (connectorsState.entities[type].subAccountKey) {
+          this.subAccountKey = connectorsState.entities[type].subAccountKey;
+          this.store.dispatch(new GetConnectorConfig(type, accountId, organization.id));
+        }
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -148,22 +154,23 @@ export class AccountDialogComponent extends BaseComponent implements OnInit, OnD
     const connectorAccount = this.form.get('accountId').value;
 
     // Set sub-accounts
-    let connectorConfigType = '';
     let connectorConfigKeys = [];
     let connectorConfigNames = [];
 
-    if (this.configGroup.controls && Object.keys(this.configGroup.controls).length > 0) {
-      connectorConfigType = Object.keys(this.configGroup.controls)[0];
-
-      connectorConfigKeys = this.configGroup.controls[connectorConfigType].value;
+    if (this.configGroup.controls && this.subAccountKey && this.subAccountKey in this.configGroup.controls) {
+      connectorConfigKeys = this.configGroup.controls[this.subAccountKey].value;
       connectorConfigNames = connectorConfigKeys.map(accountKey => {
         const option = this.connectorConfigOptions.find(o => o.value === accountKey);
         return option ? option.label : null;
       });
+    } else {
+      // There are no sub-accounts for the account, so simply use the accountID as the uage key
+      const usageKey = connectorAccount.replace(connectorType + '-', '');
+      connectorConfigKeys.push(usageKey);
     }
 
     // Add accounts
-    // console.log('SQL usage:', connectorType, connectorAccount, connectorConfigType, connectorConfigKeys, connectorConfigNames);
+    // console.log('SQL usage:', connectorType, connectorAccount, this.subAccountKey, connectorConfigKeys, connectorConfigNames);
     const confirmTitle = this.transloco.translate(this.translationPathRoot + 'addAccountsConfirm');
     const confirmMessage = this.transloco.translate(this.translationPathRoot + 'addAccountsConfirmMessage');
 
@@ -174,7 +181,7 @@ export class AccountDialogComponent extends BaseComponent implements OnInit, OnD
       switchMap(() => {
         if (this.isUpdateAccountsDirectly) {
           // Add account usage directly to Firestore. This requires updating the Firestore rules to allow multiple updates to the organization.connections subcollection
-          return this.store.dispatch(new AddAccountUsage(this.organizationId, connectorAccount, connectorType, connectorConfigType, connectorConfigKeys, connectorConfigNames));
+          return this.store.dispatch(new AddAccountUsage(this.organizationId, connectorAccount, connectorType, this.subAccountKey, connectorConfigKeys, connectorConfigNames));
         } else {
           // Add account usage via organizations HTTP endpoint
           const usage = {
@@ -184,6 +191,7 @@ export class AccountDialogComponent extends BaseComponent implements OnInit, OnD
             usageNames: connectorConfigNames
           };
 
+          // console.log('UpdateSQLDatabaseUsage:', usage);
           return this.store.dispatch(new UpdateSQLDatabaseUsage(usage));
         }
       }),

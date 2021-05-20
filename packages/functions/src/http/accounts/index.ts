@@ -35,17 +35,20 @@ app.get('/backfill', async (req: express.Request, res: express.Response) => {
     throw new EntityNotFoundError('connector');
   }
 
-  const dateRange = {
-    start: new Date(start),
-    end: new Date(end)
-  };
+  const dateRange = {start, end};
 
   const account: ProviderAccountDocument = req.accountSnapshot.data() as ProviderAccountDocument;
   account.usage = {[connector]: {[usageKey]: toShortISO(new Date())}};
 
-  let tasks: InitialTask[] = await connectorObj.getAccountTasks(account, dateRange);
+  const configTask: InitialTask = connectorObj.getConfigTask(account, true);
+  const accountTasks: InitialTask[] = await connectorObj.getAccountTasks(account, dateRange);
+  let tasks = [...accountTasks, configTask];
+
   // Filter out tasks we don't want to run on backfill
   tasks = tasks.filter(t => !connectorObj.manualBackfillIgnoreTypes.has(String(t.subType)));
+  for (const task of tasks) {
+    task.priority = true;
+  }
 
   await tasker.create(tasks);
 

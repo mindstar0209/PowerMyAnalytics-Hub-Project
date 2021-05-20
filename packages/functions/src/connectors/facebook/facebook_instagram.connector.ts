@@ -177,7 +177,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
     switch (config.type) {
       case 'media':
-      case'stories':
+      case 'stories':
         const insightsData = insights.data.map((d: any) => {
           let obj = {
             page_id: config.page_id,

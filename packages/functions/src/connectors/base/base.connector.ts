@@ -14,12 +14,12 @@ import {accountMiddleware} from '../../http/middlewares/account.middleware';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import * as adminTypes from 'firebase-admin';
-import {dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
+import {dayOffset, dayTime, hourTime, toShortISO} from '../../../../shared/utils/date/date';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
-import {AuthorizationError, BadRequestError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
-import {DataConnectorReport, ReportRequestParams} from './report/base.report';
+import {AuthorizationError, BadRequestError, CodedError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {DataConnectorReport, ReportRequestParams, ReportResponse} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
@@ -34,7 +34,8 @@ import {currencies} from '../../utils/currencies/currencies';
 import * as md5 from 'js-md5';
 import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 import {currentTotalMemory} from '../../utils/inspect/memory';
-import {accountsService} from '../../services';
+import {accountsService, organizationsService} from '../../services';
+import * as moment from 'moment-timezone';
 
 export interface GoogleAnalyticsConnectorConfig {
   date?: string[];
@@ -124,7 +125,13 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   protected readonly taskTimes: Dictionary<null | Set<string>> = {0: null};
   protected readonly tasksManagementParallelCounter: number | null = null;
 
+  private tasker!: Tasker;
+
   protected constructor(public type: string, public provider: R) {
+  }
+
+  attachTasker(tasker: Tasker) {
+    this.tasker = tasker;
   }
 
   // Init is applying some settings automatically based on other settings.
@@ -437,9 +444,59 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     };
   }
 
+  getReportTask(req: express.Request, report: DataConnectorReport, accountId: string, organizationId: string): InitialTask {
+    report.params.dateRange.exclusive = false;
+    return {
+      refId: accountId,
+      collection: this.tasksCollection,
+      type: this.type,
+      priority: true,
+      subType: 'report',
+      query: {organizationId, query: JSON.stringify(req.query), body: JSON.stringify(req.body)},
+      dates: report.params.dateRange,
+      tracker: this.type + '/report/' + uuid()
+    };
+  }
+
+  async getAsyncReportData(asyncId: string): Promise<string> {
+    const query = {directory: asyncId, maxResults: 1};
+    const [file] = (await tasksBucket.getFiles(query))[0];
+    if (!file) {
+      throw new CodedError(202, 'Report is not ready yet');
+    }
+    const content = await tasksBucket.file(file.name).download();
+    // The response is stored in the first row of the file content
+    return JSON.stringify(JSON.parse(String(content))[0]);
+  }
+
   async reportRequest(req: express.Request, res: express.Response) {
-    const report = new DataConnectorReport(this, this.reportRequestParams(req), req.organizationSnapshot, req);
+    // If a report was initiated, get it from the storage if done
+    if (req.query.asyncId) {
+      try {
+        const data = await this.getAsyncReportData(req.query.asyncId as string);
+        res.send(data);
+      } catch (e) {
+        if (e.code === 202) {
+          res.status(e.code).send({message: e.message, asyncId: req.query.asyncId});
+        } else {
+          throw e;
+        }
+      }
+      return;
+    }
+
+    const reportParams = this.reportRequestParams(req);
+    const report = new DataConnectorReport(this, reportParams, req.organizationSnapshot, req);
     await report.init(req.accountSnapshot);
+
+    // If report allowed to be asynchronous and some live data is required, make it async
+    if ('async' in req.query && report.queries.some(q => q.liveRanges.length > 0)) {
+      const task = this.getReportTask(req, report, req.accountSnapshot.id, req.organizationSnapshot.id);
+      await this.tasker.create([task]);
+      res.send(JSON.stringify({asyncId: task.tracker, executionId: report.executionId}));
+      return;
+    }
+
     const jsonStr = await report.get(true);
     res.send(jsonStr);
   }
@@ -543,6 +600,22 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return [];
   }
 
+  async runReportTask(task: Task) {
+    const accountSnapshot = await accountsService.accountRef(task.refId).get();
+    const organizationSnapshot = await organizationsService.organizationRef(task.query.organizationId).get();
+
+    const reportParams = this.reportRequestParams({
+      query: JSON.parse(task.query.query),
+      body: JSON.parse(task.query.body)
+    } as any);
+    const report = new DataConnectorReport(this, reportParams, organizationSnapshot);
+    await report.init(accountSnapshot);
+
+    const response = (await report.get()) as ReportResponse;
+    return new DataResponse([response]);
+  }
+
+
   async runSync(task: Task, waitTime = 0): Promise<void> {
     try {
       const newTasks = await this.run(task);
@@ -559,7 +632,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   }
 
   calcChunkDateRange(type: string, data: Dictionary[]): DateRange {
-    if (!this.dateRangeInvariant.has(type)) {
+    if (!this.dateRangeInvariant.has(type) && type !== 'report') {
       const dates = data.map(d => new Date(d[this.dateColumn]).getTime());
       return {
         start: new Date(dates.reduce((a, b) => Math.min(a, b), Infinity)), // Min date - Math.min causes call stack exceeded
@@ -598,7 +671,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
 
     console.log('[Memory] before run data', currentTotalMemory());
-    const report = await this.runDataTask(task, account);
+    const report = task.subType === 'report' ? await this.runReportTask(task) : await this.runDataTask(task, account);
     console.log('[Memory] after run data', currentTotalMemory());
 
     const reportData: Dictionary<any[]> = isIterable(report.data) ? {'': report.data} : report.data;
@@ -656,6 +729,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
    */
   async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number | null) {
     if (tracker !== null || !task.tracker) {
+      return [];
+    }
+
+    if (task.subType === 'report') {
       return [];
     }
 
@@ -729,7 +806,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     }
   }
 
-  getSingleTask(account: T, dateRange: DateRange, subType: string, query: any): InitialTask {
+  getSingleTask(account: T, dateRange: DateRange<string>, subType: string, query: any): InitialTask {
     // dateRange should be immutable
     const dates: DateRange = {
       start: new Date(dateRange.start),
@@ -785,7 +862,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What are the tasks for a given account
    */
-  getAccountTasks(account: T, dateRange: DateRange, isUsage = true): InitialTask[] {
+  getAccountTasks(account: T, dateRange: DateRange<string>, isUsage = true): InitialTask[] {
     const queries = this.queries(account);
 
     // Remove don't fetch types
@@ -840,44 +917,68 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
   /**
    * What tasks should run at a given time offset?
    */
-  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
-    const configOffset = 22 * 60;
-
-    if (timeOffset !== null && !(timeOffset in this.taskTimes) && timeOffset !== configOffset) {
-      return [];
+  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]> {
+    let accounts: T[] = [];
+    if (refId) {
+      const accountSnapshot = await accountsService.accountRef(refId).get();
+      if (accountSnapshot.exists) {
+        const account = accountSnapshot.data() as T;
+        if (account.type === this.type) {
+          accounts = [account];
+        }
+      }
+    } else {
+      accounts = await accountsService.listByProvider(this.provider.type) as T[];
+      console.log('Got all accounts', currentTotalMemory(), accounts.length);
     }
-
-    let accounts: T[] = await accountsService.listByProvider(this.provider.type) as T[];
-
-    console.log('Got all accounts', currentTotalMemory());
-
-    // Filter out accounts that have no usage
-    accounts = accounts.filter(a => (a.usage && Object.keys(a.usage).length > 0) || !isUsage);
 
     // Filter out accounts not belonging to any active organization
     accounts = accounts.filter(a => a.organizations && a.organizations.length > 0
       && a.organizations.map(org => org.id).some(id => organizations.has(id)));
 
-    const activeAccounts = accounts.filter(account => !account.token.invalid
+    accounts = accounts.filter(account => !account.token.invalid
       || this.provider.type === 'facebook'); // TODO remove specific rule
 
-    // Run config tasks 10pm
-    if (timeOffset === configOffset || subType === 'config') {
-      return activeAccounts.map(account => this.getConfigTask(account));
+    const configOffset = 22 * 60;
+
+    const configAccounts = [];
+    let reportAccounts = [];
+
+    // Filter out accounts that have a different time zone and the time is not timeOffset
+    for (const account of accounts) {
+      let offset = timeOffset;
+      if (account.timezone) {
+        offset = dayOffset(moment().tz(account.timezone).hours());
+      }
+      if (timeOffset === null || (offset as number) in this.taskTimes) {
+        reportAccounts.push(account);
+      }
+      if (offset == configOffset) {
+        configAccounts.push(account);
+      }
     }
+    console.log('filtered accounts', {config: configAccounts.length, report: reportAccounts.length});
 
-    const dateRange = Tasker.taskDateRange(days, from, this.minTaskDays);
+    const configTasks = configAccounts.map(account => this.getConfigTask(account));
 
-    const allTasks: InitialTask[][] = activeAccounts.map(account => this.getAccountTasks(account, dateRange, isUsage));
-    const tasks = allTasks.reduce((a, b) => a.concat(b), []);
+    // Filter out accounts that have no usage, for no config tasks
+    reportAccounts = reportAccounts.filter(a => (a.usage && Object.keys(a.usage).length > 0) || !isUsage);
+
+    const defaultDateRange = Tasker.taskDateRange(days, from, this.minTaskDays);
+
+    const allTasks: InitialTask[][] = reportAccounts.map(account => {
+      const dateRange = account.timezone ? Tasker.taskDateRange(days, from, this.minTaskDays, account.timezone) : defaultDateRange;
+      return this.getAccountTasks(account, dateRange, isUsage);
+    });
+    const reportTasks = allTasks.reduce((a, b) => a.concat(b), []);
     if (timeOffset !== null && timeOffset in this.taskTimes) {
       const taskTypes = this.taskTimes[timeOffset];
       if (taskTypes !== null) {
-        return tasks.filter(task => !task.subType || taskTypes.has(task.subType));
+        return reportTasks.filter(task => !task.subType || taskTypes.has(task.subType));
       }
     }
 
-    return tasks;
+    return reportTasks.concat(configTasks);
   }
 
 

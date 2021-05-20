@@ -4,4 +4,5 @@ export interface ProviderAccount {
   name: string;
   email: string | null;
   photoURL: string | null;
+  timezone?: string;
 }

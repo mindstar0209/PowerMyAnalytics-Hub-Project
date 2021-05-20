@@ -1,6 +1,6 @@
 import {admin} from '../../firebase';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {dateRangeToStringRange, dayTime, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
+import {dateRangeToStringRange, mysqlDate, dayOffset, toShortISO} from '../../../../shared/utils/date/date';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import * as functions from 'firebase-functions';
@@ -17,6 +17,7 @@ import {currentTotalMemory} from '../../utils/inspect/memory';
 import {SystemLogsService} from '../../services/system-logs/system-logs.service';
 import {cloneDeep} from 'lodash';
 import {organizationsService, sql} from '../../services';
+import * as moment from 'moment-timezone';
 
 
 export class TaskerLock {
@@ -96,7 +97,7 @@ export interface TaskManager {
 
   postRun(task: Task, managerRef: admin.database.Reference, tracker?: number | null): Promise<InitialTask<any>[]>;
 
-  getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]>;
+  getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]>;
 }
 
 export class Tasker {
@@ -124,27 +125,30 @@ export class Tasker {
     return 7;
   }
 
-  static taskDateRange(days_?: number, from?: Date, minDays?: number): DateRange {
+  static taskDateRange(days_?: number, from?: string, minDays?: number, timezone?: string): DateRange<string> {
     let days = days_ || Tasker.taskDaysByDate();
     if (minDays) {
       days = Math.max(days, minDays);
     }
 
+    let startDate, endDate;
     // If specified from date
     if (from) {
-      return {
-        start: from,
-        end: new Date(from.getTime() + days * dayTime)
-      };
+      startDate = moment.tz(from, timezone as any);
+      endDate = startDate.clone().add(days, 'days');
+    } else {
+      // Because today isn't over yet, lets get data up to yesterday
+      let now = moment();
+      if (timezone) {
+        now = now.tz(timezone);
+      }
+      endDate = now.set({hour: 0, minute: 0, second: 0, millisecond: -1});
+      startDate = endDate.clone().add(-days, 'days');
     }
 
-    // Because today isn't over yet, lets get data up to yesterday
-    const end = new Date();
-    end.setHours(0, 0, 0, -1);
-
     return {
-      start: new Date(end.getTime() - days * dayTime),
-      end
+      start: toShortISO(startDate),
+      end: toShortISO(endDate)
     };
   }
 
@@ -721,9 +725,8 @@ export class Tasker {
     res.json({message: 'Successfully removed all tasks'});
   }
 
-  async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, from?: Date, refId?: string, isUsage?: boolean, except?: string[]) {
-
-    const timeOffset = overrideOffset ? null : new Date().getHours() * 60;
+  async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, from?: string, refId?: string, isUsage?: boolean, except?: string[]) {
+    const timeOffset = overrideOffset ? null : dayOffset(new Date().getHours());
     console.log('Creating tasks at offset', timeOffset);
 
     let runners = this.runners.filter(task => !type || task.type === type);
@@ -739,7 +742,7 @@ export class Tasker {
 
     for (const runner of runners) {
       const now = Date.now();
-      const runnerTasks = await runner.getTasks(timeOffset, activateOrganizations, days, from, subType, isUsage);
+      const runnerTasks = await runner.getTasks(timeOffset, activateOrganizations, days, from, subType, refId, isUsage);
       groupedTasks.push(runnerTasks);
       console.log(runner.type, (Date.now() - now) / 1000, runnerTasks.length, currentTotalMemory());
     }
@@ -772,12 +775,12 @@ export class Tasker {
     const type = req.query.type || undefined;
     const subType = req.query.subType || undefined;
     const days = req.query.days ? Number(req.query.days) : undefined;
-    const from = req.query.from ? new Date(req.query.from as string) : undefined;
+    const from = req.query.from ? req.query.from : undefined;
     const refId = req.query.refId || undefined;
     const except = (req.query.except as string || '').split(',');
     const isUsage = !('noUsage' in req.query) || !refId;
 
-    const tasksNumber = await this.cronCreateTasks(true, type as string, subType as string, days, from, refId as string, isUsage, except);
+    const tasksNumber = await this.cronCreateTasks(true, type as string, subType as string, days, from as string, refId as string, isUsage, except);
     res.json({message: 'Successfully created ' + tasksNumber + ' tasks'});
   }
 

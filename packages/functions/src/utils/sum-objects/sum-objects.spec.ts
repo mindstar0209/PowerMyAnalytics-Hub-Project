@@ -309,4 +309,13 @@ describe('Calculated Formulas', () => {
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
     expect(calc).toEqual("432");
   });
+
+  it('Should calculate full facebook custom field - regression 1815', () => {
+    const formula = `NARY_MAX(CAST(REGEXP_EXTRACT(custom, 'action_values_offsite_conversion.custom.1821559674522891":"(.*?)"') AS NUMBER), 0)`;
+
+    const dimensions: any = {custom: '{"actions_offsite_conversion.custom.196031668414462":"12","actions_offsite_conversion.custom.358777394687170":"21","actions_offsite_conversion.custom.359382631462871":"6","actions_offsite_conversion.custom.741835756175673":"6"}'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(0);
+  });
 });

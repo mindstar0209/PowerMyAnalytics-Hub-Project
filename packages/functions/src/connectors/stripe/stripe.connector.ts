@@ -37,6 +37,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
   };
 
   reportTypes: StripeType[] = ['balance', 'transactions', 'charges', 'customers'];
+  tablesPriority = ['customers']
 
   constructor() {
     super('stripe', new StripeOAuthProvider());

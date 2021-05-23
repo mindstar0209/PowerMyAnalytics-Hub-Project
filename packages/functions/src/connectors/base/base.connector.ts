@@ -923,7 +923,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       const accountSnapshot = await accountsService.accountRef(refId).get();
       if (accountSnapshot.exists) {
         const account = accountSnapshot.data() as T;
-        if (account.type === this.type) {
+        if (account.type === this.provider.type) {
           accounts = [account];
         }
       }

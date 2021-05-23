@@ -597,9 +597,6 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           limit
         }, false, after);
 
-        const util = require('util')
-        console.log(util.inspect(adsets.data, {showHidden: false, depth: null}))
-
         const adsetsData = adsets.data.map((d: any) => {
           if (d.id) {
             d.adset_id = d.id;

@@ -59,7 +59,16 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
 
   async accounts(token: Token): Promise<GoogleAnalyticsViews[]> {
     const client = new GoogleAPIClient(googleAuthenticationConfig.api.analytics.main);
-    const data: { items: GoogleAnalyticsAccounts[] } = await client.request('management/accountSummaries', token);
+    let data: { items: GoogleAnalyticsAccounts[] };
+    try {
+      data = await client.request('management/accountSummaries', token);
+    } catch (e) {
+      if (e.message.indexOf('User does not have any Google Analytics account.') !== -1) {
+        return [];
+      } else {
+        throw e;
+      }
+    }
 
     return data.items.map(account => {
       return account.webProperties.map(property => {
@@ -84,7 +93,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
   }
 
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
-    if (account.token.scope.indexOf('https://www.googleapis.com/auth/analytics.edit') === -1) {
+    if (account.token.scope.indexOf('https://www.googleapis.com/auth/analytics') === -1) {
       throw new BadRequestError('This Google account is missing Google Analytics permissions. Please go to https://hub.powermyanalytics.com/organizations/?provider=google and "Add Account" again.');
     }
 

@@ -291,4 +291,31 @@ describe('Calculated Formulas', () => {
     expect(aggregated[0].b).toEqual(5);
     expect(aggregated[0].a).toEqual(6);
   });
+
+  it('Should calculate non-existing facebook custom field - regression 1881, 1884, 1892', () => {
+    const formula = `REGEXP_EXTRACT(custom, 'actions_offsite_conversion.custom.1354407858241955":"(.*?)"')`;
+
+    const dimensions: any = {custom: '{"actions_offsite_conversion.custom.1382695908729493":"432"}', actions_1354407858241955: 0};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual("");
+  });
+
+  it('Should calculate existing facebook custom field - regression 1881, 1884, 1892', () => {
+    const formula = `REGEXP_EXTRACT(custom, 'actions_offsite_conversion.custom.1382695908729493":"(.*?)"')`;
+
+    const dimensions: any = {custom: '{"actions_offsite_conversion.custom.1382695908729493":"432"}', actions_1382695908729493: 0};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual("432");
+  });
+
+  it('Should calculate full facebook custom field - regression 1815', () => {
+    const formula = `NARY_MAX(CAST(REGEXP_EXTRACT(custom, 'action_values_offsite_conversion.custom.1821559674522891":"(.*?)"') AS NUMBER), 0)`;
+
+    const dimensions: any = {custom: '{"actions_offsite_conversion.custom.196031668414462":"12","actions_offsite_conversion.custom.358777394687170":"21","actions_offsite_conversion.custom.359382631462871":"6","actions_offsite_conversion.custom.741835756175673":"6"}'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(0);
+  });
 });

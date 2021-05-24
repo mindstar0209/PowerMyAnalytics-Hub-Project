@@ -213,3 +213,6 @@ export const tasker = new Tasker(taskRunners);
 export const taskerFunctions = tasker.exports();
 
 export const importerFunctions: any = importer.gaExports(tasker);
+
+// Attach tasker to the connectors
+ConnectorsList.forEach((c: DataConnector, i) => c.attachTasker(tasker));

@@ -8,7 +8,7 @@ import {Select, Store} from '@ngxs/store';
 import {Observable, of} from 'rxjs';
 import {MatProgressSpinner, MatSpinner} from '@angular/material/progress-spinner';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
-import {ResetError} from '@store/app/app.actions';
+import {ResetError, SetIframe} from '@store/app/app.actions';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {RedirectAfterSignIn} from '@store/auth/auth.actions';
 
@@ -23,6 +23,7 @@ export class AppComponent implements OnInit {
   @HostBinding('class') routeClass = '';
 
   @Select(state => state.app.isLoading) isLoading$: Observable<boolean>;
+  @Select(state => state.app.isIframe) isIframe$: Observable<boolean>;
   @Select(state => state.app.error) error$: Observable<string>;
   @Select(state => state.auth) auth$: Observable<any>;
   @Select(state => Boolean(state.auth.isInitialized && !state.auth.isLoggedIn)) isLoggedOut$: Observable<boolean>;
@@ -44,11 +45,21 @@ export class AppComponent implements OnInit {
     this.manageAppErrors();
     this.manageAfterLoginRedirect();
     this.manageRouteClass();
+    this.manageRouteIframe();
   }
 
   manageRouteClass() {
     this.router.events.subscribe(val => {
       this.routeClass = window.location.pathname.replace(/\//, '_');
+    });
+  }
+
+  manageRouteIframe() {
+    // Allow iframing of hub content by removing header and footer
+    this.route.queryParams.subscribe(params => {
+      if (params.iframe) {
+        this.store.dispatch(SetIframe);
+      }
     });
   }
 

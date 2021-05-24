@@ -140,7 +140,11 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           });
           delete o.refunds;
 
+          // order and customer tags #1879
           o.tags = o.tags.join(', ');
+          if (o.customer) {
+            o.customer.tags = o.customer.tags ? o.customer.tags.join(', ') : null;
+          }
           o.payment_method = o.paymentGatewayNames.join(', ');
           delete o.paymentGatewayNames;
 

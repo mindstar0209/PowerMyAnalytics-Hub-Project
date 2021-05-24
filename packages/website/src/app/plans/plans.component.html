@@ -1,10 +1,10 @@
-<div [class.container]="!isBillingRoute">
+<div [class.container]="!isBillingRoute && (isIframe$ | async) === false">
   <div class="container-vertical">
     <ng-container *transloco="let t; read: 'organizations.organization.billing.plans'">
 
       <!-- Plans -->
 
-      <mat-card class="billing-card">
+      <mat-card *ngIf="(isIframe$ | async) === false" class="billing-card card-margin-top">
         <mat-card-content>
           <!-- Current plan -->
 
@@ -204,7 +204,7 @@
                 <td></td>
                 <td *ngFor="let plan of plans" class="td-align-center">
                   <ng-container
-                    *ngIf="organization && organization.billing.status !== 'cancelled' && organization.billing.status !== 'paused'">
+                    *ngIf="organization && organization.billing.isActive">
                     <button (click)="changePlan(plan, t('changePlanConfirm'))"
                             *ngIf="planCurrent.codeMonthly == plan.monthlyCode && planCurrent.code == plan.monthlyCode && isYearly"
                             class="billing-button-action"
@@ -249,8 +249,7 @@
 
       <!-- Addons info -->
 
-      <br/>
-      <mat-card class="billing-card">
+      <mat-card *ngIf="(isIframe$ | async) === false" class="billing-card card-margin-top">
         <mat-card-content>
           <h2>{{ t('addons') }}</h2>
 
@@ -299,8 +298,139 @@
         </mat-card-content>
       </mat-card>
 
-      <!-- Pause/resume subscription (show only when route is Billing and only for 'live' subscriptions) -->
+      <!-- Cost estimator -->
+      <mat-card class="billing-card card-margin-top">
+        <mat-card-content>
 
+          <!-- Cost estimator header and toggle yearly/monthly -->
+          <ng-container *transloco="let t; read: 'organizations.organization.billing.explain'">
+            <div class="flex-row-between">
+              <h2>{{ t('estimator.title') }}</h2>
+
+              <div class="flex-row-between" id="toggle-period" *transloco="let t; read: 'organizations.organization.billing'">
+                <strong>{{t('monthly') | titlecase}}&nbsp;&nbsp;</strong>
+                <mat-slide-toggle [(ngModel)]="isYearly" (change)="changeIsYearly()"></mat-slide-toggle>
+                <strong>&nbsp;&nbsp;{{t('yearly') | titlecase}}</strong>
+              </div>
+            </div>
+
+            <!-- Cost estimator inputs -->
+            <div class="flex-row-start flex-row-align-start">
+              <div>
+                <div class="flex-row-start flex-row-align-center estimator-controls">
+                  <span class="estimator-slider-label">{{ t('estimator.users') }}:</span>
+                  <mat-slider class="estimator-slider"
+                    [max]="estimatorUsersMax" [min]="estimatorUsersMin"
+                    [step]="1" [thumbLabel]="false"
+                    [(ngModel)]="estimatorUsers" (change)="estimatorChange()" (input)="estimatorUsersDrag = $event.value">
+                  </mat-slider>
+                  <span class="estimator-slider-value">{{ estimatorUsersDrag }}</span>
+                  <span>{{ t('estimator.users') }}</span>
+                </div>
+
+                <div class="flex-row-start flex-row-align-center estimator-controls">
+                  <span class="estimator-slider-label">{{ t('estimator.accounts') }}:</span>
+                  <mat-slider class="estimator-slider"
+                    [max]="estimatorAccountsMax"  [min]="estimatorAccountsMin"
+                    [step]="1" [thumbLabel]="false"
+                    [(ngModel)]="estimatorAccounts" (change)="estimatorChange()" (input)="estimatorAccountsDrag = $event.value">
+                  </mat-slider>
+                  <span class="estimator-slider-value">{{ estimatorAccountsDrag }}</span>
+                  <span>{{ t('estimator.accountsShort') }}</span>
+                </div>
+
+                <div class="flex-row-start flex-row-align-center estimator-controls">
+                  <span class="estimator-slider-label">{{ t('estimator.locations') }}:</span>
+                  <mat-slider class="estimator-slider"
+                    [max]="estimatorLocationsMax" [min]="estimatorLocationsMin"
+                    [step]="1" [thumbLabel]="false"
+                    [(ngModel)]="estimatorLocations" (change)="estimatorChange()" (input)="estimatorLocationsDrag = $event.value">
+                  </mat-slider>
+                  <span class="estimator-slider-value">{{ estimatorLocationsDrag }}</span>
+                  <span>{{ t('estimator.locationsShort') }}</span>
+                </div>
+              </div>
+
+              <div class="spacer"></div>
+              <div>
+                <h3>{{ t('estimator.integrations') }}:</h3>
+
+                <mat-checkbox class="estimator-checkbox"
+                  [(ngModel)]="isIntegrationSpreadsheets"
+                  (change)="estimatorChange()">Spreadsheets</mat-checkbox><br/>
+
+                <mat-checkbox class="estimator-checkbox" [disabled]="true"
+                  [(ngModel)]="isIntegrationSql"
+                  (change)="estimatorChange()">SQL</mat-checkbox>
+              </div>
+            </div>
+
+            <!-- Cost estimator comparison table -->
+            <br/><br/>
+            <table mat-table *ngIf="estimateDataSource" [dataSource]="estimateDataSource" id="table-estimator">
+              <ng-container matColumnDef="rowLabel">]
+                <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" [class.td-estimate-best-left]="data.isLeastCost" mat-cell>
+                  <span [class.plan-current]="data.rowType !== 'header'">{{data.rowLabel}}</span>
+                  <span *ngIf="data.rowType == 'header' && isYearly">&nbsp;&nbsp;({{ t('yearly') }})</span>
+                  <span *ngIf="data.rowType == 'header' && !isYearly">&nbsp;&nbsp;({{ t('monthly') }})</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="plan">
+                <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" mat-cell>
+                  <span *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{data.plan.toFixed(2)}}</span>
+                  <span *ngIf="data.rowType == 'header'" class="estimate-header">{{data.plan}}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="accounts">]
+                <td *matCellDef="let data" class="td-border-left" [class.td-estimate-best]="data.isLeastCost" mat-cell>
+                  <span *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{data.accounts.toFixed(2)}}</span>
+                  <span *ngIf="data.rowType == 'total'" class="estimate-price-per">&nbsp;&nbsp;({{ 'currency.USD' | transloco}}{{data.addonAccountPrice.toFixed(2)}} each)</span>
+                  <span *ngIf="data.rowType == 'header'">{{data.accounts}}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="locations">
+                <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" mat-cell>
+                  <span *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{data.locations.toFixed(2)}}</span>
+                  <span *ngIf="data.rowType == 'total'" class="estimate-price-per">&nbsp;&nbsp;({{ 'currency.USD' | transloco}}{{data.addonLocationPrice.toFixed(2)}} each)</span>
+                  <span *ngIf="data.rowType == 'header'">{{data.locations}}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="users">
+                <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" mat-cell>
+                  <span *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{data.users.toFixed(2)}}</span>
+                  <span *ngIf="data.rowType == 'header'">{{data.users}}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="spreadsheets">
+                <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" mat-cell>
+                  <span *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{data.spreadsheets.toFixed(2)}}</span>
+                  <span *ngIf="data.rowType == 'header'">{{data.spreadsheets}}</span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="total">
+                <td *matCellDef="let data" class="td-border-left" [class.td-estimate-best]="data.isLeastCost" [class.td-estimate-best-right]="data.isLeastCost" mat-cell>
+                  <span *ngIf="data.rowType == 'total'" class="estimate-total">
+                    {{ 'currency.USD' | transloco }}{{data.total.toFixed(2)}}
+                    <fa-icon *ngIf="data.isLeastCost" [icon]="['fas', 'check-circle']" class="estimate-best"></fa-icon>
+                  </span>
+                  <span *ngIf="data.rowType == 'header'">{{data.total}}</span>
+                </td>
+              </ng-container>
+
+              <tr *matRowDef="let datum; columns: estimateColumns;" mat-row></tr>
+            </table>
+          </ng-container>
+
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Pause/resume subscription (show only when route is Billing and only for 'live' subscriptions) -->
       <br/>
       <ng-container *ngIf="isBillingRoute && organization$ | async as organization">
         <ng-container *ngIf="organization?.billing as billing">
@@ -350,6 +480,7 @@
           </ng-container>
         </ng-container>
       </ng-container>
+
     </ng-container>
   </div>
 </div>

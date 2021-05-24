@@ -1,6 +1,6 @@
-<app-nav></app-nav>
+<app-nav *ngIf="(isIframe$ | async) === false"></app-nav>
 <div id="wrap-router">
   <router-outlet></router-outlet>
 </div>
 <!--<app-get-started *ngIf="isLoggedOut$ | async"></app-get-started>-->
-<app-footer></app-footer>
+<app-footer *ngIf="(isIframe$ | async) === false"></app-footer>

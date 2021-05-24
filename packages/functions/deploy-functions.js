@@ -1,4 +1,5 @@
 const functions = require('./lib/functions/src/index');
+const { execSync } = require('child_process');
 
 function flatten(obj) {
   const newObj = {};
@@ -17,17 +18,19 @@ function flatten(obj) {
 }
 
 // let functionNames = Object.keys(flatten(functions)).filter(n => n.indexOf('subscription') > -1 || n.indexOf('organ') > -1);
-let functionNames = Object.keys(flatten(functions)).filter(n => n.indexOf('facebook.pages.report') > -1);
+let functionNames = Object.keys(flatten(functions)).filter(n => n.indexOf('facebook.instagram.report') > -1);
 
 functionNames = functionNames.sort((a, b) => a.startsWith('connectors') ? 1 : -1);
 
 console.log(functionNames.length, "Functions in total");
 
 while (functionNames.length > 0) {
-  const cmd = "firebase deploy --only=" + functionNames.splice(0, 40).map(f => "functions:" + f).join(",");
+  const cmd = "firebase deploy --only=" + functionNames.splice(0, 30).map(f => "functions:" + f).join(",");
   console.log(cmd);
-  // execSync('npm run lint', {stdio: 'inherit'});
+  // execSync(cmd, {stdio: 'inherit'});
 }
 
 
 process.exit();
+
+

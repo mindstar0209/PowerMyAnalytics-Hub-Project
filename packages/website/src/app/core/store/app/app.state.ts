@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {Action, State, StateContext} from '@ngxs/store';
-import {DisplayError, FetchPricingInfo, ResetError, StartLoading, StopLoading} from '@store/app/app.actions';
+import {DisplayError, FetchPricingInfo, ResetError, StartLoading, StopLoading, SetIframe} from '@store/app/app.actions';
 import {SubscriptionPlan} from '@pma/shared/types/organization';
 import {PricingService} from '@core/services/pricing/pricing.service';
 
@@ -11,12 +11,14 @@ export interface AppStatePricingModel {
 
 export interface AppStateModel {
   isLoading: boolean;
+  isIframe: boolean;
   error: string;
   pricing?: AppStatePricingModel;
 }
 
 const initialState: AppStateModel = {
   isLoading: false,
+  isIframe: false,
   error: null
 };
 
@@ -38,6 +40,11 @@ export class AppState {
   @Action(StopLoading)
   async stopLoading({patchState}: StateContext<AppStateModel>) {
     return patchState({isLoading: false});
+  }
+
+  @Action(SetIframe)
+  async setIframe({patchState}: StateContext<AppStateModel>) {
+    return patchState({isIframe: true});
   }
 
   @Action(DisplayError)

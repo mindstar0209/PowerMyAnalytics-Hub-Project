@@ -596,6 +596,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           effective_status: effectiveStatus,
           limit
         }, false, after);
+
         const adsetsData = adsets.data.map((d: any) => {
           if (d.id) {
             d.adset_id = d.id;
@@ -604,13 +605,14 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
           // Update fields names
           d.adset_name = d.name;
-          d.adset_daily_budget = d.daily_budget;
           delete d.name;
-          delete d.daily_budget;
 
           d.stop_time = d.end_time; // Don't remove end_time, people might be using
 
-          adsetsCurrencyFields.forEach(f => d[f] = d[f] ? Number(d[f]) / 100 : null);
+          adsetsCurrencyFields.forEach(f => {
+            d[`adset_${f}`] = d[f] ? Number(d[f]) / 100 : null;
+            delete d[f];
+          });
 
           // This field can be very long
           if (d.promoted_object && d.promoted_object.pixel_rule) {

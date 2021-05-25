@@ -11,8 +11,9 @@ type WalmartType = 'inventory' | 'orders' | 'returns';
 export interface WalmartReportDataConfig extends ReportDataConfig {
   type: WalmartType;
   page?: string;
+  filter?: 'SellerFulfilled' | 'WFSFulfilled' | '3PLFulfilled' // https://github.com/Power-My-Analytics/issues/issues/1269#issuecomment-838291537
 }
-
+// TODO ask Amit of making table not override + make unique key
 export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuthProvider, WalmartReportDataConfig> {
 
   lifetimeReporting: any = {
@@ -180,6 +181,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         otherParams = config.page ? {} : {
           createdStartDate: start,
           createdEndDate: end,
+          shipNodeType: config.filter,
           limit: 200
         };
         req = await this.provider.request(path, account.token, 'orders', 'GET', otherParams, Boolean(config.page));
@@ -202,5 +204,16 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
       default:
         throw new Error('Must supply type');
     }
+  }
+
+  queries(account: WalmartAccount) {
+    const tasks = super.queries(account);
+    tasks.orders = [
+      {[this.mainKey]: account.id, filter: 'SellerFulfilled'},
+      {[this.mainKey]: account.id, filter: 'WFSFulfilled'},
+      {[this.mainKey]: account.id, filter: '3PLFulfilled'}
+    ];
+
+    return tasks;
   }
 }

@@ -109,7 +109,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
           const fullFunc = `${name}(${parenMatch})`;
 
           if (f.indexOf(fullFunc) > -1) {
-            const args = getArgs(parenMatch).map(arg => calcFormula(dimensions, data, sum, arg, name === "NARY_MAX"));
+            const args = getArgs(parenMatch).map(arg => calcFormula(dimensions, data, sum, arg, name === 'NARY_MAX'));
             // @ts-ignore
             f = f.replace(fullFunc, String(aggregator(...args)));
             isMatch = true;

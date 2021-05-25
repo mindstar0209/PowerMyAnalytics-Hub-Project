@@ -26,7 +26,7 @@ export interface CriteoSubAccount {
 export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthProvider, CriteoReportDataConfig> {
   configMainKey = 'account_id';
 
-  isCurrencySupported = true;
+  isCurrencySupported = true; // TODO remove after June 15 2021 and support using account currency by default
 
   minTaskDays = 4; // Criteo data changes after some time
 

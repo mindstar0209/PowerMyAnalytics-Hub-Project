@@ -26,7 +26,7 @@ export class SheetsService {
   /**
    * Get all document data from snapshot, mapping organization refs to organizations IDs
    */
-  static async getDocumentData(docSnapshot: FirebaseFirestore.DocumentSnapshot) {
+  static getDocumentData(docSnapshot: FirebaseFirestore.DocumentSnapshot) {
     const data = docSnapshot.data();
     if (!data) {
       return {};
@@ -42,7 +42,7 @@ export class SheetsService {
   /**
    * Get single doc for spreadsheetId
    */
-  static async getFromSpreadsheet(spreadsheetId: string, userId: string, isAllData = false) {
+  static async getFromSpreadsheet(spreadsheetId: string, userId: string) {
     const query = await SheetsService.collection
       .where('spreadsheetId', '==', spreadsheetId)
       .where('users', 'array-contains', userId)
@@ -53,17 +53,13 @@ export class SheetsService {
       throw new EntityNotFoundError(`Spreadsheet ${spreadsheetId} not found for user ${userId}`);
     }
 
-    if (isAllData) {
-      return this.getDocumentData(query.docs[0]);
-    } else {
-      return query.docs[0];
-    }
+    return this.getDocumentData(query.docs[0]);
   }
 
   /**
    * Get single doc for refreshTriggerId
    */
-  static async getFromTrigger(refreshTriggerId: string, isAllData = false) {
+  static async getFromTrigger(refreshTriggerId: string) {
     const query = await SheetsService.collection
       .where('refreshTriggerId', '==', refreshTriggerId)
       .limit(1)
@@ -73,11 +69,7 @@ export class SheetsService {
       throw new EntityNotFoundError('sheets');
     }
 
-    if (isAllData) {
-      return this.getDocumentData(query.docs[0]);
-    } else {
-      return query.docs[0];
-    }
+    return this.getDocumentData(query.docs[0]);
   }
 
   /**

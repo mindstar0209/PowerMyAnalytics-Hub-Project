@@ -93,7 +93,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
   }
 
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
-    if (account.token.scope.indexOf('https://www.googleapis.com/auth/analytics') === -1) {
+    if (account.token.scope.indexOf('https://www.googleapis.com/auth/analytics.edit') === -1) {
       throw new BadRequestError('This Google account is missing Google Analytics permissions. Please go to https://hub.powermyanalytics.com/organizations/?provider=google and "Add Account" again.');
     }
 

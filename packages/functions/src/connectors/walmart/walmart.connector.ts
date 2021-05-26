@@ -141,6 +141,11 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
   }
 
   async reportData(account: WalmartAccount, dateRange: DateRange, config: WalmartReportDataConfig): Promise<DataResponse> {
+    // no live report live requests because it crash Walmart servers
+    if (config.fields) {
+      return new DataResponse([]);
+    }
+
     let start = toShortISO(dateRange.start);
     let end = toShortISO(dateRange.end);
     const today = new Date();

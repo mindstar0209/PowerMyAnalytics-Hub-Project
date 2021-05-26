@@ -25,5 +25,20 @@
       "semanticGroup": "CURRENCY",
       "semanticType": "CURRENCY_USD"
     }
+  },
+  {
+    "name": "num_of_orders",
+    "tables": [
+      "orders"
+    ],
+    "label": "Number Of Orders",
+    "description": "The number of orders.",
+    "formula": "COUNT_DISTINCT(customerOrderId)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

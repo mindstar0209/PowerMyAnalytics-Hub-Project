@@ -13,13 +13,16 @@ export interface WalmartReportDataConfig extends ReportDataConfig {
   page?: string;
   filter?: 'SellerFulfilled' | 'WFSFulfilled' | '3PLFulfilled' // https://github.com/Power-My-Analytics/issues/issues/1269#issuecomment-838291537
 }
-// TODO ask Amit of making table not override + make unique key
-export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuthProvider, WalmartReportDataConfig> {
 
+export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuthProvider, WalmartReportDataConfig> {
   lifetimeReporting: any = {
     inventory: [this.dateColumn, ['sku']]
   };
+
+  noOverride = new Set<WalmartType>(['orders']); // do not delete by date range, replace by key. for updated entities.
+
   tablesPriority = ['orders'];
+
   tablesJoin = {
     orders: {
       returns: {

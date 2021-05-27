@@ -235,6 +235,7 @@
   "organizations.organization.billing.status.trial_expired": "Trial Expired",
   "organizations.organization.billing.status.live": "Active",
   "organizations.organization.billing.status.cancelled": "Cancelled",
+  "organizations.organization.billing.status.cancelled_from_dunning": "Cancelled",
   "organizations.organization.billing.status.non_renewing": "Cancelled at End of Term",
   "organizations.organization.billing.status.sent": "Sent",
   "organizations.organization.billing.status.dunning": "Dunning",

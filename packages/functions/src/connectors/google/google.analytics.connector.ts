@@ -127,16 +127,17 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
 
     switch (config.type) {
       case 'insights':  // live only
-        const requestDimensions = subsetFields(GoogleAnalyticsFields['dimensions'], config.fields).map((d: string) => ({name: 'ga:' + d}));
-        const requestMetrics = subsetFields(GoogleAnalyticsFields['metrics'], config.fields).map((m: string) => ({expression: 'ga:' + m}));
+        const requestDimensions = subsetFields(GoogleAnalyticsFields['dimensions'], config.fields);
+        const requestMetrics = subsetFields(GoogleAnalyticsFields['metrics'], config.fields);
+        const rateMetrics = subsetFields(GoogleAnalyticsRateMetrics, config.fields);
 
         const query = {
           'reportRequests': [{
             'viewId': `${config.view_id}`,
             'pageSize': 100000,
             'dateRanges': [{'startDate': `${start}`, 'endDate': `${end}`}],
-            'dimensions': requestDimensions,
-            'metrics': requestMetrics
+            'dimensions': requestDimensions.map((d: string) => ({name: 'ga:' + d})),
+            'metrics': requestMetrics.concat(rateMetrics).map((m: string) => ({expression: 'ga:' + m}))
           }]
         };
 
@@ -149,9 +150,6 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
         const responseMetrics = responseFields.metricHeader.metricHeaderEntries.map((m: any) => m.name.substr(3));
 
         const responseData = res.reports[0].data.rows || [];
-
-        // Find rate metrics for dividing by 100
-        const rateMetrics = subsetFields(GoogleAnalyticsRateMetrics, responseMetrics);
 
         report = responseData.map((datum: any) => {
           const result: Dictionary = {};

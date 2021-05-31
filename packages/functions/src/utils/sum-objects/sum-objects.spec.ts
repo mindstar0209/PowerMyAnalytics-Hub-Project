@@ -73,7 +73,8 @@ describe('Calculated Formulas', () => {
     date: '2020040113',
     age_gender: 'age.gender',
     fName: 'A',
-    lName: 'B'
+    lName: 'B',
+    nully: null
   };
 
   const data = [
@@ -175,6 +176,18 @@ describe('Calculated Formulas', () => {
     const formula = 'CAST(fName AS NUMBER)';
     const calc = calcFormula(dimensions, data, sums, formula);
     expect(calc).toEqual(NaN);
+  });
+
+  it('Should handle LENGTH formula when string', () => {
+    const formula = 'LENGTH(date)';
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual(dimensions.date.length);
+  });
+
+  it('Should handle LENGTH formula when null', () => {
+    const formula = 'LENGTH(nully)';
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual(0);
   });
 
   it('Should handle CAST formula over available REGEX - regression 1494', () => {

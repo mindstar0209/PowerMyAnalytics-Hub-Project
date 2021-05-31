@@ -75,7 +75,8 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
     COUNT_DISTINCT: (res: number[]) => Array.isArray(res) ? new Set(res).size : 1,
     NARY_MAX: (arg0: number, arg1: number) => Math.max(arg0, arg1),
     MAX: (res: number[]) => res.reduce((a: number, b: number) => Math.max(a, b), -Infinity),
-    CONCAT: (arg0: string, arg1: string) => '"' + arg0 + arg1 + '"'
+    CONCAT: (arg0: string, arg1: string) => '"' + arg0 + arg1 + '"',
+    LENGTH: (arg: string | null) => arg ? String(arg).length : 0
   };
 
   if (formula.charAt(0) === '"' && formula.charAt(formula.length - 1) === '"') {

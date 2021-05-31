@@ -57,7 +57,8 @@ const adGroupsDimensionsJoin = {
 const adsDimensionsJoin = {
   keys: ['ad_id'],
   extra: {
-    ad_groups_dimensions: adGroupsDimensionsJoin
+    ad_groups_dimensions: adGroupsDimensionsJoin,
+    assets: assetJoin
   }
 };
 

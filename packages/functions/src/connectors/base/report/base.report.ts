@@ -130,7 +130,7 @@ export class DataConnectorReport {
       return await this.initWrap(accountSnapshot);
     } catch (e) {
       await this.updateLog({
-        status: e.code || 500,
+        status: isNaN(e.code) ? 500 : e.code,
         error: e.message
       });
 

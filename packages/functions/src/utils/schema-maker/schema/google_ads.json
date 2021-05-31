@@ -363,5 +363,19 @@
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY"
     }
+  },
+  {
+    "name": "unified_image",
+    "tables": [
+      "ads_dimensions"
+    ],
+    "label": "Image",
+    "description": "",
+    "formula": "CASE WHEN LENGTH(imageUrl) > 0 THEN imageUrl ELSE assetImageUrl END",
+    "dataType": "STRING",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "IMAGE"
+    }
   }
 ]

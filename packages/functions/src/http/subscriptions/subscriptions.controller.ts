@@ -140,6 +140,19 @@ export class SubscriptionsController {
           await subscriptionService.get(organization.billing.subscriptionId, orgSnap);
         }));
       }
+
+      // Log Zoho payment event
+      await Promise.all(organizationSnapshots.map(async (orgSnap) => {
+        const organization = orgSnap.data() as OrganizationDocument;
+
+        await SystemLogsService.log('zoho', {
+          date: mysqlDate(new Date()),
+          organizationId: orgSnap.id,
+          subscriptionId: organization.billing.subscriptionId,
+          updateType: 'from-zoho-payment',
+          payload: JSON.stringify(req.body)
+        });
+      }));
     }
 
     res.send('').status(201);

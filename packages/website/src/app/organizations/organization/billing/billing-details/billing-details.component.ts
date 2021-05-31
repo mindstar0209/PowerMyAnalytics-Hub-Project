@@ -120,7 +120,7 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
   }
 
   canReactivate(organization: OrganizationModel): boolean {
-    if (organization.billing.status !== 'cancelled') {
+    if (!this.isBillingCancelled(organization.billing)) {
       return false;
     }
 

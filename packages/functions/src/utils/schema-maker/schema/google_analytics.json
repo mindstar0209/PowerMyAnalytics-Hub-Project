@@ -163,5 +163,35 @@
       "semanticGroup": "CURRENCY",
       "semanticType": "CURRENCY_USD"
     }
+  },
+  {
+    "name": "avgEventValue",
+    "tables": [
+      "insights"
+    ],
+    "label": "Avg. Value (Events)",
+    "description": "The average value of an event.",
+    "formula": "SUM(eventValue)/SUM(totalEvents)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "eventsPerSessionWithEvent",
+    "tables": [
+      "insights"
+    ],
+    "label": "Events / Session with Event",
+    "description": "The average number of events per session with event.",
+    "formula": "SUM(totalEvents)/SUM(sessionsWithEvent)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

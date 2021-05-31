@@ -11,14 +11,18 @@ type WalmartType = 'inventory' | 'orders' | 'returns';
 export interface WalmartReportDataConfig extends ReportDataConfig {
   type: WalmartType;
   page?: string;
+  filter?: 'SellerFulfilled' | 'WFSFulfilled' | '3PLFulfilled' // https://github.com/Power-My-Analytics/issues/issues/1269#issuecomment-838291537
 }
 
 export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuthProvider, WalmartReportDataConfig> {
-
   lifetimeReporting: any = {
     inventory: [this.dateColumn, ['sku']]
   };
+
+  noOverride = new Set<WalmartType>(['orders']); // do not delete by date range, replace by key. for updated entities.
+
   tablesPriority = ['orders'];
+
   tablesJoin = {
     orders: {
       returns: {
@@ -137,6 +141,11 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
   }
 
   async reportData(account: WalmartAccount, dateRange: DateRange, config: WalmartReportDataConfig): Promise<DataResponse> {
+    // no live report live requests because it crash Walmart servers
+    if (config.fields) {
+      return new DataResponse([]);
+    }
+
     let start = toShortISO(dateRange.start);
     let end = toShortISO(dateRange.end);
     const today = new Date();
@@ -180,6 +189,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         otherParams = config.page ? {} : {
           createdStartDate: start,
           createdEndDate: end,
+          shipNodeType: config.filter,
           limit: 200
         };
         req = await this.provider.request(path, account.token, 'orders', 'GET', otherParams, Boolean(config.page));
@@ -202,5 +212,16 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
       default:
         throw new Error('Must supply type');
     }
+  }
+
+  queries(account: WalmartAccount) {
+    const tasks = super.queries(account);
+    tasks.orders = [
+      {[this.mainKey]: account.id, filter: 'SellerFulfilled'},
+      {[this.mainKey]: account.id, filter: 'WFSFulfilled'},
+      {[this.mainKey]: account.id, filter: '3PLFulfilled'}
+    ];
+
+    return tasks;
   }
 }

@@ -32,6 +32,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
   };
   tablesPriority = ['account', 'account_lifetime', 'media', 'stories', 'hashtags'];
 
+  dateRangeExclusive = new Set<FacebookInstagramType>(['account_daily']);
   dateRangeSensitive = {media: Infinity, account_daily: 30};
   overrideQueryDays = {media: 365};
   taskTimes = {

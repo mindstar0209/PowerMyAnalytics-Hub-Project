@@ -21,6 +21,7 @@ export type GoogleAdsType =
   | 'campaigns_dimensions'
   | 'ad_groups_dimensions'
   | 'ads_dimensions'
+  | 'assets'
   | 'keywords'
   | 'search';
 
@@ -40,6 +41,10 @@ export interface GoogleAdsSubAccount {
 
 const campaignsDimensionsJoin = {
   keys: ['campaign_id'],
+};
+
+const assetJoin = {
+  keys: ['asset_id'],
 };
 
 const adGroupsDimensionsJoin = {
@@ -62,7 +67,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   configMainKey = 'account_id';
 
-  dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions']);
+  dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets']);
 
   tablesPriority = ['insights', 'keywords', 'search'];
 
@@ -82,7 +87,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     },
     ads_dimensions: {
       ad_groups_dimensions: adGroupsDimensionsJoin,
-      campaigns_dimensions: campaignsDimensionsJoin
+      campaigns_dimensions: campaignsDimensionsJoin,
+      assets: assetJoin,
     },
     ad_groups_dimensions: {
       campaigns_dimensions: campaignsDimensionsJoin
@@ -109,7 +115,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6'
   };
 
-  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'keywords', 'search'];
+  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search'];
 
   constructor() {
     super('google_ads', new GoogleOAuthProvider());
@@ -219,7 +225,6 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     if (req && 'accountSnapshot' in req) {
       const config = this.getReqConfig(req);
       const relevantAccountIds = config[this.configMainKey] as Set<string>;
-      console.log('relevantAccountIds', relevantAccountIds);
 
       const allAccounts: GoogleAdsSubAccount[] = (req as any).accountSnapshot.get('adsAccounts') || [];
       const accounts = allAccounts.filter(({id}: any) => relevantAccountIds.has(id));
@@ -454,6 +459,17 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
         return new DataResponse(report, req.extras);
 
+      case 'assets':
+        req = await reportQuery(googleAdsSqlQueries[config.type]);
+        res = req.data.results || [];
+
+        report = res.map((datum: any) => ({
+          asset_id: datum.asset.id,
+          assetImageUrl: datum.asset ? datum.asset.imageAsset ? datum.asset.imageAsset.fullSize.url : null : null
+        }));
+
+        return new DataResponse(report, req.extras);
+
       case 'ads_dimensions':
         req = await reportQuery(googleAdsSqlQueries[config.type]);
         res = req.data.results || [];
@@ -542,6 +558,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
                 adData.description1 = datum.adGroupAd.ad.responsiveDisplayAd.descriptions[0] ? datum.adGroupAd.ad.responsiveDisplayAd.descriptions[0].text : null;
                 adData.description2 = datum.adGroupAd.ad.responsiveDisplayAd.descriptions[1] ? datum.adGroupAd.ad.responsiveDisplayAd.descriptions[1].text : null;
                 adData.ad_name = adData.headline1;
+                adData.asset_id = datum.adGroupAd.ad.responsiveDisplayAd.marketingImages ? datum.adGroupAd.ad.responsiveDisplayAd.marketingImages[0].asset.split('/')[3] : null;
               }
               break;
 

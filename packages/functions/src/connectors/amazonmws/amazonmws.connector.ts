@@ -380,8 +380,14 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       case '_GET_SELLER_FEEDBACK_DATA_': // feedback
         report = res.data;
 
+        // define marketplace for converting date
+        let marketPlace = account.marketplace || account.token.marketplace;
+        if (report[0]['Fecha']) { // spanish feedback but the default market place is USA, convert date like Spain
+          marketPlace = 'A1RKKUPIHCS9HS';
+        }
+
         // translate
-        if (report[0]['日付']) {
+        if (report[0]['日付'] || report[0]['Datum'] || report[0]['Fecha']) {
           report = report.map(datum => {
             const translated: any = {};
             Object.keys(datum).forEach(key => {
@@ -400,9 +406,12 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           delete fixed.Order_ID;
 
           // build date changed by EU or US (other) region
+          if (fixed.Date.indexOf('.') > -1) {
+            fixed.Date = fixed.Date.split('.').join('/');
+          }
           date = fixed.Date.split('/');
 
-          fixed.date = amazonMWSMarketplaces[account.marketplace || account.token.marketplace].format
+          fixed.date = amazonMWSMarketplaces[marketPlace].format
             .replace('XX', '20') // 21st century
             .replace('YY', date[2])
             .replace('MM', date[0].length === 1 ? `0${date[0]}` : date[0])

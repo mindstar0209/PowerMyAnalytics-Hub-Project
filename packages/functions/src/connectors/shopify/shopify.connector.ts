@@ -159,6 +159,10 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
             o.referrer_source = o.customerJourneySummary.lastVisit ? o.customerJourneySummary.lastVisit.sourceType ? o.customerJourneySummary.lastVisit.sourceType : o.customerJourneySummary.lastVisit.source === 'direct' ? o.referrer_source : 'Unknown' : 'Unknown';
           }
 
+          // customerJourney is deprecated, use customerJourneySummary, but keep the old name for not breaking reports
+          o.customerJourney = o.customerJourneySummary;
+          delete o.customerJourneySummary;
+
           return o;
         });
 

@@ -80,7 +80,7 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
             closed
             clientIp
             discountCode
-            customerJourney
+            customerJourneySummary
             {
               customerOrderIndex
               firstVisit

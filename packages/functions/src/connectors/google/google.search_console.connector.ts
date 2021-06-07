@@ -189,6 +189,10 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
             delete datum.keys;
           }
 
+          if (!datum.date) { // case of total by date range
+            datum.date = start;
+          }
+
           return datum;
         });
 

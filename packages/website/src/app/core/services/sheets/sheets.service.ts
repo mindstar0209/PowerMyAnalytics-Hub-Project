@@ -31,7 +31,8 @@ export class SheetsService extends BaseService {
 
     return this.afs.collection('sheets', ref => {
       let q: any = ref;
-      q = q.where(`organizations`, 'array-contains', organizationRef);
+      q = q.where('organizations', 'array-contains', organizationRef);
+      q = q.where('status', '==', 'active');
       return q;
     })
       .snapshotChanges()

@@ -148,16 +148,20 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           o.payment_method = o.paymentGatewayNames.join(', ');
           delete o.paymentGatewayNames;
 
-          o.is_returning_customer = o.customerJourney ? o.customerJourney.customerOrderIndex > 1 : false;
+          o.is_returning_customer = o.customerJourneySummary ? o.customerJourneySummary.customerOrderIndex > 1 : false;
 
           // asking about better wat to get referrer source - https://community.shopify.com/c/Shopify-APIs-SDKs/Traffic-referrer-source-via-Shopify-Admin-API-GraphiQL/m-p/675954#M45914
           o.referrer_source = 'Direct';
-          if (o.customerJourney) {
-            if (!o.customerJourney.lastVisit) { // lastVisit is firstVisit if you only have firstVisit
-              o.customerJourney.lastVisit = o.customerJourney.firstVisit;
+          if (o.customerJourneySummary) {
+            if (!o.customerJourneySummary.lastVisit) { // lastVisit is firstVisit if you only have firstVisit
+              o.customerJourneySummary.lastVisit = o.customerJourneySummary.firstVisit;
             }
-            o.referrer_source = o.customerJourney.lastVisit.sourceType ? o.customerJourney.lastVisit.sourceType : o.customerJourney.lastVisit.source === 'direct' ? o.referrer_source : 'Unknown';
+            o.referrer_source = o.customerJourneySummary.lastVisit ? o.customerJourneySummary.lastVisit.sourceType ? o.customerJourneySummary.lastVisit.sourceType : o.customerJourneySummary.lastVisit.source === 'direct' ? o.referrer_source : 'Unknown' : 'Unknown';
           }
+
+          // customerJourney is deprecated, use customerJourneySummary, but keep the old name for not breaking reports
+          o.customerJourney = o.customerJourneySummary;
+          delete o.customerJourneySummary;
 
           return o;
         });

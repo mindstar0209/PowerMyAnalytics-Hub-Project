@@ -1,5 +1,5 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
+import {ConfigItem} from '../../../../shared/types/connector';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {BadRequestError, CodedError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
@@ -7,7 +7,6 @@ import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {Request} from 'express';
 import {accountsService} from '../../services';
 import {GoogleSearchConsoleAggregationTypes, GoogleSearchConsoleDimensions, GoogleSearchConsoleSearchTypes} from './google.config';
 import {toShortISO} from '../../../../shared/utils/date/date';
@@ -30,6 +29,8 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
 
   configMainKey = 'siteUrl';
 
+  dontFetch = new Set<GoogleSearchConsoleType>(['insights']);
+
   dataStudioConfig = {
     appsScriptId: '1-rl6LwV1kUP__eL_h2-nVu7afshy6Aj23IFzkrBFOLGY1XxoUQNMudav',
     deploymentId: 'AKfycbybLUkmAQ2VmP1CsiDQjJ_QM7qo0hyJbdD2iICqS--V3w-u_cmPV5pmOizoStWGek8',
@@ -40,19 +41,6 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
 
   constructor() {
     super('google_search_console', new GoogleOAuthProvider());
-  }
-
-  // TODO add "page" when aggregation type is page
-  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
-    const schema = await super.schema(req, forceAdmin);
-
-    if (req && 'accountSnapshot' in req) {
-      const config = this.getReqConfig(req);
-      // const relevantAccountIds = config[this.configMainKey] as Set<string>;
-      console.log(config);
-    }
-
-    return schema;
   }
 
   async request(path: string, token: Token, body: any = null, method = 'GET', other_params: any = {}): Promise<DataResponse> {
@@ -170,6 +158,10 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
     switch (config.type) {
       case 'insights':
         const dimensions = subsetFields(GoogleSearchConsoleDimensions, config.fields);
+        if(dimensions.includes('page') && config.aggregationType === 'BY_PROPERTY') {
+          throw new BadRequestError('Can\'t mix and match fields from different tables, \'Landing Page\' breakdown can\'t be requested along with \'Site Impression\' as report settings table');
+        }
+
         req = await this.request(`sites/${encodeURIComponent(config.siteUrl)}/searchAnalytics/query`, account.token, {
           startDate: start,
           endDate: end,

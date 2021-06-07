@@ -31,8 +31,8 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
   configMainKey = 'siteUrl';
 
   dataStudioConfig = {
-    appsScriptId: '1r3ycZxBQ3wo1GB6rPWemVF8LTn1O6k9x3luCbLd2dFAOdZhEuLfmq_UA', // TODO
-    deploymentId: 'AKfycbywotkjttFfGY5_pWS9gaEbSjdwTa_T9TGX5qyyqvC6GWvsjgMznnM_2xl67PejFvM', // TODO
+    appsScriptId: '1-rl6LwV1kUP__eL_h2-nVu7afshy6Aj23IFzkrBFOLGY1XxoUQNMudav',
+    deploymentId: 'AKfycbybLUkmAQ2VmP1CsiDQjJ_QM7qo0hyJbdD2iICqS--V3w-u_cmPV5pmOizoStWGek8',
     templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6' // TODO
   };
 
@@ -42,7 +42,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
     super('google_search_console', new GoogleOAuthProvider());
   }
 
-  // TODO remove "page" when aggregation type is site
+  // TODO add "page" when aggregation type is page
   async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
     const schema = await super.schema(req, forceAdmin);
 

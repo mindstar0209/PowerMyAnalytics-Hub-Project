@@ -9,7 +9,9 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Request} from 'express';
 import {accountsService} from '../../services';
-import {GoogleSearchConsoleAggregationTypes, GoogleSearchConsoleSearchTypes} from './google.config';
+import {GoogleSearchConsoleAggregationTypes, GoogleSearchConsoleDimensions, GoogleSearchConsoleSearchTypes} from './google.config';
+import {toShortISO} from '../../../../shared/utils/date/date';
+import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
 export type GoogleSearchConsoleType =
   'insights';
@@ -19,7 +21,7 @@ export interface GoogleSearchConsoleReportDataConfig extends ReportDataConfig {
   siteUrl: string;
   aggregationType: string;
   searchType: string;
-  page?: { startRow: number };
+  page?: number;
 }
 
 export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleSearchConsoleReportDataConfig> {
@@ -93,12 +95,11 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
       throw new CodedError(json.error.code, json.error.message);
     }
 
-    // TODO
     // pagination
     const extras = [];
-    if (json.rows) {
+    if (body && json.rows && json.rows.length === body.rowLimit) {
       console.log('In pagination');
-      extras.push(new PaginationComplexResponse({pageToken: json.nextPageToken}));
+      extras.push(new PaginationComplexResponse(body.startRow + body.rowLimit));
     }
     return new DataResponse(json, extras);
   }
@@ -107,7 +108,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
     const accounts = (await this.request('sites', token)).data;
 
     if (accounts.siteEntry) {
-      return accounts.siteEntry.map((a: any) => a.siteUrl);
+      return accounts.siteEntry.map((a: any) => a.siteUrl.endsWith('/') ? a.siteUrl.substr(0, a.siteUrl.length - 1) : a.siteUrl); // remove '/' from the end of the siteUrl if exist
     } else {
       return [];
     }
@@ -162,43 +163,36 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
       throw new BadRequestError('Site not found');
     }
 
-    // let req: any, report: any[], res: any, query;
-    // const start = toShortISO(dateRange.start);
-    // const end = toShortISO(dateRange.end);
-    //
-    // const reportQuery = (query: string) => {
-    //   return this.request(`customers/${config.account_id}/googleAds:search`, account.token, {
-    //     query, ...config.page,
-    //     pageSize: 10000
-    //   }, 'POST', {'login-customer-id': adsAccount.loginCustomerId});
-    // };
+    let req: any, report: any[], res: any;
+    const start = toShortISO(dateRange.start);
+    const end = toShortISO(dateRange.end);
 
     switch (config.type) {
       case 'insights':
-        // query = `SELECT ${requestedFields.join(', ')} FROM ${requestedTable} WHERE segments.date BETWEEN '${start}' AND '${end}'`;
-        // req = await reportQuery(query);
-        // res = req.data.results || [];
-        //
-        // report = res.map((datum: any) => {
-        //   if (datum.metrics && datum.metrics.costMicros) {
-        //     datum.metrics.cost = datum.metrics.costMicros / 1000000;
-        //     delete datum.metrics.costMicros;
-        //   }
-        //
-        //   const d = (datum.segments ? (datum.segments.date ? datum.segments.date : start) : start);
-        //   const fixed: any = {
-        //     ...datum.segments,
-        //     date: d,
-        //     month: toShortISO(d, 'month').replace('-', ''),
-        //     ad_id: datum.adGroupAd ? datum.adGroupAd.ad.id : null,
-        //     campaign_id: datum.campaign ? datum.campaign.id : null,
-        //     ad_group_id: datum.adGroup ? datum.adGroup.id : null,
-        //   };
-        //   return {...fixed};
-        // });
-        //
-        // return new DataResponse(report, req.extras);
-        return new DataResponse([]);
+        const dimensions = subsetFields(GoogleSearchConsoleDimensions, config.fields);
+        req = await this.request(`sites/${encodeURIComponent(config.siteUrl)}/searchAnalytics/query`, account.token, {
+          startDate: start,
+          endDate: end,
+          dimensions: dimensions.map(d => d.toUpperCase()),
+          aggregationType: config.aggregationType,
+          searchType: config.searchType,
+          startRow: config.page || 0,
+          rowLimit: 25000
+        }, 'POST');
+        res = req.data.rows || [];
+
+        report = res.map((datum: any) => {
+          if (datum.keys) { // build datum dimensions values
+            datum.keys.forEach((key: string, index: number) => {
+              datum[dimensions[index]] = key;
+            });
+            delete datum.keys;
+          }
+
+          return datum;
+        });
+
+        return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply type');
     }
@@ -207,8 +201,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
   queries(account: GoogleAccount) {
     const accounts = account.searchConsoleSites || [];
 
-    //({siteUrl: a})
-    let configs: any[] = [];
+    let configs: Omit<GoogleSearchConsoleReportDataConfig, keyof ReportDataConfig>[] = [];
     Object.values(GoogleSearchConsoleAggregationTypes).forEach(aggregationType => {
       Object.values(GoogleSearchConsoleSearchTypes).forEach(searchType => {
         configs = configs.concat(accounts.map(a => ({siteUrl: a, aggregationType, searchType})))

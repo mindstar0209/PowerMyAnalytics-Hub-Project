@@ -159,7 +159,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
       case 'insights':
         const dimensions = subsetFields(GoogleSearchConsoleDimensions, config.fields);
         if(dimensions.includes('page') && config.aggregationType === 'BY_PROPERTY') {
-          throw new BadRequestError('Can\'t mix and match fields from different tables, \'Landing Page\' breakdown can\'t be requested along with \'Site Impression\' as report settings table');
+          throw new BadRequestError('Landing Page dimension cannot be requested along with Site Impression as report settings table');
         }
 
         req = await this.request(`sites/${encodeURIComponent(config.siteUrl)}/searchAnalytics/query`, account.token, {
@@ -200,8 +200,8 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
     let configs: Omit<GoogleSearchConsoleReportDataConfig, keyof ReportDataConfig>[] = [];
     Object.values(GoogleSearchConsoleAggregationTypes).forEach(aggregationType => {
       Object.values(GoogleSearchConsoleSearchTypes).forEach(searchType => {
-        configs = configs.concat(accounts.map(a => ({siteUrl: a, aggregationType, searchType})))
-      })
+        configs = configs.concat(accounts.map(a => ({siteUrl: a, aggregationType, searchType})));
+      });
     });
 
     const tasks: Dictionary<Omit<GoogleSearchConsoleReportDataConfig, keyof ReportDataConfig>[]> = {};

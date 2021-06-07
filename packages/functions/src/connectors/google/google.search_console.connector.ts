@@ -192,10 +192,13 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
 
         if (dimensions.includes('country')) { // convert country code iso 3166 1 alpha 3 to alpha-2
           report.forEach(datum => {
-            datum.country3 = datum.country;
+            datum.country_code_alpha_3 = datum.country;
             // For this we cannot figure out the country name (google connector too) - The following alpha-3 codes can be user-assigned: AAA to AAZ, QMA to QZZ, XAA to XZZ, and ZZA to ZZZ
             const country = iso.whereAlpha3(datum.country);
-            datum.country = country ? country.country : null;
+            if (country) {
+              datum.country = country.country;
+              datum.country_code = country.alpha2;
+            }
           });
         }
 

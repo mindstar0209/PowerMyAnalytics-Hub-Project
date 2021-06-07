@@ -12,6 +12,8 @@ import {GoogleSearchConsoleAggregationTypes, GoogleSearchConsoleDimensions, Goog
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 
+const iso = require('iso-3166-1');
+
 export type GoogleSearchConsoleType =
   'insights';
 
@@ -158,7 +160,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
     switch (config.type) {
       case 'insights':
         const dimensions = subsetFields(GoogleSearchConsoleDimensions, config.fields);
-        if(dimensions.includes('page') && config.aggregationType === 'BY_PROPERTY') {
+        if (dimensions.includes('page') && config.aggregationType === 'BY_PROPERTY') {
           throw new BadRequestError('Landing Page dimension cannot be requested along with Site Impression as report settings table');
         }
 
@@ -187,6 +189,15 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
 
           return datum;
         });
+
+        if (dimensions.includes('country')) { // convert country code iso 3166 1 alpha 3 to alpha-2
+          report.forEach(datum => {
+            datum.country3 = datum.country;
+            // For this we cannot figure out the country name (google connector too) - The following alpha-3 codes can be user-assigned: AAA to AAZ, QMA to QZZ, XAA to XZZ, and ZZA to ZZZ
+            const country = iso.whereAlpha3(datum.country);
+            datum.country = country ? country.country : null;
+          });
+        }
 
         return new DataResponse(report, req.extras);
       default:

@@ -379,12 +379,12 @@
     }
   },
   {
-    "name": "searchImpressionShare",
+    "name": "search_impression_share",
     "tables": [
       "insights"
     ],
-    "requestColumn": "searchImpressionShare",
-    "column": "`searchImpressionShare`",
+    "requestColumn": "search_impression_share",
+    "column": "`search_impression_share`",
     "label": "Search Impr. share",
     "description": "",
     "dataType": "NUMBER",
@@ -396,12 +396,12 @@
     }
   },
   {
-    "name": "searchAbsoluteTopImpressionShare",
+    "name": "search_absolute_top_impression_share",
     "tables": [
       "insights"
     ],
-    "requestColumn": "searchAbsoluteTopImpressionShare",
-    "column": "`searchAbsoluteTopImpressionShare`",
+    "requestColumn": "search_absolute_top_impression_share",
+    "column": "`search_absolute_top_impression_share`",
     "label": "Search abs. top IS",
     "description": "",
     "dataType": "NUMBER",
@@ -413,12 +413,12 @@
     }
   },
   {
-    "name": "searchTopImpressionShare",
+    "name": "search_top_impression_share",
     "tables": [
       "insights"
     ],
-    "requestColumn": "searchTopImpressionShare",
-    "column": "`searchTopImpressionShare`",
+    "requestColumn": "search_top_impression_share",
+    "column": "`search_top_impression_share`",
     "label": "Search top IS",
     "description": "",
     "dataType": "NUMBER",
@@ -430,12 +430,12 @@
     }
   },
   {
-    "name": "searchClickShare",
+    "name": "search_click_share",
     "tables": [
       "insights"
     ],
-    "requestColumn": "searchClickShare",
-    "column": "`searchClickShare`",
+    "requestColumn": "search_click_share",
+    "column": "`search_click_share`",
     "label": "Click Share",
     "description": "",
     "dataType": "NUMBER",
@@ -447,12 +447,12 @@
     }
   },
   {
-    "name": "searchExactMatchImpressionShare",
+    "name": "search_exact_match_impression_share",
     "tables": [
       "insights"
     ],
-    "requestColumn": "searchExactMatchImpressionShare",
-    "column": "`searchExactMatchImpressionShare`",
+    "requestColumn": "search_exact_match_impression_share",
+    "column": "`search_exact_match_impression_share`",
     "label": "Search Exact Match IS",
     "description": "",
     "dataType": "NUMBER",
@@ -464,12 +464,12 @@
     }
   },
   {
-    "name": "searchBudgetLostImpressionShare",
+    "name": "search_budget_lost_impression_share",
     "tables": [
       "insights"
     ],
-    "requestColumn": "searchBudgetLostImpressionShare",
-    "column": "`searchBudgetLostImpressionShare`",
+    "requestColumn": "search_budget_lost_impression_share",
+    "column": "`search_budget_lost_impression_share`",
     "label": "Search Lost IS (budget)",
     "description": "",
     "dataType": "NUMBER",
@@ -481,12 +481,12 @@
     }
   },
   {
-    "name": "searchRankLostImpressionShare",
+    "name": "search_rank_lost_impression_share",
     "tables": [
       "insights"
     ],
-    "requestColumn": "searchRankLostImpressionShare",
-    "column": "`searchRankLostImpressionShare`",
+    "requestColumn": "search_rank_lost_impression_share",
+    "column": "`search_rank_lost_impression_share`",
     "label": "Search Lost IS (rank)",
     "description": "",
     "dataType": "NUMBER",
@@ -498,12 +498,12 @@
     }
   },
   {
-    "name": "searchRankLostAbsoluteTopImpressionShare",
+    "name": "search_rank_lost_absolute_top_impression_share",
     "tables": [
       "insights"
     ],
-    "requestColumn": "searchRankLostAbsoluteTopImpressionShare",
-    "column": "`searchRankLostAbsoluteTopImpressionShare`",
+    "requestColumn": "search_rank_lost_absolute_top_impression_share",
+    "column": "`search_rank_lost_absolute_top_impression_share`",
     "label": "Search lost abs. top IS (rank)",
     "description": "",
     "dataType": "NUMBER",
@@ -515,12 +515,12 @@
     }
   },
   {
-    "name": "searchBudgetLostAbsoluteTopImpressionShare",
+    "name": "search_budget_lost_absolute_top_impression_share",
     "tables": [
       "insights"
     ],
-    "requestColumn": "searchBudgetLostAbsoluteTopImpressionShare",
-    "column": "`searchBudgetLostAbsoluteTopImpressionShare`",
+    "requestColumn": "search_budget_lost_absolute_top_impression_share",
+    "column": "`search_budget_lost_absolute_top_impression_share`",
     "label": "Search lost abs. top IS (budget)",
     "description": "",
     "dataType": "NUMBER",
@@ -532,12 +532,12 @@
     }
   },
   {
-    "name": "searchRankLostTopImpressionShare",
+    "name": "search_rank_lost_top_impression_share",
     "tables": [
       "insights"
     ],
-    "requestColumn": "searchRankLostTopImpressionShare",
-    "column": "`searchRankLostTopImpressionShare`",
+    "requestColumn": "search_rank_lost_top_impression_share",
+    "column": "`search_rank_lost_top_impression_share`",
     "label": "Search lost top IS (rank)",
     "description": "",
     "dataType": "NUMBER",
@@ -549,12 +549,12 @@
     }
   },
   {
-    "name": "searchBudgetLostTopImpressionShare",
+    "name": "search_budget_lost_top_impression_share",
     "tables": [
       "insights"
     ],
-    "requestColumn": "searchBudgetLostTopImpressionShare",
-    "column": "`searchBudgetLostTopImpressionShare`",
+    "requestColumn": "search_budget_lost_top_impression_share",
+    "column": "`search_budget_lost_top_impression_share`",
     "label": "Search lost top IS (budget)",
     "description": "",
     "dataType": "NUMBER",
@@ -566,12 +566,12 @@
     }
   },
   {
-    "name": "relativeCtr",
+    "name": "relative_ctr",
     "tables": [
       "insights"
     ],
-    "requestColumn": "relativeCtr",
-    "column": "`relativeCtr`",
+    "requestColumn": "relative_ctr",
+    "column": "`relative_ctr`",
     "label": "Relative CTR",
     "description": "",
     "dataType": "NUMBER",

@@ -83,7 +83,7 @@ export class SheetsService {
     const query = await SheetsService.collection
       .where('platform', '==', 'sheets')
       .where('status', '==', 'active')
-      .where('statusCheck', '>', lastCheck)
+      .where('statusCheck', '<', lastCheck)
       .get();
 
     if (query.docs.length === 0) {

@@ -76,9 +76,14 @@ export class SheetsService {
    * Get all active Google sheets documents to check their status
    */
   static async getListCheckStatus() {
+    // Get active Google sheets whose status has not been checked in the last week
+    const lastCheck = new Date();
+    lastCheck.setDate(lastCheck.getDate() - 7);
+
     const query = await SheetsService.collection
       .where('platform', '==', 'sheets')
       .where('status', '==', 'active')
+      .where('statusCheck', '>', lastCheck)
       .get();
 
     if (query.docs.length === 0) {
@@ -131,6 +136,7 @@ export class SheetsService {
       case 'status':
         await docRef.update({
           status,
+          statusCheck: new Date(),
           updatedAt: new Date(),
         });
         break;
@@ -188,6 +194,7 @@ export class SheetsService {
     if (query.docs.length === 0) {
       const docRef = await SheetsService.collection.add({
         spreadsheetId,
+        status: 'active',
         createdAt: new Date()
       });
 

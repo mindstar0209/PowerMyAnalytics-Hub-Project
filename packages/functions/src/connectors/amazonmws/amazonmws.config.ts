@@ -395,4 +395,20 @@ export const amazonMWSFeedbackDictionary: Dictionary<string> = {
   '出品者からの返信': 'Your Response',
   '注文番号': 'Order ID',
   '評価者のEメール': 'Rater Email',
+
+  // German
+  'Datum': 'Date',
+  'Bewertung': 'Rating',
+  'Kommentar': 'Comments',
+  'Ihre Antwort': 'Your Response',
+  'Transaktionsnummer': 'Order ID',
+  'E-Mail des Bewertenden': 'Rater Email',
+
+  // Spanish
+  'Fecha': 'Date',
+  'Rating': 'Rating',
+  'Comentarios': 'Comments',
+  'Tu respuesta': 'Your Response',
+  'Número de pedido': 'Order ID',
+  'Correo electrónico del evaluador': 'Rater Email',
 };

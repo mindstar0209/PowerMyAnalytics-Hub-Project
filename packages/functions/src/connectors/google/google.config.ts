@@ -12,6 +12,7 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
       uploads: string;
       report: string;
     };
+    youtube: string;
   };
 }
 
@@ -34,7 +35,8 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
       main: 'https://www.googleapis.com/analytics/v3/',
       uploads: 'https://www.googleapis.com/upload/analytics/v3/',
       report: 'https://analyticsreporting.googleapis.com/v4/'
-    }
+    },
+    youtube: 'https://www.googleapis.com/youtube/v3/'
   }
 };
 

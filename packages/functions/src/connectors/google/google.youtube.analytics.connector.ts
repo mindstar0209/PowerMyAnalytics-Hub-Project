@@ -94,60 +94,7 @@ export class YouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthPr
     if (!youTubeChannels) {
       throw new BadRequestError('Channel not found');
     }
-    //
-    // let res: any, report: any[];
-    // const start = toShortISO(dateRange.start);
-    // const end = toShortISO(dateRange.end);
-    //
-    // switch (config.type) {
-    //   case 'insights':  // live only
-    //     const requestDimensions = subsetFields(GoogleAnalyticsFields['dimensions'], config.fields);
-    //     const requestMetrics = subsetFields(GoogleAnalyticsFields['metrics'], config.fields);
-    //     const rateMetrics = subsetFields(GoogleAnalyticsRateMetrics, config.fields);
-    //
-    //     const query = {
-    //       'reportRequests': [{
-    //         'viewId': `${config.view_id}`,
-    //         'pageSize': 100000,
-    //         'dateRanges': [{'startDate': `${start}`, 'endDate': `${end}`}],
-    //         'dimensions': requestDimensions.map((d: string) => ({name: 'ga:' + d})),
-    //         'metrics': requestMetrics.concat(rateMetrics).map((m: string) => ({expression: 'ga:' + m}))
-    //       }]
-    //     };
-    //
-    //     const client = new GoogleAPIClient(googleAuthenticationConfig.api.analytics.report);
-    //     res = await client.request('reports:batchGet', account.token, query, 'POST');
-    //
-    //     // Figure out response dimensions and metrics
-    //     const responseFields = res.reports[0].columnHeader;
-    //     const responseDimensions = responseFields.dimensions ? responseFields.dimensions.map((d: string) => d.substr(3)) : [];
-    //     const responseMetrics = responseFields.metricHeader.metricHeaderEntries.map((m: any) => m.name.substr(3));
-    //
-    //     const responseData = res.reports[0].data.rows || [];
-    //
-    //     report = responseData.map((datum: any) => {
-    //       const result: Dictionary = {};
-    //       responseDimensions.forEach((d: any, i: any) => result[d] = datum.dimensions[i]);
-    //       responseMetrics.forEach((m: any, i: any) => result[m] = datum.metrics[0].values[i]);
-    //
-    //       if (result.date) {
-    //         result.date = result.date.slice(0, 4) + '-' + result.date.slice(4, 6) + '-' + result.date.slice(6, 8);
-    //       }
-    //
-    //       rateMetrics.forEach(m => {
-    //         if (m in result) {
-    //           result[m] /= 100;
-    //         }
-    //       });
-    //
-    //       return result;
-    //     });
-
     return new DataResponse([]);
-
-    // default:
-    //   throw new Error('Must supply type');
-    // }
   }
 
   queries(account: GoogleAccount) {

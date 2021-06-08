@@ -9,9 +9,9 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {accountsService} from '../../services';
 import {GoogleSearchConsoleAggregationTypes, GoogleSearchConsoleDimensions, GoogleSearchConsoleSearchTypes} from './google.config';
-import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 const iso = require('iso-3166-1');
 
@@ -30,6 +30,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
   logoName = 'google/google_search_console';
 
   configMainKey = 'siteUrl';
+  queriesGroupKeys = ['siteUrl'];
 
   dontFetch = new Set<GoogleSearchConsoleType>(['insights']);
 

@@ -43,6 +43,7 @@
     "google-auth-library": "^7.0.2",
     "graphql-request": "^1.8.2",
     "install": "^0.13.0",
+    "iso-3166-1": "^2.0.1",
     "js-md5": "^0.7.3",
     "json2csv": "^4.5.4",
     "lodash": "^4.17.20",

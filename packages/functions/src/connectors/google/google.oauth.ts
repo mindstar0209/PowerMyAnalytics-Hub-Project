@@ -14,6 +14,7 @@ export interface GoogleAccount extends ProviderAccountDocument {
   myBusinessAccounts?: GoogleMyBusinessSubAccount[];
   adsAccounts?: GoogleAdsSubAccount[];
   analyticsAccounts?: GoogleAnalyticsViews[];
+  searchConsoleSites?: string[];
   youTubeAccounts?: YouTubeChannels[];
 }
 

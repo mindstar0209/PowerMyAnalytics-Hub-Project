@@ -11,11 +11,11 @@ import {accountsService} from '../../services';
 import {GoogleSearchConsoleAggregationTypes, GoogleSearchConsoleDimensions, GoogleSearchConsoleSearchTypes} from './google.config';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {flatArrayList} from '../../utils/flat-array/flat-array';
 
 const iso = require('iso-3166-1');
 
-export type GoogleSearchConsoleType =
-  'insights';
+export type GoogleSearchConsoleType = 'insights';
 
 export interface GoogleSearchConsoleReportDataConfig extends ReportDataConfig {
   type: GoogleSearchConsoleType;
@@ -45,17 +45,12 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
     super('google_search_console', new GoogleOAuthProvider());
   }
 
-  async request(path: string, token: Token, body: any = null, method = 'GET', other_params: any = {}): Promise<DataResponse> {
-    const url = this.provider.config.api.searchConsole + path + '?' + new URLSearchParams(other_params);
+  async request(path: string, token: Token, body: any = null, method = 'GET'): Promise<DataResponse> {
+    const url = this.provider.config.api.searchConsole + path;
 
     const headers = {'authorization': 'Bearer ' + token.access_token};
 
-    console.info('Requesting Google Search Console', JSON.stringify({
-      url,
-      token: token.access_token,
-      body,
-      method
-    }, null, 2));
+    console.info('Requesting Google Search Console', {url, token: token.access_token, body, method});
 
     let res;
     switch (method) {
@@ -98,20 +93,14 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
     const accounts = (await this.request('sites', token)).data;
 
     if (accounts.siteEntry) {
-      return accounts.siteEntry.map((a: any) => a.siteUrl.endsWith('/') ? a.siteUrl.substr(0, a.siteUrl.length - 1) : a.siteUrl); // remove '/' from the end of the siteUrl if exist
+      return accounts.siteEntry.map((a: any) => a.siteUrl.replace(/\/$/g, '')); // remove '/' from the end of the siteUrl if exist
     } else {
       return [];
     }
   }
 
   getConfigName(account: GoogleAccount, config: any) {
-    const accounts = account.searchConsoleSites || [];
-    const adAccount = accounts.find(a => a === config[this.configMainKey]);
-    if (!adAccount) {
-      return super.getConfigName(account, config);
-    }
-
-    return adAccount;
+    return config[this.configMainKey];
   }
 
   async accountConfig(account: GoogleAccount, isTasker = false): Promise<ConfigItem[]> {
@@ -211,12 +200,9 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
   queries(account: GoogleAccount) {
     const accounts = account.searchConsoleSites || [];
 
-    let configs: Omit<GoogleSearchConsoleReportDataConfig, keyof ReportDataConfig>[] = [];
-    Object.values(GoogleSearchConsoleAggregationTypes).forEach(aggregationType => {
-      Object.values(GoogleSearchConsoleSearchTypes).forEach(searchType => {
-        configs = configs.concat(accounts.map(a => ({siteUrl: a, aggregationType, searchType})));
-      });
-    });
+    const configs = flatArrayList(Object.values(GoogleSearchConsoleAggregationTypes).map(aggregationType =>
+      Object.values(GoogleSearchConsoleSearchTypes).map(searchType =>
+        accounts.map(a => ({siteUrl: a, aggregationType, searchType})))), Infinity);
 
     const tasks: Dictionary<Omit<GoogleSearchConsoleReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

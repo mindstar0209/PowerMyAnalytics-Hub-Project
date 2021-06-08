@@ -17,7 +17,7 @@ export interface YouTubeReportDataConfig extends ReportDataConfig {
   channel_id: string;
 }
 
-export interface YouTubeChannels {
+export interface YouTubeChannel {
   id: string;
   name: string;
   uploads_id: string;
@@ -44,7 +44,7 @@ export class YouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthPr
     this.init();
   }
 
-  async accounts(token: Token): Promise<YouTubeChannels[]> {
+  async accounts(token: Token): Promise<YouTubeChannel[]> {
     const client = new GoogleAPIClient(googleAuthenticationConfig.api.youtube);
     const accounts = (await client.request('channels?mine=true&part=contentDetails,snippet', token)).items || [];
 
@@ -108,7 +108,7 @@ export class YouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthPr
     return tasks;
   }
 
-  private accountName(account: YouTubeChannels) {
+  private accountName(account: YouTubeChannel) {
     return `${account.name} (${account.id})`;
   }
 }

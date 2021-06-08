@@ -13,6 +13,7 @@ export interface GoogleAccount extends ProviderAccountDocument {
   myBusinessAccounts?: GoogleMyBusinessSubAccount[];
   adsAccounts?: GoogleAdsSubAccount[];
   analyticsAccounts?: GoogleAnalyticsViews[];
+  searchConsoleSites?: string[];
 }
 
 export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccount, GoogleAuthenticationConfig> {

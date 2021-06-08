@@ -197,6 +197,8 @@ export class SubscriptionsService {
     try {
       if (zohoSubscription.status === 'live') {
         throw new CodedError(107410, 'Subscription downgrades aren\'t permitted through Hosted pages.');
+      } else if (zohoSubscription.status === 'cancelled' || zohoSubscription.status === 'cancelled_from_dunning') {
+        throw new CodedError(107410, 'Subscription cancelled, allow update of payment method');
       }
 
       const planCode = billing.planCode || this.config.defaultPlan;

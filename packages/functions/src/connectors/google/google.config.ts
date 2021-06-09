@@ -13,7 +13,10 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
       report: string;
     };
     searchConsole: string;
-    youtube: string;
+    youtube: {
+      main: string;
+      report: string;
+    }
   };
 }
 
@@ -38,7 +41,10 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
       report: 'https://analyticsreporting.googleapis.com/v4/'
     },
     searchConsole: 'https://www.googleapis.com/webmasters/v3/',
-    youtube: 'https://www.googleapis.com/youtube/v3/'
+    youtube: {
+      main: 'https://www.googleapis.com/youtube/v3/',
+      report: 'https://youtubeanalytics.googleapis.com/v2/reports?'
+    }
   }
 };
 
@@ -94,3 +100,10 @@ export const GoogleSearchConsoleSearchTypes: Dictionary<string> = {
 };
 
 export const GoogleSearchConsoleDimensions = ['date', 'query', 'page', 'country', 'device', 'search_appearance'];
+
+// Google YouTube
+export const YouTubeFields: Dictionary = {
+  'dimensions': ['ageGroup', 'channel', 'country', 'day', 'gender', 'month', 'sharingService', 'uploaderType', 'video'],
+  'metrics': ['annotationClickThroughRate', 'annotationCloseRate', 'averageViewDuration', 'comments', 'dislikes', 'estimatedMinutesWatched', 'estimatedRevenue', 'likes', 'shares', 'subscribersGained', 'subscribersLost', 'averageViewDuration', 'viewerPercentage', 'views']
+};
+// averageViewDuration, estimatedRevenue - problematics - mixed and match

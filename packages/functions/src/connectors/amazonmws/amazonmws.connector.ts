@@ -9,7 +9,7 @@ import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReportTypeName, amazonMWSReturnsDictionary} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
-import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {accountsService} from '../../services';
 
@@ -537,7 +537,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       return reportStatus;
     }
     if (reportStatus.ReportProcessingStatus === '_CANCELLED_') {
-      throw new Error('Report Cancelled, Retry');
+      throw new TryAgainSoonResetAuxiliaryError('Report Cancelled, Retry');
       // TODO if retry do not work, download the last available report
       // TODO should handle available reports in firestore to identify the marketplace of the report
       // req = await this.provider.request(account, 'reports', 'search', {

@@ -194,11 +194,14 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
           return obj;
         });
 
-        // Save stories thumbnail URL in cache
         if (config.type === 'stories') {
+          // Save stories thumbnail URL in cache
           await Promise.all(insightsData.filter(d => d.thumbnail_url).map(async d => {
             d.thumbnail_url = await cacheImage(d.thumbnail_url, `instagram/stories/${d.media_id}.jpeg`);
           }));
+
+          // add story_id for formula field num_of_stories
+          insightsData.forEach(d => d.story_id = d.media_id);
         }
 
         return new DataResponse(insightsData, insights.extras);

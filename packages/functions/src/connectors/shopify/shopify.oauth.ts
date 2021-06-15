@@ -7,7 +7,6 @@ import {ShopifyAuthenticationConfig, shopifyAuthenticationConfig, shopifyScopes}
 import {GraphQLClient} from 'graphql-request';
 import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
 
-// export type ShopifyAccount = ProviderAccountDocument;
 export interface ShopifyAccount extends ProviderAccountDocument {
   currency: string;
   plan_name: string;

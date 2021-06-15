@@ -27,7 +27,7 @@ export interface GoogleSearchConsoleReportDataConfig extends ReportDataConfig {
 
 export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleSearchConsoleReportDataConfig> {
   title = 'Google Search Console';
-  logoName = 'google/google_search_console';
+  logoName = 'google/google_searchconsole';
 
   configMainKey = 'siteUrl';
   queriesGroupKeys = ['siteUrl'];
@@ -43,7 +43,7 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
   reportTypes: GoogleSearchConsoleType[] = ['insights'];
 
   constructor() {
-    super('google_search_console', new GoogleOAuthProvider());
+    super('google_searchconsole', new GoogleOAuthProvider());
   }
 
   async request(path: string, token: Token, body: any = null, method = 'GET'): Promise<DataResponse> {

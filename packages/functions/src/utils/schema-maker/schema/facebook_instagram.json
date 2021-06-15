@@ -40,5 +40,35 @@
       "conceptType": "DIMENSION",
       "semanticType": "TEXT"
     }
+  },
+  {
+    "name": "num_of_posts",
+    "tables": [
+      "media"
+    ],
+    "label": "Number Of Posts",
+    "description": "The number of posts.",
+    "formula": "COUNT_DISTINCT(media_id)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "num_of_stories",
+    "tables": [
+      "stories"
+    ],
+    "label": "Number Of Stories",
+    "description": "The number of stories.",
+    "formula": "COUNT_DISTINCT(story_id)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

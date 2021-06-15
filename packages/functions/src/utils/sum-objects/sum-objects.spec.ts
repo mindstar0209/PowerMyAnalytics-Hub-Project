@@ -311,7 +311,7 @@ describe('Calculated Formulas', () => {
     const dimensions: any = {custom: '{"actions_offsite_conversion.custom.1382695908729493":"432"}', actions_1354407858241955: 0};
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
-    expect(calc).toEqual("");
+    expect(calc).toEqual('');
   });
 
   it('Should calculate existing facebook custom field - regression 1881, 1884, 1892', () => {
@@ -320,7 +320,7 @@ describe('Calculated Formulas', () => {
     const dimensions: any = {custom: '{"actions_offsite_conversion.custom.1382695908729493":"432"}', actions_1382695908729493: 0};
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
-    expect(calc).toEqual("432");
+    expect(calc).toEqual('432');
   });
 
   it('Should calculate full facebook custom field - regression 1815', () => {
@@ -330,5 +330,13 @@ describe('Calculated Formulas', () => {
 
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
     expect(calc).toEqual(0);
+  });
+
+  it('Should calculate full facebook action field by attributions (not regression, #1868)', () => {
+    const formula = `NARY_MAX(CAST(REGEXP_EXTRACT(REGEXP_EXTRACT(action_values_raw, 'onsite_conversion.lead":{(.*?)}'), CONCAT(click_attribution, 'd_click":"(.*?)"')) AS NUMBER), 0) + NARY_MAX(CAST(REGEXP_EXTRACT(REGEXP_EXTRACT(action_values_raw, 'onsite_conversion.lead":{(.*?)}'), CONCAT(view_attribution, 'd_view":"(.*?)"')) AS NUMBER), 0)`;
+    const dimensions: any = {action_values_raw: '{"onsite_conversion.lead":{"1d_click":"1","7d_click":"2","1d_view":"3","7d_view":"4"}}', click_attribution: 1, view_attribution: 7};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(5);
   });
 });

@@ -114,6 +114,10 @@ export class DataConnectorReport {
   }
 
   async updateLog(payload: Dictionary) {
+    if (payload.status && isNaN(payload.status)) {
+      payload.status = 500;
+    }
+
     return this.log.update({
       executionTime: (Date.now() - this.createdTime) / 1000,
       type: this.type,
@@ -130,7 +134,7 @@ export class DataConnectorReport {
       return await this.initWrap(accountSnapshot);
     } catch (e) {
       await this.updateLog({
-        status: isNaN(e.code) ? 500 : e.code,
+        status: e.code,
         error: e.message
       });
 
@@ -426,7 +430,7 @@ export class DataConnectorReport {
       return response;
     } catch (e) {
       await this.updateLog({
-        status: e.code || 500,
+        status: e.code,
         error: e.message
       });
 
@@ -468,15 +472,22 @@ export class DataConnectorReport {
       }
     });
 
-    // Add auxillary fields for formulas
+    // Add auxiliary fields for formulas
     if (this.params.options.aggregate) {
       const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name));
       this.extractFormulaFields(requestedSchema);
     }
 
-    // Add auxillary fields for filters
+    // Add auxiliary fields for filters
     if (this.params.filters && this.params.filters.conditions) {
       this.params.filters.conditions.map(c => this.auxFields.add(c.field));
+    }
+
+    // Add auxiliary fields for dependencies
+    for (const field of this.fullSchema) {
+      if (field.dependencies && this.params.fields.has(field.name)) {
+        field.dependencies.forEach(d => this.auxFields.add(d));
+      }
     }
 
     // Ensure fields and auxFields are mutually exclusive
@@ -487,6 +498,7 @@ export class DataConnectorReport {
         this.params.fields.add(f);
       }
     });
+
 
     return this.fullSchema.filter(field => this.params.fields.has(field.name));
   }
@@ -760,7 +772,9 @@ export class DataConnectorReport {
       });
 
       const newD: Dictionary = {};
+
       uniqueFieldNames.forEach(c => newD[c] = newObj[c] || null);
+
       // Treat types correctly
       this.schema.forEach(f => {
         if (typeof newD[f.name] === 'string' && f.dataType === 'NUMBER') {
@@ -801,6 +815,7 @@ export class DataConnectorReport {
           newD[f] = null;
         }
       });
+
 
       // Clean memory to not duplicate the object
       delete data[i];

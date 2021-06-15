@@ -1,6 +1,6 @@
 import {admin} from '../../firebase';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {dateRangeToStringRange, mysqlDate, dayOffset, toShortISO} from '../../../../shared/utils/date/date';
+import {dateRangeToStringRange, dayOffset, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import * as functions from 'firebase-functions';
@@ -23,20 +23,24 @@ import * as moment from 'moment-timezone';
 export class TaskerLock {
   ref: admin.database.Reference = admin.database().ref().child('tasks').child('lock');
 
-  memoryLocked = false;
+  memoryLockTime = 0;
+
+  isLocked(ms: number) {
+    return Date.now() - ms < 60 * 1000;
+  }
 
   lock(): Promise<any> {
     // Memory lock is used so no two functions come here at the same time
-    if (this.memoryLocked) {
+    if (this.isLocked(this.memoryLockTime)) {
       throw new Error('Memory Lock exists');
     }
-    this.memoryLocked = true;
+    this.memoryLockTime = Date.now();
 
     return new Promise<void>(async (resolve, reject) => {
       await this.ref.transaction((lock) => {
         console.log('Lock', lock);
-        if (lock && Date.now() - new Date(lock).getTime() < 60 * 1000) {
-          this.memoryLocked = false;
+        if (lock && this.isLocked(new Date(lock).getTime())) {
+          this.memoryLockTime = new Date(lock).getTime();
           reject(new Error('Lock exists'));
           return; // Abort transaction
         }
@@ -47,7 +51,7 @@ export class TaskerLock {
   }
 
   unlock() {
-    this.memoryLocked = false;
+    this.memoryLockTime = 0;
     return this.ref.remove();
   }
 }

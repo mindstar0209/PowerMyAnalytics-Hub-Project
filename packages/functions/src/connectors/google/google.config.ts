@@ -13,7 +13,10 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
       report: string;
     };
     searchConsole: string;
-    youtube: string;
+    youtube: {
+      data: string;
+      analytics: string;
+    }
   };
 }
 
@@ -38,7 +41,10 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
       report: 'https://analyticsreporting.googleapis.com/v4/'
     },
     searchConsole: 'https://www.googleapis.com/webmasters/v3/',
-    youtube: 'https://www.googleapis.com/youtube/v3/'
+    youtube: {
+      data: 'https://www.googleapis.com/youtube/v3/',
+      analytics: 'https://youtubeanalytics.googleapis.com/v2/'
+    }
   }
 };
 
@@ -94,3 +100,45 @@ export const GoogleSearchConsoleSearchTypes: Dictionary<string> = {
 };
 
 export const GoogleSearchConsoleDimensions = ['date', 'query', 'page', 'country', 'device', 'search_appearance'];
+
+// Google YouTube
+export const YouTubeFields: Dictionary = {
+  'dimensions': ['ageGroup', 'channel', 'country', 'day', 'gender', 'month', 'sharingService', 'uploaderType', 'video'],
+  'metrics': ['annotationClickThroughRate', 'annotationCloseRate', 'averageViewDuration', 'comments', 'dislikes', 'estimatedMinutesWatched', 'estimatedRevenue', 'likes', 'shares', 'subscribersGained', 'subscribersLost', 'averageViewDuration', 'viewerPercentage', 'views']
+};
+// averageViewDuration, estimatedRevenue - problematics - mixed and match
+
+export const YouTubeVideoCategories: Dictionary<string> = {
+  '1':' Film & Animation',
+  '2': 'Autos & Vehicles',
+  '10': 'Music',
+  '15': 'Pets & Animals',
+  '17': 'Sports',
+  '18': 'Short Movies',
+  '19': 'Travel & Events',
+  '20': 'Gaming',
+  '21': 'Videoblogging',
+  '22': 'People & Blogs',
+  '23': 'Comedy',
+  '24': 'Entertainment',
+  '25': 'News & Politics',
+  '26': 'Howto & Style',
+  '27': 'Education',
+  '28': 'Science & Technology',
+  '29': 'Nonprofits & Activism',
+  '30': 'Movies',
+  '31': 'Anime/Animation',
+  '32': 'Action/Adventure',
+  '33': 'Classics',
+  '34': 'Comedy',
+  '35': 'Documentary',
+  '36': 'Drama',
+  '37': 'Family',
+  '38': 'Foreign',
+  '39': 'Horror',
+  '40': 'Sci-Fi/Fantasy',
+  '41': 'Thriller',
+  '42': 'Shorts',
+  '43': 'Shows',
+  '44': 'Trailers'
+};

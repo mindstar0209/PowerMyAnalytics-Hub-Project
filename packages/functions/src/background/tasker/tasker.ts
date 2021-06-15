@@ -40,7 +40,7 @@ export class TaskerLock {
       await this.ref.transaction((lock) => {
         console.log('Lock', lock);
         if (lock && this.isLocked(new Date(lock).getTime())) {
-          this.memoryLockTime = new Date(lock).getTime();
+          this.memoryLockTime = 0;
           reject(new Error('Lock exists'));
           return; // Abort transaction
         }

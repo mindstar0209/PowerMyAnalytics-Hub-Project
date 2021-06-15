@@ -29,11 +29,13 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
   usersData: PublicUserData[];
   userIsOwner = false;
   filter = 'user';
-  filterName = 'Owned by me';
+  filterName = 'Used by me';
   filters: any[] = [
     {name: 'Owned by anyone', value: 'organization'},
-    {name: 'Owned by me', value: 'user'},
-    {name: 'Not owned by me', value: 'userNot'}
+    {name: 'Owned by me', value: 'owner'},
+    {name: 'Not owned by me', value: 'ownerNot'},
+    {name: 'Used by me', value: 'user'},
+    {name: 'Not used by me', value: 'userNot'}
   ];
   @ViewChild(MatSort, {static: false}) sort: MatSort;
   @Input() platform: string;
@@ -49,6 +51,18 @@ export class SheetsTableComponent extends BaseComponent implements OnInit, After
     switch (this.filter) {
       case 'organization':
         sheetsFiltered = this.sheetsVal;
+        break;
+
+      case 'owner':
+        if (this.user) {
+          sheetsFiltered = this.sheetsVal.filter(s => s.spreadsheetOwner === this.user.email);
+        }
+        break;
+
+      case 'ownerNot':
+        if (this.user) {
+          sheetsFiltered = this.sheetsVal.filter(s => s.spreadsheetOwner !== this.user.email);
+        }
         break;
 
       case 'user':

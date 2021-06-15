@@ -196,7 +196,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         res = req.data;
         report = this.buildDataOrders(res);
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       case 'returns':
         path = config.page ? '/v3/returns' + config.page : '/v3/returns';
         otherParams = config.page ? {} : {
@@ -208,7 +208,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         res = req.data;
         report = this.buildDataReturns(res);
 
-        return new DataResponse(report, req.extras);
+        return new DataResponse(report, req.extras, account.timezone);
       default:
         throw new Error('Must supply type');
     }

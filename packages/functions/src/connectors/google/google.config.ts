@@ -12,6 +12,8 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
       uploads: string;
       report: string;
     };
+    searchConsole: string;
+    youtube: string;
   };
 }
 
@@ -24,7 +26,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
   tokenPath: 'token',
   authorizationHost: 'https://accounts.google.com/o/oauth2/v2/',
   authorizationPath: 'auth',
-  authScope: 'profile openid email https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit',
+  authScope: 'profile openid email https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/webmasters.readonly',
   developerToken: 'I7fO8dEslQDvgFbWNLA8gA',
   api: {
     authentication: 'https://www.googleapis.com/',
@@ -34,7 +36,9 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
       main: 'https://www.googleapis.com/analytics/v3/',
       uploads: 'https://www.googleapis.com/upload/analytics/v3/',
       report: 'https://analyticsreporting.googleapis.com/v4/'
-    }
+    },
+    searchConsole: 'https://www.googleapis.com/webmasters/v3/',
+    youtube: 'https://www.googleapis.com/youtube/v3/'
   }
 };
 
@@ -52,9 +56,9 @@ export const googleAdsDimensions: Dictionary = {
 };
 
 export const googleAdsFields: Dictionary = {
-  'customer': ['customer.id', 'metrics.all_conversions', 'metrics.all_conversions_value', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value', 'metrics.cost_micros', 'metrics.cross_device_conversions', 'metrics.engagements', 'metrics.impressions', 'metrics.interactions', 'metrics.invalid_clicks', 'metrics.video_views', 'metrics.view_through_conversions'],
-  'campaign': ['campaign.id', 'metrics.all_conversions', 'metrics.bounce_rate', 'metrics.average_time_on_site', 'metrics.percent_new_visitors', 'metrics.all_conversions_value', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value', 'metrics.cost_micros', 'metrics.cross_device_conversions', 'metrics.current_model_attributed_conversions', 'metrics.current_model_attributed_conversions_value', 'metrics.engagements', 'metrics.gmail_forwards', 'metrics.gmail_saves', 'metrics.gmail_secondary_clicks', 'metrics.impressions', 'metrics.interactions', 'metrics.invalid_clicks', 'metrics.phone_calls', 'metrics.phone_impressions', 'metrics.video_quartile_p100_rate', 'metrics.video_quartile_p25_rate', 'metrics.video_quartile_p50_rate', 'metrics.video_quartile_p75_rate', 'metrics.video_views', 'metrics.view_through_conversions'],
-  'ad_group': ['campaign.id', 'ad_group.id', 'metrics.all_conversions', 'metrics.bounce_rate', 'metrics.average_time_on_site', 'metrics.percent_new_visitors', 'metrics.all_conversions_value', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value', 'metrics.cost_micros', 'metrics.cross_device_conversions', 'metrics.current_model_attributed_conversions', 'metrics.current_model_attributed_conversions_value', 'metrics.engagements', 'metrics.gmail_forwards', 'metrics.gmail_saves', 'metrics.gmail_secondary_clicks', 'metrics.impressions', 'metrics.interactions', 'metrics.phone_calls', 'metrics.phone_impressions', 'metrics.video_quartile_p100_rate', 'metrics.video_quartile_p25_rate', 'metrics.video_quartile_p50_rate', 'metrics.video_quartile_p75_rate' ,'metrics.video_views', 'metrics.view_through_conversions'],
+  'customer': ['customer.id', 'metrics.all_conversions', 'metrics.all_conversions_value', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value', 'metrics.cost_micros', 'metrics.cross_device_conversions', 'metrics.engagements', 'metrics.impressions', 'metrics.interactions', 'metrics.invalid_clicks', 'metrics.video_views', 'metrics.view_through_conversions', 'metrics.search_budget_lost_impression_share', 'metrics.search_exact_match_impression_share', 'metrics.search_impression_share', 'metrics.search_rank_lost_impression_share'],
+  'campaign': ['campaign.id', 'metrics.all_conversions', 'metrics.bounce_rate', 'metrics.average_time_on_site', 'metrics.percent_new_visitors', 'metrics.all_conversions_value', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value', 'metrics.cost_micros', 'metrics.cross_device_conversions', 'metrics.current_model_attributed_conversions', 'metrics.current_model_attributed_conversions_value', 'metrics.engagements', 'metrics.gmail_forwards', 'metrics.gmail_saves', 'metrics.gmail_secondary_clicks', 'metrics.impressions', 'metrics.interactions', 'metrics.invalid_clicks', 'metrics.phone_calls', 'metrics.video_quartile_p100_rate', 'metrics.video_quartile_p25_rate', 'metrics.video_quartile_p50_rate', 'metrics.video_quartile_p75_rate', 'metrics.video_views', 'metrics.view_through_conversions', 'metrics.search_budget_lost_absolute_top_impression_share', 'metrics.search_absolute_top_impression_share', 'metrics.search_budget_lost_impression_share', 'metrics.search_budget_lost_top_impression_share', 'metrics.search_click_share', 'metrics.search_exact_match_impression_share', 'metrics.search_impression_share', 'metrics.search_rank_lost_absolute_top_impression_share', 'metrics.search_rank_lost_impression_share', 'metrics.search_rank_lost_top_impression_share', 'metrics.search_top_impression_share', 'metrics.relative_ctr'],
+  'ad_group': ['campaign.id', 'ad_group.id', 'metrics.all_conversions', 'metrics.bounce_rate', 'metrics.average_time_on_site', 'metrics.percent_new_visitors', 'metrics.all_conversions_value', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value', 'metrics.cost_micros', 'metrics.cross_device_conversions', 'metrics.current_model_attributed_conversions', 'metrics.current_model_attributed_conversions_value', 'metrics.engagements', 'metrics.gmail_forwards', 'metrics.gmail_saves', 'metrics.gmail_secondary_clicks', 'metrics.impressions', 'metrics.interactions', 'metrics.phone_calls', 'metrics.phone_impressions', 'metrics.video_quartile_p100_rate', 'metrics.video_quartile_p25_rate', 'metrics.video_quartile_p50_rate', 'metrics.video_quartile_p75_rate' ,'metrics.video_views', 'metrics.view_through_conversions', 'metrics.relative_ctr', 'metrics.search_absolute_top_impression_share', 'metrics.search_budget_lost_absolute_top_impression_share', 'metrics.search_budget_lost_top_impression_share', 'metrics.search_exact_match_impression_share', 'metrics.search_impression_share', 'metrics.search_rank_lost_absolute_top_impression_share', 'metrics.search_rank_lost_impression_share', 'metrics.search_rank_lost_top_impression_share', 'metrics.search_top_impression_share'],
   'ad_group_ad': ['campaign.id', 'ad_group.id', 'ad_group_ad.ad.id', 'metrics.bounce_rate', 'metrics.average_time_on_site', 'metrics.percent_new_visitors', 'metrics.all_conversions', 'metrics.all_conversions_value', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value', 'metrics.cost_micros', 'metrics.cross_device_conversions', 'metrics.current_model_attributed_conversions', 'metrics.current_model_attributed_conversions_value', 'metrics.engagements', 'metrics.gmail_forwards', 'metrics.gmail_saves', 'metrics.gmail_secondary_clicks', 'metrics.impressions', 'metrics.interactions', 'metrics.video_quartile_p100_rate', 'metrics.video_quartile_p25_rate', 'metrics.video_quartile_p50_rate', 'metrics.video_quartile_p75_rate', 'metrics.video_views', 'metrics.view_through_conversions']
 };
 
@@ -73,4 +77,20 @@ export const GoogleAnalyticsFields: Dictionary = {
   'dimensions': ['searchKeyword', 'adDestinationUrl', 'adMatchedQuery', 'adContent', 'date', 'city', 'country', 'region', 'language', 'browser', 'userGender', 'userAgeBracket', 'operatingSystem', 'networkLocation', 'screenResolution', 'sourceMedium', 'medium', 'source', 'referralPath', 'keyword', 'pagePath', 'pageTitle', 'campaign', 'internalPromotionCreative', 'orderCouponCode', 'affiliation', 'transactionId', 'userType', 'clientID', 'productCategory', 'productName', 'productBrand', 'productSku', 'productListName', 'productListPosition', 'productVariant', 'productCouponCode', 'checkoutOptions', 'sessionsToTransaction', 'shoppingStage', 'goalCompletionLocation', 'eventCategory', 'eventAction', 'eventLabel', 'channelGrouping', 'deviceCategory', 'landingPagePath'],
   'metrics': ['impressions', 'adClicks', 'adCost', 'users', 'sessions', 'sessionDuration', 'newUsers', 'pageviews', 'transactionRevenue', 'transactions', 'uniquePageviews', 'entrances', 'exits', 'pageValue', 'itemRevenue', 'uniquePurchases', 'itemQuantity', 'transactionShipping', 'transactionTax', 'productCheckouts', 'productRefunds', 'productRefundAmount', 'totalRefunds', 'refundAmount', 'goalCompletionsAll', 'goalValueAll', 'goal1Completions', 'goal2Completions', 'goal3Completions', 'goal4Completions', 'goal5Completions', 'goal6Completions', 'goal7Completions', 'goal8Completions', 'goal9Completions', 'goal10Completions', 'goal11Completions', 'goal12Completions', 'goal13Completions', 'goal14Completions', 'goal15Completions', 'goal16Completions', 'goal17Completions', 'goal18Completions', 'goal19Completions', 'goal20Completions', 'goal1Value', 'goal2Value', 'goal3Value', 'goal4Value', 'goal5Value', 'goal6Value', 'goal7Value', 'goal8Value', 'goal9Value', 'goal10Value', 'goal11Value', 'goal12Value', 'goal13Value', 'goal14Value', 'goal15Value', 'goal16Value', 'goal17Value', 'goal18Value', 'goal19Value', 'goal20Value', 'eventValue', 'uniqueEvents', 'totalEvents', 'sessionsWithEvent', 'productDetailViews', 'productAddsToCart', 'avgPageLoadTime']
 };
+
 export const GoogleAnalyticsRateMetrics = ['bounceRate', 'goalAbandonRateAll', 'goalConversionRateAll', 'ROAS', 'goal2ConversionRate', 'goal3ConversionRate', 'goal4ConversionRate', 'goal5ConversionRate', 'goal6ConversionRate', 'goal7ConversionRate', 'goal8ConversionRate', 'goal9ConversionRate', 'goal10ConversionRate', 'goal11ConversionRate', 'goal12ConversionRate', 'goal13ConversionRate', 'goal14ConversionRate', 'goal15ConversionRate', 'goal16ConversionRate', 'goal17ConversionRate', 'goal18ConversionRate', 'goal19ConversionRate', 'goal20ConversionRate'];
+
+// Google Search Console
+export const GoogleSearchConsoleAggregationTypes: Dictionary<string> = {
+  'Url Impression': 'BY_PAGE',
+  'Site Impression': 'BY_PROPERTY'
+};
+
+export const GoogleSearchConsoleSearchTypes: Dictionary<string> = {
+  'web': 'WEB',
+  'image': 'IMAGE',
+  'video': 'VIDEO',
+  'news': 'NEWS'
+};
+
+export const GoogleSearchConsoleDimensions = ['date', 'query', 'page', 'country', 'device', 'search_appearance'];

@@ -377,5 +377,209 @@
       "conceptType": "DIMENSION",
       "semanticType": "IMAGE"
     }
+  },
+  {
+    "name": "search_impression_share",
+    "tables": [
+      "insights"
+    ],
+    "requestColumn": "search_impression_share",
+    "column": "`search_impression_share`",
+    "label": "Search Impr. share",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "search_absolute_top_impression_share",
+    "tables": [
+      "insights"
+    ],
+    "requestColumn": "search_absolute_top_impression_share",
+    "column": "`search_absolute_top_impression_share`",
+    "label": "Search abs. top IS",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "search_top_impression_share",
+    "tables": [
+      "insights"
+    ],
+    "requestColumn": "search_top_impression_share",
+    "column": "`search_top_impression_share`",
+    "label": "Search top IS",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "search_click_share",
+    "tables": [
+      "insights"
+    ],
+    "requestColumn": "search_click_share",
+    "column": "`search_click_share`",
+    "label": "Click Share",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "search_exact_match_impression_share",
+    "tables": [
+      "insights"
+    ],
+    "requestColumn": "search_exact_match_impression_share",
+    "column": "`search_exact_match_impression_share`",
+    "label": "Search Exact Match IS",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "search_budget_lost_impression_share",
+    "tables": [
+      "insights"
+    ],
+    "requestColumn": "search_budget_lost_impression_share",
+    "column": "`search_budget_lost_impression_share`",
+    "label": "Search Lost IS (budget)",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "search_rank_lost_impression_share",
+    "tables": [
+      "insights"
+    ],
+    "requestColumn": "search_rank_lost_impression_share",
+    "column": "`search_rank_lost_impression_share`",
+    "label": "Search Lost IS (rank)",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "search_rank_lost_absolute_top_impression_share",
+    "tables": [
+      "insights"
+    ],
+    "requestColumn": "search_rank_lost_absolute_top_impression_share",
+    "column": "`search_rank_lost_absolute_top_impression_share`",
+    "label": "Search lost abs. top IS (rank)",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "search_budget_lost_absolute_top_impression_share",
+    "tables": [
+      "insights"
+    ],
+    "requestColumn": "search_budget_lost_absolute_top_impression_share",
+    "column": "`search_budget_lost_absolute_top_impression_share`",
+    "label": "Search lost abs. top IS (budget)",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "search_rank_lost_top_impression_share",
+    "tables": [
+      "insights"
+    ],
+    "requestColumn": "search_rank_lost_top_impression_share",
+    "column": "`search_rank_lost_top_impression_share`",
+    "label": "Search lost top IS (rank)",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "search_budget_lost_top_impression_share",
+    "tables": [
+      "insights"
+    ],
+    "requestColumn": "search_budget_lost_top_impression_share",
+    "column": "`search_budget_lost_top_impression_share`",
+    "label": "Search lost top IS (budget)",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "relative_ctr",
+    "tables": [
+      "insights"
+    ],
+    "requestColumn": "relative_ctr",
+    "column": "`relative_ctr`",
+    "label": "Relative CTR",
+    "description": "",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
   }
 ]

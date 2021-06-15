@@ -660,6 +660,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       account = await this.provider.getAccount(snapshot);
     } catch (e) {
       if (e instanceof AuthorizationError) {
+        await this.provider.lostAccountCredentials(snapshot.data() as T);
         return [];
       } else {
         throw e;

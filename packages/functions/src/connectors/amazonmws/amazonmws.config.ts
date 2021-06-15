@@ -46,6 +46,21 @@ export interface AmazonMWSMarketplace {
   unSupportedReports?: Set<string>;
 }
 
+// async reports section
+export const  amazonMWSReportTypeName: Dictionary<string> = {
+  orders: '_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_',
+  inventory: '_GET_MERCHANT_LISTINGS_DATA_',
+  estimated_fee: '_GET_REFERRAL_FEE_PREVIEW_REPORT_',
+  inventory_FBA: '_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_',
+  estimated_fee_FBA: '_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_',
+  age_FBA: '_GET_FBA_INVENTORY_AGED_DATA_', // retrieve the newest snapshot date
+  returns: '_GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE_',
+  returns_FBA: '_GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA_',
+  feedback: '_GET_SELLER_FEEDBACK_DATA_',
+  inventory_events_FBA: '_GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA_',
+  excess_inventory_FBA: '_GET_EXCESS_INVENTORY_DATA_',
+};
+
 // marketplace to region and apiURL
 export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
   'ATVPDKIKX0DER': {
@@ -395,4 +410,20 @@ export const amazonMWSFeedbackDictionary: Dictionary<string> = {
   '出品者からの返信': 'Your Response',
   '注文番号': 'Order ID',
   '評価者のEメール': 'Rater Email',
+
+  // German
+  'Datum': 'Date',
+  'Bewertung': 'Rating',
+  'Kommentar': 'Comments',
+  'Ihre Antwort': 'Your Response',
+  'Transaktionsnummer': 'Order ID',
+  'E-Mail des Bewertenden': 'Rater Email',
+
+  // Spanish
+  'Fecha': 'Date',
+  'Rating': 'Rating',
+  'Comentarios': 'Comments',
+  'Tu respuesta': 'Your Response',
+  'Número de pedido': 'Order ID',
+  'Correo electrónico del evaluador': 'Rater Email',
 };

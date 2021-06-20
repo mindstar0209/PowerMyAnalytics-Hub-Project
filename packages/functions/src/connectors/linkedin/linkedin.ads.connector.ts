@@ -10,7 +10,7 @@ import {LinkedInAccount, LinkedInOAuthProvider} from './linkedin.oauth';
 import fetch from 'node-fetch';
 import * as url from 'url';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
-import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap, LinkedInAdsDictionary, LinkedInAdsMetrics, LinkedInAdsNonDemographicMetrics, LinkedInAdsReportKey, LinkedInAdsRequiredFields, LinkedInAdsURNPrefix} from './linkedin.config';
+import {LinkedInAdsCampaignType, LinkedInAdsCompanySizeMap, LinkedInAdsDictionary, LinkedInAdsMetrics, LinkedInAdsNonDemographicMetrics, LinkedInAdsReportKey, LinkedInAdsRequiredFields, LinkedInAdsReverseDictionary, LinkedInAdsURNPrefix} from './linkedin.config';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {Request} from 'express';
 import {cachedMethod} from '../../utils/cached-method/cached-method';
@@ -50,9 +50,13 @@ export type LinkedInAdsType =
   | 'creatives_dimensions'
   | 'conversions_dimensions'
   | 'geo_resolver_country'
-  | 'geo_resolver_region';
+  | 'geo_resolver_region'
+  | 'functions'
+  | 'industries'
+  | 'seniorities';
 const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions', 'geo_resolver_country', 'geo_resolver_region'];
 const linkedInAdsByCampaignTypes: LinkedInAdsType[] = ['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns'];
+const linkedInAdsDictionaryTypes: LinkedInAdsType[] = ['functions', 'industries', 'seniorities']; // run only one time - for Morgan account
 
 export interface LinkedInAdsReportDataConfig extends ReportDataConfig {
   type: LinkedInAdsType;
@@ -121,7 +125,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     member_region_campaigns: Infinity,
     member_company_campaigns: Infinity,
   };
-  dateRangeInvariant = new Set<LinkedInAdsType>(['campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions']);
+  dateRangeInvariant = new Set<LinkedInAdsType>(['campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions', 'functions', 'industries', 'seniorities']);
 
   tablesPriority = ['account', 'campaign_group', 'campaign', 'creative', 'company', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company']; // Non-Demographic tables first
   tablesJoin = {
@@ -198,7 +202,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     templateId: '6372ab56-36ca-4628-aa32-abe77b408e74'
   };
 
-  reportTypes: LinkedInAdsType[] = linkedInAdsTypes.concat(linkedInAdsByCampaignTypes);
+  reportTypes: LinkedInAdsType[] = linkedInAdsTypes.concat(linkedInAdsByCampaignTypes).concat(linkedInAdsDictionaryTypes);
 
   constructor() {
     super('linkedin_ads', new LinkedInOAuthProvider());
@@ -718,6 +722,17 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     // dimensions tables
     switch (config.type) {
+      case 'functions':
+      case 'industries':
+      case 'seniorities':
+        const dictionary = await this.provider.dictionary(account.token, config.type);
+        return new DataResponse(Object.entries(dictionary).map(([k, v]) => {
+          const type = LinkedInAdsReverseDictionary[config.type];
+          return {
+            [`${type}_id`]: k,
+            [`${type}`]: v
+          };
+        }));
       case 'campaigngroups_dimensions':
         const campaigngroupsReq = await this.campaigngroups(account.token, adAccount.id);
         const campaigngroups = campaigngroupsReq.map(c => ({
@@ -1112,6 +1127,11 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     const tasks: Dictionary<Omit<LinkedInAdsReportDataConfig, keyof ReportDataConfig>[]> = {};
     linkedInAdsTypes.forEach(t => tasks[t] = configs);
     linkedInAdsByCampaignTypes.forEach(t => tasks[t] = configsCampaigns);
+
+    // hack for dictionary table - run only for Morgan
+    if (account.id === 'GCT-4Fj2RS') {
+      linkedInAdsDictionaryTypes.forEach(t => tasks[t] = [{account_urn: this.buildURN('account', accounts[0].id)}]);
+    }
 
     return tasks;
   }

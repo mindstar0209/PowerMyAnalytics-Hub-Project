@@ -1,7 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
-import {BadRequestError, CodedError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, CodedError, UnrecoverableError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -204,6 +204,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       if (error.message.indexOf('The customer can\'t be used because it isn\'t enabled.') !== -1) {
         console.error(`The customer can't be used because it isn't enabled. account id - ${accountId}`);
         return [];
+      } else if (error.code === 401 && error.message.indexOf('An account administrator changed this account\'s authentication settings. To access this Google Ads account, enable 2-Step Verification in your Google account at https://www.google.com/landing/2step') !== -1){
+        throw new AuthorizationError('To access this Google Ads account, enable 2-Step Verification in your Google account at https://www.google.com/landing/2step');
       } else {
         throw new Error(error);
       }

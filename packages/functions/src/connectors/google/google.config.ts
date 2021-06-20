@@ -104,9 +104,8 @@ export const GoogleSearchConsoleDimensions = ['date', 'query', 'page', 'country'
 // Google YouTube
 export const YouTubeFields: Dictionary = {
   'dimensions': ['ageGroup', 'channel', 'country', 'day', 'gender', 'month', 'sharingService', 'uploaderType', 'video'],
-  'metrics': ['annotationClickThroughRate', 'annotationCloseRate', 'averageViewDuration', 'comments', 'dislikes', 'estimatedMinutesWatched', 'estimatedRevenue', 'likes', 'shares', 'subscribersGained', 'subscribersLost', 'averageViewDuration', 'viewerPercentage', 'views']
+  'metrics': ['views', 'viewerPercentage', 'annotationClickThroughRate', 'annotationCloseRate', 'averageViewDuration', 'comments', 'dislikes', 'estimatedMinutesWatched', 'likes', 'shares', 'subscribersGained', 'subscribersLost', 'averageViewDuration']
 };
-// averageViewDuration, estimatedRevenue - problematics - mixed and match
 
 export const YouTubeVideoCategories: Dictionary<string> = {
   '1':' Film & Animation',

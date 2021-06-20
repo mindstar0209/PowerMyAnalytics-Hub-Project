@@ -749,8 +749,8 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         return new DataResponse(Object.entries(dictionary).map(([k, v]) => {
           const type = LinkedInAdsReverseDictionary[config.type];
           return {
-            [`${type}_id`]: k,
-            [`${type}`]: v.split(':')[3]
+            [`${type}_id`]: k.split(':')[3],
+            [`${type}`]: v
           };
         }));
       case 'campaigngroups_dimensions':

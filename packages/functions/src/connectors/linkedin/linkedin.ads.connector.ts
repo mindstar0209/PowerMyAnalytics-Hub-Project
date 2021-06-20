@@ -592,7 +592,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
         report = res.map((datum: any) => {
           const date = this.dateString(datum.dateRange.start.year, datum.dateRange.start.month, datum.dateRange.start.day);
-          datum[`${typeCampaigns || type}_id`] = datum.pivotValues[0];
+          datum[`${typeCampaigns || type}_id`] = datum.pivotValues[0].split(':')[3];
 
           delete datum.dateRange;
           delete datum.pivotValues;
@@ -750,7 +750,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
           const type = LinkedInAdsReverseDictionary[config.type];
           return {
             [`${type}_id`]: k,
-            [`${type}`]: v
+            [`${type}`]: v.split(':')[3]
           };
         }));
       case 'campaigngroups_dimensions':

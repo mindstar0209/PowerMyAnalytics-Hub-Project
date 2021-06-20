@@ -18,6 +18,7 @@ import {accountsService} from '../../services';
 
 export type GoogleAdsType =
   'insights'
+  | 'campaigns_insights'
   | 'campaigns_dimensions'
   | 'ad_groups_dimensions'
   | 'ads_dimensions'
@@ -70,7 +71,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets']);
 
-  tablesPriority = ['insights', 'keywords', 'search'];
+  tablesPriority = ['campaigns_insights', 'insights', 'keywords', 'search'];
 
   tablesJoin = {
     insights: {
@@ -116,7 +117,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6'
   };
 
-  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search'];
+  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search'];
 
   constructor() {
     super('google_ads', new GoogleOAuthProvider());
@@ -389,6 +390,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
     switch (config.type) {
       case 'insights':
+      case 'campaigns_insights':
         let requestedTable = 'ad_group_ad';
         let requestedFields: any[] = Array.from(googleAdsFields['ad_group_ad']);
         if (config.fields) {
@@ -400,6 +402,11 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
         if (!config.fields) {
           requestedFields.push('segments.date');
+        }
+
+        if (config.type === 'campaigns_insights') {
+          requestedTable = 'campaign';
+          requestedFields = Array.from(googleAdsFields['campaign']);
         }
 
         query = `SELECT ${requestedFields.join(', ')} FROM ${requestedTable} WHERE segments.date BETWEEN '${start}' AND '${end}'`;

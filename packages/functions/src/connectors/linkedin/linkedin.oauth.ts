@@ -8,6 +8,7 @@ import {LinkedInCompaniesSubAccount} from './linkedin.companies.connector';
 import {LinkedInAdsSubAccount} from './linkedin.ads.connector';
 import {AuthorizationError} from '../../utils/errors/errors';
 import {cacheImage} from '../../firebase';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface LinkedInAccount extends ProviderAccountDocument {
   accounts?: LinkedInAdsSubAccount[];
@@ -23,7 +24,7 @@ export class LinkedInOAuthProvider extends ConnectorGrantOAuthProvider<LinkedInA
   }
 
   // URN String = URN name
-  async dictionary(token: Token, map: string) {
+  async dictionary(token: Token, map: string): Promise<Dictionary> {
     const dictionary: any = {};
     let entities: any[];
 

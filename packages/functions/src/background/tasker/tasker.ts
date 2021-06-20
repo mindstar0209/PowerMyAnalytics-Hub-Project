@@ -823,12 +823,13 @@ export class Tasker {
   }
 
   async removeTaskerChild(childRef: admin.database.Reference) {
+    console.log('removeTaskerChild', childRef.key);
+
     try {
       await childRef.remove();
     } catch (e) {
       const childValue = await childRef.once('value');
       const children = Object.keys(childValue.val());
-      console.log('Expanding to', children);
       for (const chunk of chunkArray(children, 1000)) {
         await Promise.all(chunk.map(k => this.removeTaskerChild(childRef.child(k))));
       }
@@ -836,6 +837,12 @@ export class Tasker {
   }
 
   async removeTasker() {
+    await this.removeTaskerChild(this.counterRef);
+    await this.removeTaskerChild(this.failedRef);
+    await this.removeTaskerChild(this.queueRef);
+    await this.removeTaskerChild(this.runRef);
+    await this.removeTaskerChild(this.unrecoverableRef);
+    await this.removeTaskerChild(this.trackerRef);
     await this.removeTaskerChild(this.tasksRef);
   }
 

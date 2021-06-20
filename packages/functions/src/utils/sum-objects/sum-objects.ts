@@ -1,6 +1,27 @@
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import * as XRegExp from 'xregexp';
 import moment = require('moment-timezone');
+
+function balancedParenthesis(str: string) {
+  let startIndex = null;
+  let parenCounter = 0;
+  for (let i = 0; i < str.length; i++) {
+    if (str.charAt(i) === '(') {
+      if (startIndex === null) {
+        startIndex = i;
+      }
+      parenCounter++;
+    }
+    if (str.charAt(i) === ')') {
+      parenCounter--;
+
+      if (startIndex !== null && parenCounter === 0) {
+        return str.slice(startIndex + 1, i);
+      }
+    }
+  }
+
+  throw new Error('No balanced parenthesis');
+}
 
 function getArgs(str: string) {
   const args = [];
@@ -50,6 +71,22 @@ function fixDateFormat(f: string) {
     .replace('%H', 'HH');
 }
 
+function getFuncAndArgs(name: string, formula: string): [string, string[]] | null {
+  const fIndex = formula.indexOf(name);
+  if (fIndex === -1) {
+    return null;
+  }
+
+  const parenMatch = balancedParenthesis(formula.slice(fIndex));
+  const fullFunc = `${name}(${parenMatch})`;
+
+  if (formula.indexOf(fullFunc) === -1) {
+    return null;
+  }
+
+  return [fullFunc, getArgs(parenMatch)];
+}
+
 const formulaRegex: Dictionary<RegExp> = {
   TODATE: /TODATE\((.*?), ["|'](.*?)["|'], ["|'](.*?)["|']\)/g,
   REGEXP_EXTRACT: /REGEXP_EXTRACT\((.*?), ["|'](.*?)["|']\)/g,
@@ -76,7 +113,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
     NARY_MAX: (arg0: number, arg1: number) => Math.max(arg0, arg1),
     MAX: (res: number[]) => res.reduce((a: number, b: number) => Math.max(a, b), -Infinity),
     CONCAT: (arg0: string, arg1: string) => '"' + arg0 + arg1 + '"',
-    LENGTH: (arg: string | null) => arg ? String(arg).length : 0
+    LENGTH: (arg: string | null) => arg ? String(arg).length : 0,
   };
 
   if (formula.charAt(0) === '"' && formula.charAt(formula.length - 1) === '"') {
@@ -105,21 +142,23 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
     while (isMatch) {
       isMatch = false;
       for (const [name, aggregator] of Object.entries(aggregators)) {
-        if (f.indexOf(name) > -1) {
-          const [parenMatch] = XRegExp.matchRecursive(f, '\\(', '\\)', 'g');
-          const fullFunc = `${name}(${parenMatch})`;
+        // Repeat this formula until no longer found
+        let findFunc = getFuncAndArgs(name, f);
+        while (findFunc) {
+          const [fullFunc, strArgs] = findFunc;
 
-          if (f.indexOf(fullFunc) > -1) {
-            const args = getArgs(parenMatch).map(arg => calcFormula(dimensions, data, sum, arg, name === 'NARY_MAX'));
-            // @ts-ignore
-            f = f.replace(fullFunc, String(aggregator(...args)));
-            isMatch = true;
-          }
+          const args = strArgs.map(arg => calcFormula(dimensions, data, sum, arg, name === 'NARY_MAX'));
+
+          // @ts-ignore
+          f = f.replace(fullFunc, String(aggregator(...args)));
+          isMatch = true;
+
+          findFunc = getFuncAndArgs(name, f);
         }
       }
     }
 
-    return eval(f);
+    return calcFormula(dimensions, data, sum, f);
   }
 
   // Check date
@@ -140,13 +179,17 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   }
 
   // Check RegExp
-  match = formulaRegex.REGEXP_EXTRACT.exec(f);
-  formulaRegex.REGEXP_EXTRACT.lastIndex = 0; // Reset Regex
-  if (match) {
-    const val = calcFormula(dimensions, data, sum, match[1]);
-    const reg = match[2].replace(/\\\\/g, '\\');
+  const findFunc = getFuncAndArgs('REGEXP_EXTRACT', f);
+  if (findFunc) {
+    const [fullFunc, strArgs] = findFunc;
+
+    const val = calcFormula(dimensions, data, sum, strArgs[0]);
+    const reg = strArgs[1]
+      .replace(/\\\\/g, '\\') // Fix slashes
+      .replace(/^["']|["']$/g, ''); // remove string quotes
     const subMatch = new RegExp(reg).exec(val);
-    return f.replace(match[0], subMatch ? subMatch[1] : '');
+
+    return f.replace(fullFunc, subMatch ? subMatch[1] : '');
   }
 
 

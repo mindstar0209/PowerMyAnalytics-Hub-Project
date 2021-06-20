@@ -434,8 +434,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         // TODO superMetrics have - advertisingChannelSubType, Start date etc. (dimensions)
         // TODO D.S have - affiliate, assets etc. (dimensions)
 
-        return new DataResponse(report, req.extras);
+        // generate null rows for dates that not in the report
+        if (!config.page) { // padding only on first page with start and end date
+          report = report.concat([{date: start}, {date: end}]);
+        }
 
+        return new DataResponse(report, req.extras);
       case 'campaigns_dimensions':
         req = await reportQuery(googleAdsSqlQueries[config.type]);
         res = req.data.results || [];
@@ -641,8 +645,13 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           };
           return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
         });
-        return new DataResponse(report, req.extras);
 
+        // generate null rows for dates that not in the report
+        if (!config.page) { // padding only on first page with start and end date
+          report = report.concat([{date: start}, {date: end}]);
+        }
+
+        return new DataResponse(report, req.extras);
       case 'search':
         req = await reportQuery(googleAdsSqlQueries[config.type] + ` BETWEEN '${start}' AND '${end}'`);
         res = req.data.results || [];
@@ -666,8 +675,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
         });
 
-        return new DataResponse(report, req.extras);
+        // generate null rows for dates that not in the report
+        if (!config.page) { // padding only on first page with start and end date
+          report = report.concat([{date: start}, {date: end}]);
+        }
 
+        return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply type');
     }

@@ -537,17 +537,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       return reportStatus;
     }
     if (reportStatus.ReportProcessingStatus === '_CANCELLED_') {
-      throw new TryAgainSoonResetAuxiliaryError('Report Cancelled, Retry');
-      // TODO if retry do not work, download the last available report
-      // TODO should handle available reports in firestore to identify the marketplace of the report
-      // req = await this.provider.request(account, 'reports', 'search', {
-      //   Version: '2009-01-01',
-      //   Action: 'GetReportRequestList',
-      //   'ReportTypeList.Id.1': amazonMWSReportTypeName[config.type],
-      //   'ReportProcessingStatusList.Id.1': '_DONE_',
-      //   'ReportProcessingStatusList.Id.2': '_DONE_NO_DATA_',
-      //
-      // });
+      throw new TryAgainSoonResetAuxiliaryError('Report Cancelled, Retry'); // #1949
     }
 
     return false;

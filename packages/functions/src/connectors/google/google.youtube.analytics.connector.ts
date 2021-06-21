@@ -110,8 +110,9 @@ export class YouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthPr
       console.log('Errored in', url);
       if (JSON.stringify(json).indexOf('The query is not supported') !== -1) {
         throw new BadRequestError('Invalid combination of metrics and dimensions.');
-      } else if (JSON.stringify(json).indexOf(`Date range (${otherParams.endDate}) in field parameters.end-date does not align to chosen date dimension.`) !== -1) {
-        throw new BadRequestError('When a month dimension is requested, the difference between the start date and end date need to be in jumps of a month, or the same for that month.');
+      } else if (JSON.stringify(json).indexOf(`Date range (${otherParams.startDate}) in field parameters.start-date does not align to chosen date dimension.`) !== -1 ||
+        JSON.stringify(json).indexOf(`Date range (${otherParams.endDate}) in field parameters.end-date does not align to chosen date dimension.`) !== -1) {
+        throw new BadRequestError('When a month dimension is requested, the day of the start and end date should be \'01\'.');
       } else {
         console.error(json.error);
         throw new CodedError(json.error.code, json.error.message);
@@ -186,6 +187,8 @@ export class YouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthPr
             likeCount: datum.statistics.likeCount,
             dislikeCount: datum.statistics.dislikeCount,
             favoriteCount: datum.statistics.favoriteCount,
+            subscriberCount: datum.statistics.subscriberCount,
+            videoCount: datum.statistics.videoCount,
             commentCount: datum.statistics.commentCount
           }
         }));
@@ -207,10 +210,9 @@ export class YouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthPr
           maxResults: 200
         });
 
-
         const responseFields: string[] = [];
         res.data.columnHeaders.map((f: any) => {
-          responseFields.push(f.name);
+          f.name === 'video' ? responseFields.push('video_id') : responseFields.push(f.name);
         });
 
         const responseData = res.data.rows || [];

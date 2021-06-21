@@ -393,6 +393,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       case 'campaigns_insights':
         let requestedTable = 'ad_group_ad';
         let requestedFields: any[] = Array.from(googleAdsFields['ad_group_ad']);
+
+        if (config.type === 'campaigns_insights') {
+          requestedTable = 'campaign';
+          requestedFields = Array.from(googleAdsFields['campaign']);
+        }
+
         if (config.fields) {
           const rewrittenFields = this.rewriting(config.fields);
           const obj = this.requestLevelAndFields(rewrittenFields);
@@ -402,11 +408,6 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
         if (!config.fields) {
           requestedFields.push('segments.date');
-        }
-
-        if (config.type === 'campaigns_insights') {
-          requestedTable = 'campaign';
-          requestedFields = Array.from(googleAdsFields['campaign']);
         }
 
         query = `SELECT ${requestedFields.join(', ')} FROM ${requestedTable} WHERE segments.date BETWEEN '${start}' AND '${end}'`;

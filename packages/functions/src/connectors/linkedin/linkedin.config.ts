@@ -61,6 +61,12 @@ export const LinkedInAdsDictionary: TypedDictionary<LinkedInAdsType, string> = {
   member_job_function_campaigns: 'functions',
 };
 
+export const LinkedInAdsReverseDictionary: TypedDictionary<LinkedInAdsType, string> = {
+  industries: 'member_industry',
+  seniorities: 'member_seniority',
+  functions: 'member_job_function',
+};
+
 export const LinkedInAdsCompanySizeMap: Dictionary<string> = {
   SIZE_1: '1',
   SIZE_2_TO_10: '2-10',

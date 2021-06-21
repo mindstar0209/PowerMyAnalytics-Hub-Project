@@ -131,7 +131,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
 
     // Build new other params, remove date constraints when "afterDate" exists
     const newOtherParams = {...otherParams};
-    if(afterDate) {
+    if (afterDate) {
       delete newOtherParams.since;
       delete newOtherParams.until;
     }
@@ -254,6 +254,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       id: account.id,
       name: account.name,
       email: account.email || null,
+      timezone: 'America/Los_Angeles',
       photoURL: `https://graph.facebook.com/${account.id}/picture?type=small`
     };
   }

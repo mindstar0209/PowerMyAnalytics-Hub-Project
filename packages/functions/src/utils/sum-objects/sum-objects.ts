@@ -114,6 +114,9 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
     MAX: (res: number[]) => res.reduce((a: number, b: number) => Math.max(a, b), -Infinity),
     CONCAT: (arg0: string, arg1: string) => '"' + arg0 + arg1 + '"',
     LENGTH: (arg: string | null) => arg ? String(arg).length : 0,
+    QUARTER: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('Q') : null,
+    WEEK: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').format('W') : null,
+    WEEKDAY: (arg: string | null) => arg ? moment(arg, 'YYYYMMDD').day() : null,
   };
 
   if (formula.charAt(0) === '"' && formula.charAt(formula.length - 1) === '"') {

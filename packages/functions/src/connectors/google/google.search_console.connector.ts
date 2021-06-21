@@ -161,7 +161,8 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
           aggregationType: config.aggregationType,
           searchType: config.searchType,
           startRow: config.page || 0,
-          rowLimit: 25000
+          rowLimit: 25000,
+          dataState: 'all'
         }, 'POST');
         res = req.data.rows || [];
 

@@ -339,4 +339,36 @@ describe('Calculated Formulas', () => {
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
     expect(calc).toEqual(5);
   });
+
+  it('Should calculate full facebook action field by attributions (not regression, #1868)', () => {
+    const formula = `NARY_MAX(CAST(REGEXP_EXTRACT(REGEXP_EXTRACT(action_values_raw, 'onsite_conversion.lead":{(.*?)}'), CONCAT(click_attribution, 'd_click":"(.*?)"')) AS NUMBER), 0) + NARY_MAX(CAST(REGEXP_EXTRACT(REGEXP_EXTRACT(action_values_raw, 'onsite_conversion.lead":{(.*?)}'), CONCAT(view_attribution, 'd_view":"(.*?)"')) AS NUMBER), 0)`;
+    const dimensions: any = {action_values_raw: '{"onsite_conversion.lead":{"1d_click":"1","7d_click":"2","1d_view":"3","7d_view":"4"}}', click_attribution: 1, view_attribution: 7};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(5);
+  });
+
+  it('Should calculate quarter from a date', () => {
+    const formula = `QUARTER(date)`;
+    const dimensions: any = {date: '19910427'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(2);
+  });
+
+  it('Should calculate week from a date', () => {
+    const formula = `WEEK(date)`;
+    const dimensions: any = {date: '19910427'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(17);
+  });
+
+  it('Should calculate week day from a date', () => {
+    const formula = `WEEKDAY(date)`;
+    const dimensions: any = {date: '19910427'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(6);
+  });
 });

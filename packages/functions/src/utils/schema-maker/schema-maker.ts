@@ -247,6 +247,175 @@ export class ConnectorSchema {
     return columns;
   }
 
+  buildDateColumns(columns: Partial<SchemaItem>[]): Partial<SchemaItem>[] {
+    // Date Types: https://developers.google.com/datastudio/connector/reference#semantictype
+    // Date Formulas: https://support.google.com/datastudio/topic/7583292?hl=en&ref_topic=7019880
+    const dateColumn = this.connector.dateColumn;
+    const date = columns.find(c => c.name === dateColumn);
+
+    if (!date) {
+      return columns;
+    }
+
+    let dateColumns: Partial<SchemaItem>[] = [];
+
+    // add date columns
+    dateColumns = dateColumns.concat([
+      {
+        name: 'year',
+        label: 'Year',
+        formula: `TODATE(${dateColumn}, '%Y%m%d', '%Y')`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'YEAR',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'year_quarter',
+        label: 'Year Quarter',
+        formula: 'CONCAT(year,quarter)',
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'YEAR_QUARTER',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'year_month',
+        label: 'Year Month',
+        formula: `TODATE(${dateColumn}, '%Y%m%d', '%Y%m')`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'YEAR_MONTH',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'year_week',
+        label: 'Year Week',
+        formula: 'CONCAT(year,CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)',
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'YEAR_WEEK',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'quarter',
+        label: 'Quarter',
+        formula: `QUARTER(${dateColumn})`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'QUARTER',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'month',
+        label: 'Month',
+        formula: `TODATE(${dateColumn}, '%Y%m%d', '%m')`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'MONTH',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'week',
+        label: 'Week',
+        formula: `WEEK(${dateColumn})`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'WEEK',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'month_day',
+        label: 'Month Day',
+        formula: `TODATE(${dateColumn}, '%Y%m%d', '%m%d')`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'MONTH_DAY',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'day_of_week',
+        label: 'Day Of Week',
+        formula: `WEEKDAY(${dateColumn})`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'DAY_OF_WEEK',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'day_of_month',
+        label: 'Day Of Month',
+        formula: `TODATE(${dateColumn}, '%Y%m%d', '%d')`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'DAY',
+          semanticGroup: 'DATETIME'
+        }
+      }
+    ]);
+
+
+    // add date-hour columns
+    if (date.semantics && date.semantics.semanticType === 'YEAR_MONTH_DAY_HOUR') {
+      date.label = 'Date And Time';
+
+      dateColumns = dateColumns.concat([
+        {
+          name: 'date_actual',
+          label: 'Date',
+          formula: `TODATE(${dateColumn}, '%Y%m%d%H', '%Y%m%d')`,
+          dataType: 'STRING',
+          semantics: {
+            conceptType: 'DIMENSION',
+            semanticType: 'YEAR_MONTH_DAY',
+            semanticGroup: 'DATETIME'
+          }
+        },
+        {
+          name: 'hour',
+          label: 'Hour',
+          formula: `TODATE(${dateColumn}, '%Y%m%d%H', '%H')`,
+          dataType: 'STRING',
+          semantics: {
+            conceptType: 'DIMENSION',
+            semanticType: 'HOUR',
+            semanticGroup: 'DATETIME'
+          }
+        }
+      ]);
+    }
+
+    // filter out date fields that already exist in the connector (like month in facebook)
+    const names = new Set(columns.map(c => c.name));
+    dateColumns = dateColumns.filter(c => !names.has(c.name));
+
+    return columns.concat(dateColumns.map(c => ({
+      ...c,
+      description: 'The dimension that determines how date-based data in a chart is handled.',
+      tables: date.tables,
+      join: date.join
+    })) as SchemaItem[]);
+  }
+
   async getMetadata(lang: string): Promise<[admin.database.Reference, any]> {
     // Try requested language
     let metadataRef = this.metadataRef.child(lang);
@@ -350,6 +519,9 @@ export class ConnectorSchema {
     // Adding post-columns
     const postColumns = POST_EXTRA_COLUMNS.map(c => ({...c, tables, join: []})) as SchemaItem[];
     columns = columns.concat(postColumns);
+
+    // Adding date columns
+    columns = this.buildDateColumns(columns);
 
     return columns;
   }

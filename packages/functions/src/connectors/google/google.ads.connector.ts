@@ -1,7 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
-import {BadRequestError, CodedError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, CodedError, UnrecoverableError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -18,6 +18,7 @@ import {accountsService} from '../../services';
 
 export type GoogleAdsType =
   'insights'
+  | 'campaigns_insights'
   | 'campaigns_dimensions'
   | 'ad_groups_dimensions'
   | 'ads_dimensions'
@@ -70,7 +71,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets']);
 
-  tablesPriority = ['insights', 'keywords', 'search'];
+  tablesPriority = ['campaigns_insights', 'insights', 'keywords', 'search'];
 
   tablesJoin = {
     insights: {
@@ -116,7 +117,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6'
   };
 
-  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search'];
+  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search'];
 
   constructor() {
     super('google_ads', new GoogleOAuthProvider());
@@ -204,6 +205,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       if (error.message.indexOf('The customer can\'t be used because it isn\'t enabled.') !== -1) {
         console.error(`The customer can't be used because it isn't enabled. account id - ${accountId}`);
         return [];
+      } else if (error.code === 401 && error.message.indexOf('An account administrator changed this account\'s authentication settings. To access this Google Ads account, enable 2-Step Verification in your Google account at https://www.google.com/landing/2step') !== -1) {
+        throw new AuthorizationError('To access this Google Ads account, enable 2-Step Verification in your Google account at https://www.google.com/landing/2step');
       } else {
         throw new Error(error);
       }
@@ -387,8 +390,15 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
     switch (config.type) {
       case 'insights':
+      case 'campaigns_insights':
         let requestedTable = 'ad_group_ad';
         let requestedFields: any[] = Array.from(googleAdsFields['ad_group_ad']);
+
+        if (config.type === 'campaigns_insights') {
+          requestedTable = 'campaign';
+          requestedFields = Array.from(googleAdsFields['campaign']);
+        }
+
         if (config.fields) {
           const rewrittenFields = this.rewriting(config.fields);
           const obj = this.requestLevelAndFields(rewrittenFields);
@@ -425,8 +435,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         // TODO superMetrics have - advertisingChannelSubType, Start date etc. (dimensions)
         // TODO D.S have - affiliate, assets etc. (dimensions)
 
-        return new DataResponse(report, req.extras);
+        // generate null rows for dates that not in the report
+        if (!config.page) { // padding only on first page with start and end date
+          report = report.concat([{date: start}, {date: end}]);
+        }
 
+        return new DataResponse(report, req.extras);
       case 'campaigns_dimensions':
         req = await reportQuery(googleAdsSqlQueries[config.type]);
         res = req.data.results || [];
@@ -632,8 +646,13 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           };
           return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
         });
-        return new DataResponse(report, req.extras);
 
+        // generate null rows for dates that not in the report
+        if (!config.page) { // padding only on first page with start and end date
+          report = report.concat([{date: start}, {date: end}]);
+        }
+
+        return new DataResponse(report, req.extras);
       case 'search':
         req = await reportQuery(googleAdsSqlQueries[config.type] + ` BETWEEN '${start}' AND '${end}'`);
         res = req.data.results || [];
@@ -657,8 +676,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
         });
 
-        return new DataResponse(report, req.extras);
+        // generate null rows for dates that not in the report
+        if (!config.page) { // padding only on first page with start and end date
+          report = report.concat([{date: start}, {date: end}]);
+        }
 
+        return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply type');
     }

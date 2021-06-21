@@ -403,9 +403,14 @@ export class DataConnectorReport {
       await this.sql.destroy();
     }
 
+    const schema = this.schema.filter(field => !this.auxFields.has(field.name));
+    if (schema.length != this.params.fields.size) {
+      console.error('Schema does not contain the exact requested fields!');
+    }
+
     return {
       data,
-      schema: this.schema,
+      schema,
       executionId: this.executionId
     };
   }

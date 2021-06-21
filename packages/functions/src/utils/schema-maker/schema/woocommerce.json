@@ -1,17 +1,5 @@
 [
   {
-    "name": "date_actual",
-    "label": "Date",
-    "description": "",
-    "formula": "TODATE(date, '%Y%m%d%H', '%Y%m%d')",
-    "dataType": "STRING",
-    "semantics": {
-      "conceptType": "DIMENSION",
-      "semanticType": "YEAR_MONTH_DAY",
-      "semanticGroup": "DATETIME"
-    }
-  },
-  {
     "name": "num_of_orders",
     "tables": [
       "line_items",

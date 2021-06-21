@@ -339,4 +339,28 @@ describe('Calculated Formulas', () => {
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
     expect(calc).toEqual(5);
   });
+
+  it('Should calculate quarter from a date', () => {
+    const formula = `QUARTER(date)`;
+    const dimensions: any = {date: '19910427'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(2);
+  });
+
+  it('Should calculate week from a date', () => {
+    const formula = `WEEK(date)`;
+    const dimensions: any = {date: '19910427'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(17);
+  });
+
+  it('Should calculate week day from a date', () => {
+    const formula = `WEEKDAY(date)`;
+    const dimensions: any = {date: '19910427'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(6);
+  });
 });

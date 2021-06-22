@@ -104,7 +104,7 @@ export const GoogleSearchConsoleDimensions = ['date', 'query', 'page', 'country'
 // Google YouTube
 export const YouTubeFields: Dictionary = {
   'dimensions': ['channel', 'video', 'country', 'gender', 'ageGroup', 'day', 'month', 'sharingService', 'subscribedStatus', 'deviceType', 'operatingSystem', 'liveOrOnDemand'],
-  'metrics': ['views', 'subscribersGained', 'viewerPercentage', 'averageViewDuration', 'likes', 'shares', 'subscribersLost', 'comments', 'dislikes', 'annotationClickThroughRate', 'annotationCloseRate', 'annotationImpressions', 'estimatedMinutesWatched']
+  'metrics': ['views', 'subscribersGained', 'viewerPercentage', 'averageViewDuration', 'likes', 'shares', 'subscribersLost', 'comments', 'dislikes', 'annotationClickThroughRate', 'annotationCloseRate', 'annotationImpressions', 'estimatedMinutesWatched', 'annotationClickThroughRate', 'annotationCloseRate', 'annotationClosableImpressions', 'annotationCloses', 'annotationImpressions', 'annotationClicks','annotationClickableImpressions']
 };
 
 export const YouTubeVideoCategories: Dictionary<string> = {

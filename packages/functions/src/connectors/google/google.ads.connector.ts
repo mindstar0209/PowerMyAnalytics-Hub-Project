@@ -79,6 +79,9 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       ad_groups_dimensions: adGroupsDimensionsJoin,
       campaigns_dimensions: campaignsDimensionsJoin
     },
+    campaigns_insights: {
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
     keywords: {
       ad_groups_dimensions: adGroupsDimensionsJoin,
       campaigns_dimensions: campaignsDimensionsJoin

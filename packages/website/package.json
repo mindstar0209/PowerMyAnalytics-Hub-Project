@@ -37,6 +37,8 @@
     "@ngxs/router-plugin": "^3.7.1",
     "@ngxs/store": "^3.7.1",
     "@pma/shared": "^0.0.0",
+    "ag-grid-angular": "^25.3.0",
+    "ag-grid-community": "^25.3.0",
     "core-js": "^3.8.1",
     "firebase": "^8.2.1",
     "proxy-polyfill": "^0.3.2",

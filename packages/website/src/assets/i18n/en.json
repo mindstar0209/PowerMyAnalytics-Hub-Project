@@ -144,6 +144,13 @@
     "actions.openSheetExcelDesktop": "Desktop files cannot be opened",
     "actions.deleteScheduledRefresh": "Delete scheduled refresh"
   },
+  "organizations.organization.integrations.hub": {
+    "description": "Explore marketing metrics from data sources in the Power My Analytics hub.",
+    "no-connections": "Before you can build reports you must connect at least one account from the Data Sources page to import from.",
+    "help": "Build reports on the left. Then refresh a report to show the data.",
+    "loading": "Loading report ...",
+    "download": "Download CSV"
+  },
   "organizations.organization.integrations.sql": {
     "description": "Store your data in your own MySQL database.",
     "message.beta": "SQL integration is in Beta and will go live approximately in May 2021.",
@@ -486,7 +493,6 @@
       "clientCredentials": "Use API Keys"
     }
   },
-
   "organizations.organization.providers.description": "Authenticate with data sources to connect your accounts.  Once an account is added, you can create integrations.",
   "organizations.organization.providers.dialogs.provider.snackbars.accountRemoved": "You have removed '{{name}}' from your accounts",
   "app.dialogs.confirm.title": "Are you sure?",
@@ -523,6 +529,7 @@
   "organizations.organization.tabs.integrations.tabs.google-analytics.title": "Google Analytics",
   "organizations.organization.tabs.integrations.tabs.google-sheets.title": "Google Sheets",
   "organizations.organization.tabs.integrations.tabs.excel.title": "Microsoft Excel",
+  "organizations.organization.tabs.integrations.tabs.hub.title": "Data Explorer",
   "organizations.organization.tabs.integrations.tabs.sql.title": "SQL Warehouse",
   "organizations.organization.tabs.integrations.tabs.api.title": "API",
   "organizations.organization.tabs.usage.title": "Usage",
@@ -564,7 +571,6 @@
   "app.get-started.description": "Free trial with $500 credit for first 60 days\nPay only for what you use – Plans start at just $9.95/month",
   "app.get-started.buttons.pricing": "View Pricing",
   "app.get-started.buttons.demo": "Schedule Demo",
-
   "app.emails.title": "Email Templates",
   "app.emails.filterGroup": "Email Group",
   "app.emails.filterLanguage": "Language",

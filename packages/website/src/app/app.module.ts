@@ -24,6 +24,9 @@ import {ServiceWorkerModule} from '@angular/service-worker';
 import {environment} from '../environments/environment';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 
+import { NavSideComponent } from './components/nav-side/nav-side/nav-side.component';
+import { MatSidenavModule} from '@angular/material/sidenav';
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -34,7 +37,8 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
     NotificationsComponent,
     LogsDialogComponent,
     LogsTableComponent,
-    GetStartedComponent
+    GetStartedComponent,
+    NavSideComponent
   ],
   imports: [
     AppRoutingModule,
@@ -51,7 +55,8 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
     MatTooltipModule,
     ServiceWorkerModule.register('ngsw-worker.js', {enabled: environment.production}),
     ServiceWorkerModule.register('ngsw-worker.js', { enabled: environment.production }),
-    FontAwesomeModule
+    FontAwesomeModule,
+    MatSidenavModule
   ],
   exports: [
     AuthNavItemsComponent

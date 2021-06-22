@@ -176,7 +176,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   match = formulaRegex.CAST.exec(f);
   formulaRegex.CAST.lastIndex = 0; // Reset Regex
   if (match) {
-    const casters: Dictionary = {'NUMBER': Number, 'STRING': String};
+    const casters: Dictionary = {'NUMBER': Number, 'TEXT': String};
     const res = casters[match[2]](calcFormula(dimensions, data, sum, match[1]));
     return match[0] === f ? res : f.replace(match[0], res);
   }

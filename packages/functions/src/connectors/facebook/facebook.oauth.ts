@@ -3,7 +3,7 @@ import {ProviderAccountDocument} from '../base/account.document';
 import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {facebookAuthenticationConfig, FacebookAuthenticationConfig} from './facebook.config';
 import fetch from 'node-fetch';
-import {AuthorizationError, BadRequestError, NoAccountError, SplitDatesRetryError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, NoAccountError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {FacebookPage} from './facebook_pages.connector';
 import {FacebookAdAccount} from './facebook_ads.connector';
@@ -67,15 +67,19 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
 
   async asyncReportStatus(account: FacebookAccount, dateRange: DateRange, config: any, reportInfo: any) {
     const status = (await this.request(reportInfo, account.token)).data as any;
+
+    const isTimeout = status.time_ref * 1000 < Date.now() - dayTime;
+    console.log(status, isTimeout);
+
     if (status.async_status === 'Job Completed') {
       return true;
     }
 
-    const isTimeout = status.time_ref * 1000 < Date.now() - dayTime;
-    console.log(status, isTimeout);
     if (status.async_status === 'Job Failed' || isTimeout) {
       if (toShortISO(dateRange.start) !== toShortISO(dateRange.end)) {
-        throw new SplitDatesRetryError();
+        const dateRanges = equallySplitDateRange(dateRange);
+        console.info('Data limit reached. Splitting request by date', dateRanges);
+        return new DataResponse([], dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end, true)));
       }
 
       throw new TryAgainSoonResetAuxiliaryError();
@@ -192,9 +196,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
         // get report type
         if (rSince && rUntil && !after && canSplitDateRange({start: rSince, end: rUntil, exclusive})) {
           const dateRanges = equallySplitDateRange({start: rSince, end: rUntil, exclusive});
-
           console.info('Data limit reached. Splitting request by date', dateRanges);
-
           return new DataResponse([], dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end)));
         } else {
           return splitLimit();

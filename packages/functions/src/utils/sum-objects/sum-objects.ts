@@ -184,7 +184,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   if (match) {
     const casters: Dictionary = {'NUMBER': Number, 'TEXT': String};
     const res = casters[match[2]](calcFormula(dimensions, data, sum, match[1]));
-    return match[0] === f ? res : f.replace(match[0], res);
+    return match[0] === f ? res : calcFormula(dimensions, data, sum, f.replace(match[0], res));
   }
 
   // Check RegExp

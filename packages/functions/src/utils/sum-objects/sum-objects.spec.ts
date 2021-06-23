@@ -371,4 +371,28 @@ describe('Calculated Formulas', () => {
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
     expect(calc).toEqual(6);
   });
+
+  it('Should calculate year quarter from a date', () => {
+    const formula = `CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),quarter)`;
+    const dimensions: any = {year: '2021', quarter: '2'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('20212');
+  });
+
+  it('Should calculate year week from a date zero pad', () => {
+    const formula = `CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)`;
+    const dimensions: any = {year: '2021', week: '2'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('202102');
+  });
+
+  it('Should calculate year week from a date', () => {
+    const formula = `CONCAT(REGEXP_EXTRACT(year, "^(.{4})"), CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)`;
+    const dimensions: any = {year: '2021', week: '20'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('202120');
+  });
 });

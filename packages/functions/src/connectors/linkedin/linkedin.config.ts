@@ -42,6 +42,12 @@ export const LinkedInAdsReportKey: TypedDictionary<LinkedInAdsType, string> = {
   member_region_campaigns: 'geo_id',
   member_company: 'companyId',
   member_company_campaigns: 'companyId',
+  member_industry: 'member_industry_id',
+  member_seniority: 'member_seniority_id',
+  member_job_function: 'member_job_function_id',
+  member_industry_campaigns: 'member_industry_id',
+  member_seniority_campaigns: 'member_seniority_id',
+  member_job_function_campaigns: 'member_job_function_id',
 };
 
 export const LinkedInAdsURNPrefix: TypedDictionary<LinkedInAdsType, string> = {

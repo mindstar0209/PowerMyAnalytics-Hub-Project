@@ -98,18 +98,18 @@ const DEBUG = false;
 
 export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], sum: Dictionary<number>, formula: string, sumResult = true): any {
   if (DEBUG) {
-    console.log(dimensions);
-    console.log(data);
-    console.log(sum);
-    console.log(formula);
-    console.log(sumResult);
+    console.log('dimensions', dimensions);
+    console.log('data', data);
+    console.log('sum', sum);
+    console.log('formula', formula);
+    console.log('sumResult', sumResult);
     console.log('\n');
   }
 
   const aggregators = {
     SUM: (res: number[]) => Array.isArray(res) ? res.reduce((a, b) => a + b, 0) : res,
     COUNT: (res: number[]) => res.length,
-    COUNT_DISTINCT: (res: number[]) => Array.isArray(res) ? new Set(res).size : 1,
+    COUNT_DISTINCT: (res: any[]) => Array.isArray(res) ? new Set(res).size : 1,
     NARY_MAX: (arg0: number, arg1: number) => Math.max(arg0, arg1),
     MAX: (res: number[]) => res.reduce((a: number, b: number) => Math.max(a, b), -Infinity),
     CONCAT: (arg0: string, arg1: string) => '"' + arg0 + arg1 + '"',
@@ -151,6 +151,12 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
           const [fullFunc, strArgs] = findFunc;
 
           const args = strArgs.map(arg => calcFormula(dimensions, data, sum, arg, name === 'NARY_MAX'));
+
+          if (DEBUG) {
+            console.log('aggregator', aggregator);
+            console.log('args', args);
+            console.log('fullFunc', fullFunc);
+          }
 
           // @ts-ignore
           f = f.replace(fullFunc, String(aggregator(...args)));

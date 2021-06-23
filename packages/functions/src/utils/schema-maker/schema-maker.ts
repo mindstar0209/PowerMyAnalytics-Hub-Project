@@ -275,7 +275,7 @@ export class ConnectorSchema {
       {
         name: 'year_quarter',
         label: 'Year Quarter',
-        formula: 'CONCAT(year,quarter)',
+        formula: 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),quarter)',
         dataType: 'STRING',
         semantics: {
           conceptType: 'DIMENSION',
@@ -297,7 +297,7 @@ export class ConnectorSchema {
       {
         name: 'year_week',
         label: 'Year Week',
-        formula: 'CONCAT(year,CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)',
+        formula: 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"), CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)',
         dataType: 'STRING',
         semantics: {
           conceptType: 'DIMENSION',

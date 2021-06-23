@@ -47,7 +47,7 @@ export class PaginationComplexResponse {
 }
 
 export class DateSplitComplexResponse {
-  constructor(public start: Date, public end: Date) {
+  constructor(public start: Date, public end: Date, public resetAsync= false) {
   }
 }
 

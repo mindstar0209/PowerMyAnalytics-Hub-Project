@@ -202,7 +202,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   async schema(req?: express.Request, forceAdmin = false): Promise<SchemaItem[]> {
     const schema = await super.schema(req, forceAdmin);
 
-    const extractFormulas: { field: string, key: string, label: string, tables: string[] }[] = [];
+    const extractFormulas: { name?: string, field: string, key: string, label: string, tables: string[] }[] = [];
     const attributionTables = ['insights'];
 
     Object.entries(attributionFields).forEach(([key, fields]) => {
@@ -232,6 +232,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           Object.keys(fbAccount.custom).forEach(convId => {
             Object.keys(customTypes).forEach(type => {
               extractFormulas.push({
+                name: type + '_' + convId,
                 field: type,
                 key: `offsite_conversion.custom.${convId}`,
                 label: fbAccount.custom[convId] + customTypes[type],
@@ -280,7 +281,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       // const extractValue = (key: string) => `NARY_MAX(CAST(REGEXP_EXTRACT(${extractedValues}, ${key}) AS NUMBER), 0)`;
       // formula: `${extractValue(clickExtractionKey)} + ${extractValue(viewExtractionKey)}`,
 
-      const dbFieldName = extract.field + '_' + extract.key;
+      const dbFieldName = extract.name || (extract.field + '_' + extract.key);
       schema.push({
         name: dbFieldName.replace(/\./g, '__'),
         tables: attributionTables,

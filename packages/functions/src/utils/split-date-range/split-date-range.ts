@@ -31,7 +31,7 @@ export function equallySplitDateRange(dateRange_: DateRange<string | Date>) {
   const newDateRange = {
     start: new Date(dateRange_.start),
     end: new Date(dateRange_.end),
-    exclusive: dateRange_.exclusive
+    exclusive: dateRange_.exclusive || false
   };
 
   const gap = moment(newDateRange.end).diff(moment(newDateRange.start), 'days') + 1;

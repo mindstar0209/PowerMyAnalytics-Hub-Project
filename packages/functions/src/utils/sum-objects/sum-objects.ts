@@ -98,18 +98,18 @@ const DEBUG = false;
 
 export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], sum: Dictionary<number>, formula: string, sumResult = true): any {
   if (DEBUG) {
-    console.log(dimensions);
-    console.log(data);
-    console.log(sum);
-    console.log(formula);
-    console.log(sumResult);
+    console.log('dimensions', dimensions);
+    console.log('data', data);
+    console.log('sum', sum);
+    console.log('formula', formula);
+    console.log('sumResult', sumResult);
     console.log('\n');
   }
 
   const aggregators = {
     SUM: (res: number[]) => Array.isArray(res) ? res.reduce((a, b) => a + b, 0) : res,
     COUNT: (res: number[]) => res.length,
-    COUNT_DISTINCT: (res: number[]) => Array.isArray(res) ? new Set(res).size : 1,
+    COUNT_DISTINCT: (res: any[]) => Array.isArray(res) ? new Set(res).size : 1,
     NARY_MAX: (arg0: number, arg1: number) => Math.max(arg0, arg1),
     MAX: (res: number[]) => res.reduce((a: number, b: number) => Math.max(a, b), -Infinity),
     CONCAT: (arg0: string, arg1: string) => '"' + arg0 + arg1 + '"',
@@ -152,6 +152,12 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
 
           const args = strArgs.map(arg => calcFormula(dimensions, data, sum, arg, name === 'NARY_MAX'));
 
+          if (DEBUG) {
+            console.log('aggregator', aggregator);
+            console.log('args', args);
+            console.log('fullFunc', fullFunc);
+          }
+
           // @ts-ignore
           f = f.replace(fullFunc, String(aggregator(...args)));
           isMatch = true;
@@ -176,9 +182,9 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   match = formulaRegex.CAST.exec(f);
   formulaRegex.CAST.lastIndex = 0; // Reset Regex
   if (match) {
-    const casters: Dictionary = {'NUMBER': Number, 'STRING': String};
+    const casters: Dictionary = {'NUMBER': Number, 'TEXT': String};
     const res = casters[match[2]](calcFormula(dimensions, data, sum, match[1]));
-    return match[0] === f ? res : f.replace(match[0], res);
+    return match[0] === f ? res : calcFormula(dimensions, data, sum, f.replace(match[0], res));
   }
 
   // Check RegExp

@@ -74,7 +74,6 @@ import {GoogleSheetsConnector} from './google/third_party/google.sheets.connecto
 import {GoogleStorageConnector} from './google/third_party/google.storage.connector';
 import {GoogleStoragePostgreConnector} from './google/third_party/google.storage_postgre.connector';
 import {GoogleSearchAds360Connector} from './google/third_party/google.search_ads_360.connector';
-import {GoogleYouTubeConnector} from './google/third_party/google.youtube.connector';
 import {StripeConnector} from './stripe/stripe.connector';
 import {ConstantContactOAuthProvider} from './constantcontact/constantcontact.oauth';
 import {ConstantContactConnector} from './constantcontact/constantcontact.connector';
@@ -85,6 +84,7 @@ import {WooCommerceConnector} from './woocommerce/woocommerce.connector';
 import {SQLIntegration} from '../integrations/sql/sql.integration';
 import {GoogleAnalyticsConnector} from './google/google.analytics.connector';
 import {GoogleSearchConsoleConnector} from './google/google.search_console.connector';
+import {GoogleYouTubeConnector} from './google/google.youtube.analytics.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -131,6 +131,7 @@ export const ConnectorsList: DataConnector[] = [
   new GoogleAnalyticsConnector(),
   new GoogleMybusinessConnector(),
   new GoogleSearchConsoleConnector(),
+  new GoogleYouTubeConnector(),
   new AdRollConnector(),
   new MailChimpConnector(),
   new TwitterConnector(),
@@ -169,8 +170,7 @@ export const ConnectorsList: DataConnector[] = [
   new GoogleSheetsConnector(),
   new GoogleStorageConnector(),
   new GoogleStoragePostgreConnector(),
-  new GoogleSearchAds360Connector(),
-  new GoogleYouTubeConnector(),
+  new GoogleSearchAds360Connector()
 ];
 
 // for staging

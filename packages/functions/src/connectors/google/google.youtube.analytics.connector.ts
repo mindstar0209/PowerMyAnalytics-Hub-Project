@@ -12,10 +12,9 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import fetch from 'node-fetch';
 
-
 export type YouTubeType = 'insights' | 'videos';
 
-export interface YouTubeReportDataConfig extends ReportDataConfig {
+export interface GoogleYouTubeReportDataConfig extends ReportDataConfig {
   type: YouTubeType;
   channel_id: string;
   page?: { pageToken: string };
@@ -27,14 +26,14 @@ export interface YouTubeChannel {
   uploads_id: string;
 }
 
-export class YouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, YouTubeReportDataConfig> {
+export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleYouTubeReportDataConfig> {
   title = 'Youtube Analytics';
   logoName = 'google/google_youtube';
 
   configMainKey = 'channel_id';
-
-  dontFetch = new Set<YouTubeType>(['insights']);
-
+  dateColumn = 'day';
+  // dontFetch = new Set<YouTubeType>(['insights']); // TODO make stored in db data in channel level by day, make other dimensions live
+  // TODO join insights to video by video
   dateRangeInvariant = new Set<YouTubeType>(['videos']);
 
   dataStudioConfig = {
@@ -51,8 +50,8 @@ export class YouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthPr
   }
 
   async accounts(token: Token): Promise<YouTubeChannel[]> {
-    const client = this.provider.config.api.youtube.data;
-    const accounts = (await this.request(`${client}channels?`, token, {
+    const path = this.provider.config.api.youtube.data;
+    const accounts = (await this.request(path + 'channels', token, {
       mine: true,
       part: 'contentDetails,snippet'
     })).data.items || [];
@@ -84,7 +83,6 @@ export class YouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthPr
     const accounts = await this.accounts(account.token);
     await accountsService.update(this.provider.id(account), {youTubeAccounts: accounts});
 
-
     return [{
       type: 'SELECT_MULTIPLE',
       name: this.configMainKey,
@@ -95,13 +93,9 @@ export class YouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthPr
   }
 
   async request(path: string, token: Token, otherParams: any = {}): Promise<any> {
+    const url = path + '?' + new URLSearchParams(otherParams);
 
-    const url = path + new URLSearchParams(otherParams);
-
-    console.info('Requesting YouTube', JSON.stringify({
-      url,
-      token: token.access_token
-    }, null, 2));
+    console.info('Requesting YouTube', {url, token: token.access_token, otherParams});
 
     const res = await fetch(url, {headers: {'authorization': 'Bearer ' + token.access_token}});
     const json = await res.json();
@@ -110,66 +104,59 @@ export class YouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthPr
       console.log('Errored in', url);
       if (JSON.stringify(json).indexOf('The query is not supported') !== -1) {
         throw new BadRequestError('Invalid combination of metrics and dimensions.');
-      } else if (JSON.stringify(json).indexOf(`Date range (${otherParams.startDate}) in field parameters.start-date does not align to chosen date dimension.`) !== -1 ||
-        JSON.stringify(json).indexOf(`Date range (${otherParams.endDate}) in field parameters.end-date does not align to chosen date dimension.`) !== -1) {
-        throw new BadRequestError('When a month dimension is requested, the day of the start and end date should be \'01\'.');
-      } else {
-        console.error(json.error);
-        throw new CodedError(json.error.code, json.error.message);
       }
+      if (JSON.stringify(json).indexOf(`Date range (${otherParams.startDate}) in field parameters.start-date does not align to chosen date dimension.`) !== -1 ||
+        JSON.stringify(json).indexOf(`Date range (${otherParams.endDate}) in field parameters.end-date does not align to chosen date dimension.`) !== -1) {
+        throw new BadRequestError('When a month dimension is requested, the day of the start and end date should be the start of the month.');
+      }
+
+      console.error(json.error);
+      throw new CodedError(json.error.code, json.error.message);
     }
 
     // pagination
     const extras = [];
     if ('nextPageToken' in json) {
       console.log('In pagination');
-      extras.push(new PaginationComplexResponse(json.nextPageToken));
+      extras.push(new PaginationComplexResponse({pageToken: json.nextPageToken}));
     }
     return new DataResponse(json, extras);
   }
 
-  async reportData(account: GoogleAccount, dateRange: DateRange, config: YouTubeReportDataConfig): Promise<DataResponse> {
+  async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleYouTubeReportDataConfig): Promise<DataResponse> {
     if (!account.youTubeAccounts) {
       throw new BadRequestError('Account has no YouTube channel');
     }
 
-    const youTubeChannels = account.youTubeAccounts.find(a => a.id === config.channel_id);
-    if (!youTubeChannels) {
+    const youTubeChannel = account.youTubeAccounts.find(a => a.id === config.channel_id);
+    if (!youTubeChannel) {
       throw new BadRequestError('Channel not found');
     }
 
-    let playlistReq: any, playlistRes: any, playlistReport: any[], client;
-    let videosReq: any, videosRes: any, videosReport: any[];
-    let res: any, report: any[];
+    let res: any, report: any[], path;
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
     switch (config.type) {
       case 'videos':
-        client = this.provider.config.api.youtube.data;
-        playlistReq = await this.request(`${client}playlistItems?`, account.token, {
+        path = this.provider.config.api.youtube.data;
+        const videosReq = await this.request(path + 'playlistItems', account.token, {
           part: 'contentDetails',
           maxResults: 50,
-          playlist_id: account.youTubeAccounts[0].uploads_id,
-          pageToken: config.page || ''
+          playlist_id: youTubeChannel.uploads_id,
+          ...config.page
         });
-        playlistRes = playlistReq.data.items || [];
+        const videosRes = videosReq.data.items || [];
+        const videoIds = videosRes.map((datum: any) => datum.contentDetails.videoId);
 
-        playlistReport = playlistRes.map((datum: any) => {
-          return {
-            video_id: datum.contentDetails.videoId
-          };
-        });
-        const video_ids = playlistReport.map(obj => Object.values(obj)).reduce((a: any, b: any) => a.concat(b), []);
-
-        videosReq = await this.request(`${client}videos?`, account.token, {
+        const videosDetailsReq = await this.request(path + 'videos', account.token, {
           part: 'contentDetails,snippet,statistics,status',
-          id: video_ids
+          id: videoIds
         });
-        videosRes = videosReq.data.items || [];
+        const videosDetailsRes = videosDetailsReq.data.items || [];
 
-        videosReport = videosRes.map((datum: any) => ({
-          video_id: datum.id,
+        report = videosDetailsRes.map((datum: any) => ({
+          video: datum.id,
           publishedAt: datum.snippet.publishedAt,
           channel_name: datum.snippet.channelTitle,
           title: datum.snippet.title,
@@ -182,38 +169,27 @@ export class YouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthPr
           duration: datum.contentDetails.duration,  // PT8M37S 00:00:08:37 TODO should be in seconds
           definition: datum.contentDetails.definition,
           privacyStatus: datum.status.privacyStatus,
-          lifetime: {
-            viewCount: datum.statistics.viewCount,
-            likeCount: datum.statistics.likeCount,
-            dislikeCount: datum.statistics.dislikeCount,
-            favoriteCount: datum.statistics.favoriteCount,
-            subscriberCount: datum.statistics.subscriberCount,
-            videoCount: datum.statistics.videoCount,
-            commentCount: datum.statistics.commentCount
-          }
+          lifetime: datum.statistics
         }));
 
-        return new DataResponse(videosReport, playlistReq.extras);
+        return new DataResponse(report, videosReq.extras);
 
-      case 'insights':  // live only
+      case 'insights': // TODO if config fields
         const requestDimensions = subsetFields(YouTubeFields['dimensions'], config.fields);
         const requestMetrics = subsetFields(YouTubeFields['metrics'], config.fields);
 
-        client = this.provider.config.api.youtube.analytics;
-        res = await this.request(`${client}reports?`, account.token, {
+        path = this.provider.config.api.youtube.analytics;
+        res = await this.request(path + 'reports', account.token, {
           ids: `channel==${config.channel_id}`,
           dimensions: requestDimensions,
           metrics: requestMetrics,
           startDate: start,
           endDate: end,
-          sort: `-${requestMetrics[0]}`, // priority
+          sort: `-${requestMetrics[0]}`,
           maxResults: 200
         });
 
-        const responseFields: string[] = [];
-        res.data.columnHeaders.map((f: any) => {
-          f.name === 'video' ? responseFields.push('video_id') : responseFields.push(f.name);
-        });
+        const responseFields: string[] = res.data.columnHeaders.map((f: any) => f.name);
 
         const responseData = res.data.rows || [];
         report = responseData.map((datum: any) => {
@@ -233,7 +209,7 @@ export class YouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthPr
     const accounts = account.youTubeAccounts || [];
     const configs = accounts.map(a => ({channel_id: a.id}));
 
-    const tasks: Dictionary<Omit<YouTubeReportDataConfig, keyof ReportDataConfig>[]> = {};
+    const tasks: Dictionary<Omit<GoogleYouTubeReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);
 
     return tasks;

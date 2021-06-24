@@ -2,6 +2,12 @@
   <mat-toolbar>
     <mat-toolbar-row>
       <div class="container">
+
+        <button mat-button class="toggle-sidebar-button" (click)="toggleSidenav.emit()">
+          <fa-icon [icon]="['fas', 'bars']" class="toggle-sidebar-icon"></fa-icon>
+        </button>
+
+
         <div class="edge">
           <img [routerLink]="['/']" alt="Logo" id="logo" src="assets/images/logo-orange.png"/>
         </div>

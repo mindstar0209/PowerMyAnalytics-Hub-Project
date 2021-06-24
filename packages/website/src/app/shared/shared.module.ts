@@ -75,6 +75,7 @@ import {MatRadioModule} from '@angular/material/radio';
 import {IntegrationComponent} from './components/integration/integration.component';
 import {UsageTableComponent} from './components/usage-table/usage-table.component';
 import {BackfillMenuModule} from '../components/backfill-menu/backfill-menu.module';
+import {faBars} from '@fortawesome/pro-solid-svg-icons/faBars';
 
 const sharedPipes = [
   UserPipe,
@@ -154,7 +155,7 @@ export class SharedModule {
     const lightIcons = [falChevronDown, falChevronLeft, falChevronRight, faTimes];
     const regularIcons = [faSearch];
     const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faMinus, faPlus, faCheckCircle, faInfoCircle,
-      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock, faCaretDown];
+      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock, faCaretDown, faBars];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

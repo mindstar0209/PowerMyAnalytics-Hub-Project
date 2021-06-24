@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
+import {ChangeDetectionStrategy, Component, EventEmitter, OnInit, Output} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {AuthStateModel} from '@store/auth/auth.state';
 import {combineLatest, Observable} from 'rxjs';
@@ -18,6 +18,9 @@ import {ProvidersStateModel} from '@core/store/providers/providers.state';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NavComponent implements OnInit {
+
+  @Output() toggleSidenav = new EventEmitter<void>();
+  
   @Select(state => state.auth) authState$: Observable<AuthStateModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.connectorsProviders) providersState$: Observable<ProvidersStateModel>;

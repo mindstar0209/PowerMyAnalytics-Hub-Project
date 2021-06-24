@@ -1,20 +1,24 @@
-<app-nav *ngIf="(isIframe$ | async) === false"></app-nav>
+<app-nav *ngIf="(isIframe$ | async) === false"
+          (toggleSidenav)="toggleSidenav(sidenav)"></app-nav>
 
-<mat-sidenav-container class="docs-component-viewer-sidenav-container">
+<mat-sidenav-container class="sidenav-container">
   <!-- If on small screen, menu resides in drawer -->
   <mat-sidenav #sidenav class="docs-component-viewer-sidenav"
               *ngIf="(isScreenSmall | async)"
               [opened]="(isScreenSmall | async) === false"
               [mode]="(isScreenSmall | async) ? 'over' : 'side'"
               [fixedInViewport]="(isScreenSmall | async)"
-              [fixedTopGap]="(isExtraScreenSmall | async) ? 92 : 56">
+              [fixedTopGap]="(isExtraScreenSmall | async) ? 92 : 64">
+
     <app-nav-side [params]="params"></app-nav-side>
   </mat-sidenav>
+
   <div class="docs-component-sidenav-content">
     <!--<component-page-header (toggleSidenav)="toggleSidenav(sidenav)"></component-page-header>-->
 
     <div class="docs-component-sidenav-inner-content">
       <main class="docs-component-sidenav-body-content">
+        
         <!-- If on large screen, menu resides to left of content -->
         <app-nav-side
           *ngIf="(isScreenSmall | async) === false"
@@ -25,7 +29,6 @@
           <router-outlet></router-outlet>
         </div>
       </main>
-      <app-footer></app-footer>
     </div>
   </div>
 </mat-sidenav-container>

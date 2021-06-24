@@ -1,9 +1,31 @@
+@use '../../../theme/mixins/constants';
 @import "variables";
 
+/*
 :host {
   z-index: 10;
-  position: relative;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
 }
+*/
+
+.toggle-sidebar-button {
+  background-color: black;
+  display: none;
+}
+
+.toggle-sidebar-icon {
+  color: white;
+}
+
+@media (max-width: constants.$small-breakpoint-width) {
+  .toggle-sidebar-button {
+    display: block;
+  }
+}
+
 
 mat-toolbar {
   background-color: rgba(0, 0, 0, 0.87);

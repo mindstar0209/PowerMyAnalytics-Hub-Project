@@ -1,0 +1,40 @@
+@use '../../../theme/mixins/constants';
+
+.docs-component-viewer-nav {
+    position: sticky;
+    top: 0;
+  
+    .docs-component-viewer-nav-content {
+      width: constants.$sidenav-width;
+      height: 100vh;
+      overflow: auto;
+  
+      &::-webkit-scrollbar {
+        height: 4px;
+        width: 4px;
+      }
+  
+      ul {
+        list-style-type: none;
+        margin: 0 0 5px 0;
+        padding: 0;
+        overflow: hidden;
+      }
+  
+      li {
+        font-size: 13px;
+        line-height: 16px;
+        margin: 0;
+        padding: 5px 15px 5px 20px;
+      }
+  
+      a {
+        display: block;
+        text-decoration: none;
+      }
+    }
+}
+
+div.docs-component-viewer-nav-content .mat-nav-list .mat-list-item .mat-list-item-content {
+    padding-left: 25px;
+}

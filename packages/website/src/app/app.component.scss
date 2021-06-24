@@ -12,99 +12,56 @@
 */
 
 
-
-@import 'constants';
+@use '../theme/mixins/constants';
 
 app-root {
   display: flex;
   flex-direction: column;
-  overflow: auto;
+  height: 100vh;
 }
 
-.docs-component-viewer-sidenav-container {
+app-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+}
+
+app-root > app-nav-side {
+  flex: 1;
+}
+
+.main-content,
+.sidenav-container {
+  margin-top: 64px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Allow more room at top for nav items to overflow
+@media (max-width: constants.$extra-small-breakpoint-width) {
+  .main-content,
+  .sidenav-container {
+    margin-top: 92px;
+    overflow-y: visible;
+  }
+}
+*/
+
+.sidenav-container {
   flex: 1;
   box-sizing: border-box;
+  height: 100%;
 }
 
 .docs-component-viewer-sidenav {
   overflow: auto;
 }
 
-.docs-component-sidenav-inner-content {
-  display: flex;
-  flex-direction: row;
-}
-
-.mat-drawer {
-  &::-webkit-scrollbar {
-    height: 4px;
-    width: 4px;
-  }
-}
-
-.docs-component-viewer-nav {
-  position: sticky;
-  top: 0;
-
-  .docs-component-viewer-nav-content {
-    width: $sidenav-width;
-    height: 100vh;
-    overflow: auto;
-
-    &::-webkit-scrollbar {
-      height: 4px;
-      width: 4px;
-    }
-
-    ul {
-      list-style-type: none;
-      margin: 0 0 5px 0;
-      padding: 0;
-      overflow: hidden;
-    }
-
-    li {
-      font-size: 13px;
-      line-height: 16px;
-      margin: 0;
-      padding: 5px 15px 5px 20px;
-    }
-
-    a {
-      display: block;
-      text-decoration: none;
-    }
-  }
-}
-
-.docs-component-sidenav-content {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-}
-
-.docs-component-sidenav-inner-content {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.docs-component-sidenav-body-content {
-  display: flex;
-  flex: 1 1 auto;
-}
-
-div .mat-list-base {
-  padding-top: 0;
-}
-
-div.docs-component-viewer-nav-content .mat-nav-list .mat-list-item .mat-list-item-content {
-  padding-left: 25px;
-}
-
-@media (max-width: $small-breakpoint-width) {
+@media (max-width: constants.$small-breakpoint-width) {
   // Add specific rule to prevent default rule conflict
-  .docs-component-viewer-sidenav-container .docs-component-viewer-sidenav {
+  .sidenav-container .docs-component-viewer-sidenav {
     // position right above the content
     z-index: 4;
   }
@@ -122,7 +79,7 @@ div.docs-component-viewer-nav-content .mat-nav-list .mat-list-item .mat-list-ite
 }
 
 @media (max-width: 720px) {
-  .docs-component-viewer-sidenav-container {
+  .sidenav-container {
     flex: 1 0 auto;
   }
 
@@ -130,3 +87,38 @@ div.docs-component-viewer-nav-content .mat-nav-list .mat-list-item .mat-list-ite
     flex-direction: column;
   }
 }
+
+
+
+
+
+
+
+.docs-component-sidenav-inner-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.mat-drawer {
+  &::-webkit-scrollbar {
+    height: 4px;
+    width: 4px;
+  }
+}
+
+.docs-component-sidenav-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.docs-component-sidenav-body-content {
+  display: flex;
+  flex: 1 1 auto;
+}
+
+div .mat-list-base {
+  padding-top: 0;
+}
+

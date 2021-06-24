@@ -5,7 +5,7 @@ import {tasksBucket} from '../firebase';
 
 export class CleanupCron {
   async deleteTasksFiles() {
-    const delDate = new Date(Date.now() - dayTime);
+    const delDate = new Date(Date.now() - 7 * dayTime);
     let startOffset = '';
     while (true) {
       const [files]: any[][] = await tasksBucket.getFiles({

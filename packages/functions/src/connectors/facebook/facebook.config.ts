@@ -290,9 +290,9 @@ export const attributionFields = {
   'unique_outbound_clicks_ctr': [
     {'key': 'outbound_click', 'label': 'Unique Outbound CTR (Click-Through Rate)'},
   ],
-  'website_ctr': [
-    {'key': 'link_click', 'label': 'CTR (Link Click-Through Rate)'},
-  ],
+  // 'website_ctr': [ // It is a formula, no need for it
+  //   {'key': 'link_click', 'label': 'CTR (Link Click-Through Rate)'},
+  // ],
   'cost_per_thruplay': [
     {'key': 'video_view', 'label': 'Cost per ThruPlay'},
   ],

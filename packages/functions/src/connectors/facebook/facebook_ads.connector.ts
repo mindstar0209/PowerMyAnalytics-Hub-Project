@@ -312,6 +312,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         description: 'Cost per ' + item.description,
         dataType: 'NUMBER',
         formula: `SUM(spend)/SUM(${item.name})`,
+        dependencies: item.dependencies,
         semantics: {
           conceptType: 'METRIC',
           semanticGroup: 'CURRENCY',

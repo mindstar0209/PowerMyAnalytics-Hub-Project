@@ -312,6 +312,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         description: 'Cost per ' + item.description,
         dataType: 'NUMBER',
         formula: `SUM(spend)/SUM(${item.name})`,
+        dependencies: item.dependencies,
         semantics: {
           conceptType: 'METRIC',
           semanticGroup: 'CURRENCY',
@@ -718,7 +719,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           if (datum[rawField]) {
             const expanded: any = JSON.parse(datum[rawField]);
             Object.entries(expanded).forEach(([key, values]: [string, any]) => {
-              const fieldKey = `${prefix}_${key.replace(/\./g, '__')}`;
+              const cleanKey = key.replace('offsite_conversion.custom.', '').replace(/\./g, '__');
+              const fieldKey = `${prefix}_${cleanKey}`;
               if (!datum.click_attribution && !datum.view_attribution) {
                 datum[fieldKey] = values.value;
               } else {

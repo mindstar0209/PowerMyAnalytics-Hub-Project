@@ -100,19 +100,20 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
   };
 
-  googleAnalyticsConfig = {
-    date: [this.dateColumn],
-    source: ['utm_source'],
-    medium: ['utm_medium'],
-    campaign: ['utm_campaign', 'campaign_name'],
-    adContent: ['utm_content'],
-    keyword: ['keyword'],
-    adMatchedQuery: ['search_term'],
-    adDestinationUrl: ['finalUrl'],
-    adCost: ['cost'],
-    adClicks: ['clicks'],
-    impressions: ['impressions']
-  };
+  // Removed because it violate google terms - can't import google ads data by 3-party
+  // googleAnalyticsConfig = {
+  //   date: [this.dateColumn],
+  //   source: ['utm_source'],
+  //   medium: ['utm_medium'],
+  //   campaign: ['utm_campaign', 'campaign_name'],
+  //   adContent: ['utm_content'],
+  //   keyword: ['keyword'],
+  //   adMatchedQuery: ['search_term'],
+  //   adDestinationUrl: ['finalUrl'],
+  //   adCost: ['cost'],
+  //   adClicks: ['clicks'],
+  //   impressions: ['impressions']
+  // };
 
   dataStudioConfig = {
     appsScriptId: '1r3ycZxBQ3wo1GB6rPWemVF8LTn1O6k9x3luCbLd2dFAOdZhEuLfmq_UA',

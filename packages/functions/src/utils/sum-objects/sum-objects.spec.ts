@@ -395,4 +395,23 @@ describe('Calculated Formulas', () => {
     const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
     expect(calc).toEqual('202120');
   });
+
+  it('Should calculate date types from a date - regression 1818', () => {
+    const formulas = {
+      year: 'TODATE(date, "%Y%m%d", "%Y")',
+      year_week: 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)',
+      week: 'WEEK(date)',
+    };
+    const data = [
+      {date: '19910427', month: '199104', clicks: 5},
+      {date: '19910427', month: '199104', clicks: 20},
+    ];
+
+    const aggregated = sumObjectsMetrics(data, ['clicks'], new Set(['date', 'month']), formulas);
+
+    expect(aggregated[0].week).toEqual(17);
+    expect(aggregated[0].year).toEqual('1991');
+    expect(aggregated[0].year_week).toEqual('199117');
+    expect(aggregated[0].clicks).toEqual(25);
+  });
 });

@@ -273,17 +273,19 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
 
   // First, calc formulas for dimensions only
   if (formulas) {
-    Object.entries(formulas).forEach(([f, formula]) => {
-      if (!metricsSet.has(f)) {
-        arr.forEach(o => o[f] = calcFormula(o, [], {}, formula));
-      } else if (formula.includes('CASE')) { // Special behavior for metric "CASE" formulas
-        const auxField = `${f}_dim_calc`;
-        auxDimensions.add(auxField);
-        metricsSet.add(auxField);
-        arr.forEach(o => o[auxField] = calcFormula(o, [], {}, formula));
-        formulas[f] = `SUM(${auxField})`;
-      }
-    });
+    for (let i = 0; i < Object.keys(formulas).length; i++) { // repeat multiple times so formulas order doesn't matter
+      Object.entries(formulas).forEach(([f, formula]) => {
+        if (!metricsSet.has(f)) {
+          arr.forEach(o => o[f] = calcFormula(o, [], {}, formula));
+        } else if (formula.includes('CASE')) { // Special behavior for metric "CASE" formulas
+          const auxField = `${f}_dim_calc`;
+          auxDimensions.add(auxField);
+          metricsSet.add(auxField);
+          arr.forEach(o => o[auxField] = calcFormula(o, [], {}, formula));
+          formulas[f] = `SUM(${auxField})`;
+        }
+      });
+    }
   }
 
   if (DEBUG) {

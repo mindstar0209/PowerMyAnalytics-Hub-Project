@@ -135,6 +135,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
 
   // Fast sum if only summing a metric
   Object.entries(sum).forEach(([k, v]) => f = f.replace(new RegExp(`SUM\\(${k}\\)`, 'g'), String(v)));
+
   if (!/[a-zA-Z]/g.test(f) || /[+-]?\d(\.\d+)?[Ee][+-]?\d+/.test(f)) { // If only numbers (or scientific notation)
     return eval(f);
   }
@@ -268,7 +269,8 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   return results;
 }
 
-export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: Set<string>, formulas?: Dictionary<string>) {
+
+export function calcDimensionsFormulas(arr: any[], metrics: string[], auxDimensions: Set<string>, formulas?: Dictionary<string>) {
   const metricsSet = new Set(metrics);
 
   // First, calc formulas for dimensions only
@@ -281,16 +283,24 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
           const auxField = `${f}_dim_calc`;
           auxDimensions.add(auxField);
           metricsSet.add(auxField);
+          metrics.push(auxField);
           arr.forEach(o => o[auxField] = calcFormula(o, [], {}, formula));
           formulas[f] = `SUM(${auxField})`;
         }
       });
     }
+
+    if (DEBUG) {
+      console.log('Array after formulas', arr);
+    }
   }
 
-  if (DEBUG) {
-    console.log('Array after formulas', arr);
-  }
+  return arr;
+}
+
+
+export function aggregateMetricsFormulas(arr: any[], metrics: string[], auxDimensions: Set<string>, formulas?: Dictionary<string>) {
+  const metricsSet = new Set(metrics);
 
   const dimensionsSet = new Set<string>();
   arr.forEach(o => Object.keys(o).forEach(d => {
@@ -353,4 +363,10 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
   });
 
   return final;
+}
+
+
+export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: Set<string>, formulas?: Dictionary<string>) {
+  const dimensionsArr = calcDimensionsFormulas(arr, metrics, auxDimensions, formulas);
+  return aggregateMetricsFormulas(dimensionsArr, metrics, auxDimensions, formulas);
 }

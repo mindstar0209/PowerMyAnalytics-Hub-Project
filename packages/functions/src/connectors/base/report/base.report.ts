@@ -7,7 +7,7 @@ import {intersect} from '../../../utils/intersect/intersect';
 import {ProviderAccountDocument} from '../account.document';
 import {flatten} from '../../../../../shared/utils/flatten/flatten';
 import {dmaName2Code} from '../../../utils/dma/dma';
-import {sumObjectsMetrics} from '../../../utils/sum-objects/sum-objects';
+import {aggregateMetricsFormulas, calcDimensionsFormulas} from '../../../utils/sum-objects/sum-objects';
 import {ReportQuery} from './base.query';
 import {OrganizationDocumentBilling} from '../../../../../shared/types/organization';
 import {SubscriptionsService} from '../../../services/subscriptions/zoho.service';
@@ -354,16 +354,21 @@ export class DataConnectorReport {
       data = await this.connector.formatReportData(data, this.account); // Format data by connector rules
       data = this.formatData(data); // Fix data types and remove redundant fields
 
-      // Apply filters on dimensions before aggregation
-      data = this.applyFilters(data, true);
 
       if (this.params.options.aggregate) {
         const metrics = this.schema.filter(f => f.semantics && f.semantics.conceptType === 'METRIC').map(f => f.name);
         const formulas: Dictionary<string> = {};
         this.schema.filter(s => s.formula).forEach(s => formulas[s.name] = s.formula as string);
 
-        data = sumObjectsMetrics(data, metrics, this.auxFields, formulas);
+        // calc formulas
+        data = calcDimensionsFormulas(data, metrics, this.auxFields, formulas);
+        data = this.applyFilters(data, true); // Apply filters on dimensions before aggregation
+        data = aggregateMetricsFormulas(data, metrics, this.auxFields, formulas);
+
         console.info('Aggregated data', data.length, 'rows');
+      } else {
+        // Apply filters on dimensions before aggregation
+        data = this.applyFilters(data, true);
       }
 
       // Remove empty data rows (because padding rows in db)

@@ -36,6 +36,14 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
   // TODO join insights to video by video
   dateRangeInvariant = new Set<YouTubeType>(['videos']);
 
+  // tablesJoin = {
+  //   insights: {
+  //     video: {
+  //       keys: ['video']
+  //     }
+  //   }
+  // };
+
   dataStudioConfig = {
     appsScriptId: '1arM6G4GIzi09W-9MFUqzdknnv4p8rb5ikbzBzhTSqV3tAlwz-s6AoAc3',
     deploymentId: 'AKfycbxcrkZ2cTSyibuSR0zFqNVGtQvVy_X7K0Oc1OoM1nZNJLh_VkJT07JTnJ7br4_bTPE',
@@ -137,6 +145,17 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
+    // function timeFormat(duration: string) {
+    //   const regex = new RegExp(/\d+/g);
+    //   const a = duration.match(regex);
+    //   console.log('asss', a);
+    //   let sec;
+    //   if ((a && a.length === 3){
+    //     sec = Number.a[0]*3600 + Number.a[1]*60 + a[3];
+    //   }
+    //   return sec;
+    // }
+
     switch (config.type) {
       case 'videos':
         path = this.provider.config.api.youtube.data;
@@ -175,8 +194,15 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
         return new DataResponse(report, videosReq.extras);
 
       case 'insights': // TODO if config fields
-        const requestDimensions = subsetFields(YouTubeFields['dimensions'], config.fields);
-        const requestMetrics = subsetFields(YouTubeFields['metrics'], config.fields);
+        let requestDimensions: any[] = [], requestMetrics: any[] = [];
+        if (config.fields) {
+          requestDimensions = subsetFields(YouTubeFields['dimensions'], config.fields);
+          requestMetrics = subsetFields(YouTubeFields['metrics'], config.fields);
+        }
+        if (!config.fields) {
+          requestDimensions.push('day');
+          requestMetrics = YouTubeFields['metrics'].filter((f: string) => f !== 'viewerPercentage'); // viewerPercentage dont fetch with day dimension / .pop()
+        }
 
         path = this.provider.config.api.youtube.analytics;
         res = await this.request(path + 'reports', account.token, {

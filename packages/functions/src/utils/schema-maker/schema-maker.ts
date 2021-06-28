@@ -284,7 +284,7 @@ export class ConnectorSchema {
         }
       },
       {
-        name: 'year_month',
+        name: 'month',
         label: 'Year Month',
         formula: `TODATE(${dateColumn}, '%Y%m%d', '%Y%m')`,
         dataType: 'STRING',
@@ -317,7 +317,7 @@ export class ConnectorSchema {
         }
       },
       {
-        name: 'month',
+        name: 'month_only',
         label: 'Month',
         formula: `TODATE(${dateColumn}, '%Y%m%d', '%m')`,
         dataType: 'STRING',

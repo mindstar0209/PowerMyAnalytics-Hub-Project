@@ -33,6 +33,7 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
   configMainKey = 'channel_id';
   dateColumn = 'day';
   dateRangeInvariant = new Set<YouTubeType>(['videos']);
+  dateRangeSensitive = {insights: 180};
 
   tablesJoin = {
     insights: {
@@ -181,12 +182,12 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
         return new DataResponse(report, videosReq.extras);
 
       case 'insights':
-        let requestDimensions: any[] = [];
-        let requestMetrics = YouTubeFields['metrics'];
-        const percentageMetrics = subsetFields(YouTubeFields['percentage'], config.fields);
+        let requestDimensions: string[] = [], percentageMetrics: string[] = [];
+        let requestMetrics: string[] = Array.from(YouTubeFields['metrics']);
 
         if (config.fields) {
           requestDimensions = subsetFields(YouTubeFields['dimensions'], config.fields);
+          percentageMetrics = subsetFields(YouTubeFields['percentage'], config.fields);
           requestMetrics = subsetFields(requestMetrics, config.fields).concat(percentageMetrics); // viewerPercentage dont fetch with day dimension
         } else {
           requestDimensions = ['day'];
@@ -211,9 +212,7 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
           responseFields.forEach((f: any, i: any) => result[f] = datum[i]);
 
           percentageMetrics.map(m => {
-            if (m in result) {
-              result[m] /= 100;
-            }
+            result[m] /= 100;
           });
           return result;
         });

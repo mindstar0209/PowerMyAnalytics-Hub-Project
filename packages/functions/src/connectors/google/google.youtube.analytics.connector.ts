@@ -32,17 +32,15 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
 
   configMainKey = 'channel_id';
   dateColumn = 'day';
-  // dontFetch = new Set<YouTubeType>(['insights']); // TODO make stored in db data in channel level by day, make other dimensions live
-  // TODO join insights to video by video
   dateRangeInvariant = new Set<YouTubeType>(['videos']);
 
-  // tablesJoin = {
-  //   insights: {
-  //     video: {
-  //       keys: ['video']
-  //     }
-  //   }
-  // };
+  tablesJoin = {
+    insights: {
+      videos: {
+        keys: ['video']
+      }
+    }
+  };
 
   dataStudioConfig = {
     appsScriptId: '1arM6G4GIzi09W-9MFUqzdknnv4p8rb5ikbzBzhTSqV3tAlwz-s6AoAc3',
@@ -145,17 +143,6 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
-    // function timeFormat(duration: string) {
-    //   const regex = new RegExp(/\d+/g);
-    //   const a = duration.match(regex);
-    //   console.log('asss', a);
-    //   let sec;
-    //   if ((a && a.length === 3){
-    //     sec = Number.a[0]*3600 + Number.a[1]*60 + a[3];
-    //   }
-    //   return sec;
-    // }
-
     switch (config.type) {
       case 'videos':
         path = this.provider.config.api.youtube.data;
@@ -193,15 +180,16 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
 
         return new DataResponse(report, videosReq.extras);
 
-      case 'insights': // TODO if config fields
-        let requestDimensions: any[] = [], requestMetrics: any[] = [];
+      case 'insights':
+        let requestDimensions: any[] = [];
+        let requestMetrics = YouTubeFields['metrics'];
+        const percentageMetrics = subsetFields(YouTubeFields['percentage'], config.fields);
+
         if (config.fields) {
           requestDimensions = subsetFields(YouTubeFields['dimensions'], config.fields);
-          requestMetrics = subsetFields(YouTubeFields['metrics'], config.fields);
-        }
-        if (!config.fields) {
-          requestDimensions.push('day');
-          requestMetrics = YouTubeFields['metrics'].filter((f: string) => f !== 'viewerPercentage'); // viewerPercentage dont fetch with day dimension / .pop()
+          requestMetrics = subsetFields(requestMetrics, config.fields).concat(percentageMetrics); // viewerPercentage dont fetch with day dimension
+        } else {
+          requestDimensions = ['day'];
         }
 
         path = this.provider.config.api.youtube.analytics;
@@ -221,6 +209,12 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
         report = responseData.map((datum: any) => {
           const result: Dictionary = {};
           responseFields.forEach((f: any, i: any) => result[f] = datum[i]);
+
+          percentageMetrics.map(m => {
+            if (m in result) {
+              result[m] /= 100;
+            }
+          });
           return result;
         });
 

@@ -9,9 +9,9 @@ import {DataResponse, PaginationComplexResponse} from '../base/data-response/dat
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {accountsService} from '../../services';
 import {GoogleSearchConsoleAggregationTypes, GoogleSearchConsoleDimensions, GoogleSearchConsoleSearchTypes} from './google.config';
-import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
+import {toShortISO} from '../../../../shared/utils/date/date';
 
 const iso = require('iso-3166-1');
 
@@ -27,22 +27,24 @@ export interface GoogleSearchConsoleReportDataConfig extends ReportDataConfig {
 
 export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleSearchConsoleReportDataConfig> {
   title = 'Google Search Console';
-  logoName = 'google/google_search_console';
+  logoName = 'google/google_searchconsole';
+  wwwConnectorId = 'google-search-console';
 
   configMainKey = 'siteUrl';
+  queriesGroupKeys = ['siteUrl'];
 
   dontFetch = new Set<GoogleSearchConsoleType>(['insights']);
 
   dataStudioConfig = {
     appsScriptId: '1-rl6LwV1kUP__eL_h2-nVu7afshy6Aj23IFzkrBFOLGY1XxoUQNMudav',
     deploymentId: 'AKfycbybLUkmAQ2VmP1CsiDQjJ_QM7qo0hyJbdD2iICqS--V3w-u_cmPV5pmOizoStWGek8',
-    templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6' // TODO
+    templateId: '27ce8dd3-4720-458d-b4a4-b72d27359d4a'
   };
 
   reportTypes: GoogleSearchConsoleType[] = ['insights'];
 
   constructor() {
-    super('google_search_console', new GoogleOAuthProvider());
+    super('google_searchconsole', new GoogleOAuthProvider());
   }
 
   async request(path: string, token: Token, body: any = null, method = 'GET'): Promise<DataResponse> {
@@ -160,7 +162,8 @@ export class GoogleSearchConsoleConnector extends DataConnector<GoogleAccount, G
           aggregationType: config.aggregationType,
           searchType: config.searchType,
           startRow: config.page || 0,
-          rowLimit: 25000
+          rowLimit: 25000,
+          dataState: 'all'
         }, 'POST');
         res = req.data.rows || [];
 

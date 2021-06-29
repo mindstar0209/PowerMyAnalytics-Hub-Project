@@ -91,8 +91,3 @@ export class NoAccountError extends UnrecoverableError {
   }
 }
 
-export class SplitDatesRetryError extends Error {
-  constructor() {
-    super('Split Dates');
-  }
-}

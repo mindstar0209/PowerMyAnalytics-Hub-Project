@@ -44,6 +44,10 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
 
   dontFetch = new Set<GoogleAnalyticsType>(['insights']);
 
+  dateRangeSensitive = {
+    insights: Infinity,
+  };
+
   dataStudioConfig = {
     appsScriptId: '1_1-kjpMoB6oI1ae1bR16SJZEWbaOnoGzhq3ryDVd7D8hc4_jD2_RQ3FO',
     deploymentId: 'AKfycbwebD-1vWo8s3Ybj1iHq5CkEiIc1myd9VZQ2rU3YeGOrZjKgE9MAzmhArdNU5UlkGQ',
@@ -149,7 +153,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
         const responseDimensions = responseFields.dimensions ? responseFields.dimensions.map((d: string) => d.substr(3)) : [];
         const responseMetrics = responseFields.metricHeader.metricHeaderEntries.map((m: any) => m.name.substr(3));
 
-        const responseData = res.reports[0].data.rows || [];
+        const responseData = res.reports.map((r: any) => r.data.rows || []).reduce((a: any, b: any) => a.concat(b), []);
 
         report = responseData.map((datum: any) => {
           const result: Dictionary = {};

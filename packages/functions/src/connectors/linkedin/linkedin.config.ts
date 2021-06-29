@@ -38,10 +38,16 @@ export const LinkedInAdsReportKey: TypedDictionary<LinkedInAdsType, string> = {
   conversion: 'conversion_urn',
   member_country: 'geo_id',
   member_region: 'geo_id',
+  member_company: 'companyId',
+  member_industry: 'member_industry_id',
+  member_seniority: 'member_seniority_id',
+  member_job_function: 'member_job_function_id',
   member_country_campaigns: 'geo_id',
   member_region_campaigns: 'geo_id',
-  member_company: 'companyId',
   member_company_campaigns: 'companyId',
+  member_industry_campaigns: 'member_industry_id',
+  member_seniority_campaigns: 'member_seniority_id',
+  member_job_function_campaigns: 'member_job_function_id',
 };
 
 export const LinkedInAdsURNPrefix: TypedDictionary<LinkedInAdsType, string> = {
@@ -59,6 +65,12 @@ export const LinkedInAdsDictionary: TypedDictionary<LinkedInAdsType, string> = {
   member_seniority_campaigns: 'seniorities',
   member_job_function: 'functions',
   member_job_function_campaigns: 'functions',
+};
+
+export const LinkedInAdsReverseDictionary: TypedDictionary<LinkedInAdsType, string> = {
+  industries: 'member_industry',
+  seniorities: 'member_seniority',
+  functions: 'member_job_function',
 };
 
 export const LinkedInAdsCompanySizeMap: Dictionary<string> = {

@@ -1,6 +1,6 @@
 import {admin} from '../../firebase';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {dateRangeToStringRange, mysqlDate, dayOffset, toShortISO} from '../../../../shared/utils/date/date';
+import {dateRangeToStringRange, dayOffset, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import * as functions from 'firebase-functions';
@@ -23,20 +23,24 @@ import * as moment from 'moment-timezone';
 export class TaskerLock {
   ref: admin.database.Reference = admin.database().ref().child('tasks').child('lock');
 
-  memoryLocked = false;
+  memoryLockTime = 0;
+
+  isLocked(ms: number) {
+    return Date.now() - ms < 60 * 1000;
+  }
 
   lock(): Promise<any> {
     // Memory lock is used so no two functions come here at the same time
-    if (this.memoryLocked) {
+    if (this.isLocked(this.memoryLockTime)) {
       throw new Error('Memory Lock exists');
     }
-    this.memoryLocked = true;
+    this.memoryLockTime = Date.now();
 
     return new Promise<void>(async (resolve, reject) => {
       await this.ref.transaction((lock) => {
         console.log('Lock', lock);
-        if (lock && Date.now() - new Date(lock).getTime() < 60 * 1000) {
-          this.memoryLocked = false;
+        if (lock && this.isLocked(new Date(lock).getTime())) {
+          this.memoryLockTime = 0;
           reject(new Error('Lock exists'));
           return; // Abort transaction
         }
@@ -47,7 +51,7 @@ export class TaskerLock {
   }
 
   unlock() {
-    this.memoryLocked = false;
+    this.memoryLockTime = 0;
     return this.ref.remove();
   }
 }
@@ -110,7 +114,7 @@ export class Tasker {
   readonly unrecoverableRef: admin.database.Reference = this.tasksRef.child('unrecoverable');
   readonly queueRef: admin.database.Reference = this.tasksRef.child('queue');
   readonly runRef: admin.database.Reference = this.tasksRef.child('run');
-  private readonly splitTaskErrors = new Set(['Split Dates', 'Something went wrong']);
+  private readonly splitTaskErrors = new Set(['Something went wrong']);
   private runnersByType: Dictionary<TaskManager> = {};
 
   constructor(private runners: TaskManager[]) {
@@ -819,12 +823,13 @@ export class Tasker {
   }
 
   async removeTaskerChild(childRef: admin.database.Reference) {
+    console.log('removeTaskerChild', childRef.key);
+
     try {
       await childRef.remove();
     } catch (e) {
       const childValue = await childRef.once('value');
       const children = Object.keys(childValue.val());
-      console.log('Expanding to', children);
       for (const chunk of chunkArray(children, 1000)) {
         await Promise.all(chunk.map(k => this.removeTaskerChild(childRef.child(k))));
       }
@@ -832,6 +837,12 @@ export class Tasker {
   }
 
   async removeTasker() {
+    await this.removeTaskerChild(this.counterRef);
+    await this.removeTaskerChild(this.failedRef);
+    await this.removeTaskerChild(this.queueRef);
+    await this.removeTaskerChild(this.runRef);
+    await this.removeTaskerChild(this.unrecoverableRef);
+    await this.removeTaskerChild(this.trackerRef);
     await this.removeTaskerChild(this.tasksRef);
   }
 

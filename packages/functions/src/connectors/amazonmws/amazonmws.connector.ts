@@ -6,10 +6,10 @@ import {AsyncDataResponse, DataResponse} from '../base/data-response/data-respon
 import {AmazonMWSAccount, AmazonMWSOAuthProvider} from './amazonmws.oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
-import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReturnsDictionary} from './amazonmws.config';
+import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReportTypeName, amazonMWSReturnsDictionary} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
-import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {accountsService} from '../../services';
 
@@ -537,7 +537,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       return reportStatus;
     }
     if (reportStatus.ReportProcessingStatus === '_CANCELLED_') {
-      throw new UnrecoverableError('Report Cancelled');
+      throw new TryAgainSoonResetAuxiliaryError('Report Cancelled, Retry'); // #1949
     }
 
     return false;
@@ -611,22 +611,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         return new DataResponse(report, req.extras);
     }
 
-    // async reports section
-    const reportTypeName: Dictionary<string> = {
-      orders: '_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_',
-      inventory: '_GET_MERCHANT_LISTINGS_DATA_',
-      estimated_fee: '_GET_REFERRAL_FEE_PREVIEW_REPORT_',
-      inventory_FBA: '_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_',
-      estimated_fee_FBA: '_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_',
-      age_FBA: '_GET_FBA_INVENTORY_AGED_DATA_', // retrieve the newest snapshot date
-      returns: '_GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE_',
-      returns_FBA: '_GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA_',
-      feedback: '_GET_SELLER_FEEDBACK_DATA_',
-      inventory_events_FBA: '_GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA_',
-      excess_inventory_FBA: '_GET_EXCESS_INVENTORY_DATA_',
-    };
-
-    if (!(config.type in reportTypeName)) {
+    if (!(config.type in amazonMWSReportTypeName)) {
       throw new Error('Report type: ' + config.type + ' is unknown');
     }
 
@@ -643,7 +628,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         req = await this.provider.request(account, 'reports', 'submit', {
           Version: '2009-01-01',
           Action: 'RequestReport',
-          ReportType: reportTypeName[config.type],
+          ReportType: amazonMWSReportTypeName[config.type],
           'MarketplaceIdList.Id.1': config.marketplace_id
         });
       } else {
@@ -653,7 +638,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       req = await this.provider.request(account, 'reports', 'submit', {
         Version: '2009-01-01',
         Action: 'RequestReport',
-        ReportType: reportTypeName[config.type],
+        ReportType: amazonMWSReportTypeName[config.type],
         StartDate: dateRange.start,
         EndDate: dateRange.end,
         ...params // returns report date range

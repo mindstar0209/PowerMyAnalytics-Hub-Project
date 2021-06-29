@@ -344,7 +344,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     const out: Dictionary<any> = {};
     insights.forEach(({name, values}) => {
       const value = values[0].value;
-      out[name + '_lifetime'] = typeof value === 'object' ? JSON.stringify(value) : value;
+      out[name + '_lifetime'] = typeof value === 'object' ? JSON.stringify(value) :  Math.max(value, 0); // use Math.max because #1959
     });
     return out;
   }

@@ -35,12 +35,6 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
   dateRangeExclusive = new Set<FacebookInstagramType>(['account_daily']);
   dateRangeSensitive = {media: Infinity, account_daily: 30};
   overrideQueryDays = {media: 365};
-  taskTimes = {
-    0: null, // Midnight
-    360: new Set(['stories']),  // 6am
-    720: new Set(['stories']), // 12pm
-    1080: new Set(['stories']), // 6pm
-  };
 
   dataStudioConfig = {
     appsScriptId: '13U-PGM6CuGsl5ib6h-Fo7YwB1eW--wS-xWp9pjt56VN7JvTll-13-T67',
@@ -57,6 +51,11 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     this.reportTypes.forEach(t => {
       this.noQueriesCustomErrors[t] = 'This Instagram account is not connected to a Facebook Page. See the following article for how to resolve this error: https://help.instagram.com/399237934150902';
     });
+
+    // request stories every hour
+    for (let i = 1; i < 24; i++) {
+      this.taskTimes[i * 60] = new Set(['stories']);
+    }
   }
 
   info(account: FacebookAccount) {
@@ -195,11 +194,14 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
           return obj;
         });
 
-        // Save stories thumbnail URL in cache
         if (config.type === 'stories') {
+          // Save stories thumbnail URL in cache
           await Promise.all(insightsData.filter(d => d.thumbnail_url).map(async d => {
             d.thumbnail_url = await cacheImage(d.thumbnail_url, `instagram/stories/${d.media_id}.jpeg`);
           }));
+
+          // add story_id for formula field num_of_stories
+          insightsData.forEach(d => d.story_id = d.media_id);
         }
 
         return new DataResponse(insightsData, insights.extras);

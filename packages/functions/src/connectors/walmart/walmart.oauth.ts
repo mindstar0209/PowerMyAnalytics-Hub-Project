@@ -11,7 +11,9 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import * as uuid from 'uuid/v4';
 
-export type WalmartAccount = ProviderAccountDocument;
+export interface WalmartAccount extends ProviderAccountDocument {
+  timezone?: string;
+}
 
 export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<WalmartAccount, WalmartAuthenticationConfig> {
   title = 'Walmart';
@@ -162,11 +164,25 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
   }
 
   async account(token: oauth2.Token) {
-    return {
+    const account: any = {
       id: token.credentials.clientId,
       name: token.credentials.name,
       email: null,
       photoURL: null
     };
+
+    try {
+      // figure out account timezone https://developer.walmart.com/api/us/mp/settings#operation/getAllFulfillmentCenters
+      const shipNodesReq = await this.request('/v3/settings/shipping/shipnodes', token, 'shipNodes', 'GET');
+      const shipNodes = shipNodesReq.data;
+      const timezone = shipNodes.find((shipNode: any) => shipNode.nodeType === 'VIRTUAL' && shipNode.status === 'ACTIVE').timeZone;
+      if (timezone) {
+        account.timezone = timezone;
+      }
+    } catch (e) { // client with Access denied for some reason walmart-549f7ae5-8230-42e1-94a1-c26eba643af3
+      console.error(e);
+    }
+
+    return account;
   }
 }

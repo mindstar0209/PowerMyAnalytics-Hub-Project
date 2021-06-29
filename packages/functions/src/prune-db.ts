@@ -25,7 +25,7 @@ const dateThreshold = toShortISO(new Date(Date.now() - monthTime));
 
 async function main() {
   //  table_name NOT LIKE 'amazon_%' AND
-  const tablesRows = await sql.query(`SELECT table_name FROM information_schema.tables WHERE table_name LIKE 'woocommerce_or%' AND table_name NOT LIKE 'amazon_%' AND table_type = 'base table' AND table_schema='${sql.database}'`);
+  const tablesRows = await sql.query(`SELECT table_name FROM information_schema.tables WHERE table_name LIKE 'facebook_ads_in%' AND table_name NOT LIKE 'amazon_%' AND table_type = 'base table' AND table_schema='${sql.database}'`);
 
   console.log(tablesRows);
 
@@ -37,14 +37,12 @@ async function main() {
     // if (skipTables.has(table)) {
     //   continue;
     // }
-
-    const columnsRows = await sql.query(`SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '${table}' AND TABLE_SCHEMA = '${sql.database}' AND COLUMN_NAME != 'id'`, undefined);
+    const columnsRows = await sql.query(`SELECT * FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_NAME = '${table}' AND TABLE_SCHEMA = '${sql.database}' AND COLUMN_NAME != 'id' AND COLUMN_COMMENT NOT LIKE '%live%'`, undefined);
     const columns: string[] = columnsRows.map(r => r.COLUMN_NAME).sort();
 
     // For speedup, instead of querying by dataFreshness, id is used as proxy
     const firstIdQuery = `SELECT id FROM ${table} WHERE dataFreshness > '${dateThreshold}' ORDER BY \`id\` ASC LIMIT 1`;
     const firstId = (await sql.query(firstIdQuery, undefined, false))[0].id;
-    // const firstId = 147488535;
 
     console.log(firstId);
 

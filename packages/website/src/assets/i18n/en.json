@@ -80,7 +80,7 @@
   "organizations.organization.integrations.ga.imports.actions.backfillImport": "Backfill import in Google Analytics",
   "organizations.organization.integrations.ga.dialogs.import.stepError": "Make sure all fields have valid inputs",
   "organizations.organization.integrations.ga.dialogs.import.form.googleAccount": "Google Account",
-  "organizations.organization.integrations.ga.dialogs.import.form.gaAccount": "Analytics Account",
+  "organizations.organization.integrations.ga.dialogs.import.form.gaAccount": "Universal Analytics Account",
   "organizations.organization.integrations.ga.dialogs.import.form.gaWebProperty": "Property",
   "organizations.organization.integrations.ga.dialogs.import.form.gaDataSource": "Data Import",
   "organizations.organization.integrations.ga.dialogs.import.form.gaProfile": "View",
@@ -91,7 +91,7 @@
   "organizations.organization.integrations.ga.dialogs.import.form.settings.timeOffset": "Time Offset",
   "organizations.organization.integrations.ga.dialogs.import.form.settings.defaultSource": "Default Source",
   "organizations.organization.integrations.ga.dialogs.import.form.settings.defaultMedium": "Default Medium",
-  "organizations.organization.integrations.ga.dialogs.import.form.tooltips.googleAccount": "Add or select a Google Account with access to the desired Analytics Account for import",
+  "organizations.organization.integrations.ga.dialogs.import.form.tooltips.googleAccount": "Add or select a Google Account with access to the desired Universal Analytics Account for import",
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.gaDataSource": "Select the Google Analytics data set for import. For instructions on creating data sets, click the help link",
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.connector.type": "Select a data connector to integrate with Google Analytics",
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.connector.accountId": "Select the data connector account with data for import into Google Analytics",
@@ -110,7 +110,7 @@
   "organizations.organization.integrations.google-data-studio.connector.schema.columns.isAdvanced": "Advanced",
   "organizations.organization.integrations.google-data-studio.connector.schema.columns.isHidden": "Hidden",
   "organizations.organization.integrations.google-analytics.descriptionPreLogin": "Before we can setup your analytics imports you must connect to your Google Analytics account. We ask you for permission to manage your Google Analytics in order to upload data, and verify it is correct day-by-day. You can sign in to more accounts later in the 'Data Sources' tab",
-  "organizations.organization.integrations.google-analytics.descriptionPostLogin": "With our Google Analytics Imports integration you can follow your advertisements across the web, and cross correlate all purchases with their original sources.",
+  "organizations.organization.integrations.google-analytics.descriptionPostLogin": "Import cost data from advertising platforms into Universal Analytics to compare the ROAS of all your traffic sources, campaigns, and keywords. Note: Google Analytics 4 does not support this yet.",
   "organizations.organization.integrations.excel.description": "Import marketing metrics from data sources into your spreadsheets using our Excel Data Connector add-in.",
   "organizations.organization.integrations.excel.add-in-link": "To configure your spreadsheet imports, install our Excel Data Connector add-in from Microsoft AppSource.",
   "organizations.organization.integrations.status": "Integration status",
@@ -143,6 +143,13 @@
     "actions.openSheetExcel": "Open In Microsoft Excel",
     "actions.openSheetExcelDesktop": "Desktop files cannot be opened",
     "actions.deleteScheduledRefresh": "Delete scheduled refresh"
+  },
+  "organizations.organization.integrations.hub": {
+    "description": "Explore marketing metrics from data sources in the Power My Analytics hub.",
+    "no-connections": "Before you can build reports you must connect at least one account from the Data Sources page to import from.",
+    "help": "Build reports on the left. Then refresh a report to show the data.",
+    "loading": "Loading report ...",
+    "download": "Download CSV"
   },
   "organizations.organization.integrations.sql": {
     "description": "Store your data in your own MySQL database.",
@@ -486,7 +493,6 @@
       "clientCredentials": "Use API Keys"
     }
   },
-
   "organizations.organization.providers.description": "Authenticate with data sources to connect your accounts.  Once an account is added, you can create integrations.",
   "organizations.organization.providers.dialogs.provider.snackbars.accountRemoved": "You have removed '{{name}}' from your accounts",
   "app.dialogs.confirm.title": "Are you sure?",
@@ -523,6 +529,7 @@
   "organizations.organization.tabs.integrations.tabs.google-analytics.title": "Google Analytics",
   "organizations.organization.tabs.integrations.tabs.google-sheets.title": "Google Sheets",
   "organizations.organization.tabs.integrations.tabs.excel.title": "Microsoft Excel",
+  "organizations.organization.tabs.integrations.tabs.hub.title": "Data Explorer",
   "organizations.organization.tabs.integrations.tabs.sql.title": "SQL Warehouse",
   "organizations.organization.tabs.integrations.tabs.api.title": "API",
   "organizations.organization.tabs.usage.title": "Usage",
@@ -564,7 +571,6 @@
   "app.get-started.description": "Free trial with $500 credit for first 60 days\nPay only for what you use – Plans start at just $9.95/month",
   "app.get-started.buttons.pricing": "View Pricing",
   "app.get-started.buttons.demo": "Schedule Demo",
-
   "app.emails.title": "Email Templates",
   "app.emails.filterGroup": "Email Group",
   "app.emails.filterLanguage": "Language",

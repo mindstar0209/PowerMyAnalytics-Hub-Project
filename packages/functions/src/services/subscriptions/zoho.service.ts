@@ -52,6 +52,8 @@ export class SubscriptionsService {
       });
       const jsonToken = await responseToken.json();
 
+      await wait(2000); // Wait two seconds after refresh, to make sure the token will work
+
       // Set new token and token expiry
       this.accessToken = jsonToken.access_token;
       this.accessTokenExpiry = Date.now() + jsonToken.expires_in - 5000; // remove 5 seconds for boundary
@@ -557,7 +559,7 @@ export class SubscriptionsService {
 
   private async getHeaders() {
     return {
-      'Authorization': 'Zoho-authtoken ' + await this.getAccessToken(),
+      'Authorization': 'Zoho-oauthtoken ' + await this.getAccessToken(),
       'X-com-zoho-subscriptions-organizationid': this.config.organizationId,
       'Content-Type': 'application/json'
     };

@@ -6,7 +6,6 @@ import {ConnectorGrantOAuthProvider} from '../base/base.oauth.grant';
 import {GoogleMyBusinessSubAccount} from './google.mybusiness.connector';
 import {GoogleAdsSubAccount} from './google.ads.connector';
 import {GoogleAnalyticsViews} from './google.analytics.connector';
-import {YouTubeChannel} from './google.youtube.connector';
 
 export interface GoogleAccount extends ProviderAccountDocument {
   metadata: any;
@@ -15,7 +14,6 @@ export interface GoogleAccount extends ProviderAccountDocument {
   adsAccounts?: GoogleAdsSubAccount[];
   analyticsAccounts?: GoogleAnalyticsViews[];
   searchConsoleSites?: string[];
-  youTubeAccounts?: YouTubeChannel[];
 }
 
 export class GoogleOAuthProvider extends ConnectorGrantOAuthProvider<GoogleAccount, GoogleAuthenticationConfig> {

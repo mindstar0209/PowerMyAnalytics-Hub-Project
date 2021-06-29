@@ -202,15 +202,20 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   async schema(req?: express.Request, forceAdmin = false): Promise<SchemaItem[]> {
     const schema = await super.schema(req, forceAdmin);
 
-    const extractFormulas: { name?: string, field: string, key: string, label: string, tables: string[] }[] = [];
+    const extractFormulas: { name: string, field: string, key: string, label: string, tables: string[] }[] = [];
     const attributionTables = ['insights'];
 
+    const formulaFields = new Set(schema.filter(f => f.formula).map(f => f.name));
     Object.entries(attributionFields).forEach(([key, fields]) => {
       fields.forEach(f => {
-        extractFormulas.push({field: key, ...f, tables: attributionTables});
+        const dbFieldName = key + '_' + f.key;
+        const name = dbFieldName.replace(/\./g, '__');
+
+        if (!formulaFields.has(name)) {
+          extractFormulas.push({field: key, name, ...f, tables: attributionTables});
+        }
       });
     });
-
 
     // Add custom conversions
     if (req && 'accountSnapshot' in req) {
@@ -281,9 +286,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       // const extractValue = (key: string) => `NARY_MAX(CAST(REGEXP_EXTRACT(${extractedValues}, ${key}) AS NUMBER), 0)`;
       // formula: `${extractValue(clickExtractionKey)} + ${extractValue(viewExtractionKey)}`,
 
-      const dbFieldName = extract.name || (extract.field + '_' + extract.key);
       schema.push({
-        name: dbFieldName.replace(/\./g, '__'),
+        name: extract.name,
         tables: attributionTables,
         label: extract.label + ' (' + extract.tables.join(', ') + ')',
         description: '',

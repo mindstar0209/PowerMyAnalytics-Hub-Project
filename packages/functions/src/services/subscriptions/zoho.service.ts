@@ -27,6 +27,43 @@ export class SubscriptionsService {
   constructor(private config: SubscriptionsServiceConfig) {
   }
 
+
+  // Zoho access token needs refreshing
+  private accessToken = null;
+  private accessTokenExpiry = 0;
+
+  async getAccessToken() {
+    // Use refresh token to get new access token if expired
+
+    if (Date.now() > this.accessTokenExpiry) {
+      const urlToken = this.config.oAuthConfig.tokenHost + this.config.oAuthConfig.tokenPath + '?' + new URLSearchParams({
+        refresh_token: this.config.refreshToken,
+        grant_type: 'refresh_token',
+        client_id: this.config.oAuthConfig.clientId,
+        client_secret: this.config.oAuthConfig.clientSecret,
+        scope: this.config.oAuthConfig.authScope as string,
+        redirect_uri: this.config.redirectUri
+      });
+
+      console.log('Zoho access token request:', urlToken);
+      const responseToken = await fetch(urlToken, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'}
+      });
+      const jsonToken = await responseToken.json();
+
+      // Set new token and token expiry
+      this.accessToken = jsonToken.access_token;
+      this.accessTokenExpiry = Date.now() + jsonToken.expires_in - 5000; // remove 5 seconds for boundary
+
+      console.log('Zoho access token:', this.accessToken);
+      console.log('Zoho access token expiry:', this.accessTokenExpiry);
+    }
+
+
+    return this.accessToken;
+  }
+
   static isActive(status: string) {
     return ['live', 'trial'].indexOf(status) > -1;
   }
@@ -63,7 +100,7 @@ export class SubscriptionsService {
     const res = await fetch(url, {
       method: method,
       body: JSON.stringify(body),
-      headers: this.getHeaders()
+      headers: await this.getHeaders()
     });
 
     const json: ZohoResponse = await res.json();
@@ -412,7 +449,7 @@ export class SubscriptionsService {
 
     const proxy = await fetch(pdfUrl, {
       headers: {
-        ...this.getHeaders(),
+        ...await this.getHeaders(),
         Accept: 'application/pdf'
       }
     });
@@ -518,9 +555,9 @@ export class SubscriptionsService {
     return result;
   }
 
-  private getHeaders() {
+  private async getHeaders() {
     return {
-      'Authorization': 'Zoho-authtoken ' + this.config.authToken,
+      'Authorization': 'Zoho-authtoken ' + await this.getAccessToken(),
       'X-com-zoho-subscriptions-organizationid': this.config.organizationId,
       'Content-Type': 'application/json'
     };

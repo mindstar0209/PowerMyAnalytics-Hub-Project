@@ -130,6 +130,12 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
     return new DataResponse(json, extras);
   }
 
+  convertDurationToSeconds(duration: any) {
+    const regex = new RegExp(/\d+/g);
+    const [seconds = 0, minutes = 0, hours = 0, days = 0] = duration.match(regex).reverse();
+    return Number(days) * 24 * 60 * 60 + Number(hours) * 60 * 60 + Number(minutes) * 60 + Number(seconds);
+  }
+
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleYouTubeReportDataConfig): Promise<DataResponse> {
     if (!account.youTubeAccounts) {
       throw new BadRequestError('Account has no YouTube channel');
@@ -173,7 +179,7 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
           videoCategory: YouTubeVideoCategories[datum.snippet.categoryId],
           liveBroadcastContent: datum.snippet.liveBroadcastContent,
           video_url: 'https://www.youtube.com/watch?v=' + datum.id,
-          duration: datum.contentDetails.duration,  // PT8M37S 00:00:08:37 TODO should be in seconds
+          duration: this.convertDurationToSeconds(datum.contentDetails.duration),  // convert this structure PT8M37S to seconds
           definition: datum.contentDetails.definition,
           privacyStatus: datum.status.privacyStatus,
           lifetime: datum.statistics

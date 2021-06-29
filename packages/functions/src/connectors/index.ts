@@ -84,7 +84,7 @@ import {WooCommerceConnector} from './woocommerce/woocommerce.connector';
 import {SQLIntegration} from '../integrations/sql/sql.integration';
 import {GoogleAnalyticsConnector} from './google/google.analytics.connector';
 import {GoogleSearchConsoleConnector} from './google/google.search_console.connector';
-import {GoogleYouTubeConnector} from './google/google.youtube.analytics.connector';
+import {GoogleYouTubeConnector} from './google/google.youtube.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),

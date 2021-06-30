@@ -99,11 +99,15 @@ export class SubscriptionsService {
     url += endPoint.indexOf('?') > -1 ? '&' : '?';
     url += 'page=' + page;
 
-    const res = await fetch(url, {
+    const headers = await this.getHeaders();
+    const options = {
       method: method,
       body: JSON.stringify(body),
-      headers: await this.getHeaders()
-    });
+      headers
+    };
+    console.info('Requesting ZOHO', url, options);
+
+    const res = await fetch(url, options);
 
     const json: ZohoResponse = await res.json();
     // console.log('ZohoResponse:', json);
@@ -111,6 +115,10 @@ export class SubscriptionsService {
     if (json.code !== 0) {
       if (json.code === 1000 && retries) { // The requested action could not be completed. Please try again.
         await wait(1000);
+        return this.request<T>(endPoint, method, body, paginate, page, retries - 1);
+      }
+      if (json.code === 57 && retries) { // You are not authorized to perform this operation
+        this.accessTokenExpiry = 0; // So that token will be refreshed
         return this.request<T>(endPoint, method, body, paginate, page, retries - 1);
       }
       throw new CodedError(json.code, method + ' ' + endPoint + ' - ' + json.message);

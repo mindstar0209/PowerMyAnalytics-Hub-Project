@@ -3,7 +3,7 @@
 
 <mat-sidenav-container class="sidenav-container">
   <!-- If on small screen, menu resides in drawer -->
-  <mat-sidenav #sidenav class="docs-component-viewer-sidenav"
+  <mat-sidenav #sidenav class="sidenav"
               *ngIf="(isScreenSmall | async)"
               [opened]="(isScreenSmall | async) === false"
               [mode]="(isScreenSmall | async) ? 'over' : 'side'"

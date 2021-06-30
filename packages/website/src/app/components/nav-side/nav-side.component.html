@@ -18,11 +18,20 @@
                 <fa-icon [icon]="['fas', 'album-collection']"></fa-icon>
 
                 <a *ngFor="let link of ['providers', 'integrations', 'members', 'usage', 'billing']"
-                    [routerLink]="link"
+                    [routerLink]="['organizations', organizationId, link]"
                     routerLinkActive="nav-active">
                         {{ t('reports') }}
                 </a>
             </div>
+
+
+            <!--
+            <ng-container *ngFor="let item of menu">
+                <a *ngIf="item.href" [href]="item.href" target="_blank">{{ t('menu.' + item.title + '.title') }}</a>
+                <a *ngIf="item.link" [routerLink]="item.link">{{ t('menu.' + item.title + '.title') }}</a>
+            </ng-container>
+            -->
+
 
 
             <fa-icon [icon]="['fas', 'file-export']"></fa-icon>

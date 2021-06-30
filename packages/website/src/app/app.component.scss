@@ -32,36 +32,23 @@ app-root > app-nav-side {
   flex: 1;
 }
 
-.main-content,
+/* Sidenav */
+
 .sidenav-container {
   margin-top: 64px;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* Allow more room at top for nav items to overflow
-@media (max-width: constants.$extra-small-breakpoint-width) {
-  .main-content,
-  .sidenav-container {
-    margin-top: 92px;
-    overflow-y: visible;
-  }
-}
-*/
-
-.sidenav-container {
   flex: 1;
   box-sizing: border-box;
   height: 100%;
+  overflow-y: auto;
 }
 
-.docs-component-viewer-sidenav {
+.sidenav {
   overflow: auto;
 }
 
 @media (max-width: constants.$small-breakpoint-width) {
   // Add specific rule to prevent default rule conflict
-  .sidenav-container .docs-component-viewer-sidenav {
+  .sidenav-container .sidenav {
     // position right above the content
     z-index: 4;
   }
@@ -94,11 +81,6 @@ app-root > app-nav-side {
 
 
 
-.docs-component-sidenav-inner-content {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
 
 .mat-drawer {
   &::-webkit-scrollbar {
@@ -111,6 +93,13 @@ app-root > app-nav-side {
   display: flex;
   flex-direction: column;
   min-height: 100%;
+}
+
+
+.docs-component-sidenav-inner-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .docs-component-sidenav-body-content {

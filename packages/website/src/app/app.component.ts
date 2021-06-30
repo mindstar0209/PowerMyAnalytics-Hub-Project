@@ -21,7 +21,6 @@ import { MatDrawerToggleResult, MatSidenav } from '@angular/material/sidenav';
 // testing of the application across a range of common device widths (360px+).
 // These breakpoint values need to stay in sync with the related Sass variables in
 // src/styles/_constants.scss.
-const EXTRA_SMALL_WIDTH_BREAKPOINT = 720;
 const SMALL_WIDTH_BREAKPOINT = 959;
 
 @Component({
@@ -43,10 +42,9 @@ export class AppComponent implements OnInit {
   loaderDialog: MatDialogRef<MatProgressSpinner>;
 
   @ViewChild(MatSidenav) sidenav!: MatSidenav;
-  params: Observable<Params> | undefined;
-  isExtraScreenSmall: Observable<boolean>;
   isScreenSmall: Observable<boolean>;
-  //private subscriptions = new Subscription();
+
+  params: Observable<Params> | undefined;
 
   constructor(private router: Router,
     private route: ActivatedRoute,
@@ -56,10 +54,6 @@ export class AppComponent implements OnInit {
     private store: Store,
     private breakpoints: BreakpointObserver) {
     (window as any).store = this.store.select(state => state);
-
-    this.isExtraScreenSmall =
-      breakpoints.observe(`(max-width: ${EXTRA_SMALL_WIDTH_BREAKPOINT}px)`)
-        .pipe(map(breakpoint => breakpoint.matches));
 
     this.isScreenSmall = breakpoints.observe(`(max-width: ${SMALL_WIDTH_BREAKPOINT}px)`)
       .pipe(map(breakpoint => breakpoint.matches));

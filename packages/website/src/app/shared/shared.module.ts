@@ -77,6 +77,12 @@ import {UsageTableComponent} from './components/usage-table/usage-table.componen
 import {BackfillMenuModule} from '../components/backfill-menu/backfill-menu.module';
 import {faBars} from '@fortawesome/pro-solid-svg-icons/faBars';
 
+import {faAlbumCollection} from '@fortawesome/pro-solid-svg-icons/faAlbumCollection';
+import {faHouseUser} from '@fortawesome/pro-solid-svg-icons/faHouseUser';
+import {faFileExport} from '@fortawesome/pro-solid-svg-icons/faFileExport';
+import {faTools} from '@fortawesome/pro-solid-svg-icons/faTools';
+import {faObjectGroup} from '@fortawesome/pro-solid-svg-icons/faObjectGroup';
+
 const sharedPipes = [
   UserPipe,
   DocumentPipe,
@@ -155,7 +161,8 @@ export class SharedModule {
     const lightIcons = [falChevronDown, falChevronLeft, falChevronRight, faTimes];
     const regularIcons = [faSearch];
     const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faMinus, faPlus, faCheckCircle, faInfoCircle,
-      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock, faCaretDown, faBars];
+      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock, faCaretDown, faBars,
+      faAlbumCollection, faHouseUser, faFileExport, faTools, faObjectGroup];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

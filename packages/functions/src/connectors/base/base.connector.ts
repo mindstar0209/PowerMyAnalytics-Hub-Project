@@ -787,7 +787,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return dbs.map(db => dbTask(task, db));
   }
 
-  async formatReportData(data: Dictionary[], account?: ProviderAccountDocument): Promise<Dictionary[]> {
+  async formatReportData(data: Dictionary[], account?: ProviderAccountDocument, config?: any): Promise<Dictionary[]> {
     return data;
   }
 

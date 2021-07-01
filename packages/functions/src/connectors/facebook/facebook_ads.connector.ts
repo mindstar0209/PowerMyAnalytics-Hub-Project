@@ -13,6 +13,7 @@ import * as express from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
 import {accountsService} from '../../services';
 import {readableName} from '../../utils/snake-to-camel/readable-name';
+import {ProviderAccountDocument} from '../base/account.document';
 
 export interface FacebookAdAccount {
   id: string;
@@ -35,6 +36,7 @@ const accountReportTypes: FacebookAdsType[] = ['pixels_list', 'pixels_data', 'cr
 export interface FacebookAdsReportDataConfig extends ReportDataConfig {
   type: FacebookAdsType;
   account: string;
+  action_attribution_windows?: string;
   page?: {
     limit?: number;
     after?: string;
@@ -170,8 +172,29 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     }
   }
 
+  buildAttributionWindows() {
+    const click = {
+      '1d_click': '1 Day Click',
+      '7d_click': '7 Days Click',
+      '28d_click': '28 Days Click',
+    };
+    const view = {
+      '1d_view': '1 Days View',
+      '7d_view': '7 Days View',
+      '28d_view': '28 Days View',
+    };
+
+    const windows: Dictionary<string> = {'': 'Default', ...click, ...view};
+    Object.entries(click).forEach(([cId, cName]) =>
+      Object.entries(view).forEach(([vId, vName]) =>
+        windows[[cId, vId].join(',')] = [cName, vName].join(' + ')));
+
+    return windows;
+  }
+
   async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
     const adAccounts = await this.getAdAccounts(account.token);
+    const windows = this.buildAttributionWindows();
 
     await accountsService.update(this.provider.id(account), {accounts: adAccounts});
 
@@ -185,6 +208,15 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           label: this.adAccountName(a),
           value: a.id
         }))
+      }, {
+        type: 'SELECT_SINGLE',
+        name: 'action_attribution_windows',
+        displayName: 'Action Attribution Windows',
+        helpText: 'Select the attribution to report on (by default, we use your adset level attribution settings)',
+        integrations: {
+          ga: false
+        },
+        options: Object.entries(windows).map(([value, label]) => ({label: label, value}))
       }
     ];
   }
@@ -698,7 +730,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     }
   }
 
-  async formatReportData(data: Dictionary[]) {
+  async formatReportData(data: Dictionary[], account?: ProviderAccountDocument, config?: any) {
     // Filter out padding data
     let filteredData = data.filter(d => Object.keys(d).some(k => k !== this.dateColumn && k !== this.configMainKey && d[k]));
 
@@ -718,6 +750,19 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     // Expand attribution fields
     return filteredData.map(datum => {
       if ('click_attribution' in datum && 'view_attribution' in datum) {
+        // Override adset attribution window if selected in config
+        if (config && config.action_attribution_windows) {
+          datum.click_attribution = null;
+          datum.view_attribution = null;
+
+          // Parse config attribution windows
+          const windows = config.action_attribution_windows.split(',');
+          for (const window of windows) {
+            const [days, type] = window.split('d_');
+            datum[type + '_attribution'] = Number(days);
+          }
+        }
+
         for (const prefix of Object.keys(attributionFields)) {
           const rawField = prefix + '_raw';
           if (datum[rawField]) {

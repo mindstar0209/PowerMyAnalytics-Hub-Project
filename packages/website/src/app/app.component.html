@@ -1,37 +1,37 @@
-<app-nav *ngIf="(isIframe$ | async) === false"
-          (toggleSidenav)="toggleSidenav(sidenav)"></app-nav>
+<div class="app-container" [class.is-small-screen]="(isScreenSmall | async)">
 
-<mat-sidenav-container class="sidenav-container">
-  <!-- If on small screen, menu resides in drawer -->
-  <mat-sidenav #sidenav class="sidenav"
-              *ngIf="(isScreenSmall | async)"
-              [opened]="(isScreenSmall | async) === false"
-              [mode]="(isScreenSmall | async) ? 'over' : 'side'"
-              [fixedInViewport]="(isScreenSmall | async)"
-              [fixedTopGap]="64">
+  <app-nav *ngIf="(isIframe$ | async) === false" class="example-toolbar"
+    (toggleSidenav)="toggleSidenav(sidenav)"></app-nav>
 
-    <app-nav-side [params]="params"></app-nav-side>
-  </mat-sidenav>
+  <mat-sidenav-container class="sidenav-container">
 
-  <div class="docs-component-sidenav-content">
-    <!--<component-page-header (toggleSidenav)="toggleSidenav(sidenav)"></component-page-header>-->
+    <mat-sidenav #sidenav
+      [opened]="(isScreenSmall | async) === false"
+      [mode]="(isScreenSmall | async) ? 'over' : 'side'"
+      [fixedInViewport]="(isScreenSmall | async)"
+      [fixedTopGap]="64">
+   
+      <app-nav-side [params]="params"></app-nav-side>  
 
-    <div class="docs-component-sidenav-inner-content">
-      <main class="docs-component-sidenav-body-content">
-        
-        <!-- If on large screen, menu resides to left of content -->
-        <app-nav-side
-          *ngIf="(isScreenSmall | async) === false"
-          [params]="params">
-        </app-nav-side>
+      <!-- TEST
+      <mat-nav-list>
+        <a mat-list-item routerLink="." *ngFor="let nav of fillerNav">{{nav}}</a>
+      </mat-nav-list>
+      -->
+    </mat-sidenav>
 
-        <div id="wrap-router">
-          <router-outlet></router-outlet>
-        </div>
-      </main>
-    </div>
-  </div>
-</mat-sidenav-container>
+    <mat-sidenav-content>
+      <div id="wrap-router">
+        <router-outlet></router-outlet>
+      </div>
 
-<!--<app-get-started *ngIf="isLoggedOut$ | async"></app-get-started>-->
-<app-footer *ngIf="(isIframe$ | async) === false"></app-footer>
+      <!-- TEST
+      <div *ngIf="(isScreenSmall | async)">Mobile</div>
+      <div *ngIf="!(isScreenSmall | async)">Not Mobile</div>
+      <p *ngFor="let content of fillerContent">{{content}}</p>
+      -->
+
+      <app-footer *ngIf="(isIframe$ | async) === false"></app-footer>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>

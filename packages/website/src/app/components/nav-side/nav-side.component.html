@@ -1,49 +1,33 @@
 
+<!-- *ngIf="(params | async)?.section as section">-->
+
 <ng-container *transloco="let t; read: 'sidenav'">
-    <div class="docs-component-viewer-nav">
-        <div class="docs-component-viewer-nav-content"> <!-- *ngIf="(params | async)?.section as section">-->
+    <div class="nav-content">
 
-            <div class="flex-row-start flex-row-align-center">
-                <fa-icon [icon]="['fas', 'house-user']"></fa-icon>
+        <div class="flex-row-start flex-row-align-center">
+            <fa-icon [icon]="['fas', 'album-collection']"></fa-icon>
 
-                <a *ngFor="let link of ['resources', 'organizations/DFCqJ4LEk9HOMEU0wtNt/integrations/google-data-studio']"
-                    [routerLink]="link"
-                    routerLinkActive="nav-active">
-                        {{ t('overview') }}
-                </a>
-            </div>
-
-            <mat-divider></mat-divider>
-            <div class="flex-row-start flex-row-align-center">
-                <fa-icon [icon]="['fas', 'album-collection']"></fa-icon>
-
-                <a *ngFor="let link of ['providers', 'integrations', 'members', 'usage', 'billing']"
-                    [routerLink]="['organizations', organizationId, link]"
-                    routerLinkActive="nav-active">
-                        {{ t('reports') }}
-                </a>
-            </div>
-
-
-            <!--
-            <ng-container *ngFor="let item of menu">
-                <a *ngIf="item.href" [href]="item.href" target="_blank">{{ t('menu.' + item.title + '.title') }}</a>
-                <a *ngIf="item.link" [routerLink]="item.link">{{ t('menu.' + item.title + '.title') }}</a>
-            </ng-container>
-            -->
-
-
-
-            <fa-icon [icon]="['fas', 'file-export']"></fa-icon>
-            <mat-divider></mat-divider>
-
-            <fa-icon [icon]="['fas', 'tools']"></fa-icon>
-            <mat-divider></mat-divider>
-
-            <fa-icon [icon]="['fas', 'object-group']"></fa-icon>
-
+            <a *ngFor="let link of ['providers', 'integrations', 'members', 'usage', 'billing']"
+                [routerLink]="['organizations', organizationId, link]"
+                routerLinkActive="nav-active">
+                    {{ t('reports') }}
+            </a>
         </div>
+        <mat-divider></mat-divider>
+
+        <!--
+        <ng-container *ngFor="let item of menu">
+            <a *ngIf="item.href" [href]="item.href" target="_blank">{{ t('menu.' + item.title + '.title') }}</a>
+            <a *ngIf="item.link" [routerLink]="item.link">{{ t('menu.' + item.title + '.title') }}</a>
+        </ng-container>
+        -->
+
+        <fa-icon [icon]="['fas', 'file-export']"></fa-icon>
+        <mat-divider></mat-divider>
+
+        <fa-icon [icon]="['fas', 'tools']"></fa-icon>
+        <mat-divider></mat-divider>
+
+        <fa-icon [icon]="['fas', 'object-group']"></fa-icon>
     </div>
 </ng-container>
-
-    

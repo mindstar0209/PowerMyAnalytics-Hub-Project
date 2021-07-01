@@ -1,113 +1,28 @@
 
-/*
-:host {
+.app-container {
   display: flex;
   flex-direction: column;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+
+.sidenav-container {
+  /* When the sidenav is not fixed, stretch the sidenav container to fill the available space. This
+     causes `<mat-sidenav-content>` to act as our scrolling element for desktop layouts. */
+  flex: 1;
+  margin-top: 64px;
+}
+
+.is-small-screen .sidenav-container {
+  /* When the sidenav is fixed, don't constrain the height of the sidenav container. This allows the
+     `<body>` to be our scrolling element for mobile layouts. */
+  flex: 1 0 auto;
 }
 
 #wrap-router {
   flex-grow: 1;
   margin-bottom: 32px;
 }
-*/
-
-
-@use '../theme/mixins/constants';
-
-app-root {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-}
-
-app-nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 2;
-}
-
-app-root > app-nav-side {
-  flex: 1;
-}
-
-/* Sidenav */
-
-.sidenav-container {
-  margin-top: 64px;
-  flex: 1;
-  box-sizing: border-box;
-  height: 100%;
-  overflow-y: auto;
-}
-
-.sidenav {
-  overflow: auto;
-}
-
-@media (max-width: constants.$small-breakpoint-width) {
-  // Add specific rule to prevent default rule conflict
-  .sidenav-container .sidenav {
-    // position right above the content
-    z-index: 4;
-  }
-
-  .docs-component-viewer-nav {
-    position: relative;
-    top: 0;
-
-    .docs-component-viewer-nav-content {
-      box-sizing: border-box;
-      margin: 0;
-      max-height: initial;
-    }
-  }
-}
-
-@media (max-width: 720px) {
-  .sidenav-container {
-    flex: 1 0 auto;
-  }
-
-  .docs-component-sidenav-body-content {
-    flex-direction: column;
-  }
-}
-
-
-
-
-
-
-
-
-.mat-drawer {
-  &::-webkit-scrollbar {
-    height: 4px;
-    width: 4px;
-  }
-}
-
-.docs-component-sidenav-content {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-}
-
-
-.docs-component-sidenav-inner-content {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.docs-component-sidenav-body-content {
-  display: flex;
-  flex: 1 1 auto;
-}
-
-div .mat-list-base {
-  padding-top: 0;
-}
-

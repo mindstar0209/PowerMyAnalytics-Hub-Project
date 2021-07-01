@@ -41,10 +41,23 @@ export class AppComponent implements OnInit {
 
   loaderDialog: MatDialogRef<MatProgressSpinner>;
 
+
   @ViewChild(MatSidenav) sidenav!: MatSidenav;
   isScreenSmall: Observable<boolean>;
 
   params: Observable<Params> | undefined;
+
+  fillerNav = Array.from({ length: 10 }, (_, i) => `Nav Item ${i + 1}`);
+  fillerContent = Array.from(
+    { length: 50 },
+    () =>
+      `Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
+       labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco
+       laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in
+       voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat
+       cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.`
+  );
+
 
   constructor(private router: Router,
     private route: ActivatedRoute,
@@ -53,6 +66,7 @@ export class AppComponent implements OnInit {
     private dialog: MatDialog,
     private store: Store,
     private breakpoints: BreakpointObserver) {
+
     (window as any).store = this.store.select(state => state);
 
     this.isScreenSmall = breakpoints.observe(`(max-width: ${SMALL_WIDTH_BREAKPOINT}px)`)
@@ -70,6 +84,12 @@ export class AppComponent implements OnInit {
     // Combine params from all of the path into a single object.
     this.params = combineLatest(
       this.activatedRoute.pathFromRoot.map(route => route.params), Object.assign);
+
+    // Force resize event to fix issue with sidenav
+
+    setTimeout(() => {
+      window.dispatchEvent(new Event('resize'));
+    }, 500);
   }
 
   toggleSidenav(sidenav: MatSidenav): Promise<MatDrawerToggleResult> {

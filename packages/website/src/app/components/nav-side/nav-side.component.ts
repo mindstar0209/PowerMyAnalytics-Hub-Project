@@ -18,6 +18,7 @@ interface NavMenu {
   selector: 'app-nav-side',
   templateUrl: './nav-side.component.html',
   styleUrls: ['./nav-side.component.scss'],
+  /*
   animations: [
     trigger('bodyExpansion', [
       state('collapsed', style({height: '0px', display: 'none'})),
@@ -25,6 +26,7 @@ interface NavMenu {
       transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4,0.0,0.2,1)')),
     ]),
   ],
+  */
 })
 export class NavSideComponent implements OnInit {
   @Input() params: Observable<Params> | undefined;

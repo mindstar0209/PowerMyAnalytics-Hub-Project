@@ -14,8 +14,8 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
     };
     searchConsole: string;
     youtube: {
-      main: string;
-      report: string;
+      data: string;
+      analytics: string;
     }
   };
 }
@@ -29,7 +29,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
   tokenPath: 'token',
   authorizationHost: 'https://accounts.google.com/o/oauth2/v2/',
   authorizationPath: 'auth',
-  authScope: 'profile openid email https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/webmasters.readonly',
+  authScope: 'profile openid email https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/youtube',
   developerToken: 'I7fO8dEslQDvgFbWNLA8gA',
   api: {
     authentication: 'https://www.googleapis.com/',
@@ -42,8 +42,8 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
     },
     searchConsole: 'https://www.googleapis.com/webmasters/v3/',
     youtube: {
-      main: 'https://www.googleapis.com/youtube/v3/',
-      report: 'https://youtubeanalytics.googleapis.com/v2/reports?'
+      data: 'https://www.googleapis.com/youtube/v3/',
+      analytics: 'https://youtubeanalytics.googleapis.com/v2/'
     }
   }
 };
@@ -103,7 +103,42 @@ export const GoogleSearchConsoleDimensions = ['date', 'query', 'page', 'country'
 
 // Google YouTube
 export const YouTubeFields: Dictionary = {
-  'dimensions': ['ageGroup', 'channel', 'country', 'day', 'gender', 'month', 'sharingService', 'uploaderType', 'video'],
-  'metrics': ['annotationClickThroughRate', 'annotationCloseRate', 'averageViewDuration', 'comments', 'dislikes', 'estimatedMinutesWatched', 'estimatedRevenue', 'likes', 'shares', 'subscribersGained', 'subscribersLost', 'averageViewDuration', 'viewerPercentage', 'views']
+  'dimensions': ['video', 'country', 'gender', 'ageGroup', 'day', 'month', 'sharingService', 'subscribedStatus', 'deviceType', 'operatingSystem', 'liveOrOnDemand'],
+  'metrics': ['views', 'subscribersGained', 'averageViewDuration', 'likes', 'shares', 'subscribersLost', 'comments', 'dislikes', 'estimatedMinutesWatched', 'annotationClosableImpressions', 'annotationCloses', 'annotationImpressions', 'annotationClicks', 'annotationClickableImpressions', 'estimatedRedMinutesWatched', 'redViews', 'videosAddedToPlaylists', 'videosRemovedFromPlaylists', 'cardImpressions', 'cardClicks', 'cardTeaserImpressions', 'cardTeaserClicks'],
+  'percentage': ['viewerPercentage', 'averageViewPercentage', 'cardClickRate', 'annotationClickThroughRate', 'annotationCloseRate', 'cardTeaserClickRate']
 };
-// averageViewDuration, estimatedRevenue - problematics - mixed and match
+
+export const YouTubeVideoCategories: Dictionary<string> = {
+  '1': 'Film & Animation',
+  '2': 'Autos & Vehicles',
+  '10': 'Music',
+  '15': 'Pets & Animals',
+  '17': 'Sports',
+  '18': 'Short Movies',
+  '19': 'Travel & Events',
+  '20': 'Gaming',
+  '21': 'Videoblogging',
+  '22': 'People & Blogs',
+  '23': 'Comedy',
+  '24': 'Entertainment',
+  '25': 'News & Politics',
+  '26': 'Howto & Style',
+  '27': 'Education',
+  '28': 'Science & Technology',
+  '29': 'Nonprofits & Activism',
+  '30': 'Movies',
+  '31': 'Anime/Animation',
+  '32': 'Action/Adventure',
+  '33': 'Classics',
+  '34': 'Comedy',
+  '35': 'Documentary',
+  '36': 'Drama',
+  '37': 'Family',
+  '38': 'Foreign',
+  '39': 'Horror',
+  '40': 'Sci-Fi/Fantasy',
+  '41': 'Thriller',
+  '42': 'Shorts',
+  '43': 'Shows',
+  '44': 'Trailers'
+};

@@ -482,12 +482,6 @@ export class DataConnectorReport {
       }
     });
 
-    // Add auxiliary fields for formulas
-    if (this.params.options.aggregate) {
-      const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name));
-      this.extractFormulaFields(requestedSchema);
-    }
-
     // Add auxiliary fields for filters
     if (this.params.filters && this.params.filters.conditions) {
       this.params.filters.conditions.map(c => this.auxFields.add(c.field));
@@ -498,6 +492,12 @@ export class DataConnectorReport {
       if (field.dependencies && this.params.fields.has(field.name)) {
         field.dependencies.forEach(d => this.auxFields.add(d));
       }
+    }
+
+    // Add auxiliary fields for formulas
+    if (this.params.options.aggregate || this.auxFields.size > 0) {
+      const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name) || this.auxFields.has(field.name));
+      this.extractFormulaFields(requestedSchema);
     }
 
     // Ensure fields and auxFields are mutually exclusive

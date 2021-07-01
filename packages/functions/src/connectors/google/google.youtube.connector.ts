@@ -216,6 +216,7 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
         report = responseData.map((datum: any) => {
           const result: Dictionary = {};
           responseFields.forEach((f: any, i: any) => result[f] = datum[i]);
+          result['day'] = result['day'] || start;
 
           percentageMetrics.map(m => {
             result[m] /= 100;

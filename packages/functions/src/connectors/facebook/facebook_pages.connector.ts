@@ -232,7 +232,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
             d.comments_total = activities['comment'] || 0;
             d.comments_on_post_share = d.comments_total - comments;
             d.shares_total = activities['share'] || 0;
-            d.shares_on_post_share = d.shares_total - d.shares ? d.shares.count : 0;
+            d.shares_on_post_share = d.shares_total - (d.shares ? d.shares.count : 0);
           }
 
           // post targeting

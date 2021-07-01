@@ -125,7 +125,7 @@
     ],
     "label": "On Post Share Engagements Total",
     "description": "Total engagements of a post - on post share.",
-    "formula": "on_post_reactions_total_lifetime + comments_on_post_share + shares_on_post_share",
+    "formula": "on_post_share_reactions_total_lifetime + comments_on_post_share + shares_on_post_share",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

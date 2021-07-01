@@ -72,7 +72,8 @@ const productionConnectors: [string, DataConnector][] = [
   // ['woocommerce-floridahillnursery-com', connectorInstances.woocommerce],
   // ['google-108261413761964836678', connectorInstances.google_ads],
   // ['google-101762309108642442439', connectorInstances.google_analytics],
-  ['google-100974860842575253221', connectorInstances.google_search_console],
+  // ['google-100974860842575253221', connectorInstances.google_search_console],
+  ['google-113734722040752223237', connectorInstances.google_youtube],
 ];
 
 const connectors = productionConnectors;

@@ -351,7 +351,7 @@ export class DataConnectorReport {
     let data = await this.getData();
 
     if (data.length > 0) {
-      data = await this.connector.formatReportData(data, this.account); // Format data by connector rules
+      data = await this.connector.formatReportData(data, this.account, this.params.config); // Format data by connector rules
       data = this.formatData(data); // Fix data types and remove redundant fields
 
 
@@ -482,12 +482,6 @@ export class DataConnectorReport {
       }
     });
 
-    // Add auxiliary fields for formulas
-    if (this.params.options.aggregate) {
-      const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name));
-      this.extractFormulaFields(requestedSchema);
-    }
-
     // Add auxiliary fields for filters
     if (this.params.filters && this.params.filters.conditions) {
       this.params.filters.conditions.map(c => this.auxFields.add(c.field));
@@ -498,6 +492,12 @@ export class DataConnectorReport {
       if (field.dependencies && this.params.fields.has(field.name)) {
         field.dependencies.forEach(d => this.auxFields.add(d));
       }
+    }
+
+    // Add auxiliary fields for formulas
+    if (this.params.options.aggregate || this.auxFields.size > 0) {
+      const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name) || this.auxFields.has(field.name));
+      this.extractFormulaFields(requestedSchema);
     }
 
     // Ensure fields and auxFields are mutually exclusive

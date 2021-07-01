@@ -7,6 +7,7 @@ import {Select, Store} from '@ngxs/store';
 import {ActivatedRoute, Router} from '@angular/router';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {OrganizationsState} from '@store/organizations/organizations.state';
+import { IconName } from '@fortawesome/fontawesome-svg-core';
 
 interface NavMenu {
   title: string;
@@ -34,20 +35,36 @@ export class NavSideComponent implements OnInit {
 
   organizationId = '';
 
-  menu: NavMenu[] = [
-    {
-      title: 'home',
-      link: '/',
-    },
-    {
-      title: 'plans',
-      link: '/plans',
-    },
-    {
-      title: 'support',
-      href: 'https://support.powermyanalytics.com/portal/kb',
-    }
-  ];
+  menuIntegrations = {
+    groupTitleKey: 'reports',
+    groupRoute: 'integrations',
+    groupItems: [
+      {
+        titleKey: 'reports.dataExplorer',
+        route: 'hub',
+        icon: 'object-group' as IconName, //['fas', 'object-group'],
+        iconImage: ''
+      },
+      {
+        titleKey: 'reports.dataStudio',
+        route: 'google-data-studio',
+        icon: '',
+        iconImage: '/assets/icons/google-sheets.png'
+      },
+      {
+        titleKey: 'reports.googleSheets',
+        route: 'google-sheets',
+        icon: '',
+        iconImage: '/assets/icons/google-sheets.png'
+      },
+      {
+        titleKey: 'reports.excel',
+        route: 'excel',
+        icon: '',
+        iconImage: '/assets/icons/excel.png'
+      }
+   ]
+  };
 
   constructor() {
   }

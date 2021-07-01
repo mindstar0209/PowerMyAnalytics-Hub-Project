@@ -12,6 +12,11 @@
   "sidenav": {
     "overview": "Overview",
     "reports": "Reports",
+    "reports.dataExplorer": "Data Explorer",
+    "reports.dataStudio": "Data Studio",
+    "reports.googleSheets": "Google Sheets",
+    "reports.excel": "Microsoft Excel",
+
     "sources": "Sources",
     "exports": "Exports",
     "tools": "Tools"

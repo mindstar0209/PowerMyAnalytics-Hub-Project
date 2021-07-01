@@ -3,48 +3,62 @@
 .nav-content {
   width: constants.$sidenav-width;
   overflow-y: auto;
-
-  ul {
-    list-style-type: none;
-    margin: 0 0 5px 0;
-    padding: 0;
-    overflow: hidden;
-  }
-
-  li {
-    font-size: 13px;
-    line-height: 16px;
-    margin: 0;
-    padding: 5px 15px 5px 20px;
-  }
-
-  a {
-    display: block;
-    text-decoration: none;
-    color: black;
-  }
 }
 
-.nav-group {
-  margin: 12px;
+/* Nav item */
+
+.nav-item-routed {
+  padding: 1px 0 1px 0;
+  cursor: pointer;
 }
 
-.nav-group-icon {
-  width: 40px;
-  font-size: 32px;
-  margin-right: 16px;
+.nav-item {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  margin: 6px 0 6px 16px;
 }
 
-.nav-group-title {
-  font-size: 18px;
+.nav-item-group {
+  margin-top: 12px;
+}
+
+.nav-item-group-title {
+  font-size: 16px;
   font-weight: bold;
+}
+
+.nav-item-child {
+  margin-left: 35px;
+}
+
+/* Icons and images */
+
+.nav-icon-group {
+  font-size: 24px;
+  margin-right: 16px;
 }
 
 .nav-icon {
   font-size: 22px;
+  margin-right: 16px;
 }
 
+.nav-icon-image {
+  width: 22px;
+  height: 22px;
+  margin-right: 16px;
+}
+
+mat-divider {
+  margin: 16px 0 16px 0;
+}
+
+/* Active route */
 
 .nav-active {
   background-color: lightblue;
 }
+
+

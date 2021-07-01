@@ -5,44 +5,34 @@
     <div class="nav-content">
 
         <!-- Overview group -->
-        <div class="flex-row-start flex-row-align-center nav-group"
-                [routerLink]="['organizations', organizationId, 'overview']"
-                routerLinkActive="nav-active">
+        <div class="nav-item nav-item-group nav-item-routed"
+            [routerLink]="['organizations', organizationId, 'overview']"
+            routerLinkActive="nav-active">
 
-            <fa-icon [icon]="['fas', 'house-user']" class="nav-group-icon"></fa-icon>
-            <a class="nav-group-title">{{ t('overview') }}</a>
+            <fa-icon [icon]="['fas', 'house-user']" class="nav-icon-group"></fa-icon>
+            <a class="nav-item-group-title">{{ t('overview') }}</a>
         </div>
         <mat-divider></mat-divider>
 
         <!-- Reports group -->
-        <div class="flex-row-start flex-row-align-center nav-group">
-                
-            <fa-icon [icon]="['fas', 'object-group']" class="nav-group-icon"></fa-icon>
-            <a class="nav-group-title"
-                [routerLink]="['organizations', organizationId, 'overview']"
-                routerLinkActive="nav-active">{{ t('reports') }}</a>
+        <div class="nav-item nav-item-group ">
+            <fa-icon [icon]="['fas', 'object-group']" class="nav-icon-group"></fa-icon>
+            <span class="nav-item-group-title">{{ t('reports') }}</span>
         </div>
+        <!-- Reports group items -->
+        <div class="nav-item-routed"
+            *ngFor="let item of menuIntegrations.groupItems"
+            [routerLink]="['organizations', organizationId, menuIntegrations.groupRoute, item.route]"
+            routerLinkActive="nav-active">
+
+            <div class="nav-item nav-item-child">
+                <fa-icon *ngIf="item.icon !== ''" class="nav-icon" [icon]="['fas', item.icon]"></fa-icon>
+                <img *ngIf="item.iconImage !== ''" class="nav-icon-image" [src]="item.iconImage"/>
+                {{ t(item.titleKey) }}
+            </div>
+        </div>
+
         <mat-divider></mat-divider>
-
-        <ul>
-            <li>
-                <a *ngFor="let link of ['providers', 'integrations', 'members', 'usage', 'billing']"
-                    [routerLink]="['organizations', organizationId, link]"
-                    routerLinkActive="nav-active">
-                        {{ t('reports') }}
-                </a>
-            </li>
-        </ul>
-
-
-        <mat-divider></mat-divider>
-
-        <!--
-        <ng-container *ngFor="let item of menu">
-            <a *ngIf="item.href" [href]="item.href" target="_blank">{{ t('menu.' + item.title + '.title') }}</a>
-            <a *ngIf="item.link" [routerLink]="item.link">{{ t('menu.' + item.title + '.title') }}</a>
-        </ng-container>
-        -->
 
         <fa-icon [icon]="['fas', 'file-export']"></fa-icon>
         <mat-divider></mat-divider>

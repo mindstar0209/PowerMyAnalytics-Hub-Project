@@ -21,8 +21,29 @@
   a {
     display: block;
     text-decoration: none;
+    color: black;
   }
 }
+
+.nav-group {
+  margin: 12px;
+}
+
+.nav-group-icon {
+  width: 40px;
+  font-size: 32px;
+  margin-right: 16px;
+}
+
+.nav-group-title {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.nav-icon {
+  font-size: 22px;
+}
+
 
 .nav-active {
   background-color: lightblue;

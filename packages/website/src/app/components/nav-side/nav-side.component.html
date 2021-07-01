@@ -4,15 +4,37 @@
 <ng-container *transloco="let t; read: 'sidenav'">
     <div class="nav-content">
 
-        <div class="flex-row-start flex-row-align-center">
-            <fa-icon [icon]="['fas', 'album-collection']"></fa-icon>
-
-            <a *ngFor="let link of ['providers', 'integrations', 'members', 'usage', 'billing']"
-                [routerLink]="['organizations', organizationId, link]"
+        <!-- Overview group -->
+        <div class="flex-row-start flex-row-align-center nav-group"
+                [routerLink]="['organizations', organizationId, 'overview']"
                 routerLinkActive="nav-active">
-                    {{ t('reports') }}
-            </a>
+
+            <fa-icon [icon]="['fas', 'house-user']" class="nav-group-icon"></fa-icon>
+            <a class="nav-group-title">{{ t('overview') }}</a>
         </div>
+        <mat-divider></mat-divider>
+
+        <!-- Reports group -->
+        <div class="flex-row-start flex-row-align-center nav-group">
+                
+            <fa-icon [icon]="['fas', 'object-group']" class="nav-group-icon"></fa-icon>
+            <a class="nav-group-title"
+                [routerLink]="['organizations', organizationId, 'overview']"
+                routerLinkActive="nav-active">{{ t('reports') }}</a>
+        </div>
+        <mat-divider></mat-divider>
+
+        <ul>
+            <li>
+                <a *ngFor="let link of ['providers', 'integrations', 'members', 'usage', 'billing']"
+                    [routerLink]="['organizations', organizationId, link]"
+                    routerLinkActive="nav-active">
+                        {{ t('reports') }}
+                </a>
+            </li>
+        </ul>
+
+
         <mat-divider></mat-divider>
 
         <!--

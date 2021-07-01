@@ -46,7 +46,7 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
   dataStudioConfig = {
     appsScriptId: '1arM6G4GIzi09W-9MFUqzdknnv4p8rb5ikbzBzhTSqV3tAlwz-s6AoAc3',
     deploymentId: 'AKfycbxcrkZ2cTSyibuSR0zFqNVGtQvVy_X7K0Oc1OoM1nZNJLh_VkJT07JTnJ7br4_bTPE',
-    templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6' // TODO
+    templateId: 'af8a3ba3-9c45-411c-9322-e6e269b71506'
   };
 
   reportTypes: YouTubeType[] = ['insights', 'videos'];

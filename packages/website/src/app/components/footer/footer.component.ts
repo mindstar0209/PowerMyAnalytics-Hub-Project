@@ -1,5 +1,4 @@
 import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
-import { IconName } from '@fortawesome/free-brands-svg-icons';
 
 @Component({
   selector: 'app-footer',
@@ -17,12 +16,6 @@ export class FooterComponent implements OnInit {
     {text: 'privacy', href: 'https://www.powermyanalytics.com/privacy/'},
     {text: 'terms', href: 'https://www.powermyanalytics.com/terms/'},
     {text: 'updates', href: 'https://www.powermyanalytics.com/updates/'},
-  ];
-
-  socials: Array<{ icon: IconName, href: string }> = [
-    {icon: 'linkedin-in', href: 'https://www.linkedin.com/company/power-my-analytics/'},
-    {icon: 'twitter', href: 'https://twitter.com/ShowMeROI'},
-    {icon: 'facebook-f', href: 'https://www.facebook.com/PowerMyAnalytics/'},
   ];
 
   constructor() {

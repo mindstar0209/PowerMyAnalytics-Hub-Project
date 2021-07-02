@@ -2,19 +2,20 @@
 <ng-container *transloco="let t; read: 'sidenav'">
     <div class="nav-content">
   
-        <ng-container *ngFor="let menuGroup of menuGroups">
+        <!-- Nav menu -->
+        <ng-container *ngFor="let menuGroup of menuGroups; index as i">
             <!-- Group with no children -->
             <div *ngIf="menuGroup.groupItems.length == 0" class="nav-item nav-item-group nav-item-group-routed"
                 [routerLink]="['organizations', organizationId, menuGroup.groupRoute]"
                 routerLinkActive="nav-color-active">
 
-                <fa-icon [icon]="menuGroup.groupIcon" class="nav-icon-group nav-color-group"></fa-icon>
+                <fa-icon [icon]="['fas', menuGroup.groupIcon]" class="nav-icon-group nav-color-group"></fa-icon>
                 <span class="nav-item-group-title nav-color-group">{{ t(menuGroup.groupTitleKey) }}</span>
             </div>
 
             <!-- Group with children -->
             <div *ngIf="menuGroup.groupItems.length > 0" class="nav-item nav-item-group">
-                <fa-icon [icon]="menuGroup.groupIcon" class="nav-icon-group nav-color-group"></fa-icon>
+                <fa-icon [icon]="['fas', menuGroup.groupIcon]" class="nav-icon-group nav-color-group"></fa-icon>
                 <span class="nav-item-group-title nav-color-group">{{ t(menuGroup.groupTitleKey) }}</span>
             </div>
             <div *ngFor="let groupItem of menuGroup.groupItems" class="nav-item-routed"
@@ -27,11 +28,15 @@
                 </div>
             </div>
 
-            <mat-divider></mat-divider>
+            <mat-divider *ngIf="i < menuGroups.length - 1"></mat-divider>
         </ng-container>
 
-        <!-- Social media -->
-        Social media
+        <!-- Social media links -->
+        <div id="socials">
+            <a *ngFor="let link of socials" [href]="link.href" class="social {{ link.icon }}">
+                <fa-icon [icon]="['fab', link.icon]"></fa-icon>
+            </a>
+        </div>
     </div>
 </ng-container>
 

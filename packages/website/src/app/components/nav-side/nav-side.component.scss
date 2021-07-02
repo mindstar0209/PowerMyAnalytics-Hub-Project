@@ -37,14 +37,22 @@ mat-divider {
 .nav-item-routed {
   padding: 6px 0 6px 0;
   cursor: pointer;
+
+  &:hover {
+    background-color: #ffeee1;
+  }
 }
 
 .nav-item-group-routed {
   padding: 10px 0 10px 0;
   cursor: pointer;
+
+  &:hover {
+    background-color: #ffeee1;
+  }
 }
 
-/* Icons and images */
+/* Nav icons and images */
 
 .nav-icon-group {
   font-size: 24px;
@@ -62,12 +70,57 @@ mat-divider {
   margin-right: 16px;
 }
 
-/* Color */
+/* Nav colors */
 
 .nav-color-group {
   color: #00537B;
 }
 
 .nav-color-active {
-  background-color: #d5ebfe;
+  background-color: #e0f1f9;
+}
+
+/* Social media */
+
+#socials {
+  margin-top: 32px;
+  display: flex;
+  justify-content: center;
+}
+
+.social {
+  background-color: white;
+  border-radius: 100%;
+  line-height: 44px;
+  width: 44px;
+  text-align: center;
+  font-size: 18px;
+  transition: all 50ms ease;
+
+  &.linkedin-in {
+    color: #0E76A8;
+  }
+
+  &.twitter {
+    color: #00ACEE;
+  }
+
+  &.facebook-f {
+    color: #3B5998;
+  }
+
+  &.linkedin-in:hover {
+    border-radius: 100%;
+    border: 1px solid #0E76A8;
+  }
+
+  &.twitter:hover {
+    border-radius: 100%;
+    border: 1px solid #00ACEE;
+  }
+
+  &.facebook-f:hover {
+    border-radius: 100%;
+    border: 1px solid #3B5998;
+  }
 }

@@ -17,13 +17,5 @@
         <span>{{ t('call.phone') }}</span>
       </div>
     </div>
-
-    <!-- Socials -->
-    <div id="socials">
-      <a *ngFor="let link of socials" [href]="link.href" class="social {{ link.icon }}">
-        <fa-icon [icon]="['fab', link.icon]"></fa-icon>
-      </a>
-    </div>
-
   </div>
 </footer>

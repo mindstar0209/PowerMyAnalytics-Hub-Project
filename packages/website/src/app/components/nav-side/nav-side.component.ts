@@ -5,27 +5,12 @@ import {filter, map, tap} from 'rxjs/operators';
 import {Select} from '@ngxs/store';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {OrganizationsState} from '@store/organizations/organizations.state';
-import {trigger, state, style, transition, animate} from '@angular/animations';
-
-import {faAlbumCollection} from '@fortawesome/pro-solid-svg-icons/faAlbumCollection';
-import {faHouseUser} from '@fortawesome/pro-solid-svg-icons/faHouseUser';
-import {faFileExport} from '@fortawesome/pro-solid-svg-icons/faFileExport';
-import {faTools} from '@fortawesome/pro-solid-svg-icons/faTools';
-import {faObjectGroup} from '@fortawesome/pro-solid-svg-icons/faObjectGroup';
+import {IconName} from '@fortawesome/free-brands-svg-icons';
 
 @Component({
   selector: 'app-nav-side',
   templateUrl: './nav-side.component.html',
   styleUrls: ['./nav-side.component.scss'],
-  /*
-  animations: [
-    trigger('bodyExpansion', [
-      state('collapsed', style({height: '0px', display: 'none'})),
-      state('expanded', style({height: '*', display: 'block'})),
-      transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4,0.0,0.2,1)')),
-    ]),
-  ],
-  */
 })
 export class NavSideComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
@@ -36,13 +21,13 @@ export class NavSideComponent implements OnInit {
   menuGroups = [
     {
       groupTitleKey: 'overview',
-      groupIcon: faHouseUser,
+      groupIcon: 'house-user' as IconName,
       groupRoute: 'overview',
       groupItems: []
     },
     {
       groupTitleKey: 'reports',
-      groupIcon: faObjectGroup,
+      groupIcon: 'object-group' as IconName,
       groupRoute: 'integrations',
       groupItems: [
         {
@@ -69,13 +54,13 @@ export class NavSideComponent implements OnInit {
     },
     {
       groupTitleKey: 'sources',
-      groupIcon: faAlbumCollection,
+      groupIcon: 'album-collection' as IconName,
       groupRoute: 'sources',
       groupItems: []
     },
     {
       groupTitleKey: 'exports',
-      groupIcon: faFileExport,
+      groupIcon: 'file-export' as IconName,
       groupRoute: 'integrations',
       groupItems: [
         {
@@ -102,7 +87,7 @@ export class NavSideComponent implements OnInit {
     },
     {
       groupTitleKey: 'tools',
-      groupIcon: faTools,
+      groupIcon: 'tools' as IconName,
       groupRoute: '',
       groupItems: [
         {
@@ -122,6 +107,12 @@ export class NavSideComponent implements OnInit {
         }
       ]
     }
+  ];
+
+  socials: Array<{ icon: IconName, href: string }> = [
+    {icon: 'linkedin-in', href: 'https://www.linkedin.com/company/power-my-analytics/'},
+    {icon: 'twitter', href: 'https://twitter.com/ShowMeROI'},
+    {icon: 'facebook-f', href: 'https://www.facebook.com/PowerMyAnalytics/'},
   ];
 
   constructor() {

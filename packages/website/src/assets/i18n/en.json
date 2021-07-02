@@ -16,12 +16,17 @@
     "reports.dataStudio": "Data Studio",
     "reports.googleSheets": "Google Sheets",
     "reports.excel": "Microsoft Excel",
-
     "sources": "Sources",
     "exports": "Exports",
-    "tools": "Tools"
+    "exports.googleAnalytics": "Google Analytics",
+    "exports.sql": "SQL Warehouse",
+    "exports.bigQuery": "Big Query",
+    "exports.api": "API",
+    "tools": "Tools",
+    "tools.templates": "Report Templates",
+    "tools.schemaExplorer": "Schema Explorer",
+    "tools.downtimeMonitor": "Downtime Monitor"
   },
-
   "actions.viewLogs": "View Logs",
   "app.backfill-menu.1day": "24 Hours",
   "app.backfill-menu.7days": "7 Days",

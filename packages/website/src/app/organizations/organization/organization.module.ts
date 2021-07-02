@@ -24,7 +24,7 @@ import {MatChipsModule} from '@angular/material/chips';
   declarations: [
     OrganizationComponent,
     OrganizationTitleComponent, // TODO Change to OrganizationNameComponent
-    OrganizationNameDialogComponent
+    OrganizationNameDialogComponent,
   ],
   imports: [
     CommonModule,

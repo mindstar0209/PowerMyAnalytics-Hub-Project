@@ -1,27 +1,28 @@
 @use '../../../theme/mixins/constants';
+@import "variables";
 
 .nav-content {
   width: constants.$sidenav-width;
   overflow-y: auto;
 }
 
-/* Nav item */
-
-.nav-item-routed {
-  padding: 1px 0 1px 0;
-  cursor: pointer;
+mat-divider {
+  margin: 12px 0 12px 0;
 }
+
+/* Nav item */
 
 .nav-item {
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
   align-items: center;
-  margin: 6px 0 6px 16px;
+  margin: 6px 0 6px 0;
 }
 
 .nav-item-group {
   margin-top: 12px;
+  padding-left: 16px !important;
 }
 
 .nav-item-group-title {
@@ -31,6 +32,16 @@
 
 .nav-item-child {
   margin-left: 35px;
+}
+
+.nav-item-routed {
+  padding: 6px 0 6px 0;
+  cursor: pointer;
+}
+
+.nav-item-group-routed {
+  padding: 10px 0 10px 0;
+  cursor: pointer;
 }
 
 /* Icons and images */
@@ -51,14 +62,12 @@
   margin-right: 16px;
 }
 
-mat-divider {
-  margin: 16px 0 16px 0;
+/* Color */
+
+.nav-color-group {
+  color: #00537B;
 }
 
-/* Active route */
-
-.nav-active {
-  background-color: lightblue;
+.nav-color-active {
+  background-color: #d5ebfe;
 }
-
-

@@ -12,6 +12,10 @@ const routes: Routes = [
         redirectTo: 'providers'
       },
       {
+        path: 'overview',
+        loadChildren: () => import('./overview/overview.module').then(mod => mod.OverviewModule),
+      },
+      {
         path: 'providers',
         loadChildren: () => import('./providers/providers.module').then(mod => mod.ProvidersModule),
       },

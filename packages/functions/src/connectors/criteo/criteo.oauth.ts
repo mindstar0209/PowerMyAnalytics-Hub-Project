@@ -2,7 +2,7 @@ import {Token} from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import {CriteoAuthenticationConfig, criteoAuthenticationConfig, criteoSupportedCurrencies} from './criteo.config';
 import fetch from 'node-fetch';
-import {AuthorizationError, TryAgainSoonError} from '../../utils/errors/errors';
+import {AuthorizationError, ServerError, TryAgainSoonError} from '../../utils/errors/errors';
 import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {CriteoSubAccount} from './criteo.connector';
@@ -85,7 +85,12 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
       }
 
       console.error(json);
-      throw new Error(json.message);
+      throw new ServerError(json.message);
+    }
+
+    if ('errors' in json) {
+      console.error(json);
+      throw new ServerError(json.errors[0].Detail);
     }
 
     return json;

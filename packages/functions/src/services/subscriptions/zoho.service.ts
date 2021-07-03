@@ -51,6 +51,7 @@ export class SubscriptionsService {
         headers: {'Content-Type': 'application/json'}
       });
       const jsonToken = await responseToken.json();
+      console.log('Zoho response:', jsonToken);
 
       await wait(2000); // Wait two seconds after refresh, to make sure the token will work
 

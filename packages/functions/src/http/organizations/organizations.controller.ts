@@ -163,8 +163,8 @@ export class OrganizationsController {
 
     if (organization.integrations && Object.keys(organization.integrations).indexOf(req.params.integrationType) > -1) {
       res.json(organization.integrations[req.params.integrationType].status as string);
+    } else {
+      throw new BadRequestError('Organization does not have this integration');
     }
-
-    throw new BadRequestError('Organization does not have this integration');
   }
 }

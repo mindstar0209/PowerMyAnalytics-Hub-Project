@@ -71,7 +71,7 @@ export class SQLDatabaseService {
     }, destructor);
 
     try {
-      await db.query('SET sql_mode = \'STRICT_TRANS_TABLES\';');
+      await db.query('SET sql_mode = \'STRICT_TRANS_TABLES\'; SET GLOBAL max_allowed_packet = 536870912;');
     } catch (e) {
       await db.destroy(false);
       throw e;

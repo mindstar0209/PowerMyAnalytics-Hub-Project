@@ -4,6 +4,7 @@ import {Token} from 'simple-oauth2';
 import {LogsService} from './logs/logs.service';
 import {ProviderAccount} from '../../../shared/types/account';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
+import {ProviderAccountDocument} from '../connectors/base/account.document';
 
 export class AccountsService {
 
@@ -133,5 +134,18 @@ export class AccountsService {
    */
   async deleteAccount(accountId: string): Promise<void> {
     await this.accountRef(accountId).delete();
+  }
+
+  async removeAccountWithConnections(account: ProviderAccountDocument, type: string): Promise<void> {
+    const accountId = `${type}-${account.id}`;
+    console.log('remove account ' + accountId);
+
+    const organizations = account.organizations || [];
+    for (const org of organizations) { // remove organization's connections
+      console.log(`remove connections from organization organizations/${org.id}`);
+      await org.update(`connections.${accountId}`, admin.firestore.FieldValue.delete())
+    }
+
+    await this.deleteAccount(accountId); // delete account
   }
 }

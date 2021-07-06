@@ -128,7 +128,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
 
     switch (config.type) {
       case 'campaigns':
-        console.log(this.legacyToAPI(config.fields || []))
+        // TODO make formulas for new fields
         const dimensions = subsetFields(criteoDimensions, this.legacyToAPI(config.fields || []), criteoRequiredDimensions);
         const metrics = subsetFields(criteoMetrics, this.legacyToAPI(config.fields || []), criteoRequiredMetrics);
 

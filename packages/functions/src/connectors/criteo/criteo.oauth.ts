@@ -9,7 +9,7 @@ import {CriteoSubAccount} from './criteo.connector';
 
 export interface CriteoAccount extends ProviderAccountDocument {
   advertisers?: CriteoSubAccount[];
-  currency?: string; // TODO remove '?' after April 1 2021 after removing old users
+  currency: string;
 }
 
 export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<CriteoAccount, CriteoAuthenticationConfig> {
@@ -88,7 +88,7 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
       throw new ServerError(json.message);
     }
 
-    if ('errors' in json) {
+    if ('errors' in json) { // new error structure
       console.error(json);
       throw new ServerError(json.errors[0].Detail);
     }
@@ -100,6 +100,7 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
   async account(token: Token) {
     // will create separate account for each currency that the client want to report on
     const currency = token.credentials.currency;
+
     return {
       id: `${token.credentials.clientId}_${currency}`,
       name: `${token.credentials.name} (${currency})`,

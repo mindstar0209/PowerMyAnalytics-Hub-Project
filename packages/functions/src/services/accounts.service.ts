@@ -143,7 +143,7 @@ export class AccountsService {
     const organizations = account.organizations || [];
     for (const org of organizations) { // remove organization's connections
       console.log(`remove connections from organization organizations/${org.id}`);
-      await org.update(`connections.${accountId}`, admin.firestore.FieldValue.delete())
+      await org.update(`connections.${accountId}`, admin.firestore.FieldValue.delete());
     }
 
     await this.deleteAccount(accountId); // delete account

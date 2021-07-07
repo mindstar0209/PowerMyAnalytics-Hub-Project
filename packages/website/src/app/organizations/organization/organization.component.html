@@ -1,8 +1,9 @@
 <ng-container *ngIf="organization$ | async as organization">
   <app-page-title>
-    <app-organization-title [organization]="organization"></app-organization-title>
+    <!--<app-organization-title [organization]="organization"></app-organization-title>-->
   </app-page-title>
 
+  <!--
   <nav *transloco="let t; read: 'organizations.organization'" mat-tab-nav-bar>
     <div class="container">
       <a #rla="routerLinkActive"
@@ -14,6 +15,7 @@
       </a>
     </div>
   </nav>
+  -->
 
   <div id="organization-outlet">
     <router-outlet></router-outlet>

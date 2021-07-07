@@ -1,6 +1,7 @@
 <div class="app-container" [class.is-small-screen]="(isScreenSmall | async)">
 
   <app-nav *ngIf="(isIframe$ | async) === false" class="example-toolbar"
+    [isSidenavOpen]="isSidenavOpen"
     (toggleSidenav)="toggleSidenav(sidenav)"></app-nav>
 
   <mat-sidenav-container class="sidenav-container">
@@ -9,7 +10,8 @@
       [opened]="(isScreenSmall | async) === false"
       [mode]="(isScreenSmall | async) ? 'over' : 'side'"
       [fixedInViewport]="(isScreenSmall | async)"
-      [fixedTopGap]="64">
+      [fixedTopGap]="64"
+      (openedChange)="sidenavOpenChanged($event)">
    
       <app-nav-side [params]="params"></app-nav-side>  
 

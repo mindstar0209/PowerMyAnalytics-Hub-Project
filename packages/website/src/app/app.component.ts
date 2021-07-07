@@ -44,9 +44,11 @@ export class AppComponent implements OnInit {
 
   @ViewChild(MatSidenav) sidenav!: MatSidenav;
   isScreenSmall: Observable<boolean>;
+  isSidenavOpen = false;
 
   params: Observable<Params> | undefined;
 
+  // Test content
   fillerNav = Array.from({ length: 10 }, (_, i) => `Nav Item ${i + 1}`);
   fillerContent = Array.from(
     { length: 50 },
@@ -95,6 +97,11 @@ export class AppComponent implements OnInit {
   toggleSidenav(sidenav: MatSidenav): Promise<MatDrawerToggleResult> {
     console.log('toggleSidenav:', sidenav);
     return sidenav.toggle();
+  }
+
+  sidenavOpenChanged(isOpen: boolean) {
+    console.log('sidenavOpenChanged', isOpen);
+    this.isSidenavOpen = isOpen;
   }
 
   manageRouteClass() {

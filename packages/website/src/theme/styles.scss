@@ -223,3 +223,73 @@ h6 {
     height: 72px;
   }
 }
+
+/* Nav item */
+
+.nav-item {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  margin: 6px 0 6px 0;
+}
+
+.nav-item-group {
+  margin-top: 12px;
+  padding-left: 16px !important;
+}
+
+.nav-item-group-title {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.nav-item-child {
+  margin-left: 35px;
+}
+
+.nav-item-routed {
+  padding: 6px 0 6px 0;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #ffeee1;
+  }
+}
+
+.nav-item-group-routed {
+  padding: 10px 0 10px 0;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #ffeee1;
+  }
+}
+
+/* Nav icons and images */
+
+.nav-icon-group {
+  font-size: 24px;
+  margin-right: 16px;
+}
+
+.nav-icon {
+  font-size: 22px;
+  margin-right: 16px;
+}
+
+.nav-icon-image {
+  width: 22px;
+  height: 22px;
+  margin-right: 16px;
+}
+
+/* Nav colors */
+
+.nav-color-group {
+  color: #00537B;
+}
+
+.nav-color-active {
+  background-color: #e0f1f9;
+}

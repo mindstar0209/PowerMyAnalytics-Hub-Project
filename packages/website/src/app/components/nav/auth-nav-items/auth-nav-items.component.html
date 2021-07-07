@@ -6,7 +6,7 @@
 
     <ng-container *ngIf="authState.isLoggedIn === false">
       <button [matMenuTriggerFor]="guestMenu" class="auth-button" color="primary" mat-raised-button>
-        {{ t('actions.signIn') }}
+        {{ t('auth.signIn') }}
       </button>
       <mat-menu #guestMenu="matMenu" class="guest-menu" xPosition="before">
         <app-sign-in-with-google (click)="signInWithGoogle()"></app-sign-in-with-google>
@@ -14,26 +14,44 @@
     </ng-container>
 
     <ng-container *ngIf="authState.isLoggedIn">
+      <!-- Notifications -->
       <app-notifications></app-notifications>
 
+      <!-- Hub menu -->
       <img [matMenuTriggerFor]="authDetails" [matTooltip]="authState.user.displayName" [src]="authState.user.photoURL"
-           alt="avatar"
-           class="auth-avatar"/>
+          alt="avatar"
+          class="auth-avatar"/>
       <fa-icon [matMenuTriggerFor]="authDetails" [icon]="['fas', 'caret-down']" class="auth-menu-caret"></fa-icon>
-
+    
       <mat-menu #authDetails="matMenu" class="auth-menu" xPosition="before">
-        <h3>{{authState.user.displayName}}</h3>
-        <h5>{{authState.user.email}}</h5>
+        <!-- Navigation to pages -->
+        <ng-container *ngFor="let menuItem of menuItems; index as i">
+          <div class="nav-item nav-item-group nav-item-group-routed nav-item-route"
+              [routerLink]="['organizations', organizationId, menuItem.route]"
+              routerLinkActive="nav-color-active">
 
+              <fa-icon [icon]="['fas', menuItem.icon]" class="nav-icon-group nav-color-group"></fa-icon>
+              <span>{{ t(menuItem.titleKey) }}</span>
+          </div>
+        </ng-container>
+
+        <!-- Switch organization -->
+        <div *ngIf="(organizations$ | async).length > 1">
+          <div class="divider">{{ t('group.switchHub') }}</div>
+
+          <ng-container *ngFor="let organization of organizations$ | async">
+            <button (click)="switchOrganization(organization)" class="nav-item-hub" mat-menu-item>
+              {{ organization.name }}
+            </button>
+          </ng-container>
+        </div>
+      
+        <!-- User -->
+        <div class="divider">{{ t('group.signedInAs') }}</div>
+        <h4>{{authState.user.displayName}}</h4>
+        <h5>{{authState.user.email}}</h5>
         <hr>
-        <div (click)="navigateProfile()" class="flex-row-start flex-row-align-center pointer-cursor" mat-menu-item>
-          <fa-icon [icon]="['fas', 'user-circle']"></fa-icon>&nbsp;&nbsp;
-          <span>{{ t('actions.profile') }}</span>
-        </div>
-        <div (click)="signOut()" class="flex-row-start flex-row-align-center pointer-cursor" mat-menu-item>
-          <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>&nbsp;&nbsp;
-          <span>{{ t('actions.signOut') }}</span>
-        </div>
+        <div (click)="signOut()" class="sign-out" mat-menu-item>{{ t('auth.signOut') }}</div>
       </mat-menu>
     </ng-container>
   </li>

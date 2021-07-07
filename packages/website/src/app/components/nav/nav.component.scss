@@ -1,6 +1,6 @@
 @use '../../../theme/mixins/constants';
 @import "variables";
-
+  
 /*
 :host {
   z-index: 10;
@@ -11,21 +11,36 @@
 }
 */
 
-.toggle-sidebar-button {
-  background-color: black;
-  display: none;
-}
+/* Toogle sidenav (mobile) */
 
-.toggle-sidebar-icon {
-  color: white;
+.toggle-sidenav-button {
+  display: none;
+  width: 46px;
+  min-width: 0px;
+  margin-right: 16px;
+
+  &:hover {
+    border-radius: 100%;
+    border: 1px solid mat-color($app-primary, 500);
+  }
 }
 
 @media (max-width: constants.$small-breakpoint-width) {
-  .toggle-sidebar-button {
+  .toggle-sidenav-button {
     display: block;
   }
 }
 
+.toggle-sidenav-icon {
+  color: white;
+}
+
+.sidenav-open {
+  border-radius: 100%;
+  border: 1px solid white;
+}
+
+/* Toolbar layout */
 
 mat-toolbar {
   background-color: rgba(0, 0, 0, 0.87);
@@ -33,11 +48,28 @@ mat-toolbar {
   position: fixed;
 }
 
-.container {
+.toolbar-container {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  flex-direction: row;
 }
+
+.toolbar-left {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.toolbar-right {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+}
+
 
 img#logo {
   cursor: pointer;

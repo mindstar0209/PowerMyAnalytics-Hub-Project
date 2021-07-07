@@ -1,20 +1,22 @@
 <ng-container *transloco="let t; read: 'app.nav.auth.notifications'">
   <mat-toolbar>
     <mat-toolbar-row>
-      <div class="container">
+      <div class="toolbar-container">
+        <div class="toolbar-left">
+          <!-- Toggle sidenav (only on small screen) -->
+          <button mat-button class="toggle-sidenav-button"
+                  [class.sidenav-open]="isSidenavOpen"
+                  (click)="toggleSidenav.emit()">
+            <fa-icon [icon]="['fas', 'bars']" class="toggle-sidenav-icon"></fa-icon>
+          </button>
 
-        <button mat-button class="toggle-sidebar-button" (click)="toggleSidenav.emit()">
-          <fa-icon [icon]="['fas', 'bars']" class="toggle-sidebar-icon"></fa-icon>
-        </button>
-
-
-        <div class="edge">
           <img [routerLink]="['/']" alt="Logo" id="logo" src="assets/images/logo-orange.png"/>
         </div>
-        <ul class="nav">
-          <app-static-nav-items></app-static-nav-items>
+
+        <div class="toolbar-right">
+          <!--<app-static-nav-items></app-static-nav-items>-->
           <app-auth-nav-items></app-auth-nav-items>
-        </ul>
+        </div>
       </div>
     </mat-toolbar-row>
   </mat-toolbar>

@@ -9,7 +9,7 @@
   "currency": {
     "USD": "$"
   },
-  "sidenav": {
+  "app.nav.side": {
     "overview": "Overview",
     "reports": "Reports",
     "reports.dataExplorer": "Data Explorer",
@@ -27,6 +27,18 @@
     "tools.schemaExplorer": "Schema Explorer",
     "tools.downtimeMonitor": "Downtime Monitor"
   },
+  "app.nav": {
+    "hub.settings": "Settings",
+    "hub.members": "Members",
+    "hub.usage": "Usage",
+    "hub.billing": "Billing",
+    "group.switchHub": "SWITCH HUB",
+    "group.signedInAs": "SIGNED IN AS",
+    "auth.signIn": "Sign In",
+    "auth.signOut": "Sign Out",
+    "auth.notifications.title": " {count, plural, =0 {Notifications} one {You've got 1 new notification} other {You've got # new notifications}}",
+    "auth.notifications.noResults": "Nothing special for now"
+  },
   "actions.viewLogs": "View Logs",
   "app.backfill-menu.1day": "24 Hours",
   "app.backfill-menu.7days": "7 Days",
@@ -39,11 +51,6 @@
   "app.footer.copyrights": "Copyright © 2021. PowerMyAnalytics.com - All Rights Reserved.",
   "app.footer.call.text": "Questions? Call us at",
   "app.footer.call.phone": "(888) 457-5355",
-  "app.nav.actions.signIn": "Sign In",
-  "app.nav.actions.signOut": "Sign Out",
-  "app.nav.actions.profile": "Account & Settings",
-  "app.nav.auth.notifications.title": " {count, plural, =0 {Notifications} one {You've got 1 new notification} other {You've got # new notifications}}",
-  "app.nav.auth.notifications.noResults": "Nothing special for now",
   "app.dialogs.prompt.titles.error": "Error!",
   "app.dialogs.prompt.titles.information": "Information",
   "app.dialogs.prompt.actions.ok": "Ok",

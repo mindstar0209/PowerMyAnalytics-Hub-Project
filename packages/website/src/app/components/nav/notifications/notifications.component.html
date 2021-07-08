@@ -1,6 +1,6 @@
 <ng-container *ngIf="notificationsState$ | async as notificationsState">
-  <button [matMenuTriggerFor]="notificationsMenu" class="notifications-icon" mat-icon-button>
-    <fa-icon [icon]="['fas', 'inbox']"></fa-icon>
+  <button mat-icon-button [matMenuTriggerFor]="notificationsMenu" class="notifications-icon nav-button-font">
+    <fa-icon [icon]="['fas', 'bell']"></fa-icon>
     <span *ngIf="unreadCount$ | async as count" [hidden]="!count" class="badge">{{ count }}</span>
   </button>
 

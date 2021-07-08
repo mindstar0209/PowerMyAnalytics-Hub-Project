@@ -5,11 +5,10 @@ import {AuthStateModel} from '@store/auth/auth.state';
 import {Observable} from 'rxjs';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {Router} from '@angular/router';
-
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
-import {Navigate} from '@ngxs/router-plugin';
 import {SelectOrganization} from '@store/organizations/organizations.actions';
+import {Navigate} from '@ngxs/router-plugin';
 import {IconName} from '@fortawesome/free-brands-svg-icons';
 
 @Component({
@@ -22,8 +21,7 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.list) organizations$: Observable<OrganizationModel[]>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
-  organizationId = '';
-  organizationValue: OrganizationModel;
+  isHubnavOpen = false;
 
   menuItems = [
     {
@@ -53,7 +51,7 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
     super();
   }
 
-  ngOnInit() {
+  ngOnInit(): void {
   }
 
   signInWithGoogle() {
@@ -64,8 +62,8 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
     this.store.dispatch(SignOut);
   }
 
-  navigateProfile() {
-    this.router.navigate(['/profile']);
+  navMenuToggle(isOpen: boolean) {
+    this.isHubnavOpen = isOpen;
   }
 
   switchOrganization(organization: OrganizationModel) {

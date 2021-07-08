@@ -11,35 +11,6 @@
 }
 */
 
-/* Toogle sidenav (mobile) */
-
-.toggle-sidenav-button {
-  display: none;
-  width: 46px;
-  min-width: 0px;
-  margin-right: 16px;
-
-  &:hover {
-    border-radius: 100%;
-    border: 1px solid mat-color($app-primary, 500);
-  }
-}
-
-@media (max-width: constants.$small-breakpoint-width) {
-  .toggle-sidenav-button {
-    display: block;
-  }
-}
-
-.toggle-sidenav-icon {
-  color: white;
-}
-
-.sidenav-open {
-  border-radius: 100%;
-  border: 1px solid white;
-}
-
 /* Toolbar layout */
 
 mat-toolbar {
@@ -70,6 +41,7 @@ mat-toolbar {
   align-items: center;
 }
 
+/* Toolbar contents */
 
 img#logo {
   cursor: pointer;
@@ -77,12 +49,13 @@ img#logo {
   width: 107px;
 }
 
-
+/*
 ul {
   display: flex;
   list-style: none;
   padding: 0;
   margin: 0;
+  align-items: center;
 
   > * {
     display: flex;
@@ -92,6 +65,47 @@ ul {
     margin-inline-start: 24px;
   }
 }
+*/
+
+.nav-button {
+  color: white;
+  margin-left: 16px;
+
+  &:hover {
+    color: mat-color($app-primary, 500);
+    border: 1px solid mat-color($app-primary, 500);
+    border-radius: 100%;
+  }
+}
+
+/* Sidenav toggle button */
+
+.sidenav-button {
+  display: none;
+  color: white;
+  font-size: 18px;
+  margin-right: 16px;
+
+  &:hover {
+    color: mat-color($app-primary, 500) !important;
+    border: 1px solid mat-color($app-primary, 500);
+    border-radius: 100%;
+  }
+}
+
+@media (max-width: constants.$small-breakpoint-width) {
+  .sidenav-button {
+    display: block;
+  }
+}
+
+.sidenav-open {
+  color: white;
+  border: 1px solid white;
+  border-radius: 100%;
+}
+
+/* Notification banner */
 
 .banner {
   position: fixed;

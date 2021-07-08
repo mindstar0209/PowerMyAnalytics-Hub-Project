@@ -1,6 +1,8 @@
 @use '../../../theme/mixins/constants';
 @import "variables";
 
+/* Side navigation */
+
 .nav-content {
   width: constants.$sidenav-width;
   overflow-y: auto;

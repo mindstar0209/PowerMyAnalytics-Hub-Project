@@ -76,7 +76,7 @@ export class OrganizationsState implements NgxsOnInit {
    */
   @Selector()
   static list(state: OrganizationsStateModel) {
-    return state.entities ? Object.values(state.entities) : [];
+    return state && state.entities ? Object.values(state.entities) : [];
   }
 
   /**

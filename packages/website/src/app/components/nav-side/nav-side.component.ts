@@ -120,7 +120,7 @@ export class NavSideComponent implements OnInit {
 
   ngOnInit(): void {
     this.organization$.pipe(
-      filter(Boolean),
+      filter<OrganizationModel>(Boolean),
       tap((organization: OrganizationModel) => {
         this.organizationId = organization.id;
       })

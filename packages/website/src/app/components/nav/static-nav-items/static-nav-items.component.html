@@ -11,8 +11,14 @@
     </li>
 
     <li *ngIf="!item.children">
-      <a *ngIf="item.href" [href]="item.href" target="_blank">{{ t('menu.' + item.title + '.title') }}</a>
-      <a *ngIf="item.link" [routerLink]="item.link">{{ t('menu.' + item.title + '.title') }}</a>
+      <a *ngIf="item.href" [href]="item.href" target="_blank">
+        <fa-icon *ngIf="item.icon" [icon]="['fas', item.icon]"></fa-icon>
+        <span *ngIf="item.title">{{ t('menu.' + item.title + '.title') }}</span>
+      </a>
+      <a *ngIf="item.link" [routerLink]="item.link">
+        <fa-icon *ngIf="item.icon" [icon]="['fas', item.icon]"></fa-icon>
+        <span *ngIf="item.title">{{ t('menu.' + item.title + '.title') }}</span>
+      </a>
     </li>
   </ng-container>
 </ng-container>

@@ -1,11 +1,8 @@
 @import "variables";
 
 button.notifications-icon {
-  $size: 36px;
-  background-color: rgba(255, 255, 255, 0.12);
-  height: $size;
-  width: $size;
-  position: relative;
+  color: white;
+  margin-left: 16px;
 
   .badge {
     $offset: -4px;
@@ -15,6 +12,14 @@ button.notifications-icon {
     right: $offset;
     background-color: mat-color($app-primary);
     line-height: 20px;
+    border-radius: 100%;
+    color: white;
+    font-size: 12px;
+  }
+
+  &:hover {
+    color: mat-color($app-primary, 500);
+    border: 1px solid mat-color($app-primary, 500);
     border-radius: 100%;
   }
 }

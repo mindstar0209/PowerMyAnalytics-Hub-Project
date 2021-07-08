@@ -1,8 +1,6 @@
-
 <ng-container *transloco="let t; read: 'app.nav.side'">
     <div class="nav-content">
-  
-        <!-- Nav menu -->
+        <!-- Side nav menu -->
         <ng-container *ngFor="let menuGroup of menuGroups; index as i">
             <!-- Group with no children -->
             <div *ngIf="menuGroup.groupItems.length == 0" class="nav-item nav-item-group nav-item-group-routed"
@@ -39,5 +37,3 @@
         </div>
     </div>
 </ng-container>
-
-<!-- *ngIf="(params | async)?.section as section">-->

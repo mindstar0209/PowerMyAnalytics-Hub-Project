@@ -4,6 +4,7 @@
       <mat-spinner diameter="32"></mat-spinner>
     </ng-container>
 
+    <!-- User sign in -->
     <ng-container *ngIf="authState.isLoggedIn === false">
       <button [matMenuTriggerFor]="guestMenu" class="auth-button" color="primary" mat-raised-button>
         {{ t('auth.signIn') }}
@@ -17,41 +18,58 @@
       <!-- Notifications -->
       <app-notifications></app-notifications>
 
+      <!-- Hub menu trigger -->
+      <button mat-button class="hubnav-button" [class.hubnav-open]="isHubnavOpen"
+              [matMenuTriggerFor]="authDetails"
+              (menuOpened)="navMenuToggle(true)"
+              (menuClosed)="navMenuToggle(false)">
+
+        <span *ngIf="organization$ | async as organization" class="hubnav-organization">{{ organization.name }}</span>
+        <fa-icon [icon]="['fas', 'ellipsis-v']" class="hubnav-icon"></fa-icon>
+      </button>
+
       <!-- Hub menu -->
-      <img [matMenuTriggerFor]="authDetails" [matTooltip]="authState.user.displayName" [src]="authState.user.photoURL"
-          alt="avatar"
-          class="auth-avatar"/>
-      <fa-icon [matMenuTriggerFor]="authDetails" [icon]="['fas', 'caret-down']" class="auth-menu-caret"></fa-icon>
-    
       <mat-menu #authDetails="matMenu" class="auth-menu" xPosition="before">
-        <!-- Navigation to pages -->
-        <ng-container *ngFor="let menuItem of menuItems; index as i">
-          <div class="nav-item nav-item-group nav-item-group-routed nav-item-route"
-              [routerLink]="['organizations', organizationId, menuItem.route]"
-              routerLinkActive="nav-color-active">
+        <ng-container *ngIf="organization$ | async as organization">
+          <!-- Current organization -->
+          <div class="nav-item-hub-current">{{ organization.name }}</div>
+
+          <!-- Navigation to pages in organization routes -->
+          <ng-container *ngFor="let menuItem of menuItems; index as i">
+            <div class="nav-item nav-item-group nav-item-group-routed nav-item-route"
+              [routerLink]="['organizations', organization.id, menuItem.route]" routerLinkActive="nav-color-active">
 
               <fa-icon [icon]="['fas', menuItem.icon]" class="nav-icon-group nav-color-group"></fa-icon>
               <span>{{ t(menuItem.titleKey) }}</span>
-          </div>
+            </div>
+          </ng-container>
         </ng-container>
 
-        <!-- Switch organization -->
-        <div *ngIf="(organizations$ | async).length > 1">
-          <div class="divider">{{ t('group.switchHub') }}</div>
-
-          <ng-container *ngFor="let organization of organizations$ | async">
-            <button (click)="switchOrganization(organization)" class="nav-item-hub" mat-menu-item>
+        <!-- Organization list, allow switching -->
+        <ng-container *ngIf="organizations$ | async as organizations">
+          <ng-container *ngIf="organizations.length > 1">
+            <div class="nav-divider">{{ t('group.switchHub') }}</div>
+            <button mat-menu-item class="nav-item-hub-switch" *ngFor="let organization of organizations"
+              (click)="switchOrganization(organization)">
               {{ organization.name }}
             </button>
           </ng-container>
+        </ng-container>
+
+        <!-- User info -->
+        <div class="nav-divider">{{ t('group.signedInAs') }}</div>
+        <div class="nav-item-user">
+          <img [matTooltip]="authState.user.displayName" [src]="authState.user.photoURL" alt="avatar"
+            class="auth-avatar borderless" />
+          <div>
+            <h4>{{authState.user.displayName}}</h4>
+            <h5>{{authState.user.email}}</h5>
+          </div>
         </div>
-      
-        <!-- User -->
-        <div class="divider">{{ t('group.signedInAs') }}</div>
-        <h4>{{authState.user.displayName}}</h4>
-        <h5>{{authState.user.email}}</h5>
+
+        <!-- User sign out -->
         <hr>
-        <div (click)="signOut()" class="sign-out" mat-menu-item>{{ t('auth.signOut') }}</div>
+        <div (click)="signOut()" class="nav-item-sign-out" mat-menu-item>{{ t('auth.signOut') }}</div>
       </mat-menu>
     </ng-container>
   </li>

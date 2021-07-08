@@ -1,7 +1,9 @@
 import {Component, OnInit} from '@angular/core';
+import {IconName} from '@fortawesome/free-brands-svg-icons';
 
 interface NavMenu {
-  title: string;
+  title?: string;
+  icon?: IconName;
   href?: string;
   link?: string;
   children?: NavMenu[];
@@ -15,30 +17,31 @@ interface NavMenu {
 export class StaticNavItemsComponent implements OnInit {
 
   menu: NavMenu[] = [
-    // {
-    //   title: 'products',
-    //   children: [
-    //     {title: 'dataStudio', href: '/products/data-studio'},
-    //     // {title: 'googleAnalytics', href: '/products/google-analytics'}
-    //   ],
-    // },
+    /*
+    {
+      title: 'products',
+      children: [
+        {title: 'dataStudio', href: '/products/data-studio'},
+        // {title: 'googleAnalytics', href: '/products/google-analytics'}
+      ],
+    },
     {
       title: 'home',
-      link: '/',
+      link: '/'
     },
     {
       title: 'plans',
-      link: '/plans',
+      link: '/plans'
     },
-    /*
     {
       title: 'resources',
       link: '/resources'
     },
     */
     {
-      title: 'support',
-      href: 'https://support.powermyanalytics.com/portal/kb',
+      //title: 'support',
+      icon: 'question-circle' as IconName,
+      href: 'https://support.powermyanalytics.com/portal/kb'
     }
   ];
 

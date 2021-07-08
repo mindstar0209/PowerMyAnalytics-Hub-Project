@@ -34,7 +34,7 @@ export class PageTitleComponent extends BaseComponent implements AfterViewInit, 
   setTitle() {
     const content = this.elRef.nativeElement.innerText.trim();
     if (content.length > 0) {
-      console.log('setTitle:', this.siteTitle + ' - ' + content);
+      // console.log('setTitle:', this.siteTitle + ' - ' + content);
       this.titleService.setTitle(this.siteTitle + ' - ' + content);
     }
   }

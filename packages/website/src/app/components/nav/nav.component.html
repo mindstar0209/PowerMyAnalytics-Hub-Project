@@ -4,18 +4,22 @@
       <div class="toolbar-container">
         <div class="toolbar-left">
           <!-- Toggle sidenav (only on small screen) -->
-          <button mat-button class="toggle-sidenav-button"
+          <button mat-icon-button class="sidenav-button"
                   [class.sidenav-open]="isSidenavOpen"
                   (click)="toggleSidenav.emit()">
-            <fa-icon [icon]="['fas', 'bars']" class="toggle-sidenav-icon"></fa-icon>
+            <fa-icon [icon]="['fas', 'bars']"></fa-icon>
           </button>
 
           <img [routerLink]="['/']" alt="Logo" id="logo" src="assets/images/logo-orange.png"/>
         </div>
 
         <div class="toolbar-right">
-          <!--<app-static-nav-items></app-static-nav-items>-->
-          <app-auth-nav-items></app-auth-nav-items>
+            <!-- Support -->
+            <a mat-icon-button href="https://support.powermyanalytics.com/portal/kb" target="_blank" class="nav-button nav-button-font">
+              <fa-icon [icon]="['fas', 'question-circle']"></fa-icon>
+            </a>
+            <!--<app-static-nav-items></app-static-nav-items>-->
+            <app-auth-nav-items></app-auth-nav-items>
         </div>
       </div>
     </mat-toolbar-row>

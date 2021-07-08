@@ -6,7 +6,7 @@
   <ng-container *ngIf="organization$ | async as organization; else loadingOrganization">
     <ng-container *transloco="let t; read: 'organizations.organization.integrations.ga.dialogs.import'">
       <form [formGroup]="form" ngxsForm="googleAnalytics.import.settingsForm">
-        <mat-vertical-stepper [linear]="isLinearABTest">
+        <mat-vertical-stepper [linear]="isLinearABTest" class="stepper-width">
           <mat-step [errorMessage]="t('stepError')" [label]="t('form.googleAccount')"
                     [stepControl]="form.get('account')">
             <!-- Select Google Account -->
@@ -134,10 +134,14 @@
                 </mat-error>
               </mat-form-field>
 
+              <!-- Connector config -->
               <app-config-form *ngIf="googleAnalytics.import.connectorConfig"
                                [fields]="googleAnalytics.import.connectorConfig"
                                [form]="configGroup"
                                [integration]="'ga'"></app-config-form>
+
+              <!-- Connector filter -->
+              <app-filters></app-filters>
 
               <ng-template #loadingConnectors>
                 <mat-progress-bar mode="indeterminate"></mat-progress-bar>

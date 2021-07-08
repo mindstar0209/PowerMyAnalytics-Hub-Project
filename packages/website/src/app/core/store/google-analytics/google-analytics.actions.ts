@@ -60,6 +60,13 @@ export class FilterGAProfiles {
   }
 }
 
+export class SetImportFilter {
+  static readonly type = '[Google Analytics] Set Import Filter';
+
+  constructor(public filters: any) {
+  }
+}
+
 export class CreateGoogleAnalyticsImport {
   static readonly type = '[Google Analytics] Create new Import';
 

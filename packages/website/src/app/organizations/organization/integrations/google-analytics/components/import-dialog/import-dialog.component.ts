@@ -36,6 +36,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
    */
   timesOfDay: number[] = new Array(24).fill(undefined).map((_, i) => i * 60);
   configGroup: FormGroup = new FormGroup({});
+
   form: FormGroup = new FormGroup({
     account: new FormControl(undefined, [Validators.required]),
     ga: new FormGroup({
@@ -84,7 +85,9 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
       filter(state => state.isImportInitialized),
       first(),
       map(state => state.import.settingsForm.model),
-      tap(model => this.form.patchValue(model)),
+      tap(model => {
+        this.form.patchValue(model);
+      }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }
@@ -100,7 +103,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
 
         this.enableDisable(this.form.get('ga.accountId'), !analytics.import.gaAccounts);
         this.enableDisable(this.form.get('ga.webPropertyId'), !analytics.import.gaProperties);
-        console.log(analytics.import.gaProperties);
+        // console.log(analytics.import.gaProperties);
 
         this.enableDisable(this.form.get('ga.dataSourceId'), !analytics.import.gaDataSources || !analytics.import.gaProfiles);
         this.enableDisable(this.form.get('ga.profileId'), !analytics.import.gaFilteredProfiles);
@@ -110,7 +113,7 @@ export class ImportDialogComponent extends BaseComponent implements OnInit, OnDe
   }
 
   formFieldsChange() {
-// Listen to Google Account change
+    // Listen to Google Account change
     this.form.get('account').valueChanges.pipe(
       filter(Boolean),
       distinctUntilChanged(),

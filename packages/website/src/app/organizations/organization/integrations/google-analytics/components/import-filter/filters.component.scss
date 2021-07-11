@@ -1,0 +1,83 @@
+
+mat-form-field {
+  width: 100%;
+}
+
+.filter-edit-panel {
+  width: 280px;
+  background-color: #eceff1;;
+  padding: 16px;
+  border-radius: 8px;
+}
+
+.filter-form-fields {
+  width: 120px;
+}
+
+.filter-button {
+  padding: 0px !important;
+  min-width: 40px !important;
+}
+
+.filter-condition-name {
+  color: #008ccb;
+  font-size: 14px;
+}
+
+.filter-condition-icon {
+  color: #008ccb;
+  font-size: 24px;
+}
+
+.filter-error {
+  color: red;
+  font-size: 14px;
+}
+
+::ng-deep .filter-list .mat-list-item .mat-list-item-content {
+  padding-right: 0px !important;
+}
+
+::ng-deep .cdk-overlay-container, .cdk-global-overlay-wrapper {
+  white-space: pre-line;
+}
+
+/* Layout flexbox */
+
+.layout-flex-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.layout-flex-row-start {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+}
+
+.layout-flex-row-end {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+.layout-flex-align-items-center {
+  align-items: center;
+}
+
+.layout-flex-align-items-top {
+  align-items: top;
+}
+
+.layout-width-100 {
+  width: 100%;
+}
+
+.layout-spacer {
+  width: 16px;
+}
+
+.layout-spacer-small {
+  width: 8px;
+}

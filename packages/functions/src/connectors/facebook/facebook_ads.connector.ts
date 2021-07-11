@@ -184,7 +184,12 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       '28d_view': '28 Days View',
     };
 
-    const windows: Dictionary<string> = {'': 'Default', ...click, ...view};
+    const windows: Dictionary<string> = {
+      '': 'Default (Adset Settings)',
+      'none': 'No Attribution',
+      ...click,
+      ...view
+    };
     Object.entries(click).forEach(([cId, cName]) =>
       Object.entries(view).forEach(([vId, vName]) =>
         windows[[cId, vId].join(',')] = [cName, vName].join(' + ')));
@@ -544,7 +549,9 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           config.fields.push('unique_actions');
         }
 
-        const windows = ['1d_click', '7d_click', '28d_click', '1d_view', '7d_view', '28d_view'];
+        // Ask for attribution windows if not "none"
+        const windows = config.action_attribution_windows === 'none' ? [] :
+          ['1d_click', '7d_click', '28d_click', '1d_view', '7d_view', '28d_view'];
 
         console.log('insightsFields', config.fields);
 
@@ -756,10 +763,12 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
           datum.view_attribution = null;
 
           // Parse config attribution windows
-          const windows = config.action_attribution_windows.split(',');
-          for (const window of windows) {
-            const [days, type] = window.split('d_');
-            datum[type + '_attribution'] = Number(days);
+          if (config.action_attribution_windows !== 'none') {
+            const windows = config.action_attribution_windows.split(',');
+            for (const window of windows) {
+              const [days, type] = window.split('d_');
+              datum[type + '_attribution'] = Number(days);
+            }
           }
         }
 

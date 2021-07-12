@@ -119,6 +119,8 @@ export class OrganizationsController {
         throw new BadRequestError('Could not connect to MySQL Database Host');
       } else if (e.code === 'ER_ACCESS_DENIED_ERROR') {
         throw new BadRequestError('Access Denied for given credentials');
+      } else if (e.code === 'ER_SPECIFIC_ACCESS_DENIED_ERROR') {
+        throw new BadRequestError('Could not set global database flag. Please elevate this user\'s permissions');
       } else {
         throw new BadRequestError('Unknown error - ' + e.message);
       }
@@ -163,8 +165,8 @@ export class OrganizationsController {
 
     if (organization.integrations && Object.keys(organization.integrations).indexOf(req.params.integrationType) > -1) {
       res.json(organization.integrations[req.params.integrationType].status as string);
+    } else {
+      throw new BadRequestError('Organization does not have this integration');
     }
-
-    throw new BadRequestError('Organization does not have this integration');
   }
 }

@@ -31,6 +31,7 @@ import {isEqual} from 'lodash';
 import {Parser as JSONParser} from 'json2csv';
 import {concurrentPromises} from '../../utils/promise-concurrent/promise-concurrent';
 import {accountsService} from '../../services';
+import {applyFilters} from '../../utils/filter/filter';
 
 export interface GoogleAnalyticsAccounts {
   id: string;
@@ -295,10 +296,12 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const connector: DataConnector = this.getConnector(config.connector.type);
 
     const {gaFieldsObj, gaFieldNames, schemaFields} = this.getGAFields(connector);
-
+    // console.log('GA fields:', gaFieldsObj, gaFieldNames, schemaFields);
     const accountSnapshot = await accountsService.accountRef(config.connector.accountId).get();
     const organizationSnapshot = await config.organization.get();
     const connectorConfig: any = connector.parseConfig(config.connector.config);
+    const connectorFilter: any = config.connector.filter ? JSON.parse(config.connector.filter) : {};
+
     const data = await this.getConnectorData(connector, accountSnapshot, organizationSnapshot, dateRange, schemaFields, connectorConfig);
 
     if (data.length === 0) {
@@ -318,7 +321,25 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const gaSummaryData = await this.getGASummaryData(config.id, config.ga.profileId, dateRange, account);
 
     // fs.writeFileSync('bing.json',JSON.stringify(data));
-    const gaData = this.formatDataAsGA(data, gaFieldsObj, config);
+    let gaData = this.formatDataAsGA(data, gaFieldsObj, config);
+
+    // Filter GA data before grouping
+    if (connectorFilter.conditions && connectorFilter.conditions.length > 0) {
+      // Prepare filter conditions
+      connectorFilter.conditions = connectorFilter.conditions.map((c: any) => {
+        return {
+          field: c.field.name,
+          operator: c.operator,
+          value: c.value,
+          type: c.field.type
+        };
+      });
+
+      // Filter on dimensions and metrics
+      gaData = applyFilters(gaData, connectorFilter, true); // dimensions
+      gaData = applyFilters(gaData, connectorFilter, false); // metrics
+    }
+
     // fs.writeFileSync('bing-ga.json',JSON.stringify(gaData));
     const groupedReducedData = this.groupMainGAData(gaData); // Reduce and group data to compare with view summary
     // fs.writeFileSync('bing-reduced.json',JSON.stringify((groupedReducedData)))

@@ -17,7 +17,7 @@ import {dayTime, mysqlDate, toShortISO} from '../../../../../shared/utils/date/d
 import {SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
 import {SystemLogEntry, SystemLogsService} from '../../../services/system-logs/system-logs.service';
 import {organizationsService, sql} from '../../../services';
-
+import {applyFilters} from '../../../utils/filter/filter';
 
 export interface ReportRequestParams {
   source?: 'google_data_studio' | 'google_sheets' | 'excel' | 'google_analytics',
@@ -354,6 +354,8 @@ export class DataConnectorReport {
       data = await this.connector.formatReportData(data, this.account, this.params.config); // Format data by connector rules
       data = this.formatData(data); // Fix data types and remove redundant fields
 
+      // Filter on dimensions before aggregation
+      const filtersExist = this.params.filters && this.params.filters.conditions && this.params.filters.conditions.length > 0;
 
       if (this.params.options.aggregate) {
         const metrics = this.schema.filter(f => f.semantics && f.semantics.conceptType === 'METRIC').map(f => f.name);
@@ -362,13 +364,15 @@ export class DataConnectorReport {
 
         // calc formulas
         data = calcDimensionsFormulas(data, metrics, this.auxFields, formulas);
-        data = this.applyFilters(data, true); // Apply filters on dimensions before aggregation
+        if (filtersExist) {
+          data = applyFilters(data, this.params.filters, true); // Apply filters on dimensions before aggregation
+        }
         data = aggregateMetricsFormulas(data, metrics, this.auxFields, formulas);
 
         console.info('Aggregated data', data.length, 'rows');
-      } else {
+      } else if (filtersExist) {
         // Apply filters on dimensions before aggregation
-        data = this.applyFilters(data, true);
+        data = applyFilters(data, this.params.filters, true);
       }
 
       // Remove empty data rows (because padding rows in db)
@@ -377,8 +381,10 @@ export class DataConnectorReport {
       // Fill in gaps in lifetime data
       data = this.fillLifetimeGaps(data);
 
-      // Apply filters on metrics after aggregation
-      data = this.applyFilters(data, false);
+      // Filter on metrics after aggregation
+      if (filtersExist) {
+        data = applyFilters(data, this.params.filters, false);
+      }
 
       // Remove auxiliary fields
       if (this.auxFields.size > 0) {
@@ -648,105 +654,6 @@ export class DataConnectorReport {
       return data.map(d => Object.assign(d, extra));
     }
     return data;
-  }
-
-  applyFilters(data: any[], isDimensions: boolean): any[] {
-    // Check for filters
-    if (!this.params.filters || !this.params.filters.conditions || this.params.filters.conditions.length == 0) {
-      return data;
-    }
-
-    // Set filter conditions
-    const filters = this.params.filters;
-    const filterPass = isDimensions ? 'dimensions' : 'metrics';
-    const filterTypesMetric = ['NUMBER', 'CURRENCY', 'PERCENT'];
-    const conditions = filters.conditions.filter((c: any) => (isDimensions && filterTypesMetric.indexOf(c.type) === -1) || (!isDimensions && filterTypesMetric.indexOf(c.type) > -1));
-    if (conditions.length == 0) {
-      return data;
-    }
-
-    // Prepare filter conditions
-    for (const condition of conditions) {
-      if (typeof (condition.value) === 'string' && condition.value.match(/^\d{4}-\d{2}-\d{2}/)) {
-        condition.value = new Date(condition.value as string);
-      }
-    }
-
-    // Filter the data
-    // console.log('Filters: Pass = ' + filterPass + ', before:', data);
-    // console.log('Filters: Conditions to apply:', conditions);
-    const behavior = filters.behaviorAndOr === 'or' ? 'some' : 'every';
-    const isInclude = filters.behaviorIncludeExclude === 'include';
-    let regex;
-
-    const newData = data.filter(row => {
-      const doesPassFilters = conditions[behavior](condition => {
-        // Skip condition if the field is missing from the data or if the field value is null
-        if (!(condition.field in row) || row[condition.field] == null) {
-          return false;
-        }
-
-        // Convert date value from string
-        let rowConditionValue = row[condition.field];
-        if (condition.value instanceof Date && typeof (rowConditionValue) === 'string') {
-          rowConditionValue = new Date(rowConditionValue);
-        }
-
-        // Skip condition if the data types don't match (excluding array type)
-        if (typeof (rowConditionValue) !== typeof (condition.value) && !Array.isArray(condition.value)) {
-          return false;
-        }
-
-        // Test the condition
-        switch (condition.operator) {
-          // Text comparison operators
-          case 'equal':
-            return rowConditionValue === condition.value;
-
-          case 'startsWith':
-            return (rowConditionValue as string).toLowerCase().startsWith(condition.value.toLowerCase());
-
-          case 'contains':
-            return (rowConditionValue as string).toLowerCase().includes(condition.value.toLowerCase());
-
-          case 'regexMatch':
-            regex = new RegExp((condition.value as string).replace(/\\/g, '\\\\'), 'i');
-            return (rowConditionValue as string).match(regex);
-
-          case 'in':
-            return Array.isArray(condition.value) && condition.value.indexOf(rowConditionValue) > -1;
-
-          // Numeric or date comparison operators
-          case '=':
-            if (condition.value instanceof Date) {
-              return toShortISO(rowConditionValue) === toShortISO(condition.value);
-            }
-            return rowConditionValue === condition.value;
-
-          case '>':
-            return rowConditionValue > condition.value;
-
-          case '>=':
-            return rowConditionValue >= condition.value;
-
-          case '<':
-            return rowConditionValue < condition.value;
-
-          case '<=':
-            return rowConditionValue <= condition.value;
-
-          default:
-            return true;
-        }
-      });
-
-      return isInclude ? doesPassFilters : !doesPassFilters;
-    });
-
-    console.log('Filters: Pass = ' + filterPass + ', remaining rows = ', newData.length, 'out of', data.length);
-    //console.log('Filters: Pass = ' + filterPass + ', after:', newData);
-
-    return newData;
   }
 
   async getCollectionData(data: any[]) {

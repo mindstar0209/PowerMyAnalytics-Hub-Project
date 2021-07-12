@@ -846,10 +846,10 @@ export class Tasker {
     await this.removeTaskerChild(this.tasksRef);
   }
 
-  async taskFromLog(jobId: number, taskId?: number): Promise<InitialTask> {
+  async taskFromLog(jobId: number, taskId?: number, orgId?: string): Promise<InitialTask> {
     const jobs = await sql.query('SELECT * FROM `pma-meta`.`jobs` WHERE `id` = ' + jobId);
     const job = jobs[0];
-    const jobTask: any = {
+    let jobTask: any = {
       collection: job.collection,
       refId: job.refId,
       type: job.type,
@@ -870,6 +870,22 @@ export class Tasker {
       if (task.auxiliary) {
         jobTask.auxiliary = JSON.parse(task.auxiliary);
       }
+      if (task.type === 'db') {
+        jobTask = {
+          type: 'db',
+          dates: jobTask.dates,
+          priority: true,
+          jobId: 0,
+          query: jobTask,
+          tracker: jobTask.tracker + '/db'
+        };
+
+        if (orgId) {
+          jobTask.refId = orgId;
+          jobTask.collection = 'organizations';
+        }
+      }
+      jobTask.type = task.type;
     }
 
     console.log(jobTask);

@@ -3,7 +3,7 @@ import {admin, defaultBucket} from '../../firebase';
 import {SubscriptionsServiceConfig} from '../../config/zoho';
 import {PricingInterface, TransactionType, ZohoCustomer, ZohoCustomerCardsResponse, ZohoCustomerContact, ZohoCustomerContactResponse, ZohoCustomerContactsResponse, ZohoCustomerCreditCard, ZohoCustomerResponse, ZohoCustomersResponse, ZohoCustomerTransaction, ZohoCustomerTransactionsResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {OrganizationBilling, OrganizationBillingDetails, OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
-import {CodedError} from '../../utils/errors/errors';
+import {CodedError, ServerError} from '../../utils/errors/errors';
 import {ItemParams, TransactionParams} from 'universal-analytics';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
@@ -20,6 +20,9 @@ export class SubscriptionsService {
 
   private organizationsService!: OrganizationsService;
 
+  private tokenRef: admin.database.Reference = admin.database().ref().child('zohoToken');
+  private token = {value: null, expiry: 0};
+
   init(organizationsService: OrganizationsService) {
     this.organizationsService = organizationsService;
   }
@@ -27,15 +30,9 @@ export class SubscriptionsService {
   constructor(private config: SubscriptionsServiceConfig) {
   }
 
-
-  // Zoho access token needs refreshing
-  private accessToken = null;
-  private accessTokenExpiry = 0;
-
-  async getAccessToken() {
+  async getAccessToken(forceRefresh = false) {
     // Use refresh token to get new access token if expired
-
-    if (Date.now() > this.accessTokenExpiry) {
+    if (this.token.expiry < Date.now() || forceRefresh) {
       const urlToken = this.config.oAuthConfig.tokenHost + this.config.oAuthConfig.tokenPath + '?' + new URLSearchParams({
         refresh_token: this.config.refreshToken,
         grant_type: 'refresh_token',
@@ -45,25 +42,34 @@ export class SubscriptionsService {
         redirect_uri: this.config.redirectUri
       });
 
-      console.log('Zoho access token request:', urlToken);
-      const responseToken = await fetch(urlToken, {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'}
-      });
-      const jsonToken = await responseToken.json();
+      // Can't make async transaction, so we first get db value, then update it
+      const tokenSnapshot = await this.tokenRef.once('value');
+      const token = tokenSnapshot.exists() ? tokenSnapshot.val() : {};
 
-      await wait(2000); // Wait two seconds after refresh, to make sure the token will work
+      if (!token || token.expiry < Date.now() || forceRefresh) {
+        console.log('Zoho access token request:', urlToken);
+        const responseToken = await fetch(urlToken, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'}
+        });
+        const jsonToken = await responseToken.json();
+        console.log('Zoho response:', jsonToken);
 
-      // Set new token and token expiry
-      this.accessToken = jsonToken.access_token;
-      this.accessTokenExpiry = Date.now() + jsonToken.expires_in - 5000; // remove 5 seconds for boundary
+        if (jsonToken.error) {
+          throw new ServerError(jsonToken.error);
+        }
 
-      console.log('Zoho access token:', this.accessToken);
-      console.log('Zoho access token expiry:', this.accessTokenExpiry);
+        this.token = {
+          value: jsonToken.access_token,
+          expiry: Date.now() + jsonToken.expires_in - 5000 // remove 5 seconds for boundary
+        };
+        await this.tokenRef.set(this.token);
+      } else {
+        this.token = token;
+      }
     }
 
-
-    return this.accessToken;
+    return this.token.value;
   }
 
   static isActive(status: string) {
@@ -118,7 +124,7 @@ export class SubscriptionsService {
         return this.request<T>(endPoint, method, body, paginate, page, retries - 1);
       }
       if (json.code === 57 && retries) { // You are not authorized to perform this operation
-        this.accessTokenExpiry = 0; // So that token will be refreshed
+        await this.getAccessToken(true);
         return this.request<T>(endPoint, method, body, paginate, page, retries - 1);
       }
       throw new CodedError(json.code, method + ' ' + endPoint + ' - ' + json.message);

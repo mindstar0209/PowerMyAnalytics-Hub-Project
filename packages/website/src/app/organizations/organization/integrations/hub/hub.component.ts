@@ -201,7 +201,7 @@ export class HubSheetsComponent extends BaseComponent implements OnInit {
         const f = this.reportData.schema.find(field => field.name === params.colDef.field);
 
         if (f && f.semantics && f.semantics.semanticType && f.semantics.semanticType === 'PERCENT') {
-          return (params.value).toFixed(3);
+          return (params.value * 100).toFixed(2);
         } else {
           return (params.value).toFixed(2);
         }

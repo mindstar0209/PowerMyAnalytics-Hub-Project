@@ -121,7 +121,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     date: [this.dateColumn],
     source: ['utm_source'],
     medium: ['utm_medium'],
-    campaign: ['utm_campaign', 'campaign_name', 'campaign_id', 'publisher_platform', 'platform_position'], // publisher platform and position are breakdowns. Added to the request, not to the import
+    campaign: ['utm_campaign', 'campaign_name', 'campaign_id', 'site_source_name', 'publisher_platform', 'platform_position'], // publisher platform and position are breakdowns. Added to the request, not to the import
     adContent: ['utm_content', 'adset_name', 'adset_id'],
     keyword: ['utm_term', 'ad_name', 'ad_id'],
     adDestinationUrl: ['link_url'],

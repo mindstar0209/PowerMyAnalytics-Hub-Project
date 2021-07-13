@@ -102,20 +102,6 @@
     }
   },
   {
-    "name": "site_source_name",
-    "tables": [
-      "insights"
-    ],
-    "label": "Site Source Name",
-    "description": "Shows the Facebook platform that the ad appeared on, including  Facebook, Instagram, Messenger, and Audience Network",
-    "dataType": "STRING",
-    "formula": "CASE  WHEN publisher_platform = \"facebook\" THEN \"fb\" WHEN publisher_platform = \"instagram\" THEN \"ig\"  WHEN publisher_platform = \"messenger\" THEN \"msg\"  WHEN publisher_platform = \"audience_network\" THEN \"an\"  ELSE \"unk\" END",
-    "semantics": {
-      "conceptType": "DIMENSION",
-      "semanticType": "TEXT"
-    }
-  },
-  {
     "name": "cost_per_result",
     "tables": [
       "insights"

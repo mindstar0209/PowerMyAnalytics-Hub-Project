@@ -354,7 +354,7 @@ export const utmVariableMapping = {
   'adset.id': 'adset_id',
   'ad.name': 'ad_name',
   'ad.id': 'ad_id',
-  'site_source_name': 'publisher_platform',
+  'site_source_name': 'site_source_name',
   'placement': 'platform_position',
 };
 

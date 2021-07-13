@@ -457,7 +457,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           advertisingChannelType: readableName(datum.campaign.advertisingChannelType),
           bidingStrategyType: readableName(datum.campaign.biddingStrategyType),
           optimizationScore: datum.campaign.optimizationScore,
-          budget: datum.campaignBudget.amountMicros / 1000000,
+          budget: (datum.campaignBudget.amountMicros || datum.campaignBudget.totalAmountMicros) / 1000000,
           targetCPA: datum.campaign.targetCpa ? datum.campaign.targetCpa.targetCpaMicros / 1000000 : null,
           targetROAS: datum.campaign.targetRoas ? datum.campaign.targetRoas.targetRoas : null
         }));

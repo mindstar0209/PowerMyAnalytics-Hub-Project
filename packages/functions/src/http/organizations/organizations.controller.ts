@@ -56,8 +56,17 @@ export class OrganizationsController {
       return [];
     }
 
+    // Sort alphabetically with inactive organizations last
     const docs = importsSnapshot.docs.map(doc => ({id: doc.id, ...doc.data()} as OrganizationModel))
-      .sort((org1, org2) => SubscriptionsService.isActive(org1.billing.status) > SubscriptionsService.isActive(org2.billing.status) && org1.name > org2.name ? -1 : 1);
+      .sort((org1, org2) => {
+        if (!SubscriptionsService.isActive(org1.billing.status) && SubscriptionsService.isActive(org2.billing.status)) {
+          return 1;
+        } else if (SubscriptionsService.isActive(org1.billing.status) && !SubscriptionsService.isActive(org2.billing.status)) {
+          return -1;
+        } else {
+          return (org1.name.toLowerCase() < org2.name.toLowerCase()) ? -1 : (org1.name.toLowerCase() > org2.name.toLowerCase()) ? 1 : 0;
+        }
+      });
 
     const publicDocs = docs.map(doc => ({
       id: doc.id,

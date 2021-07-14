@@ -244,6 +244,11 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
           percentageMetrics.map(m => {
             result[m] /= 100;
           });
+
+          if (result.month) {
+            result.month = result.month.split('-').join('');
+          }
+
           return result;
         });
 

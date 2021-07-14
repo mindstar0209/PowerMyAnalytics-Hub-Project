@@ -181,6 +181,9 @@ export class ConnectorSchema {
           column.semantics = {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY', semanticGroup: 'DATETIME'};
         } else if (type === 'datetime') {
           column.semantics = {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY_HOUR', semanticGroup: 'DATETIME'};
+        } else if ( c.comments.has('boolean')) {
+          delete column.semantics;
+          column.dataType = 'BOOLEAN';
         } else if (type === 'text' || c.comments.has('dimension')) {
           column.semantics = {conceptType: 'DIMENSION', semanticType: type === 'text' ? 'TEXT' : 'NUMBER'};
 
@@ -528,7 +531,7 @@ export class ConnectorSchema {
 
   async getCached(lang: string = DEFAULT_LANG, hideFields = true) {
     const cacheName = this.connector.type + '-schema-' + lang + '-' + String(hideFields);
-    return cachedMethod<SchemaItem[]>(cacheName, async () => this.get(lang, hideFields), this.ttl);
+    return cachedMethod<SchemaItem[]>(cacheName, async() => this.get(lang, hideFields), this.ttl);
   }
 }
 

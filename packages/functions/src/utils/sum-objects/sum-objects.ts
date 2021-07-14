@@ -109,7 +109,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   const aggregators = {
     SUM: (res: number[]) => Array.isArray(res) ? res.reduce((a, b) => a + b, 0) : res,
     COUNT: (res: number[]) => res.length,
-    COUNT_DISTINCT: (res: any[]) => Array.isArray(res) ? new Set(res).size : 1,
+    COUNT_DISTINCT: (res: any[]) => Array.isArray(res) ? new Set(res.filter(Boolean)).size : 1,
     NARY_MAX: (arg0: number, arg1: number) => Math.max(arg0, arg1),
     MAX: (res: number[]) => res.reduce((a: number, b: number) => Math.max(a, b), -Infinity),
     CONCAT: (arg0: string, arg1: string) => '"' + arg0 + arg1 + '"',
@@ -123,8 +123,13 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
     return formula.substr(1, formula.length - 2);
   }
 
-  if (formula in dimensions && (!(formula in sum) || isNaN(dimensions[formula]))) {
-    return dimensions[formula];
+  if (formula in dimensions) {
+    // Actual dimensions. One value each row
+    if ((!(formula in sum) || isNaN(dimensions[formula]))) {
+      return dimensions[formula];
+    } else {  // Auxiliary dimensions. Many values each row
+      return data.map(row => row[formula])
+    }
   }
 
   if (formula.trim().toLowerCase() === 'null') {
@@ -257,6 +262,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   // Eval per row
   const orderedKeys = Object.keys(data[0]).sort((a, b) => a.length > b.length ? -1 : 1);
 
+
   const results = data.map(d => {
     let localF = formula;
     orderedKeys.forEach(k => localF = localF.replace(new RegExp(k, 'g'), String(d[k])));
@@ -320,15 +326,17 @@ export function aggregateMetricsFormulas(arr: any[], metrics: string[], auxDimen
     const key = dimensions.map(d => o[d]).join('----');
     if (!(key in index)) {
       index[key] = {
-        original: o,
+        original: {...o},
         metrics: []
       };
+      auxDimensions.forEach(d => index[key].original[d] = null);
     }
 
     const oCopy = {...o};
     metricsSet.forEach(m => oCopy[m] = Number(oCopy[m]) || null);
     index[key].metrics.push(oCopy);
   });
+
 
   const final: Dictionary[] = [];
   Object.keys(index).forEach(k => {

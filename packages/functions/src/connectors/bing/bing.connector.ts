@@ -416,9 +416,16 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
         throw e;
       }
       if (e.cause) {
-        console.error('cause', e.cause.root.Envelope.Body.detail || e.cause.root.Envelope.Body.Fault.detail);
+        const causeDetail = e.cause.root.Envelope.Body.detail;
+        const faultDetail = e.cause.root.Envelope.Body.Fault.detail;
+        console.error('cause', causeDetail || faultDetail);
         if (JSON.stringify(e.cause).indexOf('InvalidCredentials') > -1) {
           throw new AuthorizationError('Invalid Credentials');
+        }
+
+        // You can no longer use this personal Microsoft account to access Bing Ads. Please sign in using your work account instead.
+        if (faultDetail && faultDetail.AdApiFaultDetail && faultDetail.AdApiFaultDetail.Errors && faultDetail.AdApiFaultDetail.Errors.AdApiError && faultDetail.AdApiFaultDetail.Errors.AdApiError.ErrorCode === 'PersonalIdentityMigratedToWork') {
+          throw new BadRequestError(faultDetail.AdApiFaultDetail.Errors.AdApiError.Message);
         }
       }
       throw new Error('Could not create report');

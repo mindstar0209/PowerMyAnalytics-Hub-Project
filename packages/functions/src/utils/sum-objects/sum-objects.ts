@@ -128,7 +128,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
     if ((!(formula in sum) || isNaN(dimensions[formula]))) {
       return dimensions[formula];
     } else {  // Auxiliary dimensions. Many values each row
-      return data.map(row => row[formula])
+      return data.map(row => row[formula]);
     }
   }
 

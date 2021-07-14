@@ -126,7 +126,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     keyword: ['utm_term', 'ad_name', 'ad_id'],
     adDestinationUrl: ['link_url'],
     adCost: ['spend'],
-    adClicks: ['clicks'],
+    adClicks: ['actions_link_click'],
     impressions: ['impressions'],
   };
 

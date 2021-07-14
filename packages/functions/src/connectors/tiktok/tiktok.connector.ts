@@ -11,7 +11,7 @@ import {tiktokAdsMetrics, tiktokAudience, tiktokAudienceMetrics, tiktokDimension
 import {pick} from 'lodash';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
 import {Request} from 'express';
-import {readableName} from '../../utils/snake-to-camel/readable-name';
+import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {Task} from '../../background/tasker/tasker';
 import {accountsService} from '../../services';
 

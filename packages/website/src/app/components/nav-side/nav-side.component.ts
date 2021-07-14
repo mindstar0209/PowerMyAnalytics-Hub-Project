@@ -23,12 +23,14 @@ export class NavSideComponent implements OnInit {
       groupTitleKey: 'overview',
       groupIcon: 'house-user' as IconName,
       groupRoute: 'overview',
+      groupRouteIsOrganization: true,
       groupItems: []
     },
     {
       groupTitleKey: 'reports',
       groupIcon: 'object-group' as IconName,
       groupRoute: 'integrations',
+      groupRouteIsOrganization: true,
       groupItems: [
         {
           titleKey: 'reports.dataExplorer',
@@ -56,12 +58,14 @@ export class NavSideComponent implements OnInit {
       groupTitleKey: 'sources',
       groupIcon: 'album-collection' as IconName,
       groupRoute: 'sources',
+      groupRouteIsOrganization: true,
       groupItems: []
     },
     {
       groupTitleKey: 'exports',
       groupIcon: 'file-export' as IconName,
       groupRoute: 'integrations',
+      groupRouteIsOrganization: true,
       groupItems: [
         {
           titleKey: 'exports.googleAnalytics',
@@ -88,21 +92,22 @@ export class NavSideComponent implements OnInit {
     {
       groupTitleKey: 'tools',
       groupIcon: 'tools' as IconName,
-      groupRoute: '',
+      groupRoute: 'resources',
+      groupRouteIsOrganization: false,
       groupItems: [
         {
           titleKey: 'tools.templates',
-          route: 'templates',
+          route: 'screenshots',
           iconImage: '/assets/icons/chart.png'
         },
         {
           titleKey: 'tools.schemaExplorer',
-          route: 'schema-explorer',
+          route: 'schema',
           iconImage: '/assets/icons/schema.png'
         },
         {
           titleKey: 'tools.downtimeMonitor',
-          route: 'downtime-monitor',
+          route: 'status',
           iconImage: '/assets/icons/shield.png'
         }
       ]

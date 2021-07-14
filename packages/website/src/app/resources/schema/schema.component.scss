@@ -1,0 +1,121 @@
+@import "variables";
+
+.container {
+  padding-top: 100px;
+}
+
+.container-schema {
+  max-width: 1600px !important;
+}
+
+.flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.area-label {
+  margin-left: 2px;
+}
+
+.area-label-connectors {
+  margin-top: 8px;
+  margin-bottom: 10px;
+  margin-left: 2px;
+}
+
+.connector-logo {
+  height: 160px;
+  margin-top: 30px;
+}
+
+mat-form-field {
+  width: 250px;
+}
+
+ul {
+  margin: 0px;
+  padding-left: 20px;
+}
+
+#li-field-counts {
+  margin-bottom: 12px;
+}
+
+.field-count {
+  color: darkgray;
+}
+
+#fields-selected {
+  text-overflow: ellipsis;
+}
+
+.color-dimension {
+  color: mat-color($mat-blue-gray, 500);
+}
+
+.color-metric {
+  color: mat-color($app-primary, 500);
+}
+
+.background-color-dimension {
+  background-color: mat-color($mat-blue-gray, 50);
+}
+
+.background-color-metric {
+  background-color: mat-color($app-primary, 50);
+}
+
+table {
+  border-collapse: collapse;
+}
+
+tr.mat-row:hover {
+  box-shadow: 0px 0px 8px 0px black;
+  transform: scale(1);
+}
+
+td.mat-cell {
+  padding-right: 6px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.field-padding {
+  padding-right: 20px !important;
+}
+
+td.mat-column-label {
+  width: 20%;
+}
+
+td.mat-column-description {
+  width: 50%;
+}
+
+td.mat-column-fieldType {
+  width: 10%;
+}
+
+td.mat-column-fieldSelect {
+  width: 5%;
+}
+
+td.mat-column-type {
+  width: 5%;
+}
+
+td.mat-column-tables {
+  width: 5%;
+}
+
+td.mat-column-join {
+  width: 5%;
+  min-width: 100px;
+}
+
+.tables-list {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

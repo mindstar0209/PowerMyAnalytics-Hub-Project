@@ -1,0 +1,31 @@
+.container {
+  padding-top: 120px;
+}
+
+.resources {
+  width: 1000px;
+  margin: auto;
+}
+
+.resource {
+  display: flex;
+  flex-direction: column;
+  width: 250px;
+}
+
+.resource-image {
+  width: 100px;
+  margin: auto;
+  margin-bottom: 20px;
+}
+
+.resource-title {
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.resource-text {
+  text-align: center;
+  margin-bottom: 20px;
+}

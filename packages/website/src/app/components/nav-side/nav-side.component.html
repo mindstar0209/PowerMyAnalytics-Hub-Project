@@ -16,15 +16,32 @@
                 <fa-icon [icon]="['fas', menuGroup.groupIcon]" class="nav-icon-group nav-color-group"></fa-icon>
                 <span class="nav-item-group-title nav-color-group">{{ t(menuGroup.groupTitleKey) }}</span>
             </div>
-            <div *ngFor="let groupItem of menuGroup.groupItems" class="nav-item-routed"
-                [routerLink]="['organizations', organizationId, menuGroup.groupRoute, groupItem.route]"
-                routerLinkActive="nav-color-active">
-    
-                <div class="nav-item nav-item-child">
-                    <img *ngIf="groupItem.iconImage !== ''" class="nav-icon-image" [src]="groupItem.iconImage"/>
-                    {{ t(groupItem.titleKey) }}
+
+            <!-- Group children are in route 'organization' -->
+            <ng-container *ngIf="menuGroup.groupRouteIsOrganization">
+                <div *ngFor="let groupItem of menuGroup.groupItems" class="nav-item-routed"
+                    [routerLink]="['organizations', organizationId, menuGroup.groupRoute, groupItem.route]"
+                    routerLinkActive="nav-color-active">
+        
+                    <div class="nav-item nav-item-child">
+                        <img *ngIf="groupItem.iconImage !== ''" class="nav-icon-image" [src]="groupItem.iconImage"/>
+                        {{ t(groupItem.titleKey) }}
+                    </div>
                 </div>
-            </div>
+            </ng-container>
+
+            <!-- Group children are in NOT route 'organization' -->
+            <ng-container *ngIf="!menuGroup.groupRouteIsOrganization">
+                <div *ngFor="let groupItem of menuGroup.groupItems" class="nav-item-routed"
+                    [routerLink]="[menuGroup.groupRoute, groupItem.route]"
+                    routerLinkActive="nav-color-active">
+        
+                    <div class="nav-item nav-item-child">
+                        <img *ngIf="groupItem.iconImage !== ''" class="nav-icon-image" [src]="groupItem.iconImage"/>
+                        {{ t(groupItem.titleKey) }}
+                    </div>
+                </div>
+            </ng-container>
 
             <mat-divider *ngIf="i < menuGroups.length - 1"></mat-divider>
         </ng-container>

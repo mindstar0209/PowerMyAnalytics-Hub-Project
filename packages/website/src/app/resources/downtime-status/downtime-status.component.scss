@@ -1,0 +1,74 @@
+@import "variables";
+
+table {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  td:first-of-type {
+    width: 250px;
+  }
+
+  tbody td {
+    height: 52px;
+    border: 1px solid #aaa;
+    position: relative;
+
+    &:first-of-type {
+      border-left: none;
+
+      * {
+        vertical-align: middle;
+        line-height: 52px;
+      }
+
+      span {
+        margin-left: 8px;
+        cursor: pointer;
+      }
+
+      app-picture {
+        display: inline-block;
+        width: 32px;
+      }
+    }
+
+    &:last-of-type {
+      border-right: none;
+
+      .current-status {
+        position: absolute;
+        transform: translate(50%, -50%);
+
+        top: 50%;
+        right: 0;
+        color: green;
+        font-size: 1.3em;
+      }
+    }
+
+    &:not(:first-of-type) {
+      background: #eee;
+    }
+
+    .historic {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      color: mat-color($app-warn, 500);
+      background: #eee;
+    }
+  }
+}
+
+.error-menu {
+  padding: 4px 12px;
+
+  h6 {
+    margin: 0;
+  }
+
+  p {
+    white-space: pre-line;
+  }
+}

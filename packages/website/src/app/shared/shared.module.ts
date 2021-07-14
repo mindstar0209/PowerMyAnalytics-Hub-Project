@@ -87,6 +87,8 @@ import {faMoneyBill} from '@fortawesome/pro-solid-svg-icons/faMoneyBill';
 import {faEllipsisV} from '@fortawesome/pro-solid-svg-icons/faEllipsisV';
 import {faBell} from '@fortawesome/pro-solid-svg-icons/faBell';
 import {faQuestionCircle} from '@fortawesome/pro-solid-svg-icons/faQuestionCircle';
+import {faTimesCircle} from '@fortawesome/pro-solid-svg-icons/faTimesCircle';
+import {faBolt} from '@fortawesome/pro-solid-svg-icons/faBolt';
 
 const sharedPipes = [
   UserPipe,
@@ -167,7 +169,7 @@ export class SharedModule {
     const regularIcons = [faSearch];
     const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faMinus, faPlus, faCheckCircle, faInfoCircle,
       faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock, faCaretDown, faBars,
-      faAlbumCollection, faHouseUser, faFileExport, faTools, faObjectGroup, faUsers, faMoneyBill, faEllipsisV, faBell, faQuestionCircle];
+      faAlbumCollection, faHouseUser, faFileExport, faTools, faObjectGroup, faUsers, faMoneyBill, faEllipsisV, faBell, faQuestionCircle, faTimesCircle, faBolt];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

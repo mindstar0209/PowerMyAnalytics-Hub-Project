@@ -1,4 +1,4 @@
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary} from '../../interfaces/dictionary.interface';
 
 export interface Currency {
   name: string;

@@ -170,6 +170,13 @@
     "actions.openSheetExcelDesktop": "Desktop files cannot be opened",
     "actions.deleteScheduledRefresh": "Delete scheduled refresh"
   },
+  "organizations.organization.integrations.hub": {
+    "description": "Explore marketing metrics from data sources in the Power My Analytics hub.",
+    "no-connections": "Before you can build reports you must connect at least one account from the Data Sources page to import from.",
+    "help": "Build reports on the left. Then refresh a report to show the data.",
+    "loading": "Loading report ...",
+    "download": "Download CSV"
+  },
   "organizations.organization.integrations.sql": {
     "description": "Store your data in your own MySQL database.",
     "message.beta": "SQL integration is in Beta and will go live approximately in May 2021.",
@@ -549,6 +556,7 @@
   "organizations.organization.tabs.integrations.tabs.google-analytics.title": "Google Analytics",
   "organizations.organization.tabs.integrations.tabs.google-sheets.title": "Google Sheets",
   "organizations.organization.tabs.integrations.tabs.excel.title": "Microsoft Excel",
+  "organizations.organization.tabs.integrations.tabs.hub.title": "Data Explorer",
   "organizations.organization.tabs.integrations.tabs.sql.title": "SQL Warehouse",
   "organizations.organization.tabs.integrations.tabs.api.title": "API",
   "organizations.organization.tabs.usage.title": "Usage",

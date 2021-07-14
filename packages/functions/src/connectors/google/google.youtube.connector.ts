@@ -12,7 +12,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import fetch from 'node-fetch';
 
-export type YouTubeType = 'insights' | 'videos';
+export type YouTubeType = 'insights' | 'videos' | 'channel';
 
 export interface GoogleYouTubeReportDataConfig extends ReportDataConfig {
   type: YouTubeType;
@@ -34,6 +34,9 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
   dateColumn = 'day';
   dateRangeInvariant = new Set<YouTubeType>(['videos']);
   dateRangeSensitive = {insights: 180};
+  lifetimeReporting: any = {
+    channel: [this.dateColumn, [this.configMainKey]]
+  };
 
   tablesJoin = {
     insights: {
@@ -49,7 +52,7 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
     templateId: 'af8a3ba3-9c45-411c-9322-e6e269b71506'
   };
 
-  reportTypes: YouTubeType[] = ['insights', 'videos'];
+  reportTypes: YouTubeType[] = ['insights', 'videos', 'channel'];
 
   constructor() {
     super('google_youtube', new GoogleOAuthProvider());
@@ -186,6 +189,26 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
         }));
 
         return new DataResponse(report, videosReq.extras);
+
+      case 'channel':
+        path = this.provider.config.api.youtube.data;
+        res = (await this.request(path + 'channels', account.token, {
+          mine: true,
+          part: 'statistics',
+          maxResults: 50
+        })).data.items || [];
+
+        report = res.map((datum: any) => ({
+          day: toShortISO(new Date()),
+          channel_id: datum.id,
+          channel_lifetime: datum.statistics
+        }));
+        const channelReport = report.find(a => a.channel_id === config.channel_id);
+        if (!channelReport){
+          throw new Error('Channel report not found, maybe should apply pagination');
+        }
+
+        return new DataResponse([channelReport]);
 
       case 'insights':
         let requestDimensions: string[] = [], percentageMetrics: string[] = [];

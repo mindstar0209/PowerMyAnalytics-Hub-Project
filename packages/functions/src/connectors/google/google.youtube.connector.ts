@@ -29,6 +29,7 @@ export interface YouTubeChannel {
 export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleYouTubeReportDataConfig> {
   title = 'Youtube Analytics';
   logoName = 'google/google_youtube';
+  wwwConnectorId = 'youtube';
 
   configMainKey = 'channel_id';
   dateColumn = 'day';
@@ -203,8 +204,9 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
           channel_id: datum.id,
           channel_lifetime: datum.statistics
         }));
+
         const channelReport = report.find(a => a.channel_id === config.channel_id);
-        if (!channelReport){
+        if (!channelReport) {
           throw new Error('Channel report not found, maybe should apply pagination');
         }
 

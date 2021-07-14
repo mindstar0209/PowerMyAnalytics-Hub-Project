@@ -4,7 +4,7 @@ import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {FacebookAccount, FacebookOAuthProvider} from './facebook.oauth';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {adsetsCurrencyFields, adsetsFields, adsFields, attributionFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, insightsFields, pixelsFields, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
+import {adsetsCurrencyFields, adsetsFields, adsFields, attributionFields, availableActionBreakdowns, availableBreakdowns, campaignsCurrencyFields, campaignsFields, creativesFields, effectiveStatus, insightsFields, pixelsFields, siteSourceName, standardEvents, utmFields, utmVariableMapping} from './facebook.config';
 import {toShortISO, weekTime} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
@@ -121,12 +121,12 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
     date: [this.dateColumn],
     source: ['utm_source'],
     medium: ['utm_medium'],
-    campaign: ['utm_campaign', 'campaign_name', 'campaign_id', 'site_source_name', 'publisher_platform', 'platform_position'], // publisher platform and position are breakdowns. Added to the request, not to the import
+    campaign: ['utm_campaign', 'campaign_name', 'campaign_id', 'publisher_platform', 'platform_position'], // publisher platform and position are breakdowns. Added to the request, not to the import
     adContent: ['utm_content', 'adset_name', 'adset_id'],
     keyword: ['utm_term', 'ad_name', 'ad_id'],
     adDestinationUrl: ['link_url'],
     adCost: ['spend'],
-    adClicks: ['clicks'],
+    adClicks: ['actions_link_click'],
     impressions: ['impressions'],
   };
 
@@ -743,6 +743,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     // Fix UTM variables like {{campaign.name}}
     filteredData = filteredData.map(datum => {
+      // Add site source name
+      if (datum.publisher_platform) {
+        datum.site_source_name = siteSourceName[datum.publisher_platform];
+      }
+
       utmFields.filter(field => datum[field]).forEach(field => {
         Object.entries(utmVariableMapping).forEach(([k, v]) => {
           const varName = `{{${k}}}`;

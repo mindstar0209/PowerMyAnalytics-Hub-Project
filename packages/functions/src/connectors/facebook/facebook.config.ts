@@ -129,7 +129,10 @@ export const attributionFields = {
     {'key': 'app_custom_event.fb_mobile_add_to_cart', 'label': 'Mobile App Adds to Cart Conversion Value'},
     {'key': 'app_custom_event.fb_mobile_add_to_wishlist', 'label': 'Mobile App Adds to Wishlist Conversion Value'},
     {'key': 'app_custom_event.fb_mobile_content_view', 'label': 'Mobile App Content Views Conversion Value'},
-    {'key': 'app_custom_event.fb_mobile_initiated_checkout', 'label': 'Mobile App Checkouts Initiated Conversion Value'},
+    {
+      'key': 'app_custom_event.fb_mobile_initiated_checkout',
+      'label': 'Mobile App Checkouts Initiated Conversion Value'
+    },
     {'key': 'app_custom_event.fb_mobile_purchase', 'label': 'Mobile App Purchases Conversion Value'},
     {'key': 'app_custom_event.other', 'label': 'Mobile App Customize Product Conversion Value'},
     {'key': 'complete_registration', 'label': 'Registrations Completed Conversion Value'},
@@ -143,7 +146,10 @@ export const attributionFields = {
     {'key': 'offsite_conversion.fb_pixel_add_payment_info', 'label': 'Website Adds of Payment Info Conversion Value'},
     {'key': 'offsite_conversion.fb_pixel_add_to_cart', 'label': 'Website Adds to Cart Conversion Value'},
     {'key': 'offsite_conversion.fb_pixel_add_to_wishlist', 'label': 'Website Adds to Wishlist Conversion Value'},
-    {'key': 'offsite_conversion.fb_pixel_complete_registration', 'label': 'Website Registrations Completed Conversion Value'},
+    {
+      'key': 'offsite_conversion.fb_pixel_complete_registration',
+      'label': 'Website Registrations Completed Conversion Value'
+    },
     {'key': 'offsite_conversion.fb_pixel_custom', 'label': 'Website Customize Product Conversion Value'},
     {'key': 'offsite_conversion.fb_pixel_initiate_checkout', 'label': 'Website Checkouts Initiated Conversion Value'},
     {'key': 'offsite_conversion.fb_pixel_lead', 'label': 'Website Leads Conversion Value'},
@@ -227,13 +233,19 @@ export const attributionFields = {
     {'key': 'omni_view_content', 'label': 'DEPRECATED - Unique Content Views'},
     {'key': 'omni_initiated_checkout', 'label': 'DEPRECATED - Unique Checkouts Initiated'},
     {'key': 'offsite_conversion.fb_pixel_custom', 'label': 'DEPRECATED - Unique Website Products Customized'},
-    {'key': 'onsite_conversion.messaging_conversation_started_7d', 'label': 'onsite_conversion.messaging_conversation_started_7d'},
+    {
+      'key': 'onsite_conversion.messaging_conversation_started_7d',
+      'label': 'onsite_conversion.messaging_conversation_started_7d'
+    },
     {'key': 'onsite_conversion.lead_grouped', 'label': 'DEPRECATED - Unique On-Facebook Leads Grouped'},
     {'key': 'leadgen_grouped', 'label': 'DEPRECATED - Unique Lead Gen Grouped'},
     {'key': 'omni_search', 'label': 'DEPRECATED - Unique Searches'},
     {'key': 'omni_complete_registration', 'label': 'DEPRECATED - Unique Registrations Completed'},
     {'key': 'interactive_component_tap', 'label': 'DEPRECATED - Unique Interactive Component Taps'},
-    {'key': 'onsite_conversion.messaging_first_reply', 'label': 'DEPRECATED - Unique On-Facebook Messaging First Reply'},
+    {
+      'key': 'onsite_conversion.messaging_first_reply',
+      'label': 'DEPRECATED - Unique On-Facebook Messaging First Reply'
+    },
     {'key': 'onsite_conversion.submit_application', 'label': 'DEPRECATED - Unique On-Facebook Applications Submitted'},
     {'key': 'onsite_conversion.click_to_call', 'label': 'DEPRECATED - Unique On-Facebook Clicks to Call'},
     {'key': 'click_to_call_call_confirm', 'label': 'DEPRECATED - Unique Actions Click To Call Call Confirm'},
@@ -345,6 +357,13 @@ export const noneCustomInsights = new Set(['offsite_conversion.fb_pixel_custom',
 
 export const availableBreakdowns = new Set(['age', 'country', 'gender', 'impression_device', 'product_id', 'region', 'dma', 'frequency_value', 'hourly_stats_aggregated_by_advertiser_time_zone', 'hourly_stats_aggregated_by_audience_time_zone', 'place_page_id', 'publisher_platform', 'platform_position', 'device_platform']);
 export const availableActionBreakdowns = new Set(['action_device', 'action_canvas_component_name', 'action_carousel_card_id', 'action_carousel_card_name', 'action_destination', 'action_reaction', 'action_target_id', 'action_type', 'action_video_sound', 'action_video_type']);
+
+export const siteSourceName: Dictionary<string> = {
+  facebook: 'fb',
+  instagram: 'ig',
+  messenger: 'msg',
+  audience_network: 'an',
+};
 
 export const utmFields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
 export const utmVariableMapping = {

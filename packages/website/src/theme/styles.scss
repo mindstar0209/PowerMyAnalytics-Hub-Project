@@ -304,12 +304,36 @@ h6 {
   font-size: 18px;
 }
 
-/* Nav colors */
-
-.nav-color-group {
-  color: #00537B;
-}
+/* Colors */
 
 .nav-color-active {
   background-color: #e0f1f9;
+}
+
+.nav-color-blue {
+  color: #00537B;
+}
+
+.nav-color-gray {
+  color: gray;
+}
+
+/* Page title */
+
+.page-title {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.page-title-icon {
+  font-size: 32px;
+  margin-right: 18px;
+}
+
+.page-title-text {
+  font-size: 32px;
+  margin-right: 12px;
 }

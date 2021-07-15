@@ -26,7 +26,7 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
   menuItems = [
     {
       titleKey: 'hub.settings',
-      route: 'profile',
+      route: 'settings',
       icon: 'cog' as IconName,
     },
     {

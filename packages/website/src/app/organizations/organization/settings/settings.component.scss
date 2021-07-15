@@ -1,0 +1,42 @@
+@import "variables";
+
+.page-icon {
+  margin-right: 8px;
+}
+
+#setting-group {
+  background-color: lightblue;
+  border-radius: 6px;
+  padding: 16px
+}
+
+.setting {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: baseline;
+}
+
+.setting-label {
+  font-size: 14px;
+  width: 150px;
+  margin-right: 16px;
+  margin-top: 10px;
+}
+
+.setting-value {
+  color: black;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+::ng-deep mat-form-field#org-title {
+  .mat-form-field-wrapper {
+    padding-bottom: 0;
+  }
+
+  .mat-form-field-infix {
+    border-top: 0;
+    width: auto;
+  }
+}

@@ -1,20 +1,20 @@
 import {waitForAsync, ComponentFixture, TestBed} from '@angular/core/testing';
 
-import {ProfileComponent} from './profile.component';
+import {SettingsComponent} from './settings.component';
 
 describe('ProfileComponent', () => {
-  let component: ProfileComponent;
-  let fixture: ComponentFixture<ProfileComponent>;
-
+  let component: SettingsComponent;
+  let fixture: ComponentFixture<SettingsComponent>;
+SettingsComponent
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ProfileComponent]
+      declarations: [SettingsComponent]
     })
       .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ProfileComponent);
+    fixture = TestBed.createComponent(SettingsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

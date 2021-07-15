@@ -7,14 +7,14 @@
                 [routerLink]="['organizations', organizationId, menuGroup.groupRoute]"
                 routerLinkActive="nav-color-active">
 
-                <fa-icon [icon]="['fas', menuGroup.groupIcon]" class="nav-icon-group nav-color-group"></fa-icon>
-                <span class="nav-item-group-title nav-color-group">{{ t(menuGroup.groupTitleKey) }}</span>
+                <fa-icon [icon]="['fas', menuGroup.groupIcon]" class="nav-icon-group nav-color-blue"></fa-icon>
+                <span class="nav-item-group-title nav-color-blue">{{ t(menuGroup.groupTitleKey) }}</span>
             </div>
 
             <!-- Group with children -->
             <div *ngIf="menuGroup.groupItems.length > 0" class="nav-item nav-item-group">
-                <fa-icon [icon]="['fas', menuGroup.groupIcon]" class="nav-icon-group nav-color-group"></fa-icon>
-                <span class="nav-item-group-title nav-color-group">{{ t(menuGroup.groupTitleKey) }}</span>
+                <fa-icon [icon]="['fas', menuGroup.groupIcon]" class="nav-icon-group nav-color-blue"></fa-icon>
+                <span class="nav-item-group-title nav-color-blue">{{ t(menuGroup.groupTitleKey) }}</span>
             </div>
 
             <!-- Group children are in route 'organization' -->

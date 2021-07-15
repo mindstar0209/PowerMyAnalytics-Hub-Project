@@ -57,7 +57,7 @@ export class NavSideComponent implements OnInit {
     {
       groupTitleKey: 'sources',
       groupIcon: 'album-collection' as IconName,
-      groupRoute: 'sources',
+      groupRoute: 'providers',
       groupRouteIsOrganization: true,
       groupItems: []
     },

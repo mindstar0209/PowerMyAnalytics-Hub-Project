@@ -1,7 +1,6 @@
 import {CredentialsAuthenticationConfig} from '../base/base.oauth.credentials';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {Currency} from '../../utils/currencies/currencies';
-
+import {Currency} from '../../../../shared/utils/currencies/currencies';
 export interface CriteoAuthenticationConfig extends CredentialsAuthenticationConfig {
   apiUrl: string;
 }

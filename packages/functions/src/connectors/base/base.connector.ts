@@ -30,7 +30,7 @@ import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 import {ConnectorColor} from '../../../../shared/interfaces/connector-color';
 import {chunkArrayIterator} from '../../utils/chunk-array/chunk-array';
 import {optionalMiddleware} from '../../http/middlewares/optional.middleware';
-import {currencies} from '../../utils/currencies/currencies';
+import {currencies} from '../../../../shared/utils/currencies/currencies';
 import * as md5 from 'js-md5';
 import {flatArrayList, isIterable} from '../../utils/flat-array/flat-array';
 import {currentTotalMemory} from '../../utils/inspect/memory';

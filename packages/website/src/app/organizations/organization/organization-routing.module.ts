@@ -35,6 +35,10 @@ const routes: Routes = [
         path: 'billing',
         loadChildren: () => import('./billing/billing.module').then(mod => mod.BillingModule),
       },
+      {
+        path: 'settings',
+        loadChildren: () => import('./settings/settings.module').then(mod => mod.SettingsModule),
+      },
     ]
   },
 ];

@@ -90,6 +90,8 @@ import {faQuestionCircle} from '@fortawesome/pro-solid-svg-icons/faQuestionCircl
 import {faTimesCircle} from '@fortawesome/pro-solid-svg-icons/faTimesCircle';
 import {faBolt} from '@fortawesome/pro-solid-svg-icons/faBolt';
 
+import {MatIconModule} from '@angular/material/icon';
+
 const sharedPipes = [
   UserPipe,
   DocumentPipe,
@@ -156,6 +158,7 @@ const sharedComponents = [
     MatCardModule,
     MatTableModule,
     MatPaginatorModule,
+    MatIconModule,
     BackfillMenuModule
   ],
   providers: [

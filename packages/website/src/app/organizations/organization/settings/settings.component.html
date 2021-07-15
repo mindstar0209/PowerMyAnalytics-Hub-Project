@@ -1,0 +1,93 @@
+
+<div class="container-vertical">
+
+  <ng-container *transloco="let t; read: 'app.settings.organization'">
+
+    <ng-container *ngIf="organization$ | async as organization">
+      <ng-container *ngIf="user$ | async as user">
+        <div class="page-title">
+          <fa-icon [icon]="['fas', 'cog']" class="page-title-icon"></fa-icon>
+          <span class="page-title-text nav-color-gray">{{ t('title') }}:</span>
+          <span class="page-title-text nav-color-blue">{{organization.name}}</span>
+        </div>
+
+        <div id="setting-group">
+          <!-- Allow renaming of hub when current user is an owner -->
+          <ng-container class="setting" *ngIf="organization.usersData && organization.users[user.uid] && organization.users[user.uid] === 'owner'">
+            <form id="form" [formGroup]="form">
+              <div class="setting">
+                <div class="setting-label">{{ t('organizationName') }}:</div>
+                <mat-form-field id="org-title" appearance="outline">
+                  <input formControlName="organizationName" [value]="organization.name" matInput/>
+                </mat-form-field>
+              </div>
+            </form>
+          </ng-container>
+        
+          <div class="setting" *ngIf="organization.usersData && organization.users[user.uid] && organization.users[user.uid] !== 'owner'">
+            <div class="setting-label">{{ t('organizationName') }}:</div>
+            <div class="setting-value">{{organization.name}}</div>
+          </div>
+
+          <div class="setting">
+            <div class="setting-label">{{ t('userRole') }}:</div>
+            <div *ngIf="organization.usersData && organization.users[user.uid]" class="setting-value">{{organization.users[user.uid] | titlecase}}</div>
+          </div>
+
+          <div class="setting">
+            <div class="setting-label">{{ t('subscriptionStatus') }}:</div>
+            <div class="setting-value">{{ 'organizations.organization.billing.status.' + organization.billing.status | transloco }}</div>
+          </div>
+
+          <div class="setting">
+            <div class="setting-label">{{ t('subscriptionId') }}:</div>
+            <div class="setting-value">{{organization.billing.subscriptionId}}</div>
+          </div>
+
+          <div class="setting">
+            <div class="setting-label">{{ t('customerId') }}:</div>
+            <div class="setting-value">{{organization.billing.customerId}}</div>
+          </div>
+        </div>
+
+        <div>
+          <button *ngIf="organization.usersData && organization.users[user.uid] && organization.users[user.uid] === 'owner'"
+            form="form" (click)="setOrganizationName()" [disabled]="!form.valid" mat-raised-button>Save</button>
+        </div>
+
+      </ng-container>
+    </ng-container>
+  </ng-container>
+
+      <!-- Remove self from organization 
+      <div *transloco="let t; read: 'organizations.organization.billing.plans'" class="flex-row">
+      <button (click)="removeMember(org.organizationId, t('removeMemberConfirm'))"
+              *ngIf="org.organizationOwnerEmail !== user.email"
+              [matTooltip]="t('removeMember')"
+              class="mat-icon-button mat-button-base billing-warn"
+              mat-icon-button>
+        <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>
+      </button>
+      -->
+
+      <!-- Cancel subscription (for organization owner only) 
+      <button (click)="cancelSubscription(org.organizationId, t('cancelPlanConfirm'), t('cancelPlanWarning'))"
+              *ngIf="org.organizationOwnerEmail == user.email && org.subscriptionStatus !== 'cancelled' && org.subscriptionStatus !== 'trial_expired'"
+              [matTooltip]="t('cancelSubscription')"
+              class="mat-icon-button mat-button-base billing-warn"
+              mat-icon-button>
+        <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+      </button>
+      -->
+
+      <!-- Re-activate subscription when a payment method to exists (for organization owner only) 
+      <button (click)="reactivateSubscription(org.organizationId, t('reactivateSubscriptionConfirm'))"
+              *ngIf="org.organizationOwnerEmail == user.email && org.subscriptionStatus === 'cancelled' && org.subscriptionPaymentMethod"
+              [matTooltip]="t('reactivateSubscription')"
+              class="mat-icon-button mat-button-base billing-warn"
+              mat-icon-button>
+        <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>
+      </button>-->
+
+
+</div>

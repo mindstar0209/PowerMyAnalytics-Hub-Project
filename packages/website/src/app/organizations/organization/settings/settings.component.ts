@@ -6,30 +6,26 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {UserModel} from '@pma/shared/types/user';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {OrganizationsState} from '@store/organizations/organizations.state';
-import {MatTableDataSource} from '@angular/material/table';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
-import {CancelPlan, ReactivateSubscription, RemoveOrganizationMember} from '@store/organizations/organizations.actions';
+import {CancelPlan, ReactivateSubscription, RemoveOrganizationMember, SetOrganizationName} from '@store/organizations/organizations.actions';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 
 @Component({
-  selector: 'app-profile',
-  templateUrl: './profile.component.html',
-  styleUrls: ['./profile.component.scss']
+  selector: 'app-settings',
+  templateUrl: './settings.component.html',
+  styleUrls: ['./settings.component.scss']
 })
-export class ProfileComponent extends BaseComponent implements OnInit {
+export class SettingsComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
-  @Select(OrganizationsState.list) organizations$: Observable<OrganizationModel[]>;
+  @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
   user: UserModel;
-  userOrganizations: any[] = [];
-
-  dataSource: MatTableDataSource<any>;
-  displayedColumns = ['name', 'subscriptionStatus', 'subscriptionId', 'customerId', 'actions'];
-
+  form: FormGroup;
   translationPathRoot = 'organizations.organization.billing.';
-
+  
   constructor(private store: Store,
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,
@@ -38,47 +34,15 @@ export class ProfileComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit() {
-    // Current user
+    // Organization owners can rename the organization
+    this.form = new FormGroup({
+      organizationName: new FormControl(null, [Validators.required])
+    });
 
-    this.user$.pipe(
+    this.organization$.pipe(
       filter(Boolean),
-      distinctUntilChanged(),
-      tap((user: UserModel) => {
-        this.user = user;
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-
-    // Current user organizations
-
-    this.organizations$.pipe(
-      filter(Boolean),
-      distinctUntilChanged(),
-      tap((organizations: OrganizationModel[]) => {
-        this.userOrganizations = organizations.map(organization => {
-          let ownerEmail = '';
-
-          if (organization.usersData) {
-            for (const userData of organization.usersData) {
-              if (organization.users[userData.uid] === 'owner') {
-                ownerEmail = userData.email;
-              }
-            }
-          }
-
-          return {
-            organizationId: organization.id,
-            organizationName: organization.name,
-            organizationOwnerEmail: ownerEmail,
-            subscriptionStatus: organization.billing.status,
-            subscriptionPaymentMethod: organization.billing.paymentMethod,
-            subscriptionId: organization.billing.subscriptionId, // this.hyphenateId(organization.billing.subscriptionId),
-            customerId: organization.billing.customerId // this.hyphenateId(organization.billing.customerId)
-          };
-        });
-
-        // console.log('User organizations:', this.userOrganizations);
-        this.dataSource = new MatTableDataSource(this.userOrganizations);
+      tap((organization: OrganizationModel) => {
+        this.form.patchValue({organizationName: organization.name});
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -95,6 +59,11 @@ export class ProfileComponent extends BaseComponent implements OnInit {
     }
 
     return hyphenated;
+  }
+
+  setOrganizationName() {
+    const name = this.form.get('organizationName').value;
+    this.store.dispatch(new SetOrganizationName(name));
   }
 
   cancelSubscription(organizationId: string, title: string, message: string = '') {

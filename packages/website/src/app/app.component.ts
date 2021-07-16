@@ -91,7 +91,7 @@ export class AppComponent implements OnInit {
 
     setTimeout(() => {
       window.dispatchEvent(new Event('resize'));
-    }, 500);
+    }, 600);
   }
 
   toggleSidenav(sidenav: MatSidenav): Promise<MatDrawerToggleResult> {

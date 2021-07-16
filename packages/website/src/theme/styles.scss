@@ -156,6 +156,10 @@ h6 {
   align-items: flex-start;
 }
 
+.flex-row-align-end {
+  align-items: flex-end;
+}
+
 .flex-row-align-baseline {
   align-items: baseline;
 }
@@ -316,6 +320,17 @@ h6 {
 
 .nav-color-gray {
   color: gray;
+}
+
+.button-standard:not(.mat-button-disabled) {
+  color: white;
+  background-color: mat-color($app-accent, 800);
+}
+
+.button-warn:not(.mat-button-disabled) {
+  border: 1px solid mat-color($app-warn, 800);
+  color: mat-color($app-warn, 800);
+  background-color: rgb(0, 0, 0, 0);
 }
 
 /* Page title */

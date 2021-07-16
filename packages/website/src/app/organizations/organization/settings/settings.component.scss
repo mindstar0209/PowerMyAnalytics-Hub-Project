@@ -4,8 +4,8 @@
   margin-right: 8px;
 }
 
-#setting-group {
-  background-color: lightblue;
+.setting-group {
+  background-color: white;
   border-radius: 6px;
   padding: 16px
 }
@@ -39,4 +39,8 @@
     border-top: 0;
     width: auto;
   }
+}
+
+button {
+  margin-left: 10px;
 }

@@ -11,83 +11,85 @@
           <span class="page-title-text nav-color-blue">{{organization.name}}</span>
         </div>
 
-        <div id="setting-group">
-          <!-- Allow renaming of hub when current user is an owner -->
-          <ng-container class="setting" *ngIf="organization.usersData && organization.users[user.uid] && organization.users[user.uid] === 'owner'">
-            <form id="form" [formGroup]="form">
-              <div class="setting">
-                <div class="setting-label">{{ t('organizationName') }}:</div>
-                <mat-form-field id="org-title" appearance="outline">
-                  <input formControlName="organizationName" [value]="organization.name" matInput/>
-                </mat-form-field>
-              </div>
-            </form>
-          </ng-container>
-        
-          <div class="setting" *ngIf="organization.usersData && organization.users[user.uid] && organization.users[user.uid] !== 'owner'">
-            <div class="setting-label">{{ t('organizationName') }}:</div>
-            <div class="setting-value">{{organization.name}}</div>
-          </div>
+        <div class="setting-group flex-row-between flex-row-align-end">
+          <!-- Left side -->
+          <div>
+            <!-- Allow renaming of hub when current user is an owner -->
+            <ng-container class="setting" *ngIf="organization.users[user.uid] && organization.users[user.uid] === 'owner'">
+              <form id="form" [formGroup]="form">
+                <div class="setting">
+                  <div class="setting-label">{{ t('organizationName') }}:</div>
+                  <mat-form-field id="org-title" appearance="outline">
+                    <input formControlName="organizationName" [value]="organization.name" matInput/>
+                  </mat-form-field>
+                </div>
+              </form>
+            </ng-container>
+          
+            <div class="setting" *ngIf="organization.users[user.uid] && organization.users[user.uid] !== 'owner'">
+              <div class="setting-label">{{ t('organizationName') }}:</div>
+              <div class="setting-value">{{organization.name}}</div>
+            </div>
 
-          <div class="setting">
-            <div class="setting-label">{{ t('userRole') }}:</div>
-            <div *ngIf="organization.usersData && organization.users[user.uid]" class="setting-value">{{organization.users[user.uid] | titlecase}}</div>
-          </div>
+            <div class="setting">
+              <div class="setting-label">{{ t('userRole') }}:</div>
+              <div *ngIf="organization.users[user.uid]" class="setting-value">{{organization.users[user.uid] | titlecase}}</div>
+            </div>
 
-          <div class="setting">
-            <div class="setting-label">{{ t('subscriptionStatus') }}:</div>
-            <div class="setting-value">{{ 'organizations.organization.billing.status.' + organization.billing.status | transloco }}</div>
-          </div>
+            <div class="setting">
+              <div class="setting-label">{{ t('subscriptionStatus') }}:</div>
+              <div class="setting-value">{{ 'organizations.organization.billing.status.' + organization.billing.status | transloco }}</div>
+            </div>
 
-          <div class="setting">
-            <div class="setting-label">{{ t('subscriptionId') }}:</div>
-            <div class="setting-value">{{organization.billing.subscriptionId}}</div>
-          </div>
+            <div class="setting">
+              <div class="setting-label">{{ t('subscriptionId') }}:</div>
+              <div class="setting-value">{{organization.billing.subscriptionId}}</div>
+            </div>
 
-          <div class="setting">
-            <div class="setting-label">{{ t('customerId') }}:</div>
-            <div class="setting-value">{{organization.billing.customerId}}</div>
+            <div class="setting">
+              <div class="setting-label">{{ t('customerId') }}:</div>
+              <div class="setting-value">{{organization.billing.customerId}}</div>
+            </div>
+          </div>
+          
+          <!-- Right side -->
+          <div class="flex-row-between flex-row-align-end">
+            <button mat-flat-button class="button-standard"
+                    *ngIf="organization.users[user.uid] && organization.users[user.uid] === 'owner'"
+                    form="form" (click)="setOrganizationName()" [disabled]="!form.valid">Save
+            </button>
+
+              <!-- Remove self from organization -->
+            <ng-container *transloco="let t; read: 'organizations.organization.billing.plans'">
+              <button mat-stroked-button class="button-warn"
+                      *ngIf="organization.users[user.uid] && organization.users[user.uid] !== 'owner'"
+                      (click)="removeMember(organization.id, user.uid, t('removeMemberConfirm'))"
+                      [matTooltip]="t('removeMember')">
+                <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>
+                Remove Myself From This Hub
+              </button>
+
+              <!-- Cancel subscription ( owner only) -->
+              <button mat-stroked-button class="button-warn"
+                      (click)="cancelSubscription(organization.id, t('cancelPlanConfirm'), t('cancelPlanWarning'))"
+                      *ngIf="organization.users[user.uid] && organization.users[user.uid] == 'owner' && organization.billing.status !== 'cancelled' && organization.billing.status !== 'trial_expired'"
+                      [matTooltip]="t('cancelSubscription')">
+                <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+                Cancel Subscription
+              </button>
+
+              <!-- Re-activate subscription when a payment method to exists (owner only) -->
+              <button mat-stroked-button class="button-warn"
+                      *ngIf="organization.users[user.uid] && organization.users[user.uid] == 'owner' && organization.billing.status === 'cancelled' && organization.billing.paymentMethod"
+                      (click)="reactivateSubscription(organization.id, t('reactivateSubscriptionConfirm'))"
+                      [matTooltip]="t('reactivateSubscription')">
+                <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>
+                Re-activate Subscription
+              </button>
+            </ng-container>
           </div>
         </div>
-
-        <div>
-          <button *ngIf="organization.usersData && organization.users[user.uid] && organization.users[user.uid] === 'owner'"
-            form="form" (click)="setOrganizationName()" [disabled]="!form.valid" mat-raised-button>Save</button>
-        </div>
-
       </ng-container>
     </ng-container>
   </ng-container>
-
-      <!-- Remove self from organization 
-      <div *transloco="let t; read: 'organizations.organization.billing.plans'" class="flex-row">
-      <button (click)="removeMember(org.organizationId, t('removeMemberConfirm'))"
-              *ngIf="org.organizationOwnerEmail !== user.email"
-              [matTooltip]="t('removeMember')"
-              class="mat-icon-button mat-button-base billing-warn"
-              mat-icon-button>
-        <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>
-      </button>
-      -->
-
-      <!-- Cancel subscription (for organization owner only) 
-      <button (click)="cancelSubscription(org.organizationId, t('cancelPlanConfirm'), t('cancelPlanWarning'))"
-              *ngIf="org.organizationOwnerEmail == user.email && org.subscriptionStatus !== 'cancelled' && org.subscriptionStatus !== 'trial_expired'"
-              [matTooltip]="t('cancelSubscription')"
-              class="mat-icon-button mat-button-base billing-warn"
-              mat-icon-button>
-        <fa-icon [icon]="['fas', 'trash']"></fa-icon>
-      </button>
-      -->
-
-      <!-- Re-activate subscription when a payment method to exists (for organization owner only) 
-      <button (click)="reactivateSubscription(org.organizationId, t('reactivateSubscriptionConfirm'))"
-              *ngIf="org.organizationOwnerEmail == user.email && org.subscriptionStatus === 'cancelled' && org.subscriptionPaymentMethod"
-              [matTooltip]="t('reactivateSubscription')"
-              class="mat-icon-button mat-button-base billing-warn"
-              mat-icon-button>
-        <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>
-      </button>-->
-
-
 </div>

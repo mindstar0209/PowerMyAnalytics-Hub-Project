@@ -22,7 +22,6 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
-  user: UserModel;
   form: FormGroup;
   translationPathRoot = 'organizations.organization.billing.';
   
@@ -39,9 +38,11 @@ export class SettingsComponent extends BaseComponent implements OnInit {
       organizationName: new FormControl(null, [Validators.required])
     });
 
+    // Current organization
     this.organization$.pipe(
       filter(Boolean),
       tap((organization: OrganizationModel) => {
+        // Allow editing hub name
         this.form.patchValue({organizationName: organization.name});
       }),
       takeUntil(this.ngUnsubscribe)
@@ -107,13 +108,13 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
-  removeMember(organizationId: string, title: string, message: string = '') {
+  removeMember(organizationId: string, userId: string, title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
     dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new RemoveOrganizationMember(this.user.uid, organizationId))),
+      switchMap(() => this.store.dispatch(new RemoveOrganizationMember(userId, organizationId))),
       tap(() => {
         // Notify user of change
         const messageNotify = this.transloco.translate(this.translationPathRoot + 'userRemoved');

@@ -6,10 +6,11 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {SelectOrganization} from '@store/organizations/organizations.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable} from 'rxjs';
-import {distinctUntilChanged, filter, takeUntil, tap} from 'rxjs/operators';
+import {distinctUntilChanged, filter, first, takeUntil, tap} from 'rxjs/operators';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {OrganizationNameDialogComponent} from './components/organization-name-dialog/organization-name-dialog.component';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
+import {TranslocoService} from '@ngneat/transloco';
 
 @Component({
   selector: 'app-organization',
@@ -20,7 +21,11 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
 
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
-  constructor(private store: Store, private route: ActivatedRoute, private dialog: MatDialog, private router: Router) {
+  constructor(private store: Store,
+              private route: ActivatedRoute,
+              private dialog: MatDialog,
+              private router: Router,
+              private transloco: TranslocoService) {
     super();
   }
 
@@ -28,6 +33,7 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
     this.setOrganizationByParams();
     this.checkOrganizationName();
     this.checkOrganizationSubscriptionStatus();
+    this.checkSheetsLogin();
   }
 
   checkOrganizationName() {
@@ -47,6 +53,39 @@ export class OrganizationComponent extends BaseComponent implements OnInit {
       filter((organization: OrganizationModel) =>
         !organization.billing.isActive && organization.billing.status !== 'cancelled' && organization.billing.status !== 'paused'),
       tap(this.promptPayment.bind(this)),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  checkSheetsLogin() {
+    this.route.queryParams.pipe(
+      filter((params: any) => params.sheets),
+      tap(this.promptSheetsLogin.bind(this)),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  async promptSheetsLogin() {
+    // Wait for translations
+    this.transloco.selectTranslateObject('app.dialogs.confirm.sheetsLogin').pipe(
+      filter(Boolean),
+      first(),
+      tap((translation: any) => {
+        const title = translation.title;
+        const content = translation.content;
+
+        const actions = [{
+            primary: true,
+            value: 'ok',
+            callback: () => {
+              dialogRef.close();
+            }
+          }];
+
+        const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+          data: { title, content, actions }
+        });
+      }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }

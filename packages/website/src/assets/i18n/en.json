@@ -516,6 +516,10 @@
   "organizations.organization.providers.dialogs.provider.snackbars.accountRemoved": "You have removed '{{name}}' from your accounts",
   "app.dialogs.confirm.title": "Are you sure?",
   "app.dialogs.confirm.content": "Are you sure you're willing to do this action?",
+  "app.dialogs.confirm.sheetsLogin": {
+    "title": "Login successful",
+    "content": "You can close this page and refresh the Google Sheets page to finish logging in"
+  },
   "api.errors.internal": "Something went wrong. Please try again later.",
   "api.errors.unknown": "Unknown Error",
   "email": "Missing value for 'email'",
@@ -523,6 +527,7 @@
   "app.dialogs.confirm.actions.cancel": "Cancel",
   "app.dialogs.confirm.actions.payLater": "Pay Later",
   "app.dialogs.confirm.actions.payNow": "Pay Now",
+  "app.dialogs.confirm.actions.ok": "OK",
   "api.errors.notFound.user": "We could not find an account in our system with that email. Please have this email create an account with us first, then add them to your organization.",
   "api.errors.notFound.organization": "We couldn't find the desired organization.",
   "api.errors.user_already_exists": "The member already exists.",

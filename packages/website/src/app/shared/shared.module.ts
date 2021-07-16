@@ -129,6 +129,7 @@ const sharedComponents = [
     ...sharedPipes,
     ...sharedComponents,
     FontAwesomeModule,
+    MatIconModule,
     PageTitleComponent,
     ConfigFormComponent
   ],

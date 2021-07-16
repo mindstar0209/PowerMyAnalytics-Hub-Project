@@ -322,15 +322,26 @@ h6 {
   color: gray;
 }
 
+/* Buttons */
+
 .button-standard:not(.mat-button-disabled) {
   color: white;
   background-color: mat-color($app-accent, 800);
+
+  &:hover {
+    background-color: mat-color($app-accent, 900);
+  }
 }
 
 .button-warn:not(.mat-button-disabled) {
   border: 1px solid mat-color($app-warn, 800);
   color: mat-color($app-warn, 800);
   background-color: rgb(0, 0, 0, 0);
+}
+
+.button-icon {
+  font-size: 22px;
+  margin-right: 6px;
 }
 
 /* Page title */

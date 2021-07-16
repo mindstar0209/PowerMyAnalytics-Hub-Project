@@ -1,6 +1,5 @@
 
 <div class="container-vertical">
-
   <ng-container *transloco="let t; read: 'app.settings.organization'">
 
     <ng-container *ngIf="organization$ | async as organization">
@@ -53,40 +52,38 @@
           </div>
           
           <!-- Right side -->
-          <div class="flex-row-between flex-row-align-end">
-            <button mat-flat-button class="button-standard"
-                    *ngIf="organization.users[user.uid] && organization.users[user.uid] === 'owner'"
-                    form="form" (click)="setOrganizationName()" [disabled]="!form.valid">Save
+          <div class="flex-row-between flex-row-align-end" *transloco="let t; read: 'organizations.organization.billing.plans'">
+            <!-- Remove self from organization (non-owner) -->
+            <button mat-stroked-button class="button-warn"
+                    *ngIf="organization.users[user.uid] && organization.users[user.uid] !== 'owner'"
+                    (click)="removeMember(organization.id, user.uid, t('removeMemberConfirm'))">
+              <mat-icon class="button-icon">person_remove</mat-icon>
+              {{ t('removeMember') }} 
             </button>
 
-              <!-- Remove self from organization -->
-            <ng-container *transloco="let t; read: 'organizations.organization.billing.plans'">
-              <button mat-stroked-button class="button-warn"
-                      *ngIf="organization.users[user.uid] && organization.users[user.uid] !== 'owner'"
-                      (click)="removeMember(organization.id, user.uid, t('removeMemberConfirm'))"
-                      [matTooltip]="t('removeMember')">
-                <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>
-                Remove Myself From This Hub
-              </button>
+            <!-- Cancel subscription (owner) -->
+            <button mat-stroked-button class="button-warn"
+                    (click)="cancelSubscription(organization.id, t('cancelPlanConfirm'), t('cancelPlanWarning'))"
+                    *ngIf="organization.users[user.uid] && organization.users[user.uid] == 'owner' && organization.billing.status !== 'cancelled' && organization.billing.status !== 'trial_expired'">
+              <mat-icon class="button-icon">logout</mat-icon>
+              {{ t('cancelSubscription') }}
+            </button>
 
-              <!-- Cancel subscription ( owner only) -->
-              <button mat-stroked-button class="button-warn"
-                      (click)="cancelSubscription(organization.id, t('cancelPlanConfirm'), t('cancelPlanWarning'))"
-                      *ngIf="organization.users[user.uid] && organization.users[user.uid] == 'owner' && organization.billing.status !== 'cancelled' && organization.billing.status !== 'trial_expired'"
-                      [matTooltip]="t('cancelSubscription')">
-                <fa-icon [icon]="['fas', 'trash']"></fa-icon>
-                Cancel Subscription
-              </button>
+            <!-- Re-activate subscription, when a payment method exists (owner) -->
+            <button mat-stroked-button class="button-warn"
+                    *ngIf="organization.users[user.uid] && organization.users[user.uid] == 'owner' && organization.billing.status === 'cancelled' && organization.billing.paymentMethod"
+                    (click)="reactivateSubscription(organization.id, t('reactivateSubscriptionConfirm'))">
+              <mat-icon class="button-icon">sync</mat-icon>
+              {{ t('reactivateSubscription') }}
+            </button>
 
-              <!-- Re-activate subscription when a payment method to exists (owner only) -->
-              <button mat-stroked-button class="button-warn"
-                      *ngIf="organization.users[user.uid] && organization.users[user.uid] == 'owner' && organization.billing.status === 'cancelled' && organization.billing.paymentMethod"
-                      (click)="reactivateSubscription(organization.id, t('reactivateSubscriptionConfirm'))"
-                      [matTooltip]="t('reactivateSubscription')">
-                <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>
-                Re-activate Subscription
-              </button>
-            </ng-container>
+            <!-- Save hub name -->
+            <button mat-flat-button class="button-standard"
+                    *ngIf="organization.users[user.uid] && organization.users[user.uid] === 'owner'"
+                    form="form" (click)="setOrganizationName()" [disabled]="!form.valid">
+              <mat-icon class="button-icon">save</mat-icon>
+              {{ t('saveHubName') }} 
+            </button>
           </div>
         </div>
       </ng-container>

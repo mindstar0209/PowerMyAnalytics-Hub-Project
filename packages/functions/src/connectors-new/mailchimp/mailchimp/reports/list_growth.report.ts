@@ -1,5 +1,5 @@
 import {DateRange} from '../../../../../../shared/interfaces/date-range';
-import {MailChimpAccount, MailChimpProvider} from '../../mailchimp.provider';
+import {MailchimpAccount, MailchimpProvider} from '../../mailchimp.provider';
 import {ReportDataConfig} from '../../../../connectors/base/base.connector';
 import {DateInvariantConnectorReport} from '../../../base/connector.report';
 
@@ -10,8 +10,8 @@ interface MailchimpListGrowthReportConfig extends ReportDataConfig {
 export class MailchimpListGrowthReport extends DateInvariantConnectorReport {
   type = 'list_growth';
 
-  async report(account: MailChimpAccount, dateRange: DateRange, config: MailchimpListGrowthReportConfig) {
-    const client = MailChimpProvider.getClient(account);
+  async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpListGrowthReportConfig) {
+    const client = MailchimpProvider.getClient(account);
 
     const growth = await client.listGrowthReport(config.list_id, config.page);
 
@@ -28,7 +28,7 @@ export class MailchimpListGrowthReport extends DateInvariantConnectorReport {
     });
   }
 
-  queries(account: MailChimpAccount) {
+  queries(account: MailchimpAccount) {
     const lists = account.lists ? account.lists : [];
     return lists.map(c => ({list_id: c.id}));
   }

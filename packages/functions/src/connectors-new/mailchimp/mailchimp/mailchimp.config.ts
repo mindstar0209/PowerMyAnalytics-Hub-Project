@@ -1,13 +1,13 @@
 import {ConfigItem} from '../../../../../shared/types/connector';
 import {AccountsService} from '../../../services/accounts.service';
-import {MailChimpAccount, MailChimpProvider} from '../mailchimp.provider';
+import {MailchimpAccount, MailchimpProvider} from '../mailchimp.provider';
 import {ConnectorConfig} from '../../base/base.config';
 
 export class MailchimpConnectorConfig extends ConnectorConfig {
   isCurrencySupported = true;
 
-  async config(account: MailChimpAccount): Promise<ConfigItem[]> {
-    const client = MailChimpProvider.getClient(account);
+  async config(account: MailchimpAccount): Promise<ConfigItem[]> {
+    const client = MailchimpProvider.getClient(account);
 
     const [lists, campaigns, automations] = await Promise.all([client.lists(), client.campaigns(), client.automations()]);
 

@@ -1,5 +1,5 @@
 import {DateRange} from '../../../../../../shared/interfaces/date-range';
-import {MailChimpAccount, MailChimpProvider} from '../../mailchimp.provider';
+import {MailchimpAccount, MailchimpProvider} from '../../mailchimp.provider';
 import {toShortISO} from '../../../../../../shared/utils/date/date';
 import {ReportDataConfig} from '../../../../connectors/base/base.connector';
 import {LifetimeConnectorReport} from '../../../base/connector.report';
@@ -18,8 +18,8 @@ export class MailchimpCampaignsReport extends LifetimeConnectorReport {
     }
   };
 
-  async report(account: MailChimpAccount, dateRange: DateRange, config: MailchimpCampaignsReportConfig) {
-    const client = MailChimpProvider.getClient(account);
+  async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpCampaignsReportConfig) {
+    const client = MailchimpProvider.getClient(account);
     const day: string = toShortISO(new Date());
 
     const reports = await client.campaignsReport(config.page);
@@ -53,7 +53,7 @@ export class MailchimpCampaignsReport extends LifetimeConnectorReport {
     }).tz(account.timezone);
   }
 
-  queries(account: MailChimpAccount) {
+  queries(account: MailchimpAccount) {
     const campaigns = account.campaigns ? account.campaigns : [];
     return campaigns.length > 0 ? [{campaign_id: campaigns.map(c => c.id)}] : [];
   }

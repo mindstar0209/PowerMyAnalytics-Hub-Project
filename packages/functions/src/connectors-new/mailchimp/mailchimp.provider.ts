@@ -5,7 +5,7 @@ import {MailchimpAuth} from './mailchimp.auth';
 import {Metadata, MetadataColor} from '../base/base.metadata';
 import {Provider} from '../base/base.provider';
 
-export interface MailChimpAccount extends ProviderAccountDocument {
+export interface MailchimpAccount extends ProviderAccountDocument {
   metadata: {
     dc: string;
     role: string;
@@ -17,13 +17,13 @@ export interface MailChimpAccount extends ProviderAccountDocument {
   automations?: any[];
 }
 
-export class MailChimpProvider extends Provider<MailChimpAccount> {
+export class MailchimpProvider extends Provider<MailchimpAccount> {
   type = 'mailchimp';
 
   metadata: Metadata = new Metadata(this.type, 'Mailchimp', new MetadataColor('#111111', 'white'));
   auth = new MailchimpAuth(this);
 
-  static getClient(account: Partial<MailChimpAccount>) {
+  static getClient(account: Partial<MailchimpAccount>) {
     if (!account.token) {
       throw new Error('Missing account token');
     }
@@ -36,12 +36,12 @@ export class MailChimpProvider extends Provider<MailChimpAccount> {
   }
 
   async account(token: Token) {
-    const client = MailChimpProvider.getClient({token});
+    const client = MailchimpProvider.getClient({token});
 
     const metadata = await client.metadata();
     delete metadata.login;
 
-    const account: Partial<MailChimpAccount> = {
+    const account: Partial<MailchimpAccount> = {
       id: metadata.user_id,
       name: metadata.accountname,
       email: metadata.login && metadata.login.email ? metadata.login.email : null,
@@ -49,10 +49,9 @@ export class MailChimpProvider extends Provider<MailChimpAccount> {
       metadata
     };
 
-    // ask for timezone
     const me = await client.me();
     account.timezone = me.account_timezone;
 
-    return account as MailChimpAccount;
+    return account as MailchimpAccount;
   }
 }

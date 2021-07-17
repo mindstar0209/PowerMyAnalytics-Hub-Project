@@ -5,16 +5,16 @@ import {MailchimpAutomationsReport} from './reports/automations.report';
 import {MailchimpAutomationEmailsReport} from './reports/automation_emails.report';
 import {MailchimpListGrowthReport} from './reports/list_growth.report';
 import {MailchimpCampaignsDimensionsReport} from './reports/campaigns_dimensions.report';
-import {MailChimpAccount, MailChimpProvider} from '../mailchimp.provider';
+import {MailchimpAccount, MailchimpProvider} from '../mailchimp.provider';
 import {MailchimpConnectorConfig} from './mailchimp.config';
 import {Connector} from '../../base/base.connector';
 import {Metadata} from '../../base/base.metadata';
 
 
-export class MailchimpConnector extends Connector<MailChimpAccount> {
+export class MailchimpConnector extends Connector<MailchimpAccount> {
   type = 'mailchimp';
 
-  provider = new MailChimpProvider()
+  provider = new MailchimpProvider()
   metadata = new Metadata(this.type, 'Mailchimp Analytics', this.provider.metadata.color)
 
   config = new MailchimpConnectorConfig(this);

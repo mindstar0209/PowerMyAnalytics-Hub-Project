@@ -1,18 +1,18 @@
 import {DateRange} from '../../../../../../shared/interfaces/date-range';
-import {MailChimpAccount, MailChimpProvider} from '../../mailchimp.provider';
+import {MailchimpAccount, MailchimpProvider} from '../../mailchimp.provider';
 import {toShortISO} from '../../../../../../shared/utils/date/date';
 import {ReportDataConfig} from '../../../../connectors/base/base.connector';
 import {LifetimeConnectorReport} from '../../../base/connector.report';
 
-type MailChimpListReportConfig = ReportDataConfig;
+type MailchimpListReportConfig = ReportDataConfig;
 
 export class MailchimpListsReport extends LifetimeConnectorReport {
   type = 'lists';
   dateColumns = ['day'];
   groupKeys = ['list_id'];
 
-  async report(account: MailChimpAccount, dateRange: DateRange, config: MailChimpListReportConfig) {
-    const client = MailChimpProvider.getClient(account);
+  async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpListReportConfig) {
+    const client = MailchimpProvider.getClient(account);
     const day: string = toShortISO(new Date());
 
     const lists = await client.listsReport(config.page);
@@ -28,7 +28,7 @@ export class MailchimpListsReport extends LifetimeConnectorReport {
     });
   }
 
-  queries(account: MailChimpAccount) {
+  queries(account: MailchimpAccount) {
     const lists = account.lists ? account.lists : [];
     return lists.length > 0 ? [{list_id: lists.map(c => c.id)}] : [];
   }

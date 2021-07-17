@@ -2,8 +2,11 @@ import {Provider} from '../base/base.provider';
 import {UserGrantAuth} from '../base/auth/base.user-grant.auth';
 
 export class MailchimpAuth extends UserGrantAuth {
-  // https://us9.admin.mailchimp.com/account/oauth2/client?id=172196012118
-  // Mailchimp app can only setup 1 redirect
+  /***
+   * Authentication App: https://us9.admin.mailchimp.com/account/oauth2/client?id=172196012118
+   * Admin Users: AmitMY (amitmoryossef@gmail.com)
+   * Can emulate redirect: No, app can only setup 1 redirect
+   */
 
   constructor(provider: Provider) {
     super(provider, {

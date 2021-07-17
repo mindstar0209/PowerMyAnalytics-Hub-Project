@@ -1,5 +1,5 @@
 import {DateRange} from '../../../../../../shared/interfaces/date-range';
-import {MailChimpAccount, MailChimpProvider} from '../../mailchimp.provider';
+import {MailchimpAccount, MailchimpProvider} from '../../mailchimp.provider';
 import {toShortISO} from '../../../../../../shared/utils/date/date';
 import {ReportDataConfig} from '../../../../connectors/base/base.connector';
 import {LifetimeConnectorReport} from '../../../base/connector.report';
@@ -14,8 +14,8 @@ export class MailchimpAutomationEmailsReport extends LifetimeConnectorReport {
   dateColumns = ['start_time'];
   groupKeys = ['email_id'];
 
-  async report(account: MailChimpAccount, dateRange: DateRange, config: MailchimpAutomationEmailsReportConfig) {
-    const client = MailChimpProvider.getClient(account);
+  async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpAutomationEmailsReportConfig) {
+    const client = MailchimpProvider.getClient(account);
     const day: string = toShortISO(new Date());
 
     const emails = await client.automationEmailsReport(config.automation_id, config.page);
@@ -37,7 +37,7 @@ export class MailchimpAutomationEmailsReport extends LifetimeConnectorReport {
     }).tz(account.timezone);
   }
 
-  queries(account: MailChimpAccount) {
+  queries(account: MailchimpAccount) {
     const automations = account.automations ? account.automations : [];
     return automations.map(a => ({automation_id: a.id}));
   }

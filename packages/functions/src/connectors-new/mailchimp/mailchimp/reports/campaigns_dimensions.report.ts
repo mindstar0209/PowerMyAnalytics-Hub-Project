@@ -1,5 +1,5 @@
 import {DateRange} from '../../../../../../shared/interfaces/date-range';
-import {MailChimpAccount, MailChimpProvider} from '../../mailchimp.provider';
+import {MailchimpAccount, MailchimpProvider} from '../../mailchimp.provider';
 import {ReportDataConfig} from '../../../../connectors/base/base.connector';
 import {DateInvariantConnectorReport} from '../../../base/connector.report';
 
@@ -8,8 +8,8 @@ type MailchimpCampaignsDimensionsReportConfig = ReportDataConfig;
 export class MailchimpCampaignsDimensionsReport extends DateInvariantConnectorReport {
   type = 'campaigns_dimensions';
 
-  async report(account: MailChimpAccount, dateRange: DateRange, config: MailchimpCampaignsDimensionsReportConfig) {
-    const client = MailChimpProvider.getClient(account);
+  async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpCampaignsDimensionsReportConfig) {
+    const client = MailchimpProvider.getClient(account);
 
     const campaigns = await client.campaignsDimensionsReport(config.page);
 
@@ -37,7 +37,7 @@ export class MailchimpCampaignsDimensionsReport extends DateInvariantConnectorRe
     }).tz(account.timezone);
   }
 
-  queries(account: MailChimpAccount) {
+  queries(account: MailchimpAccount) {
     const campaigns = account.campaigns ? account.campaigns : [];
     return campaigns.length > 0 ? [{campaign_id: campaigns.map(c => c.id)}] : [];
   }

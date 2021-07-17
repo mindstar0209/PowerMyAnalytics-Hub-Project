@@ -1,5 +1,5 @@
 import {MailchimpAPIClient} from './mailchimp.api';
-import {MailChimpProvider} from './mailchimp.provider';
+import {MailchimpProvider} from './mailchimp.provider';
 
 
 class MockMailchimpAPI {
@@ -22,11 +22,11 @@ class MockMailchimpAPI {
 
 describe('Mailchimp Provider', () => {
   let api: MailchimpAPIClient;
-  let provider: MailChimpProvider;
+  let provider: MailchimpProvider;
 
   beforeAll(() => {
     api = new MockMailchimpAPI() as MailchimpAPIClient;
-    provider = new MailChimpProvider();
+    provider = new MailchimpProvider();
   });
 
   let getClientSpy: jest.SpyInstance;
@@ -34,7 +34,7 @@ describe('Mailchimp Provider', () => {
   let metadataSpy: jest.SpyInstance;
 
   beforeEach(() => {
-    getClientSpy = jest.spyOn(MailChimpProvider, 'getClient').mockImplementation(() => api);
+    getClientSpy = jest.spyOn(MailchimpProvider, 'getClient').mockImplementation(() => api);
     meSpy = jest.spyOn(api, 'me');
     metadataSpy = jest.spyOn(api, 'metadata');
   });

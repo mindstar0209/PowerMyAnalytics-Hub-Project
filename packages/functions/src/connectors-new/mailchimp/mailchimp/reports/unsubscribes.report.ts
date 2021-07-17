@@ -1,5 +1,5 @@
 import {DateRange} from '../../../../../../shared/interfaces/date-range';
-import {MailChimpAccount, MailChimpProvider} from '../../mailchimp.provider';
+import {MailchimpAccount, MailchimpProvider} from '../../mailchimp.provider';
 import {toShortISO} from '../../../../../../shared/utils/date/date';
 import {ReportDataConfig} from '../../../../connectors/base/base.connector';
 import {LifetimeConnectorReport} from '../../../base/connector.report';
@@ -15,8 +15,8 @@ export class MailchimpUnsubscribesReport extends LifetimeConnectorReport {
   dateColumns = ['day'];
   groupKeys = ['day'];
 
-  async report(account: MailChimpAccount, dateRange: DateRange, config: MailchimpUnsubscribesReportConfig) {
-    const client = MailChimpProvider.getClient(account);
+  async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpUnsubscribesReportConfig) {
+    const client = MailchimpProvider.getClient(account);
 
     const report = await client.unsubscribesReport(config.campaign_id, config.page);
 
@@ -29,7 +29,7 @@ export class MailchimpUnsubscribesReport extends LifetimeConnectorReport {
     }));
   }
 
-  queries(account: MailChimpAccount) {
+  queries(account: MailchimpAccount) {
     if (['admin', 'owner'].indexOf(account.metadata.role) === -1) {
       throw new BadRequestError('Only "admin" or "owner" mailchimp accounts can view unsubscribes.')
     }

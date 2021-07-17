@@ -1,14 +1,13 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {outbrainAuthenticationConfig, OutbrainAuthenticationConfig} from './outbrain.config';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
 import {decrypt, encrypt} from '../../utils/encryption/encryption';
 import {base64encode} from '../../utils/base64/base64';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {OutbrainSubAccount} from './outbrain.connector';
-import {ConfigItem} from '../../../../shared/types/connector';
 import {dayTime} from '../../../../shared/utils/date/date';
 import {AuthorizationError, TooManyRequestsError} from '../../utils/errors/errors';
 
@@ -20,7 +19,7 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
   title = 'Outbrain';
   color = {base: '#ff9900', contrast: 'white'};
 
-  credentialsFields: ConfigItem[] = [
+  providerDetails = new OAuthDetailsProvider(this, [
     {
       type: 'INFO_LIST',
       name: 'outbrainInstructions',
@@ -54,7 +53,7 @@ export class OutbrainOAuthProvider extends ConnectorCredentialsOAuthProvider<Out
       displayName: 'Password',
       helpText: 'Your Password'
     }
-  ];
+  ]);
 
   constructor() {
     super('outbrain', outbrainAuthenticationConfig);

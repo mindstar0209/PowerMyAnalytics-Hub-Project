@@ -1,7 +1,7 @@
 import {admin} from '../firebase';
 import {EntityNotFoundError} from '../utils/errors/errors';
 import {LogsService} from './logs/logs.service';
-import {OrganizationsService} from './organizations/organizations.service';
+import {organizationsService} from './index';
 
 export class SheetsService {
   /**
@@ -10,16 +10,33 @@ export class SheetsService {
   static collection = admin.firestore().collection('sheets');
 
   /**
-   * Get all docs for organizationId
+   * Get all active docs for organizationId
    */
   static async getFromOrganization(organizationId: string) {
-    const organizationRef = OrganizationsService.organizationRef(organizationId);
+    const organizationRef = organizationsService.organizationRef(organizationId);
 
     const query = await SheetsService.collection
       .where('organizations', 'array-contains', organizationRef)
+      .where('status', '==', 'active')
       .get();
 
     return query.docs;
+  }
+
+  /**
+   * Get all document data from snapshot, mapping organization refs to organizations IDs
+   */
+  static getDocumentData(docSnapshot: FirebaseFirestore.DocumentSnapshot) {
+    const data = docSnapshot.data();
+    if (!data) {
+      return {};
+    }
+
+    data.organizations = data.organizations.map((org: any) => org.id);
+    data.updatedAt = data.updatedAt ? data.updatedAt.toDate() : new Date();
+    data.createdAt = data.createdAt ? data.createdAt.toDate() : new Date();
+    data.accessedAt = data.accessedAt ? data.accessedAt.toDate() : new Date();
+    return data;
   }
 
   /**
@@ -36,7 +53,7 @@ export class SheetsService {
       throw new EntityNotFoundError(`Spreadsheet ${spreadsheetId} not found for user ${userId}`);
     }
 
-    return query.docs[0];
+    return this.getDocumentData(query.docs[0]);
   }
 
   /**
@@ -52,7 +69,30 @@ export class SheetsService {
       throw new EntityNotFoundError('sheets');
     }
 
-    return query.docs[0];
+    return this.getDocumentData(query.docs[0]);
+  }
+
+  /**
+   * Get all active Google sheets documents to check their status
+   */
+  static async getListCheckStatus() {
+    // Get active Google sheets whose status has not been checked in the last week
+    const lastCheck = new Date();
+    lastCheck.setDate(lastCheck.getDate() - 7);
+
+    const query = await SheetsService.collection
+      .where('platform', '==', 'sheets')
+      .where('status', '==', 'active')
+      .where('statusCheck', '<', lastCheck)
+      .get();
+
+    if (query.docs.length === 0) {
+      throw new EntityNotFoundError('sheets');
+    }
+
+    return query.docs.map(doc => {
+      return this.getDocumentData(doc);
+    });
   }
 
   /**
@@ -61,34 +101,45 @@ export class SheetsService {
   static async updateUsage(
     updateType: string, platform: string,
     spreadsheetId: string, spreadsheetName: string, spreadsheetOwner: string, spreadsheetEditors: string,
-    apiKey: string, organizationId: string, userId: string, connectors: string[]): Promise<any> {
+    apiKey: string, organizationId: string, userId: string, connectors: string[], status: string): Promise<any> {
     // Synchronize connectors used, and add to organizations and users
 
     const updateFields = {spreadsheetId, spreadsheetName, spreadsheetOwner, spreadsheetEditors, platform, connectors};
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
-    const organizationRef = OrganizationsService.organizationRef(organizationId);
+    const organizationRef = organizationsService.organizationRef(organizationId);
 
     // This is either an 'update' (report create/update), or 'access' (the add-on was loaded and contained a report)
 
-    if (updateType === 'update') {
-      await docRef.update({
-        ...updateFields,
-        users: admin.firestore.FieldValue.arrayUnion(userId),
-        organizations: admin.firestore.FieldValue.arrayUnion(organizationRef),
-        updatedAt: new Date(),
-        accessedAt: new Date()
-      });
+    switch (updateType) {
+      case 'update':
+        await docRef.update({
+          ...updateFields,
+          users: admin.firestore.FieldValue.arrayUnion(userId),
+          organizations: admin.firestore.FieldValue.arrayUnion(organizationRef),
+          updatedAt: new Date(),
+          accessedAt: new Date()
+        });
 
-      // Log report create/update
+        // Log report create/update
+        await LogsService.log(docRef, 'sheets.updateReport', {spreadsheetId});
+        break;
 
-      await LogsService.log(docRef, 'sheets.updateReport', {spreadsheetId});
-    } else if (updateType === 'access') {
-      await docRef.update({
-        ...updateFields,
-        users: admin.firestore.FieldValue.arrayUnion(userId),
-        organizations: admin.firestore.FieldValue.arrayUnion(organizationRef),
-        accessedAt: new Date()
-      });
+      case 'access':
+        await docRef.update({
+          ...updateFields,
+          users: admin.firestore.FieldValue.arrayUnion(userId),
+          organizations: admin.firestore.FieldValue.arrayUnion(organizationRef),
+          accessedAt: new Date()
+        });
+        break;
+
+      case 'status':
+        await docRef.update({
+          status,
+          statusCheck: new Date(),
+          updatedAt: new Date(),
+        });
+        break;
     }
 
     return docRef.id;
@@ -99,10 +150,10 @@ export class SheetsService {
    */
   static async updateTrigger(
     spreadsheetId: string, platform: string,
-    refreshTriggerId: string, refreshSchedule: string, refreshTimezone: string, refreshApiKey: string): Promise<any> {
+    refreshTriggerId: string, refreshSchedule: string, refreshTimezone: string, refreshApiKey: string, email: any): Promise<any> {
     // Update trigger info
 
-    const updateFields = {spreadsheetId, platform, refreshTriggerId, refreshSchedule, refreshTimezone, refreshApiKey};
+    const updateFields = {spreadsheetId, platform, refreshTriggerId, refreshSchedule, refreshTimezone, refreshApiKey, email};
 
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
     await docRef.set(updateFields, {merge: true});
@@ -143,6 +194,7 @@ export class SheetsService {
     if (query.docs.length === 0) {
       const docRef = await SheetsService.collection.add({
         spreadsheetId,
+        status: 'active',
         createdAt: new Date()
       });
 

@@ -5,14 +5,13 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {AmazonMWSAccount, AmazonMWSOAuthProvider} from './amazonmws.oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
-import {AccountsService} from '../../services/accounts.service';
-import {Token} from 'simple-oauth2';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
-import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReturnsDictionary} from './amazonmws.config';
+import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReportTypeName, amazonMWSReturnsDictionary} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
-import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {accountsService} from '../../services';
 
 type AmazonMWSType =
   'fees'
@@ -72,7 +71,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   dateRangeExclusive = new Set<AmazonMWSType>(['fees', 'orders', 'returns', 'returns_FBA', 'feedback']);
   manualBackfillIgnoreTypes = new Set<AmazonMWSType>(['estimated_fee_FBA', 'returns', 'returns_FBA', 'feedback', 'inventory_events_FBA', 'inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA']);
 
-  dateRangeInvariant = new Set<AmazonMWSType>(['inventory', 'inventory_FBA'])
+  dateRangeInvariant = new Set<AmazonMWSType>(['inventory', 'inventory_FBA']);
 
   tablesPriority = ['orders'];
   tablesJoin = {
@@ -95,12 +94,14 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     },
     inventory: {
       estimated_fee: {
-        keys: ['seller_sku', 'marketplace_id']
+        keys: ['seller_sku', 'marketplace_id'],
+        onlyLastRow: true
       }
     },
     inventory_FBA: {
       estimated_fee_FBA: {
-        keys: ['sku']
+        keys: ['sku'],
+        onlyLastRow: true
       }
     },
     excess_inventory_FBA: {
@@ -130,9 +131,12 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   }
 
   async accountConfig(account: AmazonMWSAccount): Promise<ConfigItem[]> {
+    if (account.token.keys) { // #1663 added 2021-05-06
+      throw new AuthorizationError('Private developer keys are no longer allowed because of Amazon policy, Please reconnect to the account in the hub.');
+    }
     try {
-      const marketplaces = await this.provider.userMarketplaces(account.token);
-      await AccountsService.update(this.provider.id(account), {marketplaces});
+      const marketplaces = await this.provider.userMarketplaces(account);
+      await accountsService.update(this.provider.id(account), {marketplaces});
     } catch (e) {
       if (!account.marketplaces) {
         throw e;
@@ -207,7 +211,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     return report;
   }
 
-  async buildDataReport(res: any, type: string, token: Token, config: any) {
+  async buildDataReport(res: any, type: string, account: AmazonMWSAccount, config: any) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
@@ -258,7 +262,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
             const otherParams: Dictionary = {};
             asinsChunk.forEach((asin, index) => otherParams[`IdList.Id.${index + 1}`] = asin);
             // https://docs.developer.amazonservices.com/en_UK/products/Products_GetMatchingProductForId.html
-            const productsReq = await this.provider.requestSync(token, 'products', 'search', {
+            const productsReq = await this.provider.requestSync(account, 'products', 'search', {
               Version: '2011-10-01',
               Action: 'GetMatchingProductForId',
               IdType: 'ASIN',
@@ -301,7 +305,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
             // fix open_date
             if (translated.open_date && translated.open_date.indexOf('/') > 0) {
               date = translated.open_date.substr(0, 10).split('/');
-              translated.open_date = amazonMWSMarketplaces[token.marketplace].format
+              translated.open_date = amazonMWSMarketplaces[account.marketplace || account.token.marketplace].format
                 .replace('XX', date[2].substr(0, 2)) // split and take Year first 2 digits
                 .replace('YY', date[2].substr(2, 2)) // ... last 2 digits
                 .replace('MM', date[0])
@@ -376,8 +380,14 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       case '_GET_SELLER_FEEDBACK_DATA_': // feedback
         report = res.data;
 
+        // define marketplace for converting date
+        let marketPlace = account.marketplace || account.token.marketplace;
+        if (report[0]['Fecha']) { // spanish feedback but the default market place is USA, convert date like Spain
+          marketPlace = 'A1RKKUPIHCS9HS';
+        }
+
         // translate
-        if (report[0]['日付']) {
+        if (report[0]['日付'] || report[0]['Datum'] || report[0]['Fecha']) {
           report = report.map(datum => {
             const translated: any = {};
             Object.keys(datum).forEach(key => {
@@ -396,9 +406,12 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           delete fixed.Order_ID;
 
           // build date changed by EU or US (other) region
+          if (fixed.Date.indexOf('.') > -1) {
+            fixed.Date = fixed.Date.split('.').join('/');
+          }
           date = fixed.Date.split('/');
 
-          fixed.date = amazonMWSMarketplaces[token.marketplace].format
+          fixed.date = amazonMWSMarketplaces[marketPlace].format
             .replace('XX', '20') // 21st century
             .replace('YY', date[2])
             .replace('MM', date[0].length === 1 ? `0${date[0]}` : date[0])
@@ -501,7 +514,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   async asyncReportStatus(account: AmazonMWSAccount, dateRange: DateRange, config: any, reportInfo: any) {
     let req: DataResponse;
     try {
-      req = await this.provider.request(account.token, 'reports', 'search', {
+      req = await this.provider.request(account, 'reports', 'search', {
         Version: '2009-01-01',
         Action: 'GetReportRequestList',
         'ReportRequestIdList.Id.1': reportInfo
@@ -524,7 +537,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       return reportStatus;
     }
     if (reportStatus.ReportProcessingStatus === '_CANCELLED_') {
-      throw new UnrecoverableError('Report Cancelled');
+      throw new TryAgainSoonResetAuxiliaryError('Report Cancelled, Retry'); // #1949
     }
 
     return false;
@@ -536,7 +549,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       return new DataResponse([]);
     }
 
-    const req = await this.provider.request(account.token, 'reports', 'search', {
+    const req = await this.provider.request(account, 'reports', 'search', {
       Version: '2009-01-01',
       Action: 'GetReport',
       ReportId: reportStatus.GeneratedReportId
@@ -545,7 +558,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     console.info('done downloading');
 
     const res = req.data;
-    const report: any[] = await this.buildDataReport(res, reportStatus.ReportType, account.token, config);
+    const report: any[] = await this.buildDataReport(res, reportStatus.ReportType, account, config);
 
     return new DataResponse(report);
   }
@@ -582,7 +595,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
           PostedBefore: toShortISO(dateRange.end)
         };
 
-        req = await this.provider.requestSync(account.token, 'finances', 'search', {
+        req = await this.provider.requestSync(account, 'finances', 'search', {
           Version: '2015-05-01',
           Action: config.page ? 'ListFinancialEventsByNextToken' : 'ListFinancialEvents',
           ...otherParams
@@ -598,22 +611,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         return new DataResponse(report, req.extras);
     }
 
-    // async reports section
-    const reportTypeName: Dictionary<string> = {
-      orders: '_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_',
-      inventory: '_GET_MERCHANT_LISTINGS_DATA_',
-      estimated_fee: '_GET_REFERRAL_FEE_PREVIEW_REPORT_',
-      inventory_FBA: '_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_',
-      estimated_fee_FBA: '_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_',
-      age_FBA: '_GET_FBA_INVENTORY_AGED_DATA_', // retrieve the newest snapshot date
-      returns: '_GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE_',
-      returns_FBA: '_GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA_',
-      feedback: '_GET_SELLER_FEEDBACK_DATA_',
-      inventory_events_FBA: '_GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA_',
-      excess_inventory_FBA: '_GET_EXCESS_INVENTORY_DATA_',
-    };
-
-    if (!(config.type in reportTypeName)) {
+    if (!(config.type in amazonMWSReportTypeName)) {
       throw new Error('Report type: ' + config.type + ' is unknown');
     }
 
@@ -627,20 +625,20 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
     if (amazonMWSListingsTypes.indexOf(config.type) > -1) { // if Listings report - only 1 marketplace per report. supported by queries.
       if (config.marketplace_id) {
-        req = await this.provider.request(account.token, 'reports', 'submit', {
+        req = await this.provider.request(account, 'reports', 'submit', {
           Version: '2009-01-01',
           Action: 'RequestReport',
-          ReportType: reportTypeName[config.type],
+          ReportType: amazonMWSReportTypeName[config.type],
           'MarketplaceIdList.Id.1': config.marketplace_id
         });
       } else {
         throw new Error('Listings report must have marketplace_id');
       }
     } else {
-      req = await this.provider.request(account.token, 'reports', 'submit', {
+      req = await this.provider.request(account, 'reports', 'submit', {
         Version: '2009-01-01',
         Action: 'RequestReport',
-        ReportType: reportTypeName[config.type],
+        ReportType: amazonMWSReportTypeName[config.type],
         StartDate: dateRange.start,
         EndDate: dateRange.end,
         ...params // returns report date range

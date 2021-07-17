@@ -23,7 +23,6 @@ import {LogsService} from '../../services/logs/logs.service';
 import {DataConnector, GoogleAnalyticsConnectorConfig, ReportDataConfig} from '../base/base.connector';
 import {UnrecoverableError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {AccountsService} from '../../services/accounts.service';
 import {DataConnectorReport, ReportRequestParams} from '../base/report/base.report';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {sumObjectsMetrics} from '../../utils/sum-objects/sum-objects';
@@ -31,6 +30,8 @@ import {Token} from 'simple-oauth2';
 import {isEqual} from 'lodash';
 import {Parser as JSONParser} from 'json2csv';
 import {concurrentPromises} from '../../utils/promise-concurrent/promise-concurrent';
+import {accountsService} from '../../services';
+import {applyFilters} from '../../utils/filter/filter';
 
 export interface GoogleAnalyticsAccounts {
   id: string;
@@ -69,7 +70,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   title = 'Google Analytics Importer';
 
   noOverride = new Set(['imports']); // Don't delete jobs from the database
-  dateRangeSensitive = {imports: 31}; // Create tasks 31 days max at a time
+  dateRangeSensitive = {imports: 32}; // Create tasks 32 days max at a time
   reportTypes: GoogleAnalyticsType[] = ['imports'];
   tasksIncludeQuery = false;
   minTaskDays = 7;
@@ -81,7 +82,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   private connectorsByType: Dictionary<DataConnector> = {};
 
   constructor(private connectors: DataConnector[]) {
-    super('google_analytics', new GoogleOAuthProvider());
+    super('google_ga_importer', new GoogleOAuthProvider());
 
     this.connectors.forEach(connector => {
       this.connectorsByType[connector.type] = connector;
@@ -295,10 +296,12 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const connector: DataConnector = this.getConnector(config.connector.type);
 
     const {gaFieldsObj, gaFieldNames, schemaFields} = this.getGAFields(connector);
-
-    const accountSnapshot = await AccountsService.accountRef(config.connector.accountId).get();
+    // console.log('GA fields:', gaFieldsObj, gaFieldNames, schemaFields);
+    const accountSnapshot = await accountsService.accountRef(config.connector.accountId).get();
     const organizationSnapshot = await config.organization.get();
     const connectorConfig: any = connector.parseConfig(config.connector.config);
+    const connectorFilter: any = config.connector.filter ? JSON.parse(config.connector.filter) : {};
+
     const data = await this.getConnectorData(connector, accountSnapshot, organizationSnapshot, dateRange, schemaFields, connectorConfig);
 
     if (data.length === 0) {
@@ -318,7 +321,25 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     const gaSummaryData = await this.getGASummaryData(config.id, config.ga.profileId, dateRange, account);
 
     // fs.writeFileSync('bing.json',JSON.stringify(data));
-    const gaData = this.formatDataAsGA(data, gaFieldsObj, config);
+    let gaData = this.formatDataAsGA(data, gaFieldsObj, config);
+
+    // Filter GA data before grouping
+    if (connectorFilter.conditions && connectorFilter.conditions.length > 0) {
+      // Prepare filter conditions
+      connectorFilter.conditions = connectorFilter.conditions.map((c: any) => {
+        return {
+          field: c.field.name,
+          operator: c.operator,
+          value: c.value,
+          type: c.field.type
+        };
+      });
+
+      // Filter on dimensions and metrics
+      gaData = applyFilters(gaData, connectorFilter, true); // dimensions
+      gaData = applyFilters(gaData, connectorFilter, false); // metrics
+    }
+
     // fs.writeFileSync('bing-ga.json',JSON.stringify(gaData));
     const groupedReducedData = this.groupMainGAData(gaData); // Reduce and group data to compare with view summary
     // fs.writeFileSync('bing-reduced.json',JSON.stringify((groupedReducedData)))
@@ -370,7 +391,7 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
   /**
    * What tasks should run at a given time offset?
    */
-  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]> {
     let imports: GoogleAnalyticsImportDocument[] = await GaImportsService.listByOffset(timeOffset);
     console.log('GA Imports in offset', timeOffset, '=', imports.length);
 
@@ -437,16 +458,16 @@ export class GoogleAnalyticsImporter extends DataImporter<GoogleAccount, GoogleO
     return functions.https.onRequest(app);
   }
 
-  exportOnWrite() {
+  exportOnWrite(tasker: Tasker) {
     return functions.firestore
       .document('gaImports/{id}')
-      .onWrite((snap: functions.Change<DocumentSnapshot>, context: functions.EventContext) => new OnWriteGAImport(this).init(snap, context));
+      .onWrite((snap: functions.Change<DocumentSnapshot>, context: functions.EventContext) => new OnWriteGAImport(this, tasker).init(snap, context));
   }
 
-  exports(): { [p: string]: any } {
+  gaExports(tasker: Tasker): { [p: string]: any } {
     return {
       accounts: this.exportWaterfall(),
-      onWrite: this.exportOnWrite()
+      onWrite: this.exportOnWrite(tasker)
     };
   }
 

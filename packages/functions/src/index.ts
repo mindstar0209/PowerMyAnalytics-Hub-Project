@@ -7,7 +7,6 @@ import {providersHttp} from './http/providers';
 import {connectorsFunctions, importerFunctions, taskerFunctions} from './connectors';
 import {onWriteAccount} from './background/account/account.on-write';
 import {thirdPartyHTTP} from './http/3rd-party/auth';
-import {subscriptionService} from './services/subscriptions/zoho.service';
 import {accountsHttp} from './http/accounts';
 import {cronUpdateAccountUsage} from './background/account/account.cron';
 import {cronUpdateOrganization} from './background/organization/organization.cron';
@@ -17,6 +16,8 @@ import {gaImportsHttp} from './http/ga-imports';
 import {CleanupCron} from './background/cleanup';
 import {cronBackupFirestore} from './background/maintenance/firestore-backup';
 import {cronBilling} from './services/subscriptions/subscriptions.cron';
+import {emailsHttp} from './http/emails';
+import {subscriptionsController} from './http/subscriptions/subscriptions.controller';
 
 module.exports = {
   auth: {
@@ -41,11 +42,12 @@ module.exports = {
     thirdParty: thirdPartyHTTP,
     feedback: feedbackHttp,
     sheets: sheetsHttp,
-    gaImports: gaImportsHttp
+    gaImports: gaImportsHttp,
+    emails: emailsHttp
   },
   connectors: connectorsFunctions,
   importer: importerFunctions,
-  subscriptions: subscriptionService.exports(),
+  subscriptions: subscriptionsController.exports(),
   tasker: taskerFunctions,
   cron: {
     backupFirestore: cronBackupFirestore,

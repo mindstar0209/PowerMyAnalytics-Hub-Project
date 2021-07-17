@@ -1,17 +1,5 @@
 [
   {
-    "name": "date_actual",
-    "label": "Date",
-    "description": "",
-    "formula": "TODATE(date, '%Y%m%d%H', '%Y%m%d')",
-    "dataType": "STRING",
-    "semantics": {
-      "conceptType": "DIMENSION",
-      "semanticType": "YEAR_MONTH_DAY",
-      "semanticGroup": "DATETIME"
-    }
-  },
-  {
     "name": "engagement",
     "tables": [
       "daily_share",
@@ -60,6 +48,20 @@
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "post_link",
+    "tables": [
+      "posts"
+    ],
+    "label": "Post Link",
+    "description": "Link to post",
+    "formula": "CONCAT(\"https://www.linkedin.com/feed/update/\", ugc_urn)",
+    "dataType": "STRING",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "URL"
     }
   }
 ]

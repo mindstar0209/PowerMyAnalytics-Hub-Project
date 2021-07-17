@@ -1,6 +1,6 @@
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
-import {ReactiveFormsModule} from '@angular/forms';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
 import {MatInputModule} from '@angular/material/input';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
@@ -26,12 +26,20 @@ import {MatMenuModule} from '@angular/material/menu';
 import {BackfillMenuModule} from '../../../../components/backfill-menu/backfill-menu.module';
 import {STEPPER_GLOBAL_OPTIONS} from '@angular/cdk/stepper';
 
+import {FiltersComponent} from './components/import-filter/filters.component';
+import {MatChipsModule} from '@angular/material/chips';
+import {MatIconModule} from '@angular/material/icon';
+import {MatAutocompleteModule} from '@angular/material/autocomplete';
+import {MatListModule} from '@angular/material/list';
+import {MatDatepickerModule} from '@angular/material/datepicker';
+
 @NgModule({
   declarations: [
     GoogleAnalyticsComponent,
     ImportDialogComponent,
     GAImportPipe,
-    ImportsTableComponent
+    ImportsTableComponent,
+    FiltersComponent
   ],
   imports: [
     CommonModule,
@@ -40,6 +48,7 @@ import {STEPPER_GLOBAL_OPTIONS} from '@angular/cdk/stepper';
     MatProgressBarModule,
     SharedModule,
     TranslocoModule,
+    FormsModule,
     ReactiveFormsModule,
     MatInputModule,
     MatSelectModule,
@@ -53,6 +62,11 @@ import {STEPPER_GLOBAL_OPTIONS} from '@angular/cdk/stepper';
     MatProgressSpinnerModule,
     MatMenuModule,
     BackfillMenuModule,
+    MatChipsModule,
+    MatIconModule,
+    MatAutocompleteModule,
+    MatListModule,
+    MatDatepickerModule
   ],
   providers: [
     GoogleAnalyticsService,

@@ -113,7 +113,7 @@ export const bingReportTypesRequiredFields: { [key: string]: string[] } = {
   KeywordDimensionsReport: ['KeywordId', 'Clicks'],
 };
 
-export const performanceStatisticsFields = ['ImpressionSharePercent', 'ClickSharePercent', 'ImpressionLostToBudgetPercent', 'ImpressionLostToRankAggPercent', 'ExactMatchImpressionSharePercent', 'AbsoluteTopImpressionSharePercent', 'TopImpressionShareLostToRankPercent', 'TopImpressionShareLostToBudgetPercent', 'AbsoluteTopImpressionShareLostToRankPercent', 'AbsoluteTopImpressionShareLostToBudgetPercent', 'TopImpressionSharePercent', 'AbsoluteTopImpressionRatePercent','TopImpressionRatePercent','AudienceImpressionSharePercent', 'AudienceImpressionLostToRankPercent','AudienceImpressionLostToBudgetPercent'];
+export const performanceStatisticsFields = ['ImpressionSharePercent', 'ClickSharePercent', 'ImpressionLostToBudgetPercent', 'ImpressionLostToRankAggPercent', 'ExactMatchImpressionSharePercent', 'AbsoluteTopImpressionSharePercent', 'TopImpressionShareLostToRankPercent', 'TopImpressionShareLostToBudgetPercent', 'AbsoluteTopImpressionShareLostToRankPercent', 'AbsoluteTopImpressionShareLostToBudgetPercent', 'TopImpressionSharePercent', 'AbsoluteTopImpressionRatePercent', 'TopImpressionRatePercent', 'AudienceImpressionSharePercent', 'AudienceImpressionLostToRankPercent', 'AudienceImpressionLostToBudgetPercent'];
 export const removeWhenUsePerformanceStatisticsFields = new Set(['TopVsOther', 'BidMatchType', 'DeviceOS']);
 
 export const urlVariables = {

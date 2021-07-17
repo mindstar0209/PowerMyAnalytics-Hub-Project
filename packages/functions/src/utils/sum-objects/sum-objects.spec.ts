@@ -58,7 +58,7 @@ describe('Sum objects by Metrics', () => {
       {date: '2020-11-13T14:52:55.000Z', m1: 2}
     ];
 
-    const formulas = {date_actual: 'TODATE(date, \'%Y%m%d%H\', \'%Y%m%d\')'}
+    const formulas = {date_actual: 'TODATE(date, \'%Y%m%d%H\', \'%Y%m%d\')'};
     const sums = sumObjectsMetrics(objs, ['m1'], new Set(['date']), formulas);
     expect(sums.length).toBe(1);
 
@@ -73,13 +73,14 @@ describe('Calculated Formulas', () => {
     date: '2020040113',
     age_gender: 'age.gender',
     fName: 'A',
-    lName: 'B'
+    lName: 'B',
+    nully: null
   };
 
   const data = [
-    {cost: 1, clicks: 1, costLong: 2},
-    {cost: 0, clicks: 2, costLong: 1},
-    {cost: 2, clicks: 1, costLong: 3}
+    {cost: 1, clicks: 1, costLong: 2, a: null},
+    {cost: 0, clicks: 2, costLong: 1, a: null},
+    {cost: 2, clicks: 1, costLong: 3, a: null}
   ];
   const sums = {cost: 3, clicks: 4, costLong: 6};
 
@@ -96,6 +97,11 @@ describe('Calculated Formulas', () => {
   it('Should calculate sums with balanced parenthesis', () => {
     const cpc = calcFormula(dimensions, data, sums, 'SUM(cost + (cost + (cost)))');
     expect(cpc).toEqual(9);
+  });
+
+  it('Should calculate nary_max when null', () => {
+    const max = calcFormula(dimensions, data, sums, 'NARY_MAX(a, 0)');
+    expect(max).toEqual(0);
   });
 
   it('Should calculate count', () => {
@@ -172,6 +178,18 @@ describe('Calculated Formulas', () => {
     expect(calc).toEqual(NaN);
   });
 
+  it('Should handle LENGTH formula when string', () => {
+    const formula = 'LENGTH(date)';
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual(dimensions.date.length);
+  });
+
+  it('Should handle LENGTH formula when null', () => {
+    const formula = 'LENGTH(nully)';
+    const calc = calcFormula(dimensions, data, sums, formula);
+    expect(calc).toEqual(0);
+  });
+
   it('Should handle CAST formula over available REGEX - regression 1494', () => {
     const formula = `CAST(REGEXP_EXTRACT(date, '(.*)') AS NUMBER)`;
     const calc = calcFormula(dimensions, data, sums, formula);
@@ -188,7 +206,7 @@ describe('Calculated Formulas', () => {
     const formula = 'CASE  WHEN category = "ItemFees" THEN amount ELSE 0 END';
     const dimensions = {category: 'ItemFees'};
     const data = [{fees: 0, amount: 2.21}, {fees: 0, amount: 4.58}];
-    const sums = {fees: 0, amount: 6.79}
+    const sums = {fees: 0, amount: 6.79};
 
     const calc = calcFormula(dimensions, data, sums, formula);
     expect(calc).toEqual('6.79');
@@ -239,5 +257,201 @@ describe('Calculated Formulas', () => {
 
     const calc: any = calcFormula(sum, [sum], {}, formula);
     expect(calc).toEqual(1);
+  });
+
+  it('Should handle count distinct of dimensions - regression 1791, 1847', () => {
+    const formulas = {
+      date_actual: 'TODATE(date, \'%Y%m%d%H\', \'%Y%m%d\')',
+      num_of_orders: 'COUNT_DISTINCT(order_id)'
+    };
+    const data = [
+      {date: '2021-01-01 09:31:25', order_id: 3077, amount: 54.52},
+      {date: '2021-01-01 15:01:44', order_id: 3078, amount: 121.86},
+    ];
+
+    const aggregated = sumObjectsMetrics(data, ['amount', 'num_of_orders'], new Set(['date', 'order_id']), formulas);
+
+    expect(aggregated[0].date_actual).toEqual('20210101');
+    expect(aggregated[0].num_of_orders).toEqual(2);
+  });
+
+  it('Should calculate dependent formulas in order - regression 1791', () => {
+    const formulas = {
+      d: 'SUM(e)',
+      b: 'c',
+      c: 'd',
+    };
+    const data = [
+      {a: '1', e: 1},
+      {a: '1', e: 2},
+      {a: '1', e: 3}
+    ];
+
+    const aggregated = sumObjectsMetrics(data, ['b', 'c', 'd', 'e'], new Set(), formulas);
+    expect(aggregated[0].d).toEqual(6);
+    expect(aggregated[0].c).toEqual(6);
+    expect(aggregated[0].b).toEqual(6);
+  });
+
+  it('Should calculate dependent formulas in order - regression 1847', () => {
+    const formulas = {
+      a: 'b + c',
+      b: 'd + e'
+    };
+    const data = [{c: 1, d: 2, e: 3}];
+
+    const aggregated = sumObjectsMetrics(data, ['a', 'b', 'c', 'd', 'e'], new Set(), formulas);
+    expect(aggregated[0].b).toEqual(5);
+    expect(aggregated[0].a).toEqual(6);
+  });
+
+  it('Should calculate non-existing facebook custom field - regression 1881, 1884, 1892', () => {
+    const formula = `REGEXP_EXTRACT(custom, 'actions_offsite_conversion.custom.1354407858241955":"(.*?)"')`;
+
+    const dimensions: any = {
+      custom: '{"actions_offsite_conversion.custom.1382695908729493":"432"}',
+      actions_1354407858241955: 0
+    };
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('');
+  });
+
+  it('Should calculate existing facebook custom field - regression 1881, 1884, 1892', () => {
+    const formula = `REGEXP_EXTRACT(custom, 'actions_offsite_conversion.custom.1382695908729493":"(.*?)"')`;
+
+    const dimensions: any = {
+      custom: '{"actions_offsite_conversion.custom.1382695908729493":"432"}',
+      actions_1382695908729493: 0
+    };
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('432');
+  });
+
+  it('Should calculate full facebook custom field - regression 1815', () => {
+    const formula = `NARY_MAX(CAST(REGEXP_EXTRACT(custom, 'action_values_offsite_conversion.custom.1821559674522891":"(.*?)"') AS NUMBER), 0)`;
+
+    const dimensions: any = {custom: '{"actions_offsite_conversion.custom.196031668414462":"12","actions_offsite_conversion.custom.358777394687170":"21","actions_offsite_conversion.custom.359382631462871":"6","actions_offsite_conversion.custom.741835756175673":"6"}'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(0);
+  });
+
+  it('Should calculate full facebook action field by attributions (not regression, #1868)', () => {
+    const formula = `NARY_MAX(CAST(REGEXP_EXTRACT(REGEXP_EXTRACT(action_values_raw, 'onsite_conversion.lead":{(.*?)}'), CONCAT(click_attribution, 'd_click":"(.*?)"')) AS NUMBER), 0) + NARY_MAX(CAST(REGEXP_EXTRACT(REGEXP_EXTRACT(action_values_raw, 'onsite_conversion.lead":{(.*?)}'), CONCAT(view_attribution, 'd_view":"(.*?)"')) AS NUMBER), 0)`;
+    const dimensions: any = {
+      action_values_raw: '{"onsite_conversion.lead":{"1d_click":"1","7d_click":"2","1d_view":"3","7d_view":"4"}}',
+      click_attribution: 1,
+      view_attribution: 7
+    };
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(5);
+  });
+
+  it('Should calculate full facebook action field by attributions (not regression, #1868)', () => {
+    const formula = `NARY_MAX(CAST(REGEXP_EXTRACT(REGEXP_EXTRACT(action_values_raw, 'onsite_conversion.lead":{(.*?)}'), CONCAT(click_attribution, 'd_click":"(.*?)"')) AS NUMBER), 0) + NARY_MAX(CAST(REGEXP_EXTRACT(REGEXP_EXTRACT(action_values_raw, 'onsite_conversion.lead":{(.*?)}'), CONCAT(view_attribution, 'd_view":"(.*?)"')) AS NUMBER), 0)`;
+    const dimensions: any = {
+      action_values_raw: '{"onsite_conversion.lead":{"1d_click":"1","7d_click":"2","1d_view":"3","7d_view":"4"}}',
+      click_attribution: 1,
+      view_attribution: 7
+    };
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(5);
+  });
+
+  it('Should calculate quarter from a date', () => {
+    const formula = `QUARTER(date)`;
+    const dimensions: any = {date: '19910427'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(2);
+  });
+
+  it('Should calculate week from a date', () => {
+    const formula = `WEEK(date)`;
+    const dimensions: any = {date: '19910427'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(17);
+  });
+
+  it('Should calculate week day from a date', () => {
+    const formula = `WEEKDAY(date)`;
+    const dimensions: any = {date: '19910427'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual(6);
+  });
+
+  it('Should calculate year quarter from a date', () => {
+    const formula = `CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),quarter)`;
+    const dimensions: any = {year: '2021', quarter: '2'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('20212');
+  });
+
+  it('Should calculate year week from a date zero pad', () => {
+    const formula = `CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)`;
+    const dimensions: any = {year: '2021', week: '2'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('202102');
+  });
+
+  it('Should calculate year week from a date', () => {
+    const formula = `CONCAT(REGEXP_EXTRACT(year, "^(.{4})"), CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)`;
+    const dimensions: any = {year: '2021', week: '20'};
+
+    const calc: any = calcFormula(dimensions, [dimensions], dimensions, formula, true);
+    expect(calc).toEqual('202120');
+  });
+
+  it('Should calculate date types from a date - regression 1818', () => {
+    const formulas = {
+      year: 'TODATE(date, "%Y%m%d", "%Y")',
+      year_week: 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)',
+      week: 'WEEK(date)',
+    };
+    const data = [
+      {date: '19910427', month: '199104', clicks: 5},
+      {date: '19910427', month: '199104', clicks: 20},
+    ];
+
+    const aggregated = sumObjectsMetrics(data, ['clicks'], new Set(['date', 'month']), formulas);
+
+    expect(aggregated[0].week).toEqual(17);
+    expect(aggregated[0].year).toEqual('1991');
+    expect(aggregated[0].year_week).toEqual('199117');
+    expect(aggregated[0].clicks).toEqual(25);
+  });
+
+  it('Should handle count distinct of dimensions - regression 1972', () => {
+    const formulas = {num_of_customers: 'COUNT_DISTINCT(customer_id)'};
+    const data = [
+      {date: '2021-01-01', customer_id: 'a'},
+      {date: '2021-01-01', customer_id: 'b'},
+      {date: '2021-01-01', customer_id: 'c'},
+    ];
+
+    const aggregated = sumObjectsMetrics(data, ['num_of_customers'], new Set(['customer_id']), formulas);
+
+    expect(aggregated[0].num_of_customers).toEqual(3);
+  });
+
+  it('Should not count empty in count distinct - regression 1972', () => {
+    const formulas = {num_of_customers: 'COUNT_DISTINCT(customer_id)'};
+    const data = [
+      {date: '2021-01-01', customer_id: 'a'},
+      {date: '2021-01-01', customer_id: 'b'},
+      {date: '2021-01-01', customer_id: ''},
+    ];
+
+    const aggregated = sumObjectsMetrics(data, ['num_of_customers'], new Set(['customer_id']), formulas);
+
+    expect(aggregated[0].num_of_customers).toEqual(2);
   });
 });

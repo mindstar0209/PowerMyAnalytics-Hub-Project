@@ -1,15 +1,15 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {AccountsService} from '../../services/accounts.service';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {CriteoAccount, CriteoOAuthProvider} from './criteo.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {criteoDimensions, criteoMetrics, criteoRequiredFields, fieldsToCriteoMetrics} from './criteo.config';
-import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {criteoDimensions, criteoFieldsLegacyToAPI, criteoMetrics, criteoRequiredDimensions, criteoRequiredMetrics} from './criteo.config';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {DataResponse} from '../base/data-response/data-response';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {accountsService} from '../../services';
+import {Request} from 'express';
 
 export type CriteoType = 'campaigns';
 
@@ -25,8 +25,6 @@ export interface CriteoSubAccount {
 
 export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthProvider, CriteoReportDataConfig> {
   configMainKey = 'account_id';
-
-  isCurrencySupported = true;
 
   minTaskDays = 4; // Criteo data changes after some time
 
@@ -53,11 +51,23 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     this.init();
   }
 
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
+
+    if (req && 'accountSnapshot' in req) {
+      const currency = (req as any).accountSnapshot.get('currency');
+
+      this.accountSchemaCurrency(schema, [currency]);
+    }
+
+    return schema;
+  }
+
   async advertisers(token: Token): Promise<CriteoSubAccount[]> {
-    const advertisers: any[] = await this.provider.request('v1/portfolio', token, 'advertisers');
+    const advertisers: any[] = (await this.provider.request('2021-01/advertisers/me', token, 'advertisers')).data;
     return advertisers.map(a => ({
-      id: a.advertiserId,
-      name: a.advertiserName
+      id: a.id,
+      name: a.attributes.advertiserName
     }));
   }
 
@@ -73,7 +83,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
 
   async accountConfig(account: CriteoAccount): Promise<ConfigItem[]> {
     const advertisers: any[] = await this.advertisers(account.token);
-    await AccountsService.update(this.provider.id(account), {advertisers});
+    await accountsService.update(this.provider.id(account), {advertisers});
 
     return [{
       type: 'SELECT_SINGLE',
@@ -84,99 +94,67 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     }];
   }
 
-  dimensionsByFields(criteoFields?: string[]) {
-    if (!criteoFields) {
-      return ['AdvertiserId', 'CampaignId', 'Day'];
-    }
+  buildData(data: any[]) {
+    // build fields reverse dictionary
+    const reverse = this.APIToLegacy();
 
-    const dimensions = [];
+    return data.map(datum => {
+      const fixed: Dictionary = {};
+      Object.keys(datum).forEach(key => {
+        fixed[reverse[key] || key] = datum[key]; // if key don't exists in the dictionary (for new fields) - use key
+      });
 
-    // map actual fields to criteo metric name
-    const fieldsSet: Set<string> = new Set(criteoFields);
-
-    // build dimensions array by asked fields
-    if (fieldsSet.has('date')) {
-      dimensions.push('Day');
-    }
-    if (fieldsSet.has('Month')) {
-      if (fieldsSet.has('date')) {
-        throw new Error('Combination of the fields month and date is not allowed');
+      if (datum.Month) { // Month granularity
+        fixed.Month = datum.Month.substr(0, 7).replace('-', '');
       }
-      dimensions.push('Month');
-    }
-    if (fieldsSet.has('Campaign_Name') || fieldsSet.has('Campaign_ID')) {
-      dimensions.push('CampaignId');
-    }
-    dimensions.push('AdvertiserId');
 
-    return dimensions;
-  }
-
-  // HH:mm:ss... MM/DD/YYYY
-  buildCriteoDay(date: string) {
-    const elements = date.split(' ')[1].split('/').map(e => e.length === 1 ? `0${e}` : e);
-    return `${elements[2]}-${elements[0]}-${elements[1]}`;
-  }
-
-  buildData(row: any) {
-    if (row.Day) {
-      row.date = this.buildCriteoDay(row.Day);
-      delete row.Day;
-    }
-
-    if (row.Month) { // Month granularity by name
-      // TODO this returns the month in the current year. Figure out which year is this in
-      row.Month = new Date(`15 ${row.Month}`).toISOString().substr(0, 7).replace('-', '');
-    } else if (row.date) { // Day granularity
-      row.Month = row.date.substr(0, 7).replace('-', '');
-    }
-
-    const data = fixKeysName(row);
-
-    // Cast all metrics as numbers
-    Object.keys(data).forEach(key => {
-      if (!(criteoDimensions.has(key))) {
-        data[key] = Number(data[key]);
-      }
+      return fixed;
     });
+  }
 
-    return data;
+  APIToLegacy(): Dictionary<string> {
+    const reverse: Dictionary<string> = {};
+    Object.entries(criteoFieldsLegacyToAPI).forEach(([k, v]) => reverse[v] = k);
+    return reverse;
+  }
+
+  legacyToAPI(fields: string[]): string[] {
+    return fields.map(f => criteoFieldsLegacyToAPI[f] || f);
   }
 
   async reportData(account: CriteoAccount, dateRange: DateRange, config: CriteoReportDataConfig): Promise<DataResponse> {
     const {start, end} = dateRange;
 
-    const reportTypeName = {
-      campaigns: 'CampaignPerformance',
-    };
+    switch (config.type) {
+      case 'campaigns':
+        // TODO make formulas for new fields
+        const dimensions = subsetFields(criteoDimensions, this.legacyToAPI(config.fields || []), criteoRequiredDimensions);
+        const metrics = subsetFields(criteoMetrics, this.legacyToAPI(config.fields || []), criteoRequiredMetrics);
 
-    if (!(config.type in reportTypeName)) {
-      throw new Error('Report type: ' + config.type + ' is unknown');
+        const res = await this.provider.request('2021-04/statistics/report', account.token, 'report', 'POST', {
+          advertiserIds: String(config.account_id),
+          currency: account.currency,
+          startDate: toShortISO(start),
+          endDate: toShortISO(end),
+          format: 'JSON',
+          dimensions,
+          metrics,
+          // timezone: TODO add timezone selector, default to UTC
+        });
+
+        return new DataResponse(this.buildData(res.Rows));
+      default:
+        throw new Error('Must supply type');
     }
-
-    const fields = config.fields ? config.fields.map(f => fieldsToCriteoMetrics[f] ? fieldsToCriteoMetrics[f] : f) : undefined;
-    const dimensions = this.dimensionsByFields(fields);
-    const metrics = subsetFields(criteoMetrics, fields, criteoRequiredFields);
-
-
-    const res = await this.provider.request('v1/statistics', account.token, 'report', 'POST', {
-      reportType: reportTypeName[config.type],
-      ignoreXDevice: false,
-      advertiserIds: config.account_id,
-      startDate: toShortISO(start),
-      endDate: toShortISO(end),
-      dimensions,
-      metrics,
-      format: 'Json'
-    });
-
-    return new DataResponse(res.Rows.map(this.buildData.bind(this)));
   }
 
   queries(account: CriteoAccount) {
     const advertisers = account.advertisers || [];
 
-    const configs = advertisers.map(a => ({account_id: a.id}));
+    const configs = advertisers.map(a => ({
+      account_id: a.id,
+      Currency: account.currency  // must be called "Currency" like in the db
+    }));
 
     const tasks: Dictionary<Omit<CriteoReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach(t => tasks[t] = configs);

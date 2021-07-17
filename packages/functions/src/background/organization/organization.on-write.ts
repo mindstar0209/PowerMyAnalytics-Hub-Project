@@ -1,15 +1,14 @@
 import * as functions from 'firebase-functions';
-import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {OnWriteDocument} from '../on-write.documennt';
-import {AccountsService} from '../../services/accounts.service';
 import {LogsService} from '../../services/logs/logs.service';
 import {UsersService} from '../../services/users.service';
 import {Organization, OrganizationDocument} from '../../../../shared/types/organization';
 import {isEqual} from 'lodash';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {MailchimpListService} from '../../services/mailchimp.service';
-import {subscriptionService, ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
+import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {calculateBilling} from '../../../../shared/utils/billing/billing';
+import {accountsService, organizationsService, subscriptionService} from '../../services';
 
 export class OnWriteOrganization extends OnWriteDocument {
   entity = 'Organization';
@@ -30,7 +29,7 @@ export class OnWriteOrganization extends OnWriteDocument {
   async onCreate(): Promise<any> {
     return Promise.all([
       super.onCreate(),
-      OrganizationsService.patchUsersData(this.snapshot.after),
+      organizationsService.patchUsersData(this.snapshot.after),
     ]);
   }
 
@@ -43,7 +42,7 @@ export class OnWriteOrganization extends OnWriteDocument {
    * 2. If some users has been removed, notify them
    */
   async onUpdateUsers() {
-    return OrganizationsService.patchUsersData(this.snapshot.after);
+    return organizationsService.patchUsersData(this.snapshot.after);
   }
 
   async stageMailchimpTags(organization: FirebaseFirestore.DocumentData, mailchimp: any) {
@@ -98,8 +97,10 @@ export class OnWriteOrganization extends OnWriteDocument {
   async handleTagsChange() {
     const organizationBefore = this.snapshot.before;
     const organizationAfter = this.snapshot.after;
+    const organizationId = organizationBefore.id;
 
     const mailchimp = new MailchimpListService();
+    mailchimp.setOrganizationId(organizationId);
     const oldTags = await this.stageMailchimpTags(organizationBefore, mailchimp);
     mailchimp.clearStagedTags();
     const newTags = await this.stageMailchimpTags(organizationAfter, mailchimp);
@@ -132,7 +133,7 @@ export class OnWriteOrganization extends OnWriteDocument {
       const usersUpdate = removedUsersIds.map(uid => UsersService.removeOrganizationAccess(uid, this.snapshot.after.ref));
 
       return Promise.all([
-        OrganizationsService.notifyRemovedUsers(this.snapshot.after, removedUsersIds),
+        organizationsService.notifyRemovedUsers(this.snapshot.after, removedUsersIds),
         Promise.all(usersUpdate),
         LogsService.log(this.snapshot.after.ref, 'organization.memberRemoved')
       ]);
@@ -147,7 +148,7 @@ export class OnWriteOrganization extends OnWriteDocument {
     const removedConnectionsIds = beforeConnectionIds.filter(connectionId => !afterConnectionIds.includes(connectionId));
 
     if (removedConnectionsIds.length) {
-      return Promise.all(removedConnectionsIds.map(id => AccountsService.removeOrganization(id, this.context.params.id)));
+      return Promise.all(removedConnectionsIds.map(id => accountsService.removeOrganization(id, this.context.params.id)));
     }
 
     return;
@@ -185,7 +186,7 @@ export class OnWriteOrganization extends OnWriteDocument {
         }
       }
 
-      await (subscriptionService as ZohoSubscriptionsService).setSubscriptionContacts(org.billing.customerId, org.billing.subscriptionId, userEmails);
+      await (subscriptionService as SubscriptionsService).setSubscriptionContacts(org.billing.customerId, org.billing.subscriptionId, userEmails);
     }
 
     // Calculate billing
@@ -224,19 +225,21 @@ export class OnWriteOrganization extends OnWriteDocument {
     if (didAddonsChange) {
       const body = {'billing.addons': addonsNew};
       console.log('Updating addons in Firestore', this.snapshot.after.id, body);
-      await OrganizationsService.update(this.snapshot.after.id, body);
+      await organizationsService.update(this.snapshot.after.id, body);
     }
 
-    // Update Zoho subscription if the plan code or addons changed
-    if (orgBefore.billing.planCode === org.billing.planCode && !didAddonsChange) {
-      return;
-    }
+    // For monthy plans update Zoho end-of-term if the plan code or addons changed.
+    // For yearly plans update Zoho immediately if the plan code changed. Otherwise update Zoho end-of-term for addon changes.
+    const isPlanChanged = orgBefore.billing.planCode !== org.billing.planCode;
+    const isYearly = org.billing.planCode !== undefined && org.billing.planCode.indexOf('YRLY') > -1;
+    const forceImmediateUpdate = isYearly && isPlanChanged;
 
-    // Update Zoho subscription with newly-calculated addons
-    org.billing.addons = addonsNew;
-    const addons = await OrganizationsService.getZohoAddons(org.billing);
-    console.log('Updating addons in Zoho subscription', this.snapshot.after.id, addons);
-    return subscriptionService.updateForOrganization(this.snapshot.after, addons);
+    if (orgBefore.billing.planCode !== org.billing.planCode || didAddonsChange) {
+      org.billing.addons = addonsNew;
+      const addons = await organizationsService.getZohoAddons(org.billing);
+      console.log('Subscription addon updates to make (organization on-write)', this.snapshot.after.id, forceImmediateUpdate, addons);
+      await subscriptionService.update(this.snapshot.after, addons, forceImmediateUpdate);
+    }
   }
 }
 

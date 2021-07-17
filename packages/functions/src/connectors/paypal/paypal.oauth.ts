@@ -1,8 +1,7 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
-import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
-import {ConfigItem} from '../../../../shared/types/connector';
 import {paypalAuthenticationConfig, PayPalAuthenticationConfig} from './paypal.config';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {AuthorizationError} from '../../utils/errors/errors';
@@ -17,7 +16,7 @@ export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPa
   title = 'PayPal';
   color = {base: '#003087', contrast: 'white', iconColors: ['#00457C', '#0079C1']};
 
-  credentialsFields: ConfigItem[] = [
+  providerDetails = new OAuthDetailsProvider(this, [
     {
       type: 'INFO_LIST',
       name: 'paypalInstructions',
@@ -51,7 +50,7 @@ export class PayPalOAuthProvider extends ConnectorCredentialsOAuthProvider<PayPa
       displayName: 'Name',
       helpText: 'Give account a nickname'
     }
-  ];
+  ]);
 
   constructor() {
     super('paypal', paypalAuthenticationConfig);

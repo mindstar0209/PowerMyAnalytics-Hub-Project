@@ -1,17 +1,5 @@
 [
   {
-    "name": "date_actual",
-    "label": "Date",
-    "description": "",
-    "formula": "TODATE(date, '%Y%m%d%H', '%Y%m%d')",
-    "dataType": "STRING",
-    "semantics": {
-      "conceptType": "DIMENSION",
-      "semanticType": "YEAR_MONTH_DAY",
-      "semanticGroup": "DATETIME"
-    }
-  },
-  {
     "name": "audience_gender_lifetime_key_formula",
     "tables": [
       "account_lifetime"
@@ -39,6 +27,36 @@
     "semantics": {
       "conceptType": "DIMENSION",
       "semanticType": "TEXT"
+    }
+  },
+  {
+    "name": "num_of_posts",
+    "tables": [
+      "media"
+    ],
+    "label": "Number Of Posts",
+    "description": "The number of posts.",
+    "formula": "COUNT_DISTINCT(media_id)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "num_of_stories",
+    "tables": [
+      "stories"
+    ],
+    "label": "Number Of Stories",
+    "description": "The number of stories.",
+    "formula": "COUNT_DISTINCT(story_id)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
     }
   }
 ]

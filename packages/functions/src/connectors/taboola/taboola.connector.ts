@@ -5,12 +5,12 @@ import {TaboolaAccount, TaboolaOAuthProvider} from './taboola.oauth';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {Token} from 'simple-oauth2';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
-import {AccountsService} from '../../services/accounts.service';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {taboolaBreakdowns} from './taboola.config';
 import * as url from 'url';
 import {Request} from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
+import {accountsService} from '../../services';
 
 export type TaboolaType =
   'campaigns'
@@ -138,7 +138,7 @@ export class TaboolaConnector extends DataConnector<TaboolaAccount, TaboolaOAuth
   async accountConfig(account: TaboolaAccount): Promise<ConfigItem[]> {
     const accountsDictionaryByCurrency = await this.accountsDictionaryByCurrency(account.token);
     const accounts: Dictionary = this.accounts(accountsDictionaryByCurrency);
-    await AccountsService.update(this.provider.id(account), {accounts: accountsDictionaryByCurrency});
+    await accountsService.update(this.provider.id(account), {accounts: accountsDictionaryByCurrency});
 
     return [{
       type: 'SELECT_SINGLE',

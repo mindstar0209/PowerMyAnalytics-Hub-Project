@@ -4,9 +4,9 @@ import {wait} from '../../../../shared/utils/wait/wait';
 import {admin, defaultBucket, environment, Environment} from '../../firebase';
 import * as functions from 'firebase-functions';
 import {RuntimeOptions} from 'firebase-functions/lib/function-configuration';
-import {NotificationsService} from '../../services/notifications/notifications.service';
 import {LogsService} from '../../services/logs/logs.service';
 import {File} from '@google-cloud/storage/build/src/file';
+import {notificationsService} from '../../services';
 
 class ScreenshotError extends Error {
   constructor(public page: number, public errors: number, public text: string) {
@@ -88,7 +88,7 @@ export class DataConnectorTemplateTester {
     const page: Page = await this.openTemplate(browser);
     if (i > 0) {
       // Wait for nav to exist
-      while(await page.$('.xap-nav-menu-content') === null) {
+      while (await page.$('.xap-nav-menu-content') === null) {
         await wait(1000);
       }
       console.log('Navigating to', i + 1, 'Page');
@@ -211,7 +211,7 @@ export class DataConnectorTemplateTester {
           } else {
             errorPages.push(i + 1);
             errorMessages.push(e.text || 'No Error Text');
-            await NotificationsService.notifyTemplateError(systemNotificationUsers, this.connector.title, this.connector.type, i + 1, e.errors);
+            await notificationsService.notifyTemplateError(systemNotificationUsers, this.connector.title, this.connector.type, i + 1, e.errors);
             break;
           }
         }
@@ -252,7 +252,7 @@ export class DataConnectorTemplateTester {
     const mainEl: ElementHandle = await page.$('lego-report') as ElementHandle;
     const bbox = await mainEl.boundingBox() as BoundingBox;
 
-    const viewport= page.viewport() as Viewport;
+    const viewport = page.viewport() as Viewport;
 
     // Get report's dimensions
     return {

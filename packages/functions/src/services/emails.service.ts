@@ -1,14 +1,32 @@
 import {admin} from '../firebase';
 import {mailchimpEmailCredentials} from '../connectors/mailchimp/mailchimp.config';
 import {cloneDeep} from 'lodash';
+import {AccountsService} from './accounts.service';
+import {OrganizationsService} from './organizations/organizations.service';
+import {UsersService} from './users.service';
+import {wait} from '../../../shared/utils/wait/wait';
+import {toShortISO} from '../../../shared/utils/date/date';
+import {NotificationsService} from './notifications/notifications.service';
 
 const mandrill = require('mandrill-api/mandrill');
 
 export class EmailsService {
-  private static mailClient = new mandrill.Mandrill(mailchimpEmailCredentials.token);
-  private static emailTemplates: any;
+  private mailClient = new mandrill.Mandrill(mailchimpEmailCredentials.token);
+  private emailTemplates: any;
 
-  static async getEmailTemplates(): Promise<any> {
+  private notificationsService!: NotificationsService;
+  private organizationsService!: OrganizationsService;
+  private accountsService!: AccountsService;
+
+  init(notificationsService: NotificationsService,
+       organizationsService: OrganizationsService,
+       accountsService: AccountsService) {
+    this.notificationsService = notificationsService;
+    this.organizationsService = organizationsService;
+    this.accountsService = accountsService;
+  }
+
+  async getEmailTemplates(): Promise<any> {
     const snapshot = await admin.database().ref().child('emails').once('value');
 
     if (!snapshot.exists()) {
@@ -18,23 +36,23 @@ export class EmailsService {
     return snapshot.val();
   }
 
-  static async sendEmails(emailTemplateGroup: string, emailTemplateName: string, emailAddresses: string[], emailSubstitutions: any, language = 'en') {
+  async sendEmails(emailTemplateGroup: string, emailTemplateName: string, emailAddresses: string[], emailSubstitutions: any, language = 'en') {
     console.log('sendEmails', {emailTemplateGroup, emailTemplateName, emailAddresses, emailSubstitutions, language});
 
     // Get email templates from realtime database
-    if (!EmailsService.emailTemplates) {
-      EmailsService.emailTemplates = await EmailsService.getEmailTemplates();
+    if (!this.emailTemplates) {
+      this.emailTemplates = await this.getEmailTemplates();
     }
 
-    if (EmailsService.emailTemplates[emailTemplateGroup] &&
-      EmailsService.emailTemplates[emailTemplateGroup][emailTemplateName] &&
-      EmailsService.emailTemplates[emailTemplateGroup][emailTemplateName][language]) {
+    if (this.emailTemplates[emailTemplateGroup] &&
+      this.emailTemplates[emailTemplateGroup][emailTemplateName] &&
+      this.emailTemplates[emailTemplateGroup][emailTemplateName][language]) {
       // Set email template
-      const emailData = cloneDeep(EmailsService.emailTemplates[emailTemplateGroup][emailTemplateName][language]);
+      const emailData = cloneDeep(this.emailTemplates[emailTemplateGroup][emailTemplateName][language]);
 
       // Make email substitutions
       Object.keys(emailSubstitutions).forEach(substitution => {
-        const fieldsSubstituted = ['subject', 'subtitleHtml', 'titleText', 'buttonUrl', 'footerHtml'];
+        const fieldsSubstituted = ['subject', 'subtitleHtml', 'titleText', 'footerHtml', 'buttonText', 'buttonUrl', 'hubNotification'];
 
         fieldsSubstituted
           .filter(field => emailData[field])
@@ -52,12 +70,12 @@ export class EmailsService {
 
       // Send emails
       await Promise.all(emailAddresses.map(email =>
-        EmailsService.sendEmailTemplate(emailData.template, [{}], templateVariables, email, emailData.subject)
+        this.sendEmailTemplate(emailData.template, [{}], templateVariables, email, emailData.subject)
       ));
 
       // Return email subject (after substitutions) as hub notification message
       if (emailData.isHubNotification) {
-        return emailData.subject;
+        return emailData.hubNotification;
       } else {
         return '';
       }
@@ -66,7 +84,7 @@ export class EmailsService {
     }
   }
 
-  static async sendEmailTemplate(templateName: string, templateContent: any, templateVariables: any, email: string, subject: string) {
+  async sendEmailTemplate(templateName: string, templateContent: any, templateVariables: any, email: string, subject: string) {
     console.log('sendEmailTemplate', {templateName, templateVariables, email, subject});
     // Send an email using a Mandrill template
     // NOTE: The template_content parameter of sendTemplate() is not used. Instead global_merge_vars are used.
@@ -93,15 +111,178 @@ export class EmailsService {
           async: false,
           send_at: '2020-01-01 00:00:00' // Sends immediately if date is in the past
         },
-        function (result: any) {
-          // console.log('Mandrill message:', mailchimpEmailCredentials.token, templateName, templateContent, templateVariables, message);
-          // console.log('Mandrill response:', result);
-          resolve(result);
-        },
-        function (e: any) {
+        resolve,
+        (e: Error) => {
           console.error('Mandrill error:', e);
           reject(e.message);
         });
     });
+  }
+
+  async sendTest(templateGroup: string, templateName: string, language: string, email: string, isEndToEnd: boolean) {
+    // Test email template
+    console.log('Email send test:', templateGroup, templateName, language, email, isEndToEnd);
+
+    // Some emails implement an end-to-end test using actual organization/user/account.
+    // When there is no end-to-end test simply change the tokens to lowercase.
+    const organizationId = 'LythOlpWZHzQFv6XPeRV'; // Organization 'Power My Analytics'
+    const userId = 'dz26onyyeQR1dlk73bXXbX9xF8s1'; // Brian, used with template 'orgInvite'
+    const accountIdFacebook = 'facebook-145545730534381'; // Chris Facebook account, used with template 'tokenExpired'
+    const accountIdCriteo = 'criteo-22708'; // PMA Criteo account, used with template 'providerNotify'
+
+    const today = toShortISO(new Date());
+    let emailSubstitutions = {};
+    let hubNotification = '';
+
+    switch (templateName) {
+      case 'tokenExpired':
+        if (isEndToEnd) {
+          await this.accountsService.accountRef(accountIdFacebook).update({'token.invalid': true});
+          await wait(2000);
+          await this.accountsService.accountRef(accountIdFacebook).update({'token.invalid': false});
+        } else {
+          emailSubstitutions = {
+            'ORG-ID': 'ORG-ID'.toLowerCase(),
+            'ORG-NAME': 'ORG-NAME'.toLowerCase(),
+            'PROVIDER-NAME': 'PROVIDER-NAME'.toLowerCase(),
+            'PROVIDER-TYPE': 'PROVIDER-TYPE'.toLowerCase(),
+            'ACCOUNT-NAME': 'ACCOUNT-NAME'.toLowerCase(),
+            'ACCOUNT-EMAIL': 'ACCOUNT-EMAIL'.toLowerCase()
+          };
+
+          await this.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        }
+        break;
+
+      case 'orgInvite':
+        if (isEndToEnd) {
+          const organization = await this.organizationsService.organizationRef(organizationId).get();
+          const organizationName = organization.get('name');
+
+          const inviterUser = await UsersService.userRef(userId).get();
+          const inviterName = inviterUser.get('displayName');
+
+          emailSubstitutions = {
+            'INVITER-NAME': inviterName,
+            'ORG-NAME': organizationName
+          };
+
+          await this.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        } else {
+          emailSubstitutions = {
+            'INVITER-NAME': 'INVITER-NAME'.toLowerCase(),
+            'ORG-NAME': 'ORG-NAME'.toLowerCase()
+          };
+
+          await this.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        }
+        break;
+
+      case 'paymentMethodUpdated':
+        if (isEndToEnd) {
+          const organization = await this.organizationsService.organizationRef(organizationId).get();
+          const organizationName = organization.get('name');
+
+          emailSubstitutions = {
+            'ORG-ID': organizationId,
+            'ORG-NAME': organizationName,
+            'PAYMENT-METHOD': 'Credit card'
+          };
+
+          hubNotification = await this.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+          if (hubNotification !== '') {
+            await this.notificationsService.notifyGeneric(this.organizationsService.organizationRef(organizationId), hubNotification);
+          }
+        } else {
+          emailSubstitutions = {
+            'ORG-ID': 'ORG-ID'.toLowerCase(),
+            'ORG-NAME': 'ORG-NAME'.toLowerCase(),
+            'PAYMENT-METHOD': 'PAYMENT-METHOD'.toLowerCase()
+          };
+
+          await this.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        }
+        break;
+
+      case 'providerNotify':
+        if (isEndToEnd) {
+          const organization = await this.organizationsService.organizationRef(organizationId).get();
+          const organizationName = organization.get('name');
+
+          const account = await this.accountsService.accountRef(accountIdCriteo).get();
+          const accountName = account.get('name');
+
+          const providerType = 'criteo';
+          const providerName = 'Criteo';
+          // TODO this creates a circular dependency
+          // const connectorObj = ConnectorsList.find(c => c.provider.type === providerType);
+          // if (connectorObj) {
+          //   providerName = connectorObj.title;
+          // }
+
+          emailSubstitutions = {
+            'ORG-ID': organizationId,
+            'ORG-NAME': organizationName,
+            'PROVIDER-NAME': providerName,
+            'PROVIDER-TYPE': providerType,
+            'ACCOUNT-NAME': accountName,
+            'TOKEN-DATE': today
+          };
+
+          hubNotification = await this.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+          if (hubNotification !== '') {
+            await this.notificationsService.notifyGeneric(this.organizationsService.organizationRef(organizationId), hubNotification);
+          }
+        } else {
+          emailSubstitutions = {
+            'ORG-ID': 'ORG-ID'.toLowerCase(),
+            'ORG-NAME': 'ORG-NAME'.toLowerCase(),
+            'PROVIDER-NAME': 'PROVIDER-NAME'.toLowerCase(),
+            'PROVIDER-TYPE': 'PROVIDER-TYPE'.toLowerCase(),
+            'ACCOUNT-NAME': 'ACCOUNT-NAME'.toLowerCase(),
+            'TOKEN-DATE': 'TOKEN-DATE'.toLowerCase()
+          };
+
+          await this.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        }
+        break;
+
+      case 'trialStarted':
+        // There is no end-to-end test for this email template
+        emailSubstitutions = {
+          'TRIAL-DATE-END': today
+        };
+
+        hubNotification = await this.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        if (hubNotification !== '') {
+          await this.notificationsService.notifyGeneric(this.organizationsService.organizationRef(organizationId), hubNotification);
+        }
+        break;
+
+      case 'trialEnding':
+        // There is no end-to-end test for this email template
+        emailSubstitutions = {
+          'TRIAL-DATE-END': today,
+          'TRIAL-DAYS-REMAINING': '2'
+        };
+
+        hubNotification = await this.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        if (hubNotification !== '') {
+          await this.notificationsService.notifyGeneric(this.organizationsService.organizationRef(organizationId), hubNotification);
+        }
+        break;
+
+      case 'trialEnded':
+        // There is no end-to-end test for this email template
+        emailSubstitutions = {
+          'ORG-ID': organizationId
+        };
+
+        hubNotification = await this.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        if (hubNotification !== '') {
+          await this.notificationsService.notifyGeneric(this.organizationsService.organizationRef(organizationId), hubNotification);
+        }
+        break;
+    }
   }
 }

@@ -1,8 +1,7 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
-import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
-import {ConfigItem} from '../../../../shared/types/connector';
 import {credentialsInputAuthenticationConfig, CredentialsInputAuthenticationConfig} from './credentials.config';
 
 export type CredentialsInputAccount = ProviderAccountDocument;
@@ -11,14 +10,7 @@ export class CredentialsInputOAuthProvider extends ConnectorCredentialsOAuthProv
   title = 'Credentials Input';
   color = {base: '#52527a', contrast: 'white'};
 
-  credentialsFields: ConfigItem[] = defaultCredentialsFields.concat([
-    {
-      type: 'TEXTINPUT',
-      name: 'name',
-      displayName: 'Name',
-      helpText: 'Give account a nickname'
-    }
-  ]);
+  providerDetails = new OAuthDetailsProvider(this, defaultCredentialsFields);
 
   constructor() {
     super('credentials', credentialsInputAuthenticationConfig);

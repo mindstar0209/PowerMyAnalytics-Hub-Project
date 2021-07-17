@@ -113,6 +113,44 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
   }
 }
 
+export function calculateBillingEstimate(estimateInput: any, pricing: PricingInterface) {
+  // Calculate cost estimate for each plan
+  const estimates: any[] = [];
+
+  pricing.plans.forEach((plan: SubscriptionPlan) => {
+    const planIsYearly = estimateInput.planIsYearly;
+    const planCode = plan.monthlyCode;
+    
+    // Set plan addon limits, using -1 to mean unlimited
+    const planLimits = {
+      accounts: plan.accounts || 0,
+      businessLocations: plan.businessLocations || 0,
+      members: plan.members || -1,
+      dataSources: plan.dataSources || -1,
+      spreadsheets: plan.spreadsheets || 0
+    };
+
+    // Set plan addons used
+    const planAddons = {
+      accounts: Math.max(0, estimateInput.accounts - planLimits.accounts),
+      businessLocations: Math.max(0, estimateInput.locations - planLimits.businessLocations),
+      members: (planLimits.members === -1) ? 0 : Math.max(0, estimateInput.users - planLimits.members),
+      dataSources: 0, // Even though dataSource is not an addon, include for consistency with the plan limits
+      spreadsheets: Math.max(0, (estimateInput.spreadsheet ? 1 : 0) - planLimits.spreadsheets)
+    };
+
+    const costBreakDown = calculateCostBreakdown(planCode, planIsYearly, plan, planAddons, pricing);
+    const costBreakDownPlus = {
+      planCode: planCode,
+      ...costBreakDown
+    };
+
+    estimates.push(costBreakDownPlus);
+  });
+
+  return estimates;
+}
+
 function calculateUsageBreakdown(org: Organization) {
   // Get connector usage
   const dataSourceBreadkdownData: any[] = [];
@@ -126,18 +164,20 @@ function calculateUsageBreakdown(org: Organization) {
   }
 
   for (const con of connectionsMap.values()) {
-    for (const [connector, usage] of Object.entries(con.usage)) {
-      if (!(connector in data)) {
-        data[connector] = {
-          accounts: 0,
-          businessLocations: 0
-        };
-      }
+    if (con.usage) {
+      for (const [connector, usage] of Object.entries(con.usage)) {
+        if (!(connector in data)) {
+          data[connector] = {
+            accounts: 0,
+            businessLocations: 0
+          };
+        }
 
-      if (connector !== 'google_mybusiness') {
-        data[connector].accounts += Object.keys(usage as any).length; // Add count of distinct accounts
-      } else {
-        data[connector].businessLocations += Object.keys(usage as any).length;
+        if (connector !== 'google_mybusiness') {
+          data[connector].accounts += Object.keys(usage as any).length; // Add count of distinct accounts
+        } else {
+          data[connector].businessLocations += Object.keys(usage as any).length;
+        }
       }
     }
   }

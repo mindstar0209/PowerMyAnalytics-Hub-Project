@@ -2,11 +2,11 @@ import {DataResponse} from '../base/data-response/data-response';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {ConfigItem} from '../../../../shared/types/connector';
-import {AccountsService} from '../../services/accounts.service';
 import {ConstantContactAccount, ConstantContactOAuthProvider} from './constantcontact.oauth';
 import {Token} from 'simple-oauth2';
 import {Task} from '../../background/tasker/tasker';
 import {toShortISO, yearTime} from '../../../../shared/utils/date/date';
+import {accountsService} from '../../services';
 
 type ConstantContactType = 'campaigns' | 'lists';
 
@@ -50,7 +50,7 @@ export class ConstantContactConnector extends DataConnector<ConstantContactAccou
 
     const campaigns = await this.campaigns(account.token);
 
-    await AccountsService.update(this.provider.id(account), {campaigns});
+    await accountsService.update(this.provider.id(account), {campaigns});
 
     return config;
   }

@@ -1,15 +1,15 @@
 import {Request, Response} from 'express';
-import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {UsersService} from '../../services/users.service';
 import {OrganizationDocument, OrganizationDocumentBilling, OrganizationDocumentConnection, OrganizationDocumentSQLDatabase, OrganizationModel} from '../../../../shared/types/organization';
 import {admin} from '../../firebase';
-import {subscriptionService, ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
+import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {InvitationsService} from '../../services/invitations.service';
 import {encrypt} from '../../utils/encryption/encryption';
 import {SQLDatabaseService} from '../../services/sql-database/sql-database.service';
 import {BadRequestError} from '../../utils/errors/errors';
+import {toShortISO} from '../../../../shared/utils/date/date';
+import {accountsService, organizationsService, subscriptionService} from '../../services';
 import {tasker} from '../../connectors';
-
 
 export class OrganizationsController {
 
@@ -56,14 +56,23 @@ export class OrganizationsController {
       return [];
     }
 
+    // Sort alphabetically with inactive organizations last
     const docs = importsSnapshot.docs.map(doc => ({id: doc.id, ...doc.data()} as OrganizationModel))
-      .sort((org1, org2) => ZohoSubscriptionsService.isActive(org1.billing.status) > ZohoSubscriptionsService.isActive(org2.billing.status) && org1.name > org2.name ? -1 : 1);
+      .sort((org1, org2) => {
+        if (!SubscriptionsService.isActive(org1.billing.status) && SubscriptionsService.isActive(org2.billing.status)) {
+          return 1;
+        } else if (SubscriptionsService.isActive(org1.billing.status) && !SubscriptionsService.isActive(org2.billing.status)) {
+          return -1;
+        } else {
+          return (org1.name.toLowerCase() < org2.name.toLowerCase()) ? -1 : (org1.name.toLowerCase() > org2.name.toLowerCase()) ? 1 : 0;
+        }
+      });
 
     const publicDocs = docs.map(doc => ({
       id: doc.id,
       // @ts-ignore
       name: 'New Organization',
-      ...OrganizationsService.getPublicData(doc)
+      ...organizationsService.getPublicData(doc)
     }));
     return res.json(publicDocs);
   }
@@ -96,13 +105,13 @@ export class OrganizationsController {
   static async manageBilling(req: Request, res: Response) {
     const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
 
-    const addons = await OrganizationsService.getZohoAddons(billing);
+    const addons = await organizationsService.getZohoAddons(billing);
 
     return res.send({url: await subscriptionService.getManageUrl(billing, req.organizationSnapshot, addons)});
   }
 
   /**
-   * Update spreadsheet last usage
+   * Update SQL connection
    */
   static async updateSQLDetails(req: Request, res: Response) {
     const {host, database, user, password} = req.body;
@@ -119,6 +128,8 @@ export class OrganizationsController {
         throw new BadRequestError('Could not connect to MySQL Database Host');
       } else if (e.code === 'ER_ACCESS_DENIED_ERROR') {
         throw new BadRequestError('Access Denied for given credentials');
+      } else if (e.code === 'ER_SPECIFIC_ACCESS_DENIED_ERROR') {
+        throw new BadRequestError('Could not set global database flag. Please elevate this user\'s permissions');
       } else {
         throw new BadRequestError('Unknown error - ' + e.message);
       }
@@ -147,14 +158,24 @@ export class OrganizationsController {
     res.status(201).send('');
   }
 
+  static async updateUsage(req: Request, res: Response) {
+    const today = toShortISO(new Date());
+
+    await Promise.all([
+      organizationsService.updateUsage(req.organizationSnapshot.id, req.accountSnapshot.id, req.body.type, req.body.usageKeys, req.body.usageNames, today),
+      accountsService.updateUsage(req.accountSnapshot.id, req.body.type, req.body.usageKeys, req.body.usageNames, today)
+    ]);
+
+    res.status(201).send('');
+  }
 
   static async getIntegrationStatus(req: Request, res: Response) {
     const organization = req.organizationSnapshot.data() as OrganizationDocument;
 
     if (organization.integrations && Object.keys(organization.integrations).indexOf(req.params.integrationType) > -1) {
       res.json(organization.integrations[req.params.integrationType].status as string);
+    } else {
+      throw new BadRequestError('Organization does not have this integration');
     }
-
-    throw new BadRequestError('Organization does not have this integration');
   }
 }

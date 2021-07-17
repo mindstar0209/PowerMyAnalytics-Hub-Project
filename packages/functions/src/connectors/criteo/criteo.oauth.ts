@@ -1,14 +1,15 @@
 import {Token} from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
-import {CriteoAuthenticationConfig, criteoAuthenticationConfig} from './criteo.config';
+import {CriteoAuthenticationConfig, criteoAuthenticationConfig, criteoSupportedCurrencies} from './criteo.config';
 import fetch from 'node-fetch';
-import {AuthorizationError, TryAgainSoonError} from '../../utils/errors/errors';
-import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields} from '../base/base.oauth.credentials';
+import {AuthorizationError, ServerError, TryAgainSoonError} from '../../utils/errors/errors';
+import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {CriteoSubAccount} from './criteo.connector';
 
 export interface CriteoAccount extends ProviderAccountDocument {
   advertisers?: CriteoSubAccount[];
+  currency: string;
 }
 
 export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<CriteoAccount, CriteoAuthenticationConfig> {
@@ -19,19 +20,34 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
     {
       type: 'INFO_LIST',
       name: 'criteoInstructions',
-      displayName: 'Create a dedicated API user with its own set of client_id and client_secret',
+      displayName: 'Create criteo app',
       options: [
-        {label: 'Go To Criteo Management Center', value: 'https://marketing.criteo.com'},
         {
-          label: 'Go To SETTINGS -> Team and then CREATE API USER (API User - REST API): Enter your email, Select role \'Business Manager\'.',
-          value: ''
+          label: 'Follow this manual',
+          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/criteo-re-authentication-process'
         },
-        {label: 'Use API USER\'s Client ID and Client Secret as an input.', value: ''}
+        {label: 'Use App Client ID and Client Secret as an input.', value: ''},
       ]
-    }
+    },
+    {
+      type: 'TEXTINPUT',
+      name: 'name',
+      displayName: 'Name',
+      helpText: 'Give account a nickname'
+    },
+    {
+      type: 'SELECT_SINGLE',
+      name: 'currency',
+      displayName: 'Reporting Currency',
+      helpText: 'Select your reporting currency',
+      options: Object.keys(criteoSupportedCurrencies).map((key: string) => ({
+        label: `${key} - ${criteoSupportedCurrencies[key].name} (${criteoSupportedCurrencies[key].symbol})`,
+        value: key
+      }))
+    },
   ];
 
-  credentialsFields: ConfigItem[] = this.credentialsInfo.concat(defaultCredentialsFields);
+  providerDetails = new OAuthDetailsProvider(this, this.credentialsInfo.concat(defaultCredentialsFields));
 
   constructor() {
     super('criteo', criteoAuthenticationConfig);
@@ -41,7 +57,6 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
     const url = this.config.apiUrl + path + '?' + new URLSearchParams(other_params);
 
     console.info('requesting Criteo', url, token.access_token, type, method, body, other_params);
-
 
     let res;
     try {
@@ -70,7 +85,12 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
       }
 
       console.error(json);
-      throw new Error(json.message);
+      throw new ServerError(json.message);
+    }
+
+    if ('errors' in json && json.errors.length > 0) { // new error structure
+      console.error(json);
+      throw new ServerError(json.errors[0].Detail);
     }
 
     return json;
@@ -78,12 +98,15 @@ export class CriteoOAuthProvider extends ConnectorCredentialsOAuthProvider<Crite
 
 
   async account(token: Token) {
-    const advertisers = await this.request('v1/portfolio', token, 'profile');
+    // will create separate account for each currency that the client want to report on
+    const currency = token.credentials.currency;
+
     return {
-      id: String(advertisers[0].advertiserId),
-      name: advertisers[0].advertiserName,
+      id: `${token.credentials.clientId}_${currency}`,
+      name: `${token.credentials.name} (${currency})`,
       email: null,
-      photoURL: null
+      photoURL: null,
+      currency
     };
   }
 }

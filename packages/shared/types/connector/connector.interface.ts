@@ -3,12 +3,14 @@ import {ConnectorColor} from '../../interfaces/connector-color';
 export interface Connector {
   type: string;
   provider: string;
+  subAccountKey?: string;
   title: string;
   description?: string;
   color: ConnectorColor;
   logoName: string;
   integrations: {
     dataStudio: string;
+    dataStudioTemplate: string;
     googleAnalytics: boolean;
     googleSheets: boolean;
   };
@@ -46,6 +48,7 @@ export interface SchemaItem {
   label: string;
   description: string;
   dataType: string;
+  dependencies?: string[];
   collection?: boolean;
   defaultAggregationType?: 'AVG' | 'SUM';
   live?: boolean;

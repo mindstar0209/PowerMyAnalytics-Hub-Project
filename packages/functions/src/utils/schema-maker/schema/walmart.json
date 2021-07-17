@@ -1,17 +1,5 @@
 [
   {
-    "name": "date_actual",
-    "label": "Date",
-    "description": "",
-    "formula": "TODATE(date, '%Y%m%d%H', '%Y%m%d')",
-    "dataType": "STRING",
-    "semantics": {
-      "conceptType": "DIMENSION",
-      "semanticType": "YEAR_MONTH_DAY",
-      "semanticGroup": "DATETIME"
-    }
-  },
-  {
     "name": "inventory_value",
     "tables": [
       "inventory"
@@ -24,6 +12,21 @@
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY",
       "semanticType": "CURRENCY_USD"
+    }
+  },
+  {
+    "name": "num_of_orders",
+    "tables": [
+      "orders"
+    ],
+    "label": "Number Of Orders",
+    "description": "The number of orders.",
+    "formula": "COUNT_DISTINCT(customerOrderId)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
     }
   }
 ]

@@ -4,9 +4,9 @@ import {MailChimpAccount, MailChimpOAuthProvider} from './mailchimp.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {toShortISO, yearTime} from '../../../../shared/utils/date/date';
 import {ConfigItem} from '../../../../shared/types/connector';
-import {AccountsService} from '../../services/accounts.service';
 import {mailchimpListRates} from './mailchimp.config';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {accountsService} from '../../services';
 
 interface MailchimpEntity {
   id: string;
@@ -104,7 +104,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
       this.getAutomations(client),
     ]);
 
-    await AccountsService.update(this.provider.id(account), {lists, campaigns, automations});
+    await accountsService.update(this.provider.id(account), {lists, campaigns, automations});
 
     return config;
   }
@@ -129,7 +129,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
           if ('stats' in c) { // Divide rates by 100
             mailchimpListRates.filter(n => c.stats[n]).forEach(n => c.stats[n] /= 100);
           }
-          return {...c, day, list_id};
+          return {...c, day, list_id, [this.mainKey]: account.id};
         });
         return new DataResponse(listsData, lists.extras);
       case 'list_growth':
@@ -174,7 +174,8 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
               recipient_count: c.opens.open_rate ? Math.round(c.opens.unique_opens / c.opens.open_rate) : 0
             },
             ...c,
-            send_time
+            send_time,
+            [this.mainKey]: account.id
           };
         });
 
@@ -204,7 +205,8 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
 
           return {
             ...c,
-            send_time
+            send_time,
+            [this.mainKey]: account.id
           };
         });
 
@@ -216,7 +218,7 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
           delete c.id;
           const automation_emails_sent = c.emails_sent;
           delete c.emails_sent;
-          return {automation_id, day, ...c, automation_emails_sent};
+          return {automation_id, day, ...c, automation_emails_sent, [this.mainKey]: account.id};
         });
         return new DataResponse(automationsData, automations.extras);
 
@@ -261,11 +263,11 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
           delete l.name;
 
           return {
-            [this.mainKey]: account.id,
             day,
             landing_page_id,
             landing_page_name,
-            ...l
+            ...l,
+            [this.mainKey]: account.id
           };
         });
 
@@ -281,10 +283,10 @@ export class MailChimpConnector extends DataConnector<MailChimpAccount, MailChim
     const automations = account.automations ? account.automations : [];
 
     const queries: Dictionary = {
-      lists: lists.length > 0 ? [{list_id: lists.map(c => c.id)}] : [],
-      campaigns: campaigns.length > 0 ? [{campaign_id: campaigns.map(c => c.id)}] : [],
-      campaigns_dimensions: campaigns.length > 0 ? [{campaign_id: campaigns.map(c => c.id)}] : [],
-      automations: automations.length > 0 ? [{automation_id: automations.map(c => c.id)}] : [],
+      lists: [{[this.mainKey]: account.id}],
+      campaigns: [{[this.mainKey]: account.id}],
+      campaigns_dimensions: [{[this.mainKey]: account.id}],
+      automations: [{[this.mainKey]: account.id}],
       list_growth: lists.map(c => ({list_id: c.id})),
       unsubscribes: campaigns.map(c => ({campaign_id: c.id})),
       automation_emails: automations.map(a => ({automation_id: a.id})),

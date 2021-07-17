@@ -37,7 +37,7 @@ ConnectorsList.forEach(c => connectorInstances[c.type] = c);
 // ];
 
 const productionConnectors: [string, DataConnector][] = [
-  // ['facebook-1580411788887233', connectorInstances.facebook_ads],
+  // ['facebook-1501325739971199', connectorInstances.facebook_ads],
   // ['facebook-1788733877929724', connectorInstances.facebook_pages],
   // ['facebook-1580411788887233', connectorInstances.facebook_instagram],
   // ['bing-94001157', connectorInstances.bing],
@@ -48,7 +48,7 @@ const productionConnectors: [string, DataConnector][] = [
   // ['mailchimp-70467269', connectorInstances.mailchimp],
   // ['twitter-1057843424', connectorInstances.twitter_analytics],
   // ['hubspot-6242788', connectorInstances.hubspot],
-  // ['criteo-38696', connectorInstances.criteo],
+  // ['criteo-8c9b9dfa35c24103a572d24591ae72f2_EUR', connectorInstances.criteo],
   // ['pinterest-652107358452877733', connectorInstances.pinterest],
   // ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo_gemini],
   // ['ebay-greekinternetmarket', connectorInstances.ebay],
@@ -66,9 +66,13 @@ const productionConnectors: [string, DataConnector][] = [
   // ['quora-521408208b16406ebd7552bd6665ac1a', connectorInstances.quora],
   // ['stripe-acct_1DA3eKGBf6bzWHeN', connectorInstances.stripe],
   // ['constantcontact-info@idfa-org', connectorInstances.constantcontact],
-  ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
+  // ['amazonmws-A21J0N0ZYP0SZ9', connectorInstances.amazonmws],
   // ['tiktok-6818763178366714885', connectorInstances.tiktok],
   // ['woocommerce-floridahillnursery-com', connectorInstances.woocommerce],
+  // ['google-108261413761964836678', connectorInstances.google_ads],
+  // ['google-101762309108642442439', connectorInstances.google_analytics],
+  // ['google-100974860842575253221', connectorInstances.google_searchconsole],
+  ['google-118360984695431267660', connectorInstances.google_youtube],
 ];
 
 const connectors = productionConnectors;

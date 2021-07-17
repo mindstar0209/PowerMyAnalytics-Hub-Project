@@ -1,9 +1,8 @@
 import {admin} from '../firebase';
 import {LogsService} from './logs/logs.service';
 import {UserRole} from '../../../shared/types/user';
-import {NotificationsService} from './notifications/notifications.service';
 import {mailchimpEmailCredentials} from '../connectors/mailchimp/mailchimp.config';
-import {EmailsService} from './emails.service';
+import {emailsService, notificationsService} from './index';
 
 const mandrill = require('mandrill-api/mandrill');
 
@@ -35,7 +34,7 @@ export class InvitationsService {
     const userData = user.data();
 
     return Promise.all([
-      NotificationsService.sendInvitation(organization, user, role),
+      notificationsService.sendInvitation(organization, user, role),
       LogsService.log(organization.ref, 'organization.userInvited', {
         email: userData ? userData.email : null,
         role
@@ -52,7 +51,7 @@ export class InvitationsService {
       'ORG-NAME': organizationName
     };
 
-    await EmailsService.sendEmails('hub', 'orgInvite', [email], emailSubstitutions);
+    await emailsService.sendEmails('hub', 'orgInvite', [email], emailSubstitutions);
   }
 
   static async listForEmail(email?: string) {
@@ -98,11 +97,11 @@ export class InvitationsService {
           async: false,
           send_at: '2020-01-01 00:00:00' // Send immediately if date is in the past
         },
-        function (result: any) {
+        function(result: any) {
           // console.log('Mandrill result:', result);
           resolve(result);
         },
-        function (e: any) {
+        function(e: any) {
           console.error('Mandrill error:', e);
           reject(e.message);
         });

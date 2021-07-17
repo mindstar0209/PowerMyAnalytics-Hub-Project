@@ -1,14 +1,12 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
-import {ConfigItem} from '../../../../shared/types/connector';
 import {ShopifyAuthenticationConfig, shopifyAuthenticationConfig, shopifyScopes} from './shopify.config';
 import {GraphQLClient} from 'graphql-request';
 import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
 
-// export type ShopifyAccount = ProviderAccountDocument;
 export interface ShopifyAccount extends ProviderAccountDocument {
   currency: string;
   plan_name: string;
@@ -19,7 +17,7 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
   title = 'Shopify';
   color = {base: '#92B558', contrast: 'white'};
 
-  credentialsFields: ConfigItem[] = [
+  providerDetails = new OAuthDetailsProvider(this, [
     {
       type: 'INFO_LIST',
       name: 'shopifyInstructions',
@@ -51,15 +49,20 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
       displayName: 'Admin API Password',
       helpText: 'Your Admin API Password'
     }
-  ];
+  ]);
 
   constructor() {
     super('shopify', shopifyAuthenticationConfig);
   }
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
+    let shopId = code.shop_id.split('.')[0];
+    if (shopId.startsWith('https://')) { // remove https:// from shop id #1819
+      shopId = shopId.split('https://')[1];
+    }
+
     const token: any = {
-      shop_id: code.shop_id.split('.')[0],
+      shop_id: shopId,
       admin_api_password: code.admin_api_password
     };
 

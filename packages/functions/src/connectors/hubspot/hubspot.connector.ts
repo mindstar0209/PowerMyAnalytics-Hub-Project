@@ -7,9 +7,9 @@ import {HubSpotAccount, HubSpotOAuthProvider} from './hubspot.oauth';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {HubSpotDefaultProperties, HubspotPropertiesIdPref, HubspotPropertiesSearchLastModifiedDate, HubspotPropertiesTypes, HubspotRoundingFields, HubSpotTrafficSource} from './hubspot.config';
-import {AccountsService} from '../../services/accounts.service';
+import {HubSpotDefaultProperties, HubSpotForecastCategory, HubspotPropertiesIdPref, HubspotPropertiesSearchLastModifiedDate, HubspotPropertiesTypes, HubspotRoundingFields, HubSpotTrafficSource} from './hubspot.config';
 import {Task} from '../../background/tasker/tasker';
+import {accountsService} from '../../services';
 
 export type HubSpotType =
   'lists'
@@ -57,7 +57,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     tickets: ['createdate', ['ticket_hs_object_id']]
   };
 
-  noOverride = new Set(['contacts', 'companies', 'deals', 'tickets']); // do not delete by date range, replace by key. for updated entities.
+  noOverride = new Set(['deals', 'tickets']); // do not delete by date range, replace by key. for updated entities.
   dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'pages', 'landing_pages']);
   dateRangeSensitive = {
     utm_campaign: Infinity, // total by date range. don't split.
@@ -251,7 +251,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
     // retrieve "contact", "companies", "deal", "ticket" custom properties
     const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
-    await Promise.all(Object.entries(HubspotPropertiesTypes).map(async ([type, version]) => {
+    await Promise.all(Object.entries(HubspotPropertiesTypes).map(async([type, version]) => {
       const properties = await this.properties(account.token, type, version as string);
       customproperties[type] = properties.custom.map((p: any) => ({
         name: p.name,
@@ -261,7 +261,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
       }));
     }));
 
-    await AccountsService.update(this.provider.id(account), {
+    await accountsService.update(this.provider.id(account), {
       contactPersona,
       dealOwners,
       dealStages,
@@ -471,14 +471,15 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         const formsDimensionsMap: Dictionary = {};
         if (account.scopes.includes('forms') && // new scope "forms" added (2020-05-10). old users that not have this scope will get only form_id without dimensions
           config.fields && (config.fields.includes('form_name') || config.fields.includes('form_type'))) { // query form dimensions only if needed
-          const formsReq = await this.provider.request('forms/v2/forms', account.token, 'forms');
+          const formsReq = await this.provider.request('forms/v2/forms', account.token, 'forms', {formTypes: 'ALL'});
           const formsRes = formsReq.data;
           formsRes.forEach(form => {
             formsDimensionsMap[form.guid] = this.formDimensions(form);
           });
 
+          // TODO after adding formTypes: 'ALL' - shouldn't get to this code
           // not all forms are being retrieved from formsReq endpoint, ask individually. contact hubspot if this solution make problems
-          await Promise.all(res.map((datum: any) => datum.breakdown).filter((f: any) => !formsDimensionsMap[f]).map(async (f: any) => {
+          await Promise.all(res.map((datum: any) => datum.breakdown).filter((f: any) => !formsDimensionsMap[f]).map(async(f: any) => {
             try {
               const formReq = await this.provider.request(`forms/v2/forms/${f}`, account.token, 'form');
               const formRes = formReq.data;
@@ -700,6 +701,8 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
               datum.pipeline = dealStages[pipelineId] ? dealStages[pipelineId].label : pipelineId;
               datum.dealstage = dealStages[pipelineId] ? dealStages[pipelineId].stages[datum.dealstage] : datum.dealstage;
 
+              datum.hs_manual_forecast_category = datum.hs_manual_forecast_category ? HubSpotForecastCategory[datum.hs_manual_forecast_category] : null;
+
               datum.hs_is_closed = datum.hs_is_closed === 'true'; // make it boolean not string
               delete datum.hs_object_id;
               break;
@@ -746,7 +749,9 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           });
 
           return new DataResponse(report);
-        } else return new DataResponse([]);
+        } else {
+          return new DataResponse([]);
+        }
       default:
         throw new Error('Must supply type');
     }

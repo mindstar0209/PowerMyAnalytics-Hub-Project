@@ -1,5 +1,4 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
-import {AccountsService} from '../../services/accounts.service';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import {ConfigItem} from '../../../../shared/types/connector';
@@ -12,6 +11,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
 import {DataResponse} from '../base/data-response/data-response';
 import {FacebookInstagramType} from './facebook_instagram.connector';
+import {accountsService} from '../../services';
 
 export type FacebookPagesType = 'pages' | 'pages_lifetime' | 'posts' | 'videos';
 
@@ -67,14 +67,16 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     const pages = await this.provider.requestSync('me/accounts', token, pagesFields, {limit: 300});
 
     // Use name_with_location_descriptor if exists
-    return pages.map(p => {
-      if (p.name_with_location_descriptor) {
-        const p2 = {...p, name: p.name_with_location_descriptor};
-        delete p2.name_with_location_descriptor;
-        return p2;
-      }
-      return p;
-    });
+    return pages
+      .filter(p => p.access_token) // get only pages that contain page access_token
+      .map(p => {
+        if (p.name_with_location_descriptor) {
+          const p2 = {...p, name: p.name_with_location_descriptor};
+          delete p2.name_with_location_descriptor;
+          return p2;
+        }
+        return p;
+      });
   }
 
   getConfigName(account: FacebookAccount, config: any) {
@@ -87,10 +89,12 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     return this.pageName(page);
   }
 
-  async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
-    const pages = await this.getPages(account.token);
-
-    await AccountsService.update(this.provider.id(account), {pages});
+  async accountConfig(account: FacebookAccount, isTasker = false): Promise<ConfigItem[]> {
+    let pages = account.pages;
+    if (isTasker || !pages) { // DS config timeout fetching pages https://github.com/AmitMY/pma-auth/issues/1757
+      pages = await this.getPages(account.token);
+      await accountsService.update(this.provider.id(account), {pages});
+    }
 
     return [{
       type: 'SELECT_MULTIPLE',
@@ -133,7 +137,9 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         });
 
         // no pagination needed for these reports #1605
-        return new DataResponse(this.buildMetricsResponse(insights.data, config.page_id, 'day'));
+        const data = this.buildMetricsResponse(insights.data, config.page_id, 'day');
+        data.push({date: toShortISO(start)}); // Add zero row for start date
+        return new DataResponse(data);
       case 'posts':
         metrics = subsetFields(postMetrics.concat(postMetricsReactions), config.fields);
         fields = subsetFields(postFields, config.fields, ['created_time']);
@@ -226,7 +232,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
             d.comments_total = activities['comment'] || 0;
             d.comments_on_post_share = d.comments_total - comments;
             d.shares_total = activities['share'] || 0;
-            d.shares_on_post_share = d.shares_total - d.shares ? d.shares.count : 0;
+            d.shares_on_post_share = d.shares_total - (d.shares ? d.shares.count : 0);
           }
 
           // post targeting
@@ -310,7 +316,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   protected buildMetricsResponse(metricsResponse: any[], page_id: string, period: string, offsetTimezone = true) {
     const dates: Dictionary<Dictionary<any>> = {};
     metricsResponse.forEach(metric => {
-      metric.values.forEach(({value, end_time}: any) => {
+      metric.values.filter(({end_time}: any) => Boolean(end_time)).forEach(({value, end_time}: any) => {
         const date = end_time.substr(0, 10);
         if (!(date in dates)) {
           const dateObj = new Date(date);
@@ -338,7 +344,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     const out: Dictionary<any> = {};
     insights.forEach(({name, values}) => {
       const value = values[0].value;
-      out[name + '_lifetime'] = typeof value === 'object' ? JSON.stringify(value) : value;
+      out[name + '_lifetime'] = typeof value === 'object' ? JSON.stringify(value) :  Math.max(value, 0); // use Math.max because #1959
     });
     return out;
   }
@@ -347,3 +353,5 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     return page.name;
   }
 }
+
+

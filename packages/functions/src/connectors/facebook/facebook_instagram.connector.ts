@@ -5,7 +5,7 @@ import {FacebookAccount} from './facebook.oauth';
 import {BadRequestError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {instagramFields, instagramMetrics} from './facebook.config';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {FacebookPagesConnector, FacebookPagesReportDataConfig} from './facebook_pages.connector';
 import {DataResponse} from '../base/data-response/data-response';
@@ -32,14 +32,9 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
   };
   tablesPriority = ['account', 'account_lifetime', 'media', 'stories', 'hashtags'];
 
+  dateRangeExclusive = new Set<FacebookInstagramType>(['account_daily']);
   dateRangeSensitive = {media: Infinity, account_daily: 30};
   overrideQueryDays = {media: 365};
-  taskTimes = {
-    0: null, // Midnight
-    360: new Set(['stories']),  // 6am
-    720: new Set(['stories']), // 12pm
-    1080: new Set(['stories']), // 6pm
-  };
 
   dataStudioConfig = {
     appsScriptId: '13U-PGM6CuGsl5ib6h-Fo7YwB1eW--wS-xWp9pjt56VN7JvTll-13-T67',
@@ -56,6 +51,11 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
     this.reportTypes.forEach(t => {
       this.noQueriesCustomErrors[t] = 'This Instagram account is not connected to a Facebook Page. See the following article for how to resolve this error: https://help.instagram.com/399237934150902';
     });
+
+    // request stories every hour
+    for (let i = 1; i < 24; i++) {
+      this.taskTimes[i * 60] = new Set(['stories']);
+    }
   }
 
   info(account: FacebookAccount) {
@@ -86,7 +86,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
 
   async reportData(account: FacebookAccount, dateRange: DateRange, config: { type: string, page_id: string, page?: any, hashtag?: string, fields?: string[] }): Promise<DataResponse> {
-    const {start, end} = dateRange;
+    let {start, end} = dateRange;
     const token = this.getPageToken(account, config.page_id);
 
     const businessAccountId = token.instagram_business_account ? token.instagram_business_account.id : null;
@@ -110,8 +110,6 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
     const otherParams: Dictionary<any> = {
       limit: (config.page && config.page.limit) || 100, // Must not exceed 100!
-      since: toShortISO(start),
-      until: toShortISO(end)
     };
 
     switch (config.type) {
@@ -142,7 +140,23 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         endPoint = 'insights';
         metrics = subsetFields(instagramMetrics.account, config.fields);
         if (metrics.length === 0) {
-          metrics = [instagramMetrics.account[0]]; //(#100) For field 'insights': The parameter metric is required
+          metrics = [instagramMetrics.account[0]]; // (#100) For field 'insights': The parameter metric is required
+        }
+
+        if (metrics.includes('follower_count')) { // (#100) (follower_count) metric only supports querying data for the last 30 days excluding the current day
+          // can fetch daily only 30 days back from today
+          const earliest = new Date(Date.now() - 30 * dayTime);
+          if (start < earliest) {
+            start = earliest;
+          }
+          // can fetch daily until 1 day from today
+          const latest = new Date(Date.now() - dayTime);
+          if (end >= latest) {
+            end = latest;
+          }
+          if (start > end) {
+            return new DataResponse([]);
+          }
         }
 
         otherParams.metric = metrics.join(',');
@@ -153,6 +167,9 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
         throw new Error('Must supply valid report type');
     }
 
+    otherParams.since = toShortISO(start);
+    otherParams.until = toShortISO(end);
+
     const exclusive = this.dateRangeExclusive.has(config.type);
     const afterDate = config.type === 'media' ? 'timestamp' : undefined;
     const after = (config.page && config.page.after) || undefined;
@@ -160,7 +177,7 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
 
     switch (config.type) {
       case 'media':
-      case'stories':
+      case 'stories':
         const insightsData = insights.data.map((d: any) => {
           let obj = {
             page_id: config.page_id,
@@ -177,11 +194,14 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
           return obj;
         });
 
-        // Save stories thumbnail URL in cache
         if (config.type === 'stories') {
+          // Save stories thumbnail URL in cache
           await Promise.all(insightsData.filter(d => d.thumbnail_url).map(async d => {
             d.thumbnail_url = await cacheImage(d.thumbnail_url, `instagram/stories/${d.media_id}.jpeg`);
           }));
+
+          // add story_id for formula field num_of_stories
+          insightsData.forEach(d => d.story_id = d.media_id);
         }
 
         return new DataResponse(insightsData, insights.extras);

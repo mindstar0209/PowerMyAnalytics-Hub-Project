@@ -5,7 +5,8 @@ import {OrganizationsController} from './organizations.controller';
 import {OrganizationsHandlers} from './organizations.handlers';
 import {errorMiddleware} from '../middlewares/error.middleware';
 import {anyAuthMiddleware} from '../middlewares/auth.middleware';
-import {subscriptionService} from '../../services/subscriptions/zoho.service';
+import {subscriptionService} from '../../services';
+import {subscriptionsController} from '../subscriptions/subscriptions.controller';
 
 const app = express();
 
@@ -15,14 +16,15 @@ app.use(anyAuthMiddleware); // Add authorization
 app.get('/', OrganizationsController.list);
 app.post('/:organizationId/invite', OrganizationsHandlers.invite, OrganizationsController.invite);
 app.get('/:organizationId/billing', OrganizationsHandlers.manageBilling, OrganizationsController.manageBilling);
-app.get('/:organizationId/invoices', OrganizationsHandlers.getInvoices, subscriptionService.getInvoicesRequest.bind(subscriptionService));
-app.get('/:organizationId/invoices/:invoiceId', OrganizationsHandlers.getInvoices, subscriptionService.getInvoice.bind(subscriptionService));
+app.get('/:organizationId/invoices', OrganizationsHandlers.getInvoices, subscriptionsController.getInvoicesRequest.bind(subscriptionService));
+app.get('/:organizationId/invoices/:invoiceId', OrganizationsHandlers.getInvoices, subscriptionsController.getInvoice.bind(subscriptionService));
 app.get('/:organizationId/accounts/:provider', OrganizationsHandlers.listAccounts, OrganizationsController.listAccounts);
 app.get('/:organizationId/integration/:integrationType', OrganizationsHandlers.manageBilling, OrganizationsController.getIntegrationStatus);
-app.get('/:organizationId/transactions', OrganizationsHandlers.getInvoices, subscriptionService.getTransactions.bind(subscriptionService));
-app.get('/:organizationId/transactions/:transactionId/:transactionType', OrganizationsHandlers.getInvoices, subscriptionService.getTransaction.bind(subscriptionService));
+app.get('/:organizationId/transactions', OrganizationsHandlers.getInvoices, subscriptionsController.getTransactions.bind(subscriptionService));
+app.get('/:organizationId/transactions/:transactionId/:transactionType', OrganizationsHandlers.getInvoices, subscriptionsController.getTransaction.bind(subscriptionService));
 
 app.post('/:organizationId/update-sql-details', OrganizationsHandlers.updateSQLDetails, OrganizationsController.updateSQLDetails);
+app.post('/:organizationId/update-usage', OrganizationsHandlers.updateUsage, OrganizationsController.updateUsage);
 
 app.use(errorMiddleware); // Handle errors
 

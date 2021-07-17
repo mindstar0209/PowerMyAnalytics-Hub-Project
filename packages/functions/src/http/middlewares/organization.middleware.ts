@@ -1,10 +1,10 @@
 import {RequestHandler} from 'express';
 import {Role, RoleAction} from '../../utils/permission/role';
-import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {UserRole} from '../../../../shared/types/user';
 import {OrganizationDocumentBilling} from '../../../../shared/types/organization';
-import {ZohoSubscriptionsService} from '../../services/subscriptions/zoho.service';
+import {SubscriptionsService} from '../../services/subscriptions/zoho.service';
 import {EntityNotFoundError, MissingParamError, ServerError, SubscriptionExpiredError} from '../../utils/errors/errors';
+import {organizationsService} from '../../services';
 
 /**
  * Organization middleware when passing organization ID
@@ -23,7 +23,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
 
   console.log('organizationId', organizationId);
 
-  const snapshot = await OrganizationsService.organizationRef(organizationId).get();
+  const snapshot = await organizationsService.organizationRef(organizationId).get();
 
   if (!snapshot.exists) {
     throw new EntityNotFoundError('organization');
@@ -34,7 +34,7 @@ export const organizationMiddleware: RequestHandler = async (req, res, next, che
   // Check if billing is active
   if (checkSubscription) {
     const billing = snapshot.get('billing') as OrganizationDocumentBilling;
-    if (!ZohoSubscriptionsService.isActive(billing.status)) {
+    if (!SubscriptionsService.isActive(billing.status)) {
       throw new SubscriptionExpiredError(billing.subscriptionId, organizationId, req.userSnapshot.get('email'));
     }
   }

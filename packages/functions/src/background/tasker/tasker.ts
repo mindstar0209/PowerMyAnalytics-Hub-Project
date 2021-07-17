@@ -1,6 +1,6 @@
 import {admin} from '../../firebase';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {dateRangeToStringRange, dayTime, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
+import {dateRangeToStringRange, dayOffset, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {canSplitDateRange, equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import * as functions from 'firebase-functions';
@@ -13,30 +13,34 @@ import {DataSnapshot} from 'firebase-functions/lib/providers/database';
 import {LogsService} from '../../services/logs/logs.service';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import {retry} from '../../utils/retry/retry';
-import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {currentTotalMemory} from '../../utils/inspect/memory';
 import {SystemLogsService} from '../../services/system-logs/system-logs.service';
-import {sql} from '../../services/sql-database/sql-database.service';
 import {cloneDeep} from 'lodash';
+import {organizationsService, sql} from '../../services';
+import * as moment from 'moment-timezone';
 
 
 export class TaskerLock {
   ref: admin.database.Reference = admin.database().ref().child('tasks').child('lock');
 
-  memoryLocked = false;
+  memoryLockTime = 0;
+
+  isLocked(ms: number) {
+    return Date.now() - ms < 60 * 1000;
+  }
 
   lock(): Promise<any> {
     // Memory lock is used so no two functions come here at the same time
-    if (this.memoryLocked) {
+    if (this.isLocked(this.memoryLockTime)) {
       throw new Error('Memory Lock exists');
     }
-    this.memoryLocked = true;
+    this.memoryLockTime = Date.now();
 
     return new Promise<void>(async (resolve, reject) => {
       await this.ref.transaction((lock) => {
         console.log('Lock', lock);
-        if (lock && Date.now() - new Date(lock).getTime() < 60 * 1000) {
-          this.memoryLocked = false;
+        if (lock && this.isLocked(new Date(lock).getTime())) {
+          this.memoryLockTime = 0;
           reject(new Error('Lock exists'));
           return; // Abort transaction
         }
@@ -47,7 +51,7 @@ export class TaskerLock {
   }
 
   unlock() {
-    this.memoryLocked = false;
+    this.memoryLockTime = 0;
     return this.ref.remove();
   }
 }
@@ -97,7 +101,7 @@ export interface TaskManager {
 
   postRun(task: Task, managerRef: admin.database.Reference, tracker?: number | null): Promise<InitialTask<any>[]>;
 
-  getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]>;
+  getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]>;
 }
 
 export class Tasker {
@@ -110,7 +114,7 @@ export class Tasker {
   readonly unrecoverableRef: admin.database.Reference = this.tasksRef.child('unrecoverable');
   readonly queueRef: admin.database.Reference = this.tasksRef.child('queue');
   readonly runRef: admin.database.Reference = this.tasksRef.child('run');
-  private readonly splitTaskErrors = new Set(['Split Dates', 'Something went wrong']);
+  private readonly splitTaskErrors = new Set(['Something went wrong']);
   private runnersByType: Dictionary<TaskManager> = {};
 
   constructor(private runners: TaskManager[]) {
@@ -125,27 +129,30 @@ export class Tasker {
     return 7;
   }
 
-  static taskDateRange(days_?: number, from?: Date, minDays?: number): DateRange {
+  static taskDateRange(days_?: number, from?: string, minDays?: number, timezone?: string): DateRange<string> {
     let days = days_ || Tasker.taskDaysByDate();
     if (minDays) {
       days = Math.max(days, minDays);
     }
 
+    let startDate, endDate;
     // If specified from date
     if (from) {
-      return {
-        start: from,
-        end: new Date(from.getTime() + days * dayTime)
-      };
+      startDate = moment.tz(from, timezone as any);
+      endDate = startDate.clone().add(days, 'days');
+    } else {
+      // Because today isn't over yet, lets get data up to yesterday
+      let now = moment();
+      if (timezone) {
+        now = now.tz(timezone);
+      }
+      endDate = now.set({hour: 0, minute: 0, second: 0, millisecond: -1});
+      startDate = endDate.clone().add(-days, 'days');
     }
 
-    // Because today isn't over yet, lets get data up to yesterday
-    const end = new Date();
-    end.setHours(0, 0, 0, -1);
-
     return {
-      start: new Date(end.getTime() - days * dayTime),
-      end
+      start: toShortISO(startDate),
+      end: toShortISO(endDate)
     };
   }
 
@@ -443,7 +450,7 @@ export class Tasker {
         task.failed = (task.failed || 0) + 1;
         updatePayload.errorCount = task.failed;
 
-        if (task.refId && task.collection) {
+        if (task.refId && task.collection && !e.temporary) {
           await LogsService.log(admin.firestore().collection(task.collection).doc(task.refId), 'taskError', {
             permanent: Boolean(e.permanent),
             error: String(e)
@@ -677,15 +684,18 @@ export class Tasker {
 
   async removeTimedoutRuns() {
     // First validate that there are indeed running tasks
-    const runSnapshot = await this.runRef.orderByChild('startedRunning').equalTo(true).once('value');
+    const runSnapshot = await this.runRef.once('value');
     if (!runSnapshot.exists()) {
-      return this.addRunsFromQueue();
+      return;
     }
+
     const run: { [key: string]: Task } = runSnapshot.val();
 
     const promises: Promise<any>[] = Object.keys(run).map(k => {
       const task = run[k];
-      if (Date.now() - task.time > 10 * 60 * 1000) { // 9 Minutes is the maximum for cloud functions
+      const multiplier = task.startedRunning ? 1 : 2;
+
+      if (Date.now() - task.time > 10 * 60 * 1000 * multiplier) { // 9 Minutes is the maximum for cloud functions
         task.failed = (task.failed ? task.failed : 0) + 1;
         if (!task.errors) {
           task.errors = [];
@@ -719,9 +729,8 @@ export class Tasker {
     res.json({message: 'Successfully removed all tasks'});
   }
 
-  async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, from?: Date, refId?: string, isUsage?: boolean, except?: string[]) {
-
-    const timeOffset = overrideOffset ? null : new Date().getHours() * 60;
+  async cronCreateTasks(overrideOffset = false, type?: string, subType?: string, days?: number, from?: string, refId?: string, isUsage?: boolean, except?: string[]) {
+    const timeOffset = overrideOffset ? null : dayOffset(new Date().getHours());
     console.log('Creating tasks at offset', timeOffset);
 
     let runners = this.runners.filter(task => !type || task.type === type);
@@ -731,13 +740,13 @@ export class Tasker {
     if (runners.length === 0) {
       throw new ServerError('No runner of this type exists');
     }
-    const activateOrganizations = new Set(await OrganizationsService.listActiveIds());
+    const activateOrganizations = new Set(await organizationsService.listActiveIds());
 
     const groupedTasks = [];
 
     for (const runner of runners) {
       const now = Date.now();
-      const runnerTasks = await runner.getTasks(timeOffset, activateOrganizations, days, from, subType, isUsage);
+      const runnerTasks = await runner.getTasks(timeOffset, activateOrganizations, days, from, subType, refId, isUsage);
       groupedTasks.push(runnerTasks);
       console.log(runner.type, (Date.now() - now) / 1000, runnerTasks.length, currentTotalMemory());
     }
@@ -770,12 +779,12 @@ export class Tasker {
     const type = req.query.type || undefined;
     const subType = req.query.subType || undefined;
     const days = req.query.days ? Number(req.query.days) : undefined;
-    const from = req.query.from ? new Date(req.query.from as string) : undefined;
+    const from = req.query.from ? req.query.from : undefined;
     const refId = req.query.refId || undefined;
     const except = (req.query.except as string || '').split(',');
     const isUsage = !('noUsage' in req.query) || !refId;
 
-    const tasksNumber = await this.cronCreateTasks(true, type as string, subType as string, days, from, refId as string, isUsage, except);
+    const tasksNumber = await this.cronCreateTasks(true, type as string, subType as string, days, from as string, refId as string, isUsage, except);
     res.json({message: 'Successfully created ' + tasksNumber + ' tasks'});
   }
 
@@ -814,22 +823,33 @@ export class Tasker {
   }
 
   async removeTaskerChild(childRef: admin.database.Reference) {
+    console.log('removeTaskerChild', childRef.key);
+
     try {
       await childRef.remove();
     } catch (e) {
       const childValue = await childRef.once('value');
       const children = Object.keys(childValue.val());
-      console.log('Expanding to', children);
       for (const chunk of chunkArray(children, 1000)) {
         await Promise.all(chunk.map(k => this.removeTaskerChild(childRef.child(k))));
       }
     }
   }
 
-  async taskFromLog(jobId: number, taskId?: number): Promise<InitialTask> {
+  async removeTasker() {
+    await this.removeTaskerChild(this.counterRef);
+    await this.removeTaskerChild(this.failedRef);
+    await this.removeTaskerChild(this.queueRef);
+    await this.removeTaskerChild(this.runRef);
+    await this.removeTaskerChild(this.unrecoverableRef);
+    await this.removeTaskerChild(this.trackerRef);
+    await this.removeTaskerChild(this.tasksRef);
+  }
+
+  async taskFromLog(jobId: number, taskId?: number, orgId?: string): Promise<InitialTask> {
     const jobs = await sql.query('SELECT * FROM `pma-meta`.`jobs` WHERE `id` = ' + jobId);
     const job = jobs[0];
-    const jobTask: any = {
+    let jobTask: any = {
       collection: job.collection,
       refId: job.refId,
       type: job.type,
@@ -850,12 +870,26 @@ export class Tasker {
       if (task.auxiliary) {
         jobTask.auxiliary = JSON.parse(task.auxiliary);
       }
-    }
-    return jobTask;
-  }
+      if (task.type === 'db') {
+        jobTask = {
+          type: 'db',
+          dates: jobTask.dates,
+          priority: true,
+          jobId: 0,
+          query: jobTask,
+          tracker: jobTask.tracker + '/db'
+        };
 
-  async removeTasker() {
-    await this.removeTaskerChild(this.tasksRef);
+        if (orgId) {
+          jobTask.refId = orgId;
+          jobTask.collection = 'organizations';
+        }
+      }
+      jobTask.type = task.type;
+    }
+
+    console.log(jobTask);
+    return jobTask;
   }
 
   private getRunner(type: string): TaskManager {

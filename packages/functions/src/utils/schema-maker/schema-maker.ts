@@ -2,12 +2,12 @@ import * as fs from 'fs';
 import * as path from 'path';
 import {readableName} from '../snake-to-camel/readable-name';
 import {DataConnector} from '../../connectors/base/base.connector';
-import {sql} from '../../services/sql-database/sql-database.service';
 import {admin} from '../../firebase';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {SchemaItem} from '../../../../shared/types/connector';
 import {cachedMethod} from '../cached-method/cached-method';
 import {isEqual} from 'lodash';
+import {sql} from '../../services';
 
 export const DEFAULT_LANG = 'en';
 
@@ -64,9 +64,18 @@ const POST_EXTRA_COLUMNS = [{
   }
 }, {
   name: 'isInterpolated',
-  label: 'Is Interpolated?',
+  label: 'PMA Is Interpolated?',
   description: 'Used by Power My Analytics to indicate whether lifetime data might be interpolated',
   dataType: 'BOOLEAN'
+}, {
+  name: 'dataSource',
+  label: 'Data Source',
+  description: 'Data source title.',
+  dataType: 'STRING',
+  semantics: {
+    conceptType: 'DIMENSION',
+    semanticType: 'TEXT'
+  }
 }];
 
 interface DBColumn {
@@ -157,15 +166,24 @@ export class ConnectorSchema {
           dataType: type === 'double' ? 'NUMBER' : 'STRING',
         };
 
-        if (c.comments.has('live')) column.live = true;
-        if (c.comments.has('avg')) column.defaultAggregationType = 'AVG';
-        if (isCollection) column.collection = isCollection;
+        if (c.comments.has('live')) {
+          column.live = true;
+        }
+        if (c.comments.has('avg')) {
+          column.defaultAggregationType = 'AVG';
+        }
+        if (isCollection) {
+          column.collection = isCollection;
+        }
 
         // Set semantics
         if (type === 'date') {
           column.semantics = {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY', semanticGroup: 'DATETIME'};
         } else if (type === 'datetime') {
           column.semantics = {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY_HOUR', semanticGroup: 'DATETIME'};
+        } else if ( c.comments.has('boolean')) {
+          delete column.semantics;
+          column.dataType = 'BOOLEAN';
         } else if (type === 'text' || c.comments.has('dimension')) {
           column.semantics = {conceptType: 'DIMENSION', semanticType: type === 'text' ? 'TEXT' : 'NUMBER'};
 
@@ -173,14 +191,30 @@ export class ConnectorSchema {
             column.semantics.semanticType = 'YEAR_MONTH';
             column.semantics.semanticGroup = 'DATETIME';
           }
-          if (c.comments.has('image')) column.semantics.semanticType = 'IMAGE';
-          if (c.comments.has('url')) column.semantics.semanticType = 'URL';
-          if (c.comments.has('country')) column.semantics.semanticType = 'COUNTRY';
-          if (c.comments.has('country_code')) column.semantics.semanticType = 'COUNTRY_CODE';
-          if (c.comments.has('city')) column.semantics.semanticType = 'CITY';
-          if (c.comments.has('region')) column.semantics.semanticType = 'REGION';
-          if (c.comments.has('region_code')) column.semantics.semanticType = 'REGION_CODE';
-          if (c.comments.has('metro')) column.semantics.semanticType = 'METRO';
+          if (c.comments.has('image')) {
+            column.semantics.semanticType = 'IMAGE';
+          }
+          if (c.comments.has('url')) {
+            column.semantics.semanticType = 'URL';
+          }
+          if (c.comments.has('country')) {
+            column.semantics.semanticType = 'COUNTRY';
+          }
+          if (c.comments.has('country_code')) {
+            column.semantics.semanticType = 'COUNTRY_CODE';
+          }
+          if (c.comments.has('city')) {
+            column.semantics.semanticType = 'CITY';
+          }
+          if (c.comments.has('region')) {
+            column.semantics.semanticType = 'REGION';
+          }
+          if (c.comments.has('region_code')) {
+            column.semantics.semanticType = 'REGION_CODE';
+          }
+          if (c.comments.has('metro')) {
+            column.semantics.semanticType = 'METRO';
+          }
 
           if (c.comments.has('metro_code')) {
             // Create another field for the code
@@ -197,7 +231,12 @@ export class ConnectorSchema {
 
         // currency and percent relevant for both metrics and dimensions
         if (column.semantics && column.semantics.semanticType === 'NUMBER') {
-          if (c.comments.has('percent')) column.semantics.semanticType = 'PERCENT';
+          if (c.comments.has('percent')) {
+            column.semantics.semanticType = 'PERCENT';
+          }
+          if (c.comments.has('duration')) {
+            column.semantics.semanticType = 'DURATION';
+          }
           if (c.comments.has('currency')) {
             column.semantics.semanticGroup = 'CURRENCY';
             column.semantics.semanticType = 'CURRENCY_USD';
@@ -209,6 +248,175 @@ export class ConnectorSchema {
     }
 
     return columns;
+  }
+
+  buildDateColumns(columns: Partial<SchemaItem>[]): Partial<SchemaItem>[] {
+    // Date Types: https://developers.google.com/datastudio/connector/reference#semantictype
+    // Date Formulas: https://support.google.com/datastudio/topic/7583292?hl=en&ref_topic=7019880
+    const dateColumn = this.connector.dateColumn;
+    const date = columns.find(c => c.name === dateColumn);
+
+    if (!date) {
+      return columns;
+    }
+
+    let dateColumns: Partial<SchemaItem>[] = [];
+
+    // add date columns
+    dateColumns = dateColumns.concat([
+      {
+        name: 'year',
+        label: 'Year',
+        formula: `TODATE(${dateColumn}, '%Y%m%d', '%Y')`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'YEAR',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'year_quarter',
+        label: 'Year Quarter',
+        formula: 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),quarter)',
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'YEAR_QUARTER',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'month',
+        label: 'Year Month',
+        formula: `TODATE(${dateColumn}, '%Y%m%d', '%Y%m')`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'YEAR_MONTH',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'year_week',
+        label: 'Year Week',
+        formula: 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"), CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)',
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'YEAR_WEEK',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'quarter',
+        label: 'Quarter',
+        formula: `QUARTER(${dateColumn})`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'QUARTER',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'month_only',
+        label: 'Month',
+        formula: `TODATE(${dateColumn}, '%Y%m%d', '%m')`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'MONTH',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'week',
+        label: 'Week',
+        formula: `WEEK(${dateColumn})`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'WEEK',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'month_day',
+        label: 'Month Day',
+        formula: `TODATE(${dateColumn}, '%Y%m%d', '%m%d')`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'MONTH_DAY',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'day_of_week',
+        label: 'Day Of Week',
+        formula: `WEEKDAY(${dateColumn})`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'DAY_OF_WEEK',
+          semanticGroup: 'DATETIME'
+        }
+      },
+      {
+        name: 'day_of_month',
+        label: 'Day Of Month',
+        formula: `TODATE(${dateColumn}, '%Y%m%d', '%d')`,
+        dataType: 'STRING',
+        semantics: {
+          conceptType: 'DIMENSION',
+          semanticType: 'DAY',
+          semanticGroup: 'DATETIME'
+        }
+      }
+    ]);
+
+
+    // add date-hour columns
+    if (date.semantics && date.semantics.semanticType === 'YEAR_MONTH_DAY_HOUR') {
+      date.label = 'Date And Time';
+
+      dateColumns = dateColumns.concat([
+        {
+          name: 'date_actual',
+          label: 'Date',
+          formula: `TODATE(${dateColumn}, '%Y%m%d%H', '%Y%m%d')`,
+          dataType: 'STRING',
+          semantics: {
+            conceptType: 'DIMENSION',
+            semanticType: 'YEAR_MONTH_DAY',
+            semanticGroup: 'DATETIME'
+          }
+        },
+        {
+          name: 'hour',
+          label: 'Hour',
+          formula: `TODATE(${dateColumn}, '%Y%m%d%H', '%H')`,
+          dataType: 'STRING',
+          semantics: {
+            conceptType: 'DIMENSION',
+            semanticType: 'HOUR',
+            semanticGroup: 'DATETIME'
+          }
+        }
+      ]);
+    }
+
+    // filter out date fields that already exist in the connector (like month in facebook)
+    const names = new Set(columns.map(c => c.name));
+    dateColumns = dateColumns.filter(c => !names.has(c.name));
+
+    return columns.concat(dateColumns.map(c => ({
+      ...c,
+      description: 'The dimension that determines how date-based data in a chart is handled.',
+      tables: date.tables,
+      join: date.join
+    })) as SchemaItem[]);
   }
 
   async getMetadata(lang: string): Promise<[admin.database.Reference, any]> {
@@ -315,12 +523,15 @@ export class ConnectorSchema {
     const postColumns = POST_EXTRA_COLUMNS.map(c => ({...c, tables, join: []})) as SchemaItem[];
     columns = columns.concat(postColumns);
 
+    // Adding date columns
+    columns = this.buildDateColumns(columns);
+
     return columns;
   }
 
   async getCached(lang: string = DEFAULT_LANG, hideFields = true) {
     const cacheName = this.connector.type + '-schema-' + lang + '-' + String(hideFields);
-    return cachedMethod<SchemaItem[]>(cacheName, async () => this.get(lang, hideFields), this.ttl);
+    return cachedMethod<SchemaItem[]>(cacheName, async() => this.get(lang, hideFields), this.ttl);
   }
 }
 

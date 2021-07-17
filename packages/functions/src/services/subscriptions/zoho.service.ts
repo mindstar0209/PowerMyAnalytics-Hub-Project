@@ -1,29 +1,103 @@
 import fetch from 'node-fetch';
 import {admin, defaultBucket} from '../../firebase';
-import {zohoSubscriptionsServiceConfig, ZohoSubscriptionsServiceConfig} from '../../config/zoho';
-import {SubscriptionsService} from './subscriptions.service';
-import {TransactionType, ZohoCustomer, ZohoCustomerCardsResponse, ZohoCustomerContact, ZohoCustomerContactResponse, ZohoCustomerContactsResponse, ZohoCustomerCreditCard, ZohoCustomerResponse, ZohoCustomersResponse, ZohoCustomerTransaction, ZohoCustomerTransactionsResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionEvent, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
+import {SubscriptionsServiceConfig} from '../../config/zoho';
+import {PricingInterface, TransactionType, ZohoCustomer, ZohoCustomerCardsResponse, ZohoCustomerContact, ZohoCustomerContactResponse, ZohoCustomerContactsResponse, ZohoCustomerCreditCard, ZohoCustomerResponse, ZohoCustomersResponse, ZohoCustomerTransaction, ZohoCustomerTransactionsResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {OrganizationBilling, OrganizationBillingDetails, OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
-import {BadRequestError, CodedError, ServerError} from '../../utils/errors/errors';
-import {OrganizationsService} from '../organizations/organizations.service';
-import {Analytics} from '../../utils/ga/ga';
-import * as express from 'express';
+import {CodedError, ServerError} from '../../utils/errors/errors';
 import {ItemParams, TransactionParams} from 'universal-analytics';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {SystemLogsService} from '../system-logs/system-logs.service';
+import {OrganizationsService} from '../organizations/organizations.service';
+import {File} from '@google-cloud/storage/build/src/file';
 
 const dunningStatuses = new Set(['unpaid', 'dunning', 'overdue', 'partiallypaid']);
 
-export class ZohoSubscriptionsService extends SubscriptionsService {
+export class SubscriptionsService {
+  provider = 'zoho';
 
-  constructor(private config: ZohoSubscriptionsServiceConfig) {
-    super('zoho');
+  pricing?: PricingInterface;
+
+  private organizationsService!: OrganizationsService;
+
+  private tokenRef: admin.database.Reference = admin.database().ref().child('zohoToken');
+  private token = {value: null, expiry: 0};
+
+  init(organizationsService: OrganizationsService) {
+    this.organizationsService = organizationsService;
   }
 
-  /**
-   * Makes a general request to Zoho Subscriptions
-   */
+  constructor(private config: SubscriptionsServiceConfig) {
+  }
+
+  async getAccessToken(forceRefresh = false) {
+    // Use refresh token to get new access token if expired
+    if (this.token.expiry < Date.now() || forceRefresh) {
+      const urlToken = this.config.oAuthConfig.tokenHost + this.config.oAuthConfig.tokenPath + '?' + new URLSearchParams({
+        refresh_token: this.config.refreshToken,
+        grant_type: 'refresh_token',
+        client_id: this.config.oAuthConfig.clientId,
+        client_secret: this.config.oAuthConfig.clientSecret,
+        scope: this.config.oAuthConfig.authScope as string,
+        redirect_uri: this.config.redirectUri
+      });
+
+      // Can't make async transaction, so we first get db value, then update it
+      const tokenSnapshot = await this.tokenRef.once('value');
+      const token = tokenSnapshot.exists() ? tokenSnapshot.val() : {};
+
+      if (!token || token.expiry < Date.now() || forceRefresh) {
+        console.log('Zoho access token request:', urlToken);
+        const responseToken = await fetch(urlToken, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'}
+        });
+        const jsonToken = await responseToken.json();
+        console.log('Zoho response:', jsonToken);
+
+        if (jsonToken.error) {
+          throw new ServerError(jsonToken.error);
+        }
+
+        this.token = {
+          value: jsonToken.access_token,
+          expiry: Date.now() + jsonToken.expires_in - 5000 // remove 5 seconds for boundary
+        };
+        await this.tokenRef.set(this.token);
+      } else {
+        this.token = token;
+      }
+    }
+
+    return this.token.value;
+  }
+
+  static isActive(status: string) {
+    return ['live', 'trial'].indexOf(status) > -1;
+  }
+
+  static billingURL(organization: FirebaseFirestore.DocumentSnapshot): string {
+    return `https://hub.powermyanalytics.com/organizations/${organization.id}/billing`;
+  }
+
+  static paymentURL(organization: FirebaseFirestore.DocumentSnapshot): string {
+    return `${SubscriptionsService.billingURL(organization)}?manage`;
+  }
+
+  async getPricing(): Promise<PricingInterface> {
+    if (!this.pricing) {
+      // console.log('Getting pricing from database');
+      const snapshot = await admin.database().ref().child('pricing').once('value');
+
+      if (!snapshot.exists()) {
+        throw new Error('Pricing plans don\'t exist');
+      }
+      this.pricing = snapshot.val();
+    }
+
+    return this.pricing as PricingInterface;
+  }
+
   async request<T = ZohoResponse>(endPoint: string, method = 'GET', body: any = undefined, paginate?: string, page = 1, retries = 5): Promise<T> {
     console.info('Requesting ZOHO', endPoint, method, body, paginate, page);
 
@@ -31,11 +105,15 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     url += endPoint.indexOf('?') > -1 ? '&' : '?';
     url += 'page=' + page;
 
-    const res = await fetch(url, {
+    const headers = await this.getHeaders();
+    const options = {
       method: method,
       body: JSON.stringify(body),
-      headers: this.getHeaders()
-    });
+      headers
+    };
+    console.info('Requesting ZOHO', url, options);
+
+    const res = await fetch(url, options);
 
     const json: ZohoResponse = await res.json();
     // console.log('ZohoResponse:', json);
@@ -43,6 +121,10 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     if (json.code !== 0) {
       if (json.code === 1000 && retries) { // The requested action could not be completed. Please try again.
         await wait(1000);
+        return this.request<T>(endPoint, method, body, paginate, page, retries - 1);
+      }
+      if (json.code === 57 && retries) { // You are not authorized to perform this operation
+        await this.getAccessToken(true);
         return this.request<T>(endPoint, method, body, paginate, page, retries - 1);
       }
       throw new CodedError(json.code, method + ' ' + endPoint + ' - ' + json.message);
@@ -149,7 +231,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     if (subscription.status !== organization.get('billing').status) {
       const body = {'billing.status': subscription.status};
       console.log('Updating organization', organization.id, body);
-      await OrganizationsService.update(organization.id, body);
+      await this.organizationsService.update(organization.id, body);
     }
 
     return subscription;
@@ -168,6 +250,8 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     try {
       if (zohoSubscription.status === 'live') {
         throw new CodedError(107410, 'Subscription downgrades aren\'t permitted through Hosted pages.');
+      } else if (zohoSubscription.status === 'cancelled' || zohoSubscription.status === 'cancelled_from_dunning') {
+        throw new CodedError(107410, 'Subscription cancelled, allow update of payment method');
       }
 
       const planCode = billing.planCode || this.config.defaultPlan;
@@ -205,9 +289,9 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     // return hostedpage.url;
   }
 
-  async update(organization: admin.firestore.DocumentSnapshot, addons: any): Promise<any> {
+  async update(organization: admin.firestore.DocumentSnapshot, addons: any, forceImmediateUpdate = false): Promise<any> {
     // Get subscription information
-    const billing = <OrganizationDocumentBilling>organization.get('billing');
+    const billing = <OrganizationDocumentBilling> organization.get('billing');
     const currentSubscription = await this.get(billing.subscriptionId, organization);
 
     // Can't update Zoho if subscription isn't active
@@ -216,8 +300,10 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
       return;
     }
 
+    const endOfTerm = !forceImmediateUpdate && currentSubscription.status !== 'trial';
+
     const updateBody: any = {
-      end_of_term: currentSubscription.status !== 'trial',
+      end_of_term: endOfTerm,
       plan: {
         plan_code: billing.planCode || this.config.defaultPlan,
         trial_days: currentSubscription.trial_remaining_days || 0
@@ -260,7 +346,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
           }
         };
         console.log('Updating organization for scheduled changes', organization.id, body);
-        await OrganizationsService.update(organization.id, body);
+        await this.organizationsService.update(organization.id, body);
       } catch (e) {
       }
     }
@@ -270,24 +356,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
   cancelSubscription(subscriptionId: string) {
     return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel`, 'POST');
-  }
-
-  async cancel(req: express.Request, res: express.Response) {
-    const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
-    const {subscription} = await this.cancelSubscription(subscriptionId);
-    await this.updateOrganizationBilling(subscription, req.organizationSnapshot);
-    res.status(201).send('');
-  }
-
-  async pauseToggle(req: express.Request, res: express.Response) {
-    const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
-    const statusNew = (req.organizationSnapshot.get('billing').status === 'paused') ? 'live' : 'paused';
-
-    const response = await this.pauseToggleSubscription(subscriptionId, statusNew);
-    console.log('pauseToggleSubscription response:', response);
-
-    await OrganizationsService.update(req.organizationSnapshot.id, {'billing.status': statusNew});
-    res.status(201).send('');
   }
 
   pauseToggleSubscription(subscriptionId: string, statusNew: string) {
@@ -316,24 +384,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     }
   }
 
-  async reactivate(req: express.Request, res: express.Response) {
-    const billing = <OrganizationDocumentBilling>req.organizationSnapshot.get('billing');
-
-    const updateBody: any = {
-      end_of_term: false,
-      plan: {
-        plan_code: billing.planCode
-      },
-    };
-
-    console.log('Subscription reactivate request:', billing.subscriptionId, updateBody);
-    const {subscription} = await this.reactivateSubscriptionCancelledImmediately(billing.subscriptionId, updateBody);
-    console.log('Subscription reactivate response:', subscription);
-
-    await OrganizationsService.update(req.organizationSnapshot.id, {'billing.status': 'live'});
-    res.status(201).send('');
-  }
-
   reactivateSubscriptionCancelledEndOfTerm(subscriptionId: string) {
     // Re-activate a subscription that was cancelled at the end of the term:  `subscriptions/${subscriptionId}/cancel?cancel_at_end=true`
     // NOTE: This is not used currently
@@ -345,116 +395,52 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}`, 'PUT', updateBody);
   }
 
-  async removePaymentMethod(req: express.Request, res: express.Response) {
-    const customerId = req.organizationSnapshot.get('billing').customerId;
-    const result = await this.removeCustomerPaymentMethod(customerId);
-    console.log('Customer payment method remove response:', result);
-
-    // Update payment method in firestore
-
-    if (result.code === 0) {
-      await OrganizationsService.update(req.organizationSnapshot.id, {'billing.paymentMethod': null});
-    }
-
-    res.status(201).send('');
-  }
 
   async removeCustomerPaymentMethod(customerId: string) {
     // Get customer cards
     const cards = await this.getCustomerCreditCards(customerId);
-    console.log('Customer payment methods:', cards);
 
     // Delete first active payment method (card or paypal)
-    for (const card of cards) {
-      if (card.status === 'active') {
-        return await this.deleteCustomerCreditCard(customerId, card.card_id);
-      }
+    const card = cards.find(card => card.status === 'active');
+    if (card) {
+      return await this.deleteCustomerCreditCard(customerId, card.card_id);
+    } else {
+      return {
+        'code': -1,
+        'message': 'No active cards'
+      };
     }
-
-    return {
-      'code': -1,
-      'message': 'No active cards'
-    };
   }
 
-  async subscriptionEvent(req: express.Request, res: express.Response) {
-    const payload = req.body.payload;
-    // event_id is not quoted so we have to pattern match to get it before is parsed as an int.
-    const eventId = payload.match(/"event_id":(\d+)/)[1];
 
-    const event: ZohoSubscriptionEvent = JSON.parse(payload);
-    const subscription: ZohoSubscription = event.data.subscription;
+  async collectInvoices(customerId: string, whenExecuted: string) {
+    // Collect 'overdue' invoices for all customer subscriptions with statuses 'unpaid' and 'dunning'
+    const {subscriptions} = await this.request<{ subscriptions: ZohoSubscription[] }>('subscriptions?customer_id=' + customerId);
 
-    if (!subscription) {
-      throw new ServerError('No subscription for Subscription event');
-    }
-    const subscriptionId = subscription.subscription_id;
-    const organization = await OrganizationsService.getBySubscriptionId(subscriptionId);
+    // Use first active payment method (card or paypal)
+    const cards = await this.getCustomerCreditCards(customerId);
+    const card = cards.find(card => card.status === 'active');
 
-    // Track in Google Analytics.
-    const clientId = organization.get('trackers.ga.initialClientId');
-    const organizationId = organization.id;
-    const previousStatus = (subscription.previous_attribute) ? subscription.previous_attribute.status : undefined;
-    const path = '/vp/subscription/' + event.event_type + '/' + subscription.status + ((previousStatus) ? ('/' + previousStatus) : '');
-    const extraParams = {cd8: subscriptionId, cd10: eventId};
-    await Analytics.pageView(clientId, null, organizationId, {
-      path: path,
-      title: 'Subscription Event ' + event.event_type
-    }, extraParams);
-    if (['subscription_renewed', 'subscription_activation', 'subscription_reactivated'].indexOf(event.event_type) >= 0) {
-      await Analytics.transaction(clientId, null, organizationId, {
-        order: this.getGaTransactionParams(eventId, subscription),
-        item: this.getGaItemParams(eventId, subscription)
-      });
+    if (!card) {
+      throw new Error('No active payment method exists for customer ' + customerId);
     }
 
-    res.send('').status(201);
-  }
+    return Promise.all(subscriptions.map(async subscription => {
+      console.log('Collect invoices for subscription:', whenExecuted, subscription.subscription_id, subscription.status);
 
-  async webhook(req: express.Request, res: express.Response) {
-    console.log('Zoho Webhook', JSON.stringify(req.body));
+      if (dunningStatuses.has(subscription.status)) {
+        const invoices = await this.getInvoices(subscription.subscription_id);
 
-    const subscription: ZohoSubscription = req.body.subscription;
-    if (!subscription) {
-      throw new ServerError('No subscription for event');
-    }
+        for (const inv of invoices) {
+          if (dunningStatuses.has(inv.status)) {
+            console.log('Collect invoice for subscription, invoice status:', whenExecuted, subscription.subscription_id, inv.status);
 
-    const subscriptionId = subscription.subscription_id;
-    const organization = await OrganizationsService.getBySubscriptionId(subscriptionId);
-    await this.updateOrganizationBilling(subscription, organization);
-
-    res.send('').status(201);
-  }
-
-  // Collect unpaid invoices when payment method changes
-  async paymentMethodChanged(req: express.Request, res: express.Response) {
-    console.log('Payment Method Changed', JSON.stringify(req.body));
-
-    if (!('data' in req.body)) {
-      throw new Error('no data in payload');
-    }
-
-    if (req.body.data.payment_method && req.body.data.payment_method.customer) {
-      const customerId = req.body.data.payment_method.customer.customer_id;
-
-      const {subscriptions} = await this.request<{ subscriptions: ZohoSubscription[] }>('subscriptions?customer_id=' + customerId);
-
-      await Promise.all(subscriptions.map(async subscription => {
-        console.log('Collect invoices for subscription:', subscription.subscription_id, subscription.status);
-        if (dunningStatuses.has(subscription.status)) {
-          const invoices = await this.getInvoices(subscription.subscription_id);
-          await Promise.all(invoices.map(async inv => {
-            console.log('Collect invoices for subscription invoice status?', subscription.subscription_id, inv.status);
-            if (dunningStatuses.has(inv.status)) {
-              console.log('Collect invoices for subscription invoice:', subscription.subscription_id, inv);
-              await this.request(`/invoices/${inv.invoice_id}/collect`, 'POST');
-            }
-          }));
+            const body = {card_id: card.card_id};
+            await this.request(`invoices/${inv.invoice_id}/collect`, 'POST', body);
+          }
         }
-      }));
-    }
-
-    res.send('').status(201);
+      }
+    }));
   }
 
   async getInvoices(subscriptionId: string): Promise<ZohoInvoice[]> {
@@ -462,56 +448,28 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return invoices;
   }
 
-  async getInvoicesRequest(req: express.Request, res: express.Response) {
-    const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
+  async saveTransactionPDF(transactionId: string, transactionType: string, file: File): Promise<void> {
+    let pdfUrl = '';
 
-    const invoices = await this.getInvoices(billing.subscriptionId);
+    switch (transactionType) {
+      case 'invoice':
+        pdfUrl = `${this.config.api}invoices/${transactionId}?accept=pdf`;
+        break;
+      case 'credit':
+        pdfUrl = `${this.config.api}creditnotes/${transactionId}?accept=pdf`;
+        break;
+      case 'payment':
+        pdfUrl = `${this.config.api}payments/${transactionId}?accept=pdf`;
+        break;
+    }
 
-    // Update last billing amount
-    const lastPaidInvoice = invoices.find(invoice => invoice.status === 'paid');
-    if (lastPaidInvoice) {
-      if (billing.lastBilling.amount !== lastPaidInvoice.total) {
-        await OrganizationsService.update(req.organizationSnapshot.id, {'billing.lastBilling.amount': lastPaidInvoice.total});
+    const proxy = await fetch(pdfUrl, {
+      headers: {
+        ...await this.getHeaders(),
+        Accept: 'application/pdf'
       }
-    }
-
-    res.json(invoices);
-  }
-
-  async getInvoice(req: express.Request, res: express.Response) {
-    const invoiceId = req.params.invoiceId;
-    if (!invoiceId) {
-      throw new BadRequestError('No invoiceId for request');
-    }
-
-    const filePath = `invoices/${req.params.invoiceId}.pdf`;
-    const file = defaultBucket.file(filePath);
-
-    // const [exists] = await file.exists(); // TODO perhaps make this more reliable by listening to when an invoice changes
-    const exists = false;
-
-    if (!exists) {
-      // As the Zoho page can't be embedded, lets save the HTML
-      const pdfUrl = `${this.config.api}invoices/${req.params.invoiceId}?accept=pdf`;
-
-      const proxy = await fetch(pdfUrl, {
-        headers: {
-          ...this.getHeaders(),
-          Accept: 'application/pdf'
-        }
-      });
-      await file.save(await proxy.buffer(), {contentType: 'application/pdf'});
-    }
-
-    res.json({path: filePath});
-  }
-
-  async getTransactions(req: express.Request, res: express.Response) {
-    const billing: OrganizationDocumentBilling = req.organizationSnapshot.get('billing');
-
-    const transactionType: TransactionType = 'All';
-    const transactions = await this.getCustomerTransactions(billing.customerId, transactionType);
-    res.json(transactions);
+    });
+    await file.save(await proxy.buffer(), {contentType: 'application/pdf'});
   }
 
   async getCustomerTransactions(customerId: string, transactionType: TransactionType): Promise<ZohoCustomerTransaction[]> {
@@ -522,50 +480,6 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return transactions;
   }
 
-  async getTransaction(req: express.Request, res: express.Response) {
-    const transactionId = req.params.transactionId;
-    const transactionType = req.params.transactionType;
-
-    console.log('getTransaction endpoint:', transactionId, transactionType);
-
-    if (!transactionId) {
-      throw new BadRequestError('No transactionId for request');
-    }
-
-    const filePath = `invoices/${req.params.transactionId}.pdf`;
-    const file = defaultBucket.file(filePath);
-
-    // const [exists] = await file.exists(); // TODO perhaps make this more reliable by listening to when an invoice changes
-    const exists = false;
-
-    if (!exists) {
-      // As the Zoho page can't be embedded, lets save the HTML
-
-      let pdfUrl = '';
-
-      switch (transactionType) {
-        case 'invoice':
-          pdfUrl = `${this.config.api}invoices/${req.params.transactionId}?accept=pdf`;
-          break;
-        case 'credit':
-          pdfUrl = `${this.config.api}creditnotes/${req.params.transactionId}?accept=pdf`;
-          break;
-        case 'payment':
-          pdfUrl = `${this.config.api}payments/${req.params.transactionId}?accept=pdf`;
-          break;
-      }
-
-      const proxy = await fetch(pdfUrl, {
-        headers: {
-          ...this.getHeaders(),
-          Accept: 'application/pdf'
-        }
-      });
-      await file.save(await proxy.buffer(), {contentType: 'application/pdf'});
-    }
-
-    res.json({path: filePath});
-  }
 
   async setSubscriptionContacts(customerId: string, subscriptionId: string, userEmails: string[]) {
     // Update the set of subscription contacts which will receive notifications (including billing notifications)
@@ -657,9 +571,9 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return result;
   }
 
-  private getHeaders() {
+  private async getHeaders() {
     return {
-      'Authorization': 'Zoho-authtoken ' + this.config.authToken,
+      'Authorization': 'Zoho-oauthtoken ' + await this.getAccessToken(),
       'X-com-zoho-subscriptions-organizationid': this.config.organizationId,
       'Content-Type': 'application/json'
     };
@@ -688,12 +602,12 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   private createBilling(subscription: ZohoSubscription, planCode: string, addons = {}, users: string[]): Omit<OrganizationBilling, 'lastBilling'> {
     const billing: any = {
       provider: this.provider,
-      customerId: <string>subscription.customer.customer_id,
+      customerId: <string> subscription.customer.customer_id,
       subscriptionId: subscription.subscription_id,
       status: subscription.status,
       planCode: planCode,
       addons: addons,
-      paymentMethod: this.createPaymentMethod(subscription),
+      paymentMethod: this.createPaymentMethod(subscription), // NOTE: Some subscription-edited event payloads do NOT contain correct payment info
       nextBilling: {
         amount: subscription.amount || 0,
         date: subscription.next_billing_at ? new Date(subscription.next_billing_at) : null
@@ -718,7 +632,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return subscription;
   }
 
-  private async updateOrganizationBilling(subscription: ZohoSubscription, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
+  async updateOrganizationBilling(subscription: ZohoSubscription, organizationSnapshot: FirebaseFirestore.DocumentSnapshot) {
     const currentBilling: OrganizationDocumentBilling = organizationSnapshot.get('billing');
 
     const subscriptionAmount = subscription.amount;
@@ -731,9 +645,11 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     } catch (e) {
     }
 
+    // Because some subscription-edited event payloads do NOT contain correct payment info, do not update payment method here
     const updateBody = {
       billing: {
         ...this.createBilling(subscription, currentBilling.planCode || this.config.defaultPlan, currentBilling.addons, currentBilling.users),
+        paymentMethod: currentBilling.paymentMethod ? currentBilling.paymentMethod : null,
         currentBilling: { // To keep a log of the current billing, before end-of-term updates
           amount: subscriptionAmount,
           date: null
@@ -755,10 +671,10 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
 
 
     console.log('Updating organization billing', updateBody);
-    return OrganizationsService.update(organizationSnapshot.ref.id, updateBody);
+    return this.organizationsService.update(organizationSnapshot.ref.id, updateBody);
   }
 
-  private getGaTransactionParams(eventId: string, subscription: ZohoSubscription) {
+  getGaTransactionParams(eventId: string, subscription: ZohoSubscription) {
     const transactionParams: TransactionParams = {
       ti: eventId,
       tr: subscription.amount
@@ -766,7 +682,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     return transactionParams;
   }
 
-  private getGaItemParams(eventId: string, subscription: ZohoSubscription) {
+  getGaItemParams(eventId: string, subscription: ZohoSubscription) {
     const itemParams: ItemParams = {
       ti: eventId,
       ip: subscription.amount,
@@ -786,7 +702,7 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
     if (contact) {
       contactId = contact.contactperson_id;
     } else {
-      const contactNew = await (subscriptionService as ZohoSubscriptionsService).createCustomerContact(customerId, email);
+      const contactNew = await this.createCustomerContact(customerId, email);
       if (contactNew.contactperson_id) {
         contactId = contactNew.contactperson_id;
       }
@@ -796,4 +712,3 @@ export class ZohoSubscriptionsService extends SubscriptionsService {
   }
 }
 
-export const subscriptionService: ZohoSubscriptionsService = new ZohoSubscriptionsService(zohoSubscriptionsServiceConfig);

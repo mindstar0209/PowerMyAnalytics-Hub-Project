@@ -25,7 +25,7 @@ export const quoraFields: Dictionary<string[]> = { // allowed fields by the quer
   AD: ['adId', 'adName', 'landingURL'],
 };
 
-export const quoraMetrics = ['clicks', 'conversions', 'impressions', 'spend'];
-export const quoraConversionMetrics = ['Generic', 'AppInstall', 'Purchase', 'GenerateLead', 'CompleteRegistration', 'AddPaymentInfo', 'AddToCart', 'AddToWishlist', 'InitiateCheckout', 'Search'];
+export const quoraMetrics = ['clicks', 'conversions', 'impressions', 'spend', 'leadsGenerated', 'formCompletionRate'];
+export const quoraConversionTypes = ['Generic', 'AppInstall', 'Purchase', 'GenerateLead', 'CompleteRegistration', 'AddPaymentInfo', 'AddToCart', 'AddToWishlist', 'InitiateCheckout', 'Search'];
 
 export const quoraCurrencyFields = ['spend', 'dailyBudget', 'lifetimeBudget', 'bidAmount'];

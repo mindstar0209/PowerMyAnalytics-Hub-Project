@@ -1,17 +1,5 @@
 [
   {
-    "name": "date_actual",
-    "label": "Date",
-    "description": "",
-    "formula": "TODATE(date, '%Y%m%d%H', '%Y%m%d')",
-    "dataType": "STRING",
-    "semantics": {
-      "conceptType": "DIMENSION",
-      "semanticType": "YEAR_MONTH_DAY",
-      "semanticGroup": "DATETIME"
-    }
-  },
-  {
     "name": "charges_transaction_amount",
     "tables": [
       "transactions"
@@ -94,7 +82,7 @@
     ],
     "label": "New Customers",
     "description": "Number of new customers created including ones that are no longer active. Inactive customers are customers who have been deleted.",
-    "formula": "COUNT_DISTINCT(customer_email)",
+    "formula": "COUNT_DISTINCT(customer_id)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

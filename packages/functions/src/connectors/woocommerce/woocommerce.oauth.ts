@@ -1,9 +1,8 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
-import {ConfigItem} from '../../../../shared/types/connector';
 import {woocommerceAuthenticationConfig, WooCommerceAuthenticationConfig} from './woocommerce.config';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
@@ -15,17 +14,21 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
   title = 'WooCommerce';
   color = {base: '#7F54B3', contrast: 'white'};
 
-  credentialsFields: ConfigItem[] = [
+  providerDetails = new OAuthDetailsProvider(this, [
     {
       type: 'INFO_LIST',
       name: 'woocommerceInstructions',
       displayName: 'Obtain your Site Address and API Keys',
       options: [
+        {label: 'Find your Site Address in your site Settings', value: ''},
+        {label: 'Your Site Address must be secure (https) in order to use this connector.', value: ''},
         {label: 'In your WP site Go To WooCommerce -> Settings -> Advanced -> REST API -> Add key', value: ''},
         {label: 'Generate API Keys (Consumer Key and Consumer Secret)', value: ''},
-        {label: 'Generate API Keys Manual', value: 'https://woocommerce.github.io/woocommerce-rest-api-docs/#rest-api-keys'},
-        {label: 'Find your Site Address in your site Settings', value: ''},
-        {label: 'Use them as an input.', value: ''}
+        {
+          label: 'Generate API Keys Manual',
+          value: 'https://woocommerce.github.io/woocommerce-rest-api-docs/#rest-api-keys'
+        },
+        {label: 'Use them as an input', value: ''}
       ]
     },
     {
@@ -46,7 +49,7 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
       displayName: 'Consumer Secret',
       helpText: 'Your Consumer Secret'
     }
-  ];
+  ]);
 
   constructor() {
     super('woocommerce', woocommerceAuthenticationConfig);
@@ -61,7 +64,12 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     try {
       url = new URL(code.siteAddress);
     } catch (e) {
+      console.error(e);
       throw new BadRequestError('Invalid Site Address');
+    }
+
+    if (url.protocol === 'http:') {
+      throw new BadRequestError('The connector support only secure (https) WooCommerce sites');
     }
 
     const token = {
@@ -89,7 +97,8 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     try {
       res = await fetch(url, {agent});
     } catch (e) {
-      throw new BadRequestError('Invalid Site Address');
+      console.error(e);
+      throw new Error(e.message);
     }
 
     let text = await res.text();
@@ -113,8 +122,13 @@ export class WooCommerceOAuthProvider extends ConnectorCredentialsOAuthProvider<
     if (!res.ok) {
       const status = json.data.status;
       const message = `${status} - ${json.message}`;
-      if (json.data && status === 401) {
-        throw new AuthorizationError(message);
+      if (json.data) {
+        if (status === 401) {
+          throw new AuthorizationError(message);
+        }
+        if (status === 403 && json.code === 'woocommerce_rest_cannot_view') { // we don't know for sure it's solve the error #1638
+          throw new AuthorizationError('Insufficient permissions for the user. Please try to recreate the API keys for user with Shop Manager role');
+        }
       }
       console.error(json);
       throw new Error(message);

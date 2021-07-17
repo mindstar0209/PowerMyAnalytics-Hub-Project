@@ -15,6 +15,8 @@ import {faFacebookF} from '@fortawesome/free-brands-svg-icons/faFacebookF';
 import {faLinkedinIn} from '@fortawesome/free-brands-svg-icons/faLinkedinIn';
 import {faTwitter} from '@fortawesome/free-brands-svg-icons/faTwitter';
 import {faChevronDown as falChevronDown} from '@fortawesome/pro-light-svg-icons/faChevronDown';
+import {faChevronLeft as falChevronLeft} from '@fortawesome/pro-light-svg-icons/faChevronLeft';
+import {faChevronRight as falChevronRight} from '@fortawesome/pro-light-svg-icons/faChevronRight';
 import {faTimes} from '@fortawesome/pro-light-svg-icons/faTimes';
 import {faSearch} from '@fortawesome/pro-regular-svg-icons/faSearch';
 import {faCog} from '@fortawesome/pro-solid-svg-icons/faCog';
@@ -23,6 +25,7 @@ import {faInbox} from '@fortawesome/pro-solid-svg-icons/faInbox';
 import {faPrintSearch} from '@fortawesome/pro-solid-svg-icons/faPrintSearch';
 import {faTrash} from '@fortawesome/pro-solid-svg-icons/faTrash';
 import {faPlus} from '@fortawesome/pro-solid-svg-icons/faPlus';
+import {faCaretDown} from '@fortawesome/pro-solid-svg-icons/faCaretDown';
 import {TranslocoModule} from '@ngneat/transloco';
 import {NgxsModule} from '@ngxs/store';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
@@ -70,6 +73,8 @@ import {MatPaginatorModule} from '@angular/material/paginator';
 import {MatCardModule} from '@angular/material/card';
 import {MatRadioModule} from '@angular/material/radio';
 import {IntegrationComponent} from './components/integration/integration.component';
+import {UsageTableComponent} from './components/usage-table/usage-table.component';
+import {BackfillMenuModule} from '../components/backfill-menu/backfill-menu.module';
 
 const sharedPipes = [
   UserPipe,
@@ -95,7 +100,8 @@ const sharedComponents = [
   SignInWithGoogleComponent,
   IconComponent,
   SheetsTableComponent,
-  IntegrationComponent
+  IntegrationComponent,
+  UsageTableComponent
 ];
 
 @NgModule({
@@ -136,6 +142,7 @@ const sharedComponents = [
     MatCardModule,
     MatTableModule,
     MatPaginatorModule,
+    BackfillMenuModule
   ],
   providers: [
     ...sharedPipes,
@@ -144,10 +151,10 @@ const sharedComponents = [
 export class SharedModule {
   constructor(library: FaIconLibrary) {
     const brandIcons = [faLinkedinIn, faTwitter, faFacebookF];
-    const lightIcons = [falChevronDown, faTimes];
+    const lightIcons = [falChevronDown, falChevronLeft, falChevronRight, faTimes];
     const regularIcons = [faSearch];
     const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faMinus, faPlus, faCheckCircle, faInfoCircle,
-      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock];
+      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock, faCaretDown];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

@@ -1,13 +1,13 @@
 import {createPool as mysqlCreatePool, MysqlError, Pool} from 'mysql';
 import {SQLGenerator} from './sql-database.service.utils';
-import {DatabaseServiceConfig, DatabaseServiceConfigModel} from '../../config/sql-database';
+import {DatabaseServiceConfigModel} from '../../config/sql-database';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {decrypt} from '../../utils/encryption/encryption';
-import {OrganizationsService} from '../organizations/organizations.service';
 import {OrganizationDocumentSQLDatabase} from '../../../../shared/types/organization';
 import {LogsService} from '../logs/logs.service';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
+import {OrganizationsService} from '../organizations/organizations.service';
 
 const retryErrors = new Set(['ER_LOCK_DEADLOCK', 'ER_LOCK_WAIT_TIMEOUT', 'PROTOCOL_CONNECTION_LOST', 'ECONNREFUSED', 'ER_CON_COUNT_ERROR']);
 
@@ -17,14 +17,23 @@ export class SQLDatabaseService {
   db: Pool;
   database: string;
 
+  private static organizationsService: OrganizationsService;
+
+  static init(organizationsService: OrganizationsService) {
+    SQLDatabaseService.organizationsService = organizationsService;
+  }
+
   constructor(public config: DatabaseServiceConfigModel, private destructor?: CallableFunction) {
     this.db = mysqlCreatePool({
-      connectionLimit: 10, // Per cloud function, this might be too many.
+      connectionLimit: 5, // Per cloud function, this might be too many.
       connectTimeout: 60000,
       ...this.config,
       charset: 'utf8mb4_unicode_ci',
       multipleStatements: true
     });
+
+    // End connections on process exit. Not clear if necessary, but keep for good sake.
+    process.on('exit', () => this.db.end());
 
     this.database = config.database;
   }
@@ -43,7 +52,7 @@ export class SQLDatabaseService {
         }
       }
 
-      return OrganizationsService.update(organizationId, {
+      return SQLDatabaseService.organizationsService.update(organizationId, {
         'sqlDatabase.status': {
           isValid: isConnected,
           lastCheck: now
@@ -62,7 +71,7 @@ export class SQLDatabaseService {
     }, destructor);
 
     try {
-      await db.query('SET sql_mode = \'STRICT_TRANS_TABLES\';');
+      await db.query('SET sql_mode = \'STRICT_TRANS_TABLES\'; SET GLOBAL max_allowed_packet = 536870912;');
     } catch (e) {
       await db.destroy(false);
       throw e;
@@ -98,7 +107,7 @@ export class SQLDatabaseService {
     const that = this;
     return new Promise((resolve, reject) => {
       const now = Date.now();
-      this.db.query({sql: rawSql, values}, function (err: MysqlError | null, res?: any) {
+      this.db.query({sql: rawSql, values}, function(err: MysqlError | null, res?: any) {
         if (log) {
           // @ts-ignore
           const executedSql = this.sql.slice(0, 1000); //  yes, `this` refers to the `function`, not the class.
@@ -193,10 +202,11 @@ export class SQLDatabaseService {
 
     const modifications: Dictionary = {};
     data.forEach((datum) => {
-      Object.keys(tableSchema).forEach(c => {
+      Object.keys(datum).forEach(c => {
         const value = datum[c];
 
-        let type = tableSchema[c];
+        const cLower = c.toLowerCase();
+        let type = tableSchema[cLower];
         if (!(c in datum)) {
           // Do nothing
         } else if (!value) {
@@ -214,7 +224,7 @@ export class SQLDatabaseService {
             void LogsService.log(null, 'database.schemaChange', {message}).then().catch();
             console.error(message);
             datum[c] = value; // save original
-            type = modifications[c] = tableSchema[c] = 'TEXT';
+            type = modifications[c] = tableSchema[cLower] = 'TEXT';
           }
 
           if (String(datum[c]) !== noTrailingZeros && noTrailingZeros !== '-0' && noTrailingZeros !== '') {
@@ -232,7 +242,7 @@ export class SQLDatabaseService {
             }
           } catch (e) {
             datum[c] = value;
-            type = modifications[c] = tableSchema[c] = 'TEXT';
+            type = modifications[c] = tableSchema[cLower] = 'TEXT';
           }
         } else {
           datum[c] = value;
@@ -240,7 +250,7 @@ export class SQLDatabaseService {
 
         // If type is integer but number s float
         if (datum[c] && type === 'INTEGER' && !Number.isInteger(datum[c])) {
-          type = modifications[c] = tableSchema[c] = 'DOUBLE';
+          type = modifications[c] = tableSchema[cLower] = 'DOUBLE';
         }
       });
     });
@@ -263,14 +273,14 @@ export class SQLDatabaseService {
     }
 
     const s: { [key: string]: string } = {};
-    columns.forEach(c => s[c.COLUMN_NAME] = SQLGenerator.sqlTypeToJavascriptType(c.DATA_TYPE));
+    columns.forEach(c => s[c.COLUMN_NAME.toLowerCase()] = SQLGenerator.sqlTypeToJavascriptType(c.DATA_TYPE));
 
     let newColumns = false;
 
     const allKeys = this.getAllKeys(sampleData);
 
     await Promise.all(allKeys.map(async key => {
-      if (!(key in s)) {
+      if (!(key.toLowerCase() in s)) {
         console.warn('Table', table, 'Does not include', key, 'but data does');
         newColumns = true;
         try {
@@ -304,5 +314,3 @@ export class SQLDatabaseService {
     return [...allKeysSet].filter(k => k.length <= 63); // Filter out long keys
   }
 }
-
-export const sql = new SQLDatabaseService(DatabaseServiceConfig);

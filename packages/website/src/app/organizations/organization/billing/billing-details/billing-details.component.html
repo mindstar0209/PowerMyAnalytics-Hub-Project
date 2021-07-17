@@ -5,6 +5,23 @@
 
         <div class="flex-row-between flex-row-align-start">
           <div id="billing-details">
+            <!-- "Pay now" for subscriptions with status 'dunning' or 'unpaid', and where a payment method exists -->
+
+            <ng-container *ngIf="isBillingUnpaid(billing) && billing.paymentMethod">
+              <mat-card class="billing-card">
+                <mat-card-content>
+                  <h2><fa-icon [icon]="['fas', 'exclamation-triangle']" class="billing-warn"></fa-icon>&nbsp;&nbsp;{{t('collectInvoicesWarning')}}</h2>
+                  <span class="color-info">{{ t('collectInvoicesNote') }}</span>
+
+                  <br/><br/>
+                  <button mat-stroked-button class="billing-button-action" (click)="collectInvoices(t('collectInvoicesConfirm'))">
+                    {{t('collectInvoices') | uppercase}}
+                  </button>
+                </mat-card-content>
+              </mat-card>
+              <br/>
+            </ng-container>
+
             <!-- Billing details and payment -->
 
             <mat-card class="billing-card" id="card-details">
@@ -179,14 +196,14 @@
               </mat-card>
             </ng-container>
 
-            <!-- Re-activate cancelled subscription when a payment method to exists -->
+            <!-- Re-activate cancelled subscription -->
 
-            <ng-container *ngIf="billing.status == 'cancelled' && billing.paymentMethod">
+            <ng-container *ngIf="canReactivate(organization)">
               <br/>
               <mat-card class="billing-card billing-card-warn">
                 <mat-card-content>
                   <h2 class="billing-warn">{{t('reactivate')}}</h2>
-                  <br/><br/>
+                  <br/>
 
                   <button (click)="reactivateSubscription(t('reactivateConfirm'))" class="billing-button-warn"
                           mat-stroked-button>
@@ -197,9 +214,9 @@
             </ng-container>
           </div>
 
-          <!-- Billing payment -->
+          <!-- Billing payment, show even for cancelled subscriptions to allow update of payment -->
 
-          <div *ngIf="billing.isActive || isBillingExpired(billing) || isBillingUnpaid(billing)" id="billing-iframe-container"
+          <div id="billing-iframe-container"
             [class.billing-iframe-height-trial]="billing.status === 'trial'"
             [class.billing-iframe-height-expired]="isBillingExpired(billing) || isBillingUnpaid(billing)">
             <ng-container *ngIf="sanitizedBillingUrl$ | async as url; else loadingUrl">

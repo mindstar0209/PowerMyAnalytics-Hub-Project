@@ -1,13 +1,13 @@
 import * as functions from 'firebase-functions';
 import {UserRecord} from 'firebase-functions/lib/providers/auth';
 import {admin} from '../../firebase';
-import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {UsersService} from '../../services/users.service';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {ProvidersList} from '../../connectors';
 import {events} from '../../services/events/events';
 import {InvitationsService} from '../../services/invitations.service';
+import {organizationsService} from '../../services';
+import {ProvidersList} from '../../connectors';
 
 export class OnCreateAuth {
 
@@ -57,15 +57,15 @@ export class OnCreateAuth {
     if (userInvitations.length > 0) {
       // Add the new user as a member
       await Promise.all(userInvitations.map(invite => {
-        const organization = OrganizationsService.organizationRef(invite.organizationId);
-        return OrganizationsService.addMember(organization, user.uid, invite.role);
+        const organization = organizationsService.organizationRef(invite.organizationId);
+        return organizationsService.addMember(organization, user.uid, invite.role);
       }));
 
-      return userInvitations.map(invite => OrganizationsService.organizationRef(invite.organizationId));
+      return userInvitations.map(invite => organizationsService.organizationRef(invite.organizationId));
     }
 
     // If no invites, create a new organization
-    const org = await OrganizationsService.createForUser(this.user, oldUser);
+    const org = await organizationsService.createForUser(this.user, oldUser);
     return [org];
   }
 

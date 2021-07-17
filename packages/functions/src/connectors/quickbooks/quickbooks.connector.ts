@@ -6,7 +6,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import * as moment from 'moment-timezone';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {DataResponse} from '../base/data-response/data-response';
-import {quickbooksDictionary} from './quickbooks.config';
+import {quickbooksDictionary, quickbooksInvoiceType} from './quickbooks.config';
 
 type QuickBooksType =
   'account_list'
@@ -215,12 +215,12 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
     }).filter(Boolean).reduce((a: any[], b: any[]) => a.concat(b), []);
   }
 
-  buildDataInvoices(res: any[]) {
+  buildDataInvoices(res: any[], type: string) {
     return res.map((datum: any) => {
       const invoiceDimensions = {
         date: datum.MetaData.CreateTime,
         txn_date: datum.TxnDate,
-        txn_type: 'Invoice',
+        txn_type: type,
         doc_num: datum.DocNumber, /* invoice_id */
         name: datum.CustomerRef.name,
         memo: datum.PrivateNote,
@@ -253,7 +253,9 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         res = await this.provider.request(`v3/company/${realmId}/reports/AccountList`, account.token, 'AccountList');
 
         // empty report case
-        if (this.isEmpty(res)) return new DataResponse([]);
+        if (this.isEmpty(res)) {
+          return new DataResponse([]);
+        }
 
         // no id - all row is the key...
         report = this.buildDataSummary(res, config.type).map(datum => {
@@ -276,7 +278,9 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         });
 
         // empty report case
-        if (this.isEmpty(res)) return new DataResponse([]);
+        if (this.isEmpty(res)) {
+          return new DataResponse([]);
+        }
 
         report = this.buildDataTotalByDays(res, realmId);
 
@@ -289,7 +293,9 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         });
 
         // empty report case
-        if (this.isEmpty(res)) return new DataResponse([]);
+        if (this.isEmpty(res)) {
+          return new DataResponse([]);
+        }
 
         report = this.buildDataTotalByDays(res, realmId).map(r => {
           // balance and profit&loss have the same columns
@@ -314,7 +320,9 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
           });
 
           // empty report case
-          if (this.isEmpty(res)) return [];
+          if (this.isEmpty(res)) {
+            return [];
+          }
 
           return this.buildDataSummary(res, config.type).map(datum => {
             datum.date = new Date();
@@ -337,7 +345,9 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         });
 
         // empty report case
-        if (this.isEmpty(res)) return new DataResponse([]);
+        if (this.isEmpty(res)) {
+          return new DataResponse([]);
+        }
 
         // no id - all row is the key...
         report = this.buildDataSummary(res, config.type).map(datum => {
@@ -374,32 +384,36 @@ export class QuickBooksConnector extends DataConnector<QuickBooksAccount, QuickB
         });
 
         // empty report case
-        if (this.isEmpty(res)) return new DataResponse([]);
+        if (this.isEmpty(res)) {
+          return new DataResponse([]);
+        }
 
         report = this.buildDataTotalByDays(res, realmId);
 
         return new DataResponse(report);
       case 'invoice_list':
-        report = await new Promise((resolve, reject) => {
-          qbo.findInvoices([
-            {field: 'MetaData.CreateTime', value: start, operator: '>='},
-            {field: 'MetaData.CreateTime', value: end, operator: '<='},
-            {field: 'fetchAll', value: true}
-          ], (err: string, response: any) => {
-            if (err) {
-              console.error(err);
-              throw err;
-            }
-            if (!('Invoice' in response.QueryResponse)) {
-              resolve([]);
-            } else {
-              const qboReport: any[] = this.buildDataInvoices(response.QueryResponse.Invoice);
-              resolve(qboReport);
-            }
+        report = await Promise.all(['Invoice', 'SalesReceipt'].map(async type => {
+          return await new Promise((resolve, reject) => {
+            qbo[quickbooksInvoiceType[type]]([
+              {field: 'MetaData.CreateTime', value: start, operator: '>='},
+              {field: 'MetaData.CreateTime', value: end, operator: '<='},
+              {field: 'fetchAll', value: true}
+            ], (err: string, response: any) => {
+              if (err) {
+                console.error(err);
+                throw err;
+              }
+              if (!(type in response.QueryResponse)) {
+                resolve([]);
+              } else {
+                const qboReport: any[] = this.buildDataInvoices(response.QueryResponse[type], type);
+                resolve(qboReport);
+              }
+            });
           });
-        });
+        }));
 
-        return new DataResponse(report);
+        return new DataResponse(report.reduce((a: any[], b: any[]) => a.concat(b), []));
       default:
         throw new Error('Must supply type');
     }

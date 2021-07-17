@@ -11,7 +11,7 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import * as crypto from 'crypto';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 
 
@@ -67,13 +67,19 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
 
   async asyncReportStatus(account: FacebookAccount, dateRange: DateRange, config: any, reportInfo: any) {
     const status = (await this.request(reportInfo, account.token)).data as any;
+
+    const isTimeout = status.time_ref * 1000 < Date.now() - dayTime;
+    console.log(status, isTimeout);
+
     if (status.async_status === 'Job Completed') {
       return true;
     }
-    console.log(status);
-    if (status.async_status === 'Job Failed') {
+
+    if (status.async_status === 'Job Failed' || isTimeout) {
       if (toShortISO(dateRange.start) !== toShortISO(dateRange.end)) {
-        throw new Error('Split Dates'); // Error to split dates
+        const dateRanges = equallySplitDateRange(dateRange);
+        console.info('Data limit reached. Splitting request by date', dateRanges);
+        return new DataResponse([], dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end, true)));
       }
 
       throw new TryAgainSoonResetAuxiliaryError();
@@ -127,7 +133,13 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
 
     otherParams.appsecret_proof = crypto.createHmac('sha256', this.config.clientSecret).update(accessToken).digest('hex');
 
-    const url = this.buildURL(path, fields, otherParams, after);
+    // Build new other params, remove date constraints when "afterDate" exists
+    const newOtherParams = {...otherParams};
+    if (afterDate) {
+      delete newOtherParams.since;
+      delete newOtherParams.until;
+    }
+    const url = this.buildURL(path, fields, newOtherParams, after);
 
     console.info('Requesting Facebook', url, accessToken);
     const res = await fetch(url, {headers: {'authorization': 'Bearer ' + accessToken}});
@@ -184,14 +196,15 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
         // get report type
         if (rSince && rUntil && !after && canSplitDateRange({start: rSince, end: rUntil, exclusive})) {
           const dateRanges = equallySplitDateRange({start: rSince, end: rUntil, exclusive});
-
           console.info('Data limit reached. Splitting request by date', dateRanges);
-
           return new DataResponse([], dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end)));
         } else {
           return splitLimit();
         }
       } else if (json.error.code === 100 && json.error.error_subcode === 2108006) {
+        if (otherParams.limit === 1) {
+          return new DataResponse([]);
+        }
         return splitLimit(); // Media Posted Before Business Account Conversion, reducing limit
       } else if (json.error.code === 2) {
         return splitLimit(); // (#2) Service temporarily unavailable
@@ -243,6 +256,7 @@ export class FacebookOAuthProvider extends ConnectorGrantOAuthProvider<FacebookA
       id: account.id,
       name: account.name,
       email: account.email || null,
+      timezone: 'America/Los_Angeles',
       photoURL: `https://graph.facebook.com/${account.id}/picture?type=small`
     };
   }

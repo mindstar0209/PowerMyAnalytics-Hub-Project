@@ -1,7 +1,7 @@
 import {MicrosoftOAuthProvider} from './bing/bing.oauth';
-import {MailChimpConnector} from './mailchimp/mailchimp.connector';
 import {BingConnector} from './bing/bing.connector';
 import {MailChimpOAuthProvider} from './mailchimp/mailchimp.oauth';
+import {MailChimpConnector} from './mailchimp/mailchimp.connector';
 import {ConnectorOAuthProvider} from './base/base.oauth';
 import {DataConnector} from './base/base.connector';
 import {GoogleOAuthProvider} from './google/google.oauth';
@@ -60,7 +60,7 @@ import {ShopifyConnector} from './shopify/shopify.connector';
 import {ShopifyOAuthProvider} from './shopify/shopify.oauth';
 import {StripeOAuthProvider} from './stripe/stripe.oauth';
 import {QuoraConnector} from './quora/quora.connector';
-import {GoogleAdsConnector} from './google/third_party/google.ads.connector';
+import {GoogleAdsConnector} from './google/google.ads.connector';
 import {GoogleBigQueryConnector} from './google/third_party/google.bigquery.connector';
 import {GoogleCampaignManagerConnector} from './google/third_party/google.campaign_manager.connector';
 import {GoogleCloudSpannerConnector} from './google/third_party/google.cloud_spanner.connector';
@@ -69,14 +69,11 @@ import {GoogleDisplayAndVideo360Connector} from './google/third_party/google.dis
 import {GoogleExtractDataConnector} from './google/third_party/google.extract_data.connector';
 import {GoogleFileUploadConnector} from './google/third_party/google.file_upload.connector';
 import {GoogleAdManagerConnector} from './google/third_party/google.ad_manager.connector';
-import {GoogleGAConnector} from './google/third_party/google.ga.connector';
 import {GoogleCloudStorageConnector} from './google/third_party/google.cloud_storage.connector';
 import {GoogleSheetsConnector} from './google/third_party/google.sheets.connector';
 import {GoogleStorageConnector} from './google/third_party/google.storage.connector';
 import {GoogleStoragePostgreConnector} from './google/third_party/google.storage_postgre.connector';
 import {GoogleSearchAds360Connector} from './google/third_party/google.search_ads_360.connector';
-import {GoogleSearchConsoleConnector} from './google/third_party/google.search_console.connector';
-import {GoogleYouTubeConnector} from './google/third_party/google.youtube.connector';
 import {StripeConnector} from './stripe/stripe.connector';
 import {ConstantContactOAuthProvider} from './constantcontact/constantcontact.oauth';
 import {ConstantContactConnector} from './constantcontact/constantcontact.connector';
@@ -85,37 +82,40 @@ import {TikTokConnector} from './tiktok/tiktok.connector';
 import {WooCommerceOAuthProvider} from './woocommerce/woocommerce.oauth';
 import {WooCommerceConnector} from './woocommerce/woocommerce.connector';
 import {SQLIntegration} from '../integrations/sql/sql.integration';
+import {GoogleAnalyticsConnector} from './google/google.analytics.connector';
+import {GoogleSearchConsoleConnector} from './google/google.search_console.connector';
+import {GoogleYouTubeConnector} from './google/google.youtube.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
-  new MicrosoftOAuthProvider(),
-  new AmazonMWSOAuthProvider(),
-  new LinkedInOAuthProvider(),
   new GoogleOAuthProvider(),
-  new AdRollOAuthProvider(),
-  new MailChimpOAuthProvider(),
+  new LinkedInOAuthProvider(),
   new TwitterOAuthProvider(),
-  new HubSpotOAuthProvider(),
-  new CriteoOAuthProvider(),
-  new PinterestOAuthProvider(),
-  new YahooOAuthProvider(),
-  new EbayOAuthProvider(),
-  new SnapchatOAuthProvider(),
   new ShopifyOAuthProvider(),
-  new PayPalOAuthProvider(),
+  new HubSpotOAuthProvider(),
+  new MailChimpOAuthProvider(),
+  new WooCommerceOAuthProvider(),
+  new AmazonMWSOAuthProvider(),
+  new MicrosoftOAuthProvider(),
+  new PinterestOAuthProvider(),
+  new QuickBooksOAuthProvider(),
+  new CampaignMonitorOAuthProvider(),
+  new StripeOAuthProvider(),
+  new EbayOAuthProvider(),
+  new TikTokOAuthProvider(),
+  new ConstantContactOAuthProvider(),
+  new CriteoOAuthProvider(),
+  new SnapchatOAuthProvider(),
   new OutbrainOAuthProvider(),
   new WalmartOAuthProvider(),
-  new QuickBooksOAuthProvider(),
-  new PerfectAudienceOAuthProvider(),
-  new ShareASaleOAuthProvider(),
-  new CartStackOAuthProvider(),
+  new YahooOAuthProvider(),
   new TaboolaOAuthProvider(),
-  new CampaignMonitorOAuthProvider(),
+  new AdRollOAuthProvider(),
+  new PayPalOAuthProvider(),
+  new ShareASaleOAuthProvider(),
   new QuoraOAuthProvider(),
-  new StripeOAuthProvider(),
-  new ConstantContactOAuthProvider(),
-  new TikTokOAuthProvider(),
-  new WooCommerceOAuthProvider(),
+  new PerfectAudienceOAuthProvider(),
+  new CartStackOAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [
@@ -127,7 +127,11 @@ export const ConnectorsList: DataConnector[] = [
   new AmazonMWSConnector(),
   new LinkedInCompaniesConnector(),
   new LinkedInAdsConnector(),
+  new GoogleAdsConnector(),
+  new GoogleAnalyticsConnector(),
   new GoogleMybusinessConnector(),
+  new GoogleSearchConsoleConnector(),
+  new GoogleYouTubeConnector(),
   new AdRollConnector(),
   new MailChimpConnector(),
   new TwitterConnector(),
@@ -154,7 +158,6 @@ export const ConnectorsList: DataConnector[] = [
   new WooCommerceConnector(),
 
   // free google connectors
-  new GoogleAdsConnector(),
   new GoogleBigQueryConnector(),
   new GoogleCampaignManagerConnector(),
   new GoogleCloudSpannerConnector(),
@@ -163,14 +166,11 @@ export const ConnectorsList: DataConnector[] = [
   new GoogleExtractDataConnector(),
   new GoogleFileUploadConnector(),
   new GoogleAdManagerConnector(),
-  new GoogleGAConnector(),
   new GoogleCloudStorageConnector(),
   new GoogleSheetsConnector(),
   new GoogleStorageConnector(),
   new GoogleStoragePostgreConnector(),
-  new GoogleSearchAds360Connector(),
-  new GoogleSearchConsoleConnector(),
-  new GoogleYouTubeConnector(),
+  new GoogleSearchAds360Connector()
 ];
 
 // for staging
@@ -202,7 +202,6 @@ ConnectorsList.forEach(connector => {
 });
 
 export const importer = new GoogleAnalyticsImporter(ConnectorsList);
-export const importerFunctions: any = importer.exports();
 
 export const sqlIntegration = new SQLIntegration();
 
@@ -212,3 +211,8 @@ export const taskerSQLDatabase = new TaskerSQLDatabase(connectorRunners);
 const taskRunners: TaskManager[] = [...connectorRunners, taskerSQLDatabase, sqlIntegration];
 export const tasker = new Tasker(taskRunners);
 export const taskerFunctions = tasker.exports();
+
+export const importerFunctions: any = importer.gaExports(tasker);
+
+// Attach tasker to the connectors
+ConnectorsList.forEach((c: DataConnector, i) => c.attachTasker(tasker));

@@ -1,23 +1,29 @@
 import * as functions from 'firebase-functions';
-import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {AccountsService} from '../../services/accounts.service';
-import {SubscriptionsService} from '../../services/subscriptions/subscriptions.service';
+import {OrganizationDocument} from '../../../../shared/types/organization';
+import {chunkArray} from '../../utils/chunk-array/chunk-array';
+import {accountsService, organizationsService} from '../../services';
 
 export async function accountUsageCron() {
-  const organizations = await OrganizationsService.list();
+  const organizations = await organizationsService.listActive();
 
   // Usage accumulator
   const accountUsage: Dictionary<Dictionary<Dictionary<string>>> = {}; // account -> connector -> usage key -> val
+  const accountOrganizations: Dictionary<Array<FirebaseFirestore.DocumentReference>> = {}; // account -> connector -> usage key -> val
 
-  organizations.forEach(org => {
+  organizations.forEach(orgSnap => {
+    const org = orgSnap.data() as OrganizationDocument;
     if (org.connections) {
       Object.entries(org.connections).forEach(([accountId, account]) => {
         if (!(accountId in accountUsage)) {
           accountUsage[accountId] = {};
         }
+        if (!(accountId in accountOrganizations)) {
+          accountOrganizations[accountId] = [];
+        }
+        accountOrganizations[accountId].push(orgSnap.ref);
 
-        if (SubscriptionsService.isActive(org.billing.status) && account.usage) {
+        if (account.usage) {
           Object.entries(account.usage).forEach(([connector, usage]) => {
             if (!(connector in accountUsage[accountId])) {
               accountUsage[accountId][connector] = {};
@@ -32,9 +38,18 @@ export async function accountUsageCron() {
   console.log('Updating', Object.keys(accountUsage).length, 'accounts');
 
   // Update all accounts
-  return Promise.all(Object.entries(accountUsage).map(([accountId, usage]) => {
-    return AccountsService.setUsage(accountId, usage);
-  }));
+  for (const chunk of chunkArray(Object.entries(accountUsage), 100)) {
+    await Promise.all(chunk.map(([accountId, usage]) => {
+      return accountsService.update(accountId, {
+        organizations: accountOrganizations[accountId],
+        usage
+      });
+    }));
+  }
 }
 
-export const cronUpdateAccountUsage = functions.pubsub.schedule('0 23 * * *').timeZone('Europe/London').onRun(() => accountUsageCron());
+export const cronUpdateAccountUsage = functions.runWith({
+  timeoutSeconds: 120,
+  memory: '4GB',
+  maxInstances: 1
+}).pubsub.schedule('0 23 * * *').timeZone('Europe/London').onRun(() => accountUsageCron());

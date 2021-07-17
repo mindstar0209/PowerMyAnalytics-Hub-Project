@@ -1,0 +1,74 @@
+<ng-container *transloco="let t; read: 'organizations.organization.integrations.sql.dialogs.import'">
+  <div id="header" class="flex-row-between flex-row-align-center">
+    <h3>{{t('title')}}</h3>
+
+    <button (click)="close()" mat-icon-button>
+      <fa-icon [icon]="['fal', 'times']"></fa-icon>
+    </button>
+  </div>
+
+  <ng-container *ngIf="sql$ | async as sql">
+    <ng-container *ngIf="organization$ | async as organization; else loadingOrganization">
+      
+      <form id="form" [formGroup]="form">
+        <ng-container *ngIf="availableConnectors$ | async as connectors">
+
+          <!-- Choose connector -->
+          <mat-form-field
+            [matTooltipClass]="'explanation-tooltip'"
+            [matTooltipPosition]="'right'" [matTooltip]="t('form.tooltips.connector.type')">
+
+            <mat-label>{{t('form.connector.type')}}</mat-label>
+            <mat-select formControlName="type">
+              <ng-container *ngFor="let connector of connectors">
+                <mat-option [value]="connector.type">
+                  {{connector.title}}
+                </mat-option>
+              </ng-container>
+            </mat-select>
+
+            <mat-error *ngIf="form.get('type').errors?.required">
+              {{ 'forms.errors.required' | transloco }}
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Choose account -->
+          <ng-container *ngIf="connections$ | async as connections">
+            <mat-form-field *ngIf="connections.length > 0"
+                            [matTooltipClass]="'explanation-tooltip'"
+                            [matTooltipPosition]="'right'" [matTooltip]="t('form.tooltips.connector.accountId')">
+
+              <mat-label>{{t('form.connector.accountId')}}</mat-label>
+              <mat-select formControlName="accountId">
+                <mat-option *ngFor="let connection of connections"
+                            [value]="connection.id">{{connectionLabel(connection)}}</mat-option>
+              </mat-select>
+              
+              <mat-error *ngIf="form.get('accountId').errors?.required">
+                {{ 'forms.errors.required' | transloco }}
+              </mat-error>
+            </mat-form-field>
+          </ng-container>
+
+          <!-- Choose sub-accounts -->
+          <app-config-form *ngIf="sql.connectorConfig"
+                            [fields]="sql.connectorConfig"
+                            [form]="configGroup"
+                            [integration]="'sql'"></app-config-form>
+
+          <ng-template #loadingConnectors>
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          </ng-template>
+        </ng-container>
+      </form>
+
+      <div id="footer" class="flex-row-end">
+        <button form="form" class="submit-button" (click)="submit()" [disabled]="!isFormValid()" mat-raised-button>Add</button>
+      </div>
+    </ng-container>
+  </ng-container>
+  
+  <ng-template #loadingOrganization>
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  </ng-template>
+</ng-container>

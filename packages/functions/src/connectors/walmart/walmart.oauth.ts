@@ -1,7 +1,7 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields} from '../base/base.oauth.credentials';
+import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {walmartAuthenticationConfig, WalmartAuthenticationConfig} from './walmart.config';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {base64encode} from '../../utils/base64/base64';
@@ -11,7 +11,9 @@ import {ConfigItem} from '../../../../shared/types/connector';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import * as uuid from 'uuid/v4';
 
-export type WalmartAccount = ProviderAccountDocument;
+export interface WalmartAccount extends ProviderAccountDocument {
+  timezone?: string;
+}
 
 export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<WalmartAccount, WalmartAuthenticationConfig> {
   title = 'Walmart';
@@ -41,14 +43,14 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     }
   ];
 
-  credentialsFields: ConfigItem[] = this.credentialsInfo.concat(defaultCredentialsFields).concat([
+  providerDetails = new OAuthDetailsProvider(this, this.credentialsInfo.concat(defaultCredentialsFields).concat([
     {
       type: 'TEXTINPUT',
       name: 'name',
       displayName: 'Name',
       helpText: 'Give account a nickname'
     }
-  ]);
+  ]));
 
   constructor() {
     super('walmart', walmartAuthenticationConfig);
@@ -68,6 +70,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       'WM_SVC.NAME': 'Walmart Marketplace',
       'WM_QOS.CORRELATION_ID': uuid(),
       'WM_SVC.VERSION': '1.0.0',
+      'WM_CONSUMER.CHANNEL.TYPE': this.config.channelType,
     };
 
     console.info('get token', url, headers);
@@ -109,6 +112,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       'WM_SVC.NAME': 'Walmart Marketplace',
       'WM_SEC.ACCESS_TOKEN': token.access_token,
       'WM_QOS.CORRELATION_ID': uuid(),
+      'WM_CONSUMER.CHANNEL.TYPE': this.config.channelType,
       'content-type': 'application/json',
       'accept': 'application/json',
       'host': 'marketplace.walmartapis.com'
@@ -160,11 +164,25 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
   }
 
   async account(token: oauth2.Token) {
-    return {
+    const account: any = {
       id: token.credentials.clientId,
       name: token.credentials.name,
       email: null,
       photoURL: null
     };
+
+    try {
+      // figure out account timezone https://developer.walmart.com/api/us/mp/settings#operation/getAllFulfillmentCenters
+      const shipNodesReq = await this.request('/v3/settings/shipping/shipnodes', token, 'shipNodes', 'GET');
+      const shipNodes = shipNodesReq.data;
+      const timezone = shipNodes.find((shipNode: any) => shipNode.nodeType === 'VIRTUAL' && shipNode.status === 'ACTIVE').timeZone;
+      if (timezone) {
+        account.timezone = timezone;
+      }
+    } catch (e) { // client with Access denied for some reason walmart-549f7ae5-8230-42e1-94a1-c26eba643af3
+      console.error(e);
+    }
+
+    return account;
   }
 }

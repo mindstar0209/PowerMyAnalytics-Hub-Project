@@ -1,13 +1,16 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
+import {AsyncDataResponse, DataResponse, DateSplitComplexResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
-import {TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
+import {ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {innerQuery} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
+import {filterGenerator, mapGenerator} from '../../utils/flat-array/flat-array';
+import {equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
+import {toShortISO} from '../../../../shared/utils/date/date';
 import moment = require('moment-timezone');
 
 export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
@@ -89,12 +92,12 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     return id.split('/')[4];
   }
 
-  buildData(res: any[], type: ShopifyType, timezone: string) {
+  buildData(res: any[] | Generator, type: ShopifyType) {
     const today = new Date();
 
     switch (type) {
       case 'inventory':
-        return res.map(datum => {
+        return mapGenerator(res, (datum: any) => {
           datum.date = today;
           datum.product_id = this.extractId(datum.id);
           delete datum.id;
@@ -103,7 +106,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         });
       case 'inventory_variations':
         // filter only Variants from JSONL
-        return res.filter(variant => variant.__parentId).map(datum => {
+        return mapGenerator(filterGenerator(res, (variant: any) => variant.__parentId), (datum: any) => {
           datum.date = today;
           datum.product_id = this.extractId(datum.__parentId);
           delete datum.__parentId;
@@ -114,7 +117,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           return datum;
         });
       case 'orders':
-        return res.map(o => {
+        return mapGenerator(res, (o: any) => {
           o.date = o.createdAt;
           o.order_id = this.extractId(o.id);
           delete o.id;
@@ -139,20 +142,28 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           });
           delete o.refunds;
 
+          // order and customer tags #1879
           o.tags = o.tags.join(', ');
+          if (o.customer) {
+            o.customer.tags = o.customer.tags ? o.customer.tags.join(', ') : null;
+          }
           o.payment_method = o.paymentGatewayNames.join(', ');
           delete o.paymentGatewayNames;
 
-          o.is_returning_customer = o.customerJourney ? o.customerJourney.customerOrderIndex > 1 : false;
+          o.is_returning_customer = o.customerJourneySummary ? o.customerJourneySummary.customerOrderIndex > 1 : false;
 
           // asking about better wat to get referrer source - https://community.shopify.com/c/Shopify-APIs-SDKs/Traffic-referrer-source-via-Shopify-Admin-API-GraphiQL/m-p/675954#M45914
           o.referrer_source = 'Direct';
-          if (o.customerJourney) {
-            if (!o.customerJourney.lastVisit) { // lastVisit is firstVisit if you only have firstVisit
-              o.customerJourney.lastVisit = o.customerJourney.firstVisit;
+          if (o.customerJourneySummary) {
+            if (!o.customerJourneySummary.lastVisit) { // lastVisit is firstVisit if you only have firstVisit
+              o.customerJourneySummary.lastVisit = o.customerJourneySummary.firstVisit;
             }
-            o.referrer_source = o.customerJourney.lastVisit.sourceType ? o.customerJourney.lastVisit.sourceType : o.customerJourney.lastVisit.source === 'direct' ? o.referrer_source : 'Unknown';
+            o.referrer_source = o.customerJourneySummary.lastVisit ? o.customerJourneySummary.lastVisit.sourceType ? o.customerJourneySummary.lastVisit.sourceType : o.customerJourneySummary.lastVisit.source === 'direct' ? o.referrer_source : 'Unknown' : 'Unknown';
           }
+
+          // customerJourney is deprecated, use customerJourneySummary, but keep the old name for not breaking reports
+          o.customerJourney = o.customerJourneySummary;
+          delete o.customerJourneySummary;
 
           return o;
         });
@@ -160,12 +171,14 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       case 'line_items':
         // JSONL contains lines of Orders and separate lines for the LineItems (line item contains _parentID)
         const orderDate: Dictionary = {}; // map of order and it create date
-        res.filter(line => !line.__parentId).forEach(o => {
+        const data = Array.from(res);
+
+        data.filter((line: any) => !line.__parentId).forEach((o: any) => {
           orderDate[this.extractId(o.id)] = o.createdAt;
         });
 
         // filter only LineItems from JSONL
-        return res.filter(line => line.__parentId).map(datum => {
+        return mapGenerator(filterGenerator(data, (line: any) => line.__parentId), (datum: any) => {
           datum.line_item_id = this.extractId(datum.id);
           delete datum.id;
           datum.order_id = this.extractId(datum.__parentId);
@@ -213,7 +226,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     const req = await this.provider.requestReport(account.token, query);
 
     if (!req.node) {
-      throw new UnrecoverableError('report status return as null');
+      throw new ServerError('report status return as null');
     }
     const reportStatus = req.node;
     console.log('reportStatus', reportStatus);
@@ -222,10 +235,23 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       return reportStatus;
     }
     if (reportStatus.status === 'CANCELLED' || reportStatus.status === 'CANCELED') {
-      throw new UnrecoverableError('Report Cancelled');
+      throw new ServerError('Report Cancelled');
     }
     if (reportStatus.status === 'FAILED' || reportStatus.status === 'EXPIRED') {
-      throw new UnrecoverableError(reportStatus.status + ' - ' + reportStatus.errorCode);
+      console.error(reportStatus.status + ' - ' + reportStatus.errorCode);
+      if (reportStatus.errorCode === 'ACCESS_DENIED') {
+        throw new UnrecoverableError(reportStatus.status + ' - ' + reportStatus.errorCode);
+      }
+
+      // Split date range, reset async
+      if (toShortISO(dateRange.start) !== toShortISO(dateRange.end)) {
+        const dRange = {...dateRange, exclusive: this.dateRangeExclusive.has(config.type)};
+        const dateRanges = equallySplitDateRange(dRange);
+        console.info('Data limit reached. Splitting request by date', dateRanges);
+        return new DataResponse([], dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end, true)));
+      }
+
+      throw new TryAgainSoonResetAuxiliaryError();
     }
 
     return false;
@@ -238,10 +264,10 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     const r = await fetch(reportStatus.url);
     const t = await r.text();
-    const content = t.split('\n').filter(rows => Boolean(rows)).map(row => JSON.parse(row));
+    const content = mapGenerator(t.split('\n').filter(rows => Boolean(rows)), (row: any) => JSON.parse(row));
     console.info('done downloading');
 
-    const report = this.buildData(content, config.type, account.timezone);
+    const report = this.buildData(content, config.type);
 
     return new DataResponse(report, [], account.timezone);
   }
@@ -250,6 +276,11 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     const timezone = account.timezone;
     const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).utc().format();
     const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).utc().format();
+
+    // no live report live requests because of the bulk operations limit (only 1 at time)
+    if (config.fields) {
+      return new DataResponse([]);
+    }
 
     let query;
     switch (config.type) {
@@ -323,5 +354,20 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         throw new Error('Investigate report creation failed: ' + message);
       }
     }
+  }
+
+  async bulkOperationCancel(account: ShopifyAccount, bulkId: string) {
+    // bulkId is like: "gid://shopify/BulkOperation/338607341635"
+    return this.provider.requestReport(account.token, `mutation {
+      bulkOperationCancel(id: "${bulkId}") {
+        bulkOperation {
+          id
+        }
+        userErrors {
+          field
+          message
+        }
+      }
+    }`);
   }
 }

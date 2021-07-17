@@ -1,19 +1,18 @@
 import * as functions from 'firebase-functions';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {OrganizationsService} from '../../services/organizations/organizations.service';
 import {OnWriteDocument} from '../on-write.documennt';
 import {OrganizationDocument, OrganizationDocumentConnection} from '../../../../shared/types/organization';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
 import {admin} from '../../firebase';
-import {ConnectorsList, tasker} from '../../connectors';
 import {ServerError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {InitialTask} from '../tasker/tasker';
-import {dayTime} from '../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {EmailsService} from '../../services/emails.service';
 import {DataConnector} from '../../connectors/base/base.connector';
 import {splitDateRange} from '../../utils/split-date-range/split-date-range';
+import {emailsService, organizationsService} from '../../services';
+import {ConnectorsList, tasker} from '../../connectors';
 
 export class OnWriteAccount extends OnWriteDocument {
   entity = 'Account';
@@ -31,10 +30,10 @@ export class OnWriteAccount extends OnWriteDocument {
     }
   ];
 
-  initialDateRange(connector: DataConnector): DateRange {
+  initialDateRange(connector: DataConnector): DateRange<string> {
     return {
-      start: new Date(Date.now() - connector.firstCronDays * dayTime),
-      end: new Date()
+      start: toShortISO(new Date(Date.now() - connector.firstCronDays * dayTime)),
+      end: toShortISO(new Date())
     };
   }
 
@@ -46,8 +45,7 @@ export class OnWriteAccount extends OnWriteDocument {
 
     // Add account tasks for accounts with no config
     await Promise.all(connectors.filter(c => !c.configMainKey).map(async c => {
-      const defaultDateRange: DateRange = this.initialDateRange(c);
-
+      const defaultDateRange = this.initialDateRange(c);
       tasks = tasks.concat(await c.getAccountTasks(account, defaultDateRange, false));
     }));
 
@@ -71,7 +69,7 @@ export class OnWriteAccount extends OnWriteDocument {
 
       const queryKey = (obj: any) => Object.keys(obj).map(k => obj[k]).join('@@');
 
-      const initialDateRange: DateRange = this.initialDateRange(connector);
+      const initialDateRange: DateRange<string> = this.initialDateRange(connector);
       Object.keys(afterQueries).forEach(type => {
         // Only create tasks for date invariant / lifetime reporting types
         // if (connector.dontFetch.has(type) || (!connector.dateRangeInvariant.has(type) && !(type in connector.lifetimeReporting) && !connector.forcedCache.has(type))) {
@@ -112,7 +110,7 @@ export class OnWriteAccount extends OnWriteDocument {
     }
 
     await Promise.all(before.organizations.map(organization =>
-      OrganizationsService.removeConnection(organization.id, this.snapshot.before.id, before)));
+      organizationsService.removeConnection(organization.id, this.snapshot.before.id, before)));
   }
 
   /**
@@ -122,28 +120,28 @@ export class OnWriteAccount extends OnWriteDocument {
     const after = this.snapshot.after.data() as ProviderAccountDocument;
     const before = this.snapshot.before.data() as ProviderAccountDocument;
 
-    if (!after.organizations || (before.organizations && after.organizations.length < before.organizations.length)) {
-      return;
-    }
+    const existingOrgs = new Set((before.organizations || []).map(org => org.id));
 
-    const organization = after.organizations[after.organizations.length - 1];
+    return Promise.all((after.organizations || [])
+      .filter(org => !existingOrgs.has(org.id))
+      .map(organization => {
+        const connection: OrganizationDocumentConnection = {
+          ref: this.snapshot.after.ref,
+          type: after.type,
+          data: {
+            displayName: after.name,
+            email: after.email,
+            photoURL: after.photoURL,
+            isTokenValid: !after.token.invalid
+          },
+          usage: {},
+          createdAt: admin.firestore.Timestamp.fromDate(new Date())
+        };
 
-    const connection: OrganizationDocumentConnection = {
-      ref: this.snapshot.after.ref,
-      type: after.type,
-      data: {
-        displayName: after.name,
-        email: after.email,
-        photoURL: after.photoURL,
-        isTokenValid: !after.token.invalid
-      },
-      usage: {},
-      createdAt: admin.firestore.Timestamp.fromDate(new Date())
-    };
+        console.log(connection);
 
-    console.log(connection);
-
-    return OrganizationsService.addConnection(organization.id, connection);
+        return organizationsService.addConnection(organization.id, connection);
+      }));
   }
 
   async onTokenValidityChange() {
@@ -160,36 +158,31 @@ export class OnWriteAccount extends OnWriteDocument {
         const providerName = connectorObj.title;
 
         // Get account owner email and primary organization owner emails
-        const emails: string[] = [];
-        if (account.email) {
-          emails.push(account.email as string);
-        }
-
         const organizationPrimary = await account.organizations[0].get();
         const organization = organizationPrimary.data() as OrganizationDocument;
 
-        if (organization.usersData) {
-          for (const user of organization.usersData) {
-            if (organization.users[user.uid as string] === 'owner') {
-              emails.push(user.email as string);
-            }
-          }
+        const emails = organizationsService.getOwnerEmails(organization);
+        if (account.email && emails.indexOf(account.email) === -1) {
+          emails.push(account.email as string);
         }
 
-        // Compose the email
-        const emailSubstitutions = {
-          'ORG-ID': organizationPrimary.id,
-          'PROVIDER-NAME': providerName,
-          'PROVIDER-TYPE': account.type,
-          'ACCOUNT-NAME': account.name
-        };
+        if (emails.length > 0) {
+          const emailSubstitutions = {
+            'ORG-ID': organizationPrimary.id,
+            'ORG-NAME': organization.name,
+            'PROVIDER-NAME': providerName,
+            'PROVIDER-TYPE': account.type,
+            'ACCOUNT-NAME': account.name,
+            'ACCOUNT-EMAIL': account.email ? account.email : ''
+          };
 
-        await EmailsService.sendEmails('hub', 'tokenExpired', emails, emailSubstitutions);
+          await emailsService.sendEmails('hub', 'tokenExpired', emails, emailSubstitutions);
+        }
       }
     }
 
     return Promise.all(account.organizations.map(org =>
-      OrganizationsService.updateConnectionTokenValidity(org.id, this.snapshot.after.ref.id, !account.token.invalid)));
+      organizationsService.updateConnectionTokenValidity(org.id, this.snapshot.after.ref.id, !account.token.invalid)));
   }
 
   private getAccountConnectors(account: ProviderAccountDocument) {

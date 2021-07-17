@@ -1,5 +1,6 @@
 import * as moment from 'moment-timezone';
 import {dayTime} from '../../../../../shared/utils/date/date';
+import {isIterable, mapGenerator} from '../../../utils/flat-array/flat-array';
 
 export type complexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
 
@@ -18,8 +19,16 @@ export class DataResponse<T = any> {
         data = this.data;
       }
 
-      if (Array.isArray(data)) {
-        data.forEach(datum => this.tz(timezone, datum));
+      if (isIterable(data)) {
+        if (Array.isArray(data)) {
+          data.forEach(datum => this.tz(timezone, datum));
+        } else { // generator function
+          this.data = mapGenerator(data, (datum: any) => {
+            this.tz(timezone, datum)
+            return datum;
+          });
+          return
+        }
       } else {
         Object.keys(data).forEach(key => {
           const isDateTime = data[key] instanceof Date && data[key].getTime() % dayTime !== 0; // we want to convert DATETIME but not DATE
@@ -53,7 +62,7 @@ export class PaginationComplexResponse {
 }
 
 export class DateSplitComplexResponse {
-  constructor(public start: Date, public end: Date) {
+  constructor(public start: Date, public end: Date, public resetAsync= false) {
   }
 }
 

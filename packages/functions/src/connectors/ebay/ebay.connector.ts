@@ -3,6 +3,11 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {EbayAccount, EbayOAuthProvider} from './ebay.oauth';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
+import * as express from 'express';
+import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
+import {errorMiddleware} from '../../http/middlewares/error.middleware';
+import * as functions from 'firebase-functions';
+import {accountsService, sql} from '../../services';
 
 type EbayType = 'orders' | 'profiles' | 'traffic_day' | 'traffic_listing' | 'items' | 'item_variations';
 
@@ -319,5 +324,43 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
       default:
         throw new Error('Must supply type');
     }
+  }
+
+  async marketplaceAccountDeletion(req: express.Request, res: express.Response) {
+    console.log('body', JSON.stringify(req.body));
+
+    const userId = req.body.notification.data.userId;
+    const accountId = `ebay-${userId}`;
+    const account = await accountsService.accountRef(accountId).get();
+
+    if (!account.exists) {
+      res.status(200).send('Account doesn\'t exists');
+      return;
+    }
+
+    await accountsService.deleteAccount(accountId);
+    for (const type of this.reportTypes) {
+      const tableName = `${this.type}_${type}`;
+      await sql.remove(tableName, {[this.mainKey]: userId});
+    }
+
+    res.status(201).send('');
+  }
+
+  // eBay data retention webhook
+  // https://developer.ebay.com/marketplace-account-deletion
+  exportMarketplaceAccountDeletion() {
+    const app = express();
+    app.use(pageViewMiddleware(this.type, 'delete_account', 'MarketplaceAccountDeletion ' + this.title)); // Track Page View
+    app.post('/', this.marketplaceAccountDeletion.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app);
+  }
+
+  exports(): { [key: string]: any } {
+    const exports = super.exports();
+    exports.deleteAccount = this.exportMarketplaceAccountDeletion();
+
+    return exports;
   }
 }

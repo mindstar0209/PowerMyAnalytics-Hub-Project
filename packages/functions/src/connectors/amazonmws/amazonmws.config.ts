@@ -1,13 +1,25 @@
-import {CredentialsAuthenticationConfig} from '../base/base.oauth.credentials';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 
-export interface AmazonMWSAuthenticationConfig extends CredentialsAuthenticationConfig {
+export interface AmazonMWSAuthenticationConfig extends GrantAuthenticationConfig {
+  application_id: string;
+  aws_access_key_id: string;
+  aws_secret_access_key: string;
+  aws_selling_partner_role: string;
   pmaKeys: Dictionary<{ id: string, secret: string }>;
 }
 
 export const amazonmwsAuthenticationConfig: AmazonMWSAuthenticationConfig = {
-  tokenHost: 'https://host',
-  tokenPath: '-',
+  clientId: 'amzn1.application-oa2-client.6ab03c81472c47f691f0f56b3eeb032e',
+  clientSecret: 'b67335a2eb6f74887ade99fb04bfbeada341df260010e143bcb8c2a932fd37d8',
+  tokenHost: 'https://api.amazon.com',
+  tokenPath: '/auth/o2/token',
+  authorizationHost: 'https://sellercentral.amazon.com',
+  authorizationPath: '/apps/authorize/consent',
+  application_id: 'amzn1.sp.solution.02320ae3-67cb-455b-ac17-7015e9c88e01',
+  aws_access_key_id:'AKIAQMI26I5PM3AOTZOK',
+  aws_secret_access_key:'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',
+  aws_selling_partner_role:'arn:aws:iam::026363184990:role/SellingPartnerAPIRole',
   pmaKeys: { // region to PMA access key and secret
     'na': {
       id: 'AKIAJN5QEWFQKMCFSS6A',
@@ -33,6 +45,21 @@ export interface AmazonMWSMarketplace {
   sales_channel?: string;
   unSupportedReports?: Set<string>;
 }
+
+// async reports section
+export const  amazonMWSReportTypeName: Dictionary<string> = {
+  orders: '_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_',
+  inventory: '_GET_MERCHANT_LISTINGS_DATA_',
+  estimated_fee: '_GET_REFERRAL_FEE_PREVIEW_REPORT_',
+  inventory_FBA: '_GET_FBA_MYI_UNSUPPRESSED_INVENTORY_DATA_',
+  estimated_fee_FBA: '_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_',
+  age_FBA: '_GET_FBA_INVENTORY_AGED_DATA_', // retrieve the newest snapshot date
+  returns: '_GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE_',
+  returns_FBA: '_GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA_',
+  feedback: '_GET_SELLER_FEEDBACK_DATA_',
+  inventory_events_FBA: '_GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA_',
+  excess_inventory_FBA: '_GET_EXCESS_INVENTORY_DATA_',
+};
 
 // marketplace to region and apiURL
 export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
@@ -135,7 +162,6 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
     region: 'fe',
     format: 'XXMM-DD-YY', // for example, 20/06/19 as 2020-06-19
     apiUrl: 'mws.amazonservices.jp',
-    sales_channel: 'Amazon.co.jp',
     unSupportedReports: new Set(['estimated_fee_FBA'])
   },
   'A2Q3Y263D00KWC': {
@@ -384,4 +410,20 @@ export const amazonMWSFeedbackDictionary: Dictionary<string> = {
   '出品者からの返信': 'Your Response',
   '注文番号': 'Order ID',
   '評価者のEメール': 'Rater Email',
+
+  // German
+  'Datum': 'Date',
+  'Bewertung': 'Rating',
+  'Kommentar': 'Comments',
+  'Ihre Antwort': 'Your Response',
+  'Transaktionsnummer': 'Order ID',
+  'E-Mail des Bewertenden': 'Rater Email',
+
+  // Spanish
+  'Fecha': 'Date',
+  'Rating': 'Rating',
+  'Comentarios': 'Comments',
+  'Tu respuesta': 'Your Response',
+  'Número de pedido': 'Order ID',
+  'Correo electrónico del evaluador': 'Rater Email',
 };

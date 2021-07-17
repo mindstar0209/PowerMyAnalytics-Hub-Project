@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {AccountsService} from '@core/services/accounts/accounts.service';
 import {Action, NgxsOnInit, Select, State, StateContext} from '@ngxs/store';
-import {BackfillGoogleAnalyticsImport, CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, RemoveGoogleAnalyticsImport, ResetGAImportForm, StreamGoogleAccounts, StreamGoogleAnalyticsImports, UpdateGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
+import {BackfillGoogleAnalyticsImport, CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, RemoveGoogleAnalyticsImport, ResetGAImportForm, StreamGoogleAccounts, StreamGoogleAnalyticsImports, UpdateGoogleAnalyticsImport, SetImportFilter} from '@store/google-analytics/google-analytics.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable, of} from 'rxjs';
 import {catchError, delay, distinctUntilChanged, filter, first, map, switchMap, tap} from 'rxjs/operators';
@@ -12,10 +12,11 @@ import {GAAccount, GAAccountProperty, GADataSource, GAProfile} from '@pma/shared
 import {GoogleAnalyticsService} from '@core/services/google-analytics/google-analytics.service';
 import {ConnectorsService} from '@core/services/connectors/connectors.service';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
-import {ConfigItem} from '@pma/shared/types/connector';
+import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
 import {GoogleAnalyticsImportModel} from '@pma/shared/types/import';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
+import {cloneDeep} from 'lodash';
 
 export interface GoogleAnalyticsImportStateModel {
   settingsForm: {
@@ -30,6 +31,7 @@ export interface GoogleAnalyticsImportStateModel {
   gaProfiles: GAProfile[];
   gaFilteredProfiles: GAProfile[];
   connectorConfig: ConfigItem[];
+  connectorFilter: string;
 }
 
 export interface GoogleAnalyticsStateModel {
@@ -60,7 +62,8 @@ const initialImport: GoogleAnalyticsImportStateModel = {
         accountId: null,
         config: {
           nothing: null // For validation
-        }
+        },
+        filter: null
       },
       settings: {
         timeOffset: sixAMLocal,
@@ -77,7 +80,8 @@ const initialImport: GoogleAnalyticsImportStateModel = {
   gaDataSources: undefined,
   gaProfiles: undefined,
   gaFilteredProfiles: undefined,
-  connectorConfig: undefined
+  connectorConfig: undefined,
+  connectorFilter: '{}'
 };
 
 const initialState: GoogleAnalyticsStateModel = {
@@ -153,10 +157,12 @@ export class GoogleAnalyticsState implements NgxsOnInit {
   initImport({dispatch, getState, patchState}: StateContext<GoogleAnalyticsStateModel>, {importId}: InitializeGAImport) {
     patchState({isImportInitialized: false, import: initialState.import});
 
-    const updateImport = (imp) => {
+    const updateImport = (imp, isInitialized = false) => {
       const importSettings = {...getState().import};
       importSettings.settingsForm = {...importSettings.settingsForm, model: imp};
-      patchState({import: importSettings});
+      // console.log('Import to edit:', imp);
+      importSettings.connectorFilter = imp.connector.filter ? imp.connector.filter : '{}';
+      patchState({isImportInitialized: isInitialized, import: importSettings});
     };
 
     if (importId) {
@@ -169,13 +175,13 @@ export class GoogleAnalyticsState implements NgxsOnInit {
             throw new Error('Import not found');
           }
         }),
-        tap((imp) => updateImport(imp)),
+        tap((imp) => updateImport(imp, false)),
         switchMap((imp: GoogleAnalyticsImportModel) => {
           return this.googleAnalytics$.pipe(
             filter(ga => Boolean(ga.import.connectorConfig)),
             first(),
             delay(100), // Need this delay to be the last listener
-            tap(() => updateImport(imp))
+            tap(() => updateImport(imp, true))
           );
         }),
         catchError(e => dispatch(new DisplayError(e)))
@@ -316,11 +322,29 @@ export class GoogleAnalyticsState implements NgxsOnInit {
     });
   }
 
+  @Action(SetImportFilter)
+  async setImportFilter({getState, patchState}: StateContext<GoogleAnalyticsStateModel>, {filters}: SetImportFilter) {
+    // console.log('Set import filters', filters);
+    const gaImport = getState().import;
+
+    const state = {
+      import: {
+        ...gaImport,
+        connectorFilter: filters.conditions.length > 0 ? JSON.stringify(filters) : '{}'
+      }
+    };
+
+    return patchState(state);
+  }
+
   @Action(CreateGoogleAnalyticsImport)
   async createImport({dispatch, patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {organizationId}: CreateGoogleAnalyticsImport) {
     dispatch(new StartLoading());
 
-    const form = getState().import.settingsForm.model;
+    const form = cloneDeep(getState().import.settingsForm.model);
+    const connectorFilter = getState().import.connectorFilter;
+    form.connector.filter = connectorFilter;
+    // console.log('Create import:', form);
 
     let gaImport;
     try {
@@ -338,7 +362,10 @@ export class GoogleAnalyticsState implements NgxsOnInit {
   async updateImport({dispatch, patchState, getState}: StateContext<GoogleAnalyticsStateModel>, {importId}: UpdateGoogleAnalyticsImport) {
     dispatch(new StartLoading());
 
-    const form = getState().import.settingsForm.model;
+    const form = cloneDeep(getState().import.settingsForm.model);
+    const connectorFilter = getState().import.connectorFilter;
+    form.connector.filter = connectorFilter;
+    // console.log('Update import:', form);
 
     let gaImport;
     try {

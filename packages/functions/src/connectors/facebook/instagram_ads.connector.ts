@@ -22,7 +22,7 @@ export class InstagramAdsConnector extends FacebookAdsConnector {
   googleAnalyticsConfig = undefined;
 
 
-  getSingleTask(account: FacebookAccount, dateRange: DateRange, subType: string, query: any): any {
+  getSingleTask(account: FacebookAccount, dateRange: DateRange<string>, subType: string, query: any): any {
     throw new ServerError('Really shouldn\'t get here, instagram ads shouldn\'t have tasks');
   }
 
@@ -30,7 +30,7 @@ export class InstagramAdsConnector extends FacebookAdsConnector {
     return {};
   }
 
-  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: Date, subType?: string, isUsage?: boolean): Promise<InitialTask[]> {
+  async getTasks(timeOffset: number | null, organizations: Set<string>, days?: number, from?: string, subType?: string, refId?: string, isUsage?: boolean): Promise<InitialTask[]> {
     return [];
   }
 

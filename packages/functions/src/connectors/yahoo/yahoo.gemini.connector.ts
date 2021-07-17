@@ -1,6 +1,5 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import fetch from 'node-fetch';
-import {AccountsService} from '../../services/accounts.service';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
 import * as url from 'url';
@@ -12,6 +11,7 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {yahooReportTypeName, yahooReportTypes, yahooReportTypesRequiredFields} from './yahoo.config';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
+import {accountsService} from '../../services';
 
 type YahooType =
   'performance'
@@ -97,13 +97,13 @@ export class YahooGeminiConnector extends DataConnector<YahooAccount, YahooOAuth
     const accounts = await this.advertisers(account.token);
     const activeAccounts = accounts.filter(a => a.status === 'ACTIVE');
 
-    await AccountsService.update(this.provider.id(account), {advertisers: activeAccounts});
+    await accountsService.update(this.provider.id(account), {advertisers: activeAccounts});
 
     return [{
-      type: 'SELECT_SINGLE',
+      type: 'SELECT_MULTIPLE',
       name: 'account_id',
-      displayName: 'Advertiser',
-      helpText: 'Select the advertiser you want to report on',
+      displayName: 'Advertisers',
+      helpText: 'Select the advertisers you want to report on',
       options: activeAccounts.map(a => ({label: this.adAccountName(a), value: String(a.id)}))
     }];
   }

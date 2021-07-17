@@ -37,6 +37,7 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
   };
 
   reportTypes: StripeType[] = ['balance', 'transactions', 'charges', 'customers'];
+  tablesPriority = ['customers'];
 
   constructor() {
     super('stripe', new StripeOAuthProvider());
@@ -57,10 +58,6 @@ export class StripeConnector extends DataConnector<StripeAccount, StripeOAuthPro
 
         delete res.object;
         delete res.livemode;
-
-        /** Deep console log **/
-        const util = require('util');
-        console.log(util.inspect(res, {showHidden: false, depth: null}));
 
         report = [];
 

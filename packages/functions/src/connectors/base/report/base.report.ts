@@ -7,17 +7,17 @@ import {intersect} from '../../../utils/intersect/intersect';
 import {ProviderAccountDocument} from '../account.document';
 import {flatten} from '../../../../../shared/utils/flatten/flatten';
 import {dmaName2Code} from '../../../utils/dma/dma';
-import {sumObjectsMetrics} from '../../../utils/sum-objects/sum-objects';
+import {aggregateMetricsFormulas, calcDimensionsFormulas} from '../../../utils/sum-objects/sum-objects';
 import {ReportQuery} from './base.query';
 import {OrganizationDocumentBilling} from '../../../../../shared/types/organization';
-import {ZohoSubscriptionsService} from '../../../services/subscriptions/zoho.service';
+import {SubscriptionsService} from '../../../services/subscriptions/zoho.service';
 import {flatArrayList} from '../../../utils/flat-array/flat-array';
 import {SchemaItem} from '../../../../../shared/types/connector';
 import {dayTime, mysqlDate, toShortISO} from '../../../../../shared/utils/date/date';
-import {sql, SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
-import {OrganizationsService} from '../../../services/organizations/organizations.service';
+import {SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
 import {SystemLogEntry, SystemLogsService} from '../../../services/system-logs/system-logs.service';
-
+import {organizationsService, sql} from '../../../services';
+import {applyFilters} from '../../../utils/filter/filter';
 
 export interface ReportRequestParams {
   source?: 'google_data_studio' | 'google_sheets' | 'excel' | 'google_analytics',
@@ -46,6 +46,12 @@ export interface ReportFilters {
   conditions: ReportFilterCondition[];
 }
 
+export interface ReportResponse {
+  data: any[];
+  schema: SchemaItem[];
+  executionId: string | null;
+}
+
 export class DataConnectorReport {
 
   fullSchema: SchemaItem[] = [];
@@ -53,7 +59,7 @@ export class DataConnectorReport {
   reqSchema: SchemaItem[] = []; // Filter to fields we can request
   collectionColumn: string | null = null;
 
-  auxFields: Set<string> = new Set<string>()
+  auxFields: Set<string> = new Set<string>();
 
   type = '';
   table = '';
@@ -70,6 +76,8 @@ export class DataConnectorReport {
 
   createdTime = Date.now(); // When was this report created
   log!: SystemLogEntry;
+
+  executionId: string | null = this.req ? this.req.header('function-execution-id') || null : null;
 
   constructor(public connector: DataConnector, public params: ReportRequestParams, public organization: FirebaseFirestore.DocumentSnapshot, private req?: express.Request) {
     // TODO remove these checks after deploying all connectors (not done 2021-02-11)
@@ -94,7 +102,7 @@ export class DataConnectorReport {
       accountId: accountId,
       connector: this.connector.type,
       type: this.type,
-      executionId: this.req ? this.req.header('function-execution-id') || null : null,
+      executionId: this.executionId,
       source: this.params.source || null,
       start: toShortISO(this.params.dateRange.start),
       end: toShortISO(this.params.dateRange.end),
@@ -106,6 +114,10 @@ export class DataConnectorReport {
   }
 
   async updateLog(payload: Dictionary) {
+    if (payload.status && isNaN(payload.status)) {
+      payload.status = 500;
+    }
+
     return this.log.update({
       executionTime: (Date.now() - this.createdTime) / 1000,
       type: this.type,
@@ -122,7 +134,7 @@ export class DataConnectorReport {
       return await this.initWrap(accountSnapshot);
     } catch (e) {
       await this.updateLog({
-        status: e.code || 500,
+        status: e.code,
         error: e.message
       });
 
@@ -150,7 +162,10 @@ export class DataConnectorReport {
 
       // Setup requested date range for "lifetime" like reports
       if (this.type in this.connector.onlyLastDay && !this.params.fields.has(this.dateColumn)) {
-        const days = this.connector.onlyLastDay[this.type] as number;
+        let days = this.connector.onlyLastDay[this.type] as number;
+        if (this.connector.type === 'facebook_pages' && this.params.fields.size === 1 && this.params.fields.has('page_fans_day')) { // TODO remove in new connectors version
+          days -= 1;
+        }
         const latest = new Date(toShortISO(new Date(Date.now() - days * dayTime))); // latest date as 00:00:00
         if (this.params.dateRange.end > latest) { // shift dates window
           this.params.dateRange.end = latest;
@@ -332,23 +347,32 @@ export class DataConnectorReport {
     return data.concat(extraData);
   }
 
-  async getWrapped(): Promise<{ data: any[], schema: SchemaItem[] }> {
+  async getWrapped(): Promise<ReportResponse> {
     let data = await this.getData();
 
     if (data.length > 0) {
-      data = await this.connector.formatReportData(data, this.account); // Format data by connector rules
+      data = await this.connector.formatReportData(data, this.account, this.params.config); // Format data by connector rules
       data = this.formatData(data); // Fix data types and remove redundant fields
 
-      // Apply filters on dimensions before aggregation
-      data = this.applyFilters(data, true);
+      // Filter on dimensions before aggregation
+      const filtersExist = this.params.filters && this.params.filters.conditions && this.params.filters.conditions.length > 0;
 
       if (this.params.options.aggregate) {
         const metrics = this.schema.filter(f => f.semantics && f.semantics.conceptType === 'METRIC').map(f => f.name);
         const formulas: Dictionary<string> = {};
         this.schema.filter(s => s.formula).forEach(s => formulas[s.name] = s.formula as string);
 
-        data = sumObjectsMetrics(data, metrics, this.auxFields, formulas);
+        // calc formulas
+        data = calcDimensionsFormulas(data, metrics, this.auxFields, formulas);
+        if (filtersExist) {
+          data = applyFilters(data, this.params.filters, true); // Apply filters on dimensions before aggregation
+        }
+        data = aggregateMetricsFormulas(data, metrics, this.auxFields, formulas);
+
         console.info('Aggregated data', data.length, 'rows');
+      } else if (filtersExist) {
+        // Apply filters on dimensions before aggregation
+        data = applyFilters(data, this.params.filters, true);
       }
 
       // Remove empty data rows (because padding rows in db)
@@ -357,8 +381,10 @@ export class DataConnectorReport {
       // Fill in gaps in lifetime data
       data = this.fillLifetimeGaps(data);
 
-      // Apply filters on metrics after aggregation
-      data = this.applyFilters(data, false);
+      // Filter on metrics after aggregation
+      if (filtersExist) {
+        data = applyFilters(data, this.params.filters, false);
+      }
 
       // Remove auxiliary fields
       if (this.auxFields.size > 0) {
@@ -388,7 +414,16 @@ export class DataConnectorReport {
       await this.sql.destroy();
     }
 
-    return {data, schema: this.schema};
+    const schema = this.schema.filter(field => !this.auxFields.has(field.name));
+    if (schema.length != this.params.fields.size) {
+      console.error('Schema does not contain the exact requested fields!');
+    }
+
+    return {
+      data,
+      schema,
+      executionId: this.executionId
+    };
   }
 
   countDays(ranges: DateRange[][]) {
@@ -398,7 +433,6 @@ export class DataConnectorReport {
 
   async get(asString = false) {
     // This method wraps `getWrapped`, and logs the report request to the database
-
 
     try {
       const report = await this.getWrapped();
@@ -412,7 +446,7 @@ export class DataConnectorReport {
       return response;
     } catch (e) {
       await this.updateLog({
-        status: e.code || 500,
+        status: e.code,
         error: e.message
       });
 
@@ -435,6 +469,9 @@ export class DataConnectorReport {
       for (const field of this.fullSchema) {
         if (fsSet.has(field.name) && !this.auxFields.has(field.name)) {
           this.auxFields.add(field.name);
+          if (field.dependencies) {
+            field.dependencies.forEach(d => this.auxFields.add(d)); // Add dependencies
+          }
           reCheck.push(field);
         }
       }
@@ -454,15 +491,22 @@ export class DataConnectorReport {
       }
     });
 
-    // Add auxillary fields for formulas
-    if (this.params.options.aggregate) {
-      const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name));
-      this.extractFormulaFields(requestedSchema);
-    }
-
-    // Add auxillary fields for filters
+    // Add auxiliary fields for filters
     if (this.params.filters && this.params.filters.conditions) {
       this.params.filters.conditions.map(c => this.auxFields.add(c.field));
+    }
+
+    // Add auxiliary fields for dependencies
+    for (const field of this.fullSchema) {
+      if (field.dependencies && this.params.fields.has(field.name)) {
+        field.dependencies.forEach(d => this.auxFields.add(d));
+      }
+    }
+
+    // Add auxiliary fields for formulas
+    if (this.params.options.aggregate || this.auxFields.size > 0) {
+      const requestedSchema = this.fullSchema.filter(field => this.params.fields.has(field.name) || this.auxFields.has(field.name));
+      this.extractFormulaFields(requestedSchema);
     }
 
     // Ensure fields and auxFields are mutually exclusive
@@ -473,6 +517,7 @@ export class DataConnectorReport {
         this.params.fields.add(f);
       }
     });
+
 
     return this.fullSchema.filter(field => this.params.fields.has(field.name));
   }
@@ -540,6 +585,7 @@ export class DataConnectorReport {
       usage[this.connector.type] = {};
     }
 
+    // TODO instead of creating multiple updates, collect them and do one update
     return Promise.all(this.queries.map(q => q.updateUserUsage(accountId, usage[this.connector.type])));
   }
 
@@ -553,7 +599,7 @@ export class DataConnectorReport {
       return;
     }
 
-    return OrganizationsService.updateIntegrationUsage(this.organization, integration);
+    return organizationsService.updateIntegrationUsage(this.organization, integration);
   }
 
   extraReportParameters(): Dictionary<string | number> {
@@ -562,8 +608,8 @@ export class DataConnectorReport {
     if (this.req && this.req.organizationSnapshot) {
       const billing = this.req.organizationSnapshot.get('billing') as OrganizationDocumentBilling;
       extra.Subscription = billing.subscriptionId.slice(-8);
-      extra.Trial = ZohoSubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
-      extra.Payment = ZohoSubscriptionsService.paymentURL(this.req.organizationSnapshot);
+      extra.Trial = SubscriptionsService.isActive(billing.status) ? 'Active' : 'Expired';
+      extra.Payment = SubscriptionsService.paymentURL(this.req.organizationSnapshot);
     }
 
     // Filter out extra fields that weren't requested
@@ -613,105 +659,6 @@ export class DataConnectorReport {
     return data;
   }
 
-  applyFilters(data: any[], isDimensions: boolean): any[] {
-    // Check for filters
-    if (!this.params.filters || !this.params.filters.conditions || this.params.filters.conditions.length == 0) {
-      return data;
-    }
-
-    // Set filter conditions
-    const filters = this.params.filters;
-    const filterPass = isDimensions ? 'dimensions' : 'metrics';
-    const filterTypesMetric = ['NUMBER', 'CURRENCY', 'PERCENT'];
-    const conditions = filters.conditions.filter((c: any) => (isDimensions && filterTypesMetric.indexOf(c.type) === -1) || (!isDimensions && filterTypesMetric.indexOf(c.type) > -1));
-    if (conditions.length == 0) {
-      return data;
-    }
-    
-    // Prepare filter conditions
-    for (const condition of conditions) {
-      if (typeof (condition.value) === 'string' && condition.value.match(/^\d{4}-\d{2}-\d{2}/)) {
-        condition.value = new Date(condition.value as string);
-      }
-    }
-
-    // Filter the data
-    // console.log('Filters: Pass = ' + filterPass + ', before:', data);
-    // console.log('Filters: Conditions to apply:', conditions);
-    const behavior = filters.behaviorAndOr === 'or' ? 'some' : 'every';
-    const isInclude = filters.behaviorIncludeExclude === 'include';
-    let regex;
-
-    const newData = data.filter(row => {
-      const doesPassFilters = conditions[behavior](condition => {
-        // Skip condition if the field is missing from the data or if the field value is null
-        if (!(condition.field in row) || row[condition.field] == null) {
-          return false;
-        }
-
-        // Convert date value from string
-        let rowConditionValue = row[condition.field];
-        if (condition.value instanceof Date && typeof (rowConditionValue) === 'string') {
-          rowConditionValue = new Date(rowConditionValue);
-        }
-
-        // Skip condition if the data types don't match (excluding array type)
-        if (typeof (rowConditionValue) !== typeof (condition.value) && !Array.isArray(condition.value)) {
-          return false;
-        }
-
-        // Test the condition
-        switch (condition.operator) {
-          // Text comparison operators
-          case 'equal':
-            return rowConditionValue === condition.value;
-
-          case 'startsWith':
-            return (rowConditionValue as string).toLowerCase().startsWith(condition.value.toLowerCase());
-
-          case 'contains':
-            return (rowConditionValue as string).toLowerCase().includes(condition.value.toLowerCase());
-
-          case 'regexMatch':
-            regex = new RegExp((condition.value as string).replace(/\\/g, '\\\\'), 'i');
-            return (rowConditionValue as string).match(regex);
-
-          case 'in':
-            return Array.isArray(condition.value) && condition.value.indexOf(rowConditionValue) > -1;
-
-          // Numeric or date comparison operators
-          case '=':
-            if (condition.value instanceof Date) {
-              return toShortISO(rowConditionValue) === toShortISO(condition.value);
-            }
-            return rowConditionValue === condition.value;
-
-          case '>':
-            return rowConditionValue > condition.value;
-
-          case '>=':
-            return rowConditionValue >= condition.value;
-
-          case '<':
-            return rowConditionValue < condition.value;
-
-          case '<=':
-            return rowConditionValue <= condition.value;
-
-          default:
-            return true;
-        }
-      });
-
-      return isInclude ? doesPassFilters : !doesPassFilters;
-    });
-
-    console.log('Filters: Pass = ' + filterPass + ', remaining rows = ', newData.length, 'out of', data.length);
-    //console.log('Filters: Pass = ' + filterPass + ', after:', newData);
-
-    return newData;
-  }
-
   async getCollectionData(data: any[]) {
     const collectionColumn = this.collectionColumn;
     if (collectionColumn) {
@@ -745,11 +692,16 @@ export class DataConnectorReport {
       });
 
       const newD: Dictionary = {};
+
       uniqueFieldNames.forEach(c => newD[c] = newObj[c] || null);
+
       // Treat types correctly
       this.schema.forEach(f => {
         if (typeof newD[f.name] === 'string' && f.dataType === 'NUMBER') {
           newD[f.name] = Number(newD[f.name].replace(',', ''));
+        }
+        if (typeof newD[f.name] === 'number' && f.dataType === 'STRING') {
+          newD[f.name] = String(newD[f.name]);
         }
         if (f.dataType === 'BOOLEAN' && !newD[f.name]) {
           newD[f.name] = false;
@@ -783,6 +735,7 @@ export class DataConnectorReport {
           newD[f] = null;
         }
       });
+
 
       // Clean memory to not duplicate the object
       delete data[i];

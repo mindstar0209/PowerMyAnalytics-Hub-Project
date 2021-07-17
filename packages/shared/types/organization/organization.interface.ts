@@ -45,6 +45,7 @@ export interface OrganizationBilling<Time = Date> {
   planCode: string;
   addons: Dictionary<number>;
   lastBilling: OrganizationBillingEvent<Time>;
+  currentBilling: OrganizationBillingEvent<Time>;
   nextBilling: OrganizationBillingEvent<Time>;
   paymentMethod?: {
     type: 'creditCard' | 'paypal';
@@ -109,4 +110,15 @@ export interface Organization<Time = Date> {
   trackers: OrganizationTrackers;
   sqlDatabase?: OrganizationSQLDatabase<Time>;
   integrations?: { [key: string]: OrganizationIntegration<Time> };
+}
+
+export interface ConnectorUsage {
+  organizationId: string;
+  accountId: string;
+  account: PublicOrganizationConnectionData;
+  provider: string;
+  connector: string;
+  lastUsed: Date;
+  usageKey: string;
+  usageName: string | null;
 }

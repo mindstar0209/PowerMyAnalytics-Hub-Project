@@ -191,6 +191,14 @@ export class OrganizationsService extends BaseService {
   }
 
   /**
+   * Collect invoices
+   */
+  collectInvoices(organizationId: string): Promise<void> {
+    const url = environment.apiEndpoint + '/subscriptions-collectInvoices?organizationId=' + organizationId;
+    return this.http.get<any>(url).pipe(first()).toPromise();
+  }
+
+  /**
    * Makes a request to re-activate a cancelled subscription
    */
   reactivateSubscription(organizationId: string) {
@@ -225,6 +233,14 @@ export class OrganizationsService extends BaseService {
   updateSQLDatabase(organizationId: string, dbDetails: OrganizationSQLDatabase) {
     const url = this.endpoint + `/${organizationId}/update-sql-details`;
     return this.http.post<any>(url, dbDetails).pipe(first()).toPromise();
+  }
+
+  /**
+   * Update usage for organization
+   */
+  updateUsage(organizationId: string, usage: any) {
+    const url = this.endpoint + `/${organizationId}/update-usage`;
+    return this.http.post<any>(url, usage).pipe(first()).toPromise();
   }
 
   /**

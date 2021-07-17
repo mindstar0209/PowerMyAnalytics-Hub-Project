@@ -14,6 +14,11 @@
   box-shadow: 0 0 0 3px mat-color($app-primary, 500, 0.24);
 }
 
+.auth-menu-caret {
+  margin-left: 8px !important;
+  cursor: pointer;
+}
+
 h3 {
   margin: 8px 16px;
 }

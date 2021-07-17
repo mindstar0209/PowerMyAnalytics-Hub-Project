@@ -2,7 +2,6 @@ import * as soap from 'soap';
 import {bingAuthenticationConfig, bingDimensionsReportTypeName, bingReportTypeName, bingReportTypes, bingReportTypesRequiredFields, bingRequestOptions, performanceStatisticsFields, removeWhenUsePerformanceStatisticsFields, urlVariables} from './bing.config';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {BingAccount, MicrosoftOAuthProvider} from './bing.oauth';
-import {AccountsService} from '../../services/accounts.service';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {Token} from 'simple-oauth2';
@@ -14,6 +13,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportRequestParams} from '../base/report/base.report';
+import {accountsService} from '../../services';
 
 export type BingType =
   'account'
@@ -220,7 +220,7 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
     try {
       const accounts = await this.getAccounts(account.token);
       activeAccounts = accounts.filter(a => Boolean(a.Id)); // Some accounts have no ID
-      await AccountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});
+      await accountsService.update(this.provider.id(account), {activeAccounts: activeAccounts});
     } catch (e) {
       if (!account.activeAccounts) {
         throw e;
@@ -416,9 +416,16 @@ export class BingConnector extends DataConnector<BingAccount, MicrosoftOAuthProv
         throw e;
       }
       if (e.cause) {
-        console.error('cause', e.cause.root.Envelope.Body.detail || e.cause.root.Envelope.Body.Fault.detail);
+        const causeDetail = e.cause.root.Envelope.Body.detail;
+        const faultDetail = e.cause.root.Envelope.Body.Fault.detail;
+        console.error('cause', causeDetail || faultDetail);
         if (JSON.stringify(e.cause).indexOf('InvalidCredentials') > -1) {
           throw new AuthorizationError('Invalid Credentials');
+        }
+
+        // You can no longer use this personal Microsoft account to access Bing Ads. Please sign in using your work account instead.
+        if (faultDetail && faultDetail.AdApiFaultDetail && faultDetail.AdApiFaultDetail.Errors && faultDetail.AdApiFaultDetail.Errors.AdApiError && faultDetail.AdApiFaultDetail.Errors.AdApiError.ErrorCode === 'PersonalIdentityMigratedToWork') {
+          throw new BadRequestError(faultDetail.AdApiFaultDetail.Errors.AdApiError.Message);
         }
       }
       throw new Error('Could not create report');

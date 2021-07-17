@@ -15,4 +15,5 @@ export interface SheetDocument extends BaseDocument {
   connectors: Array<AdminDocumentReference>;
   users: Array<AdminDocumentReference>;
   accessedAt: Date;
+  status: 'active' | 'deleted' | 'hidden';
 }

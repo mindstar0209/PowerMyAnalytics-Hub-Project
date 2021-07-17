@@ -15,6 +15,8 @@ import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dia
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
 import {Router} from '@angular/router';
+import {calculateBillingEstimate} from '@pma/shared/utils/billing/billing';
+import {MatTableDataSource} from '@angular/material/table';
 
 interface PlanInfo {
   plan: SubscriptionPlan;
@@ -31,9 +33,11 @@ interface PlanInfo {
 })
 export class PlansComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(state => state.app.isIframe) isIframe$: Observable<boolean>;
   @Select(state => state.app.pricing) pricing$: Observable<AppStatePricingModel>;
 
   translationPathRoot = 'organizations.organization.billing.';
+  translationPath = 'organizations.organization.billing.explain.';
 
   organization: OrganizationModel;
   accountEmail = '';
@@ -56,6 +60,31 @@ export class PlansComponent extends BaseComponent implements OnInit {
 
   form: FormGroup;
   isBillingRoute: boolean;
+
+  // Cost estimator, can be iframed
+
+  pricing: AppStatePricingModel;
+
+  estimatorUsers = 1;
+  estimatorUsersDrag = 1;
+  estimatorUsersMax = 50;
+  estimatorUsersMin = 1;
+
+  estimatorAccounts = 1;
+  estimatorAccountsDrag = 1;
+  estimatorAccountsMax = 120;
+  estimatorAccountsMin = 1;
+
+  estimatorLocations = 0;
+  estimatorLocationsDrag = 0;
+  estimatorLocationsMax = 1200;
+  estimatorLocationsMin = 0;
+
+  isIntegrationSpreadsheets = false;
+  isIntegrationSql = false;
+
+  estimateDataSource: MatTableDataSource<any>;
+  estimateColumns: string[] = ['rowLabel', 'plan', 'accounts', 'locations', 'users', 'spreadsheets', 'total'];
 
   constructor(private store: Store,
               private snackBar: MatSnackBar,
@@ -186,6 +215,14 @@ export class PlansComponent extends BaseComponent implements OnInit {
       tap(() => dialogRef.close()),
       takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
     ).subscribe();
+
+    // Redirect to billing page
+    dialogRef.afterClosed().pipe(
+      tap(() => {
+        this.router.navigate( ['organizations', this.organization.id, 'billing']);
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   changeIsYearly() {
@@ -199,6 +236,8 @@ export class PlansComponent extends BaseComponent implements OnInit {
     this.priceAddonAccount = this.isYearly ? (addonAccount.yearlyPrice / 12) : addonAccount.monthlyPrice;
     this.priceAddonUser = this.isYearly ? (addonUser.yearlyPrice / 12) : addonUser.monthlyPrice;
     this.priceAddonLocation = this.isYearly ? (addonLocation.yearlyPrice / 12) : addonLocation.monthlyPrice;
+
+    this.estimatorChange();
   }
 
   pauseTogglePlan(billingStatus: string, title: string, message: string = '') {
@@ -260,6 +299,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
       tap((pricing: AppStatePricingModel) => {
         // Plans info
 
+        this.pricing = pricing;
         this.plans = [];
 
         pricing.plans
@@ -292,6 +332,10 @@ export class PlansComponent extends BaseComponent implements OnInit {
         if (this.organization) {
           this.setPlan();
         }
+
+        // Estimate costs
+
+        this.estimatorChange();
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -304,5 +348,67 @@ export class PlansComponent extends BaseComponent implements OnInit {
     });
 
     return of(e);
+  }
+
+  // Cost estimator
+
+  estimatorChange() {
+    // console.log('Estimate cost ...');
+
+    const estimateInput = {
+      planIsYearly: this.isYearly,
+      users: this.estimatorUsers,
+      accounts: this.estimatorAccounts,
+      locations: this.estimatorLocations,
+      spreadsheet: this.isIntegrationSpreadsheets,
+      sql: this.isIntegrationSql
+    };
+
+    if (this.pricing) {
+      const estimates = calculateBillingEstimate(estimateInput, this.pricing);
+      // console.log('Estimates raw:', estimates);
+
+      // Transform each plan estimate into a single row to compare cost of different plans
+      const rowIndexHeader = 0;
+      const rowIndexTotals = 3;
+      let rowCostLeastIndex = -1;
+      let rowCostLeast = 100000;
+      const estimateRows = [];
+
+      estimates.forEach((estimate, index) => {
+        // Reuse totals row for each plan's estimate, changing the row label to the plan name
+        const rowHeader = estimate.costBreakdownData[rowIndexHeader];
+        const rowTotals = estimate.costBreakdownData[rowIndexTotals];
+
+        if (index === 0) {
+          rowHeader.rowLabel = this.transloco.translate(this.translationPath + 'titlePlanName');
+          rowHeader.plan = '';
+          rowHeader.accounts = this.transloco.translate(this.translationPath + rowHeader.accounts);
+          rowHeader.locations = this.transloco.translate(this.translationPath + rowHeader.locations);
+          rowHeader.users = this.transloco.translate(this.translationPath + rowHeader.users);
+          rowHeader.spreadsheets = this.transloco.translate(this.translationPath + rowHeader.spreadsheets);
+          rowHeader.total = this.transloco.translate(this.translationPath + 'columnTotal');
+          estimateRows.push(rowHeader);
+        }
+
+        rowTotals.addonAccountPrice = estimate.addonAccountPrice;
+        rowTotals.addonLocationPrice = estimate.addonLocationPrice;
+        rowTotals.rowLabel = this.transloco.translate(this.translationPathRoot + 'planCode.' + estimate.planCode);
+        rowTotals.total = estimate.totals.totalGrand;
+        rowTotals.isLeastCost = false;
+        estimateRows.push(rowTotals);
+
+        // Set plan with least cost
+        if (rowTotals.total < rowCostLeast) {
+          rowCostLeast = rowTotals.total;
+          rowCostLeastIndex = index;
+        }
+      });
+
+      // Set table data
+      estimateRows[rowCostLeastIndex + 1].isLeastCost = true;
+      // console.log('Estimates adapted:', estimateRows);
+      this.estimateDataSource = new MatTableDataSource(estimateRows);
+    }
   }
 }

@@ -47,6 +47,10 @@ const routes: Routes = [
     loadChildren: () => import('./profile/profile.module').then(mod => mod.ProfileModule)
   },
   {
+    path: 'resources',
+    loadChildren: () => import('./resources/resources.module').then(mod => mod.ResourcesModule)
+  },
+  {
     path: 'invites/join',
     redirectTo: 'organizations'
   },

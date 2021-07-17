@@ -125,7 +125,9 @@ export class PayPalConnector extends DataConnector<PayPalAccount, PayPalOAuthPro
               TransactionID: t.transaction_ID
             });
             return this.buildDataTransactionDetails(t, details.data);
-          } else return [t];
+          } else {
+            return [t];
+          }
         }));
 
         return new DataResponse(report.reduce((a: any[], b: any[]) => a.concat(b), []));

@@ -1,17 +1,5 @@
 [
   {
-    "name": "date_actual",
-    "label": "Date",
-    "description": "",
-    "formula": "TODATE(date, '%Y%m%d%H', '%Y%m%d')",
-    "dataType": "STRING",
-    "semantics": {
-      "conceptType": "DIMENSION",
-      "semanticType": "YEAR_MONTH_DAY",
-      "semanticGroup": "DATETIME"
-    }
-  },
-  {
     "name": "is_returning_customer_readable",
     "tables": [
       "orders"
@@ -19,7 +7,11 @@
     "label": "Readable Is Returning Customer",
     "description": "readable is returning customer",
     "dataType": "STRING",
-    "formula": "CASE  WHEN is_returning_customer = 1 THEN \"Returning\"  ELSE \"First-time\" END"
+    "formula": "CASE  WHEN is_returning_customer = 1 THEN \"Returning\"  ELSE \"First-time\" END",
+    "semantics": {
+      "conceptType": "DIMENSION",
+      "semanticType": "TEXT"
+    }
   },
   {
     "name": "order_net_amount",
@@ -76,7 +68,8 @@
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY"
+      "semanticGroup": "CURRENCY",
+      "semanticType": "CURRENCY_USD"
     }
   },
   {

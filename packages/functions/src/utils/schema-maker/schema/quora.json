@@ -23,6 +23,17 @@
     }
   },
   {
+    "name": "costPerLead",
+    "label": "Cost per lead",
+    "description": "The cost per lead, determined by Spend divided by leadsGenerated.",
+    "formula": "SUM(spend)/SUM(leadsGenerated)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
     "name": "conversionRate_Generic",
     "label": "Conversion Rate Generic",
     "description": "The number of Generic Conversions divided by the number of Clicks.",

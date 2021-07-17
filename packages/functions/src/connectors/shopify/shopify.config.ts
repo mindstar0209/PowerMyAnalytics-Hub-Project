@@ -70,7 +70,9 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
               lastName
               firstName
               email
+              tags
             }
+            tags
             currencyCode
             confirmed
             closedAt
@@ -78,7 +80,7 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
             closed
             clientIp
             discountCode
-            customerJourney
+            customerJourneySummary
             {
               customerOrderIndex
               firstVisit
@@ -228,6 +230,7 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
             productType
             publishedAt
             title
+            status
             totalVariants
             totalInventory
             updatedAt`,

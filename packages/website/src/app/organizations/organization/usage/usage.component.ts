@@ -6,18 +6,7 @@ import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel, PublicOrganizationConnectionData} from '@pma/shared/types/organization';
 import {map} from 'rxjs/operators';
-
-
-export interface ConnectorUsage {
-  organizationId: string;
-  accountId: string;
-  account: PublicOrganizationConnectionData;
-  provider: string;
-  connector: string;
-  lastUsed: Date;
-  usageKey: string;
-  usageName: string | null;
-}
+import {ConnectorUsage} from '@pma/shared/types/organization';
 
 @Component({
   selector: 'app-usage',

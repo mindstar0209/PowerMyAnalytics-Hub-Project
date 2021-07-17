@@ -4,14 +4,14 @@ import {Token} from 'simple-oauth2';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import {QuoraAccount, QuoraOAuthProvider} from './quora.oauth';
-import {AccountsService} from '../../services/accounts.service';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
-import {quoraConversionMetrics, quoraCurrencyFields, quoraFields, quoraMetrics, quoraRequiredFields} from './quora.config';
+import {quoraConversionTypes, quoraCurrencyFields, quoraFields, quoraMetrics, quoraRequiredFields} from './quora.config';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import * as url from 'url';
+import {accountsService} from '../../services';
 
 type QuoraType = 'daily' | 'non_daily';
 
@@ -135,7 +135,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
     const windows = this.buildAttributionWindows();
 
     // update database with ad accounts with list of campaigns ids
-    await AccountsService.update(this.provider.id(account), {accounts});
+    await accountsService.update(this.provider.id(account), {accounts});
     return [
       {
         type: 'SELECT_SINGLE',
@@ -200,7 +200,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
           level: 'ACCOUNT',
           fields: fields.join(','),
           attributionWindows,
-          conversionTypes: quoraConversionMetrics.join(','),
+          conversionTypes: quoraConversionTypes.join(','),
           ...otherParams
         }, Boolean(config.page));
         res = req.data.data;
@@ -223,7 +223,7 @@ export class QuoraConnector extends DataConnector<QuoraAccount, QuoraOAuthProvid
           level: this.reportLevel(fields),
           fields: fields.join(','),
           attributionWindows,
-          conversionTypes: quoraConversionMetrics.join(','),
+          conversionTypes: quoraConversionTypes.join(','),
           ...otherParams
         }, Boolean(config.page));
         res = req.data.data;

@@ -9,12 +9,13 @@ import {ConfigItem} from '@pma/shared/types/connector';
 import {Observable} from 'rxjs';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import firebase from 'firebase/app';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {toShortISO} from '@pma/shared/utils/date/date';
 
 @Injectable({
   providedIn: 'root'
 })
 export class ConnectorsProvidersService extends BaseService {
-
 
   constructor(private http: HttpClient,
               private transformer: ConnectorsProviderPipe,
@@ -34,18 +35,21 @@ export class ConnectorsProvidersService extends BaseService {
   /**
    * TODO docs
    */
-  getRedirectUri(type: string, organizationId: string): Observable<{ uri: string }> {
-    const requestUrl = environment.apiEndpoint + `/connectors-${type}-redirect/?organizationId=${organizationId}`;
+  getRedirectUri(type: string, organizationId: string, extra?: Dictionary): Observable<{ uri: string }> {
+    let requestUrl = environment.apiEndpoint + `/connectors-${type}-redirect/?organizationId=${organizationId}`;
+    if (extra) {
+      requestUrl += '&' + new URLSearchParams(extra);
+    }
     return this.http.get(requestUrl, {withCredentials: true}) as Observable<{ uri: string }>;
   }
 
   /**
    * TODO docs
    */
-  async connectAccount(type: string, organizationId: string, formValue: any): Promise<void> {
+  connectAccount(type: string, organizationId: string, formValue: any) {
     const params = {...formValue, organizationId};
     const requestUrl = environment.apiEndpoint + `/connectors-${type}-token/?` + new URLSearchParams(params);
-    await this.http.get(requestUrl, {withCredentials: true}).pipe(first()).toPromise();
+    return this.http.get(requestUrl, {withCredentials: true}).pipe(first());
   }
 
   /**
@@ -58,7 +62,24 @@ export class ConnectorsProvidersService extends BaseService {
 
   removeUsage(organizationId: string, accountId: string, connector: string, usageKey: string): Promise<void> {
     const path = ['connections', accountId, 'usage', connector, usageKey].join('.');
-    console.log('Path', path);
     return this.organizations.update(organizationId, {[path]: firebase.firestore.FieldValue.delete()});
+  }
+
+  async addUsage(organizationId: string, accountId: string, connector: string, configType: string, usageKeys: string[], usageNames: string[]): Promise<any> {
+    // Add connector usage directly to Firestore organizations document
+    // NOTE:  This is not currently used. It is an alternative to using the organization HTTP endpoint 'update-usage' but would require changes to Firestore rules
+    const today = toShortISO(new Date());
+    const updateObj: Dictionary<string> = {};
+
+    usageKeys.forEach((k, i) => {
+      updateObj[`connections.${accountId}.usage.${connector}.${k}`] = today;
+      const name = usageNames[i];
+      if (name) {
+        updateObj[`connections.${accountId}.usageNames.${connector}.${k}`] = name;
+      }
+    });
+
+    console.log('Connector usage update:', organizationId, updateObj);
+    return this.organizations.update(organizationId, updateObj);
   }
 }

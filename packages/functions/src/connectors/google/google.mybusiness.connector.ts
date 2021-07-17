@@ -4,15 +4,15 @@ import {GoogleAPIClient} from './google.helper';
 import {googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {AuthorizationError, BadRequestError} from '../../utils/errors/errors';
+import {BadRequestError} from '../../utils/errors/errors';
 import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 import * as moment from 'moment-timezone';
-import {AccountsService} from '../../services/accounts.service';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
+import {accountsService} from '../../services';
 
 type GoogleMyBusinessType = 'locations' | 'insights' | 'reviews';
 
@@ -40,9 +40,11 @@ export interface GoogleMyBusinessAccountsLocations {
   primaryCategory: any;
   websiteUrl: string;
   metadata: string;
+  serviceArea: any;
   locationState: {
     isDisabled: boolean;
   },
+  address: any;
   profile?: {
     description: string;
   }
@@ -113,7 +115,7 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
 
   async accountConfig(account: GoogleAccount): Promise<ConfigItem[]> {
     if (account.token.scope.indexOf('https://www.googleapis.com/auth/business.manage') === -1) {
-      throw new AuthorizationError('Missing Business Management scope');
+      throw new BadRequestError('Missing Business Management scope');
     }
 
     let reducedAccounts;
@@ -142,11 +144,11 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       }
     }
 
-    await AccountsService.update(this.provider.id(account), {myBusinessAccounts: reducedAccounts});
+    await accountsService.update(this.provider.id(account), {myBusinessAccounts: reducedAccounts});
 
     return [
       {
-        type: 'SELECT_SINGLE',
+        type: 'SELECT_MULTIPLE',
         name: 'account_id',
         displayName: 'Accounts',
         helpText: 'Select the account you want to report on',
@@ -240,18 +242,40 @@ export class GoogleMybusinessConnector extends DataConnector<GoogleAccount, Goog
       case 'locations':
         report = await this.accountLocations(config.account_id, account.token);
 
-        const reportsData = report.map(datum => ({
-          account_name: myBusinessAccount.name,
-          location_id: this.extractLocationId(datum.name),
-          location_name: datum.locationName,
-          storeCode: datum.storeCode || null,
-          isDisabled: datum.locationState.isDisabled || null,
-          primaryCategory: datum.primaryCategory ? datum.primaryCategory.displayName : null,
-          websiteUrl: datum.websiteUrl,
-          urls: datum.metadata,
-          locationState: datum.locationState,
-          description: datum.profile ? datum.profile.description : null
-        }));
+        const reportsData = report.map(datum => {
+          // build address data #1834
+          const address: Dictionary = {}, fullAddressArray = [];
+          const addressFields = ['sublocality', 'locality', 'administrativeArea', 'postalCode', 'regionCode']; // the order is important for building the fullAddress
+          if (datum.address) {
+            address.addressLines = datum.address.addressLines ? datum.address.addressLines.join(', ') : null;
+            fullAddressArray.push(address.addressLines);
+
+            for (const field of addressFields) {
+              const value = datum.address[field];
+              if (value) {
+                address[field] = value;
+                fullAddressArray.push(value);
+              }
+              address.fullAddress = fullAddressArray.join(', ');
+            }
+          } else { // address fallback
+            address.fullAddress = datum.serviceArea ? datum.serviceArea.places ? datum.serviceArea.places.placeInfos[0].name : null : null;
+          }
+
+          return {
+            account_name: myBusinessAccount.name,
+            location_id: this.extractLocationId(datum.name),
+            location_name: datum.locationName,
+            storeCode: datum.storeCode || null,
+            isDisabled: datum.locationState.isDisabled || null,
+            primaryCategory: datum.primaryCategory ? datum.primaryCategory.displayName : null,
+            websiteUrl: datum.websiteUrl,
+            urls: datum.metadata,
+            locationState: datum.locationState,
+            description: datum.profile ? datum.profile.description : null,
+            address
+          };
+        });
 
         return new DataResponse(reportsData);
 

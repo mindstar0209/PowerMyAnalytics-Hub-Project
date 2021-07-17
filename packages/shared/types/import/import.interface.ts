@@ -17,6 +17,7 @@ export interface GoogleAnalyticsImport {
     type: string;
     accountId: string;
     config: any;
+    filter: any;
   };
   settings: {
     timeOffset: number;

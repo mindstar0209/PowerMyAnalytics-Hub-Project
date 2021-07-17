@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, SetIntegrationStatus, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemovePaymentMethod, RemoveSQLDatabase, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails, UpdateSQLDatabaseDetails} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, SetIntegrationStatus, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemovePaymentMethod, CollectInvoices, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails, RemoveSQLDatabase, UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, tap} from 'rxjs/operators';
@@ -76,7 +76,20 @@ export class OrganizationsState implements NgxsOnInit {
    */
   @Selector()
   static list(state: OrganizationsStateModel) {
-    return state.entities ? Object.values(state.entities) : [];
+    const organizations = state.entities ? Object.values(state.entities) : [];
+
+    // Sort alphabetically with inactive organizations last
+    organizations.sort((a, b) => {
+      if (!a.billing.isActive && b.billing.isActive) {
+        return 1;
+      } else if (a.billing.isActive && !b.billing.isActive) {
+        return -1;
+      } else {
+        return (a.name.toLowerCase() < b.name.toLowerCase()) ? -1 : (a.name.toLowerCase() > b.name.toLowerCase()) ? 1 : 0;
+      }
+    });
+
+    return organizations;
   }
 
   /**
@@ -412,6 +425,23 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   /**
+   * Collect invoices
+   */
+  @Action(CollectInvoices)
+  async collectInvoices({getState, dispatch}: StateContext<OrganizationsStateModel>) {
+    const {selectedId} = getState();
+
+    let collect;
+    try {
+      collect = await this.service.collectInvoices(selectedId);
+    } catch (e) {
+      dispatch(new DisplayError(this.httpErrorsService.translateError(e)));
+    }
+
+    return of(collect);
+  }
+
+  /**
    * Reactivate a cancelled subscription
    */
   @Action(ReactivateSubscription)
@@ -507,6 +537,20 @@ export class OrganizationsState implements NgxsOnInit {
       dispatch(new DisplayError(e));
     }
     return of(removal);
+  }
+
+  @Action(UpdateSQLDatabaseUsage)
+  async updateSQLDatabaseUsage({getState, dispatch}: StateContext<OrganizationsStateModel>, {usage}: UpdateSQLDatabaseUsage) {
+    const {selectedId} = getState();
+
+    let update;
+    try {
+      update = await this.service.updateUsage(selectedId, usage);
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+
+    return of(update);
   }
 
   @Action(SetIntegrationStatus)

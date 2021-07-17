@@ -10,6 +10,10 @@ export class StopLoading {
   static readonly type = '[App] Stop Loading';
 }
 
+export class SetIframe {
+  static readonly type = '[App] Set Iframe';
+}
+
 export class ResetError {
   static readonly type = '[App] Reset Error';
 }

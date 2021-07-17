@@ -130,6 +130,13 @@ export class RemovePaymentMethod {
   }
 }
 
+export class CollectInvoices {
+  static readonly type = '[Organizations] Collect Invoices';
+
+  constructor() {
+  }
+}
+
 export class ReactivateSubscription {
   static readonly type = '[Organizations] Reactivate Subscription';
 
@@ -155,6 +162,13 @@ export class UpdateSQLDatabaseDetails {
   static readonly type = '[Organizations] Update SQL Database Details';
 
   constructor(public dbDetails: OrganizationSQLDatabase) {
+  }
+}
+
+export class UpdateSQLDatabaseUsage {
+  static readonly type = '[Organizations] Update SQL Database Usage';
+
+  constructor(public usage: any) {
   }
 }
 

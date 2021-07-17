@@ -19,6 +19,7 @@
       <img [matMenuTriggerFor]="authDetails" [matTooltip]="authState.user.displayName" [src]="authState.user.photoURL"
            alt="avatar"
            class="auth-avatar"/>
+      <fa-icon [matMenuTriggerFor]="authDetails" [icon]="['fas', 'caret-down']" class="auth-menu-caret"></fa-icon>
 
       <mat-menu #authDetails="matMenu" class="auth-menu" xPosition="before">
         <h3>{{authState.user.displayName}}</h3>

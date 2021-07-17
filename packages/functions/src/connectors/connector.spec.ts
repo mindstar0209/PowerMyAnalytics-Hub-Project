@@ -1,13 +1,13 @@
 import {DataConnector} from './base/base.connector';
 import {ProviderAccountDocument} from './base/account.document';
 import * as expect from 'expect';
-import {AccountsService} from '../services/accounts.service';
 import {ConfigItem, SchemaItem} from '../../../shared/types/connector';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 import {calcFormula} from '../utils/sum-objects/sum-objects';
-import {sql} from '../services/sql-database/sql-database.service';
 import {DateRange} from '../../../shared/interfaces/date-range';
 import {toShortISO} from '../../../shared/utils/date/date';
+import {accountsService, sql} from '../services';
+import {flatArrayList} from '../utils/flat-array/flat-array';
 
 // const parallel = require('mocha.parallel');
 
@@ -26,11 +26,17 @@ export class DataConnectorTest {
     it('reportTypes should be defined', () => {
       expect(this.connector.reportTypes.length).toBeGreaterThan(0);
     });
+    it('reportTypes should not include "config"', () => {
+      expect(this.connector.reportTypes.includes('config')).toBeFalsy();
+    });
+    it('reportTypes should not include "reports"', () => {
+      expect(this.connector.reportTypes.includes('report')).toBeFalsy();
+    });
   }
 
   testGetAccount() {
     it('Should get account from account ID', async () => {
-      const accountSnapshot = await AccountsService.accountRef(this.accountId).get();
+      const accountSnapshot = await accountsService.accountRef(this.accountId).get();
       this.account = await this.connector.provider.getAccount(accountSnapshot);
     });
   }
@@ -108,7 +114,7 @@ export class DataConnectorTest {
     });
 
     it('Should re-get account from account ID', async () => {
-      const accountSnapshot = await AccountsService.accountRef(this.accountId).get();
+      const accountSnapshot = await accountsService.accountRef(this.accountId).get();
       this.account = await this.connector.provider.getAccount(accountSnapshot);
     });
   }
@@ -135,7 +141,7 @@ export class DataConnectorTest {
 
       for (let item of this.schema) {
         if (item.dataType === 'NUMBER' && item.semantics && item.semantics.semanticGroup === 'CURRENCY') {
-          expect(item.semantics.semanticType).toEqual('CURRENCY_ILS')
+          expect(item.semantics.semanticType).toEqual('CURRENCY_ILS');
         }
       }
     });
@@ -168,7 +174,7 @@ export class DataConnectorTest {
               console.error('ALTER TABLE `' + this.connector.type + '_' + table + '` CHANGE ' + item.requestColumn + ' ' + item.requestColumn + ' DOUBLE NULL DEFAULT NULL COMMENT "currency";');
             });
           } else {
-            console.warn('Item Should be Currency?', JSON.stringify(item))
+            console.warn('Item Should be Currency?', JSON.stringify(item));
           }
           console.log('NOT ALL GOOD CURRENCY');
           allGood = false;
@@ -196,7 +202,7 @@ export class DataConnectorTest {
               console.error('ALTER TABLE `' + this.connector.type + '_' + table + '` CHANGE ' + item.requestColumn + ' ' + item.requestColumn + ' DOUBLE NULL DEFAULT NULL COMMENT "percent";');
             });
           } else {
-            console.warn('Item Should be percent?', JSON.stringify(item))
+            console.warn('Item Should be percent?', JSON.stringify(item));
           }
           allGood = false;
         }
@@ -297,6 +303,19 @@ export class DataConnectorTest {
       }
       expect(didFail).toBeFalsy();
     });
+
+    if (this.connector.googleAnalyticsConfig) {
+      it('Schema should include all googleAnalyticsConfig fields', () => {
+        expect(this.schema).toBeDefined();
+
+        const gaFields = flatArrayList(Object.values(this.connector.googleAnalyticsConfig));
+
+        const schemaSet = new Set(this.schema.map(col => col.name));
+        gaFields.forEach(f => {
+          expect(schemaSet.has(f)).toBeTruthy();
+        });
+      });
+    }
   }
 
   testQueries() {
@@ -314,7 +333,7 @@ export class DataConnectorTest {
         expect(vals.length).toBeGreaterThan(0);
         vals.forEach(v => {
           expect(Object.keys(v).length).toBeGreaterThan(0);
-        })
+        });
       });
     });
 
@@ -326,8 +345,15 @@ export class DataConnectorTest {
         Object.values(this.queries).forEach((vals: any[]) => {
           vals.forEach(v => {
             expect(v).toHaveProperty(cmk);
-          })
+          });
         });
+      });
+
+      it('Method getConfigName should be define in the connector', () => {
+        expect(this.queries).toBeDefined();
+
+        const firstQuery = Object.values(this.queries)[0][0];
+        expect(this.connector.getConfigName(this.account, firstQuery)).not.toEqual('UNKNOWN');
       });
     }
   }
@@ -359,7 +385,7 @@ export class DataConnectorTest {
             if (!(element.Key_name in mapIndexes)) {
               mapIndexes[element.Key_name] = new Set();
             }
-            mapIndexes[element.Key_name].add(element.Column_name)
+            mapIndexes[element.Key_name].add(element.Column_name);
             // }
           });
 
@@ -405,7 +431,7 @@ export class DataConnectorTest {
         }
 
         if (type in this.connector.lifetimeReporting) {
-          const lifetimeDates: Set<string> = new Set<string>(dates)
+          const lifetimeDates: Set<string> = new Set<string>(dates);
           lifetimeDates.add(this.connector.lifetimeReporting[type][0]);
           lifetimeDates.forEach(d => {
             const lifetimeFields = this.connector.lifetimeReporting[type][1].concat([d]);
@@ -440,7 +466,7 @@ export class DataConnectorTest {
 
         Object.values<any>(this.connector.tablesJoin).forEach((t: any) => {
           Object.entries(t).forEach(([n, v]: [string, any]) => joinKey(n, v));
-        })
+        });
       });
     });
   }
@@ -460,7 +486,7 @@ export class DataConnectorTest {
         const reportType = this.connector.constructor.name.replace('Connector', 'ReportDataConfig');
         console.log(`
 const connector = new ${this.connector.constructor.name}();
-const accountSnapshot = await AccountsService.accountRef('${this.accountId}').get();
+const accountSnapshot = await accountsService.accountRef('${this.accountId}').get();
 const account = await  connector.provider.getAccount(accountSnapshot);
 
 const dateRange = {

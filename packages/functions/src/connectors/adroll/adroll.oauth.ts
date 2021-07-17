@@ -59,7 +59,7 @@ export class AdRollOAuthProvider extends ConnectorGrantOAuthProvider<AdRollAccou
       let message;
       if (e.response.errors) {
         message = e.response.errors[0].message;
-        if (message === 'Login credentials denied for user None (512)') {
+        if (message === 'Login credentials denied for user None (512)' || 'Invalid user eid in external auth header (512)') {
           throw new AuthorizationError(message);
         }
         throw new Error(message);

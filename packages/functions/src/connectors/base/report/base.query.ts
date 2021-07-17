@@ -5,12 +5,11 @@ import {DateRange} from '../../../../../shared/interfaces/date-range';
 import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
 import {escapeDBString} from '../../../utils/escape-db-string/escape-db-string';
 import {dayTime, toShortISO} from '../../../../../shared/utils/date/date';
-import {OrganizationsService} from '../../../services/organizations/organizations.service';
-import {AccountsService} from '../../../services/accounts.service';
 import {splitDateRange} from '../../../utils/split-date-range/split-date-range';
 import {ServerError} from '../../../utils/errors/errors';
 import {ExtraTablesJoin, ExtraTablesJoinContent} from '../base.connector';
 import {SchemaItem} from '../../../../../shared/types/connector';
+import {accountsService, organizationsService} from '../../../services';
 
 interface CachedDataQuery {
   select: string;
@@ -74,8 +73,8 @@ export class ReportQuery {
       const escapedKeys = keys.map(([_, k]) => k);
 
       await Promise.all([
-        OrganizationsService.updateUsage(this.report.organization.id, accountId, type, escapedKeys, names, today),
-        AccountsService.updateUsage(accountId, type, escapedKeys, names, today),
+        organizationsService.updateUsage(this.report.organization.id, accountId, type, escapedKeys, names, today),
+        accountsService.updateUsage(accountId, type, escapedKeys, names, today),
       ]);
     }
   }
@@ -192,7 +191,7 @@ export class ReportQuery {
     }).reduce((a, b) => a.concat(b), []);
 
     const requests = ranges.map(async range => {
-      const config = {type: this.report.type, ...this.query, fields: columns};
+      const config = {type: this.report.type, ...this.query, fields: columns, ...this.report.params.options};
       const data = await this.report.connector.syncData(this.report.account, range, config);
 
       return data.filter(d => { // Only rows in relevant date range
@@ -223,6 +222,7 @@ export class ReportQuery {
         if (!this.report.forcedLive) {
           msg += ` If this repeats, You may try backfilling at https://hub.powermyanalytics.com/organizations/${this.report.organization.id}/usage`;
         }
+        msg += ` (trace: ${this.report.executionId})`;
         throw new ServerError(msg);
       }
     }
@@ -239,7 +239,11 @@ export class ReportQuery {
     const configName = this.report.connector.getConfigName(this.report.account, this.query, false);
     if (configName) {
       extra.configName = configName;
+    } else { // for connectors with no sub-accounts - display account name
+      extra.configName = this.report.account.name;
     }
+
+    extra.dataSource = this.report.connector.title;
 
     // Filter out extra fields that weren't requested
     const reportFields = new Set(this.report.schema.map(s => s.name));
@@ -292,8 +296,16 @@ export class ReportQuery {
       const {joinKeysNames, uniqueSubSchemaNames, extraJoins} = this.joinInfo(t, subRequests[t], Object.keys(subRequests), false, true);
       mainQuery.select += ', ' + uniqueSubSchemaNames;
 
-      const keys = this.sqlJoinKeys(null, t, joinKeysNames, (this.tablesJoin[t] as ExtraTablesJoinContent).filters);
-      mainQuery.join += ` LEFT JOIN ${this.report.connector.type}_${t} ON ${keys} ` + extraJoins;
+      const joinContent = (this.tablesJoin[t] as ExtraTablesJoinContent);
+      const joinTableName = `${this.report.connector.type}_${t}`;
+
+      const keys = this.sqlJoinKeys(null, t, joinKeysNames, joinContent.filters);
+      let extraOn = '';
+      if (joinContent.onlyLastRow) {
+        const innerKeys = keys.replace(new RegExp(joinTableName, 'g'), `${joinTableName}_inner`);
+        extraOn = `AND ${joinTableName}.id = (SELECT MAX(id) FROM ${joinTableName} ${joinTableName}_inner WHERE ${innerKeys} LIMIT 1)`;
+      }
+      mainQuery.join += ` LEFT JOIN ${joinTableName} ON ${keys} ${extraOn} ` + extraJoins;
     });
 
 

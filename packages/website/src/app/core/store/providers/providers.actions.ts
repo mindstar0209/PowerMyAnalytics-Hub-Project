@@ -1,4 +1,5 @@
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
+import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
 
 export class FetchProviders {
   static readonly type = '[Providers] Fetch Providers Data';
@@ -8,7 +9,7 @@ export class FetchProviders {
 export class OpenOAuthWindow {
   static readonly type = '[Providers] Open OAuth Window';
 
-  constructor(public providerType: string, public organizationId: string) {
+  constructor(public providerType: string, public organizationId: string, public extra?: Dictionary) {
   }
 }
 
@@ -40,6 +41,14 @@ export class RemoveAccountUsage {
   constructor(public organizationId: string, public accountId: string, public connector: string, public usageKey: string) {
   }
 }
+
+export class AddAccountUsage {
+  static readonly type = '[Providers] Add Account Usage';
+
+  constructor(public organizationId: string, public accountId: string, public connector: string, public configType: string, public usageKeys: string[], public usageNames: string[]) {
+  }
+}
+
 
 export class OpenConnectorInDataStudio {
   static readonly type = '[Providers] Open Connector In Data Studio';

@@ -1,17 +1,19 @@
-<div class="container-vertical">
-  <h6>
-    {{'organizations.organization.tabs.providers.title' | transloco}}
-    <fa-icon [icon]="['fas', 'info-circle']"
-             [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'"
-             [matTooltip]="'organizations.organization.providers.description' | transloco"></fa-icon>
-  </h6>
-  <div *ngIf="providersState$ | async as providers">
-    <mat-progress-bar *ngIf="!providers.isInitialized" mode="indeterminate"></mat-progress-bar>
+<ng-container *transloco="let t; read: 'organizations.organization.providers'">
+  <app-page-title
+    [title]="t('title')"
+    [info]="t('description')"
+    [icon]="'layers'">
+  </app-page-title>
 
-    <section id="providers-grid">
-      <div *ngFor="let provider of providersSorted" [queryParams]="{provider: provider.type}" [routerLink]="" [class.provider-error]="provider.isError">
-        <app-provider-card [counter]="accountsCounter" [provider]="provider"></app-provider-card>
-      </div>
-    </section>
+  <div class="container-vertical">
+    <div *ngIf="providersState$ | async as providers">
+      <mat-progress-bar *ngIf="!providers.isInitialized" mode="indeterminate"></mat-progress-bar>
+
+      <section id="providers-grid">
+        <div *ngFor="let provider of providersSorted" [queryParams]="{provider: provider.type}" [routerLink]="" [class.provider-error]="provider.isError">
+          <app-provider-card [counter]="accountsCounter" [provider]="provider"></app-provider-card>
+        </div>
+      </section>
+    </div>
   </div>
-</div>
+</ng-container>

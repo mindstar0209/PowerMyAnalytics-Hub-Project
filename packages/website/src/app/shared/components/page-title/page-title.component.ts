@@ -11,9 +11,13 @@ import {BaseComponent} from '@shared/components/base/base.component';
 })
 export class PageTitleComponent extends BaseComponent implements AfterViewInit, OnInit, OnDestroy {
   @HostBinding('style.background')
-  @Input() color: string = null;
 
-  private siteTitle = 'Power My Analytics';
+  @Input() title: string = '';
+  @Input() subtitle: string = '';
+  @Input() info: string = '';
+  @Input() icon: string = 'home';
+
+  private siteTitle = 'PMA'; //'Power My Analytics';
 
   constructor(private titleService: Title, private elRef: ElementRef, private translocoService: TranslocoService) {
     super();
@@ -32,9 +36,8 @@ export class PageTitleComponent extends BaseComponent implements AfterViewInit, 
   }
 
   setTitle() {
-    const content = this.elRef.nativeElement.innerText.trim();
+    const content = this.title; //this.elRef.nativeElement.innerText.trim();
     if (content.length > 0) {
-      // console.log('setTitle:', this.siteTitle + ' - ' + content);
       this.titleService.setTitle(this.siteTitle + ' - ' + content);
     }
   }

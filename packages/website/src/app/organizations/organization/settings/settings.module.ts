@@ -10,6 +10,7 @@ import {MatDialogModule} from '@angular/material/dialog';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatCardModule} from '@angular/material/card';
 import {MatTooltipModule} from '@angular/material/tooltip';
+import {MatChipsModule} from '@angular/material/chips';
 
 import {SettingsRoutingModule} from './settings-routing.module';
 import {SettingsComponent} from './settings.component';
@@ -34,6 +35,7 @@ import {OrganizationsState} from '@store/organizations/organizations.state';
     MatProgressBarModule,
     MatCardModule,
     MatTooltipModule,
+    MatChipsModule,
     NgxsModule.forFeature([OrganizationsState])
   ]
 })

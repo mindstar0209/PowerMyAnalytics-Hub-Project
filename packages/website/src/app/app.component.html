@@ -1,11 +1,12 @@
 <div class="app-container" [class.is-small-screen]="(isScreenSmall | async)">
 
+  <!-- Header -->
   <app-nav *ngIf="(isIframe$ | async) === false" class="example-toolbar"
     [isSidenavOpen]="isSidenavOpen"
     (toggleSidenav)="toggleSidenav(sidenav)"></app-nav>
 
   <mat-sidenav-container class="sidenav-container">
-
+    <!-- Sidenav -->
     <mat-sidenav #sidenav
       [opened]="(isScreenSmall | async) === false"
       [mode]="(isScreenSmall | async) ? 'over' : 'side'"
@@ -13,26 +14,16 @@
       [fixedTopGap]="64"
       (openedChange)="sidenavOpenChanged($event)">
    
-      <app-nav-side [params]="params"></app-nav-side>  
-
-      <!-- TEST
-      <mat-nav-list>
-        <a mat-list-item routerLink="." *ngFor="let nav of fillerNav">{{nav}}</a>
-      </mat-nav-list>
-      -->
+      <app-nav-side [params]="params"></app-nav-side>
     </mat-sidenav>
 
+    <!-- Page content -->
     <mat-sidenav-content>
       <div id="wrap-router">
         <router-outlet></router-outlet>
       </div>
 
-      <!-- TEST
-      <div *ngIf="(isScreenSmall | async)">Mobile</div>
-      <div *ngIf="!(isScreenSmall | async)">Not Mobile</div>
-      <p *ngFor="let content of fillerContent">{{content}}</p>
-      -->
-
+      <!-- Footer -->
       <app-footer *ngIf="(isIframe$ | async) === false"></app-footer>
     </mat-sidenav-content>
   </mat-sidenav-container>

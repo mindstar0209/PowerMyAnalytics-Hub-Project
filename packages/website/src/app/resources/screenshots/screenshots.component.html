@@ -1,47 +1,54 @@
-<div class="container">
-  <div class="container-vertical">
-    <ng-container *transloco="let t; read: 'resources.screenshots'">
+<ng-container *transloco="let t; read: 'resources.screenshots'">
+  <app-page-title
+    [title]="t('title')"
+    [icon]="'analytics'">
+  </app-page-title>
 
-      <ng-container *ngIf="connectors$ | async as connectors">
-        <ng-container *ngIf="connectors.entities[connector.value]">
+  <div class="container">
+    <div class="container-vertical">
+      <ng-container *transloco="let t; read: 'resources.screenshots'">
 
-          <div class="flex-row-between flex-row-align-center connector-header"
-              [style.background-color]="connectors.entities[connector.value].color.base">
+        <ng-container *ngIf="connectors$ | async as connectors">
+          <ng-container *ngIf="connectors.entities[connector.value]">
 
-            <div class="flex-row-start flex-row-align-center">
-              <app-picture class="logo"
-                          [alt]="connectors.entities[connector.value]?.title"
-                          [formats]="['png']"
-                          [matTooltip]="connectors.entities[connector.value]?.title"
-                          [srcset]="connectors.entities[connector.value]?.logoPath"></app-picture>
+            <div class="flex-row-between flex-row-align-center connector-header"
+                [style.background-color]="connectors.entities[connector.value].color.base">
 
-              <mat-form-field class="connector-select">
-                <mat-label>Connector</mat-label>
-                <mat-select (selectionChange)="connector.next($event.value)" [value]="connector.value">
-                  <mat-option *ngFor="let connectorObject of connectorsFiltered" [value]="connectorObject.type">
-                    {{ connectorObject.title }}
-                  </mat-option>
-                </mat-select>
-              </mat-form-field>
+              <div class="flex-row-start flex-row-align-center">
+                <app-picture class="logo"
+                            [alt]="connectors.entities[connector.value]?.title"
+                            [formats]="['png']"
+                            [matTooltip]="connectors.entities[connector.value]?.title"
+                            [srcset]="connectors.entities[connector.value]?.logoPath"></app-picture>
+
+                <mat-form-field class="connector-select">
+                  <mat-label>Connector</mat-label>
+                  <mat-select (selectionChange)="connector.next($event.value)" [value]="connector.value">
+                    <mat-option *ngFor="let connectorObject of connectorsFiltered" [value]="connectorObject.type">
+                      {{ connectorObject.title }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <button (click)="openTemplate(urlDataStudio)" class="data-studio-button" mat-raised-button>
+                <fa-icon [icon]="['fas', 'bolt']" [style.color]="connectors.entities[connector.value].color.base"></fa-icon>
+                &nbsp;{{ t('urlDataStudio') }}
+              </button>
             </div>
-
-            <button (click)="openTemplate(urlDataStudio)" class="data-studio-button" mat-raised-button>
-              <fa-icon [icon]="['fas', 'bolt']" [style.color]="connectors.entities[connector.value].color.base"></fa-icon>
-              &nbsp;{{ t('urlDataStudio') }}
-            </button>
-          </div>
+          </ng-container>
         </ng-container>
+
+        <mat-tab-group (selectedTabChange)="tabChanged($event)" *ngIf="files; else loadingFiles">
+          <mat-tab *ngFor="let file of files" [label]="file.title">
+            <app-picture [alt]="file.title" [external]="true" [showSpinner]="true" [src]="file.src" class="screenshot"></app-picture>
+          </mat-tab>
+        </mat-tab-group>
+
+        <ng-template #loadingFiles>
+          <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        </ng-template>
       </ng-container>
-
-      <mat-tab-group (selectedTabChange)="tabChanged($event)" *ngIf="files; else loadingFiles">
-        <mat-tab *ngFor="let file of files" [label]="file.title">
-          <app-picture [alt]="file.title" [external]="true" [showSpinner]="true" [src]="file.src" class="screenshot"></app-picture>
-        </mat-tab>
-      </mat-tab-group>
-
-      <ng-template #loadingFiles>
-        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-      </ng-template>
-    </ng-container>
+    </div>
   </div>
-</div>
+</ng-container>

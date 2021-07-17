@@ -1,4 +1,15 @@
-<app-page-title>{{texts.pageTitle}}</app-page-title>
+<app-page-title
+  [title]="texts.pageTitle"
+  [icon]="'home'">
+</app-page-title>
+
+<ng-container *transloco="let t; read: 'organizations.organization.members'">
+  <app-page-title
+    [title]="t('title')"
+    [icon]="'people_alt'">
+  </app-page-title>
+
+  
 <div class="container-vertical">
   <h6>{{texts.title}}</h6>
   <p>{{texts.above}}</p>

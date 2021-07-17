@@ -1,1 +1,7 @@
-<p>overview works!</p>
+<ng-container *transloco="let t; read: 'organizations.organization.overview'">
+  <app-page-title
+    [title]="t('title')"
+    [icon]="'dashboard'">
+  </app-page-title>
+
+</ng-container>

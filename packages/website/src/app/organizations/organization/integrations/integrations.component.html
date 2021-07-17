@@ -1,16 +1,3 @@
-<!--
-<nav *transloco="let t; read: 'organizations.organization.tabs.integrations'" mat-tab-nav-bar>
-  <div class="container">
-    <a #rla="routerLinkActive"
-       *ngFor="let link of links"
-       [active]="rla.isActive"
-       [routerLink]="link" mat-tab-link
-       routerLinkActive>
-      {{ t('tabs.' + link + '.title') }}
-    </a>
-  </div>
-</nav>
--->
 
 <div id="integrations-outlet">
   <router-outlet></router-outlet>

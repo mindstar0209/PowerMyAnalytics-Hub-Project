@@ -1,7 +1,8 @@
 <ng-container *ngIf="connectorsState$ | async as connectors; else loadingConnectors">
   <ng-container *ngIf="connectors.isInitialized; else loadingConnectors">
     <ng-container *ngIf="connectors.entities[type] as connector">
-      <app-page-title [color]="connector.color.base">
+      
+      <app-page-title>
         <div id="title-container">
           <app-picture [srcset]="connector.logoPath" class="logo"></app-picture>
           {{connector.title}}

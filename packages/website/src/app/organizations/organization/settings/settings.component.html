@@ -1,15 +1,14 @@
+<ng-container *transloco="let t; read: 'organizations.organization.settings'">
+  <ng-container *ngIf="organization$ | async as organization">
+    <ng-container *ngIf="user$ | async as user">
 
-<div class="container-vertical">
-  <ng-container *transloco="let t; read: 'app.settings.organization'">
+      <app-page-title
+        [title]="t('title')"
+        [subtitle]="organization.name"
+        [icon]="'settings'">
+      </app-page-title>
 
-    <ng-container *ngIf="organization$ | async as organization">
-      <ng-container *ngIf="user$ | async as user">
-        <div class="page-title">
-          <fa-icon [icon]="['fas', 'cog']" class="page-title-icon"></fa-icon>
-          <span class="page-title-text nav-color-gray">{{ t('title') }}:</span>
-          <span class="page-title-text nav-color-blue">{{organization.name}}</span>
-        </div>
-
+      <div class="container-vertical">
         <div class="setting-group flex-row-between flex-row-align-end">
           <!-- Left side -->
           <div>
@@ -38,8 +37,11 @@
             <div class="setting">
               <div class="setting-label">{{ t('subscriptionStatus') }}:</div>
               <div class="setting-value">{{ 'organizations.organization.billing.status.' + organization.billing.status | transloco }}</div>
+              <!--<mat-chip [color]="statusColor(organization.billing.status)" selected>
+                {{ 'organizations.organization.billing.status.' + organization.billing.status | transloco}}
+              </mat-chip>-->
             </div>
-
+            
             <div class="setting">
               <div class="setting-label">{{ t('subscriptionId') }}:</div>
               <div class="setting-value">{{organization.billing.subscriptionId}}</div>
@@ -86,7 +88,7 @@
             </button>
           </div>
         </div>
-      </ng-container>
+      </div>
     </ng-container>
   </ng-container>
-</div>
+</ng-container>

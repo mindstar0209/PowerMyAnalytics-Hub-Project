@@ -7,13 +7,15 @@
                 [routerLink]="['organizations', organizationId, menuGroup.groupRoute]"
                 routerLinkActive="nav-color-active">
 
-                <fa-icon [icon]="['fas', menuGroup.groupIcon]" class="nav-icon-group nav-color-blue"></fa-icon>
+                <!--<fa-icon [icon]="['fas', menuGroup.groupIcon]" class="nav-icon-group nav-color-blue"></fa-icon>-->
+                <mat-icon fontSet="material-icons-outlined" class="nav-icon-group nav-color-blue">{{menuGroup.groupIcon}}</mat-icon>
                 <span class="nav-item-group-title nav-color-blue">{{ t(menuGroup.groupTitleKey) }}</span>
             </div>
 
             <!-- Group with children -->
             <div *ngIf="menuGroup.groupItems.length > 0" class="nav-item nav-item-group">
-                <fa-icon [icon]="['fas', menuGroup.groupIcon]" class="nav-icon-group nav-color-blue"></fa-icon>
+                <!--<fa-icon [icon]="['fas', menuGroup.groupIcon]" class="nav-icon-group nav-color-blue"></fa-icon>-->
+                <mat-icon fontSet="material-icons-outlined" class="nav-icon-group nav-color-blue">{{menuGroup.groupIcon}}</mat-icon>
                 <span class="nav-item-group-title nav-color-blue">{{ t(menuGroup.groupTitleKey) }}</span>
             </div>
 
@@ -25,6 +27,7 @@
         
                     <div class="nav-item nav-item-child">
                         <img *ngIf="groupItem.iconImage !== ''" class="nav-icon-image" [src]="groupItem.iconImage"/>
+                        <mat-icon *ngIf="groupItem.icon !== ''" fontSet="material-icons-outlined" class="nav-icon nav-color-blue">{{groupItem.icon}}</mat-icon>
                         {{ t(groupItem.titleKey) }}
                     </div>
                 </div>
@@ -38,6 +41,7 @@
         
                     <div class="nav-item nav-item-child">
                         <img *ngIf="groupItem.iconImage !== ''" class="nav-icon-image" [src]="groupItem.iconImage"/>
+                        <mat-icon *ngIf="groupItem.icon !== ''" fontSet="material-icons-outlined" class="nav-icon nav-color-blue">{{groupItem.icon}}</mat-icon>
                         {{ t(groupItem.titleKey) }}
                     </div>
                 </div>

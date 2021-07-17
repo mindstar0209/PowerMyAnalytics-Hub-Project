@@ -9,7 +9,6 @@ import {MatMenuModule} from '@angular/material/menu';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import {MatSelectModule} from '@angular/material/select';
 import {MatSnackBarModule} from '@angular/material/snack-bar';
-import {MatTabsModule} from '@angular/material/tabs';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {TranslocoModule} from '@ngneat/transloco';
 import {SharedModule} from '@shared/shared.module';
@@ -18,7 +17,6 @@ import {OrganizationTitleComponent} from './components/organization-title/organi
 import {OrganizationRoutingModule} from './organization-routing.module';
 import {OrganizationComponent} from './organization.component';
 import {MatChipsModule} from '@angular/material/chips';
-
 
 @NgModule({
   declarations: [
@@ -37,7 +35,6 @@ import {MatChipsModule} from '@angular/material/chips';
     MatInputModule,
     MatProgressSpinnerModule,
     MatMenuModule,
-    MatTabsModule,
     MatSnackBarModule,
     MatSelectModule,
     MatTooltipModule,

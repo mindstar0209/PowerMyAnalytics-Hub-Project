@@ -67,6 +67,16 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     this.store.dispatch(new SetOrganizationName(name));
   }
 
+  statusColor(status: string) {
+    if (status === 'live') {
+      return 'primary';
+    }
+    if (status === 'cancelled' || status === 'trial_expired') {
+      return 'warn';
+    }
+    return 'accent';
+  }
+  
   cancelSubscription(organizationId: string, title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 

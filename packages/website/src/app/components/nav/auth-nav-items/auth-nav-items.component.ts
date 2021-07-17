@@ -27,22 +27,22 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
     {
       titleKey: 'hub.settings',
       route: 'settings',
-      icon: 'cog' as IconName,
+      icon: 'settings' //'cog' as IconName,
     },
     {
       titleKey: 'hub.members',
       route: 'members',
-      icon: 'users' as IconName,
+      icon: 'people_alt' //'users' as IconName,
     },
     {
       titleKey: 'hub.usage',
       route: 'usage',
-      icon: 'sync-alt' as IconName,
+      icon: 'data_usage' //'sync-alt' as IconName,
     },
     {
       titleKey: 'hub.billing',
       route: 'billing',
-      icon: 'money-bill' as IconName,
+      icon: 'payments' //'money-bill' as IconName,
     }
   ];
 

@@ -1,5 +1,12 @@
 <section id="page-title">
-  <div class="container">
-    <ng-content></ng-content>
+  <div class="flex-row-start flex-row-align-center">
+    <mat-icon fontSet="material-icons-outlined" class="nav-color-blue page-icon">{{icon}}</mat-icon>
+    <span class="nav-color-gray">{{title}}</span>
+
+    <span *ngIf="subtitle !== ''" class="nav-color-gray">:</span>
+    <span *ngIf="subtitle !== ''" class="nav-color-blue page-subtitle">{{subtitle}}</span>
+
+    <mat-icon *ngIf="info != ''" fontSet="material-icons" class="page-icon-info"
+              [matTooltip]="info" [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'">info</mat-icon>
   </div>
 </section>

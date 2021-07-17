@@ -14,14 +14,7 @@ import { RedirectAfterSignIn } from '@store/auth/auth.actions';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatDrawerToggleResult, MatSidenav } from '@angular/material/sidenav';
 
-// These constants are used by the ComponentSidenav for orchestrating the MatSidenav in a responsive
-// way. This includes hiding the sidenav, defaulting it to open, changing the mode from over to
-// side, determining the size of the top gap, and whether the sidenav is fixed in the viewport.
-// The values were determined through the combination of Material Design breakpoints and careful
-// testing of the application across a range of common device widths (360px+).
-// These breakpoint values need to stay in sync with the related Sass variables in
-// src/styles/_constants.scss.
-const SMALL_WIDTH_BREAKPOINT = 959;
+const SMALL_WIDTH_BREAKPOINT = 959; // This breakpoint values needs to stay in sync with the related Sass variable in src/styles/_constants.scss.
 
 @Component({
   selector: 'app-root',
@@ -40,26 +33,12 @@ export class AppComponent implements OnInit {
   @Select(state => Boolean(state.auth.isInitialized && !state.auth.isLoggedIn)) isLoggedOut$: Observable<boolean>;
 
   loaderDialog: MatDialogRef<MatProgressSpinner>;
-
-
+  
   @ViewChild(MatSidenav) sidenav!: MatSidenav;
-  isScreenSmall: Observable<boolean>;
   isSidenavOpen = false;
 
+  isScreenSmall: Observable<boolean>;
   params: Observable<Params> | undefined;
-
-  // Test content
-  fillerNav = Array.from({ length: 10 }, (_, i) => `Nav Item ${i + 1}`);
-  fillerContent = Array.from(
-    { length: 50 },
-    () =>
-      `Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut
-       labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco
-       laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in
-       voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat
-       cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.`
-  );
-
 
   constructor(private router: Router,
     private route: ActivatedRoute,
@@ -71,6 +50,7 @@ export class AppComponent implements OnInit {
 
     (window as any).store = this.store.select(state => state);
 
+    // Detect small screen
     this.isScreenSmall = breakpoints.observe(`(max-width: ${SMALL_WIDTH_BREAKPOINT}px)`)
       .pipe(map(breakpoint => breakpoint.matches));
   }
@@ -88,19 +68,18 @@ export class AppComponent implements OnInit {
       this.activatedRoute.pathFromRoot.map(route => route.params), Object.assign);
 
     // Force resize event to fix issue with sidenav
-
     setTimeout(() => {
       window.dispatchEvent(new Event('resize'));
     }, 600);
   }
 
   toggleSidenav(sidenav: MatSidenav): Promise<MatDrawerToggleResult> {
-    console.log('toggleSidenav:', sidenav);
+    // console.log('toggleSidenav:', sidenav);
     return sidenav.toggle();
   }
 
   sidenavOpenChanged(isOpen: boolean) {
-    console.log('sidenavOpenChanged', isOpen);
+    // console.log('sidenavOpenChanged', isOpen);
     this.isSidenavOpen = isOpen;
   }
 

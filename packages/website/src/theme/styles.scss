@@ -245,28 +245,6 @@ h6 {
 
 /* Nav list items */
 
-.nav-item {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: center;
-  margin: 6px 0 6px 0;
-}
-
-.nav-item-group {
-  margin-top: 12px;
-  padding-left: 16px !important;
-}
-
-.nav-item-group-title {
-  font-size: 16px;
-  font-weight: bold;
-}
-
-.nav-item-child {
-  margin-left: 35px;
-}
-
 .nav-item-routed {
   padding: 6px 0 6px 0;
   cursor: pointer;
@@ -288,20 +266,22 @@ h6 {
 /* Nav icons and images */
 
 .nav-icon-group {
-  font-size: 20px;
+  font-size: 32px;
+  width: initial !important;
+  height: initial !important;
   margin-right: 16px;
-  width: 22px;
 }
 
 .nav-icon {
-  font-size: 22px;
+  font-size: 24px;
+  width: initial !important;
+  height: initial !important;
   margin-right: 16px;
 }
 
 .nav-icon-image {
-  width: 22px;
-  height: 22px;
-  margin-right: 16px;
+  width: 24px;
+  height: 24px;
 }
 
 .nav-button-font {
@@ -319,7 +299,7 @@ h6 {
 }
 
 .nav-color-gray {
-  color: gray;
+  color: mat-color($mat-gray, 600);
 }
 
 /* Buttons */
@@ -342,24 +322,4 @@ h6 {
 .button-icon {
   font-size: 22px;
   margin-right: 6px;
-}
-
-/* Page title */
-
-.page-title {
-  display: flex;
-  flex-direction: row;
-  justify-content: flex-start;
-  align-items: center;
-  margin-bottom: 30px;
-}
-
-.page-title-icon {
-  font-size: 32px;
-  margin-right: 18px;
-}
-
-.page-title-text {
-  font-size: 32px;
-  margin-right: 12px;
 }

@@ -1,6 +1,11 @@
-<div class="container container-schema">
-  <div class="container-vertical container-schema">
-    <ng-container *transloco="let t; read: 'resources.schema'">
+<ng-container *transloco="let t; read: 'resources.schema'">
+  <app-page-title
+    [title]="t('title')"
+    [icon]="'schema'">
+  </app-page-title>
+
+  <div class="container container-schema">
+    <div class="container-vertical container-schema">
 
       <!-- Schema controls -->
       <div class="flex-row-between flex-row-align-start">
@@ -201,6 +206,6 @@
 
         <mat-paginator [pageSizeOptions]="[100, 200]"></mat-paginator>
       </div>
-    </ng-container>
+    </div>
   </div>
-</div>
+</ng-container>

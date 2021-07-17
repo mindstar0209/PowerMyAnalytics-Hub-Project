@@ -21,21 +21,22 @@ export class NavSideComponent implements OnInit {
   menuGroups = [
     {
       groupTitleKey: 'overview',
-      groupIcon: 'house-user' as IconName,
+      groupIcon: 'dashboard', //'house-user' as IconName,
       groupRoute: 'overview',
       groupRouteIsOrganization: true,
       groupItems: []
     },
     {
       groupTitleKey: 'reports',
-      groupIcon: 'object-group' as IconName,
+      groupIcon: 'analytics', //'object-group' as IconName,
       groupRoute: 'integrations',
       groupRouteIsOrganization: true,
       groupItems: [
         {
           titleKey: 'reports.dataExplorer',
           route: 'hub',
-          iconImage: '/assets/icons/compass.png'
+          iconImage: '',//'/assets/icons/compass.png'
+          icon: 'explore'
         },
         {
           titleKey: 'reports.dataStudio',
@@ -56,14 +57,14 @@ export class NavSideComponent implements OnInit {
     },
     {
       groupTitleKey: 'sources',
-      groupIcon: 'album-collection' as IconName,
+      groupIcon: 'layers', //'album-collection' as IconName,
       groupRoute: 'providers',
       groupRouteIsOrganization: true,
       groupItems: []
     },
     {
       groupTitleKey: 'exports',
-      groupIcon: 'file-export' as IconName,
+      groupIcon: 'exit_to_app', //'file-export' as IconName,
       groupRoute: 'integrations',
       groupRouteIsOrganization: true,
       groupItems: [
@@ -77,38 +78,44 @@ export class NavSideComponent implements OnInit {
           route: 'sql',
           iconImage: '/assets/icons/google-data-studio.png'
         },
+        /*
         {
           titleKey: 'exports.bigQuery',
           route: 'big-query',
           iconImage: '/assets/icons/bigquery.png'
         },
+        */
         {
           titleKey: 'exports.api',
           route: 'api',
-          iconImage: '/assets/icons/gear.png'
+          iconImage: '', //'/assets/icons/gear.png'
+          icon: 'settings'
         }
       ]
     },
     {
       groupTitleKey: 'tools',
-      groupIcon: 'tools' as IconName,
+      groupIcon: 'construction', //'tools' as IconName,
       groupRoute: 'resources',
       groupRouteIsOrganization: false,
       groupItems: [
         {
           titleKey: 'tools.templates',
           route: 'screenshots',
-          iconImage: '/assets/icons/chart.png'
+          iconImage: '', //'/assets/icons/chart.png'
+          icon: 'analytics'
         },
         {
           titleKey: 'tools.schemaExplorer',
           route: 'schema',
-          iconImage: '/assets/icons/schema.png'
+          iconImage: '', //'/assets/icons/schema.png'
+          icon: 'schema'
         },
         {
           titleKey: 'tools.downtimeMonitor',
           route: 'status',
-          iconImage: '/assets/icons/shield.png'
+          iconImage: '', //'/assets/icons/shield.png'
+          icon: 'health_and_safety'
         }
       ]
     }

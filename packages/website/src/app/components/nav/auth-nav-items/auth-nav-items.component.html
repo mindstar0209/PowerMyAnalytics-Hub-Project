@@ -36,10 +36,11 @@
 
           <!-- Navigation to pages in organization routes -->
           <ng-container *ngFor="let menuItem of menuItems; index as i">
-            <div class="nav-item nav-item-group nav-item-group-routed nav-item-route"
+            <div class="nav-item-org nav-item-group-routed"
               [routerLink]="['organizations', organization.id, menuItem.route]" routerLinkActive="nav-color-active">
 
-              <fa-icon [icon]="['fas', menuItem.icon]" class="nav-icon-group nav-color-blue"></fa-icon>
+              <!--<fa-icon [icon]="['fas', menuItem.icon]" class="nav-icon nav-color-blue"></fa-icon>-->
+              <mat-icon fontSet="material-icons-outlined" class="nav-icon nav-color-blue">{{menuItem.icon}}</mat-icon>
               <span>{{ t(menuItem.titleKey) }}</span>
             </div>
           </ng-container>

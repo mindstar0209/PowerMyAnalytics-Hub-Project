@@ -6,7 +6,6 @@ import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {SharedModule} from '@shared/shared.module';
 import {TranslocoModule} from '@ngneat/transloco';
 import {AngularFireStorageModule} from '@angular/fire/storage';
-import {MatTabsModule} from '@angular/material/tabs';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatButtonModule} from '@angular/material/button';
 import {MatMenuModule} from '@angular/material/menu';
@@ -32,7 +31,6 @@ import {DowntimeStatusComponent} from './downtime-status.component';
     DowntimeStatusRoutingModule,
     TranslocoModule,
     AngularFireStorageModule,
-    MatTabsModule,
     MatTooltipModule,
     MatButtonModule,
     MatMenuModule,

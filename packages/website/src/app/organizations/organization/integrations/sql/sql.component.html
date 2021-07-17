@@ -1,108 +1,108 @@
-<div class="container-vertical" *transloco="let t; read: 'organizations.organization.integrations.sql'">
-  
-  <!-- Header -->
-  <div class="flex-row-between flex-row-align-baseline">
-    <h6>
-      {{'organizations.organization.tabs.integrations.tabs.sql.title' | transloco}}
-      <fa-icon [icon]="['fas', 'info-circle']"
-              [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'"
-              [matTooltip]="t('description')"></fa-icon>
-    </h6>
+<ng-container *transloco="let t; read: 'organizations.organization.integrations.sql'">
+  <app-page-title
+    [title]="t('title')"
+    [info]="t('description')"
+    [icon]="'data_usage'">
+  </app-page-title>
 
-    <!-- Connection setttings message -->
-    <div id="sql-message" *ngIf="!isConnectionConfigured">
-      {{t('message.configure')}}
+  <div class="container-vertical">
+    <!-- Header -->
+    <div class="flex-row-between flex-row-align-baseline">
+      <!-- Connection setttings message -->
+      <div id="sql-message" *ngIf="!isConnectionConfigured">
+        {{t('message.configure')}}
+      </div>
+
+      <!-- Connection setttings toggle button, need to configure connection -->
+      <button (click)="isConnectionEditing = !isConnectionEditing" class="action-button" mat-raised-button>
+        <fa-icon id="action-icon-settings" [icon]="['fas', 'cog']" class="action-icon"></fa-icon>
+        {{t('button.configureConnection')}}
+      </button>
     </div>
 
-    <!-- Connection setttings toggle button, need to configure connection -->
-    <button (click)="isConnectionEditing = !isConnectionEditing" class="action-button" mat-raised-button>
-      <fa-icon id="action-icon-settings" [icon]="['fas', 'cog']" class="action-icon"></fa-icon>
-      {{t('button.configureConnection')}}
-    </button>
-  </div>
+    <!-- Message beta testing -->
+    <mat-card id="card-beta">
+      <mat-card-content>
+        <p>
+          <fa-icon [icon]="['fas', 'info-circle']" class="color-info"></fa-icon>
+          &nbsp;&nbsp;{{t('message.beta')}}
+          &nbsp;&nbsp;{{t('message.pricing')}}
+          <a href="https://www.powermyanalytics.com/contact/" target="_blank">here</a>.
+        </p>
+      </mat-card-content>
+    </mat-card>
 
-  <!-- Message beta testing -->
-  <mat-card id="card-beta">
-    <mat-card-content>
-      <p>
-        <fa-icon [icon]="['fas', 'info-circle']" class="color-info"></fa-icon>
-        &nbsp;&nbsp;{{t('message.beta')}}
-        &nbsp;&nbsp;{{t('message.pricing')}}
-        <a href="https://www.powermyanalytics.com/contact/" target="_blank">here</a>.
-      </p>
-    </mat-card-content>
-  </mat-card>
+    <!-- Connection settings form -->
+    <mat-card id="settings-card" *ngIf="isConnectionEditing">
+      <mat-card-content>
 
-  <!-- Connection settings form -->
-  <mat-card id="settings-card" *ngIf="isConnectionEditing">
-    <mat-card-content>
+        <ng-container *ngIf="organization$ | async as organization">
+          <form [formGroup]="form" (ngSubmit)="submit()">
+            <mat-form-field>
+              <fa-icon matSuffix [icon]="['fas', 'info-circle']" class="color-info"
+                            [matTooltipClass]="'large-wide-tooltip'"
+                            [matTooltipPosition]="'right'"
+                            [matTooltip]="'organizations.organization.integrations.sql.form.host.tooltip' | transloco"></fa-icon>
+              <input [placeholder]="t('form.host.placeholder')" formControlName="host" matInput>
+              <mat-error *ngIf="form.controls['host'].errors?.invalidHost">{{ 'forms.errors.sqlHost' | transloco }}</mat-error>
+            </mat-form-field>
 
-      <ng-container *ngIf="organization$ | async as organization">
-        <form [formGroup]="form" (ngSubmit)="submit()">
-          <mat-form-field>
-            <fa-icon matSuffix [icon]="['fas', 'info-circle']" class="color-info"
-                           [matTooltipClass]="'large-wide-tooltip'"
-                           [matTooltipPosition]="'right'"
-                           [matTooltip]="'organizations.organization.integrations.sql.form.host.tooltip' | transloco"></fa-icon>
-            <input [placeholder]="t('form.host.placeholder')" formControlName="host" matInput>
-            <mat-error *ngIf="form.controls['host'].errors?.invalidHost">{{ 'forms.errors.sqlHost' | transloco }}</mat-error>
-          </mat-form-field>
+            <mat-form-field>
+              <input [placeholder]="t('form.database.placeholder')" formControlName="database" matInput>
+              <mat-error *ngIf="form.controls['database'].invalid">{{ 'forms.errors.required' | transloco }}</mat-error>
+            </mat-form-field>
 
-          <mat-form-field>
-            <input [placeholder]="t('form.database.placeholder')" formControlName="database" matInput>
-            <mat-error *ngIf="form.controls['database'].invalid">{{ 'forms.errors.required' | transloco }}</mat-error>
-          </mat-form-field>
+            <mat-form-field>
+              <input [placeholder]="t('form.user.placeholder')" formControlName="user" matInput>
+              <mat-error *ngIf="form.controls['user'].invalid">{{ 'forms.errors.required' | transloco }}</mat-error>
+            </mat-form-field>
 
-          <mat-form-field>
-            <input [placeholder]="t('form.user.placeholder')" formControlName="user" matInput>
-            <mat-error *ngIf="form.controls['user'].invalid">{{ 'forms.errors.required' | transloco }}</mat-error>
-          </mat-form-field>
+            <mat-form-field>
+              <input [placeholder]="t('form.password.placeholder')" formControlName="password" type="password" matInput
+                    autocomplete="new-password">
+              <mat-error *ngIf="form.controls['password'].invalid">{{ 'forms.errors.required' | transloco }}</mat-error>
+            </mat-form-field>
 
-          <mat-form-field>
-            <input [placeholder]="t('form.password.placeholder')" formControlName="password" type="password" matInput
-                  autocomplete="new-password">
-            <mat-error *ngIf="form.controls['password'].invalid">{{ 'forms.errors.required' | transloco }}</mat-error>
-          </mat-form-field>
+            <br/>
+            <div class="flex-row-between flex-row-align-center">
+              <div *ngIf="organization.sqlDatabase">
+                <button mat-raised-button type="button" color="warn" (click)="removeDatabase()">
+                  {{t('form.submit.remove')}}
+                </button>
+              </div>
 
-          <br/>
-          <div class="flex-row-between flex-row-align-center">
-            <div *ngIf="organization.sqlDatabase">
-              <button mat-raised-button type="button" color="warn" (click)="removeDatabase()">
-                {{t('form.submit.remove')}}
+              <button [disabled]="!form.valid" color="primary" mat-raised-button>
+                {{t('form.submit.' + (organization.sqlDatabase ? 'update' : 'create'))}}
               </button>
             </div>
+          </form>
+        </ng-container>
+      </mat-card-content>
+    </mat-card>
 
-            <button [disabled]="!form.valid" color="primary" mat-raised-button>
-              {{t('form.submit.' + (organization.sqlDatabase ? 'update' : 'create'))}}
+    <!-- Accounts usage -->
+    <br/>
+    <ng-container *ngIf="isConnectionConfigured">
+      <ng-container *ngIf="connectorsState$ | async as connectors; else loadingConnectors">
+        <ng-container *ngIf="connectors.isInitialized; else loadingConnectors">
+
+          <!-- Header -->
+          <div class="flex-row-between flex-row-align-center">
+            <h3>{{t('message.accounts')}}</h3>
+            <button (click)="addAccountDialog()" class="action-button" mat-raised-button>
+              <fa-icon [icon]="['fas', 'plus']" class="action-icon"></fa-icon>
+              {{t('button.addAccounts')}}
             </button>
           </div>
-        </form>
-      </ng-container>
-    </mat-card-content>
-  </mat-card>
 
-  <!-- Accounts usage -->
-  <br/>
-  <ng-container *ngIf="isConnectionConfigured">
-    <ng-container *ngIf="connectorsState$ | async as connectors; else loadingConnectors">
-      <ng-container *ngIf="connectors.isInitialized; else loadingConnectors">
-
-        <!-- Header -->
-        <div class="flex-row-between flex-row-align-center">
-          <h3>{{t('message.accounts')}}</h3>
-          <button (click)="addAccountDialog()" class="action-button" mat-raised-button>
-            <fa-icon [icon]="['fas', 'plus']" class="action-icon"></fa-icon>
-            {{t('button.addAccounts')}}
-          </button>
-        </div>
-
-        <!-- Usage table -->
-        <app-usage-table [usage]="usage$ | async" [isBackfillAllowed]="false"></app-usage-table>
+          <!-- Usage table -->
+          <app-usage-table [usage]="usage$ | async" [isBackfillAllowed]="false"></app-usage-table>
+        </ng-container>
       </ng-container>
     </ng-container>
-  </ng-container>
 
-  <ng-template #loadingConnectors>
-    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
-  </ng-template>
-</div>
+    <ng-template #loadingConnectors>
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </ng-template>
+  </div>
+</ng-container>

@@ -7,7 +7,6 @@ import {SharedModule} from '@shared/shared.module';
 import {AngularFireStorageModule} from '@angular/fire/storage';
 import {TranslocoModule} from '@ngneat/transloco';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
-import {MatTabsModule} from '@angular/material/tabs';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatButtonModule} from '@angular/material/button';
 import {MatMenuModule} from '@angular/material/menu';
@@ -35,7 +34,6 @@ import {ConnectorState} from '@store//connector/connector.state';
     AngularFireStorageModule,
     FormsModule,
     MatProgressBarModule,
-    MatTabsModule,
     MatTooltipModule,
     MatButtonModule,
     MatMenuModule,

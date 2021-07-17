@@ -1,10 +1,17 @@
-<div *transloco="let t; read: 'organizations.organization.integrations.api'" class="container-vertical">
-  <p class="page-description">{{ t('description') }}</p>
+<ng-container *transloco="let t; read: 'organizations.organization.integrations.api'">
+  <app-page-title
+    [title]="t('title')"
+    [icon]="'settings'">
+  </app-page-title>
 
-  <h4><a href="https://app.swaggerhub.com/apis/AmitMY/PowerMyAnalytics/1.0.0" target="_blank">Link To API Documentation</a></h4>
-  
-  <div *ngIf="userState$ | async as user">
-    <h2>{{ t('yourKey') }}</h2>
-    <h1>{{user.apiToken}}</h1>
+  <div class="container-vertical">
+    <p class="page-description">{{ t('description') }}</p>
+
+    <h4><a href="https://app.swaggerhub.com/apis/AmitMY/PowerMyAnalytics/1.0.0" target="_blank">Link To API Documentation</a></h4>
+    
+    <div *ngIf="userState$ | async as user">
+      <h2>{{ t('yourKey') }}</h2>
+      <h1>{{user.apiToken}}</h1>
+    </div>
   </div>
-</div>
+</ng-container>

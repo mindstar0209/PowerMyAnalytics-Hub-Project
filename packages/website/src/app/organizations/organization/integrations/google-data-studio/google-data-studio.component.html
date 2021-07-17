@@ -1,18 +1,20 @@
-<div class="container-vertical">
-  <h6>
-    {{'organizations.organization.tabs.integrations.tabs.google-data-studio.title' | transloco}}
-    <fa-icon [icon]="['fas', 'info-circle']"
-             [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'"
-             [matTooltip]="'organizations.organization.integrations.google-data-studio.description' | transloco"></fa-icon>
-  </h6>
+<ng-container *transloco="let t; read: 'organizations.organization.integrations.google-data-studio'">
+  <app-page-title
+    [title]="t('title')"
+    [info]="t('description')"
+    [icon]="'data_usage'">
+  </app-page-title>
 
-  <div *ngIf="connectorsState$ | async as connectors">
-    <mat-progress-bar *ngIf="!connectors.isInitialized" mode="indeterminate"></mat-progress-bar>
+  <div class="container-vertical">
+    <div *ngIf="connectorsState$ | async as connectors">
+      <mat-progress-bar *ngIf="!connectors.isInitialized" mode="indeterminate"></mat-progress-bar>
 
-    <section id="providers-grid">
-      <div (click)="openDataStudio(connector)" *ngFor="let connector of connectors.collection">
-        <app-provider-card [counter]="{}" [provider]="connector"></app-provider-card>
-      </div>
-    </section>
+      <section id="providers-grid">
+        <div (click)="openDataStudio(connector)" *ngFor="let connector of connectors.collection">
+          <app-provider-card [counter]="{}" [provider]="connector"></app-provider-card>
+        </div>
+      </section>
+    </div>
   </div>
-</div>
+</ng-container>
+

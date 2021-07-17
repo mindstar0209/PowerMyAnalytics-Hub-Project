@@ -1,31 +1,30 @@
 <ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
+  <app-page-title
+    [title]="t('title')"
+    [icon]="'payments'">
+  </app-page-title>
+  
   <div class="container-vertical">
-    <div class="flex-row-between">
-      <div class="flex-row-start">
-        <h1>{{ t('title') }}</h1>
-      </div>
+    <div class="flex-row-end">
+      <button [routerLink]="'details'" class="nav-button billing-button-nav"
+              mat-stroked-button routerLinkActive="nav-active">
+        {{ t('home') | uppercase }}
+      </button>
 
-      <div class="flex-row-end">
-        <button [routerLink]="'details'" class="nav-button billing-button-nav"
-                mat-stroked-button routerLinkActive="nav-active">
-          {{ t('home') | uppercase }}
-        </button>
+      <button [routerLink]="'plans'" class="nav-button billing-button-nav"
+              mat-stroked-button routerLinkActive="nav-active">
+        {{ t('plans') | uppercase }}
+      </button>
 
-        <button [routerLink]="'plans'" class="nav-button billing-button-nav"
-                mat-stroked-button routerLinkActive="nav-active">
-          {{ t('plans') | uppercase }}
-        </button>
+      <button [routerLink]="'explain'" class="nav-button billing-button-nav"
+              mat-stroked-button routerLinkActive="nav-active">
+        {{ t('explain') | uppercase }}
+      </button>
 
-        <button [routerLink]="'explain'" class="nav-button billing-button-nav"
-                mat-stroked-button routerLinkActive="nav-active">
-          {{ t('explain') | uppercase }}
-        </button>
-
-        <button [routerLink]="'invoices'" class="nav-button billing-button-nav"
-                mat-stroked-button routerLinkActive="nav-active">
-          {{ t('invoices') | uppercase }}
-        </button>
-      </div>
+      <button [routerLink]="'invoices'" class="nav-button billing-button-nav"
+              mat-stroked-button routerLinkActive="nav-active">
+        {{ t('invoices') | uppercase }}
+      </button>
     </div>
   </div>
 </ng-container>

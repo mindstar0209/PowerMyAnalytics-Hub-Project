@@ -1,4 +1,4 @@
-import {readableName} from '../../utils/snake-to-camel/readable-name';
+import {readableName} from '../../../../../utils/snake-to-camel/readable-name';
 
 export abstract class ConnectorReport {
   abstract readonly type: string;

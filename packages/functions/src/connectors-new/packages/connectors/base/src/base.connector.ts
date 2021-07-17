@@ -799,7 +799,7 @@
 
 
 import {Provider} from './base.provider';
-import {ProviderAccountDocument} from '../../connectors/base/account.document';
+import {ProviderAccountDocument} from '../../../../../connectors/base/account.document';
 import {ConnectorConfig} from './base.config';
 import {ConnectorReport} from './connector.report';
 import {Metadata} from './base.metadata';

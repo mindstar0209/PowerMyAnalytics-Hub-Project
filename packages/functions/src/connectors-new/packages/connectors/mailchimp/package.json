@@ -1,0 +1,9 @@
+{
+  "name": "@pma-functions/connectors-mailchimp",
+  "version": "1.0.0",
+  "dependencies": {
+    "@pma-functions/connectors-base": "file:../base",
+    "mailchimp-api-v3": "^1.14.0",
+    "node-fetch": "^2.6.1"
+  }
+}

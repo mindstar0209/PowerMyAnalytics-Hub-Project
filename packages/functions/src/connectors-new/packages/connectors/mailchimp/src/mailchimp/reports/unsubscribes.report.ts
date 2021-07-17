@@ -1,9 +1,9 @@
-import {DateRange} from '../../../../../../shared/interfaces/date-range';
+import {DateRange} from '../../../../../../../../../shared/interfaces/date-range';
 import {MailchimpAccount, MailchimpProvider} from '../../mailchimp.provider';
-import {toShortISO} from '../../../../../../shared/utils/date/date';
-import {ReportDataConfig} from '../../../../connectors/base/base.connector';
-import {LifetimeConnectorReport} from '../../../base/connector.report';
-import {BadRequestError} from '../../../../utils/errors/errors';
+import {toShortISO} from '../../../../../../../../../shared/utils/date/date';
+import {ReportDataConfig} from '../../../../../../../connectors/base/base.connector';
+import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector.report';
+import {BadRequestError} from '../../../../../../../utils/errors/errors';
 
 interface MailchimpUnsubscribesReportConfig extends ReportDataConfig {
   campaign_id: string;

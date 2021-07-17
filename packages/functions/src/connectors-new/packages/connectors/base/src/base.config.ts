@@ -1,8 +1,8 @@
-import {ProviderAccountDocument} from '../../connectors/base/account.document';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ProviderAccountDocument} from '../../../../../connectors/base/account.document';
+import {ConfigItem} from '../../../../../../../shared/types/connector';
 import {currencies} from '../../utils/currencies/currencies';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {BadRequestError} from '../../utils/errors/errors';
+import {Dictionary} from '../../../../../../../shared/interfaces/dictionary.interface';
+import {BadRequestError} from '../../../../../utils/errors/errors';
 
 const currencyConfigItem: ConfigItem = {
   type: 'SELECT_SINGLE',

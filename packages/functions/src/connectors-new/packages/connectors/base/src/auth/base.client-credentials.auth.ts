@@ -2,11 +2,11 @@ import * as express from 'express';
 import * as oauth2 from 'simple-oauth2';
 import * as cors from 'cors';
 import * as functions from 'firebase-functions';
-import {ConfigItem} from '../../../../../shared/types/connector';
+import {ConfigItem} from '../../../../../../../../shared/types/connector';
 import {Auth, oAuth2Config} from './base.auth';
-import {GRANT_TYPE, OAUTH_TYPES} from '../../../../../shared/interfaces/oauth';
-import {pageViewMiddleware} from '../../../http/middlewares/pageview.middleware';
-import {errorMiddleware} from '../../../http/middlewares/error.middleware';
+import {GRANT_TYPE, OAUTH_TYPES} from '../../../../../../../../shared/interfaces/oauth';
+import {pageViewMiddleware} from '../../../../../../http/middlewares/pageview.middleware';
+import {errorMiddleware} from '../../../../../../http/middlewares/error.middleware';
 
 
 export const defaultCredentialsFields: ConfigItem[] = [

@@ -1,5 +1,5 @@
-import {Provider} from '../base/base.provider';
-import {UserGrantAuth} from '../base/auth/base.user-grant.auth';
+import {Provider} from '@pma-functions/connectors-base/src/base.provider';
+import {UserGrantAuth} from '@pma-functions/connectors-base/src/auth/base.user-grant.auth';
 
 export class MailchimpAuth extends UserGrantAuth {
   /***

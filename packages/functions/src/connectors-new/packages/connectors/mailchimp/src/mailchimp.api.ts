@@ -1,7 +1,7 @@
 import fetch from 'node-fetch';
-import {AuthorizationError, CodedError, ForbiddenError} from '../../utils/errors/errors';
-import {DataResponse, PaginationComplexResponse} from '../../connectors/base/data-response/data-response';
-import {yearTime} from '../../../../shared/utils/date/date';
+import {AuthorizationError, CodedError, ForbiddenError} from '../../../../../utils/errors/errors';
+import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
+import {yearTime} from '../../../../../../../shared/utils/date/date';
 
 const Mailchimp = require('mailchimp-api-v3');
 
@@ -131,5 +131,9 @@ export class MailchimpAPIClient {
 
   async campaignsDimensionsReport(page?: number) {
     return this.request('/campaigns?exclude_fields=campaigns.emails_sent,campaigns.recipients,campaigns.variate_settings,campaigns.rss_opts,campaigns.ab_split_opts,campaigns.social_card,campaigns.report_summary,campaigns._links,campaigns.delivery_status,_links,total_items', 1000, 'campaigns', page || 0)
+  }
+
+  async landingPagesReport(page?: number) {
+    return this.request('/reporting/landing-pages?exclude_fields=landing_pages._links,landing_pages.signup_tags,landing_pages.timeseries,total_items,_links', 1000, 'landing_pages', page || 0);
   }
 }

@@ -1,8 +1,8 @@
-import {DateRange} from '../../../../../../shared/interfaces/date-range';
+import {DateRange} from '../../../../../../../../../shared/interfaces/date-range';
 import {MailchimpAccount, MailchimpProvider} from '../../mailchimp.provider';
-import {toShortISO} from '../../../../../../shared/utils/date/date';
-import {ReportDataConfig} from '../../../../connectors/base/base.connector';
-import {LifetimeConnectorReport} from '../../../base/connector.report';
+import {toShortISO} from '../../../../../../../../../shared/utils/date/date';
+import {ReportDataConfig} from '../../../../../../../connectors/base/base.connector';
+import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector.report';
 
 type MailchimpAutomationsReportConfig = ReportDataConfig;
 
@@ -26,7 +26,6 @@ export class MailchimpAutomationsReport extends LifetimeConnectorReport {
   }
 
   queries(account: MailchimpAccount) {
-    const automations = account.automations ? account.automations : [];
-    return automations.length > 0 ? [{automation_id: automations.map(c => c.id)}] : [];
+    return [{account_id: account.id}];
   }
 }

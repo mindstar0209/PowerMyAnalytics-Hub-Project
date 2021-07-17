@@ -7,8 +7,9 @@ import {MailchimpListGrowthReport} from './reports/list_growth.report';
 import {MailchimpCampaignsDimensionsReport} from './reports/campaigns_dimensions.report';
 import {MailchimpAccount, MailchimpProvider} from '../mailchimp.provider';
 import {MailchimpConnectorConfig} from './mailchimp.config';
-import {Connector} from '../../base/base.connector';
-import {Metadata} from '../../base/base.metadata';
+import {Connector} from '@pma-functions/connectors-base/src/base.connector';
+import {Metadata} from '@pma-functions/connectors-base/src/base.metadata';
+import {MailchimpLandingPagesReport} from './reports/landing_pages.report';
 
 
 export class MailchimpConnector extends Connector<MailchimpAccount> {
@@ -31,7 +32,8 @@ export class MailchimpConnector extends Connector<MailchimpAccount> {
     new MailchimpAutomationsReport(),
     new MailchimpAutomationEmailsReport(),
     new MailchimpListGrowthReport(),
-    new MailchimpCampaignsDimensionsReport()
+    new MailchimpCampaignsDimensionsReport(),
+    new MailchimpLandingPagesReport(),
   ];
 
   dataStudioConfig = {

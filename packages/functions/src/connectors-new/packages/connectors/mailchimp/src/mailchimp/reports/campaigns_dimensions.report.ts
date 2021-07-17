@@ -1,7 +1,7 @@
-import {DateRange} from '../../../../../../shared/interfaces/date-range';
+import {DateRange} from '../../../../../../../../../shared/interfaces/date-range';
 import {MailchimpAccount, MailchimpProvider} from '../../mailchimp.provider';
-import {ReportDataConfig} from '../../../../connectors/base/base.connector';
-import {DateInvariantConnectorReport} from '../../../base/connector.report';
+import {ReportDataConfig} from '../../../../../../../connectors/base/base.connector';
+import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector.report';
 
 type MailchimpCampaignsDimensionsReportConfig = ReportDataConfig;
 
@@ -26,19 +26,14 @@ export class MailchimpCampaignsDimensionsReport extends DateInvariantConnectorRe
       delete c.settings;
       delete c.tracking;
 
-      let send_time;
-      if (c.send_time.charAt(0) === '-') { // mailchimp-32823450 campaign send time start with '-' #1030
-        send_time = null;
-      } else { // empty send time
-        send_time = c.send_time !== '' ? new Date(c.send_time) : null;
-      }
+      // mailchimp-32823450 campaign send time start with '-' #1030
+      c.send_time = c.send_time === '' || c.send_time.charAt(0) === '-' ? null : new Date(c.send_time)
 
-      return {...c, send_time};
+      return c;
     }).tz(account.timezone);
   }
 
   queries(account: MailchimpAccount) {
-    const campaigns = account.campaigns ? account.campaigns : [];
-    return campaigns.length > 0 ? [{campaign_id: campaigns.map(c => c.id)}] : [];
+    return [{account_id: account.id}];
   }
 }

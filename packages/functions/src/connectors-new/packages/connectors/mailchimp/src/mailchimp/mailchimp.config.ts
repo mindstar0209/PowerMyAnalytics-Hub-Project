@@ -1,7 +1,7 @@
-import {ConfigItem} from '../../../../../shared/types/connector';
-import {AccountsService} from '../../../services/accounts.service';
+import {ConfigItem} from '../../../../../../../../shared/types/connector';
+import {AccountsService} from '../../../../../../services/accounts.service';
 import {MailchimpAccount, MailchimpProvider} from '../mailchimp.provider';
-import {ConnectorConfig} from '../../base/base.config';
+import {ConnectorConfig} from '@pma-functions/connectors-base/src/base.config';
 
 export class MailchimpConnectorConfig extends ConnectorConfig {
   isCurrencySupported = true;

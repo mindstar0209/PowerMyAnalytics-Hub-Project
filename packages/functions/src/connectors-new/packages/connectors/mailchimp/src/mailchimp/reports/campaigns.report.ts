@@ -1,8 +1,8 @@
-import {DateRange} from '../../../../../../shared/interfaces/date-range';
+import {DateRange} from '../../../../../../../../../shared/interfaces/date-range';
 import {MailchimpAccount, MailchimpProvider} from '../../mailchimp.provider';
-import {toShortISO} from '../../../../../../shared/utils/date/date';
-import {ReportDataConfig} from '../../../../connectors/base/base.connector';
-import {LifetimeConnectorReport} from '../../../base/connector.report';
+import {toShortISO} from '../../../../../../../../../shared/utils/date/date';
+import {ReportDataConfig} from '../../../../../../../connectors/base/base.connector';
+import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector.report';
 
 type MailchimpCampaignsReportConfig = ReportDataConfig;
 
@@ -34,12 +34,8 @@ export class MailchimpCampaignsReport extends LifetimeConnectorReport {
           .forEach(n => c.list_stats[n] /= 100);
       }
 
-      let send_time;
-      if (c.send_time.charAt(0) === '-') { // mailchimp-32823450 campaign send time start with '-' #1030
-        send_time = null;
-      } else { // empty send time
-        send_time = c.send_time !== '' ? new Date(c.send_time) : null;
-      }
+      // mailchimp-32823450 campaign send time start with '-' #1030
+      c.send_time = c.send_time === '' || c.send_time.charAt(0) === '-' ? null : new Date(c.send_time)
 
       return {
         campaign_id,
@@ -47,14 +43,12 @@ export class MailchimpCampaignsReport extends LifetimeConnectorReport {
         recipients: {
           recipient_count: c.opens.open_rate ? Math.round(c.opens.unique_opens / c.opens.open_rate) : 0
         },
-        ...c,
-        send_time
+        ...c
       };
     }).tz(account.timezone);
   }
 
   queries(account: MailchimpAccount) {
-    const campaigns = account.campaigns ? account.campaigns : [];
-    return campaigns.length > 0 ? [{campaign_id: campaigns.map(c => c.id)}] : [];
+    return [{account_id: account.id}];
   }
 }

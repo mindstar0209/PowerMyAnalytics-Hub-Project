@@ -1,8 +1,8 @@
-import {ProviderAccountDocument} from '../../connectors/base/account.document';
+import {ProviderAccountDocument} from '../../../../../connectors/base/account.document';
 import {Auth} from './auth/base.auth';
 import {Metadata} from './base.metadata';
-import {AccountsService} from '../../services/accounts.service';
-import {NotificationsService} from '../../services/notifications/notifications.service';
+import {AccountsService} from '../../../../../services/accounts.service';
+import {NotificationsService} from '../../../../../services/notifications/notifications.service';
 import * as oauth2 from 'simple-oauth2';
 
 

@@ -15,7 +15,7 @@ export class MailchimpConnector extends Connector<MailchimpAccount> {
   type = 'mailchimp';
 
   provider = new MailchimpProvider()
-  metadata = new Metadata(this.type, 'Mailchimp Analytics', this.provider.metadata.color)
+  metadata = new Metadata(this.type, 'Mailchimp Analytics')
 
   config = new MailchimpConnectorConfig(this);
 

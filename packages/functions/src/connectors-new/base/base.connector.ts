@@ -1,4 +1,3 @@
-
 //
 // export abstract class DataConnector<T extends ProviderAccountDocument = ProviderAccountDocument, R extends ConnectorOAuthProvider<T> = ConnectorOAuthProvider<T>, S extends ReportDataConfig = ReportDataConfig> implements TaskManager {
 
@@ -799,10 +798,11 @@
 // }
 
 
-import {Metadata, Provider} from './base.provider';
+import {Provider} from './base.provider';
 import {ProviderAccountDocument} from '../../connectors/base/account.document';
 import {ConnectorConfig} from './base.config';
 import {ConnectorReport} from './connector.report';
+import {Metadata} from './base.metadata';
 
 export abstract class Connector<T extends ProviderAccountDocument> {
   abstract readonly type: string;
@@ -819,8 +819,14 @@ export abstract class Connector<T extends ProviderAccountDocument> {
     templateId?: string;
     type?: string; // Type for data studio, for connectors like instagram_ads
   }
-}
 
+  constructor() {
+    // Set color to be the provider color if not explicitly specified
+    if (!this.metadata.color) {
+      this.metadata.color = this.provider.metadata.color;
+    }
+  }
+}
 
 
 //   readonly mainKey: string = 'account_id'; TODO
@@ -836,7 +842,6 @@ export abstract class Connector<T extends ProviderAccountDocument> {
 //   protected readonly taskTimes: Dictionary<null | Set<string>> = {0: null};
 //   protected readonly tasksCollection: string = 'accounts';
 //   readonly firstCronDays: number = 31;
-
 
 
 //   tablesJoin: TypedDictionary<S['type'], ExtraTablesJoin<S['type']>> = {}; // An object, keyed with the MAIN report table, valued with another object keyed with the OTHER tables, valued with an array of join keys

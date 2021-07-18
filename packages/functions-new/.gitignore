@@ -1,0 +1,13 @@
+# Compiled JavaScript files
+**/*.js
+**/*.js.map
+
+# Except the ESLint config file
+!.eslintrc.js
+# Except the Jest config file
+!jest.config.js
+
+# Node.js dependency directory
+node_modules/
+
+lib/

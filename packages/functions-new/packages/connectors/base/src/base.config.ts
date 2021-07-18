@@ -20,8 +20,8 @@ const currencyConfigItem: ConfigItem = {
 };
 
 export class InvalidConfigRequestError extends BadRequestError {
-  constructor(message?: string) {
-    super(`You must select a valid config when connecting to the data-source ${message ? ' - ' + message : ''}`);
+  constructor(message: string) {
+    super(`You must select a valid config when connecting to the data-source - ${message}`);
   }
 }
 

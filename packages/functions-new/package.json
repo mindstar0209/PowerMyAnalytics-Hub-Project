@@ -1,0 +1,24 @@
+{
+  "name": "@pma/functions",
+  "version": "1.0.0",
+  "scripts": {
+    "lint": "eslint src",
+    "lint!": "eslint src --fix",
+    "test:circular": "madge --circular lib"
+  },
+  "engines": {
+    "node": "12"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/jest": "^26.0.24",
+    "@typescript-eslint/eslint-plugin": "^4.28.3",
+    "@typescript-eslint/parser": "^4.28.3",
+    "eslint": "^7.31.0",
+    "eslint-plugin-import": "^2.23.4",
+    "jest": "^27.0.6",
+    "madge": "^5.0.1",
+    "ts-jest": "^27.0.3",
+    "typescript": "^4.3.5"
+  }
+}

@@ -1,9 +1,9 @@
-export class MetadataColor {
+class MetadataColor {
   constructor(public base: string, public contrast: string) {
   }
 }
 
-export interface OptionalMetadata {
+interface OptionalMetadata {
   logo: string;
   websiteType: string;
 }

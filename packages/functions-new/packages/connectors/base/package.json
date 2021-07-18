@@ -2,7 +2,8 @@
   "name": "@pma-functions/connectors-base",
   "version": "1.0.0",
   "dependencies": {
-    "simple-oauth2": "^3.4.0"
+    "simple-oauth2": "^3.4.0",
+    "@pma-functions/core": "file:../../core"
   },
   "devDependencies": {
     "@types/simple-oauth2": "^2.5.4"

@@ -1,8 +1,8 @@
-# Notes
+# README
 
 ## Provider Setup
 
-For a provider `provider`, create a directory named `provider`.
+For a provider `provider`, create a package named `@pma-functions/connectors-provider` in the `provider` directory.
 
 ### Authentication
 

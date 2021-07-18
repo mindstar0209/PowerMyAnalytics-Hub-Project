@@ -9,7 +9,7 @@ class MockMailchimpAPI {
       accountname: 'Power My Analytics',
       user_id: 33369841,
       login: {email: 'amitmoryossef@gmail.com', avatar: null}
-    }
+    };
   }
 
   async me() {

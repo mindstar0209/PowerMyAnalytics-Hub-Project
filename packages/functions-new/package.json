@@ -2,8 +2,8 @@
   "name": "@pma/functions",
   "version": "1.0.0",
   "scripts": {
-    "lint": "eslint src",
-    "lint!": "eslint src --fix",
+    "lint": "eslint packages",
+    "lint!": "eslint packages --fix",
     "test:circular": "madge --circular lib"
   },
   "engines": {

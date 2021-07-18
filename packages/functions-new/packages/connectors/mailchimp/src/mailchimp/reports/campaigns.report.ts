@@ -35,7 +35,7 @@ export class MailchimpCampaignsReport extends LifetimeConnectorReport {
       }
 
       // mailchimp-32823450 campaign send time start with '-' #1030
-      c.send_time = c.send_time === '' || c.send_time.charAt(0) === '-' ? null : new Date(c.send_time)
+      c.send_time = c.send_time === '' || c.send_time.charAt(0) === '-' ? null : new Date(c.send_time);
 
       return {
         campaign_id,

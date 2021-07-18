@@ -10,7 +10,7 @@ describe('Mailchimp API', () => {
   it('should get correct account metadata', async () => {
     const client = new MailchimpAPIClient(account.accessToken);
 
-    const dcSpy = jest.spyOn(client, 'setDC')
+    const dcSpy = jest.spyOn(client, 'setDC');
 
     const metadata = await client.metadata();
 

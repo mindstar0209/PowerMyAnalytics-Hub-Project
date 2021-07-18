@@ -30,7 +30,7 @@ export class MailchimpProvider extends Provider<MailchimpAccount> {
 
     const client = new MailchimpAPIClient(account.token.access_token);
     if (account.metadata && account.metadata.dc) {
-      client.setDC(account.metadata.dc)
+      client.setDC(account.metadata.dc);
     }
     return client;
   }

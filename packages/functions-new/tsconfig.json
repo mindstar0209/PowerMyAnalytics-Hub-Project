@@ -12,14 +12,9 @@
   },
   "compileOnSave": true,
   "include": [
-    "src/**/*",
-    "src/**/*.json",
+    "packages/**/*",
+    "packages/**/*.json",
     "../shared/**/*.ts"
-  ],
-  "exclude": [
-    "src/connectors-new/**/*.ts",
-    "**/*.spec.ts",
-    "../shared/**/*.spec.ts"
   ],
   "files": [
     "src/http/type.d.ts"

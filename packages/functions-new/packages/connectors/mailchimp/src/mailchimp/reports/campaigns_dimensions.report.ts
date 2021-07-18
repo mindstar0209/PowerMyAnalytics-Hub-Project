@@ -27,7 +27,7 @@ export class MailchimpCampaignsDimensionsReport extends DateInvariantConnectorRe
       delete c.tracking;
 
       // mailchimp-32823450 campaign send time start with '-' #1030
-      c.send_time = c.send_time === '' || c.send_time.charAt(0) === '-' ? null : new Date(c.send_time)
+      c.send_time = c.send_time === '' || c.send_time.charAt(0) === '-' ? null : new Date(c.send_time);
 
       return c;
     }).tz(account.timezone);

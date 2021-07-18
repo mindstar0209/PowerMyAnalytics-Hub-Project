@@ -17,7 +17,6 @@
     "@typescript-eslint"
   ],
   "ignorePatterns": [
-    "src/**/*.spec.ts",
     "src/playground.ts"
   ],
   "rules": {

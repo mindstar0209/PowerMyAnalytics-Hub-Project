@@ -114,7 +114,7 @@ export class MailchimpAPIClient {
   }
 
   async unsubscribesReport(campaignId: string, page?: number) {
-    return this.request(`/reports/${campaignId}/unsubscribed`, 1000, 'unsubscribes', page || 0)
+    return this.request(`/reports/${campaignId}/unsubscribed`, 1000, 'unsubscribes', page || 0);
   }
 
   async automationsReport(page?: number) {
@@ -126,11 +126,11 @@ export class MailchimpAPIClient {
   }
 
   async listGrowthReport(listId: string, page?: number) {
-    return this.request(`/lists/${listId}/growth-history?exclude_fields=history._links`, 1000, 'history', page || 0)
+    return this.request(`/lists/${listId}/growth-history?exclude_fields=history._links`, 1000, 'history', page || 0);
   }
 
   async campaignsDimensionsReport(page?: number) {
-    return this.request('/campaigns?exclude_fields=campaigns.emails_sent,campaigns.recipients,campaigns.variate_settings,campaigns.rss_opts,campaigns.ab_split_opts,campaigns.social_card,campaigns.report_summary,campaigns._links,campaigns.delivery_status,_links,total_items', 1000, 'campaigns', page || 0)
+    return this.request('/campaigns?exclude_fields=campaigns.emails_sent,campaigns.recipients,campaigns.variate_settings,campaigns.rss_opts,campaigns.ab_split_opts,campaigns.social_card,campaigns.report_summary,campaigns._links,campaigns.delivery_status,_links,total_items', 1000, 'campaigns', page || 0);
   }
 
   async landingPagesReport(page?: number) {

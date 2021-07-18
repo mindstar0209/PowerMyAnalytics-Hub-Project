@@ -1,6 +1,5 @@
-import {Token} from 'simple-oauth2';
 import {MailchimpAPIClient} from './mailchimp.api';
-import {ProviderAccountDocument} from '@pma-functions/connectors-base/src/account.document';
+import {ProviderAccountDocument, Token} from '@pma-functions/connectors-base/src/account.document';
 import {MailchimpAuth} from './mailchimp.auth';
 import {Metadata, MetadataColor} from '@pma-functions/connectors-base/src/base.metadata';
 import {Provider} from '@pma-functions/connectors-base/src/base.provider';
@@ -21,7 +20,7 @@ export class MailchimpProvider extends Provider<MailchimpAccount> {
   type = 'mailchimp';
 
   metadata: Metadata = new Metadata(this.type, 'Mailchimp', new MetadataColor('#111111', 'white'));
-  auth = new MailchimpAuth(this);
+  auth: MailchimpAuth = new MailchimpAuth(this);
 
   static getClient(account: Partial<MailchimpAccount>) {
     if (!account.token) {

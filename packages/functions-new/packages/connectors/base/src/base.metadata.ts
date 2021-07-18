@@ -1,4 +1,4 @@
-class MetadataColor {
+export class MetadataColor {
   constructor(public base: string, public contrast: string) {
   }
 }

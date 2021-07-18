@@ -3,7 +3,11 @@
   "version": "1.0.0",
   "dependencies": {
     "@pma-functions/connectors-base": "file:../base",
+    "@pma-functions/core": "file:../../core",
     "mailchimp-api-v3": "^1.14.0",
     "node-fetch": "^2.6.1"
+  },
+  "devDependencies": {
+    "@types/node-fetch": "^2.5.11"
   }
 }

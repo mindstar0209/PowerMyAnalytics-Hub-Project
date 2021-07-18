@@ -38,6 +38,7 @@ export interface oAuth2Config extends AuthenticationConfig {
   redirectUri?: string;
 }
 
+
 export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDocument, R extends AuthenticationConfig = AuthenticationConfig> {
   abstract readonly oAuthType: OAUTH_TYPES;
 

@@ -93,12 +93,25 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   datesConfig = {
     contacts: {
       displayName: 'Contacts dates based on',
-      options: [{label: 'Create Date', value: 'createdate'}]
+      options: [
+        {label: 'Create Date', value: 'createdate'},
+        {label: 'Lifecycle Stage Lead Date', value: 'hs_lifecyclestage_lead_date'},
+        {label: 'Lifecycle Stage Marketing Qualified Lead Date', value: 'hs_lifecyclestage_marketingqualifiedlead_date'},
+        {label: 'Lifecycle Stage Opportunity Date', value: 'hs_lifecyclestage_opportunity_date'},
+        {label: 'Lifecycle Stage Sales Qualified Lead Date', value: 'hs_lifecyclestage_salesqualifiedlead_date'},
+        {label: 'Lifecycle Stage Evangelist Date', value: 'hs_lifecyclestage_evangelist_date'},
+        {label: 'Lifecycle Stage Customer Date', value: 'hs_lifecyclestage_customer_date'},
+        {label: 'Lifecycle Stage Subscriber Date', value: 'hs_lifecyclestage_subscriber_date'},
+        {label: 'Lifecycle Stage Other Date', value: 'hs_lifecyclestage_other_date'},
+        {label: 'First Conversion Date', value: 'first_conversion_date'},
+        {label: 'Recent Conversion Date', value: 'recent_conversion_date'}
+      ]
     },
     deals: {
       displayName: 'Deals dates based on',
       options: [
         {label: 'Create Date', value: 'createdate'},
+        {label: 'Last Modified Date', value: 'hs_lastmodifieddate'},
         {label: 'Closed Date', value: 'closedate'}
       ]
     }

@@ -113,7 +113,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     switch (config.type) {
       case 'campaigns':
         // TODO make formulas for new fields
-        const dimensions = subsetFields(criteoDimensions,this.fieldsMapper.translate(config.fields || []), criteoRequiredDimensions);
+        const dimensions = subsetFields(criteoDimensions, this.fieldsMapper.translate(config.fields || []), criteoRequiredDimensions);
         const metrics = subsetFields(criteoMetrics, this.fieldsMapper.translate(config.fields || []), criteoRequiredMetrics);
 
         const res = await this.provider.request('2021-04/statistics/report', account.token, 'report', 'POST', {

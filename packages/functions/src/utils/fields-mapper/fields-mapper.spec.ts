@@ -11,32 +11,42 @@ describe('Fields Mapper', () => {
   const mapper = new FieldsMapper(dictionary);
 
   it(`Fields mapper should build reverse dictionary`, () => {
-    expect(mapper.reverseDictionary['z']).toBe('a');
-    expect(mapper.reverseDictionary['y']).toBe('b');
-    expect(mapper.reverseDictionary['x']).toBe('c');
+    expect(mapper.reverseDictionary).toStrictEqual({
+      z: 'a',
+      y: 'b',
+      x: 'c'
+    });
   });
 
   it(`Fields mapper should translate array of fields`, () => {
     const translated = mapper.translate(['a', 'b', 'c']);
 
-    expect(translated[0]).toBe('z');
-    expect(translated[1]).toBe('y');
-    expect(translated[2]).toBe('x');
+    expect(translated).toStrictEqual(['z', 'y', 'x']);
   });
 
   it(`Fields mapper should build data`, () => {
-    const data = [{z: 1, y: 2}];
+    const data = [{
+      z: 1,
+      y: 2
+    }];
 
     const fixed = mapper.buildData(data);
 
-    expect(fixed[0]['a']).toBe(1);
-    expect(fixed[0]['b']).toBe(2);
+    expect(fixed).toStrictEqual([{
+      a: 1,
+      b: 2
+    }]);
   });
 
   it(`Fields mapper should build data for field that not in the dictionary`, () => {
-    const data = [{t: 3}];
+    const data = [{
+      t: 3
+    }];
+
     const fixed = mapper.buildData(data);
 
-    expect(fixed[0]['t']).toBe(3);
+    expect(fixed).toStrictEqual([{
+      t: 3
+    }]);
   });
 });

@@ -545,13 +545,12 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
         properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
 
-        req = await this.provider.request('contacts/v1/lists/all/contacts/all/', account.token, 'contacts', {
-          count: 100,
-          property: properties,
-          // propertyMode: 'value_and_history',
-          ...config.page
+        req = await this.provider.request('crm/v3/objects/contacts', account.token, 'contacts', {
+          properties: properties,
+          limit: 100,
+          after: config.page || 0
         });
-        const contacts = req.data.contacts;
+        const contacts = req.data.results;
 
         customPropertiesSet = new Set(customProperties);
 
@@ -561,7 +560,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
           Object.keys(datum).forEach(key => {
             // date is in timestamp or ' '
-            fixed[key] = key.indexOf('date') > -1 || key.indexOf('timestamp') > -1 ? datum[key].value ? new Date(Number(datum[key].value)) : null : datum[key].value;
+            fixed[key] = key.indexOf('date') > -1 || key.indexOf('timestamp') > -1 ? datum[key] ? new Date(Number(datum[key])) : null : datum[key];
 
             if (customPropertiesSet.has(key)) { // collect custom properties
               custom[key] = fixed[key];

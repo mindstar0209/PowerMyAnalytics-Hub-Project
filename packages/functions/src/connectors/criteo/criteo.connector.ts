@@ -10,6 +10,7 @@ import {DataResponse} from '../base/data-response/data-response';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {accountsService} from '../../services';
 import {Request} from 'express';
+import {FieldsMapper} from '../../utils/fields-mapper/fields-mapper';
 
 export type CriteoType = 'campaigns';
 
@@ -45,6 +46,8 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
   };
 
   reportTypes: CriteoType[] = ['campaigns'];
+
+  fieldsMapper = new FieldsMapper(criteoFieldsLegacyToAPI);
 
   constructor() {
     super('criteo', new CriteoOAuthProvider());
@@ -95,31 +98,13 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
   }
 
   buildData(data: any[]) {
-    // build fields reverse dictionary
-    const reverse = this.APIToLegacy();
-
     return data.map(datum => {
-      const fixed: Dictionary = {};
-      Object.keys(datum).forEach(key => {
-        fixed[reverse[key] || key] = datum[key]; // if key don't exists in the dictionary (for new fields) - use key
-      });
-
       if (datum.Month) { // Month granularity
-        fixed.Month = datum.Month.substr(0, 7).replace('-', '');
+        datum.Month = datum.Month.substr(0, 7).replace('-', '');
       }
 
-      return fixed;
+      return datum;
     });
-  }
-
-  APIToLegacy(): Dictionary<string> {
-    const reverse: Dictionary<string> = {};
-    Object.entries(criteoFieldsLegacyToAPI).forEach(([k, v]) => reverse[v] = k);
-    return reverse;
-  }
-
-  legacyToAPI(fields: string[]): string[] {
-    return fields.map(f => criteoFieldsLegacyToAPI[f] || f);
   }
 
   async reportData(account: CriteoAccount, dateRange: DateRange, config: CriteoReportDataConfig): Promise<DataResponse> {
@@ -128,8 +113,8 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
     switch (config.type) {
       case 'campaigns':
         // TODO make formulas for new fields
-        const dimensions = subsetFields(criteoDimensions, this.legacyToAPI(config.fields || []), criteoRequiredDimensions);
-        const metrics = subsetFields(criteoMetrics, this.legacyToAPI(config.fields || []), criteoRequiredMetrics);
+        const dimensions = subsetFields(criteoDimensions,this.fieldsMapper.translate(config.fields || []), criteoRequiredDimensions);
+        const metrics = subsetFields(criteoMetrics, this.fieldsMapper.translate(config.fields || []), criteoRequiredMetrics);
 
         const res = await this.provider.request('2021-04/statistics/report', account.token, 'report', 'POST', {
           advertiserIds: String(config.account_id),
@@ -142,7 +127,10 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
           // timezone: TODO add timezone selector, default to UTC
         });
 
-        return new DataResponse(this.buildData(res.Rows));
+        // translate fields to the old API names
+        const report = this.fieldsMapper.buildData(res.Rows);
+
+        return new DataResponse(this.buildData(report));
       default:
         throw new Error('Must supply type');
     }

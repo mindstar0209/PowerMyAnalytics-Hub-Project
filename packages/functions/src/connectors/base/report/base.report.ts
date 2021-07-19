@@ -469,6 +469,9 @@ export class DataConnectorReport {
       for (const field of this.fullSchema) {
         if (fsSet.has(field.name) && !this.auxFields.has(field.name)) {
           this.auxFields.add(field.name);
+          if (field.dependencies) {
+            field.dependencies.forEach(d => this.auxFields.add(d)); // Add dependencies
+          }
           reCheck.push(field);
         }
       }

@@ -8,14 +8,10 @@ describe('Fields Mapper', () => {
     b: 'y',
     c: 'x'
   };
-  const mapper = new FieldsMapper(dictionary);
 
-  it(`Fields mapper should build reverse dictionary`, () => {
-    expect(mapper.reverseDictionary).toStrictEqual({
-      z: 'a',
-      y: 'b',
-      x: 'c'
-    });
+  let mapper:FieldsMapper;
+  before( () => {
+    mapper = new FieldsMapper(dictionary);
   });
 
   it(`Fields mapper should translate array of fields`, () => {

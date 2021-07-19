@@ -1,7 +1,7 @@
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export class FieldsMapper {
-  reverseDictionary: Dictionary<string> = {};
+  private readonly reverseDictionary: Dictionary<string> = {};
 
   constructor(private readonly dictionary: Dictionary<string>) {
     Object.entries(this.dictionary).forEach(([k, v]) => this.reverseDictionary[v] = k); // build reverse dictionary

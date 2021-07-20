@@ -2,21 +2,16 @@
 @import "variables";
 @import "shared/nav";
 
-.auth-menu {
+:host {
   display: flex;
-  padding: 0;
-
-  > * + * {
-    margin-inline-start: 16px;
-  }
-}
-
-.auth-button {
-  box-shadow: 0 0 0 3px mat-color($app-primary, 500, 0.24);
 }
 
 ::ng-deep .auth-menu .mat-menu-content {
   padding-top: 0px !important;
+}
+
+.auth-button {
+  box-shadow: 0 0 0 3px mat-color($app-primary, 500, 0.24);
 }
 
 /* Hub nav button, includes hub name on larger screens */
@@ -27,7 +22,7 @@
   justify-content: space-between;
   align-items: center;
   border: 1px solid white;
-  margin-left: 24px;
+  color: white;
 
   &:hover {
     color: mat-color($app-primary, 500);
@@ -45,9 +40,14 @@
 
 @media (max-width: constants.$small-breakpoint-width) {
   .hubnav-button {
-    min-width: 42px;
     border: none;
-    margin-left: 16px;
+    padding: 0;
+    min-width: 0;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    line-height: 40px;
+    border-radius: 50%;
 
     &:hover {
       color: mat-color($app-primary, 500);
@@ -68,6 +68,8 @@
 
   .hubnav-icon {
     margin-left: 0px !important;
+    position: relative;
+    left: 6px;
   }
 }
 

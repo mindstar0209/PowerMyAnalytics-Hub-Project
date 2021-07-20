@@ -13,9 +13,12 @@ export class PageTitleComponent extends BaseComponent implements AfterViewInit, 
   @HostBinding('style.background')
 
   @Input() title: string = '';
-  @Input() subtitle: string = '';
-  @Input() info: string = '';
-  @Input() icon: string = 'home';
+  @Input() subtitle: string;
+  @Input() info: string;
+  @Input() icon: string;
+  @Input() iconImage: string;
+
+  infoIsVisible = false;
 
   private siteTitle = 'PMA'; //'Power My Analytics';
 

@@ -1,16 +1,6 @@
 @use '../../../theme/mixins/constants';
 @import "variables";
   
-/*
-:host {
-  z-index: 10;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-}
-*/
-
 /* Toolbar layout */
 
 mat-toolbar {
@@ -49,27 +39,9 @@ img#logo {
   width: 107px;
 }
 
-/*
-ul {
-  display: flex;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  align-items: center;
-
-  > * {
-    display: flex;
-  }
-
-  > * + * {
-    margin-inline-start: 24px;
-  }
-}
-*/
-
 .nav-button {
+  box-sizing: border-box;
   color: white;
-  margin-right: 16px;
 
   &:hover {
     color: mat-color($app-primary, 500);

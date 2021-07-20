@@ -7,6 +7,21 @@ import {OrganizationModel} from '@pma/shared/types/organization';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {IconName} from '@fortawesome/free-brands-svg-icons';
 
+interface NavItem {
+  titleKey: string;
+  route: string;
+  iconImage?: string;
+  icon?: string;
+}
+
+interface NavItemGroup {
+  groupTitleKey: string;
+  groupIcon: string;
+  groupRoute: string;
+  groupRouteIsOrganization: boolean;
+  groupItems: NavItem[];
+}
+
 @Component({
   selector: 'app-nav-side',
   templateUrl: './nav-side.component.html',
@@ -18,103 +33,99 @@ export class NavSideComponent implements OnInit {
 
   organizationId = '';
 
-  menuGroups = [
+  menuGroups: NavItemGroup[] = [
     {
       groupTitleKey: 'overview',
-      groupIcon: 'dashboard', //'house-user' as IconName,
+      groupIcon: 'dashboard',
       groupRoute: 'overview',
       groupRouteIsOrganization: true,
       groupItems: []
     },
     {
       groupTitleKey: 'reports',
-      groupIcon: 'analytics', //'object-group' as IconName,
+      groupIcon: 'analytics',
       groupRoute: 'integrations',
       groupRouteIsOrganization: true,
       groupItems: [
         {
           titleKey: 'reports.dataExplorer',
           route: 'hub',
-          iconImage: '',//'/assets/icons/compass.png'
+          iconImage: '',
           icon: 'explore'
         },
         {
           titleKey: 'reports.dataStudio',
           route: 'google-data-studio',
-          iconImage: '/assets/icons/google-data-studio.png'
+          iconImage: 'google-data-studio.png'
         },
         {
           titleKey: 'reports.googleSheets',
           route: 'google-sheets',
-          iconImage: '/assets/icons/google-sheets.png'
+          iconImage: 'google-sheets.png'
         },
         {
           titleKey: 'reports.excel',
           route: 'excel',
-          iconImage: '/assets/icons/excel.png'
+          iconImage: 'excel.png'
         }
       ]
     },
     {
       groupTitleKey: 'sources',
-      groupIcon: 'layers', //'album-collection' as IconName,
+      groupIcon: 'layers',
       groupRoute: 'providers',
       groupRouteIsOrganization: true,
       groupItems: []
     },
     {
       groupTitleKey: 'exports',
-      groupIcon: 'exit_to_app', //'file-export' as IconName,
+      groupIcon: 'exit_to_app',
       groupRoute: 'integrations',
       groupRouteIsOrganization: true,
       groupItems: [
         {
           titleKey: 'exports.googleAnalytics',
           route: 'google-analytics',
-          iconImage: '/assets/icons/google-analytics.png'
+          iconImage: 'google-analytics.png'
         },
         {
           titleKey: 'exports.sql',
           route: 'sql',
-          iconImage: '/assets/icons/google-data-studio.png'
+          iconImage: 'sql.jpg'
         },
         /*
         {
           titleKey: 'exports.bigQuery',
           route: 'big-query',
-          iconImage: '/assets/icons/bigquery.png'
+          iconImage: 'bigquery.png'
         },
         */
         {
           titleKey: 'exports.api',
           route: 'api',
-          iconImage: '', //'/assets/icons/gear.png'
-          icon: 'settings'
+          icon: 'api'
         }
       ]
     },
     {
       groupTitleKey: 'tools',
-      groupIcon: 'construction', //'tools' as IconName,
+      groupIcon: 'construction',
       groupRoute: 'resources',
       groupRouteIsOrganization: false,
       groupItems: [
         {
           titleKey: 'tools.templates',
           route: 'screenshots',
-          iconImage: '', //'/assets/icons/chart.png'
           icon: 'analytics'
         },
         {
           titleKey: 'tools.schemaExplorer',
           route: 'schema',
-          iconImage: '', //'/assets/icons/schema.png'
           icon: 'schema'
         },
         {
           titleKey: 'tools.downtimeMonitor',
           route: 'status',
-          iconImage: '', //'/assets/icons/shield.png'
           icon: 'health_and_safety'
         }
       ]

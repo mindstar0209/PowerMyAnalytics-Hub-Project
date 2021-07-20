@@ -4,12 +4,13 @@
 footer {
   background-color: mat-color($mat-blue-gray, 50);
 
+  /*
   > .container {
     display: grid;
     padding: 32px 32px 128px;
     //padding: 32px 16px 128px;
 
-    @include media-breakpoint-only(xs) {;
+    @include media-breakpoint-only(xs) {
       grid-template-areas: 'copyrights' 'socials' 'call';
     }
 
@@ -21,6 +22,24 @@ footer {
       grid-template-areas: 'copyrights links' 'call socials';
     }
   }
+  */
+
+  > .container {
+    display: grid;
+    padding: 32px;
+
+    @include media-breakpoint-only(xs) {
+      grid-template-areas: 'links' 'copyrights'
+    }
+
+    @include media-breakpoint-between(sm, md) {
+      grid-template-areas: 'links copyrights';
+    }
+
+    @include media-breakpoint-up(lg) {
+      grid-template-areas: 'links copyrights';
+    }
+  }
 
   #copyrights {
     grid-area: copyrights;
@@ -28,21 +47,23 @@ footer {
     line-height: 24px;
 
     @include media-breakpoint-only(xs) {
-      text-align: center
+      text-align: center;
     }
 
     @include media-breakpoint-up(sm) {
       font-size: 16px;
+      text-align: right;
     }
 
     @include media-breakpoint-between(sm, md) {
-      text-align: center;
+      //text-align: center;
+      text-align: right;
     }
   }
 
   #links {
     grid-area: links;
-    display: inline-flex;
+    //display: inline-flex;
     font-size: 14px;
     line-height: 24px;
 
@@ -51,8 +72,8 @@ footer {
     }
 
     > a {
-      color: rgba(0, 0, 0, 0.54);
-      text-decoration: none;;
+      //color: rgba(0, 0, 0, 0.54);
+      text-decoration: none;
     }
 
     > a:hover {
@@ -60,17 +81,20 @@ footer {
     }
 
     @include media-breakpoint-only(xs) {
-      display: none;
+      //display: none;
+      text-align: center;
     }
 
     @include media-breakpoint-between(sm, md) {
-      margin-top: 48px;
-      justify-content: center;
+      //margin-top: 48px;
+      //justify-content: center;
+      text-align: right;
     }
 
     @include media-breakpoint-up(lg) {
       font-size: 16px;
-      justify-content: flex-end;
+      //justify-content: flex-end;
+      text-align: right;
     }
   }
 }

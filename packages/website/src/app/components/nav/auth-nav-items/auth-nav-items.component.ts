@@ -9,7 +9,12 @@ import {OrganizationsState} from '@store/organizations/organizations.state';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {SelectOrganization} from '@store/organizations/organizations.actions';
 import {Navigate} from '@ngxs/router-plugin';
-import {IconName} from '@fortawesome/free-brands-svg-icons';
+
+interface NavItemAuth {
+  titleKey: string;
+  route: string;
+  icon: string;
+}
 
 @Component({
   selector: 'app-auth-nav-items',
@@ -23,26 +28,26 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
 
   isHubnavOpen = false;
 
-  menuItems = [
+  menuItems: NavItemAuth[] = [
     {
       titleKey: 'hub.settings',
       route: 'settings',
-      icon: 'settings' //'cog' as IconName,
+      icon: 'settings'
     },
     {
       titleKey: 'hub.members',
       route: 'members',
-      icon: 'people_alt' //'users' as IconName,
+      icon: 'people_alt'
     },
     {
       titleKey: 'hub.usage',
       route: 'usage',
-      icon: 'data_usage' //'sync-alt' as IconName,
+      icon: 'data_usage'
     },
     {
       titleKey: 'hub.billing',
       route: 'billing',
-      icon: 'payments' //'money-bill' as IconName,
+      icon: 'payments'
     }
   ];
 

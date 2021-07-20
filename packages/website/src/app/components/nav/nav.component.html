@@ -7,7 +7,7 @@
           <button mat-icon-button class="sidenav-button"
                   [class.sidenav-open]="isSidenavOpen"
                   (click)="toggleSidenav.emit()">
-            <fa-icon [icon]="['fas', 'bars']"></fa-icon>
+            <mat-icon class="nav-button-offset" fontSet="material-icons">menu</mat-icon>
           </button>
 
           <img [routerLink]="['/']" alt="Logo" id="logo" src="assets/images/logo-orange.png"/>
@@ -15,10 +15,14 @@
 
         <div class="toolbar-right">
             <!-- Support -->
-            <a mat-icon-button href="https://support.powermyanalytics.com/portal/kb" target="_blank" class="nav-button nav-button-font">
-              <fa-icon [icon]="['fas', 'question-circle']"></fa-icon>
+            <a mat-icon-button href="https://support.powermyanalytics.com/portal/kb" target="_blank" class="nav-button">
+              <mat-icon class="nav-button-offset" fontSet="material-icons"
+                        [matTooltip]="'Support'"
+                        [matTooltipPosition]="'right'"
+                        [matTooltipClass]="'nav-tooltip'">help</mat-icon>
             </a>
-            <!--<app-static-nav-items></app-static-nav-items>-->
+            <!-- Hub menu -->
+            <div class="nav-space"></div>
             <app-auth-nav-items></app-auth-nav-items>
         </div>
       </div>
@@ -26,8 +30,7 @@
   </mat-toolbar>
 
     <!-- Banner notifications -->
-    <ng-container *ngIf="false">
-    <!--<ng-container *ngIf="banner$ | async as banner"> -->
+    <ng-container *ngIf="banner$ | async as banner">
 
       <!--<div *ngFor="let bannerNotification of bannerNotifications" class="banner">-->
       <div *ngIf="bannerNotification" class="banner">

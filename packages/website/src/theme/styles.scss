@@ -282,10 +282,24 @@ h6 {
 .nav-icon-image {
   width: 24px;
   height: 24px;
+  margin-right: 16px;
 }
 
 .nav-button-font {
   font-size: 18px;
+}
+
+.nav-button-offset {
+  position: relative;
+  top: -1px;
+}
+
+.nav-tooltip {
+  font-size: 16px;
+}
+
+.nav-space {
+  width: 16px;
 }
 
 /* Colors */

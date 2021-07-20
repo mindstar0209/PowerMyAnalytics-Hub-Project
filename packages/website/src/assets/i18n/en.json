@@ -150,10 +150,10 @@
   "app.footer.links.affiliates": "Affiliates",
   "app.footer.links.contact": "Contact",
   "app.footer.links.support": "Support",
-  "app.footer.links.privacy": "Privacy",
-  "app.footer.links.terms": "Terms",
+  "app.footer.links.privacy": "Privacy Policy",
+  "app.footer.links.terms": "Terms of Service",
   "app.footer.links.updates": "Updates",
-  "app.footer.copyrights": "Copyright © 2021. PowerMyAnalytics.com - All Rights Reserved.",
+  "app.footer.copyrights": "Copyright © 2021 Power My Analytics",
   "app.footer.call.text": "Questions? Call us at",
   "app.footer.call.phone": "(888) 457-5355",
 
@@ -294,7 +294,7 @@
     "title": "Data Explorer",
     "description": "Explore marketing metrics from data sources in the Power My Analytics hub.",
     "no-connections": "Before you can build reports you must connect at least one account from the Data Sources page to import from.",
-    "help": "Build reports on the left. Then refresh a report to show the data.",
+    "help": "Build reports on the left. Then refresh a report to explore the data.",
     "loading": "Loading report ...",
     "download": "Download CSV"
   },

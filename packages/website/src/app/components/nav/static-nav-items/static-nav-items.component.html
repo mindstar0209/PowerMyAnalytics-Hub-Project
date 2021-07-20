@@ -2,7 +2,8 @@
   <ng-container *ngFor="let item of menu">
     <li *ngIf="item.children" [matMenuTriggerFor]="menu">
       <span>{{ t('menu.' + item.title + '.title') }}</span>
-      <fa-icon *ngIf="item.children" [icon]="['fal', 'chevron-down']"></fa-icon>
+      <!--<fa-icon *ngIf="item.children" [icon]="['fal', 'chevron-down']"></fa-icon>-->
+      <mat-icon *ngIf="item.children" fontSet="material-icons-outlined" class="nav-icon">expand_more</mat-icon>
       <mat-menu #menu="matMenu">
         <button *ngFor="let child of item.children" [routerLink]="child.href" mat-menu-item>
           {{ t('menu.' + item.title + '.children.' + child.title) }}
@@ -12,11 +13,13 @@
 
     <li *ngIf="!item.children">
       <a *ngIf="item.href" [href]="item.href" target="_blank">
-        <fa-icon *ngIf="item.icon" [icon]="['fas', item.icon]"></fa-icon>
+        <!--<fa-icon *ngIf="item.icon" [icon]="['fas', item.icon]"></fa-icon>-->
+        <mat-icon fontSet="material-icons-outlined" class="nav-icon">item.icon</mat-icon>
         <span *ngIf="item.title">{{ t('menu.' + item.title + '.title') }}</span>
       </a>
       <a *ngIf="item.link" [routerLink]="item.link">
-        <fa-icon *ngIf="item.icon" [icon]="['fas', item.icon]"></fa-icon>
+        <!--<fa-icon *ngIf="item.icon" [icon]="['fas', item.icon]"></fa-icon>-->
+        <mat-icon fontSet="material-icons-outlined" class="nav-icon">item.icon</mat-icon>
         <span *ngIf="item.title">{{ t('menu.' + item.title + '.title') }}</span>
       </a>
     </li>

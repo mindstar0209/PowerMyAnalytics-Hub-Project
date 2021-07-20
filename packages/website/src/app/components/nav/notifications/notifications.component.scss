@@ -2,8 +2,8 @@
 
 button.notifications-icon {
   color: white;
-  margin-right: 16px;
-
+  box-sizing: border-box;
+  
   .badge {
     $offset: -4px;
     width: 20px;

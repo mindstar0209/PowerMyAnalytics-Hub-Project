@@ -1,9 +1,8 @@
 import {Component, OnInit} from '@angular/core';
-import {IconName} from '@fortawesome/free-brands-svg-icons';
 
 interface NavMenu {
   title?: string;
-  icon?: IconName;
+  icon?: string;
   href?: string;
   link?: string;
   children?: NavMenu[];
@@ -33,14 +32,10 @@ export class StaticNavItemsComponent implements OnInit {
       title: 'plans',
       link: '/plans'
     },
-    {
-      title: 'resources',
-      link: '/resources'
-    },
     */
     {
       //title: 'support',
-      icon: 'question-circle' as IconName,
+      icon: 'help',
       href: 'https://support.powermyanalytics.com/portal/kb'
     }
   ];

@@ -1,15 +1,14 @@
 <footer *transloco="let t; read: 'app.footer'">
   <div class="container">
-
-    <!-- Copyrights -->
-    <span id="copyrights">{{ t('copyrights') }}</span>
-
     <!-- Web App links -->
     <div id="links">
       <a *ngFor="let link of links" [href]="link.href">{{ t('links.' + link.text) }}</a>
     </div>
 
-    <!-- Phone number -->
+    <!-- Copyrights -->
+    <span id="copyrights">{{ t('copyrights') }}</span>
+
+    <!-- Phone number 
     <div id="call">
       <span>{{ t('call.text') }}</span>
       <div>
@@ -17,5 +16,6 @@
         <span>{{ t('call.phone') }}</span>
       </div>
     </div>
+    -->
   </div>
 </footer>

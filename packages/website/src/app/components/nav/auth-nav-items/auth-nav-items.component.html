@@ -1,5 +1,5 @@
 <ng-container *transloco="let t; read: 'app.nav'">
-  <li *ngIf="authState$ | async as authState" class="auth-menu">
+  <ng-container *ngIf="authState$ | async as authState">
     <ng-container *ngIf="authState.isLoggedIn === undefined">
       <mat-spinner diameter="32"></mat-spinner>
     </ng-container>
@@ -17,7 +17,8 @@
     <ng-container *ngIf="authState.isLoggedIn">
       <!-- Notifications -->
       <app-notifications></app-notifications>
-
+      <div class="nav-space"></div>
+      
       <!-- Hub menu trigger -->
       <button mat-button class="hubnav-button" [class.hubnav-open]="isHubnavOpen"
               [matMenuTriggerFor]="authDetails"
@@ -25,7 +26,7 @@
               (menuClosed)="navMenuToggle(false)">
 
         <span *ngIf="organization$ | async as organization" class="hubnav-organization">{{ organization.name }}</span>
-        <fa-icon [icon]="['fas', 'ellipsis-v']" class="hubnav-icon"></fa-icon>
+        <mat-icon fontSet="material-icons-outlined" class="hubnav-icon">more_vert</mat-icon>
       </button>
 
       <!-- Hub menu -->
@@ -39,7 +40,6 @@
             <div class="nav-item-org nav-item-group-routed"
               [routerLink]="['organizations', organization.id, menuItem.route]" routerLinkActive="nav-color-active">
 
-              <!--<fa-icon [icon]="['fas', menuItem.icon]" class="nav-icon nav-color-blue"></fa-icon>-->
               <mat-icon fontSet="material-icons-outlined" class="nav-icon nav-color-blue">{{menuItem.icon}}</mat-icon>
               <span>{{ t(menuItem.titleKey) }}</span>
             </div>
@@ -73,5 +73,5 @@
         <div (click)="signOut()" class="nav-item-sign-out" mat-menu-item>{{ t('auth.signOut') }}</div>
       </mat-menu>
     </ng-container>
-  </li>
+  </ng-container>
 </ng-container>

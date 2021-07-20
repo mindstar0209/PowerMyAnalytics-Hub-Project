@@ -70,7 +70,7 @@ export class AppComponent implements OnInit {
     // Force resize event to fix issue with sidenav
     setTimeout(() => {
       window.dispatchEvent(new Event('resize'));
-    }, 600);
+    }, 1000);
   }
 
   toggleSidenav(sidenav: MatSidenav): Promise<MatDrawerToggleResult> {

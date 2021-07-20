@@ -11,6 +11,7 @@ import {FooterComponent} from './components/footer/footer.component';
 import {AuthNavItemsComponent} from './components/nav/auth-nav-items/auth-nav-items.component';
 import {NavComponent} from './components/nav/nav.component';
 import {NotificationsComponent} from './components/nav/notifications/notifications.component';
+import {BannerComponent} from './components/banner/banner.component';
 import {StaticNavItemsComponent} from './components/nav/static-nav-items/static-nav-items.component';
 import {LogsDialogComponent} from './components/logs-dialog/logs-dialog.component';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
@@ -36,6 +37,7 @@ import {MatListModule } from '@angular/material/list';
     AuthNavItemsComponent,
     StaticNavItemsComponent,
     NotificationsComponent,
+    BannerComponent,
     LogsDialogComponent,
     LogsTableComponent,
     GetStartedComponent,

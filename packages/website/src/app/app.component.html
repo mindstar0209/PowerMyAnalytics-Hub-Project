@@ -17,8 +17,12 @@
       <app-nav-side [params]="params"></app-nav-side>
     </mat-sidenav>
 
-    <!-- Page content -->
-    <mat-sidenav-content>
+    <!-- Route -->
+    <mat-sidenav-content class="backgroundLight">
+      <!-- Banner -->
+      <app-banner *ngIf="(isIframe$ | async) === false"></app-banner>
+
+      <!-- Page content -->
       <div id="wrap-router">
         <router-outlet></router-outlet>
       </div>

@@ -1,10 +1,4 @@
-
-.background {
-  background: #00537B url('../assets/images/analytics-background.png') center center;
-  display: block;
-  padding: 0 16px 32px;
-}
-
+/* App container needs to have absolute positioning to allow sidenav to scroll separately */
 .app-container {
   display: flex;
   flex-direction: column;
@@ -15,17 +9,23 @@
   right: 0;
 }
 
+/* When the sidenav is not fixed, stretch the sidenav container to fill the available space. This
+causes <mat-sidenav-content> to act as our scrolling element for desktop layouts. */
 .sidenav-container {
-  /* When the sidenav is not fixed, stretch the sidenav container to fill the available space. This
-     causes `<mat-sidenav-content>` to act as our scrolling element for desktop layouts. */
   flex: 1;
   margin-top: 64px;
 }
 
+/* When the sidenav is fixed, don't constrain the height of the sidenav container. This allows the
+<body` to be our scrolling element for mobile layouts. */
 .is-small-screen .sidenav-container {
-  /* When the sidenav is fixed, don't constrain the height of the sidenav container. This allows the
-     `<body>` to be our scrolling element for mobile layouts. */
   flex: 1 0 auto;
+}
+
+.background {
+  background: #00537B url('../assets/images/analytics-background.png') center center;
+  display: block;
+  padding: 0 16px 32px;
 }
 
 #wrap-router {

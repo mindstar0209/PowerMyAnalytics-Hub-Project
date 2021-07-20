@@ -4,12 +4,16 @@
     <mat-icon *ngIf="icon" fontSet="material-icons-outlined" class="nav-color-blue page-icon">{{icon}}</mat-icon>
     <img *ngIf="iconImage" class="page-icon-image" [src]="'assets/icons/' + iconImage"/>
 
+    <!-- Title and optional subtitle -->
     <span class="nav-color-gray">{{title}}</span>
 
     <span *ngIf="subtitle" class="nav-color-gray">:</span>
     <span *ngIf="subtitle" class="nav-color-blue page-subtitle">{{subtitle}}</span>
 
+    <!-- Info -->
     <mat-icon *ngIf="infoIsVisible && info" fontSet="material-icons" class="page-icon-info"
-              [matTooltip]="info" [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'">info</mat-icon>
+              [matTooltip]="info"
+              [matTooltipClass]="'large-wide-tooltip'"
+              [matTooltipPosition]="'right'">info</mat-icon>
   </div>
 </section>

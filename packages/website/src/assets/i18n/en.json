@@ -130,10 +130,12 @@
     "tools": "Tools",
     "tools.templates": "Report Templates",
     "tools.schemaExplorer": "Schema Explorer",
-    "tools.downtimeMonitor": "Downtime Monitor"
+    "tools.downtimeMonitor": "Downtime Monitor",
+    "tools.plans": "Pricing Plans"
   },
 
   "app.nav": {
+    "support": "Support",
     "hub.settings": "Settings",
     "hub.members": "Members",
     "hub.usage": "Usage",
@@ -401,6 +403,7 @@
   "organizations.organization.billing.yearly": "yearly",
   "organizations.organization.billing.monthly": "monthly",
   "organizations.organization.billing.plans": {
+    "title": "Pricing Plans",
     "plansMonthlyYearly": "Monthly plans are paid each month. Yearly plans are paid once per year.",
     "addons": "Addons",
     "showPricing": "Show pricing",

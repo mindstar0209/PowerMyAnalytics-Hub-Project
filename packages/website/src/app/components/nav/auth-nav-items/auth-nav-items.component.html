@@ -35,7 +35,7 @@
           <!-- Current organization -->
           <div class="nav-item-hub-current">{{ organization.name }}</div>
 
-          <!-- Navigation to pages in organization routes -->
+          <!-- Navigation to pages in organization route -->
           <ng-container *ngFor="let menuItem of menuItems; index as i">
             <div class="nav-item-org nav-item-group-routed"
               [routerLink]="['organizations', organization.id, menuItem.route]" routerLinkActive="nav-color-active">
@@ -46,7 +46,7 @@
           </ng-container>
         </ng-container>
 
-        <!-- Organization list, allow switching -->
+        <!-- Organization list, allow organization switching -->
         <ng-container *ngIf="organizations$ | async as organizations">
           <ng-container *ngIf="organizations.length > 1">
             <div class="nav-divider">{{ t('group.switchHub') }}</div>

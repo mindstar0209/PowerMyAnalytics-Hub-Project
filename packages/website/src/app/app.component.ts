@@ -36,7 +36,6 @@ export class AppComponent implements OnInit {
   
   @ViewChild(MatSidenav) sidenav!: MatSidenav;
   isSidenavOpen = false;
-
   isScreenSmall: Observable<boolean>;
   params: Observable<Params> | undefined;
 
@@ -67,7 +66,7 @@ export class AppComponent implements OnInit {
     this.params = combineLatest(
       this.activatedRoute.pathFromRoot.map(route => route.params), Object.assign);
 
-    // Force resize event to fix issue with sidenav
+    // Force resize event to fix issue with sidenav initial state
     setTimeout(() => {
       window.dispatchEvent(new Event('resize'));
     }, 1000);

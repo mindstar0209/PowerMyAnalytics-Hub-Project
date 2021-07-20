@@ -127,6 +127,11 @@ export class NavSideComponent implements OnInit {
           titleKey: 'tools.downtimeMonitor',
           route: 'status',
           icon: 'health_and_safety'
+        },
+        {
+          titleKey: 'tools.plans',
+          route: 'plans',
+          icon: 'credit_card'
         }
       ]
     }

@@ -40,7 +40,7 @@ const routes: Routes = [
   },
   {
     path: 'plans',
-    loadChildren: () => import('./plans/plans.module').then(mod => mod.PlansModule)
+    loadChildren: () => import('./resources/plans/plans.module').then(mod => mod.PlansModule)
   },
   {
     path: 'resources',

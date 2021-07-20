@@ -1,15 +1,16 @@
-<ng-container *transloco="let t; read: 'app.nav.auth.notifications'">
+<ng-container *transloco="let t; read: 'app.nav'">
   <mat-toolbar>
     <mat-toolbar-row>
       <div class="toolbar-container">
         <div class="toolbar-left">
-          <!-- Toggle sidenav (only on small screen) -->
+          <!-- Toggle sidenav button (only on small screen) -->
           <button mat-icon-button class="sidenav-button"
                   [class.sidenav-open]="isSidenavOpen"
                   (click)="toggleSidenav.emit()">
             <mat-icon class="nav-button-offset" fontSet="material-icons">menu</mat-icon>
           </button>
 
+          <!-- Logo -->
           <img [routerLink]="['/']" alt="Logo" id="logo" src="assets/images/logo-orange.png"/>
         </div>
 
@@ -17,10 +18,11 @@
             <!-- Support -->
             <a mat-icon-button href="https://support.powermyanalytics.com/portal/kb" target="_blank" class="nav-button">
               <mat-icon class="nav-button-offset" fontSet="material-icons"
-                        [matTooltip]="'Support'"
+                        [matTooltip]="t('support')"
                         [matTooltipPosition]="'right'"
                         [matTooltipClass]="'nav-tooltip'">help</mat-icon>
             </a>
+            
             <!-- Hub menu -->
             <div class="nav-space"></div>
             <app-auth-nav-items></app-auth-nav-items>

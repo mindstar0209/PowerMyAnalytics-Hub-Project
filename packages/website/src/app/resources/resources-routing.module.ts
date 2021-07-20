@@ -7,6 +7,10 @@ const routes: Routes = [
     redirectTo: 'schema'
   },
   {
+    path: 'emails',
+    loadChildren: () => import('./emails/emails.module').then(mod => mod.EmailsModule)
+  },
+  {
     path: 'schema',
     loadChildren: () => import('./schema/schema.module').then(mod => mod.SchemaModule)
   },
@@ -15,13 +19,13 @@ const routes: Routes = [
     loadChildren: () => import('./screenshots/screenshots.module').then(mod => mod.ScreenshotsModule)
   },
   {
-    path: 'emails',
-    loadChildren: () => import('./emails/emails.module').then(mod => mod.EmailsModule)
-  },
-  {
     path: 'status',
     loadChildren: () => import('./downtime-status/downtime-status.module').then(mod => mod.DowntimeStatusModule)
-  }
+  },
+  {
+    path: 'plans',
+    loadChildren: () => import('./plans/plans.module').then(mod => mod.PlansModule)
+  },
 ];
 
 @NgModule({

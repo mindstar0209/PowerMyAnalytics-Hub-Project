@@ -17,7 +17,6 @@ import {ProvidersStateModel} from '@core/store/providers/providers.state';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BannerComponent implements OnInit {
-
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.connectorsProviders) providersState$: Observable<ProvidersStateModel>;
   banner$: Observable<any>;
@@ -27,13 +26,10 @@ export class BannerComponent implements OnInit {
   bannerNotificationIndex = 0;
 
   constructor(private store: Store, private router: Router) {
-    console.log('Banner construct');
   }
 
   ngOnInit() {
     // Create "notifications" for connections that have an expired token
-    console.log('Banner');
-
     this.banner$ = combineLatest([this.organization$, this.providersState$]).pipe(
       filter(([organization, providersState]) => Boolean(organization && providersState.isInitialized)),
       map(([organization, providersState]) => [Array.from(organization.connections.values()), providersState]),

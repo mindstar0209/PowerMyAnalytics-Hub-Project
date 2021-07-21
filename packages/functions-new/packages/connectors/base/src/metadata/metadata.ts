@@ -4,8 +4,8 @@ export class MetadataColor {
 }
 
 interface OptionalMetadata {
-  logo: string;
-  websiteType: string;
+  logo?: string;
+  websiteType?: string;
 }
 
 export class Metadata {

@@ -6,8 +6,8 @@ import {MailchimpAutomationEmailsReport} from './reports/automation_emails.repor
 import {MailchimpListGrowthReport} from './reports/list_growth.report';
 import {MailchimpCampaignsDimensionsReport} from './reports/campaigns_dimensions.report';
 import {MailchimpAccount, MailchimpProvider} from '../mailchimp.provider';
-import {MailchimpConnectorConfig} from './mailchimp.config';
-import {Connector} from '@pma-functions/connectors-base/src/base.connector';
+import {MailchimpConnectorConfig} from './config/mailchimp.config';
+import {Connector} from '@pma-functions/connectors-base/src/connector/base.connector';
 import {Metadata} from '@pma-functions/connectors-base/src/base.metadata';
 import {MailchimpLandingPagesReport} from './reports/landing_pages.report';
 

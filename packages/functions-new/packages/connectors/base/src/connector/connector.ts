@@ -798,29 +798,34 @@
 // }
 
 
-import {Provider} from './base.provider';
-import {ProviderAccountDocument} from '../../../../../connectors/base/account.document';
-import {ConnectorConfig} from './base.config';
-import {ConnectorReport} from './connector.report';
-import {Metadata} from './base.metadata';
+import {Provider} from '../base.provider';
+import {ConnectorReport} from './report/connector.report';
+import {ProviderAccountDocument} from '../account.document';
+import {Metadata} from '../metadata/metadata';
+import {ConnectorConfig} from './config/connector.config';
 
-export abstract class Connector<T extends ProviderAccountDocument> {
+export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;
 
-  readonly provider!: Provider;
-  readonly metadata: Metadata = this.provider.metadata;
+  abstract readonly provider: Provider;
+  metadata!: Metadata;
 
   abstract readonly config: ConnectorConfig;
   readonly reports: ConnectorReport[] = []; // The order of the reports sets their priority
 
-  abstract readonly dataStudioConfig?: {
+  abstract readonly dataStudioConfig: {
     appsScriptId: string;
     deploymentId: string;
     templateId?: string;
     type?: string; // Type for data studio, for connectors like instagram_ads
-  }
+  };
 
-  constructor() {
+  protected init() {
+    // Set metadata to be the provider metadata if not set
+    if (!this.metadata) {
+      this.metadata = this.provider.metadata;
+    }
+
     // Set color to be the provider color if not explicitly specified
     if (!this.metadata.color) {
       this.metadata.color = this.provider.metadata.color;

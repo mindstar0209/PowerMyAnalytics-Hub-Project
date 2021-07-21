@@ -1,9 +1,8 @@
-import {ProviderAccountDocument} from '../../../../../connectors/base/account.document';
 import {Auth} from './auth/base.auth';
-import {Metadata} from './base.metadata';
-import {AccountsService} from '../../../../../services/accounts.service';
-import {NotificationsService} from '../../../../../services/notifications/notifications.service';
 import * as oauth2 from 'simple-oauth2';
+import {accountsService, notificationsService} from '../../../../../functions/src/services';
+import {Metadata} from './metadata/metadata';
+import {ProviderAccountDocument} from './account.document';
 
 
 export abstract class Provider<T extends ProviderAccountDocument = ProviderAccountDocument> {
@@ -18,14 +17,14 @@ export abstract class Provider<T extends ProviderAccountDocument = ProviderAccou
 
   async lostAccountCredentials(account: T) {
     const accountId = this.id(account);
-    await AccountsService.update(accountId, {'token.invalid': true});
-    await NotificationsService.notifyAccountTokenExpired(AccountsService.accountRef(accountId), this, account.name, account.organizations || []);
+    await accountsService.update(accountId, {'token.invalid': true});
+    await notificationsService.notifyAccountTokenExpired(accountsService.accountRef(accountId), this, account.name, account.organizations || []);
   }
 
   abstract account(tokenObj: oauth2.Token, organizationRef?: FirebaseFirestore.DocumentReference): Promise<Omit<T, 'token' | 'type' | 'organizations'>>;
 
   id(account: T): string {
-    return this.type + '-' + String(account.id);
+    return account.type + '-' + String(account.id);
   }
 }
 

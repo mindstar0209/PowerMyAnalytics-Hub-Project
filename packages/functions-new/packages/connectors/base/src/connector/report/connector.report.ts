@@ -1,8 +1,9 @@
-import {readableName} from '../../../../../utils/snake-to-camel/readable-name';
+import {ConfigItem} from '../../../../../../../shared/types/connector';
 
 export abstract class ConnectorReport {
   abstract readonly type: string;
-  readonly title = readableName(this.type);
+  // readonly title = readableName(this.type); TODO
+  abstract readonly title: string;
 
   readonly dateColumns: string[] = ['date']; // Allowed date columns. The first is default.
 
@@ -18,9 +19,26 @@ export abstract class ConnectorReport {
   readonly defaultBackfillDays?: number; // To override the system wide task days default
 
   readonly asyncPollingWait: number = 1000; // For asynchronous tasks, how long to wait between polling
+
+  datesConfig(): ConfigItem | null {
+    if (this.dateColumns.length <= 1) {
+      return null;
+    }
+
+    return {
+      type: 'SELECT_SINGLE',
+      name: `date_${this.type}`,
+      displayName: `${this.title} Date`,
+      helpText: `What date to go by when reporting ${this.title}`,
+      integrations: {ga: false},
+      options: this.dateColumns.map((field, i) => ({label: field, value: i == 0 ? '' : field})),
+      parameterControl: {allowOverride: true}
+    };
+  }
 }
 
 export abstract class LifetimeConnectorReport extends ConnectorReport {
+  abstract readonly groupDateColumn: string;
   abstract readonly groupKeys: string[];
 
   readonly maxReportDays = Infinity;

@@ -16,6 +16,8 @@ export interface Connector {
   };
 }
 
+export type ConfigItemOptions = { label: string, value: string }[];
+
 export interface ActionableConfigItem {
   type: 'TEXTINPUT' | 'TEXTAREA' | 'SELECT_SINGLE' | 'SELECT_MULTIPLE' | 'CHECKBOX' | 'INFO';
   name: string;
@@ -23,7 +25,7 @@ export interface ActionableConfigItem {
   helpText?: string;
   default?: any;
   optional?: boolean;
-  options?: { label: string, value: string }[]; // for SELECT_SINGLE, SELECT_MULTIPLE
+  options?: ConfigItemOptions; // for SELECT_SINGLE, SELECT_MULTIPLE
   integrations?: { [key: string]: boolean };
   parameterControl?: { allowOverride: boolean };
 }
@@ -33,7 +35,7 @@ export interface InfoListConfigItem {
   name: string;
   displayName: string;
   helpText?: string;
-  options?: { label: string, value: string }[];
+  options?: ConfigItemOptions;
   parameterControl?: any;
 }
 

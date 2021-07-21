@@ -1,8 +1,8 @@
-import {ProviderAccountDocument} from '../../../../../connectors/base/account.document';
-import {ConfigItem} from '../../../../../../../shared/types/connector';
-import {currencies} from '../../utils/currencies/currencies';
+import {BadRequestError} from '@pma-functions/core/src/errors';
+import {ConfigItem, ConfigItemOptions} from '../../../../../../../shared/types/connector';
+import {currencies} from '../../../../../../../shared/utils/currencies/currencies';
+import {ProviderAccountDocument} from '../../account.document';
 import {Dictionary} from '../../../../../../../shared/interfaces/dictionary.interface';
-import {BadRequestError} from '../../../../../utils/errors/errors';
 
 const currencyConfigItem: ConfigItem = {
   type: 'SELECT_SINGLE',
@@ -14,9 +14,7 @@ const currencyConfigItem: ConfigItem = {
     value: key
   })),
   parameterControl: {allowOverride: true},
-  integrations: {
-    ga: false
-  }
+  integrations: {ga: false}
 };
 
 export class InvalidConfigRequestError extends BadRequestError {
@@ -26,36 +24,11 @@ export class InvalidConfigRequestError extends BadRequestError {
 }
 
 export abstract class ConnectorConfig {
-  readonly mainKeys: string[] = []; // What are the main fields in the config. Will match queries by this key
+  readonly mainKeys: string[] = []; // What are the main fields in the config. Will match queries by these keys.
   readonly isCurrencySupported: boolean = false; // Can edit the currency symbol during config?
 
-  constructor(protected connector: Connector) {
-  }
-
   async config(account: ProviderAccountDocument): Promise<ConfigItem[]> {
-    // By default, there is no config per account
-    return [];
-  }
-
-  datesConfig(): ConfigItem[] {
-    const config = [];
-
-    // Add date selectors if supported
-    for (const report of this.connector.reports) {
-      if (report.dateColumns.length > 0) {
-        config.push({
-          type: 'SELECT_SINGLE',
-          name: `date_${report.type}`,
-          displayName: `${report.title} Date`,
-          helpText: `What date to go by when reporting ${report.title}`,
-          integrations: {ga: false},
-          options: report.dateColumns.map((field, i) => ({label: field, value: i == 0 ? '' : field})),
-          parameterControl: {allowOverride: true}
-        });
-      }
-    }
-
-    return config;
+    return []; // By default, there is no config per account
   }
 
   async get(account: ProviderAccountDocument): Promise<ConfigItem[]> {
@@ -64,7 +37,7 @@ export abstract class ConnectorConfig {
     // Sort config items lexicographically
     for (const item of config) {
       if (item.type === 'SELECT_SINGLE' || item.type === 'SELECT_MULTIPLE') {
-        const options = item.options || [];
+        const options = item.options as ConfigItemOptions;
         options.sort((a, b) => a.label.toLowerCase() > b.label.toLowerCase() ? 1 : -1);
       }
     }
@@ -81,10 +54,11 @@ export abstract class ConnectorConfig {
       config.push(currencyConfigItem);
     }
 
-    return config.concat(this.datesConfig());
+    return config;
   }
 
-  parse(obj: Dictionary) {
+  // Receives config as an object. Arrays as comma separated items
+  parse(obj: Dictionary): Dictionary {
     const config: Dictionary = {...obj};
 
     if (this.mainKeys.length > 0) {

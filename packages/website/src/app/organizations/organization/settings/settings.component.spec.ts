@@ -5,7 +5,7 @@ import {SettingsComponent} from './settings.component';
 describe('ProfileComponent', () => {
   let component: SettingsComponent;
   let fixture: ComponentFixture<SettingsComponent>;
-SettingsComponent
+
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [SettingsComponent]

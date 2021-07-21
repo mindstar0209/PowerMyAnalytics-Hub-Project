@@ -12,7 +12,7 @@ import {BaseComponent} from '@shared/components/base/base.component';
 export class PageTitleComponent extends BaseComponent implements AfterViewInit, OnInit, OnDestroy {
   @HostBinding('style.background')
 
-  @Input() title: string = '';
+  @Input() title: string;
   @Input() subtitle: string;
   @Input() info: string;
   @Input() icon: string;
@@ -20,7 +20,7 @@ export class PageTitleComponent extends BaseComponent implements AfterViewInit, 
 
   infoIsVisible = false;
 
-  private siteTitle = 'PMA'; //'Power My Analytics';
+  private siteTitle = 'PMA'; // Shorten from 'Power My Analytics' so page name is visible
 
   constructor(private titleService: Title, private elRef: ElementRef, private translocoService: TranslocoService) {
     super();
@@ -39,7 +39,7 @@ export class PageTitleComponent extends BaseComponent implements AfterViewInit, 
   }
 
   setTitle() {
-    const content = this.title; //this.elRef.nativeElement.innerText.trim();
+    const content = this.title; // Use explicit title instead of: this.elRef.nativeElement.innerText.trim();
     if (content.length > 0) {
       this.titleService.setTitle(this.siteTitle + ' - ' + content);
     }

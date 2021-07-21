@@ -24,7 +24,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
 
   form: FormGroup;
   translationPathRoot = 'organizations.organization.billing.';
-  
+
   constructor(private store: Store,
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,
@@ -76,7 +76,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     }
     return 'accent';
   }
-  
+
   cancelSubscription(organizationId: string, title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 

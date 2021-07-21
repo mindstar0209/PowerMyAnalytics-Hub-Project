@@ -33,19 +33,19 @@ export class AppComponent implements OnInit {
   @Select(state => Boolean(state.auth.isInitialized && !state.auth.isLoggedIn)) isLoggedOut$: Observable<boolean>;
 
   loaderDialog: MatDialogRef<MatProgressSpinner>;
-  
+
   @ViewChild(MatSidenav) sidenav!: MatSidenav;
   isSidenavOpen = false;
   isScreenSmall: Observable<boolean>;
   params: Observable<Params> | undefined;
 
   constructor(private router: Router,
-    private route: ActivatedRoute,
-    private activatedRoute: ActivatedRoute,
-    private snackBar: MatSnackBar,
-    private dialog: MatDialog,
-    private store: Store,
-    private breakpoints: BreakpointObserver) {
+              private route: ActivatedRoute,
+              private activatedRoute: ActivatedRoute,
+              private snackBar: MatSnackBar,
+              private dialog: MatDialog,
+              private store: Store,
+              private breakpoints: BreakpointObserver) {
 
     (window as any).store = this.store.select(state => state);
 

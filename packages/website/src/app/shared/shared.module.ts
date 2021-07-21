@@ -75,21 +75,6 @@ import {MatRadioModule} from '@angular/material/radio';
 import {IntegrationComponent} from './components/integration/integration.component';
 import {UsageTableComponent} from './components/usage-table/usage-table.component';
 import {BackfillMenuModule} from '../components/backfill-menu/backfill-menu.module';
-import {faBars} from '@fortawesome/pro-solid-svg-icons/faBars';
-
-import {faAlbumCollection} from '@fortawesome/pro-solid-svg-icons/faAlbumCollection';
-import {faHouseUser} from '@fortawesome/pro-solid-svg-icons/faHouseUser';
-import {faFileExport} from '@fortawesome/pro-solid-svg-icons/faFileExport';
-import {faTools} from '@fortawesome/pro-solid-svg-icons/faTools';
-import {faObjectGroup} from '@fortawesome/pro-solid-svg-icons/faObjectGroup';
-import {faUsers} from '@fortawesome/pro-solid-svg-icons/faUsers';
-import {faMoneyBill} from '@fortawesome/pro-solid-svg-icons/faMoneyBill';
-import {faEllipsisV} from '@fortawesome/pro-solid-svg-icons/faEllipsisV';
-import {faBell} from '@fortawesome/pro-solid-svg-icons/faBell';
-import {faQuestionCircle} from '@fortawesome/pro-solid-svg-icons/faQuestionCircle';
-import {faTimesCircle} from '@fortawesome/pro-solid-svg-icons/faTimesCircle';
-import {faBolt} from '@fortawesome/pro-solid-svg-icons/faBolt';
-
 import {MatIconModule} from '@angular/material/icon';
 
 const sharedPipes = [
@@ -172,8 +157,7 @@ export class SharedModule {
     const lightIcons = [falChevronDown, falChevronLeft, falChevronRight, faTimes];
     const regularIcons = [faSearch];
     const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faMinus, faPlus, faCheckCircle, faInfoCircle,
-      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock, faCaretDown, faBars,
-      faAlbumCollection, faHouseUser, faFileExport, faTools, faObjectGroup, faUsers, faMoneyBill, faEllipsisV, faBell, faQuestionCircle, faTimesCircle, faBolt];
+      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock, faCaretDown];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

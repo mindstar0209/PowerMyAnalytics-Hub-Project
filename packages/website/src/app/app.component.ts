@@ -1,18 +1,18 @@
-import { Component, HostBinding, OnInit, ViewChild } from '@angular/core';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { distinctUntilChanged, filter, first, map, tap } from 'rxjs/operators';
-import { ActivatedRoute, Params, Router } from '@angular/router';
-import { ResetLogs, StreamLogs } from '@store/logs/logs.actions';
-import { LogsDialogComponent } from './components/logs-dialog/logs-dialog.component';
-import { Select, Store } from '@ngxs/store';
-import { combineLatest, Observable, of } from 'rxjs';
-import { MatProgressSpinner, MatSpinner } from '@angular/material/progress-spinner';
-import { PromptDialogComponent } from '@shared/components/prompt-dialog/prompt-dialog.component';
-import { ResetError, SetIframe } from '@store/app/app.actions';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { RedirectAfterSignIn } from '@store/auth/auth.actions';
-import { BreakpointObserver } from '@angular/cdk/layout';
-import { MatDrawerToggleResult, MatSidenav } from '@angular/material/sidenav';
+import {Component, HostBinding, OnInit, ViewChild} from '@angular/core';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {distinctUntilChanged, filter, first, map, tap} from 'rxjs/operators';
+import {ActivatedRoute, Params, Router} from '@angular/router';
+import {ResetLogs, StreamLogs} from '@store/logs/logs.actions';
+import {LogsDialogComponent} from './components/logs-dialog/logs-dialog.component';
+import {Select, Store} from '@ngxs/store';
+import {combineLatest, Observable, of } from 'rxjs';
+import {MatProgressSpinner, MatSpinner} from '@angular/material/progress-spinner';
+import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
+import {ResetError, SetIframe} from '@store/app/app.actions';
+import {MatSnackBar} from '@angular/material/snack-bar';
+import {RedirectAfterSignIn} from '@store/auth/auth.actions';
+import {BreakpointObserver} from '@angular/cdk/layout';
+import {MatDrawerToggleResult, MatSidenav} from '@angular/material/sidenav';
 
 const SMALL_WIDTH_BREAKPOINT = 959; // This breakpoint values needs to stay in sync with the related Sass variable in src/styles/_constants.scss.
 
@@ -102,7 +102,7 @@ export class AppComponent implements OnInit {
       filter(isLoading => isLoading || Boolean(this.loaderDialog)),
       tap(isLoading => {
         if (isLoading) {
-          this.loaderDialog = this.dialog.open(MatSpinner, { panelClass: 'app-loader-dialog' });
+          this.loaderDialog = this.dialog.open(MatSpinner, {panelClass: 'app-loader-dialog'});
         } else {
           this.loaderDialog.close();
           delete this.loaderDialog;
@@ -150,17 +150,17 @@ export class AppComponent implements OnInit {
     this.store.dispatch(new StreamLogs(entityPath));
 
     // Open Dialog
-    const dialogRef = this.dialog.open(LogsDialogComponent, { panelClass: ['main-dialog', 'logs-dialog'] });
+    const dialogRef = this.dialog.open(LogsDialogComponent, {panelClass: ['main-dialog', 'logs-dialog']});
 
     // After Dialog closes, stop streaming
     dialogRef.afterClosed().pipe(
       first(),
       tap(() => this.store.dispatch(new ResetLogs())),
       tap(() => {
-        const params = { ...this.route.snapshot.queryParams };
+        const params = {...this.route.snapshot.queryParams};
         delete params.logs;
 
-        this.router.navigate([], { queryParams: params });
+        this.router.navigate([], {queryParams: params});
       })
     ).subscribe();
   }

@@ -582,6 +582,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       newTask.auxiliary.async = extra.data;
     } else if (extra instanceof PaginationComplexResponse) {
       newTask.auxiliary.page = extra.page;
+      delete newTask.failed; // reset failed counter for the next page
     } else if (extra instanceof DateSplitComplexResponse) {
       newTask.dates = {
         start: toShortISO(extra.start),

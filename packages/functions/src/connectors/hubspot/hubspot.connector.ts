@@ -57,7 +57,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
     tickets: ['createdate', ['ticket_hs_object_id']]
   };
 
-  noOverride = new Set(['contacts', 'companies', 'deals', 'tickets']); // do not delete by date range, replace by key. for updated entities.
+  noOverride = new Set(['deals', 'tickets']); // do not delete by date range, replace by key. for updated entities.
   dontFetch = new Set<HubSpotType>(['utm_campaign', 'utm_source', 'utm_medium', 'utm_content', 'utm_term', 'forms', 'pages', 'landing_pages']);
   dateRangeSensitive = {
     utm_campaign: Infinity, // total by date range. don't split.
@@ -93,12 +93,28 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
   datesConfig = {
     contacts: {
       displayName: 'Contacts dates based on',
-      options: [{label: 'Create Date', value: 'createdate'}]
+      options: [
+        {label: 'Create Date', value: 'createdate'},
+        {label: 'Lifecycle Stage Lead Date', value: 'hs_lifecyclestage_lead_date'},
+        {
+          label: 'Lifecycle Stage Marketing Qualified Lead Date',
+          value: 'hs_lifecyclestage_marketingqualifiedlead_date'
+        },
+        {label: 'Lifecycle Stage Opportunity Date', value: 'hs_lifecyclestage_opportunity_date'},
+        {label: 'Lifecycle Stage Sales Qualified Lead Date', value: 'hs_lifecyclestage_salesqualifiedlead_date'},
+        {label: 'Lifecycle Stage Evangelist Date', value: 'hs_lifecyclestage_evangelist_date'},
+        {label: 'Lifecycle Stage Customer Date', value: 'hs_lifecyclestage_customer_date'},
+        {label: 'Lifecycle Stage Subscriber Date', value: 'hs_lifecyclestage_subscriber_date'},
+        {label: 'Lifecycle Stage Other Date', value: 'hs_lifecyclestage_other_date'},
+        {label: 'First Conversion Date', value: 'first_conversion_date'},
+        {label: 'Recent Conversion Date', value: 'recent_conversion_date'}
+      ]
     },
     deals: {
       displayName: 'Deals dates based on',
       options: [
         {label: 'Create Date', value: 'createdate'},
+        {label: 'Last Modified Date', value: 'hs_lastmodifieddate'},
         {label: 'Closed Date', value: 'closedate'}
       ]
     }
@@ -251,7 +267,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
     // retrieve "contact", "companies", "deal", "ticket" custom properties
     const customproperties: Dictionary<HubSpotCustomProperty[]> = {};
-    await Promise.all(Object.entries(HubspotPropertiesTypes).map(async([type, version]) => {
+    await Promise.all(Object.entries(HubspotPropertiesTypes).map(async ([type, version]) => {
       const properties = await this.properties(account.token, type, version as string);
       customproperties[type] = properties.custom.map((p: any) => ({
         name: p.name,
@@ -479,7 +495,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
           // TODO after adding formTypes: 'ALL' - shouldn't get to this code
           // not all forms are being retrieved from formsReq endpoint, ask individually. contact hubspot if this solution make problems
-          await Promise.all(res.map((datum: any) => datum.breakdown).filter((f: any) => !formsDimensionsMap[f]).map(async(f: any) => {
+          await Promise.all(res.map((datum: any) => datum.breakdown).filter((f: any) => !formsDimensionsMap[f]).map(async (f: any) => {
             try {
               const formReq = await this.provider.request(`forms/v2/forms/${f}`, account.token, 'form');
               const formRes = formReq.data;
@@ -532,13 +548,12 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
         customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
         properties = (HubSpotDefaultProperties[config.type] as string[]).concat(customProperties);
 
-        req = await this.provider.request('contacts/v1/lists/all/contacts/all/', account.token, 'contacts', {
-          count: 100,
-          property: properties,
-          // propertyMode: 'value_and_history',
-          ...config.page
+        req = await this.provider.request('crm/v3/objects/contacts', account.token, 'contacts', {
+          properties: properties.join(','),
+          limit: 100,
+          after: config.page || 0
         });
-        const contacts = req.data.contacts;
+        const contacts = req.data.results;
 
         customPropertiesSet = new Set(customProperties);
 
@@ -547,11 +562,12 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           const custom: any = {};
 
           Object.keys(datum).forEach(key => {
-            // date is in timestamp or ' '
-            fixed[key] = key.indexOf('date') > -1 || key.indexOf('timestamp') > -1 ? datum[key].value ? new Date(Number(datum[key].value)) : null : datum[key].value;
+            fixed[key] = datum[key];
 
             if (customPropertiesSet.has(key)) { // collect custom properties
-              custom[key] = fixed[key];
+              if (fixed[key]) {
+                custom[key] = fixed[key];
+              }
               delete fixed[key];
             }
           });

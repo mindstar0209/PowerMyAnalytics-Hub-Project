@@ -1,14 +1,16 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
+import {AsyncDataResponse, DataResponse, DateSplitComplexResponse} from '../base/data-response/data-response';
 import {ShopifyAccount, ShopifyOAuthProvider} from './shopify.oauth';
-import {ServerError, SplitDatesRetryError, TryAgainSoonError, UnrecoverableError} from '../../utils/errors/errors';
+import {ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {innerQuery} from './shopify.config';
 import {Request} from 'express';
 import {SchemaItem} from '../../../../shared/types/connector';
 import {filterGenerator, mapGenerator} from '../../utils/flat-array/flat-array';
+import {equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
+import {toShortISO} from '../../../../shared/utils/date/date';
 import moment = require('moment-timezone');
 
 export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
@@ -240,7 +242,16 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       if (reportStatus.errorCode === 'ACCESS_DENIED') {
         throw new UnrecoverableError(reportStatus.status + ' - ' + reportStatus.errorCode);
       }
-      throw new SplitDatesRetryError();
+
+      // Split date range, reset async
+      if (toShortISO(dateRange.start) !== toShortISO(dateRange.end)) {
+        const dRange = {...dateRange, exclusive: this.dateRangeExclusive.has(config.type)};
+        const dateRanges = equallySplitDateRange(dRange);
+        console.info('Data limit reached. Splitting request by date', dateRanges);
+        return new DataResponse([], dateRanges.map(({start, end}) => new DateSplitComplexResponse(start, end, true)));
+      }
+
+      throw new TryAgainSoonResetAuxiliaryError();
     }
 
     return false;

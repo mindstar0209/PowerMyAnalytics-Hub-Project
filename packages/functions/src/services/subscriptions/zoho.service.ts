@@ -3,7 +3,7 @@ import {admin, defaultBucket} from '../../firebase';
 import {SubscriptionsServiceConfig} from '../../config/zoho';
 import {PricingInterface, TransactionType, ZohoCustomer, ZohoCustomerCardsResponse, ZohoCustomerContact, ZohoCustomerContactResponse, ZohoCustomerContactsResponse, ZohoCustomerCreditCard, ZohoCustomerResponse, ZohoCustomersResponse, ZohoCustomerTransaction, ZohoCustomerTransactionsResponse, ZohoHostedPageResponse, ZohoInvoice, ZohoInvoicesResponse, ZohoResponse, ZohoSubscription, ZohoSubscriptionResponse} from '../../../../shared/interfaces/zoho-subscriptions.interface';
 import {OrganizationBilling, OrganizationBillingDetails, OrganizationDocumentBilling, OrganizationModelBilling} from '../../../../shared/types/organization';
-import {CodedError} from '../../utils/errors/errors';
+import {CodedError, ServerError} from '../../utils/errors/errors';
 import {ItemParams, TransactionParams} from 'universal-analytics';
 import {wait} from '../../../../shared/utils/wait/wait';
 import {mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
@@ -20,11 +20,56 @@ export class SubscriptionsService {
 
   private organizationsService!: OrganizationsService;
 
+  private tokenRef: admin.database.Reference = admin.database().ref().child('zohoToken');
+  private token = {value: null, expiry: 0};
+
   init(organizationsService: OrganizationsService) {
     this.organizationsService = organizationsService;
   }
 
   constructor(private config: SubscriptionsServiceConfig) {
+  }
+
+  async getAccessToken(forceRefresh = false) {
+    // Use refresh token to get new access token if expired
+    if (this.token.expiry < Date.now() || forceRefresh) {
+      const urlToken = this.config.oAuthConfig.tokenHost + this.config.oAuthConfig.tokenPath + '?' + new URLSearchParams({
+        refresh_token: this.config.refreshToken,
+        grant_type: 'refresh_token',
+        client_id: this.config.oAuthConfig.clientId,
+        client_secret: this.config.oAuthConfig.clientSecret,
+        scope: this.config.oAuthConfig.authScope as string,
+        redirect_uri: this.config.redirectUri
+      });
+
+      // Can't make async transaction, so we first get db value, then update it
+      const tokenSnapshot = await this.tokenRef.once('value');
+      const token = tokenSnapshot.exists() ? tokenSnapshot.val() : {};
+
+      if (!token || token.expiry < Date.now() || forceRefresh) {
+        console.log('Zoho access token request:', urlToken);
+        const responseToken = await fetch(urlToken, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'}
+        });
+        const jsonToken = await responseToken.json();
+        console.log('Zoho response:', jsonToken);
+
+        if (jsonToken.error) {
+          throw new ServerError(jsonToken.error);
+        }
+
+        this.token = {
+          value: jsonToken.access_token,
+          expiry: Date.now() + jsonToken.expires_in - 5000 // remove 5 seconds for boundary
+        };
+        await this.tokenRef.set(this.token);
+      } else {
+        this.token = token;
+      }
+    }
+
+    return this.token.value;
   }
 
   static isActive(status: string) {
@@ -60,11 +105,15 @@ export class SubscriptionsService {
     url += endPoint.indexOf('?') > -1 ? '&' : '?';
     url += 'page=' + page;
 
-    const res = await fetch(url, {
+    const headers = await this.getHeaders();
+    const options = {
       method: method,
       body: JSON.stringify(body),
-      headers: this.getHeaders()
-    });
+      headers
+    };
+    console.info('Requesting ZOHO', url, options);
+
+    const res = await fetch(url, options);
 
     const json: ZohoResponse = await res.json();
     // console.log('ZohoResponse:', json);
@@ -72,6 +121,10 @@ export class SubscriptionsService {
     if (json.code !== 0) {
       if (json.code === 1000 && retries) { // The requested action could not be completed. Please try again.
         await wait(1000);
+        return this.request<T>(endPoint, method, body, paginate, page, retries - 1);
+      }
+      if (json.code === 57 && retries) { // You are not authorized to perform this operation
+        await this.getAccessToken(true);
         return this.request<T>(endPoint, method, body, paginate, page, retries - 1);
       }
       throw new CodedError(json.code, method + ' ' + endPoint + ' - ' + json.message);
@@ -412,7 +465,7 @@ export class SubscriptionsService {
 
     const proxy = await fetch(pdfUrl, {
       headers: {
-        ...this.getHeaders(),
+        ...await this.getHeaders(),
         Accept: 'application/pdf'
       }
     });
@@ -518,9 +571,9 @@ export class SubscriptionsService {
     return result;
   }
 
-  private getHeaders() {
+  private async getHeaders() {
     return {
-      'Authorization': 'Zoho-authtoken ' + this.config.authToken,
+      'Authorization': 'Zoho-oauthtoken ' + await this.getAccessToken(),
       'X-com-zoho-subscriptions-organizationid': this.config.organizationId,
       'Content-Type': 'application/json'
     };

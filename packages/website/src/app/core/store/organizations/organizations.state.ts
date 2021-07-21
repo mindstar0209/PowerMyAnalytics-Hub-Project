@@ -76,7 +76,20 @@ export class OrganizationsState implements NgxsOnInit {
    */
   @Selector()
   static list(state: OrganizationsStateModel) {
-    return state && state.entities ? Object.values(state.entities) : [];
+    const organizations = state.entities ? Object.values(state.entities) : [];
+
+    // Sort alphabetically with inactive organizations last
+    organizations.sort((a, b) => {
+      if (!a.billing.isActive && b.billing.isActive) {
+        return 1;
+      } else if (a.billing.isActive && !b.billing.isActive) {
+        return -1;
+      } else {
+        return (a.name.toLowerCase() < b.name.toLowerCase()) ? -1 : (a.name.toLowerCase() > b.name.toLowerCase()) ? 1 : 0;
+      }
+    });
+
+    return organizations;
   }
 
   /**

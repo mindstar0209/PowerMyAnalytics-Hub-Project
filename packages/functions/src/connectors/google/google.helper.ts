@@ -73,17 +73,16 @@ export class GoogleAPIClient {
     // pagination - accounts.locations.list OR accounts.locations.reviews.list
     // TODO make complex pagination
     if ('nextPageToken' in json) {
-      console.log('in pagination');
+      console.log('in pagination nextPageToken');
       const contentType = Object.keys(json)[0];
       const next = await this.request(path.split('?')[0] + '?' + 'pageToken=' + json.nextPageToken, token);
       json[contentType] = json[contentType].concat(next[contentType]);
     }
 
     if ('nextLink' in json) { // GA connector pagination - getting views
-      console.log('in pagination');
+      console.log('in pagination nextLink');
       const contentType = Object.keys(json)[0];
-      const startIndex = json.startIndex + json.itemsPerPage;
-      const next = await this.request(path.split('?')[0] + '?' + 'startIndex=' + startIndex, token);
+      const next = await this.request(json.nextLink, token);
       json[contentType] = json[contentType].concat(next[contentType]);
     }
 

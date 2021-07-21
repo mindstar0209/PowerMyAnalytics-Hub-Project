@@ -70,6 +70,7 @@ export interface ReportDataConfig {
 }
 
 export interface DataStudioConfig {
+  sourceName?: string;
   appsScriptId?: string;
   deploymentId: string;
   templateId?: string;
@@ -171,6 +172,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       account = await this.provider.getAccountByData(account_); // Refresh token if needed
       try {
         reportStatus = await this.asyncReportStatus(account, dateRange, config, reportInfo);
+
+        if (reportStatus instanceof DataResponse) {
+          return reportStatus;
+        }
       } catch (e) {
         // In case of reset task, go into a recursion loop
         if (e instanceof TryAgainSoonResetAuxiliaryError) {
@@ -210,7 +215,8 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       } else if (extra instanceof PaginationComplexResponse) {
         return this.syncData(account, dateRange, {...config, page: extra.page}, asyncData);
       } else if (extra instanceof DateSplitComplexResponse) {
-        return this.syncData(account, {...dateRange, start: extra.start, end: extra.end}, config, asyncData);
+        const newAsyncData = extra.resetAsync ? undefined : asyncData;
+        return this.syncData(account, {...dateRange, start: extra.start, end: extra.end}, config, newAsyncData);
       } else {
         throw new ServerError('Unhandled async response type');
       }
@@ -555,6 +561,9 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
 
       if (task.auxiliary.async) {
         const reportStatus = await this.asyncReportStatus(account, dates, dataConfig, task.auxiliary.async);
+        if (reportStatus instanceof DataResponse) {
+          return reportStatus;
+        }
         if (!reportStatus) {
           throw new TryAgainSoonError('Report is not ready yet');
         }
@@ -573,12 +582,16 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       newTask.auxiliary.async = extra.data;
     } else if (extra instanceof PaginationComplexResponse) {
       newTask.auxiliary.page = extra.page;
+      delete newTask.failed; // reset failed counter for the next page
     } else if (extra instanceof DateSplitComplexResponse) {
       newTask.dates = {
         start: toShortISO(extra.start),
         end: toShortISO(extra.end),
         exclusive: newTask.dates.exclusive || false,
       };
+      if (extra.resetAsync) {
+        delete newTask.auxiliary;
+      }
     } else {
       throw new UnrecoverableError('Unhandled async response type');
     }
@@ -776,7 +789,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return dbs.map(db => dbTask(task, db));
   }
 
-  async formatReportData(data: Dictionary[], account?: ProviderAccountDocument): Promise<Dictionary[]> {
+  async formatReportData(data: Dictionary[], account?: ProviderAccountDocument, config?: any): Promise<Dictionary[]> {
     return data;
   }
 

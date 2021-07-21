@@ -14,8 +14,8 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
     };
     searchConsole: string;
     youtube: {
-      main: string;
-      report: string;
+      data: string;
+      analytics: string;
     }
   };
 }
@@ -29,7 +29,7 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
   tokenPath: 'token',
   authorizationHost: 'https://accounts.google.com/o/oauth2/v2/',
   authorizationPath: 'auth',
-  authScope: 'profile openid email https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/webmasters.readonly',
+  authScope: 'profile openid email https://www.googleapis.com/auth/adwords https://www.googleapis.com/auth/business.manage https://www.googleapis.com/auth/analytics https://www.googleapis.com/auth/analytics.edit https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/youtube',
   developerToken: 'I7fO8dEslQDvgFbWNLA8gA',
   api: {
     authentication: 'https://www.googleapis.com/',
@@ -42,8 +42,8 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
     },
     searchConsole: 'https://www.googleapis.com/webmasters/v3/',
     youtube: {
-      main: 'https://www.googleapis.com/youtube/v3/',
-      report: 'https://youtubeanalytics.googleapis.com/v2/reports?'
+      data: 'https://www.googleapis.com/youtube/v3/',
+      analytics: 'https://youtubeanalytics.googleapis.com/v2/'
     }
   }
 };
@@ -70,7 +70,7 @@ export const googleAdsFields: Dictionary = {
 
 export const googleAdsSqlQueries: Dictionary = {
   customers: 'SELECT customer_client.client_customer, customer_client.level, customer_client.manager, customer_client.descriptive_name, customer_client.currency_code, customer_client.time_zone, customer_client.id FROM customer_client WHERE customer_client.level <= 1',
-  campaigns_dimensions: 'SELECT campaign.advertising_channel_sub_type, campaign.target_roas.target_roas, campaign.target_cpa.target_cpa_micros, campaign.name, campaign.id, campaign_budget.amount_micros, campaign.status, campaign.optimization_score, campaign.advertising_channel_type, campaign.bidding_strategy_type, campaign.serving_status FROM campaign',
+  campaigns_dimensions: 'SELECT campaign.advertising_channel_sub_type, campaign.target_roas.target_roas, campaign.target_cpa.target_cpa_micros, campaign.name, campaign.id, campaign_budget.amount_micros, campaign_budget.total_amount_micros, campaign.status, campaign.optimization_score, campaign.advertising_channel_type, campaign.bidding_strategy_type, campaign.serving_status FROM campaign',
   ad_groups_dimensions: 'SELECT campaign.id, ad_group.ad_rotation_mode, ad_group.name, campaign.name, ad_group.id, ad_group.status, campaign.status, ad_group.type FROM ad_group',
   ads_dimensions: 'SELECT ad_group.id, campaign.id, ad_group_ad.ad.video_ad.in_stream.action_headline, ad_group_ad.ad.responsive_display_ad.descriptions, ad_group_ad.ad.responsive_display_ad.headlines, ad_group_ad.ad.responsive_display_ad.marketing_images, ad_group_ad.ad.display_url, ad_group_ad.ad.final_urls, ad_group_ad.ad.expanded_text_ad.path1, ad_group_ad.ad.expanded_text_ad.headline_part3, ad_group_ad.ad.expanded_text_ad.headline_part2, ad_group_ad.ad.expanded_text_ad.headline_part1, ad_group_ad.ad.expanded_text_ad.description2, ad_group_ad.ad.expanded_text_ad.description, ad_group_ad.ad.expanded_text_ad.headline_part2, ad_group_ad.ad.video_ad.discovery.description1, ad_group_ad.ad.video_ad.discovery.description2, ad_group_ad.ad.video_ad.discovery.headline, ad_group_ad.ad.responsive_search_ad.descriptions, ad_group_ad.ad.responsive_search_ad.headlines, ad_group_ad.ad.responsive_search_ad.path1, ad_group_ad.ad.responsive_search_ad.path2, ad_group_ad.ad.image_ad.image_url, ad_group_ad.ad.image_ad.mime_type, ad_group_ad.ad.image_ad.name, ad_group_ad.ad.image_ad.preview_image_url , ad_group_ad.ad.call_only_ad.headline1, ad_group_ad.ad.call_only_ad.headline2, ad_group_ad.ad.call_only_ad.phone_number, ad_group_ad.ad.call_only_ad.phone_number_verification_url, ad_group_ad.ad.call_only_ad.business_name, ad_group_ad.ad.call_only_ad.description1, ad_group_ad.ad.call_only_ad.description2, ad_group_ad.ad.call_only_ad.country_code, ad_group_ad.ad.responsive_display_ad.business_name, ad_group_ad.ad.responsive_display_ad.headlines, ad_group_ad.ad.responsive_display_ad.descriptions, ad_group_ad.ad.expanded_dynamic_search_ad.description, ad_group_ad.ad.expanded_dynamic_search_ad.description2, ad_group_ad.ad_group, ad_group_ad.ad.text_ad.description2, ad_group_ad.ad.text_ad.headline, ad_group_ad.ad.text_ad.description1, ad_group_ad.ad_strength, ad_group_ad.policy_summary.approval_status, ad_group_ad.ad.name, ad_group_ad.ad.id, ad_group_ad.ad.type, ad_group_ad.status FROM ad_group_ad',
   assets: 'SELECT asset.id, asset.image_asset.full_size.url FROM asset',
@@ -103,7 +103,42 @@ export const GoogleSearchConsoleDimensions = ['date', 'query', 'page', 'country'
 
 // Google YouTube
 export const YouTubeFields: Dictionary = {
-  'dimensions': ['ageGroup', 'channel', 'country', 'day', 'gender', 'month', 'sharingService', 'uploaderType', 'video'],
-  'metrics': ['annotationClickThroughRate', 'annotationCloseRate', 'averageViewDuration', 'comments', 'dislikes', 'estimatedMinutesWatched', 'estimatedRevenue', 'likes', 'shares', 'subscribersGained', 'subscribersLost', 'averageViewDuration', 'viewerPercentage', 'views']
+  'dimensions': ['video', 'country', 'gender', 'ageGroup', 'day', 'month', 'sharingService', 'subscribedStatus', 'deviceType', 'operatingSystem', 'liveOrOnDemand'],
+  'metrics': ['views', 'subscribersGained', 'averageViewDuration', 'likes', 'shares', 'subscribersLost', 'comments', 'dislikes', 'estimatedMinutesWatched', 'annotationClosableImpressions', 'annotationCloses', 'annotationImpressions', 'annotationClicks', 'annotationClickableImpressions', 'estimatedRedMinutesWatched', 'redViews', 'videosAddedToPlaylists', 'videosRemovedFromPlaylists', 'cardImpressions', 'cardClicks', 'cardTeaserImpressions', 'cardTeaserClicks'],
+  'percentage': ['viewerPercentage', 'averageViewPercentage', 'cardClickRate', 'annotationClickThroughRate', 'annotationCloseRate', 'cardTeaserClickRate']
 };
-// averageViewDuration, estimatedRevenue - problematics - mixed and match
+
+export const YouTubeVideoCategories: Dictionary<string> = {
+  '1': 'Film & Animation',
+  '2': 'Autos & Vehicles',
+  '10': 'Music',
+  '15': 'Pets & Animals',
+  '17': 'Sports',
+  '18': 'Short Movies',
+  '19': 'Travel & Events',
+  '20': 'Gaming',
+  '21': 'Videoblogging',
+  '22': 'People & Blogs',
+  '23': 'Comedy',
+  '24': 'Entertainment',
+  '25': 'News & Politics',
+  '26': 'Howto & Style',
+  '27': 'Education',
+  '28': 'Science & Technology',
+  '29': 'Nonprofits & Activism',
+  '30': 'Movies',
+  '31': 'Anime/Animation',
+  '32': 'Action/Adventure',
+  '33': 'Classics',
+  '34': 'Comedy',
+  '35': 'Documentary',
+  '36': 'Drama',
+  '37': 'Family',
+  '38': 'Foreign',
+  '39': 'Horror',
+  '40': 'Sci-Fi/Fantasy',
+  '41': 'Thriller',
+  '42': 'Shorts',
+  '43': 'Shows',
+  '44': 'Trailers'
+};

@@ -79,6 +79,9 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       ad_groups_dimensions: adGroupsDimensionsJoin,
       campaigns_dimensions: campaignsDimensionsJoin
     },
+    campaigns_insights: {
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
     keywords: {
       ad_groups_dimensions: adGroupsDimensionsJoin,
       campaigns_dimensions: campaignsDimensionsJoin
@@ -97,21 +100,23 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
   };
 
-  googleAnalyticsConfig = {
-    date: [this.dateColumn],
-    source: ['utm_source'],
-    medium: ['utm_medium'],
-    campaign: ['utm_campaign', 'campaign_name'],
-    adContent: ['utm_content'],
-    keyword: ['keyword'],
-    adMatchedQuery: ['search_term'],
-    adDestinationUrl: ['finalUrl'],
-    adCost: ['cost'],
-    adClicks: ['clicks'],
-    impressions: ['impressions']
-  };
+  // Removed because it violate google terms - can't import google ads data by 3-party
+  // googleAnalyticsConfig = {
+  //   date: [this.dateColumn],
+  //   source: ['utm_source'],
+  //   medium: ['utm_medium'],
+  //   campaign: ['utm_campaign', 'campaign_name'],
+  //   adContent: ['utm_content'],
+  //   keyword: ['keyword'],
+  //   adMatchedQuery: ['search_term'],
+  //   adDestinationUrl: ['finalUrl'],
+  //   adCost: ['cost'],
+  //   adClicks: ['clicks'],
+  //   impressions: ['impressions']
+  // };
 
   dataStudioConfig = {
+    sourceName: 'GOOGLE_ADWORDS',
     appsScriptId: '1r3ycZxBQ3wo1GB6rPWemVF8LTn1O6k9x3luCbLd2dFAOdZhEuLfmq_UA',
     deploymentId: 'AKfycbywotkjttFfGY5_pWS9gaEbSjdwTa_T9TGX5qyyqvC6GWvsjgMznnM_2xl67PejFvM',
     templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6'
@@ -453,7 +458,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           advertisingChannelType: readableName(datum.campaign.advertisingChannelType),
           bidingStrategyType: readableName(datum.campaign.biddingStrategyType),
           optimizationScore: datum.campaign.optimizationScore,
-          budget: datum.campaignBudget.amountMicros / 1000000,
+          budget: (datum.campaignBudget.amountMicros || datum.campaignBudget.totalAmountMicros) / 1000000,
           targetCPA: datum.campaign.targetCpa ? datum.campaign.targetCpa.targetCpaMicros / 1000000 : null,
           targetROAS: datum.campaign.targetRoas ? datum.campaign.targetRoas.targetRoas : null
         }));

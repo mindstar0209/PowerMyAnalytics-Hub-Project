@@ -1,6 +1,7 @@
 import {CredentialsAuthenticationConfig} from '../base/base.oauth.credentials';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {Currency} from '../../../../shared/utils/currencies/currencies';
+
 export interface CriteoAuthenticationConfig extends CredentialsAuthenticationConfig {
   apiUrl: string;
 }
@@ -11,45 +12,51 @@ export const criteoAuthenticationConfig: CriteoAuthenticationConfig = {
   apiUrl: 'https://api.criteo.com/'
 };
 
-export const criteoMetrics = ['Clicks', 'Displays', 'AdvertiserCost', 'SalesPc', 'SameSalesPc', 'SalesPcNd', 'SalesPv', 'SalesPvNd', 'SalesPcPv', 'SalesAllPc', 'RevenueGeneratedPc', 'RevenueGeneratedPv', 'RevenueGeneratedPcPv', 'RevenueGeneratedPcNd', 'RevenueGeneratedPvNd', 'ExposedUsers', 'OverallCompetitionWin', 'Audience', 'Reach', 'AverageCart', 'ClickThroughRate', 'ConversionRate', 'ConversionRatePv', 'ECos', 'ECosPv', 'ECosPcPv', 'CostPerOrder', 'CostPerOrderPv', 'CostPerOrderPcPv', 'ECpc', 'ECpm', 'ReturnOnAdvertisingSpending', 'AdvertiserValue', 'CostOfAdvertiserValue'];
-export const criteoRequiredFields = ['Clicks'];
-export const criteoDimensions = new Set(['Advertiser_ID', 'Advertiser_Name', 'Campaign_ID', 'Campaign_Name', 'Currency', 'date', 'Month']);
+export const criteoMetrics = ['Clicks', 'Displays', 'ViewableDisplays', 'NonViewableDisplays', 'UntrackableDisplays', 'AdvertiserCost', 'QualifiedVisits', 'Visits', 'CostPerVisit', 'BounceRate', 'PotentialDisplays', 'OverallCompetitionWin', 'SalesClientAttribution','SalesAllClientAttribution','SalesPc30d','SalesAllPc30d','SalesPv24h','SalesAllPv24h','SalesPc30dPv24h','SalesAllPc30dPv24h','SalesPc1d','SalesAllPc1d','SalesPc7d','SalesAllPc7d', 'RevenueGeneratedClientAttribution','RevenueGeneratedAllClientAttribution','RevenueGeneratedPc30d','RevenueGeneratedAllPc30d','RevenueGeneratedPv24h','RevenueGeneratedAllPv24h','RevenueGeneratedPc30dPv24h','RevenueGeneratedAllPc30dPv24h','RevenueGeneratedPc1d','RevenueGeneratedAllPc1d','RevenueGeneratedPc7d','RevenueGeneratedAllPc7d', 'ExposedUsers', 'Audience', 'Reach', 'AverageCartClientAttribution', 'AverageCartAllClientAttribution', 'AverageCartPc30d', 'AverageCartAllPc30d', 'AverageCartPv24h', 'AverageCartAllPv24h', 'AverageCartPc30dPv24h', 'AverageCartAllPc30dPv24h', 'AverageCartPc1d', 'AverageCartAllPc1d', 'AverageCartPc7d', 'AverageCartAllPc7d', 'ClickThroughRate', 'ConversionRateClientAttribution','ConversionRateAllClientAttribution','ConversionRatePc30d','ConversionRateAllPc30d','ConversionRatePv24h','ConversionRateAllPv24h','ConversionRatePc30dPv24h','ConversionRateAllPc30dPv24h', 'ConversionRatePc1d','ConversionRateAllPc1d','ConversionRatePc7d','ConversionRateAllPc7d', 'ECosClientAttribution','ECosAllClientAttribution','ECosPc30d','ECosAllPc30d','ECosPv24h','ECosAllPv24h','ECosPc30dPv24h','ECosAllPc30dPv24h','ECosPc1d','ECosAllPc1d','ECosPc7d','ECosAllPc7d','CostPerOrderClientAttribution','CostPerOrderAllClientAttribution','CostPerOrderPc30d','CostPerOrderAllPc30d','CostPerOrderPv24h','CostPerOrderAllPv24h','CostPerOrderPc30dPv24h','CostPerOrderAllPc30dPv24h','CostPerOrderPc1d','CostPerOrderAllPc1d','CostPerOrderPc7d','CostPerOrderAllPc7d', 'Cpc', 'ECpm', 'RoasClientAttribution','RoasAllClientAttribution','RoasPc30d','RoasAllPc30d','RoasPv24h','RoasAllPv24h','RoasPc30dPv24h','RoasAllPc30dPv24h','RoasPc1d','RoasAllPc1d','RoasPc7d','RoasAllPc7d', 'AdvertiserValue','AdvertiserAllValue', 'CostOfAdvertiserValue', 'PostInstallSales', 'AppInstalls','PostInstallConversionRate','PostInstallCostOfSale','PostInstallOrderValue','CostPerInstall', 'InstallRate', 'PostInstallCostPerOrder', 'PostInstallRoas', 'OmnichannelRoasClientAttribution','OmnichannelRoasPc30d','OmnichannelRoasAllPc30d','OmnichannelRoasPv24h','OmnichannelRoasAllPv24h','OmnichannelRevenueClientAttribution','OmnichannelRevenuePc30d','OmnichannelRevenueAllPc30d','OmnichannelRevenuePv24h','OmnichannelRevenueAllPv24h','OmnichannelsalesClientAttribution','OmnichannelSalesPc30d','OmnichannelSalesAllPc30d','OmnichannelSalesPv24h','OmnichannelSalesAllPv24h','RoasOfflinePc30d','RoasOfflinePv24h','SalesOfflinePc30d','SalesOfflinePv24h','RevenueGeneratedOfflinePc30d','RevenueGeneratedOfflinePv24h'];
+export const criteoRequiredMetrics = ['Clicks'];
+export const criteoDimensions = ['AdvertiserId', 'Advertiser', 'AdsetId', 'Adset', 'Day', 'Month']; // TODO add dimensions 'Week', 'Year' ~~~ 'Hour', 'CategoryId', 'Category', 'Device','OS' - make live?
+export const criteoRequiredDimensions = ['AdvertiserId'];
 
-// Criteo expects one name in the request, and returns a different name
-export const fieldsToCriteoMetrics: { [key: string]: string } = {
-  date: 'date',
+// Preserve legacy fields names -> API new names
+export const criteoFieldsLegacyToAPI: Dictionary<string> = {
+  date: 'Day',
+  Advertiser_ID: 'AdvertiserId',
+  Advertiser_Name: 'Advertiser',
+  Campaign_ID: 'AdsetId',
+  Campaign_Name: 'Adset',
+
   Clicks: 'Clicks',
   Impressions: 'Displays',
   Cost: 'AdvertiserCost',
-  Sales: 'SalesPc',
-  Same_Device_Sales: 'SameSalesPc',
-  Sales_ND: 'SalesPcNd',
-  Sales_PV: 'SalesPv',
-  Sales_PV_ND: 'SalesPvNd',
-  'FACTS.NAMES.SalesPcPv': 'SalesPcPv',
-  All_Sales: 'SalesAllPc',
-  Revenue: 'RevenueGeneratedPc',
-  'FACTS.NAMES.RevenueGeneratedPv': 'RevenueGeneratedPv',
-  Revenue_PC_PV: 'RevenueGeneratedPcPv',
-  Revenue_ND: 'RevenueGeneratedPcNd',
-  Revenue_PV: 'RevenueGeneratedPvNd',
+  Sales: 'SalesAllClientAttribution',
+  Same_Device_Sales: 'SalesClientAttribution', // not sure
+  Sales_ND: 'SalesAllPc30d',
+  // Sales_PV: 'SalesPv', // zeros for all lines in db
+  Sales_PV_ND: 'SalesAllPv24h',
+  'FACTS.NAMES.SalesPcPv': 'SalesAllPc30dPv24h',
+  All_Sales: 'SalesAllClientAttribution',
+  Revenue: 'RevenueGeneratedAllClientAttribution',
+  'FACTS.NAMES.RevenueGeneratedPv': 'RevenueGeneratedAllPv24h',
+  Revenue_PC_PV: 'RevenueGeneratedAllPc30dPv24h',
+  Revenue_ND: 'RevenueGeneratedAllPc30d',
+  Revenue_PV: 'RevenueGeneratedAllPv24h',
   Exposed_Users: 'ExposedUsers',
   'Comp.Win': 'OverallCompetitionWin',
   Audience: 'Audience',
   Reach: 'Reach',
-  'Avg.Cart': 'AverageCart',
+  'Avg.Cart': 'AverageCartAllClientAttribution',
   CTR: 'ClickThroughRate',
-  CVR: 'ConversionRate',
-  CVR_PV: 'ConversionRatePv',
-  COS: 'ECos',
-  COS_PV: 'ECosPv',
-  COS_PC_PV: 'ECosPcPv',
-  CPO: 'CostPerOrder',
-  CPO_PV: 'CostPerOrderPv',
-  CPO_PC_PV: 'CostPerOrderPcPv',
-  CPC: 'ECpc',
+  CVR: 'ConversionRateAllClientAttribution',
+  CVR_PV: 'ConversionRateAllPv24h',
+  COS: 'ECosAllClientAttribution',
+  COS_PV: 'ECosAllPv24h',
+  COS_PC_PV: 'ECosAllPc30dPv24h',
+  CPO: 'CostPerOrderAllClientAttribution',
+  CPO_PV: 'CostPerOrderAllPv24h',
+  CPO_PC_PV: 'CostPerOrderAllPc30dPv24h',
+  CPC: 'Cpc',
   ECPM: 'ECpm',
-  ROAS: 'ReturnOnAdvertisingSpending',
+  ROAS: 'RoasAllClientAttribution',
   'Adv.Value': 'AdvertiserValue',
   COV: 'CostOfAdvertiserValue',
 };

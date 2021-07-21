@@ -98,18 +98,18 @@ const DEBUG = false;
 
 export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], sum: Dictionary<number>, formula: string, sumResult = true): any {
   if (DEBUG) {
-    console.log(dimensions);
-    console.log(data);
-    console.log(sum);
-    console.log(formula);
-    console.log(sumResult);
+    console.log('dimensions', dimensions);
+    console.log('data', data);
+    console.log('sum', sum);
+    console.log('formula', formula);
+    console.log('sumResult', sumResult);
     console.log('\n');
   }
 
   const aggregators = {
     SUM: (res: number[]) => Array.isArray(res) ? res.reduce((a, b) => a + b, 0) : res,
     COUNT: (res: number[]) => res.length,
-    COUNT_DISTINCT: (res: number[]) => Array.isArray(res) ? new Set(res).size : 1,
+    COUNT_DISTINCT: (res: any[]) => Array.isArray(res) ? new Set(res.filter(Boolean)).size : 1,
     NARY_MAX: (arg0: number, arg1: number) => Math.max(arg0, arg1),
     MAX: (res: number[]) => res.reduce((a: number, b: number) => Math.max(a, b), -Infinity),
     CONCAT: (arg0: string, arg1: string) => '"' + arg0 + arg1 + '"',
@@ -123,8 +123,13 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
     return formula.substr(1, formula.length - 2);
   }
 
-  if (formula in dimensions && (!(formula in sum) || isNaN(dimensions[formula]))) {
-    return dimensions[formula];
+  if (formula in dimensions) {
+    // Actual dimensions. One value each row
+    if ((!(formula in sum) || isNaN(dimensions[formula]))) {
+      return dimensions[formula];
+    } else {  // Auxiliary dimensions. Many values each row
+      return data.map(row => row[formula]);
+    }
   }
 
   if (formula.trim().toLowerCase() === 'null') {
@@ -135,6 +140,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
 
   // Fast sum if only summing a metric
   Object.entries(sum).forEach(([k, v]) => f = f.replace(new RegExp(`SUM\\(${k}\\)`, 'g'), String(v)));
+
   if (!/[a-zA-Z]/g.test(f) || /[+-]?\d(\.\d+)?[Ee][+-]?\d+/.test(f)) { // If only numbers (or scientific notation)
     return eval(f);
   }
@@ -151,6 +157,12 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
           const [fullFunc, strArgs] = findFunc;
 
           const args = strArgs.map(arg => calcFormula(dimensions, data, sum, arg, name === 'NARY_MAX'));
+
+          if (DEBUG) {
+            console.log('aggregator', aggregator);
+            console.log('args', args);
+            console.log('fullFunc', fullFunc);
+          }
 
           // @ts-ignore
           f = f.replace(fullFunc, String(aggregator(...args)));
@@ -176,9 +188,9 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   match = formulaRegex.CAST.exec(f);
   formulaRegex.CAST.lastIndex = 0; // Reset Regex
   if (match) {
-    const casters: Dictionary = {'NUMBER': Number, 'STRING': String};
+    const casters: Dictionary = {'NUMBER': Number, 'TEXT': String};
     const res = casters[match[2]](calcFormula(dimensions, data, sum, match[1]));
-    return match[0] === f ? res : f.replace(match[0], res);
+    return match[0] === f ? res : calcFormula(dimensions, data, sum, f.replace(match[0], res));
   }
 
   // Check RegExp
@@ -250,6 +262,7 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   // Eval per row
   const orderedKeys = Object.keys(data[0]).sort((a, b) => a.length > b.length ? -1 : 1);
 
+
   const results = data.map(d => {
     let localF = formula;
     orderedKeys.forEach(k => localF = localF.replace(new RegExp(k, 'g'), String(d[k])));
@@ -262,27 +275,38 @@ export function calcFormula(dimensions: Dictionary, data: Dictionary<number>[], 
   return results;
 }
 
-export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: Set<string>, formulas?: Dictionary<string>) {
+
+export function calcDimensionsFormulas(arr: any[], metrics: string[], auxDimensions: Set<string>, formulas?: Dictionary<string>) {
   const metricsSet = new Set(metrics);
 
   // First, calc formulas for dimensions only
   if (formulas) {
-    Object.entries(formulas).forEach(([f, formula]) => {
-      if (!metricsSet.has(f)) {
-        arr.forEach(o => o[f] = calcFormula(o, [], {}, formula));
-      } else if (formula.includes('CASE')) { // Special behavior for metric "CASE" formulas
-        const auxField = `${f}_dim_calc`;
-        auxDimensions.add(auxField);
-        metricsSet.add(auxField);
-        arr.forEach(o => o[auxField] = calcFormula(o, [], {}, formula));
-        formulas[f] = `SUM(${auxField})`;
-      }
-    });
+    for (let i = 0; i < Object.keys(formulas).length; i++) { // repeat multiple times so formulas order doesn't matter
+      Object.entries(formulas).forEach(([f, formula]) => {
+        if (!metricsSet.has(f)) {
+          arr.forEach(o => o[f] = calcFormula(o, [], {}, formula));
+        } else if (formula.includes('CASE')) { // Special behavior for metric "CASE" formulas
+          const auxField = `${f}_dim_calc`;
+          auxDimensions.add(auxField);
+          metricsSet.add(auxField);
+          metrics.push(auxField);
+          arr.forEach(o => o[auxField] = calcFormula(o, [], {}, formula));
+          formulas[f] = `SUM(${auxField})`;
+        }
+      });
+    }
+
+    if (DEBUG) {
+      console.log('Array after formulas', arr);
+    }
   }
 
-  if (DEBUG) {
-    console.log('Array after formulas', arr);
-  }
+  return arr;
+}
+
+
+export function aggregateMetricsFormulas(arr: any[], metrics: string[], auxDimensions: Set<string>, formulas?: Dictionary<string>) {
+  const metricsSet = new Set(metrics);
 
   const dimensionsSet = new Set<string>();
   arr.forEach(o => Object.keys(o).forEach(d => {
@@ -302,15 +326,17 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
     const key = dimensions.map(d => o[d]).join('----');
     if (!(key in index)) {
       index[key] = {
-        original: o,
+        original: {...o},
         metrics: []
       };
+      auxDimensions.forEach(d => index[key].original[d] = null);
     }
 
     const oCopy = {...o};
     metricsSet.forEach(m => oCopy[m] = Number(oCopy[m]) || null);
     index[key].metrics.push(oCopy);
   });
+
 
   const final: Dictionary[] = [];
   Object.keys(index).forEach(k => {
@@ -345,4 +371,10 @@ export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: 
   });
 
   return final;
+}
+
+
+export function sumObjectsMetrics(arr: any[], metrics: string[], auxDimensions: Set<string>, formulas?: Dictionary<string>) {
+  const dimensionsArr = calcDimensionsFormulas(arr, metrics, auxDimensions, formulas);
+  return aggregateMetricsFormulas(dimensionsArr, metrics, auxDimensions, formulas);
 }

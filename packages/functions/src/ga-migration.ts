@@ -81,7 +81,8 @@ async function getGAImport(datum: any, organizationRef: DocumentReference, googl
     connector: {
       config: connectorConfig,
       type: connectorType,
-      accountId: providerAccountRef.id
+      accountId: providerAccountRef.id,
+      filter: null
     },
     ga: {
       accountId: datum.ga.account_id,

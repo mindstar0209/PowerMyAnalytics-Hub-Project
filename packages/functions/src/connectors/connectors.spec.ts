@@ -37,7 +37,7 @@ ConnectorsList.forEach(c => connectorInstances[c.type] = c);
 // ];
 
 const productionConnectors: [string, DataConnector][] = [
-  // ['facebook-1580411788887233', connectorInstances.facebook_ads],
+  // ['facebook-1501325739971199', connectorInstances.facebook_ads],
   // ['facebook-1788733877929724', connectorInstances.facebook_pages],
   // ['facebook-1580411788887233', connectorInstances.facebook_instagram],
   // ['bing-94001157', connectorInstances.bing],
@@ -48,7 +48,6 @@ const productionConnectors: [string, DataConnector][] = [
   // ['mailchimp-70467269', connectorInstances.mailchimp],
   // ['twitter-1057843424', connectorInstances.twitter_analytics],
   // ['hubspot-6242788', connectorInstances.hubspot],
-  // ['criteo-38696', connectorInstances.criteo], // TODO remove after 1 April 2021
   // ['criteo-8c9b9dfa35c24103a572d24591ae72f2_EUR', connectorInstances.criteo],
   // ['pinterest-652107358452877733', connectorInstances.pinterest],
   // ['yahoo-5A52KHMOBMGZAGR3QRPU4MPVQI', connectorInstances.yahoo_gemini],
@@ -72,12 +71,13 @@ const productionConnectors: [string, DataConnector][] = [
   // ['woocommerce-floridahillnursery-com', connectorInstances.woocommerce],
   // ['google-108261413761964836678', connectorInstances.google_ads],
   // ['google-101762309108642442439', connectorInstances.google_analytics],
-  ['google-100974860842575253221', connectorInstances.google_search_console],
+  // ['google-100974860842575253221', connectorInstances.google_searchconsole],
+  ['google-118360984695431267660', connectorInstances.google_youtube],
 ];
 
 const connectors = productionConnectors;
 
-describe('Connectors', function() {
+describe('Connectors', function () {
   this.timeout(20000);
 
   connectors.forEach(([accountId, connector]: [string, DataConnector]) => {

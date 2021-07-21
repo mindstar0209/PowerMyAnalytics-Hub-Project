@@ -181,6 +181,9 @@ export class ConnectorSchema {
           column.semantics = {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY', semanticGroup: 'DATETIME'};
         } else if (type === 'datetime') {
           column.semantics = {conceptType: 'DIMENSION', semanticType: 'YEAR_MONTH_DAY_HOUR', semanticGroup: 'DATETIME'};
+        } else if ( c.comments.has('boolean')) {
+          delete column.semantics;
+          column.dataType = 'BOOLEAN';
         } else if (type === 'text' || c.comments.has('dimension')) {
           column.semantics = {conceptType: 'DIMENSION', semanticType: type === 'text' ? 'TEXT' : 'NUMBER'};
 
@@ -275,7 +278,7 @@ export class ConnectorSchema {
       {
         name: 'year_quarter',
         label: 'Year Quarter',
-        formula: 'CONCAT(year,quarter)',
+        formula: 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"),quarter)',
         dataType: 'STRING',
         semantics: {
           conceptType: 'DIMENSION',
@@ -284,7 +287,7 @@ export class ConnectorSchema {
         }
       },
       {
-        name: 'year_month',
+        name: 'month',
         label: 'Year Month',
         formula: `TODATE(${dateColumn}, '%Y%m%d', '%Y%m')`,
         dataType: 'STRING',
@@ -297,7 +300,7 @@ export class ConnectorSchema {
       {
         name: 'year_week',
         label: 'Year Week',
-        formula: 'CONCAT(year,CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)',
+        formula: 'CONCAT(REGEXP_EXTRACT(year, "^(.{4})"), CASE WHEN LENGTH(week) > 1 THEN CAST(week AS TEXT) ELSE CONCAT(0,week) END)',
         dataType: 'STRING',
         semantics: {
           conceptType: 'DIMENSION',
@@ -317,7 +320,7 @@ export class ConnectorSchema {
         }
       },
       {
-        name: 'month',
+        name: 'month_only',
         label: 'Month',
         formula: `TODATE(${dateColumn}, '%Y%m%d', '%m')`,
         dataType: 'STRING',
@@ -528,7 +531,7 @@ export class ConnectorSchema {
 
   async getCached(lang: string = DEFAULT_LANG, hideFields = true) {
     const cacheName = this.connector.type + '-schema-' + lang + '-' + String(hideFields);
-    return cachedMethod<SchemaItem[]>(cacheName, async () => this.get(lang, hideFields), this.ttl);
+    return cachedMethod<SchemaItem[]>(cacheName, async() => this.get(lang, hideFields), this.ttl);
   }
 }
 

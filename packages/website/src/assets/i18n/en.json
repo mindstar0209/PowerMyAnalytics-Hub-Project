@@ -260,6 +260,13 @@
     "actions.openSheetExcelDesktop": "Desktop files cannot be opened",
     "actions.deleteScheduledRefresh": "Delete scheduled refresh"
   },
+  "organizations.organization.integrations.hub": {
+    "description": "Explore marketing metrics from data sources in the Power My Analytics hub.",
+    "no-connections": "Before you can build reports you must connect at least one account from the Data Sources page to import from.",
+    "help": "Build reports on the left. Then refresh a report to show the data.",
+    "loading": "Loading report ...",
+    "download": "Download CSV"
+  },
   "organizations.organization.integrations.sql": {
     "title": "SQL Warehouse",
     "description": "Store your data in your own MySQL database.",
@@ -656,3 +663,4 @@
   "resources.emails.columns.isHubNotification": "Hub Notify",
   "resources.emails.columns.hubNotification": "Hub Message"
 }
+

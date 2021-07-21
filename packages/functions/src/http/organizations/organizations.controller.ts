@@ -56,8 +56,17 @@ export class OrganizationsController {
       return [];
     }
 
+    // Sort alphabetically with inactive organizations last
     const docs = importsSnapshot.docs.map(doc => ({id: doc.id, ...doc.data()} as OrganizationModel))
-      .sort((org1, org2) => SubscriptionsService.isActive(org1.billing.status) > SubscriptionsService.isActive(org2.billing.status) && org1.name > org2.name ? -1 : 1);
+      .sort((org1, org2) => {
+        if (!SubscriptionsService.isActive(org1.billing.status) && SubscriptionsService.isActive(org2.billing.status)) {
+          return 1;
+        } else if (SubscriptionsService.isActive(org1.billing.status) && !SubscriptionsService.isActive(org2.billing.status)) {
+          return -1;
+        } else {
+          return (org1.name.toLowerCase() < org2.name.toLowerCase()) ? -1 : (org1.name.toLowerCase() > org2.name.toLowerCase()) ? 1 : 0;
+        }
+      });
 
     const publicDocs = docs.map(doc => ({
       id: doc.id,
@@ -119,6 +128,8 @@ export class OrganizationsController {
         throw new BadRequestError('Could not connect to MySQL Database Host');
       } else if (e.code === 'ER_ACCESS_DENIED_ERROR') {
         throw new BadRequestError('Access Denied for given credentials');
+      } else if (e.code === 'ER_SPECIFIC_ACCESS_DENIED_ERROR') {
+        throw new BadRequestError('Could not set global database flag. Please elevate this user\'s permissions');
       } else {
         throw new BadRequestError('Unknown error - ' + e.message);
       }
@@ -163,8 +174,8 @@ export class OrganizationsController {
 
     if (organization.integrations && Object.keys(organization.integrations).indexOf(req.params.integrationType) > -1) {
       res.json(organization.integrations[req.params.integrationType].status as string);
+    } else {
+      throw new BadRequestError('Organization does not have this integration');
     }
-
-    throw new BadRequestError('Organization does not have this integration');
   }
 }

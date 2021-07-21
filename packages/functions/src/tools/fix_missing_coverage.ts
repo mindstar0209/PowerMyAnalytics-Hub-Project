@@ -17,11 +17,6 @@ function getDaysArray(s: Date, e: Date) {
 
 const ALL_DATES = new Set(getDaysArray(new Date('2020-01-01'), new Date('2021-07-15')));
 
-// 6.5 pension
-// 8.3 pizuim
-// 8~% bituah leumi
-// דוח עלות שכר
-
 async function getAccountNonCoverage(connector: DataConnector, accounts: ProviderAccountDocument[]) {
   const ids = '"' + accounts.map(a => connector.provider.id(a)).join('", "') + '"'
   const query = `

@@ -2,7 +2,7 @@ import {YouTubeFields, YouTubeVideoCategories} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {Token} from 'simple-oauth2';
-import {ConfigItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {BadRequestError, CodedError} from '../../utils/errors/errors';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
@@ -11,6 +11,7 @@ import {accountsService} from '../../services';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import fetch from 'node-fetch';
+import {Request} from 'express';
 
 export type YouTubeType = 'insights' | 'videos' | 'channel';
 
@@ -59,6 +60,18 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
   constructor() {
     super('google_youtube', new GoogleOAuthProvider());
     this.init();
+  }
+
+  async schema(req?: Request, forceAdmin = false): Promise<SchemaItem[]> {
+    const schema = await super.schema(req, forceAdmin);
+
+    schema.forEach(field => { // TODO remove after fixing issue #2078
+      if (field.tables.includes('videos') && field.tables.length === 1) {
+        field.dependencies = field.dependencies ? field.dependencies.includes('videos') ?  field.dependencies : field.dependencies.concat(['video']) : ['video'];
+      }
+    });
+
+    return schema;
   }
 
   async accounts(token: Token): Promise<YouTubeChannel[]> {

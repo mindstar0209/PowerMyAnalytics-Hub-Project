@@ -9,7 +9,8 @@ import {DateRange} from '../../../shared/interfaces/date-range';
 
 // Get all dates between two dates
 function getDaysArray(s: Date, e: Date) {
-  for (var a = [], d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) {
+  let a = [];
+  for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) {
     a.push(toShortISO(new Date(d)));
   }
   return a;
@@ -18,7 +19,7 @@ function getDaysArray(s: Date, e: Date) {
 const ALL_DATES = new Set(getDaysArray(new Date('2020-01-01'), new Date('2021-07-15')));
 
 async function getAccountNonCoverage(connector: DataConnector, accounts: ProviderAccountDocument[]) {
-  const ids = '"' + accounts.map(a => connector.provider.id(a)).join('", "') + '"'
+  const ids = '"' + accounts.map(a => connector.provider.id(a)).join('", "') + '"';
   const query = `
   SELECT refId, subType, query, GROUP_CONCAT(CONCAT(start, "/", end)) as dates
   FROM \`pma-meta\`.jobs
@@ -62,7 +63,7 @@ function getLastRange(dates: Set<string>): DateRange<string> {
   return {
     start: arr[i - 1],
     end: arr[0],
-  }
+  };
 }
 
 async function main() {
@@ -95,7 +96,7 @@ async function main() {
       }
     }
 
-    console.log('tasks', tasks.length)
+    console.log('tasks', tasks.length);
 
     await tasker.create(tasks, true);
   }

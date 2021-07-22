@@ -14,7 +14,7 @@ import {RedirectAfterSignIn} from '@store/auth/auth.actions';
 import {BreakpointObserver} from '@angular/cdk/layout';
 import {MatDrawerToggleResult, MatSidenav} from '@angular/material/sidenav';
 
-const SMALL_WIDTH_BREAKPOINT = 960; // This breakpoint values needs to stay in sync with the related Sass variable in src/styles/_constants.scss.
+const SMALL_WIDTH_BREAKPOINT = 992; // This breakpoint values needs to stay in sync with the related Sass variable in src/styles/_constants.scss.
 
 @Component({
   selector: 'app-root',

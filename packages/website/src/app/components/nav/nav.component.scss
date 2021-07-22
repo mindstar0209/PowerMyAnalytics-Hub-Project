@@ -66,7 +66,7 @@ img#logo {
   }
 }
 
-@media (max-width: constants.$small-breakpoint-width) {
+@media (max-width: constants.$medium-breakpoint-width) {
   .sidenav-button {
     display: block;
   }

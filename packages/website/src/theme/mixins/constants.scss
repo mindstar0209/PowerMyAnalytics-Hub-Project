@@ -2,5 +2,8 @@
 /* Sidenav */
 $sidenav-width: 240px;
 
-/* Sidenav is hidden for small screen widths */
-$small-breakpoint-width: 960px;
+/* Sidenav is hidden for screen widths less than medium breakpoint */
+$large-breakpoint-width: 1200px;
+$medium-breakpoint-width: 992px;
+$small-breakpoint-width: 768px;
+$extra-small-breakpoint-width: 576px;

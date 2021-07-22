@@ -1,40 +1,39 @@
+@use '../../../theme/mixins/constants';
 @import "breakpoints";
 @import "variables";
 
 footer {
   background-color: mat-color($mat-blue-gray, 50);
+  padding: 32px;
 
-  > .container {
-    display: grid;
-    padding: 32px;
+  .footer-content {
+    display: flex;
+    flex-flow: row;
+    justify-content: flex-end;
+    align-items: center;
 
-    @include media-breakpoint-only(xs) {
-      grid-template-areas: 'links' 'copyrights'
+    > * + * {
+      margin-inline-start: 16px;
     }
+  }
 
-    @include media-breakpoint-up(sm) {
-      grid-template-areas: 'links copyrights';
+  @media (max-width: constants.$extra-small-breakpoint-width) {
+    .footer-content {
+      flex-flow: row wrap;
+      justify-content: space-around;
+
+      > * + * {
+        margin-inline-start: 0px;
+      }
     }
   }
 
   #copyrights {
-    grid-area: copyrights;
     font-size: 14px;
     line-height: 24px;
-
-    @include media-breakpoint-only(xs) {
-      text-align: center;
-    }
-
-    @include media-breakpoint-up(sm) {
-      font-size: 16px;
-      text-align: right;
-    }
   }
 
   #links {
-    grid-area: links;
-    //display: inline-flex;
     font-size: 14px;
     line-height: 24px;
 
@@ -49,15 +48,6 @@ footer {
 
     > a:hover {
       color: rgba(0, 0, 0, 0.87);
-    }
-
-    @include media-breakpoint-only(xs) {
-      text-align: center;
-    }
-
-    @include media-breakpoint-up(sm) {
-      font-size: 16px;
-      text-align: left;
     }
   }
 }

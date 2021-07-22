@@ -1,4 +1,3 @@
-import {ProviderAccountDocument} from '../connectors/base/account.document';
 import {flatArrayList} from '../utils/flat-array/flat-array';
 import {SQLDatabaseService} from '../services/sql-database/sql-database.service';
 import {ConnectorsList} from '../connectors';
@@ -9,18 +8,7 @@ async function main() {
   const organizations = new Set(await organizationsService.listActiveIds());
 
   for (const connector of ConnectorsList.slice(3, 5)) {
-    let accounts: ProviderAccountDocument[] = await accountsService.listByProvider(connector.provider.type) as ProviderAccountDocument[];
-    console.log('total accounts', accounts.length);
-
-    // Filter out accounts that have no usage
-    accounts = accounts.filter(a => a.usage && Object.keys(a.usage).length > 0);
-
-    // Filter out accounts not belonging to any active organization
-    accounts = accounts.filter(a => a.organizations && a.organizations.length > 0
-      && a.organizations.map(org => org.id).some(id => organizations.has(id)));
-
-    // accounts = accounts.filter(account => !account.token.invalid);
-    console.log('active accounts', accounts.length);
+    const accounts = await accountsService.listActiveByProvider(connector.provider.type, organizations);
 
     const queries = accounts.map(a => connector.queries(a));
 
@@ -28,11 +16,12 @@ async function main() {
       const qs = flatArrayList(queries.map((q: any) => q[key] || []));
       const table = connector.type + '_' + key;
 
-      console.log(table);
       const where = SQLDatabaseService.buildWhereFromKeys(qs, 'a');
 
       const query = `DELETE \`a\` FROM \`${table}\` a WHERE NOT (${where})`;
-      await sql.query(query);
+      const res = await sql.query(query);
+
+      console.log(table, res);
     }
   }
 }

@@ -1,7 +1,7 @@
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {yearTime} from '../shared/utils/date/date';
 import {AuthorizationError, CodedError, ForbiddenError} from '@pma-functions/core/src/errors';
+import {yearTime} from '../../../../../../shared/utils/date/date';
 
 const Mailchimp = require('mailchimp-api-v3');
 

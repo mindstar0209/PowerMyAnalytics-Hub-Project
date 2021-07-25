@@ -3,7 +3,7 @@ import {ConfigItem} from '@pma/shared/types/connector';
 export abstract class ConnectorReport {
   abstract readonly type: string;
   // readonly title = readableName(this.type); TODO
-  abstract readonly title: string;
+  readonly title!: string;
 
   readonly dateColumns: string[] = ['date']; // Allowed date columns. The first is default.
 
@@ -38,7 +38,7 @@ export abstract class ConnectorReport {
 }
 
 export abstract class LifetimeConnectorReport extends ConnectorReport {
-  abstract readonly groupDateColumn: string;
+  readonly snapshotDateColumn: string = 'date'; // The date the data was captured on
   abstract readonly groupKeys: string[];
 
   readonly maxReportDays = Infinity;

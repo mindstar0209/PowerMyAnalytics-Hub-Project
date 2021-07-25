@@ -1,14 +1,16 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {MailchimpProvider} from '../../../provider/mailchimp.provider';
 import {toShortISO} from '@pma/shared/utils/date/date';
-import {ReportDataConfig} from '../../../../../../../connectors/base/base.connector';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {MailchimpAccount} from '../../../mailchimp.account';
+import {ReportDataConfig} from '../../../../../../../../functions/src/connectors/base/base.connector';
 
 type MailchimpCampaignsReportConfig = ReportDataConfig;
 
 export class MailchimpCampaignsReport extends LifetimeConnectorReport {
   type = 'campaigns';
+
+  snapshotDateColumn = 'day';
   dateColumns = ['send_time'];
   groupKeys = ['campaign_id'];
 

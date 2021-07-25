@@ -1,8 +1,8 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
 import {MailchimpProvider} from '../../../provider/mailchimp.provider';
-import {ReportDataConfig} from '../../../../../../../connectors/base/base.connector';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {MailchimpAccount} from '../../../mailchimp.account';
+import {ReportDataConfig} from '../../../../../../../../functions/src/connectors/base/base.connector';
 
 type MailchimpCampaignsDimensionsReportConfig = ReportDataConfig;
 

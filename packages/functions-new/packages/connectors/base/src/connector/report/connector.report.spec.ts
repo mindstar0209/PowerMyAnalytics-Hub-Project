@@ -42,8 +42,7 @@ describe('Connector Report', () => {
         type = 'test';
         title = 'Test';
 
-        groupDateColumn = 'a';
-        groupKeys = ['b']
+        groupKeys = ['b'];
       }
 
       const report = new MockConnectorReport();

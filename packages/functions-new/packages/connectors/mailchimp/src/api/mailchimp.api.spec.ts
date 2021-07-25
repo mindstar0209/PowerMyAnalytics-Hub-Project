@@ -1,7 +1,7 @@
 import {MailchimpAPIClient} from './mailchimp.api';
 
 
-describe('Mailchimp API', () => {
+xdescribe('Mailchimp API', () => {
   const account = {
     accessToken: 'ecb118d9c328199ab8c51e3ccfee6677',
     dc: 'us9'

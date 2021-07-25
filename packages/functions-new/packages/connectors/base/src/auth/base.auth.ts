@@ -1,25 +1,26 @@
-import {ProviderAccountDocument} from '../../../../../../connectors/base/account.document';
-import {GRANT_TYPE, OAUTH_TYPES} from '../../../../../../../../shared/interfaces/oauth';
 import * as oauth2 from 'simple-oauth2';
 import {OAuth2} from 'oauth';
-import {AuthorizationError, CodedError, ServerError} from '../../../../../../utils/errors/errors';
-import {ProviderAccount} from '../../../../../../../../shared/types/account';
-import {OrganizationsService} from '../../../../../../services/organizations/organizations.service';
-import {Analytics} from '../../../../../../utils/ga/ga';
-import {AccountsService} from '../../../../../../services/accounts.service';
-import {wait} from '../../../../../../../../shared/utils/wait/wait';
-import {LogsService} from '../../../../../../services/logs/logs.service';
 import * as express from 'express';
-import {authMiddleware} from '../../../../../../http/middlewares/auth.middleware';
-import {organizationMiddleware, permissionMiddleware} from '../../../../../../http/middlewares/organization.middleware';
-import {pageViewMiddleware} from '../../../../../../http/middlewares/pageview.middleware';
-import {RoleAction} from '../../../../../../utils/permission/role';
-import {errorMiddleware} from '../../../../../../http/middlewares/error.middleware';
-import * as functions from 'firebase-functions';
 import * as md5 from 'js-md5';
 import * as cors from 'cors';
 import * as cookieParser from 'cookie-parser';
 import {Provider} from '../base.provider';
+import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
+import {ProviderAccountDocument} from '../account.document';
+import {AuthorizationError, CodedError} from '@pma-functions/core/src/errors';
+import {ProviderAccount} from '@pma/shared/types/account';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {wait} from '@pma/shared/utils/wait/wait';
+import {accountsService, notificationsService, organizationsService} from '../../../../../../functions/src/services';
+import {Analytics} from '../../../../../../functions/src/utils/ga/ga';
+import {ServerError} from '../../../../../../functions/src/utils/errors/errors';
+import {LogsService} from '../../../../../../functions/src/services/logs/logs.service';
+import {authMiddleware} from '../../../../../../functions/src/http/middlewares/auth.middleware';
+import {organizationMiddleware, permissionMiddleware} from '../../../../../../functions/src/http/middlewares/organization.middleware';
+import {RoleAction} from '../../../../../../functions/src/utils/permission/role';
+import {pageViewMiddleware} from '../../../../../../functions/src/http/middlewares/pageview.middleware';
+import {errorMiddleware} from '../../../../../../functions/src/http/middlewares/error.middleware';
+import {functions} from '@pma-functions/core/src/firebase';
 
 export interface AuthenticationConfig {
   tokenHost: string;
@@ -140,10 +141,13 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
 
   protected abstract getAccessToken(code: any, grantType: GRANT_TYPE, account?: ProviderAccount): Promise<oauth2.AccessToken>;
 
-  async createAccount(organizationId: string, token: oauth2.Token) {
+  async createAccount(organizationId: string, token: oauth2.Token, extra?: Dictionary) {
+    // Some connectors require a short wait time before first token and profile request
+    await wait(0);
+
     // Get profile
-    const organizationReference = await OrganizationsService.organizationRef(organizationId);
-    const account = (await this.provider.account(token, organizationReference)) as T;
+    const organizationReference = await organizationsService.organizationRef(organizationId);
+    const account = (await this.provider.account(token, organizationReference, extra)) as T;
     account.type = this.provider.type; // Add provider type
 
     // Create GA Page view
@@ -175,9 +179,9 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
       account.photoURL = 'https://www.gravatar.com/avatar/' + md5(account.email);
     }
 
-    const accountId = this.provider.id(account);
-    await AccountsService.create(accountId, account); // Add document to firestore
-    return AccountsService.addOrganization(accountId, organizationId);
+    const accountId = this.id(account);
+    await accountsService.create(accountId, account); // Add document to firestore
+    return accountsService.addOrganization(accountId, organizationId);
   }
 
   async getAccount(accountSnapshot: FirebaseFirestore.DocumentSnapshot): Promise<T> {
@@ -221,13 +225,13 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
         console.info('Expires At', token.token.expires_at);
 
         console.info('Setting token', token.token);
-        await AccountsService.setToken(this.provider.id(account), token.token);
+        await accountsService.setToken(this.id(account), token.token);
       } catch (e) {
         console.warn('Failed to refresh token', e);
         // Wait 5 seconds to check if a parallel process refreshed token successfully
         await wait(5000);
 
-        const newAccountRef = AccountsService.accountRef(this.provider.id(account));
+        const newAccountRef = accountsService.accountRef(this.id(account));
         const newAccountSnapshot = await newAccountRef.get();
         const newAccount = newAccountSnapshot.data() as T;
         Auth.formatExpiresAt(newAccount.token);
@@ -236,7 +240,7 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
 
         if (Auth.isTokenExpired(token)) {
           await LogsService.log(newAccountRef, 'tokenRefreshFailed');
-          await this.provider.lostAccountCredentials(newAccount);
+          await notificationsService.notifyAccountTokenExpired(newAccountRef, this, account.name, account.organizations || []);
           throw new AuthorizationError('Access Token Expired, could not refresh');
         }
       }
@@ -251,12 +255,12 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
   exportToken() {
     const app = express();
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
-    if (this.oAuthType === OAUTH_TYPES.CLIENT_CREDENTIALS) {
+    if (this.oAuthType === OAUTH_TYPES.CLIENT_CREDENTIALS) { // TODO move to subclass
       app.use(authMiddleware); // Add authorization
       app.use(organizationMiddleware); // Validate organization
       app.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
     }
-    app.use(pageViewMiddleware(this.provider.type, 'token', 'Token ' + this.provider.metadata.title)); // Track Page View
+    app.use(pageViewMiddleware(this.type, 'token', 'Token ' + this.provider.metadata.title)); // Track Page View
     app.use(cookieParser()); // Add cookies
     app.get('/', this.tokenRequest.bind(this));
     app.use(errorMiddleware); // Handle errors

@@ -5,25 +5,31 @@ import {MailchimpAutomationsReport} from './reports/automations.report';
 import {MailchimpAutomationEmailsReport} from './reports/automation_emails.report';
 import {MailchimpListGrowthReport} from './reports/list_growth.report';
 import {MailchimpCampaignsDimensionsReport} from './reports/campaigns_dimensions.report';
-import {MailchimpAccount, MailchimpProvider} from '../mailchimp.provider';
+import {MailchimpProvider} from '../../provider/mailchimp.provider';
 import {MailchimpConnectorConfig} from './config/mailchimp.config';
-import {Connector} from '@pma-functions/connectors-base/src/connector/base.connector';
-import {Metadata} from '@pma-functions/connectors-base/src/base.metadata';
+import {Connector} from '@pma-functions/connectors-base/src/connector/connector';
+import {Metadata} from '@pma-functions/connectors-base/src/metadata/metadata';
 import {MailchimpLandingPagesReport} from './reports/landing_pages.report';
+import {MailchimpAccount} from '../../mailchimp.account';
 
 
 export class MailchimpConnector extends Connector<MailchimpAccount> {
   type = 'mailchimp';
 
-  provider = new MailchimpProvider()
-  metadata = new Metadata(this.type, 'Mailchimp Analytics')
+  provider = new MailchimpProvider();
+  metadata = new Metadata(this.type, 'Mailchimp Analytics');
 
-  config = new MailchimpConnectorConfig(this);
+  config = new MailchimpConnectorConfig();
 
   tasker = null; // TODO
   // TODO
   tasksIncludeQuery = false;
   tasksManagementParallelCounter = 10;
+
+  constructor() {
+    super();
+    this.init();
+  }
 
   reports = [
     new MailchimpCampaignsReport(),

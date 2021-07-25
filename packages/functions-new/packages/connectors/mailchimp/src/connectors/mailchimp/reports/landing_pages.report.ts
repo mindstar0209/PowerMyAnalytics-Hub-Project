@@ -1,8 +1,9 @@
-import {DateRange} from '../../../../../../../../../shared/interfaces/date-range';
-import {MailchimpAccount, MailchimpProvider} from '../../mailchimp.provider';
-import {toShortISO} from '../../../../../../../../../shared/utils/date/date';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import { MailchimpProvider} from '../../../provider/mailchimp.provider';
+import {toShortISO} from '@pma/shared/utils/date/date';
 import {ReportDataConfig} from '../../../../../../../connectors/base/base.connector';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
+import {MailchimpAccount} from '../../../mailchimp.account';
 
 type MailchimpLandingPagesReportConfig = ReportDataConfig;
 

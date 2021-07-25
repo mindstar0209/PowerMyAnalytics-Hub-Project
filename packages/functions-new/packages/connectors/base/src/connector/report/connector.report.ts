@@ -1,4 +1,4 @@
-import {ConfigItem} from '../../../../../../../shared/types/connector';
+import {ConfigItem} from '@pma/shared/types/connector';
 
 export abstract class ConnectorReport {
   abstract readonly type: string;

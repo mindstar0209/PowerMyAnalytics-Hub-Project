@@ -1,4 +1,4 @@
-import {MailchimpAPIClient} from './mailchimp.api';
+import {MailchimpAPIClient} from '../api/mailchimp.api';
 import {MailchimpProvider} from './mailchimp.provider';
 
 

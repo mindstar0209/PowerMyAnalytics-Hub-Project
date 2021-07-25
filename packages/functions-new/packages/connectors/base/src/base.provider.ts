@@ -9,10 +9,9 @@ export abstract class Provider<T extends ProviderAccountDocument = ProviderAccou
   abstract type: string;
   abstract metadata: Metadata;
   abstract auth: Auth;
-  readonly authenticationInterfaceUrl!: string;
 
-  constructor() {
-    this.authenticationInterfaceUrl = 'https://hub.powermyanalytics.com/organizations?provider=' + this.type;
+  get authenticationInterfaceUrl(): string {
+    return 'https://hub.powermyanalytics.com/organizations?provider=' + this.type
   }
 
   async lostAccountCredentials(account: T) {

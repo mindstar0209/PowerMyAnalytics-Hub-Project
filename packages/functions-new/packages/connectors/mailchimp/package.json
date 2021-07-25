@@ -2,6 +2,7 @@
   "name": "@pma-functions/connectors-mailchimp",
   "version": "1.0.0",
   "dependencies": {
+    "@pma/shared": "file:../../../../shared",
     "@pma-functions/connectors-base": "file:../base",
     "@pma-functions/core": "file:../../core",
     "mailchimp-api-v3": "^1.14.0",

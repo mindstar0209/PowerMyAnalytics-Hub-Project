@@ -1,5 +1,5 @@
 import {ConnectorConfig, InvalidConfigRequestError} from './connector.config';
-import {ConfigItem, ConfigItemOptions} from '../../../../../../../shared/types/connector';
+import {ConfigItem, ConfigItemOptions} from '@pma/shared/types/connector';
 
 describe('ConnectorConfig', () => {
   describe('get', () => {

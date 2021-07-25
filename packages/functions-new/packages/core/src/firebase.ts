@@ -1,4 +1,5 @@
 import * as admin from 'firebase-admin';
+import * as functions from 'firebase-functions';
 import {overrideConsoleWithLogger} from './firebase-utils/logger/logger';
 
 const PROJECT_ID = 'power-my-analytics';
@@ -17,7 +18,7 @@ admin.initializeApp({
 
 export const defaultBucket = admin.storage().bucket();
 
-export {admin};
+export {admin, functions};
 
 // TODO move to tasker package
 const TASKS_BUCKET_NAME = 'tasks-data-production';

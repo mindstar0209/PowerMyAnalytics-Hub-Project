@@ -807,7 +807,7 @@ import {ConnectorConfig} from './config/connector.config';
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;
 
-  abstract readonly provider: Provider;
+  abstract readonly provider: Provider<T>;
   metadata!: Metadata;
 
   abstract readonly config: ConnectorConfig;

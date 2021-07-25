@@ -1,23 +1,22 @@
 import {Auth, oAuth2Config} from './base.auth';
-import {ProviderAccountDocument} from '../../../../../../connectors/base/account.document';
-import {GRANT_TYPE, OAUTH_TYPES} from '../../../../../../../../shared/interfaces/oauth';
-import {functionsURL} from '../../../../../../firebase';
-import {Dictionary} from '../../../../../../../../shared/interfaces/dictionary.interface';
+import {GRANT_TYPE, OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as oauth2 from 'simple-oauth2';
 import {OAuth2} from 'oauth';
 import * as express from 'express';
-import {BadRequestError, NotFoundError, ServerError} from '../../../../../../utils/errors/errors';
-import {decrypt, encrypt} from '../../../../../../utils/encryption/encryption';
-import {OrganizationsService} from '../../../../../../services/organizations/organizations.service';
-import {authMiddleware} from '../../../../../../http/middlewares/auth.middleware';
-import {organizationMiddleware, permissionMiddleware} from '../../../../../../http/middlewares/organization.middleware';
-import {pageViewMiddleware} from '../../../../../../http/middlewares/pageview.middleware';
-import {RoleAction} from '../../../../../../utils/permission/role';
-import {errorMiddleware} from '../../../../../../http/middlewares/error.middleware';
-import * as functions from 'firebase-functions';
-import * as uuid from 'uuid';
+import {v4 as uuid} from 'uuid';
 import * as cors from 'cors';
 import * as cookieParser from 'cookie-parser';
+import {functions, functionsURL} from '@pma-functions/core/src/firebase';
+import {ProviderAccountDocument} from '../account.document';
+import {BadRequestError, NotFoundError, ServerError} from '@pma-functions/core/src/errors';
+import {decrypt, encrypt} from '../../../../../../functions/src/utils/encryption/encryption';
+import {organizationsService} from '../../../../../../functions/src/services';
+import {authMiddleware} from '../../../../../../functions/src/http/middlewares/auth.middleware';
+import {organizationMiddleware, permissionMiddleware} from '../../../../../../functions/src/http/middlewares/organization.middleware';
+import {pageViewMiddleware} from '../../../../../../functions/src/http/middlewares/pageview.middleware';
+import {errorMiddleware} from '../../../../../../functions/src/http/middlewares/error.middleware';
+import {RoleAction} from '../../../../../../functions/src/utils/permission/role';
 
 
 /**
@@ -65,7 +64,7 @@ export class UserGrantAuth<T extends ProviderAccountDocument = ProviderAccountDo
     // Try to decrypt the organization ID from the state cookie
     const organizationId = decrypt(req.cookies.state.split(':')[0]);
 
-    const snapshot = await OrganizationsService.organizationRef(organizationId).get();
+    const snapshot = await organizationsService.organizationRef(organizationId).get();
     if (!snapshot.exists) {
       throw new NotFoundError('organization');
     }
@@ -129,7 +128,7 @@ export class UserGrantAuth<T extends ProviderAccountDocument = ProviderAccountDo
     app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
     app.use(authMiddleware); // Add authorization
     app.use(organizationMiddleware); // Validate organization
-    app.use(pageViewMiddleware(this.type, 'redirect', 'Redirect ' + this.provider.metadata.title)); // Track Page View
+    app.use(pageViewMiddleware(this.provider.type, 'redirect', 'Redirect ' + this.provider.metadata.title)); // Track Page View
     app.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
     app.use(cookieParser()); // Add cookies
     app.get('/', this.redirect.bind(this));

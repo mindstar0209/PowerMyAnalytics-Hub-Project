@@ -1,20 +1,11 @@
-import {MailchimpAPIClient} from './mailchimp.api';
-import {ProviderAccountDocument, Token} from '@pma-functions/connectors-base/src/account.document';
-import {MailchimpAuth} from './mailchimp.auth';
-import {Metadata, MetadataColor} from '@pma-functions/connectors-base/src/base.metadata';
+import {MailchimpAPIClient} from '../api/mailchimp.api';
+import { Token} from '@pma-functions/connectors-base/src/account.document';
+import {MailchimpAuth} from '../auth/mailchimp.auth';
+import {Metadata, MetadataColor} from '@pma-functions/connectors-base/src/metadata/metadata';
 import {Provider} from '@pma-functions/connectors-base/src/base.provider';
+import {MailchimpAccount} from '../mailchimp.account';
 
-export interface MailchimpAccount extends ProviderAccountDocument {
-  metadata: {
-    dc: string;
-    role: string;
-  };
-  timezone: string;
 
-  lists?: any[];
-  campaigns?: any[];
-  automations?: any[];
-}
 
 export class MailchimpProvider extends Provider<MailchimpAccount> {
   type = 'mailchimp';

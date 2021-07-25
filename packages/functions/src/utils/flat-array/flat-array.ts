@@ -13,7 +13,7 @@ export function flatArrayList(array: any[][], depth = 1): any[] {
   return Array.from(flatArray(array, depth));
 }
 
-export function* mapGenerator(generator: Generator | Array<any>, mapper: CallableFunction) {
+export function* mapGenerator<T, R>(generator: Generator<T> | Array<any>, mapper: CallableFunction): Generator<R> {
   for (const val of generator) {
     yield mapper(val);
   }

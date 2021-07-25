@@ -9,7 +9,7 @@ import {DateRange} from '../../../shared/interfaces/date-range';
 
 // Get all dates between two dates
 function getDaysArray(s: Date, e: Date) {
-  let a = [];
+  const a = [];
   for (let d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) {
     a.push(toShortISO(new Date(d)));
   }

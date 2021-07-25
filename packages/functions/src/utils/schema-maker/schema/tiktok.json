@@ -170,6 +170,24 @@
     }
   },
   {
+    "name": "value_per_complete_payment",
+    "tables": [
+      "ads",
+      "ads_age_gender",
+      "ads_country_code",
+      "ads_platform",
+      "ads_placement"
+    ],
+    "label": "Value per Complete Payment",
+    "description": "The average value returned from complete payment events.",
+    "formula": "SUM(total_complete_payment_rate)/SUM(complete_payment)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
     "name": "active_campaigns",
     "tables": [
       "campaigns_dimensions"

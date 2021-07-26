@@ -341,7 +341,7 @@
     ],
     "label": "Cost/conv.",
     "description": "The average cost of a conversion. It's your cost divided by the number in the Conversions",
-    "formula": "SUM(cost_if_conv_not_zero)/SUM(conversions)",
+    "formula": "SUM(cost)/SUM(conversions)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

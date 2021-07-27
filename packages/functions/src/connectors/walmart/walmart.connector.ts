@@ -188,6 +188,8 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
           fixed.SKU = fixed.SKU_ID;
           delete fixed.SKU_ID;
 
+          ['Item_Conversion_Rate', 'GMV_Comp_rate'].forEach(key => fixed[key] = Number(fixed[key]) / 100);
+
           return fixed;
         });
 

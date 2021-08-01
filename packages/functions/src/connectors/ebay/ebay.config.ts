@@ -4,6 +4,8 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 export interface EbayAuthenticationConfig extends GrantAuthenticationConfig {
   apiUrl: string;
   xmlApiUrl: string;
+  accountDeletionEndpoint: string;
+  verificationToken: string;
 }
 
 // only 1 redirectUri per app - production
@@ -19,6 +21,8 @@ export const ebayAuthenticationConfig: EbayAuthenticationConfig = {
   redirectUri: 'PMA_Industries_-PMAIndus-Analyt-uuozuy', // User Tokens -> RuName (eBay Redirect URL name)
   apiUrl: 'https://api.ebay.com/',
   xmlApiUrl: 'https://api.ebay.com/ws/api.dll',
+  accountDeletionEndpoint: 'https://us-central1-power-my-analytics.cloudfunctions.net/connectors-ebay-deleteAccount',
+  verificationToken: 'ba693fc0-1945-4b9a-b87a-eac9f1f9f87b',
 };
 
 // only available marketplaces for traffic report

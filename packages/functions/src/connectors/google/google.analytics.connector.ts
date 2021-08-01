@@ -1,5 +1,5 @@
 import {GoogleAPIClient} from './google.helper';
-import {GoogleAnalyticsFields, GoogleAnalyticsRateMetrics, googleAuthenticationConfig} from './google.config';
+import {GoogleAnalyticsFields, GoogleAnalyticsMCFFields, GoogleAnalyticsRateMetrics, googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
@@ -12,7 +12,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {accountsService} from '../../services';
 
-export type GoogleAnalyticsType = 'insights';
+export type GoogleAnalyticsType = 'insights' | 'mcf';
 
 export interface GoogleAnalyticsReportDataConfig extends ReportDataConfig {
   type: GoogleAnalyticsType;
@@ -54,7 +54,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
     templateId: '8541b5e8-6aec-4943-a9a2-af550e2424ce'
   };
 
-  reportTypes: GoogleAnalyticsType[] = ['insights'];
+  reportTypes: GoogleAnalyticsType[] = ['insights', 'mcf'];
 
   constructor() {
     super('google_analytics', new GoogleOAuthProvider());
@@ -125,7 +125,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
       throw new BadRequestError('Account not found');
     }
 
-    let res: any, report: any[];
+    let res: any, req: any, report: any[];
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
@@ -173,6 +173,40 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
           return result;
         });
 
+        return new DataResponse(report);
+      case 'mcf':  // live only, multi_channel_funnels
+        const requestMCFDimensions = subsetFields(GoogleAnalyticsMCFFields['dimensions'], config.fields); // max 7 dimension allowed - connector notes ??
+        const requestMCFMetrics = subsetFields(GoogleAnalyticsMCFFields['metrics'], config.fields); // must include at least one metric ??
+
+        const queryParameters: Dictionary<string> = {
+          ids: `ga:${config.view_id}`,
+          'max-results': '10000',
+          'start-date': `${start}`,
+          'end-date': `${end}`,
+          dimensions: requestMCFDimensions.map((d: string) => 'mcf:' + d).join(),
+          metrics: requestMCFMetrics.map((m: string) => 'mcf:' + m).join()
+        };
+
+        const clientMCF = new GoogleAPIClient(googleAuthenticationConfig.api.analytics.multiChannelFunnels);
+        req = await clientMCF.request('data/mcf?' + new URLSearchParams(queryParameters), account.token); // https://developers.google.com/analytics/devguides/reporting/mcf/v3/reference
+
+        // Figure out response dimensions and metrics order
+        res = req.columnHeaders.map((obj: any) => obj.name.substr(4));
+
+        /** Deep console log **/
+        const util = require('util');
+        console.log(util.inspect(req.rows, {showHidden: false, depth: null}));
+
+        report = (req.rows || []).map((datum: any) => {
+          const MCFResult: Dictionary = {};
+          res.forEach((f: any, i: any) => MCFResult[f] = datum[i].primitiveValue);
+
+          if (MCFResult.conversionDate) {
+            MCFResult.conversionDate = MCFResult.conversionDate.slice(0, 4) + '-' + MCFResult.conversionDate.slice(4, 6) + '-' + MCFResult.conversionDate.slice(6, 8);
+          }
+
+          return MCFResult;
+        });
         return new DataResponse(report);
 
       default:

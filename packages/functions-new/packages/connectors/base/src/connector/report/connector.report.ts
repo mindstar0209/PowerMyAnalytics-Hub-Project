@@ -38,7 +38,7 @@ export abstract class ConnectorReport {
 }
 
 export abstract class LifetimeConnectorReport extends ConnectorReport {
-  readonly snapshotDateColumn: string = 'date'; // The date the data was captured on
+  readonly snapshotDateColumn: string = 'date'; // The date the data snapshot was captured on
   abstract readonly groupKeys: string[];
 
   readonly maxReportDays = Infinity;

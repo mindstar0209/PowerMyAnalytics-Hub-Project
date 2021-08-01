@@ -3,8 +3,11 @@ import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import * as oauth2 from 'simple-oauth2';
 import {OAuth2} from 'oauth';
-import {functionsURL} from '@pma-functions/core/src/firebase';
-import {ProviderAccountDocument} from '../account.document';
+import {functions, functionsURL} from '@pma-functions/core/src/firebase';
+import * as uuid from 'uuid/v4';
+import * as express from 'express';
+import {BadRequestError} from '@pma-functions/core/src/errors';
+import {encrypt} from '../../../../../../functions/src/utils/encryption/encryption';
 
 
 /**
@@ -14,7 +17,7 @@ import {ProviderAccountDocument} from '../account.document';
  * http://127.0.0.1:5000/pma-auth-dev/us-central1/connectors-{}-token
  */
 
-export class UserGrantAuth<T extends ProviderAccountDocument = ProviderAccountDocument, R extends oAuth2Config = oAuth2Config> extends Auth<T, R> {
+export class UserGrantAuth<T extends oAuth2Config = oAuth2Config> extends Auth<T> {
   readonly oAuthType = OAUTH_TYPES.USER_GRANT;
 
   // We need two clients because both have something different missing
@@ -27,11 +30,6 @@ export class UserGrantAuth<T extends ProviderAccountDocument = ProviderAccountDo
     prompt: 'select_account',
     auth_type: 'reauthenticate'
   };
-
-  // Redirect URI for authentication
-  get redirectUri(): string {
-    return this.config.redirectUri || `${functionsURL}connectors-${this.provider.type}-token`;
-  }
 
   // async tokenRequest(req: express.Request, res: express.Response): Promise<void> {
   //   console.log(req.cookies.state);
@@ -66,34 +64,8 @@ export class UserGrantAuth<T extends ProviderAccountDocument = ProviderAccountDo
   //   res.send('Success! You can close this tab.' + autoClose);
   // }
   //
-  // getState(organizationId: string, res: express.Response) {
-  //   // Get state or create if doesn't exists
-  //   const state = encrypt(organizationId) + ':' + uuid();
-  //   console.info('Setting verification state:', state);
-  //
-  //   res.cookie('state', state.toString(), {maxAge: 3600 * 1000, sameSite: 'none', secure: true});
-  //   return state;
-  // }
-  //
-  // async redirect(req: express.Request, res: express.Response): Promise<express.Response> {
-  //   const organizationId = req.query.organizationId as string;
-  //   if (!organizationId) {
-  //     throw new BadRequestError('Missing organization ID');
-  //   }
-  //   let redirectUri = this.simpleOAuth2Client.authorizationCode.authorizeURL({
-  //     redirect_uri: this.redirectUri,
-  //     scope: this.oAuthScope || '',
-  //     state: this.getState(organizationId, res),
-  //     ...this.additionalRedirectAuthFields
-  //   });
-  //
-  //   // The simple-oauth2 Library has a bug, might add three slashes which fails on safari
-  //   redirectUri = redirectUri.replace('http:///', 'http://').replace('https:///', 'https://');
-  //
-  //   console.info('redirectUri', redirectUri);
-  //
-  //   return res.json({uri: redirectUri});
-  // }
+
+
   //
   // protected getAccessToken(code: any, grantType: GRANT_TYPE = 'authorization_code', extra: any = null): Promise<oauth2.AccessToken> {
   //   const details: any = {grant_type: grantType};
@@ -113,23 +85,63 @@ export class UserGrantAuth<T extends ProviderAccountDocument = ProviderAccountDo
   //   return this.requestToken(this.OAuth2Client, code, details, grantType);
   // }
 
-  // exportRedirect() {
-  //   const app = express();
-  //   app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
-  //   app.use(authMiddleware); // Add authorization
-  //   app.use(organizationMiddleware); // Validate organization
-  //   app.use(pageViewMiddleware(this.provider.type, 'redirect', 'Redirect ' + this.provider.metadata.title)); // Track Page View
-  //   app.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
-  //   app.use(cookieParser()); // Add cookies
-  //   app.get('/', this.redirect.bind(this));
-  //   app.use(errorMiddleware); // Handle errors
-  //   return functions.https.onRequest(app);
-  // }
-  //
-  // exports() {
-  //   const ex: any = super.exports();
-  //   ex.redirect = this.exportRedirect();
-  //
-  //   return ex;
-  // }
+  getState(organizationId: string, res: express.Response) {
+    // Get state or create if doesn't exists
+    const state = encrypt(organizationId) + ':' + uuid();
+    console.info('Setting verification state:', state);
+
+    res.cookie('state', state.toString(), {maxAge: 3600 * 1000, sameSite: 'none', secure: true});
+    return state;
+  }
+
+  // Redirect URI for authentication
+  get redirectUri(): string {
+    return this.config.redirectUri || `${functionsURL}connectors-${this.type}-token`;
+  }
+
+  authorizeURL(organizationId: string, res: express.Response) {
+    let redirectUri = this.simpleOAuth2Client.authorizationCode.authorizeURL({
+      redirect_uri: this.redirectUri,
+      scope: this.oAuthScope || '',
+      state: this.getState(organizationId, res),
+      ...this.additionalRedirectAuthFields
+    });
+
+    // The simple-oauth2 Library has a bug, might add three slashes which fails on safari
+    return redirectUri
+      .replace('http:///', 'http://')
+      .replace('https:///', 'https://');
+  }
+
+  async redirect(req: express.Request, res: express.Response): Promise<express.Response> {
+    const organizationId = req.query.organizationId as string;
+    if (!organizationId) {
+      throw new BadRequestError('Missing organization ID');
+    }
+
+    const authorizeURL = this.authorizeURL(organizationId, res);
+    console.info('authorizeURL', authorizeURL);
+
+    return res.json({uri: authorizeURL});
+  }
+
+  exportRedirect() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(authMiddleware); // Add authorization
+    app.use(organizationMiddleware); // Validate organization
+    app.use(pageViewMiddleware(this.type, 'redirect', 'Redirect ' + this.type)); // Track Page View
+    app.use(permissionMiddleware(RoleAction.AddAccount)); // Validate permission
+    app.use(cookieParser()); // Add cookies
+    app.get('/', this.redirect.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app);
+  }
+
+  exports() {
+    const ex: any = super.exports();
+    ex.redirect = this.exportRedirect();
+
+    return ex;
+  }
 }

@@ -1,6 +1,6 @@
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
-import {AuthorizationError, CodedError, ForbiddenError} from '@pma-functions/core/src/errors';
+import {AuthorizationError, CodedError, ForbiddenError, NotFoundError} from '@pma-functions/core/src/errors';
 import {yearTime} from '../../../../../../shared/utils/date/date';
 
 const Mailchimp = require('mailchimp-api-v3');
@@ -44,12 +44,16 @@ export class MailchimpAPIClient {
       return new DataResponse(objectName ? data[objectName] : data, extras);
     } catch (e) {
       console.error(e);
+      const errorText = `${e.title} - ${e.detail}`;
       // User Disabled, Permissions
       if (e.status === 401) { // TODO commented at 2020-09-06 , check tasker behavior || (e.status === 403 && e.title === 'User Disabled')) {
-        throw new AuthorizationError(`${e.title} - ${e.detail}`);
+        throw new AuthorizationError(errorText);
       }
       if (e.status === 403) {
-        throw new ForbiddenError(`${e.title} - ${e.detail}`);
+        throw new ForbiddenError(errorText);
+      }
+      if (e.status === 404) {
+        throw new NotFoundError(errorText);
       }
       throw e;
     }

@@ -1,7 +1,8 @@
 import {MailchimpAPIClient} from './mailchimp.api';
+import {NotFoundError} from '@pma-functions/core/src/errors';
 
 
-xdescribe('Mailchimp API', () => {
+describe('Mailchimp API', () => {
   const account = {
     accessToken: 'ecb118d9c328199ab8c51e3ccfee6677',
     dc: 'us9'
@@ -28,5 +29,12 @@ xdescribe('Mailchimp API', () => {
 
     const me = await client.me();
     expect(me.account_timezone).toEqual('America/New_York');
+  });
+
+  it('should get unsubscribes report for a non-existing campaign should be not found', async () => {
+    const client = new MailchimpAPIClient(account.accessToken).setDC(account.dc);
+
+    const report = await client.unsubscribesReport('1234');
+    await expect(report).rejects.toEqual(new NotFoundError('Resource Not Found - The requested resource could not be found.'))
   });
 });

@@ -11,7 +11,7 @@ export class MailchimpProvider extends Provider<MailchimpAccount> {
   type = 'mailchimp';
 
   metadata: Metadata = new Metadata(this.type, 'Mailchimp', new MetadataColor('#111111', 'white'));
-  auth: MailchimpAuth = new MailchimpAuth(this);
+  auth: MailchimpAuth = new MailchimpAuth(this.type);
 
   static getClient(account: Partial<MailchimpAccount>) {
     if (!account.token) {

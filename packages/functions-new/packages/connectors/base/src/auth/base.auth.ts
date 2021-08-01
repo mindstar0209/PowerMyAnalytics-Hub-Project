@@ -22,7 +22,7 @@ export interface oAuth2Config extends AuthenticationConfig {
 }
 
 
-export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDocument, R extends AuthenticationConfig = AuthenticationConfig> {
+export abstract class Auth<T extends AuthenticationConfig = AuthenticationConfig> {
   abstract readonly oAuthType: OAUTH_TYPES;
 
   // Define the authorization type this connector has
@@ -30,7 +30,7 @@ export abstract class Auth<T extends ProviderAccountDocument = ProviderAccountDo
 
   protected readonly oAuthScope: string | string[] | null = this.config.authScope || null;
 
-  protected constructor(public provider: Provider, public config: R) {
+  protected constructor(public type: string, public config: T) {
   }
 
   // private static formatExpiresAt(token: oauth2.Token) {

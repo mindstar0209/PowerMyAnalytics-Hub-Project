@@ -4,7 +4,7 @@ describe('Mailchimp Auth', () => {
   let auth: MailchimpAuth;
 
   beforeEach(() => {
-    auth = new MailchimpAuth(null as any);
+    auth = new MailchimpAuth('mailchimp');
   });
 
   it('should create', () => {

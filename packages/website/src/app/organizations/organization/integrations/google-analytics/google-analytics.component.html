@@ -1,9 +1,5 @@
 <ng-container *transloco="let t; read: 'organizations.organization.integrations.google-analytics'">
-  <app-page-title
-    [title]="t('title')"
-    [info]="t('descriptionPostLogin')"
-    [iconImage]="'google-analytics.png'">
-  </app-page-title>
+  <app-page-title [title]="t('title')" [info]="t('descriptionPostLogin')" [iconImage]="'google-analytics.png'"></app-page-title>
 
   <div *ngIf="googleAnalytics$ | async as analytics" class="container-vertical">
     <ng-container *ngIf="analytics.isAccountsInitialized">

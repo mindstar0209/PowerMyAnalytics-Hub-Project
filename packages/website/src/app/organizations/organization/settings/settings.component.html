@@ -2,11 +2,7 @@
   <ng-container *ngIf="organization$ | async as organization">
     <ng-container *ngIf="user$ | async as user">
 
-      <app-page-title
-        [title]="t('title')"
-        [subtitle]="organization.name"
-        [icon]="'settings'">
-      </app-page-title>
+      <app-page-title [title]="t('title')" [subtitle]="organization.name" [icon]="'settings'"></app-page-title>
 
       <div class="container-vertical">
         <div class="setting-group flex-row-between flex-row-align-end">

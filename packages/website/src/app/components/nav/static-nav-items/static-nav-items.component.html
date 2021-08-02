@@ -1,24 +1,5 @@
 <ng-container *transloco="let t; read: 'app.nav'">
-  <ng-container *ngFor="let item of menu">
-    <li *ngIf="item.children" [matMenuTriggerFor]="menu">
-      <span>{{ t('menu.' + item.title + '.title') }}</span>
-      <mat-icon *ngIf="item.children" fontSet="material-icons-outlined" class="nav-icon">expand_more</mat-icon>
-      <mat-menu #menu="matMenu">
-        <button *ngFor="let child of item.children" [routerLink]="child.href" mat-menu-item>
-          {{ t('menu.' + item.title + '.children.' + child.title) }}
-        </button>
-      </mat-menu>
-    </li>
-
-    <li *ngIf="!item.children">
-      <a *ngIf="item.href" [href]="item.href" target="_blank">
-        <mat-icon fontSet="material-icons-outlined" class="nav-icon">item.icon</mat-icon>
-        <span *ngIf="item.title">{{ t('menu.' + item.title + '.title') }}</span>
-      </a>
-      <a *ngIf="item.link" [routerLink]="item.link">
-        <mat-icon fontSet="material-icons-outlined" class="nav-icon">item.icon</mat-icon>
-        <span *ngIf="item.title">{{ t('menu.' + item.title + '.title') }}</span>
-      </a>
-    </li>
-  </ng-container>
+  <a href="https://support.powermyanalytics.com/portal/kb" target="_blank">
+    <mat-icon fontSet="material-icons-outlined" class="nav-icon">help</mat-icon>
+  </a>
 </ng-container>

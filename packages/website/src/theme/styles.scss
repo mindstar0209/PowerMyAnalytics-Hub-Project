@@ -31,6 +31,7 @@
 @import "variables";
 @import "shared/dialog";
 @import "shared/tooltip";
+@import "shared/nav";
 
 // Include theme styles for core and each component used in your app.
 // Alternatively, you can import and @include the theme mixins for each component
@@ -62,7 +63,6 @@ h6 {
 .container {
   display: flex;
   box-sizing: border-box;
-  //max-width: 1200px;
   margin: auto;
   padding: 0 32px;
   width: 100%;
@@ -243,79 +243,6 @@ h6 {
   }
 }
 
-/* Nav items routing */
-
-.nav-item-routed {
-  padding: 6px 0 6px 0;
-  cursor: pointer;
-
-  &:hover {
-    background-color: #ffeee1;
-  }
-}
-
-.nav-item-group-routed {
-  padding: 10px 0 10px 0;
-  cursor: pointer;
-
-  &:hover {
-    background-color: #ffeee1;
-  }
-}
-
-/* Nav icons and images */
-
-.nav-icon-group {
-  font-size: 32px;
-  width: initial !important;
-  height: initial !important;
-  margin-right: 16px;
-}
-
-.nav-icon {
-  font-size: 24px;
-  width: initial !important;
-  height: initial !important;
-  margin-right: 16px;
-}
-
-.nav-icon-image {
-  width: 24px;
-  height: 24px;
-  margin-right: 16px;
-}
-
-.nav-button-font {
-  font-size: 18px;
-}
-
-.nav-button-offset {
-  position: relative;
-  top: -1px;
-}
-
-.nav-tooltip {
-  font-size: 16px;
-}
-
-.nav-space {
-  width: 16px;
-}
-
-/* Colors */
-
-.nav-color-active {
-  background-color: #e0f1f9;
-}
-
-.nav-color-blue {
-  color: #00537B;
-}
-
-.nav-color-gray {
-  color: mat-color($mat-gray, 600);
-}
-
 /* Buttons */
 
 .button-standard:not(.mat-button-disabled) {
@@ -331,9 +258,4 @@ h6 {
   border: 1px solid mat-color($app-warn, 800);
   color: mat-color($app-warn, 800);
   background-color: rgb(0, 0, 0, 0);
-}
-
-.button-icon {
-  font-size: 22px;
-  margin-right: 6px;
 }

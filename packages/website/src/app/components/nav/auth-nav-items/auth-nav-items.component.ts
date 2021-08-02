@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {SignInWithGoogle, SignOut} from '@store/auth/auth.actions';
 import {AuthStateModel} from '@store/auth/auth.state';
@@ -21,7 +21,7 @@ interface NavItemAuth {
   templateUrl: './auth-nav-items.component.html',
   styleUrls: ['./auth-nav-items.component.scss']
 })
-export class AuthNavItemsComponent extends BaseComponent implements OnInit {
+export class AuthNavItemsComponent extends BaseComponent {
   @Select(state => state.auth) authState$: Observable<AuthStateModel>;
   @Select(OrganizationsState.list) organizations$: Observable<OrganizationModel[]>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
@@ -54,9 +54,6 @@ export class AuthNavItemsComponent extends BaseComponent implements OnInit {
   constructor(private store: Store,
               private router: Router) {
     super();
-  }
-
-  ngOnInit(): void {
   }
 
   signInWithGoogle() {

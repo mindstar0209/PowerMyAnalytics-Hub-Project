@@ -33,3 +33,72 @@ li > fa-icon {
 ::ng-deep .mat-toolbar-row, .mat-toolbar-single-row {
   height: 64px !important;
 }
+
+/* Nav items routing */
+
+.nav-item-routed {
+  padding: 6px 0 6px 0;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #ffeee1;
+  }
+}
+
+.nav-item-group-routed {
+  padding: 10px 0 10px 0;
+  cursor: pointer;
+
+  &:hover {
+    background-color: #ffeee1;
+  }
+}
+
+/* Nav icons and images */
+
+.nav-icon-group {
+  font-size: 32px;
+  width: initial !important;
+  height: initial !important;
+  margin-right: 16px;
+}
+
+.nav-icon {
+  font-size: 24px;
+  width: initial !important;
+  height: initial !important;
+  margin-right: 16px;
+}
+
+.nav-icon-image {
+  width: 24px;
+  height: 24px;
+  margin-right: 16px;
+}
+
+.nav-button-font {
+  font-size: 18px;
+}
+
+.nav-button-offset {
+  position: relative;
+  top: -1px;
+}
+
+.nav-tooltip {
+  font-size: 16px;
+}
+
+.nav-space {
+  width: 16px;
+}
+
+/* Nav colors */
+
+.nav-color-active {
+  background-color: #e0f1f9;
+}
+
+.nav-color-blue {
+  color: #00537B;
+}

@@ -22,7 +22,7 @@ causes <mat-sidenav-content> to act as our scrolling element for desktop layouts
   flex: 1 0 auto;
 }
 
-.sidenav-content {
+mat-sidenav-content {
   display: flex;
   flex-direction: column;
   //background: #00537B url('../assets/images/analytics-background.png') center center;

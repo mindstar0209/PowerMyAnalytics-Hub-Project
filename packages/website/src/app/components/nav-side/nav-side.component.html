@@ -2,8 +2,8 @@
     <div class="nav-content">
         <!-- Side nav menu -->
         <ng-container *ngFor="let menuGroup of menuGroups; index as i">
-            <!-- Group with no children -->
-            <div *ngIf="menuGroup.groupItems.length == 0" class="nav-item nav-item-group nav-item-group-routed"
+            <!-- Group with no children, group is routed -->
+            <div *ngIf="menuGroup.groupItems.length == 0 && organizationId" class="nav-item nav-item-group nav-item-group-routed"
                 [routerLink]="['organizations', organizationId, menuGroup.groupRoute]"
                 routerLinkActive="nav-color-active">
 
@@ -11,14 +11,14 @@
                 <span class="nav-item-group-title nav-color-blue">{{ t(menuGroup.groupTitleKey) }}</span>
             </div>
 
-            <!-- Group with children -->
-            <div *ngIf="menuGroup.groupItems.length > 0" class="nav-item nav-item-group">
+            <!-- Group with children, group is not routed -->
+            <div *ngIf="menuGroup.groupItems.length > 0 && (!menuGroup.groupRouteIsOrganization || (menuGroup.groupRouteIsOrganization && organizationId))" class="nav-item nav-item-group">
                 <mat-icon fontSet="material-icons-outlined" class="nav-icon-group nav-color-blue">{{menuGroup.groupIcon}}</mat-icon>
                 <span class="nav-item-group-title nav-color-blue">{{ t(menuGroup.groupTitleKey) }}</span>
             </div>
 
             <!-- Group children are in route 'organization' -->
-            <ng-container *ngIf="menuGroup.groupRouteIsOrganization">
+            <ng-container *ngIf="menuGroup.groupRouteIsOrganization && organizationId">
                 <div *ngFor="let groupItem of menuGroup.groupItems" class="nav-item-routed"
                     [routerLink]="menuGroup.groupRouteIsOrganization ? ['organizations', organizationId, menuGroup.groupRoute, groupItem.route] : [menuGroup.groupRoute, groupItem.route]"
                     routerLinkActive="nav-color-active">
@@ -31,7 +31,7 @@
                 </div>
             </ng-container>
 
-            <!-- Group children are in NOT route 'organization' -->
+            <!-- Group children are NOT in route 'organization' -->
             <ng-container *ngIf="!menuGroup.groupRouteIsOrganization">
                 <div *ngFor="let groupItem of menuGroup.groupItems" class="nav-item-routed"
                     [routerLink]="[menuGroup.groupRoute, groupItem.route]"
@@ -46,7 +46,7 @@
             </ng-container>
  
             <!-- Group divider -->
-            <mat-divider *ngIf="i < menuGroups.length - 1"></mat-divider>
+            <mat-divider *ngIf="i < menuGroups.length - 1 && (!menuGroup.groupRouteIsOrganization || (menuGroup.groupRouteIsOrganization && organizationId))"></mat-divider>
         </ng-container>
 
         <!-- Social media links -->

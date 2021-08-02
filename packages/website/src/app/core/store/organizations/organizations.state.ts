@@ -11,6 +11,7 @@ import {RemoveProviderAccount} from '@store/providers/providers.actions';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {ZohoCustomerTransaction, ZohoInvoice} from '@pma/shared/interfaces/zoho-subscriptions.interface';
+import {getFirstKey} from '@pma/shared/utils';
 
 export interface OrganizationsInvoicesStateModel {
   list: ZohoInvoice[];
@@ -124,16 +125,19 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   /**
-   * Listen to authentication state and updates AuthState accordingly.
+   * Listen to authentication state and updates AuthState accordingly. Select the first organization immediately
    */
   @Action(StreamOrganizations)
   stream({dispatch}: StateContext<OrganizationsStateModel>) {
     return this.service.organizations$.pipe(
       map(organizations => keyBy(organizations, OrganizationsService.primaryKey)),
-      tap(entities => dispatch(new PatchStreamedOrganizations({
-        isInitialized: true,
-        entities,
-      }))),
+      tap(entities => dispatch([
+        new PatchStreamedOrganizations({
+          isInitialized: true,
+          entities
+        }),
+        new SelectOrganization(getFirstKey(entities))
+      ])),
       catchError(e => dispatch(new DisplayError(e)))
     );
   }

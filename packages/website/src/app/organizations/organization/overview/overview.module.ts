@@ -3,7 +3,6 @@ import {CommonModule} from '@angular/common';
 import {SharedModule} from '@shared/shared.module';
 import {TranslocoModule} from '@ngneat/transloco';
 import {MatButtonModule} from '@angular/material/button';
-
 import {OverviewRoutingModule} from './overview-routing.module';
 import {OverviewComponent} from './overview.component';
 
@@ -17,7 +16,6 @@ import {OverviewComponent} from './overview.component';
     SharedModule,
     TranslocoModule,
     MatButtonModule
-  
   ]
 })
 export class OverviewModule {

@@ -42,7 +42,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
 
   configMainKey = 'view_id';
 
-  dontFetch = new Set<GoogleAnalyticsType>(['insights']);
+  dontFetch = new Set<GoogleAnalyticsType>(['insights', 'mcf']);
 
   dateRangeSensitive = {
     insights: Infinity,
@@ -113,6 +113,25 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
       helpText: 'Select the account you want to report on',
       options: accounts.map(a => ({label: this.accountName(a), value: a.id}))
     }];
+  }
+
+  // input: conversionPathValue: [{ interactionType: 'CLICK', nodeValue: 'Paid Search' }, { nodeValue: 'Direct' }, { nodeValue: 'Direct' }]
+  // output: Paid Search x 1 >> Direct x 2
+  pathCounter(conversionPathValue: any) {
+    const nodeValue: string[] = conversionPathValue.map((node: any) => node.nodeValue);
+    const words: string[] = [];
+    let count = 1;
+
+    for (let i = 0; i < nodeValue.length; i++) {
+      if (nodeValue[i] === nodeValue[i + 1]) {
+        count++;
+      } else {
+        const value = count === 1 ? `${nodeValue[i]}` : `${nodeValue[i]} x ${count}`;
+        words.push(value);
+        count = 1;
+      }
+    }
+    return words.join(' >> ');
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAnalyticsReportDataConfig): Promise<DataResponse> {
@@ -193,13 +212,9 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
         // Figure out response dimensions and metrics order
         res = req.columnHeaders.map((obj: any) => obj.name.substr(4));
 
-        /** Deep console log **/
-        const util = require('util');
-        console.log(util.inspect(req.rows, {showHidden: false, depth: null}));
-
         report = (req.rows || []).map((datum: any) => {
           const MCFResult: Dictionary = {};
-          res.forEach((f: any, i: any) => MCFResult[f] = datum[i].primitiveValue);
+          res.forEach((f: any, i: any) => MCFResult[f] = datum[i].primitiveValue || this.pathCounter(datum[i].conversionPathValue));
 
           if (MCFResult.conversionDate) {
             MCFResult.conversionDate = MCFResult.conversionDate.slice(0, 4) + '-' + MCFResult.conversionDate.slice(4, 6) + '-' + MCFResult.conversionDate.slice(6, 8);

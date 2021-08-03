@@ -6,7 +6,7 @@ import {WalmartAccount, WalmartOAuthProvider} from './walmart.oauth';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 
-type WalmartType = 'inventory' | 'inventory_performance' | 'orders' | 'returns';
+type WalmartType = 'inventory' | 'inventory_performance' | 'orders' | 'returns' | 'recon';
 
 export interface WalmartReportDataConfig extends ReportDataConfig {
   type: WalmartType;
@@ -38,7 +38,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
     templateId: 'dc55ddb6-6ebc-4a56-8f08-1d6292f5ff34'
   };
 
-  reportTypes: WalmartType[] = ['inventory', 'inventory_performance', 'orders', 'returns'];
+  reportTypes: WalmartType[] = ['inventory', 'inventory_performance', 'orders', 'returns', 'recon'];
 
   constructor() {
     super('walmart', new WalmartOAuthProvider());
@@ -231,6 +231,18 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         report = this.buildDataReturns(res);
 
         return new DataResponse(report, req.extras, account.timezone);
+      case 'recon':
+        // https://developer.walmart.com/api/us/mp/reports#operation/getReconReport
+        // get available report dates
+        // req = await this.provider.request('/v3/report/reconreport/availableReconFiles', account.token, 'recon', 'GET');
+
+        // ask for a report by date
+        // req = await this.provider.request('/v3/report/reconreport/reconFile', account.token, 'report', 'GET', {reportDate: '04272021'});
+
+        // TODO Pagination far all the relevant days
+        // TODO Pad with zeros
+        // console.log(req)
+        return new DataResponse([]);
       default:
         throw new Error('Must supply type');
     }

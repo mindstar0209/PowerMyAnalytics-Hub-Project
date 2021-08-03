@@ -126,7 +126,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
   // output: Paid Search x 1 >> Direct x 2
   pathCounter(conversionPathValue: any) {
     const nodeValue: string[] = conversionPathValue.map((node: any) => node.nodeValue);
-    const words: string[] = [];
+    const path: string[] = [];
     let count = 1;
 
     for (let i = 0; i < nodeValue.length; i++) {
@@ -134,11 +134,11 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
         count++;
       } else {
         const value = count === 1 ? `${nodeValue[i]}` : `${nodeValue[i]} x ${count}`;
-        words.push(value);
+        path.push(value);
         count = 1;
       }
     }
-    return words.join(' >> ');
+    return path.join(' >> ');
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAnalyticsReportDataConfig): Promise<DataResponse> {
@@ -182,21 +182,21 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
         const responseData = res.reports.map((r: any) => r.data.rows || []).reduce((a: any, b: any) => a.concat(b), []);
 
         report = responseData.map((datum: any) => {
-          const result: Dictionary = {};
-          responseDimensions.forEach((d: any, i: any) => result[d] = datum.dimensions[i]);
-          responseMetrics.forEach((m: any, i: any) => result[m] = datum.metrics[0].values[i]);
+          const fixed: Dictionary = {};
+          responseDimensions.forEach((d: any, i: any) => fixed[d] = datum.dimensions[i]);
+          responseMetrics.forEach((m: any, i: any) => fixed[m] = datum.metrics[0].values[i]);
 
-          if (result.date) {
-            result.date = this.dateFormatting(result.date);
+          if (fixed.date) {
+            fixed.date = this.dateFormatting(fixed.date);
           }
 
           rateMetrics.forEach(m => {
-            if (m in result) {
-              result[m] /= 100;
+            if (m in fixed) {
+              fixed[m] /= 100;
             }
           });
 
-          return result;
+          return fixed;
         });
 
         return new DataResponse(report);
@@ -221,14 +221,14 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
         const fields = res.columnHeaders.map((obj: any) => obj.name.substr(4));
 
         report = (res.rows || []).map((datum: any) => {
-          const MCFResult: Dictionary = {};
-          fields.forEach((f: any, i: any) => MCFResult[f] = datum[i].primitiveValue || this.pathCounter(datum[i].conversionPathValue));
+          const fixed: Dictionary = {};
+          fields.forEach((f: any, i: any) => fixed[f] = datum[i].primitiveValue || this.pathCounter(datum[i].conversionPathValue));
 
-          if (MCFResult.conversionDate) {
-            MCFResult.conversionDate = this.dateFormatting(MCFResult.conversionDate);
+          if (fixed.conversionDate) {
+            fixed.conversionDate = this.dateFormatting(fixed.conversionDate);
           }
 
-          return MCFResult;
+          return fixed;
         });
 
         return new DataResponse(report);

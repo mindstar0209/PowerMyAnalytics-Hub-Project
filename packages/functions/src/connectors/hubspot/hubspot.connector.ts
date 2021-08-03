@@ -374,6 +374,9 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           subject: datum.subject,
           url: datum.url,
 
+          fromName: datum.fromName,
+          replyTo: datum.replyTo,
+
           ...datum.stats.counters,
           open_device_breakdown: JSON.stringify(datum.stats.deviceBreakdown.open_device_type),
           click_device_breakdown: JSON.stringify(datum.stats.deviceBreakdown.click_device_type)

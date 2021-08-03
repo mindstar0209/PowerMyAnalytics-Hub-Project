@@ -1,7 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
-import {AuthorizationError, BadRequestError, CodedError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, CodedError, TooManyRequestsError, UnrecoverableError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -298,19 +298,18 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
 
     let accounts = account.adsAccounts || [];
-    if (isTasker) { // update config only in the daily task because of quota
+    if (isTasker || !('adsAccounts' in accounts)) { // update config only in the daily task because of quota
       try {
         accounts = await this.accounts(account.token);
       } catch (e) {
         console.error(e);
-        if (!e.message.includes('Too many requests')) {
-          throw new Error(e);
+        if (e.message.includes('Too many requests')) {
+          throw new TooManyRequestsError(e);
         }
+        throw new BadRequestError(e);
       }
 
-      if (accounts.length > 0) {
-        await accountsService.update(this.provider.id(account), {adsAccounts: accounts});
-      }
+      await accountsService.update(this.provider.id(account), {adsAccounts: accounts});
     }
 
     return [{

@@ -56,7 +56,7 @@ const productionConnectors: [string, DataConnector][] = [
   // ['shopify-6502219812', connectorInstances.shopify],
   // ['paypal-orders_api1-greekinternetmarket-com', connectorInstances.paypal],
   // ['outbrain-morgan-jones@powermyanalytics-com', connectorInstances.outbrain],
-  // ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart],
+  ['walmart-2e3822c9-84a1-46d8-af42-ec0bbd78b9af', connectorInstances.walmart],
   // ['quickbooks-193514843891314', connectorInstances.quickbooks],
   // ['perfectaudience-powermyanalytics@gmail-com', connectorInstances.perfectaudience],
   // ['shareasale-29056', connectorInstances.shareasale],
@@ -72,7 +72,7 @@ const productionConnectors: [string, DataConnector][] = [
   // ['google-108261413761964836678', connectorInstances.google_ads],
   // ['google-101762309108642442439', connectorInstances.google_analytics],
   // ['google-100974860842575253221', connectorInstances.google_searchconsole],
-  ['google-118360984695431267660', connectorInstances.google_youtube],
+  // ['google-118360984695431267660', connectorInstances.google_youtube],
 ];
 
 const connectors = productionConnectors;

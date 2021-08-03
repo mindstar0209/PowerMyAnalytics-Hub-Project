@@ -5,6 +5,7 @@ import {LogsService} from './logs/logs.service';
 import {ProviderAccount} from '../../../shared/types/account';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 import {ProviderAccountDocument} from '../connectors/base/account.document';
+import {accountsService} from './index';
 
 export class AccountsService {
 
@@ -127,6 +128,22 @@ export class AccountsService {
     }
 
     return accountsSnapshot.docs.map(doc => doc.data()) as ProviderAccount[];
+  }
+
+  async listActiveByProvider(type: string, organizations: Set<string>): Promise<ProviderAccountDocument[]> {
+    let accounts: ProviderAccountDocument[] = await accountsService.listByProvider(type) as ProviderAccountDocument[];
+    console.log('total accounts', accounts.length);
+
+    // Filter out accounts that have no usage
+    accounts = accounts.filter(a => a.usage && Object.keys(a.usage).length > 0);
+
+    // Filter out accounts not belonging to any active organization
+    accounts = accounts.filter(a => a.organizations && a.organizations.length > 0
+      && a.organizations.map(org => org.id).some(id => organizations.has(id)));
+
+    console.log('active accounts', accounts.length);
+
+    return accounts;
   }
 
   /**

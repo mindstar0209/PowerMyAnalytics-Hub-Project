@@ -6,7 +6,7 @@ import {WalmartAccount, WalmartOAuthProvider} from './walmart.oauth';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse} from '../base/data-response/data-response';
 
-type WalmartType = 'inventory' | 'orders' | 'returns';
+type WalmartType = 'inventory' | 'inventory_performance' | 'orders' | 'returns';
 
 export interface WalmartReportDataConfig extends ReportDataConfig {
   type: WalmartType;
@@ -16,7 +16,8 @@ export interface WalmartReportDataConfig extends ReportDataConfig {
 
 export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuthProvider, WalmartReportDataConfig> {
   lifetimeReporting: any = {
-    inventory: [this.dateColumn, ['sku']]
+    inventory: [this.dateColumn, ['SKU']],
+    inventory_performance: [this.dateColumn, ['SKU']]
   };
 
   noOverride = new Set<WalmartType>(['orders']); // do not delete by date range, replace by key. for updated entities.
@@ -37,7 +38,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
     templateId: 'dc55ddb6-6ebc-4a56-8f08-1d6292f5ff34'
   };
 
-  reportTypes: WalmartType[] = ['inventory', 'orders', 'returns'];
+  reportTypes: WalmartType[] = ['inventory', 'inventory_performance', 'orders', 'returns'];
 
   constructor() {
     super('walmart', new WalmartOAuthProvider());
@@ -167,6 +168,27 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
           fixed.OFFER_END_DATE = this.buildWalmartDay(fixed.OFFER_END_DATE);
           fixed.ITEM_CREATION_DATE = this.buildWalmartDay(fixed.ITEM_CREATION_DATE);
           fixed.ITEM_LAST_UPDATED = this.buildWalmartDay(fixed.ITEM_LAST_UPDATED);
+
+          return fixed;
+        });
+
+        return new DataResponse(report);
+      case 'inventory_performance':
+        req = await this.provider.request('/v3/getReport', account.token, 'report', 'GET', {
+          type: 'itemPerformance'
+        });
+
+        res = req.data;
+
+        report = res.map((item: any) => {
+          const fixed = fixKeysName(item);
+
+          fixed.date = today;
+
+          fixed.SKU = fixed.SKU_ID;
+          delete fixed.SKU_ID;
+
+          ['Item_Conversion_Rate', 'GMV_Comp_rate'].forEach(key => fixed[key] = Number(fixed[key]) / 100);
 
           return fixed;
         });

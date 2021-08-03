@@ -46,7 +46,10 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
 
   dateRangeSensitive = {
     insights: Infinity,
+    mcf: Infinity,
   };
+
+  tablesPriority = ['insights'];
 
   dataStudioConfig = {
     appsScriptId: '1_1-kjpMoB6oI1ae1bR16SJZEWbaOnoGzhq3ryDVd7D8hc4_jD2_RQ3FO',
@@ -115,6 +118,10 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
     }];
   }
 
+  dateFormatting(date: string) {
+    return date.slice(0, 4) + '-' + date.slice(4, 6) + '-' + date.slice(6, 8);
+  }
+
   // input: conversionPathValue: [{ interactionType: 'CLICK', nodeValue: 'Paid Search' }, { nodeValue: 'Direct' }, { nodeValue: 'Direct' }]
   // output: Paid Search x 1 >> Direct x 2
   pathCounter(conversionPathValue: any) {
@@ -144,7 +151,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
       throw new BadRequestError('Account not found');
     }
 
-    let res: any, req: any, report: any[];
+    let res: any, report: any[];
     const start = toShortISO(dateRange.start);
     const end = toShortISO(dateRange.end);
 
@@ -180,7 +187,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
           responseMetrics.forEach((m: any, i: any) => result[m] = datum.metrics[0].values[i]);
 
           if (result.date) {
-            result.date = result.date.slice(0, 4) + '-' + result.date.slice(4, 6) + '-' + result.date.slice(6, 8);
+            result.date = this.dateFormatting(result.date);
           }
 
           rateMetrics.forEach(m => {
@@ -194,36 +201,37 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
 
         return new DataResponse(report);
       case 'mcf':  // live only, multi_channel_funnels
-        const requestMCFDimensions = subsetFields(GoogleAnalyticsMCFFields['dimensions'], config.fields); // max 7 dimension allowed - connector notes ??
-        const requestMCFMetrics = subsetFields(GoogleAnalyticsMCFFields['metrics'], config.fields); // must include at least one metric ??
+        const requestMCFDimensions = subsetFields(GoogleAnalyticsMCFFields['dimensions'], config.fields); // maximum of 7 dimensions for any query
+        const requestMCFMetrics = subsetFields(GoogleAnalyticsMCFFields['metrics'], config.fields, ['totalConversions']); // maximum of 10 metrics for any query
 
         const queryParameters: Dictionary<string> = {
-          ids: `ga:${config.view_id}`,
+          'ids': `ga:${config.view_id}`,
           'max-results': '10000',
           'start-date': `${start}`,
           'end-date': `${end}`,
-          dimensions: requestMCFDimensions.map((d: string) => 'mcf:' + d).join(),
-          metrics: requestMCFMetrics.map((m: string) => 'mcf:' + m).join()
+          'dimensions': requestMCFDimensions.map((d: string) => 'mcf:' + d).join(),
+          'metrics': requestMCFMetrics.map((m: string) => 'mcf:' + m).join()
         };
 
         const clientMCF = new GoogleAPIClient(googleAuthenticationConfig.api.analytics.multiChannelFunnels);
-        req = await clientMCF.request('data/mcf?' + new URLSearchParams(queryParameters), account.token); // https://developers.google.com/analytics/devguides/reporting/mcf/v3/reference
+        // https://developers.google.com/analytics/devguides/reporting/mcf/v3/reference
+        res = await clientMCF.request('data/mcf?' + new URLSearchParams(queryParameters), account.token);
 
         // Figure out response dimensions and metrics order
-        res = req.columnHeaders.map((obj: any) => obj.name.substr(4));
+        const fields = res.columnHeaders.map((obj: any) => obj.name.substr(4));
 
-        report = (req.rows || []).map((datum: any) => {
+        report = (res.rows || []).map((datum: any) => {
           const MCFResult: Dictionary = {};
-          res.forEach((f: any, i: any) => MCFResult[f] = datum[i].primitiveValue || this.pathCounter(datum[i].conversionPathValue));
+          fields.forEach((f: any, i: any) => MCFResult[f] = datum[i].primitiveValue || this.pathCounter(datum[i].conversionPathValue));
 
           if (MCFResult.conversionDate) {
-            MCFResult.conversionDate = MCFResult.conversionDate.slice(0, 4) + '-' + MCFResult.conversionDate.slice(4, 6) + '-' + MCFResult.conversionDate.slice(6, 8);
+            MCFResult.conversionDate = this.dateFormatting(MCFResult.conversionDate);
           }
 
           return MCFResult;
         });
-        return new DataResponse(report);
 
+        return new DataResponse(report);
       default:
         throw new Error('Must supply type');
     }

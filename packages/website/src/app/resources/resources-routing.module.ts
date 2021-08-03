@@ -10,6 +10,7 @@ const routes: Routes = [
     path: 'emails',
     loadChildren: () => import('./emails/emails.module').then(mod => mod.EmailsModule)
   },
+  /*
   {
     path: 'schema',
     loadChildren: () => import('./schema/schema.module').then(mod => mod.SchemaModule)
@@ -18,6 +19,7 @@ const routes: Routes = [
     path: 'screenshots',
     loadChildren: () => import('./screenshots/screenshots.module').then(mod => mod.ScreenshotsModule)
   },
+  */
   {
     path: 'status',
     loadChildren: () => import('./downtime-status/downtime-status.module').then(mod => mod.DowntimeStatusModule)

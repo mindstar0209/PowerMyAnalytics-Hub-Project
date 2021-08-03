@@ -81,7 +81,7 @@ export class GoogleAPIClient {
 
     if ('nextLink' in json) { // GA connector pagination - getting views
       console.log('in pagination nextLink');
-      const contentType = Object.keys(json)[0];
+      const contentType = 'rows' in json ? 'rows' : Object.keys(json)[0];
       const next = await this.request(json.nextLink, token);
       json[contentType] = json[contentType].concat(next[contentType]);
     }

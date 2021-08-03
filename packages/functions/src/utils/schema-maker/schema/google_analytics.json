@@ -197,7 +197,7 @@
   {
     "name": "assistedPerLastInteractionConversions",
     "tables": [
-      "insights"
+      "mcf"
     ],
     "label": "Assisted / Last Click or Direct Conversions",
     "description": "",

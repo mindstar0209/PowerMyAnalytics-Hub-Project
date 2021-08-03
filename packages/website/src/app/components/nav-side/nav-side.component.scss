@@ -1,6 +1,11 @@
 @use '../../../theme/mixins/constants';
 @import "variables";
 
+:host {
+  display: block;
+  width: constants.$sidenav-width;
+}
+
 /* Side navigation */
 
 .nav-content {

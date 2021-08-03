@@ -36,7 +36,7 @@ export class AppComponent implements OnInit {
 
   @ViewChild(MatSidenav) sidenav!: MatSidenav;
   isSidenavOpen = false;
-  isScreenSmall: Observable<boolean>;
+  isScreenSmall$: Observable<boolean>;
   params: Observable<Params> | undefined;
 
   constructor(private router: Router,
@@ -50,7 +50,7 @@ export class AppComponent implements OnInit {
     (window as any).store = this.store.select(state => state);
 
     // Detect small screen
-    this.isScreenSmall = breakpoints.observe(`(max-width: ${SMALL_WIDTH_BREAKPOINT}px)`)
+    this.isScreenSmall$ = breakpoints.observe(`(max-width: ${SMALL_WIDTH_BREAKPOINT}px)`)
       .pipe(map(breakpoint => breakpoint.matches));
   }
 
@@ -65,11 +65,6 @@ export class AppComponent implements OnInit {
     // Combine params from all of the path into a single object.
     this.params = combineLatest(
       this.activatedRoute.pathFromRoot.map(route => route.params), Object.assign);
-
-    // Force resize event to fix issue with sidenav initial state
-    setTimeout(() => {
-      window.dispatchEvent(new Event('resize'));
-    }, 1000);
   }
 
   toggleSidenav(sidenav: MatSidenav): Promise<MatDrawerToggleResult> {

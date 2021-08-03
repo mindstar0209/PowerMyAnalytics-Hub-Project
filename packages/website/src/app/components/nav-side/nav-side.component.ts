@@ -31,7 +31,7 @@ export class NavSideComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Input() params: Observable<Params> | undefined;
 
-  organizationId;
+  organizationId: string;
 
   menuGroups: NavItemGroup[] = [
     {

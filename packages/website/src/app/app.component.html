@@ -1,4 +1,4 @@
-<div class="app-container" [class.is-small-screen]="(isScreenSmall | async)">
+<div class="app-container" *ngIf="{isScreenSmall: isScreenSmall$ | async} as context" [class.is-small-screen]="context.isScreenSmall">
 
   <!-- Header -->
   <app-nav *ngIf="(isIframe$ | async) === false" class="example-toolbar"
@@ -8,9 +8,9 @@
   <mat-sidenav-container class="sidenav-container">
     <!-- Sidenav -->
     <mat-sidenav #sidenav
-      [opened]="(isScreenSmall | async) === false"
-      [mode]="(isScreenSmall | async) ? 'over' : 'side'"
-      [fixedInViewport]="(isScreenSmall | async)"
+      [opened]="context.isScreenSmall === false"
+      [mode]="context.isScreenSmall ? 'over' : 'side'"
+      [fixedInViewport]="context.isScreenSmall"
       [fixedTopGap]="64"
       (openedChange)="sidenavOpenChanged($event)">
    

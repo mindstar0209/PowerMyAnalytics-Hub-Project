@@ -193,5 +193,20 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "assistedPerLastInteractionConversions",
+    "tables": [
+      "insights"
+    ],
+    "label": "Assisted / Last Click or Direct Conversions",
+    "description": "",
+    "formula": "SUM(assistedConversions)/SUM(lastInteractionConversions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

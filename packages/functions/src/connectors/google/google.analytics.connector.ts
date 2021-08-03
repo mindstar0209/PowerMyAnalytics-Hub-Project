@@ -118,6 +118,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
     }];
   }
 
+  // 20210719 --> 2021-07-19
   dateFormatting(date: string) {
     return date.slice(0, 4) + '-' + date.slice(4, 6) + '-' + date.slice(6, 8);
   }

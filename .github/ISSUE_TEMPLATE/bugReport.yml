@@ -1,0 +1,73 @@
+name: Bug Report
+description: Report a bug in the PMA system
+
+body:
+  - type: dropdown
+    id: affected-packages
+    attributes:
+      label: Which integration(s) are the source of the bug?
+      options:
+        - Google Data Studio
+        - Google Analytics (Imports)
+        - Google Sheets
+        - Microsift Excel
+        - SQL Warehouse
+        - API
+        - Data Explorer
+        - Accounts Management
+        - Billing
+        - Don't known / other
+      multiple: true
+    validations:
+      required: true
+
+  - type: input
+    id: account-id
+    attributes:
+      label: Account ID
+    validations:
+      required: true
+
+  - type: input
+    id: Sub-Account ID
+    attributes:
+      label: Ticket Link
+    validations:
+      required: tru
+
+  - type: input
+    id: report
+    attributes:
+      label: Please provide a link to the report
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-vs-actual-behavior
+    attributes:
+      label: Please provide the expected behavior vs the actual behavior you encountered
+
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Please provide a screenshot if possible
+
+  - type: textarea
+    id: execution-id-or-error
+    attributes:
+      label: Please provide the execution id or the error message you saw
+
+  - type: textarea
+    id: other
+    attributes:
+      label: Anything else?
+
+  - type: input
+    id: ticket-link
+    attributes:
+      label: Ticket Link

@@ -250,7 +250,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
             .filter(d => d >= start && d <= end)
             .map(d => new PaginationComplexResponse(d.substr(5, 2) + d.substr(8, 2) + d.substr(0, 4))); // mmDDyyyy
 
-          return new DataResponse([{date: start}, {date: end}], extras)
+          return new DataResponse([{date: start}, {date: end}], extras);
         } else { // get report by date
           req = await this.provider.request('/v3/report/reconreport/reconFile', account.token, 'report', 'GET', {reportDate: config.page});
           res = req.data;

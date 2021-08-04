@@ -21,7 +21,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
   };
 
   noOverride = new Set<WalmartType>(['orders']); // do not delete by date range, replace by key. for updated entities.
-
+  dateRangeExclusive = new Set<WalmartType>(['orders']);
   tablesPriority = ['orders'];
 
   tablesJoin = {

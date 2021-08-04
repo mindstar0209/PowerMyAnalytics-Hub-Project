@@ -4,7 +4,7 @@ import {dayTime, toShortISO} from '../../../../shared/utils/date/date';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {WalmartAccount, WalmartOAuthProvider} from './walmart.oauth';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
-import {DataResponse} from '../base/data-response/data-response';
+import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 
 type WalmartType = 'inventory' | 'inventory_performance' | 'orders' | 'returns' | 'recon';
 
@@ -21,6 +21,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
   };
 
   noOverride = new Set<WalmartType>(['orders']); // do not delete by date range, replace by key. for updated entities.
+  // dontFetch = new Set<WalmartType>(['recon']); TODO
 
   tablesPriority = ['orders'];
 
@@ -141,6 +142,11 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
     return `${elements[2]}-${elements[0]}-${elements[1]}`;
   }
 
+  // mmDDyyyy
+  buildWalmartReconDay(date: string) {
+    return `${date.substr(4, 4)}-${date.substr(0, 2)}-${date.substr(2, 2)}`;
+  }
+
   async reportData(account: WalmartAccount, dateRange: DateRange, config: WalmartReportDataConfig): Promise<DataResponse> {
     // no live report live requests because it crash Walmart servers
     if (config.fields) {
@@ -233,16 +239,40 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         return new DataResponse(report, req.extras, account.timezone);
       case 'recon':
         // https://developer.walmart.com/api/us/mp/reports#operation/getReconReport
-        // get available report dates
-        // req = await this.provider.request('/v3/report/reconreport/availableReconFiles', account.token, 'recon', 'GET');
+        if (!config.page) { // get available report
+          const availableApReportDatesReq = await this.provider.request('/v3/report/reconreport/availableReconFiles', account.token, 'recon', 'GET');
+          const availableApReportDates: string[] = availableApReportDatesReq.data.availableApReportDates;
 
-        // ask for a report by date
-        // req = await this.provider.request('/v3/report/reconreport/reconFile', account.token, 'report', 'GET', {reportDate: '04272021'});
+          // fetch available dates reports via pagination
+          const extras = availableApReportDates
+            .map(d => this.buildWalmartReconDay(d))
+            .filter(d => d >= start && d <= end)
+            .map(d => new PaginationComplexResponse(d.substr(5, 2) + d.substr(8, 2) + d.substr(0, 4))); // mmDDyyyy
 
-        // TODO Pagination far all the relevant days
-        // TODO Pad with zeros
-        // console.log(req)
-        return new DataResponse([]);
+          return new DataResponse([{date: start}, {date: end}], extras)
+        } else { // get report by date
+          req = await this.provider.request('/v3/report/reconreport/reconFile', account.token, 'report', 'GET', {reportDate: config.page});
+          res = req.data;
+
+          report = res.map((item: any) => {
+            // for future join make keys as orders
+            item.customerOrderId = item['Walmart.com Order #'];
+            item.purchaseOrderId = item['Walmart.com PO #'];
+            item.lineNumber = item['Walmart.com P.O. Line #'];
+            delete item['Walmart.com Order #'];
+            delete item['Walmart.com PO #'];
+            delete item['Walmart.com P.O. Line #'];
+
+            const fixed = fixKeysName(item);
+
+            fixed.Transaction_Date_Time = this.buildWalmartDay(fixed.Transaction_Date_Time);
+            fixed.date = this.buildWalmartReconDay(config.page as string); // report date (this way you will get all report rows in data studio)
+
+            return fixed;
+          });
+
+          return new DataResponse(report);
+        }
       default:
         throw new Error('Must supply type');
     }

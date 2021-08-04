@@ -229,6 +229,8 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
             fixed.conversionDate = this.dateFormatting(fixed.conversionDate);
           }
 
+          fixed.date = start;
+
           return fixed;
         });
 

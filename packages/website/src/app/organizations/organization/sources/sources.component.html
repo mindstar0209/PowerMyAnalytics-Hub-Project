@@ -1,0 +1,88 @@
+<ng-container *transloco="let t; read: 'organizations.organization.sources'">
+  <app-page-title [title]="t('title')" [icon]="'layers'"></app-page-title>
+
+  <div class="container-vertical">
+    <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+      <!-- Account -->
+      <ng-container matColumnDef="connections">
+        <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.connections') }}</th>
+        <td *matCellDef="let account" mat-cell>
+          
+          <div class="flex-row-start flex-row-align-center">
+            <!-- Connector logos -->
+            <div *ngIf="connectors$ | async as connectors">
+                <app-picture *ngFor="let connector of account.connectors" class="app-picture-fixed"
+                            [alt]="connectors.entities[connector]?.title"
+                            [formats]="['png']"
+                            [matTooltip]="connectors.entities[connector]?.title"
+                            [srcset]="connectors.entities[connector]?.logoPath"></app-picture>
+            </div>
+
+            <!-- Account data -->
+            <app-table-user-cell [userData]="account.data"></app-table-user-cell>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Last used -->
+      <ng-container matColumnDef="lastUsed">
+        <th *matHeaderCellDef mat-header-cell>{{ t('columns.lastUsed') }}</th>
+        <td *matCellDef="let account" mat-cell>
+          <!-- Only show date when there are no sub-accounts -->
+          <span *ngIf="account.usageDetail.length == 0">{{ account.lastUsed | date }}</span>
+        </td>
+      </ng-container>
+
+      <!-- Sub-accounts count -->
+      <ng-container matColumnDef="counts">
+        <th *matHeaderCellDef mat-header-cell>{{ t('columns.counts') }}</th>
+        <td *matCellDef="let account" mat-cell>
+          {{ account.usageCount }}
+        </td>
+      </ng-container>
+
+      <!-- Actions -->
+      <ng-container matColumnDef="actions">
+        <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
+        <td *matCellDef="let account" mat-cell>
+          <!-- View logs -->
+          <button [matTooltip]="'actions.viewLogs' | transloco" [queryParamsHandling]="'merge'"
+                  [queryParams]="{'logs': 'accounts/'+account.id}" [routerLink]="" mat-icon-button
+                  (click)="$event.stopPropagation()">
+            <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
+          </button>
+
+          <!-- Refresh access token -->
+          <button (click)="refreshToken(); $event.stopPropagation()" *ngIf="account.data.isTokenValid === false" [matTooltip]="t('actions.refresh')"
+                  color="primary"
+                  mat-icon-button>
+            <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>
+          </button>
+
+          <!-- Disconnect -->
+          <button (click)="removeAccount(account); $event.stopPropagation()" [matTooltip]="t('actions.disconnect')" color="warn" mat-icon-button>
+            <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>
+          </button>
+
+          <!-- Add sub-accounts -->
+          <button (click)="addSubAccounts(account); $event.stopPropagation()" [matTooltip]="t('actions.add')" mat-icon-button>
+            <fa-icon [icon]="['fas', 'plus']"></fa-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <!-- Sub-account row spans all columns -->
+      <ng-container matColumnDef="subaccounts">
+        <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length">
+          <app-accounts *ngIf="element.usageDetail.length > 0" [usage]="element.usageDetail"></app-accounts>
+        </td>
+      </ng-container>
+
+      <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row id="table-header-accounts"></tr>
+
+      <!-- Row definitions -->
+      <tr mat-row *matRowDef="let element; columns: displayedColumns;" class="account-row"></tr>
+      <tr mat-row *matRowDef="let element; columns: ['subaccounts']" [class.subaccount-row-empty]="element.usageDetail.length == 0"></tr>
+    </table>
+  </div>
+</ng-container>

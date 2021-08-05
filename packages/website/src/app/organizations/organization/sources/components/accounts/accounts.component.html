@@ -1,0 +1,61 @@
+<div *transloco="let t; read: 'organizations.organization.usage.table'" class="table-wrapper">
+  <!-- Account search 
+  <mat-form-field *ngIf="usageValue.length >= 3" class="account-search">
+    <mat-label>{{ t('search') }}</mat-label>
+    <input [(ngModel)]="search" matInput (keyup)="updateDataSource()"/>
+
+    <button mat-button *ngIf="search" matSuffix mat-icon-button aria-label="Clear" (click)="search = ''; updateDataSource()">
+      <fa-icon [icon]="['fas', 'times-circle']"></fa-icon>
+    </button>
+    <button mat-button *ngIf="!search" matSuffix mat-icon-button aria-label="Search">
+      <fa-icon [icon]="['far', 'search']"></fa-icon>
+    </button>
+  </mat-form-field>
+  -->
+
+  <table [dataSource]="dataSource" mat-table matSort matSortActive="usageName" matSortDirection="asc">
+    <!-- Connector -->
+    <ng-container matColumnDef="connector">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('connector') }}</th>
+      <td *matCellDef="let usage" mat-cell>
+        <app-picture *ngIf="connectors$ | async as connectors" class="app-picture-fixed"
+                     [alt]="connectors.entities[usage.connector]?.title"
+                     [formats]="['png']"
+                     [matTooltip]="connectors.entities[usage.connector]?.title"
+                     [srcset]="connectors.entities[usage.connector]?.logoPath"></app-picture>
+      </td>
+    </ng-container>
+
+    <!-- Sub-account -->
+    <ng-container matColumnDef="usageName">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('usageName') }}</th>
+      <td *matCellDef="let usage" mat-cell>
+        <span *ngIf="usage.usageName">{{ usage.usageName }}</span>
+        <span *ngIf="!usage.usageName">Main account</span>
+      </td>
+    </ng-container>
+
+    <!-- Last used -->
+    <ng-container matColumnDef="lastUsed">
+      <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('lastUsed') }}</th>
+      <td *matCellDef="let usage" mat-cell>{{ usage.lastUsed | date }}</td>
+    </ng-container>
+
+    <!-- Actions -->
+    <ng-container matColumnDef="actions">
+      <th *matHeaderCellDef mat-header-cell>{{ t('actions') }}</th>
+      <td *matCellDef="let usage" mat-cell>
+
+        <!-- Remove -->
+        <button (click)="removeUsage(usage)" [matTooltip]="t('actions.remove')" color="warn" mat-icon-button>
+          <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+        </button>
+      </td>
+    </ng-container>
+
+    <tr *matHeaderRowDef="displayedColumns" mat-header-row class="hide-header-footer"></tr>
+    <tr *matRowDef="let element; columns: displayedColumns;" mat-row class="sub-account-row"></tr>
+  </table>
+
+  <mat-paginator [pageSizeOptions]="[25, 100]" class="hide-header-footer"></mat-paginator>
+</div>

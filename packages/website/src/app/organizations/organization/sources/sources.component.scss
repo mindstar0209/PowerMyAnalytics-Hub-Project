@@ -1,0 +1,68 @@
+
+/* Accounts table */
+
+table {
+  width: 100%;
+}
+
+#table-header-accounts {
+  background-color: white;
+
+  th.mat-header-cell {
+    color: rgb(0, 0, 0, .5);
+    font-size: 14px;
+    font-weight: 500;
+  }
+}
+
+tr.account-row:hover {
+  background: whitesmoke;
+}
+
+tr.account-row:active {
+  background: #efefef;
+}
+
+.account-row td {
+  border-bottom-width: 0;
+}
+
+.subaccount-row-empty {
+  height: 0px;
+}
+
+td.mat-column-connections {
+  width: 500px;
+}
+
+td.mat-column-counts {
+  width: 120px;
+}
+
+td.mat-column-actions {
+  width: 150px;
+}
+
+/* Sub-accounts table */ 
+
+app-accounts {
+  width: 100%;
+}
+
+:host::ng-deep app-picture img {
+  height: 100% !important;
+}
+
+/* Table elements */
+
+fa-icon {
+  display: block;
+  margin: auto;
+  font-size: 16px;
+}
+
+.app-picture-fixed {
+  display: block;
+  width: 30px;
+  margin-left: 0px;
+}

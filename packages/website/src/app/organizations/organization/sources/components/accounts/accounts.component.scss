@@ -1,0 +1,34 @@
+
+.account-search {
+  width: 300px;
+  margin-left: 100px;
+}
+
+.hide-header-footer {
+  display: none;
+}
+
+.sub-account-row td {
+  padding: 0px !important;
+  border-bottom-width: 0;
+}
+
+td.mat-cell:first-of-type {
+  padding: 24px 0;
+  text-align: center;
+}
+
+.app-picture-fixed {
+  display: block;
+  width: 30px;
+  margin-left: 50px;
+  margin-right: 20px;
+}
+
+td.mat-column-connector {
+  width: 30px;
+}
+
+td.mat-column-usageName {
+  width: 400px;
+}

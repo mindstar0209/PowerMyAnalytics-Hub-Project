@@ -1,7 +1,7 @@
 <div class="app-container" *ngIf="{isScreenSmall: isScreenSmall$ | async} as context" [class.is-small-screen]="context.isScreenSmall">
 
   <!-- Header -->
-  <app-nav *ngIf="(isIframe$ | async) === false" class="example-toolbar"
+  <app-nav *ngIf="(isIframe$ | async) === false"
     [isSidenavOpen]="isSidenavOpen"
     (toggleSidenav)="toggleSidenav(sidenav)"></app-nav>
 

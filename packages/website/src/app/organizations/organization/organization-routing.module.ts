@@ -9,11 +9,15 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'providers'
+        redirectTo: 'sources'
       },
       {
         path: 'overview',
         loadChildren: () => import('./overview/overview.module').then(mod => mod.OverviewModule),
+      },
+      {
+        path: 'sources',
+        loadChildren: () => import('./sources/sources.module').then(mod => mod.SourcesModule),
       },
       {
         path: 'providers',

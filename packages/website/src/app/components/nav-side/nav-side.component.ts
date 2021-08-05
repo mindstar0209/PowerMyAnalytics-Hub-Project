@@ -73,7 +73,7 @@ export class NavSideComponent implements OnInit {
     {
       groupTitleKey: 'sources',
       groupIcon: 'layers',
-      groupRoute: 'providers',
+      groupRoute: 'sources',
       groupRouteIsOrganization: true,
       groupItems: []
     },

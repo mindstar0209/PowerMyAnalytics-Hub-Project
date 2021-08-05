@@ -165,8 +165,22 @@
   "organizations.organization.dialogs.setName.form.placeholder": "Your hub name",
   "organizations.organization.dialogs.setName.button.value": "Continue",
   "organizations.organization.dialogs.setName.form.value": "My Organization",
-
   "organizations.organization.overview.title": "Overview",
+
+  "organizations.organization.sources.title": "Data Sources",
+  "organizations.organization.sources.description": "Authenticate with data sources to connect your accounts.  Once an account is added, you can create integrations.",
+  "organizations.organization.sources.dialogs.provider.snackbars.accountRemoved": "You have removed '{{name}}' from your accounts",
+  "organizations.organization.sources.columns.connections": "Account",
+  "organizations.organization.sources.columns.counts": "Sub-accounts",
+  "organizations.organization.sources.columns.lastUsed": "Last Used",
+  "organizations.organization.sources.columns.createdAt": "Connected At",
+  "organizations.organization.sources.columns.actions": "Actions",
+  "organizations.organization.sources.error": "There is a problem with one or more accounts",
+  "organizations.organization.sources.actions.disconnect": "Disconnect",
+  "organizations.organization.sources.actions.refresh": "The account access token is invalid",
+  "organizations.organization.sources.actions.refreshClick": "Refresh access token",
+  "organizations.organization.sources.dialogs.provider.new": "Add Account",
+
   "organizations.organization.settings.title": "Settings",
   "organizations.organization.settings.organizationName": "Hub Name",
   "organizations.organization.settings.userRole": "Role",

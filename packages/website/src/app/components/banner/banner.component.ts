@@ -35,7 +35,7 @@ export class BannerComponent implements OnInit {
       map(([organization, providersState]) => [Array.from(organization.connections.values()), providersState]),
       map(([connections, providersState]) => [(connections as OrganizationModelConnection[]).filter(c => c.data.isTokenValid !== undefined && !c.data.isTokenValid), providersState]),
       tap(([connections, providersState]) => {
-        console.log('Connections with token expired:', connections, providersState);
+        //console.log('Connections with token expired:', connections, providersState);
         this.bannerNotifications = [];
         this.bannerNotification = null;
 

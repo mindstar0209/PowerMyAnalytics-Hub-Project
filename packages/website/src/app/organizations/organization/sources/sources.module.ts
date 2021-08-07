@@ -20,26 +20,11 @@ import {MatSortModule} from '@angular/material/sort';
 import {MatTableModule} from '@angular/material/table';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatMenuModule} from '@angular/material/menu';
-import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
-
-/*
-import {ProviderAccountsComponent} from './components/provider-accounts/provider-accounts.component';
-import {ProviderCredentialsDialogComponent} from './components/provider-credentials-dialog/provider-credentials-dialog.component';
-import {ProviderDialogComponent} from './components/provider-dialog/provider-dialog.component';
-import {ProvidersRoutingModule} from './providers-routing.module';
-import {ProvidersComponent} from './providers.component';
-*/
 
 @NgModule({
   declarations: [
     SourcesComponent,
     AccountsComponent
-    /*
-    ProvidersComponent,
-    ProviderDialogComponent,
-    ProviderAccountsComponent,
-    ProviderCredentialsDialogComponent
-    */
   ],
   imports: [
     CommonModule,
@@ -58,8 +43,7 @@ import {ProvidersComponent} from './providers.component';
     ReactiveFormsModule,
     MatSelectModule,
     MatDialogModule,
-    MatMenuModule,
-    MatProgressSpinnerModule
+    MatMenuModule
   ]
 })
 export class SourcesModule {

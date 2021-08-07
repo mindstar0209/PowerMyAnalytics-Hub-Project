@@ -19,10 +19,10 @@ import {ConnectorUsage} from '@pma/shared/types/organization';
   templateUrl: './accounts.component.html',
   styleUrls: ['./accounts.component.scss']
 })
-export class AccountsComponent extends BaseComponent implements AfterViewInit {
+export class AccountsComponent extends BaseComponent implements OnInit, AfterViewInit {
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
 
-  displayedColumns: string[] = ['connector', 'usageName', 'lastUsed', 'actions'];
+  displayedColumns: string[] = ['connector',  'lastUsed', 'empty', 'actions'];
   dataSource: MatTableDataSource<ConnectorUsage>;
 
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
@@ -48,6 +48,8 @@ export class AccountsComponent extends BaseComponent implements AfterViewInit {
     this.updateDataSource();
   }
 
+  @Input() isMultipleConnectors: boolean;
+
   ngOnInit() {
   }
 
@@ -62,7 +64,7 @@ export class AccountsComponent extends BaseComponent implements AfterViewInit {
       const cleanFilter = this.search.toLowerCase();
       usageFiltered = this.usage.filter(u => u.usageName.toLowerCase().indexOf(cleanFilter) > -1);
     }
-    
+
     this.dataSource = new MatTableDataSource(usageFiltered);
     this.dataSource.sort = this.sort;
     this.dataSource.paginator = this.paginator;

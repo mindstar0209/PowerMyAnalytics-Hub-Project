@@ -18,17 +18,80 @@ td.mat-cell:first-of-type {
   text-align: center;
 }
 
-.app-picture-fixed {
-  display: block;
+td.mat-column-connector {
+  width: 500px;
+}
+
+td.mat-column-lastUsed {
+  width: 200px;
+  white-space: nowrap;
+}
+
+td.mat-column-actions {
+  width: 200px;
+}
+
+/* Layout */
+
+.sub-account {
+  width: 500px;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.sub-account-space {
+  width: 100px;
+}
+
+.sub-account-line-vertical {
+  position: relative;
+  width: 1px;
+  height: 50px;
+  border-left: 1px solid lightgray;
+}
+
+.sub-account-line-vertical-last {
+  position: relative;
+  top: -23px;
+  width: 1px;
+  height: 50px;
+  border-left: 1px solid lightgray;
+}
+
+.sub-account-line-horizontal {
+  position: relative;
+  top: -23px;
+  left: -1px;
+  width: 29px;
+  height: 48px;
+  border-bottom: 1px solid lightgray;
+}
+
+.sub-account-line-space {
+  width: 10px;
+}
+
+/* Connector logo only shwon when there are multiple connectors in the main account */
+
+.connector-logo-container {
   width: 30px;
-  margin-left: 50px;
   margin-right: 20px;
 }
 
-td.mat-column-connector {
-  width: 30px;
+.connector-logo {
+  display: block;
+  height: 30px;
 }
 
-td.mat-column-usageName {
-  width: 400px;
+/* Adjust width of sub-account name depending on whether connector logo is shown */
+
+.sub-account-name {
+  width: 300px;
+  text-align: left;
+}
+
+.sub-account-name-no-logo {
+  width: 330px;
 }

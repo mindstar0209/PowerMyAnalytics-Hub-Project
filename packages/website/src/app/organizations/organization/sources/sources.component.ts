@@ -1,27 +1,28 @@
-import {AfterViewInit, Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
-import {MatSort} from '@angular/material/sort';
-import {MatTableDataSource} from '@angular/material/table';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {ConnectorUsage, OrganizationModel, OrganizationModelConnection} from '@pma/shared/types/organization';
-import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
-import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
-import {RemoveProviderAccount} from '@store/providers/providers.actions';
-import {MatDialog, MatDialogRef} from '@angular/material/dialog';
-import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
-import {BaseComponent} from '@shared/components/base/base.component';
 import {Select, Store} from '@ngxs/store';
 import {Observable, of} from 'rxjs';
-import {Router} from '@angular/router';
-//import {AccountDialogComponent} from '@shared/components/account-dialog/account-dialog.component';
+import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {isEqual, uniq, max} from 'lodash';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
-import {isEqual, uniq, omit, pick} from 'lodash';
 import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
+import {ProvidersStateModel} from '@core/store/providers/providers.state';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {RemoveProviderAccount} from '@store/providers/providers.actions';
+import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
+import {MatTableDataSource} from '@angular/material/table';
+import {MatPaginator} from '@angular/material/paginator';
+import {MatSort} from '@angular/material/sort';
+import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {MatSnackBar} from '@angular/material/snack-bar';
 
 interface OrganizationModelConnectionUsage extends OrganizationModelConnection {
+  provider: string;
   connectors: string[];
   usageDetail: ConnectorUsage[];
   usageCount: number;
-};
+}
 
 @Component({
   selector: 'app-sources',
@@ -31,26 +32,47 @@ interface OrganizationModelConnectionUsage extends OrganizationModelConnection {
 export class SourcesComponent extends BaseComponent implements OnInit, AfterViewInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
+  @Select(state => state.connectorsProviders) providers$: Observable<ProvidersStateModel>;
+
+  isSourcesLoaded = false;
 
   @ViewChild(MatSort, {static: false}) sort;
+  @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   dataSource: MatTableDataSource<OrganizationModelConnection>;
-  displayedColumns: string[] = ['connections', 'lastUsed', 'counts', 'actions'];
+  displayedColumns: string[] = ['connections', 'lastUsed', 'empty', 'actions'];
 
   constructor(private dialog: MatDialog,
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,
-              private router: Router,
               private store: Store) {
     super();
   }
 
   ngOnInit(): void {
+    /*
+    this.connectors$.pipe(
+      filter(state => state && state.isInitialized),
+      tap(state => {
+        console.log('Connectors:', state.entities);
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    this.providers$.pipe(
+      filter(state => state && state.isInitialized),
+      tap(state => {
+        console.log('Providers:', state.entities);
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+    */
+
     this.organization$.pipe(
       filter(Boolean),
       distinctUntilChanged((prev: OrganizationModel, curr: OrganizationModel) => {
         // Compare only connection usage keys, ignoring usage dates
-        let prevUsage: string[] = [];
-        let currUsage: string[] = [];
+        const prevUsage: string[] = [];
+        const currUsage: string[] = [];
 
         prev.connections.forEach((connection, accountId) => {
           Object.entries(connection.usage).forEach(([connector, usage]) => {
@@ -73,7 +95,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
         return orgIsEqual;
       }),
       tap((organization: OrganizationModel) => {
-        // Build account usage
+        // Get account usage
         const connectorUsage: ConnectorUsage[] = [];
 
         organization.connections.forEach((connection, accountId) => {
@@ -85,7 +107,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
                 accountId,
                 account: connection.data,
                 provider: connection.type,
-                connector,
+                connector: connector === 'google_search_console' ? 'google_searchconsole' : connector,
                 lastUsed: new Date(date),
                 usageKey: k,
                 usageName: connection.usageNames && connector in connection.usageNames ? connection.usageNames[connector][k] : null
@@ -95,25 +117,32 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
         });
         // console.log('Account usage:', connectorUsage);
 
-        // Add usage detail to each connection
-        const connectionsWithUsage: OrganizationModelConnectionUsage[] = Array.from(organization.connections.values()).map(c => {
+        // Get all connections with usage detail
+        let connectionsWithUsage: OrganizationModelConnectionUsage[] = Array.from(organization.connections.values()).map(c => {
           const usageDetail = connectorUsage.filter(u => u.accountId === c.id);
-          
+
           return {
             ...c,
-            ...usageDetail[0],
-            connectors: uniq(usageDetail.map(c => c.connector)),
-            usageCount: (usageDetail.length > 1) ? usageDetail.length : 0,
-            usageDetail: (usageDetail.length > 1) ? usageDetail : []
+            provider: c.type,
+            lastUsed: max(usageDetail.map(conn => conn.lastUsed)),
+            connectors: uniq(usageDetail.map(conn => conn.connector)),
+            usageCount: usageDetail.length,
+            usageDetail
           } as OrganizationModelConnectionUsage;
         });
         // console.log('Account usage detail:', connectionsWithUsage);
-        console.log('Account usage test:', connectionsWithUsage.filter(c => c.data.displayName === 'Morgan Jones'));
-    
+        console.log('Account usage test:', connectionsWithUsage.filter(c => c.data.email === 'ecomiq@gmail.com'));
+        // console.log('Account usage test:', connectionsWithUsage.filter(c => c.id == 'activecampaign-europeanspermbank'));
+
+        connectionsWithUsage = connectionsWithUsage.filter(c => c.id !== 'activecampaign-europeanspermbank'); // What is wrong with this ?!
+
         // Set table datasource
-        this.dataSource = new MatTableDataSource<OrganizationModelConnection>(connectionsWithUsage);
+        this.dataSource = new MatTableDataSource<OrganizationModelConnectionUsage>(connectionsWithUsage);
+        this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.sort;
         this.dataSource.sortingDataAccessor = this.getSortingDataAccessor;
+
+        this.isSourcesLoaded = true;
 
         // Sort table after delay
         this.sortBy('connections');
@@ -135,7 +164,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   async refreshToken() {
-    //this.addAccount.emit();
+    // this.addAccount.emit();
   }
 
   async removeAccount(account: OrganizationModelConnection) {
@@ -156,27 +185,6 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
       tap(() => sub.unsubscribe()),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
-  }
-
-  addSubAccounts(account: OrganizationModelConnection) {
-    /*
-    const dialogData = {
-      provider: account.type,
-      accountId: account.id
-    };
-
-    console.log('Dialog data:', dialogData);
-
-    const dialogRef = this.dialog.open(AccountDialogComponent, {
-      panelClass: ['account-dialog', 'main-dialog'],
-      data: dialogData
-    });
-
-    dialogRef.afterClosed().pipe(
-      tap(() => this.router.navigate([])),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-    */
   }
 
   private getSortingDataAccessor(connection: OrganizationModelConnection, sortHeaderId: string) {

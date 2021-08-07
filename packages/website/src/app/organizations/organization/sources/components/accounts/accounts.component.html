@@ -14,24 +14,31 @@
   -->
 
   <table [dataSource]="dataSource" mat-table matSort matSortActive="usageName" matSortDirection="asc">
-    <!-- Connector -->
+    <!-- Sub-account -->
     <ng-container matColumnDef="connector">
       <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('connector') }}</th>
-      <td *matCellDef="let usage" mat-cell>
-        <app-picture *ngIf="connectors$ | async as connectors" class="app-picture-fixed"
-                     [alt]="connectors.entities[usage.connector]?.title"
-                     [formats]="['png']"
-                     [matTooltip]="connectors.entities[usage.connector]?.title"
-                     [srcset]="connectors.entities[usage.connector]?.logoPath"></app-picture>
-      </td>
-    </ng-container>
+      <td *matCellDef="let usage; last as isLast" mat-cell>
 
-    <!-- Sub-account -->
-    <ng-container matColumnDef="usageName">
-      <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('usageName') }}</th>
-      <td *matCellDef="let usage" mat-cell>
-        <span *ngIf="usage.usageName">{{ usage.usageName }}</span>
-        <span *ngIf="!usage.usageName">Main account</span>
+        <div class="sub-account">
+          <!-- Lines -->
+          <div class="sub-account-space"></div>
+          <div class="sub-account-line-vertical" *ngIf="!isLast"></div>
+          <div class="sub-account-line-vertical-last" *ngIf="isLast"></div>
+          <div class="sub-account-line-horizontal"></div>
+          <div class="sub-account-line-space"></div>
+          
+          <!-- Connector logo (only shown when there are multiple connectors) -->
+          <div *ngIf="isMultipleConnectors" class="connector-logo-container">
+            <app-picture *ngIf="connectors$ | async as connectors" class="connector-logo"
+                        [alt]="connectors.entities[usage.connector]?.title"
+                        [formats]="['png']"
+                        [matTooltip]="connectors.entities[usage.connector]?.title"
+                        [srcset]="connectors.entities[usage.connector]?.logoPath"></app-picture>
+          </div>
+
+          <div *ngIf="usage.usageName" class="sub-account-name" [class.sub-account-name-no-logo]="!isMultipleConnectors">{{ usage.usageName }}</div>
+          <div *ngIf="!usage.usageName" class="sub-account-name" [class.sub-account-name-no-logo]="!isMultipleConnectors">Main account</div>
+        </div>
       </td>
     </ng-container>
 
@@ -39,6 +46,13 @@
     <ng-container matColumnDef="lastUsed">
       <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('lastUsed') }}</th>
       <td *matCellDef="let usage" mat-cell>{{ usage.lastUsed | date }}</td>
+    </ng-container>
+
+    <!-- Empty column, used to control spacing of other columns -->
+    <ng-container matColumnDef="empty">
+      <th *matHeaderCellDef mat-header-cell></th>
+      <td *matCellDef="let account" mat-cell>
+      </td>
     </ng-container>
 
     <!-- Actions -->

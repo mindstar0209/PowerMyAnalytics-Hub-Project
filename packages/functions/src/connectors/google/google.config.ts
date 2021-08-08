@@ -12,6 +12,10 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
       uploads: string;
       report: string;
     };
+    GA4: {
+      main: string;
+      report: string;
+    }
     searchConsole: string;
     youtube: {
       data: string;
@@ -39,6 +43,10 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
       main: 'https://www.googleapis.com/analytics/v3/',
       uploads: 'https://www.googleapis.com/upload/analytics/v3/',
       report: 'https://analyticsreporting.googleapis.com/v4/'
+    },
+    GA4: {
+      main: 'https://analyticsadmin.googleapis.com/v1alpha/',
+      report: 'https://analyticsdata.googleapis.com/v1beta/properties/'
     },
     searchConsole: 'https://www.googleapis.com/webmasters/v3/',
     youtube: {
@@ -85,6 +93,13 @@ export const GoogleAnalyticsFields: Dictionary = {
 };
 
 export const GoogleAnalyticsRateMetrics = ['bounceRate', 'goalAbandonRateAll', 'goalConversionRateAll', 'ROAS', 'goal2ConversionRate', 'goal3ConversionRate', 'goal4ConversionRate', 'goal5ConversionRate', 'goal6ConversionRate', 'goal7ConversionRate', 'goal8ConversionRate', 'goal9ConversionRate', 'goal10ConversionRate', 'goal11ConversionRate', 'goal12ConversionRate', 'goal13ConversionRate', 'goal14ConversionRate', 'goal15ConversionRate', 'goal16ConversionRate', 'goal17ConversionRate', 'goal18ConversionRate', 'goal19ConversionRate', 'goal20ConversionRate'];
+
+// Google Analytics 4
+export const GA4Fields: Dictionary = {
+  'dimensions': ['achievementId', 'adFormat', 'adSourceName' , 'adUnitName', 'appVersion', 'audienceId', 'audienceName', 'brandingInterest', 'browser', 'campaignId', 'campaignName', 'character', 'city', 'cityId', 'contentGroup', 'contentId', 'contentType', 'country', 'countryId', 'date' , 'dateHour', 'day', 'dayOfWeek', 'defaultChannelGrouping', 'deviceCategory', 'deviceModel', 'eventName', 'fileExtension', 'fileName', 'firstSessionDate', 'firstUserCampaignId', 'firstUserCampaignName', 'firstUserDefaultChannelGrouping', 'firstUserGoogleAdsAdGroupId', 'firstUserGoogleAdsAdGroupName', 'firstUserGoogleAdsAdNetworkType', 'firstUserGoogleAdsCreativeId', 'firstUserGoogleAdsKeyword', 'firstUserGoogleAdsQuery', 'firstUserMedium', 'firstUserSource', 'firstUserTrafficOrigin', 'fullPageUrl', 'googleAdsAccountName', 'googleAdsAdGroupId', 'googleAdsAdGroupName', 'googleAdsAdNetworkType', 'googleAdsCreativeId', 'googleAdsKeyword', 'googleAdsQuery', 'groupId', 'hostName', 'hour', 'isConversionEvent', 'itemBrand', 'itemCategory', 'itemCategory2', 'itemCategory3', 'itemCategory4', 'itemCategory5', 'itemId', 'itemListId', 'itemListName', 'itemName', 'itemPromotionCreativeName', 'itemPromotionId', 'itemPromotionName', 'language', 'languageCode', 'linkClasses', 'linkDomain', 'linkId', 'linkText', 'linkUrl', 'medium', 'method', 'mobileDeviceBranding', 'mobileDeviceMarketingName', 'mobileDeviceModel', 'month', 'nthDay', 'nthHour', 'nthMonth', 'nthWeek', 'nthYear', 'operatingSystem', 'operatingSystemVersion', 'operatingSystemWithVersion', 'orderCoupon', 'outbound', 'pageLocation', 'pagePath', 'pagePathPlusQueryString', 'pageReferrer', 'pageTitle', 'percentScrolled', 'platform', 'region', 'screenResolution', 'searchTerm', 'sessionCampaignId', 'sessionCampaignName', 'sessionDefaultChannelGrouping', 'sessionGoogleAdsAccountName', 'sessionGoogleAdsAdGroupId', 'sessionGoogleAdsAdGroupName', 'sessionGoogleAdsAdNetworkType', 'sessionGoogleAdsCreativeId', 'sessionGoogleAdsKeyword', 'sessionGoogleAdsQuery', 'sessionMedium', 'sessionSource', 'sessionTrafficOrigin', 'signedInWithUserId', 'source', 'streamId', 'streamName', 'testDataFilterName', 'trafficOrigin', 'transactionId', 'unifiedPageScreen', 'unifiedScreenClass', 'unifiedScreenName', 'userAgeBracket', 'userGender', 'videoProvider', 'videoTitle', 'videoUrl', 'visible', 'week', 'year'],
+  'metrics': ['active1DayUsers', 'active28DayUsers', 'active7DayUsers', 'activeUsers', 'adUnitExposure', 'addToCarts', 'averagePurchaseRevenue', 'averagePurchaseRevenuePerPayingUser', 'averageRevenuePerUser', 'cartToViewRate', 'checkouts', 'conversions', 'ecommercePurchases', 'engagedSessions', 'engagementRate', 'eventCount', 'eventCountPerUser', 'eventValue', 'firstTimePurchasers', 'itemListClickThroughRate', 'itemListClicks', 'itemListViews', 'itemPromotionClickThroughRate', 'itemPromotionClicks', 'itemPromotionViews', 'itemPurchaseQuantity', 'itemRevenue', 'itemViews', 'newUsers', 'publisherAdClicks', 'publisherAdImpressions', 'purchaseRevenue', 'purchaseToViewRate', 'screenPageViews', 'sessions', 'totalAdRevenue', 'totalPurchasers', 'totalRevenue', 'totalUsers', 'transactions', 'userEngagementDuration'],
+  'datesDimensions': ['date', 'firstSessionDate', 'dateHour']
+};
 
 // Google Search Console
 export const GoogleSearchConsoleAggregationTypes: Dictionary<string> = {

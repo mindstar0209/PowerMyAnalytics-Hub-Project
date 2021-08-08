@@ -7,7 +7,7 @@ import {GoogleMyBusinessSubAccount} from './google.mybusiness.connector';
 import {GoogleAdsSubAccount} from './google.ads.connector';
 import {GoogleAnalyticsViews} from './google.analytics.connector';
 import {YouTubeChannel} from './google.youtube.connector';
-import {GoogleAnalyticsProperties} from './google.analytics_4.connector';
+import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 
 export interface GoogleAccount extends ProviderAccountDocument {
   metadata: any;
@@ -15,7 +15,7 @@ export interface GoogleAccount extends ProviderAccountDocument {
   myBusinessAccounts?: GoogleMyBusinessSubAccount[];
   adsAccounts?: GoogleAdsSubAccount[];
   analyticsAccounts?: GoogleAnalyticsViews[];
-  GA4Accounts?: GoogleAnalyticsProperties[];
+  GA4Accounts?: Dictionary<string>;
   searchConsoleSites?: string[];
   youTubeAccounts?: YouTubeChannel[];
 }

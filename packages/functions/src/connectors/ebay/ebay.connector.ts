@@ -105,15 +105,9 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
           delete order.paymentSummary;
           delete order.fulfillmentHrefs;
 
-          const buyerDetails = order.buyer;
-          const shipToType = order.fulfillmentStartInstructions.find((f: any) => f.fulfillmentInstructionsType === 'SHIP_TO');
-          if (shipToType) {
-            const shipTo = shipToType.shippingStep.shipTo;
-            order.buyer = {...shipTo.contactAddress};
-            order.buyer['fullName'] = shipTo.fullName;
-          }
+          const shipTo = order.fulfillmentStartInstructions.find((f: any) => f.fulfillmentInstructionsType === 'SHIP_TO');
+          order.buyer = shipTo ? shipTo.shippingStep.shipTo : null;
           delete order.fulfillmentStartInstructions;
-          order.buyer['username'] = buyerDetails ? buyerDetails.username : null;
 
           order.lineItems.forEach((item: any) => {
             const tax = order.ebayCollectAndRemitTax && item.ebayCollectAndRemitTaxes ? item.ebayCollectAndRemitTaxes.map((t: any) => Number(t.amount.value)).reduce((a: number, b: number) => a + b, 0) : 0;

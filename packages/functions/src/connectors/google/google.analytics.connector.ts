@@ -187,9 +187,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
           responseDimensions.forEach((d: any, i: any) => fixed[d] = datum.dimensions[i]);
           responseMetrics.forEach((m: any, i: any) => fixed[m] = datum.metrics[0].values[i]);
 
-          if (fixed.date) {
-            fixed.date = this.dateFormatting(fixed.date);
-          }
+          fixed['date'] = fixed.date ? this.dateFormatting(fixed.date) : start;
 
           rateMetrics.forEach(m => {
             if (m in fixed) {

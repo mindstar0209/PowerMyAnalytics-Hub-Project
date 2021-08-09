@@ -16,6 +16,7 @@ app.use(optionalMiddleware(applicationMiddleware));  // Add application if exist
 
 app.get('/', SheetsController.list);
 app.get('/tracking', SheetsController.organizationTracking);
+app.get('/templates', SheetsController.getTemplates);
 app.post('/:spreadsheetId/usage', SheetsController.updateUsage);
 app.post('/:spreadsheetId/trigger', SheetsController.updateTrigger);
 

@@ -94,10 +94,11 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   // YYYYMMDD --> YYYY-MM-DD
   // YYYYMMDDHH --> YYYY-MM-DD-HH
   dateFormatting(date: string) {
-    if (date.length === 8) {
-      return date.slice(0, 4) + '-' + date.slice(4, 6) + '-' + date.slice(6, 8);
+    let strDate = date.slice(0, 4) + '-' + date.slice(4, 6) + '-' + date.slice(6, 8);
+    if(date.length === 8) {
+      strDate += '-' + date.slice(8, 10);
     }
-    return date.slice(0, 4) + '-' + date.slice(4, 6) + '-' + date.slice(6, 8) + '-' + date.slice(8, 10);
+    return strDate;
   }
 
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GA4ReportDataConfig): Promise<DataResponse> {
@@ -141,7 +142,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           datesDimensions.map(d => {
             fixed[d] = this.dateFormatting(fixed[d]);
           });
-          fixed['date'] = fixed['date'] || start;
+          fixed.date = fixed.date ? fixed.date : start;
 
           return fixed;
         });

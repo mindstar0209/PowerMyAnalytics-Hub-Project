@@ -11,7 +11,7 @@
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "NUMERIC",
-      "semanticType": "NUMBER"
+      "semanticType": "DURATION"
     }
   },
   {

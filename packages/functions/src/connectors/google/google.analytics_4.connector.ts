@@ -21,7 +21,7 @@ export interface GA4ReportDataConfig extends ReportDataConfig {
 
 export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GA4ReportDataConfig> {
   title = 'Google Analytics 4';
-  logoName = 'google/google_analytics_4';
+  logoName = 'google/google_analytics';
 
   configMainKey = 'property_id';
 
@@ -40,7 +40,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   reportTypes: GA4Type[] = ['insights'];
 
   constructor() {
-    super('google_analytics_4', new GoogleOAuthProvider());
+    super('google_analytics4', new GoogleOAuthProvider());
     this.init();
   }
 
@@ -141,6 +141,8 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
           datesDimensions.map(d => {
             fixed[d] = this.dateFormatting(fixed[d]);
           });
+          fixed['date'] = fixed['date'] || start;
+
           return fixed;
         });
 

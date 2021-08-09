@@ -163,11 +163,10 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       const json = JSON.parse(((await res.text()).trim()));
 
       if ('errors' in json) {
+        console.error(json.errors);
         if (json.errors.error[0].code === 'CONTENT_NOT_FOUND.GMP_ORDER_API') {
-          console.error(json.errors);
           return new DataResponse([]);
         }
-        console.error(json.errors);
         throw new Error(json.errors.error[0].description);
       }
       if ('error' in json) {

@@ -5,7 +5,6 @@ import {LogsService} from './logs/logs.service';
 import {ProviderAccount} from '../../../shared/types/account';
 import {Dictionary} from '../../../shared/interfaces/dictionary.interface';
 import {ProviderAccountDocument} from '../connectors/base/account.document';
-import {accountsService} from './index';
 
 export class AccountsService {
 
@@ -131,7 +130,7 @@ export class AccountsService {
   }
 
   async listActiveByProvider(type: string, organizations: Set<string>): Promise<ProviderAccountDocument[]> {
-    let accounts: ProviderAccountDocument[] = await accountsService.listByProvider(type) as ProviderAccountDocument[];
+    let accounts: ProviderAccountDocument[] = await this.listByProvider(type) as ProviderAccountDocument[];
     console.log('total accounts', accounts.length);
 
     // Filter out accounts that have no usage

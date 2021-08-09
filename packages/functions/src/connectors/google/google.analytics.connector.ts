@@ -1,5 +1,5 @@
 import {GoogleAPIClient} from './google.helper';
-import {GoogleAnalyticsFields, GoogleAnalyticsRateMetrics, googleAuthenticationConfig} from './google.config';
+import {GoogleAnalyticsFields, GoogleAnalyticsMCFFields, GoogleAnalyticsRateMetrics, googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
@@ -12,7 +12,7 @@ import {toShortISO} from '../../../../shared/utils/date/date';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {accountsService} from '../../services';
 
-export type GoogleAnalyticsType = 'insights';
+export type GoogleAnalyticsType = 'insights' | 'mcf';
 
 export interface GoogleAnalyticsReportDataConfig extends ReportDataConfig {
   type: GoogleAnalyticsType;
@@ -42,11 +42,14 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
 
   configMainKey = 'view_id';
 
-  dontFetch = new Set<GoogleAnalyticsType>(['insights']);
+  dontFetch = new Set<GoogleAnalyticsType>(['insights', 'mcf']);
 
   dateRangeSensitive = {
     insights: Infinity,
+    mcf: Infinity,
   };
+
+  tablesPriority = ['insights'];
 
   dataStudioConfig = {
     appsScriptId: '1_1-kjpMoB6oI1ae1bR16SJZEWbaOnoGzhq3ryDVd7D8hc4_jD2_RQ3FO',
@@ -54,7 +57,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
     templateId: '8541b5e8-6aec-4943-a9a2-af550e2424ce'
   };
 
-  reportTypes: GoogleAnalyticsType[] = ['insights'];
+  reportTypes: GoogleAnalyticsType[] = ['insights', 'mcf'];
 
   constructor() {
     super('google_analytics', new GoogleOAuthProvider());
@@ -115,6 +118,30 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
     }];
   }
 
+  // YYYYMMDD --> YYYY-MM-DD
+  dateFormatting(date: string) {
+    return date.slice(0, 4) + '-' + date.slice(4, 6) + '-' + date.slice(6, 8);
+  }
+
+  // input: conversionPathValue: [{ interactionType: 'CLICK', nodeValue: 'Paid Search' }, { nodeValue: 'Direct' }, { nodeValue: 'Direct' }]
+  // output: Paid Search x 1 >> Direct x 2
+  pathCounter(conversionPathValue: any) {
+    const nodeValue: string[] = conversionPathValue.map((node: any) => node.nodeValue);
+    const path: string[] = [];
+    let count = 1;
+
+    for (let i = 0; i < nodeValue.length; i++) {
+      if (nodeValue[i] === nodeValue[i + 1]) {
+        count++;
+      } else {
+        const value = count === 1 ? `${nodeValue[i]}` : `${nodeValue[i]} x ${count}`;
+        path.push(value);
+        count = 1;
+      }
+    }
+    return path.join(' >> ');
+  }
+
   async reportData(account: GoogleAccount, dateRange: DateRange, config: GoogleAnalyticsReportDataConfig): Promise<DataResponse> {
     if (!account.analyticsAccounts) {
       throw new BadRequestError('Account has no Google Analytics accounts');
@@ -156,25 +183,58 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
         const responseData = res.reports.map((r: any) => r.data.rows || []).reduce((a: any, b: any) => a.concat(b), []);
 
         report = responseData.map((datum: any) => {
-          const result: Dictionary = {};
-          responseDimensions.forEach((d: any, i: any) => result[d] = datum.dimensions[i]);
-          responseMetrics.forEach((m: any, i: any) => result[m] = datum.metrics[0].values[i]);
+          const fixed: Dictionary = {};
+          responseDimensions.forEach((d: any, i: any) => fixed[d] = datum.dimensions[i]);
+          responseMetrics.forEach((m: any, i: any) => fixed[m] = datum.metrics[0].values[i]);
 
-          if (result.date) {
-            result.date = result.date.slice(0, 4) + '-' + result.date.slice(4, 6) + '-' + result.date.slice(6, 8);
+          if (fixed.date) {
+            fixed.date = this.dateFormatting(fixed.date);
           }
 
           rateMetrics.forEach(m => {
-            if (m in result) {
-              result[m] /= 100;
+            if (m in fixed) {
+              fixed[m] /= 100;
             }
           });
 
-          return result;
+          return fixed;
         });
 
         return new DataResponse(report);
+      case 'mcf':  // live only, multi_channel_funnels
+        const requestMCFDimensions = subsetFields(GoogleAnalyticsMCFFields['dimensions'], config.fields); // maximum of 7 dimensions for any query
+        const requestMCFMetrics = subsetFields(GoogleAnalyticsMCFFields['metrics'], config.fields, ['totalConversions']); // maximum of 10 metrics for any query
 
+        const queryParameters: Dictionary<string> = {
+          'ids': `ga:${config.view_id}`,
+          'max-results': '10000',
+          'start-date': `${start}`,
+          'end-date': `${end}`,
+          'dimensions': requestMCFDimensions.map((d: string) => 'mcf:' + d).join(),
+          'metrics': requestMCFMetrics.map((m: string) => 'mcf:' + m).join()
+        };
+
+        const clientMCF = new GoogleAPIClient(googleAuthenticationConfig.api.analytics.multiChannelFunnels);
+        // https://developers.google.com/analytics/devguides/reporting/mcf/v3/reference
+        res = await clientMCF.request('data/mcf?' + new URLSearchParams(queryParameters), account.token);
+
+        // Figure out response dimensions and metrics order
+        const fields = res.columnHeaders.map((obj: any) => obj.name.substr(4));
+
+        report = (res.rows || []).map((datum: any) => {
+          const fixed: Dictionary = {};
+          fields.forEach((f: any, i: any) => fixed[f] = datum[i].primitiveValue || this.pathCounter(datum[i].conversionPathValue));
+
+          if (fixed.conversionDate) {
+            fixed.conversionDate = this.dateFormatting(fixed.conversionDate);
+          }
+
+          fixed.date = start;
+
+          return fixed;
+        });
+
+        return new DataResponse(report);
       default:
         throw new Error('Must supply type');
     }

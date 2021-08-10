@@ -10,7 +10,7 @@
 
       <div class="flex-row-end flex-row-align-center">
         <!-- Filter on connector type -->
-        <mat-form-field class="filter-input" *ngIf="connectors$ | async as connectors">
+        <mat-form-field appearance="outline" class="filter-input" *ngIf="connectors$ | async as connectors">
           <mat-label>{{ t('filterConnector') }}</mat-label>
           <mat-select [(ngModel)]="filterConnectorType" (selectionChange)="isSourcesLoaded = false; filterConnectorType = $event.value; updateDataSource()">
             <mat-option [value]="''">Any</mat-option>
@@ -21,7 +21,7 @@
         </mat-form-field>
 
         <!-- Filter on search string -->
-        <mat-form-field class="filter-input account-list-header">
+        <mat-form-field appearance="outline" class="filter-input account-list-header">
           <mat-label>{{ t('filterSearch') }}</mat-label>
           <input [(ngModel)]="filterSearch" matInput (keyup)="isSourcesLoaded = false; updateDataSource()"/>
 
@@ -118,7 +118,7 @@
         </td>
       </ng-container>
 
-      <!-- Sub-account row spans all columns -->
+      <!-- Sub-account row contains another table -->
       <ng-container matColumnDef="subaccounts">
         <td mat-cell *matCellDef="let account" [attr.colspan]="displayedColumns.length">
           <app-accounts *ngIf="account.usageDetail.length > 0"

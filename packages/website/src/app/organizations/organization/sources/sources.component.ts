@@ -62,7 +62,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   ngOnInit(): void {
-    // Get map of provider for each connector, for filtering
+    // Get provider for each connector for filtering
     this.connectors$.pipe(
       filter(state => state && state.isInitialized),
       map(state => state.collection),
@@ -140,13 +140,13 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
 
         // Get connections with usage detail
         this.connectionsWithUsage = Array.from(organization.connections.values()).map(c => {
-
           // Determine if any account is in error
           if (c.data.isTokenValid !== undefined && !c.data.isTokenValid) {
             this.isAccountError = true;
             console.log('Connection with error:', c);
           }
 
+          // Get usage for the connection
           const usageDetail = connectorUsage.filter(u => u.accountId === c.id);
 
           return {
@@ -166,7 +166,10 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
         this.connectionsWithUsage = this.connectionsWithUsage.filter(c => c.id !== 'activecampaign-europeanspermbank'); // What is wrong with this ?!
         this.updateDataSource();
 
-        // Initial sort
+        // Sort connections natively by user displayName
+        this.connectionsWithUsage.sort((a, b) => a.data.displayName < b.data.displayName ? -1 : 1);
+
+        // Initial sort on table
         this.sortByInitial();
       })
     ).subscribe();
@@ -249,12 +252,10 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   sortByInitial() {
     // Initially sort on connections with errors, otherwise sort by connections (user displayName)
     let sortColumn = 'connections';
-
     if (this.isAccountError) {
       sortColumn = 'actions';
     }
 
-    console.log('Sort initial:', sortColumn, this.sort);
     this.dataSource.sort = this.sort;
     this.sortBy(sortColumn);
   }
@@ -264,7 +265,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
       case 'connections':
         return connection.data.displayName;
       case 'actions':
-        return connection.isError ? 'a' : 'z'; //connection.data.isTokenValid !== undefined && !connection.data.isTokenValid ? 'a' : 'z';
+        return connection.isError ? 'a' : 'z'
       default:
         return connection[sortHeaderId];
     }
@@ -275,7 +276,6 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   async addAccount() {
-    this.sortByInitial();
   }
 
   async removeAccount(account: OrganizationModelConnection) {

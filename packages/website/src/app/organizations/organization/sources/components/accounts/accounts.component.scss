@@ -77,6 +77,10 @@ td.mat-column-actions {
   width: 10px;
 }
 
+.sub-account-navigate {
+  color: mat-color($app-accent, 800);
+}
+
 /* Connector logo only shwon when there are multiple connectors in the main account */
 
 .connector-logo-container {

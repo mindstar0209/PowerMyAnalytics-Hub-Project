@@ -45,10 +45,14 @@
     <ng-container matColumnDef="actions">
       <th *matHeaderCellDef mat-header-cell>{{ t('actions') }}</th>
       <td *matCellDef="let usage" mat-cell>
-
-        <!-- Remove -->
+        <!-- Remove
         <button (click)="removeUsage(usage)" [matTooltip]="t('actions.remove')" color="warn" mat-icon-button>
           <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+        </button>-->
+
+        <!-- Navigate to account details -->
+        <button mat-icon-button (click)="navigateAccount(usage.accountId)" class="sub-account-navigate">
+          <mat-icon fontSet="material-icons-outlined">chevron_right</mat-icon>
         </button>
       </td>
     </ng-container>

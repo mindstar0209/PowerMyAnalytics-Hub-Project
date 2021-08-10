@@ -95,6 +95,10 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
     };
   }
 
+  navigateAccount(accountId: string) {
+
+  }
+
   private notifyUsageRemoved(usage: ConnectorUsage) {
     const translationPath = 'organizations.organization.usage.successfullyRemoved';
     const translation = this.transloco.translate(translationPath, usage);

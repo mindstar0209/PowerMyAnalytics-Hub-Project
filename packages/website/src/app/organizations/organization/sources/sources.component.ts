@@ -103,11 +103,17 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     this.organization$.pipe(
       filter(Boolean),
       distinctUntilChanged((prev: OrganizationModel, curr: OrganizationModel) => {
-        // Compare only connection usage keys, ignoring usage dates
+        // Compare connections (because not all connections have usage)
+        const prevConnections: string[] = [];
+        const currentConnections: string[] = [];
+
+        // Compare connection usage keys, ignoring usage dates
         const prevUsage: string[] = [];
         const currUsage: string[] = [];
 
         prev.connections.forEach((connection, accountId) => {
+          prevConnections.push(accountId);
+
           Object.entries(connection.usage).forEach(([connector, usage]) => {
             Object.entries(usage).forEach(([k, date]) => {
               prevUsage.push([accountId, connector, k].join(','));
@@ -116,6 +122,8 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
         });
 
         curr.connections.forEach((connection, accountId) => {
+          currentConnections.push(accountId);
+
           Object.entries(connection.usage).forEach(([connector, usage]) => {
             Object.entries(usage).forEach(([k, date]) => {
               currUsage.push([accountId, connector, k].join(','));
@@ -123,9 +131,12 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
           });
         });
 
-        const orgIsEqual = prev && prev.id === curr.id && isEqual(prevUsage.sort(), currUsage.sort());
-        // console.log('distinctUntilChanged usage:', orgIsEqual, prevUsage, currUsage);
-        return orgIsEqual;
+        const connectionsIsEqual = prev && prev.id === curr.id && isEqual(prevConnections.sort(), currentConnections.sort());
+        const connectionUsageIsEqual = prev && prev.id === curr.id && isEqual(prevUsage.sort(), currUsage.sort());
+        // console.log('distinctUntilChanged connections:', connectionsIsEqual, prevConnections, currentConnections);
+        // console.log('distinctUntilChanged usage:', connectionUsageIsEqual, prevUsage, currUsage);
+
+        return (prev && prev.id === curr.id) && connectionsIsEqual && connectionUsageIsEqual;
       }),
       tap((organization: OrganizationModel) => {
         // Get account usage

@@ -1,0 +1,47 @@
+[
+  {
+    "name": "avgUserEngagementDuration",
+    "tables": [
+      "insights"
+    ],
+    "label": "Average engagement time (sec)",
+    "description": "Average engagement time per user for the time period selected",
+    "formula": "SUM(userEngagementDuration)/SUM(activeUsers)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "DURATION"
+    }
+  },
+  {
+    "name": "eventsPerSession",
+    "tables": [
+      "insights"
+    ],
+    "label": "Events per session",
+    "description": "The average number of events per session (Event count divided by Sessions)",
+    "formula": "SUM(eventCount)/SUM(sessions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "sessionsPerUser",
+    "tables": [
+      "insights"
+    ],
+    "label": "Sessions Per User",
+    "description": "",
+    "formula": "SUM(sessions)/SUM(activeUsers)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  }
+]

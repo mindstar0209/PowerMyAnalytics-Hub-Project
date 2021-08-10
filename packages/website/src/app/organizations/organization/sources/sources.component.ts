@@ -20,6 +20,7 @@ import { ConnectorModel } from '../../../../../../shared/types/connector/connect
 
 interface OrganizationModelConnectionUsage extends OrganizationModelConnection {
   provider: string;
+  isError: boolean;
   connectors: string[];
   usageCount: number;
   usageDetail: ConnectorUsage[];
@@ -38,6 +39,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   // Connections with usage details
   connectionsWithUsage: OrganizationModelConnectionUsage[];
   isSourcesLoaded = false;
+  isAccountError = false;
 
   // Connections table
   @ViewChild(MatSort, {static: false}) sort;
@@ -60,7 +62,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   ngOnInit(): void {
-    // Get map of connectors provider for filtering
+    // Get map of provider for each connector, for filtering
     this.connectors$.pipe(
       filter(state => state && state.isInitialized),
       map(state => state.collection),
@@ -138,11 +140,19 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
 
         // Get connections with usage detail
         this.connectionsWithUsage = Array.from(organization.connections.values()).map(c => {
+
+          // Determine if any account is in error
+          if (c.data.isTokenValid !== undefined && !c.data.isTokenValid) {
+            this.isAccountError = true;
+            console.log('Connection with error:', c);
+          }
+
           const usageDetail = connectorUsage.filter(u => u.accountId === c.id);
 
           return {
             ...c,
             provider: c.type,
+            isError: c.data.isTokenValid !== undefined && !c.data.isTokenValid,
             lastUsed: max(usageDetail.map(conn => conn.lastUsed)),
             connectors: uniq(usageDetail.map(conn => conn.connector)),
             usageCount: usageDetail.length,
@@ -156,15 +166,15 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
         this.connectionsWithUsage = this.connectionsWithUsage.filter(c => c.id !== 'activecampaign-europeanspermbank'); // What is wrong with this ?!
         this.updateDataSource();
 
-        // Sort initially by connections after delay
-        this.sortBy('connections');
+        // Initial sort
+        this.sortByInitial();
       })
     ).subscribe();
   }
 
   ngAfterViewInit(): void {
-    this.dataSource.sort = this.sort;
-    this.sortBy('connections');
+    // Initial sort
+    this.sortByInitial();
   }
 
   updateDataSource() {
@@ -181,32 +191,32 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
       const connectionsFiltered = [];
 
       this.connectionsWithUsage.forEach(connection => {
-        console.log('Filter connection:', connection.id);
+        // console.log('Filter connection:', connection.id);
 
         if (connection.usageDetail.length === 0) {
           // There is no usage for this connection so match on connector provider and user data
-          console.log('Filter connection:', connection.id, 'no subaccounts');
+          // console.log('Filter connection:', connection.id, 'no subaccounts');
   
           if (
             (this.filterConnectorType === '' || connection.type === this.connectorsProvider[this.filterConnectorType]) &&
             (this.filterSearch === '' || [connection.data.displayName, connection.data.email || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1))) {
             connectionsFiltered.push(connection);
-            console.log('Filter connection:', connection.id, 'no subaccounts but main account matched (provider or user)');
+            // console.log('Filter connection:', connection.id, 'no subaccounts but main account matched (provider or user)');
           } else {
-            console.log('Filter connection:', connection.id, 'no subaccounts and main account DID NOT match (provider or user)');
+            // console.log('Filter connection:', connection.id, 'no subaccounts and main account DID NOT match (provider or user)');
           }
         } else {
           // There is usage for this connection so match on subaccount name/connector and user data
-          console.log('Filter connection:', connection.id, 'subaccounts');
+          // console.log('Filter connection:', connection.id, 'subaccounts');
 
           const usageDetailFiltered = connection.usageDetail.filter(u =>
             (this.filterConnectorType === '' || u.connector === this.filterConnectorType) &&
             (this.filterSearch === '' || [connection.data.displayName, connection.data.email || '', u.usageName || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1)));
 
           if (usageDetailFiltered.length === 0) {
-            console.log('Filter connection:', connection.id, 'subaccounts but none matched');
+            // console.log('Filter connection:', connection.id, 'subaccounts but none matched');
           } else {
-            console.log('Filter connection:', connection.id, 'subaccounts matched', usageDetailFiltered.length);
+            // console.log('Filter connection:', connection.id, 'subaccounts matched', usageDetailFiltered.length);
             connectionsFiltered.push({
               ...connection,
               lastUsed: max(usageDetailFiltered.map(conn => conn.lastUsed)),
@@ -229,11 +239,35 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   sortBy(column: string) {
-    setTimeout(() => { // Avoid error ExpressionChangedAfterItHasBeenCheckedError
+    setTimeout(() => { // Avoid error ExpressionChangedAfterItHasBeefsortingDataAccessor nCheckedError
       this.sort.active = column;
       this.sort.direction = 'asc';
       this.sort.sortChange.emit();
     }, 100);
+  }
+
+  sortByInitial() {
+    // Initially sort on connections with errors, otherwise sort by connections (user displayName)
+    let sortColumn = 'connections';
+
+    if (this.isAccountError) {
+      sortColumn = 'actions';
+    }
+
+    console.log('Sort initial:', sortColumn, this.sort);
+    this.dataSource.sort = this.sort;
+    this.sortBy(sortColumn);
+  }
+  
+  private getSortingDataAccessor(connection: OrganizationModelConnectionUsage, sortHeaderId: string) {
+    switch (sortHeaderId) {
+      case 'connections':
+        return connection.data.displayName;
+      case 'actions':
+        return connection.isError ? 'a' : 'z'; //connection.data.isTokenValid !== undefined && !connection.data.isTokenValid ? 'a' : 'z';
+      default:
+        return connection[sortHeaderId];
+    }
   }
 
   async refreshToken() {
@@ -241,6 +275,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   async addAccount() {
+    this.sortByInitial();
   }
 
   async removeAccount(account: OrganizationModelConnection) {
@@ -261,12 +296,6 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
       tap(() => sub.unsubscribe()),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
-  }
-
-  private getSortingDataAccessor(connection: OrganizationModelConnection, sortHeaderId: string) {
-    return sortHeaderId === 'connections'
-      ? connection.data.displayName
-      : connection[sortHeaderId];
   }
 
   private notifyAccountRemoved(account: OrganizationModelConnection) {

@@ -127,11 +127,17 @@
         </td>
       </ng-container>
 
-      <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row id="table-header-accounts"></tr>
-
       <!-- Row definitions -->
-      <tr mat-row *matRowDef="let account; columns: displayedColumns;" class="account-row"></tr>
-      <tr mat-row *matRowDef="let account; columns: ['subaccounts']" [class.subaccount-row-empty]="account.usageDetail.length == 0"></tr>
+      <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row id="table-header"></tr>
+
+      <tr mat-row *matRowDef="let account; columns: displayedColumns;"
+          class="account-row"
+          [class.account-row-error]="account.isError"
+          [class.account-row-error-subaccounts]="account.usageDetail.length > 0"></tr>
+
+      <tr mat-row *matRowDef="let account; columns: ['subaccounts']"
+          [class.subaccount-row-empty]="account.usageDetail.length == 0"
+          [class.subaccount-row-error]="account.isError"></tr>
     </table>
 
     <mat-paginator [pageSizeOptions]="[10, 20, 50]"></mat-paginator>

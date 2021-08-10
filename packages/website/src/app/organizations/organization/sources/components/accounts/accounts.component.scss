@@ -1,3 +1,4 @@
+@import "variables";
 
 .hide-header-footer {
   display: none;
@@ -6,6 +7,14 @@
 .sub-account-row td {
   padding: 0px !important;
   border-bottom-width: 0;
+}
+
+tr.sub-account-row:hover {
+  background: whitesmoke;
+}
+
+tr.sub-account-row:active {
+  background: #efefef;
 }
 
 td.mat-cell:first-of-type {

@@ -1,3 +1,7 @@
+@import "variables";
+
+/* Accounts list filterting */
+
 .account-list-title {
   font-size: 24px;
 }
@@ -14,9 +18,10 @@
 
 table {
   width: 100%;
+  border-collapse: collapse;
 }
 
-#table-header-accounts {
+#table-header {
   background-color: white;
 
   th.mat-header-cell {
@@ -36,6 +41,15 @@ tr.account-row:active {
 
 .account-row td {
   border-bottom-width: 0;
+}
+
+.account-row-error {
+  border: solid mat-color($mat-red, 600);
+  border-width: 2px 2px 3px 2px;
+}
+
+.account-row-error-subaccounts {
+  border-bottom-width:  0px !important;
 }
 
 td.mat-column-connections {
@@ -58,14 +72,20 @@ app-accounts {
 }
 
 .subaccount-row-empty {
+  display: none;
   height: 0px;
+}
+
+.subaccount-row-error {
+  border: solid mat-color($mat-red, 600);
+  border-width: 0px 2px 2px 2px;
 }
 
 :host::ng-deep app-picture img {
   height: 100% !important;
 }
 
-/* Table elements */
+/* Row elements */
 
 .account {
   width: 500px;

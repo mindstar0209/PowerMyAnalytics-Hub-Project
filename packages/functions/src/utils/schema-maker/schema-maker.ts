@@ -191,6 +191,32 @@ export class ConnectorSchema {
             column.semantics.semanticType = 'YEAR_MONTH';
             column.semantics.semanticGroup = 'DATETIME';
           }
+
+          // TODO check way this changes does not works
+          if (c.comments.has('day_of_week')) {
+            column.semantics.semanticType = 'DAY_OF_WEEK';
+            column.semantics.semanticGroup = 'DATETIME';
+          }
+          if (c.comments.has('day_of_month')) {
+            column.semantics.semanticType = 'DAY';
+            column.semantics.semanticGroup = 'DATETIME';
+          }
+          if (c.comments.has('hour')) {
+            column.semantics.semanticType = 'HOUR';
+            column.semantics.semanticGroup = 'DATETIME';
+          }
+          if (c.comments.has('week')) {
+            column.semantics.semanticType = 'WEEK';
+            column.semantics.semanticGroup = 'DATETIME';
+          }
+          if (c.comments.has('month_only')) {
+            column.semantics.semanticType = 'MONTH';
+            column.semantics.semanticGroup = 'DATETIME';
+          }
+          if (c.comments.has('year')) {
+            column.semantics.semanticType = 'YEAR';
+            column.semantics.semanticGroup = 'DATETIME';
+          }
           if (c.comments.has('image')) {
             column.semantics.semanticType = 'IMAGE';
           }

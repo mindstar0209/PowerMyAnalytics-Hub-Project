@@ -108,6 +108,12 @@ export const GA4Fields: Dictionary = {
   'datesDimensions': ['date', 'firstSessionDate', 'dateHour']
 };
 
+export const GA4Datetime: Dictionary = {
+  'day': 'day_of_month',
+  'dayOfWeek': 'day_of_week',
+  'month': 'month_only'
+};
+
 // Google Search Console
 export const GoogleSearchConsoleAggregationTypes: Dictionary<string> = {
   'Url Impression': 'BY_PAGE',

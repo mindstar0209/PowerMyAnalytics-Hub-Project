@@ -55,6 +55,7 @@ export const  amazonMWSReportTypeName: Dictionary<string> = {
   estimated_fee_FBA: '_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_',
   age_FBA: '_GET_FBA_INVENTORY_AGED_DATA_', // retrieve the newest snapshot date
   returns: '_GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE_',
+  reimb: '_GET_FBA_REIMBURSEMENTS_DATA_',
   returns_FBA: '_GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA_',
   feedback: '_GET_SELLER_FEEDBACK_DATA_',
   inventory_events_FBA: '_GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA_',

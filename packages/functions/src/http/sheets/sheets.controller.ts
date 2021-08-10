@@ -104,4 +104,19 @@ export class SheetsController {
 
     return res.json(tracking);
   }
+
+  static async getTemplates(req: Request, res: Response) {
+    let data;
+
+    if (req.userSnapshot) {
+      // Request was authorized with user auth
+      data = await SheetsService.getTemplates();
+    }
+
+    if (!data) {
+      throw new NotFoundError('No data found');
+    }
+
+    res.json(data);
+  }
 }

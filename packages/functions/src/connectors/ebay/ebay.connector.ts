@@ -8,6 +8,7 @@ import {pageViewMiddleware} from '../../http/middlewares/pageview.middleware';
 import {errorMiddleware} from '../../http/middlewares/error.middleware';
 import * as functions from 'firebase-functions';
 import {accountsService, sql} from '../../services';
+import * as crypto from 'crypto';
 
 type EbayType = 'orders' | 'profiles' | 'traffic_day' | 'traffic_listing' | 'items' | 'item_variations';
 
@@ -103,6 +104,9 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
           delete order.pricingSummary;
           delete order.paymentSummary;
           delete order.fulfillmentHrefs;
+
+          const shipTo = order.fulfillmentStartInstructions.find((f: any) => f.fulfillmentInstructionsType === 'SHIP_TO');
+          order.buyer = shipTo ? shipTo.shippingStep.shipTo : null;
           delete order.fulfillmentStartInstructions;
 
           order.lineItems.forEach((item: any) => {
@@ -347,11 +351,28 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
     res.status(201).send('');
   }
 
+  async marketplaceAccountDeletionValidation(req: express.Request, res: express.Response) {
+    const challenge_code = req.query.challenge_code || '';
+    console.log('challenge_code', challenge_code);
+
+    // calculate challengeResponse
+    const responseHash = crypto.createHash('sha256')
+      .update(challenge_code as string)
+      .update(this.provider.config.verificationToken)
+      .update(this.provider.config.accountDeletionEndpoint)
+      .digest('hex');
+    const challengeResponse = Buffer.from(responseHash).toString();
+
+    res.status(200).json({challengeResponse});
+  }
+
+
   // eBay data retention webhook
   // https://developer.ebay.com/marketplace-account-deletion
   exportMarketplaceAccountDeletion() {
     const app = express();
     app.use(pageViewMiddleware(this.type, 'delete_account', 'MarketplaceAccountDeletion ' + this.title)); // Track Page View
+    app.get('/', this.marketplaceAccountDeletionValidation.bind(this));
     app.post('/', this.marketplaceAccountDeletion.bind(this));
     app.use(errorMiddleware); // Handle errors
     return functions.https.onRequest(app);

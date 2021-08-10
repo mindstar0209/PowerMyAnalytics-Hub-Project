@@ -11,6 +11,7 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
       main: string;
       uploads: string;
       report: string;
+      multiChannelFunnels: string;
     };
     searchConsole: string;
     youtube: {
@@ -38,7 +39,8 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
     analytics: {
       main: 'https://www.googleapis.com/analytics/v3/',
       uploads: 'https://www.googleapis.com/upload/analytics/v3/',
-      report: 'https://analyticsreporting.googleapis.com/v4/'
+      report: 'https://analyticsreporting.googleapis.com/v4/',
+      multiChannelFunnels: 'https://analytics.googleapis.com/analytics/v3/'
     },
     searchConsole: 'https://www.googleapis.com/webmasters/v3/',
     youtube: {
@@ -85,6 +87,11 @@ export const GoogleAnalyticsFields: Dictionary = {
 };
 
 export const GoogleAnalyticsRateMetrics = ['bounceRate', 'goalAbandonRateAll', 'goalConversionRateAll', 'ROAS', 'goal2ConversionRate', 'goal3ConversionRate', 'goal4ConversionRate', 'goal5ConversionRate', 'goal6ConversionRate', 'goal7ConversionRate', 'goal8ConversionRate', 'goal9ConversionRate', 'goal10ConversionRate', 'goal11ConversionRate', 'goal12ConversionRate', 'goal13ConversionRate', 'goal14ConversionRate', 'goal15ConversionRate', 'goal16ConversionRate', 'goal17ConversionRate', 'goal18ConversionRate', 'goal19ConversionRate', 'goal20ConversionRate'];
+
+export const GoogleAnalyticsMCFFields: Dictionary = {
+  'dimensions': ['basicChannelGrouping', 'source', 'medium', 'sourceMedium', 'campaignName', 'keyword', 'adwordsAdContent', 'adwordsAdGroup', 'adwordsAdGroupID', 'adwordsAdNetworkType', 'adwordsCampaign', 'adwordsCampaignID', 'adwordsCreativeID', 'adwordsCriteriaID', 'adwordsCustomerID', 'adwordsDestinationUrl', 'adwordsDisplayUrl', 'adwordsKeyword', 'adwordsMatchedSearchQuery', 'adwordsMatchType', 'adwordsPlacementDomain', 'adwordsPlacementType', 'adwordsPlacementUrl', 'adwordsTargetingType', 'basicChannelGroupingPath', 'sourcePath', 'mediumPath', 'sourceMediumPath', 'campaignPath', 'keywordPath', 'adwordsAdContentPath', 'adwordsAdGroupIDPath', 'adwordsAdGroupPath', 'adwordsCampaignIDPath', 'adwordsCampaignPath', 'adwordsCreativeIDPath', 'adwordsCriteriaIDPath', 'adwordsCustomerIDPath', 'adwordsDestinationUrlPath', 'adwordsDisplayUrlPath', 'adwordsKeywordPath', 'adwordsMatchedSearchQueryPath', 'adwordsPlacementDomainPath', 'adwordsPlacementUrlPath', 'conversionDate', 'conversionGoalNumber', 'conversionType', 'pathLengthInInteractionsHistogram', 'timeLagInDaysHistogram'],
+  'metrics': ['assistedConversions', 'assistedValue', 'firstInteractionConversions', 'firstInteractionValue', 'lastInteractionConversions', 'lastInteractionValue', 'firstImpressionConversions', 'firstImpressionValue', 'impressionAssistedConversions', 'impressionAssistedValue', 'totalConversions', 'totalConversionValue']
+};
 
 // Google Search Console
 export const GoogleSearchConsoleAggregationTypes: Dictionary<string> = {

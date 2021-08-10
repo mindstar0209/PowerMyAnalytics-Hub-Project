@@ -2,26 +2,15 @@
   <app-page-title [title]="t('title')" [icon]="'layers'"></app-page-title>
 
   <div class="container-vertical">
-    <!-- Filter, add account -->
-    <div class="flex-row-between flex-row-align-centerr">
+    <!-- Filter accounts and add account -->
+    <div class="flex-row-between flex-row-align-center account-list-header">
       <div class="flex-row-start flex-row-align-center">
         <span class="account-list-title color-info">{{ t('accountList') }}</span> 
       </div>
 
-      <div class="flex-row-end flex-row-align-center">
-        <!-- Filter on connector type -->
-        <mat-form-field appearance="outline" class="filter-input" *ngIf="connectors$ | async as connectors">
-          <mat-label>{{ t('filterConnector') }}</mat-label>
-          <mat-select [(ngModel)]="filterConnectorType" (selectionChange)="isSourcesLoaded = false; filterConnectorType = $event.value; updateDataSource()">
-            <mat-option [value]="''">Any</mat-option>
-            <mat-option *ngFor="let connector of connectorsFiltered" [value]="connector.type">
-              {{ connector.title }}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
-
+      <div class="flex-row-end flex-row-align-center filter-input-smaller">
         <!-- Filter on search string -->
-        <mat-form-field appearance="outline" class="filter-input account-list-header">
+        <mat-form-field appearance="outline" class="filter-input filter-input-wide account-list-header-element">
           <mat-label>{{ t('filterSearch') }}</mat-label>
           <input [(ngModel)]="filterSearch" matInput (keyup)="isSourcesLoaded = false; updateDataSource()"/>
 
@@ -32,9 +21,20 @@
             <mat-icon fontSet="material-icons-outlined">search</mat-icon>
           </button>
         </mat-form-field>
-      
+        
+        <!-- Filter on connector type -->
+        <mat-form-field appearance="outline" class="filter-input account-list-header-element" *ngIf="connectors$ | async as connectors">
+          <mat-label>{{ t('filterConnector') }}</mat-label>
+          <mat-select [(ngModel)]="filterConnectorType" (selectionChange)="isSourcesLoaded = false; filterConnectorType = $event.value; updateDataSource()">
+            <mat-option [value]="''">Any</mat-option>
+            <mat-option *ngFor="let connector of connectorsFiltered" [value]="connector.type">
+              {{ connector.title }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
         <!-- Add account -->
-        <button mat-flat-button class="button-standard account-list-header" (click)="addAccount()">
+        <button mat-flat-button class="button-standard button-large account-list-header-element" (click)="addAccount()">
           <mat-icon class="button-icon">add</mat-icon>{{ t('addAccount') }}</button>
       </div>
     </div>
@@ -56,6 +56,7 @@
                               [formats]="['png']"
                               [alt]="connectors.entities[connector]?.title"
                               [matTooltip]="connectors.entities[connector]?.title"
+                              [matTooltipClass]="'explanation-tooltip'"
                               [srcset]="connectors.entities[connector]?.logoPath"
                               [style.left.px]="-15 * i"></app-picture>
               </div>
@@ -68,12 +69,16 @@
                             [formats]="['png']"
                             [alt]="providers.entities[account.provider].title"
                             [matTooltip]="providers.entities[account.provider].title"
+                            [matTooltipClass]="'explanation-tooltip'"
                             [srcset]="providers.entities[account.provider].logoPath"></app-picture>
               </div>
             </ng-container>
 
             <!-- Account user data {{account.id}} -->
-            <app-table-user-cell [userData]="account.data"></app-table-user-cell>
+            <div class="user-cell">
+              <app-table-user-cell [userData]="account.data"></app-table-user-cell>
+              <fa-icon *ngIf="account.isError" [icon]="['fas', 'exclamation-triangle']" class="error-icon"></fa-icon>
+            </div>
           </div>
         </td>
       </ng-container>
@@ -98,21 +103,23 @@
         <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
         <td *matCellDef="let account" mat-cell>
           <!-- View logs -->
-          <button [matTooltip]="'actions.viewLogs' | transloco" [matTooltipClass]="'explanation-tooltip'" [queryParamsHandling]="'merge'"
-                  [queryParams]="{'logs': 'accounts/'+account.id}" [routerLink]="" mat-icon-button
+          <button mat-icon-button [queryParams]="{'logs': 'accounts/'+account.id}" [queryParamsHandling]="'merge'" [routerLink]=""
+                  [matTooltip]="'actions.viewLogs' | transloco" [matTooltipClass]="'explanation-tooltip'"
                   (click)="$event.stopPropagation()">
             <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
           </button>
 
           <!-- Refresh access token -->
-          <button (click)="refreshToken(); $event.stopPropagation()" *ngIf="account.data.isTokenValid === false" [matTooltip]="t('actions.refresh')"
-                  color="primary"
-                  mat-icon-button>
+          <button mat-icon-button color="primary" *ngIf="account.data.isTokenValid === false"
+              [matTooltip]="t('actions.refreshClick')" [matTooltipClass]="'explanation-tooltip'"
+              (click)="refreshToken(account.provider); $event.stopPropagation()">
             <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>
           </button>
 
           <!-- Disconnect -->
-          <button (click)="removeAccount(account); $event.stopPropagation()" [matTooltip]="t('actions.disconnect')" color="warn" mat-icon-button>
+          <button mat-icon-button color="warn"
+            [matTooltip]="t('actions.disconnect')" [matTooltipClass]="'explanation-tooltip'"
+            (click)="removeAccount(account); $event.stopPropagation()">
             <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>
           </button>
         </td>
@@ -140,6 +147,10 @@
           [class.subaccount-row-error]="account.isError"></tr>
     </table>
 
-    <mat-paginator [pageSizeOptions]="[10, 20, 50]"></mat-paginator>
+    <div *ngIf="dataSource.data.length == 0" class="account-list-empty color-nav">
+      {{ t('noAccountsFound') }}
+    </div>
+
+    <mat-paginator [pageSizeOptions]="[10, 20, 50]" [class.hidden]="dataSource.data.length == 0"></mat-paginator>
   </div>
 </ng-container>

@@ -51,7 +51,9 @@
         </button>-->
 
         <!-- Navigate to account details -->
-        <button mat-icon-button (click)="navigateAccount(usage.accountId)" class="sub-account-navigate">
+        <button mat-icon-button class="sub-account-navigate"
+                [matTooltip]="t('actions.details')" [matTooltipClass]="'explanation-tooltip'"
+                (click)="navigateAccount(usage.accountId)">
           <mat-icon fontSet="material-icons-outlined">chevron_right</mat-icon>
         </button>
       </td>

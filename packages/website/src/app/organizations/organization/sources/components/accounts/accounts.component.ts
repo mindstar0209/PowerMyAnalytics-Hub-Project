@@ -48,7 +48,7 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
   }
 
   @Input() isMultipleConnectors: boolean;
-  
+
   ngOnInit() {
   }
 

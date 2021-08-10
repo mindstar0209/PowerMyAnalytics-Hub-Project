@@ -7,14 +7,26 @@
 }
 
 .account-list-header {
+  margin-bottom: 12px;
+}
+
+.account-list-header-element {
   margin-left: 24px;
+}
+
+.filter-input-smaller {
+  font-size: 14px;
 }
 
 .filter-input {
   width: 220px;
 }
 
-/*
+.filter-input-wide  {
+  width: 300px;
+}
+
+/* Reduce height on form field
 ::ng-deep mat-form-field.filter-input {
   .mat-form-field-wrapper {
     padding-bottom: 0;
@@ -125,8 +137,33 @@ app-accounts {
   background-color: white;
 }
 
+.error-icon {
+  position: absolute;
+  top: 10px;
+  left: 28px;
+  background-color: mat-color($mat-red, 600) !important;
+  color: white;
+  font-size: 14px;
+  border-radius: 12px;
+  padding: 4px;
+}
+
+.user-cell {
+  position: relative;
+  top: 0px;
+  left: 0px;
+}
+
 fa-icon {
   display: block;
   margin: auto;
   font-size: 16px;
+}
+
+/* Results */
+
+.account-list-empty {
+  font-size: 18px;
+  text-align: center;
+  margin-top: 30px;
 }

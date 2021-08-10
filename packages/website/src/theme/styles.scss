@@ -127,6 +127,10 @@ h6 {
   background-color: mat-color($app-warn, 800);
 }
 
+.hidden {
+  display: none !important;
+}
+
 /* Billing 2.0 */
 
 .flex-row-between {
@@ -174,6 +178,10 @@ h6 {
 
 .color-success {
   color: mat-color($mat-green, 600);
+}
+
+.color-nav {
+  color: #00537B;
 }
 
 .icon-action {
@@ -263,4 +271,8 @@ h6 {
 .button-icon {
   font-size: 22px;
   margin-right: 6px;
+}
+
+.button-large {
+  height: 50px;
 }

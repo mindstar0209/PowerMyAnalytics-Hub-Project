@@ -12,6 +12,13 @@ import {OrganizationModel} from '@pma/shared/types/organization';
 import {ProviderDialogComponent} from './components/provider-dialog/provider-dialog.component';
 import {RedirectThirdParty} from '@store/auth/auth.actions';
 
+import {FetchProviderCredentialsFields, OpenOAuthWindow} from '@store/providers/providers.actions';
+import {ProviderCredentialsDialogComponent} from './components/provider-credentials-dialog/provider-credentials-dialog.component';
+import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
+import {TranslocoService} from '@ngneat/transloco';
+import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
+import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
+
 @Component({
   selector: 'app-connectors',
   templateUrl: './providers.component.html',
@@ -25,7 +32,7 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
   accountsCounter = {};
   providersSorted: ConnectorProviderModel[] = [];
 
-  constructor(private router: Router, private route: ActivatedRoute, private dialog: MatDialog, private store: Store) {
+  constructor(private router: Router, private route: ActivatedRoute, private dialog: MatDialog, private store: Store, private transloco: TranslocoService) {
     super();
   }
 
@@ -73,15 +80,15 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
-  /**
-   * TODO docs
-   */
   private onQueryParams() {
     this.route.queryParams.pipe(
       map(params => params.provider),
       distinctUntilChanged(),
       filter(Boolean),
-      tap((provider: ProviderType) => this.openProviderDialog(provider)),
+      tap((provider: ProviderType) => {
+        console.log('onQueryParams provider:', provider);
+        this.addAccount(provider);
+      }),
       takeUntil((this.ngUnsubscribe))
     ).subscribe();
   }
@@ -95,20 +102,80 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
-  /**
-   * TODO docs
-   * @param providerType ProviderType
-   */
-  private openProviderDialog(providerType: ProviderType) {
-    const dialogRef = this.dialog.open(ProviderDialogComponent, {
-      data: {type: providerType},
-      panelClass: ['provider-dialog', 'main-dialog']
-    });
+  async addAccount(providerType: string) {
+    const organizationId = this.store.snapshot().organizations.selectedId;
+    const provider = this.store.snapshot().connectorsProviders.entities[providerType];
+    console.log('addAccount oAuthType:', provider.oAuthType);
 
-    dialogRef.afterClosed().pipe(
-      tap(() => this.router.navigate([])),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+    const userGrantAction = (extra?: Dictionary) => {
+      this.store.dispatch(new OpenOAuthWindow(providerType, organizationId, extra));
+    };
+
+    const clientCredentialsAction = (callback?: CallableFunction) => {
+      this.store.dispatch(new FetchProviderCredentialsFields(providerType));
+
+      const dialogRef = this.dialog.open(ProviderCredentialsDialogComponent, {
+        data: {
+          type: providerType,
+          callback
+        },
+        panelClass: ['main-dialog']
+      });
+
+      /*
+      dialogRef.afterClosed().pipe(
+        tap(() => {
+          console.log('Account added');
+        }),
+        takeUntil(this.ngUnsubscribe)
+      ).subscribe();
+      */
+    };
+
+    switch (provider.oAuthType) {
+      case OAUTH_TYPES.USER_GRANT:
+        userGrantAction();
+        break;
+      case OAUTH_TYPES.CLIENT_CREDENTIALS:
+        clientCredentialsAction();
+        break;
+      case OAUTH_TYPES.TWO_STEP:
+        clientCredentialsAction((form: Dictionary) => {
+          userGrantAction(form);
+        });
+        break;
+      case OAUTH_TYPES.GRANT_OR_CREDENTIALS:
+        const t = 'organizations.organization.providers.dialogs.selectAuth';
+        const dialogRef = this.dialog.open(ConfirmDialogComponent, {
+          data: {
+            title: this.transloco.translate(t + '.title'),
+            actions: [
+              {
+                primary: false,
+                value: 'USER_GRANT',
+                title: this.transloco.translate(t + '.actions.userGrant', {title: providerType}),
+                callback: () => {
+                  dialogRef.close();
+                  userGrantAction();
+                }
+              },
+              {
+                primary: false,
+                value: 'CLIENT_CREDENTIALS',
+                title: this.transloco.translate(t + '.actions.clientCredentials'),
+                callback: () => {
+                  dialogRef.close();
+                  clientCredentialsAction();
+                }
+              }
+            ]
+          },
+        });
+
+        break;
+
+      default:
+        throw new Error('Unknown oAuthType');
+    }
   }
-
 }

@@ -18,6 +18,7 @@ type AmazonMWSType =
   | 'orders'
   | 'estimated_fee_FBA'
   | 'returns'
+  | 'reimb'
   | 'returns_FBA'
   | 'feedback'
   | 'inventory_events_FBA'
@@ -26,7 +27,7 @@ type AmazonMWSType =
   | 'inventory_FBA'
   | 'age_FBA'
   | 'excess_inventory_FBA';
-const amazonMWSTypes: AmazonMWSType[] = ['fees', 'orders', 'returns', 'estimated_fee_FBA', 'returns_FBA', 'feedback', 'inventory_events_FBA'];
+const amazonMWSTypes: AmazonMWSType[] = ['fees', 'orders', 'returns', 'reimb', 'estimated_fee_FBA', 'returns_FBA', 'feedback', 'inventory_events_FBA'];
 const amazonMWSListingsTypes: AmazonMWSType[] = ['inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA'];
 
 const noFBAError = `In the account setup you have added your account without FBA.
@@ -59,6 +60,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   dateRangeSensitive = {
     fees: 180,
     returns: 60,
+    reimb: 60,
     orders: 30,
     inventory_events_FBA: 60, // no limit by amazon, just to prevent timeout...
     inventory: Infinity,
@@ -68,8 +70,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     age_FBA: Infinity,
     excess_inventory_FBA: Infinity,
   };
-  dateRangeExclusive = new Set<AmazonMWSType>(['fees', 'orders', 'returns', 'returns_FBA', 'feedback']);
-  manualBackfillIgnoreTypes = new Set<AmazonMWSType>(['estimated_fee_FBA', 'returns', 'returns_FBA', 'feedback', 'inventory_events_FBA', 'inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA']);
+  dateRangeExclusive = new Set<AmazonMWSType>(['fees', 'orders', 'returns', 'reimb', 'returns_FBA', 'feedback']);
+  manualBackfillIgnoreTypes = new Set<AmazonMWSType>(['estimated_fee_FBA', 'returns', 'reimb', 'returns_FBA', 'feedback', 'inventory_events_FBA', 'inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA']);
 
   dateRangeInvariant = new Set<AmazonMWSType>(['inventory', 'inventory_FBA']);
 
@@ -363,6 +365,15 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
           return fixed;
         });
+
+      case '_GET_FBA_REIMBURSEMENTS_DATA_': // reimb
+        return res.data.map((datum: any) => {
+          const fixed = fixKeysName(datum);
+          fixed.date = fixed.approval_date;
+
+          return fixed;
+        });
+
       case '_GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA_': // returns_FBA
         return res.data.map((datum: any) => {
           const fixed = fixKeysName(datum);
@@ -616,7 +627,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     }
 
     const params: any = {};
-    if (config.type === 'returns') {
+    if (config.type === 'returns' || config.type === 'reimb') {
       const marketplaces = account.marketplaces || [];
       marketplaces.forEach((m, index) => {
         params[`MarketplaceIdList.Id.${index + 1}`] = m;

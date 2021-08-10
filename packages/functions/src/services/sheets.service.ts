@@ -6,8 +6,10 @@ import {organizationsService} from './index';
 export class SheetsService {
   /**
    Collection 'sheets' contains usage and trigger info for each spreadsheet
+   Collection 'sheetsTemplates' contains templates defined in external spreadsheets
    */
   static collection = admin.firestore().collection('sheets');
+  static collectionTemplates = admin.firestore().collection('sheetsTemplates');
 
   /**
    * Get all active docs for organizationId
@@ -203,5 +205,22 @@ export class SheetsService {
     }
 
     return query.docs[0].ref;
+  }
+
+  /**
+   * Get all active templates
+   */
+  static async getTemplates() {
+    const query = await SheetsService.collectionTemplates
+      .where('status', '==', 'active')
+      .get();
+
+    if (query.docs.length === 0) {
+      throw new EntityNotFoundError('sheetsTemplates');
+    }
+
+    return query.docs.map(doc => {
+      return { name: doc.id, ...doc.data() };
+    });
   }
 }

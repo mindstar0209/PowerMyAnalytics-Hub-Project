@@ -104,6 +104,9 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
           delete order.pricingSummary;
           delete order.paymentSummary;
           delete order.fulfillmentHrefs;
+
+          const shipTo = order.fulfillmentStartInstructions.find((f: any) => f.fulfillmentInstructionsType === 'SHIP_TO');
+          order.buyer = shipTo ? shipTo.shippingStep.shipTo : null;
           delete order.fulfillmentStartInstructions;
 
           order.lineItems.forEach((item: any) => {

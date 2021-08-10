@@ -2,9 +2,9 @@ import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {ConnectorUsage, OrganizationModel, OrganizationModelConnection} from '@pma/shared/types/organization';
 import {TranslocoService} from '@ngneat/transloco';
 import {Select, Store} from '@ngxs/store';
-import {Observable, of} from 'rxjs';
+import {BehaviorSubject, Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
-import {isEqual, uniq, max} from 'lodash';
+import {isEqual, uniq, max, cloneDeep} from 'lodash';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
 import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
 import {ProvidersStateModel} from '@core/store/providers/providers.state';
@@ -16,12 +16,13 @@ import {MatPaginator} from '@angular/material/paginator';
 import {MatSort} from '@angular/material/sort';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
+import { ConnectorModel } from '../../../../../../shared/types/connector/connector.model';
 
 interface OrganizationModelConnectionUsage extends OrganizationModelConnection {
   provider: string;
   connectors: string[];
-  usageDetail: ConnectorUsage[];
   usageCount: number;
+  usageDetail: ConnectorUsage[];
 }
 
 @Component({
@@ -33,13 +34,23 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
   @Select(state => state.connectorsProviders) providers$: Observable<ProvidersStateModel>;
-
+  
+  // Connections with usage details
+  connectionsWithUsage: OrganizationModelConnectionUsage[];
   isSourcesLoaded = false;
 
+  // Connections table
   @ViewChild(MatSort, {static: false}) sort;
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   dataSource: MatTableDataSource<OrganizationModelConnection>;
   displayedColumns: string[] = ['connections', 'lastUsed', 'empty', 'actions'];
+
+  // Connections table filtering
+  filterSearch = '';
+  filterConnectorType: string = '';
+  connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_searchconsole', 'google_youtube'];
+  connectorsFiltered: ConnectorModel[] = [];
+  connectorsProvider = {};
 
   constructor(private dialog: MatDialog,
               private snackBar: MatSnackBar,
@@ -49,24 +60,20 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   ngOnInit(): void {
-    /*
+    // Get map of connectors provider for filtering
     this.connectors$.pipe(
       filter(state => state && state.isInitialized),
-      tap(state => {
-        console.log('Connectors:', state.entities);
+      map(state => state.collection),
+      tap((connectors: ConnectorModel[]) => {
+        this.connectorsFiltered = connectors.filter(c => c.provider !== 'google' || this.connectorsGoogle.findIndex(g => g === c.type) > -1);
+
+        connectors.forEach(c => {
+          this.connectorsProvider[c.type] = c.provider;
+        });
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
-
-    this.providers$.pipe(
-      filter(state => state && state.isInitialized),
-      tap(state => {
-        console.log('Providers:', state.entities);
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
-    */
-
+    
     this.organization$.pipe(
       filter(Boolean),
       distinctUntilChanged((prev: OrganizationModel, curr: OrganizationModel) => {
@@ -91,7 +98,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
         });
 
         const orgIsEqual = prev && prev.id === curr.id && isEqual(prevUsage.sort(), currUsage.sort());
-        // console.log('distinctUntilChanged usage:', orgIsEqual); //prevUsage, currUsage);
+        // console.log('distinctUntilChanged usage:', orgIsEqual, prevUsage, currUsage);
         return orgIsEqual;
       }),
       tap((organization: OrganizationModel) => {
@@ -102,6 +109,18 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
           Object.entries(connection.usage).forEach(([connector, usage]) => {
             Object.entries(usage).forEach(([k, date]) => {
 
+              // Handle bad usage keys for now
+              let usageName = null;
+              if (connection.usageNames && connector in connection.usageNames) {
+                // console.log('Usage name type:', typeof(connection.usageNames[connector][k]));
+
+                if (typeof(connection.usageNames[connector][k]) === 'string') {
+                  usageName = connection.usageNames[connector][k];
+                } else {
+                  usageName = Object.keys(connection.usageNames[connector])[0];
+                }
+              }
+              
               connectorUsage.push({
                 organizationId: organization.id,
                 accountId,
@@ -110,15 +129,15 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
                 connector: connector === 'google_search_console' ? 'google_searchconsole' : connector,
                 lastUsed: new Date(date),
                 usageKey: k,
-                usageName: connection.usageNames && connector in connection.usageNames ? connection.usageNames[connector][k] : null
+                usageName: usageName //connection.usageNames && connector in connection.usageNames ? connection.usageNames[connector][k] : null
               });
             });
           });
         });
         // console.log('Account usage:', connectorUsage);
 
-        // Get all connections with usage detail
-        let connectionsWithUsage: OrganizationModelConnectionUsage[] = Array.from(organization.connections.values()).map(c => {
+        // Get connections with usage detail
+        this.connectionsWithUsage = Array.from(organization.connections.values()).map(c => {
           const usageDetail = connectorUsage.filter(u => u.accountId === c.id);
 
           return {
@@ -130,21 +149,14 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
             usageDetail
           } as OrganizationModelConnectionUsage;
         });
-        // console.log('Account usage detail:', connectionsWithUsage);
-        console.log('Account usage test:', connectionsWithUsage.filter(c => c.data.email === 'ecomiq@gmail.com'));
-        // console.log('Account usage test:', connectionsWithUsage.filter(c => c.id == 'activecampaign-europeanspermbank'));
+        // console.log('Account usage detail:', this.connectionsWithUsage);
+        // console.log('Account usage test:', this.connectionsWithUsage.filter(c => c.usageCount == 0));
+        // console.log('Account usage test:', this.connectionsWithUsage.filter(c => c.id == 'activecampaign-europeanspermbank'));
 
-        connectionsWithUsage = connectionsWithUsage.filter(c => c.id !== 'activecampaign-europeanspermbank'); // What is wrong with this ?!
+        this.connectionsWithUsage = this.connectionsWithUsage.filter(c => c.id !== 'activecampaign-europeanspermbank'); // What is wrong with this ?!
+        this.updateDataSource();
 
-        // Set table datasource
-        this.dataSource = new MatTableDataSource<OrganizationModelConnectionUsage>(connectionsWithUsage);
-        this.dataSource.paginator = this.paginator;
-        this.dataSource.sort = this.sort;
-        this.dataSource.sortingDataAccessor = this.getSortingDataAccessor;
-
-        this.isSourcesLoaded = true;
-
-        // Sort table after delay
+        // Sort initially by connections after delay
         this.sortBy('connections');
       })
     ).subscribe();
@@ -153,6 +165,67 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   ngAfterViewInit(): void {
     this.dataSource.sort = this.sort;
     this.sortBy('connections');
+  }
+
+  updateDataSource() {
+    // Filter on connector and search string
+    const filterSearchClean = this.filterSearch.toLowerCase();
+    console.log('Filters connector:', this.filterConnectorType);
+    console.log('Filter search:', filterSearchClean);
+
+    if (this.filterConnectorType === '' && filterSearchClean === '') {
+      // No filters to apply
+      this.dataSource = new MatTableDataSource<OrganizationModelConnectionUsage>(this.connectionsWithUsage);
+    } else {
+      // Apply filters
+      const connectionsFiltered = [];
+
+      this.connectionsWithUsage.forEach(connection => {
+        console.log('Filter connection:', connection.id);
+
+        if (connection.usageDetail.length === 0) {
+          // There is no usage for this connection so match on connector provider and user data
+          console.log('Filter connection:', connection.id, 'no subaccounts');
+  
+          if (
+            (this.filterConnectorType === '' || connection.type === this.connectorsProvider[this.filterConnectorType]) &&
+            (this.filterSearch === '' || [connection.data.displayName, connection.data.email || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1))) {
+            connectionsFiltered.push(connection);
+            console.log('Filter connection:', connection.id, 'no subaccounts but main account matched (provider or user)');
+          } else {
+            console.log('Filter connection:', connection.id, 'no subaccounts and main account DID NOT match (provider or user)');
+          }
+        } else {
+          // There is usage for this connection so match on subaccount name/connector and user data
+          console.log('Filter connection:', connection.id, 'subaccounts');
+
+          const usageDetailFiltered = connection.usageDetail.filter(u =>
+            (this.filterConnectorType === '' || u.connector === this.filterConnectorType) &&
+            (this.filterSearch === '' || [connection.data.displayName, connection.data.email || '', u.usageName || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1)));
+
+          if (usageDetailFiltered.length === 0) {
+            console.log('Filter connection:', connection.id, 'subaccounts but none matched');
+          } else {
+            console.log('Filter connection:', connection.id, 'subaccounts matched', usageDetailFiltered.length);
+            connectionsFiltered.push({
+              ...connection,
+              lastUsed: max(usageDetailFiltered.map(conn => conn.lastUsed)),
+              connectors: uniq(usageDetailFiltered.map(conn => conn.connector)),
+              usageCount: usageDetailFiltered.length,
+              usageDetail: usageDetailFiltered
+            });
+          }
+        }
+      });
+      
+      this.dataSource = new MatTableDataSource<OrganizationModelConnectionUsage>(connectionsFiltered);
+    }
+
+    this.dataSource.paginator = this.paginator;
+    this.dataSource.sort = this.sort;
+    this.dataSource.sortingDataAccessor = this.getSortingDataAccessor;
+
+    this.isSourcesLoaded = true;
   }
 
   sortBy(column: string) {
@@ -165,6 +238,9 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
 
   async refreshToken() {
     // this.addAccount.emit();
+  }
+
+  async addAccount() {
   }
 
   async removeAccount(account: OrganizationModelConnection) {

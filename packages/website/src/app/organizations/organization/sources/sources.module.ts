@@ -1,6 +1,7 @@
 import {NgModule} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {ReactiveFormsModule} from '@angular/forms';
+import {FormsModule} from '@angular/forms';
 import {TranslocoModule} from '@ngneat/transloco';
 import {NgxsModule} from '@ngxs/store';
 import {SharedModule} from '@shared/shared.module';
@@ -32,6 +33,8 @@ import {MatMenuModule} from '@angular/material/menu';
     NgxsModule.forFeature([ConnectorsProvidersState, ConnectorsState]),
     SharedModule,
     TranslocoModule,
+    ReactiveFormsModule,
+    FormsModule,
     MatButtonModule,
     MatProgressBarModule,
     MatTableModule,
@@ -40,7 +43,6 @@ import {MatMenuModule} from '@angular/material/menu';
     MatTooltipModule,
     MatFormFieldModule,
     MatInputModule,
-    ReactiveFormsModule,
     MatSelectModule,
     MatDialogModule,
     MatMenuModule

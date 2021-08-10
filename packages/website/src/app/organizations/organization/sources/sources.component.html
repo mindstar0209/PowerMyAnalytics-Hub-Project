@@ -1,9 +1,47 @@
 <ng-container *transloco="let t; read: 'organizations.organization.sources'">
   <app-page-title [title]="t('title')" [icon]="'layers'"></app-page-title>
 
-  <mat-progress-bar *ngIf="!isSourcesLoaded" mode="indeterminate"></mat-progress-bar>
-
   <div class="container-vertical">
+    <!-- Filter, add account -->
+    <div class="flex-row-between flex-row-align-centerr">
+      <div class="flex-row-start flex-row-align-center">
+        <span class="account-list-title color-info">{{ t('accountList') }}</span> 
+      </div>
+
+      <div class="flex-row-end flex-row-align-center">
+        <!-- Filter on connector type -->
+        <mat-form-field class="filter-input" *ngIf="connectors$ | async as connectors">
+          <mat-label>{{ t('filterConnector') }}</mat-label>
+          <mat-select [(ngModel)]="filterConnectorType" (selectionChange)="isSourcesLoaded = false; filterConnectorType = $event.value; updateDataSource()">
+            <mat-option [value]="''">Any</mat-option>
+            <mat-option *ngFor="let connector of connectorsFiltered" [value]="connector.type">
+              {{ connector.title }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Filter on search string -->
+        <mat-form-field class="filter-input account-list-header">
+          <mat-label>{{ t('filterSearch') }}</mat-label>
+          <input [(ngModel)]="filterSearch" matInput (keyup)="isSourcesLoaded = false; updateDataSource()"/>
+
+          <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear" (click)="filterSearch = ''; updateDataSource()">
+            <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+          </button>
+          <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
+            <mat-icon fontSet="material-icons-outlined">search</mat-icon>
+          </button>
+        </mat-form-field>
+      
+        <!-- Add account -->
+        <button mat-flat-button class="button-standard account-list-header" (click)="addAccount()">
+          <mat-icon class="button-icon">add</mat-icon>{{ t('addAccount') }}</button>
+      </div>
+    </div>
+
+    <mat-progress-bar *ngIf="!isSourcesLoaded" mode="indeterminate"></mat-progress-bar>
+
+    <!-- Accounts list -->
     <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
       <!-- Account -->
       <ng-container matColumnDef="connections">
@@ -34,7 +72,7 @@
               </div>
             </ng-container>
 
-            <!-- Account user data -->
+            <!-- Account user data {{account.id}} -->
             <app-table-user-cell [userData]="account.data"></app-table-user-cell>
           </div>
         </td>

@@ -29,7 +29,6 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
   usageValue: ConnectorUsage[] = [];
-  search = '';
 
   constructor(private store: Store,
               private snackBar: MatSnackBar,
@@ -58,14 +57,7 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
   }
 
   updateDataSource() {
-    let usageFiltered = this.usage;
-
-    if (this.search !== '') {
-      const cleanFilter = this.search.toLowerCase();
-      usageFiltered = this.usage.filter(u => u.usageName.toLowerCase().indexOf(cleanFilter) > -1);
-    }
-
-    this.dataSource = new MatTableDataSource(usageFiltered);
+    this.dataSource = new MatTableDataSource(this.usage);
     this.dataSource.sort = this.sort;
     this.dataSource.paginator = this.paginator;
     this.dataSource.sortingDataAccessor = this.getSortingDataAccessor();

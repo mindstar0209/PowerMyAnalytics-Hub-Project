@@ -1,18 +1,4 @@
 <div *transloco="let t; read: 'organizations.organization.usage.table'" class="table-wrapper">
-  <!-- Account search 
-  <mat-form-field *ngIf="usageValue.length >= 3" class="account-search">
-    <mat-label>{{ t('search') }}</mat-label>
-    <input [(ngModel)]="search" matInput (keyup)="updateDataSource()"/>
-
-    <button mat-button *ngIf="search" matSuffix mat-icon-button aria-label="Clear" (click)="search = ''; updateDataSource()">
-      <fa-icon [icon]="['fas', 'times-circle']"></fa-icon>
-    </button>
-    <button mat-button *ngIf="!search" matSuffix mat-icon-button aria-label="Search">
-      <fa-icon [icon]="['far', 'search']"></fa-icon>
-    </button>
-  </mat-form-field>
-  -->
-
   <table [dataSource]="dataSource" mat-table matSort matSortActive="usageName" matSortDirection="asc">
     <!-- Sub-account -->
     <ng-container matColumnDef="connector">

@@ -186,6 +186,8 @@
   "organizations.organization.sources.actions.refreshClick": "Refresh access token",
   "organizations.organization.sources.dialogs.provider.new": "Add Account",
 
+  "organizations.organization.accountDetail.title": "Account Detail",
+
   "organizations.organization.settings.title": "Settings",
   "organizations.organization.settings.organizationName": "Hub Name",
   "organizations.organization.settings.userRole": "Role",
@@ -218,7 +220,7 @@
   "organizations.organization.members.dialogs.invite.form.role": "Select User Role",
   "organizations.organization.members.dialogs.invite.form.submit": "Send Invitation",
   "organizations.organization.members.dialogs.invite.response.success": "An invitation has been sent to {{receiver}}",
-  "organizations.organization.providers.title": "Add a new Data Source",
+  "organizations.organization.providers.title": "Add a Data Source",
   "organizations.organization.providers.description": "Authenticate with data sources to connect your accounts.  Once an account is added, you can create integrations.",
   "organizations.organization.providers.dialogs.provider.snackbars.accountRemoved": "You have removed '{{name}}' from your accounts",
   "organizations.organization.providers.accounts.columns.connections": "Connections",

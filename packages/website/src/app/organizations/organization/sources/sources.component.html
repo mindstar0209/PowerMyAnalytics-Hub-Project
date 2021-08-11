@@ -8,7 +8,7 @@
         <span class="account-list-title color-info">{{ t('accountList') }}</span> 
       </div>
 
-      <div class="flex-row-end flex-row-align-center filter-input-smaller">
+      <div class="flex-row-start flex-row-align-center filter-input-smaller">
         <!-- Filter on search string -->
         <mat-form-field appearance="outline" class="filter-input filter-input-wide account-list-header-element">
           <mat-label>{{ t('filterSearch') }}</mat-label>
@@ -34,7 +34,7 @@
         </mat-form-field>
 
         <!-- Add account -->
-        <button mat-flat-button class="button-standard button-large account-list-header-element" (click)="addAccount()">
+        <button mat-flat-button class="button-standard button-large" (click)="addAccount()">
           <mat-icon class="button-icon">add</mat-icon>{{ t('addAccount') }}</button>
       </div>
     </div>
@@ -103,14 +103,16 @@
         <th *matHeaderCellDef mat-header-cell>{{ t('columns.actions') }}</th>
         <td *matCellDef="let account" mat-cell>
           <!-- View logs -->
-          <button mat-icon-button [queryParams]="{'logs': 'accounts/'+account.id}" [queryParamsHandling]="'merge'" [routerLink]=""
+          <button mat-icon-button
+                  [queryParams]="{'logs': 'accounts/'+account.id}" [queryParamsHandling]="'merge'" [routerLink]=""
                   [matTooltip]="'actions.viewLogs' | transloco" [matTooltipClass]="'explanation-tooltip'"
                   (click)="$event.stopPropagation()">
             <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
           </button>
 
           <!-- Refresh access token -->
-          <button mat-icon-button color="primary" *ngIf="account.data.isTokenValid === false"
+          <button mat-icon-button color="primary"
+          *ngIf="account.data.isTokenValid === false"
               [matTooltip]="t('actions.refreshClick')" [matTooltipClass]="'explanation-tooltip'"
               (click)="refreshToken(account.provider); $event.stopPropagation()">
             <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>

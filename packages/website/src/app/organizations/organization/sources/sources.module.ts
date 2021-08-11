@@ -8,6 +8,7 @@ import {SharedModule} from '@shared/shared.module';
 import {SourcesRoutingModule} from './sources-routing.module';
 import {SourcesComponent} from './sources.component';
 import {AccountsComponent} from './components/accounts/accounts.component';
+import {AccountDetailComponent} from './components/account-detail/account-detail.component';
 import {ConnectorsProvidersState} from '@store/providers/providers.state';
 import {ConnectorsState} from '@store/connectors/connectors.state';
 import {MatButtonModule} from '@angular/material/button';
@@ -25,7 +26,8 @@ import {MatMenuModule} from '@angular/material/menu';
 @NgModule({
   declarations: [
     SourcesComponent,
-    AccountsComponent
+    AccountsComponent,
+    AccountDetailComponent
   ],
   imports: [
     CommonModule,

@@ -36,7 +36,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   dataStudioConfig = {
     appsScriptId: '1-4FeZOAHzDIk7agNYeUXYbkZPvAuroH5jjE-Tl6IdwwlgaUhc6WSn1yR',
     deploymentId: 'AKfycbzKL0nojmVAE7JHT5SmXlPE9VEeqx2WyMW6RG-ySiXlY5sVnWatY7FcQGBn38DrlCw',
-    templateId: '8541b5e8-6aec-4943-a9a2-af550e2424ce' // TODO
+    templateId: 'c178f93b-032f-4905-aad0-14f1f5f71083'
   };
 
   reportTypes: GA4Type[] = ['insights'];

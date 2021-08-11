@@ -2,6 +2,7 @@ import {admin} from '../firebase';
 import {EntityNotFoundError} from '../utils/errors/errors';
 import {LogsService} from './logs/logs.service';
 import {organizationsService} from './index';
+import {OrganizationDocument} from '../../../shared/types/organization';
 
 export class SheetsService {
   /**
@@ -55,7 +56,13 @@ export class SheetsService {
       throw new EntityNotFoundError(`Spreadsheet ${spreadsheetId} not found for user ${userId}`);
     }
 
-    return this.getDocumentData(query.docs[0]);
+    // Include billing plan for organization that created the sheet (to allow hourly refresh for specific plans)
+    const sheetsDoc = this.getDocumentData(query.docs[0]);
+    const organizationSnapshot = await organizationsService.organizationRef(sheetsDoc.organizations[0]).get();
+    const organization = organizationSnapshot.data() as OrganizationDocument;
+    sheetsDoc.planCode = organization.billing.planCode;
+
+    return sheetsDoc;
   }
 
   /**

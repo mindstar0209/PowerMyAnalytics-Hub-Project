@@ -1,5 +1,5 @@
 import {GoogleAPIClient} from './google.helper';
-import {GA4Fields, googleAuthenticationConfig} from './google.config';
+import {GA4Datetime, GA4Fields, googleAuthenticationConfig} from './google.config';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
 import {DateRange} from '../../../../shared/interfaces/date-range';
 import {DataResponse} from '../base/data-response/data-response';
@@ -96,9 +96,9 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   // YYYYMMDD --> YYYY-MM-DD
   // YYYYMMDDHH --> YYYY-MM-DD-HH
   dateFormatting(date: string) {
-    let strDate = date.slice(0, 4) + '-' + date.slice(4, 6) + '-' + date.slice(6, 8);
-    if(date.length === 8) {
-      strDate += '-' + date.slice(8, 10);
+    let strDate = date.slice(0, 4) + '-' + date.slice(4, 6) + '-' + date.slice(6, 8); // date
+    if(date.length > 8) {
+      strDate += ` ${date.slice(8, 10)}:00:00`; // datetime
     }
     return strDate;
   }
@@ -145,6 +145,13 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
             fixed[d] = this.dateFormatting(fixed[d]);
           });
           fixed.date = fixed.date ? fixed.date : start;
+
+          // change datetime fields names to the date time we create in schema
+          const datetimeFields = subsetFields(requestDimensions, Object.keys(GA4Datetime));
+          datetimeFields.forEach(d => {
+            fixed[GA4Datetime[d]] = fixed[d];
+            delete fixed[d];
+          });
 
           return fixed;
         });

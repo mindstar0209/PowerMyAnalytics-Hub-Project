@@ -73,6 +73,7 @@ const productionConnectors: [string, DataConnector][] = [
   // ['google-101762309108642442439', connectorInstances.google_analytics],
   // ['google-100974860842575253221', connectorInstances.google_searchconsole],
   // ['google-118360984695431267660', connectorInstances.google_youtube],
+  // ['google-101762309108642442439', connectorInstances.google_analytics4],
 ];
 
 const connectors = productionConnectors;

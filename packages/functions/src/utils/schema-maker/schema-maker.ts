@@ -191,8 +191,6 @@ export class ConnectorSchema {
             column.semantics.semanticType = 'YEAR_MONTH';
             column.semantics.semanticGroup = 'DATETIME';
           }
-
-          // TODO check way this changes does not works
           if (c.comments.has('day_of_week')) {
             column.semantics.semanticType = 'DAY_OF_WEEK';
             column.semantics.semanticGroup = 'DATETIME';

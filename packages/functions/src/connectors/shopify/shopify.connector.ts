@@ -7,10 +7,12 @@ import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {innerQuery} from './shopify.config';
 import {Request} from 'express';
-import {SchemaItem} from '../../../../shared/types/connector';
+import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {filterGenerator, mapGenerator} from '../../utils/flat-array/flat-array';
 import {equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
+import {ReportFilters} from '../base/report/base.report';
+import {FacebookAccount} from '../facebook/facebook.oauth';
 import moment = require('moment-timezone');
 
 export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
@@ -86,6 +88,29 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
   getConfigName(account: ShopifyAccount, config: any) {
     return account.token.shop_id; // The identifier of the store (unique shop name)
+  }
+
+  async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
+    return [
+      {
+        type: 'SELECT_MULTIPLE',
+        name: 'status',
+        displayName: 'Order Fulfillment Status',
+        helpText: 'Select the order fulfillment statuses you want to report on',
+        options: [
+          {label: 'All', value: ''},
+          {label: 'Fulfilled', value: 'FULFILLED'},
+          {label: 'Partially fulfilled', value: 'PARTIALLY_FULFILLED'},
+          {label: 'Pending fulfillment', value: 'PENDING_FULFILLMENT'},
+          {label: 'Unfulfilled', value: 'UNFULFILLED'},
+          {label: 'Restocked', value: 'RESTOCKED'},
+          {label: 'OPEN', value: 'OPEN'},
+          {label: 'In progress', value: 'IN_PROGRESS'},
+          {label: 'On hold', value: 'ON_HOLD'},
+          {label: 'Scheduled', value: 'SCHEDULED'},
+        ]
+      }
+    ];
   }
 
   extractId(id: string) {
@@ -371,5 +396,30 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         }
       }
     }`);
+  }
+
+  reportTypeFilter(type: ShopifyType, config: any): ReportFilters | null {
+    if (!config.status) {
+      return null;
+    }
+
+    const orderTypeFilter: ReportFilters = {
+      behaviorIncludeExclude: 'include',
+      behaviorAndOr: 'and',
+      conditions: [
+        {
+          field: 'displayFulfillmentStatus',
+          operator: 'in',
+          value: config.status.split(',')
+        }
+      ]
+    };
+
+    switch (type) {
+      case 'orders':
+        return orderTypeFilter;
+    }
+
+    return null;
   }
 }

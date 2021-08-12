@@ -3,7 +3,14 @@
     <!-- ID Column -->
     <ng-container matColumnDef="type">
       <th *matHeaderCellDef mat-header-cell>{{ t('type') }}</th>
-      <td *matCellDef="let log" mat-cell>{{ t(log.type, log.params)}}</td>
+      <td *matCellDef="let log" mat-cell>
+        <ng-container *ngIf="log.type == 'account.usageUpdated'">
+          <ng-container *ngIf="log.params && log.params.usageNames && log.params.usageNames.length > 0">{{ t(log.type, {usageName: log.params.usageNames[0]}) }}</ng-container>
+        </ng-container>
+        <ng-container *ngIf="log.type !== 'account.usageUpdated'">
+          {{ t(log.type, log.params)}}
+        </ng-container>
+      </td>
     </ng-container>
 
     <!-- Progress Column -->

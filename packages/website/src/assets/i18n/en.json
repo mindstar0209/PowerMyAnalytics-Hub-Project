@@ -169,12 +169,12 @@
 
   "organizations.organization.sources.title": "Data Sources",
   "organizations.organization.sources.description": "Authenticate with data sources to connect your accounts.  Once an account is added, you can create integrations.",
-  "organizations.organization.sources.dialogs.provider.snackbars.accountRemoved": "You have removed '{{name}}' from your accounts",
   "organizations.organization.sources.accountList": "Connected Accounts",
   "organizations.organization.sources.filterConnector": "Filter by Connector",
   "organizations.organization.sources.filterSearch": "Search",
   "organizations.organization.sources.noAccountsFound": "No accounts found",
   "organizations.organization.sources.addAccount": "New Data Source",
+  "organizations.organization.sources.removeAccountConfirm": "Are you sure you want to remove account \"{{name}}\"?",
   "organizations.organization.sources.columns.connections": "Account",
   "organizations.organization.sources.columns.counts": "Sub-accounts",
   "organizations.organization.sources.columns.lastUsed": "Last Used",
@@ -184,7 +184,6 @@
   "organizations.organization.sources.actions.disconnect": "Disconnect",
   "organizations.organization.sources.actions.refresh": "The account access token is invalid",
   "organizations.organization.sources.actions.refreshClick": "Refresh access token",
-  "organizations.organization.sources.dialogs.provider.new": "Add Account",
 
   "organizations.organization.accountDetail.title": "Account Detail",
 
@@ -222,7 +221,8 @@
   "organizations.organization.members.dialogs.invite.response.success": "An invitation has been sent to {{receiver}}",
   "organizations.organization.providers.title": "Add a Data Source",
   "organizations.organization.providers.description": "Authenticate with data sources to connect your accounts.  Once an account is added, you can create integrations.",
-  "organizations.organization.providers.dialogs.provider.snackbars.accountRemoved": "You have removed '{{name}}' from your accounts",
+  "organizations.organization.providers.dialogs.provider.snackbars.accountRemoved": "You removed account '{{name}}'",
+  "organizations.organization.providers.dialogs.provider.snackbars.accountAdded": "You added account '{{name}}'",
   "organizations.organization.providers.accounts.columns.connections": "Connections",
   "organizations.organization.providers.accounts.columns.integrations": "Integrations",
   "organizations.organization.providers.accounts.columns.createdAt": "Connected At",
@@ -662,7 +662,7 @@
   "resources.screenshots.urlDataStudio": "Open Template in Data Studio",
 
   "resources.downtime-status.title": "Downtime Monitor",
-  "resources.downtime-status.description": "Downtime Status is designed to monitor the uptime of the templates. Each template is checked hourly for errors, which we show for the last 7 days, including the last known status. If you are experiencing any problem not mentioned here, please contact our support staff.",
+  "resources.downtime-status.description": "Downtime Status is designed to monitor the uptime of Data Studio templates. Each template is checked hourly for errors, which we show for the last 7 days, including the last known status. If you are experiencing any problem not mentioned here, please contact our support staff.",
   "resources.downtime-status.lastVerified": "Last verified on {{date}}",
   "resources.downtime-status.page": "Page {{page}}",
 

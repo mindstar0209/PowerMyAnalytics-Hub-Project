@@ -68,24 +68,14 @@ export class BannerComponent implements OnInit {
     // Handle notificaton action
     if (notification.type === NotificationType.AccountTokenExpired) {
       if (action === NotificationAction.View) {
+        // Navigate to Sources page with unique query params in order to refresh the Sources page
         const organizationId = this.store.snapshot().organizations.selectedId;
-
-        // Force the router to reload the Sources page
-        this.router.navigateByUrl('/', {skipLocationChange: true}).then(() =>
-          this.router.navigate(['organizations', organizationId, 'sources'], {
-            queryParams: {
-              provider: notification.provider.type
-            }
-          })
-        );
-
-        /*
         await this.router.navigate(['organizations', organizationId, 'sources'], {
           queryParams: {
-            provider: notification.provider.type
+            notification: notification.name,
+            id: Math.floor(Math.random() * 10000)
           }
         });
-        */
       }
     }
   }

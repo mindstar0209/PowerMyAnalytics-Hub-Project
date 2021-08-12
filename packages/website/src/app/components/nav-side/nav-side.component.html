@@ -33,16 +33,18 @@
 
             <!-- Group children are NOT in route 'organization' -->
             <ng-container *ngIf="!menuGroup.groupRouteIsOrganization">
-                <div *ngFor="let groupItem of menuGroup.groupItems" class="nav-item-routed"
-                    [routerLink]="[menuGroup.groupRoute, groupItem.route]"
-                    routerLinkActive="nav-color-active">
-        
-                    <div class="nav-item nav-item-child">
-                        <img *ngIf="groupItem.iconImage" class="nav-icon-image" [src]="'assets/icons/' + groupItem.iconImage"/>
-                        <mat-icon *ngIf="groupItem.icon" fontSet="material-icons-outlined" class="nav-icon nav-color-blue">{{groupItem.icon}}</mat-icon>
-                        {{ t(groupItem.titleKey) }}
+                <ng-container *ngFor="let groupItem of menuGroup.groupItems">
+                    <div *ngIf="!groupItem.isAdmin || (groupItem.isAdmin && isAdmin)" class="nav-item-routed"
+                        [routerLink]="[menuGroup.groupRoute, groupItem.route]"
+                        routerLinkActive="nav-color-active">
+            
+                        <div class="nav-item nav-item-child">
+                            <img *ngIf="groupItem.iconImage" class="nav-icon-image" [src]="'assets/icons/' + groupItem.iconImage"/>
+                            <mat-icon *ngIf="groupItem.icon" fontSet="material-icons-outlined" class="nav-icon nav-color-blue">{{groupItem.icon}}</mat-icon>
+                            {{ t(groupItem.titleKey) }}
+                        </div>
                     </div>
-                </div>
+                </ng-container>
             </ng-container>
  
             <!-- Group divider -->

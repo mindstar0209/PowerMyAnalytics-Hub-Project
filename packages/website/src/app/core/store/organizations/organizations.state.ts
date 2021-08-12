@@ -128,7 +128,7 @@ export class OrganizationsState implements NgxsOnInit {
    * Listen to authentication state and updates AuthState accordingly
    */
   @Action(StreamOrganizations)
-  stream({dispatch}: StateContext<OrganizationsStateModel>) {
+  stream({dispatch, getState}: StateContext<OrganizationsStateModel>) {
     return this.service.organizations$.pipe(
       map(organizations => keyBy(organizations, OrganizationsService.primaryKey)),
       tap(entities => {
@@ -139,9 +139,8 @@ export class OrganizationsState implements NgxsOnInit {
           }));
 
         // If no organization is selected then select the first organization immediately
-        const organizationIdSelected = this.store.snapshot().organizations.selectedId;
-        console.log('Organizations streamed (selected):', organizationIdSelected);
-        if (!organizationIdSelected) {
+        const {selectedId} = getState();
+        if (!selectedId) {
           dispatch(new SelectOrganization(getFirstKey(entities)));
         }
       }),

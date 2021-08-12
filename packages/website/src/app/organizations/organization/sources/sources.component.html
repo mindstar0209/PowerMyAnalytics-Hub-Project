@@ -12,7 +12,7 @@
         <!-- Filter on search string -->
         <mat-form-field appearance="outline" class="filter-input filter-input-wide account-list-header-element">
           <mat-label>{{ t('filterSearch') }}</mat-label>
-          <input [(ngModel)]="filterSearch" matInput (keyup)="isSourcesLoaded = false; updateDataSource()"/>
+          <input [(ngModel)]="filterSearch" matInput (keyup)="updateDataSource()"/>
 
           <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear" (click)="filterSearch = ''; updateDataSource()">
             <mat-icon fontSet="material-icons-outlined">close</mat-icon>
@@ -25,7 +25,7 @@
         <!-- Filter on connector type -->
         <mat-form-field appearance="outline" class="filter-input account-list-header-element" *ngIf="connectors$ | async as connectors">
           <mat-label>{{ t('filterConnector') }}</mat-label>
-          <mat-select [(ngModel)]="filterConnectorType" (selectionChange)="isSourcesLoaded = false; filterConnectorType = $event.value; updateDataSource()">
+          <mat-select [(ngModel)]="filterConnectorType" (selectionChange)="filterConnectorType = $event.value; updateDataSource()">
             <mat-option [value]="''">Any</mat-option>
             <mat-option *ngFor="let connector of connectorsFiltered" [value]="connector.type">
               {{ connector.title }}
@@ -120,8 +120,8 @@
 
           <!-- Disconnect -->
           <button mat-icon-button color="warn"
-            [matTooltip]="t('actions.disconnect')" [matTooltipClass]="'explanation-tooltip'"
-            (click)="removeAccount(account); $event.stopPropagation()">
+              [matTooltip]="t('actions.disconnect')" [matTooltipClass]="'explanation-tooltip'"
+              (click)="removeAccount(account, t('removeAccountConfirm', {name: account.data.displayName})); $event.stopPropagation()">
             <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>
           </button>
         </td>

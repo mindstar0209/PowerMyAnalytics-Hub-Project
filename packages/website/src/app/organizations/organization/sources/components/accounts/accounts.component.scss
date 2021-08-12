@@ -1,3 +1,4 @@
+@use '../../../../../../theme/mixins/constants';
 @import "variables";
 
 .hide-header-footer {
@@ -23,7 +24,13 @@ td.mat-cell:first-of-type {
 }
 
 td.mat-column-connector {
-  width: 500px;
+  width: constants.$source-column-width-xl;
+}
+
+@media (max-width: constants.$large-breakpoint-width) {
+  td.mat-column-connector {
+    width: constants.$source-column-width-large;
+  }
 }
 
 td.mat-column-lastUsed {
@@ -39,11 +46,17 @@ td.mat-column-actions {
 /* Layout */
 
 .sub-account {
-  width: 500px;
+  width: constants.$source-column-width-xl;
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
   align-items: center;
+}
+
+@media (max-width: constants.$large-breakpoint-width) {
+  .sub-account {
+    width: constants.$source-column-width-large;
+  }
 }
 
 .sub-account-space {
@@ -82,7 +95,7 @@ td.mat-column-actions {
   color: mat-color($app-accent, 800);
 }
 
-/* Connector logo only shwon when there are multiple connectors in the main account */
+/* Connector logo only shown when there are multiple connectors in the main account */
 
 .connector-logo-container {
   width: 30px;
@@ -94,13 +107,24 @@ td.mat-column-actions {
   height: 30px;
 }
 
-/* Adjust width of sub-account name depending on whether connector logo is shown */
+/* Adjust width of sub-account name depending on whether connector logo is shown 300,330*/
 
 .sub-account-name {
-  width: 300px;
+  width: constants.$source-column-width-xl - 200px;
   text-align: left;
 }
 
 .sub-account-name-no-logo {
-  width: 330px;
+  width: constants.$source-column-width-xl - 170px;
+}
+
+@media (max-width: constants.$large-breakpoint-width) {
+  .sub-account-name {
+    width: constants.$source-column-width-large - 200px;
+    text-align: left;
+  }
+  
+  .sub-account-name-no-logo {
+    width: constants.$source-column-width-large - 170px;
+  }
 }

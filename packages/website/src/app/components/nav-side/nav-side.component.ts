@@ -6,12 +6,14 @@ import {Select} from '@ngxs/store';
 import {OrganizationModel} from '@pma/shared/types/organization';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {IconName} from '@fortawesome/free-brands-svg-icons';
+import {UserModel} from '@pma/shared/types/user';
 
 interface NavItem {
   titleKey: string;
   route: string;
   iconImage?: string;
   icon?: string;
+  isAdmin?: boolean;
 }
 
 interface NavItemGroup {
@@ -20,6 +22,7 @@ interface NavItemGroup {
   groupRoute: string;
   groupRouteIsOrganization: boolean;
   groupItems: NavItem[];
+  isAdmin?: boolean;
 }
 
 @Component({
@@ -29,9 +32,12 @@ interface NavItemGroup {
 })
 export class NavSideComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(state => state.auth.user) user$: Observable<UserModel>;
+
   @Input() params: Observable<Params> | undefined;
 
   organizationId: string;
+  isAdmin = false;
 
   menuGroups: NavItemGroup[] = [
     {
@@ -49,7 +55,7 @@ export class NavSideComponent implements OnInit {
       groupItems: [
         {
           titleKey: 'reports.dataExplorer',
-          route: 'hub',
+          route: 'explorer',
           iconImage: '',
           icon: 'explore'
         },
@@ -116,7 +122,7 @@ export class NavSideComponent implements OnInit {
         {
           titleKey: 'tools.templates',
           route: 'screenshots',
-          icon: 'analytics'
+          icon: 'analytics',
         },
         {
           titleKey: 'tools.schemaExplorer',
@@ -126,7 +132,8 @@ export class NavSideComponent implements OnInit {
         {
           titleKey: 'tools.downtimeMonitor',
           route: 'status',
-          icon: 'health_and_safety'
+          icon: 'health_and_safety',
+          isAdmin: true,
         },
         {
           titleKey: 'tools.plans',
@@ -152,6 +159,12 @@ export class NavSideComponent implements OnInit {
       tap((organization: OrganizationModel) => {
         this.organizationId = organization.id;
       })
+    ).subscribe();
+
+    this.user$.pipe(
+      filter(Boolean),
+      map((user: UserModel) => Boolean(user.isAdmin)),
+      tap(isAdmin => this.isAdmin = isAdmin),
     ).subscribe();
   }
 }

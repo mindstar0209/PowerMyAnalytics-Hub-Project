@@ -1,5 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {MatDialog} from '@angular/material/dialog';
+import {MatSnackBar} from '@angular/material/snack-bar';
 import {ActivatedRoute, Router} from '@angular/router';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
@@ -8,10 +9,8 @@ import {ProvidersStateModel} from '@store/providers/providers.state';
 import {Observable, combineLatest} from 'rxjs';
 import {distinctUntilChanged, filter, first, map, takeUntil, tap} from 'rxjs/operators';
 import {ConnectorProviderModel, ProviderType} from '@pma/shared/types/connector-provider';
-import {OrganizationModel} from '@pma/shared/types/organization';
-import {ProviderDialogComponent} from './components/provider-dialog/provider-dialog.component';
+import {OrganizationModel, OrganizationModelConnection} from '@pma/shared/types/organization';
 import {RedirectThirdParty} from '@store/auth/auth.actions';
-
 import {FetchProviderCredentialsFields, OpenOAuthWindow} from '@store/providers/providers.actions';
 import {ProviderCredentialsDialogComponent} from './components/provider-credentials-dialog/provider-credentials-dialog.component';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
@@ -31,14 +30,21 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
 
   accountsCounter = {};
   providersSorted: ConnectorProviderModel[] = [];
+  accountsIdsAdded: string[] = [];
 
-  constructor(private router: Router, private route: ActivatedRoute, private dialog: MatDialog, private store: Store, private transloco: TranslocoService) {
+  constructor(private router: Router,
+              private route: ActivatedRoute,
+              private dialog: MatDialog,
+              private snackBar: MatSnackBar,
+              private store: Store,
+              private transloco: TranslocoService) {
     super();
   }
 
   ngOnInit() {
     this.onQueryParams();
     this.redirectThirdParty();
+    this.manageAccountAdded();
 
     // Sort providers by accounts, then by popularity rank
     combineLatest([this.organization$, this.providersState$]).pipe(
@@ -86,7 +92,7 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
       distinctUntilChanged(),
       filter(Boolean),
       tap((provider: ProviderType) => {
-        console.log('onQueryParams provider:', provider);
+        // Add account when user clicks on provider card
         this.addAccount(provider);
       }),
       takeUntil((this.ngUnsubscribe))
@@ -105,7 +111,6 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
   async addAccount(providerType: string) {
     const organizationId = this.store.snapshot().organizations.selectedId;
     const provider = this.store.snapshot().connectorsProviders.entities[providerType];
-    console.log('addAccount oAuthType:', provider.oAuthType);
 
     const userGrantAction = (extra?: Dictionary) => {
       this.store.dispatch(new OpenOAuthWindow(providerType, organizationId, extra));
@@ -121,15 +126,6 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
         },
         panelClass: ['main-dialog']
       });
-
-      /*
-      dialogRef.afterClosed().pipe(
-        tap(() => {
-          console.log('Account added');
-        }),
-        takeUntil(this.ngUnsubscribe)
-      ).subscribe();
-      */
     };
 
     switch (provider.oAuthType) {
@@ -177,5 +173,31 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
       default:
         throw new Error('Unknown oAuthType');
     }
+  }
+
+  manageAccountAdded() {
+    // Detect when an account has been added in order to show an "Account added" dialog
+    this.organization$.pipe(
+      filter(Boolean),
+      distinctUntilChanged((prev: OrganizationModel, curr: OrganizationModel) => {
+        // Get accounts added
+        const acccountIdsCurrent = Array.from(curr.connections.keys());
+        const acccountIdsPrevious = Array.from(prev.connections.keys());
+        this.accountsIdsAdded = acccountIdsCurrent.filter(e => acccountIdsPrevious.indexOf(e) === -1);
+
+        return (prev && prev.id === curr.id) && curr.connections.size <= prev.connections.size;
+      }),
+      tap((organization: OrganizationModel) => {
+        if (this.accountsIdsAdded.length > 0) {
+          // Handle account added
+          const accountAdded = Array.from(organization.connections.values()).find(c => c.id === this.accountsIdsAdded[0]);
+
+          const translationPath = 'organizations.organization.providers.dialogs.provider.snackbars.accountAdded';
+          const translationParams = {name: accountAdded.data.displayName};
+          const translation = this.transloco.translate(translationPath, translationParams);
+          this.snackBar.open(translation, null, {duration: 3000});
+        }
+      })
+    ).subscribe();
   }
 }

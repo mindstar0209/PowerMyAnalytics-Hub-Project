@@ -17,7 +17,7 @@ import {MatSort} from '@angular/material/sort';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {ConnectorModel} from '../../../../../../shared/types/connector/connector.model';
-import {Router} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 
 interface OrganizationModelConnectionUsage extends OrganizationModelConnection {
   provider: string;
@@ -61,17 +61,18 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,
               private store: Store,
-              private router: Router) {
+              private router: Router,
+              private route: ActivatedRoute) {
     super();
   }
 
   ngOnInit(): void {
     this.getData();
+    this.onQueryParams();
   }
 
   ngAfterViewInit(): void {
-    console.log('ngAfterViewInit');
-
+    // Initialize the datasource until the data is actually available, connecting sort and paginator
     if (!this.isSourcesLoaded) {
       this.dataSource = new MatTableDataSource<OrganizationModelConnectionUsage>([]);
     }
@@ -79,10 +80,25 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
     this.dataSource.sortingDataAccessor = this.getSortingDataAccessor;
+  }
 
-    if (this.isSourcesLoaded) {
-      this.sortByInitial();
-    }
+  private onQueryParams() {
+    // Listen to changes in query params to handle banner notification for account error
+    this.route.queryParams.pipe(
+      distinctUntilChanged(),
+      filter(Boolean),
+      tap((params: string[]) => {
+        if (this.isSourcesLoaded) {
+          // Clear filters and sort so that accounts with errors are at the top of the list
+          this.filterSearch = '';
+          this.filterConnectorType = '';
+
+          this.updateDataSource();
+          this.sortByInitial();
+        }
+      }),
+      takeUntil((this.ngUnsubscribe))
+    ).subscribe();
   }
 
   private getData() {
@@ -269,7 +285,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     this.dataSource.sort = this.sort;
     this.dataSource.sortingDataAccessor = this.getSortingDataAccessor;
 
-    console.log('isSourcesLoaded');
+    // The data is available
     this.isSourcesLoaded = true;
   }
 
@@ -288,7 +304,6 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
       sortColumn = 'actions';
     }
 
-    // console.log('Sort on:', sortColumn);
     this.sortBy(sortColumn);
   }
 
@@ -315,8 +330,8 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     await this.router.navigate(['organizations', this.organizationId, 'providers']);
   }
 
-  async removeAccount(account: OrganizationModelConnection) {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent);
+  async removeAccount(account: OrganizationModelConnection, title: string, message: string = '') {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 
     const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),

@@ -7,3 +7,7 @@ $large-breakpoint-width: 1200px;
 $medium-breakpoint-width: 992px;
 $small-breakpoint-width: 768px;
 $extra-small-breakpoint-width: 576px;
+
+/* Sources page table and sub-table need to have fixed width to align */
+$source-column-width-large: 500px;
+$source-column-width-xl: 800px;

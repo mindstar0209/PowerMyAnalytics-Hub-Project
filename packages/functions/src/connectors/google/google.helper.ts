@@ -94,7 +94,7 @@ export class GoogleAPIClient {
       json[contentType] = json[contentType].concat(next[contentType]);
     }
 
-    if (json.rows && json.rows.length === body.limit) { // GA4 connector pagination - reporting
+    if (body && json.rows && json.rows.length === body.limit) { // GA4 connector pagination - reporting
       console.log('in pagination');
       body['offset'] = body.offset ? body.offset + body.limit : body.limit;
       const next = await this.request(path, token, body, 'POST');

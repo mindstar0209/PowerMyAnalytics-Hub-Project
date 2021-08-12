@@ -12,7 +12,6 @@ import {filterGenerator, mapGenerator} from '../../utils/flat-array/flat-array';
 import {equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {ReportFilters} from '../base/report/base.report';
-import {FacebookAccount} from '../facebook/facebook.oauth';
 import moment = require('moment-timezone');
 
 export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
@@ -90,7 +89,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     return account.token.shop_id; // The identifier of the store (unique shop name)
   }
 
-  async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
+  async accountConfig(account: ShopifyAccount): Promise<ConfigItem[]> {
     return [
       {
         type: 'SELECT_MULTIPLE',

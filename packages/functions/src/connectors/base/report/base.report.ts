@@ -381,9 +381,13 @@ export class DataConnectorReport {
         data = aggregateMetricsFormulas(data, metrics, this.auxFields, formulas);
 
         console.info('Aggregated data', data.length, 'rows');
-      } else if (filtersExist) {
-        // Apply filters on dimensions before aggregation
-        data = applyFilters(data, this.params.filters, true);
+      } else {
+        if (this.typeFilters) {
+          data = applyFilters(data, this.typeFilters, true); // Apply "type filters" on dimensions before aggregation
+        }
+        if (filtersExist) {
+          data = applyFilters(data, this.params.filters, true); // Apply filters on dimensions before aggregation
+        }
       }
 
       // Remove empty data rows (because padding rows in db)

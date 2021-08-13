@@ -13,6 +13,7 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
 import {RemoveAccountUsage} from '@store/providers/providers.actions';
 import {ConnectorUsage} from '@pma/shared/types/organization';
+import {Router} from '@angular/router';
 
 @Component({
   selector: 'app-accounts',
@@ -28,12 +29,14 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;
   @ViewChild(MatSort, {static: false}) sort: MatSort;
 
+  organizationId: string;
   usageValue: ConnectorUsage[] = [];
 
   constructor(private store: Store,
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,
-              private dialog: MatDialog) {
+              private dialog: MatDialog,
+              private router: Router) {
     super();
   }
 
@@ -44,6 +47,8 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
   @Input()
   set usage(usage: ConnectorUsage[]) {
     this.usageValue = usage;
+    this.organizationId = this.usageValue[0].organizationId;
+
     this.updateDataSource();
   }
 
@@ -96,7 +101,7 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
   }
 
   navigateAccount(accountId: string) {
-
+    this.router.navigate(['organizations', this.organizationId, 'sources', accountId]);
   }
 
   private notifyUsageRemoved(usage: ConnectorUsage) {

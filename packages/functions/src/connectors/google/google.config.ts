@@ -13,6 +13,10 @@ export interface GoogleAuthenticationConfig extends GrantAuthenticationConfig {
       report: string;
       multiChannelFunnels: string;
     };
+    GA4: {
+      main: string;
+      report: string;
+    }
     searchConsole: string;
     youtube: {
       data: string;
@@ -41,6 +45,10 @@ export const googleAuthenticationConfig: GoogleAuthenticationConfig = {
       uploads: 'https://www.googleapis.com/upload/analytics/v3/',
       report: 'https://analyticsreporting.googleapis.com/v4/',
       multiChannelFunnels: 'https://analytics.googleapis.com/analytics/v3/'
+    },
+    GA4: {
+      main: 'https://analyticsadmin.googleapis.com/v1alpha/',
+      report: 'https://analyticsdata.googleapis.com/v1beta/properties/'
     },
     searchConsole: 'https://www.googleapis.com/webmasters/v3/',
     youtube: {
@@ -91,6 +99,19 @@ export const GoogleAnalyticsRateMetrics = ['bounceRate', 'goalAbandonRateAll', '
 export const GoogleAnalyticsMCFFields: Dictionary = {
   'dimensions': ['basicChannelGrouping', 'source', 'medium', 'sourceMedium', 'campaignName', 'keyword', 'adwordsAdContent', 'adwordsAdGroup', 'adwordsAdGroupID', 'adwordsAdNetworkType', 'adwordsCampaign', 'adwordsCampaignID', 'adwordsCreativeID', 'adwordsCriteriaID', 'adwordsCustomerID', 'adwordsDestinationUrl', 'adwordsDisplayUrl', 'adwordsKeyword', 'adwordsMatchedSearchQuery', 'adwordsMatchType', 'adwordsPlacementDomain', 'adwordsPlacementType', 'adwordsPlacementUrl', 'adwordsTargetingType', 'basicChannelGroupingPath', 'sourcePath', 'mediumPath', 'sourceMediumPath', 'campaignPath', 'keywordPath', 'adwordsAdContentPath', 'adwordsAdGroupIDPath', 'adwordsAdGroupPath', 'adwordsCampaignIDPath', 'adwordsCampaignPath', 'adwordsCreativeIDPath', 'adwordsCriteriaIDPath', 'adwordsCustomerIDPath', 'adwordsDestinationUrlPath', 'adwordsDisplayUrlPath', 'adwordsKeywordPath', 'adwordsMatchedSearchQueryPath', 'adwordsPlacementDomainPath', 'adwordsPlacementUrlPath', 'conversionDate', 'conversionGoalNumber', 'conversionType', 'pathLengthInInteractionsHistogram', 'timeLagInDaysHistogram'],
   'metrics': ['assistedConversions', 'assistedValue', 'firstInteractionConversions', 'firstInteractionValue', 'lastInteractionConversions', 'lastInteractionValue', 'firstImpressionConversions', 'firstImpressionValue', 'impressionAssistedConversions', 'impressionAssistedValue', 'totalConversions', 'totalConversionValue']
+};
+
+// Google Analytics 4
+export const GA4Fields: Dictionary = {
+  'dimensions': ['achievementId', 'adFormat', 'adSourceName' , 'adUnitName', 'appVersion', 'audienceId', 'audienceName', 'brandingInterest', 'browser', 'campaignId', 'campaignName', 'character', 'city', 'cityId', 'contentGroup', 'contentId', 'contentType', 'country', 'countryId', 'date' , 'dateHour', 'day', 'dayOfWeek', 'defaultChannelGrouping', 'deviceCategory', 'deviceModel', 'eventName', 'fileExtension', 'fileName', 'firstSessionDate', 'firstUserCampaignId', 'firstUserCampaignName', 'firstUserDefaultChannelGrouping', 'firstUserGoogleAdsAdGroupId', 'firstUserGoogleAdsAdGroupName', 'firstUserGoogleAdsAdNetworkType', 'firstUserGoogleAdsCreativeId', 'firstUserGoogleAdsKeyword', 'firstUserGoogleAdsQuery', 'firstUserMedium', 'firstUserSource', 'firstUserTrafficOrigin', 'fullPageUrl', 'googleAdsAccountName', 'googleAdsAdGroupId', 'googleAdsAdGroupName', 'googleAdsAdNetworkType', 'googleAdsCreativeId', 'googleAdsKeyword', 'googleAdsQuery', 'groupId', 'hostName', 'hour', 'isConversionEvent', 'itemBrand', 'itemCategory', 'itemCategory2', 'itemCategory3', 'itemCategory4', 'itemCategory5', 'itemId', 'itemListId', 'itemListName', 'itemName', 'itemPromotionCreativeName', 'itemPromotionId', 'itemPromotionName', 'language', 'languageCode', 'linkClasses', 'linkDomain', 'linkId', 'linkText', 'linkUrl', 'medium', 'method', 'mobileDeviceBranding', 'mobileDeviceMarketingName', 'mobileDeviceModel', 'month', 'nthDay', 'nthHour', 'nthMonth', 'nthWeek', 'nthYear', 'operatingSystem', 'operatingSystemVersion', 'operatingSystemWithVersion', 'orderCoupon', 'outbound', 'pageLocation', 'pagePath', 'pagePathPlusQueryString', 'pageReferrer', 'pageTitle', 'percentScrolled', 'platform', 'region', 'screenResolution', 'searchTerm', 'sessionCampaignId', 'sessionCampaignName', 'sessionDefaultChannelGrouping', 'sessionGoogleAdsAccountName', 'sessionGoogleAdsAdGroupId', 'sessionGoogleAdsAdGroupName', 'sessionGoogleAdsAdNetworkType', 'sessionGoogleAdsCreativeId', 'sessionGoogleAdsKeyword', 'sessionGoogleAdsQuery', 'sessionMedium', 'sessionSource', 'sessionTrafficOrigin', 'signedInWithUserId', 'source', 'streamId', 'streamName', 'testDataFilterName', 'trafficOrigin', 'transactionId', 'unifiedPageScreen', 'unifiedScreenClass', 'unifiedScreenName', 'userAgeBracket', 'userGender', 'videoProvider', 'videoTitle', 'videoUrl', 'visible', 'week', 'year'],
+  'metrics': ['active1DayUsers', 'active28DayUsers', 'active7DayUsers', 'activeUsers', 'adUnitExposure', 'addToCarts', 'averagePurchaseRevenue', 'averagePurchaseRevenuePerPayingUser', 'averageRevenuePerUser', 'cartToViewRate', 'checkouts', 'conversions', 'ecommercePurchases', 'engagedSessions', 'engagementRate', 'eventCount', 'eventCountPerUser', 'eventValue', 'firstTimePurchasers', 'itemListClickThroughRate', 'itemListClicks', 'itemListViews', 'itemPromotionClickThroughRate', 'itemPromotionClicks', 'itemPromotionViews', 'itemPurchaseQuantity', 'itemRevenue', 'itemViews', 'newUsers', 'publisherAdClicks', 'publisherAdImpressions', 'purchaseRevenue', 'purchaseToViewRate', 'screenPageViews', 'sessions', 'totalAdRevenue', 'totalPurchasers', 'totalRevenue', 'totalUsers', 'transactions', 'userEngagementDuration'],
+  'datesDimensions': ['date', 'firstSessionDate', 'dateHour']
+};
+
+export const GA4Datetime: Dictionary = {
+  'day': 'day_of_month',
+  'dayOfWeek': 'day_of_week',
+  'month': 'month_only'
 };
 
 // Google Search Console

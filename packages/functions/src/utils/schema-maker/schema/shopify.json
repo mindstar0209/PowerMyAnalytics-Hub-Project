@@ -49,7 +49,7 @@
     "label": "Order Gross Amount",
     "description": "Order Gross Amount = Order Net + Order Discounts + Order Refunds",
     "dataType": "NUMBER",
-    "formula": "order_net_amount + order_discount_amount + order_refunded_amount",
+    "formula": "order_net_amount + order_total_discount_amount + order_refunded_amount",
     "semantics": {
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY"

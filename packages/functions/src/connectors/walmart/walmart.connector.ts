@@ -22,7 +22,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
 
   noOverride = new Set<WalmartType>(['orders']); // do not delete by date range, replace by key. for updated entities.
   dateRangeExclusive = new Set<WalmartType>(['orders']);
-  // dontFetch = new Set<WalmartType>(['recon']); TODO
+  dontFetch = new Set<WalmartType>(['recon']);
 
   tablesPriority = ['orders'];
 
@@ -149,8 +149,8 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
   }
 
   async reportData(account: WalmartAccount, dateRange: DateRange, config: WalmartReportDataConfig): Promise<DataResponse> {
-    // no live report live requests because it crash Walmart servers
-    if (config.fields) {
+    // no live report live requests because it crash Walmart servers, beside of recon report
+    if (config.fields && config.type !== 'recon') {
       return new DataResponse([]);
     }
 

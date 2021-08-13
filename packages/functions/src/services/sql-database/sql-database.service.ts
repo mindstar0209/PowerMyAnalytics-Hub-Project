@@ -70,12 +70,12 @@ export class SQLDatabaseService {
       connectionLimit: 1
     }, destructor);
 
-    let flagsQuery = `SET sql_mode = 'STRICT_TRANS_TABLES';`;
+    let flagsQuery = 'SET sql_mode = \'STRICT_TRANS_TABLES\';';
 
     const maxPacketRows = await db.query('SHOW GLOBAL VARIABLES LIKE "max_allowed_packet"');
     const maxPacket = maxPacketRows.length > 0 ? Number(maxPacketRows[0].Value) : 0;
     if (maxPacket < 536870912) {
-      flagsQuery += `SET GLOBAL max_allowed_packet = 536870912;`;
+      flagsQuery += 'SET GLOBAL max_allowed_packet = 536870912;';
     }
 
     try {

@@ -70,8 +70,16 @@ export class SQLDatabaseService {
       connectionLimit: 1
     }, destructor);
 
+    let flagsQuery = `SET sql_mode = 'STRICT_TRANS_TABLES';`;
+
+    const maxPacketRows = await db.query('SHOW GLOBAL VARIABLES LIKE "max_allowed_packet"');
+    const maxPacket = maxPacketRows.length > 0 ? Number(maxPacketRows[0].Value) : 0;
+    if (maxPacket < 536870912) {
+      flagsQuery += `SET GLOBAL max_allowed_packet = 536870912;`;
+    }
+
     try {
-      await db.query('SET sql_mode = \'STRICT_TRANS_TABLES\'; SET GLOBAL max_allowed_packet = 536870912;');
+      await db.query(flagsQuery);
     } catch (e) {
       await db.destroy(false);
       throw e;
@@ -107,7 +115,7 @@ export class SQLDatabaseService {
     const that = this;
     return new Promise((resolve, reject) => {
       const now = Date.now();
-      this.db.query({sql: rawSql, values}, function(err: MysqlError | null, res?: any) {
+      this.db.query({sql: rawSql, values}, function (err: MysqlError | null, res?: any) {
         if (log) {
           // @ts-ignore
           const executedSql = this.sql.slice(0, 1000); //  yes, `this` refers to the `function`, not the class.

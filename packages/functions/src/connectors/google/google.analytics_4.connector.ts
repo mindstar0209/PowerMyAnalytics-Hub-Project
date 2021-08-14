@@ -52,7 +52,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
 
     const accounts: Dictionary<string> = {};
     (data.accountSummaries || []).forEach((account: any) => {
-      account.propertySummaries.forEach((property: any) => {
+      (account.propertySummaries || []).forEach((property: any) => {
         const propertyId = property.property.split('/')[1];
         accounts[propertyId] = `${account.displayName} -> ${property.displayName}`;
       });

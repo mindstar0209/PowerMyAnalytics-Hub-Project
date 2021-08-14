@@ -125,11 +125,13 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           o.channel = o.publication; // channel is deprecated. use publication instead.
           delete o.publication;
 
-          o.order_discount_amount = o.cartDiscountAmountSet ? Number(o.cartDiscountAmountSet.shopMoney.amount) : 0;
+          o.order_discount_amount = o.cartDiscountAmountSet ? Number(o.cartDiscountAmountSet.shopMoney.amount) : 0; // only order level discounts
+          o.order_total_discount_amount = o.totalDiscountsSet ? Number(o.totalDiscountsSet.shopMoney.amount) : 0; // #2129 order total discounts include line item level discounts
           o.order_shipping_amount = o.totalShippingPriceSet ? Number(o.totalShippingPriceSet.shopMoney.amount) : 0;
           o.order_total_amount = Number(o.totalPriceSet.shopMoney.amount);
           o.order_tax_amount = Number(o.totalTaxSet.shopMoney.amount);
           delete o.cartDiscountAmountSet;
+          delete o.totalDiscountsSet;
           delete o.totalShippingPriceSet;
           delete o.totalPriceSet;
           delete o.totalTaxSet;

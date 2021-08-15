@@ -19,7 +19,7 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
 import {AuthorizationError, BadRequestError, CodedError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
-import {DataConnectorReport, ReportRequestParams, ReportResponse} from './report/base.report';
+import {DataConnectorReport, ReportFilters, ReportRequestParams, ReportResponse} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
@@ -411,6 +411,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     schema = schema.filter(c => !c.hidden);
 
     res.json(schema);
+  }
+
+  reportTypeFilter(type: S['type'], config: any): ReportFilters | null {
+    return null;
   }
 
   reportRequestParams(req: express.Request): ReportRequestParams {

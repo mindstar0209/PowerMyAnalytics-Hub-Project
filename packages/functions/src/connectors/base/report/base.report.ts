@@ -41,8 +41,8 @@ export interface ReportFilterCondition {
 }
 
 export interface ReportFilters {
-  behaviorIncludeExclude: string;
-  behaviorAndOr: string;
+  behaviorIncludeExclude: 'none' | 'include' | 'exclude';
+  behaviorAndOr: 'and' | 'or';
   conditions: ReportFilterCondition[];
 }
 
@@ -58,7 +58,7 @@ export class DataConnectorReport {
   schema: SchemaItem[] = [];
   reqSchema: SchemaItem[] = []; // Filter to fields we can request
   collectionColumn: string | null = null;
-
+  typeFilters: ReportFilters | null = null;
   auxFields: Set<string> = new Set<string>();
 
   type = '';
@@ -143,11 +143,19 @@ export class DataConnectorReport {
   }
 
   async initWrap(accountSnapshot: FirebaseFirestore.DocumentSnapshot) {
-    this.schema = await this.requestSchema();
-    this.reqSchema = this.schema.filter(field => field.requestColumn);
-    this.collectionColumn = this.verifyCollectionColumns(); // What collection is requested if any
+    this.fullSchema = await this.connector.schema(this.req, true); // forceAdmin = true, for hidden fields - hide from schema don't hide from report
 
+    const setSchema = () => {
+      this.schema = this.requestSchema();
+      this.reqSchema = this.schema.filter(field => field.requestColumn);
+      this.collectionColumn = this.verifyCollectionColumns(); // What collection is requested if any
+    };
+
+    setSchema();
     this.type = this.schemaType();
+    this.typeFilters = this.connector.reportTypeFilter(this.type, this.params.config);
+    setSchema(); // add "type filters" condition fields
+
     this.account = await this.connector.provider.getAccount(accountSnapshot);
 
     // Init SQL database
@@ -364,15 +372,22 @@ export class DataConnectorReport {
 
         // calc formulas
         data = calcDimensionsFormulas(data, metrics, this.auxFields, formulas);
+        if (this.typeFilters) {
+          data = applyFilters(data, this.typeFilters, true); // Apply "type filters" on dimensions before aggregation
+        }
         if (filtersExist) {
           data = applyFilters(data, this.params.filters, true); // Apply filters on dimensions before aggregation
         }
         data = aggregateMetricsFormulas(data, metrics, this.auxFields, formulas);
 
         console.info('Aggregated data', data.length, 'rows');
-      } else if (filtersExist) {
-        // Apply filters on dimensions before aggregation
-        data = applyFilters(data, this.params.filters, true);
+      } else {
+        if (this.typeFilters) {
+          data = applyFilters(data, this.typeFilters, true); // Apply "type filters" on dimensions before aggregation
+        }
+        if (filtersExist) {
+          data = applyFilters(data, this.params.filters, true); // Apply filters on dimensions before aggregation
+        }
       }
 
       // Remove empty data rows (because padding rows in db)
@@ -480,9 +495,7 @@ export class DataConnectorReport {
     this.extractFormulaFields(reCheck);
   }
 
-  async requestSchema(): Promise<SchemaItem[]> {
-    this.fullSchema = await this.connector.schema(this.req, true); // forceAdmin = true, for hidden fields - hide from schema don't hide from report
-
+  requestSchema(): SchemaItem[] {
     // Check for deprecated fields
     const schemaFieldNames = new Set(this.fullSchema.map(field => field.name));
     this.params.fields.forEach(name => {
@@ -494,6 +507,11 @@ export class DataConnectorReport {
     // Add auxiliary fields for filters
     if (this.params.filters && this.params.filters.conditions) {
       this.params.filters.conditions.map(c => this.auxFields.add(c.field));
+    }
+
+    // Add auxiliary fields for "type filters"
+    if (this.typeFilters) {
+      this.typeFilters.conditions.map(c => this.auxFields.add(c.field));
     }
 
     // Add auxiliary fields for dependencies

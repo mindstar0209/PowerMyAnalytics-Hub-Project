@@ -97,7 +97,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
         displayName: 'Order Fulfillment Status',
         helpText: 'Select the order fulfillment statuses you want to report on',
         options: [
-          {label: 'All', value: ''},
+          {label: 'Default (All)', value: ''},
           {label: 'Fulfilled', value: 'FULFILLED'},
           {label: 'Partially fulfilled', value: 'PARTIALLY_FULFILLED'},
           {label: 'Pending fulfillment', value: 'PENDING_FULFILLMENT'},

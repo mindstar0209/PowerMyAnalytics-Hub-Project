@@ -2,11 +2,11 @@
 
 ## Provider Setup
 
-For a provider `provider`, create a package named `@pma-functions/connectors-provider` in the `provider` directory.
+For a provider `$PROVIDER`, create a package named `@pma-functions/connectors-provider` in the `$PROVIDER` directory.
 
 ### Authentication
 
-In the `provider` directory, create a `provider.auth.ts` file which implements some authentication process.
+In the `$PROVIDER/provider` directory, create a `provider.auth.ts` file which implements some authentication process.
 
 Please include a comment with a link to the oauth application for that provider (for ease of finding the relevant app).
 

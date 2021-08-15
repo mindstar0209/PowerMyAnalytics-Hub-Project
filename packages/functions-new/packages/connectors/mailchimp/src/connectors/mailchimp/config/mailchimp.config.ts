@@ -1,4 +1,4 @@
-import { MailchimpProvider} from '../../../provider/mailchimp.provider';
+import {MailchimpProvider} from '../../../provider/mailchimp.provider';
 import {ConnectorConfig} from '@pma-functions/connectors-base/src/connector/config/connector.config';
 import {accountsService} from '../../../../../../../../functions/src/services';
 import {MailchimpAccount} from '../../../mailchimp.account';

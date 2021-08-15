@@ -9,7 +9,6 @@ class PreDummyConnector extends Connector {
 
 describe('Connector', () => {
   describe('init', () => {
-
     it('connector should copy provider metadata when not specified', () => {
       class DummyConnector extends PreDummyConnector {
         provider = {metadata: {color: 1}} as any;

@@ -103,7 +103,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           {label: 'Pending fulfillment', value: 'PENDING_FULFILLMENT'},
           {label: 'Unfulfilled', value: 'UNFULFILLED'},
           {label: 'Restocked', value: 'RESTOCKED'},
-          {label: 'OPEN', value: 'OPEN'},
+          {label: 'Open', value: 'OPEN'},
           {label: 'In progress', value: 'IN_PROGRESS'},
           {label: 'On hold', value: 'ON_HOLD'},
           {label: 'Scheduled', value: 'SCHEDULED'},
@@ -416,6 +416,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
 
     switch (type) {
       case 'orders':
+      case 'line_items':
         return orderTypeFilter;
     }
 

@@ -63,6 +63,8 @@ export class OrganizationsController {
           return 1;
         } else if (SubscriptionsService.isActive(org1.billing.status) && !SubscriptionsService.isActive(org2.billing.status)) {
           return -1;
+        } else if (!org1.name || !org2.name) {
+          return Number(Boolean(org2.name)) - Number(Boolean(org1.name));
         } else {
           return (org1.name.toLowerCase() < org2.name.toLowerCase()) ? -1 : (org1.name.toLowerCase() > org2.name.toLowerCase()) ? 1 : 0;
         }

@@ -3,6 +3,8 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {WooCommerceAccount, WooCommerceOAuthProvider} from './woocommerce.oauth';
 import {pick} from 'lodash';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {ReportFilters} from '../base/report/base.report';
 
 type WooCommerceType = 'orders_line_items' | 'orders' | 'line_items' | 'customers' | 'inventory';
 
@@ -62,6 +64,27 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
   constructor() {
     super('woocommerce', new WooCommerceOAuthProvider());
     this.init();
+  }
+
+  async accountConfig(account: WooCommerceAccount): Promise<ConfigItem[]> {
+    return [
+      {
+        type: 'SELECT_MULTIPLE',
+        name: 'status',
+        displayName: 'Optional - Order Status Filter',
+        helpText: 'Select the order statuses you want to report on',
+        options: [
+          {label: 'Completed', value: 'completed'},
+          {label: 'Pending', value: 'pending'},
+          {label: 'Processing', value: 'processing'},
+          {label: 'On-hold', value: 'on-hold'},
+          {label: 'Cancelled', value: 'cancelled'},
+          {label: 'Refunded', value: 'refunded'},
+          {label: 'Failed', value: 'failed'},
+          {label: 'Trash', value: 'trash'},
+        ]
+      }
+    ];
   }
 
   async reportData(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceReportDataConfig): Promise<AsyncDataResponse> {
@@ -216,5 +239,31 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
       default:
         throw new Error('Must supply type');
     }
+  }
+
+  reportTypeFilter(type: WooCommerceType, config: any): ReportFilters | null {
+    if (!config.status) {
+      return null;
+    }
+
+    const orderTypeFilter: ReportFilters = {
+      behaviorIncludeExclude: 'include',
+      behaviorAndOr: 'and',
+      conditions: [
+        {
+          field: 'status',
+          operator: 'in',
+          value: config.status.split(',')
+        }
+      ]
+    };
+
+    switch (type) {
+      case 'orders':
+      case 'line_items':
+        return orderTypeFilter;
+    }
+
+    return null;
   }
 }

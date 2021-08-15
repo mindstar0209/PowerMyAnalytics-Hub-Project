@@ -5,6 +5,8 @@ import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
 import {WalmartAccount, WalmartOAuthProvider} from './walmart.oauth';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {ReportFilters} from '../base/report/base.report';
 
 type WalmartType = 'inventory' | 'inventory_performance' | 'orders' | 'returns' | 'recon';
 
@@ -45,6 +47,24 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
   constructor() {
     super('walmart', new WalmartOAuthProvider());
     this.init();
+  }
+
+  async accountConfig(account: WalmartAccount): Promise<ConfigItem[]> {
+    return [
+      {
+        type: 'SELECT_MULTIPLE',
+        name: 'status',
+        displayName: 'Optional - Order Status Filter',
+        helpText: 'Select the order statuses you want to report on',
+        options: [
+          {label: 'Delivered', value: 'Delivered'},
+          {label: 'Shipped', value: 'Shipped'},
+          {label: 'Acknowledged', value: 'Acknowledged'},
+          {label: 'Created', value: 'Created'},
+          {label: 'Cancelled', value: 'Cancelled'},
+        ]
+      }
+    ];
   }
 
   buildDataOrders(res: any): any[] {
@@ -288,5 +308,30 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
     ];
 
     return tasks;
+  }
+
+  reportTypeFilter(type: WalmartType, config: any): ReportFilters | null {
+    if (!config.status) {
+      return null;
+    }
+
+    const orderTypeFilter: ReportFilters = {
+      behaviorIncludeExclude: 'include',
+      behaviorAndOr: 'and',
+      conditions: [
+        {
+          field: 'status',
+          operator: 'in',
+          value: config.status.split(',')
+        }
+      ]
+    };
+
+    switch (type) {
+      case 'orders':
+        return orderTypeFilter;
+    }
+
+    return null;
   }
 }

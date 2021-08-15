@@ -7,11 +7,10 @@ import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {innerQuery} from './shopify.config';
 import {Request} from 'express';
-import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
+import {SchemaItem} from '../../../../shared/types/connector';
 import {filterGenerator, mapGenerator} from '../../utils/flat-array/flat-array';
 import {equallySplitDateRange} from '../../utils/split-date-range/split-date-range';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {ReportFilters} from '../base/report/base.report';
 import moment = require('moment-timezone');
 
 export type ShopifyType = 'orders' | 'line_items' | 'inventory' | 'inventory_variations';
@@ -89,28 +88,27 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     return account.token.shop_id; // The identifier of the store (unique shop name)
   }
 
-  async accountConfig(account: ShopifyAccount): Promise<ConfigItem[]> {
-    return [
-      {
-        type: 'SELECT_MULTIPLE',
-        name: 'status',
-        displayName: 'Order Fulfillment Status',
-        helpText: 'Select the order fulfillment statuses you want to report on',
-        options: [
-          {label: 'Default (All)', value: ''},
-          {label: 'Fulfilled', value: 'FULFILLED'},
-          {label: 'Partially fulfilled', value: 'PARTIALLY_FULFILLED'},
-          {label: 'Pending fulfillment', value: 'PENDING_FULFILLMENT'},
-          {label: 'Unfulfilled', value: 'UNFULFILLED'},
-          {label: 'Restocked', value: 'RESTOCKED'},
-          {label: 'Open', value: 'OPEN'},
-          {label: 'In progress', value: 'IN_PROGRESS'},
-          {label: 'On hold', value: 'ON_HOLD'},
-          {label: 'Scheduled', value: 'SCHEDULED'},
-        ]
-      }
-    ];
-  }
+  // async accountConfig(account: ShopifyAccount): Promise<ConfigItem[]> {
+  //   return [
+  //     {
+  //       type: 'SELECT_MULTIPLE',
+  //       name: 'status',
+  //       displayName: 'Optional - Order Fulfillment Status',
+  //       helpText: 'Select the order fulfillment statuses you want to report on',
+  //       options: [
+  //         {label: 'Fulfilled', value: 'FULFILLED'},
+  //         {label: 'Partially fulfilled', value: 'PARTIALLY_FULFILLED'},
+  //         {label: 'Pending fulfillment', value: 'PENDING_FULFILLMENT'},
+  //         {label: 'Unfulfilled', value: 'UNFULFILLED'},
+  //         {label: 'Restocked', value: 'RESTOCKED'},
+  //         {label: 'Open', value: 'OPEN'},
+  //         {label: 'In progress', value: 'IN_PROGRESS'},
+  //         {label: 'On hold', value: 'ON_HOLD'},
+  //         {label: 'Scheduled', value: 'SCHEDULED'},
+  //       ]
+  //     }
+  //   ];
+  // }
 
   extractId(id: string) {
     return id.split('/')[4];
@@ -397,29 +395,29 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     }`);
   }
 
-  reportTypeFilter(type: ShopifyType, config: any): ReportFilters | null {
-    if (!config.status) {
-      return null;
-    }
-
-    const orderTypeFilter: ReportFilters = {
-      behaviorIncludeExclude: 'include',
-      behaviorAndOr: 'and',
-      conditions: [
-        {
-          field: 'displayFulfillmentStatus',
-          operator: 'in',
-          value: config.status.split(',')
-        }
-      ]
-    };
-
-    switch (type) {
-      case 'orders':
-      case 'line_items':
-        return orderTypeFilter;
-    }
-
-    return null;
-  }
+  // reportTypeFilter(type: ShopifyType, config: any): ReportFilters | null {
+  //   if (!config.status) {
+  //     return null;
+  //   }
+  //
+  //   const orderTypeFilter: ReportFilters = {
+  //     behaviorIncludeExclude: 'include',
+  //     behaviorAndOr: 'and',
+  //     conditions: [
+  //       {
+  //         field: 'displayFulfillmentStatus',
+  //         operator: 'in',
+  //         value: config.status.split(',')
+  //       }
+  //     ]
+  //   };
+  //
+  //   switch (type) {
+  //     case 'orders':
+  //     case 'line_items':
+  //       return orderTypeFilter;
+  //   }
+  //
+  //   return null;
+  // }
 }

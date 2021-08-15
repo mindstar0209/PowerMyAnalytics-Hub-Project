@@ -2,7 +2,6 @@ import {admin} from '../../firebase';
 import {OrganizationsService} from '../organizations/organizations.service';
 import {UserRole} from '../../../../shared/types/user';
 import {InvitationNotificationDocument, NotificationType} from '../../../../shared/types/notification';
-import {ConnectorOAuthProvider} from '../../connectors/base/base.oauth';
 import {UsersService} from '../users.service';
 
 export class NotificationsService {
@@ -80,14 +79,11 @@ export class NotificationsService {
     })));
   }
 
-  async notifyAccountTokenExpired(accountRef: FirebaseFirestore.DocumentReference, provider: ConnectorOAuthProvider, name: string, organizations: FirebaseFirestore.DocumentReference[]) {
+  async notifyAccountTokenExpired(accountRef: FirebaseFirestore.DocumentReference, type: string, name: string, organizations: FirebaseFirestore.DocumentReference[]) {
     await admin.firestore().collection('notifications').add({
       type: NotificationType.AccountTokenExpired,
       to: organizations,
-      provider: {
-        type: provider.type,
-        title: provider.title
-      },
+      provider: type,
       name: name,
       createdAt: new Date(),
       updatedAt: new Date()

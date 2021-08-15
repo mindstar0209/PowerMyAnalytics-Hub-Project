@@ -834,7 +834,6 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 }
 
 
-//   readonly mainKey: string = 'account_id'; TODO
 //   readonly queriesGroupKeys?: string[]; // used to group different queries TODO
 //
 //   readonly onlyLastDay: TypedDictionary<S['type'], number> = {}; // Lifetime, but still can snapshot days in the past TODO

@@ -6,12 +6,13 @@ import {AsyncDataResponse, DataResponse} from '../base/data-response/data-respon
 import {AmazonMWSAccount, AmazonMWSOAuthProvider} from './amazonmws.oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
-import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReportTypeName, amazonMWSReturnsDictionary} from './amazonmws.config';
+import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSOrderStatuses, amazonMWSReportTypeName, amazonMWSReturnsDictionary} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
 import {AuthorizationError, BadRequestError, TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {accountsService} from '../../services';
+import {ReportFilters} from '../base/report/base.report';
 
 type AmazonMWSType =
   'fees'
@@ -144,7 +145,16 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         throw e;
       }
     }
-    return super.accountConfig(account);
+
+    return [
+      {
+        type: 'SELECT_MULTIPLE',
+        name: 'status',
+        displayName: 'Optional - Order Status Filter',
+        helpText: 'Select the order statuses you want to report on',
+        options: amazonMWSOrderStatuses.map(s => ({label: s, value: s}))
+      }
+    ];
   }
 
   buildDataFees(res: any[]) {
@@ -722,5 +732,30 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     }
 
     return tasks;
+  }
+
+  reportTypeFilter(type: AmazonMWSType, config: any): ReportFilters | null {
+    if (!config.status) {
+      return null;
+    }
+
+    const orderTypeFilter: ReportFilters = {
+      behaviorIncludeExclude: 'include',
+      behaviorAndOr: 'and',
+      conditions: [
+        {
+          field: 'order_status',
+          operator: 'in',
+          value: config.status.split(',')
+        }
+      ]
+    };
+
+    switch (type) {
+      case 'orders':
+        return orderTypeFilter;
+    }
+
+    return null;
   }
 }

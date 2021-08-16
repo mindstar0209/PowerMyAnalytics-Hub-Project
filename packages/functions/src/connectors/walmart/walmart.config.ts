@@ -13,3 +13,5 @@ export const walmartAuthenticationConfig: WalmartAuthenticationConfig = {
 };
 
 export const walmartScopes = ['reports', 'orders', 'returns']; // scopes for our reports
+
+export const walmartOrderStatuses = ['Delivered', 'Shipped', 'Acknowledged', 'Created', 'Cancelled'];

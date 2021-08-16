@@ -5,6 +5,8 @@ import {WooCommerceAccount, WooCommerceOAuthProvider} from './woocommerce.oauth'
 import {pick} from 'lodash';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {ReportFilters} from '../base/report/base.report';
+import {wooCommerceOrderStatuses} from './woocommerce.config';
+import {readableName} from '../../utils/snake-to-camel/readable-name';
 
 type WooCommerceType = 'orders_line_items' | 'orders' | 'line_items' | 'customers' | 'inventory';
 
@@ -73,16 +75,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
         name: 'status',
         displayName: 'Optional - Order Status Filter',
         helpText: 'Select the order statuses you want to report on',
-        options: [
-          {label: 'Completed', value: 'completed'},
-          {label: 'Pending', value: 'pending'},
-          {label: 'Processing', value: 'processing'},
-          {label: 'On-hold', value: 'on-hold'},
-          {label: 'Cancelled', value: 'cancelled'},
-          {label: 'Refunded', value: 'refunded'},
-          {label: 'Failed', value: 'failed'},
-          {label: 'Trash', value: 'trash'},
-        ]
+        options: wooCommerceOrderStatuses.map(s => ({label: readableName(s), value: s}))
       }
     ];
   }

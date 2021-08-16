@@ -7,6 +7,7 @@ import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {ReportFilters} from '../base/report/base.report';
+import {walmartOrderStatuses} from './walmart.config';
 
 type WalmartType = 'inventory' | 'inventory_performance' | 'orders' | 'returns' | 'recon';
 
@@ -56,13 +57,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         name: 'status',
         displayName: 'Optional - Order Status Filter',
         helpText: 'Select the order statuses you want to report on',
-        options: [
-          {label: 'Delivered', value: 'Delivered'},
-          {label: 'Shipped', value: 'Shipped'},
-          {label: 'Acknowledged', value: 'Acknowledged'},
-          {label: 'Created', value: 'Created'},
-          {label: 'Cancelled', value: 'Cancelled'},
-        ]
+        options: walmartOrderStatuses.map(s => ({label: s, value: s}))
       }
     ];
   }

@@ -9,3 +9,5 @@ export const woocommerceAuthenticationConfig: WooCommerceAuthenticationConfig = 
   tokenPath: '-',
   apiUrl: '/wp-json/wc/v3/'
 };
+
+export const wooCommerceOrderStatuses = ['completed', 'pending', 'processing', 'on-hold', 'cancelled', 'refunded', 'failed', 'trash'];

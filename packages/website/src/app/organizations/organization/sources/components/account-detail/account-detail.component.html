@@ -1,7 +1,68 @@
 <ng-container *transloco="let t; read: 'organizations.organization.accountDetail'">
-  <app-page-title [title]="t('title')" [icon]="'layers'"></app-page-title>
 
-  <div class="container-vertical">
+  <!-- Account usage header-->
+  <div class="usage-header flex-row-start flex-row-align-center">
+    <!-- Back to accounts list -->
+    <button mat-icon-button class="back-button" (click)="toggleAccountDetail.emit([''])">
+      <mat-icon fontSet="material-icons-outlined" class="color-nav">arrow_back</mat-icon>
+    </button>
 
+    <!-- Usage connector and name (subaccount or 'Main account') -->
+    <div class="flex-row-start flex-row-align-center">
+      <app-picture *ngIf="connectors$ | async as connectors" class="connector-logo"
+                  [alt]="connectors.entities[connectorUsage.connector]?.title"
+                  [formats]="['png']"
+                  [matTooltip]="connectors.entities[connectorUsage.connector]?.title"
+                  [srcset]="connectors.entities[connectorUsage.connector]?.logoPath"></app-picture>
+
+      <span *ngIf="connectorUsage.usageName" class="usage-name">{{ connectorUsage.usageName }}</span>
+      <span *ngIf="!connectorUsage.usageName" class="usage-name">Main account</span>
+    </div>
+  </div>
+
+  <!-- Account usage info -->
+  <div class="usage-info flex-row-between flex-row-align-center">
+
+    <!-- Usage info -->
+    <mat-card class="usage-card">
+      <mat-card-content>
+        <!-- Account user -->
+        <app-table-user-cell [userData]="account.data"></app-table-user-cell>
+
+        <!-- Usage details -->
+        <div class="usage-property">
+          <div class="usage-property-label">{{ t('data.lastUsed') }}:</div>
+          <div class="usage-property-value">{{ connectorUsage.lastUsed | date }}</div>
+        </div>
+        <div class="usage-property">
+          <div class="usage-property-label">{{ t('data.warehousedMb') }}:</div>
+          <div class="usage-property-value">125 Mb</div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Usage actions -->
+    <div class="usage-actions">
+      <!-- Backfill account, when account token is valid -->
+      <ng-container *ngIf="connectorUsage.account.isTokenValid !== false">
+        <button mat-flat-button class="button-standard button-large" 
+                [matMenuTriggerFor]="backfillMenu"
+                [matTooltip]="t('actions.backfillConnection')">
+          <mat-icon fontSet="material-icons-outlined" class="button-icon">cloud_upload</mat-icon>
+          {{ t('actions.backfillConnection') }}
+        </button>
+        <mat-menu #backfillMenu="matMenu" xPosition="before">
+          <app-backfill-menu [accountId]="connectorUsage.accountId"
+                              [connector]="connectorUsage.connector"
+                              [usageKey]="connectorUsage.usageKey"></app-backfill-menu>
+        </mat-menu>
+      </ng-container>
+
+      <!-- Stop using account -->
+      <button mat-stroked-button class="button-warn button-large" (click)="removeUsage(connectorUsage, t('actions.removeConfirm'))">
+        <mat-icon fontSet="material-icons-outlined" class="button-icon">link_off</mat-icon>
+        {{ t('actions.remove') }}
+      </button>
+    </div>
   </div>
 </ng-container>

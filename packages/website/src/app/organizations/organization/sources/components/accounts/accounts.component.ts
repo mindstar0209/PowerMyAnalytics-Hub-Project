@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, Input, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
 import {MatTableDataSource} from '@angular/material/table';
 import {MatSort} from '@angular/material/sort';
 import {Select, Store} from '@ngxs/store';
@@ -53,6 +53,7 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
   }
 
   @Input() isMultipleConnectors: boolean;
+  @Output() toggleAccountDetail = new EventEmitter<string[]>();
 
   ngOnInit() {
   }
@@ -98,10 +99,6 @@ export class AccountsComponent extends BaseComponent implements OnInit, AfterVie
           return data[sortHeaderId];
       }
     };
-  }
-
-  navigateAccount(accountId: string) {
-    this.router.navigate(['organizations', this.organizationId, 'sources', accountId]);
   }
 
   private notifyUsageRemoved(usage: ConnectorUsage) {

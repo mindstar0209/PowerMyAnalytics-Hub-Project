@@ -1,19 +1,18 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
-import {ConnectorUsage, OrganizationModel, OrganizationModelConnection} from '@pma/shared/types/organization';
+import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
+import {Router, ActivatedRoute} from '@angular/router';
 import {TranslocoService} from '@ngneat/transloco';
 import {Select, Store} from '@ngxs/store';
 import {Observable, of} from 'rxjs';
-import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {catchError, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
+import {ConnectorUsage, OrganizationModel} from '@pma/shared/types/organization';
+import {OrganizationModelConnectionUsage} from '../../sources.component';
 import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
-import {ProvidersStateModel} from '@core/store/providers/providers.state';
-import {ConnectorModel} from '../../../../../../../../shared/types/connector/connector.model';
-import {BaseComponent} from '@shared/components/base/base.component';
-import {RemoveProviderAccount} from '@store/providers/providers.actions';
+import {RemoveAccountUsage} from '@store/providers/providers.actions';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
-import {MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
-import {Router, ActivatedRoute} from '@angular/router';
 
 @Component({
   selector: 'app-account-detail',
@@ -23,9 +22,12 @@ import {Router, ActivatedRoute} from '@angular/router';
 export class AccountDetailComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
-  @Select(state => state.connectorsProviders) providers$: Observable<ProvidersStateModel>;
 
-  accountId: string;
+  @Input() account: OrganizationModelConnectionUsage;
+  @Input() accountUsageKey: string;
+  @Output() toggleAccountDetail = new EventEmitter<string[]>();
+
+  connectorUsage: ConnectorUsage;
 
   constructor(private dialog: MatDialog,
               private snackBar: MatSnackBar,
@@ -37,53 +39,55 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.accountId = this.route.snapshot.paramMap.get('id');
-    console.log('Account details:', this.accountId);
-
-    this.getData();
+    this.connectorUsage = this.account.usageDetail.find(u => u.usageKey === this.accountUsageKey);
+    // console.log('Detail usage:', this.accountUsageKey, this.connectorUsage);
   }
 
-  private getData() {
-    this.connectors$.pipe(
-      filter(state => state && state.isInitialized),
-      map(state => state.collection),
-      tap((connectors: ConnectorModel[]) => {
-        console.log('Connectors:', connectors);
-      }),
-      takeUntil(this.ngUnsubscribe)
-    ).subscribe();
+  async removeUsage(usage: ConnectorUsage, title: string) {
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
 
-    this.organization$.pipe(
+    const sub = dialogRef.componentInstance.action.pipe(
       filter(Boolean),
-      distinctUntilChanged(),
-      tap((organization: OrganizationModel) => {
-        organization.connections.forEach((connection, accountId) => {
-
-          // Get usage for the given account
-          if (accountId === this.accountId)  {
-            Object.entries(connection.usage).forEach(([connector, usage]) => {
-              Object.entries(usage).forEach(([k, date]) => {
-
-                /*
-                  organizationId: organization.id,
-                  accountId,
-                  account: connection.data,
-                  provider: connection.type,
-                  connector: connector,
-                  lastUsed: new Date(date),
-                  usageKey: k,
-                  usageName: connection.usageNames && connector in connection.usageNames ? connection.usageNames[connector][k] : null
-                */
-
-              });
-            });
-          }
-
-        });
-      }),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new RemoveAccountUsage(usage.organizationId, usage.accountId, usage.connector, usage.usageKey))),
+      tap(() => this.notifyUsageRemoved(usage)),
+      tap(() => dialogRef.close()),
+      catchError(this.handleUsageRemovalError.bind(this)),
+      tap(() => dialogRef.close()),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
+    dialogRef.afterClosed().pipe(
+      tap(() => sub.unsubscribe()),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  private getSortingDataAccessor() {
+    return (data: ConnectorUsage, sortHeaderId: string) => {
+      switch (sortHeaderId) {
+        case 'account':
+          return data.account.displayName;
+        default:
+          return data[sortHeaderId];
+      }
+    };
+  }
+
+  private notifyUsageRemoved(usage: ConnectorUsage) {
+    const translationPath = 'organizations.organization.usage.successfullyRemoved';
+    const translation = this.transloco.translate(translationPath, usage);
+
+    return this.snackBar.open(translation, null, {duration: 3000});
+  }
+
+  private handleUsageRemovalError(e: Error) {
+    this.snackBar.open(e.message, null, {
+      panelClass: 'danger-background',
+      duration: 5000
+    });
+
+    return of(e);
   }
 
 }

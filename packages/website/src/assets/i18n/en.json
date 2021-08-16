@@ -186,6 +186,12 @@
   "organizations.organization.sources.actions.refreshClick": "Refresh access token",
 
   "organizations.organization.accountDetail.title": "Account Detail",
+  "organizations.organization.accountDetail.data.lastUsed": "Last Used",
+  "organizations.organization.accountDetail.data.warehousedMb": "Warehoused MB",
+  "organizations.organization.accountDetail.successfullyRemoved": "Data connection successfully removed",
+  "organizations.organization.accountDetail.actions.backfillConnection": "Backfill Data Connection",
+  "organizations.organization.accountDetail.actions.remove": "Stop using data connection",
+  "organizations.organization.accountDetail.actions.removeConfirm": "Are you sure you want to stop using the data connection?",
 
   "organizations.organization.settings.title": "Settings",
   "organizations.organization.settings.organizationName": "Hub Name",
@@ -193,6 +199,7 @@
   "organizations.organization.settings.subscriptionId": "Subscription ID",
   "organizations.organization.settings.subscriptionStatus": "Subscription Status",
   "organizations.organization.settings.customerId": "Customer ID",
+
   "organizations.organization.usage.title": "Usage",
   "organizations.organization.usage.description": "Your connections usage",
   "organizations.organization.usage.successfullyRemoved": "Data connection successfully removed",
@@ -205,6 +212,7 @@
   "organizations.organization.usage.table.usageName": "Sub-account",
   "organizations.organization.usage.table.lastUsed": "Last Used",
   "organizations.organization.usage.table.actions": "Actions",
+
   "organizations.organization.members.title": "Members",
   "organizations.organization.members.search.placeholder": "Search Members...",
   "organizations.organization.members.actions.invite": "Invite Member",
@@ -219,6 +227,7 @@
   "organizations.organization.members.dialogs.invite.form.role": "Select User Role",
   "organizations.organization.members.dialogs.invite.form.submit": "Send Invitation",
   "organizations.organization.members.dialogs.invite.response.success": "An invitation has been sent to {{receiver}}",
+  
   "organizations.organization.providers.title": "Add a Data Source",
   "organizations.organization.providers.description": "Authenticate with data sources to connect your accounts.  Once an account is added, you can create integrations.",
   "organizations.organization.providers.dialogs.provider.snackbars.accountRemoved": "You removed account '{{name}}'",

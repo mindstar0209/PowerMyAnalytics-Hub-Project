@@ -1,2 +1,63 @@
 @import "variables";
 
+/* Account usage header */
+
+.usage-header {
+   margin: 24px 0px;
+}
+
+.connector-logo {
+  display: block;
+  height: 30px;
+}
+
+.back-button {
+  box-sizing: border-box;
+  border: 1px solid mat-color($mat-gray, 500);
+  border-radius: 100%;
+  margin-right: 40px;
+
+  &:hover {
+    background-color: mat-color($mat-gray, 100);
+  }
+ }
+
+ .usage-name {
+    font-size: 18px;
+    margin-left: 16px;
+ }
+
+ /* Account usage info */
+
+ .usage-card {
+  padding: 20px;
+ }
+
+.usage-property {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: baseline;
+}
+
+.usage-property-label {
+  font-size: 14px;
+  width: 150px;
+  margin-right: 16px;
+  margin-top: 10px;
+}
+
+.usage-property-value {
+  color: black;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+/* Actions */
+
+.usage-actions {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 150px;
+}

@@ -5,6 +5,7 @@ import {FormsModule} from '@angular/forms';
 import {TranslocoModule} from '@ngneat/transloco';
 import {NgxsModule} from '@ngxs/store';
 import {SharedModule} from '@shared/shared.module';
+import {BackfillMenuModule} from '../../../components/backfill-menu/backfill-menu.module';
 import {SourcesRoutingModule} from './sources-routing.module';
 import {SourcesComponent} from './sources.component';
 import {AccountsComponent} from './components/accounts/accounts.component';
@@ -22,6 +23,7 @@ import {MatSortModule} from '@angular/material/sort';
 import {MatTableModule} from '@angular/material/table';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatMenuModule} from '@angular/material/menu';
+import {MatCardModule} from '@angular/material/card';
 
 @NgModule({
   declarations: [
@@ -34,6 +36,7 @@ import {MatMenuModule} from '@angular/material/menu';
     SourcesRoutingModule,
     NgxsModule.forFeature([ConnectorsProvidersState, ConnectorsState]),
     SharedModule,
+    BackfillMenuModule,
     TranslocoModule,
     ReactiveFormsModule,
     FormsModule,
@@ -47,7 +50,8 @@ import {MatMenuModule} from '@angular/material/menu';
     MatInputModule,
     MatSelectModule,
     MatDialogModule,
-    MatMenuModule
+    MatMenuModule,
+    MatCardModule
   ]
 })
 export class SourcesModule {

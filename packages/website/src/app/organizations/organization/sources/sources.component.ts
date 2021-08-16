@@ -19,7 +19,8 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 import {ConnectorModel} from '../../../../../../shared/types/connector/connector.model';
 import {ActivatedRoute, Router} from '@angular/router';
 
-interface OrganizationModelConnectionUsage extends OrganizationModelConnection {
+export interface OrganizationModelConnectionUsage extends OrganizationModelConnection {
+  accountId: string;
   provider: string;
   isError: boolean;
   connectors: string[];
@@ -35,7 +36,7 @@ interface OrganizationModelConnectionUsage extends OrganizationModelConnection {
 export class SourcesComponent extends BaseComponent implements OnInit, AfterViewInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
-  @Select(state => state.connectorsProviders) providers$: Observable<ProvidersStateModel>;
+  @Select(state => state.connectorsProviders) providersState$: Observable<ProvidersStateModel>;
 
   organizationId: string;
 
@@ -57,6 +58,12 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   connectorsFiltered: ConnectorModel[] = [];
   connectorsProvider = {};
 
+  // Account usage detail
+  isShowingAccountDetail = false;
+  accountId = '';
+  accountUsageKey = '';
+  account: OrganizationModelConnectionUsage;
+
   constructor(private dialog: MatDialog,
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,
@@ -71,6 +78,19 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
     this.onQueryParams();
   }
 
+  toggleAccountDetail(accountInfo: string[]) { // [accountId, accountUsageKey]
+    this.isShowingAccountDetail = accountInfo.length === 2;
+
+    if (this.isShowingAccountDetail) {
+      // Set account detail data
+      this.accountId = accountInfo[0];
+      this.accountUsageKey = accountInfo[1];
+
+      this.account = this.connectionsWithUsage.find(c => c.accountId === this.accountId);
+      // console.log('toggleAccountDetail:', this.account);
+    }
+  }
+
   ngAfterViewInit(): void {
     // Initialize the datasource until the data is actually available, connecting sort and paginator
     if (!this.isSourcesLoaded) {
@@ -83,18 +103,27 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
   }
 
   private onQueryParams() {
-    // Listen to changes in query params to handle banner notification for account error
+    // Listen to changes in query params to handle banner notification
     this.route.queryParams.pipe(
       distinctUntilChanged(),
       filter(Boolean),
-      tap((params: string[]) => {
+      tap((params: any) => {
         if (this.isSourcesLoaded) {
-          // Clear filters and sort so that accounts with errors are at the top of the list
-          this.filterSearch = '';
-          this.filterConnectorType = '';
+          // Handle link from banner notification
+          if (params.notification) {
+            // Clear filters and sort so that accounts with errors are at the top of the list
+            this.filterSearch = '';
+            this.filterConnectorType = '';
+            this.isShowingAccountDetail = false;
 
-          this.updateDataSource();
-          this.sortByInitial();
+            this.updateDataSource();
+            this.sortByInitial();
+          }
+
+          // Handle direct link to account detail
+          if (params.accountId) {
+            this.accountId = params.accountId;
+          }
         }
       }),
       takeUntil((this.ngUnsubscribe))
@@ -203,6 +232,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
 
           return {
             ...c,
+            accountId: c.id,
             provider: c.type,
             isError: c.data.isTokenValid !== undefined && !c.data.isTokenValid,
             lastUsed: max(usageDetail.map(conn => conn.lastUsed)),
@@ -304,6 +334,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
       sortColumn = 'actions';
     }
 
+    console.log('sortByInitial:', sortColumn);
     this.sortBy(sortColumn);
   }
 

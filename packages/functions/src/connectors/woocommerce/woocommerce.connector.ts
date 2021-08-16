@@ -75,7 +75,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
         name: 'status',
         displayName: 'Optional - Order Status Filter',
         helpText: 'Select the order statuses you want to report on',
-        options: [{label: 'Completed, Pending and Processing (Recommended)', value: 'completed,pending,processing'}]
+        options: [{label: '>> Completed, Pending and Processing (Recommended)', value: 'completed,pending,processing'}]
           .concat(wooCommerceOrderStatuses.map(s => ({label: readableName(s), value: s})))
       }
     ];

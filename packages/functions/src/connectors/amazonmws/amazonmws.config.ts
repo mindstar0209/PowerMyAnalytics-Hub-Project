@@ -218,6 +218,8 @@ export const amazonMWSMarketplaces: Dictionary<AmazonMWSMarketplace> = {
   }
 };
 
+export const amazonMWSOrderStatuses = ['Complete','Pending','Pending - Waiting for Pick Up','On Trial','Cancelled','Shipping','Shipped', 'Shipped - Delivered to Buyer', 'Shipped - Returning to Seller', 'Shipped - Picked Up', 'Shipped - Returned to Seller', 'Shipped - Rejected by Buyer', 'Shipped - Waiting for Pick Up', 'Shipped - Out for Delivery', 'Shipped - Undeliverable', 'Shipped - Damaged', 'Shipped - Label Cancelled', 'Shipped - Lost in Transit'];
+
 export const amazonMWSInventoryDictionary: Dictionary<string> = {
   'ASIN 1': 'asin1',
   'ASIN1': 'asin1',

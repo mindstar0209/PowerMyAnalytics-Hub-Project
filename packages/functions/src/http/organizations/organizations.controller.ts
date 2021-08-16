@@ -10,6 +10,7 @@ import {BadRequestError} from '../../utils/errors/errors';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {accountsService, organizationsService, subscriptionService} from '../../services';
 import {tasker} from '../../connectors';
+import {escapeDBString} from '../../utils/escape-db-string/escape-db-string';
 
 export class OrganizationsController {
 
@@ -163,9 +164,11 @@ export class OrganizationsController {
   static async updateUsage(req: Request, res: Response) {
     const today = toShortISO(new Date());
 
+    const usageKeysEscaped = req.body.usageKeys.map((k: string) => escapeDBString(k));
+
     await Promise.all([
-      organizationsService.updateUsage(req.organizationSnapshot.id, req.accountSnapshot.id, req.body.type, req.body.usageKeys, req.body.usageNames, today),
-      accountsService.updateUsage(req.accountSnapshot.id, req.body.type, req.body.usageKeys, req.body.usageNames, today)
+      organizationsService.updateUsage(req.organizationSnapshot.id, req.accountSnapshot.id, req.body.type, usageKeysEscaped, req.body.usageNames, today),
+      accountsService.updateUsage(req.accountSnapshot.id, req.body.type, usageKeysEscaped, req.body.usageNames, today)
     ]);
 
     res.status(201).send('');

@@ -60,6 +60,7 @@ export class DataConnectorReport {
   collectionColumn: string | null = null;
   typeFilters: ReportFilters | null = null;
   auxFields: Set<string> = new Set<string>();
+  resFields!: Set<string>;
 
   type = '';
   table = '';
@@ -88,6 +89,8 @@ export class DataConnectorReport {
     if ('accountId' in this.params.config) {
       delete this.params.config.accountId;
     }
+
+    this.resFields = new Set(params.fields);
   }
 
   async logReport(accountId: string) {
@@ -429,8 +432,8 @@ export class DataConnectorReport {
       await this.sql.destroy();
     }
 
-    const schema = this.schema.filter(field => !this.auxFields.has(field.name));
-    if (schema.length != this.params.fields.size) {
+    const schema = this.schema.filter(field => this.resFields.has(field.name));
+    if (schema.length != this.resFields.size) {
       console.error('Schema does not contain the exact requested fields!');
     }
 

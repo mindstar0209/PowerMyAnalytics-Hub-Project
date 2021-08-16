@@ -75,7 +75,8 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
         name: 'status',
         displayName: 'Optional - Order Status Filter',
         helpText: 'Select the order statuses you want to report on',
-        options: wooCommerceOrderStatuses.map(s => ({label: readableName(s), value: s}))
+        options: [{label: 'Completed, Pending and Processing (Recommended)', value: 'completed,pending,processing'}]
+          .concat(wooCommerceOrderStatuses.map(s => ({label: readableName(s), value: s})))
       }
     ];
   }
@@ -239,6 +240,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
       return null;
     }
 
+    const statuses = new Set(config.status.split(','));
     const orderTypeFilter: ReportFilters = {
       behaviorIncludeExclude: 'include',
       behaviorAndOr: 'and',
@@ -246,7 +248,7 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
         {
           field: 'status',
           operator: 'in',
-          value: config.status.split(',')
+          value: [...statuses]
         }
       ]
     };

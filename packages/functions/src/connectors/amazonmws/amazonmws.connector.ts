@@ -6,7 +6,7 @@ import {AsyncDataResponse, DataResponse} from '../base/data-response/data-respon
 import {AmazonMWSAccount, AmazonMWSOAuthProvider} from './amazonmws.oauth';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {fixKeysName} from '../../utils/fix-keys-name/fix-keys-name';
-import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSOrderStatuses, amazonMWSReportTypeName, amazonMWSReturnsDictionary} from './amazonmws.config';
+import {amazonMWSFeedbackDictionary, amazonMWSInventoryDictionary, amazonMWSMarketplaces, amazonMWSReportTypeName, amazonMWSReturnsDictionary} from './amazonmws.config';
 import {Task} from '../../background/tasker/tasker';
 import * as admin from 'firebase-admin';
 import {AuthorizationError, BadRequestError, TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
@@ -152,7 +152,14 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         name: 'status',
         displayName: 'Optional - Order Status Filter',
         helpText: 'Select the order statuses you want to report on',
-        options: amazonMWSOrderStatuses.map(s => ({label: s, value: s}))
+        options: [
+          {label: '>> Shipped (Recommended)', value: 'Shipped,Shipped - Delivered to Buyer,Shipped - Returning to Seller,Shipped - Picked Up,Shipped - Returned to Seller,Shipped - Rejected by Buyer,Shipped - Waiting for Pick Up,Shipped - Out for Delivery,Shipped - Undeliverable,Shipped - Damaged,Shipped - Label Cancelled,Shipped - Lost in Transit'}, // TODO maybe use "start with"  as filter
+          {label: 'Pending', value: 'Pending,Pending - Waiting for Pick Up'},
+          {label: 'Complete', value: 'Complete'},
+          {label: 'On Trial', value: 'On Trial'},
+          {label: 'Cancelled', value: 'Cancelled'},
+          {label: 'Shipping', value: 'Shipping'},
+        ]
       }
     ];
   }

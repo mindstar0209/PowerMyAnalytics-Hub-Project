@@ -306,7 +306,9 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
   }
 
   reportTypeFilter(type: WalmartType, config: any): ReportFilters | null {
-    if (!config.status) {
+    // config could be an array (Sheets) or a string (DS)
+    const status = Array.isArray(config.status) ? config.status.join(',') : config.status;
+    if (!status) {
       return null;
     }
 
@@ -317,7 +319,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
         {
           field: 'status',
           operator: 'in',
-          value: config.status.split(',')
+          value: status.split(',')
         }
       ]
     };

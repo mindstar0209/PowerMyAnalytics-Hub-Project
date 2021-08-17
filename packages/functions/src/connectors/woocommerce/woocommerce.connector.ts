@@ -236,11 +236,13 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
   }
 
   reportTypeFilter(type: WooCommerceType, config: any): ReportFilters | null {
-    if (!config.status) {
+    // config could be an array (Sheets) or a string (DS)
+    const status = Array.isArray(config.status) ? config.status.join(',') : config.status;
+    if (!status) {
       return null;
     }
 
-    const statuses = new Set(config.status.split(','));
+    const statuses = new Set(status.split(','));
     const orderTypeFilter: ReportFilters = {
       behaviorIncludeExclude: 'include',
       behaviorAndOr: 'and',

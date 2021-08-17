@@ -735,7 +735,9 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   }
 
   reportTypeFilter(type: AmazonMWSType, config: any): ReportFilters | null {
-    if (!config.status) {
+    // config could be an array (Sheets) or a string (DS)
+    const status = Array.isArray(config.status) ? config.status.join(',') : config.status;
+    if (!status) {
       return null;
     }
 
@@ -746,7 +748,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         {
           field: 'order_status',
           operator: 'in',
-          value: config.status.split(',')
+          value: status.split(',')
         }
       ]
     };

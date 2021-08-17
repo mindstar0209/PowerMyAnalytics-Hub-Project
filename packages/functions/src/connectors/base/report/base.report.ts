@@ -532,7 +532,7 @@ export class DataConnectorReport {
 
     // Ensure fields and auxFields are mutually exclusive
     Array.from(this.auxFields).forEach(f => {
-      if (this.params.fields.has(f)) {
+      if (this.resFields.has(f)) {
         this.auxFields.delete(f);
       } else {
         this.params.fields.add(f);

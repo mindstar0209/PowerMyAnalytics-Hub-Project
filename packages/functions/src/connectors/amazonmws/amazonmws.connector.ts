@@ -12,7 +12,7 @@ import * as admin from 'firebase-admin';
 import {AuthorizationError, BadRequestError, TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {accountsService} from '../../services';
-import {ReportFilters} from '../base/report/base.report';
+import {ReportFilterCondition, ReportFilters} from '../base/report/base.report';
 
 type AmazonMWSType =
   'fees'
@@ -153,8 +153,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         displayName: 'Optional - Order Status Filter',
         helpText: 'Select the order statuses you want to report on',
         options: [
-          {label: '>> Shipped (Recommended)', value: 'Shipped,Shipped - Delivered to Buyer,Shipped - Returning to Seller,Shipped - Picked Up,Shipped - Returned to Seller,Shipped - Rejected by Buyer,Shipped - Waiting for Pick Up,Shipped - Out for Delivery,Shipped - Undeliverable,Shipped - Damaged,Shipped - Label Cancelled,Shipped - Lost in Transit'}, // TODO maybe use "start with"  as filter
-          {label: 'Pending', value: 'Pending,Pending - Waiting for Pick Up'},
+          {label: '>> Shipped (Recommended)', value: 'Shipped'},
+          {label: 'Pending', value: 'Pending'},
           {label: 'Complete', value: 'Complete'},
           {label: 'On Trial', value: 'On Trial'},
           {label: 'Cancelled', value: 'Cancelled'},
@@ -748,16 +748,34 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       return null;
     }
 
+    const conditions: ReportFilterCondition[] = [
+      {
+        field: 'order_status',
+        operator: 'in',
+        value: status.split(',')
+      }
+    ];
+
+    if(status.indexOf('Shipped') > -1) { // all "Shipped..." statuses
+      conditions.push({
+        field: 'order_status',
+        operator: 'startsWith',
+        value: 'Shipped'
+      });
+    }
+
+    if(status.indexOf('Pending') > -1) { // all "Pending..." statuses
+      conditions.push({
+        field: 'order_status',
+        operator: 'startsWith',
+        value: 'Pending'
+      });
+    }
+
     const orderTypeFilter: ReportFilters = {
       behaviorIncludeExclude: 'include',
-      behaviorAndOr: 'and',
-      conditions: [
-        {
-          field: 'order_status',
-          operator: 'in',
-          value: status.split(',')
-        }
-      ]
+      behaviorAndOr: 'or',
+      conditions
     };
 
     switch (type) {

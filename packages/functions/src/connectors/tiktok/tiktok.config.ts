@@ -25,7 +25,7 @@ export const tiktokDimensions: Dictionary<string[]> = {
   'ads_platform': ['platform'],
   'ads_placement': ['placement']
 };
-export const tiktokAdsMetrics: string[] = ['campaign_id', 'adgroup_id', 'total_sales_lead', 'total_sales_lead_value', 'follows', 'profile_visits', 'shares', 'comments', 'likes', 'clicks', 'real_time_conversion', 'impressions', 'spend', 'reach', 'video_play_actions', 'video_watched_2s', 'video_watched_6s', 'video_views_p25', 'video_views_p50', 'video_views_p75', 'video_views_p100', 'complete_payment', 'total_complete_payment_rate'];
+export const tiktokAdsMetrics: string[] = ['campaign_id', 'adgroup_id', 'total_sales_lead', 'total_sales_lead_value', 'follows', 'profile_visits', 'shares', 'comments', 'likes', 'clicks', 'real_time_conversion', 'impressions', 'spend', 'reach', 'video_play_actions', 'video_watched_2s', 'video_watched_6s', 'video_views_p25', 'video_views_p50', 'video_views_p75', 'video_views_p100', 'complete_payment', 'total_complete_payment_rate', 'real_time_result'];
 export const tiktokAudienceMetrics: string[] = ['clicks', 'impressions', 'spend', 'real_time_conversion'];
 
 export const tiktokOnOffStatus: Dictionary = {

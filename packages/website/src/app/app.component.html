@@ -5,7 +5,7 @@
     [isSidenavOpen]="isSidenavOpen"
     (toggleSidenav)="toggleSidenav(sidenav)"></app-nav>
 
-  <mat-sidenav-container class="sidenav-container">
+  <mat-sidenav-container class="sidenav-container" autosize>
     <!-- Sidenav -->
     <mat-sidenav #sidenav
       [opened]="context.isScreenSmall === false"

@@ -10,6 +10,7 @@ export enum NotificationType {
   Removal = 'removal',
   DataStudioTemplateError = 'dataStudioTemplateError',
   AccountTokenExpired = 'accountTokenExpired',
+  SqlConnectionInvalid = 'sqlConnectionInvalid'
 }
 
 export enum NotificationAction {
@@ -48,6 +49,12 @@ export interface AccountTokenExpiredNotification extends Notification {
     type: string;
     title: string;
   };
+}
+
+export interface SqlConnectionInvalidNotification extends Notification {
+  type: NotificationType.SqlConnectionInvalid;
+  host: string;
+  database: string;
 }
 
 export interface Notification {

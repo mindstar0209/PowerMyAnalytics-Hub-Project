@@ -39,6 +39,9 @@ mat-error {
   font-size: 12px;
 }
 
-.color-info {
-  color: mat-color($mat-gray, 600);
+.sql-error {
+  font-size: 18px;
+  font-weight: 500;
+  color:  mat-color($mat-red, 600) !important;
 }
+

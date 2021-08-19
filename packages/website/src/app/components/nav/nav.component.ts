@@ -31,31 +31,42 @@ export class NavComponent implements OnInit {
   }
 
   ngOnInit() {
-    // Create "notifications" for connections that have an expired token
+    // Create banner notifications current organization
     this.banner$ = combineLatest([this.organization$, this.providersState$]).pipe(
       filter(([organization, providersState]) => Boolean(organization && providersState.isInitialized)),
-      map(([organization, providersState]) => [Array.from(organization.connections.values()), providersState]),
-      map(([connections, providersState]) => [(connections as OrganizationModelConnection[]).filter(c => c.data.isTokenValid !== undefined && !c.data.isTokenValid), providersState]),
-      tap(([connections, providersState]) => {
-        // console.log('Connections with token expired:', connections, providersState);
+      tap(([organization, providersState]) => {
         this.bannerNotifications = [];
         this.bannerNotification = null;
 
-        (connections as OrganizationModelConnection[]).forEach(connection => {
-          const provider = (providersState as ProvidersStateModel).collection.find(p => p.type === connection.type);
-          if (provider) {
-            this.bannerNotifications.push({
-              type: NotificationType.AccountTokenExpired,
-              name: connection.data.displayName,
-              provider: {
-                type: provider.type,
-                title: provider.title
-              },
-              actions: [{value: 'view', primary: true}]
-            } as NotificationModel);
-          }
-        });
-        // console.log('Banner notifications:', this.bannerNotifications);
+        // Add notification for invalid SQL connection
+        if (organization.sqlDatabase && organization.sqlDatabase.status && !organization.sqlDatabase.status.isValid) {
+          const notificationSql = {
+            type: NotificationType.SqlConnectionInvalid,
+            host: organization.sqlDatabase.host,
+            database: organization.sqlDatabase.database,
+            actions: [{value: 'view', primary: true}]
+          } as NotificationModel;
+
+          this.bannerNotifications.push(notificationSql);
+        }
+
+        // Add notifications for connections with expired token
+        Array.from(organization.connections.values() as OrganizationModelConnection[])
+          .filter(c => c.data.isTokenValid !== undefined && !c.data.isTokenValid)
+          .forEach(connection => {
+            const provider = (providersState as ProvidersStateModel).collection.find(p => p.type === connection.type);
+            if (provider) {
+              this.bannerNotifications.push({
+                type: NotificationType.AccountTokenExpired,
+                name: connection.data.displayName,
+                provider: {
+                  type: provider.type,
+                  title: provider.title
+                },
+                actions: [{value: 'view', primary: true}]
+              } as NotificationModel);
+            }
+          });
 
         // Show first notification
         if (this.bannerNotifications.length > 0) {
@@ -76,6 +87,11 @@ export class NavComponent implements OnInit {
             provider: notification.provider.type
           }
         });
+      }
+    } else if (notification.type === NotificationType.SqlConnectionInvalid) {
+      if (action === NotificationAction.View) {
+        const organizationId = this.store.snapshot().organizations.selectedId;
+        await this.router.navigate(['organizations', organizationId, 'integrations', 'sql']);
       }
     }
   }

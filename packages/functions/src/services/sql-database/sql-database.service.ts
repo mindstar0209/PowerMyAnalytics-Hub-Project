@@ -64,6 +64,7 @@ export class SQLDatabaseService {
     if ('status' in config) {
       delete config.status;
     }
+
     const db = new SQLDatabaseService({
       ...config,
       password: decrypt(config.password),

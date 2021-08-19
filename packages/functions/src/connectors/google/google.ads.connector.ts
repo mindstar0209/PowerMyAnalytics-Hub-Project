@@ -11,7 +11,7 @@ import {googleAdsDimensions, googleAdsFields, googleAdsSqlQueries} from './googl
 import {readableName} from '../../utils/snake-to-camel/readable-name';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO, toYearMonth} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import * as url from 'url';
 import {accountsService} from '../../services';
@@ -441,7 +441,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
         // generate null rows for dates that not in the report
         if (!config.page) { // padding only on first page with start and end date
-          report = report.concat([{date: start}, {date: end}]);
+          report = report.concat([
+            {date: start, month: toYearMonth(dateRange.start)},
+            {date: end, month: toYearMonth(dateRange.end)}
+          ]);
         }
 
         return new DataResponse(report, req.extras);
@@ -653,7 +656,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
         // generate null rows for dates that not in the report
         if (!config.page) { // padding only on first page with start and end date
-          report = report.concat([{date: start}, {date: end}]);
+          report = report.concat([
+            {date: start, month: toYearMonth(dateRange.start)},
+            {date: end, month: toYearMonth(dateRange.end)}
+          ]);
         }
 
         return new DataResponse(report, req.extras);
@@ -682,7 +688,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
         // generate null rows for dates that not in the report
         if (!config.page) { // padding only on first page with start and end date
-          report = report.concat([{date: start}, {date: end}]);
+          report = report.concat([
+            {date: start, month: toYearMonth(dateRange.start)},
+            {date: end, month: toYearMonth(dateRange.end)}
+          ]);
         }
 
         return new DataResponse(report, req.extras);

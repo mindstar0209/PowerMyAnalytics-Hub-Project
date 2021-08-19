@@ -1,15 +1,18 @@
-import {CredentialsAuthenticationConfig} from '../base/base.oauth.credentials';
 import {TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ShopifyType} from './shopify.connector';
+import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
 
-export type ShopifyAuthenticationConfig = CredentialsAuthenticationConfig;
+export type ShopifyAuthenticationConfig = GrantAuthenticationConfig;
 
 export const shopifyAuthenticationConfig: ShopifyAuthenticationConfig = {
-  tokenHost: 'https://host',
-  tokenPath: '-'
+  clientId: 'c81eb35c53d80d8d2979df83c82f69f2',
+  clientSecret: '212b316cd7b289a91de880bf457ce851',
+  tokenHost: 'https://shop_id.myshopify.com/admin/oauth/', // replace shop_id with the client value during authorization process
+  tokenPath: 'access_token',
+  authorizationPath: 'authorize',
+  authScope: 'read_orders,read_all_orders,read_products,read_customers,read_inventory',
 };
 
-export const shopifyScopes = ['read_products', 'read_orders', 'read_customers', 'read_inventory']; // scopes for our reports
 export const innerQuery: TypedDictionary<ShopifyType> = {
   orders: `
             tags

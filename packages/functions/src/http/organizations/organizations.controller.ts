@@ -132,7 +132,7 @@ export class OrganizationsController {
       } else if (e.code === 'ER_ACCESS_DENIED_ERROR') {
         throw new BadRequestError('Access Denied for given credentials');
       } else if (e.code === 'ER_SPECIFIC_ACCESS_DENIED_ERROR') {
-        throw new BadRequestError('Could not set global database flag. Please elevate this user\'s permissions');
+        throw new BadRequestError('Could not set global database flag. Please elevate this user\'s permissions OR set `max_allowed_packet = 536870912`');
       } else {
         throw new BadRequestError('Unknown error - ' + e.message);
       }

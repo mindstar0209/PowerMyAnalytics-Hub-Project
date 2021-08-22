@@ -1,5 +1,5 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {MailchimpProvider} from '../../../provider/mailchimp.provider';
+import {MailchimpAuth} from '../../../auth/mailchimp.auth';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {MailchimpAccount} from '../../../mailchimp.account';
 import {ReportDataConfig} from '../../../../../../../../functions/src/connectors/base/base.connector';
@@ -10,7 +10,7 @@ export class MailchimpCampaignsDimensionsReport extends DateInvariantConnectorRe
   type = 'campaigns_dimensions';
 
   async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpCampaignsDimensionsReportConfig) {
-    const client = MailchimpProvider.getClient(account);
+    const client = MailchimpAuth.getClient(account);
 
     const campaigns = await client.campaignsDimensionsReport(config.page);
 

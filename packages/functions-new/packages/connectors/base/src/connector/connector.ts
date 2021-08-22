@@ -803,6 +803,18 @@ import {ConnectorReport} from './report/connector.report';
 import {ProviderAccountDocument} from '../account.document';
 import {Metadata} from '../metadata/metadata';
 import {ConnectorConfig} from './config/connector.config';
+import {functions} from '@pma-functions/core/src/firebase';
+import * as express from 'express';
+import * as cors from 'cors';
+import * as compression from 'compression';
+import {errorMiddleware} from '../../../../../../functions/src/http/middlewares/error.middleware';
+import {anyAuthMiddleware, jwtAuthMiddleware} from '../../../../../../functions/src/http/middlewares/auth.middleware';
+import {organizationMiddleware} from '../../../../../../functions/src/http/middlewares/organization.middleware';
+import {pageViewMiddleware} from '../../../../../../functions/src/http/middlewares/pageview.middleware';
+import * as core from 'express-serve-static-core';
+import {accountMiddleware} from '../../../../../../functions/src/http/middlewares/account.middleware';
+import {optionalMiddleware} from '../../../../../../functions/src/http/middlewares/optional.middleware';
+import {NotImplementedError} from '@pma-functions/core/src/errors';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;
@@ -813,6 +825,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   abstract readonly config: ConnectorConfig;
   readonly reports: ConnectorReport[] = []; // The order of the reports sets their priority
 
+  // TODO move to db
   abstract readonly dataStudioConfig: {
     appsScriptId: string;
     deploymentId: string;
@@ -830,6 +843,86 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     if (!this.metadata.color) {
       this.metadata.color = this.provider.metadata.color;
     }
+  }
+
+  async getAccount(req: express.Request): Promise<T> {
+    return this.provider.auth.getAccount(req.accountSnapshot)
+  }
+
+  /** Config **/
+  async configRequest(req: express.Request, res: express.Response) {
+    const account = await this.getAccount(req);
+
+    // Start with the base config, shared between all reports
+    const config = await this.config.get(account);
+
+    // For each report supporting a custom dates config, add that config item
+    for (const report of this.reports) {
+      const datesConfig = report.datesConfig();
+      if (datesConfig) {
+        config.push(datesConfig);
+      }
+    }
+
+    res.json(config);
+  }
+
+  exportConfigEndpoint(app: core.Express): void {
+    app.get('/config', [
+      anyAuthMiddleware,
+      organizationMiddleware,
+      pageViewMiddleware(this.type, 'config', 'Config ' + this.metadata.title),
+      accountMiddleware,
+    ], this.configRequest.bind(this));
+  }
+
+  /** Schema **/
+  async schemaRequest(req: express.Request, res: express.Response) {
+    throw new NotImplementedError(); // TODO
+  }
+
+  exportSchemaEndpoint(app: core.Express): void {
+    app.get('/schema', [
+      optionalMiddleware(anyAuthMiddleware),
+      optionalMiddleware(organizationMiddleware),
+      optionalMiddleware(accountMiddleware),
+      pageViewMiddleware(this.type, 'schema', 'Schema ' + this.metadata.title),
+      accountMiddleware,
+    ], this.schemaRequest.bind(this));
+  }
+
+  /** Report **/
+  async reportRequest(req: express.Request, res: express.Response) {
+    throw new NotImplementedError(); // TODO
+  }
+
+  exportReportEndpoint(app: core.Express): void {
+    const middleware = [
+      compression(),
+      jwtAuthMiddleware,
+      organizationMiddleware,
+      pageViewMiddleware(this.type, 'report', 'Report ' + this.metadata.title),
+      accountMiddleware,
+    ];
+
+    app.get('/report', middleware, this.reportRequest.bind(this));
+    app.post('/report', middleware, this.reportRequest.bind(this));
+  }
+
+  exportEndpoints(app: core.Express): void {
+    this.exportConfigEndpoint(app);
+    this.exportSchemaEndpoint(app);
+    this.exportReportEndpoint(app);
+  }
+
+  exports(): functions.HttpsFunction {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    this.exportEndpoints(app);
+    app.use(errorMiddleware);
+
+    const opts: functions.RuntimeOptions = {timeoutSeconds: 60, memory: '1GB'};
+    return functions.runWith(opts).https.onRequest(app);
   }
 }
 

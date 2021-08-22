@@ -1,5 +1,5 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {MailchimpProvider} from '../../../provider/mailchimp.provider';
+import {MailchimpAuth} from '../../../auth/mailchimp.auth';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {MailchimpAccount} from '../../../mailchimp.account';
@@ -15,7 +15,7 @@ export class MailchimpListsReport extends LifetimeConnectorReport {
   groupKeys = ['list_id'];
 
   async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpListReportConfig) {
-    const client = MailchimpProvider.getClient(account);
+    const client = MailchimpAuth.getClient(account);
     const day: string = toShortISO(new Date());
 
     const lists = await client.listsReport(config.page);

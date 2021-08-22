@@ -1,4 +1,4 @@
-import {MailchimpProvider} from '../../../provider/mailchimp.provider';
+import {MailchimpAuth} from '../../../auth/mailchimp.auth';
 import {LifetimeConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {BadRequestError} from '@pma-functions/core/src/errors';
 import {ReportDataConfig} from '../../../../../../../../functions/src/connectors/base/base.connector';
@@ -19,7 +19,7 @@ export class MailchimpUnsubscribesReport extends LifetimeConnectorReport {
   groupKeys = ['day'];
 
   async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpUnsubscribesReportConfig) {
-    const client = MailchimpProvider.getClient(account);
+    const client = MailchimpAuth.getClient(account);
 
     const report = await client.unsubscribesReport(config.campaign_id, config.page);
 

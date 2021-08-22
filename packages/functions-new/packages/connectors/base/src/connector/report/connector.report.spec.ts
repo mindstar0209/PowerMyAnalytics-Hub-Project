@@ -12,6 +12,16 @@ describe('Connector Report', () => {
       expect(config).toBeNull();
     });
 
+    it('should not have config if only one date supplied', () => {
+      class MockConnectorReport extends ConnectorReport {
+        type = 'test';
+        dateColumns = ['a'];
+      }
+
+      const config = new MockConnectorReport().datesConfig();
+      expect(config).toBeNull();
+    });
+
     it('should have config if more than one date supplied', () => {
       class MockConnectorReport extends ConnectorReport {
         type = 'test';

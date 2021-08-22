@@ -1,13 +1,12 @@
 import {MailchimpConnector} from './mailchimp.connector';
+import {testConnector} from '@pma-functions/connectors-base/src/connector/connector.extend-spec';
 
 describe('Mailchimp Connector', () => {
-  let connector: MailchimpConnector;
+  const context: { connector: MailchimpConnector } = {} as any;
 
   beforeEach(() => {
-    connector = new MailchimpConnector();
+    context.connector = new MailchimpConnector();
   });
 
-  it('should create', () => {
-    expect(connector).toBeTruthy();
-  })
+  testConnector(context);
 });

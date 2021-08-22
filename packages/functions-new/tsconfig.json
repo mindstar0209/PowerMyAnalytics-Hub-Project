@@ -17,9 +17,9 @@
     "../shared/**/*.ts"
   ],
   "files": [
-    "src/http/type.d.ts"
+    "packages/core/src/src/http/type.d.ts"
   ],
   "types": [
-    "src/http/type.d.ts"
+    "packages/core/src/http.type.d.ts"
   ]
 }

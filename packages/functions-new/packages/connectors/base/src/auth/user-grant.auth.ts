@@ -167,7 +167,7 @@ export abstract class UserGrantAuth<T extends ProviderAccountDocument = Provider
 
     app.use(errorMiddleware); // Handle errors
 
-    return functions.https.onRequest(app);
+    return functions.https.onRequest(app as any); // TODO remove any
   }
 }
 

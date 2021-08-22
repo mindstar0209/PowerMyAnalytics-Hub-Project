@@ -1,5 +1,5 @@
 import {DateRange} from '@pma/shared/interfaces/date-range';
-import {MailchimpProvider} from '../../../provider/mailchimp.provider';
+import {MailchimpAuth} from '../../../auth/mailchimp.auth';
 import {DateInvariantConnectorReport} from '@pma-functions/connectors-base/src/connector/report/connector.report';
 import {ReportDataConfig} from '../../../../../../../../functions/src/connectors/base/base.connector';
 import {MailchimpAccount} from '../../../mailchimp.account';
@@ -12,7 +12,7 @@ export class MailchimpListGrowthReport extends DateInvariantConnectorReport {
   type = 'list_growth';
 
   async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpListGrowthReportConfig) {
-    const client = MailchimpProvider.getClient(account);
+    const client = MailchimpAuth.getClient(account);
 
     const growth = await client.listGrowthReport(config.list_id, config.page);
 

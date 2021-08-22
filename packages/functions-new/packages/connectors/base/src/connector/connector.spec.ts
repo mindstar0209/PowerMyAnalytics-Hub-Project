@@ -1,4 +1,8 @@
 import {Connector} from './connector';
+import {ConnectorConfig} from './config/connector.config';
+import {ConfigItem} from '../../../../../../shared/types/connector';
+import {ConnectorReport} from './report/connector.report';
+
 
 class PreDummyConnector extends Connector {
   type = 'mock';
@@ -51,6 +55,60 @@ describe('Connector', () => {
 
       const connector = new DummyConnector();
       expect(connector.metadata).toEqual({color: 2});
+    });
+  });
+
+  describe('configRequest', () => {
+    const configItems: ConfigItem[] = [{type: 'INFO_LIST', name: 'test', displayName: 'Test'}];
+
+    class DummyConnectorConfig extends ConnectorConfig {
+      async config(): Promise<ConfigItem[]> {
+        return [...configItems];
+      }
+    }
+
+    let config: ConnectorConfig;
+
+    beforeEach(() => {
+      config = new DummyConnectorConfig();
+    });
+
+    it('config request should return config as is', async () => {
+      class DummyConnector extends PreDummyConnector {
+        config = config;
+      }
+
+      const connector = new DummyConnector();
+
+      const stub = jest.fn();
+      jest.spyOn(connector, 'getAccount').mockImplementation(() => null as any);
+
+      await connector.configRequest(null as any, {json: stub} as any);
+
+      expect(stub).toHaveBeenCalledWith(configItems);
+    });
+
+    it('config request should return config with dates config', async () => {
+      class DummyReport extends ConnectorReport {
+        type = 'test';
+        title = 'Test';
+        dateColumns = ['date1', 'date2'];
+      }
+
+      class DummyConnector extends PreDummyConnector {
+        config = config;
+        reports = [new DummyReport()];
+      }
+
+      const connector = new DummyConnector();
+
+      const stub = jest.fn();
+      jest.spyOn(connector, 'getAccount').mockImplementation(() => null as any);
+
+      await connector.configRequest(null as any, {json: stub} as any);
+
+      const response = stub.mock.calls[0][0];
+      expect(response.length).toEqual(configItems.length + 1);
     });
   });
 });

@@ -84,3 +84,8 @@ export class NoAccountError extends UnrecoverableError {
   }
 }
 
+export class NotImplementedError extends UnrecoverableError {
+  constructor() {
+    super('Function is not implemented!');
+  }
+}

@@ -24,7 +24,7 @@ export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyA
       type: 'TEXTINPUT',
       name: 'shop_id',
       displayName: 'Store address',
-      helpText: 'greekmarket.myshopify.com'
+      helpText: 'Example: greekmarket.myshopify.com'
     }
   ]);
 

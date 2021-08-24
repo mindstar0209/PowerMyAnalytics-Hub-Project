@@ -60,6 +60,13 @@ export const innerQuery: TypedDictionary<ShopifyType> = {
                 amount
               }
             }
+            totalDiscountsSet 
+            {
+              shopMoney 
+              {
+                amount
+              }
+            }
             publication 
             {
             name

@@ -69,14 +69,12 @@ function getLastRange(dates: Set<string>): DateRange<string> {
 async function main() {
   const organizations = new Set(await organizationsService.listActiveIds());
 
-
-  for (const connector of ConnectorsList.slice(0, 1)) {
+  for (const connector of ConnectorsList.filter(c => c.type === 'facebook_ads')) {
     const tasks = [];
 
     const accounts = await accountsService.listActiveByProvider(connector.provider.type, organizations);
 
     const allNonCoverage = await getAccountNonCoverage(connector, accounts);
-
 
     for (const account of accounts) {
       const nonCoverage = allNonCoverage[connector.provider.id(account)];

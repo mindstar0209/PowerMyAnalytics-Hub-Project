@@ -12,12 +12,14 @@ import * as admin from 'firebase-admin';
 import {AuthorizationError, BadRequestError, TryAgainSoonResetAuxiliaryError} from '../../utils/errors/errors';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {accountsService} from '../../services';
+import {ReportFilters} from '../base/report/base.report';
 
 type AmazonMWSType =
   'fees'
   | 'orders'
   | 'estimated_fee_FBA'
   | 'returns'
+  | 'reimb'
   | 'returns_FBA'
   | 'feedback'
   | 'inventory_events_FBA'
@@ -26,7 +28,7 @@ type AmazonMWSType =
   | 'inventory_FBA'
   | 'age_FBA'
   | 'excess_inventory_FBA';
-const amazonMWSTypes: AmazonMWSType[] = ['fees', 'orders', 'returns', 'estimated_fee_FBA', 'returns_FBA', 'feedback', 'inventory_events_FBA'];
+const amazonMWSTypes: AmazonMWSType[] = ['fees', 'orders', 'returns', 'reimb', 'estimated_fee_FBA', 'returns_FBA', 'feedback', 'inventory_events_FBA'];
 const amazonMWSListingsTypes: AmazonMWSType[] = ['inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA'];
 
 const noFBAError = `In the account setup you have added your account without FBA.
@@ -59,6 +61,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
   dateRangeSensitive = {
     fees: 180,
     returns: 60,
+    reimb: 60,
     orders: 30,
     inventory_events_FBA: 60, // no limit by amazon, just to prevent timeout...
     inventory: Infinity,
@@ -68,8 +71,8 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     age_FBA: Infinity,
     excess_inventory_FBA: Infinity,
   };
-  dateRangeExclusive = new Set<AmazonMWSType>(['fees', 'orders', 'returns', 'returns_FBA', 'feedback']);
-  manualBackfillIgnoreTypes = new Set<AmazonMWSType>(['estimated_fee_FBA', 'returns', 'returns_FBA', 'feedback', 'inventory_events_FBA', 'inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA']);
+  dateRangeExclusive = new Set<AmazonMWSType>(['fees', 'orders', 'returns', 'reimb', 'returns_FBA', 'feedback']);
+  manualBackfillIgnoreTypes = new Set<AmazonMWSType>(['estimated_fee_FBA', 'returns', 'reimb', 'returns_FBA', 'feedback', 'inventory_events_FBA', 'inventory', 'estimated_fee', 'inventory_FBA', 'age_FBA', 'excess_inventory_FBA']);
 
   dateRangeInvariant = new Set<AmazonMWSType>(['inventory', 'inventory_FBA']);
 
@@ -142,7 +145,23 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
         throw e;
       }
     }
-    return super.accountConfig(account);
+
+    return [
+      {
+        type: 'SELECT_MULTIPLE',
+        name: 'status',
+        displayName: 'Optional - Order Status Filter',
+        helpText: 'Select the order statuses you want to report on',
+        options: [
+          {label: '>> Shipped (Recommended)', value: 'Shipped,Shipped - Delivered to Buyer,Shipped - Returning to Seller,Shipped - Picked Up,Shipped - Returned to Seller,Shipped - Rejected by Buyer,Shipped - Waiting for Pick Up,Shipped - Out for Delivery,Shipped - Undeliverable,Shipped - Damaged,Shipped - Label Cancelled,Shipped - Lost in Transit'}, // TODO maybe use "start with"  as filter
+          {label: 'Pending', value: 'Pending,Pending - Waiting for Pick Up'},
+          {label: 'Complete', value: 'Complete'},
+          {label: 'On Trial', value: 'On Trial'},
+          {label: 'Cancelled', value: 'Cancelled'},
+          {label: 'Shipping', value: 'Shipping'},
+        ]
+      }
+    ];
   }
 
   buildDataFees(res: any[]) {
@@ -363,6 +382,15 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
 
           return fixed;
         });
+
+      case '_GET_FBA_REIMBURSEMENTS_DATA_': // reimb
+        return res.data.map((datum: any) => {
+          const fixed = fixKeysName(datum);
+          fixed.date = fixed.approval_date;
+
+          return fixed;
+        });
+
       case '_GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA_': // returns_FBA
         return res.data.map((datum: any) => {
           const fixed = fixKeysName(datum);
@@ -616,7 +644,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     }
 
     const params: any = {};
-    if (config.type === 'returns') {
+    if (config.type === 'returns' || config.type === 'reimb') {
       const marketplaces = account.marketplaces || [];
       marketplaces.forEach((m, index) => {
         params[`MarketplaceIdList.Id.${index + 1}`] = m;
@@ -711,5 +739,32 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
     }
 
     return tasks;
+  }
+
+  reportTypeFilter(type: AmazonMWSType, config: any): ReportFilters | null {
+    // config could be an array (Sheets) or a string (DS)
+    const status = Array.isArray(config.status) ? config.status.join(',') : config.status;
+    if (!status) {
+      return null;
+    }
+
+    const orderTypeFilter: ReportFilters = {
+      behaviorIncludeExclude: 'include',
+      behaviorAndOr: 'and',
+      conditions: [
+        {
+          field: 'order_status',
+          operator: 'in',
+          value: status.split(',')
+        }
+      ]
+    };
+
+    switch (type) {
+      case 'orders':
+        return orderTypeFilter;
+    }
+
+    return null;
   }
 }

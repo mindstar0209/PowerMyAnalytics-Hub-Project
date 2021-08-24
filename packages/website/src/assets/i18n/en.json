@@ -111,6 +111,9 @@
   "app.nav.auth.notifications.accountTokenExpired.title": "Data source error",
   "app.nav.auth.notifications.accountTokenExpired.contents": "{{provider_title}} account \"{{name}}\" has disconnected",
   "app.nav.auth.notifications.accountTokenExpired.link": "Go to Data Source",
+  "app.nav.auth.notifications.sqlConnectionInvalid.title": "SQL connection error",
+  "app.nav.auth.notifications.sqlConnectionInvalid.contents": "Invalid connection to {{host}} ({{database}})",
+  "app.nav.auth.notifications.sqlConnectionInvalid.link": "Configure connection",
   "app.nav.auth.notifications.dataStudioTemplateError.title": "Template Error",
   "app.nav.auth.notifications.dataStudioTemplateError.contents": "Data Studio Connector '{{connector_title}}' in page {{page}} has {{errors}} errors.",
 
@@ -301,9 +304,10 @@
   "organizations.organization.integrations.sql": {
     "title": "SQL Warehouse",
     "description": "Store your data in your own MySQL database.",
-    "message.beta": "SQL integration is in Beta and will go live approximately in May 2021.",
+    "message.beta": "SQL integration is in Beta and will go live approximately in September 2021.",
     "message.pricing": "Pricing is based on usage. For a quote, please contact us",
     "message.configure": "To configure the SQL integration, provide your host and login information.",
+    "message.configureError": "There is a problem with the connection. Please update the credentials.",
     "message.accounts": "Accounts Usage",
     "button.configureConnection": "SQL Settings",
     "button.addAccounts": "Add Accounts",
@@ -694,4 +698,3 @@
   "resources.emails.columns.isHubNotification": "Hub Notify",
   "resources.emails.columns.hubNotification": "Hub Message"
 }
-

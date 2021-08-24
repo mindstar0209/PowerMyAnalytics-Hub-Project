@@ -85,6 +85,7 @@ import {SQLIntegration} from '../integrations/sql/sql.integration';
 import {GoogleAnalyticsConnector} from './google/google.analytics.connector';
 import {GoogleSearchConsoleConnector} from './google/google.search_console.connector';
 import {GoogleYouTubeConnector} from './google/google.youtube.connector';
+import {GA4Connector} from './google/google.analytics_4.connector';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -129,6 +130,7 @@ export const ConnectorsList: DataConnector[] = [
   new LinkedInAdsConnector(),
   new GoogleAdsConnector(),
   new GoogleAnalyticsConnector(),
+  new GA4Connector(),
   new GoogleMybusinessConnector(),
   new GoogleSearchConsoleConnector(),
   new GoogleYouTubeConnector(),

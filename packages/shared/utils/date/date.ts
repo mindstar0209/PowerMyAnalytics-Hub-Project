@@ -30,6 +30,10 @@ export function toShortISO(date: Date | string | any, format: ShortISOFormat = '
   return (dateString as string).substr(0, limit);
 }
 
+export function toYearMonth(date: Date) {
+  return toShortISO(date, 'month').replace('-', '');
+}
+
 export function mysqlDate(date: Date) {
   return date.toISOString().substr(0, 19).replace('T', ' ');
 }

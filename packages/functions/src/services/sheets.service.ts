@@ -2,12 +2,15 @@ import {admin} from '../firebase';
 import {EntityNotFoundError} from '../utils/errors/errors';
 import {LogsService} from './logs/logs.service';
 import {organizationsService} from './index';
+import {OrganizationDocument} from '../../../shared/types/organization';
 
 export class SheetsService {
   /**
    Collection 'sheets' contains usage and trigger info for each spreadsheet
+   Collection 'sheetsTemplates' contains templates defined in external spreadsheets
    */
   static collection = admin.firestore().collection('sheets');
+  static collectionTemplates = admin.firestore().collection('sheetsTemplates');
 
   /**
    * Get all active docs for organizationId
@@ -53,7 +56,13 @@ export class SheetsService {
       throw new EntityNotFoundError(`Spreadsheet ${spreadsheetId} not found for user ${userId}`);
     }
 
-    return this.getDocumentData(query.docs[0]);
+    // Include billing plan for organization that created the sheet (to allow hourly refresh for specific plans)
+    const sheetsDoc = this.getDocumentData(query.docs[0]);
+    const organizationSnapshot = await organizationsService.organizationRef(sheetsDoc.organizations[0]).get();
+    const organization = organizationSnapshot.data() as OrganizationDocument;
+    sheetsDoc.planCode = organization.billing.planCode;
+
+    return sheetsDoc;
   }
 
   /**
@@ -203,5 +212,22 @@ export class SheetsService {
     }
 
     return query.docs[0].ref;
+  }
+
+  /**
+   * Get all active templates
+   */
+  static async getTemplates() {
+    const query = await SheetsService.collectionTemplates
+      .where('status', '==', 'active')
+      .get();
+
+    if (query.docs.length === 0) {
+      throw new EntityNotFoundError('sheetsTemplates');
+    }
+
+    return query.docs.map(doc => {
+      return { name: doc.id, ...doc.data() };
+    });
   }
 }

@@ -88,6 +88,28 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
     return account.token.shop_id; // The identifier of the store (unique shop name)
   }
 
+  // async accountConfig(account: ShopifyAccount): Promise<ConfigItem[]> {
+  //   return [
+  //     {
+  //       type: 'SELECT_MULTIPLE',
+  //       name: 'status',
+  //       displayName: 'Optional - Order Fulfillment Status',
+  //       helpText: 'Select the order fulfillment statuses you want to report on',
+  //       options: [
+  //         {label: 'Fulfilled', value: 'FULFILLED'},
+  //         {label: 'Partially fulfilled', value: 'PARTIALLY_FULFILLED'},
+  //         {label: 'Pending fulfillment', value: 'PENDING_FULFILLMENT'},
+  //         {label: 'Unfulfilled', value: 'UNFULFILLED'},
+  //         {label: 'Restocked', value: 'RESTOCKED'},
+  //         {label: 'Open', value: 'OPEN'},
+  //         {label: 'In progress', value: 'IN_PROGRESS'},
+  //         {label: 'On hold', value: 'ON_HOLD'},
+  //         {label: 'Scheduled', value: 'SCHEDULED'},
+  //       ]
+  //     }
+  //   ];
+  // }
+
   extractId(id: string) {
     return id.split('/')[4];
   }
@@ -125,11 +147,13 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
           o.channel = o.publication; // channel is deprecated. use publication instead.
           delete o.publication;
 
-          o.order_discount_amount = o.cartDiscountAmountSet ? Number(o.cartDiscountAmountSet.shopMoney.amount) : 0;
+          o.order_discount_amount = o.cartDiscountAmountSet ? Number(o.cartDiscountAmountSet.shopMoney.amount) : 0; // only order level discounts
+          o.order_total_discount_amount = o.totalDiscountsSet ? Number(o.totalDiscountsSet.shopMoney.amount) : 0; // #2129 order total discounts include line item level discounts
           o.order_shipping_amount = o.totalShippingPriceSet ? Number(o.totalShippingPriceSet.shopMoney.amount) : 0;
           o.order_total_amount = Number(o.totalPriceSet.shopMoney.amount);
           o.order_tax_amount = Number(o.totalTaxSet.shopMoney.amount);
           delete o.cartDiscountAmountSet;
+          delete o.totalDiscountsSet;
           delete o.totalShippingPriceSet;
           delete o.totalPriceSet;
           delete o.totalTaxSet;
@@ -370,4 +394,30 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       }
     }`);
   }
+
+  // reportTypeFilter(type: ShopifyType, config: any): ReportFilters | null {
+  //   if (!config.status) {
+  //     return null;
+  //   }
+  //
+  //   const orderTypeFilter: ReportFilters = {
+  //     behaviorIncludeExclude: 'include',
+  //     behaviorAndOr: 'and',
+  //     conditions: [
+  //       {
+  //         field: 'displayFulfillmentStatus',
+  //         operator: 'in',
+  //         value: config.status.split(',')
+  //       }
+  //     ]
+  //   };
+  //
+  //   switch (type) {
+  //     case 'orders':
+  //     case 'line_items':
+  //       return orderTypeFilter;
+  //   }
+  //
+  //   return null;
+  // }
 }

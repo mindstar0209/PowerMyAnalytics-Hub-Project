@@ -5,8 +5,11 @@
     <!-- Header -->
     <div class="flex-row-between flex-row-align-baseline">
       <!-- Connection setttings message -->
-      <div id="sql-message" *ngIf="!isConnectionConfigured">
+      <div *ngIf="!isConnectionDefined">
         {{t('message.configure')}}
+      </div>
+      <div *ngIf="isConnectionDefined && !isConnectionConfigured" class="sql-error">
+        {{t('message.configureError')}}
       </div>
 
       <!-- Connection setttings toggle button, need to configure connection -->

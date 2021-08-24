@@ -1,11 +1,11 @@
 import {Component, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {combineLatest, Observable, of} from 'rxjs';
-import {OrganizationModel, PublicOrganizationConnectionData, OrganizationSQLDatabase} from '../../../../../../../shared/types/organization';
+import {OrganizationModel, OrganizationSQLDatabase} from '../../../../../../../shared/types/organization';
 import {OrganizationsState} from '../../../../core/store/organizations/organizations.state';
 import {AbstractControl, FormControl, FormGroup, ValidatorFn, Validators} from '@angular/forms';
 import {BaseComponent} from '../../../../shared/components/base/base.component';
-import {catchError, distinctUntilChanged, distinctUntilKeyChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {MatDialog} from '@angular/material/dialog';
 import {TranslocoService} from '@ngneat/transloco';
 import {ConfirmDialogComponent} from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
@@ -42,6 +42,7 @@ export class SqlComponent extends BaseComponent implements OnInit {
 
   isConnectionEditing = true;
   isConnectionConfigured = false;
+  isConnectionDefined = false;
 
   form: FormGroup = new FormGroup({
     host: new FormControl(null, [Validators.required, hostValidator()]),
@@ -60,7 +61,8 @@ export class SqlComponent extends BaseComponent implements OnInit {
 
   ngOnInit(): void {
     this.organization$.pipe(
-      distinctUntilChanged((x, y) => x.id === y.id && Boolean(x.sqlDatabase) === Boolean(y.sqlDatabase)),
+      filter(Boolean),
+      distinctUntilChanged((x: OrganizationModel, y: OrganizationModel) => x.id === y.id && Boolean(x.sqlDatabase) === Boolean(y.sqlDatabase)),
       tap(() => {
         // Initialize form
         this.form.reset({database: 'pma_warehouse'});
@@ -77,22 +79,29 @@ export class SqlComponent extends BaseComponent implements OnInit {
           user: sqlDatabase.user
         });
         this.form.controls.host.disable();
-        // console.log('Database exists, status:', sqlDatabase.status);
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
+    // Handle configuration state
     this.organization$.pipe(
-      map(org => org.sqlDatabase),
-      filter((x: OrganizationSQLDatabase) => Boolean(x) && Boolean(x.status)),
-      tap(sqlDatabase => {
-        // console.log('Database exists with status:', sqlDatabase.status);
-        if (sqlDatabase.status.isValid) {
-          // When the database is succesfully configured, hide the form and show accounts
-          this.isConnectionConfigured = true;
-          this.isConnectionEditing = false;
+      filter(Boolean),
+      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
+      tap((organization: OrganizationModel) => {
+        this.isConnectionDefined = false;
+        this.isConnectionConfigured = false;
+        this.isConnectionEditing = false;
+        const sqlDatabase = organization.sqlDatabase;
+
+        if (sqlDatabase && sqlDatabase.status) {
+          this.isConnectionDefined = true;
+
+          if (sqlDatabase.status.isValid) {
+            this.isConnectionConfigured = true;
+          }
         }
       }),
+      takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
     this.usage$ = this.organization$.pipe(
@@ -138,6 +147,7 @@ export class SqlComponent extends BaseComponent implements OnInit {
       catchError(() => of()),
       tap(() => {
         this.isConnectionConfigured = false;
+        this.isConnectionDefined = false;
         dialogRef.close();
 
         const messageNotify = this.transloco.translate('organizations.organization.integrations.sql.removeSqlDone');

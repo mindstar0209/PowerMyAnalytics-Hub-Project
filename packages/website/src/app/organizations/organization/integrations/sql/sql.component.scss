@@ -38,3 +38,9 @@ mat-form-field {
 mat-error {
   font-size: 12px;
 }
+
+.sql-error {
+  font-size: 18px;
+  font-weight: 500;
+  color:  mat-color($mat-red, 600) !important;
+}

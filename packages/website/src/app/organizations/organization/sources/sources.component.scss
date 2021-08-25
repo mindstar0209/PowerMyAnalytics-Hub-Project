@@ -27,19 +27,6 @@
   width: 300px;
 }
 
-/* Reduce height on form field
-::ng-deep mat-form-field.filter-input {
-  .mat-form-field-wrapper {
-    padding-bottom: 0;
-  }
-
-  .mat-form-field-infix {
-    border-top: 0;
-    width: auto;
-  }
-}
-*/
-
 ::ng-deep .filter-input.mat-form-field-appearance-outline .mat-form-field-wrapper {
   padding-bottom: 0px
 }

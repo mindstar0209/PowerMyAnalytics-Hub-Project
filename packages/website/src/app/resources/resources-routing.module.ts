@@ -9,12 +9,12 @@ const routes: Routes = [
   {
     path: 'emails',
     loadChildren: () => import('./emails/emails.module').then(mod => mod.EmailsModule)
-  },
-  /*
+  },  
   {
     path: 'schema',
     loadChildren: () => import('./schema/schema.module').then(mod => mod.SchemaModule)
   },
+  /*
   {
     path: 'screenshots',
     loadChildren: () => import('./screenshots/screenshots.module').then(mod => mod.ScreenshotsModule)

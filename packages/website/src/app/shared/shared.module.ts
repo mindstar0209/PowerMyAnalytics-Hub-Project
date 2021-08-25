@@ -76,6 +76,8 @@ import {IntegrationComponent} from './components/integration/integration.compone
 import {UsageTableComponent} from './components/usage-table/usage-table.component';
 import {BackfillMenuModule} from '../components/backfill-menu/backfill-menu.module';
 import {MatIconModule} from '@angular/material/icon';
+import {faTimesCircle} from '@fortawesome/pro-solid-svg-icons/faTimesCircle';
+import {faBolt} from '@fortawesome/pro-solid-svg-icons/faBolt';
 
 const sharedPipes = [
   UserPipe,
@@ -157,7 +159,7 @@ export class SharedModule {
     const lightIcons = [falChevronDown, falChevronLeft, falChevronRight, faTimes];
     const regularIcons = [faSearch];
     const solidIcons = [faInbox, faSignOut, faPrintSearch, faCog, faEdit, faTrash, faMinus, faPlus, faCheckCircle, faInfoCircle,
-      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock, faCaretDown];
+      faDatabase, faTimesSquare, faCloudUpload, faSyncAlt, faEye, faArrowCircleLeft, faExclamationTriangle, faUserCircle, faClock, faCaretDown, faTimesCircle, faBolt];
 
     library.addIcons(...flatten([brandIcons, lightIcons, regularIcons, solidIcons]));
   }

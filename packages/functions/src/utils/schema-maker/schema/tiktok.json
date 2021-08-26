@@ -1,24 +1,24 @@
 [
   {
-    "name": "cost_per_generate_lead",
-    "tables": [
-      "ads"
-    ],
-    "label": "Cost per Generate Lead",
-    "formula": "SUM(spend)/SUM(total_sales_lead)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY"
-    }
-  },
-  {
     "name": "value_per_generate_lead",
     "tables": [
       "ads"
     ],
     "label": "Value per Generate Lead",
     "formula": "SUM(total_sales_lead_value)/SUM(total_sales_lead)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },{
+    "name": "value_per_total_ratings",
+    "tables": [
+      "ads"
+    ],
+    "label": "Value per Rate",
+    "formula": "SUM(total_ratings_value)/SUM(total_ratings)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

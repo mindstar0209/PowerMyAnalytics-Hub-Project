@@ -12,19 +12,6 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "PERCENT"
     }
-  },{
-    "name": "value_per_total_ratings",
-    "tables": [
-      "ads"
-    ],
-    "label": "Value per Rate",
-    "formula": "SUM(total_ratings_value)/SUM(total_ratings)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "NUMERIC",
-      "semanticType": "PERCENT"
-    }
   },
   {
     "name": "CTR",

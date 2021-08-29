@@ -28,8 +28,9 @@ export const tiktokDimensions: Dictionary<string[]> = {
 export const tiktokAdsMetrics: string[] = ['campaign_id', 'adgroup_id', 'total_sales_lead', 'total_sales_lead_value', 'follows', 'profile_visits', 'shares', 'comments', 'likes', 'clicks', 'real_time_conversion', 'impressions', 'spend', 'reach', 'video_play_actions', 'video_watched_2s', 'video_watched_6s', 'video_views_p25', 'video_views_p50', 'video_views_p75', 'video_views_p100', 'complete_payment', 'total_complete_payment_rate', 'real_time_result', 'ratings', 'total_ratings', 'total_ratings_value', 'subscribe', 'total_subscribe', 'total_subscribe_value', 'login', 'total_login', 'sales_lead', 'total_sales_lead', 'launch_app', 'total_launch_app', 'add_to_wishlist', 'total_add_to_wishlist', 'total_add_to_wishlist_value', 'view_content', 'total_view_content', 'total_view_content_value', 'checkout', 'total_checkout', 'total_checkout_value', 'registration', 'total_registration', 'total_registration', 'purchase', 'total_purchase', 'total_purchase_value', 'average_video_play', 'app_install', 'real_time_app_install'];
 export const tiktokAudienceMetrics: string[] = ['clicks', 'impressions', 'spend', 'real_time_conversion'];
 
+// build formulas fields in schema
 export const tiktokInAppEventMetrics: string[] = ['subscribe', 'login', 'sales_lead', 'launch_app', 'add_to_wishlist', 'view_content', 'checkout', 'registration', 'purchase', 'ratings'];
-export const tiktokInAppEventTotalValueMetrics: string[] = ['subscribe', 'add_to_wishlist', 'view_content', 'checkout', 'purchase']; // sales_lead - Generate Lead, ratings - Rate
+export const tiktokInAppEventTotalValueMetrics: string[] = ['subscribe', 'add_to_wishlist', 'view_content', 'checkout', 'purchase', 'ratings'];
 
 export const tiktokOnOffStatus: Dictionary = {
   'ENABLE': 'Active',

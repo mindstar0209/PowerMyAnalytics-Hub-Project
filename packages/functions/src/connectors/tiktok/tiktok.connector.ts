@@ -146,10 +146,10 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
 
     // Add extraction formulas
     const totalMetrics: string[] = tiktokInAppEventMetrics.map(m => 'total_' + m);
-    for (const metric of tiktokInAppEventMetrics.concat(totalMetrics)) {
+    for (const metric of Array.from(tiktokInAppEventMetrics).concat(totalMetrics)) {
       let label, description;
       if (metric.startsWith('total_')) {
-        label = readableName(metric.replace('total_', ''));
+        label = 'Cost per ' + readableName(metric.replace('total_', ''));
         description = label;
       } else {
         label = 'Cost per Unique ' + readableName(metric);

@@ -14,11 +14,8 @@ export class MailchimpCampaignsReport extends LifetimeConnectorReport {
   dateColumns = ['send_time'];
   groupKeys = ['campaign_id'];
 
-  // TODO make joins into a class?
   joins = {
-    campaigns_dimensions: {
-      keys: ['campaign_id']
-    }
+    campaigns_dimensions: {keys: ['campaign_id']}
   };
 
   async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpCampaignsReportConfig) {

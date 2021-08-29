@@ -13,7 +13,7 @@ export class MailchimpLandingPagesReport extends LifetimeConnectorReport {
   snapshotDateColumn = 'day';
   dateColumns = ['day'];
   groupKeys = ['landing_page_id'];
-
+  
   async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpLandingPagesReportConfig) {
     const client = MailchimpAuth.getClient(account);
     const day: string = toShortISO(new Date());

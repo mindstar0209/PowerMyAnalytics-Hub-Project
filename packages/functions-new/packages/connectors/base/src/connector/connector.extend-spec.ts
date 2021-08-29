@@ -1,4 +1,5 @@
 import {Connector} from './connector';
+import {ConnectorReport} from './report/connector.report';
 
 export function testConnector(context: { connector: Connector }) {
   describe('Extended connector spec', () => {
@@ -14,6 +15,41 @@ export function testConnector(context: { connector: Connector }) {
     it('Connector type should not include more than one underscore', () => {
       const count = (context.connector.type.match(/_/g) || []).length;
       expect(count).toBeLessThanOrEqual(1);
+    });
+  });
+
+  describe('Connector Joins', () => {
+    it('should only join to existing reports', () => {
+      const existingReports = context.connector.reports.map(r => r.type);
+
+      for (const report of context.connector.reports) {
+        for (const joinType of Object.keys(report.joins)) {
+          expect(existingReports).toContain(joinType);
+        }
+      }
+    });
+
+    it('joins should not be circular', () => {
+      const {reports} = context.connector;
+      const traverse = (to: string, path: Array<string>) => {
+
+        try {
+          expect(path).not.toContain(to);
+        } catch (e) {
+          throw new Error(`Detected a circular join between: ${path.join(' -> ')} -> ${to}`);
+        }
+
+        path.push(to);
+
+        const report = reports.find(({type}) => type === to) as ConnectorReport;
+        for (const join of Object.keys(report.joins)) {
+          traverse(join, Array.from(path));
+        }
+      };
+
+      for (const report of reports) {
+        traverse(report.type, []);
+      }
     });
   });
 }

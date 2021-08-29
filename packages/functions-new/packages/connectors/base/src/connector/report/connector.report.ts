@@ -1,4 +1,13 @@
 import {ConfigItem} from '@pma/shared/types/connector';
+import {Dictionary} from '../../../../../../../shared/interfaces/dictionary.interface';
+
+export interface ConnectorReportJoin {
+  keys: string[];
+  canUseQuery?: boolean; // get all without using specifics ids
+  isUnique?: boolean; // 1 row per key in joined table
+  onlyLastRow?: boolean;
+  filters?: string[][];
+}
 
 export abstract class ConnectorReport {
   abstract readonly type: string;
@@ -19,6 +28,8 @@ export abstract class ConnectorReport {
   readonly defaultBackfillDays?: number; // To override the system wide task days default
 
   readonly asyncPollingWait: number = 1000; // For asynchronous tasks, how long to wait between polling
+
+  readonly joins: Dictionary<ConnectorReportJoin> = {}; // Which other reports this joins to. Must connect Acyclically.
 
   datesConfig(): ConfigItem | null {
     if (this.dateColumns.length <= 1) {

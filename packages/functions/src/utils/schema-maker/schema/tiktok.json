@@ -1,29 +1,30 @@
 [
   {
-  "name": "cost_per_generate_lead",
-  "tables": [
-    "ads"
-  ],
-  "label": "Cost per Generate Lead",
-  "formula": "SUM(spend)/SUM(total_sales_lead)",
-  "dataType": "NUMBER",
-  "semantics": {
-    "conceptType": "METRIC",
-    "semanticGroup": "CURRENCY"
-  }
-},  {
-  "name": "cost_per_sales_lead",
-  "tables": [
-    "ads"
-  ],
-  "label": "Cost per Unique Generate Lead",
-  "formula": "SUM(spend)/SUM(sales_lead)",
-  "dataType": "NUMBER",
-  "semantics": {
-    "conceptType": "METRIC",
-    "semanticGroup": "CURRENCY"
-  }
-},
+    "name": "cost_per_generate_lead",
+    "tables": [
+      "ads"
+    ],
+    "label": "Cost per Generate Lead",
+    "formula": "SUM(spend)/SUM(total_sales_lead)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "cost_per_sales_lead",
+    "tables": [
+      "ads"
+    ],
+    "label": "Cost per Unique Generate Lead",
+    "formula": "SUM(spend)/SUM(sales_lead)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
   {
     "name": "value_per_generate_lead",
     "tables": [

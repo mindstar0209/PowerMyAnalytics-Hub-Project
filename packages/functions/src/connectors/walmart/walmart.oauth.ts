@@ -10,6 +10,7 @@ import {CSV2JSON} from '../../utils/csv/csv-parser';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import * as uuid from 'uuid/v4';
+import {AuthorizationError} from '../../utils/errors/errors';
 
 export interface WalmartAccount extends ProviderAccountDocument {
   timezone?: string;
@@ -42,6 +43,21 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       ]
     }
   ];
+  // credentialsInfo: ConfigItem[] = [
+  //   {
+  //     type: 'INFO_LIST',
+  //     name: 'walmartInstructions',
+  //     displayName: 'Obtain your Client ID and Client Secret for Power My Analytics as your Solution Provider',
+  //     options: [
+  //       {label: 'Create your API Key', value: 'https://developer.walmart.com/doc/us/mp/us-mp-authorize/'},
+  //       {
+  //         label: 'Make sure that you specify read permissions (view_only) for the relevant scopes - orders, returns, shipping and reports.',
+  //         value: ''
+  //       },
+  //       {label: 'Use the Client ID and Client Secret as an input.', value: ''},
+  //     ]
+  //   }
+  // ];
 
   providerDetails = new OAuthDetailsProvider(this, this.credentialsInfo.concat(defaultCredentialsFields).concat([
     {
@@ -77,7 +93,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     });
 
     if (missingScopes.length > 0) {
-      throw new Error(`Please edit ChannelAdvisor Key Permissions. Scopes that missing the view_only permission: ${missingScopes.join(',')}`);
+      throw new Error(`Please edit the ChannelAdvisor Key Permissions for the API Key. Scopes that missing the view_only permission: ${missingScopes.join(',')}`);
     }
 
     token.scopes = walmartScopes; // store user scopes
@@ -209,8 +225,8 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       if (timezone) {
         account.timezone = timezone;
       }
-    } catch (e) { // client with Access denied for some reason walmart-549f7ae5-8230-42e1-94a1-c26eba643af3
-      console.error(e);
+    } catch (e) {
+      throw new AuthorizationError('API Key is missing the view_only permission for the shipping scope');
     }
 
     return account;

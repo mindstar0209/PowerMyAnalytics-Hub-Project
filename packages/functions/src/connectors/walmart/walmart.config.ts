@@ -12,6 +12,6 @@ export const walmartAuthenticationConfig: WalmartAuthenticationConfig = {
   channelType: '1318e9b8-bee5-4ffe-ade5-74ce2336a602' // 1269#issuecomment-836791828
 };
 
-export const walmartScopes = ['reports', 'orders', 'returns']; // scopes for our reports
+export const walmartScopes = ['reports', 'orders', 'returns']; // scopes for our reports ('shipping' scope enforce in the account function)
 
 export const walmartOrderStatuses = ['Delivered', 'Shipped', 'Acknowledged', 'Created', 'Cancelled'];

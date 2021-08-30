@@ -162,7 +162,7 @@
       "ads_platform",
       "ads_placement"
     ],
-    "label": "Real-time CVR (%)",
+    "label": "Real-time CVR",
     "description": "The percentage of results you received out of all the clicks of your ads",
     "formula": "SUM(real_time_conversion)/SUM(clicks)",
     "dataType": "NUMBER",
@@ -181,7 +181,7 @@
       "ads_platform",
       "ads_placement"
     ],
-    "label": "CVR (%)",
+    "label": "CVR",
     "description": "The percentage of results you received out of all the clicks of your ads",
     "formula": "SUM(conversion)/SUM(clicks)",
     "dataType": "NUMBER",
@@ -236,7 +236,7 @@
       "ads_platform",
       "ads_placement"
     ],
-    "label": "Real-time Result Rate (%)",
+    "label": "Real-time Result Rate",
     "description": "The percentage of results you received out of all the clicks of your ads",
     "formula": "SUM(real_time_result)/SUM(clicks)",
     "dataType": "NUMBER",
@@ -255,7 +255,7 @@
       "ads_platform",
       "ads_placement"
     ],
-    "label": "Result Rate (%)",
+    "label": "Result Rate",
     "description": "The percentage of results you received out of all the clicks of your ads",
     "formula": "SUM(result)/SUM(clicks)",
     "dataType": "NUMBER",

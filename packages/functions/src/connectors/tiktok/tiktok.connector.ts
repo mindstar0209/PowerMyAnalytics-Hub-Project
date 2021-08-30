@@ -175,7 +175,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       schema.push({
         name: `${metric}_rate`,
         tables: ['ads'],
-        label: `Unique ${readableName(metric)} Rate (%)`,
+        label: `Unique ${readableName(metric)} Rate`,
         description: `The percentage of unique ${readableName(metric)} events out of all app install events.`,
         dataType: 'NUMBER',
         formula: `SUM(${metric})/SUM(app_install)`,

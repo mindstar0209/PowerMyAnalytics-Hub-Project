@@ -173,6 +173,25 @@
     }
   },
   {
+    "name": "non_real_time_conversion_rate",
+    "tables": [
+      "ads",
+      "ads_age_gender",
+      "ads_country_code",
+      "ads_platform",
+      "ads_placement"
+    ],
+    "label": "CVR",
+    "description": "The percentage of results you received out of all the clicks of your ads",
+    "formula": "SUM(conversion)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
     "name": "effect_cost",
     "tables": [
       "ads",
@@ -191,6 +210,24 @@
     }
   },
   {
+    "name": "non_real_time_effect_cost",
+    "tables": [
+      "ads",
+      "ads_age_gender",
+      "ads_country_code",
+      "ads_platform",
+      "ads_placement"
+    ],
+    "label": "Cost Per Result",
+    "description": "The average cost for each result from your ads.",
+    "formula": "SUM(spend)/SUM(result)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
     "name": "effect_rate",
     "tables": [
       "ads",
@@ -202,6 +239,25 @@
     "label": "Real-time Result Rate",
     "description": "The percentage of results you received out of all the clicks of your ads",
     "formula": "SUM(real_time_result)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "non_real_time_effect_rate",
+    "tables": [
+      "ads",
+      "ads_age_gender",
+      "ads_country_code",
+      "ads_platform",
+      "ads_placement"
+    ],
+    "label": "Result Rate",
+    "description": "The percentage of results you received out of all the clicks of your ads",
+    "formula": "SUM(result)/SUM(clicks)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

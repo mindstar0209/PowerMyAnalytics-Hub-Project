@@ -145,7 +145,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
     }
 
     // Add extraction formulas
-    const totalMetrics: string[] = tiktokInAppEventMetrics.map(m => 'total_' + m);
+    const totalMetrics: string[] = tiktokInAppEventMetrics.map(m => 'total_' + m); // there are two type of metrics - the total counts and the unique times, of actions
     for (const metric of Array.from(tiktokInAppEventMetrics).concat(totalMetrics)) {
       let label, description;
       if (metric.startsWith('total_')) {
@@ -175,7 +175,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
       schema.push({
         name: `${metric}_rate`,
         tables: ['ads'],
-        label: readableName(metric),
+        label: `Unique ${readableName(metric)} Rate (%)`,
         description: `The percentage of unique ${readableName(metric)} events out of all app install events.`,
         dataType: 'NUMBER',
         formula: `SUM(${metric})/SUM(app_install)`,

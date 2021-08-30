@@ -594,8 +594,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
           // For sponsored posts
           if (d.asset_feed_spec) { // #2182
-            d.title = d.asset_feed_spec.titles[0] ? d.asset_feed_spec.titles[0].text : undefined;
-            d.body = d.asset_feed_spec.bodies[0] ? d.asset_feed_spec.bodies[0].text : undefined;
+            d.title = d.title ? d.title : d.asset_feed_spec.titles[0] ? d.asset_feed_spec.titles[0].text : undefined;
+            d.body = d.body ? d.body : d.asset_feed_spec.bodies[0] ? d.asset_feed_spec.bodies[0].text : undefined;
           }
 
           this.creativeUTMParams(d);

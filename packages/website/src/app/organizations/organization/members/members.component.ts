@@ -74,8 +74,8 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
         this.dataSource.sort = this.sort;
         this.dataSource.sortingDataAccessor = this.getSortingDataAccessor(organization);
         this.dataSource.filterPredicate =
-          (user: PublicUserData, filter: string) =>
-            this.strContains(user.displayName, filter) || this.strContains(user.email, filter) || this.strContains(organization.users[user.uid], filter);
+          (user: PublicUserData, filterValue: string) =>
+            this.strContains(user.displayName, filterValue) || this.strContains(user.email, filterValue) || this.strContains(organization.users[user.uid], filterValue);
         this.dataSource.filter = this.filterSearch;
 
         this.organization = organization;

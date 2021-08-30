@@ -51,20 +51,20 @@ export class NotificationsListComponent extends BaseComponent implements OnInit 
   constructor(private store: Store, private router: Router) {
     super();
 
-    // Filter on notificaton types 
+    // Filter on notificaton types
     (Object.keys(NotificationType) as Array<keyof typeof NotificationType>)
       .filter(k => k !== 'DataStudioTemplateError')
       .map(k => {
         return this.notificationTypes.push({
           id: k,
           label: this.notificationTypesFriendly[k]
-        })
+        });
       });
 
     this.notificationTypes.unshift({
       id: 'all',
       label: 'ALL'
-    })
+    });
   }
 
   ngOnInit(): void {
@@ -91,9 +91,9 @@ export class NotificationsListComponent extends BaseComponent implements OnInit 
     // Filter on type and content
     const filterSearchClean = this.filterSearch.toLowerCase();
 
-    this.notificationsFiltered = this.notifications.filter(n => 
+    this.notificationsFiltered = this.notifications.filter(n =>
       (this.filterType === 'all' || n.type === NotificationType[this.filterType]) &&
-      (this.filterSearch === '' || n.type !== NotificationType.AccountTokenExpired || (n.type === NotificationType.AccountTokenExpired && this.flatten(n)['provider_title'].toLowerCase().indexOf(filterSearchClean) !== -1)
+      (this.filterSearch === '' || n.type !== NotificationType.AccountTokenExpired || (n.type === NotificationType.AccountTokenExpired && this.flatten(n).provider_title.toLowerCase().indexOf(filterSearchClean) !== -1)
       )
     );
   }
@@ -112,7 +112,7 @@ export class NotificationsListComponent extends BaseComponent implements OnInit 
         default:
           return notification.type;
       }
-    }
+    };
   }
 
   async dispatch(notification: NotificationModel, action: NotificationAction) {

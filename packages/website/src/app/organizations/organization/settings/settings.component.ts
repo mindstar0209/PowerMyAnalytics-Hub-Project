@@ -192,7 +192,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
       takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
     ).subscribe();
   }
-  
+
   removeMember(organizationId: string, userId: string, title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 

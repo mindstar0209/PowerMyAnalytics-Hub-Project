@@ -27,7 +27,7 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
   @Select(state => state.logs) logs$: Observable<LogsStateModel>;
-  
+
   @Input() account: OrganizationModelConnectionUsage;
   @Input() accountUsageKey: string;
   @Output() toggleAccountDetail = new EventEmitter<string[]>();

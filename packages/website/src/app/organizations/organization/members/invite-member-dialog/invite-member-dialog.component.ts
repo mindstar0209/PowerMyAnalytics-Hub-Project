@@ -23,7 +23,7 @@ export class InviteMemberDialogComponent extends BaseComponent {
 
   form: FormGroup = new FormGroup({
     email: new FormControl(null, [Validators.required, Validators.email]),
-    //role: new FormControl(null, [Validators.required, CustomValidators.in(this.availableRoles)])
+    // role: new FormControl(null, [Validators.required, CustomValidators.in(this.availableRoles)])
   });
 
   isLoading = false;
@@ -38,7 +38,7 @@ export class InviteMemberDialogComponent extends BaseComponent {
 
   submit() {
     const email = this.form.get('email').value;
-    const role = UserRole.Editor; //this.form.get('role').value;
+    const role = UserRole.Editor; // this.form.get('role').value;
 
     this.isLoading = true;
 

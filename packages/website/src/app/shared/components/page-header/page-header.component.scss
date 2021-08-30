@@ -1,0 +1,34 @@
+@import "variables";
+
+#page-header {
+  margin: 0px 32px 32px 32px;
+  background-color: white;
+  font-family: 'Product Sans', Roboto sans-serif;
+  font-size: 32px;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.header-image {
+  height: 150px;
+  margin-right: 32px;
+}
+
+.header-text {
+  padding-right: 24px;
+}
+
+.header-title {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.header-description {
+  margin-top: 12px;
+  font-size: 16px;
+}

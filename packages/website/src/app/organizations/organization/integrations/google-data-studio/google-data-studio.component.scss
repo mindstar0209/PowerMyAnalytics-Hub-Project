@@ -25,3 +25,7 @@
     grid-template-columns: repeat(6, 1fr);
   }
 }
+
+::ng-deep .filter-input.mat-form-field-appearance-outline .mat-form-field-wrapper {
+  padding-bottom: 0px
+}

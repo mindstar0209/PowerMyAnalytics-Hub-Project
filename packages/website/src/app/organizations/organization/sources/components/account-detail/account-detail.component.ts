@@ -14,6 +14,10 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 
+import {EntityLogModel} from '@pma/shared/types/logs';
+import {ResetLogs, StreamLogs} from '@core/store/logs/logs.actions';
+import {LogsStateModel} from '@core/store/logs/logs.state';
+
 @Component({
   selector: 'app-account-detail',
   templateUrl: './account-detail.component.html',
@@ -22,10 +26,16 @@ import {MatSnackBar} from '@angular/material/snack-bar';
 export class AccountDetailComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
-
+  @Select(state => state.logs) logs$: Observable<LogsStateModel>;
+  
   @Input() account: OrganizationModelConnectionUsage;
   @Input() accountUsageKey: string;
   @Output() toggleAccountDetail = new EventEmitter<string[]>();
+
+  // Logs
+  isLogsAvailable = false;
+  logsFiltered: EntityLogModel[] = [];
+  logTypes = ['account.usageUpdated', 'account.accountConnected', 'tokenRefreshFailed', 'account.tokenRefreshed'];
 
   connectorUsage: ConnectorUsage;
 
@@ -41,6 +51,22 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
   ngOnInit(): void {
     this.connectorUsage = this.account.usageDetail.find(u => u.usageKey === this.accountUsageKey);
     // console.log('Detail usage:', this.accountUsageKey, this.connectorUsage);
+
+    // Stream logs for the account
+    const entityPath = 'accounts/' + this.account.id;
+    this.store.dispatch(new StreamLogs(entityPath));
+
+    this.logs$.pipe(
+      filter((state: LogsStateModel) => state && state.isInitialized),
+      tap((state: LogsStateModel) => {
+        this.logsFiltered = state.collection.filter(l => this.logTypes.indexOf(l.type) !== -1);
+        this.isLogsAvailable = true;
+
+        // Stop streaming logs
+        this.store.dispatch(new ResetLogs());
+      }),
+      takeUntil((this.ngUnsubscribe))
+    ).subscribe();
   }
 
   async removeUsage(usage: ConnectorUsage, title: string) {

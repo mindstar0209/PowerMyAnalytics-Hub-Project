@@ -4,12 +4,11 @@ app-sign-in-with-google {
   margin: auto;
 }
 
-.add-import {
-  margin-bottom: 8px;
-  align-self: flex-end;
-}
-
 app-imports-table {
   border-radius: 8px;
   overflow: hidden;
+}
+
+::ng-deep .filter-input.mat-form-field-appearance-outline .mat-form-field-wrapper {
+  padding-bottom: 0px
 }

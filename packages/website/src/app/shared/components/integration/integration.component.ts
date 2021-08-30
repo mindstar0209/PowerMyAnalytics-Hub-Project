@@ -22,7 +22,7 @@ export class IntegrationComponent extends BaseComponent implements OnInit {
   @Input() type: string;
   integration: OrganizationModelIntegration;
   integrationEnabled = false;
-  translationPath = 'organizations.organization.integrations';
+  translationPath = 'organizations.organization.integrations.status';
 
   trialEndDate = new Date();
   trialDays = 14;

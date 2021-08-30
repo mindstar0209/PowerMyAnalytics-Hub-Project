@@ -8,13 +8,15 @@
     </button>
 
     <!-- Usage connector and name (subaccount or 'Main account') -->
-    <div class="flex-row-start flex-row-align-center">
-      <app-picture *ngIf="connectors$ | async as connectors" class="connector-logo"
+    <div *ngIf="connectors$ | async as connectors" class="flex-row-start flex-row-align-center">
+      <app-picture class="connector-logo"
                   [alt]="connectors.entities[connectorUsage.connector]?.title"
                   [formats]="['png']"
                   [matTooltip]="connectors.entities[connectorUsage.connector]?.title"
-                  [srcset]="connectors.entities[connectorUsage.connector]?.logoPath"></app-picture>
+                  [srcset]="connectors.entities[connectorUsage.connector]?.logoPath"
+                  [encapsulate]="'height'"></app-picture>
 
+      <span class="connector-title color-info">{{ connectors.entities[connectorUsage.connector].title }}</span>
       <span *ngIf="connectorUsage.usageName" class="usage-name">{{ connectorUsage.usageName }}</span>
       <span *ngIf="!connectorUsage.usageName" class="usage-name">Main account</span>
     </div>
@@ -65,4 +67,12 @@
       </button>
     </div>
   </div>
+
+  <!-- Logs -->
+  <div class="flex-row-start flex-row-align-center list-header">
+    <span class="list-title color-info">{{ t('logs') }}</span> 
+  </div>
+
+  <mat-progress-bar *ngIf="!isLogsAvailable" mode="indeterminate"></mat-progress-bar>
+  <app-logs-table *ngIf="isLogsAvailable" [logs]="logsFiltered"></app-logs-table>
 </ng-container>

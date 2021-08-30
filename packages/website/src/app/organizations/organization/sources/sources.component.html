@@ -1,5 +1,6 @@
 <ng-container *transloco="let t; read: 'organizations.organization.sources'">
   <app-page-title *ngIf="!isShowingAccountDetail" [title]="t('title')" [icon]="'layers'"></app-page-title>
+  <app-page-header *ngIf="!isShowingAccountDetail" [page]="'sources'"></app-page-header>
 
   <div class="container-vertical">
     <!-- Account usage detail -->
@@ -12,14 +13,14 @@
      <!-- Accounts list -->
     <ng-container *ngIf="!isShowingAccountDetail">
       <!-- Filter accounts and add account -->
-      <div class="flex-row-between flex-row-align-center account-list-header">
+      <div class="flex-row-between flex-row-align-center list-header">
         <div class="flex-row-start flex-row-align-center">
-          <span class="account-list-title color-info">{{ t('accountList') }}</span> 
+          <span class="list-title color-info">{{ t('accountList') }}</span> 
         </div>
 
-        <div class="flex-row-start flex-row-align-center filter-input-smaller">
+        <div class="flex-row-start flex-row-align-center filter-input-font">
           <!-- Filter on search string -->
-          <mat-form-field appearance="outline" class="filter-input filter-input-wide account-list-header-element">
+          <mat-form-field appearance="outline" class="filter-input list-header-element">
             <mat-label>{{ t('filterSearch') }}</mat-label>
             <input [(ngModel)]="filterSearch" matInput (keyup)="updateDataSource()"/>
 
@@ -32,10 +33,10 @@
           </mat-form-field>
           
           <!-- Filter on connector type -->
-          <mat-form-field appearance="outline" class="filter-input account-list-header-element" *ngIf="connectors$ | async as connectors">
+          <mat-form-field appearance="outline" class="filter-input filter-input-small list-header-element" *ngIf="connectors$ | async as connectors">
             <mat-label>{{ t('filterConnector') }}</mat-label>
             <mat-select [(ngModel)]="filterConnectorType" (selectionChange)="filterConnectorType = $event.value; updateDataSource()">
-              <mat-option [value]="''">Any</mat-option>
+              <mat-option [value]="''">ALL</mat-option>
               <mat-option *ngFor="let connector of connectorsFiltered" [value]="connector.type">
                 {{ connector.title }}
               </mat-option>
@@ -68,6 +69,7 @@
                                 [matTooltip]="connectors.entities[connector]?.title"
                                 [matTooltipClass]="'explanation-tooltip'"
                                 [srcset]="connectors.entities[connector]?.logoPath"
+                                [encapsulate]="'height'"
                                 [style.left.px]="-15 * i"></app-picture>
                 </div>
               </ng-container>
@@ -80,7 +82,8 @@
                               [alt]="providers.entities[account.provider].title"
                               [matTooltip]="providers.entities[account.provider].title"
                               [matTooltipClass]="'explanation-tooltip'"
-                              [srcset]="providers.entities[account.provider].logoPath"></app-picture>
+                              [srcset]="providers.entities[account.provider].logoPath"
+                              [encapsulate]="'height'"></app-picture>
                 </div>
               </ng-container>
 
@@ -148,7 +151,7 @@
         </ng-container>
 
         <!-- Row definitions -->
-        <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row id="table-header"></tr>
+        <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row id="table-columns"></tr>
 
         <tr mat-row *matRowDef="let account; columns: displayedColumns;"
             class="account-row"

@@ -54,12 +54,6 @@ export class NavSideComponent implements OnInit {
       groupRouteIsOrganization: true,
       groupItems: [
         {
-          titleKey: 'reports.dataExplorer',
-          route: 'explorer',
-          iconImage: '',
-          icon: 'explore'
-        },
-        {
           titleKey: 'reports.dataStudio',
           route: 'google-data-studio',
           iconImage: 'google-data-studio.png'
@@ -73,6 +67,12 @@ export class NavSideComponent implements OnInit {
           titleKey: 'reports.excel',
           route: 'excel',
           iconImage: 'excel.png'
+        },
+        {
+          titleKey: 'reports.dataExplorer',
+          route: 'explorer',
+          iconImage: '',
+          icon: 'explore'
         }
       ]
     },

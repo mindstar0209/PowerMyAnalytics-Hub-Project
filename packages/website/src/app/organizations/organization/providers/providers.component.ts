@@ -30,6 +30,8 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
 
   accountsCounter = {};
   providersSorted: ConnectorProviderModel[] = [];
+  providersFiltered: ConnectorProviderModel[] = [];
+  filterSearch = '';
   accountsIdsAdded: string[] = [];
 
   constructor(private router: Router,
@@ -78,12 +80,26 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
         this.providersSorted = [];
         providersSorted.forEach((provider: ConnectorProviderModel) => {
           const providerCopy: ConnectorProviderModel = Object.assign({}, provider) as ConnectorProviderModel;
-          providerCopy.isError = connectionsTokenExpired.find(c => c.type === provider.type) ? true : false;
+          // Hide account errors when adding a new account
+          // providerCopy.isError = connectionsTokenExpired.find(c => c.type === provider.type) ? true : false;
           this.providersSorted.push(providerCopy);
         });
+
+        this.filterProviders();
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
+
+  filterProviders() {
+    // Filter providers on search string
+
+    if (this.filterSearch === '') {
+      this.providersFiltered = this.providersSorted;
+    } else {
+      const filterSearchClean = this.filterSearch.toLowerCase();
+      this.providersFiltered = this.providersSorted.filter(p => p.title.toLowerCase().indexOf(filterSearchClean) > -1);
+    }
   }
 
   private onQueryParams() {

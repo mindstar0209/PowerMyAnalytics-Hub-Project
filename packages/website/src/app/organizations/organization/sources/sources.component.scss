@@ -3,58 +3,11 @@
 
 /* Accounts list filterting */
 
-.account-list-title {
-  font-size: 24px;
-}
-
-.account-list-header {
-  margin-bottom: 12px;
-}
-
-.account-list-header-element {
-  margin-right: 24px;
-}
-
-.filter-input-smaller {
-  font-size: 14px;
-}
-
-.filter-input {
-  width: 220px;
-}
-
-.filter-input-wide  {
-  width: 300px;
-}
-
 ::ng-deep .filter-input.mat-form-field-appearance-outline .mat-form-field-wrapper {
   padding-bottom: 0px
 }
 
 /* Accounts table */
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-#table-header {
-  background-color: white;
-
-  th.mat-header-cell {
-    color: rgb(0, 0, 0, .5);
-    font-size: 14px;
-    font-weight: 500;
-  }
-}
-
-tr.account-row:hover {
-  background: whitesmoke;
-}
-
-tr.account-row:active {
-  background: #efefef;
-}
 
 .account-row td {
   border-bottom-width: 0;
@@ -135,6 +88,7 @@ app-accounts {
   display: block;
   height: 30px;
   position: relative;
+  background-color: white;
 }
 
 .error-icon {

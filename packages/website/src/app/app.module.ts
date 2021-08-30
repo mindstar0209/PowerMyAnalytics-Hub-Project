@@ -17,7 +17,6 @@ import {LogsDialogComponent} from './components/logs-dialog/logs-dialog.componen
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatTableModule} from '@angular/material/table';
 import {MatPaginatorModule} from '@angular/material/paginator';
-import {LogsTableComponent} from './components/logs-dialog/logs-table/logs-table.component';
 import {MatSortModule} from '@angular/material/sort';
 import {GetStartedComponent} from './components/get-started/get-started.component';
 import {MatTooltipModule} from '@angular/material/tooltip';
@@ -38,7 +37,6 @@ import {MatListModule } from '@angular/material/list';
     NotificationsComponent,
     BannerComponent,
     LogsDialogComponent,
-    LogsTableComponent,
     GetStartedComponent,
     NavSideComponent
   ],

@@ -42,6 +42,7 @@ import {BaseComponent} from './components/base/base.component';
 import {ConfigFormComponent} from './components/config-form/config-form.component';
 import {ConfirmDialogComponent} from './components/confirm-dialog/confirm-dialog.component';
 import {PageTitleComponent} from './components/page-title/page-title.component';
+import {PageHeaderComponent} from './components/page-header/page-header.component';
 import {PictureComponent} from './components/picture/picture.component';
 import {TableUserCellComponent} from './components/table-user-cell/table-user-cell.component';
 import {UserPipe} from './pipes/auth/user.pipe';
@@ -76,6 +77,7 @@ import {IntegrationComponent} from './components/integration/integration.compone
 import {UsageTableComponent} from './components/usage-table/usage-table.component';
 import {BackfillMenuModule} from '../components/backfill-menu/backfill-menu.module';
 import {MatIconModule} from '@angular/material/icon';
+import {LogsTableComponent} from '../components/logs-dialog/logs-table/logs-table.component';
 import {faTimesCircle} from '@fortawesome/pro-solid-svg-icons/faTimesCircle';
 import {faBolt} from '@fortawesome/pro-solid-svg-icons/faBolt';
 
@@ -97,6 +99,7 @@ const sharedComponents = [
   ProviderCardComponent,
   BaseComponent,
   PageTitleComponent,
+  PageHeaderComponent,
   ConfirmDialogComponent,
   PromptDialogComponent,
   ConfigFormComponent,
@@ -104,7 +107,8 @@ const sharedComponents = [
   IconComponent,
   SheetsTableComponent,
   IntegrationComponent,
-  UsageTableComponent
+  UsageTableComponent,
+  LogsTableComponent
 ];
 
 @NgModule({
@@ -118,6 +122,7 @@ const sharedComponents = [
     FontAwesomeModule,
     MatIconModule,
     PageTitleComponent,
+    PageHeaderComponent,
     ConfigFormComponent
   ],
   imports: [

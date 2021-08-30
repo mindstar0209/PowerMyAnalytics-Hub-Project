@@ -136,7 +136,10 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
       filter(state => state && state.isInitialized),
       map(state => state.collection),
       tap((connectors: ConnectorModel[]) => {
-        this.connectorsFiltered = connectors.filter(c => c.provider !== 'google' || this.connectorsGoogle.findIndex(g => g === c.type) > -1);
+        // Get active connectors sorted alphabetically
+        this.connectorsFiltered = connectors
+          .filter(c => c.provider !== 'google' || this.connectorsGoogle.findIndex(g => g === c.type) > -1)
+          .sort((a, b) => a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1);
 
         connectors.forEach(c => {
           this.connectorsProvider[c.type] = c.provider;
@@ -279,7 +282,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
 
           if (
             (this.filterConnectorType === '' || connection.type === this.connectorsProvider[this.filterConnectorType]) &&
-            (this.filterSearch === '' || [connection.data.displayName, connection.data.email || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1))) {
+            (this.filterSearch === '' || [connection.provider, connection.data.displayName, connection.data.email || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1))) {
             connectionsFiltered.push(connection);
             // console.log('Filter connection:', connection.id, 'no subaccounts but main account matched (provider or user)');
           } else {
@@ -291,7 +294,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
 
           const usageDetailFiltered = connection.usageDetail.filter(u =>
             (this.filterConnectorType === '' || u.connector === this.filterConnectorType) &&
-            (this.filterSearch === '' || [connection.data.displayName, connection.data.email || '', u.usageName || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1)));
+            (this.filterSearch === '' || [connection.provider, connection.data.displayName, connection.data.email || '', u.usageName || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1)));
 
           if (usageDetailFiltered.length === 0) {
             // console.log('Filter connection:', connection.id, 'subaccounts but none matched');
@@ -334,7 +337,6 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
       sortColumn = 'actions';
     }
 
-    console.log('sortByInitial:', sortColumn);
     this.sortBy(sortColumn);
   }
 

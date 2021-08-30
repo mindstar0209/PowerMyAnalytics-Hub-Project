@@ -22,16 +22,25 @@
   }
  }
 
- .usage-name {
-    font-size: 18px;
-    margin-left: 16px;
- }
+.connector-title {
+  font-size: 28px;
+  margin-left: 16px;
+}
 
- /* Account usage info */
+.usage-name {
+  font-size: 18px;
+  margin-left: 16px;
+}
 
- .usage-card {
+/* Account usage info */
+
+.usage-info {
+  margin-bottom: 24px;
+}
+
+.usage-card {
   padding: 20px;
- }
+}
 
 .usage-property {
   display: flex;

@@ -1,5 +1,6 @@
 import {CommonModule} from '@angular/common';
 import {NgModule} from '@angular/core';
+import {FormsModule} from '@angular/forms';
 import {ReactiveFormsModule} from '@angular/forms';
 import {MatButtonModule} from '@angular/material/button';
 import {MatDialogModule} from '@angular/material/dialog';
@@ -24,7 +25,6 @@ import {MatMenuModule} from '@angular/material/menu';
 import {ConnectorsState} from '@store/connectors/connectors.state';
 import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 
-
 @NgModule({
   declarations: [
     ProvidersComponent,
@@ -47,6 +47,7 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
     MatFormFieldModule,
     MatInputModule,
     ReactiveFormsModule,
+    FormsModule,
     MatSelectModule,
     MatDialogModule,
     MatMenuModule,

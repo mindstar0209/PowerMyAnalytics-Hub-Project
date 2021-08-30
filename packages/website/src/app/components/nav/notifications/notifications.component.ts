@@ -22,8 +22,12 @@ export class NotificationsComponent extends BaseComponent implements AfterViewIn
   @Select(state => state.notifications) notificationsState$: Observable<NotificationsStateModel>;
   @ViewChild(MatMenu) menu;
 
+  organizationId: string;
+
   constructor(private store: Store, private router: Router) {
     super();
+
+    this.organizationId = this.store.snapshot().organizations.selectedId;
   }
 
   ngAfterViewInit(): void {

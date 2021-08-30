@@ -12,10 +12,9 @@
             <ng-container *transloco="let t; read: 'organizations.organization.billing'">
               <h2>
                 <span>{{ t('planCurrent') }}:&nbsp;&nbsp;</span>
-                <span
-                  class="plan-current">{{t('planTitle', {plan: t("planCode." + organization.billing.planCode)})}}</span>
-                <span *ngIf="planCurrent.isYearly">&nbsp;&nbsp;({{t('yearly')}})</span>
-                <span *ngIf="!planCurrent.isYearly">&nbsp;&nbsp;({{t('monthly')}})</span>
+                <span class="color-blue plan-title">{{t('planTitle', {plan: t("planCode." + organization.billing.planCode)})}}</span>
+                <span class="color-blue plan-title" *ngIf="planCurrent.isYearly">&nbsp;&nbsp;({{t('yearly')}})</span>
+                <span class="color-blue plan-title" *ngIf="!planCurrent.isYearly">&nbsp;&nbsp;({{t('monthly')}})</span>
               </h2>
             </ng-container>
           </ng-container>
@@ -44,7 +43,9 @@
               <tr>
                 <td><strong>{{t('rows.planName')}}</strong></td>
                 <td></td>
-                <td *ngFor="let plan of plans" [class.plan-current]="planCurrent.codeMonthly == plan.monthlyCode"
+                <td *ngFor="let plan of plans"
+                    [class.color-blue]="planCurrent.codeMonthly == plan.monthlyCode"
+                    [class.plant-title]="planCurrent.codeMonthly == plan.monthlyCode"
                     [class.plan-selected-top]="planCurrent.codeMonthly == plan.monthlyCode"
                     [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
                     class="td-align-center">
@@ -205,35 +206,25 @@
                 <td *ngFor="let plan of plans" class="td-align-center">
                   <ng-container
                     *ngIf="organization && organization.billing.isActive">
-                    <button (click)="changePlan(plan, t('changePlanConfirm'))"
-                            *ngIf="planCurrent.codeMonthly == plan.monthlyCode && planCurrent.code == plan.monthlyCode && isYearly"
-                            class="billing-button-action"
-                            color="primary"
-                            mat-stroked-button>{{t('switchToYearly') | uppercase}}</button>
+                    <button mat-flat-button class="button-standard"
+                            (click)="changePlan(plan, t('changePlanConfirm'))"
+                            *ngIf="planCurrent.codeMonthly == plan.monthlyCode && planCurrent.code == plan.monthlyCode && isYearly">{{t('switchToYearly')}}</button>
 
-                    <button (click)="changePlan(plan, t('changePlanConfirm'))"
-                            *ngIf="planCurrent.codeMonthly == plan.monthlyCode && planCurrent.code == plan.yearlyCode && !isYearly"
-                            class="billing-button-action"
-                            color="primary"
-                            mat-stroked-button>{{t('switchToMonthly') | uppercase}}</button>
+                    <button mat-flat-button class="button-standard"
+                            (click)="changePlan(plan, t('changePlanConfirm'))"
+                            *ngIf="planCurrent.codeMonthly == plan.monthlyCode && planCurrent.code == plan.yearlyCode && !isYearly">{{t('switchToMonthly')}}</button>
 
-                    <button (click)="changePlan(plan, t('changePlanConfirm'))"
-                            *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level > plan.level"
-                            class="billing-button-action "
-                            color="primary"
-                            mat-stroked-button>{{t('downgrade') | uppercase}}</button>
+                    <button mat-stroked-button class="button-standard-stroked"
+                            (click)="changePlan(plan, t('changePlanConfirm'))"
+                            *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level > plan.level">{{t('downgrade')}}</button>
 
-                    <button (click)="changePlan(plan, t('changePlanConfirm'))"
-                            *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level < 4"
-                            class="billing-button-action"
-                            color="primary"
-                            mat-stroked-button>{{t('upgrade') | uppercase}}</button>
+                    <button mat-flat-button class="button-standard"
+                            (click)="changePlan(plan, t('changePlanConfirm'))"
+                            *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level <= 4">{{t('upgrade')}}</button>
 
-                    <button (click)="getQuote(t('getQuote'), t('telephoneFormatted'))"
-                            *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level == 4"
-                            class="billing-button-nav"
-                            color="primary"
-                            mat-stroked-button>{{t('quote') | uppercase}}</button>
+                    <button mat-flat-button class="button-standard"
+                            (click)="getQuote(t('getQuote'), t('telephoneFormatted'))"
+                            *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level > 4">{{t('quote')}}</button>
                   </ng-container>
                 </td>
               </tr>
@@ -370,7 +361,7 @@
             <table mat-table *ngIf="estimateDataSource" [dataSource]="estimateDataSource" id="table-estimator">
               <ng-container matColumnDef="rowLabel">]
                 <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" [class.td-estimate-best-left]="data.isLeastCost" mat-cell>
-                  <span [class.plan-current]="data.rowType !== 'header'">{{data.rowLabel}}</span>
+                  <span [class.color-blue]="data.rowType !== 'header'">{{data.rowLabel}}</span>
                   <span *ngIf="data.rowType == 'header' && isYearly">&nbsp;&nbsp;({{ t('yearly') }})</span>
                   <span *ngIf="data.rowType == 'header' && !isYearly">&nbsp;&nbsp;({{ t('monthly') }})</span>
                 </td>
@@ -429,56 +420,5 @@
 
         </mat-card-content>
       </mat-card>
-
-      <!-- Pause/resume subscription (show only when route is Billing and only for 'live' subscriptions) -->
-      <br/>
-      <ng-container *ngIf="isBillingRoute && organization$ | async as organization">
-        <ng-container *ngIf="organization?.billing as billing">
-          <ng-container *ngIf="billing.status === 'live' || billing.status === 'paused'">
-            <mat-card class="billing-card billing-card-warn">
-              <mat-card-content>
-                <h2 *ngIf="billing.status === 'live'" id="action-pause">{{t('pausePlan')}}</h2>
-                <h2 *ngIf="billing.status === 'paused'" id="action-resume">{{t('resumePlan')}}</h2>
-                <br/>
-
-                <ng-container *ngIf="billing.status === 'live'">
-                  <fa-icon [icon]="['fas', 'exclamation-triangle']" class="billing-warn"></fa-icon>
-                  <span class="color-info">&nbsp;&nbsp;{{ t('pausePlanWarning') }}</span>
-                  <br/><br/>
-                </ng-container>
-
-                <br/>
-                <span class="color-info">{{t('cancelInstructions')}}</span>
-                <span class="color-info">&nbsp;&nbsp;({{accountEmail}})</span>
-
-                <br/><br/>
-                <form (keydown.enter)="$event.preventDefault()" [formGroup]="form" id="form">
-                  <div class="flex-row-start flex-row-align-baseline">
-                    <mat-form-field [style.width.px]="250">
-                      <mat-label>{{t('cancelEmailAddress')}}</mat-label>
-                      <input formControlName="email" matInput>
-                    </mat-form-field>
-
-                    <div class="spacer"></div>
-                    <button (click)="pauseTogglePlan(billing.status, t('pausePlanConfirm', {name: organization.name}))"
-                            *ngIf="billing.status === 'live'" [disabled]="!form.valid" class="billing-button-warn"
-                            form="form"
-                            mat-stroked-button>
-                      {{t('pausePlan') | uppercase}}
-                    </button>
-
-                    <button (click)="pauseTogglePlan(billing.status, t('resumePlanConfirm', {name: organization.name}))"
-                            *ngIf="billing.status === 'paused'" [disabled]="!form.valid" class="billing-button-warn"
-                            form="form"
-                            mat-stroked-button>
-                      {{t('resumePlan') | uppercase}}
-                    </button>
-                  </div>
-                </form>
-              </mat-card-content>
-            </mat-card>
-          </ng-container>
-        </ng-container>
-      </ng-container>
   </div>
 </ng-container>

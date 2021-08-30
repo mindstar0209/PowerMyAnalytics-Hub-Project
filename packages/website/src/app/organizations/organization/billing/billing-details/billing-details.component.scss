@@ -3,7 +3,7 @@
 /* Billing status and payment */
 
 #billing-details {
-  max-width: 660px;
+  margin-right: 32px;
 }
 
 #card-details {
@@ -38,10 +38,6 @@
 
 #billing-icon-vat {
   color: mat-color($mat-blue-gray, 500);
-}
-
-.billing-warning {
-  line-height: 22px;
 }
 
 /* Billing payment iframe */

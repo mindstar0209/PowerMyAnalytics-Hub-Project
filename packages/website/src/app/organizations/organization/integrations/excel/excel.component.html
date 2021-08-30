@@ -1,55 +1,65 @@
 <ng-container *transloco="let t; read: 'organizations.organization.integrations.excel'">
   <app-page-title [title]="t('title')" [info]="t('description')" [iconImage]="'excel.png'"></app-page-title>
+  <app-page-header [page]="'reportsExcel'"></app-page-header>
 
   <div class="container-vertical">
-    <div id="integration-header" class="flex-row-between flex-row-align-start">
-      <div>
-        <p class="integration-source-link">
-          <img alt="Source" src="/assets/images/square-green.png" width="20">&nbsp;&nbsp;
-          <a href="https://appsource.microsoft.com/en-us/product/office/WA200002101" target="_blank">Excel Data Connector add-in</a>
-        </p>
-        <p class="integration-source-link">
-          <img alt="Source" src="/assets/images/square-green.png" width="20">&nbsp;&nbsp;
-          <a href="https://support.powermyanalytics.com/portal/en/kb/articles/microsoft-excel-data-integration-guide" target="_blank">Excel Integration Guide</a>
-        </p>
-      </div>
+    <!-- Integration status 
+    <app-integration type="sheets"></app-integration>-->
 
-      <!-- Integration status -->
-      <app-integration type="sheets"></app-integration>
-    </div>
-
-    <br/><br/>
     <div *ngIf="sheetsData$ | async as sheetsData">
+      <!-- Loading -->
       <ng-container *ngIf="!sheetsData.isInitialized">
         <mat-progress-bar mode="indeterminate"></mat-progress-bar>
       </ng-container>
 
       <ng-container *ngIf="sheetsData.isInitialized">
-        <!-- Integration messages -->
-
+        <!-- Integration message -->
         <div *ngIf="connectionsCount == 0">
           {{'organizations.organization.integrations.google-sheets.no-connections' | transloco}}
         </div>
 
-        <div *ngIf="connectionsCount > 0 && sheetsData.sheets.length == 0">
-          <p style="text-align:center">
-            {{'organizations.organization.integrations.excel.add-in-link' | transloco}}
-          </p>
-          <p style="text-align:center">
-            <img alt="Connect" src="/assets/images/square-green.png" width="100">
-          </p>
-          <p style="text-align:center">
-            <a href="https://appsource.microsoft.com/en-us/product/office/WA200002101" target="_blank">
-              Excel Data Connector
-            </a>
-          </p>
-          <br>
+        <!-- Filter -->
+        <div class="flex-row-between flex-row-align-center list-header">
+          <div class="flex-row-start flex-row-align-center">
+            <span class="list-title color-info">{{ t('reportList') }}</span> 
+          </div>
+
+          <div class="flex-row-start flex-row-align-center filter-input-font">
+            <!-- Filter on user (when current user is hub owner) -->
+            <mat-form-field *ngIf="userIsOwner" appearance="outline" class="filter-input list-header-element">
+              <mat-label>{{ t('filterUser') }}</mat-label>
+              <mat-select [(ngModel)]="filter" (selectionChange)="filter = $event.value; filterSheets()">
+                <mat-option *ngFor="let filter of filters" [value]="filter.value">
+                  {{filter.name}}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <!-- Filter on search string -->
+            <mat-form-field appearance="outline" class="filter-input list-header-element">
+              <mat-label>{{ t('filterSearch') }}</mat-label>
+              <input [(ngModel)]="filterSearch" matInput (keyup)="filterSheets()"/>
+
+              <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear" (click)="filterSearch = ''; filterSheets()">
+                <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+              </button>
+              <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
+                <mat-icon fontSet="material-icons-outlined">search</mat-icon>
+              </button>
+            </mat-form-field>
+
+            <!-- Open Excel Online -->
+            <button mat-flat-button class="button-standard button-large" (click)="openExcelOnline()">
+              <mat-icon class="button-icon">open_in_new</mat-icon>{{ t('openExcelOnline') }}</button>
+          </div>
         </div>
 
         <!-- Sheets table -->
+        <app-sheets-table *ngIf="sheetsFiltered.length > 0" [sheets]="sheetsFiltered" platform="excel"></app-sheets-table>
 
-        <app-sheets-table *ngIf="sheetsData.excel.length > 0" [sheets]="sheetsData.excel"
-                          platform="excel"></app-sheets-table>
+        <div *ngIf="sheetsFiltered.length == 0" class="list-empty color-nav">
+          {{ t('noReportsFound') }}
+        </div>
       </ng-container>
     </div>
   </div>

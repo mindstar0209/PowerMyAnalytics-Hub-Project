@@ -3,20 +3,19 @@
     <ng-container *ngIf="organization$ | async as organization">
       <ng-container *ngIf="organization?.billing as billing">
 
-        <div class="flex-row-between flex-row-align-start">
+        <div class="flex-row-start flex-row-align-start">
           <div id="billing-details">
             <!-- "Pay now" for subscriptions with status 'dunning' or 'unpaid', and where a payment method exists -->
 
             <ng-container *ngIf="isBillingUnpaid(billing) && billing.paymentMethod">
               <mat-card class="billing-card">
                 <mat-card-content>
-                  <h2><fa-icon [icon]="['fas', 'exclamation-triangle']" class="billing-warn"></fa-icon>&nbsp;&nbsp;{{t('collectInvoicesWarning')}}</h2>
+                  <h2><fa-icon [icon]="['fas', 'exclamation-triangle']" class="color-warn"></fa-icon>&nbsp;&nbsp;{{t('collectInvoicesWarning')}}</h2>
                   <span class="color-info">{{ t('collectInvoicesNote') }}</span>
 
                   <br/><br/>
-                  <button mat-stroked-button class="billing-button-action" (click)="collectInvoices(t('collectInvoicesConfirm'))">
-                    {{t('collectInvoices') | uppercase}}
-                  </button>
+                  <button mat-flat-button class="button-standard"
+                          (click)="collectInvoices(t('collectInvoicesConfirm'))">{{t('collectInvoices')}}</button>
                 </mat-card-content>
               </mat-card>
               <br/>
@@ -97,9 +96,7 @@
                       <ng-container *transloco="let t; read: 'organizations.organization.billing.nav'">
                         <img alt="Explain billing" src="/assets/images/billing-explain.png" width="100">
                         <br/>
-                        <button (click)="navigateBillingExplain()" class="billing-button-nav" mat-stroked-button>
-                          {{ t('explain') | uppercase }}
-                        </button>
+                        <button mat-stroked-button class="button-standard-stroked" (click)="navigateBillingExplain()">{{ t('explain') }}</button>
                       </ng-container>
                     </div>
                   </div>
@@ -173,11 +170,8 @@
                 </mat-form-field>
 
                 <br/><br/>
-                <button (click)="save()" [disabled]="isDisabled(form.value, organization.details)"
-                        class="billing-button-action"
-                        mat-stroked-button>
-                  {{ t('save') | uppercase }}
-                </button>
+                <button mat-flat-button class="button-standard"
+                  (click)="save()" [disabled]="isDisabled(form.value, organization.details)">{{ t('save') }}</button>
               </mat-card-content>
             </mat-card>
 
@@ -188,27 +182,8 @@
               <mat-card class="billing-card">
                 <mat-card-content>
                   <h2><fa-icon [icon]="['fas', 'check-circle']" class="color-success"></fa-icon>&nbsp;&nbsp;{{t('paymentMethodCurrent', {paymentMethod: billing.paymentMethod.type === 'creditCard' ? 'Credit Card' : 'PayPal'})}}</h2>
-                  <button (click)="removePaymentMethod(t('paymentMethodChangeConfirm'), t('paymentMethodChangeWarning'))" class="billing-button-action"
-                          mat-stroked-button>
-                    {{t('paymentMethodChange') | uppercase}}
-                  </button>
-                </mat-card-content>
-              </mat-card>
-            </ng-container>
-
-            <!-- Re-activate cancelled subscription -->
-
-            <ng-container *ngIf="canReactivate(organization)">
-              <br/>
-              <mat-card class="billing-card billing-card-warn">
-                <mat-card-content>
-                  <h2 class="billing-warn">{{t('reactivate')}}</h2>
-                  <br/>
-
-                  <button (click)="reactivateSubscription(t('reactivateConfirm'))" class="billing-button-warn"
-                          mat-stroked-button>
-                    {{t('reactivate') | uppercase}}
-                  </button>
+                  <button mat-flat-button class="button-standard"
+                    (click)="removePaymentMethod(t('paymentMethodChangeConfirm'), t('paymentMethodChangeWarning'))">{{t('paymentMethodChange')}}</button>
                 </mat-card-content>
               </mat-card>
             </ng-container>

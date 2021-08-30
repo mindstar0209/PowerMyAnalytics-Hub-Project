@@ -1,18 +1,3 @@
-<!-- Filter -->
-
-<div class="filter-menu">
-  <button [matMenuTriggerFor]="menuFilter" class="filter-button">
-    <span class="filter-name">{{filterName}}&nbsp;&nbsp;</span>
-    <fa-icon [icon]="['fal', 'chevron-down']"></fa-icon>
-  </button>
-  <mat-menu #menuFilter="matMenu">
-    <button (click)="filterData(filter.value)"
-            *ngFor="let filter of filters"
-            [disabled]="!userIsOwner"
-            mat-menu-item>{{filter.name}}</button>
-  </mat-menu>
-</div>
-
 <div *transloco="let t; read: 'organizations.organization.integrations.google-sheets'" class="table-wrapper">
 
   <table [dataSource]="dataSource" mat-table matSort>

@@ -66,27 +66,6 @@ ul {
   text-overflow: ellipsis;
 }
 
-/* Table */
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-#table-header {
-  background-color: white;
-
-  th.mat-header-cell {
-    color: rgb(0, 0, 0, .5);
-    font-size: 14px;
-    font-weight: 500;
-  }
-}
-
-tr.mat-row:hover {
-  background: whitesmoke;
-}
-
 td.mat-cell {
   padding-right: 6px;
   padding-top: 4px;

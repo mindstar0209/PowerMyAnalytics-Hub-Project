@@ -86,7 +86,7 @@
 
               <ng-container matColumnDef="type">
                 <th *matHeaderCellDef mat-header-cell>{{ t('columnTransactionType') }}</th>
-                <td *matCellDef="let transaction" class="th-left" mat-cell>{{ transaction.type | uppercase }} </td>
+                <td *matCellDef="let transaction" class="th-left" mat-cell>{{ transaction.type }} </td>
               </ng-container>
 
               <ng-container matColumnDef="reference_id">

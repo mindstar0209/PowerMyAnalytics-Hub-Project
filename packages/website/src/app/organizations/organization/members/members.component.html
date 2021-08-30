@@ -1,63 +1,70 @@
 <ng-container *transloco="let t; read: 'organizations.organization.members'">
   <app-page-title [title]="t('title')" [icon]="'people_alt'"></app-page-title>
 
-  <div class="container">
-    <div id="members">
-      <div id="members-header">
-        <div [hidden]="!dataSource" id="search-members">
-          <fa-icon [icon]="['far', 'search']" matPrefix></fa-icon>
-          <input (keyup)="applyFilter($event.target['value'])" [placeholder]="t('search.placeholder')">
-        </div>
-        <div>
-          <button (click)="addMemberDialog()" class="add-member" mat-raised-button>{{ t('actions.invite') }}</button>
-        </div>
-      </div>
+  <div class="container-vertical">
+    <!-- Header -->
+    <div class="flex-row-end flex-row-align-center list-header filter-input-font">
+      <!-- Filter on search string -->
+      <mat-form-field appearance="outline" class="filter-input list-header-element">
+        <mat-label>{{ t('filterSearch') }}</mat-label>
+        <input [(ngModel)]="filterSearch" matInput (keyup)="applyFilter($event.target['value'])"/>
 
-      <div id="members-table">
-        <ng-container *ngIf="organization$ | async as organization">
-          <table [dataSource]="dataSource" mat-table matSort>
-            <!-- ID Column -->
-            <ng-container matColumnDef="displayName">
-              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('title') }}</th>
-              <td *matCellDef="let user" class="member-cell" mat-cell>
-                <app-table-user-cell [userData]="user"></app-table-user-cell>
-              </td>
-            </ng-container>
+        <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear" (click)="applyFilter('')">
+          <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+        </button>
+        <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
+          <mat-icon fontSet="material-icons-outlined">search</mat-icon>
+        </button>
+      </mat-form-field>
 
-            <!-- Roles Column -->
-            <ng-container matColumnDef="role">
-              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('roles') }}</th>
-              <td *matCellDef="let user" mat-cell>{{organization.users[user.uid] | titlecase }}</td>
-            </ng-container>
+      <!-- Invite member -->
+      <button mat-flat-button class="button-standard button-large" (click)="addMemberDialog()">
+        <mat-icon class="button-icon">person_add</mat-icon>{{ t('actions.invite') }}</button>
+    </div>
 
-            <!-- Billing Column -->
-            <ng-container matColumnDef="billing">
-              <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('billing') }}</th>
-              <td *matCellDef="let user" mat-cell>
-                <mat-checkbox (change)="setBillingUsers(user, $event.checked)"
-                              [checked]="usersBilling[user.uid]"></mat-checkbox>
-              </td>
-            </ng-container>
-
-            <!-- Settings Column -->
-            <ng-container matColumnDef="actions">
-              <th *matHeaderCellDef mat-header-cell></th>
-              <td *matCellDef="let user" mat-cell>
-                <app-member-settings (setBillingUsers)="setBillingUsers($event)"
-                                    *ngIf="organization.users[user.uid] !== 'owner'"
-                                    [member]="user"
-                                    [organization]="organization">
-                </app-member-settings>
-              </td>
-            </ng-container>
-
-            <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
-            <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
-          </table>
+    <!-- Members table -->
+    <ng-container *ngIf="organization$ | async as organization">
+      <table [dataSource]="dataSource" mat-table matSort>
+        <!-- ID Column -->
+        <ng-container matColumnDef="displayName">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('title') }}</th>
+          <td *matCellDef="let user" class="member-cell" mat-cell>
+            <app-table-user-cell [userData]="user"></app-table-user-cell>
+          </td>
         </ng-container>
 
-        <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]"></mat-paginator>
-      </div>
-    </div>
+        <!-- Roles Column -->
+        <ng-container matColumnDef="role">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('roles') }}</th>
+          <td *matCellDef="let user" mat-cell>{{organization.users[user.uid] | titlecase }}</td>
+        </ng-container>
+
+        <!-- Billing Column -->
+        <ng-container matColumnDef="billing">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('billing') }}</th>
+          <td *matCellDef="let user" mat-cell>
+            <mat-checkbox (change)="setBillingUsers(user, $event.checked)"
+                          [checked]="usersBilling[user.uid]"></mat-checkbox>
+          </td>
+        </ng-container>
+
+        <!-- Settings Column -->
+        <ng-container matColumnDef="actions">
+          <th *matHeaderCellDef mat-header-cell>{{ t('actions') }}</th>
+          <td *matCellDef="let user" mat-cell>
+            <app-member-settings (setBillingUsers)="setBillingUsers($event)"
+                                *ngIf="organization.users[user.uid] !== 'owner'"
+                                [member]="user"
+                                [organization]="organization">
+            </app-member-settings>
+          </td>
+        </ng-container>
+
+        <tr *matHeaderRowDef="displayedColumns" id="table-columns" mat-header-row></tr>
+        <tr *matRowDef="let row; columns: displayedColumns;" mat-row></tr>
+      </table>
+    </ng-container>
+
+    <mat-paginator [pageSizeOptions]="[10, 25, 100]"></mat-paginator>
   </div>
 </ng-container>

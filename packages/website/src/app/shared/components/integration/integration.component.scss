@@ -1,16 +1,12 @@
 @import "variables";
 
 #integration-status {
-  width: 700px;
-  height: 80px;
-}
-
-.integration-status-leftside {
   width: 380px;
+  margin: 24px 0px;
 }
 
 .integration-property {
-  width: 140px;
+  width: 150px;
 }
 
 .slider-margin {
@@ -19,9 +15,4 @@
 
 .integration-action-button {
   margin-left: 60px;
-}
-
-p {
-  margin-top: 8px;
-  margin-bottom: 8px;
 }

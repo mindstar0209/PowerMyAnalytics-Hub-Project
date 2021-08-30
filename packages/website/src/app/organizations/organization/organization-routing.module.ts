@@ -43,6 +43,10 @@ const routes: Routes = [
         path: 'settings',
         loadChildren: () => import('./settings/settings.module').then(mod => mod.SettingsModule),
       },
+      {
+        path: 'notifications',
+        loadChildren: () => import('./notifications-list/notifications-list.module').then(mod => mod.NotificationsListModule),
+      },
     ]
   },
 ];

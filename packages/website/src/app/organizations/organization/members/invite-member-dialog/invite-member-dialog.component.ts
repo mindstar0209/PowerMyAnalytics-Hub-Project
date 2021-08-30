@@ -17,22 +17,15 @@ import {UserRole} from '@pma/shared/types/user';
   styleUrls: ['./invite-member-dialog.component.scss']
 })
 export class InviteMemberDialogComponent extends BaseComponent {
-
-
+  // For now only allow Editor role
   // availableRoles: UserRole[] = [UserRole.Editor, UserRole.Viewer];
   availableRoles: UserRole[] = [UserRole.Editor];
 
-  /**
-   * TODO docs
-   */
   form: FormGroup = new FormGroup({
     email: new FormControl(null, [Validators.required, Validators.email]),
-    role: new FormControl(null, [Validators.required, CustomValidators.in(this.availableRoles)])
+    //role: new FormControl(null, [Validators.required, CustomValidators.in(this.availableRoles)])
   });
 
-  /**
-   * TODO docs
-   */
   isLoading = false;
 
   constructor(private store: Store,
@@ -43,12 +36,9 @@ export class InviteMemberDialogComponent extends BaseComponent {
     super();
   }
 
-  /**
-   * TODO docs
-   */
   submit() {
     const email = this.form.get('email').value;
-    const role = this.form.get('role').value;
+    const role = UserRole.Editor; //this.form.get('role').value;
 
     this.isLoading = true;
 
@@ -59,9 +49,6 @@ export class InviteMemberDialogComponent extends BaseComponent {
     ).subscribe();
   }
 
-  /**
-   * TODO docs
-   */
   private handleInvitationSuccess() {
     const translationPath = 'organizations.organization.members.dialogs.invite.response.success';
     const message = this.transloco.translate(translationPath, {
@@ -72,6 +59,10 @@ export class InviteMemberDialogComponent extends BaseComponent {
       duration: 5000
     });
 
+    this.dialogRef.close();
+  }
+
+  close() {
     this.dialogRef.close();
   }
 }

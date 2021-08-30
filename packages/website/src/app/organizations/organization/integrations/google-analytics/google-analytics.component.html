@@ -1,20 +1,39 @@
 <ng-container *transloco="let t; read: 'organizations.organization.integrations.google-analytics'">
   <app-page-title [title]="t('title')" [info]="t('descriptionPostLogin')" [iconImage]="'google-analytics.png'"></app-page-title>
+  <app-page-header [page]="'googleAnalytics'"></app-page-header>
 
   <div *ngIf="googleAnalytics$ | async as analytics" class="container-vertical">
     <ng-container *ngIf="analytics.isAccountsInitialized">
-      <div *ngIf="analytics.accounts.length === 0; else addImport">
-        <p
-          class="page-description">{{ 'organizations.organization.integrations.google-analytics.descriptionPreLogin' | transloco }}</p>
+      <!-- Require login initially -->
+      <div *ngIf="analytics.accounts.length === 0">
+        <p class="page-description">{{ 'organizations.organization.integrations.google-analytics.descriptionPreLogin' | transloco }}</p>
         <app-sign-in-with-google (click)="addGoogleAccount()"></app-sign-in-with-google>
       </div>
 
-      <ng-template #addImport>
-        <button (click)="addImportDialog()" class="add-import" mat-raised-button>
-          <fa-icon [icon]="['fas', 'plus']"></fa-icon>
-          Add Import
-        </button>
-      </ng-template>
+      <!-- Filter imports, add new import -->
+      <div *ngIf="analytics.accounts.length > 0" class="flex-row-between flex-row-align-center list-header">
+        <div class="flex-row-start flex-row-align-center">
+          <span class="list-title color-info">{{ t('importList') }}</span> 
+        </div>
+        <div class="flex-row-start flex-row-align-center filter-input-font">
+          <!-- Filter import -->
+          <mat-form-field appearance="outline" class="filter-input list-header-element">
+            <mat-label>{{ t('filterSearch') }}</mat-label>
+            <input [(ngModel)]="filterSearch" matInput (keyup)="filterImports()"/>
+
+            <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear" (click)="filterSearch = ''; filterImports()">
+              <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+            </button>
+            <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
+              <mat-icon fontSet="material-icons-outlined">search</mat-icon>
+            </button>
+          </mat-form-field>
+
+          <!-- Add import -->
+          <button mat-flat-button class="button-standard button-large" (click)="addImportDialog()">
+            <mat-icon class="button-icon">add</mat-icon>{{ t('addImport') }}</button>
+        </div>
+      </div>
     </ng-container>
 
     <ng-container *ngIf="!analytics.isImportsInitialized || !analytics.isAccountsInitialized">
@@ -22,7 +41,11 @@
     </ng-container>
 
     <ng-container *ngIf="analytics.isImportsInitialized">
-      <app-imports-table *ngIf="analytics.imports.length > 0" [imports]="analytics.imports"></app-imports-table>
+      <app-imports-table *ngIf="importsFiltered.length > 0" [imports]="importsFiltered"></app-imports-table>
+
+      <div *ngIf="importsFiltered.length == 0" class="list-empty color-nav">
+        {{ t('noImportsrFound') }}
+      </div>
     </ng-container>
   </div>
 </ng-container>

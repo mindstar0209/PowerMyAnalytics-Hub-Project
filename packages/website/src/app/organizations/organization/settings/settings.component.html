@@ -9,7 +9,7 @@
           <!-- Left side -->
           <div>
             <!-- Allow renaming of hub when current user is an owner -->
-            <ng-container class="setting" *ngIf="organization.users[user.uid] && organization.users[user.uid] === 'owner'">
+            <ng-container class="setting" *ngIf="isOwner(organization, user)">
               <form id="form" [formGroup]="form">
                 <div class="setting">
                   <div class="setting-label">{{ t('organizationName') }}:</div>
@@ -50,35 +50,51 @@
           </div>
           
           <!-- Right side -->
-          <div class="flex-row-between flex-row-align-end" *transloco="let t; read: 'organizations.organization.billing.plans'">
-            <!-- Remove self from organization (non-owner) -->
+          <div class="flex-row-between flex-row-align-end">
+            <!-- Remove self from organization -->
             <button mat-stroked-button class="button-warn"
-                    *ngIf="organization.users[user.uid] && organization.users[user.uid] !== 'owner'"
+                    *ngIf="canRemoveSelf(organization, user)"
                     (click)="removeMember(organization.id, user.uid, t('removeMemberConfirm'))">
               <mat-icon class="button-icon">person_remove</mat-icon>
               {{ t('removeMember') }} 
             </button>
 
-            <!-- Cancel subscription (owner) -->
+            <!-- Cancel subscription  -->
             <button mat-stroked-button class="button-warn"
-                    (click)="cancelSubscription(organization.id, t('cancelPlanConfirm'), t('cancelPlanWarning'))"
-                    *ngIf="organization.users[user.uid] && organization.users[user.uid] == 'owner' && organization.billing.status !== 'cancelled' && organization.billing.status !== 'trial_expired'">
+                    *ngIf="canCancel(organization, user)"
+                    (click)="cancelSubscription(organization.id, t('cancelSubscriptionConfirm'))">
               <mat-icon class="button-icon">logout</mat-icon>
               {{ t('cancelSubscription') }}
             </button>
 
-            <!-- Re-activate subscription, when a payment method exists (owner) -->
+            <!-- Re-activate subscription -->
             <button mat-stroked-button class="button-warn"
-                    *ngIf="organization.users[user.uid] && organization.users[user.uid] == 'owner' && organization.billing.status === 'cancelled' && organization.billing.paymentMethod"
+                    *ngIf="canReactivate(organization, user)"
                     (click)="reactivateSubscription(organization.id, t('reactivateSubscriptionConfirm'))">
               <mat-icon class="button-icon">sync</mat-icon>
               {{ t('reactivateSubscription') }}
             </button>
 
+            <!-- Pause subscription -->
+            <button mat-stroked-button class="button-warn"
+                  *ngIf="isOwner(organization, user) && organization.billing.status === 'live'"
+                  (click)="pauseTogglePlan(organization.billing.status, t('pauseSubscriptionConfirm', {name: organization.name}))">
+              <mat-icon class="button-icon">pause</mat-icon>
+              {{t('pauseSubscription')}}
+            </button>
+
+            <!-- Resume subscription -->
+            <button mat-stroked-button class="button-warn"
+                    *ngIf="isOwner(organization, user) && organization.billing.status === 'paused'"
+                    (click)="pauseTogglePlan(organization.billing.status, t('resumeSubscriptionConfirm', {name: organization.name}))">
+              <mat-icon class="button-icon">play_arrow</mat-icon>
+              {{t('resumeSubscription')}}
+            </button>
+
             <!-- Save hub name -->
             <button mat-flat-button class="button-standard"
-                    *ngIf="organization.users[user.uid] && organization.users[user.uid] === 'owner'"
-                    form="form" (click)="setOrganizationName()" [disabled]="!form.valid">
+                    *ngIf="isOwner(organization, user)"
+                    (click)="setOrganizationName()" form="form" [disabled]="!form.valid">
               <mat-icon class="button-icon">save</mat-icon>
               {{ t('saveHubName') }} 
             </button>

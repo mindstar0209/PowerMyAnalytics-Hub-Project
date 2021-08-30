@@ -19,7 +19,8 @@
                         [alt]="connectors.entities[usage.connector]?.title"
                         [formats]="['png']"
                         [matTooltip]="connectors.entities[usage.connector]?.title"
-                        [srcset]="connectors.entities[usage.connector]?.logoPath"></app-picture>
+                        [srcset]="connectors.entities[usage.connector]?.logoPath"
+                        [encapsulate]="'height'"></app-picture>
           </div>
 
           <div *ngIf="usage.usageName" class="sub-account-name" [class.sub-account-name-no-logo]="!isMultipleConnectors">{{ usage.usageName }}</div>
@@ -51,7 +52,7 @@
         </button>-->
 
         <!-- Show account details -->
-        <button mat-icon-button class="sub-account-navigate"
+        <button mat-icon-button class="color-blue"
                 [matTooltip]="t('actions.details')" [matTooltipClass]="'explanation-tooltip'"
                 (click)="toggleAccountDetail.emit([usage.accountId, usage.usageKey])">
           <mat-icon fontSet="material-icons-outlined">chevron_right</mat-icon>

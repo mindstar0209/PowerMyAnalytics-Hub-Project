@@ -8,12 +8,11 @@
 
         <mat-card class="billing-card">
           <mat-card-content>
-            <h2>{{ t('titleExplain') }}:&nbsp;&nbsp;<span class="limit-exceeded">{{ planInfo.title }}</span></h2>
+            <h2>{{ t('titleExplain') }}:&nbsp;&nbsp;<span class="color-blue plan-title">{{ planInfo.title }}</span></h2>
 
             <div *ngIf="hasAddons()" class="addons-message color-info">
               <br/>
-              &nbsp;&nbsp;&nbsp;&nbsp;<fa-icon
-              [icon]="['fas', 'info-circle']"></fa-icon>&nbsp;&nbsp;&nbsp;{{ t('addonMessage') }}
+              &nbsp;&nbsp;&nbsp;&nbsp;<fa-icon [icon]="['fas', 'info-circle']"></fa-icon>&nbsp;&nbsp;&nbsp;{{ t('addonMessage') }}
               <br/>
             </div>
 
@@ -152,9 +151,9 @@
 
             <p id="plan-name">
               <span class="color-info">{{ t('titlePlanName') }}:</span>
-              <span class="limit-exceeded">&nbsp;&nbsp;{{ planInfo.title }}</span>
-              <span *ngIf="planInfo.isYearly" class="limit-exceeded">&nbsp;&nbsp;({{t('yearly')}})</span>
-              <span *ngIf="!planInfo.isYearly" class="limit-exceeded">&nbsp;&nbsp;({{t('monthly')}})</span>
+              <span class="color-blue plan-title">&nbsp;&nbsp;{{ planInfo.title }}</span>
+              <span *ngIf="planInfo.isYearly" class="color-blue plan-title">&nbsp;&nbsp;({{t('yearly')}})</span>
+              <span *ngIf="!planInfo.isYearly" class="color-blue plan-title">&nbsp;&nbsp;({{t('monthly')}})</span>
             </p>
 
             <table *ngIf="costBreakdownData.length > 0" [dataSource]="costBreakdown" id="table-cost-breakdown"

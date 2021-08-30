@@ -8,7 +8,7 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {catchError, distinctUntilChanged, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {FetchPricingInfo} from '@store/app/app.actions';
 import {AppStatePricingModel} from '@store/app/app.state';
-import {ChangeOrganizationBillingCode, PauseTogglePlan} from '@store/organizations/organizations.actions';
+import {ChangeOrganizationBillingCode} from '@store/organizations/organizations.actions';
 import {MatDialog} from '@angular/material/dialog';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
@@ -240,29 +240,6 @@ export class PlansComponent extends BaseComponent implements OnInit {
     this.estimatorChange();
   }
 
-  pauseTogglePlan(billingStatus: string, title: string, message: string = '') {
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
-
-    dialogRef.componentInstance.action.pipe(
-      filter(Boolean),
-      tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(PauseTogglePlan)),
-      tap(() => {
-        // Notify user of change
-        const translationKey = billingStatus === 'paused' ? 'subscriptionResumed' : 'subscriptionPaused';
-        const messageNotify = this.transloco.translate(this.translationPathRoot + translationKey);
-        this.snackBar.open(messageNotify, null, {
-          duration: 5000
-        });
-
-        this.form.reset();
-      }),
-      catchError(this.handleError.bind(this)),
-      tap(() => dialogRef.close()),
-      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
-    ).subscribe();
-  }
-
   private updateCurrentOnChange() {
     // Organization (available when user is logged in)
 
@@ -349,8 +326,6 @@ export class PlansComponent extends BaseComponent implements OnInit {
 
     return of(e);
   }
-
-  // Cost estimator
 
   estimatorChange() {
     // console.log('Estimate cost ...');

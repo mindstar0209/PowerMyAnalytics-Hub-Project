@@ -13,6 +13,32 @@
     }
   },
   {
+    "name": "cost_per_sales_lead",
+    "tables": [
+      "ads"
+    ],
+    "label": "Cost per Unique Generate Lead",
+    "formula": "SUM(spend)/SUM(sales_lead)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "real_time_app_install_cost",
+    "tables": [
+      "ads"
+    ],
+    "label": "Cost per Real-time App Install",
+    "formula": "SUM(spend)/SUM(real_time_app_install)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
     "name": "value_per_generate_lead",
     "tables": [
       "ads"
@@ -104,9 +130,23 @@
       "ads_platform",
       "ads_placement"
     ],
-    "label": "CPA",
+    "label": "Real-time CPA",
     "description": "The average amount of money you've spent on a conversion",
     "formula": "SUM(spend)/SUM(real_time_conversion)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "non_real_time_cpa",
+    "tables": [
+      "ads"
+    ],
+    "label": "CPA",
+    "description": "The average amount of money you've spent on a conversion.",
+    "formula": "SUM(spend)/SUM(conversion)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -122,9 +162,28 @@
       "ads_platform",
       "ads_placement"
     ],
-    "label": "CVR",
+    "label": "Real-time CVR",
     "description": "The percentage of results you received out of all the clicks of your ads",
     "formula": "SUM(real_time_conversion)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "non_real_time_conversion_rate",
+    "tables": [
+      "ads",
+      "ads_age_gender",
+      "ads_country_code",
+      "ads_platform",
+      "ads_placement"
+    ],
+    "label": "CVR",
+    "description": "The percentage of results you received out of all the clicks of your ads",
+    "formula": "SUM(conversion)/SUM(clicks)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -141,9 +200,27 @@
       "ads_platform",
       "ads_placement"
     ],
-    "label": "Cost Per Result",
+    "label": "Real-time Cost Per Result",
     "description": "The average amount of money you've spent on a result",
     "formula": "SUM(spend)/SUM(real_time_result)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
+  },
+  {
+    "name": "non_real_time_effect_cost",
+    "tables": [
+      "ads",
+      "ads_age_gender",
+      "ads_country_code",
+      "ads_platform",
+      "ads_placement"
+    ],
+    "label": "Cost Per Result",
+    "description": "The average cost for each result from your ads.",
+    "formula": "SUM(spend)/SUM(result)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -159,9 +236,28 @@
       "ads_platform",
       "ads_placement"
     ],
-    "label": "Effect Rate",
-    "description": "The percentage of results you received out of all the impressions of your ads",
-    "formula": "SUM(real_time_result)/SUM(impressions)",
+    "label": "Real-time Result Rate",
+    "description": "The percentage of results you received out of all the clicks of your ads",
+    "formula": "SUM(real_time_result)/SUM(clicks)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "non_real_time_effect_rate",
+    "tables": [
+      "ads",
+      "ads_age_gender",
+      "ads_country_code",
+      "ads_platform",
+      "ads_placement"
+    ],
+    "label": "Result Rate",
+    "description": "The percentage of results you received out of all the clicks of your ads",
+    "formula": "SUM(result)/SUM(clicks)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

@@ -592,6 +592,12 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             delete d.id;
           }
 
+          // For sponsored posts
+          if (d.asset_feed_spec) { // #2182
+            d.title = d.asset_feed_spec.titles[0] ? d.asset_feed_spec.titles[0].text : undefined;
+            d.body = d.asset_feed_spec.bodies[0] ? d.asset_feed_spec.bodies[0].text : undefined;
+          }
+
           this.creativeUTMParams(d);
 
           return d;

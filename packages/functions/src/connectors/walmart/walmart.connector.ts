@@ -135,6 +135,7 @@ export class WalmartConnector extends DataConnector<WalmartAccount, WalmartOAuth
           returnReason: orderLine.returnReason,
           purchaseOrderId: orderLine.purchaseOrderId,
           lineNumber: orderLine.salesOrderLineNumber,
+          item: orderLine.item,
           chargeTotals,
           label,
           cancellableQty: orderLine.cancellableQty,

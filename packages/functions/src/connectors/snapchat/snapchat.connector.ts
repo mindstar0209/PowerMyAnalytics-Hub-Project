@@ -9,7 +9,7 @@ import {SnapchatAccount, SnapchatOAuthProvider} from './snapchat.oauth';
 import * as moment from 'moment-timezone';
 import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {attributionWindows, conversionMetricOptions, snapchatBreakdownConversionMetrics, snapchatBreakdownDimensions, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
+import {attributionWindows, conversionTypeOptions, snapchatBreakdownConversionMetrics, snapchatBreakdownDimensions, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
 import {Request} from 'express';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {accountsService} from '../../services';
@@ -29,7 +29,7 @@ export interface SnapchatReportDataConfig extends ReportDataConfig {
   ad_account: string;
   page?: string;
   attribution_windows?: string;
-  conversion_metric?: string;
+  conversion_type?: string;
 }
 
 export interface SnapchatSubAccount {
@@ -202,39 +202,39 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
 
   async accountConfig(account: SnapchatAccount): Promise<ConfigItem[]> {
     const adAccounts = await this.accounts(account.token);
-    const conversionMetric = conversionMetricOptions;
-    const windows = attributionWindows;
 
     await accountsService.update(this.provider.id(account), {adAccounts});
-    return [{
-      type: 'SELECT_MULTIPLE',
-      name: this.configMainKey,
-      displayName: 'Ad Accounts',
-      helpText: 'Select the ad accounts you want to report on',
-      options: adAccounts.map(a => ({
-        label: this.adAccountName(a),
-        value: a.id
-      }))
-    }, {
-      type: 'SELECT_SINGLE',
-      name: 'conversion_metric',
-      displayName: 'Show conversion metrics by',
-      helpText: 'Select report conversion metrics by',
-      integrations: {
-        ga: false
+    return [
+      {
+        type: 'SELECT_MULTIPLE',
+        name: this.configMainKey,
+        displayName: 'Ad Accounts',
+        helpText: 'Select the ad accounts you want to report on',
+        options: adAccounts.map(a => ({
+          label: this.adAccountName(a),
+          value: a.id
+        }))
       },
-      options: Object.entries(conversionMetric).map(([value, label]) => ({label: label, value}))
-    },
-    {
-      type: 'SELECT_SINGLE',
-      name: 'attribution_windows',
-      displayName: 'Attribution Windows',
-      helpText: 'Select the attribution to report on',
-      integrations: {
-        ga: false
+      {
+        type: 'SELECT_SINGLE',
+        name: 'conversion_type',
+        displayName: 'Show conversion metrics by',
+        helpText: 'Select report conversion metrics by',
+        integrations: {
+          ga: false
+        },
+        options: Object.entries(conversionTypeOptions).map(([value, label]) => ({label: label, value}))
       },
-      options: Object.entries(windows).map(([value, label]) => ({label: label, value}))
-    }
+      {
+        type: 'SELECT_SINGLE',
+        name: 'attribution_windows',
+        displayName: 'Attribution Windows',
+        helpText: 'Select the attribution to report on',
+        integrations: {
+          ga: false
+        },
+        options: Object.entries(attributionWindows).map(([value, label]) => ({label: label, value}))
+      }
     ];
   }
 
@@ -424,7 +424,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       // stats in ads level. join with tables campaigns and adsquads to get other levels
       case 'stats':
         const granularity = (config.fields && !(config.fields.includes('date'))) ? 'TOTAL' : 'DAY';
-        action_report_time = config.conversion_metric ? config.conversion_metric : 'conversion';
+        action_report_time = config.conversion_type ? config.conversion_type : 'conversion';
         windows = this.extractAttributionWindow(config.attribution_windows);
         req = await this.provider.request(`adaccounts/${config.ad_account}/stats`, account.token, 'stats', {
           action_report_time,
@@ -444,7 +444,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       case 'stats_country':
       case 'stats_region':
       case 'stats_gender_age_bucket':
-        action_report_time = config.conversion_metric ? config.conversion_metric : 'conversion';
+        action_report_time = config.conversion_type ? config.conversion_type : 'conversion';
         windows = this.extractAttributionWindow(config.attribution_windows);
         req = await this.provider.request(`adaccounts/${config.ad_account}/stats`, account.token, 'stats', {
           action_report_time,

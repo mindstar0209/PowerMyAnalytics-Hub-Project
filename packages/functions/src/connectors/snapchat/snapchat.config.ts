@@ -40,7 +40,7 @@ export const attributionWindows: Dictionary = {
   '28_DAY,28_DAY': '28 Day Swipe + 28 Day View',
 };
 
-export const conversionMetricOptions: Dictionary<string> = {
+export const conversionTypeOptions: Dictionary<string> = {
   '': 'Conversion Time (Default)',
   'impression': 'Exposure Time'
 };

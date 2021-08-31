@@ -9,7 +9,7 @@ import {SnapchatAccount, SnapchatOAuthProvider} from './snapchat.oauth';
 import * as moment from 'moment-timezone';
 import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {snapchatBreakdownConversionMetrics, snapchatBreakdownDimensions, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
+import {attributionWindows, conversionMetricOptions, snapchatBreakdownConversionMetrics, snapchatBreakdownDimensions, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
 import {Request} from 'express';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {accountsService} from '../../services';
@@ -28,6 +28,8 @@ export interface SnapchatReportDataConfig extends ReportDataConfig {
   type: SnapchatType;
   ad_account: string;
   page?: string;
+  attribution_windows?: string;
+  conversion_metric?: string;
 }
 
 export interface SnapchatSubAccount {
@@ -172,7 +174,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       organization_name: org.organization.name
     }));
 
-    const accounts: any = await Promise.all(reducedOrganizations.map(async (org: any) => {
+    const accounts: any = await Promise.all(reducedOrganizations.map(async(org: any) => {
       const adAccounts = await this.provider.requestSync(`organizations/${org.organization_id}/adaccounts`, token, 'adaccounts', {
         limit: 1000
       });
@@ -200,6 +202,8 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
 
   async accountConfig(account: SnapchatAccount): Promise<ConfigItem[]> {
     const adAccounts = await this.accounts(account.token);
+    const conversionMetric = conversionMetricOptions;
+    const windows = attributionWindows;
 
     await accountsService.update(this.provider.id(account), {adAccounts});
     return [{
@@ -211,7 +215,27 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         label: this.adAccountName(a),
         value: a.id
       }))
-    }];
+    }, {
+      type: 'SELECT_SINGLE',
+      name: 'conversion_metric',
+      displayName: 'Show conversion metrics by',
+      helpText: 'Select report conversion metrics by',
+      integrations: {
+        ga: false
+      },
+      options: Object.entries(conversionMetric).map(([value, label]) => ({label: label, value}))
+    },
+    {
+      type: 'SELECT_SINGLE',
+      name: 'attribution_windows',
+      displayName: 'Attribution Windows',
+      helpText: 'Select the attribution to report on',
+      integrations: {
+        ga: false
+      },
+      options: Object.entries(windows).map(([value, label]) => ({label: label, value}))
+    }
+    ];
   }
 
   buildData(res: any, granularity: string) {
@@ -266,6 +290,16 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     return report;
   }
 
+  extractAttributionWindow(attribution_windows: string | undefined) {
+    const windows: Dictionary = {};
+    if (attribution_windows) {
+      const windowsArray = attribution_windows.split(',');
+      windows.swipe_up_attribution_window = windowsArray[0];
+      windows.view_attribution_window = windowsArray[1];
+    }
+    return windows;
+  }
+
   async reportData(account: SnapchatAccount, dateRange: DateRange, config: SnapchatReportDataConfig): Promise<DataResponse> {
     const adAccount = (account.adAccounts || []).find(a => a.id === config.ad_account);
     if (!adAccount) {
@@ -277,7 +311,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     const start = moment.tz(dateRange.start.toISOString().substr(0, 10), timezone).format();
     const end = moment.tz(dateRange.end.toISOString().substr(0, 10), timezone).format();
 
-    let req: DataResponse, res: any, report: any[];
+    let req: DataResponse, res: any, report: any[], windows: Dictionary, action_report_time: string;
     switch (config.type) {
       case 'campaigns':
         req = await this.provider.request(config.page || `adaccounts/${config.ad_account}/campaigns`, account.token, 'campaigns', {
@@ -390,8 +424,11 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       // stats in ads level. join with tables campaigns and adsquads to get other levels
       case 'stats':
         const granularity = (config.fields && !(config.fields.includes('date'))) ? 'TOTAL' : 'DAY';
-
+        action_report_time = config.conversion_metric ? config.conversion_metric : 'conversion';
+        windows = this.extractAttributionWindow(config.attribution_windows);
         req = await this.provider.request(`adaccounts/${config.ad_account}/stats`, account.token, 'stats', {
+          action_report_time,
+          ...windows,
           granularity,
           breakdown: 'ad',
           start_time: start,
@@ -407,7 +444,11 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       case 'stats_country':
       case 'stats_region':
       case 'stats_gender_age_bucket':
+        action_report_time = config.conversion_metric ? config.conversion_metric : 'conversion';
+        windows = this.extractAttributionWindow(config.attribution_windows);
         req = await this.provider.request(`adaccounts/${config.ad_account}/stats`, account.token, 'stats', {
+          action_report_time,
+          ...windows,
           granularity: 'TOTAL',
           breakdown: 'campaign',
           report_dimension: snapchatBreakdownDimensions[config.type],

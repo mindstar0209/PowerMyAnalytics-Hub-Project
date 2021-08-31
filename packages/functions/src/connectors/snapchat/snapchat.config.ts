@@ -1,5 +1,5 @@
 import {GrantAuthenticationConfig} from '../base/base.oauth.grant';
-import {TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {SnapchatType} from './snapchat.connector';
 
 export interface SnapchatAuthenticationConfig extends GrantAuthenticationConfig {
@@ -26,4 +26,21 @@ export const snapchatBreakdownDimensions: TypedDictionary<SnapchatType, string> 
   stats_country: 'country',
   stats_region: 'region',
   stats_gender_age_bucket: 'gender,age'
+};
+
+export const attributionWindows: Dictionary = {
+  '': '28 Day Swipe + 1 Day View (Default)',
+  '1_DAY,None': '1 Day Swipe',
+  '7_DAY,None': '7 Day Swipe',
+  '28_DAY,None': '28 Day Swipe',
+  '1_DAY,1_DAY': '1 Day Swipe + 1 Day View',
+  '7_DAY,1_DAY': '7 Day Swipe + 1 Day View',
+  '7_DAY,7_DAY': '7 Day Swipe + 7 Day View',
+  '28_DAY,7_DAY': '28 Day Swipe + 7 Day View',
+  '28_DAY,28_DAY': '28 Day Swipe + 28 Day View',
+};
+
+export const conversionMetricOptions: Dictionary<string> = {
+  '': 'Conversion Time (Default)',
+  'impression': 'Exposure Time'
 };

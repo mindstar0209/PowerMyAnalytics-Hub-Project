@@ -86,6 +86,7 @@ import {GoogleAnalyticsConnector} from './google/google.analytics.connector';
 import {GoogleSearchConsoleConnector} from './google/google.search_console.connector';
 import {GoogleYouTubeConnector} from './google/google.youtube.connector';
 import {GA4Connector} from './google/google.analytics_4.connector';
+import {ConstantContactV3OAuthProvider} from './constantcontactV3/constantcontactV3.oauth';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -117,6 +118,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new QuoraOAuthProvider(),
   new PerfectAudienceOAuthProvider(),
   new CartStackOAuthProvider(),
+  new ConstantContactV3OAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [

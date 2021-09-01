@@ -311,7 +311,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
       case 'orders':
       case 'line_items':
         query = `
-     orders(query:"created_at:>'${start}' created_at:<'${end}'")
+     orders(query:"(created_at:>'${start}' created_at:<'${end}') OR (updated_at:>'${start}' updated_at:<'${end}')")
       {
         edges
         {

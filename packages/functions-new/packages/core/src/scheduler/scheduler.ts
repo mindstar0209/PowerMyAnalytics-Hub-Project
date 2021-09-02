@@ -15,8 +15,9 @@ export abstract class SchedulerManager {
   abstract run(task: Task): Promise<Task[]>;
 
   // What should happen after a task is executed, to free other tasks from getting in
-  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number | null): Promise<InitialTask<any>[]> {
-    return [];
+  async postRun(task: Task, managerRef: admin.database.Reference, tracker?: number | null): Promise<[boolean, InitialTask<any>[]]> {
+    // Delete the current task, and run the following additional tasks
+    return [true, []];
   }
 }
 
@@ -30,7 +31,7 @@ export class Scheduler {
  Every "scheduler" has a "queue" and that's it.
  CanRun + PreRun should work mostly locally.
  Every minute, a function should be ran, check what's in queue, and wait for queue to be changed.
- - Every time a task changes status from "running" to "queued", spin another task!
+ - Every time a task changes status from "running" to "done" to "queued", spin another task!
  **/
 
 

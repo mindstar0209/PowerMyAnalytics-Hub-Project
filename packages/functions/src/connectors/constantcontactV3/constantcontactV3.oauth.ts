@@ -16,6 +16,11 @@ export class ConstantContactV3OAuthProvider extends ConnectorGrantOAuthProvider<
   title = 'Constant Contact V3 (early access)';
   color = {base: '#1856ed', contrast: 'white'};
 
+  additionalRedirectAuthFields = {
+    approval_prompt: 'force',
+    auth_type: 'reauthenticate'
+  };
+
   constructor() {
     super('constantcontactV3', constantcontactV3AuthenticationConfig);
   }

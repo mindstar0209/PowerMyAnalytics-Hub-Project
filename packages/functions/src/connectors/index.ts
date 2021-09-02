@@ -106,6 +106,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new EbayOAuthProvider(),
   new TikTokOAuthProvider(),
   new ConstantContactOAuthProvider(),
+  new ConstantContactV3OAuthProvider(),
   new CriteoOAuthProvider(),
   new SnapchatOAuthProvider(),
   new OutbrainOAuthProvider(),
@@ -118,7 +119,6 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new QuoraOAuthProvider(),
   new PerfectAudienceOAuthProvider(),
   new CartStackOAuthProvider(),
-  new ConstantContactV3OAuthProvider(),
 ];
 
 export const ConnectorsList: DataConnector[] = [

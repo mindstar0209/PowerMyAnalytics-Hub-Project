@@ -430,6 +430,7 @@ export class SubscriptionsService {
 
       if (dunningStatuses.has(subscription.status)) {
         const invoices = await this.getInvoices(subscription.subscription_id);
+        console.log('Collect invoices for subscription, invoices:', invoices);
 
         for (const inv of invoices) {
           if (dunningStatuses.has(inv.status)) {

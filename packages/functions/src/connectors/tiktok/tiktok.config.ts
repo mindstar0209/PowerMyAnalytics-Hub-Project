@@ -15,7 +15,7 @@ export const tiktokAuthenticationConfig: TikTokAuthenticationConfig = {
   tokenPath: 'open_api/v1.2/oauth2/access_token/',
   authorizationPath: 'marketing_api/auth',
   authScope: '[1,2,3,4]',
-  apiUrl: 'https://ads.tiktok.com/open_api/v1.2/'
+  apiUrl: 'https://business-api.tiktok.com/open_api/v1.2/'
 };
 
 export const tiktokDimensions: Dictionary<string[]> = {

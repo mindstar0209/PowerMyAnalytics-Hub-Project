@@ -151,7 +151,7 @@
     ],
     "label": "Real-time CVR",
     "description": "The percentage of results you received out of all the clicks of your ads",
-    "formula": "SUM(real_time_conversion)/SUM(clicks)",
+    "formula": "SUM(real_time_conversion)/SUM(clicks) / 100",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -170,7 +170,7 @@
     ],
     "label": "CVR",
     "description": "The percentage of results you received out of all the clicks of your ads",
-    "formula": "SUM(conversion)/SUM(clicks)",
+    "formula": "SUM(conversion)/SUM(clicks) / 100",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -225,7 +225,7 @@
     ],
     "label": "Real-time Result Rate",
     "description": "The percentage of results you received out of all the clicks of your ads",
-    "formula": "SUM(real_time_result)/SUM(clicks)",
+    "formula": "SUM(real_time_result)/SUM(clicks) / 100",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -244,7 +244,7 @@
     ],
     "label": "Result Rate",
     "description": "The percentage of results you received out of all the clicks of your ads",
-    "formula": "SUM(result)/SUM(clicks)",
+    "formula": "SUM(result)/SUM(clicks) / 100",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

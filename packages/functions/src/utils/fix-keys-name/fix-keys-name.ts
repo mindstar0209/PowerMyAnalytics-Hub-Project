@@ -14,7 +14,9 @@ export function fixKeysName(data: { [key: string]: any }, lowerCase = false) { /
       .replace(/_\(/g, '_')
       .replace(/\(/g, '_')
       .replace(/\)/g, '')
-      .replace(/#/g, '');
+      .replace(/#/g, '')
+      .replace(/%/g, 'rate')
+      .replace(/\//g, 'or');
 
     if (lowerCase) {
       validKey = validKey.toLowerCase();

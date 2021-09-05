@@ -1,7 +1,7 @@
 import {DataConnector, ReportDataConfig} from '../base/base.connector';
 import {ConfigItem, SchemaItem} from '../../../../shared/types/connector';
 import {GoogleAccount, GoogleOAuthProvider} from './google.oauth';
-import {AuthorizationError, BadRequestError, CodedError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, CodedError, TooManyRequestsError, UnrecoverableError} from '../../utils/errors/errors';
 import {Token} from 'simple-oauth2';
 import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
@@ -11,7 +11,7 @@ import {googleAdsDimensions, googleAdsFields, googleAdsSqlQueries} from './googl
 import {readableName} from '../../utils/snake-to-camel/readable-name';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
-import {toShortISO} from '../../../../shared/utils/date/date';
+import {toShortISO, toYearMonth} from '../../../../shared/utils/date/date';
 import {Request} from 'express';
 import * as url from 'url';
 import {accountsService} from '../../services';
@@ -298,19 +298,18 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
 
     let accounts = account.adsAccounts || [];
-    if (isTasker) { // update config only in the daily task because of quota
+    if (isTasker || !('adsAccounts' in accounts)) { // update config only in the daily task because of quota
       try {
         accounts = await this.accounts(account.token);
       } catch (e) {
         console.error(e);
-        if (!e.message.includes('Too many requests')) {
-          throw new Error(e);
+        if (e.message.includes('Too many requests')) {
+          throw new TooManyRequestsError(e);
         }
+        throw new BadRequestError(e);
       }
 
-      if (accounts.length > 0) {
-        await accountsService.update(this.provider.id(account), {adsAccounts: accounts});
-      }
+      await accountsService.update(this.provider.id(account), {adsAccounts: accounts});
     }
 
     return [{
@@ -442,7 +441,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
         // generate null rows for dates that not in the report
         if (!config.page) { // padding only on first page with start and end date
-          report = report.concat([{date: start}, {date: end}]);
+          report = report.concat([
+            {date: start, month: toYearMonth(dateRange.start)},
+            {date: end, month: toYearMonth(dateRange.end)}
+          ]);
         }
 
         return new DataResponse(report, req.extras);
@@ -654,7 +656,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
         // generate null rows for dates that not in the report
         if (!config.page) { // padding only on first page with start and end date
-          report = report.concat([{date: start}, {date: end}]);
+          report = report.concat([
+            {date: start, month: toYearMonth(dateRange.start)},
+            {date: end, month: toYearMonth(dateRange.end)}
+          ]);
         }
 
         return new DataResponse(report, req.extras);
@@ -683,7 +688,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
         // generate null rows for dates that not in the report
         if (!config.page) { // padding only on first page with start and end date
-          report = report.concat([{date: start}, {date: end}]);
+          report = report.concat([
+            {date: start, month: toYearMonth(dateRange.start)},
+            {date: end, month: toYearMonth(dateRange.end)}
+          ]);
         }
 
         return new DataResponse(report, req.extras);

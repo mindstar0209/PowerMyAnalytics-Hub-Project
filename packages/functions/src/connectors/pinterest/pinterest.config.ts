@@ -13,5 +13,6 @@ export const pinterestAuthenticationConfig: PinterestAuthenticationConfig = {
   tokenPath: 'v3/oauth/access_token/',
   authorizationHost: 'https://www.pinterest.com/',
   authorizationPath: 'oauth',
+  authScope: 'read_boards,read_pins,read_user_followers,read_users,read_advertisers,read_campaigns,read_pin_promotions',
   apiUrl: 'https://api.pinterest.com/v3/'
 };

@@ -81,7 +81,7 @@ export class GoogleAPIClient {
 
     if ('nextLink' in json) { // GA connector pagination - getting views
       console.log('in pagination nextLink');
-      const contentType = Object.keys(json)[0];
+      const contentType = 'rows' in json ? 'rows' : Object.keys(json)[0];
       const next = await this.request(json.nextLink, token);
       json[contentType] = json[contentType].concat(next[contentType]);
     }
@@ -92,6 +92,13 @@ export class GoogleAPIClient {
       body.reportRequests[0]['pageToken'] = json.reports[0].nextPageToken;
       const next = await this.request(path, token, body, 'POST');
       json[contentType] = json[contentType].concat(next[contentType]);
+    }
+
+    if (body && json.rows && json.rows.length === body.limit) { // GA4 connector pagination - reporting
+      console.log('in pagination');
+      body['offset'] = body.offset ? body.offset + body.limit : body.limit;
+      const next = await this.request(path, token, body, 'POST');
+      json['rows'] = json['rows'].concat(next['rows']);
     }
 
     if (paginationType) {

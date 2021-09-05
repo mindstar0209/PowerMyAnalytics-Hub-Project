@@ -85,6 +85,8 @@ import {SQLIntegration} from '../integrations/sql/sql.integration';
 import {GoogleAnalyticsConnector} from './google/google.analytics.connector';
 import {GoogleSearchConsoleConnector} from './google/google.search_console.connector';
 import {GoogleYouTubeConnector} from './google/google.youtube.connector';
+import {GA4Connector} from './google/google.analytics_4.connector';
+import {ConstantContactV3OAuthProvider} from './constantcontactV3/constantcontactV3.oauth';
 
 export const ProvidersList: ConnectorOAuthProvider[] = [
   new FacebookOAuthProvider(),
@@ -104,6 +106,7 @@ export const ProvidersList: ConnectorOAuthProvider[] = [
   new EbayOAuthProvider(),
   new TikTokOAuthProvider(),
   new ConstantContactOAuthProvider(),
+  new ConstantContactV3OAuthProvider(),
   new CriteoOAuthProvider(),
   new SnapchatOAuthProvider(),
   new OutbrainOAuthProvider(),
@@ -129,6 +132,7 @@ export const ConnectorsList: DataConnector[] = [
   new LinkedInAdsConnector(),
   new GoogleAdsConnector(),
   new GoogleAnalyticsConnector(),
+  new GA4Connector(),
   new GoogleMybusinessConnector(),
   new GoogleSearchConsoleConnector(),
   new GoogleYouTubeConnector(),

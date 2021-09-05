@@ -2,7 +2,7 @@ import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
 import {ConnectorCredentialsOAuthProvider, defaultCredentialsFields, OAuthDetailsProvider} from '../base/base.oauth.credentials';
-import {walmartAuthenticationConfig, WalmartAuthenticationConfig} from './walmart.config';
+import {walmartAuthenticationConfig, WalmartAuthenticationConfig, walmartScopes} from './walmart.config';
 import {RemoteUnZipper} from '../../utils/remote-zip/remote-zip';
 import {base64encode} from '../../utils/base64/base64';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
@@ -10,6 +10,7 @@ import {CSV2JSON} from '../../utils/csv/csv-parser';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import * as uuid from 'uuid/v4';
+import {AuthorizationError} from '../../utils/errors/errors';
 
 export interface WalmartAccount extends ProviderAccountDocument {
   timezone?: string;
@@ -19,7 +20,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
   title = 'Walmart';
   color = {base: '#DAA520', contrast: 'white'};
 
-  credentialsInfo: ConfigItem[] = [
+  credentialsInfo: ConfigItem[] = [ // TODO edit instructions because we became a solution providers https://developer.walmart.com/doc/us/mp/us-mp-authorize/ #2115 write on the scopes too
     {
       type: 'INFO_LIST',
       name: 'walmartInstructions',
@@ -42,6 +43,21 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       ]
     }
   ];
+  // credentialsInfo: ConfigItem[] = [
+  //   {
+  //     type: 'INFO_LIST',
+  //     name: 'walmartInstructions',
+  //     displayName: 'Obtain your Client ID and Client Secret for Power My Analytics as your Solution Provider',
+  //     options: [
+  //       {label: 'Create your API Key', value: 'https://developer.walmart.com/doc/us/mp/us-mp-authorize/'},
+  //       {
+  //         label: 'Make sure that you specify read permissions (view_only) for the relevant scopes - orders, returns, shipping and reports.',
+  //         value: ''
+  //       },
+  //       {label: 'Use the Client ID and Client Secret as an input.', value: ''},
+  //     ]
+  //   }
+  // ];
 
   providerDetails = new OAuthDetailsProvider(this, this.credentialsInfo.concat(defaultCredentialsFields).concat([
     {
@@ -54,6 +70,33 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
 
   constructor() {
     super('walmart', walmartAuthenticationConfig);
+  }
+
+  async validateRequiredScopes(token: oauth2.Token) {
+    // check if the client defined proper permissions
+    const scopesReq = await fetch(this.config.apiUrl + '/v3/token/detail', {
+      headers: {
+        'authorization': 'Basic ' + token.credentials.credentialsBase64,
+        'WM_SVC.NAME': 'Walmart Marketplace',
+        'WM_SEC.ACCESS_TOKEN': token.access_token,
+        'WM_QOS.CORRELATION_ID': uuid(),
+        'WM_CONSUMER.CHANNEL.TYPE': this.config.channelType,
+      },
+    });
+    const scopes = (await scopesReq.json()).scopes;
+
+    const missingScopes: string[] = [];
+    walmartScopes.forEach(s => {
+      if (scopes[s] === 'no_access') {
+        missingScopes.push(s);
+      }
+    });
+
+    if (missingScopes.length > 0) {
+      throw new Error(`Please edit the ChannelAdvisor Key Permissions for the API Key. Scopes that missing the view_only permission: ${missingScopes.join(',')}`);
+    }
+
+    token.scopes = walmartScopes; // store user scopes
   }
 
   async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
@@ -91,6 +134,7 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       }
     }
 
+    // add token parameters
     token.expires_at = new Date(Date.now() + token.expires_in * 1000);
     token.credentials = code;
     token.credentials.credentialsBase64 = authorization;
@@ -98,6 +142,9 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
     if (!token.credentials.name) {
       throw new Error('No name in the token credentials');
     }
+
+    // check required scopes
+    await this.validateRequiredScopes(token);
 
     return this.simpleOAuth2Client.accessToken.create(token);
   }
@@ -132,11 +179,10 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       const json = JSON.parse(((await res.text()).trim()));
 
       if ('errors' in json) {
+        console.error(json.errors);
         if (json.errors.error[0].code === 'CONTENT_NOT_FOUND.GMP_ORDER_API') {
-          console.error(json.errors);
           return new DataResponse([]);
         }
-        console.error(json.errors);
         throw new Error(json.errors.error[0].description);
       }
       if ('error' in json) {
@@ -179,8 +225,8 @@ export class WalmartOAuthProvider extends ConnectorCredentialsOAuthProvider<Walm
       if (timezone) {
         account.timezone = timezone;
       }
-    } catch (e) { // client with Access denied for some reason walmart-549f7ae5-8230-42e1-94a1-c26eba643af3
-      console.error(e);
+    } catch (e) {
+      throw new AuthorizationError('API Key is missing the view_only permission for the shipping scope');
     }
 
     return account;

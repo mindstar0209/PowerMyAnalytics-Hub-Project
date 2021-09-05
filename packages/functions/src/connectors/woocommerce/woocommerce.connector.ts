@@ -3,6 +3,10 @@ import {DateRange} from '../../../../shared/interfaces/date-range';
 import {AsyncDataResponse, DataResponse} from '../base/data-response/data-response';
 import {WooCommerceAccount, WooCommerceOAuthProvider} from './woocommerce.oauth';
 import {pick} from 'lodash';
+import {ConfigItem} from '../../../../shared/types/connector';
+import {ReportFilters} from '../base/report/base.report';
+import {wooCommerceOrderStatuses} from './woocommerce.config';
+import {readableName} from '../../utils/snake-to-camel/readable-name';
 
 type WooCommerceType = 'orders_line_items' | 'orders' | 'line_items' | 'customers' | 'inventory';
 
@@ -62,6 +66,19 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
   constructor() {
     super('woocommerce', new WooCommerceOAuthProvider());
     this.init();
+  }
+
+  async accountConfig(account: WooCommerceAccount): Promise<ConfigItem[]> {
+    return [
+      {
+        type: 'SELECT_MULTIPLE',
+        name: 'status',
+        displayName: 'Optional - Order Status Filter',
+        helpText: 'Select the order statuses you want to report on',
+        options: [{label: '>> Completed, Pending and Processing (Recommended)', value: 'completed,pending,processing'}]
+          .concat(wooCommerceOrderStatuses.map(s => ({label: readableName(s), value: s})))
+      }
+    ];
   }
 
   async reportData(account: WooCommerceAccount, dateRange: DateRange, config: WooCommerceReportDataConfig): Promise<AsyncDataResponse> {
@@ -216,5 +233,34 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
       default:
         throw new Error('Must supply type');
     }
+  }
+
+  reportTypeFilter(type: WooCommerceType, config: any): ReportFilters | null {
+    // config could be an array (Sheets) or a string (DS)
+    const status = Array.isArray(config.status) ? config.status.join(',') : config.status;
+    if (!status) {
+      return null;
+    }
+
+    const statuses = new Set(status.split(','));
+    const orderTypeFilter: ReportFilters = {
+      behaviorIncludeExclude: 'include',
+      behaviorAndOr: 'and',
+      conditions: [
+        {
+          field: 'status',
+          operator: 'in',
+          value: [...statuses]
+        }
+      ]
+    };
+
+    switch (type) {
+      case 'orders':
+      case 'line_items':
+        return orderTypeFilter;
+    }
+
+    return null;
   }
 }

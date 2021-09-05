@@ -17,9 +17,9 @@ export const amazonmwsAuthenticationConfig: AmazonMWSAuthenticationConfig = {
   authorizationHost: 'https://sellercentral.amazon.com',
   authorizationPath: '/apps/authorize/consent',
   application_id: 'amzn1.sp.solution.02320ae3-67cb-455b-ac17-7015e9c88e01',
-  aws_access_key_id:'AKIAQMI26I5PM3AOTZOK',
-  aws_secret_access_key:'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',
-  aws_selling_partner_role:'arn:aws:iam::026363184990:role/SellingPartnerAPIRole',
+  aws_access_key_id: 'AKIAQMI26I5PM3AOTZOK',
+  aws_secret_access_key: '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',
+  aws_selling_partner_role: 'arn:aws:iam::026363184990:role/SellingPartnerAPIRole',
   pmaKeys: { // region to PMA access key and secret
     'na': {
       id: 'AKIAJN5QEWFQKMCFSS6A',
@@ -47,7 +47,7 @@ export interface AmazonMWSMarketplace {
 }
 
 // async reports section
-export const  amazonMWSReportTypeName: Dictionary<string> = {
+export const amazonMWSReportTypeName: Dictionary<string> = {
   orders: '_GET_FLAT_FILE_ALL_ORDERS_DATA_BY_ORDER_DATE_',
   inventory: '_GET_MERCHANT_LISTINGS_DATA_',
   estimated_fee: '_GET_REFERRAL_FEE_PREVIEW_REPORT_',
@@ -55,6 +55,7 @@ export const  amazonMWSReportTypeName: Dictionary<string> = {
   estimated_fee_FBA: '_GET_FBA_ESTIMATED_FBA_FEES_TXT_DATA_',
   age_FBA: '_GET_FBA_INVENTORY_AGED_DATA_', // retrieve the newest snapshot date
   returns: '_GET_FLAT_FILE_RETURNS_DATA_BY_RETURN_DATE_',
+  reimb: '_GET_FBA_REIMBURSEMENTS_DATA_',
   returns_FBA: '_GET_FBA_FULFILLMENT_CUSTOMER_RETURNS_DATA_',
   feedback: '_GET_SELLER_FEEDBACK_DATA_',
   inventory_events_FBA: '_GET_FBA_FULFILLMENT_INVENTORY_SUMMARY_DATA_',

@@ -19,7 +19,7 @@ import {splitDateRange} from '../../utils/split-date-range/split-date-range';
 import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-maker';
 import {AuthorizationError, BadRequestError, CodedError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
-import {DataConnectorReport, ReportRequestParams, ReportResponse} from './report/base.report';
+import {DataConnectorReport, ReportFilters, ReportRequestParams, ReportResponse} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
 import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
@@ -413,6 +413,10 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     res.json(schema);
   }
 
+  reportTypeFilter(type: S['type'], config: any): ReportFilters | null {
+    return null;
+  }
+
   reportRequestParams(req: express.Request): ReportRequestParams {
     if (!req.query.start || !req.query.end || !req.query.fields) {
       throw new BadRequestError('Request must include "start", "end", "fields"');
@@ -582,6 +586,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       newTask.auxiliary.async = extra.data;
     } else if (extra instanceof PaginationComplexResponse) {
       newTask.auxiliary.page = extra.page;
+      delete newTask.failed; // reset failed counter for the next page
     } else if (extra instanceof DateSplitComplexResponse) {
       newTask.dates = {
         start: toShortISO(extra.start),

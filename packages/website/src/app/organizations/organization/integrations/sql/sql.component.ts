@@ -1,11 +1,11 @@
 import {Component, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {combineLatest, Observable, of} from 'rxjs';
-import {OrganizationModel, PublicOrganizationConnectionData, OrganizationSQLDatabase} from '../../../../../../../shared/types/organization';
+import {OrganizationModel, OrganizationSQLDatabase} from '../../../../../../../shared/types/organization';
 import {OrganizationsState} from '../../../../core/store/organizations/organizations.state';
 import {AbstractControl, FormControl, FormGroup, ValidatorFn, Validators} from '@angular/forms';
 import {BaseComponent} from '../../../../shared/components/base/base.component';
-import {catchError, distinctUntilChanged, distinctUntilKeyChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {catchError, distinctUntilChanged, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {MatDialog} from '@angular/material/dialog';
 import {TranslocoService} from '@ngneat/transloco';
 import {ConfirmDialogComponent} from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
@@ -42,6 +42,7 @@ export class SqlComponent extends BaseComponent implements OnInit {
 
   isConnectionEditing = true;
   isConnectionConfigured = false;
+  isConnectionDefined = false;
 
   form: FormGroup = new FormGroup({
     host: new FormControl(null, [Validators.required, hostValidator()]),
@@ -86,7 +87,9 @@ export class SqlComponent extends BaseComponent implements OnInit {
       map(org => org.sqlDatabase),
       filter((x: OrganizationSQLDatabase) => Boolean(x) && Boolean(x.status)),
       tap(sqlDatabase => {
-        // console.log('Database exists with status:', sqlDatabase.status);
+        this.isConnectionDefined = true;
+        this.isConnectionConfigured = false;
+
         if (sqlDatabase.status.isValid) {
           // When the database is succesfully configured, hide the form and show accounts
           this.isConnectionConfigured = true;
@@ -94,6 +97,7 @@ export class SqlComponent extends BaseComponent implements OnInit {
         }
       }),
     ).subscribe();
+
 
     this.usage$ = this.organization$.pipe(
       map(organization => {

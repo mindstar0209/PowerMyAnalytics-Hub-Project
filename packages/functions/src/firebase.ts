@@ -60,7 +60,7 @@ export const tasksBucket = admin.storage().bucket(tasksBucketName);
 export const assetsCacheBucket = admin.storage().bucket('power-my-analytics-cache');
 export const defaultBucket = admin.storage().bucket();
 
-export const functionsURL = process.env.FIREBASE_CONFIG ?
+export const functionsURL = process.env.NODE_ENV === 'production' ?
   `https://us-central1-${projectId}.cloudfunctions.net/` :
   `http://localhost:5000/${projectId}/us-central1/`;
 

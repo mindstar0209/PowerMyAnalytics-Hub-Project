@@ -122,7 +122,7 @@ export class ConnectorSchema {
   async dbColumns(): Promise<DBColumn[]> {
     const query = `SELECT COLUMN_NAME, DATA_TYPE, GROUP_CONCAT(COLUMN_COMMENT SEPARATOR ",") as COLUMN_COMMENTS, GROUP_CONCAT(TABLE_NAME SEPARATOR ",") as TABLE_NAMES
     FROM INFORMATION_SCHEMA.COLUMNS
-    WHERE TABLE_NAME LIKE '${this.connector.type}_%' AND TABLE_SCHEMA = '${sql.database}' AND COLUMN_NAME != "id"
+    WHERE TABLE_NAME LIKE '${this.connector.type}\\_%' AND TABLE_SCHEMA = '${sql.database}' AND COLUMN_NAME != "id"
     GROUP BY (COLUMN_NAME COLLATE utf8_bin)`;
     const dbColumns = await sql.query(query);
 
@@ -189,6 +189,30 @@ export class ConnectorSchema {
 
           if (c.comments.has('month')) {
             column.semantics.semanticType = 'YEAR_MONTH';
+            column.semantics.semanticGroup = 'DATETIME';
+          }
+          if (c.comments.has('day_of_week')) {
+            column.semantics.semanticType = 'DAY_OF_WEEK';
+            column.semantics.semanticGroup = 'DATETIME';
+          }
+          if (c.comments.has('day_of_month')) {
+            column.semantics.semanticType = 'DAY';
+            column.semantics.semanticGroup = 'DATETIME';
+          }
+          if (c.comments.has('hour')) {
+            column.semantics.semanticType = 'HOUR';
+            column.semantics.semanticGroup = 'DATETIME';
+          }
+          if (c.comments.has('week')) {
+            column.semantics.semanticType = 'WEEK';
+            column.semantics.semanticGroup = 'DATETIME';
+          }
+          if (c.comments.has('month_only')) {
+            column.semantics.semanticType = 'MONTH';
+            column.semantics.semanticGroup = 'DATETIME';
+          }
+          if (c.comments.has('year')) {
+            column.semantics.semanticType = 'YEAR';
             column.semantics.semanticGroup = 'DATETIME';
           }
           if (c.comments.has('image')) {

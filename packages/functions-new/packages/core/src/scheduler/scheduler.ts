@@ -28,7 +28,7 @@ export class Scheduler {
 
 
 /**
- Every "scheduler" has a "queue" and that's it.
+ Every "scheduler" has a "queue" and a "tracker"
  CanRun + PreRun should work mostly locally.
  Every minute, a function should be ran, check what's in queue, and wait for queue to be changed.
  - Every time a task changes status from "running" to "done" to "queued", spin another task!

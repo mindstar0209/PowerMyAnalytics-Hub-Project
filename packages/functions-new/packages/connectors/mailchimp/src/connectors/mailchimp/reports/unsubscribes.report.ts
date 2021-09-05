@@ -11,7 +11,7 @@ interface MailchimpUnsubscribesReportConfig extends ReportDataConfig {
 }
 
 
-export class MailchimpUnsubscribesReport extends LifetimeConnectorReport {
+export class MailchimpUnsubscribesReport extends LifetimeConnectorReport<MailchimpAccount, MailchimpUnsubscribesReportConfig> {
   type = 'unsubscribes';
 
   snapshotDateColumn = 'day';

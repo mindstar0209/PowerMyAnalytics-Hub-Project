@@ -58,7 +58,7 @@ export abstract class ConnectorConfig {
   }
 
   // Receives config as an object. Arrays as comma separated items
-  parse(obj: Dictionary): Dictionary {
+  parse(obj: Dictionary<string>): Dictionary {
     const config: Dictionary = {...obj};
 
     if (this.mainKeys.length > 0) {

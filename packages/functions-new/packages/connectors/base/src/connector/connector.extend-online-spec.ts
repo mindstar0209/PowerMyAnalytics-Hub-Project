@@ -1,0 +1,354 @@
+import {Connector} from './connector';
+import {testAuthAccountOnline} from '../auth/auth.extend-online-spec';
+import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
+import {ConfigItem, SchemaItem} from '../../../../../../shared/types/connector';
+import {calcFormula} from '../../../../../../functions/src/utils/sum-objects/sum-objects';
+import {sql} from '../../../../../../functions/src/services';
+import {DateInvariantConnectorReport} from './report/connector.report';
+import {DateRange} from '../../../../../../shared/interfaces/date-range';
+import {DataResponse} from '../data-response/data-response';
+
+type AdditionalContext = { config: ConfigItem[], schema: SchemaItem[] } & Dictionary;
+
+export function testConnectorOnline(context: { connector: Connector, accountId: string } & AdditionalContext) {
+  const authContext: any = {auth: context.connector.provider.auth, accountId: context.accountId};
+  testAuthAccountOnline(authContext);
+
+  describe('Account Config', () => {
+    it('should get config', async () => {
+      expect(authContext.account).toBeDefined();
+      context.config = await context.connector.config.get(authContext.account);
+    });
+
+    it('config should not include accountId / organizationId', () => {
+      expect(context.config).toBeDefined();
+
+      const names = new Set(context.config.map(c => c.name));
+      expect(names.has('accountId')).toBeFalsy();
+      expect(names.has('organizationId')).toBeFalsy();
+    });
+
+    // Reacquire account to get its latest changes from the config
+    testAuthAccountOnline(authContext);
+
+    for (const mainKey of context.connector.config.mainKeys) {
+      it(`config should include main key "${mainKey}"`, () => {
+        expect(context.config).toBeDefined();
+
+        const names = new Set(context.config.map(c => c.name));
+        expect(names.has(mainKey)).toBeTruthy();
+      });
+
+      it(`config main key "${mainKey}" should not have commas`, () => {
+        expect(context.config).toBeDefined();
+
+        const item = context.config.find(c => c.name === mainKey) as ConfigItem;
+        if (item.type === 'SELECT_SINGLE' || item.type === 'SELECT_MULTIPLE') {
+          for (const option of item.options as any[]) {
+            expect(String(option.value).includes(',')).toBeFalsy();
+          }
+        }
+      });
+    }
+  });
+
+  describe('Schema', () => {
+    it('should get schema', async () => {
+      const config: any = {currency: 'ILS'};
+      context.connector.config.mainKeys.forEach(k => config[k] = new Set([]));
+
+      context.schema = await context.connector.getSchema(config);
+      expect(Array.isArray(context.schema)).toBeTruthy();
+    });
+
+    it('should expect currency ILS', () => {
+      expect(context.schema).toBeDefined();
+
+      for (let item of context.schema) {
+        if (item.dataType === 'NUMBER' && item.semantics && item.semantics.semanticGroup === 'CURRENCY') {
+          expect(item.semantics.semanticType).toEqual('CURRENCY_ILS');
+        }
+      }
+    });
+
+    it('schema fields should have tables array', () => {
+      expect(context.schema).toBeDefined();
+
+      for (let item of context.schema) {
+        expect(Array.isArray(item.tables)).toBeTruthy();
+      }
+    });
+
+
+    it('Schema column name shouldn\'t have special characters', () => {
+      expect(context.schema).toBeDefined();
+
+      const schemaColumnPattern = /^[a-zA-Z0-9_]*$/;
+
+      for (let item of context.schema) {
+        expect(item.name).toMatch(schemaColumnPattern);
+      }
+    });
+
+    it('Schema shouldn\'t have two columns with the same name', () => {
+      expect(context.schema).toBeDefined();
+
+      const set = new Set();
+      let duplicates = false;
+      for (let item of context.schema) {
+        if (set.has(item.name)) {
+          duplicates = true;
+          console.error('name', item.name);
+          const offendingItems = context.schema.filter(i => i.name === item.name);
+          for (const oItem of offendingItems) {
+            console.error('tables1', oItem.tables);
+          }
+          duplicates = true;
+        }
+        set.add(item.name);
+      }
+
+      expect(duplicates).toBeFalsy();
+    });
+
+    it('schema formulas should be calculable', () => {
+      expect(context.schema).toBeDefined();
+
+      // Build fake data
+      const fakeDimensions: Dictionary = {};
+      const fakeData: Dictionary = {};
+      context.schema.forEach(s => {
+        if (s.semantics && s.semantics.conceptType === 'DIMENSION') {
+          if (s.semantics.semanticType === 'YEAR_MONTH_DAY') {
+            fakeDimensions[s.name] = '20200101';
+          } else if (s.semantics.semanticType === 'YEAR_MONTH_DAY_HOUR') {
+            fakeDimensions[s.name] = '2020010116';
+          } else {
+            fakeDimensions[s.name] = 'random string';
+          }
+        } else {
+          fakeData[s.name] = 1;
+        }
+      });
+
+      for (const s of context.schema.filter(s => s.formula)) {
+        calcFormula(fakeDimensions, [fakeData], fakeData, s.formula as string);
+      }
+    });
+  });
+
+
+  for (const report of context.connector.reports) {
+    describe(`Report "${report.type}"`, () => {
+      let queries: Dictionary[];
+
+      describe('Queries', () => {
+        it('should get queries from account', async () => {
+          expect(authContext.account).toBeDefined();
+          queries = report.queries(authContext.account);
+        });
+
+        const {mainKeys} = context.connector.config;
+        if (mainKeys.length) {
+          it('queries should use config main key', () => {
+            expect(queries).toBeDefined();
+
+            for (const query of queries) {
+              expect(query).toHaveProperty(mainKeys[0])
+            }
+          });
+
+          // TODO add getConfigNameMethod
+          // it('Method getConfigName should be defined in the connector', () => {
+          //   expect(this.queries).toBeDefined();
+          //
+          //   const firstQuery = Object.values(this.queries)[0][0];
+          //   expect(this.connector.getConfigName(this.account, firstQuery)).not.toEqual('UNKNOWN');
+          // });
+        }
+      });
+
+      if (report.isCache) {
+        const types = report.children || [report.type];
+
+        for (const type of types) {
+          describe(`Indexes for ${type}`, () => {
+            let indexSets: Set<any>[];
+
+            // function - returns true if sets equal
+            const indexExists = (f: any[]) => indexSets.some((s: Set<any>) => {
+              const union = new Set([...Array.from(s), ...f].map(s => s.toLowerCase()));
+              return union.size === s.size && union.size === f.length;
+            });
+
+            const table = context.connector.type + '_' + type;
+
+            let fields: string[];
+            beforeAll(async () => {
+              const indexes = await sql.query(`SHOW INDEX FROM ${table}`);
+
+              // grouping indexes
+              const mapIndexes: Dictionary<Set<any>> = {};
+              indexes.forEach(element => {
+                if (!(element.Key_name in mapIndexes)) {
+                  mapIndexes[element.Key_name] = new Set();
+                }
+                mapIndexes[element.Key_name].add(element.Column_name);
+              });
+
+              indexSets = Object.keys(mapIndexes).map(key => mapIndexes[key]);
+
+              if (queries && queries.length > 0) {
+                fields = Object.keys(queries[0]);
+              }
+            });
+
+            it(`Should include index of query fields`, () => {
+              expect(fields).toBeDefined();
+
+              const exists = indexExists(fields);
+              if (!exists) {
+                console.warn(`CREATE INDEX ${fields.join('__')} ON ${table}(${fields.join(',')}) USING BTREE;`);
+              }
+              expect(exists).toBeTruthy();
+            });
+
+            let dates = new Set<string>(report.dateColumns);
+
+            if (!(report instanceof DateInvariantConnectorReport)) {
+              for (const d of dates) {
+                it(`should include index of query fields + ${d}`, () => {
+                  expect(fields).toBeDefined();
+
+                  const indexFields = [...fields, d];
+                  const exists = indexExists(indexFields);
+                  if (!exists) {
+                    console.warn(`CREATE INDEX ${indexFields.join('__')} ON ${table}(${indexFields.join(',')}) USING BTREE;`);
+                  }
+                  expect(exists).toBeTruthy();
+                });
+              }
+            }
+
+            const joinKey = (name: string, obj: any) => {
+              if (obj.extra) {
+                Object.keys(obj.extra).forEach(n => joinKey(n, obj.extra[n]));
+              }
+
+              if (name === type) {
+                it(`Should include index of fields: ${obj.keys.join(', ')} because of join`, async () => {
+                  const exists = indexExists(obj.keys);
+                  if (!exists) {
+                    console.warn(`CREATE INDEX ${obj.keys.join('__')} ON ${table}(${obj.keys.join(',')}) USING BTREE;`);
+                  }
+                  expect(exists).toBeTruthy();
+                });
+              }
+            };
+
+            Object.values<any>(report.joins).forEach((t: any) => {
+              Object.entries(t).forEach(([n, v]: [string, any]) => joinKey(n, v));
+            });
+          });
+        }
+      }
+
+      describe('Report', () => {
+        const start = new Date();
+        start.setDate(start.getDate() - 2);
+        const dateRange: DateRange = {start, end: new Date()};
+
+        it(`report should work`, async () => {
+          expect(queries).toBeDefined();
+          expect(queries.length).toBeGreaterThan(0);
+
+          const config = queries[0];
+
+          const data = await report.report(authContext.account, dateRange, config as any);
+          expect(data).toBeInstanceOf(DataResponse);
+        });
+      });
+    });
+  }
+
+}
+
+// TODO ga config
+// if (this.connector.googleAnalyticsConfig) {
+//   it('Schema should include all googleAnalyticsConfig fields', () => {
+//     expect(this.schema).toBeDefined();
+//
+//     const gaFields = flatArrayList(Object.values(this.connector.googleAnalyticsConfig));
+//
+//     const schemaSet = new Set(this.schema.map(col => col.name));
+//     gaFields.forEach(f => {
+//       expect(schemaSet.has(f)).toBeTruthy();
+//     });
+//   });
+// }
+
+//
+// it('Should log if there are any fields that should be currency', () => {
+//   expect(this.schema).toBeDefined();
+//
+//   let allGood = true;
+//
+//   for (let item of this.schema) {
+//     if (item.dataType !== 'NUMBER' || (item.semantics && (item.semantics.semanticType === 'PERCENT' || item.semantics.semanticGroup === 'CURRENCY'))) {
+//       continue;
+//     }
+//
+//     const name = item.name.toLowerCase();
+//
+//     if ((name.includes('cpc') ||
+//       name.includes('cpm') ||
+//       name.includes('cost') ||
+//       name.includes('revenue') ||
+//       (name.includes('spend') && !name.includes('suspended') && !name.includes('pending') && !name.includes('credits')) ||
+//       name.includes('spent') ||
+//       name.includes('cpa') ||
+//       name.includes('price') ||
+//       (name.includes('fee') && !name.includes('feet') && !name.includes('feedback') && !name.includes('feed'))) &&
+//       !(name.includes('numerator') || name.includes('denominator'))) {
+//       if (item.requestColumn) {
+//         // TODO make sure column is DOUBLE not INT
+//         item.tables.forEach((table: any) => {
+//           console.error('ALTER TABLE `' + this.connector.type + '_' + table + '` CHANGE ' + item.requestColumn + ' ' + item.requestColumn + ' DOUBLE NULL DEFAULT NULL COMMENT "currency";');
+//         });
+//       } else {
+//         console.warn('Item Should be Currency?', JSON.stringify(item));
+//       }
+//       console.log('NOT ALL GOOD CURRENCY');
+//       allGood = false;
+//     }
+//   }
+//
+//   expect(allGood).toBeTruthy();
+// });
+//
+// it('Should log if there are any fields that should be percent', () => {
+//   expect(this.schema).toBeDefined();
+//
+//   let allGood = true;
+//
+//   for (let item of this.schema) {
+//     if (item.dataType !== 'NUMBER' || (item.semantics && (item.semantics.semanticType === 'PERCENT' || item.semantics.semanticGroup === 'CURRENCY'))) {
+//       continue;
+//     }
+//
+//     const name = item.name.toLowerCase();
+//
+//     if (name.includes('rate') && !name.includes('generate') && !name.includes('collaborate')) {
+//       if (item.requestColumn) {
+//         item.tables.forEach((table: any) => {
+//           console.error('ALTER TABLE `' + this.connector.type + '_' + table + '` CHANGE ' + item.requestColumn + ' ' + item.requestColumn + ' DOUBLE NULL DEFAULT NULL COMMENT "percent";');
+//         });
+//       } else {
+//         console.warn('Item Should be percent?', JSON.stringify(item));
+//       }
+//       allGood = false;
+//     }
+//   }
+//
+//   expect(allGood).toBeTruthy();
+// });

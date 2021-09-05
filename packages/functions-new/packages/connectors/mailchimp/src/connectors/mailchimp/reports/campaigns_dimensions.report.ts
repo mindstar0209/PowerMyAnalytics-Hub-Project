@@ -6,7 +6,7 @@ import {ReportDataConfig} from '../../../../../../../../functions/src/connectors
 
 type MailchimpCampaignsDimensionsReportConfig = ReportDataConfig;
 
-export class MailchimpCampaignsDimensionsReport extends DateInvariantConnectorReport {
+export class MailchimpCampaignsDimensionsReport extends DateInvariantConnectorReport<MailchimpAccount, MailchimpCampaignsDimensionsReportConfig> {
   type = 'campaigns_dimensions';
 
   async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpCampaignsDimensionsReportConfig) {

@@ -7,7 +7,7 @@ import {ReportDataConfig} from '../../../../../../../../functions/src/connectors
 
 type MailchimpCampaignsReportConfig = ReportDataConfig;
 
-export class MailchimpCampaignsReport extends LifetimeConnectorReport {
+export class MailchimpCampaignsReport extends LifetimeConnectorReport<MailchimpAccount, MailchimpCampaignsReportConfig> {
   type = 'campaigns';
 
   snapshotDateColumn = 'day';

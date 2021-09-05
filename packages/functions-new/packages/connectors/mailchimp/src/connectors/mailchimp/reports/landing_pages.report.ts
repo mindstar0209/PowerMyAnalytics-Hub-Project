@@ -7,7 +7,7 @@ import {MailchimpAuth} from '../../../auth/mailchimp.auth';
 
 type MailchimpLandingPagesReportConfig = ReportDataConfig;
 
-export class MailchimpLandingPagesReport extends LifetimeConnectorReport {
+export class MailchimpLandingPagesReport extends LifetimeConnectorReport<MailchimpAccount, MailchimpLandingPagesReportConfig> {
   type = 'landing_pages';
 
   snapshotDateColumn = 'day';

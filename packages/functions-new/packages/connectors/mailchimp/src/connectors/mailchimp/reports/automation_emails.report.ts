@@ -10,7 +10,7 @@ interface MailchimpAutomationEmailsReportConfig extends ReportDataConfig {
 }
 
 
-export class MailchimpAutomationEmailsReport extends LifetimeConnectorReport {
+export class MailchimpAutomationEmailsReport extends LifetimeConnectorReport<MailchimpAccount, MailchimpAutomationEmailsReportConfig> {
   type = 'automation_emails';
 
   snapshotDateColumn = 'day';

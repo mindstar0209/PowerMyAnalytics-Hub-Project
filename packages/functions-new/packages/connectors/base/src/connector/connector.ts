@@ -12,13 +12,14 @@ import {anyAuthMiddleware, jwtAuthMiddleware} from '../../../../../../functions/
 import {organizationMiddleware} from '../../../../../../functions/src/http/middlewares/organization.middleware';
 import {pageViewMiddleware} from '../../../../../../functions/src/http/middlewares/pageview.middleware';
 import * as core from 'express-serve-static-core';
-import {Dictionary} from 'express-serve-static-core';
 import {accountMiddleware} from '../../../../../../functions/src/http/middlewares/account.middleware';
 import {optionalMiddleware} from '../../../../../../functions/src/http/middlewares/optional.middleware';
-import {NotImplementedError} from '@pma-functions/core/src/errors';
 import {ConnectorSchema} from './schema/connector.schema';
 import {BadRequestError} from '../../../../../../functions/src/utils/errors/errors';
 import {Scheduler} from '@pma-functions/core/src/scheduler/scheduler';
+import {body, query} from 'express-validator';
+import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
+import {SchemaItem} from '../../../../../../shared/types/connector';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;
@@ -28,7 +29,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
   abstract readonly config: ConnectorConfig;
   schema!: ConnectorSchema;
-  readonly reports: ConnectorReport[] = []; // The order of the reports sets their priority
+  readonly reports: ConnectorReport<T>[] = []; // The order of the reports sets their priority
 
   scheduler!: Scheduler;
 
@@ -64,15 +65,10 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     return this.provider.auth.getAccount(req.accountSnapshot)
   }
 
-  parseConfig(config: Dictionary<string>) {
-    // TODO
-    return config;
-  }
-
   reqConfig(req: express.Request) {
     // For POST requests
     if (req.body && 'config' in req.body) {
-      return this.parseConfig(req.body.config);
+      return this.config.parse(req.body.config);
     }
 
     // For GET requests
@@ -83,7 +79,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
       throw new BadRequestError('Must include a valid JSON config');
     }
 
-    return this.parseConfig(config);
+    return this.config.parse(config);
   }
 
   /** Config **/
@@ -133,10 +129,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     return joins;
   }
 
-  async schemaRequest(req: express.Request, res: express.Response) {
-    const lang = req && req.query.lang ? (req.query.lang as string).split('-')[0].split(' ')[0] : undefined;
-    const isAdmin = req && req.userSnapshot ? Boolean(req.userSnapshot.get('isAdmin')) : false;
-
+  async getSchema(config: Dictionary, hideFields = true, lang?: string): Promise<SchemaItem[]> {
     const dbColumns = await this.schema.columns();
     let schemaItems = await this.schema.columnsSchemaItems(dbColumns);
 
@@ -146,15 +139,23 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
       schemaItems.push(...this.schema.dateSchemaItems(schemaItems, date));
     }
 
-    schemaItems = await this.schema.internationalize(schemaItems, lang, !isAdmin);
+    schemaItems = await this.schema.internationalize(schemaItems, lang, hideFields);
 
     // TODO add custom schema?
 
-    this.schema.applyCurrency(schemaItems, this.reqConfig(req));
+    this.schema.applyCurrency(schemaItems, config);
 
     this.schema.applyJoins(schemaItems, this.joinPaths());
 
-    res.json(schemaItems);
+    return schemaItems as SchemaItem[];
+  }
+
+  async schemaRequest(req: express.Request, res: express.Response) {
+    const lang = req && req.query.lang ? (req.query.lang as string).split('-')[0].split(' ')[0] : undefined;
+    const isAdmin = req && req.userSnapshot ? Boolean(req.userSnapshot.get('isAdmin')) : false;
+    const config = this.reqConfig(req);
+    const schema = await this.getSchema(config, !isAdmin, lang);
+    res.json(schema);
   }
 
   exportSchemaEndpoint(app: core.Express): void {
@@ -169,7 +170,30 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
   /** Report **/
   async reportRequest(req: express.Request, res: express.Response) {
-    throw new NotImplementedError(); // TODO
+    // const config = this.reqConfig(req);
+    // const schema = await this.getSchema(config, false);
+    // const params = ConnectorReporter.reportRequestParams(req, config);
+    // const reqParams = {uid: req.uid, executionId: req.header('function-execution-id')};
+    //
+    // const organization = req.organizationSnapshot;
+    // const account = await this.getAccount(req);
+    //
+    // const report = new ConnectorReporter(this.type, organization, account, params, reqParams, schema, this.reports);
+    // await report.log();
+    // try {
+    //   // await report.init();
+    //   // const response = await report.get();
+    //   // await report.updateLog({status: 200, responseBytes: response.length});
+    //   // res.send(response);
+    // } catch (e) {
+    //   await report.updateLog({status: e.code, error: e.message});
+    //   throw e;
+    // }
+  }
+
+  async pollReportRequest(req: express.Request, res: express.Response) {
+    // const data = await ConnectorReporter.getAsyncData(req.query.asyncId as string);
+    // res.send(data);
   }
 
   exportReportEndpoint(app: core.Express): void {
@@ -181,8 +205,19 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
       accountMiddleware,
     ];
 
-    app.get('/report', middleware, this.reportRequest.bind(this));
-    app.post('/report', middleware, this.reportRequest.bind(this));
+    const reportMiddleware = [
+      ...middleware,
+      query('start').exists(),
+      query('end').exists(),
+      query('fields').exists()
+    ]
+    app.get('/report', [...reportMiddleware, query('config').exists()], this.reportRequest.bind(this));
+    app.post('/report', [...reportMiddleware, body('config').exists()], this.reportRequest.bind(this));
+
+
+    // TODO move "poll report" and "creare async report" to `GET/POST scheduler/report`
+    const pollMiddleware = [...middleware, query('asyncId').exists()];
+    app.get('/poll-report', pollMiddleware, this.pollReportRequest.bind(this));
   }
 
   exportEndpoints(app: core.Express): void {
@@ -198,7 +233,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     app.use(errorMiddleware);
 
     const opts: functions.RuntimeOptions = {timeoutSeconds: 60, memory: '1GB'};
-    return functions.runWith(opts).https.onRequest(app);
+    return functions.runWith(opts).https.onRequest(app as any);
   }
 }
 

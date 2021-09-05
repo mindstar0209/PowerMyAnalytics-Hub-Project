@@ -8,7 +8,7 @@ interface MailchimpListGrowthReportConfig extends ReportDataConfig {
   list_id: string;
 }
 
-export class MailchimpListGrowthReport extends DateInvariantConnectorReport {
+export class MailchimpListGrowthReport extends DateInvariantConnectorReport<MailchimpAccount, MailchimpListGrowthReportConfig> {
   type = 'list_growth';
 
   async report(account: MailchimpAccount, dateRange: DateRange, config: MailchimpListGrowthReportConfig) {

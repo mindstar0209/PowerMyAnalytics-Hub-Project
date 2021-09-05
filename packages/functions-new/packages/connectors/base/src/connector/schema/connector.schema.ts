@@ -48,6 +48,7 @@ const schemaCommentMutations: Dictionary<(c: InitialPartialColumn) => void> = {
   region_code: column => column.semantics.semanticType = 'REGION_CODE',
   percent: column => column.semantics.semanticType = 'PERCENT',
   duration: column => column.semantics.semanticType = 'DURATION',
+  link: column => column.semantics.semanticType = 'HYPERLINK',
   currency: column => {
     column.semantics.semanticGroup = 'CURRENCY';
     column.semantics.semanticType = 'CURRENCY_USD';
@@ -107,13 +108,14 @@ export class ConnectorSchema {
     const TYPE_COMMENT = 'type=';
 
     return columns.map(({COLUMN_NAME, DATA_TYPE, COLUMN_COMMENTS, TABLE_NAMES}: Dictionary<string>) => {
-      const comments: string[] = COLUMN_COMMENTS.split(',');
+      const comments: string[] = COLUMN_COMMENTS.split(',').filter(c => c !== '');
       const typeComment = comments.find(c => c.startsWith(TYPE_COMMENT));
 
       const dataType = ConnectorSchema.consolidateType(typeComment ? typeComment.substr(TYPE_COMMENT.length) : DATA_TYPE);
       const tables = TABLE_NAMES.split(',').map(t => t.substr(this.type.length + 1)); // + 1 including underscore
 
-      return {name: COLUMN_NAME, tables: tables, dataType, comments: new Set(comments)};
+      const commentsSet = new Set(comments.filter(c => !c.startsWith(TYPE_COMMENT)));
+      return {name: COLUMN_NAME, tables: tables, dataType, comments: commentsSet};
     });
   }
 

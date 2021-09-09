@@ -7,13 +7,13 @@ import {UnrecoverableError} from '../../utils/errors/errors';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
 import {pageMetrics, postFields, postInsightsReactions, postMetrics, postMetricsReactions, postReactions, videoFields} from './facebook.config';
 import {toShortISO} from '../../../../shared/utils/date/date';
-import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
+import {Dictionary, TypedDictionary} from '../../../../shared/interfaces/dictionary.interface';
 import * as url from 'url';
 import {DataResponse} from '../base/data-response/data-response';
 import {FacebookInstagramType} from './facebook_instagram.connector';
 import {accountsService} from '../../services';
 
-export type FacebookPagesType = 'pages' | 'pages_lifetime' | 'posts' | 'videos';
+export type FacebookPagesType = 'page' | 'pages' | 'pages_lifetime' | 'posts' | 'videos';
 
 export interface FacebookPagesReportDataConfig extends ReportDataConfig {
   type: FacebookPagesType;
@@ -37,6 +37,9 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
   configMainKey = 'page_id';
 
+  lifetimeReporting: any = {
+    page: ['date', ['page_id']],
+  };
   dateRangeExclusive = new Set(['posts', 'videos']);
   tablesPriority = ['pages', 'posts', 'videos'];
   dateRangeSensitive: Dictionary<number> = {
@@ -55,16 +58,19 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     templateId: '1WnkDZfjqaIH4u2EdGVCAmOVPFakyBcs2'
   };
 
-  reportTypes: FacebookPagesType[] | FacebookInstagramType[] = ['pages', 'pages_lifetime', 'posts', 'videos'];
+  reportTypes: FacebookPagesType[] | FacebookInstagramType[] = ['page', 'pages', 'pages_lifetime', 'posts', 'videos'];
 
   constructor(type = 'facebook_pages') {
     super(type, new FacebookOAuthProvider());
     this.init();
   }
 
-  async getPages(token: Token): Promise<FacebookPage[]> {
-    const pagesFields = ['page_id', 'username', 'name', 'name_with_location_descriptor', 'access_token', 'instagram_business_account'];
-    const pages = await this.provider.requestSync('me/accounts', token, pagesFields, {limit: 300});
+  async getPages(token: Token, fields: string[]): Promise<any[]> {
+    return await this.provider.requestSync('me/accounts', token, fields, {limit: 300});
+  }
+
+  async getConfigPages(token: Token): Promise<FacebookPage[]> {
+    const pages = await this.getPages(token, ['page_id', 'username', 'name', 'name_with_location_descriptor', 'access_token', 'instagram_business_account']);
 
     // Use name_with_location_descriptor if exists
     return pages
@@ -92,7 +98,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   async accountConfig(account: FacebookAccount, isTasker = false): Promise<ConfigItem[]> {
     let pages = account.pages;
     if (isTasker || !pages) { // DS config timeout fetching pages https://github.com/AmitMY/pma-auth/issues/1757
-      pages = await this.getPages(account.token);
+      pages = await this.getConfigPages(account.token);
       await accountsService.update(this.provider.id(account), {pages});
     }
 
@@ -115,10 +121,26 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
   async reportData(account: FacebookAccount, dateRange: DateRange, config: FacebookPagesReportDataConfig): Promise<DataResponse> {
     const {start, end} = dateRange;
-    const token = this.getPageToken(account, config.page_id);
+    let token: any;
+    if (config.type === 'page') {
+      token = account.token;
+    } else {
+      token = this.getPageToken(account, config.page_id);
+    }
 
     let metrics, fields: string[], insights, extra;
     switch (config.type) {
+      case 'page':
+        insights = await this.getPages(token, ['page_id', 'followers_count', 'fan_count', 'country_page_likes']);
+
+        insights = insights.map(datum => {
+          datum.page_id = datum.id;
+          delete datum.id;
+
+          return datum;
+        });
+
+        return new DataResponse(insights);
       case 'pages':
       case 'pages_lifetime':
         // Because of timezone issues, we have to do the following:
@@ -302,6 +324,13 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     }
   }
 
+  async reportQueries(account: FacebookAccount, dateRange?: DateRange<Date>): Promise<TypedDictionary<ReportDataConfig['type'], Omit<ReportDataConfig, keyof ReportDataConfig>[]>> {
+    const tasks: any = super.reportQueries(account, dateRange);
+    tasks.page = tasks.pages; // report by page id
+
+    return tasks;
+  }
+
   queries(account: FacebookAccount): Dictionary<any[]> {
     const pages = account.pages || [];
 
@@ -309,6 +338,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
     const tasks: Dictionary<Omit<FacebookPagesReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach((t: any) => tasks[t as FacebookPagesType] = configs);
+    tasks.page = [{} as any];
 
     return tasks;
   }
@@ -344,7 +374,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
     const out: Dictionary<any> = {};
     insights.forEach(({name, values}) => {
       const value = values[0].value;
-      out[name + '_lifetime'] = typeof value === 'object' ? JSON.stringify(value) :  Math.max(value, 0); // use Math.max because #1959
+      out[name + '_lifetime'] = typeof value === 'object' ? JSON.stringify(value) : Math.max(value, 0); // use Math.max because #1959
     });
     return out;
   }

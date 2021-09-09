@@ -13,6 +13,7 @@ import {UserModel} from '@pma/shared/types/user';
 import {ConnectorsStateModel} from '@store/connectors/connectors.state';
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
 import {readableName} from '@pma/shared/utils/snake-to-camel/readable-name';
+import {ActivatedRoute} from '@angular/router';
 
 interface ExtendedSchemaItem extends SchemaItem {
   dependents: Set<string>;
@@ -84,11 +85,12 @@ export class SchemaComponent extends BaseComponent implements OnInit {
   fieldsCountSelected = 0;
   fieldsCountAvailable = 0;
 
-  constructor(private store: Store) {
+  constructor(private store: Store, private activatedRoute: ActivatedRoute) {
     super();
 
-    // Start with most popular connector
-    this.type = 'facebook_ads';
+    // Start with requested connector, or most popular connector
+    const typeRequested = this.activatedRoute.snapshot.paramMap.get('id');
+    this.type = typeRequested || 'facebook_ads';
     this.connector = new BehaviorSubject<string>(this.type);
     this.language = new BehaviorSubject<string>('en');
     this.isLoadingSchema = true;
@@ -100,6 +102,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       filter(state => state && state.isInitialized),
       map(state => state.collection),
       tap((connectors: ConnectorModel[]) => {
+        console.log('Connectors:', connectors);
         this.connectorsFiltered = connectors.filter(c => c.provider !== 'google' || this.connectorsGoogle.findIndex(g => g === c.type) > -1);
       }),
       takeUntil(this.ngUnsubscribe)
@@ -228,6 +231,13 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     };
   }
 
+  sortByInitial() {
+    // Initially sort on field name
+    this.sort.active = 'label';
+    this.sort.direction = 'asc';
+    this.sort.sortChange.emit();
+  }
+
   sortOnSelected() {
     // Sort so that selected fields are at the top
     this.sort.active = 'fieldSelect';
@@ -323,6 +333,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
     this.dataSource.sortingDataAccessor = this.getSortingDataAccessor();
+    this.sortByInitial();
 
     // Sort on selected fields if any fields are selected
     if (this.fieldsCountSelected > 0) {

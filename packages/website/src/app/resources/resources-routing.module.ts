@@ -3,12 +3,12 @@ import {RouterModule, Routes} from '@angular/router';
 
 const routes: Routes = [
   {
-    path: '',
-    redirectTo: 'schema'
-  },
-  {
     path: 'emails',
     loadChildren: () => import('./emails/emails.module').then(mod => mod.EmailsModule)
+  },
+  {
+    path: 'schema/:id',
+    loadChildren: () => import('./schema/schema.module').then(mod => mod.SchemaModule)
   },
   {
     path: 'schema',

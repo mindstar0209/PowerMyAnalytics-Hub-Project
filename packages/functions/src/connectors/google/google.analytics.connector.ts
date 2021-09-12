@@ -41,6 +41,7 @@ export class GoogleAnalyticsConnector extends DataConnector<GoogleAccount, Googl
   logoName = 'google/google_analytics';
 
   configMainKey = 'view_id';
+  isCurrencySupported = true;
 
   dontFetch = new Set<GoogleAnalyticsType>(['insights', 'mcf']);
 

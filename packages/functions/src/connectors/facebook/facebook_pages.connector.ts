@@ -121,6 +121,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
   async reportData(account: FacebookAccount, dateRange: DateRange, config: FacebookPagesReportDataConfig): Promise<DataResponse> {
     const {start, end} = dateRange;
+    const today = toShortISO(new Date());
+
     let token: any;
     if (config.type === 'page') {
       token = account.token;
@@ -134,6 +136,8 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
         insights = await this.getPages(token, ['page_id', 'followers_count', 'fan_count', 'country_page_likes']);
 
         insights = insights.map(datum => {
+          datum.date = today;
+
           datum.page_id = datum.id;
           delete datum.id;
 

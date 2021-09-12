@@ -239,7 +239,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   async schema(req?: express.Request, forceAdmin = false): Promise<SchemaItem[]> {
     const schema = await super.schema(req, forceAdmin);
 
-    const extractFormulas: { name: string, field: string, key: string, label: string, tables: string[] }[] = [];
+    const extractFormulas: { name: string, field: string, key: string, label: string, description?: string; tables: string[] }[] = [];
     const attributionTables = ['insights'];
 
     const formulaFields = new Set(schema.filter(f => f.formula).map(f => f.name));
@@ -327,7 +327,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         name: extract.name,
         tables: attributionTables,
         label: extract.label + ' (' + extract.tables.join(', ') + ')',
-        description: '',
+        description: extract.description || '',
         dataType: 'NUMBER',
         dependencies: [
           extract.field + '_raw',

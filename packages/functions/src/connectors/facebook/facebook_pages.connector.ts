@@ -342,7 +342,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
 
     const tasks: Dictionary<Omit<FacebookPagesReportDataConfig, keyof ReportDataConfig>[]> = {};
     this.reportTypes.forEach((t: any) => tasks[t as FacebookPagesType] = configs);
-    tasks.page = [{} as any];
+    tasks.page = [{account_id: account.id} as any];
 
     return tasks;
   }

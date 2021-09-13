@@ -329,7 +329,7 @@ export class FacebookPagesConnector extends DataConnector<FacebookAccount, Faceb
   }
 
   async reportQueries(account: FacebookAccount, dateRange?: DateRange<Date>): Promise<TypedDictionary<ReportDataConfig['type'], Omit<ReportDataConfig, keyof ReportDataConfig>[]>> {
-    const tasks: any = super.reportQueries(account, dateRange);
+    const tasks: any = await super.reportQueries(account, dateRange);
     tasks.page = tasks.pages; // report by page id
 
     return tasks;

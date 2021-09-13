@@ -470,7 +470,11 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     const adAccounts = account.adAccounts || [];
 
     const configs = adAccounts.map(a => ({ad_account: a.id}));
-    const attributionsConfigs = adAccounts.map(a => ({ad_account: a.id, attribution_windows: ''}));
+    const attributionsConfigs = adAccounts.map(a => ({
+      ad_account: a.id,
+      attribution_windows: '',
+      conversion_type: ''
+    }));
 
     const tasks: Dictionary<Omit<SnapchatReportDataConfig, keyof ReportDataConfig>[]> = {};
     snapchatAccountReportTypes.forEach(t => tasks[t] = configs);

@@ -118,7 +118,11 @@ export const attributionFields = {
     {'key': 'onsite_conversion.messaging_first_reply', 'label': 'DEPRECATED - On-Facebook Messaging First Reply'},
     {'key': 'onsite_conversion.lead', 'label': 'DEPRECATED - On-Facebook Leads'},
     {'key': 'onsite_conversion.click_to_call', 'label': 'DEPRECATED - On-Facebook Clicks to Call'},
-    {'key': 'click_to_call_call_confirm', 'label': 'DEPRECATED - Actions Click To Call Call Confirm'},
+    {
+      'key': 'click_to_call_call_confirm',
+      'label': 'Estimated Call Confirmation Clicks',
+      'description': 'The estimated number of people who clicked the call button on a call confirmation dialogue after an ad with a call destination is clicked.'
+    },
     {'key': 'omni_custom', 'label': 'DEPRECATED - Products Customized'},
     {'key': 'omni_activate_app', 'label': 'DEPRECATED - App Activations'},
   ],
@@ -248,7 +252,11 @@ export const attributionFields = {
     },
     {'key': 'onsite_conversion.submit_application', 'label': 'DEPRECATED - Unique On-Facebook Applications Submitted'},
     {'key': 'onsite_conversion.click_to_call', 'label': 'DEPRECATED - Unique On-Facebook Clicks to Call'},
-    {'key': 'click_to_call_call_confirm', 'label': 'DEPRECATED - Unique Actions Click To Call Call Confirm'},
+    {
+      'key': 'click_to_call_call_confirm',
+      'label': 'Unique Estimated Call Confirmation Clicks',
+      'description': 'The estimated number of people who clicked the call button on a call confirmation dialogue after an ad with a call destination is clicked.'
+    },
     {'key': 'app_custom_event.other', 'label': 'DEPRECATED - Unique Mobile App Custom Events'},
     {'key': 'omni_custom', 'label': 'DEPRECATED - Unique Actions Omni Custom'},
     {'key': 'app_custom_event', 'label': 'DEPRECATED - Unique Mobile App Custom Events'},

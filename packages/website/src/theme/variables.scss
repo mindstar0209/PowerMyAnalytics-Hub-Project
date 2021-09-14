@@ -4,7 +4,6 @@
 // (imported above). For each palette, you can optionally specify a default, lighter, and darker
 // hue. Available color palettes: https://material.io/design/color/
 $app-primary: mat-palette($mat-orange);
-//$app-accent: mat-palette($mat-deep-orange, A200, A100, A400);
 $app-accent: mat-palette($mat-blue, A200, A100, A400);
 
 // The warn palette is optional (defaults to red).
@@ -12,3 +11,13 @@ $app-warn: mat-palette($mat-red);
 
 // Create the theme object (a Sass map containing all of the palettes).
 $pma-theme: mat-light-theme($app-primary, $app-accent, $app-warn);
+
+/* Other colors */
+$color-blue: #007db9;
+$color-blue-nav: #00537B;
+$color-blue-nav-active: #e0f1f9;
+$color-orange-light: #ffeee1;
+$color-gray-light: lightgray;
+$color-gray: mat-color($mat-gray, 600);
+$color-warn: mat-color($app-warn, 800);
+$color-success: mat-color($mat-green, 600);

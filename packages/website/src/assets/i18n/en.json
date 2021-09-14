@@ -149,6 +149,7 @@
 
   "app.nav": {
     "support": "Support",
+    "notifications": "Notifications",
     "hub.settings": "Settings",
     "hub.members": "Members",
     "hub.usage": "Usage",
@@ -161,6 +162,19 @@
     "auth.notifications.noResults": "Nothing special for now"
   },
 
+  "app.home": {
+    "login": "Login",
+    "message": "{{message}}",
+    "signIn": "Sign in with Google",
+    "accept": "By continuing you are indicating that you accept our",
+    "privacy": "Privacy policy",
+    "terms": "Terms of Service",
+    "rating": "4.7 on Captera and Trust Pilot",
+    "bullet1": "Collect data from 35+ marketing-related platforms",
+    "bullet2": "Save time by eliminating data collection",
+    "bullet3": "Create reports full of actionable insights"
+  },
+    
   "app.footer.links.about": "About us",
   "app.footer.links.affiliates": "Affiliates",
   "app.footer.links.contact": "Contact",

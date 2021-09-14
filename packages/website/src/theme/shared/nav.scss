@@ -1,3 +1,4 @@
+@import "variables";
 
 /* Prevent resizing toolbar to height of 56px on very small screen widths */
 ::ng-deep .mat-toolbar-row, .mat-toolbar-single-row {
@@ -11,7 +12,7 @@
   cursor: pointer;
 
   &:hover {
-    background-color: #ffeee1;
+    background-color: $color-orange-light;
   }
 }
 
@@ -20,7 +21,7 @@
   cursor: pointer;
 
   &:hover {
-    background-color: #ffeee1;
+    background-color: $color-orange-light;
   }
 }
 
@@ -61,14 +62,4 @@
 
 .nav-space {
   width: 16px;
-}
-
-/* Nav colors */
-
-.nav-color-active {
-  background-color: #e0f1f9;
-}
-
-.nav-color-blue {
-  color: #00537B;
 }

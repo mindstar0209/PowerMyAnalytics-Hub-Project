@@ -18,7 +18,7 @@
     </mat-sidenav>
 
     <!-- Route -->
-    <mat-sidenav-content>
+    <mat-sidenav-content class="sidenav-content sidenav-background" [class.sidenav-background-login]="isLoginRoute">
       <!-- Banner -->
       <app-banner *ngIf="(isIframe$ | async) === false"></app-banner>
 
@@ -28,7 +28,7 @@
       </div>
 
       <!-- Footer -->
-      <app-footer *ngIf="(isIframe$ | async) === false"></app-footer>
+      <app-footer *ngIf="(isIframe$ | async) === false" [isLoginRoute]="isLoginRoute"></app-footer>
     </mat-sidenav-content>
   </mat-sidenav-container>
 </div>

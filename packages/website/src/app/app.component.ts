@@ -1,7 +1,7 @@
 import {Component, HostBinding, OnInit, ViewChild} from '@angular/core';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {distinctUntilChanged, filter, first, map, tap} from 'rxjs/operators';
-import {ActivatedRoute, Params, Router} from '@angular/router';
+import {ActivatedRoute, NavigationEnd, Params, Router} from '@angular/router';
 import {ResetLogs, StreamLogs} from '@store/logs/logs.actions';
 import {LogsDialogComponent} from './components/logs-dialog/logs-dialog.component';
 import {Select, Store} from '@ngxs/store';
@@ -38,6 +38,7 @@ export class AppComponent implements OnInit {
   isSidenavOpen = false;
   isScreenSmall$: Observable<boolean>;
   params: Observable<Params> | undefined;
+  isLoginRoute = false;
 
   constructor(private router: Router,
               private route: ActivatedRoute,
@@ -65,6 +66,14 @@ export class AppComponent implements OnInit {
     // Combine params from all of the path into a single object.
     this.params = combineLatest(
       this.activatedRoute.pathFromRoot.map(route => route.params), Object.assign);
+
+    // Detect login page
+    this.router.events.subscribe((e) => {
+      if (e instanceof NavigationEnd) {
+        // console.log('Route:', e.url);
+        this.isLoginRoute = e.url === '/' || e.url === '/trial';
+      }
+    });
   }
 
   toggleSidenav(sidenav: MatSidenav): Promise<MatDrawerToggleResult> {

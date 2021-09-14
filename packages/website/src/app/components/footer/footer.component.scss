@@ -3,7 +3,6 @@
 @import "variables";
 
 footer {
-  background-color: mat-color($mat-blue-gray, 50);
   padding: 16px;
 
   .footer-content {
@@ -42,7 +41,7 @@ footer {
     }
 
     > a {
-      //color: rgba(0, 0, 0, 0.54);
+      color: $color-blue;
       text-decoration: none;
     }
 
@@ -78,4 +77,8 @@ footer {
   > * + * {
     margin-inline-start: 8px;
   }
+}
+
+.white-text {
+  color: white !important;
 }

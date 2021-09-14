@@ -4,6 +4,7 @@
 :host {
   display: block;
   width: constants.$sidenav-width;
+  height: 100%;
 }
 
 /* Side navigation */
@@ -11,6 +12,10 @@
 .nav-content {
   width: constants.$sidenav-width;
   overflow-y: auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .nav-item {
@@ -41,8 +46,13 @@ mat-divider {
 
 /* Social media */
 
-#socials {
+#socials-container {
+  height: 50px;
   margin-top: 32px;
+  margin-bottom: 8px;
+}
+
+#socials {
   display: flex;
   justify-content: center;
 }

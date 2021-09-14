@@ -27,7 +27,8 @@
   align-items: center;
   border: 1px solid white;
   color: white;
-
+  margin-left: 12px;
+  
   &:hover {
     color: mat-color($app-primary, 500);
     border-color: mat-color($app-primary, 500);
@@ -92,13 +93,13 @@
   line-height: 36px;
   font-size: 16px;
   text-align: center;
-  background-color: lightgray;
+  background-color: $color-gray-light;
 }
 
 .nav-item-hub-switch {
   height: 36px;
   line-height: 36px;
-  color: #00537B;;
+  color: $color-blue-nav;
 }
 
 .nav-item-user {
@@ -132,5 +133,5 @@
   line-height: 23px;
   font-size: 13px;
   text-align: center;
-  background-color: lightgray;
+  background-color: $color-gray-light;
 }

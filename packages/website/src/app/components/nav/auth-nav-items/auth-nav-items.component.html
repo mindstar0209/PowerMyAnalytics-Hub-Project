@@ -38,9 +38,9 @@
           <!-- Navigation to pages in organization route -->
           <ng-container *ngFor="let menuItem of menuItems; index as i">
             <div class="nav-item-org nav-item-group-routed"
-              [routerLink]="['organizations', organization.id, menuItem.route]" routerLinkActive="nav-color-active">
+              [routerLink]="['organizations', organization.id, menuItem.route]" routerLinkActive="color-blue-nav-active">
 
-              <mat-icon fontSet="material-icons-outlined" class="nav-icon nav-color-blue">{{menuItem.icon}}</mat-icon>
+              <mat-icon fontSet="material-icons-outlined" class="nav-icon color-blue-nav">{{menuItem.icon}}</mat-icon>
               <span>{{ t(menuItem.titleKey) }}</span>
             </div>
           </ng-container>

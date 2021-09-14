@@ -1,8 +1,62 @@
-<app-page-title [title]="texts.pageTitle" [icon]="'home'"></app-page-title>
+<ng-container *transloco="let t; read: 'app.home'">
+  <div class="container-vertical">
+    <div class="home-login flex-row-between flex-row-align-end">
+      <div class="home-left">
+        <img class="home-section-lg" src="assets/images/logo-orange-black.png" width="400"/>
 
-<div class="container-vertical">
-  <h6>{{texts.title}}</h6>
-  <p>{{texts.above}}</p>
-  <app-sign-in-with-google (click)="signInWithGoogle()"></app-sign-in-with-google>
-  <p>{{texts.below}}</p>
-</div>
+        <div class="home-message color-blue-nav" [class.home-section-md]="texts['messageTextAdditional'] == ''">
+          {{ t('message', {message: texts['message']}) }}
+        </div>
+
+        <div *ngIf="texts['messageTextAdditional'] != ''" class="home-message-additional home-section-md color-info">
+          {{ t('message', {message: texts['messageAdditional']}) }}
+        </div>
+
+        <div class="home-section-lg">
+          <div class="flex-row-start flex-row-align-center">
+            <mat-icon fontSet="material-icons-outlined" class="color-success">check_circle</mat-icon>
+            <span class="home-bullet color-info">{{ t('bullet1') }}</span>
+          </div>
+          <div class="flex-row-start flex-row-align-center">
+            <mat-icon fontSet="material-icons-outlined" class="color-success">check_circle</mat-icon>
+            <span class="home-bullet color-info">{{ t('bullet2') }}</span>
+          </div>
+          <div class="flex-row-start flex-row-align-center">
+            <mat-icon fontSet="material-icons-outlined" class="color-success">check_circle</mat-icon>
+            <span class="home-bullet color-info">{{ t('bullet3') }}</span>
+          </div>
+        </div>
+
+        <div class="centered">
+          <div class="home-section">
+            <button mat-stroked-button class="flex-row-start flex-row-align-center sign-in-button" (click)="signInWithGoogle()">
+              <img src="assets/images/logo-google.png" class="sign-in-logo"/>
+              <span class="sign-in-text">{{ t('signIn') }}&nbsp;&nbsp;</span>
+            </button>
+          </div>
+
+          <div class="home-section-lg policy color-info">
+            <div>
+              {{ t('accept') }}
+            </div>
+            <div>
+              <a class="policy-link" href="https://www.powermyanalytics.com/privacy" target="_blank">{{ t('privacy') }}</a> and
+              <a class="policy-link" href="https://www.powermyanalytics.com/terms" target="_blank">{{ t('terms') }}</a>
+            </div>
+          </div>
+
+          <div class="color-info">
+            {{ t('rating') }}
+          </div>
+          <div>
+            <img src="assets/images/rating-stars.png" width="150"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="home-right">
+        <img src="assets/images/super-girl.png" width="300">
+      </div>
+    </div>
+  </div>
+</ng-container>

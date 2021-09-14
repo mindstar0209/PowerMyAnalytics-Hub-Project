@@ -2,10 +2,10 @@
   <div class="footer-content">
     <!-- Web App links -->
     <div id="links">
-      <a *ngFor="let link of links" [href]="link.href">{{ t('links.' + link.text) }}</a>
+      <a *ngFor="let link of links" [href]="link.href" [class.white-text]="isLoginRoute">{{ t('links.' + link.text) }}</a>
     </div>
 
     <!-- Copyrights -->
-    <span id="copyrights">{{ t('copyrights') }}</span>
+    <span id="copyrights" [class.white-text]="isLoginRoute">{{ t('copyrights') }}</span>
   </div>
 </footer>

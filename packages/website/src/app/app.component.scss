@@ -22,10 +22,26 @@ causes <mat-sidenav-content> to act as our scrolling element for desktop layouts
   flex: 1 0 auto;
 }
 
+/*
 mat-sidenav-content {
+
+}
+*/
+.sidenav-content {
   display: flex;
   flex-direction: column;
-  //background: #00537B url('../assets/images/analytics-background.png') center center;
+}
+
+.sidenav-background {
+  background: no-repeat url('../assets/images/background.svg');
+  background-size: 100vw;
+  background-position: bottom;
+}
+
+.sidenav-background-login {
+  background: no-repeat url('../assets/images/analytics-background.png');
+  background-size: 100vw !important;
+  background-position: bottom !important;
 }
 
 #wrap-router {

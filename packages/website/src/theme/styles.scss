@@ -124,12 +124,42 @@ h6 {
   text-align: end;
 }
 
-.danger-background {
-  background-color: mat-color($app-warn, 800);
-}
-
 .hidden {
   display: none !important;
+}
+
+/* Colors */
+
+.color-blue {
+  color: $color-blue;
+}
+
+.color-blue-nav {
+  color: $color-blue-nav;
+}
+
+.color-blue-nav-active {
+  background-color: $color-blue-nav-active;
+}
+
+.color-nav {
+  color: $color-blue-nav;
+}
+
+.color-info {
+  color: $color-gray;
+}
+
+.color-success {
+  color: $color-success;
+}
+
+.color-warn {
+  color: $color-warn;
+}
+
+.danger-background {
+  background-color: $color-warn;
 }
 
 /* Billing 2.0 */
@@ -173,29 +203,9 @@ h6 {
   width: 10px;
 }
 
-.color-info {
-  color: mat-color($mat-gray, 600);
-}
-
-.color-success {
-  color: mat-color($mat-green, 600);
-}
-
-.color-blue {
-  color: mat-color($app-accent, 800);
-}
-
-.color-warn {
-  color: mat-color($app-warn, 800);
-}
-
-.color-nav {
-  color: #00537B;
-}
-
 .icon-action {
   margin: 6px;
-  color: #0180c2;
+  color: $color-blue;
   cursor: pointer;
   outline-width: 0px;
 }
@@ -235,16 +245,16 @@ h6 {
 
 .button-standard:not(.mat-button-disabled) {
   color: white;
-  background-color: mat-color($app-accent, 800);
+  background-color: $color-blue;
 
   &:hover {
-    background-color: mat-color($app-accent, 900);
+    background-color: $color-blue-nav;
   }
 }
 
 .button-standard-stroked {
-  color: mat-color($app-accent, 800);
-  border-color: mat-color($app-accent, 800) !important;
+  color: $color-blue;
+  border-color: $color-blue !important;
 }
 
 .button-warn:not(.mat-button-disabled) {

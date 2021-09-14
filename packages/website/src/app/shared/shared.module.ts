@@ -48,6 +48,7 @@ import {TableUserCellComponent} from './components/table-user-cell/table-user-ce
 import {UserPipe} from './pipes/auth/user.pipe';
 import {ConnectorsProviderPipe} from './pipes/connectors-provider/connectors-provider.pipe';
 import {NotificationPipe} from './pipes/notification/notification.pipe';
+import {TemplatePipe} from './pipes/template/template.pipe';
 import {SignInWithGoogleComponent} from '../components/nav/auth-nav-items/sign-in-with-google/sign-in-with-google.component';
 import {faCheckCircle} from '@fortawesome/pro-solid-svg-icons/faCheckCircle';
 import {faInfoCircle} from '@fortawesome/pro-solid-svg-icons/faInfoCircle';
@@ -87,6 +88,7 @@ const sharedPipes = [
   OrganizationPipe,
   AccountPipe,
   NotificationPipe,
+  TemplatePipe,
   ConnectorPipe,
   ConnectorsProviderPipe,
   LogPipe,

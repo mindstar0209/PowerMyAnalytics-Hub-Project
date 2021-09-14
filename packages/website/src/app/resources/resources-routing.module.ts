@@ -18,12 +18,10 @@ const routes: Routes = [
     path: 'schema',
     loadChildren: () => import('./schema/schema.module').then(mod => mod.SchemaModule)
   },
-  /*
   {
-    path: 'screenshots',
-    loadChildren: () => import('./screenshots/screenshots.module').then(mod => mod.ScreenshotsModule)
+    path: 'templates',
+    loadChildren: () => import('./templates/templates.module').then(mod => mod.TemplatesModule)
   },
-  */
   {
     path: 'status',
     loadChildren: () => import('./downtime-status/downtime-status.module').then(mod => mod.DowntimeStatusModule)

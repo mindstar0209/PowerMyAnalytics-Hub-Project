@@ -121,7 +121,7 @@ export class NavSideComponent implements OnInit {
       groupItems: [
         {
           titleKey: 'tools.templates',
-          route: 'screenshots',
+          route: 'templates',
           icon: 'analytics',
         },
         {

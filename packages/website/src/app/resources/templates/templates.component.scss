@@ -1,0 +1,26 @@
+@import "breakpoints";
+@import "variables";
+
+::ng-deep .filter-input.mat-form-field-appearance-outline .mat-form-field-wrapper {
+  padding-bottom: 0px
+}
+
+.template-list-empty {
+  font-size: 18px;
+  text-align: center;
+  margin-top: 30px;
+}
+
+#templates-grid {
+  display: grid;
+  grid-gap: 16px;
+  grid-template-columns: repeat(3, 1fr);
+
+  @include media-breakpoint-up(xl) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.template-grid-item {
+  min-width: 260px;
+}

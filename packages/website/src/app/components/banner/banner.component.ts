@@ -31,7 +31,7 @@ export class BannerComponent implements OnInit {
   ngOnInit() {
     // Create banner notifications for current organization
     this.banner$ = combineLatest([this.organization$, this.providersState$]).pipe(
-      filter(([organization, providersState]) => Boolean(organization && providersState.isInitialized)),
+      filter(([organization, providersState]) => Boolean(organization && providersState && providersState.isInitialized)),
       tap(([organization, providersState]) => {
         this.bannerNotifications = [];
         this.bannerNotification = null;

@@ -1,0 +1,200 @@
+import {Component, OnInit, ViewChild} from '@angular/core';
+import {TranslocoService} from '@ngneat/transloco';
+import {Select, Store} from '@ngxs/store';
+import {Observable} from 'rxjs';
+import {filter, map, takeUntil, tap} from 'rxjs/operators';
+import {OrganizationsState} from '@core/store/organizations/organizations.state';
+import {TemplatesStateModel} from '@core/store/templates/templates.state';
+import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
+import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
+import {OrganizationModel} from '@pma/shared/types/organization';
+import {TemplateModel, TemplateImage} from '../../../../../shared/types/template';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {MatDialog} from '@angular/material/dialog';
+import {AngularFireStorage} from '@angular/fire/storage';
+import {cloneDeep} from 'lodash';
+import {TemplateDialogComponent} from './components/template-dialog/template-dialog.component';
+
+@Component({
+  selector: 'app-templates',
+  templateUrl: './templates.component.html',
+  styleUrls: ['./templates.component.scss']
+})
+export class TemplatesComponent extends BaseComponent implements OnInit {
+  @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
+  @Select(state => state.templates) templatesState$: Observable<TemplatesStateModel>;
+
+  // State
+  isLoadedTemplates = false;
+  isLoadedImages = false;
+  isLoadedAll = false;
+
+  // Templates list
+  templates: TemplateModel[] = [];
+  templatesFiltered: TemplateModel[] = [];
+
+  // Filter on search string
+  filterSearch = '';
+
+  // Filter on connector
+  filterConnectorType = '';
+  connectorsGoogle = ['google_ads', 'google_mybusiness', 'google_analytics', 'google_searchconsole', 'google_youtube'];
+  connectorsFiltered: ConnectorModel[] = [];
+  connectorTypes: string[] = [];
+
+  // Filter on platform
+  filterPlatform = 'all';
+  filtersPlatform: any[] = [
+    {name: 'ALL', value: 'all'},
+    {name: 'Data Studio', value: 'dataStudio'},
+    {name: 'Google Sheets', value: 'sheets'},
+    // {name: 'Microsoft Excel', value: 'excel'}
+  ];
+
+  // Filter on category
+  filterCategory = 'all';
+  filtersCategory: any[] = [
+    {name: 'ALL', value: 'all'},
+    {name: 'Advertising', value: 'advertising'},
+    {name: 'Shopping Cart', value: 'shopping'},
+    {name: 'Social Media', value: 'social'}
+  ];
+
+  // Template images
+  pathImages = 'screenshots';
+  templateImages: TemplateImage[] = [];
+
+  // Template links
+  linkDataStudio = 'https://datastudio.google.com/u/0/reporting/';
+  linkGoogleSheets = 'https://docs.google.com/spreadsheets/u/0';
+
+  constructor(private dialog: MatDialog,
+              private transloco: TranslocoService,
+              private store: Store,
+              private storage: AngularFireStorage) {
+    super();
+  }
+
+  ngOnInit(): void {
+    // Get connectors
+    this.connectors$.pipe(
+      filter(state => state && state.isInitialized),
+      map(state => state.collection),
+      tap((connectors: ConnectorModel[]) => {
+        // Get active connectors sorted alphabetically
+        this.connectorsFiltered = connectors
+          .filter(c => c.provider !== 'google' || this.connectorsGoogle.findIndex(g => g === c.type) > -1)
+          .sort((a, b) => a.title.toLowerCase() > b.title.toLowerCase() ? 1 : -1);
+
+        // Get template images from storage
+        this.connectorTypes = connectors.map(c => c.type);
+        this.getTemplateImages();
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Get templates
+    this.templatesState$.pipe(
+      filter(state => state && state.isInitialized),
+      tap((state: TemplatesStateModel) => {
+        // console.log('Templates state:', state);
+        this.templates = cloneDeep(state.templates.filter(t => !t.version || t.version >= 2)); // Need to modify these objects
+        this.updateTemplatesList();
+        this.isLoadedTemplates = true;
+
+        // Assign images if the images are already loaded
+        if (this.isLoadedImages) {
+          this.assignTemplateImages();
+        }
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  updateTemplatesList() {
+    this.filterTemplates();
+  }
+
+  filterTemplates() {
+    // Filter on type and content
+    const filterSearchClean = this.filterSearch.toLowerCase();
+
+    this.templatesFiltered = this.templates.filter(f =>
+      (this.filterSearch === '' || [f.title, f.description].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1)) &&
+      (this.filterConnectorType === '' || f.connectors.indexOf(this.filterConnectorType) > -1) &&
+      (this.filterPlatform === 'all' || f.platform === this.filterPlatform) &&
+      (this.filterCategory === 'all' || f.category === this.filterCategory)
+    );
+  }
+
+  async getTemplateImages() {
+    await this.downloadTemplateImages();
+  }
+
+  async downloadTemplateImages() {
+    // Get template images for all templates
+    const ref = this.storage.storage.ref(this.pathImages);
+    const list = await ref.listAll();
+    const prefixesFiltered = list.prefixes.filter(p => this.connectorTypes.indexOf(p.name) === -1);
+
+    await Promise.all(prefixesFiltered.map(async prefix => {
+      // Get items in the folder
+      const prefixItems = await prefix.listAll();
+      // console.log('Template images prefix:', prefix.name);
+
+      // Get image URL for each item
+      await Promise.all(prefixItems.items.map(async item => {
+        const urlImage = await item.getDownloadURL();
+        // console.log('Template image:', prefix.name, item.name, url);
+
+        this.templateImages.push({
+          templateId: prefix.name,
+          ref: item,
+          url: urlImage,
+          number: Number(item.name.split('.')[0]),
+          title: item.name.replace('.png', '')
+        });
+      }));
+    }));
+
+    this.isLoadedImages = true;
+
+    // Assign images if the templates are loaded
+    if (this.isLoadedTemplates) {
+      this.assignTemplateImages();
+    }
+  }
+
+  assignTemplateImages() {
+    // Assign images to templates
+    this.templates.forEach(template => {
+      template.images = this.templateImages.filter(i => i.templateId === template.id);
+      template.images.sort((a, b) => a.number > b.number ? 1 : -1);
+    });
+
+    this.isLoadedAll = true;
+  }
+
+  openTemplateDirect(template: TemplateModel) {
+    let url;
+
+    switch (template.platform) {
+      case 'dataStudio': url = this.linkDataStudio + template.templateId; break;
+      case 'sheets': url = this.linkGoogleSheets; break; // It is not possible to link to a Sheets template
+    }
+
+    if (url) {
+      window.open(url, '_blank');
+    }
+  }
+
+  openTemplate(template: TemplateModel) {
+    // Show template dialog
+    const dialogRef = this.dialog.open(TemplateDialogComponent, {
+      data: { template },
+      panelClass: ['template-dialog'],
+      maxWidth: '100vw' // This must be applied directly, not via class template-dialog
+    });
+  }
+}

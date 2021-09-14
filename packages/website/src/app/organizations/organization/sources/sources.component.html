@@ -33,7 +33,7 @@
           </mat-form-field>
           
           <!-- Filter on connector type -->
-          <mat-form-field appearance="outline" class="filter-input filter-input-small list-header-element" *ngIf="connectors$ | async as connectors">
+          <mat-form-field appearance="outline" class="filter-input filter-input-sm list-header-element" *ngIf="connectors$ | async as connectors">
             <mat-label>{{ t('filterConnector') }}</mat-label>
             <mat-select [(ngModel)]="filterConnectorType" (selectionChange)="filterConnectorType = $event.value; updateDataSource()">
               <mat-option [value]="''">ALL</mat-option>

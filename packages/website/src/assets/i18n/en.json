@@ -202,8 +202,8 @@
   "app.page.header.dataExplorer.description": "Build reports right here in the Hub to easily check your data connections. Define reports, then refresh a report to explore the data",
   "app.page.header.schema.title": "Integrate cost data in your google analytics reports",
   "app.page.header.schema.description": "Enable cost analysis in Google Analytics with daily cost imports at a time customizable by you.",
-  "app.page.header.templates.title": "Report templates to jump start your analysis",
-  "app.page.header.templates.description": "Quickly build common reports using our templates for Google Data Studio and Google Sheets.",
+  "app.page.header.templates.title": "Jump start your analysis",
+  "app.page.header.templates.description": "Quickly build dashboards using our report templates for Google Data Studio and Google Sheets.",
 
   "organizations.organization.title": "Manage Organization",
   "organizations.organization.dialogs.setName.title": "Name Your Report Hub",
@@ -721,8 +721,20 @@
   "resources.schema.columns.tables": "Report",
   "resources.schema.columns.joins": "Report Blend",
 
-  "resources.screenshots.title": "Report Templates",
-  "resources.screenshots.urlDataStudio": "Open Template in Data Studio",
+  "resources.templates.title": "Report Templates",
+  "resources.templates.description": "Quickly create dashboards in Data Studio and Sheets using our pre-built report templates",
+  "resources.templates.templatesList": "Templates",
+  "resources.templates.filterPlatform": "Filter by Platform",
+  "resources.templates.filterCategory": "Filter by Category",
+  "resources.templates.filterConnector": "Filter by Connector",
+  "resources.templates.filterSearch": "Search",
+  "resources.templates.filterClear": "Clear all filters",
+  "resources.templates.noTemplatesFound": "No templates found",
+  "resources.templates.urlDataStudio": "Open Template in Data Studio",
+
+  "resources.templates.dialog.title": "Template",
+  "resources.templates.dialog.close": "Close",
+  "resources.templates.dialog.useTemplate": "Use This Template",
 
   "resources.downtime-status.title": "Downtime Monitor",
   "resources.downtime-status.description": "Downtime Monitor is designed to monitor the uptime of Data Studio templates. Each template is checked hourly for errors, which we show for the last 7 days, including the last known status. If you are experiencing any problem not mentioned here, please contact our support staff.",

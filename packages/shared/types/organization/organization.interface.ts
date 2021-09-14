@@ -17,6 +17,7 @@ export interface SubscriptionPlan {
   monthlyPrice: number;
   yearlyPrice: number;
   volumePricing?: number | Dictionary<number>;
+  accountAddonId: string;
 }
 
 export interface PublicOrganizationData {

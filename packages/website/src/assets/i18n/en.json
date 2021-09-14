@@ -492,7 +492,9 @@
     "PRO": "Pro",
     "PRO-YRLY2": "Pro",
     "AGEN": "Agency",
-    "AGEN-YRLY": "Agency"
+    "AGEN-YRLY": "Agency",
+    "ENT": "Enterprise",
+    "ENT-YRLY": "Enterprise"
   },
   "organizations.organization.billing.status.trial": "In Trial",
   "organizations.organization.billing.status.trial_expired": "Trial Expired",
@@ -537,7 +539,8 @@
       "pro": "Pro",
       "agency": "Agency",
       "volume": "À La Carte",
-      "enterprise": "Enterprise"
+      "enterprise": "Enterprise",
+      "all": "All Plans"
     },
     "rows": {
       "planName": "Plan name",
@@ -561,7 +564,10 @@
       "reportOutage": "Report outage protection",
       "support": "Support",
       "supportEmailPhone": "email & phone",
-      "supportDedicated": "dedicated representative"
+      "supportDedicated": "dedicated representative",
+      "additionalAccounts": "for each additional account",
+      "additionalLocation": "for each additional business location",
+      "additionalUser": "for each additional user"
     },
     "rowsInfo": {
       "reportRange": "Import historic data into your reports for immediate insights.",

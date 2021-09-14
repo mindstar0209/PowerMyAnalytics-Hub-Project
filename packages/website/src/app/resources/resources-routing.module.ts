@@ -3,6 +3,10 @@ import {RouterModule, Routes} from '@angular/router';
 
 const routes: Routes = [
   {
+    path: 'plans',
+    redirectTo: 'plans/all'
+  },
+  {
     path: 'emails',
     loadChildren: () => import('./emails/emails.module').then(mod => mod.EmailsModule)
   },
@@ -25,9 +29,9 @@ const routes: Routes = [
     loadChildren: () => import('./downtime-status/downtime-status.module').then(mod => mod.DowntimeStatusModule)
   },
   {
-    path: 'plans',
+    path: 'plans/:id',
     loadChildren: () => import('./plans/plans.module').then(mod => mod.PlansModule)
-  },
+  }
 ];
 
 @NgModule({

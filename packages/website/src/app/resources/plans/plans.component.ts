@@ -14,7 +14,7 @@ import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
-import {Router} from '@angular/router';
+import {ActivatedRoute, ParamMap, Router} from '@angular/router';
 import {calculateBillingEstimate} from '@pma/shared/utils/billing/billing';
 import {MatTableDataSource} from '@angular/material/table';
 
@@ -23,6 +23,11 @@ interface PlanInfo {
   code: string;
   codeMonthly: string;
   isYearly: boolean;
+  level: number;
+}
+
+interface SubscriptionPlanExtended extends SubscriptionPlan {
+  spreadsheets: number;
   level: number;
 }
 
@@ -42,7 +47,10 @@ export class PlansComponent extends BaseComponent implements OnInit {
   organization: OrganizationModel;
   accountEmail = '';
 
-  plans: any[];
+  plans: SubscriptionPlanExtended[];
+  plansFiltered: SubscriptionPlanExtended[];
+  plansFilter = 'all';
+
   planCurrent: PlanInfo = {
     plan: null,
     code: '',
@@ -90,7 +98,8 @@ export class PlansComponent extends BaseComponent implements OnInit {
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,
               private dialog: MatDialog,
-              private router: Router) {
+              private router: Router,
+              private activatedRoute: ActivatedRoute) {
     super();
   }
 
@@ -122,6 +131,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
     this.planCurrent.plan = this.plans.find(p => [p.monthlyCode, p.yearlyCode].indexOf(this.organization.billing.planCode) > -1);
     this.planCurrent.code = this.organization.billing.planCode;
     this.setPlanProperties();
+    this.setAddonPricing();
   }
 
   setPlanProperties() {
@@ -136,6 +146,13 @@ export class PlansComponent extends BaseComponent implements OnInit {
   getMonthlyPrice(plan: SubscriptionPlan): string {
     if (this.isYearly) {
       return (plan.yearlyPrice / 12).toFixed(2);
+    }
+    return plan.monthlyPrice.toFixed(2);
+  }
+
+  getPeriodPrice(plan: SubscriptionPlan): string {
+    if (this.isYearly) {
+      return plan.yearlyPrice.toFixed(2);
     }
     return plan.monthlyPrice.toFixed(2);
   }
@@ -225,10 +242,43 @@ export class PlansComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
+  getPlanCodeFromId(planId: string) {
+    // Get plan code for transloco
+    let planCode = 'CART';
+
+    if (this.plans) {
+      const plan = this.plans.find(p => p.id === planId);
+      if (plan) {
+        planCode = plan.monthlyCode;
+      }
+    }
+
+    return planCode;
+  }
+
   changeIsYearly() {
-    // Set addon pricing for the period
+    this.setAddonPricing();
+    this.estimatorChange();
+  }
+
+  setAddonPricing() {
+    // Set addon pricing, the account addon to use depends on the plan
+    let accountAddonId = 'accountCart';
+
+    if (this.plansFilter === 'all') {
+      // Show relevant pricing for current organization plan, otherwise show alacarte pricing to be clear
+      if (this.planCurrent.plan) {
+        accountAddonId = this.planCurrent.plan.accountAddonId;
+      }
+    } else {
+      const plan = this.plans.find(p => p.id === this.plansFilter);
+      if (plan) {
+        accountAddonId = plan.accountAddonId;
+      }
+    }
+
     const addonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheets');
-    const addonAccount = this.pricingAddons.find(a => a.id === 'account');
+    const addonAccount = this.pricingAddons.find(a => a.id === accountAddonId);
     const addonUser = this.pricingAddons.find(a => a.id === 'member');
     const addonLocation = this.pricingAddons.find(a => a.id === 'location');
 
@@ -236,13 +286,25 @@ export class PlansComponent extends BaseComponent implements OnInit {
     this.priceAddonAccount = this.isYearly ? (addonAccount.yearlyPrice / 12) : addonAccount.monthlyPrice;
     this.priceAddonUser = this.isYearly ? (addonUser.yearlyPrice / 12) : addonUser.monthlyPrice;
     this.priceAddonLocation = this.isYearly ? (addonLocation.yearlyPrice / 12) : addonLocation.monthlyPrice;
-
-    this.estimatorChange();
   }
 
   private updateCurrentOnChange() {
-    // Organization (available when user is logged in)
+    // Handle route to show all plans or a specific plan
+    this.activatedRoute.paramMap.pipe(
+      tap((params) => {
+        if (params.has('id')) {
+          this.plansFilter = params.get('id');
 
+          if (this.plans) {
+            this.filterPlans();
+            this.setAddonPricing();
+          }
+        }
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Organization (available when user is logged in)
     this.organization$.pipe(
       filter(Boolean),
       distinctUntilChanged(),
@@ -269,13 +331,11 @@ export class PlansComponent extends BaseComponent implements OnInit {
     ).subscribe();
 
     // Pricing
-
     this.pricing$.pipe(
       filter(Boolean),
       distinctUntilChanged(),
       tap((pricing: AppStatePricingModel) => {
         // Plans info
-
         this.pricing = pricing;
         this.plans = [];
 
@@ -291,31 +351,31 @@ export class PlansComponent extends BaseComponent implements OnInit {
           });
 
         // Set plan level numbers to allow easy comparison of current planCode
-
         this.plans.forEach(plan => {
           plan.level = this.getPlanLevel(plan);
         });
 
-        // Set addon pricing (monthly)
-
-        this.pricingAddons = Array.from(pricing.addons);
-        this.priceAddonSpreadsheet = this.pricingAddons.find(a => a.id === 'spreadsheets').monthlyPrice;
-        this.priceAddonAccount = this.pricingAddons.find(a => a.id === 'account').monthlyPrice;
-        this.priceAddonUser = this.pricingAddons.find(a => a.id === 'member').monthlyPrice;
-        this.priceAddonLocation = this.pricingAddons.find(a => a.id === 'location').monthlyPrice;
+        // Show all plans or an individual plan
+        this.filterPlans();
 
         // Set current plan info
-
         if (this.organization) {
           this.setPlan();
         }
 
-        // Estimate costs
+        // Set addon pricing
+        this.pricingAddons = Array.from(pricing.addons);
+        this.setAddonPricing();
 
+        // Estimate costs
         this.estimatorChange();
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
+
+  filterPlans() {
+    this.plansFiltered = this.plans.filter(p => this.plansFilter === 'all' || this.plansFilter === p.id);
   }
 
   private handleError(e: Error) {

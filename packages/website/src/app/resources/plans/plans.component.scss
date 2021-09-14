@@ -4,6 +4,18 @@ div.container {
   width: 100%;
 }
 
+.mat-tab-link {
+  min-width: 100px;
+}
+
+.mat-tab-link.tab-left {
+  padding-left: 0px;
+}
+
+.mat-tab-nav-bar, .mat-tab-header {
+  border-bottom: 0px;
+}
+
 .card-margin-top {
   margin-top: 20px;
 }

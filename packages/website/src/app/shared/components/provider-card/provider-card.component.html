@@ -1,24 +1,26 @@
 <ng-container *transloco="let t; read: 'organizations.organization.providers.accounts'">
 
-  <div [style.backgroundColor]="provider.color.base + '14'" class="provider {{provider.type}}">
-    <div [matRippleColor]="provider.color.base + '8a'" class="provider-container" matRipple>
-      <div class="logo-wrapper">
-        <div *ngIf="!provider.isError" [hidden]="!counter[provider.type]"
-            [style.backgroundColor]="provider.color.base"
-            [style.color]="provider.color.contrast"
-            class="badge">
-          {{ counter[provider.type] }}
+  <div class="provider-card-container">
+    <div [style.backgroundColor]="provider.color.base + '14'" class="provider {{provider.type}}">
+      <div [matRippleColor]="provider.color.base + '8a'" class="provider-container" matRipple>
+        <div class="logo-wrapper">
+          <div *ngIf="!provider.isError" [hidden]="!counter[provider.type]"
+              [style.backgroundColor]="provider.color.base"
+              [style.color]="provider.color.contrast"
+              class="badge">
+            {{ counter[provider.type] }}
+          </div>
+
+          <div *ngIf="provider.isError" class="badge badge-error">
+            <fa-icon [icon]="['fas', 'exclamation-triangle']" class="badge-error-icon"
+                    [matTooltip]="t('error')" matTooltipPosition="right"></fa-icon>
+          </div>
+          <app-picture [encapsulate]="'height'" [srcset]="provider.logoPath"></app-picture>
         </div>
 
-        <div *ngIf="provider.isError" class="badge badge-error">
-          <fa-icon [icon]="['fas', 'exclamation-triangle']" class="badge-error-icon"
-                  [matTooltip]="t('error')" matTooltipPosition="right"></fa-icon>
-        </div>
-        <app-picture [encapsulate]="'height'" [srcset]="provider.logoPath"></app-picture>
+        <strong [style.color]="provider.color.text || provider.color.base"
+                class="provider-name">{{ provider.title }}</strong>
       </div>
-
-      <strong [style.color]="provider.color.text || provider.color.base"
-              class="provider-name">{{ provider.title }}</strong>
     </div>
   </div>
 </ng-container>

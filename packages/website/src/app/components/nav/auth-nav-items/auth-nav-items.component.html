@@ -5,6 +5,7 @@
     </ng-container>
 
     <!-- User sign in -->
+    <!-- Do NOT show button in toolbar for now
     <ng-container *ngIf="authState.isLoggedIn === false">
       <button [matMenuTriggerFor]="guestMenu" class="auth-button" color="primary" mat-raised-button>
         {{ t('auth.signIn') }}
@@ -13,6 +14,7 @@
         <app-sign-in-with-google (click)="signInWithGoogle()"></app-sign-in-with-google>
       </mat-menu>
     </ng-container>
+    -->
 
     <ng-container *ngIf="authState.isLoggedIn">
       <!-- Notifications -->

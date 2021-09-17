@@ -5,9 +5,6 @@
   background-color: white;
   font-family: 'Product Sans', Roboto sans-serif;
   font-size: 32px;
-}
-
-.header-left {
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
@@ -32,4 +29,16 @@
 .header-description {
   margin-top: 12px;
   font-size: 16px;
+}
+
+/* Show some content in page title area */
+
+.layout-title-container {
+  height: 0px;
+}
+
+.layout-title {
+  position: relative;
+  top: -58px;
+  left: 330px;
 }

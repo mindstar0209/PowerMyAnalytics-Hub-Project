@@ -3,9 +3,6 @@
   <app-page-header [page]="'reportsGoogleSheets'"></app-page-header>
 
   <div class="container-vertical">
-    <!-- Integration status 
-    <app-integration type="sheets"></app-integration>-->
-
     <div *ngIf="sheetsData$ | async as sheetsData">
       <!-- Loading -->
       <ng-container *ngIf="!sheetsData.isInitialized">

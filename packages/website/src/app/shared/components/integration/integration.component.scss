@@ -1,18 +1,20 @@
 @import "variables";
 
-#integration-status {
-  width: 380px;
-  margin: 24px 0px;
+.integration-message-container {
+  margin: 0px 32px 24px 32px;
+  padding: 16px;
+  background-color: white;
 }
 
-.integration-property {
-  width: 150px;
-}
-
-.slider-margin {
+.integration-message {
+  font-size: 16px;
   margin-left: 20px;
 }
 
-.integration-action-button {
-  margin-left: 60px;
+::ng-deep .mat-slide-toggle-thumb {
+  background-color: $color-blue !important;
+}
+
+::ng-deep .mat-slide-toggle-bar {
+  background-color: $color-orange-light !important;
 }

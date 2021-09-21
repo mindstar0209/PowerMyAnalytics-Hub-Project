@@ -17,6 +17,7 @@ import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-
 import {TranslocoService} from '@ngneat/transloco';
 import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
 import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
+import { ProviderAccountAddedComponent } from './components/provider-account-added/provider-account-added.component';
 
 @Component({
   selector: 'app-connectors',
@@ -212,6 +213,13 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
           const translationParams = {name: accountAdded.data.displayName};
           const translation = this.transloco.translate(translationPath, translationParams);
           this.snackBar.open(translation, null, {duration: 3000});
+
+          // Show account-added dialog where user can choose what to do next
+          const dialogRef = this.dialog.open(ProviderAccountAddedComponent, {
+            data: {  account: accountAdded },
+            panelClass: ['account-added-dialog'],
+            maxWidth: '100vw' // This must be applied directly, not via dialog class
+          });
         }
       })
     ).subscribe();

@@ -29,6 +29,10 @@ const routes: Routes = [
   {
     path: 'plans/:id',
     loadChildren: () => import('./plans/plans.module').then(mod => mod.PlansModule)
+  },
+  {
+    path: 'navigation/:id',
+    loadChildren: () => import('./navigation/navigation.module').then(mod => mod.NavigationModule)
   }
 ];
 

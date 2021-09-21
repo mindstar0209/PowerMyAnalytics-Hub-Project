@@ -7,23 +7,7 @@ import {OrganizationModel} from '@pma/shared/types/organization';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {IconName} from '@fortawesome/free-brands-svg-icons';
 import {UserModel} from '@pma/shared/types/user';
-
-interface NavItem {
-  titleKey: string;
-  route: string;
-  iconImage?: string;
-  icon?: string;
-  isAdmin?: boolean;
-}
-
-interface NavItemGroup {
-  groupTitleKey: string;
-  groupIcon: string;
-  groupRoute: string;
-  groupRouteIsOrganization: boolean;
-  groupItems: NavItem[];
-  isAdmin?: boolean;
-}
+import {NavItemGroup, menuGroups} from '@shared/utils/navigation';
 
 @Component({
   selector: 'app-nav-side',
@@ -38,111 +22,7 @@ export class NavSideComponent implements OnInit {
 
   organizationId: string;
   isAdmin = false;
-
-  menuGroups: NavItemGroup[] = [
-    {
-      groupTitleKey: 'overview',
-      groupIcon: 'dashboard',
-      groupRoute: 'overview',
-      groupRouteIsOrganization: true,
-      groupItems: []
-    },
-    {
-      groupTitleKey: 'reports',
-      groupIcon: 'analytics',
-      groupRoute: 'integrations',
-      groupRouteIsOrganization: true,
-      groupItems: [
-        {
-          titleKey: 'reports.dataStudio',
-          route: 'google-data-studio',
-          iconImage: 'google-data-studio.png'
-        },
-        {
-          titleKey: 'reports.googleSheets',
-          route: 'google-sheets',
-          iconImage: 'google-sheets.png'
-        },
-        {
-          titleKey: 'reports.excel',
-          route: 'excel',
-          iconImage: 'excel.png'
-        },
-        {
-          titleKey: 'reports.dataExplorer',
-          route: 'explorer',
-          iconImage: '',
-          icon: 'explore'
-        }
-      ]
-    },
-    {
-      groupTitleKey: 'sources',
-      groupIcon: 'layers',
-      groupRoute: 'sources',
-      groupRouteIsOrganization: true,
-      groupItems: []
-    },
-    {
-      groupTitleKey: 'exports',
-      groupIcon: 'exit_to_app',
-      groupRoute: 'integrations',
-      groupRouteIsOrganization: true,
-      groupItems: [
-        {
-          titleKey: 'exports.googleAnalytics',
-          route: 'google-analytics',
-          iconImage: 'google-analytics.png'
-        },
-        {
-          titleKey: 'exports.sql',
-          route: 'sql',
-          iconImage: 'sql.jpg'
-        },
-        /*
-        {
-          titleKey: 'exports.bigQuery',
-          route: 'big-query',
-          iconImage: 'bigquery.png'
-        },
-        */
-        {
-          titleKey: 'exports.api',
-          route: 'api',
-          icon: 'api'
-        }
-      ]
-    },
-    {
-      groupTitleKey: 'tools',
-      groupIcon: 'construction',
-      groupRoute: 'resources',
-      groupRouteIsOrganization: false,
-      groupItems: [
-        {
-          titleKey: 'tools.templates',
-          route: 'templates',
-          icon: 'analytics',
-        },
-        {
-          titleKey: 'tools.schemaExplorer',
-          route: 'schema',
-          icon: 'schema'
-        },
-        {
-          titleKey: 'tools.downtimeMonitor',
-          route: 'status',
-          icon: 'health_and_safety',
-          isAdmin: true,
-        },
-        {
-          titleKey: 'tools.plans',
-          route: 'plans',
-          icon: 'credit_card'
-        }
-      ]
-    }
-  ];
+  menuGroups: NavItemGroup[] = [];
 
   socials: Array<{ icon: IconName, href: string }> = [
     {icon: 'linkedin-in', href: 'https://www.linkedin.com/company/power-my-analytics/'},
@@ -151,6 +31,7 @@ export class NavSideComponent implements OnInit {
   ];
 
   constructor() {
+    this.menuGroups = menuGroups;
   }
 
   ngOnInit(): void {

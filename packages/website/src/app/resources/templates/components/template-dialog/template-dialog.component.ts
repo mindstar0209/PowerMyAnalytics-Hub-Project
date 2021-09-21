@@ -24,7 +24,7 @@ export class TemplateDialogComponent extends BaseComponent {
 
   // Template links
   linkDataStudio = 'https://datastudio.google.com/u/0/reporting/';
-  linkGoogleSheets = 'https://docs.google.com/spreadsheets/u/0';
+  linkGoogleSheets = 'https://docs.google.com/spreadsheets/d/';
 
   constructor(private store: Store,
               private transloco: TranslocoService,
@@ -45,7 +45,8 @@ export class TemplateDialogComponent extends BaseComponent {
 
     switch (this.template.platform) {
       case 'dataStudio': url = this.linkDataStudio + this.template.templateId; break;
-      case 'sheets': url = this.linkGoogleSheets; break; // It is not possible to link to a Sheets template
+      case 'sheetsDataStudio': url = this.linkDataStudio + this.template.templateId; break;
+      case 'sheets': url = this.linkGoogleSheets + this.template.spreadsheetId; break; // It is not possible to link to a Sheets template
     }
 
     if (url) {

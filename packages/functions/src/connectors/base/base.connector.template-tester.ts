@@ -70,7 +70,7 @@ export class DataConnectorTemplateTester {
     if (this.templateModel) {
       // Use template information from database
       templateTitle = this.templateModel.title;
-      templateUrl = this.templateModel.platform === 'dataStudio' ? 
+      templateUrl = (this.templateModel.platform === 'dataStudio' || this.templateModel.platform === 'sheetsDataStudio') ? 
         this.linkDataStudio + this.templateModel.templateId :
         this.linkGoogleSheets + this.templateModel.spreadsheetId + this.linkGoogleSheetsSuffix;
     } else {
@@ -141,7 +141,7 @@ export class DataConnectorTemplateTester {
       
       //await page.addStyleTag({content: this.style});
       await wait(5000);
-    } else if (templatePlatform === 'dataStudio') {
+    } else if (templatePlatform === 'dataStudio' || templatePlatform === 'sheetsDataStudio') {
       // Data Studio template
       if (i > 0) {
         // Wait for nav to exist
@@ -251,7 +251,7 @@ export class DataConnectorTemplateTester {
     let pageIndexes: number[] = [];
     let pagesNames: string[] = [];
 
-    if (templatePlatform === 'dataStudio') {
+    if (templatePlatform === 'dataStudio'|| templatePlatform === 'sheetsDataStudio') {
       await wait(1000); // Wait for nav to exist
       navPages = await template.$$('.xap-nav-item-label');
       pagesNames = await Promise.all(navPages.map(async pageEl => this.getInnerText(pageEl)));

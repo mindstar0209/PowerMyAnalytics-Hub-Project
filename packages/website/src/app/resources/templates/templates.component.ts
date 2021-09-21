@@ -49,6 +49,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
     {name: 'ALL', value: 'all'},
     {name: 'Data Studio', value: 'dataStudio'},
     {name: 'Google Sheets', value: 'sheets'},
+    {name: 'Google Sheets + Data Studio', value: 'sheetsDataStudio'},
     // {name: 'Microsoft Excel', value: 'excel'}
   ];
 
@@ -181,6 +182,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
 
     switch (template.platform) {
       case 'dataStudio': url = this.linkDataStudio + template.templateId; break;
+      case 'sheetsDataStudio': url = this.linkDataStudio + template.templateId; break;
       case 'sheets': url = this.linkGoogleSheets; break; // It is not possible to link to a Sheets template
     }
 

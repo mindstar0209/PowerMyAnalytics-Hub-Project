@@ -41,6 +41,10 @@
   background-color: #e8f3ee;
 }
 
+.sheetsDataStudio {
+  background-color: #e0f1f9;
+}
+
 /* Title */
 
 .template-title {
@@ -78,6 +82,7 @@
   flex-direction: row;
   justify-content: center;
   align-items: center;
+  padding-left: 10px;
 }
 
 .connector-wrapper {
@@ -86,6 +91,7 @@
   padding: 8px;
   border-radius: 100%;
   background-color: white;
+  margin-left: -20px;
 }
 
 /* Images */

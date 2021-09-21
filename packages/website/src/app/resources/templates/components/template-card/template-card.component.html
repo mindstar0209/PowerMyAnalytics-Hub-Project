@@ -5,8 +5,10 @@
       <div class="template-container-top">
         <!-- Title -->
         <div class="template-section template-title">
-          <img *ngIf="template.platform == 'dataStudio'" class="title-icon" [src]="'assets/icons/google-data-studio.png'"/>
-          <img *ngIf="template.platform == 'sheets'" class="title-icon" [src]="'assets/icons/google-sheets.png'"/>
+          <img *ngIf="template.platform == 'sheets' || template.platform == 'sheetsDataStudio'" class="title-icon" [src]="'assets/icons/google-sheets.png'"/>
+          <span *ngIf="template.platform == 'sheetsDataStudio'">+&nbsp;&nbsp;</span>
+          <img *ngIf="template.platform == 'dataStudio' || template.platform == 'sheetsDataStudio'" class="title-icon" [src]="'assets/icons/google-data-studio.png'"/>
+
           <span class="title-label">{{ template.title }}</span>
         </div>
 
@@ -23,7 +25,7 @@
         <!-- Connectors -->
         <div *ngIf="connectors$ | async as connectors" class="connector-logos">
           <ng-container *ngFor="let connector of template.connectors; index as i">
-            <div class="connector-wrapper" [style.left.px]="-15 * i">
+            <div class="connector-wrapper">
               <app-picture class="connector-logo"
                           [formats]="['png']"
                           [alt]="connectors.entities[connector]?.title"

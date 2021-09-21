@@ -11,7 +11,7 @@
 
       <div class="flex-row-start flex-row-align-center filter-input-font">
         <!-- Filter on platform -->
-        <mat-form-field appearance="outline" class="filter-input filter-input-xs list-header-element">
+        <mat-form-field appearance="outline" class="filter-input filter-input-sm list-header-element">
           <mat-label>{{ t('filterPlatform') }}</mat-label>
           <mat-select [(ngModel)]="filterPlatform" (selectionChange)="filterPlatform = $event.value; updateTemplatesList()">
             <mat-option *ngFor="let filter of filtersPlatform" [value]="filter.value">

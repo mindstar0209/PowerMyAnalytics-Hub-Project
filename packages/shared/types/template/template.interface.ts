@@ -5,7 +5,7 @@ export interface Template {
   status: 'active' | 'hidden';
   title: string;
   description: string;
-  platform: 'dataStudio' | 'sheets' | 'excel';
+  platform: 'dataStudio' | 'sheets' | 'sheetsDataStudio' | 'excel';
   category: 'shopping' | 'advertising' | 'social';
   devices: Array<TemplateDevice>;
   modes: Array<TemplateMode>;

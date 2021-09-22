@@ -1,4 +1,4 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {MarkNotificationsAsRead, PatchNotificationStatus} from '@store/notifications/notifications.actions';
@@ -20,7 +20,7 @@ import {OrganizationModel} from '@pma/shared/types/organization';
   templateUrl: './notifications-list.component.html',
   styleUrls: ['./notifications-list.component.scss']
 })
-export class NotificationsListComponent extends BaseComponent implements OnInit {
+export class NotificationsListComponent extends BaseComponent implements OnInit, OnDestroy {
   @Select(state => state.notifications) notificationsState$: Observable<NotificationsStateModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
@@ -38,7 +38,8 @@ export class NotificationsListComponent extends BaseComponent implements OnInit 
 
   notificationTypes = [];
   notificationTypesFriendly = {
-    Generic: 'Announcements',
+    Generic: 'General',
+    Announcement: 'Announcement',
     Invitation: 'Organization invitation sent',
     InvitationAcceptance: 'Organization invitation accepted',
     InvitationDismissal: 'Organization invitation dismissed',
@@ -51,7 +52,7 @@ export class NotificationsListComponent extends BaseComponent implements OnInit 
   constructor(private store: Store, private router: Router) {
     super();
 
-    // Filter on notificaton types
+    // Build set of notificaton types, filtering out unwanted types
     (Object.keys(NotificationType) as Array<keyof typeof NotificationType>)
       .filter(k => k !== 'DataStudioTemplateError')
       .map(k => {
@@ -78,6 +79,10 @@ export class NotificationsListComponent extends BaseComponent implements OnInit 
     ).subscribe();
   }
 
+  ngOnDestroy() {
+    this.store.dispatch(MarkNotificationsAsRead);
+  }
+
   updateDataSource() {
     this.filterNotifications();
 
@@ -93,7 +98,12 @@ export class NotificationsListComponent extends BaseComponent implements OnInit 
 
     this.notificationsFiltered = this.notifications.filter(n =>
       (this.filterType === 'all' || n.type === NotificationType[this.filterType]) &&
-      (this.filterSearch === '' || n.type !== NotificationType.AccountTokenExpired || (n.type === NotificationType.AccountTokenExpired && this.flatten(n).provider_title.toLowerCase().indexOf(filterSearchClean) !== -1)
+      (
+        this.filterSearch === '' ||
+        (n.type === NotificationType.AccountTokenExpired && this.flatten(n).provider_title.toLowerCase().indexOf(filterSearchClean) !== -1) ||
+        (n.type === NotificationType.DataStudioTemplateError && this.flatten(n).connector_title.toLowerCase().indexOf(filterSearchClean) !== -1) ||
+        (n.type === NotificationType.Generic && this.flatten(n).message.toLowerCase().indexOf(filterSearchClean) !== -1) ||
+        (n.type === NotificationType.Announcement && this.flatten(n).message.toLowerCase().indexOf(filterSearchClean) !== -1)
       )
     );
   }
@@ -106,7 +116,8 @@ export class NotificationsListComponent extends BaseComponent implements OnInit 
         case 'content':
             return notification.id; // Sorting on content depends on translation
         case 'type':
-          return this.notificationTypesFriendly[notification.type];
+          const type = Object.keys(NotificationType)[Object.values(NotificationType).indexOf(notification.type)];
+          return this.notificationTypesFriendly[type];
         case 'timestamp':
           return notification.createdAt.toISOString();
         default:
@@ -132,6 +143,26 @@ export class NotificationsListComponent extends BaseComponent implements OnInit 
 
   flatten(notification: NotificationModel): Dictionary {
     return flatten(notification);
+  }
+
+  isWarning(notificationType: string) {
+    const typesWarning = ['accountTokenExpired', 'sqlConnectionInvalid', 'dataStudioTemplateError'];
+
+    if (typesWarning.indexOf(notificationType) > -1) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  isHubMembership(notificationType: string) {
+    const typesWarning = ['invitation', 'invitationAcceptance', 'invitationDismissal', 'removal'];
+
+    if (typesWarning.indexOf(notificationType) > -1) {
+      return true;
+    } else {
+      return false;
+    }
   }
 
   viewAll() {

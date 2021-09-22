@@ -1,4 +1,4 @@
-import {AfterViewInit, Component, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
 import {MatMenu} from '@angular/material/menu';
 import {Select, Store} from '@ngxs/store';
 import {BaseComponent} from '@shared/components/base/base.component';
@@ -16,18 +16,27 @@ import {Router} from '@angular/router';
   templateUrl: './notifications.component.html',
   styleUrls: ['./notifications.component.scss']
 })
-export class NotificationsComponent extends BaseComponent implements AfterViewInit {
+export class NotificationsComponent extends BaseComponent implements OnInit, AfterViewInit {
 
   @Select(NotificationsState.countUnread) unreadCount$: Observable<number>;
   @Select(state => state.notifications) notificationsState$: Observable<NotificationsStateModel>;
+  @Select(state => state.organizations.selectedId) organizationId$: Observable<string>;
+
   @ViewChild(MatMenu) menu;
 
   organizationId: string;
 
   constructor(private store: Store, private router: Router) {
     super();
+  }
 
-    this.organizationId = this.store.snapshot().organizations.selectedId;
+  ngOnInit(): void {
+    this.organizationId$.pipe(
+      tap(organizationId => {
+        this.organizationId = organizationId;
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
   }
 
   ngAfterViewInit(): void {

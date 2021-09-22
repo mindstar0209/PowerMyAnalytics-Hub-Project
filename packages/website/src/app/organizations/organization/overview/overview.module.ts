@@ -2,9 +2,11 @@ import {NgModule} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {SharedModule} from '@shared/shared.module';
 import {TranslocoModule} from '@ngneat/transloco';
-import {MatButtonModule} from '@angular/material/button';
 import {OverviewRoutingModule} from './overview-routing.module';
 import {OverviewComponent} from './overview.component';
+import {MatButtonModule} from '@angular/material/button';
+import {MatProgressBarModule} from '@angular/material/progress-bar';
+import {MatTooltipModule} from '@angular/material/tooltip';
 
 @NgModule({
   declarations: [
@@ -15,7 +17,9 @@ import {OverviewComponent} from './overview.component';
     OverviewRoutingModule,
     SharedModule,
     TranslocoModule,
-    MatButtonModule
+    MatButtonModule,
+    MatProgressBarModule,
+    MatTooltipModule
   ]
 })
 export class OverviewModule {

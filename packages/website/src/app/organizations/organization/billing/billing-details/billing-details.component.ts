@@ -118,11 +118,6 @@ export class BillingDetailsComponent extends BaseComponent implements OnInit {
     return ['cancelled', 'cancelled_from_dunning'].indexOf(billing.status) > -1;
   }
 
-  navigateBillingExplain() {
-    // console.log('Route parent:', this.route.parent.parent.url);
-    this.router.navigate(['explain'], {relativeTo: this.route.parent.parent});
-  }
-
   removePaymentMethod(title: string, message: string = '') {
     const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title, content: message}});
 

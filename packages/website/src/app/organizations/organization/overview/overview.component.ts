@@ -1,15 +1,163 @@
-import { Component, OnInit } from '@angular/core';
+import {Component, OnInit} from '@angular/core';
+import {BaseComponent} from '@shared/components/base/base.component';
+import {Select, Store} from '@ngxs/store';
+import {Observable, of} from 'rxjs';
+import {distinctUntilChanged, filter, takeUntil, tap} from 'rxjs/operators';
+import {OrganizationsState} from '@core/store/organizations/organizations.state';
+import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
+import {ConnectorUsage, OrganizationModel} from '@pma/shared/types/organization';
+import {GoogleAnalyticsStateModel} from '@core/store/google-analytics/google-analytics.state';
+import {Router} from '@angular/router';
+import {PublicUserData} from '../../../../../../shared/types/user';
+import {uniq} from 'lodash';
+
+interface Step {
+  isCompleted: boolean;
+  navigateKey: string;
+}
 
 @Component({
   selector: 'app-overview',
   templateUrl: './overview.component.html',
   styleUrls: ['./overview.component.scss']
 })
-export class OverviewComponent implements OnInit {
+export class OverviewComponent extends BaseComponent implements OnInit {
+  @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
+  @Select(state => state.googleAnalytics) googleAnalytics$: Observable<GoogleAnalyticsStateModel>;
+  @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
 
-  constructor() { }
+  organizationId: string;
+  organizationUsers: PublicUserData[] = [];
+  organizationConnectors: string[];
+  organizationConnectorUsage: ConnectorUsage[];
 
-  ngOnInit(): void {
+  steps: Step[] = [];
+  stepsTotal = 0;
+  stepsCompleted = -1;
+  progressValue = 50;
+
+  isDataSourceAdded: boolean;
+  isMemberInvited: boolean;
+  isBillingAddressAdded: boolean;
+  isBillingPaymentAdded: boolean;
+  isReportCreated: boolean;
+
+  trialDays = 14;
+  trialDaysRemaining = 0;
+
+  constructor(private router: Router) {
+    super();
+    this.resetOrganization();
   }
 
+  ngOnInit(): void {
+    this.organization$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((organization: OrganizationModel) => {
+        // Reset status
+        this.organizationId = organization.id;
+        this.resetOrganization();
+
+        // Get status
+        if (organization.connections && organization.connections.size > 0) {
+          this.isDataSourceAdded = true;
+        }
+
+        if (organization.usersData && organization.usersData.length > 1) {
+          this.isMemberInvited = true;
+        }
+
+        if (organization.details) {
+          this.isBillingAddressAdded = true;
+        }
+
+        if (organization.billing.paymentMethod) {
+          this.isBillingPaymentAdded = true;
+        }
+
+        // Get connection info
+        organization.connections.forEach((connection, accountId) => {
+          Object.entries(connection.usage).forEach(([connector, usage]) => {
+            Object.entries(usage).forEach(([k, date]) => {
+
+              this.organizationConnectorUsage.push({
+                organizationId: organization.id,
+                accountId,
+                account: connection.data,
+                provider: connection.type,
+                connector,
+                lastUsed: new Date(date),
+                usageKey: k,
+                usageName: connection.usageNames && connector in connection.usageNames ? connection.usageNames[connector][k] : null
+              });
+            });
+          });
+        });
+
+        if (this.organizationConnectorUsage.length > 0) {
+          this.isReportCreated = true;
+        }
+
+        // Widgets data
+        this.organizationUsers = organization.usersData || [];
+        this.organizationConnectors = uniq(this.organizationConnectorUsage.map(conn => conn.connector));
+
+        // Steps data
+        const trialBeginDate = new Date(organization.createdAt.getTime());
+        const trialEndDate = new Date(trialBeginDate.getTime());
+        trialEndDate.setDate(trialEndDate.getDate() + this.trialDays);
+        this.trialDaysRemaining = Math.ceil((trialEndDate.getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24));
+
+        this.setSteps();
+      }),
+    ).subscribe();
+  }
+
+  resetOrganization() {
+    this.isDataSourceAdded = false;
+    this.isMemberInvited = false;
+    this.isBillingAddressAdded = false;
+    this.isBillingPaymentAdded = false;
+    this.isReportCreated = false;
+
+    this.organizationUsers = [];
+    this.organizationConnectors = [];
+    this.organizationConnectorUsage = [];
+  }
+
+  setSteps() {
+    // Define steps
+    this.steps = [];
+
+    this.steps.push({
+      isCompleted: this.isDataSourceAdded,
+      navigateKey: 'sources'
+    } as Step);
+
+    this.steps.push({
+      isCompleted: this.isReportCreated,
+      navigateKey: 'reports'
+    } as Step);
+
+    this.steps.push({
+      isCompleted: this.isBillingPaymentAdded,
+      navigateKey: 'payment'
+    } as Step);
+
+    // Progress
+    this.stepsTotal = this.steps.length;
+    this.stepsCompleted = this.steps.filter(s => s.isCompleted).length;
+    this.progressValue = this.stepsCompleted * 100 / this.stepsTotal;
+  }
+
+  navigate(navigateKey: string) {
+    switch (navigateKey) {
+      case 'report': this.router.navigate(['resources', 'navigation', 'reports']); break;
+      case 'sources': this.router.navigate(['organizations', this.organizationId, 'sources']); break;
+      case 'members': this.router.navigate(['organizations', this.organizationId, 'members']); break;
+      case 'payment': this.router.navigate(['organizations', this.organizationId, 'billing']); break;
+      case 'billing': this.router.navigate(['organizations', this.organizationId, 'billing', 'explain']); break;
+    }
+  }
 }

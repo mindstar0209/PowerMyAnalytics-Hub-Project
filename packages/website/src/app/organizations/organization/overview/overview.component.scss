@@ -1,0 +1,132 @@
+@import "variables";
+
+#getting-started {
+  background-color:white;
+  margin: 0 32px;
+  padding: 24px;
+}
+
+/* Steps */
+
+#progress {
+  font-size: 32px;
+  margin-bottom: 6px;
+}
+
+.progress-bar {
+  margin-bottom: 32px;
+}
+
+::ng-deep .mat-progress-bar.mat-accent .mat-progress-bar-buffer {
+  background-color: lightgray;
+}
+
+::ng-deep .mat-progress-bar.mat-accent .mat-progress-bar-fill::after {
+  background-color: $color-blue;
+}
+
+.step {
+  background-color: #f5f8f9;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  padding: 16px;
+}
+
+.step-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-left: 16px;
+}
+
+.step-desc-short {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.step-desc-long {
+  font-size: 14px;
+}
+
+.step-desc {
+  margin-bottom: 6px;
+}
+
+.step-action {
+  margin-top: 24px;
+}
+
+a {
+  color: $color-blue;
+  cursor: pointer;
+}
+
+/* Widgets */
+
+.widget {
+  min-width: 300px;
+  min-height: 150px;
+  border-radius: 6px;
+  flex-grow: 1;
+  margin: 24px;
+  padding: 12px;
+  background-color: white;
+  box-shadow: 3px 3px 6px lightgray;
+}
+
+.widget-blue {
+  background-color: $color-blue-nav-active !important;
+}
+
+.widget-title {
+  font-size: 22px;
+  font-weight: 500;
+  margin-bottom: 24px;
+}
+
+.widget-content {
+  margin-bottom: 48px;
+}
+
+.widget-content-sm {
+  margin-bottom: 24px;
+}
+
+.widget-link {
+  cursor: pointer;
+}
+
+/* Widget members */
+
+.users-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  margin-left: 24px;
+}
+
+.user-photo {
+  display: block;
+  height: 48px;
+  border-radius: 100%;
+  overflow: hidden;
+  margin-left: -16px;
+}
+
+/* Widget sources */
+
+.connector-logos {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  align-items: center;
+  margin-left: 24px;
+}
+
+.connector-logo {
+  display: block;
+  height: 48px;
+  overflow: hidden;
+  margin-left: -16px;
+  background-color: white;
+}

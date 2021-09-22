@@ -177,6 +177,12 @@ h6 {
   justify-content: flex-start;
 }
 
+.flex-row-start-nowrap {
+  display: flex;
+  flex-flow: row;
+  justify-content: flex-start;
+}
+
 .flex-row-end {
   display: flex;
   flex-flow: row wrap;

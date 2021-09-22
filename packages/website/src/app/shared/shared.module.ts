@@ -81,6 +81,7 @@ import {MatIconModule} from '@angular/material/icon';
 import {LogsTableComponent} from '../components/logs-dialog/logs-table/logs-table.component';
 import {faTimesCircle} from '@fortawesome/pro-solid-svg-icons/faTimesCircle';
 import {faBolt} from '@fortawesome/pro-solid-svg-icons/faBolt';
+import {BillingStatusComponent} from './components/billing-status/billing-status.component';
 
 const sharedPipes = [
   UserPipe,
@@ -110,7 +111,8 @@ const sharedComponents = [
   SheetsTableComponent,
   IntegrationComponent,
   UsageTableComponent,
-  LogsTableComponent
+  LogsTableComponent,
+  BillingStatusComponent
 ];
 
 @NgModule({

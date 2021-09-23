@@ -231,7 +231,7 @@
     ],
     "label": "Site Search Goal Conversion Rate",
     "description": "The percentage of search sessions which resulted in a conversion to at least one of the goals.",
-    "formula": "SUM(avgSearchDuration)/SUM(searchDuration) / 100",
+    "formula": "SUM(avgSearchDuration)/SUM(searchDuration)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -246,7 +246,7 @@
     ],
     "label": "% Sessions with Search",
     "description": "The percentage of sessions with search.",
-    "formula": "SUM(searchSessions)/SUM(sessions) / 100",
+    "formula": "SUM(searchSessions)/SUM(sessions)",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

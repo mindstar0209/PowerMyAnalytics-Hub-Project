@@ -93,7 +93,7 @@ export class EbayConnector extends DataConnector<EbayAccount, EbayOAuthProvider>
 
         // request orders
         req = await this.provider.request(config.page as string || 'sell/fulfillment/v1/order', account.token, config.type, {
-          limit: 1000,
+          limit: 200,
           filter: `creationdate:[${start}..${end}]`
         }, Boolean(config.page));
         res = req.data;

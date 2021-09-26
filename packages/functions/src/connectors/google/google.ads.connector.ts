@@ -7,7 +7,7 @@ import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {googleAdsDimensions, googleAdsFields, googleAdsSqlQueries} from './google.config';
+import {googleAdsDimensions, googleAdsFields, googleAdsGeoFields, googleAdsSqlQueries} from './google.config';
 import {readableName} from '../../utils/snake-to-camel/readable-name';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
@@ -24,7 +24,9 @@ export type GoogleAdsType =
   | 'ads_dimensions'
   | 'assets'
   | 'keywords'
-  | 'search';
+  | 'search'
+  | 'geographic'
+  | 'geo_targets';
 
 export interface GoogleAdsReportDataConfig extends ReportDataConfig {
   type: GoogleAdsType;
@@ -63,6 +65,10 @@ const adsDimensionsJoin = {
   }
 };
 
+const geoTargetsJoin = {
+  keys: ['geo_target_id'],
+};
+
 export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleAdsReportDataConfig> {
   title = 'Google Ads';
   logoName = 'google/google_a_ds'; // Because of adblockers...
@@ -70,6 +76,8 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
   configMainKey = 'account_id';
 
   dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets']);
+
+  dontFetch = new Set<GoogleAdsType>(['geographic', 'geo_targets']);
 
   tablesPriority = ['campaigns_insights', 'insights', 'keywords', 'search'];
 
@@ -97,6 +105,11 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     },
     ad_groups_dimensions: {
       campaigns_dimensions: campaignsDimensionsJoin
+    },
+    geographic: {
+      geo_targets: geoTargetsJoin,
+      campaigns_dimensions: campaignsDimensionsJoin,
+      ad_groups_dimensions: adGroupsDimensionsJoin
     }
   };
 
@@ -122,7 +135,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6'
   };
 
-  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search'];
+  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search', 'geographic'];
 
   constructor() {
     super('google_ads', new GoogleOAuthProvider());
@@ -693,6 +706,33 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             {date: end, month: toYearMonth(dateRange.end)}
           ]);
         }
+
+        return new DataResponse(report, req.extras);
+      case 'geographic': // live report
+
+        const geoFieldsReq = config.fields ? subsetFields(googleAdsGeoFields['geo_fields'], this.rewriting(config.fields)) : null;
+        const geoBreakdownReq = 'geo_target_' + subsetFields(googleAdsGeoFields['geo_breakdown'], config.fields)[0]; // get the first geo breakdown in case that more than one requested
+
+        req = await reportQuery(`SELECT ${geoFieldsReq},segments.${geoBreakdownReq} FROM geographic_view WHERE segments.date BETWEEN '${start}' AND '${end}'`);
+        res = req.data.results || [];
+
+        report = res.map((datum: any) => {
+          if (datum.metrics.costMicros) {
+            datum.metrics.cost = datum.metrics.costMicros / 1000000;
+            delete datum.metrics.costMicros;
+          }
+
+          const geoTargetRes: any = Object.values(datum.segments)[0];
+
+          const fixed: any = {
+            campaign_id: datum.campaign ? datum.campaign.id : null,
+            ad_group_id: datum.adGroup ? datum.adGroup.id : null,
+            geo_target_id: geoTargetRes.split('/')[1],
+            date: start,
+            month: toShortISO(start, 'month').replace('-', ''),
+          };
+          return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
+        });
 
         return new DataResponse(report, req.extras);
       default:

@@ -24,6 +24,8 @@ import {MatTableModule} from '@angular/material/table';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatMenuModule} from '@angular/material/menu';
 import {MatCardModule} from '@angular/material/card';
+import {MatCheckboxModule} from '@angular/material/checkbox';
+import {MatRadioModule} from '@angular/material/radio';
 
 @NgModule({
   declarations: [
@@ -51,7 +53,9 @@ import {MatCardModule} from '@angular/material/card';
     MatSelectModule,
     MatDialogModule,
     MatMenuModule,
-    MatCardModule
+    MatCardModule,
+    MatCheckboxModule,
+    MatRadioModule
   ]
 })
 export class SourcesModule {

@@ -30,16 +30,21 @@
       <mat-card-content>
         <!-- Account user -->
         <app-table-user-cell [userData]="account.data"></app-table-user-cell>
+        <mat-icon fontSet="material-icons-outlined" class="error-icon"
+                  *ngIf="connectorUsage.account.isTokenValid == false"
+                  [matTooltip]="'organizations.organization.sources.actions.refresh' | transloco" [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">warning</mat-icon>
 
         <!-- Usage details -->
         <div class="usage-property">
           <div class="usage-property-label">{{ t('data.lastUsed') }}:</div>
           <div class="usage-property-value">{{ connectorUsage.lastUsed | date }}</div>
         </div>
+        <!-- TODO: Include other properties 
         <div class="usage-property">
           <div class="usage-property-label">{{ t('data.warehousedMb') }}:</div>
           <div class="usage-property-value">125 Mb</div>
         </div>
+        -->
       </mat-card-content>
     </mat-card>
 
@@ -47,16 +52,35 @@
     <div class="usage-actions">
       <!-- Backfill account, when account token is valid -->
       <ng-container *ngIf="connectorUsage.account.isTokenValid !== false">
-        <button mat-flat-button class="button-standard button-large" 
+
+        <!-- Provide backfill target options when this is not the connection Main Account -->
+        <mat-radio-group *ngIf="!isMainAccount" [(ngModel)]="backfillTarget">
+          <mat-radio-button class="backfill-radio" [value]="'main'">
+            <div class="backfill-radio-option">
+              {{ t('backfillSingle') }}
+              <span *ngIf="connectorUsage.usageName" class="backfill-this">{{ connectorUsage.usageName }}</span>
+              <span *ngIf="!connectorUsage.usageName" class="backfill-this">Main account</span>
+            </div>
+          </mat-radio-button>
+          <mat-radio-button class="backfill-radio" [value]="'all'">
+            <div class="flex-row-start flex-row-align-center">
+              <div class="backfill-radio-option">{{ t('backfillAll') }}</div>
+            </div>
+          </mat-radio-button>
+        </mat-radio-group>
+
+        <button mat-flat-button class="button-standard button-large backfill-button"
+                [disabled]="backfillTarget == ''"
                 [matMenuTriggerFor]="backfillMenu"
                 [matTooltip]="t('actions.backfillConnection')">
           <mat-icon fontSet="material-icons-outlined" class="button-icon">cloud_upload</mat-icon>
           {{ t('actions.backfillConnection') }}
         </button>
+
         <mat-menu #backfillMenu="matMenu" xPosition="before">
           <app-backfill-menu [accountId]="connectorUsage.accountId"
                               [connector]="connectorUsage.connector"
-                              [usageKey]="connectorUsage.usageKey"></app-backfill-menu>
+                              [usageKey]="backfillTarget == 'all' ? backfillAllKey : connectorUsage.usageKey"></app-backfill-menu>
         </mat-menu>
       </ng-container>
 

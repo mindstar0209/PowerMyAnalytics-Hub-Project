@@ -90,7 +90,9 @@
               <!-- Account user data {{account.id}} -->
               <div class="user-cell">
                 <app-table-user-cell [userData]="account.data"></app-table-user-cell>
-                <fa-icon *ngIf="account.isError" [icon]="['fas', 'exclamation-triangle']" class="error-icon"></fa-icon>
+                <mat-icon fontSet="material-icons-outlined" class="error-icon"
+                          *ngIf="account.isError" 
+                          [matTooltip]="'organizations.organization.sources.actions.refresh' | transloco" [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">warning</mat-icon>
               </div>
             </div>
           </td>
@@ -120,22 +122,22 @@
                     [queryParams]="{'logs': 'accounts/'+account.id}" [queryParamsHandling]="'merge'" [routerLink]=""
                     [matTooltip]="'actions.viewLogs' | transloco" [matTooltipClass]="'explanation-tooltip'"
                     (click)="$event.stopPropagation()">
-              <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
+              <mat-icon fontSet="material-icons-outlined">description</mat-icon>
             </button>
 
             <!-- Refresh access token -->
             <button mat-icon-button color="primary"
-            *ngIf="account.data.isTokenValid === false"
+                *ngIf="account.data.isTokenValid === false"
                 [matTooltip]="t('actions.refreshClick')" [matTooltipClass]="'explanation-tooltip'"
                 (click)="refreshToken(account.provider); $event.stopPropagation()">
-              <fa-icon [icon]="['fas', 'sync-alt']"></fa-icon>
+              <mat-icon fontSet="material-icons-outlined">cached</mat-icon>
             </button>
 
             <!-- Disconnect -->
             <button mat-icon-button color="warn"
                 [matTooltip]="t('actions.disconnect')" [matTooltipClass]="'explanation-tooltip'"
                 (click)="removeAccount(account, t('removeAccountConfirm', {name: account.data.displayName})); $event.stopPropagation()">
-              <fa-icon [icon]="['fas', 'sign-out']"></fa-icon>
+              <mat-icon fontSet="material-icons-outlined">logout</mat-icon>
             </button>
           </td>
         </ng-container>

@@ -32,10 +32,15 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
   @Input() accountUsageKey: string;
   @Output() toggleAccountDetail = new EventEmitter<string[]>();
 
+  // Backfill either single sub-account or all used sub-accounts
+  isMainAccount = true;
+  backfillTarget = '';
+  backfillAllKey = 'allUsage';
+
   // Logs
   isLogsAvailable = false;
   logsFiltered: EntityLogModel[] = [];
-  logTypes = ['account.usageUpdated', 'account.accountConnected', 'tokenRefreshFailed', 'account.tokenRefreshed'];
+  logTypes = ['account.usageUpdated', 'account.accountConnected', 'account.tokenRefreshed', 'tokenRefreshFailed', 'taskError']; // Exclue organization added/removed
 
   connectorUsage: ConnectorUsage;
 
@@ -51,6 +56,12 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
   ngOnInit(): void {
     this.connectorUsage = this.account.usageDetail.find(u => u.usageKey === this.accountUsageKey);
     // console.log('Detail usage:', this.accountUsageKey, this.connectorUsage);
+
+    // When this is NOT the "Main Account" then provide backfill target options
+    if (this.connectorUsage.usageName) {
+      this.isMainAccount = false;
+      this.backfillTarget = 'main';
+    }
 
     // Stream logs for the account
     const entityPath = 'accounts/' + this.account.id;

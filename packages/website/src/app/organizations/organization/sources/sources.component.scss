@@ -94,11 +94,11 @@ app-accounts {
 .error-icon {
   position: absolute;
   top: 10px;
-  left: 28px;
+  left: 24px;
   background-color: mat-color($mat-red, 600) !important;
   color: white;
-  font-size: 14px;
-  border-radius: 12px;
+  font-size: 22px;
+  border-radius: 16px;
   padding: 4px;
 }
 
@@ -106,12 +106,6 @@ app-accounts {
   position: relative;
   top: 0px;
   left: 0px;
-}
-
-fa-icon {
-  display: block;
-  margin: auto;
-  font-size: 16px;
 }
 
 /* Results */

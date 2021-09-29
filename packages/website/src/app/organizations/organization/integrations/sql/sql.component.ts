@@ -40,9 +40,10 @@ export class SqlComponent extends BaseComponent implements OnInit {
   @Select(state => state.connectors) connectorsState$: Observable<ConnectorsStateModel>;
   usage$: Observable<ConnectorUsage[]>;
 
-  isConnectionEditing = true;
-  isConnectionConfigured = false;
+  isConnectionEditing = false;
   isConnectionDefined = false;
+  isConnectionConfigured = false;
+  isPlanEnterprise = false;
 
   form: FormGroup = new FormGroup({
     host: new FormControl(null, [Validators.required, hostValidator()]),
@@ -100,6 +101,16 @@ export class SqlComponent extends BaseComponent implements OnInit {
             this.isConnectionConfigured = true;
           }
         }
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Require Enterprise plan to configure SQL hosting
+    this.organization$.pipe(
+      filter(Boolean),
+      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
+      tap((organization: OrganizationModel) => {
+        this.isPlanEnterprise = organization.billing.planCode.indexOf('ENT') > -1;
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();

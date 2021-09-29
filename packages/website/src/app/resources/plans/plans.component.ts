@@ -341,7 +341,6 @@ export class PlansComponent extends BaseComponent implements OnInit {
         this.plans = [];
 
         pricing.plans
-          .filter(plan => plan.id !== 'enterprise')
           .forEach(plan => {
             const spreadsheets = (plan.id === 'agency' || plan.id === 'enterprise') ? 1 : 0;
             this.plans.push({

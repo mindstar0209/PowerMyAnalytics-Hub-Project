@@ -198,7 +198,7 @@ export class OnWriteOrganization extends OnWriteDocument {
       member: billing.addons.members,
       location: billing.addons.businessLocations,
       spreadsheets: billing.addons.spreadsheets,
-      account: 0, // OBSOLETE, but don't remove because the comparison will trigger an update to Firstore and Zoho
+      accountEnt: 0,
       accountAgency: 0,
       accountPro: 0,
       accountBiz: 0,
@@ -217,6 +217,9 @@ export class OnWriteOrganization extends OnWriteDocument {
         break;
       case 'AGEN':
         addonsNew.accountAgency += billing.addons.accounts;
+        break;
+      case 'ENT':
+        addonsNew.accountEnt += billing.addons.accounts;
         break;
     }
 

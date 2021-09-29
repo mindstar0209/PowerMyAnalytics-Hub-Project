@@ -75,8 +75,8 @@
                 </td>
                 <td></td>
                 <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">
-                  <span *ngIf="plan.id != 'enterprise'">${{getPeriodPrice(plan)}}</span>
-                  <span *ngIf="plan.id == 'enterprise'">{{t('custom')}}</span>
+                  <span *ngIf="plan.id != 'custom'">${{getPeriodPrice(plan)}}</span>
+                  <span *ngIf="plan.id == 'custom'">{{t('custom')}}</span>
                 </td>
                 <td *ngIf="plansFilter !== 'all'"></td>
               </tr>
@@ -112,7 +112,7 @@
                     <span *ngIf="plan.spreadsheets > 0">Spreadsheets</span>
                   </div>
                   <div *ngIf="plan.id == 'agency' || plan.id == 'enterprise'" class="line-height-increase">API</div>
-                  <div *ngIf="plan.id == 'enterprise'" class="line-height-increase">BigQuery / SQL</div>
+                  <div *ngIf="plan.id == 'enterprise'" class="line-height-increase">SQL Warehouse</div> <!-- BigQuery / SQL -->
                 </td>
                 <td *ngIf="plansFilter !== 'all' && plansFiltered.length > 0">
                   <span *ngIf="!plansFiltered[0].spreadsheets || plansFiltered[0].spreadsheets == 0">+&nbsp;${{priceAddonSpreadsheet}} for Spreadsheets</span>
@@ -217,8 +217,8 @@
                     [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
                     class="td-align-center">
                   <div>{{t('standard')}}</div>
-                  <div *ngIf="plan.id != 'enterprise'" class="color-info">({{t('rows.supportEmailPhone')}})</div>
-                  <div *ngIf="plan.id == 'enterprise'" class="color-info">({{t('rows.supportDedicated')}})</div>
+                  <div *ngIf="plan.id != 'custom'" class="color-info">({{t('rows.supportEmailPhone')}})</div>
+                  <div *ngIf="plan.id == 'custom'" class="color-info">({{t('rows.supportDedicated')}})</div>
                 </td>
                 <td *ngIf="plansFilter !== 'all'"></td>
               </tr>
@@ -243,11 +243,11 @@
 
                     <button mat-flat-button class="button-standard"
                             (click)="changePlan(plan, t('changePlanConfirm'))"
-                            *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level <= 4">{{t('upgrade')}}</button>
+                            *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level < 4">{{t('upgrade')}}</button>
 
                     <button mat-flat-button class="button-standard"
                             (click)="getQuote(t('getQuote'), t('telephoneFormatted'))"
-                            *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level > 4">{{t('quote')}}</button>
+                            *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level == 4">{{t('quote')}}</button>
                   </ng-container>
                 </td>
                 <td *ngIf="plansFilter !== 'all'"></td>

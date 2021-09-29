@@ -3,23 +3,6 @@
   <app-page-header [page]="'sql'"></app-page-header>
 
   <div class="container-vertical">
-    <!-- Header -->
-    <div class="flex-row-between flex-row-align-baseline">
-      <!-- Connection setttings message -->
-      <div *ngIf="!isConnectionDefined">
-        {{t('message.configure')}}
-      </div>
-      <div *ngIf="isConnectionDefined && !isConnectionConfigured" class="sql-error">
-        {{t('message.configureError')}}
-      </div>
-
-      <!-- Connection setttings toggle button, need to configure connection -->
-      <button (click)="isConnectionEditing = !isConnectionEditing" class="action-button" mat-raised-button>
-        <fa-icon id="action-icon-settings" [icon]="['fas', 'cog']" class="action-icon"></fa-icon>
-        {{t('button.configureConnection')}}
-      </button>
-    </div>
-
     <!-- Message beta testing -->
     <mat-card id="card-beta">
       <mat-card-content>
@@ -31,6 +14,33 @@
         </p>
       </mat-card-content>
     </mat-card>
+
+    <!-- Header -->
+    <div class="flex-row-between flex-row-align-baseline">
+      <!-- Status message -->
+      <div *ngIf="!isPlanEnterprise" class="flex-row-between flex-row-align-center">
+        <mat-icon fontSet="material-icons-outlined" class="color-blue">lightbulb</mat-icon>
+        <span class="message">{{t('message.configureEnterprise')}}</span>
+      </div>
+      <div *ngIf="isPlanEnterprise && !isConnectionDefined" class="flex-row-between flex-row-align-center">
+        <mat-icon fontSet="material-icons-outlined" class="color-blue">lightbulb</mat-icon>
+        <span class="message">{{t('message.configureHost')}}</span>
+      </div>
+      <div *ngIf="isPlanEnterprise && isConnectionDefined && !isConnectionConfigured" class="flex-row-between flex-row-align-center">
+        <mat-icon fontSet="material-icons-outlined" class="color-warn">warning</mat-icon>
+        <span class="message sql-error">{{t('message.configureError')}}</span>
+      </div>
+      <div *ngIf="isPlanEnterprise && isConnectionDefined && isConnectionConfigured" class="flex-row-between flex-row-align-center">
+        <mat-icon fontSet="material-icons-outlined" class="color-success">check_circle</mat-icon>
+        <span class="message">{{t('message.configureSuccess')}}</span>
+      </div>
+
+      <!-- Toggle connection settings -->
+      <button (click)="isConnectionEditing = !isConnectionEditing" class="action-button" mat-raised-button [disabled]="!isPlanEnterprise">
+        <fa-icon id="action-icon-settings" [icon]="['fas', 'cog']" class="action-icon"></fa-icon>
+        {{t('button.configureConnection')}}
+      </button>
+    </div>
 
     <!-- Connection settings form -->
     <mat-card id="settings-card" *ngIf="isConnectionEditing">

@@ -99,7 +99,7 @@ td {
   background-color: $color-blue !important;
 }
 
-::ng-deep .mat-slide-toggle-bar {
+::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-bar {
   background-color: $color-orange-light !important;
 }
 

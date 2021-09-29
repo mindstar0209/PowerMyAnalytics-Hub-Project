@@ -4,11 +4,7 @@
   margin-right: 8px;
 }
 
-.setting-group {
-  background-color: white;
-  border-radius: 6px;
-  padding: 16px
-}
+/* Hub settings */
 
 .setting {
   display: flex;
@@ -43,4 +39,69 @@
 
 button {
   margin-left: 10px;
+}
+
+/* Other settings */
+
+.setting-group {
+  background-color: white;
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 24px;
+}
+
+.setting-title {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.setting-group-subtitle {
+  margin-bottom: 24px;
+}
+
+.setting-group-subtitle-message {
+  font-size: 16px;
+  margin-left: 16px;
+}
+
+.item-title {
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.item-subtitle {
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.item-option {
+  font-size: 16px;
+  width: 220px;
+}
+
+.item-option-description {
+  font-size: 16px;
+  margin-left: 16px;
+}
+
+.item-control {
+  margin-bottom: 12px;
+}
+
+.mat-radio-button {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.slide-toggle {
+  margin-right: 16px;
+}
+
+::ng-deep .mat-slide-toggle-thumb {
+  background-color: $color-blue !important;
+}
+
+::ng-deep .mat-slide-toggle.mat-checked .mat-slide-toggle-bar {
+  background-color: $color-orange-light !important;
 }

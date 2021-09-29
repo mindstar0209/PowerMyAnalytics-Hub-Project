@@ -10,9 +10,25 @@ import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
-import {CancelPlan, ReactivateSubscription, PauseTogglePlan, RemoveOrganizationMember, SetOrganizationName} from '@store/organizations/organizations.actions';
+import {CancelPlan, ReactivateSubscription, PauseTogglePlan, RemoveOrganizationMember, SetOrganizationName, RemoveSQLDatabase} from '@store/organizations/organizations.actions';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {toShortISO} from '@pma/shared/utils/date/date';
+import {Router} from '@angular/router';
+import {uniq} from 'lodash';
+import {SettingsService} from '@core/services/settings/settings.service';
+
+interface SettingItem {
+  itemKey: string;
+  itemType: 'radio' | 'slider';
+  itemIsSubtitle: boolean;
+  itemOptions: { optionKey: string, optionValue: string}[];
+  itemOptionValue: string | boolean;
+}
+
+interface SettingGroup {
+  groupKey: string;
+  groupItems: SettingItem[];
+}
 
 @Component({
   selector: 'app-settings',
@@ -23,13 +39,64 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   @Select(state => state.auth.user) user$: Observable<UserModel>;
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
-  form: FormGroup;
   translationPathRoot = 'organizations.organization.settings.';
+  urlSupport = 'https://support.powermyanalytics.com/portal/en/newticket';
+
+  // Currrent organiztion and user
+  organizationId;
+  user: UserModel;
+
+  // Hub settings
+  form: FormGroup;
+
+  // Other settings
+  settingGroups: SettingGroup[] = [
+    {
+      groupKey: 'sql', // SQL warehouse
+      groupItems: [
+        {
+          itemKey: 'hosting',
+          itemType: 'radio',
+          itemIsSubtitle: true,
+          itemOptions: [
+            { optionKey: 'pma',  optionValue: 'pma'},
+            { optionKey: 'self',  optionValue: 'self'}
+          ],
+          itemOptionValue: 'pma'
+        }
+      ]
+    },
+    {
+      groupKey: 'notifications', // Email notifications
+      groupItems: [
+        {
+          itemKey: 'email',
+          itemType: 'slider',
+          itemIsSubtitle: false,
+          itemOptions: [ { optionKey: 'hub',  optionValue: ''} ],
+          itemOptionValue: false
+        },
+        {
+          itemKey: 'email',
+          itemType: 'slider',
+          itemIsSubtitle: false,
+          itemOptions: [ { optionKey: 'product',  optionValue: ''}],
+          itemOptionValue: false
+        }
+      ]
+    }
+  ];
+
+  // SQL warehouse setting
+  isPlanEnterprise = false;
+  isSqlConfigured = false;
 
   constructor(private store: Store,
               private snackBar: MatSnackBar,
               private transloco: TranslocoService,
-              private dialog: MatDialog) {
+              private router: Router,
+              private dialog: MatDialog,
+              private settingsService: SettingsService) {
     super();
   }
 
@@ -42,9 +109,33 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     // Current organization
     this.organization$.pipe(
       filter(Boolean),
+      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
       tap((organization: OrganizationModel) => {
+        this.organizationId = organization.id;
+
         // Allow editing hub name
         this.form.patchValue({organizationName: organization.name});
+
+        // SQL warehouse requires Enterprise plan
+        this.isPlanEnterprise = organization.billing.planCode.indexOf('ENT') > -1;
+
+        // SQL warehouse configuration state
+        this.isSqlConfigured = false;
+        if (organization.sqlDatabase && organization.sqlDatabase.status && organization.sqlDatabase.status.isValid) {
+          this.isSqlConfigured = true;
+          this.setSettingValue('sql', 'hosting', 'self');
+        }
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+
+    // Ccurrent user
+    this.user$.pipe(
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((user: UserModel) => {
+        this.user = user;
+        this.settingInitializeUser();
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
@@ -213,6 +304,34 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     ).subscribe();
   }
 
+  removeDatabase() {
+    const title = this.transloco.translate('organizations.organization.integrations.sql.removeSqlConfirm');
+    const dialogRef = this.dialog.open(ConfirmDialogComponent, {data: {title}});
+
+    dialogRef.componentInstance.action.pipe(
+      tap(result => {
+        if (!result) {
+          // If not confirmed, change setting to back to self-hosted
+          this.setSettingValue('sql', 'hosting', 'self');
+        }
+      }),
+      filter(Boolean),
+      tap(() => dialogRef.componentInstance.isLoading = true),
+      switchMap(() => this.store.dispatch(new RemoveSQLDatabase())),
+      tap(() => {
+        dialogRef.close();
+        this.isSqlConfigured = false;
+
+        const messageNotify = this.transloco.translate('organizations.organization.integrations.sql.removeSqlDone');
+        this.snackBar.open(messageNotify, null, {
+          duration: 3000
+        });
+      }),
+      catchError(this.handleError.bind(this)),
+      takeUntil(combineLatest([this.ngUnsubscribe, dialogRef.afterClosed()]))
+    ).subscribe();
+  }
+
   private handleError(e: Error) {
     this.snackBar.open(e.message, null, {
       panelClass: 'danger-background',
@@ -221,4 +340,124 @@ export class SettingsComponent extends BaseComponent implements OnInit {
 
     return of(e);
   }
+
+  isSettingDisabled(settingGroupKey: string) {
+    if (settingGroupKey === 'sql' && !this.isPlanEnterprise) {
+      return true;
+    }
+
+    return false;
+  }
+
+  isSettingItemRepeated(settingGroupKey: string, index: number) {
+    // Is a setting item repeated?
+    let isRepeated = false;
+
+    if (index > 0) {
+      const group = this.settingGroups.find(g => g.groupKey === settingGroupKey);
+      if (group) {
+        const groupItem = group.groupItems[index];
+        const groupItemPrevious = group.groupItems[index - 1];
+
+        if (groupItem.itemKey === groupItemPrevious.itemKey) {
+          isRepeated = true;
+        }
+      }
+    }
+
+    return isRepeated;
+  }
+
+  isSettingItemActionable(settingGroupKey: string, index: number) {
+    // The last item of a repeated set of items is actionable
+    let isActionable = false;
+
+    if (index > 0) {
+      const group = this.settingGroups.find(g => g.groupKey === settingGroupKey);
+      if (group) {
+        const groupItemKeys = uniq(group.groupItems.map(i => i.itemKey));
+        if (groupItemKeys.length === 1 && index === group.groupItems.length - 1) {
+          isActionable = true;
+        }
+      }
+    }
+
+    return isActionable;
+  }
+
+  setSettingValue(groupKey: string, itemKey: string, settingValue: string) {
+    const group = this.settingGroups.find(g => g.groupKey === groupKey);
+    if (group) {
+      const groupItem = group.groupItems.find(i => i.itemKey === itemKey);
+      if (groupItem) {
+        groupItem.itemOptionValue = settingValue;
+      }
+    }
+  }
+
+  settingChange(settingGroupKey: string, settingChange: any) {
+    const settingValue = settingChange.value;
+    // console.log('settingChange:', settingGroupKey, settingValue);
+
+    if (settingGroupKey === 'sql') {
+      // Setting (SQL warehouse)
+
+      if (settingValue === 'pma' && this.isSqlConfigured) {
+        // When switching from self-hosted back to PMA-hosted, require confirmation and then remove SQL configuration
+        this.removeDatabase();
+      }
+    } else {
+      // Setting (generic)
+    }
+  }
+
+  settingSave(settingGroupKey: string) {
+    if (settingGroupKey === 'sql') {
+      // Setting (SQL warehouse) is handled explicitly
+
+      if (this.isSettingDisabled(settingGroupKey)) { // Organization is not in Enterprise plan
+        // Contact support
+        window.open(this.urlSupport, '_blank');
+      } else {
+        // Configure SQL warehouse
+        this.router.navigate(['organizations', this.organizationId, 'integrations', 'sql']);
+      }
+    } else {
+      // Setting (generic) are saved in 'users' Firestore collection
+
+      const settingsGroup = this.settingGroups.find(g => g.groupKey === settingGroupKey);
+      if (settingsGroup) {
+        // Update the user settings
+        try {
+          settingsGroup.groupItems.map(item => {
+            const updateKey = item.itemKey + '.' + item.itemOptions[0].optionKey;
+            const updateValue = item.itemOptionValue;
+
+            // console.log('Settings update:', updateKey, updateValue);
+            this.settingsService.updateSetting(this.user.uid, updateKey, updateValue);
+          });
+        } catch (e) {
+          console.log('Settings update exception:', e);
+        }
+      }
+    }
+  }
+
+  settingInitializeUser() {
+    // console.log('Initilize user settings:', this.user.settings);
+
+    const group = this.settingGroups.find(g => g.groupKey === 'notifications');
+    if (group) {
+      const itemNotificationHub = group.groupItems.find(item => item.itemOptions.length > 0 && item.itemOptions[0].optionKey === 'email.hub');
+      if (itemNotificationHub && this.user.settings && this.user.settings.email && this.user.settings.email.hub) {
+        itemNotificationHub.itemOptionValue = this.user.settings.email.hub;
+      }
+
+      const itemNotificationProduct = group.groupItems.find(item => item.itemOptions.length > 0 && item.itemOptions[0].optionKey === 'email.product');
+      if (itemNotificationProduct && this.user.settings && this.user.settings.email && this.user.settings.email.product) {
+        itemNotificationProduct.itemOptionValue = this.user.settings.email.product;
+      }
+    }
+  }
+
 }

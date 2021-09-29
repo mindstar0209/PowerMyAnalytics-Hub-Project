@@ -153,7 +153,7 @@ export class OverviewComponent extends BaseComponent implements OnInit {
 
   navigate(navigateKey: string) {
     switch (navigateKey) {
-      case 'report': this.router.navigate(['resources', 'navigation', 'reports']); break;
+      case 'reports': this.router.navigate(['/resources', 'navigation', 'reports']); break;
       case 'sources': this.router.navigate(['organizations', this.organizationId, 'sources']); break;
       case 'members': this.router.navigate(['organizations', this.organizationId, 'members']); break;
       case 'payment': this.router.navigate(['organizations', this.organizationId, 'billing']); break;

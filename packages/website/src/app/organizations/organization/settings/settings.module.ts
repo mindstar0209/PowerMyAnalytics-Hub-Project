@@ -11,6 +11,8 @@ import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {MatCardModule} from '@angular/material/card';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatChipsModule} from '@angular/material/chips';
+import {MatRadioModule} from '@angular/material/radio';
+import {MatSlideToggleModule} from '@angular/material/slide-toggle';
 import {SettingsRoutingModule} from './settings-routing.module';
 import {SettingsComponent} from './settings.component';
 
@@ -32,7 +34,9 @@ import {SettingsComponent} from './settings.component';
     MatProgressBarModule,
     MatCardModule,
     MatTooltipModule,
-    MatChipsModule
+    MatChipsModule,
+    MatRadioModule,
+    MatSlideToggleModule
   ]
 })
 export class SettingsModule {

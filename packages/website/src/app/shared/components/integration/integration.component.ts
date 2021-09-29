@@ -73,7 +73,9 @@ export class IntegrationComponent extends BaseComponent implements OnInit {
         }
 
         // Set slide toggle state
-        this.slideToggle.checked = this.integrationEnabled;
+        if (this.slideToggle) {
+          this.slideToggle.checked = this.integrationEnabled;
+        }
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();

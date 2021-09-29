@@ -169,12 +169,14 @@ h6 {
   flex-flow: row wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
 }
 
 .flex-row-start {
   display: flex;
   flex-flow: row wrap;
   justify-content: flex-start;
+  gap: 16px;
 }
 
 .flex-row-start-nowrap {
@@ -187,6 +189,7 @@ h6 {
   display: flex;
   flex-flow: row wrap;
   justify-content: flex-end;
+  gap: 16px;
 }
 
 .flex-row-align-center {

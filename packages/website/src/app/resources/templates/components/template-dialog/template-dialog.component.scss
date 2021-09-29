@@ -68,7 +68,7 @@
 .template-title {
   display: flex;
   flex-direction: row;
-  justify-content: start;
+  justify-content: flex-start;
   align-items: center;
 }
 
@@ -87,6 +87,7 @@
 
 .description {
   font-size: 16px;
+  white-space: pre-line;
 }
 
 /* Connector logos */

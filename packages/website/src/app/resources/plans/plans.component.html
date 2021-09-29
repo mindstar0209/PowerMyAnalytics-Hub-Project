@@ -7,8 +7,8 @@
         <a mat-tab-link #rla="routerLinkActive"
           *ngFor="let link of ['all', 'volume', 'business', 'pro', 'agency', 'enterprise']; index as i"
           [class.tab-left]="i == 0"
-          [active]="rla.isActive || (isBillingRoute && link == 'all')"
-          [routerLink]="['/resources', 'plans', link]"
+          [active]="link == plansFilter"
+          [routerLink]="(isBillingRoute && organization) ? ['/organizations', organization.id, 'billing', 'plans', link] : ['/resources', 'plans', link]"
           routerLinkActive>
           {{t('plans.' + link) }}
         </a>

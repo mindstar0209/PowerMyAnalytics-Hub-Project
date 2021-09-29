@@ -107,7 +107,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
     this.updateCurrentOnChange();
     this.store.dispatch(FetchPricingInfo);
 
-    this.isBillingRoute = this.router.url.split('/').slice(-2).indexOf('billing') > -1;
+    this.isBillingRoute = this.router.url.indexOf('/billing') > -1;
 
     // Form for pause/resume subscription
 
@@ -337,6 +337,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
       tap((pricing: AppStatePricingModel) => {
         // Plans info
         this.pricing = pricing;
+        this.pricingAddons = Array.from(pricing.addons);
         this.plans = [];
 
         pricing.plans
@@ -364,7 +365,6 @@ export class PlansComponent extends BaseComponent implements OnInit {
         }
 
         // Set addon pricing
-        this.pricingAddons = Array.from(pricing.addons);
         this.setAddonPricing();
 
         // Estimate costs

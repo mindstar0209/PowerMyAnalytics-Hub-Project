@@ -23,8 +23,6 @@ export enum Environment {production, staging}
 
 export const environment: Environment = projectId === 'power-my-analytics' ? Environment.production : Environment.staging;
 
-console.debug('Current Project:', projectId);
-
 admin.initializeApp({
   projectId,
   databaseURL: `https://${projectId}.firebaseio.com`,
@@ -36,8 +34,6 @@ const config = functions.config();
 if (!('storage' in config)) { // TODO using this for local environment. weird...
   config.storage = {tasks_bucket: 'tasks-data-production'};
 }
-
-console.log('Config', config);
 
 function getConfigParameter(path: string): string {
   let obj = config;
@@ -54,7 +50,6 @@ function getConfigParameter(path: string): string {
 }
 
 const tasksBucketName = getConfigParameter('storage.tasks_bucket');
-console.debug('Tasks Bucket Name:', tasksBucketName);
 
 export const tasksBucket = admin.storage().bucket(tasksBucketName);
 export const assetsCacheBucket = admin.storage().bucket('power-my-analytics-cache');

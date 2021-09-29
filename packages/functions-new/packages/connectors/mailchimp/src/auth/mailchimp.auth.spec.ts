@@ -1,3 +1,4 @@
+
 import {MailchimpAuth} from './mailchimp.auth';
 import {MailchimpAPIClient} from '../api/mailchimp.api';
 
@@ -42,7 +43,7 @@ describe('Mailchimp Auth', () => {
 
   it('should create', () => {
     expect(auth).toBeTruthy();
-  })
+  });
 
   it('should get the correct account object', async () => {
     const account = await auth.account({});

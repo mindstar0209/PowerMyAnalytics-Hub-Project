@@ -16,10 +16,10 @@ import {accountMiddleware} from '../../../../../../functions/src/http/middleware
 import {optionalMiddleware} from '../../../../../../functions/src/http/middlewares/optional.middleware';
 import {ConnectorSchema} from './schema/connector.schema';
 import {BadRequestError} from '../../../../../../functions/src/utils/errors/errors';
-import {Scheduler} from '@pma-functions/core/src/scheduler/scheduler';
 import {body, query} from 'express-validator';
 import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
 import {SchemaItem} from '../../../../../../shared/types/connector';
+import {ConnectorReporter} from './reporter/connector.reporter';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {
   abstract readonly type: string;
@@ -31,7 +31,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
   schema!: ConnectorSchema;
   readonly reports: ConnectorReport<T>[] = []; // The order of the reports sets their priority
 
-  scheduler!: Scheduler;
+  asyncPollingWait: number = 1000; // Time to wait between asynchronous polling
 
   // TODO move to db
   abstract readonly dataStudioConfig: {
@@ -55,14 +55,10 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     if (!this.schema) {
       this.schema = new ConnectorSchema(this.type);
     }
-
-    if (!this.scheduler) {
-      this.scheduler = new Scheduler(this.type);
-    }
   }
 
   async getAccount(req: express.Request): Promise<T> {
-    return this.provider.auth.getAccount(req.accountSnapshot)
+    return this.provider.auth.getAccount(req.accountSnapshot);
   }
 
   reqConfig(req: express.Request) {
@@ -170,30 +166,30 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
   /** Report **/
   async reportRequest(req: express.Request, res: express.Response) {
-    // const config = this.reqConfig(req);
-    // const schema = await this.getSchema(config, false);
-    // const params = ConnectorReporter.reportRequestParams(req, config);
-    // const reqParams = {uid: req.uid, executionId: req.header('function-execution-id')};
-    //
-    // const organization = req.organizationSnapshot;
-    // const account = await this.getAccount(req);
-    //
-    // const report = new ConnectorReporter(this.type, organization, account, params, reqParams, schema, this.reports);
-    // await report.log();
-    // try {
-    //   // await report.init();
-    //   // const response = await report.get();
-    //   // await report.updateLog({status: 200, responseBytes: response.length});
-    //   // res.send(response);
-    // } catch (e) {
-    //   await report.updateLog({status: e.code, error: e.message});
-    //   throw e;
-    // }
+    const config = this.reqConfig(req);
+    const schema = await this.getSchema(config, false);
+    const params = ConnectorReporter.reportRequestParams(req, config);
+    const reqParams = {uid: req.uid, executionId: req.header('function-execution-id')};
+
+    const organization = req.organizationSnapshot;
+    const account = await this.getAccount(req);
+
+    const report = new ConnectorReporter(this.type, organization, account, params, reqParams, schema, this.reports);
+    await report.log();
+    try {
+      await report.init();
+      const response = await report.get();
+      await report.updateLog({status: 200, responseBytes: response.length});
+      res.send(response);
+    } catch (e) {
+      await report.updateLog({status: e.code, error: e.message});
+      throw e;
+    }
   }
 
   async pollReportRequest(req: express.Request, res: express.Response) {
-    // const data = await ConnectorReporter.getAsyncData(req.query.asyncId as string);
-    // res.send(data);
+    const data = await ConnectorReporter.getAsyncData(req.query.asyncId as string);
+    res.send(data);
   }
 
   exportReportEndpoint(app: core.Express): void {
@@ -210,7 +206,7 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
       query('start').exists(),
       query('end').exists(),
       query('fields').exists()
-    ]
+    ];
     app.get('/report', [...reportMiddleware, query('config').exists()], this.reportRequest.bind(this));
     app.post('/report', [...reportMiddleware, body('config').exists()], this.reportRequest.bind(this));
 

@@ -1,8 +1,13 @@
-import {admin} from '../../../../../functions/src/firebase';
 import {InitialTask, Task} from '../../../../../functions/src/background/tasker/tasker';
 import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
+import {admin} from '../firebase';
 
-export abstract class SchedulerManager {
+export abstract class Scheduler {
+  period = 60; // minutes between creating new tasks
+
+  protected constructor(public path: string) {
+  }
+
   // Can we currently run a given task?
   canRun(task: Task, management: Dictionary<number>): boolean {
     return true;
@@ -19,13 +24,11 @@ export abstract class SchedulerManager {
     // Delete the current task, and run the following additional tasks
     return [true, []];
   }
-}
 
-export class Scheduler {
-  constructor(public type: string) {
+  async periodicTasks(): Promise<Task[]> {
+    return [];
   }
 }
-
 
 /**
  Every "scheduler" has a "queue" and a "tracker"

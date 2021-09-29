@@ -17,6 +17,7 @@ admin.initializeApp({
   storageBucket: `${PROJECT_ID}.appspot.com`
 });
 
+
 export const defaultBucket = admin.storage().bucket();
 
 export {admin, functions};

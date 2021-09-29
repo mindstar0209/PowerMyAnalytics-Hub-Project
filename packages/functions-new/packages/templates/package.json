@@ -1,0 +1,9 @@
+{
+  "name": "@pma-functions/templates",
+  "version": "1.0.0",
+  "dependencies": {
+    "@pma-functions/core": "file:../core"
+  },
+  "devDependencies": {
+  }
+}

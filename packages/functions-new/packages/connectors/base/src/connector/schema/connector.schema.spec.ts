@@ -37,7 +37,7 @@ describe('ConnectorSchema', () => {
       const columns = await schema.columns();
       expect(columns).toEqual([
         {name: 'col1', dataType: 'text', comments: new Set(['c', 'd']), tables: ['a', 'b']},
-        {name: 'col2', dataType: 'number', comments: new Set(['']), tables: ['a']},
+        {name: 'col2', dataType: 'number', comments: new Set(), tables: ['a']},
       ]);
     });
 

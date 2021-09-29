@@ -6,6 +6,10 @@
     "lint!": "eslint packages --fix",
     "test:circular": "madge --circular lib"
   },
+  "private": true,
+  "workspaces": [
+    "packages/**"
+  ],
   "engines": {
     "node": "12"
   },

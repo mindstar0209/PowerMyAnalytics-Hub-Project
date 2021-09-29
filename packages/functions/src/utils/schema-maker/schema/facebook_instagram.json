@@ -58,5 +58,20 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "actions",
+    "tables": [
+      "account_daily"
+    ],
+    "label": "Actions",
+    "description": "Actions taken on your account.",
+    "formula": "profile_views_day + text_message_clicks_day + website_clicks_day + get_directions_clicks_day + phone_call_clicks_day",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

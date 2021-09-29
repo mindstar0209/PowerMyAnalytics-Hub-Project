@@ -13,15 +13,15 @@
         </div>
 
         <div class="home-section-lg">
-          <div class="flex-row-start flex-row-align-center">
+          <div class="flex-row-start-nowrap flex-row-align-center">
             <mat-icon fontSet="material-icons-outlined" class="color-success">check_circle</mat-icon>
             <span class="home-bullet color-info">{{ t('bullet1') }}</span>
           </div>
-          <div class="flex-row-start flex-row-align-center">
+          <div class="flex-row-start-nowrap flex-row-align-center">
             <mat-icon fontSet="material-icons-outlined" class="color-success">check_circle</mat-icon>
             <span class="home-bullet color-info">{{ t('bullet2') }}</span>
           </div>
-          <div class="flex-row-start flex-row-align-center">
+          <div class="flex-row-start-nowrap flex-row-align-center">
             <mat-icon fontSet="material-icons-outlined" class="color-success">check_circle</mat-icon>
             <span class="home-bullet color-info">{{ t('bullet3') }}</span>
           </div>
@@ -29,7 +29,7 @@
 
         <div class="centered">
           <div class="home-section">
-            <button mat-stroked-button class="flex-row-start flex-row-align-center sign-in-button" (click)="signInWithGoogle()">
+            <button mat-stroked-button class="flex-row-start-nowrap flex-row-align-center sign-in-button" (click)="signInWithGoogle()">
               <img src="assets/images/logo-google.png" class="sign-in-logo"/>
               <span class="sign-in-text">{{ t('signIn') }}&nbsp;&nbsp;</span>
             </button>

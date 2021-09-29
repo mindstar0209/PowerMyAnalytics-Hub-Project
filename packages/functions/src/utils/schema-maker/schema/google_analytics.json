@@ -208,5 +208,50 @@
       "semanticGroup": "NUMERIC",
       "semanticType": "NUMBER"
     }
+  },
+  {
+    "name": "avgSearchResultViews",
+    "tables": [
+      "insights"
+    ],
+    "label": "Results Pageviews / Search",
+    "description": "The average number of times people viewed a page as a result of a search.",
+    "formula": "SUM(searchResultViews)/SUM(searchUniques)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
+  },
+  {
+    "name": "searchGoalConversionRateAll",
+    "tables": [
+      "insights"
+    ],
+    "label": "Site Search Goal Conversion Rate",
+    "description": "The percentage of search sessions which resulted in a conversion to at least one of the goals.",
+    "formula": "SUM(avgSearchDuration)/SUM(searchDuration)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
+  },
+  {
+    "name": "percentSessionsWithSearch",
+    "tables": [
+      "insights"
+    ],
+    "label": "% Sessions with Search",
+    "description": "The percentage of sessions with search.",
+    "formula": "SUM(searchSessions)/SUM(sessions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "PERCENT"
+    }
   }
 ]

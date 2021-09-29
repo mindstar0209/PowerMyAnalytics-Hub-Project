@@ -222,8 +222,10 @@ export class WooCommerceConnector extends DataConnector<WooCommerceAccount, WooC
           if (datum.tags.length > 0) {
             productData.tags = datum.tags.map((tag: any) => tag.name).join(', ');
           }
+
           if (datum.categories.length > 0) {
             productData.categories = datum.categories.map((category: any) => category.name).join(', ');
+            productData.categoriesIds = datum.categories.map((category: any) => category.id).join(', ');
           }
 
           return productData;

@@ -22,11 +22,6 @@ causes <mat-sidenav-content> to act as our scrolling element for desktop layouts
   flex: 1 0 auto;
 }
 
-/*
-mat-sidenav-content {
-
-}
-*/
 .sidenav-content {
   display: flex;
   flex-direction: column;
@@ -40,8 +35,8 @@ mat-sidenav-content {
 
 .sidenav-background-login {
   background: no-repeat url('../assets/images/analytics-background.png');
-  background-size: 100vw !important;
-  background-position: bottom !important;
+  background-size: 100vw 100vh !important;
+  background-position: initial;
 }
 
 #wrap-router {

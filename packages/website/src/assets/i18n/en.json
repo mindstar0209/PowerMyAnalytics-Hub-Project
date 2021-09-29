@@ -409,7 +409,7 @@
   "organizations.organization.integrations.google-data-studio.connector.schema.columns.isHidden": "Hidden",
   "organizations.organization.integrations.google-analytics.title": "Google Analytics",
   "organizations.organization.integrations.google-analytics.descriptionPreLogin": "Before we can setup your analytics imports you must connect to your Google Analytics account. We ask you for permission to manage your Google Analytics in order to upload data, and verify it is correct day-by-day. You can sign in to more accounts later in the 'Data Sources' tab",
-  "organizations.organization.integrations.google-analytics.descriptionPostLogin": "With our Google Analytics Imports integration you can follow your advertisements across the web, and cross correlate all purchases with their original sources.",
+  "organizations.organization.integrations.google-analytics.descriptionPostLogin": "Import cost data from advertising platforms into Universal Analytics to compare the ROAS of all your traffic sources, campaigns, and keywords. Note: Google Analytics 4 does not support this yet.",
   "organizations.organization.integrations.google-analytics.importList": "Imports",
   "organizations.organization.integrations.google-analytics.addImport": "Add Import",
   "organizations.organization.integrations.google-analytics.filterSearch": "Search",

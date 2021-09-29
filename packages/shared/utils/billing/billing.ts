@@ -81,7 +81,13 @@ export function calculateBilling(organization: Organization, pricing: PricingInt
   dataSourceBreadkdownData.forEach((connectorUsage, i) => {
     if (planLimits.dataSources === -1 || i < planLimits.dataSources) {
       connectorUsage.accountsAllowed = planLimits.accounts;
-      connectorUsage.accountsAddon = Math.max(0, connectorUsage.accounts - planLimits.accounts);
+
+      // Agency subscriptions only charge for account overages for the single most-used data source
+      if (planCode.indexOf('AGEN') > -1 && i > 0) {
+        connectorUsage.accountsAddon = 0;
+      } else {
+        connectorUsage.accountsAddon = Math.max(0, connectorUsage.accounts - planLimits.accounts);
+      }
     } else {
       connectorUsage.accountsAllowed = 0;
       connectorUsage.accountsAddon = connectorUsage.accounts;

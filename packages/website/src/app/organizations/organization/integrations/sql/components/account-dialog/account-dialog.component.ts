@@ -158,7 +158,12 @@ export class AccountDialogComponent extends BaseComponent implements OnInit, OnD
     let connectorConfigNames = [];
 
     if (this.configGroup.controls && this.subAccountKey && this.subAccountKey in this.configGroup.controls) {
+      // Get array of config values
       connectorConfigKeys = this.configGroup.controls[this.subAccountKey].value;
+      if (!Array.isArray(connectorConfigKeys)) {
+        connectorConfigKeys = [connectorConfigKeys];
+      }
+
       connectorConfigNames = connectorConfigKeys.map(accountKey => {
         const option = this.connectorConfigOptions.find(o => o.value === accountKey);
         return option ? option.label : null;

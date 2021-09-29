@@ -1,11 +1,13 @@
 import * as oauth2 from 'simple-oauth2';
 import {ProviderAccountDocument} from '../base/account.document';
 import fetch from 'node-fetch';
-import {ConnectorCredentialsOAuthProvider, OAuthDetailsProvider} from '../base/base.oauth.credentials';
+import {OAuthDetailsProvider} from '../base/base.oauth.credentials';
 import {GRANT_TYPE} from '../../../../shared/interfaces/oauth';
-import {ShopifyAuthenticationConfig, shopifyAuthenticationConfig, shopifyScopes} from './shopify.config';
+import {ShopifyAuthenticationConfig, shopifyAuthenticationConfig} from './shopify.config';
 import {GraphQLClient} from 'graphql-request';
-import {AuthorizationError, UnrecoverableError} from '../../utils/errors/errors';
+import {AuthorizationError, BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
+import {ConnectorTwoStepOAuthProvider} from '../base/base.oauth.two-step';
+import * as express from 'express';
 
 export interface ShopifyAccount extends ProviderAccountDocument {
   currency: string;
@@ -13,41 +15,16 @@ export interface ShopifyAccount extends ProviderAccountDocument {
   timezone: string;
 }
 
-export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<ShopifyAccount, ShopifyAuthenticationConfig> {
+export class ShopifyOAuthProvider extends ConnectorTwoStepOAuthProvider<ShopifyAccount, ShopifyAuthenticationConfig> {
   title = 'Shopify';
   color = {base: '#92B558', contrast: 'white'};
 
   providerDetails = new OAuthDetailsProvider(this, [
     {
-      type: 'INFO_LIST',
-      name: 'shopifyInstructions',
-      displayName: 'Obtain your Admin API Password',
-      options: [
-        {label: 'Go To Shopify admin Apps', value: 'https://www.shopify.com/admin/apps'},
-        {label: 'Click on \'Manage private apps\'.', value: ''},
-        {label: 'Create a new private app.', value: ''},
-        {label: 'You\'ll see your API key and password in the Admin API section.', value: ''},
-        {
-          label: 'Edit ADMIN API PERMISSIONS. Go to \'Review disabled Admin API permissions\', Grant Read Access for read_products, read_orders, read_customers and read_inventory',
-          value: ''
-        },
-        {label: 'Use your Store address and Admin API Password as an input.', value: ''},
-        {
-          label: 'How To Connect Shopify Manual',
-          value: 'https://support.powermyanalytics.com/portal/en/kb/articles/how-to-connect-to-shopify'
-        }
-      ]
-    },
-    {
       type: 'TEXTINPUT',
       name: 'shop_id',
       displayName: 'Store address',
-      helpText: 'greekmarket.myshopify.com'
-    }, {
-      type: 'TEXTINPUT',
-      name: 'admin_api_password',
-      displayName: 'Admin API Password',
-      helpText: 'Your Admin API Password'
+      helpText: 'Example: greekmarket.myshopify.com'
     }
   ]);
 
@@ -55,33 +32,50 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
     super('shopify', shopifyAuthenticationConfig);
   }
 
-  async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials'): Promise<oauth2.AccessToken> {
-    let shopId = code.shop_id.split('.')[0];
-    if (shopId.startsWith('https://')) { // remove https:// from shop id #1819
-      shopId = shopId.split('https://')[1];
+  async getAuthorizeURL(req: express.Request, res: express.Response): Promise<string> {
+    const url = await super.getAuthorizeURL(req, res);
+
+    let shop = req.query.shop_id as string;
+    if (!shop) {
+      throw new BadRequestError('Missing store address');
     }
 
-    const token: any = {
-      shop_id: shopId,
-      admin_api_password: code.admin_api_password
+    shop = shop.split('.')[0];
+    if (shop.startsWith('https://')) { // remove https:// from shop id #1819
+      shop = shop.split('https://')[1];
+    }
+
+    return url.replace('shop_id', shop);
+  }
+
+  isTokenExpired(token: oauth2.Token) {
+    // Never expires, no need to refresh
+    return false;
+  }
+
+  async getAccessToken(code: any, grantType: GRANT_TYPE = 'client_credentials', extra: any = null): Promise<oauth2.AccessToken> {
+    const shop = extra.query.shop.split('.')[0];
+
+    const body = {
+      client_id: this.config.clientId,
+      client_secret: this.config.clientSecret,
+      code
     };
 
-    // check if the client defined proper permissions
-    const scopesReq = await this.request('.myshopify.com/admin/oauth/access_scopes.json', token);
-    const scopes = new Set(scopesReq.access_scopes.map((s: any) => s.handle));
-
-    const missingScopes: string[] = [];
-    shopifyScopes.forEach(s => {
-      if (!scopes.has(s)) {
-        missingScopes.push(s);
-      }
+    const res = await fetch(this.config.tokenHost.replace('shop_id', shop) + this.config.tokenPath, {
+      headers: {
+        'content-type': 'application/json'
+      },
+      body: JSON.stringify(body),
+      method: 'POST'
     });
 
-    if (missingScopes.length > 0) {
-      throw new Error(`Please edit app permissions. Scopes required: ${missingScopes.join(',')}`);
-    }
+    const token: oauth2.Token = await res.json();
+    token.shop_id = shop;
 
-    token.scopes = [...scopes]; // store user scopes
+    token.scopes = token.scope.split(',');
+    delete token.scope;
+
     return this.simpleOAuth2Client.accessToken.create(token);
   }
 
@@ -92,7 +86,8 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
 
     const res = await fetch(url, {
       headers: {
-        'x-shopify-access-token': token.admin_api_password
+        // new users use our public app with access_token, old users use their private app with admin_api_password
+        'x-shopify-access-token': token.access_token || token.admin_api_password
       }
     });
 
@@ -110,7 +105,7 @@ export class ShopifyOAuthProvider extends ConnectorCredentialsOAuthProvider<Shop
     console.info('Request Shopify report', token, query);
     const graphQLClient = new GraphQLClient(`https://${token.shop_id}.myshopify.com/admin/api/2021-01/graphql.json`, {
       headers: {
-        'x-shopify-access-token': token.admin_api_password,
+        'x-shopify-access-token': token.access_token || token.admin_api_password,
       },
     });
 

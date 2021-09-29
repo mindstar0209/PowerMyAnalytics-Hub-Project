@@ -35,6 +35,7 @@ export type LinkedInAdsType =
   | 'member_job_function'
   | 'member_country'
   | 'member_region'
+  | 'member_county'
   | 'member_company'
   | 'member_company_size_campaigns'
   | 'member_industry_campaigns'
@@ -43,6 +44,7 @@ export type LinkedInAdsType =
   | 'member_job_function_campaigns'
   | 'member_country_campaigns'
   | 'member_region_campaigns'
+  | 'member_county_campaigns'
   | 'member_company_campaigns'
   | 'campaigngroups_dimensions'
   | 'campaigns_dimensions'
@@ -50,11 +52,12 @@ export type LinkedInAdsType =
   | 'conversions_dimensions'
   | 'geo_resolver_country'
   | 'geo_resolver_region'
+  | 'geo_resolver_county'
   | 'functions'
   | 'industries'
   | 'seniorities';
-const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions', 'geo_resolver_country', 'geo_resolver_region'];
-const linkedInAdsByCampaignTypes: LinkedInAdsType[] = ['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns'];
+const linkedInAdsTypes: LinkedInAdsType[] = ['company', 'account', 'campaign', 'creative', 'campaign_group', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_county', 'member_company', 'campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions', 'geo_resolver_country', 'geo_resolver_region', 'geo_resolver_county'];
+const linkedInAdsByCampaignTypes: LinkedInAdsType[] = ['member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_county_campaigns', 'member_company_campaigns'];
 const linkedInAdsDictionaryTypes: LinkedInAdsType[] = ['functions', 'industries', 'seniorities'];
 
 export interface LinkedInAdsReportDataConfig extends ReportDataConfig {
@@ -115,7 +118,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
   useRequestedConfig = false; // TODO - Amit
 
   // All demographics tables are live because of the data is approximate
-  dontFetch = new Set<LinkedInAdsType>(['member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company', 'member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_company_campaigns', 'geo_resolver_country', 'geo_resolver_region']);
+  dontFetch = new Set<LinkedInAdsType>(['member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_county', 'member_company', 'member_company_size_campaigns', 'member_industry_campaigns', 'member_seniority_campaigns', 'member_job_title_campaigns', 'member_job_function_campaigns', 'member_country_campaigns', 'member_region_campaigns', 'member_county_campaigns', 'member_company_campaigns', 'geo_resolver_country', 'geo_resolver_county', 'geo_resolver_region']);
   dateRangeSensitive = {
     // breakdowns and breakdowns by campaign reports always query totals (ALL) because of the data is approximate
     member_company_size: Infinity,
@@ -125,6 +128,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     member_job_function: Infinity,
     member_country: Infinity,
     member_region: Infinity,
+    member_county: Infinity,
     member_company: Infinity,
 
     member_company_size_campaigns: Infinity,
@@ -134,11 +138,12 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     member_job_function_campaigns: Infinity,
     member_country_campaigns: Infinity,
     member_region_campaigns: Infinity,
+    member_county_campaigns: Infinity,
     member_company_campaigns: Infinity,
   };
   dateRangeInvariant = new Set<LinkedInAdsType>(['campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions', 'functions', 'industries', 'seniorities']);
 
-  tablesPriority = ['account', 'campaign_group', 'campaign', 'creative', 'company', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_company']; // Non-Demographic tables first
+  tablesPriority = ['account', 'campaign_group', 'campaign', 'creative', 'company', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_county', 'member_company']; // Non-Demographic tables first
   tablesJoin = {
     campaign_group: {
       campaigngroups_dimensions: campaigngroupsDimensionsJoin
@@ -181,6 +186,10 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       geo_resolver_region: geoResolver,
       campaigns_dimensions: campaignsDimensionsJoin
     },
+    member_county_campaigns: {
+      geo_resolver_county: geoResolver,
+      campaigns_dimensions: campaignsDimensionsJoin
+    },
     member_company_campaigns: {
       campaigns_dimensions: campaignsDimensionsJoin
     },
@@ -189,6 +198,9 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     },
     member_region: {
       geo_resolver_region: geoResolver
+    },
+    member_county: {
+      geo_resolver_county: geoResolver
     },
     conversion: {
       conversions_dimensions: conversionsDimensionsJoin
@@ -606,11 +618,13 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
       case 'member_country':
       case 'member_region':
+      case 'member_county':
       case 'member_country_campaigns':
       case 'member_region_campaigns':
+      case 'member_county_campaigns':
         req = await this.request('/v2/adAnalyticsV2', token, 'analytics', {
           ...otherParams,
-          pivot: otherParams.pivot + '_V2'
+          pivot: (type === 'member_county' || type === 'member_county_campaigns') ? otherParams.pivot : otherParams.pivot + '_V2'
         });
         res = req.elements;
 
@@ -1011,12 +1025,13 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     let availableFields: string[] = LinkedInAdsMetrics;
 
-    let timeGranularity = 'DAILY';
+    let timeGranularity;
 
     // data availability
     switch (config.type) {
       case 'geo_resolver_country':
       case 'geo_resolver_region':
+      case 'geo_resolver_county':
         return new DataResponse([]);
       // Non-Demographic DAILY: 10 years
       case 'company':
@@ -1029,6 +1044,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'card_index':
         earliest = new Date(today.getTime() - 365 * 10 * dayTime);
         availableFields = availableFields.concat(LinkedInAdsNonDemographicMetrics);
+        timeGranularity = config.fields && !config.fields.includes('date') ? 'ALL' : 'DAILY'; // support 'ALL' for unique metrics #2210
         break;
       // Demographic ALL Live: 2 years back - 6 months back accurate data, 6 moths to 2 years back - the API is rounded the date range to monthly boundaries https://github.com/amitmy/pma-auth/issues/1088#issuecomment-649444071
       // TODO if run OK - add as live fields to the account table and delete these tables (2020-06-23)
@@ -1039,6 +1055,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'member_job_function':
       case 'member_country':
       case 'member_region':
+      case 'member_county':
       case 'member_company':
 
       case 'member_company_size_campaigns':
@@ -1048,6 +1065,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
       case 'member_job_function_campaigns':
       case 'member_country_campaigns':
       case 'member_region_campaigns':
+      case 'member_county_campaigns':
       case 'member_company_campaigns':
         isCampaigns = config.type.indexOf('campaigns') > -1; // Boolean true if it campaigns report
         earliest = new Date(today.getTime() - 2 * yearTime);
@@ -1110,7 +1128,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     }
   }
 
-  queries(account: LinkedInAccount, dateRange?: DateRange): Dictionary<any[]> { // TODO find where to send dateRange to queries
+  queries(account: LinkedInAccount, dateRange?: DateRange): Dictionary<any[]> {
     const accounts = account.accounts || [];
 
     const configs = accounts.map(a => ({account_urn: this.buildURN('account', a.id)}));
@@ -1148,7 +1166,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     linkedInAdsTypes.forEach(t => tasks[t] = configs);
     linkedInAdsByCampaignTypes.forEach(t => tasks[t] = configsCampaigns);
 
-    // hack for dictionary table - run only for Morgan
+    // hack for dictionary tables - run only for Morgan
     if (account.id === 'GCT-4Fj2RS') {
       linkedInAdsDictionaryTypes.forEach(t => tasks[t] = [{account_urn: this.buildURN('account', accounts[0].id)}]);
     }
@@ -1163,7 +1181,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
     // if there are rows with geo_id and the member_country/member_region null collect them and resolve
     // determine if in geo report and which geo resolver table
-    const geoType = 'member_country' in data[0] ? 'member_country' : 'member_region' in data[0] ? 'member_region' : null;
+    const geoType = 'member_country' in data[0] ? 'member_country' : 'member_region' in data[0] ? 'member_region' : 'member_county' in data[0] ? 'member_county' : null;
     if (geoType) {
       // geo resolver id to name - https://docs.microsoft.com/en-us/linkedin/shared/references/v2/standardized-data/locations/geo#supported-methods
       const geoIds = new Set<string>();
@@ -1197,7 +1215,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
         };
       });
 
-      const table = geoType === 'member_country' ? 'geo_resolver_country' : 'geo_resolver_region';
+      const table = `geo_resolver_${geoType.split('_')[1]}`;
       await sql.insert(`linkedin_ads_${table}`, geo);
     }
 

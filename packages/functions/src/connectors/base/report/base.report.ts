@@ -417,7 +417,20 @@ export class DataConnectorReport {
       const orderBy = this.params.options.orderBy;
       if (orderBy) {
         const asc = this.params.options.descending ? -1 : 1;
-        data.sort((a, b) => a[orderBy] > b[orderBy] ? asc : -asc);
+        // Sort null values after everything else
+        data.sort((a: any, b: any) => {
+          if (a[orderBy] === b[orderBy]) {
+            return 0;
+          } else if (a[orderBy] === null) {
+            return 1;
+          } else if (b[orderBy] === null) {
+            return -1;
+          } else if (a[orderBy] > b[orderBy]) {
+            return asc;
+          } else {
+            return -asc;
+          }
+        });
       }
 
       // Limit data

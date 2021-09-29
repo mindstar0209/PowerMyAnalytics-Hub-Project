@@ -6,6 +6,7 @@
           <!-- Toggle sidenav button (only on small screen) -->
           <button mat-icon-button class="sidenav-button"
                   [class.sidenav-open]="isSidenavOpen"
+                  *ngIf="!isLoginRoute"
                   (click)="toggleSidenav.emit()">
             <mat-icon class="nav-button-offset" fontSet="material-icons">menu</mat-icon>
           </button>

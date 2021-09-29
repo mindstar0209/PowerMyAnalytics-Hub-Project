@@ -235,6 +235,10 @@ function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: S
       planAddonAccountId = 'accountAgency';
       break;
 
+    case 'ENT':
+      planAddonAccountId = 'accountEnt';
+      break;
+
     default:
       throw new Error(`Unrecognized subscription plan code '${planCode}'`);
   }

@@ -172,7 +172,7 @@
   },
   "organizations.organization.integrations.sql": {
     "description": "Store your data in your own MySQL database.",
-    "message.beta": "SQL integration is in Beta and will go live approximately in September 2021.",
+    "message.beta": "SQL integration is now available with our Enterprise plan.",
     "message.pricing": "Pricing is based on usage. For a quote, please contact us",
     "message.configure": "To configure the SQL integration, provide your host and login information.",
     "message.configureError": "There is a problem with the connection. Please update the credentials.",
@@ -256,7 +256,9 @@
     "PRO": "Pro",
     "PRO-YRLY2": "Pro",
     "AGEN": "Agency",
-    "AGEN-YRLY": "Agency"
+    "AGEN-YRLY": "Agency",
+    "ENT": "Enterprise",
+    "ENT-YRLY": "Enterprise"
   },
   "organizations.organization.billing.status.trial": "In Trial",
   "organizations.organization.billing.status.trial_expired": "Trial Expired",

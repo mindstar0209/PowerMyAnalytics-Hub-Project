@@ -60,8 +60,8 @@
                 <td></td>
                 <td *ngFor="let plan of plans" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
                     class="td-align-center">
-                  <span *ngIf="plan.id != 'enterprise'">${{getMonthlyPrice(plan)}}</span>
-                  <span *ngIf="plan.id == 'enterprise'">{{t('custom')}}</span>
+                  <span *ngIf="plan.id != 'custom'">${{getMonthlyPrice(plan)}}</span>
+                  <span *ngIf="plan.id == 'custom'">{{t('custom')}}</span>
                 </td>
               </tr>
               <!-- Number of Reports -->
@@ -99,7 +99,7 @@
                     <span *ngIf="plan.spreadsheets > 0">Spreadsheets</span> <!--Google Sheets&trade-->
                   </div>
                   <div *ngIf="plan.id == 'agency' || plan.id == 'enterprise'" class="line-height-increase">API</div>
-                  <div *ngIf="plan.id == 'enterprise'" class="line-height-increase">BigQuery / SQL</div>
+                  <div *ngIf="plan.id == 'enterprise'" class="line-height-increase">SQL Warehouse</div> <!-- BigQuery / SQL -->
                 </td>
               </tr>
               <!-- Data Sources -->
@@ -194,8 +194,8 @@
                     [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
                     class="td-align-center">
                   <div>{{t('standard')}}</div>
-                  <div *ngIf="plan.id != 'enterprise'" class="color-info">({{t('rows.supportEmailPhone')}})</div>
-                  <div *ngIf="plan.id == 'enterprise'" class="color-info">({{t('rows.supportDedicated')}})</div>
+                  <div *ngIf="plan.id != 'custom'" class="color-info">({{t('rows.supportEmailPhone')}})</div>
+                  <div *ngIf="plan.id == 'custom'" class="color-info">({{t('rows.supportDedicated')}})</div>
                 </td>
               </tr>
               <!-- Actions -->
@@ -229,6 +229,7 @@
                             color="primary"
                             mat-stroked-button>{{t('upgrade') | uppercase}}</button>
 
+                    <!-- Enterprise plan must be manually added by support -->
                     <button (click)="getQuote(t('getQuote'), t('telephoneFormatted'))"
                             *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level == 4"
                             class="billing-button-nav"
@@ -359,9 +360,11 @@
                   [(ngModel)]="isIntegrationSpreadsheets"
                   (change)="estimatorChange()">Spreadsheets</mat-checkbox><br/>
 
+                <!-- SQL is not an addon, it is included in Enterprise plan 
                 <mat-checkbox class="estimator-checkbox" [disabled]="true"
                   [(ngModel)]="isIntegrationSql"
                   (change)="estimatorChange()">SQL</mat-checkbox>
+                -->
               </div>
             </div>
 

@@ -178,7 +178,7 @@ export class TikTokConnector extends DataConnector<TikTokAccount, TikTokOAuthPro
         label: `Unique ${readableName(metric)} Rate`,
         description: `The percentage of unique ${readableName(metric)} events out of all app install events.`,
         dataType: 'NUMBER',
-        formula: `SUM(${metric})/SUM(app_install)`,
+        formula: `SUM(${metric})/SUM(app_install) / 100`,
         semantics: {
           conceptType: 'METRIC',
           semanticGroup: 'NUMERIC',

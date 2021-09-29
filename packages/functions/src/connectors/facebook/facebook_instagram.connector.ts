@@ -194,14 +194,24 @@ export class FacebookInstagramConnector extends FacebookPagesConnector {
           return obj;
         });
 
-        if (config.type === 'stories') {
-          // Save stories thumbnail URL in cache
-          await Promise.all(insightsData.filter(d => d.thumbnail_url).map(async d => {
-            d.thumbnail_url = await cacheImage(d.thumbnail_url, `instagram/stories/${d.media_id}.jpeg`);
-          }));
+        switch (config.type) {
+          case 'media':
+            // Get Video media type metric video_views #538
+            await Promise.all(insightsData.filter(d => d.media_type === 'VIDEO').map(async d => {
+              const videoInsights = await this.provider.request(d.media_id + '/insights', token, [], {metric: 'video_views'});
+              d.video_views_lifetime = this.buildLifetimeInsights(videoInsights.data).video_views_lifetime;
+            }));
 
-          // add story_id for formula field num_of_stories
-          insightsData.forEach(d => d.story_id = d.media_id);
+            break;
+          case 'stories':
+            // Save stories thumbnail URL in cache
+            await Promise.all(insightsData.filter(d => d.thumbnail_url).map(async d => {
+              d.thumbnail_url = await cacheImage(d.thumbnail_url, `instagram/stories/${d.media_id}.jpeg`);
+            }));
+
+            // add story_id for formula field num_of_stories
+            insightsData.forEach(d => d.story_id = d.media_id);
+            break;
         }
 
         return new DataResponse(insightsData, insights.extras);

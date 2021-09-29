@@ -9,7 +9,7 @@ import {SnapchatAccount, SnapchatOAuthProvider} from './snapchat.oauth';
 import * as moment from 'moment-timezone';
 import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {attributionWindows, conversionTypeOptions, snapchatBreakdownConversionMetrics, snapchatBreakdownDimensions, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
+import {attributionWindows, conversionTypeOptions, snapchatAccountReportTypes, snapchatAttributionReportTypes, snapchatBreakdownConversionMetrics, snapchatBreakdownDimensions, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
 import {Request} from 'express';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {accountsService} from '../../services';
@@ -138,7 +138,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     templateId: 'f7a06eb0-b2b2-45a0-9783-bc8bba97dee1'
   };
 
-  reportTypes: SnapchatType[] = ['campaigns', 'adsquads', 'ads', 'creatives', 'stats', 'stats_country', 'stats_region', 'stats_gender_age_bucket'];
+  reportTypes: SnapchatType[] = snapchatAccountReportTypes.concat(snapchatAttributionReportTypes);
 
   constructor() {
     super('snapchat', new SnapchatOAuthProvider());
@@ -470,9 +470,15 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     const adAccounts = account.adAccounts || [];
 
     const configs = adAccounts.map(a => ({ad_account: a.id}));
+    const attributionsConfigs = adAccounts.map(a => ({
+      ad_account: a.id,
+      attribution_windows: '',
+      conversion_type: ''
+    }));
 
     const tasks: Dictionary<Omit<SnapchatReportDataConfig, keyof ReportDataConfig>[]> = {};
-    this.reportTypes.forEach(t => tasks[t] = configs);
+    snapchatAccountReportTypes.forEach(t => tasks[t] = configs);
+    snapchatAttributionReportTypes.forEach(t => tasks[t] = attributionsConfigs);
 
     return tasks;
   }

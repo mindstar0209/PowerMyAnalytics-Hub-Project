@@ -143,7 +143,7 @@
   "organizations.organization.integrations.actionResumeConfirm": "Are you sure you want to resume using the {integrationType} addon?",
   "organizations.organization.integrations.actionPaused": "The {integrationType} addon is suspended",
   "organizations.organization.integrations.actionResumed": "The {integrationType} addon is resumed",
-  "organizations.organization.integrations.actionResumeBilling": "You will be billed based on prorated usage for this billing period. The cost of this addon is $49.95/month.",
+  "organizations.organization.integrations.actionResumeBilling": "You will be billed based on prorated usage for this billing period.",
   "organizations.organization.integrations.actionPauseBilling": "If your trial period has already ended, you will be billed based on prorated usage.",
   "organizations.organization.integrations.google-sheets": {
     "description": "Import marketing metrics from data sources into your spreadsheets using our Sheets Data Connector add-on.",

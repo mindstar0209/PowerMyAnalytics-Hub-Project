@@ -8,7 +8,7 @@ import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output}
 })
 export class NavComponent implements OnInit {
   @Input() isSidenavOpen: boolean;
-  @Input() isLoginRoute: boolean
+  @Input() isLoginRoute: boolean;
   @Output() toggleSidenav = new EventEmitter<void>();
 
   constructor() {

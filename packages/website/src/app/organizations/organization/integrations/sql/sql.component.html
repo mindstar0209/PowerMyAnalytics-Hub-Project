@@ -18,7 +18,7 @@
     </div>
 
     <!-- Connection setttings toggle button, need to configure connection -->
-    <button (click)="isConnectionEditing = !isConnectionEditing" class="action-button" mat-raised-button>
+    <button (click)="isConnectionEditing = !isConnectionEditing" class="action-button" mat-raised-button [disabled]="!isPlanEnterprise">
       <fa-icon id="action-icon-settings" [icon]="['fas', 'cog']" class="action-icon"></fa-icon>
       {{t('button.configureConnection')}}
     </button>

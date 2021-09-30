@@ -7,7 +7,7 @@ import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {googleAdsDimensions, googleAdsFields, googleAdsGeoFields, googleAdsSqlQueries} from './google.config';
+import {googleAdsDimensions, googleAdsFields, googleAdsGeo, googleAdsSqlQueries} from './google.config';
 import {readableName} from '../../utils/snake-to-camel/readable-name';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
@@ -25,7 +25,7 @@ export type GoogleAdsType =
   | 'assets'
   | 'keywords'
   | 'search'
-  | 'geographic'
+  | 'geo'
   | 'geo_targets';
 
 export interface GoogleAdsReportDataConfig extends ReportDataConfig {
@@ -65,9 +65,9 @@ const adsDimensionsJoin = {
   }
 };
 
-const geoTargetsJoin = {
-  keys: ['geo_target_id'],
-};
+// const geoTargetsJoin = { // TODO
+//   keys: [''],
+// };
 
 export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleAdsReportDataConfig> {
   title = 'Google Ads';
@@ -77,7 +77,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets']);
 
-  dontFetch = new Set<GoogleAdsType>(['geographic', 'geo_targets']);
+  dontFetch = new Set<GoogleAdsType>(['geo']);
 
   tablesPriority = ['campaigns_insights', 'insights', 'keywords', 'search'];
 
@@ -106,11 +106,10 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     ad_groups_dimensions: {
       campaigns_dimensions: campaignsDimensionsJoin
     },
-    geographic: {
-      geo_targets: geoTargetsJoin,
-      campaigns_dimensions: campaignsDimensionsJoin,
-      ad_groups_dimensions: adGroupsDimensionsJoin
-    }
+    // geo: { // TODO
+    //   geo_targets: geoTargetsJoin,
+    //   campaigns_dimensions: campaignsDimensionsJoin,
+    // }
   };
 
   // Removed because it violate google terms - can't import google ads data by 3-party
@@ -135,7 +134,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6'
   };
 
-  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search', 'geographic'];
+  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search', 'geo'];
 
   constructor() {
     super('google_ads', new GoogleOAuthProvider());
@@ -708,12 +707,19 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         }
 
         return new DataResponse(report, req.extras);
-      case 'geographic': // live report
+      case 'geo': // live report
+        if (!config.fields) {
+          return new DataResponse([]);
+        }
 
-        const geoFieldsReq = config.fields ? subsetFields(googleAdsGeoFields['geo_fields'], this.rewriting(config.fields)) : null;
-        const geoBreakdownReq = 'geo_target_' + subsetFields(googleAdsGeoFields['geo_breakdown'], config.fields)[0]; // get the first geo breakdown in case that more than one requested
+        const geoFields: string[] = subsetFields(googleAdsGeo['geo_fields'], this.rewriting(config.fields));
+        const geoBreakdown: string[] = (subsetFields(googleAdsGeo['geo_breakdown'], config.fields)).map(gbd => 'segments.geo_target_' + gbd);
+        if ( config.fields.indexOf('country') !== -1){
+          geoBreakdown.push('geographic_view.country_criterion_id');
+        }
+        const fields = (geoBreakdown.concat(geoFields)).join(', ');
 
-        req = await reportQuery(`SELECT ${geoFieldsReq},segments.${geoBreakdownReq} FROM geographic_view WHERE segments.date BETWEEN '${start}' AND '${end}'`);
+        req = await reportQuery(`SELECT ${fields} FROM geographic_view WHERE segments.date BETWEEN '${start}' AND '${end}'`);
         res = req.data.results || [];
 
         report = res.map((datum: any) => {
@@ -722,18 +728,20 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
             delete datum.metrics.costMicros;
           }
 
-          const geoTargetRes: any = Object.values(datum.segments)[0];
-
           const fixed: any = {
             campaign_id: datum.campaign ? datum.campaign.id : null,
-            ad_group_id: datum.adGroup ? datum.adGroup.id : null,
-            geo_target_id: geoTargetRes.split('/')[1],
             date: start,
             month: toShortISO(start, 'month').replace('-', ''),
+
+            city_id: datum.segments ? datum.segments.geoTargetCity ? datum.segments.geoTargetCity.split('/')[1] : null : null,
+            region_id: datum.segments ? datum.segments.geoTargetRegion ? datum.segments.geoTargetRegion.split('/')[1] : null : null,
+            state_id: datum.segments ? datum.segments.geoTargetState ? datum.segments.geoTargetState.split('/')[1] : null : null,
+            country_id: datum.geographicView ? datum.geographicView.countryCriterionId ? datum.geographicView.countryCriterionId : null : null,
+            type: datum.geographicView ? datum.geographicView.resourceName ? datum.geographicView.resourceName.split('~')[1] : null : null
           };
+
           return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
         });
-
         return new DataResponse(report, req.extras);
       default:
         throw new Error('Must supply type');

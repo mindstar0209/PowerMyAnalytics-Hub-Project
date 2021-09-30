@@ -88,9 +88,9 @@ export const googleAdsSqlQueries: Dictionary = {
   search: 'SELECT search_term_view.search_term, search_term_view.ad_group, search_term_view.status, segments.search_term_match_type, segments.keyword.info.match_type, segments.date, ad_group.id, campaign.id, metrics.view_through_conversions, metrics.impressions, metrics.engagements, metrics.conversions, metrics.conversions_value, metrics.cost_micros, metrics.cross_device_conversions, metrics.interactions, search_term_view.ad_group, search_term_view.status, search_term_view.search_term, metrics.clicks, segments.keyword.info.text, metrics.all_conversions, metrics.all_conversions_value FROM search_term_view WHERE segments.date'
 };
 
-export const googleAdsGeoFields: Dictionary = {
-  'geo_fields': ['ad_group.id', 'campaign.id', 'metrics.all_conversions', 'metrics.all_conversions_value', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value', 'metrics.cost_micros', 'metrics.cross_device_conversions', 'metrics.impressions', 'metrics.interactions', 'metrics.video_views', 'metrics.view_through_conversions'],
-  'geo_breakdown': ['county', 'city', 'state', 'region', 'district', 'metro', 'postal_code', 'province']
+export const googleAdsGeo: Dictionary = {
+  'geo_fields': ['campaign.id', 'metrics.all_conversions', 'metrics.all_conversions_value', 'metrics.clicks', 'metrics.conversions', 'metrics.conversions_value', 'metrics.cost_micros', 'metrics.cross_device_conversions', 'metrics.impressions', 'metrics.interactions', 'metrics.video_views', 'metrics.view_through_conversions'],
+  'geo_breakdown': ['city', 'state', 'region'] // add country in the code
 };
 
 // Google Analytics

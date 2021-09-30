@@ -5,7 +5,7 @@
       "insights",
       "keywords",
       "search",
-      "geographic"
+      "geo"
     ],
     "label": "CTR",
     "description": "The number of clicks your ad receives (Clicks) divided by the number of times your ad is shown (Impressions)",
@@ -40,7 +40,7 @@
       "insights",
       "keywords",
       "search",
-      "geographic"
+      "geo"
     ],
     "label": "Interaction Rate",
     "description": "How often people interact with your ad after it is shown to them. This is the number of interactions divided by the number of times your ad is shown.",
@@ -109,7 +109,7 @@
       "insights",
       "keywords",
       "search",
-      "geographic"
+      "geo"
     ],
     "label": "All conv. rate",
     "description": "All conversion rate shows how often, on average, an ad interaction leads to a conversion. It’s calculated by dividing the total number of conversions by the total number of ad interactions.",
@@ -127,7 +127,7 @@
       "insights",
       "keywords",
       "search",
-      "geographic"
+      "geo"
     ],
     "label": "Avg. CPC",
     "description": "Average cost-per-click is the amount you've paid for your ad divided by its total clicks.",
@@ -144,7 +144,7 @@
       "insights",
       "keywords",
       "search",
-      "geographic"
+      "geo"
     ],
     "label": "Avg. CPM",
     "description": "Average cost-per-thousand impressions is the average amount that you've been charged for 1,000 impressions.",
@@ -177,7 +177,7 @@
       "insights",
       "keywords",
       "search",
-      "geographic"
+      "geo"
     ],
     "label": "Cost if video views not zero",
     "description": "Take cost if video views is not zero",
@@ -194,7 +194,7 @@
       "insights",
       "keywords",
       "search",
-      "geographic"
+      "geo"
     ],
     "label": "Avg. CPV",
     "description": "Average cost-per-view is the average amount you paid each time someone viewed your video ad. It equals the total cost of all views divided by the total number of views.",
@@ -211,7 +211,7 @@
       "insights",
       "keywords",
       "search",
-      "geographic"
+      "geo"
     ],
     "label": "Avg. Cost",
     "description": "The average amount you pay per interaction.",
@@ -296,7 +296,7 @@
       "insights",
       "keywords",
       "search",
-      "geographic"
+      "geo"
     ],
     "label": "Value/conv.",
     "description": "Value per conversion is approximately how much, on average, each of your conversions is worth. It’s the conversion value divided by Conversions.",
@@ -314,7 +314,7 @@
       "insights",
       "keywords",
       "search",
-      "geographic"
+      "geo"
     ],
     "label": "Value/all conv.",
     "description": "Value per all conversions is approximately how much, on average, each conversion in your All conv. column is worth",
@@ -348,7 +348,7 @@
       "insights",
       "keywords",
       "search",
-      "geographic"
+      "geo"
     ],
     "label": "Cost/conv.",
     "description": "The average cost of a conversion. It's your cost divided by the number in the Conversions",
@@ -365,7 +365,7 @@
       "insights",
       "keywords",
       "search",
-      "geographic"
+      "geo"
     ],
     "label": "Cost/all conv.",
     "description": "Shows the average cost of a conversion in All conversions. It's your total cost divided by All conversions.",

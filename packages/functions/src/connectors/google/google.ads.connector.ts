@@ -26,7 +26,8 @@ export type GoogleAdsType =
   | 'keywords'
   | 'search'
   | 'geo'
-  | 'geo_targets';
+  | 'geotargets_city'
+  | 'geotargets_county';
 
 export interface GoogleAdsReportDataConfig extends ReportDataConfig {
   type: GoogleAdsType;
@@ -65,9 +66,13 @@ const adsDimensionsJoin = {
   }
 };
 
-// const geoTargetsJoin = { // TODO
-//   keys: [''],
-// };
+const geoCityJoin = {
+  keys: ['city_id'],
+};
+
+const geoCountryJoin = {
+  keys: ['country_id'],
+};
 
 export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleAdsReportDataConfig> {
   title = 'Google Ads';
@@ -106,10 +111,11 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     ad_groups_dimensions: {
       campaigns_dimensions: campaignsDimensionsJoin
     },
-    // geo: { // TODO
-    //   geo_targets: geoTargetsJoin,
-    //   campaigns_dimensions: campaignsDimensionsJoin,
-    // }
+    geo: {
+      geotargets_city: geoCityJoin,
+      geotargets_country: geoCountryJoin,
+      campaigns_dimensions: campaignsDimensionsJoin,
+    }
   };
 
   // Removed because it violate google terms - can't import google ads data by 3-party

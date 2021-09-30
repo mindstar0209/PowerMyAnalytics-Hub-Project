@@ -649,7 +649,7 @@ export class SubscriptionsService {
     // Because some subscription-edited event payloads do NOT contain correct payment info, do not update payment method here
     const updateBody = {
       billing: {
-        ...this.createBilling(subscription, currentBilling.planCode || this.config.defaultPlan, currentBilling.addons, currentBilling.users),
+        ...this.createBilling(subscription, subscription.plan.plan_code || currentBilling.planCode || this.config.defaultPlan, currentBilling.addons, currentBilling.users),
         paymentMethod: currentBilling.paymentMethod ? currentBilling.paymentMethod : null,
         currentBilling: { // To keep a log of the current billing, before end-of-term updates
           amount: subscriptionAmount,

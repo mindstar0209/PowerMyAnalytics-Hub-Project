@@ -16,7 +16,9 @@ export const shopifyAuthenticationConfig: ShopifyAuthenticationConfig = {
 export const innerQuery: TypedDictionary<ShopifyType> = {
   orders: `
             tags
-            location
+            physicalLocation {
+              name
+            }
             cancelledAt
             cancelReason
             paymentGatewayNames

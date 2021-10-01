@@ -67,7 +67,7 @@ export class GoogleYouTubeConnector extends DataConnector<GoogleAccount, GoogleO
 
     schema.forEach(field => { // TODO remove after fixing issue #2078
       if (field.tables.includes('videos') && field.tables.length === 1) {
-        field.dependencies = field.dependencies ? field.dependencies.includes('videos') ?  field.dependencies : field.dependencies.concat(['video']) : ['video'];
+        field.dependencies = field.dependencies ? field.dependencies.includes('videos') ? field.dependencies : field.dependencies.concat(['video']) : ['video'];
       }
     });
 

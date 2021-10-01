@@ -578,7 +578,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             until: toShortISO(end)
           },
           breakdowns: breakdowns.join(','),
-          action_breakdowns: actionBreakdowns.join(',')
+          action_breakdowns: actionBreakdowns.join(','),
+          // use_unified_attribution_setting: 'true' // Get the data the way the user sees it in the UI
         });
 
         return new AsyncDataResponse(req);

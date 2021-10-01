@@ -24,17 +24,17 @@ export class CartStackOAuthProvider extends ConnectorCredentialsOAuthProvider<Ca
       {label: 'Use them as an input.', value: ''}
     ]
   },
-  {
-    type: 'TEXTINPUT',
-    name: 'siteId',
-    displayName: 'Site ID',
-    helpText: 'Your Site ID'
-  }, {
-    type: 'TEXTINPUT',
-    name: 'apiKey',
-    displayName: 'API Key',
-    helpText: 'Your API Key'
-  }
+    {
+      type: 'TEXTINPUT',
+      name: 'siteId',
+      displayName: 'Site ID',
+      helpText: 'Your Site ID'
+    }, {
+      type: 'TEXTINPUT',
+      name: 'apiKey',
+      displayName: 'API Key',
+      helpText: 'Your API Key'
+    }
   ]);
 
   constructor() {

@@ -58,7 +58,7 @@ async function getAccountNonCoverage(connector: DataConnector, accounts: Provide
 }
 
 function getLastRange(dates: Set<string>): DateRange<string> {
-  const arr = [...dates].sort().reverse().slice(0, 180 + 1); // Max 31 days
+  const arr = [...dates].sort().reverse().slice(0, 30 + 1); // Max 31 days
   let i;
   for (i = 1; i < arr.length; i++) {
     if (new Date(arr[i - 1]).getTime() - new Date(arr[i]).getTime() > dayTime * 1.5) {

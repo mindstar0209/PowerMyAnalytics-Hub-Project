@@ -16,11 +16,12 @@ export async function updateGoogleAdsGeotargets() {
   const csvReq = await fetch(latest);
   const geotargets = CSV2JSON(await csvReq.text());
 
-  const types = ['City', 'Country'];
+  const types = ['City', 'Country', 'Region'];
   for (const type of types) {
     const tLower = type.toLowerCase();
+    const tId = tLower + '_id';
     const targets = geotargets.filter(t => t['Target Type'] === type).map(t => ({
-      criteriaId: t['Criteria ID'],
+      [tId]: t['Criteria ID'],
       [tLower]: t['Name'],
       countryCode: t['Country Code']
     }));

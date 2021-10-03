@@ -162,7 +162,15 @@ export class SheetsService {
     refreshTriggerId: string, refreshSchedule: string, refreshTimezone: string, refreshApiKey: string, email: any): Promise<any> {
     // Update trigger info
 
-    const updateFields = {spreadsheetId, platform, refreshTriggerId, refreshSchedule, refreshTimezone, refreshApiKey, email};
+    const updateFields = {
+      spreadsheetId,
+      platform,
+      refreshTriggerId,
+      refreshSchedule,
+      refreshTimezone,
+      refreshApiKey,
+      email
+    };
 
     const docRef = await SheetsService.getDocFromSpreadsheet(spreadsheetId);
     await docRef.set(updateFields, {merge: true});
@@ -228,7 +236,7 @@ export class SheetsService {
     }
 
     return query.docs.map(doc => {
-      return { id: doc.id, ...doc.data() };
+      return {id: doc.id, ...doc.data()};
     });
   }
 }

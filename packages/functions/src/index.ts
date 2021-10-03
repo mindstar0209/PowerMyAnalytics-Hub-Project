@@ -18,6 +18,7 @@ import {cronBackupFirestore} from './background/maintenance/firestore-backup';
 import {cronBilling} from './services/subscriptions/subscriptions.cron';
 import {emailsHttp} from './http/emails';
 import {subscriptionsController} from './http/subscriptions/subscriptions.controller';
+import {cronUpdateGoogleAdsGeotargets} from './background/scheduled/update-google-ads-geotargets';
 
 module.exports = {
   auth: {
@@ -52,6 +53,7 @@ module.exports = {
   cron: {
     backupFirestore: cronBackupFirestore,
     billing: cronBilling,
-    cleanup: new CleanupCron().exports()
+    cleanup: new CleanupCron().exports(),
+    updateGoogleAdsGeotargets: cronUpdateGoogleAdsGeotargets
   }
 };

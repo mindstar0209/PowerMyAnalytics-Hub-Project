@@ -4,9 +4,9 @@ import {GoogleAccount} from './connectors/google/google.oauth';
 import {toShortISO} from '../../shared/utils/date/date';
 import {wait} from '../../shared/utils/wait/wait';
 import {GaImportsService} from './services/ga-imports.service';
-import DocumentReference = admin.firestore.DocumentReference;
 import {ConnectorsList, importer} from './connectors';
 import {accountsService} from './services';
+import DocumentReference = admin.firestore.DocumentReference;
 
 
 // const cutoffDate = new Date('2020-08-22');

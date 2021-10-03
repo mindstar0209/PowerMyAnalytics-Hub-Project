@@ -141,7 +141,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
     member_county_campaigns: Infinity,
     member_company_campaigns: Infinity,
   };
-  dateRangeInvariant = new Set<LinkedInAdsType>(['campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions', 'functions', 'industries', 'seniorities']);
+  dateRangeInvariant = new Set<LinkedInAdsType>(['campaigngroups_dimensions', 'campaigns_dimensions', 'creatives_dimensions', 'conversions_dimensions', 'functions', 'industries', 'seniorities', 'geo_resolver_country', 'geo_resolver_region', 'geo_resolver_county']);
 
   tablesPriority = ['account', 'campaign_group', 'campaign', 'creative', 'company', 'conversion', 'serving_location', 'card_index', 'member_company_size', 'member_industry', 'member_seniority', 'member_job_title', 'member_job_function', 'member_country', 'member_region', 'member_county', 'member_company']; // Non-Demographic tables first
   tablesJoin = {

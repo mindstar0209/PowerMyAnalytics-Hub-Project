@@ -806,8 +806,8 @@ export class Tasker {
     const runTasks = () => this.addRunsFromQueue();
 
     return {
-      resetFailed: functions.runWith(opts).https.onRequest(this.resetFailedTasks.bind(this)),
-      reset: functions.https.onRequest(this.resetTasker.bind(this)),
+      resetFailed: functions.runWith(opts).https.onRequest(this.resetFailedTasks.bind(this) as any),
+      reset: functions.https.onRequest(this.resetTasker.bind(this) as any),
       cronRemoveTimedoutRuns: functions.pubsub.schedule('every 5 minutes').timeZone('Europe/London').onRun(this.removeTimedoutRuns.bind(this)),
 
       onQueueCreate: functions.database.ref('tasks/queue').onCreate(runTasks),

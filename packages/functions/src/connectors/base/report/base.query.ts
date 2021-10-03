@@ -129,7 +129,7 @@ export class ReportQuery {
     const fields = columns
       .filter(c => c in schemaMap)
       .map(c => schemaMap[c].customSql || ('`a`.`' + c + '`'))
-      .map(c=> c.replace('`' + this.report.table + '`', '`a`'))
+      .map(c => c.replace('`' + this.report.table + '`', '`a`'))
       .join(', ');
 
     if (this.report.lifetimeReporting) {

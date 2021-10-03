@@ -26,8 +26,9 @@ export type GoogleAdsType =
   | 'keywords'
   | 'search'
   | 'geo'
-  | 'geotargets_city'
-  | 'geotargets_county';
+  | 'geotargets_country'
+  | 'geotargets_region'
+  | 'geotargets_city';
 
 export interface GoogleAdsReportDataConfig extends ReportDataConfig {
   type: GoogleAdsType;
@@ -66,12 +67,16 @@ const adsDimensionsJoin = {
   }
 };
 
-const geoCityJoin = {
-  keys: ['city_id'],
-};
-
 const geoCountryJoin = {
   keys: ['country_id'],
+};
+
+const geoRegionJoin = {
+  keys: ['region_id'],
+};
+
+const geoCityJoin = {
+  keys: ['city_id'],
 };
 
 export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleAdsReportDataConfig> {
@@ -80,7 +85,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
   configMainKey = 'account_id';
 
-  dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets']);
+  dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'geotargets_country', 'geotargets_region', 'geotargets_city']);
 
   dontFetch = new Set<GoogleAdsType>(['geo']);
 
@@ -112,8 +117,9 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
       campaigns_dimensions: campaignsDimensionsJoin
     },
     geo: {
-      geotargets_city: geoCityJoin,
       geotargets_country: geoCountryJoin,
+      geotargets_region: geoRegionJoin,
+      geotargets_city: geoCityJoin,
       campaigns_dimensions: campaignsDimensionsJoin,
     }
   };
@@ -140,7 +146,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6'
   };
 
-  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search', 'geo'];
+  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search', 'geo', 'geotargets_country', 'geotargets_region', 'geotargets_city'];
 
   constructor() {
     super('google_ads', new GoogleOAuthProvider());
@@ -720,7 +726,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
         const geoFields: string[] = subsetFields(googleAdsGeo['geo_fields'], this.rewriting(config.fields));
         const geoBreakdown: string[] = (subsetFields(googleAdsGeo['geo_breakdown'], config.fields)).map(gbd => 'segments.geo_target_' + gbd);
-        if ( config.fields.indexOf('country') !== -1){
+        if (config.fields.indexOf('country') !== -1) {
           geoBreakdown.push('geographic_view.country_criterion_id');
         }
         const fields = (geoBreakdown.concat(geoFields)).join(', ');
@@ -741,7 +747,6 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
             city_id: datum.segments ? datum.segments.geoTargetCity ? datum.segments.geoTargetCity.split('/')[1] : null : null,
             region_id: datum.segments ? datum.segments.geoTargetRegion ? datum.segments.geoTargetRegion.split('/')[1] : null : null,
-            state_id: datum.segments ? datum.segments.geoTargetState ? datum.segments.geoTargetState.split('/')[1] : null : null,
             country_id: datum.geographicView ? datum.geographicView.countryCriterionId ? datum.geographicView.countryCriterionId : null : null,
             type: datum.geographicView ? datum.geographicView.resourceName ? datum.geographicView.resourceName.split('~')[1] : null : null
           };
@@ -749,6 +754,11 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
         });
         return new DataResponse(report, req.extras);
+
+      case 'geotargets_country':
+      case 'geotargets_region':
+      case 'geotargets_city':
+        return new DataResponse([]);
       default:
         throw new Error('Must supply type');
     }

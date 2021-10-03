@@ -174,7 +174,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       organization_name: org.organization.name
     }));
 
-    const accounts: any = await Promise.all(reducedOrganizations.map(async(org: any) => {
+    const accounts: any = await Promise.all(reducedOrganizations.map(async (org: any) => {
       const adAccounts = await this.provider.requestSync(`organizations/${org.organization_id}/adaccounts`, token, 'adaccounts', {
         limit: 1000
       });

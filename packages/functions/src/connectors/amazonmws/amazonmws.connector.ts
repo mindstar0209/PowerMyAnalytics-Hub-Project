@@ -756,7 +756,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       }
     ];
 
-    if(status.indexOf('Shipped') > -1) { // all "Shipped..." statuses
+    if (status.indexOf('Shipped') > -1) { // all "Shipped..." statuses
       conditions.push({
         field: 'order_status',
         operator: 'startsWith',
@@ -764,7 +764,7 @@ export class AmazonMWSConnector extends DataConnector<AmazonMWSAccount, AmazonMW
       });
     }
 
-    if(status.indexOf('Pending') > -1) { // all "Pending..." statuses
+    if (status.indexOf('Pending') > -1) { // all "Pending..." statuses
       conditions.push({
         field: 'order_status',
         operator: 'startsWith',

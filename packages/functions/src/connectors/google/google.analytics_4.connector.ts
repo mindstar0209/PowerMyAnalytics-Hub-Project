@@ -98,7 +98,7 @@ export class GA4Connector extends DataConnector<GoogleAccount, GoogleOAuthProvid
   // YYYYMMDDHH --> YYYY-MM-DD-HH
   dateFormatting(date: string) {
     let strDate = date.slice(0, 4) + '-' + date.slice(4, 6) + '-' + date.slice(6, 8); // date
-    if(date.length > 8) {
+    if (date.length > 8) {
       strDate += ` ${date.slice(8, 10)}:00:00`; // datetime
     }
     return strDate;

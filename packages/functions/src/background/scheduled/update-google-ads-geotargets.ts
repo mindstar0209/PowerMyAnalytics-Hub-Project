@@ -15,7 +15,6 @@ export async function updateGoogleAdsGeotargets() {
 
   const csvReq = await fetch(latest);
   const geotargets = CSV2JSON(await csvReq.text());
-  console.log(geotargets);
 
   const types = ['City', 'Country', 'Region', 'State', 'Province'];
   for (const type of types) {

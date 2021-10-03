@@ -1,11 +1,13 @@
 import * as moment from 'moment-timezone';
 import {isIterable, mapGenerator} from '../../../../../../functions/src/utils/flat-array/flat-array';
-import {dayTime} from '@pma/shared/utils/date/date';
+import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
+import {Task} from '../../../../../../functions/src/background/tasker/tasker';
+import {cloneDeep} from 'lodash';
 
-export type complexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
+export type ComplexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
 
 export class DataResponse<T = any> {
-  constructor(public data: T, public extras: complexDataResponse[] = [], timezone?: string) {
+  constructor(public data: T, public extras: ComplexDataResponse[] = [], timezone?: string) {
     console.info('Created DataResponse', Array.isArray(this.data) ? this.data.length : 'Object', extras);
 
     if (timezone) {
@@ -52,23 +54,58 @@ export class DataResponse<T = any> {
   }
 }
 
-export class AsyncComplexResponse {
-  constructor(public data: any) {
-  }
-}
-
-export class PaginationComplexResponse {
-  constructor(public page: any) {
-  }
-}
-
-export class DateSplitComplexResponse {
-  constructor(public start: Date, public end: Date, public resetAsync = false) {
-  }
-}
 
 export class AsyncDataResponse extends DataResponse {
   constructor(data: any) {
     super([], [new AsyncComplexResponse(data)]);
   }
 }
+
+export class AsyncComplexResponse {
+  constructor(public data: any) {
+  }
+
+  mutate(task: Task): Task {
+    const newTask = cloneDeep(task);
+    newTask.auxiliary = newTask.auxiliary || {};
+
+    newTask.auxiliary.async = this.data;
+    return newTask;
+  }
+}
+
+export class PaginationComplexResponse {
+  constructor(public page: any) {
+  }
+
+  mutate(task: Task): Task {
+    const newTask = cloneDeep(task);
+    newTask.auxiliary = newTask.auxiliary || {};
+
+    newTask.auxiliary.page = this.page;
+    delete newTask.failed; // reset failed counter for the next page
+    return newTask;
+  }
+}
+
+export class DateSplitComplexResponse {
+  constructor(public start: Date, public end: Date, public resetAsync = false) {
+  }
+
+  mutate(task: Task): Task {
+    const newTask = cloneDeep(task);
+
+    newTask.dates = {
+      start: toShortISO(this.start),
+      end: toShortISO(this.end),
+      exclusive: newTask.dates.exclusive || false,
+    };
+
+    if (this.resetAsync) {
+      delete newTask.auxiliary;
+    }
+
+    return newTask;
+  }
+}
+

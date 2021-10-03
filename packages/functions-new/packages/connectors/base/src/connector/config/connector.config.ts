@@ -31,7 +31,7 @@ export abstract class ConnectorConfig {
     return []; // By default, there is no config per account
   }
 
-  async get(account: ProviderAccountDocument): Promise<ConfigItem[]> {
+  async get(account: ProviderAccountDocument, isTasker = false): Promise<ConfigItem[]> {
     const config: ConfigItem[] = await this.config(account);
 
     // Sort config items lexicographically

@@ -2,10 +2,10 @@ import * as moment from 'moment-timezone';
 import {dayTime} from '../../../../../shared/utils/date/date';
 import {isIterable, mapGenerator} from '../../../utils/flat-array/flat-array';
 
-export type complexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
+export type ComplexDataResponse = AsyncComplexResponse | PaginationComplexResponse | DateSplitComplexResponse;
 
 export class DataResponse<T = any> {
-  constructor(public data: T, public extras: complexDataResponse[] = [], timezone?: string) {
+  constructor(public data: T, public extras: ComplexDataResponse[] = [], timezone?: string) {
     console.info('Created DataResponse', Array.isArray(this.data) ? this.data.length : 'Object', extras);
 
     if (timezone) {

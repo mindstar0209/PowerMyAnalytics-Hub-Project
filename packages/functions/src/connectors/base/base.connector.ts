@@ -21,7 +21,7 @@ import {ConnectorSchema, DEFAULT_LANG} from '../../utils/schema-maker/schema-mak
 import {AuthorizationError, BadRequestError, CodedError, InvalidConfigRequestError, ServerError, TryAgainSoonError, TryAgainSoonResetAuxiliaryError, UnrecoverableError} from '../../utils/errors/errors';
 import {DataConnectorReport, ReportFilters, ReportRequestParams, ReportResponse} from './report/base.report';
 import {DocumentSnapshot} from 'firebase-functions/lib/providers/firestore';
-import {AsyncComplexResponse, complexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
+import {AsyncComplexResponse, ComplexDataResponse, DataResponse, DateSplitComplexResponse, PaginationComplexResponse} from './data-response/data-response';
 import * as uuid from 'uuid/v4';
 import {cloneDeep} from 'lodash';
 import {admin, tasksBucket} from '../../firebase';
@@ -580,7 +580,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     return this.reportData(account, dates, dataConfig);
   }
 
-  mutateTask(task: Task, extra: complexDataResponse): Task {
+  mutateTask(task: Task, extra: ComplexDataResponse): Task {
     const newTask = cloneDeep(task);
     newTask.auxiliary = newTask.auxiliary || {};
     if (extra instanceof AsyncComplexResponse) {

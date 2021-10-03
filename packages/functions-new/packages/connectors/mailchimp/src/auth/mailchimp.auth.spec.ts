@@ -1,4 +1,3 @@
-
 import {MailchimpAuth} from './mailchimp.auth';
 import {MailchimpAPIClient} from '../api/mailchimp.api';
 

@@ -169,16 +169,20 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     const config = this.reqConfig(req);
     const schema = await this.getSchema(config, false);
     const params = ConnectorReporter.reportRequestParams(req, config);
-    const reqParams = {uid: req.uid, executionId: req.header('function-execution-id')};
+    const reqParams = {
+      uid: req.uid,
+      executionId: req.header('function-execution-id'),
+      source: (req.query.source as any) || null
+    };
 
     const organization = req.organizationSnapshot;
     const account = await this.getAccount(req);
 
-    const report = new ConnectorReporter(this.type, organization, account, params, reqParams, schema, this.reports);
+    const report = new ConnectorReporter(this.type, organization, account, params, reqParams, schema, this.reports, this.config.mainKeys);
     await report.log();
     try {
       await report.init();
-      const response = await report.get();
+      const response = JSON.stringify(await report.get());
       await report.updateLog({status: 200, responseBytes: response.length});
       res.send(response);
     } catch (e) {
@@ -187,10 +191,21 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
     }
   }
 
-  async pollReportRequest(req: express.Request, res: express.Response) {
-    const data = await ConnectorReporter.getAsyncData(req.query.asyncId as string);
-    res.send(data);
-  }
+  // TODO move to async reporter
+  // async pollReportRequest(req: express.Request, res: express.Response) {
+  //   const data = await ConnectorReporter.getAsyncData(req.query.asyncId as string);
+  //   res.send(data);
+  // }
+  // static async getAsyncData(asyncId: string): Promise<string> {
+  //   const query = {directory: asyncId, maxResults: 1};
+  //   const [file] = (await tasksBucket.getFiles(query))[0];
+  //   if (!file) {
+  //     throw new CodedError(202, 'Report is not ready yet');
+  //   }
+  //   const content = await tasksBucket.file(file.name).download();
+  //   // The response is stored in the first row of the file content
+  //   return JSON.stringify(JSON.parse(String(content))[0]);
+  // }
 
   exportReportEndpoint(app: core.Express): void {
     const middleware = [
@@ -212,8 +227,8 @@ export abstract class Connector<T extends ProviderAccountDocument = ProviderAcco
 
 
     // TODO move "poll report" and "creare async report" to `GET/POST scheduler/report`
-    const pollMiddleware = [...middleware, query('asyncId').exists()];
-    app.get('/poll-report', pollMiddleware, this.pollReportRequest.bind(this));
+    // const pollMiddleware = [...middleware, query('asyncId').exists()];
+    // app.get('/poll-report', pollMiddleware, this.pollReportRequest.bind(this));
   }
 
   exportEndpoints(app: core.Express): void {

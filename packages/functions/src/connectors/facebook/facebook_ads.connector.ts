@@ -239,7 +239,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
   async schema(req?: express.Request, forceAdmin = false): Promise<SchemaItem[]> {
     const schema = await super.schema(req, forceAdmin);
 
-    const extractFormulas: { name: string, field: string, key: string, label: string, tables: string[] }[] = [];
+    const extractFormulas: { name: string, field: string, key: string, label: string, description?: string; tables: string[] }[] = [];
     const attributionTables = ['insights'];
 
     const formulaFields = new Set(schema.filter(f => f.formula).map(f => f.name));
@@ -327,7 +327,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         name: extract.name,
         tables: attributionTables,
         label: extract.label + ' (' + extract.tables.join(', ') + ')',
-        description: '',
+        description: extract.description || '',
         dataType: 'NUMBER',
         dependencies: [
           extract.field + '_raw',
@@ -578,7 +578,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             until: toShortISO(end)
           },
           breakdowns: breakdowns.join(','),
-          action_breakdowns: actionBreakdowns.join(',')
+          action_breakdowns: actionBreakdowns.join(','),
+          // use_unified_attribution_setting: 'true' // Get the data the way the user sees it in the UI
         });
 
         return new AsyncDataResponse(req);
@@ -594,8 +595,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
           // For sponsored posts
           if (d.asset_feed_spec) { // #2182
-            d.title = d.title ? d.title : d.asset_feed_spec.titles[0] ? d.asset_feed_spec.titles[0].text : undefined;
-            d.body = d.body ? d.body : d.asset_feed_spec.bodies[0] ? d.asset_feed_spec.bodies[0].text : undefined;
+            d.title = d.title ? d.title : d.asset_feed_spec.titles ? d.asset_feed_spec.titles[0] ? d.asset_feed_spec.titles[0].text : undefined : undefined;
+            d.body = d.body ? d.body : d.asset_feed_spec.bodies ? d.asset_feed_spec.bodies[0] ? d.asset_feed_spec.bodies[0].text : undefined : undefined;
           }
 
           this.creativeUTMParams(d);

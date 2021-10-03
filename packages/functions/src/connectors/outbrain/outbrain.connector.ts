@@ -81,9 +81,9 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     const marketers = req.data.marketers;
 
     return marketers.filter((marketer: any) => marketer.enabled).map((marketer: any) => ({
-      id: marketer.id,
-      name: marketer.name
-    })
+        id: marketer.id,
+        name: marketer.name
+      })
     );
   }
 

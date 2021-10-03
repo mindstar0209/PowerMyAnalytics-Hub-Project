@@ -185,7 +185,7 @@ export class SubscriptionsController {
   }
 
   async reactivate(req: express.Request, res: express.Response) {
-    const billing = <OrganizationDocumentBilling> req.organizationSnapshot.get('billing');
+    const billing = <OrganizationDocumentBilling>req.organizationSnapshot.get('billing');
     const createdAt = req.organizationSnapshot.get('createdAt');
 
     let updateBody: any = {};

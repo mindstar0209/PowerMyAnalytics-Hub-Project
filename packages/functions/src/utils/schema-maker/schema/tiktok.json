@@ -13,19 +13,6 @@
     }
   },
   {
-    "name": "cost_per_sales_lead",
-    "tables": [
-      "ads"
-    ],
-    "label": "Cost per Unique Generate Lead",
-    "formula": "SUM(spend)/SUM(sales_lead)",
-    "dataType": "NUMBER",
-    "semantics": {
-      "conceptType": "METRIC",
-      "semanticGroup": "CURRENCY"
-    }
-  },
-  {
     "name": "real_time_app_install_cost",
     "tables": [
       "ads"
@@ -164,7 +151,7 @@
     ],
     "label": "Real-time CVR",
     "description": "The percentage of results you received out of all the clicks of your ads",
-    "formula": "SUM(real_time_conversion)/SUM(clicks)",
+    "formula": "SUM(real_time_conversion)/SUM(clicks) / 100",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -183,7 +170,7 @@
     ],
     "label": "CVR",
     "description": "The percentage of results you received out of all the clicks of your ads",
-    "formula": "SUM(conversion)/SUM(clicks)",
+    "formula": "SUM(conversion)/SUM(clicks) / 100",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -238,7 +225,7 @@
     ],
     "label": "Real-time Result Rate",
     "description": "The percentage of results you received out of all the clicks of your ads",
-    "formula": "SUM(real_time_result)/SUM(clicks)",
+    "formula": "SUM(real_time_result)/SUM(impressions) / 100",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",
@@ -257,7 +244,7 @@
     ],
     "label": "Result Rate",
     "description": "The percentage of results you received out of all the clicks of your ads",
-    "formula": "SUM(result)/SUM(clicks)",
+    "formula": "SUM(result)/SUM(impressions) / 100",
     "dataType": "NUMBER",
     "semantics": {
       "conceptType": "METRIC",

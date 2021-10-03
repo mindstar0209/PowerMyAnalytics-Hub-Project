@@ -8,7 +8,7 @@ import {subscriptionService} from '../index';
 
 const zoho: SubscriptionsService = subscriptionService as SubscriptionsService;
 
-describe('Zoho', async function() {
+describe('Zoho', async function () {
   this.timeout(10000);
 
   const {plans} = await zoho.getPricing();

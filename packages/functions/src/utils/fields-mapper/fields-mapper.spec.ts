@@ -9,8 +9,8 @@ describe('Fields Mapper', () => {
     c: 'x'
   };
 
-  let mapper:FieldsMapper;
-  before( () => {
+  let mapper: FieldsMapper;
+  before(() => {
     mapper = new FieldsMapper(dictionary);
   });
 

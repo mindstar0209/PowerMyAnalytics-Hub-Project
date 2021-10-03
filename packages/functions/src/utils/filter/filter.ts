@@ -24,7 +24,7 @@ export function applyFilters(data: any[], filters: any, isDimensions: boolean): 
   let regex;
 
   const newData = data.filter(row => {
-    const doesPassFilters = conditions[behavior]( (condition: any) => {
+    const doesPassFilters = conditions[behavior]((condition: any) => {
       // Skip condition if the field is missing from the data or if the field value is null
       if (!(condition.field in row) || row[condition.field] == null) {
         return false;

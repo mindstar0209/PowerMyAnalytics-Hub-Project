@@ -291,7 +291,7 @@ export class SubscriptionsService {
 
   async update(organization: admin.firestore.DocumentSnapshot, addons: any, forceImmediateUpdate = false): Promise<any> {
     // Get subscription information
-    const billing = <OrganizationDocumentBilling> organization.get('billing');
+    const billing = <OrganizationDocumentBilling>organization.get('billing');
     const currentSubscription = await this.get(billing.subscriptionId, organization);
 
     // Can't update Zoho if subscription isn't active
@@ -430,6 +430,7 @@ export class SubscriptionsService {
 
       if (dunningStatuses.has(subscription.status)) {
         const invoices = await this.getInvoices(subscription.subscription_id);
+        console.log('Collect invoices for subscription, invoices:', invoices);
 
         for (const inv of invoices) {
           if (dunningStatuses.has(inv.status)) {
@@ -602,7 +603,7 @@ export class SubscriptionsService {
   private createBilling(subscription: ZohoSubscription, planCode: string, addons = {}, users: string[]): Omit<OrganizationBilling, 'lastBilling'> {
     const billing: any = {
       provider: this.provider,
-      customerId: <string> subscription.customer.customer_id,
+      customerId: <string>subscription.customer.customer_id,
       subscriptionId: subscription.subscription_id,
       status: subscription.status,
       planCode: planCode,
@@ -648,7 +649,7 @@ export class SubscriptionsService {
     // Because some subscription-edited event payloads do NOT contain correct payment info, do not update payment method here
     const updateBody = {
       billing: {
-        ...this.createBilling(subscription, currentBilling.planCode || this.config.defaultPlan, currentBilling.addons, currentBilling.users),
+        ...this.createBilling(subscription, subscription.plan.plan_code || currentBilling.planCode || this.config.defaultPlan, currentBilling.addons, currentBilling.users),
         paymentMethod: currentBilling.paymentMethod ? currentBilling.paymentMethod : null,
         currentBilling: { // To keep a log of the current billing, before end-of-term updates
           amount: subscriptionAmount,

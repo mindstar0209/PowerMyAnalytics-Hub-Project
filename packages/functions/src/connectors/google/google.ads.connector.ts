@@ -218,7 +218,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     }
 
     const accountsFilterManger = accountsReq.map((a: any) => a.customerClient).filter((a: any) => !(a.manager && a.level === '0')); // filter out root manager
-    accounts = await Promise.all(accountsFilterManger.map(async(a: any) => {
+    accounts = await Promise.all(accountsFilterManger.map(async (a: any) => {
       if (a.manager) {
         return this.subAccounts(token, a.id, loginCustomerId); // recursive call
       }
@@ -460,7 +460,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
           advertisingChannelType: readableName(datum.campaign.advertisingChannelType),
           bidingStrategyType: readableName(datum.campaign.biddingStrategyType),
           optimizationScore: datum.campaign.optimizationScore,
-          budget: (datum.campaignBudget.amountMicros || datum.campaignBudget.totalAmountMicros) / 1000000,
+          budget: datum.campaignBudget ? (datum.campaignBudget.amountMicros || datum.campaignBudget.totalAmountMicros) / 1000000 : null,
           targetCPA: datum.campaign.targetCpa ? datum.campaign.targetCpa.targetCpaMicros / 1000000 : null,
           targetROAS: datum.campaign.targetRoas ? datum.campaign.targetRoas.targetRoas : null
         }));
@@ -554,15 +554,15 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
               }
               break;
 
-            case 'CALL_ONLY_AD':
-              if (datum.adGroupAd.ad.callOnlyAd) {
-                adData.headline1 = datum.adGroupAd.ad.callOnlyAd.headline1;
-                adData.headline2 = datum.adGroupAd.ad.callOnlyAd.headline2;
-                adData.description1 = datum.adGroupAd.ad.callOnlyAd.description1;
-                adData.description2 = datum.adGroupAd.ad.callOnlyAd.description2;
-                adData.ad_name = adData.headline1;
-              }
-              break;
+              // case 'CALL_ONLY_AD':
+              //   if (datum.adGroupAd.ad.callOnlyAd) {
+              //     adData.headline1 = datum.adGroupAd.ad.callOnlyAd.headline1;
+              //     adData.headline2 = datum.adGroupAd.ad.callOnlyAd.headline2;
+              //     adData.description1 = datum.adGroupAd.ad.callOnlyAd.description1;
+              //     adData.description2 = datum.adGroupAd.ad.callOnlyAd.description2;
+              //     adData.ad_name = adData.headline1;
+              //   }
+              //   break;
 
             case 'EXPANDED_DYNAMIC_SEARCH_AD':
               if (datum.adGroupAd.ad.expandedDynamicSearchAd) {

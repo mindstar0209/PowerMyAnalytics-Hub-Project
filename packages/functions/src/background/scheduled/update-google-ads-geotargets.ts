@@ -17,9 +17,10 @@ export async function updateGoogleAdsGeotargets() {
   const geotargets = CSV2JSON(await csvReq.text());
   console.log(geotargets);
 
-  const types = ['City', 'Country', 'Region'];
+  const types = ['City', 'Country', 'Region', 'State', 'Province'];
   for (const type of types) {
-    const tLower = type.toLowerCase();
+    let tLower = type.toLowerCase();
+    tLower = (tLower === 'state' || tLower === 'province') ? 'region' : tLower;
     const tId = tLower + '_id';
     const targets = geotargets.filter(t => t['Target Type'] === type).map(t => ({
       [tId]: t['Criteria ID'],

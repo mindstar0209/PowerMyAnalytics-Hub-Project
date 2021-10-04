@@ -202,7 +202,10 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
         const acccountIdsPrevious = Array.from(prev.connections.keys());
         this.accountsIdsAdded = acccountIdsCurrent.filter(e => acccountIdsPrevious.indexOf(e) === -1);
 
-        return (prev && prev.id === curr.id) && curr.connections.size <= prev.connections.size;
+        const isUnchanged = (prev.id !== curr.id) || (prev.id === curr.id && curr.connections.size <= prev.connections.size);
+        console.log('Account added:', prev.id, curr.id, curr.connections.size, prev.connections.size, isUnchanged);
+
+        return isUnchanged;
       }),
       tap((organization: OrganizationModel) => {
         if (this.accountsIdsAdded.length > 0) {
@@ -221,7 +224,8 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
             maxWidth: '100vw' // This must be applied directly, not via dialog class
           });
         }
-      })
+      }),
+      takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }
 }

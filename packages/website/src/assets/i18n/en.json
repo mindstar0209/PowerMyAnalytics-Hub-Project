@@ -309,6 +309,7 @@
   "organizations.organization.settings.subscriptionReativated": "Subscription re-activated",
   "organizations.organization.settings.subscriptionPaused": "Subscription paused",
   "organizations.organization.settings.subscriptionResumed": "Subscription resumed",
+  "organizations.organization.settings.settingUpdated": "Setting updated successfully",
   
   "organizations.organization.settings.hub.title": "Hub Settings",
   "organizations.organization.settings.sql.title": "Data Warehouse Settings",
@@ -324,7 +325,7 @@
   "organizations.organization.settings.notifications.title": "Notification Settings",
   "organizations.organization.settings.notifications.subtitle": "Power My Analytics may still send you important notifications about your account and content outside of your preferred notifications settings.",
   "organizations.organization.settings.notifications.email.title": "Email Notifications",
-  "organizations.organization.settings.notifications.email.hub.label": "Hub Updates",
+  "organizations.organization.settings.notifications.email.hub.label": "Hub Owner Updates",
   "organizations.organization.settings.notifications.email.hub.description": "Feature updates, outage notifications, tips and best practices",
   "organizations.organization.settings.notifications.email.product.label": "Product Updates",
   "organizations.organization.settings.notifications.email.product.description": "News and upcoming features",

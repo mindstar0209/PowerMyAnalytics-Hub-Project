@@ -4,7 +4,7 @@
   <div *ngIf="page == 'reportsGoogleSheets' || page == 'reportsExcel'" class="layout-title-container">
     <div class="layout-title">
       <app-integration *ngIf="page == 'reportsGoogleSheets'" type="sheets" layout="title"></app-integration>
-      <app-integration *ngIf="page == 'reportsExcel'" type="excel" layout="title"></app-integration>
+      <app-integration *ngIf="page == 'reportsExcel'" type="sheets" layout="title"></app-integration>
     </div>
   </div>
 
@@ -56,6 +56,6 @@
   <!-- Page-specfic extras (spreadsheet integration message) -->
   <ng-container *ngIf="page == 'reportsGoogleSheets' || page == 'reportsExcel'">
     <app-integration *ngIf="page == 'reportsGoogleSheets'" type="sheets" layout="below"></app-integration>
-    <app-integration *ngIf="page == 'reportsExcel'" type="excel" layout="below"></app-integration>
+    <app-integration *ngIf="page == 'reportsExcel'" type="sheets" layout="below"></app-integration>
   </ng-container>
 </ng-container>

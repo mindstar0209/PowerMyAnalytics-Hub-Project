@@ -21,12 +21,14 @@ interface SettingItem {
   itemKey: string;
   itemType: 'radio' | 'slider';
   itemIsSubtitle: boolean;
+  itemIsHubOwner: boolean;
   itemOptions: { optionKey: string, optionValue: string}[];
   itemOptionValue: string | boolean;
 }
 
 interface SettingGroup {
   groupKey: string;
+  groupIsHubOwner: boolean;
   groupItems: SettingItem[];
 }
 
@@ -53,11 +55,13 @@ export class SettingsComponent extends BaseComponent implements OnInit {
   settingGroups: SettingGroup[] = [
     {
       groupKey: 'sql', // SQL warehouse
+      groupIsHubOwner: true,
       groupItems: [
         {
           itemKey: 'hosting',
           itemType: 'radio',
           itemIsSubtitle: true,
+          itemIsHubOwner: true,
           itemOptions: [
             { optionKey: 'pma',  optionValue: 'pma'},
             { optionKey: 'self',  optionValue: 'self'}
@@ -68,11 +72,13 @@ export class SettingsComponent extends BaseComponent implements OnInit {
     },
     {
       groupKey: 'notifications', // Email notifications
+      groupIsHubOwner: false,
       groupItems: [
         {
           itemKey: 'email',
           itemType: 'slider',
           itemIsSubtitle: false,
+          itemIsHubOwner: true,
           itemOptions: [ { optionKey: 'hub',  optionValue: ''} ],
           itemOptionValue: false
         },
@@ -80,6 +86,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
           itemKey: 'email',
           itemType: 'slider',
           itemIsSubtitle: false,
+          itemIsHubOwner: false,
           itemOptions: [ { optionKey: 'product',  optionValue: ''}],
           itemOptionValue: false
         }
@@ -129,7 +136,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
-    // Ccurrent user
+    // Current user
     this.user$.pipe(
       filter(Boolean),
       distinctUntilChanged(),
@@ -435,6 +442,12 @@ export class SettingsComponent extends BaseComponent implements OnInit {
 
             // console.log('Settings update:', updateKey, updateValue);
             this.settingsService.updateSetting(this.user.uid, updateKey, updateValue);
+
+            // Notify user of change
+            const messageNotify = this.transloco.translate(this.translationPathRoot + 'settingUpdated');
+            this.snackBar.open(messageNotify, null, {
+              duration: 3000
+            });
           });
         } catch (e) {
           console.log('Settings update exception:', e);

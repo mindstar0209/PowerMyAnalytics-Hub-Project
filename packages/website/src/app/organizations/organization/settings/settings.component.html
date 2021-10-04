@@ -106,59 +106,65 @@
         </div>
 
         <!-- Other settings -->
-        <div *ngFor="let group of settingGroups" class="setting-group">
-          <!-- Setting group title and subtitle -->
-          <div class="setting-title color-info">{{ t(group.groupKey + '.title') }}</div>
+        <ng-container *ngFor="let group of settingGroups">
+          <div *ngIf="!group.groupIsHubOwner || (group.groupIsHubOwner && isOwner(organization, user))" class="setting-group">
 
-          <div class="setting-group-subtitle flex-row-start-nowrap flex-row-align-center">
-            <mat-icon fontSet="material-icons-outlined" class="color-blue">lightbulb</mat-icon>
-            <div class="setting-group-subtitle-message">{{ t(group.groupKey + '.subtitle') }}</div>
-          </div>
-
-          <!-- Setting group items -->
-          <div *ngFor="let item of group.groupItems; index as i" class="setting-item">
-            <!-- Item title and subtitle (don't repeat) -->
-            <div *ngIf="!isSettingItemRepeated(group.groupKey, i)" class="item-title">{{ t(group.groupKey + '.' + item.itemKey + '.title') }}:</div>
-            <div *ngIf="!isSettingItemRepeated(group.groupKey, i) && item.itemIsSubtitle" class="item-subtitle color-info">{{ t(group.groupKey + '.' + item.itemKey + '.subtitle') }}</div>
-
-            <!-- Item options (radio-group) -->
-            <ng-container *ngIf="item.itemType == 'radio'">
-              <mat-radio-group class="item-radio-group"
-                                [(ngModel)]="item.itemOptionValue"
-                                [disabled]="isSettingDisabled(group.groupKey)">
-
-                <mat-radio-button *ngFor="let option of item.itemOptions" class="item-control"
-                                  [value]="option.optionValue"
-                                  (change)="settingChange(group.groupKey, $event)">
-                  <div class="flex-row-start flex-row-align-center">
-                    <div class="item-option">{{ t(group.groupKey + '.' + item.itemKey + '.' + option.optionKey + '.label') }}</div>
-                    <div class="item-option-description">{{ t(group.groupKey + '.' + item.itemKey + '.' + option.optionKey + '.description') }}</div>
-                  </div>
-                </mat-radio-button>
-              </mat-radio-group>
-            </ng-container>
             
-            <!-- Item options (slide-toggle) -->
-            <div *ngIf="item.itemType == 'slider'" class="flex-row-start flex-row-align-center item-control">
-              <mat-slide-toggle color="primary" [(ngModel)]="item.itemOptionValue" class="slide-toggle"></mat-slide-toggle>
-              <div class="item-option">{{ t(group.groupKey + '.' + item.itemKey + '.' + item.itemOptions[0].optionKey + '.label') }}</div>
-              <div class="item-option-description">{{ t(group.groupKey + '.' + item.itemKey + '.' + item.itemOptions[0].optionKey + '.description') }}</div>
+            <!-- Setting group title and subtitle -->
+            <div class="setting-title color-info">{{ t(group.groupKey + '.title') }}</div>
+
+            <div class="setting-group-subtitle flex-row-start-nowrap flex-row-align-center">
+              <mat-icon fontSet="material-icons-outlined" class="color-blue">lightbulb</mat-icon>
+              <div class="setting-group-subtitle-message">{{ t(group.groupKey + '.subtitle') }}</div>
             </div>
 
-            <!-- Item action (SQL warehouse) -->
-            <div *ngIf="group.groupKey == 'sql'" class="flex-row-end flex-row-align-center">
-              <button mat-flat-button class="button-standard" (click)="settingSave(group.groupKey)">
-                <span *ngIf="isSettingDisabled(group.groupKey)">{{ t(group.groupKey + '.' + item.itemKey + '.save.contactSupport') }}</span> <!-- Disabled because not Enterprise plan -->
-                <span *ngIf="!isSettingDisabled(group.groupKey) && item.itemOptionValue == 'self'">{{ t(group.groupKey + '.' + item.itemKey + '.save.configureSql') }}</span>
-              </button>
-            </div>
+            <!-- Setting group items -->
+            <ng-container *ngFor="let item of group.groupItems; index as i">
+              <div *ngIf="!item.itemIsHubOwner || (item.itemIsHubOwner && isOwner(organization, user))" class="setting-item">
+                <!-- Item title and subtitle (don't repeat) -->
+                <div *ngIf="!isSettingItemRepeated(group.groupKey, i)" class="item-title">{{ t(group.groupKey + '.' + item.itemKey + '.title') }}:</div>
+                <div *ngIf="!isSettingItemRepeated(group.groupKey, i) && item.itemIsSubtitle" class="item-subtitle color-info">{{ t(group.groupKey + '.' + item.itemKey + '.subtitle') }}</div>
 
-            <!-- Item action (generic) -->
-            <div *ngIf="group.groupKey != 'sql' && isSettingItemActionable(group.groupKey, i)" class="flex-row-end flex-row-align-center">
-              <button mat-flat-button class="button-standard" (click)="settingSave(group.groupKey)">{{ t('update') }}</button>
-            </div>
+                <!-- Item options (radio-group) -->
+                <ng-container *ngIf="item.itemType == 'radio'">
+                  <mat-radio-group class="item-radio-group"
+                                    [(ngModel)]="item.itemOptionValue"
+                                    [disabled]="isSettingDisabled(group.groupKey)">
+
+                    <mat-radio-button *ngFor="let option of item.itemOptions" class="item-control"
+                                      [value]="option.optionValue"
+                                      (change)="settingChange(group.groupKey, $event)">
+                      <div class="flex-row-start flex-row-align-center">
+                        <div class="item-option">{{ t(group.groupKey + '.' + item.itemKey + '.' + option.optionKey + '.label') }}</div>
+                        <div class="item-option-description">{{ t(group.groupKey + '.' + item.itemKey + '.' + option.optionKey + '.description') }}</div>
+                      </div>
+                    </mat-radio-button>
+                  </mat-radio-group>
+                </ng-container>
+                
+                <!-- Item options (slide-toggle) -->
+                <div *ngIf="item.itemType == 'slider'" class="flex-row-start flex-row-align-center item-control">
+                  <mat-slide-toggle color="primary" [(ngModel)]="item.itemOptionValue" class="slide-toggle"></mat-slide-toggle>
+                  <div class="item-option">{{ t(group.groupKey + '.' + item.itemKey + '.' + item.itemOptions[0].optionKey + '.label') }}</div>
+                  <div class="item-option-description">{{ t(group.groupKey + '.' + item.itemKey + '.' + item.itemOptions[0].optionKey + '.description') }}</div>
+                </div>
+
+                <!-- Item action (SQL warehouse) -->
+                <div *ngIf="group.groupKey == 'sql'" class="flex-row-end flex-row-align-center">
+                  <button mat-flat-button class="button-standard" (click)="settingSave(group.groupKey)">
+                    <span *ngIf="isSettingDisabled(group.groupKey)">{{ t(group.groupKey + '.' + item.itemKey + '.save.contactSupport') }}</span> <!-- Disabled because not Enterprise plan -->
+                    <span *ngIf="!isSettingDisabled(group.groupKey) && item.itemOptionValue == 'self'">{{ t(group.groupKey + '.' + item.itemKey + '.save.configureSql') }}</span>
+                  </button>
+                </div>
+
+                <!-- Item action (generic) -->
+                <div *ngIf="group.groupKey != 'sql' && isSettingItemActionable(group.groupKey, i)" class="flex-row-end flex-row-align-center">
+                  <button mat-flat-button class="button-standard" (click)="settingSave(group.groupKey)">{{ t('update') }}</button>
+                </div>
+              </div>
+            </ng-container>
           </div>
-        </div>
+        </ng-container>
       </div>
     </ng-container>
   </ng-container>

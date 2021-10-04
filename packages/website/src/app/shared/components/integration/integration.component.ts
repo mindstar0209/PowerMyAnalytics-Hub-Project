@@ -1,4 +1,4 @@
-import {Component, OnInit, Input, ViewChild, ElementRef} from '@angular/core';
+import {Component, OnInit, AfterViewInit, Input, ViewChild, ElementRef} from '@angular/core';
 import {combineLatest, Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {Select, Store} from '@ngxs/store';
@@ -17,7 +17,7 @@ import { MatSlideToggle, MatSlideToggleChange } from '@angular/material/slide-to
   templateUrl: './integration.component.html',
   styleUrls: ['./integration.component.scss']
 })
-export class IntegrationComponent extends BaseComponent implements OnInit {
+export class IntegrationComponent extends BaseComponent implements OnInit, AfterViewInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
 
   @Input() type: string;
@@ -79,6 +79,12 @@ export class IntegrationComponent extends BaseComponent implements OnInit {
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
+  }
+
+  ngAfterViewInit() {
+    if (this.slideToggle) {
+      this.slideToggle.checked = this.integrationEnabled;
+    }
   }
 
   integrationSetStatusSlider(event: MatSlideToggleChange) {

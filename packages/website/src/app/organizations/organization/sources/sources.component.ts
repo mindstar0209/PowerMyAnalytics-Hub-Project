@@ -212,7 +212,7 @@ export class SourcesComponent extends BaseComponent implements OnInit, AfterView
                 accountId,
                 account: connection.data,
                 provider: connection.type,
-                connector: connector === 'google_search_console' ? 'google_searchconsole' : connector,
+                connector,
                 lastUsed: new Date(date),
                 usageKey: k,
                 usageName

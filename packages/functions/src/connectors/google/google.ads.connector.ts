@@ -7,7 +7,7 @@ import fetch from 'node-fetch';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';
 import {DataResponse, PaginationComplexResponse} from '../base/data-response/data-response';
 import {DateRange} from '../../../../shared/interfaces/date-range';
-import {googleAdsDimensions, googleAdsFields, googleAdsSqlQueries} from './google.config';
+import {googleAdsDimensions, googleAdsFields, googleAdsGeo, googleAdsSqlQueries} from './google.config';
 import {readableName} from '../../utils/snake-to-camel/readable-name';
 import {flatArrayList} from '../../utils/flat-array/flat-array';
 import {subsetFields} from '../../utils/subset-fields/subset-fields';
@@ -24,7 +24,11 @@ export type GoogleAdsType =
   | 'ads_dimensions'
   | 'assets'
   | 'keywords'
-  | 'search';
+  | 'search'
+  | 'geo'
+  | 'geotargets_country'
+  | 'geotargets_region'
+  | 'geotargets_city';
 
 export interface GoogleAdsReportDataConfig extends ReportDataConfig {
   type: GoogleAdsType;
@@ -63,13 +67,27 @@ const adsDimensionsJoin = {
   }
 };
 
+const geoCountryJoin = {
+  keys: ['country_id'],
+};
+
+const geoRegionJoin = {
+  keys: ['region_id'],
+};
+
+const geoCityJoin = {
+  keys: ['city_id'],
+};
+
 export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuthProvider, GoogleAdsReportDataConfig> {
   title = 'Google Ads';
   logoName = 'google/google_a_ds'; // Because of adblockers...
 
   configMainKey = 'account_id';
 
-  dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets']);
+  dateRangeInvariant = new Set<GoogleAdsType>(['campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'geotargets_country', 'geotargets_region', 'geotargets_city']);
+
+  dontFetch = new Set<GoogleAdsType>(['geo']);
 
   tablesPriority = ['campaigns_insights', 'insights', 'keywords', 'search'];
 
@@ -97,6 +115,12 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     },
     ad_groups_dimensions: {
       campaigns_dimensions: campaignsDimensionsJoin
+    },
+    geo: {
+      geotargets_country: geoCountryJoin,
+      geotargets_region: geoRegionJoin,
+      geotargets_city: geoCityJoin,
+      campaigns_dimensions: campaignsDimensionsJoin,
     }
   };
 
@@ -122,7 +146,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
     templateId: '9e2de023-c6ea-4a83-91fe-59cc1022d3a6'
   };
 
-  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search'];
+  reportTypes: GoogleAdsType[] = ['insights', 'campaigns_insights', 'campaigns_dimensions', 'ad_groups_dimensions', 'ads_dimensions', 'assets', 'keywords', 'search', 'geo', 'geotargets_country', 'geotargets_region', 'geotargets_city'];
 
   constructor() {
     super('google_ads', new GoogleOAuthProvider());
@@ -695,6 +719,46 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
         }
 
         return new DataResponse(report, req.extras);
+      case 'geo': // live report
+        if (!config.fields) {
+          return new DataResponse([]);
+        }
+
+        const geoFields: string[] = subsetFields(googleAdsGeo['geo_fields'], this.rewriting(config.fields));
+        const geoBreakdown: string[] = (subsetFields(googleAdsGeo['geo_breakdown'], config.fields)).map(gbd => 'segments.geo_target_' + gbd);
+        if (config.fields.indexOf('country') !== -1) {
+          geoBreakdown.push('geographic_view.country_criterion_id');
+        }
+        const fields = (geoBreakdown.concat(geoFields)).join(', ');
+
+        req = await reportQuery(`SELECT ${fields} FROM geographic_view WHERE segments.date BETWEEN '${start}' AND '${end}'`);
+        res = req.data.results || [];
+
+        report = res.map((datum: any) => {
+          if (datum.metrics.costMicros) {
+            datum.metrics.cost = datum.metrics.costMicros / 1000000;
+            delete datum.metrics.costMicros;
+          }
+
+          const fixed: any = {
+            campaign_id: datum.campaign ? datum.campaign.id : null,
+            date: start,
+            month: toShortISO(start, 'month').replace('-', ''),
+
+            city_id: datum.segments ? datum.segments.geoTargetCity ? datum.segments.geoTargetCity.split('/')[1] : null : null,
+            region_id: datum.segments ? datum.segments.geoTargetRegion ? datum.segments.geoTargetRegion.split('/')[1] : null : null,
+            country_id: datum.geographicView ? datum.geographicView.countryCriterionId ? datum.geographicView.countryCriterionId : null : null,
+            type: datum.geographicView ? datum.geographicView.resourceName ? datum.geographicView.resourceName.split('~')[1] : null : null
+          };
+
+          return {...fixed, ...this.camelToSnakeCase(datum.metrics)};
+        });
+        return new DataResponse(report, req.extras);
+
+      case 'geotargets_country':
+      case 'geotargets_region':
+      case 'geotargets_city':
+        return new DataResponse([]);
       default:
         throw new Error('Must supply type');
     }

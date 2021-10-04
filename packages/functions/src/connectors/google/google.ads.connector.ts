@@ -726,7 +726,7 @@ export class GoogleAdsConnector extends DataConnector<GoogleAccount, GoogleOAuth
 
         const geoFields: string[] = subsetFields(googleAdsGeo['geo_fields'], this.rewriting(config.fields));
         const geoBreakdown: string[] = (subsetFields(googleAdsGeo['geo_breakdown'], config.fields)).map(gbd => 'segments.geo_target_' + gbd);
-        if (config.fields.indexOf('country') !== -1) {
+        if (config.fields.indexOf('country_id') !== -1) {
           geoBreakdown.push('geographic_view.country_criterion_id');
         }
         const fields = (geoBreakdown.concat(geoFields)).join(', ');

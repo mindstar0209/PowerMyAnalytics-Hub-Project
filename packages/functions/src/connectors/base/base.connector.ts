@@ -610,7 +610,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
     } catch (e) {
       // If authorization error in config, don't run any future tasks until user logs in
       if (e instanceof AuthorizationError) {
-        await this.provider.lostAccountCredentials(account);
+        await this.provider.lostAccountCredentials(account, e.message);
       } else {
         throw e;
       }
@@ -686,7 +686,7 @@ export abstract class DataConnector<T extends ProviderAccountDocument = Provider
       account = await this.provider.getAccount(snapshot);
     } catch (e) {
       if (e instanceof AuthorizationError) {
-        await this.provider.lostAccountCredentials(snapshot.data() as T);
+        await this.provider.lostAccountCredentials(snapshot.data() as T, e.message);
         return [];
       } else {
         throw e;

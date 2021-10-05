@@ -81,9 +81,9 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     const marketers = req.data.marketers;
 
     return marketers.filter((marketer: any) => marketer.enabled).map((marketer: any) => ({
-      id: marketer.id,
-      name: marketer.name
-    })
+        id: marketer.id,
+        name: marketer.name
+      })
     );
   }
 
@@ -110,7 +110,24 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
     }];
   }
 
+  // TODO add formulas
   buildData(res: any[], type: string, startDate: string) {
+    // build includeConversionDetails metrics
+    res.forEach(campaign => {
+      campaign.results.forEach((datum: any) => {
+        datum.metrics.conversionMetrics.forEach((conv: any) => {
+          const convName = conv.name.replace(' ', '_');
+          delete conv.name;
+
+          Object.entries(conv).forEach(([k, v]) => {
+            datum.metrics[`${convName}_${k}`] = v;
+          });
+        });
+        delete datum.metrics.conversionMetrics;
+      })
+    });
+
+    // build data
     switch (type) {
       case 'performance':
         return res.map(campaign => {
@@ -207,6 +224,7 @@ export class OutbrainConnector extends DataConnector<OutbrainAccount, OutbrainOA
         from: start,
         to: end,
         limit: 500,
+        includeConversionDetails: true, // #2240
         offset: config.page || 0
       };
 

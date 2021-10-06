@@ -39,11 +39,13 @@ export class AuthNavItemsComponent extends BaseComponent {
       route: 'members',
       icon: 'people_alt'
     },
+    /*
     {
       titleKey: 'hub.usage',
       route: 'usage',
       icon: 'data_usage'
     },
+    */
     {
       titleKey: 'hub.billing',
       route: 'billing',

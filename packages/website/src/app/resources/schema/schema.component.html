@@ -183,8 +183,8 @@
         <ng-container matColumnDef="isAdvanced">
           <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.isAdvanced') }}</th>
           <td *matCellDef="let imp" mat-cell>
-            <fa-icon *ngIf="imp.isAdvanced" [icon]="['fas', 'check-circle']"></fa-icon>
-            <fa-icon *ngIf="!imp.isAdvanced" [icon]="['fas', 'times-square']"></fa-icon>
+            <mat-icon fontSet="material-icons-outlined" class="color-success" *ngIf="imp.isAdvanced">check_circle</mat-icon>
+            <mat-icon fontSet="material-icons-outlined" class="color-warn" *ngIf="!imp.isAdvanced">disabled_by_default</mat-icon>
           </td>
         </ng-container>
 

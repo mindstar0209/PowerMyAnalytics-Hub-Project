@@ -62,8 +62,9 @@
         <!-- User info -->
         <div class="nav-divider">{{ t('group.signedInAs') }}</div>
         <div class="nav-item-user">
-          <img [matTooltip]="authState.user.displayName" [src]="authState.user.photoURL" alt="avatar"
-            class="auth-avatar borderless" />
+          <img [src]="authState.user.photoURL" alt="avatar" class="auth-avatar borderless"
+              [matTooltip]="authState.user.displayName"
+              [matTooltipClass]="'explanation-tooltip'"/>
           <div>
             <h4>{{authState.user.displayName}}</h4>
             <h5>{{authState.user.email}}</h5>

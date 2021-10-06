@@ -91,8 +91,10 @@
               <tr>
                 <td><strong>{{t('rows.reportRange')}}</strong></td>
                 <td>
-                  <fa-icon [icon]="['fas', 'info-circle']" [matTooltip]="t('rowsInfo.reportRange')" class="icon-action"
-                           matTooltipPosition="right"></fa-icon>
+                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                            [matTooltip]="t('rowsInfo.reportRange')" 
+                            matTooltipPosition="right"
+                            [matTooltipClass]="'explanation-tooltip'">info</mat-icon>
                 </td>
                 <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">{{t('unlimited')}}</td>
                 <td *ngIf="plansFilter !== 'all'"></td>
@@ -122,8 +124,10 @@
               <tr>
                 <td><strong>{{t('rows.dataSources')}}</strong></td>
                 <td>
-                  <fa-icon [icon]="['fas', 'info-circle']" [matTooltip]="t('rowsInfo.dataSources')" class="icon-action"
-                           matTooltipPosition="right"></fa-icon>
+                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                            [matTooltip]="t('rowsInfo.dataSources')" 
+                            matTooltipPosition="right"
+                            [matTooltipClass]="'explanation-tooltip'">info</mat-icon>
                 </td>
                 <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">
                   {{plan.dataSources >= 0 ? plan.dataSources || 1 : t('unlimited')}}
@@ -137,8 +141,10 @@
                   <span class="color-info">&nbsp;({{t('rows.dataSourcesPer')}})</span>
                 </td>
                 <td>
-                  <fa-icon [icon]="['fas', 'info-circle']" [matTooltip]="t('rowsInfo.dataSourcesAccounts')"
-                           class="icon-action" matTooltipPosition="right"></fa-icon>
+                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                            [matTooltip]="t('rowsInfo.dataSourcesAccounts')" 
+                            matTooltipPosition="right"
+                            [matTooltipClass]="'explanation-tooltip'">info</mat-icon>
                 </td>
                 <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">
                   <span class="color-info">{{plan.accounts >= 0 ? plan.accounts || 1 : t('unlimited')}}</span>
@@ -154,8 +160,10 @@
                   <span class="color-info">&nbsp;({{t('rows.dataSourcesPer')}})</span>
                 </td>
                 <td>
-                  <fa-icon [icon]="['fas', 'info-circle']" [matTooltip]="t('rowsInfo.dataSourcesLocations')"
-                           class="icon-action" matTooltipPosition="right"></fa-icon>
+                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                            [matTooltip]="t('rowsInfo.dataSourcesLocations')" 
+                            matTooltipPosition="right"
+                            [matTooltipClass]="'explanation-tooltip'">info</mat-icon>
                 </td>
                 <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">
                   <span class="color-info">{{plan.businessLocations >= 0 ? plan.businessLocations || 1 : t('unlimited')}}</span>
@@ -168,8 +176,10 @@
               <tr>
                 <td><strong>{{t('rows.users')}}</strong></td>
                 <td>
-                  <fa-icon [icon]="['fas', 'info-circle']" [matTooltip]="t('rowsInfo.users')" class="icon-action"
-                           matTooltipPosition="right"></fa-icon>
+                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                            [matTooltip]="t('rowsInfo.users')" 
+                            matTooltipPosition="right"
+                            [matTooltipClass]="'explanation-tooltip'">info</mat-icon>
                 </td>
                 <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">
                     <span class="color-info">{{plan.members >= 0 ? plan.members || 1 : t('unlimited')}}</span>
@@ -182,8 +192,10 @@
               <tr>
                 <td><strong>{{t('rows.accessHub')}}</strong></td>
                 <td>
-                  <fa-icon [icon]="['fas', 'info-circle']" [matTooltip]="t('rowsInfo.accessHub')" class="icon-action"
-                           matTooltipPosition="right"></fa-icon>
+                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                            [matTooltip]="t('rowsInfo.accessHub')" 
+                            matTooltipPosition="right"
+                            [matTooltipClass]="'explanation-tooltip'">info</mat-icon>
                 </td>
                 <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">{{t('included')}}</td>
                 <td *ngIf="plansFilter !== 'all'"></td>
@@ -192,8 +204,10 @@
               <tr>
                 <td><strong>{{t('rows.reportOutage')}}</strong></td>
                 <td>
-                  <fa-icon [icon]="['fas', 'info-circle']" [matTooltip]="t('rowsInfo.reportOutage')" class="icon-action"
-                           matTooltipPosition="right"></fa-icon>
+                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                            [matTooltip]="t('rowsInfo.reportOutage')" 
+                            matTooltipPosition="right"
+                            [matTooltipClass]="'explanation-tooltip'">info</mat-icon>
                 </td>
                 <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">{{t('included')}}</td>
                 <td *ngIf="plansFilter !== 'all'"></td>
@@ -202,8 +216,10 @@
               <tr>
                 <td><strong>{{t('rows.accessProMetrics')}}</strong></td>
                 <td>
-                  <fa-icon [icon]="['fas', 'info-circle']" [matTooltip]="t('rowsInfo.accessProMetrics')"
-                           class="icon-action" matTooltipPosition="right"></fa-icon>
+                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                            [matTooltip]="t('rowsInfo.accessProMetrics')" 
+                            matTooltipPosition="right"
+                            [matTooltipClass]="'explanation-tooltip'">info</mat-icon>
                 </td>
                 <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">{{t('included')}}</td>
                 <td *ngIf="plansFilter !== 'all'"></td>
@@ -431,10 +447,10 @@
 
               <ng-container matColumnDef="total">
                 <td *matCellDef="let data" class="td-border-left" [class.td-estimate-best]="data.isLeastCost" [class.td-estimate-best-right]="data.isLeastCost" mat-cell>
-                  <span *ngIf="data.rowType == 'total'" class="estimate-total">
-                    {{ 'currency.USD' | transloco }}{{data.total.toFixed(2)}}
-                    <fa-icon *ngIf="data.isLeastCost" [icon]="['fas', 'check-circle']" class="estimate-best"></fa-icon>
-                  </span>
+                  <div *ngIf="data.rowType == 'total'" class="estimate-total flex-row-start flex-row-align-center">
+                    <span>{{ 'currency.USD' | transloco }}{{data.total.toFixed(2)}}</span>
+                    <mat-icon fontSet="material-icons" class="color-success" *ngIf="data.isLeastCost">check_circle</mat-icon>
+                  </div>
                   <span *ngIf="data.rowType == 'header'">{{data.total}}</span>
                 </td>
               </ng-container>

@@ -47,12 +47,12 @@
             <th *matHeaderCellDef mat-header-cell mat-sort-header></th>
             <td *matCellDef="let imp" mat-cell class="td-action">
               <div class="flex-row-start flex-row-align-center">
-                <button mat-icon-button *ngIf="isAdmin" (click)="editTemplate(imp.name)" [matTooltip]="'Edit'">
-                  <fa-icon [icon]="['fas', 'edit']" class="action-edit"></fa-icon>
+                <button mat-icon-button *ngIf="isAdmin" (click)="editTemplate(imp.name)" [matTooltip]="'Edit'" [matTooltipClass]="'explanation-tooltip'">
+                  <mat-icon fontSet="material-icons-outlined" class="action-edit">edit</mat-icon>
                 </button>
 
-                <button mat-icon-button *ngIf="isAdmin && imp.name != nameEditing" (click)="deleteTemplate(imp)" [matTooltip]="'Delete'">
-                  <fa-icon [icon]="['fas', 'trash']" class="action-delete"></fa-icon>
+                <button mat-icon-button *ngIf="isAdmin && imp.name != nameEditing" (click)="deleteTemplate(imp)" [matTooltip]="'Delete'" [matTooltipClass]="'explanation-tooltip'">
+                  <mat-icon fontSet="material-icons">delete</mat-icon>
                 </button>
               </div>
             </td>

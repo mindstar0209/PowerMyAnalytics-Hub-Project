@@ -19,6 +19,7 @@
                         [alt]="connectors.entities[usage.connector]?.title"
                         [formats]="['png']"
                         [matTooltip]="connectors.entities[usage.connector]?.title"
+                        [matTooltipClass]="'explanation-tooltip'"
                         [srcset]="connectors.entities[usage.connector]?.logoPath"
                         [encapsulate]="'height'"></app-picture>
           </div>
@@ -47,8 +48,8 @@
       <th *matHeaderCellDef mat-header-cell>{{ t('actions') }}</th>
       <td *matCellDef="let usage" mat-cell>
         <!-- Stop using account
-        <button (click)="removeUsage(usage)" [matTooltip]="t('actions.remove')" color="warn" mat-icon-button>
-          <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+        <button (click)="removeUsage(usage)" [matTooltip]="t('actions.remove')" [matTooltipClass]="'explanation-tooltip'" color="warn" mat-icon-button>
+          <mat-icon fontSet="material-icons">delete</mat-icon>
         </button>-->
 
         <!-- Show account details -->

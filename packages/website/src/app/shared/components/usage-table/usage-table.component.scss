@@ -3,6 +3,10 @@ td.mat-cell:first-of-type {
   text-align: center;
 }
 
+td.mat-column-lastUsed {
+  padding-right: 16px;
+}
+
 app-picture {
   display: block;
   margin: auto;

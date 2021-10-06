@@ -1,5 +1,5 @@
 <button (click)="close()" class="close-dialog" mat-icon-button>
-  <fa-icon [icon]="['fal', 'times']"></fa-icon>
+  <mat-icon fontSet="material-icons-outlined">close</mat-icon>
 </button>
 
 <ng-container *ngIf="provider$ | async as provider">
@@ -14,7 +14,7 @@
 
       <ng-container>
         <button (click)="addAccount()" class="add-account" mat-flat-button>
-          <fa-icon [icon]="['fas', 'plus']"></fa-icon>
+          <mat-icon class="button-icon">add</mat-icon>
           {{ t('new') }}
         </button>
         <app-provider-accounts (addAccount)="addAccount()" *ngIf="connections.length > 0"

@@ -12,6 +12,7 @@
                          [alt]="connectors.entities[sheetConnector]?.title"
                          [formats]="['png']"
                          [matTooltip]="connectors.entities[sheetConnector]?.title"
+                         [matTooltipClass]="'explanation-tooltip'"
                          [srcset]="connectors.entities[sheetConnector]?.logoPath"></app-picture>
           </div>
 
@@ -38,8 +39,9 @@
     <ng-container matColumnDef="owner">
       <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('owner') }}</th>
       <td *matCellDef="let imp" mat-cell>
-        <img *ngIf="imp.ownerPhotoURL" [matTooltip]="imp.ownerDisplayName" [src]="imp.ownerPhotoURL" alt="avatar"
-             class="auth-avatar"/>
+        <img *ngIf="imp.ownerPhotoURL" [src]="imp.ownerPhotoURL" alt="avatar" class="auth-avatar"
+            [matTooltip]="imp.ownerDisplayName"
+            [matTooltipClass]="'explanation-tooltip'"/>
         <span *ngIf="!imp.ownerPhotoURL && imp.ownerDisplayName != ''">{{ imp.ownerDisplayName }}</span>
         <span
           *ngIf="!imp.ownerPhotoURL && imp.ownerDisplayName == ''">{{'organizations.organization.integrations.google-sheets.user-outside-organization' | transloco}}</span>
@@ -82,31 +84,38 @@
           <!-- View Sheet Button (Google Sheets) -->
           <img (click)="openSheetGoogle(imp)" *ngIf="imp.platform == 'sheets'"
                [matTooltip]="t('actions.openSheetGoogle')"
+               [matTooltipClass]="'explanation-tooltip'"
                class="icon-sheets" src="../../../../assets/icons/google-sheets.png"/>
 
           <!-- View Sheet Button (Excel, online and desktop) -->
           <img (click)="openSheetExcel(imp)" *ngIf="imp.platform == 'excel' && !isExcelDesktop(imp)"
                [matTooltip]="t('actions.openSheetExcel')"
+               [matTooltipClass]="'explanation-tooltip'"
                class="icon-sheets" src="../../../../assets/icons/excel.png">
 
-          <img *ngIf="imp.platform == 'excel' && isExcelDesktop(imp)" [matTooltip]="t('actions.openSheetExcelDesktop')"
-               class="icon-sheets"
-               src="../../../../assets/icons/excel-desktop.png">
+          <img *ngIf="imp.platform == 'excel' && isExcelDesktop(imp)"
+                [matTooltip]="t('actions.openSheetExcelDesktop')"
+                [matTooltipClass]="'explanation-tooltip'"
+                class="icon-sheets"
+                src="../../../../assets/icons/excel-desktop.png">
 
           <!-- View Logs Button -->
-          <button [matTooltip]="'actions.viewLogs' | transloco" [queryParamsHandling]="'merge'"
+          <button mat-icon-button class="mat-icon-button mat-button-base"
+                  [matTooltip]="'actions.viewLogs' | transloco"
+                  [matTooltipClass]="'explanation-tooltip'"
+                  [queryParamsHandling]="'merge'"
                   [queryParams]="{'logs': 'sheets/' + imp.id}"
-                  [routerLink]="" class="mat-icon-button mat-button-base" mat-icon-button>
-            <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
+                  [routerLink]="">
+            <mat-icon fontSet="material-icons-outlined">description</mat-icon>
           </button>
 
           <!-- Delete scheduled refresh -->
-          <button (click)="deleteScheduledRefresh(imp.spreadsheetId)"
+          <button mat-icon-button class="mat-icon-button mat-button-base"
                   *ngIf="imp.platform == 'sheets' && imp.refreshScheduleParsed != ''"
+                  (click)="deleteScheduledRefresh(imp.spreadsheetId)"
                   [matTooltip]="t('actions.deleteScheduledRefresh')"
-                  class="mat-icon-button mat-button-base"
-                  mat-icon-button>
-            <fa-icon [icon]="['fas', 'clock']"></fa-icon>
+                  [matTooltipClass]="'explanation-tooltip'">
+            <mat-icon fontSet="material-icons">watch_later</mat-icon>
           </button>
         </div>
       </td>

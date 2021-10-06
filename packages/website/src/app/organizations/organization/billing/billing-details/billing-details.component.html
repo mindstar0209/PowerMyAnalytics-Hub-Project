@@ -10,7 +10,10 @@
             <ng-container *ngIf="isBillingUnpaid(billing) && billing.paymentMethod">
               <mat-card class="billing-card">
                 <mat-card-content>
-                  <h2><fa-icon [icon]="['fas', 'exclamation-triangle']" class="color-warn"></fa-icon>&nbsp;&nbsp;{{t('collectInvoicesWarning')}}</h2>
+                  <div class="billing-title-container flex-row-start flex-row-align-center">
+                    <mat-icon fontSet="material-icons-outlined" class="color-warn">warning</mat-icon>
+                    <span class="billing-title">{{t('collectInvoicesWarning')}}</span>
+                  </div>
                   <span class="color-info">{{ t('collectInvoicesNote') }}</span>
 
                   <br/><br/>
@@ -74,11 +77,10 @@
 
                   <mat-form-field class="billing-address-form-medium">
                     <mat-label>{{t('fields.VAT')}}</mat-label>
-                    <fa-icon matSuffix [icon]="['fas', 'info-circle']"
-                           [matTooltipClass]="'large-wide-tooltip'"
-                           [matTooltipPosition]="'right'"
-                           [matTooltip]="'organizations.organization.billing.details.fields.VAT.info' | transloco"
-                           id="billing-icon-vat"></fa-icon>
+                    <mat-icon fontSet="material-icons-outlined" id="billing-icon-vat" matSuffix
+                              [matTooltipClass]="'explanation-tooltip'"
+                              [matTooltipPosition]="'right'"
+                              [matTooltip]="'organizations.organization.billing.details.fields.VAT.info' | transloco">info</mat-icon>
                     <input formControlName="VAT" matInput/>
                   </mat-form-field>
                 </div>
@@ -105,7 +107,10 @@
               <br/>
               <mat-card class="billing-card">
                 <mat-card-content>
-                  <h2><fa-icon [icon]="['fas', 'check-circle']" class="color-success"></fa-icon>&nbsp;&nbsp;{{t('paymentMethodCurrent', {paymentMethod: billing.paymentMethod.type === 'creditCard' ? 'Credit Card' : 'PayPal'})}}</h2>
+                  <div class="billing-title-container flex-row-start flex-row-align-center">
+                    <mat-icon fontSet="material-icons" class="color-success">check_circle</mat-icon>
+                    <span class="billing-title">{{t('paymentMethodCurrent', {paymentMethod: billing.paymentMethod.type === 'creditCard' ? 'Credit Card' : 'PayPal'})}}</span>
+                  </div>
                   <button mat-flat-button class="button-standard"
                     (click)="removePaymentMethod(t('paymentMethodChangeConfirm'), t('paymentMethodChangeWarning'))">{{t('paymentMethodChange')}}</button>
                 </mat-card-content>

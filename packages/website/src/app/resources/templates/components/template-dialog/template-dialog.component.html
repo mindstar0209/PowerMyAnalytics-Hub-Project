@@ -7,7 +7,9 @@
       <span class="title-label">{{ template.title }}</span>
     </div>
 
-    <mat-icon fontSet="material-icons-outlined" (click)="close()">close</mat-icon>
+    <button (click)="close()" mat-icon-button>
+      <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+    </button>
   </div>
 
   <!-- Body -->

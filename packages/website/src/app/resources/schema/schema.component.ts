@@ -102,7 +102,7 @@ export class SchemaComponent extends BaseComponent implements OnInit {
       filter(state => state && state.isInitialized),
       map(state => state.collection),
       tap((connectors: ConnectorModel[]) => {
-        console.log('Connectors:', connectors);
+        // console.log('Connectors:', connectors);
         this.connectorsFiltered = connectors.filter(c => c.provider !== 'google' || this.connectorsGoogle.findIndex(g => g === c.type) > -1);
       }),
       takeUntil(this.ngUnsubscribe)

@@ -2,11 +2,13 @@
   <app-page-title [title]="t('title')" [info]="t('description')" [icon]="'data_usage'"></app-page-title>
 
   <div class="container-vertical">
-    <button *ngIf="organization$ | async as organization" [matTooltip]="'actions.viewLogs' | transloco"
+    <button *ngIf="organization$ | async as organization"
+            [matTooltip]="'actions.viewLogs' | transloco"
+            [matTooltipClass]="'explanation-tooltip'"
             [queryParamsHandling]="'merge'"
             [queryParams]="{'logs': 'organizations/' + organization.id}" [routerLink]="" id="logs"
             mat-button>
-      <fa-icon [icon]="['fas', 'print-search']"></fa-icon>
+      <mat-icon fontSet="material-icons-outlined">description</mat-icon>
     </button>
 
     <div *ngIf="connectorsState$ | async as connectors; else loadingConnectors">

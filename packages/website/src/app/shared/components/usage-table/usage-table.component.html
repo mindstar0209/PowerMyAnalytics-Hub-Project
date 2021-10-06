@@ -8,6 +8,7 @@
                      [alt]="connectors.entities[usage.connector]?.title"
                      [formats]="['png']"
                      [matTooltip]="connectors.entities[usage.connector]?.title"
+                     [matTooltipClass]="'explanation-tooltip'"
                      [srcset]="connectors.entities[usage.connector]?.logoPath"></app-picture>
       </td>
     </ng-container>
@@ -38,8 +39,8 @@
       <td *matCellDef="let usage" mat-cell>
         <!-- Backfill import, when account token is valid -->
         <ng-container *ngIf="isBackfillAllowed && usage.account.isTokenValid !== false">
-          <button [matMenuTriggerFor]="backfillMenu" [matTooltip]="t('actions.backfillConnection')" mat-icon-button>
-            <fa-icon [icon]="['fas', 'cloud-upload']"></fa-icon>
+          <button [matMenuTriggerFor]="backfillMenu" [matTooltip]="t('actions.backfillConnection')" [matTooltipClass]="'explanation-tooltip'" mat-icon-button>
+            <mat-icon class="button-icon">cloud_upload</mat-icon>
           </button>
           <mat-menu #backfillMenu="matMenu" xPosition="before">
             <app-backfill-menu [accountId]="usage.accountId" [connector]="usage.connector"
@@ -48,14 +49,14 @@
         </ng-container>
 
         <!--        &lt;!&ndash; View Logs Button &ndash;&gt;-->
-        <!--        <button mat-icon-button [matTooltip]="'actions.viewLogs' | transloco"-->
+        <!--        <button mat-icon-button [matTooltip]="'actions.viewLogs' | transloco" [matTooltipClass]="'explanation-tooltip'"-->
         <!--                [routerLink]="" [queryParams]="{'logs': 'gaImports/' + imp.id}" [queryParamsHandling]="'merge'">-->
-        <!--          <fa-icon [icon]="['fas', 'print-search']"></fa-icon>-->
+        <!--          <mat-icon fontSet="material-icons-outlined">description</mat-icon>-->
         <!--        </button>-->
 
         <!-- Remove Button -->
-        <button (click)="removeUsage(usage)" [matTooltip]="t('actions.remove')" color="warn" mat-icon-button>
-          <fa-icon [icon]="['fas', 'trash']"></fa-icon>
+        <button (click)="removeUsage(usage)" [matTooltip]="t('actions.remove')" [matTooltipClass]="'explanation-tooltip'" color="warn" mat-icon-button>
+          <mat-icon fontSet="material-icons">delete</mat-icon>
         </button>
       </td>
     </ng-container>

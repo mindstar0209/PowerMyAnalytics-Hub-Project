@@ -13,6 +13,7 @@
                   [alt]="connectors.entities[connectorUsage.connector]?.title"
                   [formats]="['png']"
                   [matTooltip]="connectors.entities[connectorUsage.connector]?.title"
+                  [matTooltipClass]="'explanation-tooltip'"
                   [srcset]="connectors.entities[connectorUsage.connector]?.logoPath"
                   [encapsulate]="'height'"></app-picture>
 
@@ -32,7 +33,9 @@
         <app-table-user-cell [userData]="account.data"></app-table-user-cell>
         <mat-icon fontSet="material-icons-outlined" class="error-icon"
                   *ngIf="connectorUsage.account.isTokenValid == false"
-                  [matTooltip]="'organizations.organization.sources.actions.refresh' | transloco" [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">warning</mat-icon>
+                  [matTooltip]="'organizations.organization.sources.actions.refresh' | transloco"
+                  [matTooltipPosition]="'right'"
+                  [matTooltipClass]="'explanation-tooltip'">warning</mat-icon>
 
         <!-- Usage details -->
         <div class="usage-property">

@@ -6,12 +6,12 @@
     <!-- Message beta testing -->
     <mat-card id="card-beta">
       <mat-card-content>
-        <p>
-          <fa-icon [icon]="['fas', 'info-circle']" class="color-info"></fa-icon>
-          &nbsp;&nbsp;{{t('message.beta')}}
-          &nbsp;&nbsp;{{t('message.pricing')}}
+        <div class="flex-row-start flex-row-align-center">
+          <mat-icon fontSet="material-icons-outlined" class="color-info">info</mat-icon>
+          <span>{{t('message.beta')}}</span>
+          <span>{{t('message.pricing')}}</span>
           <a href="https://www.powermyanalytics.com/contact/" target="_blank">here</a>.
-        </p>
+        </div>
       </mat-card-content>
     </mat-card>
 
@@ -31,13 +31,13 @@
         <span class="message sql-error">{{t('message.configureError')}}</span>
       </div>
       <div *ngIf="isPlanEnterprise && isConnectionDefined && isConnectionConfigured" class="flex-row-between flex-row-align-center">
-        <mat-icon fontSet="material-icons-outlined" class="color-success">check_circle</mat-icon>
+        <mat-icon fontSet="material-icons" class="color-success">check_circle</mat-icon>
         <span class="message">{{t('message.configureSuccess')}}</span>
       </div>
 
       <!-- Toggle connection settings -->
       <button (click)="isConnectionEditing = !isConnectionEditing" class="action-button" mat-raised-button [disabled]="!isPlanEnterprise">
-        <fa-icon id="action-icon-settings" [icon]="['fas', 'cog']" class="action-icon"></fa-icon>
+        <mat-icon class="button-icon icon-settings">settings</mat-icon>
         {{t('button.configureConnection')}}
       </button>
     </div>
@@ -49,10 +49,11 @@
         <ng-container *ngIf="organization$ | async as organization">
           <form [formGroup]="form" (ngSubmit)="submit()">
             <mat-form-field>
-              <fa-icon matSuffix [icon]="['fas', 'info-circle']" class="color-info"
-                            [matTooltipClass]="'large-wide-tooltip'"
-                            [matTooltipPosition]="'right'"
-                            [matTooltip]="'organizations.organization.integrations.sql.form.host.tooltip' | transloco"></fa-icon>
+              <mat-icon fontSet="material-icons-outlined" matSuffix class="color-info"
+                        [matTooltipClass]="'explanation-tooltip'"
+                        [matTooltipPosition]="'right'"
+                        [matTooltip]="'organizations.organization.integrations.sql.form.host.tooltip' | transloco">info</mat-icon>
+
               <input [placeholder]="t('form.host.placeholder')" formControlName="host" matInput>
               <mat-error *ngIf="form.controls['host'].errors?.invalidHost">{{ 'forms.errors.sqlHost' | transloco }}</mat-error>
             </mat-form-field>
@@ -99,8 +100,8 @@
           <!-- Header -->
           <div class="flex-row-between flex-row-align-center">
             <h3>{{t('message.accounts')}}</h3>
-            <button (click)="addAccountDialog()" class="action-button" mat-raised-button>
-              <fa-icon [icon]="['fas', 'plus']" class="action-icon"></fa-icon>
+            <button mat-flat-button class="button-standard" (click)="addAccountDialog()">
+              <mat-icon class="button-icon">add</mat-icon>
               {{t('button.addAccounts')}}
             </button>
           </div>

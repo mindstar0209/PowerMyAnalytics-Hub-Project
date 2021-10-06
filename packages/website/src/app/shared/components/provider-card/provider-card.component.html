@@ -12,8 +12,8 @@
           </div>
 
           <div *ngIf="provider.isError" class="badge badge-error">
-            <fa-icon [icon]="['fas', 'exclamation-triangle']" class="badge-error-icon"
-                    [matTooltip]="t('error')" matTooltipPosition="right"></fa-icon>
+            <mat-icon fontSet="material-icons-outlined" class="badge-error-icon"
+                      [matTooltip]="t('error')" [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">warning</mat-icon>
           </div>
           <app-picture [encapsulate]="'height'" [srcset]="provider.logoPath"></app-picture>
         </div>

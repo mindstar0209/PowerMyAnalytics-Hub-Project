@@ -10,10 +10,12 @@
           <mat-card-content>
             <h2>{{ t('titleExplain') }}:&nbsp;&nbsp;<span class="color-blue plan-title">{{ planInfo.title }}</span></h2>
 
-            <div *ngIf="hasAddons()" class="addons-message color-info">
-              <br/>
-              &nbsp;&nbsp;&nbsp;&nbsp;<fa-icon [icon]="['fas', 'info-circle']"></fa-icon>&nbsp;&nbsp;&nbsp;{{ t('addonMessage') }}
-              <br/>
+            <!-- Addons warning -->
+
+            <div *ngIf="hasAddons()" class="addons-message flex-row-start flex-row-align-center">
+              <span class="addons-message-margin"></span>
+              <mat-icon fontSet="material-icons-outlined">info</mat-icon>
+              <span class="color-info">{{ t('addonMessage') }}</span>
             </div>
 
             <!-- Users -->
@@ -38,6 +40,7 @@
                 <div class="spacer"></div>
                 <img *ngFor="let user of organization.usersData" [alt]="user.displayName"
                      [matTooltip]="user.displayName"
+                     [matTooltipClass]="'explanation-tooltip'"
                      [src]="user.photoURL" class="auth-avatar"/>
               </div>
             </ng-container>
@@ -62,6 +65,7 @@
                              [alt]="connectors.entities[connector]?.title"
                              [formats]="['png']"
                              [matTooltip]="connectors.entities[connector]?.title"
+                             [matTooltipClass]="'explanation-tooltip'"
                              [srcset]="connectors.entities[connector]?.logoPath"
                              [encapsulate]="'height'"></app-picture>
               </div>
@@ -88,6 +92,7 @@
                         [alt]="connectors.entities[data.connector]?.title"
                         [formats]="['png']"
                         [matTooltip]="connectors.entities[data.connector]?.title"
+                        [matTooltipClass]="'explanation-tooltip'"
                         [srcset]="connectors.entities[data.connector]?.logoPath"
                         [encapsulate]="'height'"></app-picture>
                     </div>

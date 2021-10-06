@@ -3,16 +3,17 @@
 
   <div class="container-vertical">
     <p class="page-description">{{ t('description') }}</p>
-    <ul>
-      <li>
-        <fa-icon [icon]="['fas', 'times-square']" [style.color]="'red'"></fa-icon>
-        We can trace this error to the PowerMyAnalytics backend
-      </li>
-      <li>
-        <fa-icon [icon]="['fas', 'times-square']" [style.color]="'orange'"></fa-icon>
-        Error is outside of the scope of PowerMyAnalytics
-      </li>
-    </ul>
+
+    <div class="flex-row-start flex-row-align-center">
+      <mat-icon fontSet="material-icons-outlined" [style.color]="'red'">disabled_by_default</mat-icon>
+      <span>{{ t('sourcePma') }}</span>
+    </div>
+    <div class="flex-row-start flex-row-align-center">
+      <mat-icon fontSet="material-icons-outlined" [style.color]="'orange'">disabled_by_default</mat-icon>
+      <span>{{ t('sourceExternal') }}</span>
+    </div>
+
+    <br/>
     <div *ngIf="connectorsState$ | async as connectors">
 
       <table *ngIf="connectors.isInitialized; else loadConnectors">
@@ -31,11 +32,13 @@
           </td>
           <td *ngFor="let day of days">
             <ng-container *ngFor="let log of getByTime(connector.type, day)">
-              <fa-icon [icon]="['fas', 'times-square']" [matMenuTriggerFor]="errorMenu"
-                      [matTooltip]="log.createdAt | date: 'shortTime'"
-                      [style.color]="logColor(log)"
-                      [style.left]="getLogOffset(log) + '%'"
-                      class="historic"></fa-icon>
+              <mat-icon fontSet="material-icons-outlined" class="historic"
+                        [matMenuTriggerFor]="errorMenu"
+                        [matTooltip]="log.createdAt | date: 'shortTime'"
+                        [matTooltipClass]="'explanation-tooltip'"
+                        [style.color]="logColor(log)"
+                        [style.left]="getLogOffset(log) + '%'">disabled_by_default</mat-icon>
+
               <mat-menu #errorMenu>
                 <div class="error-menu">
                   <ng-container *ngFor="let page of log.params.pages; let i = index">
@@ -57,8 +60,9 @@
             </ng-container>
 
             <div *ngIf="day === days[days.length-1] && connectors.templateStatus[connector.type]" class="current-status">
-              <fa-icon [icon]="['fas', 'check-circle']"
-                      [matTooltip]="'resources.downtime-status.lastVerified' | transloco: {date: connectors.templateStatus[connector.type] | date: 'medium'}"></fa-icon>
+              <mat-icon fontSet="material-icons" class="color-success"
+                        [matTooltip]="'resources.downtime-status.lastVerified' | transloco: {date: connectors.templateStatus[connector.type] | date: 'medium'}"
+                        [matTooltipClass]="'explanation-tooltip'">check_circle</mat-icon>
             </div>
           </td>
         </tr>

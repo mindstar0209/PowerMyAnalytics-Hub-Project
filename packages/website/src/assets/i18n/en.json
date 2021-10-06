@@ -820,6 +820,8 @@
 
   "resources.downtime-status.title": "Downtime Monitor",
   "resources.downtime-status.description": "Downtime Monitor is designed to monitor the uptime of Data Studio templates. Each template is checked hourly for errors, which we show for the last 7 days, including the last known status. If you are experiencing any problem not mentioned here, please contact our support staff.",
+  "resources.downtime-status.sourcePma": "We can trace this error to the PowerMyAnalytics backend",
+  "resources.downtime-status.sourceExternal": "Error is outside of the scope of PowerMyAnalytics",
   "resources.downtime-status.lastVerified": "Last verified on {{date}}",
   "resources.downtime-status.page": "Page {{page}}",
 

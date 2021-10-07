@@ -270,5 +270,22 @@
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY"
     }
+  },
+  {
+    "name": "swipe_up_percent",
+    "tables": [
+      "stats",
+      "stats_country",
+      "stats_region",
+      "stats_gender_age_bucket"
+    ],
+    "label": "Swipe Up Rate",
+    "description": "Percent of Impressions that Swiped-Up",
+    "formula": "SUM(swipes)/SUM(impressions)",
+    "dataType": "NUMBER",
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "CURRENCY"
+    }
   }
 ]

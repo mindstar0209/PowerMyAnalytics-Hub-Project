@@ -9,7 +9,7 @@ import {SnapchatAccount, SnapchatOAuthProvider} from './snapchat.oauth';
 import * as moment from 'moment-timezone';
 import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {attributionWindows, conversionTypeOptions, snapchatAccountReportTypes, snapchatAttributionReportTypes, snapchatBreakdownConversionMetrics, snapchatBreakdownDimensions, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
+import {attributionWindows, conversionTypeOptions, snapchatAccountReportTypes, snapchatAttributionReportTypes, snapchatBreakdownConversionMetrics, snapchatBreakdownDimensions, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics, snapchatAdditionalMetrics} from './snapchat.config';
 import {Request} from 'express';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {accountsService} from '../../services';
@@ -433,7 +433,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
           breakdown: 'ad',
           start_time: start,
           end_time: end,
-          fields: subsetFields(snapchatCoreMetrics.concat(snapchatConversionMetrics), config.fields).join(',')
+          fields: subsetFields((snapchatCoreMetrics.concat(snapchatConversionMetrics)).concat(snapchatAdditionalMetrics), config.fields).join(',')
         });
         res = req.data;
 

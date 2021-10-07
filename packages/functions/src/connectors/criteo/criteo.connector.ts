@@ -67,7 +67,7 @@ export class CriteoConnector extends DataConnector<CriteoAccount, CriteoOAuthPro
   }
 
   async advertisers(token: Token): Promise<CriteoSubAccount[]> {
-    const advertisers: any[] = (await this.provider.request('2021-01/advertisers/me', token, 'advertisers')).data;
+    const advertisers: any[] = (await this.provider.request('2021-07/advertisers/me', token, 'advertisers')).data;
     return advertisers.map(a => ({
       id: a.id,
       name: a.attributes.advertiserName

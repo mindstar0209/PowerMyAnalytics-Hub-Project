@@ -7,8 +7,8 @@
       "stats_region",
       "stats_gender_age_bucket"
     ],
-    "label": "CTR",
-    "description": "The CTR, determined by Swipes divided by Impressions.",
+    "label": "Swipe Up Rate",
+    "description": "Percent of Impressions that Swiped-Up",
     "formula": "SUM(swipes)/SUM(impressions)",
     "dataType": "NUMBER",
     "semantics": {

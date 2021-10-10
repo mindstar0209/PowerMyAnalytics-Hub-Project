@@ -400,7 +400,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
 
   async request(path: string, token: Token, type: string, otherParams: any = {}): Promise<any> {
     const url = this.provider.config.apiUrl + path;
-    const headers: any = type === 'geo' || type === 'shares' ? {'X-Restli-Protocol-Version': '2.0.0'} : {};
+    const headers: any = type === 'geo' || type === 'shares' || type === 'videos' ? {'X-Restli-Protocol-Version': '2.0.0'} : {};
 
     console.info('requesting LinkedIn Ads', url, token.access_token, type, otherParams);
 
@@ -849,6 +849,13 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
             sharesMap = (await this.request('/v2/shares', account.token, 'shares', `ids=List(${sharesIds.join(',')})`)).results;
           }
 
+          // Sponsored videos - cannot get video creative name using projection
+          let videosMap: any = null;
+          const videosURNs = creatives.filter(c => c.type === 'SPONSORED_VIDEO').map(c => c.variables.data['com.linkedin.ads.SponsoredVideoCreativeVariables'].userGeneratedContentPost);
+          if (videosURNs.length > 0) {
+            videosMap = (await this.request('/v2/adDirectSponsoredContents', account.token, 'videos', `ids=List(${videosURNs.map(urn => encodeURIComponent(urn)).join(',')})`)).results;
+          }
+
           let variables, entity, destinationUrl;
           return creatives.map(c => {
             const datum: any = {}; // collect creative dimensions
@@ -900,7 +907,7 @@ export class LinkedInAdsConnector extends DataConnector<LinkedInAccount, LinkedI
                 if (entity) {
                   const entityInfo = entity.specificContent['com.linkedin.ugc.ShareContent'];
                   const title = entityInfo.media[0].title ? entityInfo.media[0].title.text : null;
-                  datum.creative_name = title;
+                  datum.creative_name = videosMap[c.variables.data['com.linkedin.ads.SponsoredVideoCreativeVariables'].userGeneratedContentPost].name;
                   datum.title = title;
                   datum.text = entityInfo.shareCommentary.text;
 

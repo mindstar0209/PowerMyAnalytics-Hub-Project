@@ -1,6 +1,6 @@
 import {ProviderAccountDocument} from '../account.document';
 import {UserGrantAuth} from './user-grant.auth';
-import {OAUTH_TYPES} from '../../../../../../shared/interfaces/oauth';
+import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
 import {AuthDetails} from './client-credentials.auth';
 import * as express from 'express';
 import {TempService} from '../../../../../../functions/src/services/temp.service';

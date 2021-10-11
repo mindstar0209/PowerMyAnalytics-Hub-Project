@@ -36,15 +36,16 @@ export class MailchimpAuth extends UserGrantAuth<MailchimpAccount> {
     const client = MailchimpAuth.getClient({token});
 
     const metadata = await client.metadata();
-    delete metadata.login;
 
     const account: Partial<MailchimpAccount> = {
       id: metadata.user_id,
       name: metadata.accountname,
       email: metadata.login && metadata.login.email ? metadata.login.email : null,
       photoURL: metadata.login && metadata.login.avatar ? metadata.login.avatar : null,
-      metadata
     };
+
+    delete metadata.login;
+    account.metadata = metadata;
 
     const me = await client.me();
     account.timezone = me.account_timezone;

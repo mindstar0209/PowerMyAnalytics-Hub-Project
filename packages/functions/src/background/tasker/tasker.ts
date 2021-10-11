@@ -84,7 +84,8 @@ export interface Task extends InitialTask<string> {
   time: number;
   errors?: string[];
   taskId?: string;
-  startedRunning: boolean;
+  startedRunning: boolean; // TODO remove
+  running: number;
 }
 
 export interface TaskManager {

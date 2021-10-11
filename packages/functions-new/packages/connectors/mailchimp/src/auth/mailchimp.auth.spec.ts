@@ -23,7 +23,7 @@ describe('Mailchimp Auth', () => {
   let api: MailchimpAPIClient;
 
   beforeAll(() => {
-    api = new MockMailchimpAPI() as MailchimpAPIClient;
+    api = new MockMailchimpAPI() as unknown as MailchimpAPIClient;
   });
 
   let auth: MailchimpAuth;
@@ -54,7 +54,7 @@ describe('Mailchimp Auth', () => {
     expect(account).toEqual({
       id: 33369841,
       name: 'Power My Analytics',
-      email: null,
+      email: 'amitmoryossef@gmail.com',
       photoURL: null,
       metadata: {dc: 'us9', accountname: 'Power My Analytics', user_id: 33369841},
       timezone: 'America/New_York'

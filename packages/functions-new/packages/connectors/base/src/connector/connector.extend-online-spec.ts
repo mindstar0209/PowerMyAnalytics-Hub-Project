@@ -1,11 +1,11 @@
 import {Connector} from './connector';
 import {testAuthAccountOnline} from '../auth/auth.extend-online-spec';
-import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
-import {ConfigItem, SchemaItem} from '../../../../../../shared/types/connector';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
 import {calcFormula} from '../../../../../../functions/src/utils/sum-objects/sum-objects';
 import {sql} from '../../../../../../functions/src/services';
 import {DateInvariantConnectorReport} from './report/connector.report';
-import {DateRange} from '../../../../../../shared/interfaces/date-range';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../data-response/data-response';
 
 type AdditionalContext = { config: ConfigItem[], schema: SchemaItem[] } & Dictionary;

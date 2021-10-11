@@ -1,6 +1,6 @@
 import {Connector} from './connector';
 import {ConnectorConfig} from './config/connector.config';
-import {ConfigItem} from '../../../../../../shared/types/connector';
+import {ConfigItem} from '@pma/shared/types/connector';
 import {ConnectorReport} from './report/connector.report';
 
 

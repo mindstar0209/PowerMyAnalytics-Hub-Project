@@ -1,13 +1,29 @@
 import fetch from 'node-fetch';
 import {DataResponse, PaginationComplexResponse} from '@pma-functions/connectors-base/src/data-response/data-response';
 import {AuthorizationError, CodedError, ForbiddenError, NotFoundError} from '@pma-functions/core/src/errors';
-import {yearTime} from '../../../../../../shared/utils/date/date';
+import {yearTime} from '@pma/shared/utils/date/date';
 
 const Mailchimp = require('mailchimp-api-v3');
 
 interface MailchimpEntity {
   id: string;
   name: string;
+}
+
+interface MetadataSuccessResponse {
+  dc: string;
+  role: string;
+  user_id: string;
+  accountname: string;
+  login?: {
+    email?: string;
+    avatar?: string;
+  }
+}
+
+interface MetadataErrorResponse {
+  error: string;
+  error_description: string;
 }
 
 
@@ -73,9 +89,9 @@ export class MailchimpAPIClient {
 
   async metadata() {
     const res = await fetch('https://login.mailchimp.com/oauth2/metadata', {headers: {'Authorization': 'OAuth ' + this.accessToken}});
-    const metadata = await res.json();
+    const metadata = await res.json() as MetadataSuccessResponse | MetadataErrorResponse;
 
-    if (metadata.error) {
+    if ('error' in metadata) {
       if (metadata.error === 'invalid_token') {
         throw new AuthorizationError(metadata.error_description);
       } else {
@@ -85,7 +101,7 @@ export class MailchimpAPIClient {
 
     this.setDC(metadata.dc);
 
-    return metadata;
+    return metadata as MetadataSuccessResponse;
   }
 
   async me() {

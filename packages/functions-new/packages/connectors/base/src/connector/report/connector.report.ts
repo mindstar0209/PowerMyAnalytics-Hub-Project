@@ -1,13 +1,13 @@
 import {ConfigItem} from '@pma/shared/types/connector';
-import {Dictionary} from '../../../../../../../shared/interfaces/dictionary.interface';
-import {ProviderAccount} from '../../../../../../../shared/types/account';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {ProviderAccount} from '@pma/shared/types/account';
 import {accountsService} from '../../../../../../../functions/src/services';
-import {DateRange} from '../../../../../../../shared/interfaces/date-range';
+import {DateRange} from '@pma/shared/interfaces/date-range';
 import {DataResponse} from '../../data-response/data-response';
 import {ProviderAccountDocument} from '../../account.document';
 import {ReportDataConfig} from '../../../../../../../functions/src/connectors/base/base.connector';
 import {NotImplementedError} from '@pma-functions/core/src/errors';
-import {dayTime} from '../../../../../../../shared/utils/date/date';
+import {dayTime} from '@pma/shared/utils/date/date';
 import * as md5 from 'js-md5';
 import {ReportParams} from '../reporter/connector.reporter';
 import {ReportFilters} from '../../../../../../../functions/src/connectors/base/report/base.report';

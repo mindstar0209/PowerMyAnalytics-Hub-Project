@@ -90,7 +90,7 @@
     "@types/node-rsa": "^1.0.0",
     "@types/oauth": "^0.9.1",
     "@types/puppeteer": "^5.4.3",
-    "@types/simple-oauth2": "^2.5.4",
+    "@types/simple-oauth2": "2.5.4",
     "@types/soap": "^0.21.0",
     "@types/universal-analytics": "^0.4.4",
     "@types/uuid": "^3.4.9",

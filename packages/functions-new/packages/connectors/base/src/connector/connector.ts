@@ -17,8 +17,8 @@ import {optionalMiddleware} from '../../../../../../functions/src/http/middlewar
 import {ConnectorSchema} from './schema/connector.schema';
 import {BadRequestError} from '../../../../../../functions/src/utils/errors/errors';
 import {body, query} from 'express-validator';
-import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
-import {SchemaItem} from '../../../../../../shared/types/connector';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {SchemaItem} from '@pma/shared/types/connector';
 import {ConnectorReporter} from './reporter/connector.reporter';
 
 export abstract class Connector<T extends ProviderAccountDocument = ProviderAccountDocument> {

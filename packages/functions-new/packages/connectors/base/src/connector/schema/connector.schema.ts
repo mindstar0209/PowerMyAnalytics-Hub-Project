@@ -1,6 +1,6 @@
 import {sql} from '../../../../../../../functions/src/services';
-import {Dictionary} from '../../../../../../../shared/interfaces/dictionary.interface';
-import {SchemaItem} from '../../../../../../../shared/types/connector';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
+import {SchemaItem} from '@pma/shared/types/connector';
 import {readableName} from '../../../../../../../functions/src/utils/snake-to-camel/readable-name';
 import {ServerError} from '@pma-functions/core/src/errors';
 import * as path from 'path';

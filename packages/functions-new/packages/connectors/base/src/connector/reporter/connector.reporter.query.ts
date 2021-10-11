@@ -1,14 +1,14 @@
 import {SQLDatabaseService} from '../../../services/sql-database/sql-database.service';
 import {timeSplits} from '../../../utils/cache-live-range/cache-live-range';
 import {DataConnectorReport} from './base.report';
-import {DateRange} from '../../../../../shared/interfaces/date-range';
-import {Dictionary} from '../../../../../shared/interfaces/dictionary.interface';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {escapeDBString} from '../../../utils/escape-db-string/escape-db-string';
-import {dayTime, toShortISO} from '../../../../../shared/utils/date/date';
+import {dayTime, toShortISO} from '@pma/shared/utils/date/date';
 import {splitDateRange} from '../../../utils/split-date-range/split-date-range';
 import {ServerError} from '../../../utils/errors/errors';
 import {ExtraTablesJoin, ExtraTablesJoinContent} from '../base.connector';
-import {SchemaItem} from '../../../../../shared/types/connector';
+import {SchemaItem} from '@pma/shared/types/connector';
 import {accountsService, organizationsService} from '../../../services';
 
 interface CachedDataQuery {

@@ -1,9 +1,9 @@
-import {DateRange} from '../../../../../../../shared/interfaces/date-range';
-import {Dictionary} from '../../../../../../../shared/interfaces/dictionary.interface';
+import {DateRange} from '@pma/shared/interfaces/date-range';
+import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {ConnectorReport} from '../report/connector.report';
-import {SchemaItem} from '../../../../../../../shared/types/connector';
+import {SchemaItem} from '@pma/shared/types/connector';
 import {SystemLogEntry, SystemLogsService} from '../../../../../../../functions/src/services/system-logs/system-logs.service';
-import {dayTime, mysqlDate, toShortISO} from '../../../../../../../shared/utils/date/date';
+import {dayTime, mysqlDate, toShortISO} from '@pma/shared/utils/date/date';
 import {ProviderAccountDocument} from '../../account.document';
 import {accountsService, organizationsService, sql} from '../../../../../../../functions/src/services';
 import {SQLDatabaseService} from '../../../../../../../functions/src/services/sql-database/sql-database.service';

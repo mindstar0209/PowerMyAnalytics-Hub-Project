@@ -17,7 +17,8 @@ import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-
 import {TranslocoService} from '@ngneat/transloco';
 import {Dictionary} from '../../../../../../shared/interfaces/dictionary.interface';
 import {OAUTH_TYPES} from '@pma/shared/interfaces/oauth';
-import { ProviderAccountAddedComponent } from './components/provider-account-added/provider-account-added.component';
+import {ProviderAccountAddedComponent} from './components/provider-account-added/provider-account-added.component';
+import {ProviderDialogComponent} from './components/provider-dialog/provider-dialog.component';
 
 @Component({
   selector: 'app-connectors',
@@ -105,12 +106,22 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
 
   private onQueryParams() {
     this.route.queryParams.pipe(
-      map(params => params.provider),
       distinctUntilChanged(),
       filter(Boolean),
-      tap((provider: ProviderType) => {
-        // Add account when user clicks on provider card
-        this.addAccount(provider);
+      tap((params: any) => {
+        // Add account for given provider
+        if (params.provider) {
+          const provider = params.provider;
+
+          if (params.redirect_uri && params.state && params.scope) {
+            // Add account initiated from Data Studio
+            // E.G. providers?provider=linkedin&client_id=PMA-GDS-YW1pdA&response_type=code&redirect_uri=xxxk&state=xxx&scope=pma&approval_prompt=force
+            this.openProviderDialog(provider);
+          } else {
+            // Add account initiated from Hub, when user clicks on provider card
+            this.addAccount(provider);
+          }
+        }
       }),
       takeUntil((this.ngUnsubscribe))
     ).subscribe();
@@ -121,6 +132,18 @@ export class ProvidersComponent extends BaseComponent implements OnInit {
       first(),
       filter(params => params.redirect_uri && params.state && !params.scope),
       tap((params) => this.store.dispatch(new RedirectThirdParty(params.redirect_uri, params.state))),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  private openProviderDialog(providerType: ProviderType) {
+    const dialogRef = this.dialog.open(ProviderDialogComponent, {
+      data: {type: providerType},
+      panelClass: ['provider-dialog', 'main-dialog']
+    });
+
+    dialogRef.afterClosed().pipe(
+      tap(() => this.router.navigate([])),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
   }

@@ -9,7 +9,7 @@ import {SnapchatAccount, SnapchatOAuthProvider} from './snapchat.oauth';
 import * as moment from 'moment-timezone';
 import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {attributionWindows, conversionTypeOptions, snapchatAccountReportTypes, snapchatAttributionReportTypes, snapchatBreakdownConversionMetrics, snapchatBreakdownDimensions, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
+import {attributionWindows, conversionTypeOptions, snapchatAccountReportTypes, snapchatAttributionReportTypes, snapchatBreakdownDimensions, snapchatConversionMetrics, snapchatCoreMetrics, snapchatAdditionalMetrics, snapchatBreakdownMetrics} from './snapchat.config';
 import {Request} from 'express';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {accountsService} from '../../services';
@@ -174,7 +174,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       organization_name: org.organization.name
     }));
 
-    const accounts: any = await Promise.all(reducedOrganizations.map(async(org: any) => {
+    const accounts: any = await Promise.all(reducedOrganizations.map(async (org: any) => {
       const adAccounts = await this.provider.requestSync(`organizations/${org.organization_id}/adaccounts`, token, 'adaccounts', {
         limit: 1000
       });
@@ -433,7 +433,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
           breakdown: 'ad',
           start_time: start,
           end_time: end,
-          fields: subsetFields(snapchatCoreMetrics.concat(snapchatConversionMetrics), config.fields).join(',')
+          fields: subsetFields((snapchatCoreMetrics.concat(snapchatConversionMetrics)).concat(snapchatAdditionalMetrics), config.fields).join(',')
         });
         res = req.data;
 
@@ -454,7 +454,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
           report_dimension: snapchatBreakdownDimensions[config.type],
           start_time: start,
           end_time: end,
-          fields: subsetFields(snapchatBreakdownMetrics.concat(snapchatBreakdownConversionMetrics), config.fields).join(',')
+          fields: subsetFields(snapchatBreakdownMetrics.concat(snapchatConversionMetrics), config.fields).join(',')
         });
         res = req.data.total_stats[0].total_stat;
 

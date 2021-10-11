@@ -10,6 +10,7 @@ import {organizationsService, sql} from '../../services';
 export class SQLIntegration implements TaskManager {
   type = 'sql_integration';
 
+  asyncPrefix = 'zzzz';
 
   canRun(task: Task, management: any) {
     return true;

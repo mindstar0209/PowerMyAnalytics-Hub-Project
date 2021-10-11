@@ -11,8 +11,10 @@ export const pinterestAuthenticationConfig: PinterestAuthenticationConfig = {
   clientSecret: 'ae45ce980a7b18bb892a315798aa4658df27c26b',
   tokenHost: 'https://api.pinterest.com/',
   tokenPath: 'v3/oauth/access_token/',
+  // tokenPath: 'v5/oauth/token', TODO V5 token endpoint
   authorizationHost: 'https://www.pinterest.com/',
   authorizationPath: 'oauth',
   authScope: 'read_boards,read_pins,read_user_followers,read_users,read_advertisers,read_campaigns,read_pin_promotions',
+  // authScope: 'boards:read,pins:read,user_accounts:read,ads:read', TODO V5 scopes
   apiUrl: 'https://api.pinterest.com/v3/'
 };

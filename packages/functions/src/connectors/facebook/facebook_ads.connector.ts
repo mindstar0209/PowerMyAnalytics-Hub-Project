@@ -199,7 +199,7 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
   async accountConfig(account: FacebookAccount): Promise<ConfigItem[]> {
     const adAccounts = await this.getAdAccounts(account.token);
-    const windows = this.buildAttributionWindows();
+    // const windows = this.buildAttributionWindows();
 
     await accountsService.update(this.provider.id(account), {accounts: adAccounts});
 
@@ -207,22 +207,23 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
       {
         type: 'SELECT_MULTIPLE',
         name: this.configMainKey,
-        displayName: 'Ads Account',
+        displayName: 'Ad Accounts',
         helpText: 'Select the account you want to report on',
         options: adAccounts.map(a => ({
           label: this.adAccountName(a),
           value: a.id
         }))
-      }, {
-        type: 'SELECT_SINGLE',
-        name: 'action_attribution_windows',
-        displayName: 'Action Attribution Windows',
-        helpText: 'Select the attribution to report on (by default, we use your adset level attribution settings)',
-        integrations: {
-          ga: false
-        },
-        options: Object.entries(windows).map(([value, label]) => ({label: label, value}))
-      }
+      },
+      // {
+      //   type: 'SELECT_SINGLE',
+      //   name: 'action_attribution_windows',
+      //   displayName: 'Action Attribution Windows',
+      //   helpText: 'Select the attribution to report on (by default, we use your adset level attribution settings)',
+      //   integrations: {
+      //     ga: false
+      //   },
+      //   options: Object.entries(windows).map(([value, label]) => ({label: label, value}))
+      // }
     ];
   }
 
@@ -329,10 +330,11 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
         label: extract.label + ' (' + extract.tables.join(', ') + ')',
         description: extract.description || '',
         dataType: 'NUMBER',
+        live: extract.field === 'unique_actions',
         dependencies: [
           extract.field + '_raw',
-          'click_attribution',
-          'view_attribution',
+          // 'click_attribution',
+          // 'view_attribution',
         ],
         semantics: {
           conceptType: 'METRIC',
@@ -578,7 +580,8 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
             until: toShortISO(end)
           },
           breakdowns: breakdowns.join(','),
-          action_breakdowns: actionBreakdowns.join(',')
+          action_breakdowns: actionBreakdowns.join(','),
+          use_unified_attribution_setting: 'true' // Get the data the way the user sees it in the UI
         });
 
         return new AsyncDataResponse(req);
@@ -767,40 +770,52 @@ export class FacebookAdsConnector extends DataConnector<FacebookAccount, Faceboo
 
     // Expand attribution fields
     return filteredData.map(datum => {
-      if ('click_attribution' in datum && 'view_attribution' in datum) {
-        // Override adset attribution window if selected in config
-        if (config && config.action_attribution_windows) {
-          datum.click_attribution = null;
-          datum.view_attribution = null;
-
-          // Parse config attribution windows
-          if (config.action_attribution_windows !== 'none') {
-            const windows = config.action_attribution_windows.split(',');
-            for (const window of windows) {
-              const [days, type] = window.split('d_');
-              datum[type + '_attribution'] = Number(days);
-            }
-          }
-        }
-
-        for (const prefix of Object.keys(attributionFields)) {
-          const rawField = prefix + '_raw';
-          if (datum[rawField]) {
-            const expanded: any = JSON.parse(datum[rawField]);
-            Object.entries(expanded).forEach(([key, values]: [string, any]) => {
-              const cleanKey = key.replace('offsite_conversion.custom.', '').replace(/\./g, '__');
-              const fieldKey = `${prefix}_${cleanKey}`;
-              if (!datum.click_attribution && !datum.view_attribution) {
-                datum[fieldKey] = values.value;
-              } else {
-                const click = values[datum.click_attribution + 'd_click'] || 0;
-                const view = values[datum.view_attribution + 'd_view'] || 0;
-                datum[fieldKey] = click + view;
-              }
-            });
-          }
+      for (const prefix of Object.keys(attributionFields)) {
+        const rawField = prefix + '_raw';
+        if (datum[rawField]) {
+          const expanded: any = JSON.parse(datum[rawField]);
+          Object.entries(expanded).forEach(([key, values]: [string, any]) => {
+            const cleanKey = key.replace('offsite_conversion.custom.', '').replace(/\./g, '__');
+            const fieldKey = `${prefix}_${cleanKey}`;
+            datum[fieldKey] = values.inline || values.value;
+          });
         }
       }
+
+      // if ('click_attribution' in datum && 'view_attribution' in datum) {
+      //   // Override adset attribution window if selected in config
+      //   if (config && config.action_attribution_windows) {
+      //     datum.click_attribution = null;
+      //     datum.view_attribution = null;
+      //
+      //     // Parse config attribution windows
+      //     if (config.action_attribution_windows !== 'none') {
+      //       const windows = config.action_attribution_windows.split(',');
+      //       for (const window of windows) {
+      //         const [days, type] = window.split('d_');
+      //         datum[type + '_attribution'] = Number(days);
+      //       }
+      //     }
+      //   }
+      //
+      //   for (const prefix of Object.keys(attributionFields)) {
+      //     const rawField = prefix + '_raw';
+      //     if (datum[rawField]) {
+      //       const expanded: any = JSON.parse(datum[rawField]);
+      //       Object.entries(expanded).forEach(([key, values]: [string, any]) => {
+      //         const cleanKey = key.replace('offsite_conversion.custom.', '').replace(/\./g, '__');
+      //         const fieldKey = `${prefix}_${cleanKey}`;
+      //         if (!datum.click_attribution && !datum.view_attribution) {
+      //           datum[fieldKey] = values.value;
+      //         } else {
+      //           const click = values[datum.click_attribution + 'd_click'] || 0;
+      //           const view = values[datum.view_attribution + 'd_view'] || 0;
+      //           datum[fieldKey] = click + view;
+      //         }
+      //       });
+      //     }
+      //   }
+      // }
       return datum;
     });
   }

@@ -15,7 +15,7 @@ export class OnWriteGAImport extends OnWriteDocument {
       handler: this.onUpdateGAFields.bind(this)
     }
   ];
-  
+
   constructor(private gaImporter: GoogleAnalyticsImporter, private tasker: Tasker) {
     super();
   }

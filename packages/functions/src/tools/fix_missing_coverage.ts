@@ -1,5 +1,4 @@
-import {ConnectorsList, tasker} from '../connectors';
-import {accountsService, organizationsService, sql} from '../services';
+import {sql} from '../services';
 import {DataConnector} from '../connectors/base/base.connector';
 import {ProviderAccountDocument} from '../connectors/base/account.document';
 import {dayTime, toShortISO} from '../../../shared/utils/date/date';
@@ -16,14 +15,20 @@ function getDaysArray(s: Date, e: Date) {
   return a;
 }
 
-const ALL_DATES = new Set(getDaysArray(new Date('2020-01-01'), new Date('2021-07-15')));
+const startDate = new Date();
+startDate.setFullYear(startDate.getFullYear() - 1);
+
+const endDate = new Date();
+endDate.setDate(endDate.getDate() - 5);
+
+const ALL_DATES = new Set(getDaysArray(startDate, endDate));
 
 async function getAccountNonCoverage(connector: DataConnector, accounts: ProviderAccountDocument[]) {
   const ids = '"' + accounts.map(a => connector.provider.id(a)).join('", "') + '"';
   const query = `
   SELECT refId, subType, query, GROUP_CONCAT(CONCAT(start, "/", end)) as dates
   FROM \`pma-meta\`.jobs
-  WHERE refId IN (${ids}) AND type = '${connector.type}' AND finishDate IS NOT NULL 
+  WHERE refId IN (${ids}) AND type = '${connector.type}' AND finishDate IS NOT NULL AND subType NOT IN ('report', 'config', 'coverage')
   GROUP BY refId, subType, query`;
 
   const rows = await sql.query(query);
@@ -53,7 +58,7 @@ async function getAccountNonCoverage(connector: DataConnector, accounts: Provide
 }
 
 function getLastRange(dates: Set<string>): DateRange<string> {
-  const arr = [...dates].sort().reverse().slice(0, 31 + 1); // Max 31 days
+  const arr = [...dates].sort().reverse().slice(0, 30 + 1); // Max 31 days
   let i;
   for (i = 1; i < arr.length; i++) {
     if (new Date(arr[i - 1]).getTime() - new Date(arr[i]).getTime() > dayTime * 1.5) {
@@ -66,44 +71,48 @@ function getLastRange(dates: Set<string>): DateRange<string> {
   };
 }
 
-async function main() {
-  const organizations = new Set(await organizationsService.listActiveIds());
+export async function getMissingCoverageTasks(connector: DataConnector, accounts: ProviderAccountDocument[]) {
+  const tasks = [];
 
-  for (const connector of ConnectorsList.filter(c => c.type === 'facebook_ads')) {
-    const tasks = [];
+  const allNonCoverage = await getAccountNonCoverage(connector, accounts);
 
-    const accounts = await accountsService.listActiveByProvider(connector.provider.type, organizations);
+  for (const account of accounts) {
+    const nonCoverage = allNonCoverage[connector.provider.id(account)];
 
-    const allNonCoverage = await getAccountNonCoverage(connector, accounts);
-
-    for (const account of accounts) {
-      const nonCoverage = allNonCoverage[connector.provider.id(account)];
-
-      const queries = connector.queries(account);
-      for (const key of Object.keys(queries)) {
-        if (!nonCoverage || !(key in nonCoverage) || key in connector.lifetimeReporting || key in connector.overrideQueryDays || connector.dontFetch.has(key) || connector.dateRangeInvariant.has(key)) {
-          continue;
-        }
-        for (const query of queries[key] as any[]) {
-          const nc = nonCoverage[key][JSON.stringify(query)];
-          if (nc && nc.size > 0) {
-            const dateRange = getLastRange(nc);
-            tasks.push(connector.getSingleTask(account, dateRange, key, query));
-          }
+    const queries = connector.queries(account);
+    for (const key of Object.keys(queries)) {
+      if (!nonCoverage || !(key in nonCoverage) || key in connector.lifetimeReporting || key in connector.overrideQueryDays || connector.dontFetch.has(key) || connector.dateRangeInvariant.has(key)) {
+        continue;
+      }
+      for (const query of queries[key] as any[]) {
+        const nc = nonCoverage[key][JSON.stringify(query)];
+        if (nc && nc.size > 0) {
+          const dateRange = getLastRange(nc);
+          tasks.push(connector.getSingleTask(account, dateRange, key, query));
         }
       }
     }
-
-    console.log('tasks', tasks.length);
-
-    await tasker.create(tasks, true);
   }
 
+  console.log('tasks', tasks.length);
+  return tasks;
 }
 
-main()
-  .then(() => process.exit(0))
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  });
+// async function main() {
+//   const organizations = new Set(await organizationsService.listActiveIds());
+//
+//   for (const connector of ConnectorsList.filter(c => c.type === 'bing')) {
+//     const accounts = await accountsService.listActiveByProvider(connector.provider.type, organizations);
+//
+//     const tasks = await getMissingCoverageTasks(connector, accounts);
+//     await tasker.create(tasks, true);
+//   }
+//
+// }
+//
+// main()
+//   .then(() => process.exit(0))
+//   .catch((e) => {
+//     console.error(e);
+//     process.exit(1);
+//   });

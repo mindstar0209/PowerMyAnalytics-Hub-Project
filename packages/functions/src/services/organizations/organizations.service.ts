@@ -92,13 +92,15 @@ export class OrganizationsService {
    * Update usage for account, connector and usage key
    */
   async updateUsage(id: string, accountId: string, type: string, usageKeys: string[], usageNames: (string | null)[], date: string): Promise<any> {
-    const updateObj: Dictionary<string> = {};
+    const updateObj: Dictionary<any> = {};
     usageKeys.forEach((k, i) => {
       updateObj[`connections.${accountId}.usage.${type}.${k}`] = date;
       const name = usageNames[i];
       if (name) {
         updateObj[`connections.${accountId}.usageNames.${type}.${k}`] = name;
       }
+      // TODO remove the above usage updated on each connection level. Only keep org level
+      updateObj[`usage.${type}.${accountId}.${k}`] = {date, name, isActive: true};
     });
 
     const ref = this.organizationRef(id);

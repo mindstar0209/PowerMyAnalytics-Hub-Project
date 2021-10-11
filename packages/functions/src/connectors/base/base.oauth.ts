@@ -142,9 +142,9 @@ export abstract class ConnectorOAuthProvider<T extends ProviderAccountDocument =
     return accountsService.addOrganization(accountId, organizationId);
   }
 
-  async lostAccountCredentials(account: T) {
+  async lostAccountCredentials(account: T, message = '') {
     const accountId = this.id(account);
-    await accountsService.update(accountId, {'token.invalid': true});
+    await accountsService.update(accountId, {'token.invalid': true, 'token.message': message});
     await notificationsService.notifyAccountTokenExpired(accountsService.accountRef(accountId), this, account.name, account.organizations || []);
   }
 

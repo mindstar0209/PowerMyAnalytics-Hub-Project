@@ -59,6 +59,7 @@ export class ShopifyConnector extends DataConnector<ShopifyAccount, ShopifyOAuth
   };
 
   tasksManagementParallelCounter = 1;
+  asyncPrefix = '0000'; // Start of list
 
   dataStudioConfig = {
     appsScriptId: '1mdeiD4MdcsUSKtlTUvqRAC_8egV1TlkmaAtnU748YlcvkzJORP58HzSL',

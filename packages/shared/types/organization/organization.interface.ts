@@ -54,6 +54,7 @@ export interface OrganizationBilling<Time = Date> {
   };
   coupon?: OrganizationBillingCoupon;
   users: string[];
+  trialExtendedCount?: number;
 }
 
 export interface OrganizationBillingDetails {

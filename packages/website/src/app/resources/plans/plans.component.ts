@@ -8,7 +8,7 @@ import {BaseComponent} from '@shared/components/base/base.component';
 import {catchError, distinctUntilChanged, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {FetchPricingInfo} from '@store/app/app.actions';
 import {AppStatePricingModel} from '@store/app/app.state';
-import {ChangeOrganizationBillingCode} from '@store/organizations/organizations.actions';
+import {ChangeOrganizationBillingCode, ChangePlanAndExtendTrial} from '@store/organizations/organizations.actions';
 import {MatDialog} from '@angular/material/dialog';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
@@ -93,6 +93,8 @@ export class PlansComponent extends BaseComponent implements OnInit {
 
   estimateDataSource: MatTableDataSource<any>;
   estimateColumns: string[] = ['rowLabel', 'plan', 'accounts', 'locations', 'users', 'spreadsheets', 'total'];
+
+  trialExtendedCountMax = 1;
 
   constructor(private store: Store,
               private snackBar: MatSnackBar,
@@ -198,6 +200,24 @@ export class PlansComponent extends BaseComponent implements OnInit {
     });
   }
 
+  canChangePlan(): boolean {
+    if (this.organization && (this.organization.billing.isActive || this.canExtendTrial())) {
+      return true;
+    }
+
+    return false;
+  }
+
+  canExtendTrial(): boolean {
+    if (this.organization &&
+        this.organization.billing.status === 'trial_expired' &&
+        (!this.organization.billing.trialExtendedCount || this.organization.billing.trialExtendedCount < this.trialExtendedCountMax)) {
+      return true;
+    }
+
+    return false;
+  }
+
   changePlan(plan: SubscriptionPlan, title: string, message: string = '') {
     // Get new plan code/period
 
@@ -215,7 +235,15 @@ export class PlansComponent extends BaseComponent implements OnInit {
     dialogRef.componentInstance.action.pipe(
       filter(Boolean),
       tap(() => dialogRef.componentInstance.isLoading = true),
-      switchMap(() => this.store.dispatch(new ChangeOrganizationBillingCode(planCodeNew))),
+      switchMap(() => {
+        if (this.canExtendTrial()) {
+          // Change the plan and extend trial for a subscription with status 'trial_expired'
+          return this.store.dispatch(new ChangePlanAndExtendTrial(planCodeNew));
+        } else {
+          // Change the plan for an active subscription
+          return this.store.dispatch(new ChangeOrganizationBillingCode(planCodeNew));
+        }
+      }),
       tap(() => {
         console.log('Plan updated:', planCodeNew);
         this.planCurrent.plan = plan;

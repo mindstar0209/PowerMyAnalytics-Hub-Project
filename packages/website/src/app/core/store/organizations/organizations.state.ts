@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, SetIntegrationStatus, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemovePaymentMethod, CollectInvoices, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails, RemoveSQLDatabase, UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, SetIntegrationStatus, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemovePaymentMethod, CollectInvoices, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails, RemoveSQLDatabase, UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage, ChangePlanAndExtendTrial} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, tap} from 'rxjs/operators';
@@ -261,6 +261,15 @@ export class OrganizationsState implements NgxsOnInit {
       const promise = await this.service.changeBillingCode(getState().selectedId, planCode);
       updatePrice();
       return promise;
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  @Action(ChangePlanAndExtendTrial)
+  async changePlanAndExtendTrial({getState, dispatch}: StateContext<OrganizationsStateModel>, {planCode}: ChangePlanAndExtendTrial) {
+    try {
+      return await this.service.changePlanAndExtendTrial(getState().selectedId, planCode);
     } catch (e) {
       dispatch(new DisplayError(e));
     }

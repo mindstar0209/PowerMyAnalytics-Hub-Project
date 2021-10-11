@@ -243,8 +243,7 @@
                 <td></td>
                 <td></td>
                 <td *ngFor="let plan of plansFiltered" class="td-align-center">
-                  <ng-container
-                    *ngIf="organization && organization.billing.isActive">
+                  <ng-container *ngIf="canChangePlan()">
                     <button mat-flat-button class="button-standard"
                             (click)="changePlan(plan, t('changePlanConfirm'))"
                             *ngIf="planCurrent.codeMonthly == plan.monthlyCode && planCurrent.code == plan.monthlyCode && isYearly">{{t('switchToYearly')}}</button>

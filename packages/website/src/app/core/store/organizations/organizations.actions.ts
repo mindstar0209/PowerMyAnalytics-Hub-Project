@@ -66,6 +66,13 @@ export class ChangeOrganizationBillingCode {
   }
 }
 
+export class ChangePlanAndExtendTrial {
+  static readonly type = '[Organizations] Change Plan And Extend Trial';
+
+  constructor(public planCode: string) {
+  }
+}
+
 export class UpdateOrganizationBillingDetails {
   static readonly type = '[Organizations] Update Organization Billing Details';
 

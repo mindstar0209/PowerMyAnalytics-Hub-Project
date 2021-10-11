@@ -90,6 +90,8 @@ export interface Task extends InitialTask<string> {
 export interface TaskManager {
   type: string;
 
+  asyncPrefix: string;
+
 
   canRun(task: Task, management: any): boolean;
 
@@ -363,7 +365,7 @@ export class Tasker {
       const isPreviousAsync = task.auxiliary && task.auxiliary.async;
       const isNextAsync = extraTasks[0].auxiliary && extraTasks[0].auxiliary.async;
 
-      const newTaskPrefix = (!isPreviousAsync && isNextAsync) ? (extraTasks[0].priority ? '-zzzz' : 'zzzz') + '-' : '';
+      const newTaskPrefix = (!isPreviousAsync && isNextAsync) ? (extraTasks[0].priority ? '-' + runner.asyncPrefix : runner.asyncPrefix) + '-' : '';
       extraTasks[0].taskId = newTaskPrefix + taskId;
 
       // Creating additional tasks

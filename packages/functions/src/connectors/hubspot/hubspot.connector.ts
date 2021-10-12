@@ -584,6 +584,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           }
 
           // resolve ids
+          fixed.hubspot_owner = dealOwners[fixed.hubspot_owner_id];
           fixed.hs_persona = contactPersona[fixed.hs_persona];
 
           delete contacts[index]; // clean memory

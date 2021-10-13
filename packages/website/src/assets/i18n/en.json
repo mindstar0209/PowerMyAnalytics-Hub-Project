@@ -179,9 +179,12 @@
     "message.accounts": "Accounts Usage",
     "button.configureConnection": "SQL Settings",
     "button.addAccounts": "Add Accounts",
+    "button.removeUsage": "Remove Selected Connections",
     "removeSqlConfirm": "Are you sure you want to remove the database connection?",
     "removeSqlDone": "Successfully removed the database connection",
     "updateSqlDone": "Successfully updated database credentials",
+    "removeUsageConfirm": "Are you sure you want to remove the selected connections?",
+    "removeUsageDone": "Successfully removed the selected connections",
     "form": {
       "host.placeholder": "Host",
       "host.tooltip": "Provide the IP address or domain name of the SQL server",

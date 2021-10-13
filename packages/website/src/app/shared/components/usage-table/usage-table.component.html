@@ -4,11 +4,17 @@
     <ng-container matColumnDef="connector">
       <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('connector') }}</th>
       <td *matCellDef="let usage" mat-cell>
-        <app-picture *ngIf="connectors$ | async as connectors"
-                     [alt]="connectors.entities[usage.connector]?.title"
-                     [formats]="['png']"
-                     [matTooltip]="connectors.entities[usage.connector]?.title"
-                     [srcset]="connectors.entities[usage.connector]?.logoPath"></app-picture>
+        <div class="flex-row-start flex-row-align-center">
+          <div *ngIf="isSelectionAllowed">
+            <mat-checkbox (change)="checkUsage($event.checked, usage.accountId, usage.connector, usage.usageKey)" class="usage-checkbox"></mat-checkbox>
+          </div>
+          
+          <app-picture *ngIf="connectors$ | async as connectors"
+                      [alt]="connectors.entities[usage.connector]?.title"
+                      [formats]="['png']"
+                      [matTooltip]="connectors.entities[usage.connector]?.title"
+                      [srcset]="connectors.entities[usage.connector]?.logoPath"></app-picture>
+        </div>
       </td>
     </ng-container>
 

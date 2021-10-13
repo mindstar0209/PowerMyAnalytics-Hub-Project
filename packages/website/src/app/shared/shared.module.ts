@@ -76,6 +76,8 @@ import {IntegrationComponent} from './components/integration/integration.compone
 import {UsageTableComponent} from './components/usage-table/usage-table.component';
 import {BackfillMenuModule} from '../components/backfill-menu/backfill-menu.module';
 
+import {MatCheckboxModule} from '@angular/material/checkbox';
+
 const sharedPipes = [
   UserPipe,
   DocumentPipe,
@@ -142,7 +144,8 @@ const sharedComponents = [
     MatCardModule,
     MatTableModule,
     MatPaginatorModule,
-    BackfillMenuModule
+    BackfillMenuModule,
+    MatCheckboxModule
   ],
   providers: [
     ...sharedPipes,

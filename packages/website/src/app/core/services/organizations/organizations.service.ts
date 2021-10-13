@@ -158,6 +158,16 @@ export class OrganizationsService extends BaseService {
   }
 
   /**
+   * Change plan and extend trial period
+   * @param organizationId string
+   * @param planCode string
+   */
+   changePlanAndExtendTrial(organizationId: string, planCode: string) {
+    const url = environment.apiEndpoint + `/subscriptions-extendTrial?organizationId=${organizationId}&planCode=${planCode}`;
+    return this.http.get<any>(url).pipe(first()).toPromise();
+  }
+
+  /**
    * Update Billing Information
    * @param organizationId string
    * @param details OrganizationBillingDetails

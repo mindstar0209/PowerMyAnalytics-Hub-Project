@@ -1,0 +1,43 @@
+import {NgModule} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {SharedModule} from '@shared/shared.module';
+import {TranslocoModule} from '@ngneat/transloco';
+import {MatButtonModule} from '@angular/material/button';
+import {MatFormFieldModule} from '@angular/material/form-field';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
+import {MatInputModule} from '@angular/material/input';
+import {MatDialogModule} from '@angular/material/dialog';
+import {MatProgressBarModule} from '@angular/material/progress-bar';
+import {MatCardModule} from '@angular/material/card';
+import {MatTooltipModule} from '@angular/material/tooltip';
+import {MatChipsModule} from '@angular/material/chips';
+import {MatRadioModule} from '@angular/material/radio';
+import {MatSlideToggleModule} from '@angular/material/slide-toggle';
+import {SettingsRoutingModule} from './settings-routing.module';
+import {SettingsComponent} from './settings.component';
+
+@NgModule({
+  declarations: [
+    SettingsComponent,
+  ],
+  imports: [
+    CommonModule,
+    SettingsRoutingModule,
+    SharedModule,
+    TranslocoModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    FormsModule,
+    ReactiveFormsModule,
+    MatInputModule,
+    MatDialogModule,
+    MatProgressBarModule,
+    MatCardModule,
+    MatTooltipModule,
+    MatChipsModule,
+    MatRadioModule,
+    MatSlideToggleModule
+  ]
+})
+export class SettingsModule {
+}

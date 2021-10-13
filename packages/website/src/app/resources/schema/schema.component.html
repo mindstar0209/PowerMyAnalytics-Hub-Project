@@ -1,0 +1,199 @@
+<ng-container *transloco="let t; read: 'resources.schema'">
+  <app-page-title [title]="t('title')" [icon]="'schema'"></app-page-title>
+
+  <div class="container-vertical">
+    <!-- List header -->
+    <div class="flex-row-between flex-row-align-center list-header input-smaller">
+
+      <!-- Left side -->
+      <div class="flex-row-start flex-row-align-center">
+        <!-- Connector logo -->
+        <ng-container *ngIf="connectors$ | async as connectors">
+          <app-picture class="list-header-element connector-logo"
+                      [alt]="connectors.entities[connector.value]?.title"
+                      [formats]="['png']"
+                      [matTooltip]="connectors.entities[connector.value]?.title"
+                      [matTooltipClass]="'explanation-tooltip'"
+                      [srcset]="connectors.entities[connector.value]?.logoPath"
+                      [encapsulate]="'height'"></app-picture>
+        </ng-container>
+
+        <!-- Connector select -->
+        <mat-form-field appearance="outline" class="list-header-element input-connector" *ngIf="connectors$ | async as connectors">
+          <mat-label>Connector</mat-label>
+          <mat-select (selectionChange)="connector.next($event.value)" [value]="connector.value">
+            <mat-option *ngFor="let connectorObject of connectorsFiltered" [value]="connectorObject.type">
+              {{ connectorObject.title }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Language select -->
+        <mat-form-field appearance="outline" class="list-header-element input-language">
+          <mat-label>Language</mat-label>
+          <mat-select (selectionChange)="language.next($event.value)" [value]="language.value">
+            <mat-option *ngFor="let lang of languages" [value]="lang">
+              {{ 'languages.' + lang | transloco }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Right side -->
+      <div class="flex-row-end flex-row-align-center">
+        <!-- Field search -->
+        <mat-form-field appearance="outline" class="list-header-element input-field-search">
+          <mat-label>{{ t('filter.search') }}</mat-label>
+          <input [(ngModel)]="filterSearch" matInput (keyup)="updateTable()"/>
+
+          <button mat-button *ngIf="filterSearch" matSuffix mat-icon-button aria-label="Clear" (click)="filterSearch = ''; updateTable()">
+            <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+          </button>
+          <button mat-button *ngIf="!filterSearch" matSuffix mat-icon-button aria-label="Search">
+            <mat-icon fontSet="material-icons-outlined">search</mat-icon>
+          </button>
+        </mat-form-field>
+        
+        <!-- Field type select -->
+        <mat-form-field appearance="outline" class="list-header-element input-field-type">
+          <mat-label>{{t('filter.fieldType')}}</mat-label>
+          <mat-select [(ngModel)]="filterFieldType" (selectionChange)="updateTable()">
+            <mat-option [value]="'all'">All</mat-option>
+            <mat-option [value]="'dimension'">Dimension</mat-option>
+            <mat-option [value]="'metric'">Metric</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Report type select -->
+        <mat-form-field appearance="outline" class="list-header-element input-report-type">
+          <mat-label>{{t('filter.table')}}</mat-label>
+          <mat-select [(ngModel)]="filterTable" (selectionChange)="updateTable()">
+            <mat-option [value]="'all'">All reports</mat-option>
+            <mat-option *ngFor="let table of tables" [value]="table.value">{{ table.label }} ({{ table.fieldCount }} fields)</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Clear all filters 
+        <button mat-button matSuffix mat-icon-button aria-label="Clear" (click)="clearFilters()"
+              [matTooltipPosition]="'right'" [matTooltip]="t('clearFilters')" [matTooltipClass]="'explanation-tooltip'">
+          <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+        </button>-->
+      </div>
+    </div>
+
+    <!-- Field counts -->
+    <br/>
+    <ul>
+      <li id="li-field-counts">
+        <span>{{t('messageFilteredFields')}}:</span>&nbsp;&nbsp;
+        <span class="field-count">{{ fieldsCountFilters }}</span>
+        &nbsp;of&nbsp;
+        <span class="field-count">{{ fieldsCountTotal }}</span>
+      </li>
+      <li *ngIf="fieldsCountSelected > 0">
+        <span>{{t('messageCompatibleFields')}}:&nbsp;&nbsp;</span>
+        <span *ngIf="fieldsCountAvailable > 0" class="field-count">{{ fieldsCountAvailable }}</span>
+        &nbsp;of&nbsp;
+        <span class="field-count">{{ fieldsCountTotal }}</span>
+      </li>
+    </ul>
+  
+    <!-- Selected fields -->
+    <ul>
+      <li *ngIf="fieldsCountSelected == 0">
+        <span>{{t('messageSelectFields')}}</span>
+      </li>
+      <li *ngIf="fieldsCountSelected > 0">
+        <div id="fields-selected" class="flex-row-start flex-row-align-center">
+          <div>{{t('messageSelectedFields')}}:&nbsp;&nbsp;</div>
+          <div class="field-count">{{fieldsCountSelected}}&nbsp;&nbsp;</div>
+          <button mat-icon-button aria-label="Clear" (click)="clearSelectedFields()"
+                  [matTooltipPosition]="'right'" [matTooltip]="t('clearFields')" [matTooltipClass]="'explanation-tooltip'">
+            <mat-icon fontSet="material-icons-outlined">close</mat-icon>
+          </button>
+          <div class="field-count">{{fieldsSelected}}</div>
+        </div>
+      </li>
+    </ul>
+
+    <!-- Loading -->
+    <div *ngIf="isLoadingSchema">
+      <br/>
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    </div>
+
+    <!-- Schema table -->
+    <br/>
+    <div class="table-wrapper">
+      <table [dataSource]="dataSource" mat-table matSort>
+
+        <ng-container matColumnDef="fieldSelect">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header></th>
+          <td *matCellDef="let imp" mat-cell>
+              <mat-checkbox [checked]="imp.isSelected" (change)="updateSelection(imp, $event.checked)"></mat-checkbox>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="label">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.field') }}</th>
+          <td *matCellDef="let imp" mat-cell class="field-padding">
+            <strong>{{imp.label}}</strong>
+            &nbsp;
+            <mat-icon fontSet="material-icons-outlined" *ngIf="imp.live" class="color-metric"
+                      [matTooltip]="t('columns.fieldLive')" [matTooltipClass]="'explanation-tooltip'">bolt</mat-icon>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="fieldType">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.fieldType') }}</th>
+          <td *matCellDef="let imp" mat-cell class="field-padding">
+            <span [class.color-dimension]="imp.semantics && imp.semantics.conceptType && imp.semantics.conceptType === 'DIMENSION'"
+                  [class.color-metric]="imp.semantics && imp.semantics.conceptType && imp.semantics.conceptType === 'METRIC'">
+              {{imp.fieldType}}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="description">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.description') }}</th>
+          <td *matCellDef="let imp" mat-cell class="field-padding">
+            <ng-container>{{imp.description}}</ng-container>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="type">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.type') }}</th>
+          <td *matCellDef="let imp" mat-cell class="field-padding">{{imp.typeFomatted}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="tables">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.tables') }}</th>
+          <td *matCellDef="let imp" mat-cell class="field-padding">
+            <div class="tables-list" [matTooltipPosition]="'right'" [matTooltip]="imp.tablesList" [matTooltipClass]="'explanation-tooltip'">
+              {{imp.tablesList}}
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="join">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.joins') }}</th>
+          <td *matCellDef="let imp" mat-cell>{{imp.joinsList}}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="isAdvanced">
+          <th *matHeaderCellDef mat-header-cell mat-sort-header>{{ t('columns.isAdvanced') }}</th>
+          <td *matCellDef="let imp" mat-cell>
+            <mat-icon fontSet="material-icons-outlined" class="color-success" *ngIf="imp.isAdvanced">check_circle</mat-icon>
+            <mat-icon fontSet="material-icons-outlined" class="color-warn" *ngIf="!imp.isAdvanced">disabled_by_default</mat-icon>
+          </td>
+        </ng-container>
+
+        <!-- Row definitions -->
+        <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row id="table-columns"></tr>
+        <tr *matRowDef="let imp; columns: displayedColumns;" mat-row></tr>
+      </table>
+
+      <mat-paginator [pageSizeOptions]="[100, 200]"></mat-paginator>
+    </div>
+  </div>
+</ng-container>

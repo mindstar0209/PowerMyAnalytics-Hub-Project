@@ -1,19 +1,9 @@
-<div class="container-vertical container-wide">
+<ng-container *transloco="let t; read: 'organizations.organization.integrations.hub'">
+  <app-page-title [title]="t('title')" [info]="t('description')" [icon]="'explore'"></app-page-title>
+  <app-page-header [page]="'dataExplorer'"></app-page-header>
 
-  <div id="integration-header" class="flex-row-between flex-row-align-start">
-    <div>
-      <h6>
-        {{'organizations.organization.tabs.integrations.tabs.hub.title' | transloco}}
-        <fa-icon [icon]="['fas', 'info-circle']"
-                [matTooltipClass]="'large-wide-tooltip'" [matTooltipPosition]="'right'"
-                [matTooltip]="'organizations.organization.integrations.hub.description' | transloco"></fa-icon>
-      </h6>
-    </div>
-  </div>
-
-  <!-- No-connections messages -->
-
-  <ng-container *transloco="let t; read: 'organizations.organization.integrations.hub'">
+  <div class="container-vertical container-wide">
+    <!-- No-connections messages -->
     <div *ngIf="connectionsCount == 0">
       {{ t('no-connections') }}
       <br/>
@@ -35,12 +25,6 @@
       <div id="report-container">
         <!-- Report header -->
           <div id="report-header" class="flex-row-between flex-row-align-start">
-            <!-- Header (initial) -->
-            <div *ngIf="requestState == 'requestInitial'">
-              <fa-icon *ngIf="requestState == 'requestInitial'" [icon]="['fas', 'info-circle']" class="color-info"></fa-icon>
-              <span class="report-help">&nbsp;&nbsp;{{ t('help') }}</span>
-            </div>
-
             <!-- Header (report requested) -->
             <mat-progress-bar *ngIf="requestState == 'requestStarted'" mode="indeterminate" ></mat-progress-bar>
             <span *ngIf="requestState == 'requestStarted'" class="report-help">{{ t('loading') }}</span>
@@ -64,5 +48,5 @@
         </ag-grid-angular>
       </div>
     </div>
-  </ng-container>
-</div>
+  </div>
+</ng-container>

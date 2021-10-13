@@ -372,6 +372,48 @@ export class SubscriptionsService {
     return subscription;
   }
 
+  async extendTrialForPlan(organization: admin.firestore.DocumentSnapshot, planCode: string): Promise<any> {
+    // Extend trial for given plan
+    const billing = <OrganizationDocumentBilling>organization.get('billing');
+
+    const updateBody: any = {
+      end_of_term: false,
+      plan: {
+        plan_code: planCode,
+        trial_days: 1
+      },
+    };
+
+    const log = await SystemLogsService.log('zoho', {
+      date: mysqlDate(new Date()),
+      organizationId: organization.id,
+      subscriptionId: billing.subscriptionId,
+      updateType: 'to-zoho',
+      payload: JSON.stringify(updateBody)
+    });
+
+    // Update Zoho
+    let subscription: ZohoSubscription;
+    try {
+      const subscriptionResponse = await this.request<ZohoSubscriptionResponse>('subscriptions/' + billing.subscriptionId, 'PUT', updateBody);
+      subscription = subscriptionResponse.subscription;
+    } catch (e) {
+      await log.update({error: e.message});
+      throw e;
+    }
+
+    // Update organization
+    const updateBodyOrganization = {
+      'billing.planCode': planCode,
+      'billing.status': 'trial',
+      'billing.trialExtendedCount': billing.trialExtendedCount ? billing.trialExtendedCount + 1 : 1
+    };
+
+    await this.organizationsService.update(organization.id, updateBodyOrganization);
+
+    return subscription;
+  }
+
   cancelSubscription(subscriptionId: string) {
     return this.request<ZohoSubscriptionResponse>(`subscriptions/${subscriptionId}/cancel`, 'POST');
   }
@@ -676,7 +718,8 @@ export class SubscriptionsService {
         lastBilling: {
           amount: currentBilling.lastBilling.amount,
           date: subscription.last_billing_at ? new Date(subscription.last_billing_at) : currentBilling.lastBilling.date
-        }
+        },
+        trialExtendedCount: currentBilling.trialExtendedCount ? currentBilling.trialExtendedCount : 0
       }
     };
 

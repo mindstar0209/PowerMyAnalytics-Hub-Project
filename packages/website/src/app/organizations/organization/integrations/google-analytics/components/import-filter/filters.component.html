@@ -54,7 +54,7 @@
                 <mat-icon>edit</mat-icon>&nbsp;{{t('form.filter.conditionActionEdit')}}
               </button>
               <button mat-menu-item (click)="deleteFilter(i)">
-                <mat-icon>delete</mat-icon>&nbsp;{{t('form.filter.conditionActionDelete')}}
+                <mat-icon fontSet="material-icons">delete</mat-icon>&nbsp;{{t('form.filter.conditionActionDelete')}}
               </button>
             </mat-menu>
           </div>
@@ -72,8 +72,7 @@
           <input matInput formControlName="filterName">
         </mat-form-field>
 
-        <!-- Condition field 
-          matTooltip="{{field.label}} &#13;&#13; {{field.description}}" -->
+        <!-- Condition field -->
         <mat-form-field>
           <mat-chip-list #chipList aria-label="Field Selection">
             <mat-chip *ngFor="let field of filtersFieldSelected"

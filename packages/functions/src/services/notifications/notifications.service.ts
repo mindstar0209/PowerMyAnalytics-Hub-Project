@@ -42,6 +42,18 @@ export class NotificationsService {
     });
   }
 
+  notifyAnnouncement(ref: FirebaseFirestore.DocumentReference, message: string, linkUrl: string, linkTitle: string) {
+    return admin.firestore().collection('notifications').add({
+      type: NotificationType.Announcement,
+      to: [ref],
+      message: message,
+      linkUrl: linkUrl,
+      linkTitle: linkTitle,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+  }
+
   notifyInvitationDismissal(notification: FirebaseFirestore.DocumentSnapshot) {
     const data: InvitationNotificationDocument = notification.data() as InvitationNotificationDocument;
     return admin.firestore().collection('notifications').add({

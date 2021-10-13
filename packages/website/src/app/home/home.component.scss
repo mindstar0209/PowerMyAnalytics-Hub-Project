@@ -1,17 +1,81 @@
+@import "variables";
+
 .container-vertical {
   align-items: center;
   justify-content: center;
   height: calc(100% - 166px);
+}
 
+.home-login {
+  background-color: white;
+  margin-top: 100px;
+  padding: 24px;
+}
 
-  h6 {
-    margin: 0;
+.home-section {
+  margin-bottom: 16px;
+}
+
+.home-section-md {
+  margin-bottom: 24px;
+}
+
+.home-section-lg {
+  margin-bottom: 32px;
+}
+
+.home-message {
+  font-size: 42px;
+  font-weight: 500;
+}
+
+.home-message-additional {
+  font-size: 36px;
+  font-weight: 400;
+}
+
+.home-bullet {
+  font-size: 16px;
+  margin-left: 16px;
+}
+
+/* Centered area */
+
+.centered {
+  margin: 0 64px;
+  text-align: center;
+}
+
+.sign-in-button {
+  height: 60px;
+  border-radius: 6px;
+  border: 0px;
+  background-color: white;
+  box-shadow: 3px 3px 6px lightgray;
+
+  &:hover {
+    background-color: $color-orange-light;
   }
+}
 
-  app-sign-in-with-google {
-    width: 200px;
+.sign-in-logo {
+  width: 32px;
+  margin: 6px;
+}
 
-    margin: 15px 0;
-  }
+.sign-in-text {
+  font-size: 24px;
+  font-weight: bold;
+  color: $color-blue-nav;
+  margin-left: 16px;
+}
 
+.policy {
+  font-size: 14px;
+}
+
+.policy-link {
+  color: $color-blue;
+  font-weight: 500;
+  text-decoration: none;
 }

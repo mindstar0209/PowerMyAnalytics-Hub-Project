@@ -1,16 +1,20 @@
-import {Component, HostBinding, OnInit} from '@angular/core';
+import {Component, HostBinding, OnInit, ViewChild} from '@angular/core';
 import {MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {distinctUntilChanged, filter, first, map, tap} from 'rxjs/operators';
-import {ActivatedRoute, Router} from '@angular/router';
+import {ActivatedRoute, NavigationEnd, Params, Router} from '@angular/router';
 import {ResetLogs, StreamLogs} from '@store/logs/logs.actions';
 import {LogsDialogComponent} from './components/logs-dialog/logs-dialog.component';
 import {Select, Store} from '@ngxs/store';
-import {Observable, of} from 'rxjs';
+import {combineLatest, Observable, of } from 'rxjs';
 import {MatProgressSpinner, MatSpinner} from '@angular/material/progress-spinner';
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
 import {ResetError, SetIframe} from '@store/app/app.actions';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {RedirectAfterSignIn} from '@store/auth/auth.actions';
+import {BreakpointObserver} from '@angular/cdk/layout';
+import {MatDrawerToggleResult, MatSidenav} from '@angular/material/sidenav';
+
+const SMALL_WIDTH_BREAKPOINT = 992; // This breakpoint values needs to stay in sync with the related Sass variable in src/styles/_constants.scss.
 
 @Component({
   selector: 'app-root',
@@ -30,13 +34,25 @@ export class AppComponent implements OnInit {
 
   loaderDialog: MatDialogRef<MatProgressSpinner>;
 
+  @ViewChild(MatSidenav) sidenav!: MatSidenav;
+  isSidenavOpen = false;
+  isScreenSmall$: Observable<boolean>;
+  params: Observable<Params> | undefined;
+  isLoginRoute = false;
+
   constructor(private router: Router,
               private route: ActivatedRoute,
               private activatedRoute: ActivatedRoute,
               private snackBar: MatSnackBar,
               private dialog: MatDialog,
-              private store: Store) {
+              private store: Store,
+              private breakpoints: BreakpointObserver) {
+
     (window as any).store = this.store.select(state => state);
+
+    // Detect small screen
+    this.isScreenSmall$ = breakpoints.observe(`(max-width: ${SMALL_WIDTH_BREAKPOINT}px)`)
+      .pipe(map(breakpoint => breakpoint.matches));
   }
 
   ngOnInit() {
@@ -46,6 +62,28 @@ export class AppComponent implements OnInit {
     this.manageAfterLoginRedirect();
     this.manageRouteClass();
     this.manageRouteIframe();
+
+    // Combine params from all of the path into a single object.
+    this.params = combineLatest(
+      this.activatedRoute.pathFromRoot.map(route => route.params), Object.assign);
+
+    // Detect login page
+    this.router.events.subscribe((e) => {
+      if (e instanceof NavigationEnd) {
+        // console.log('Route:', e.url);
+        this.isLoginRoute = e.url === '/' || e.url === '/trial';
+      }
+    });
+  }
+
+  toggleSidenav(sidenav: MatSidenav): Promise<MatDrawerToggleResult> {
+    // console.log('toggleSidenav:', sidenav);
+    return sidenav.toggle();
+  }
+
+  sidenavOpenChanged(isOpen: boolean) {
+    // console.log('sidenavOpenChanged', isOpen);
+    this.isSidenavOpen = isOpen;
   }
 
   manageRouteClass() {

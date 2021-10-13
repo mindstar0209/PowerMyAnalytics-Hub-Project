@@ -1,6 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import {readableName} from '../snake-to-camel/readable-name';
+import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {DataConnector} from '../../connectors/base/base.connector';
 import {admin} from '../../firebase';
 import {Dictionary} from '../../../../shared/interfaces/dictionary.interface';

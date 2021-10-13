@@ -12,7 +12,7 @@ import {AsyncDataResponse, DataResponse} from '../base/data-response/data-respon
 import * as express from 'express';
 import {BadRequestError} from '../../utils/errors/errors';
 import {accountsService} from '../../services';
-import {readableName} from '../../utils/snake-to-camel/readable-name';
+import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 import {ProviderAccountDocument} from '../base/account.document';
 
 export interface FacebookAdAccount {

@@ -3,23 +3,21 @@
 /* Billing status and payment */
 
 #billing-details {
-  max-width: 660px;
+  margin-right: 32px;
 }
 
 #card-details {
   background-color: #fff6ed;
 }
 
-#payment {
-  width: 220px;
+.billing-title-container {
+  margin-bottom: 12px;
 }
 
-#payment-date, #payment-amount {
-  color: rgb(0, 0, 0, .5);
-}
-
-#expired-message {
-  padding-bottom: 8px;
+.billing-title {
+  font-size: 24px;
+  font-weight: 400;
+  margin-right: 16px;
 }
 
 /* Billing address */
@@ -38,10 +36,6 @@
 
 #billing-icon-vat {
   color: mat-color($mat-blue-gray, 500);
-}
-
-.billing-warning {
-  line-height: 22px;
 }
 
 /* Billing payment iframe */

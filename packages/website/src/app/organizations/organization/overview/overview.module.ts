@@ -1,0 +1,26 @@
+import {NgModule} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {SharedModule} from '@shared/shared.module';
+import {TranslocoModule} from '@ngneat/transloco';
+import {OverviewRoutingModule} from './overview-routing.module';
+import {OverviewComponent} from './overview.component';
+import {MatButtonModule} from '@angular/material/button';
+import {MatProgressBarModule} from '@angular/material/progress-bar';
+import {MatTooltipModule} from '@angular/material/tooltip';
+
+@NgModule({
+  declarations: [
+    OverviewComponent,
+  ],
+  imports: [
+    CommonModule,
+    OverviewRoutingModule,
+    SharedModule,
+    TranslocoModule,
+    MatButtonModule,
+    MatProgressBarModule,
+    MatTooltipModule
+  ]
+})
+export class OverviewModule {
+}

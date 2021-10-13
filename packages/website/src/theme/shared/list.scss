@@ -1,0 +1,36 @@
+
+/* List header with filtering */
+
+.list-header {
+  margin-bottom: 12px;
+}
+
+.list-header-element {
+  margin-right: 24px;
+}
+
+.list-title {
+  font-size: 24px;
+}
+
+.list-empty {
+  font-size: 18px;
+  text-align: center;
+  margin-top: 30px;
+}
+
+.filter-input-font {
+  font-size: 14px;
+}
+
+.filter-input {
+  width: 300px;
+}
+
+.filter-input-sm {
+  width: 220px !important;
+}
+
+.filter-input-xs {
+  width: 150px !important;
+}

@@ -31,6 +31,12 @@ export const snapchatBreakdownDimensions: TypedDictionary<SnapchatType, string> 
   stats_gender_age_bucket: 'gender,age'
 };
 
+export const breakdownLevel: Dictionary = {
+  'campaign': ['campaign_id', 'campaign_daily_budget', 'campaign_name', 'campaign_status'],
+  'adsquad': ['campaign_id', 'campaign_daily_budget', 'campaign_name', 'campaign_status', 'ad_squad_id', 'ad_squad_name', 'ad_squad_status'],
+  'ad': ['campaign_id', 'campaign_daily_budget', 'campaign_name', 'campaign_status', 'ad_squad_id', 'ad_squad_name', 'ad_squad_status', 'ad_id', 'ad_name']
+};
+
 export const attributionWindows: Dictionary = {
   '': '28 Day Swipe + 1 Day View (Default)',
   '1_DAY,None': '1 Day Swipe',

@@ -89,6 +89,8 @@ import {faTimesCircle} from '@fortawesome/pro-solid-svg-icons/faTimesCircle';
 import {faBolt} from '@fortawesome/pro-solid-svg-icons/faBolt';
 */
 
+import {MatCheckboxModule} from '@angular/material/checkbox';
+
 const sharedPipes = [
   UserPipe,
   DocumentPipe,
@@ -162,7 +164,9 @@ const sharedComponents = [
     MatCardModule,
     MatTableModule,
     MatPaginatorModule,
-    MatIconModule
+    MatIconModule,
+    BackfillMenuModule,
+    MatCheckboxModule
   ],
   providers: [
     ...sharedPipes,

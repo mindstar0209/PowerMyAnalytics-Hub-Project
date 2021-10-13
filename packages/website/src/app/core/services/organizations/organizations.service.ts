@@ -254,6 +254,14 @@ export class OrganizationsService extends BaseService {
   }
 
   /**
+   * Remove usage for organization
+   */
+  removeUsage(organizationId: string, usage: any) {
+    const url = this.endpoint + `/${organizationId}/remove-usage`;
+    return this.http.post<any>(url, {usage}).pipe(first()).toPromise();
+  }
+
+  /**
    * Remove SQL Database from Organization
    */
   removeSQLDatabase(organizationId: string) {

@@ -25,6 +25,7 @@ app.get('/:organizationId/transactions/:transactionId/:transactionType', Organiz
 
 app.post('/:organizationId/update-sql-details', OrganizationsHandlers.updateSQLDetails, OrganizationsController.updateSQLDetails);
 app.post('/:organizationId/update-usage', OrganizationsHandlers.updateUsage, OrganizationsController.updateUsage);
+app.post('/:organizationId/remove-usage', OrganizationsHandlers.removeUsage, OrganizationsController.removeUsage);
 
 app.use(errorMiddleware); // Handle errors
 

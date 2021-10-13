@@ -104,11 +104,17 @@
               <mat-icon class="button-icon">add</mat-icon>
               {{t('button.addAccounts')}}
             </button>
+
+            <button *ngIf="usageSelected.length > 0" (click)="removeUsageSelected()" class="action-button" mat-raised-button>
+              <mat-icon>remove</mat-icon>
+              {{t('button.removeUsage')}}
+            </button>
           </div>
 
           <!-- Usage table -->
           <app-usage-table [usage]="usage$ | async" [isBackfillAllowed]="false"></app-usage-table>
         </ng-container>
+
       </ng-container>
     </ng-container>
 

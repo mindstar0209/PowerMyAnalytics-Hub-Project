@@ -237,7 +237,7 @@ export class OnWriteOrganization extends OnWriteDocument {
     const isYearly = org.billing.planCode !== undefined && org.billing.planCode.indexOf('YRLY') > -1;
     const forceImmediateUpdate = isYearly && isPlanChanged;
 
-    if (orgBefore.billing.planCode !== org.billing.planCode || didAddonsChange) {
+    if (isPlanChanged || didAddonsChange) {
       org.billing.addons = addonsNew;
       const addons = await organizationsService.getZohoAddons(org.billing);
       console.log('Subscription addon updates to make (organization on-write)', this.snapshot.after.id, forceImmediateUpdate, addons);

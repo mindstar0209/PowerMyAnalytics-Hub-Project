@@ -179,6 +179,13 @@ export class UpdateSQLDatabaseUsage {
   }
 }
 
+export class RemoveSQLDatabaseUsage {
+  static readonly type = '[Organizations] Remove SQL Database Usage';
+
+  constructor(public usage: any) {
+  }
+}
+
 export class RemoveSQLDatabase {
   static readonly type = '[Organizations] Remove SQL Database';
 }

@@ -96,7 +96,7 @@
   "app.logsDialog.logsTable.sheets.delete": "Spreadsheet deleted",
   "app.logsDialog.logsTable.sheets.updateReport": "Updated report",
   "app.logsDialog.logsTable.sheets.updateSchedule": "Updated refresh schedule",
-  
+
   "app.nav.auth.notifications.titlePage": "Notifications",
   "app.nav.auth.notifications.count": " {count, plural, =0 {} one {You've got 1 new notification} other {You've got # new notifications}}",
   "app.nav.auth.notifications.noNotificationsFound": "No notifications found",
@@ -179,7 +179,7 @@
     "bullet2": "Save time by eliminating data collection",
     "bullet3": "Create reports full of actionable insights"
   },
-    
+
   "app.footer.links.about": "About us",
   "app.footer.links.affiliates": "Affiliates",
   "app.footer.links.contact": "Contact",
@@ -310,7 +310,7 @@
   "organizations.organization.settings.subscriptionPaused": "Subscription paused",
   "organizations.organization.settings.subscriptionResumed": "Subscription resumed",
   "organizations.organization.settings.settingUpdated": "Setting updated successfully",
-  
+
   "organizations.organization.settings.hub.title": "Hub Settings",
   "organizations.organization.settings.sql.title": "Data Warehouse Settings",
   "organizations.organization.settings.sql.subtitle": "By default all analytics data collected by Power My Analytics is stored in Google Cloud for speed, stability, and reliability of services.",
@@ -358,7 +358,7 @@
   "organizations.organization.members.dialogs.invite.form.role": "Select User Role",
   "organizations.organization.members.dialogs.invite.form.submit": "Invite Member",
   "organizations.organization.members.dialogs.invite.response.success": "An invitation has been sent to {{receiver}}",
-  
+
   "organizations.organization.providers.title": "Add a Data Source",
   "organizations.organization.providers.description": "Authenticate with data sources to connect your accounts.  Once an account is added, you can create integrations.",
   "organizations.organization.providers.accountConnect": "Connect a New Account",
@@ -464,9 +464,12 @@
     "message.accounts": "Accounts Usage",
     "button.configureConnection": "SQL Settings",
     "button.addAccounts": "Add Accounts",
-    "removeSqlConfirm": "Are you sure you want to remove the SQL database connection?",
-    "removeSqlDone": "Successfully removed the SQL database connection",
+    "button.removeUsage": "Remove Selected Connections",
+    "removeSqlConfirm": "Are you sure you want to remove the database connection?",
+    "removeSqlDone": "Successfully removed the database connection",
     "updateSqlDone": "Successfully updated database credentials",
+    "removeUsageConfirm": "Are you sure you want to remove the selected connections?",
+    "removeUsageDone": "Successfully removed the selected connections",
     "form": {
       "host.placeholder": "Host",
       "host.tooltip": "Provide the IP address or domain name of the SQL server",
@@ -547,7 +550,7 @@
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.settings.timeOffset": "Set your local import time. We recommend scheduling imports for 6 hours after midnight local time to ensure the all data from previous day is available for retrieval",
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.settings.defaultSource": "Set the source or your traffic (E.g facebook, twitter, linkedin)",
   "organizations.organization.integrations.ga.dialogs.import.form.tooltips.settings.defaultMedium": "Set the medium or your traffic (E.g cpc, email, referral)",
-  
+
   "organizations.organization.billing.title": "Hub status - {{status}}",
   "organizations.organization.billing.trial": "Trial started",
   "organizations.organization.billing.lastBilling": "Last Payment",

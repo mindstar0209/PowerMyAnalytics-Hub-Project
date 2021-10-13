@@ -474,7 +474,8 @@
   {
     "name": "submissionsPerFormView",
     "tables": [
-      "forms"
+      "forms",
+      "forms_daily"
     ],
     "label": "Submissions Per Form View",
     "description": "The submissions per form view, determined by submissions divided by form views.",

@@ -145,7 +145,7 @@ export class SubscriptionsController {
           if (emails.length > 0) {
             const emailSubstitutions = {
               'ORG-ID': orgSnap.id,
-              'ORG-NAME': organization.name,
+              'ORG-NAME': organization.name || 'Unnamed',
               'PAYMENT-METHOD': paymentTypeFriendly
             };
 

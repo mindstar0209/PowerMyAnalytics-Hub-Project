@@ -1,11 +1,11 @@
 import * as functions from 'firebase-functions';
 import {Organization, OrganizationDocument} from '../../../../shared/types/organization';
 import {calculateBilling} from '../../../../shared/utils/billing/billing';
-import {dayTime, mysqlDate} from '../../../../shared/utils/date/date';
+import {dayTime, mysqlDate, toShortISO} from '../../../../shared/utils/date/date';
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {SystemLogsService} from '../system-logs/system-logs.service';
 import {wait} from '../../../../shared/utils/wait/wait';
-import {organizationsService, subscriptionService} from '../index';
+import {organizationsService, subscriptionService, emailsService, notificationsService} from '../index';
 
 export async function billingCron() {
   const organizations = await organizationsService.listActive();
@@ -15,6 +15,9 @@ export async function billingCron() {
 
   // Handle billing cost mismatches
   await handleBillingMismatch(organizations);
+
+  // Handle billing cost warnings
+  await handleBillingWarning(organizations);
 }
 
 async function handleBillingMismatch(organizations: FirebaseFirestore.QueryDocumentSnapshot[]) {
@@ -110,6 +113,50 @@ export async function handleProrating(organizations: FirebaseFirestore.QueryDocu
   // Update Zoho, forcing immediate update
   console.log('Subscription addon updates to make (prorating yearly):', toUpdate.length);
   await updateAddonsZoho(toUpdate, true);
+}
+
+export async function handleBillingWarning(organizations: FirebaseFirestore.QueryDocumentSnapshot[]) {
+  // Handle warnings for significant cost increases from the current billing period to the next period
+  const today = new Date();
+  const warnDaysAheadOfBillingDate = 3;
+
+  await Promise.all(organizations.map(async orgSnapshot => {
+    const organization = orgSnapshot.data() as OrganizationDocument;
+
+    if (organization.billing.warning && organization.billing.warning.isWarn && organization.billing.nextBilling.date) {
+      // Warn organization once before the next billing date
+      const warnDate = organization.billing.nextBilling.date.toDate();
+      warnDate.setDate(warnDate.getDate() - warnDaysAheadOfBillingDate);
+      const timeSinceWarnDate = today.getTime() - warnDate.getTime();
+
+      if (timeSinceWarnDate > 0 && timeSinceWarnDate <= 1000 * 60 * 60 * 24) {
+        const emails = organizationsService.getOwnerEmails(organization);
+
+        const emailSubstitutions = {
+          'ORG-ID': orgSnapshot.id,
+          'ORG-NAME': organization.name || 'Unnamed',
+          'BILLING-DATE': toShortISO(organization.billing.nextBilling.date.toDate()),
+          'AMOUNT-CURRENT': organization.billing.currentBilling.amount,
+          'AMOUNT-NEXT': organization.billing.nextBilling.amount
+        };
+
+        const hubNotification = await emailsService.sendEmails('hub', 'billingIncrease', emails, emailSubstitutions);
+        if (hubNotification !== '') {
+          await notificationsService.notifyGeneric(organizationsService.organizationRef(orgSnapshot.id), hubNotification);
+        }
+        
+        // Log when the warning was sent
+        const body = {
+          'billing.warning':  {
+            isWarn: false,
+            lastWarned: new Date() 
+          }
+        };
+
+        await organizationsService.update(orgSnapshot.id, body);
+      }
+    }
+  }));
 }
 
 async function updateAddonsZoho(updates: [FirebaseFirestore.QueryDocumentSnapshot, any[]][], forceImmediateUpdate = false) {

@@ -214,11 +214,6 @@ export class EmailsService {
 
           const providerType = 'criteo';
           const providerName = 'Criteo';
-          // TODO this creates a circular dependency
-          // const connectorObj = ConnectorsList.find(c => c.provider.type === providerType);
-          // if (connectorObj) {
-          //   providerName = connectorObj.title;
-          // }
 
           emailSubstitutions = {
             'ORG-ID': organizationId,
@@ -276,6 +271,22 @@ export class EmailsService {
         // There is no end-to-end test for this email template
         emailSubstitutions = {
           'ORG-ID': organizationId
+        };
+
+        hubNotification = await this.sendEmails(templateGroup, templateName, [email], emailSubstitutions);
+        if (hubNotification !== '') {
+          await this.notificationsService.notifyGeneric(this.organizationsService.organizationRef(organizationId), hubNotification);
+        }
+        break;
+
+      case 'billingIncrease':
+        // There is no end-to-end test for this email template
+        emailSubstitutions = {
+          'ORG-ID': 'ORG-ID'.toLowerCase(),
+          'ORG-NAME': 'ORG-NAME'.toLowerCase(),
+          'BILLING-DATE': '2021-11-27',
+          'AMOUNT-CURRENT': '$35.00',
+          'AMOUNT-NEXT': '$80.00'
         };
 
         hubNotification = await this.sendEmails(templateGroup, templateName, [email], emailSubstitutions);

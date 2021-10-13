@@ -546,6 +546,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
 
         return new DataResponse(report);
       case 'contacts': // lifetime
+        const owners = account.dealOwners || {};
         const contactPersona = account.contactPersona || {};
 
         customProperties = account.customproperties ? account.customproperties[config.type].map((p: any) => p.name) : [];
@@ -584,6 +585,7 @@ export class HubSpotConnector extends DataConnector<HubSpotAccount, HubSpotOAuth
           }
 
           // resolve ids
+          fixed.hubspot_owner = owners[fixed.hubspot_owner_id];
           fixed.hs_persona = contactPersona[fixed.hs_persona];
 
           delete contacts[index]; // clean memory

@@ -249,6 +249,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
 
         stats.spend = stats.spend ? stats.spend / 1000000 : null;
         stats.conversion_purchases_value = stats.conversion_purchases_value ? stats.conversion_purchases_value / 1000000 : null;
+        breakdown = breakdown === 'adsquad' ? 'ad_squad' : breakdown;
         const id = breakdown + '_id';
 
         report.push({
@@ -438,8 +439,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         let granularity = 'DAY', breakdown = 'ad';
         if (config.fields) {
           granularity = !(config.fields.includes('date')) ? 'TOTAL' : 'DAY';
-          const accountLevel: boolean = config.fields.length === 1 && config.fields.includes('spend');
-          breakdown = accountLevel ? '' : this.requestLevel(config.fields);
+          breakdown = this.requestLevel(config.fields);
         }
 
         action_report_time = config.conversion_type ? config.conversion_type : 'conversion';
@@ -448,18 +448,13 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
           action_report_time,
           ...windows,
           granularity,
-          breakdown: breakdown,
+          breakdown,
           start_time: start,
           end_time: end,
           fields: subsetFields((snapchatCoreMetrics.concat(snapchatConversionMetrics)).concat(snapchatAdditionalMetrics), config.fields).join(',')
         });
         res = req.data;
-
-        if (breakdown === '') { // spend can be fetched on account level
-          report = [res.total_stats[0].total_stat.stats];
-        } else {
-          report = this.buildData(res, granularity, breakdown);
-        }
+        report = this.buildData(res, granularity, breakdown);
 
         return new DataResponse(report);
       // Total by date range - in campaign level

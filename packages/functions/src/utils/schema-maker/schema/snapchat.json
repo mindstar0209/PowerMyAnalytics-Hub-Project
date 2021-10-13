@@ -270,5 +270,20 @@
       "conceptType": "METRIC",
       "semanticGroup": "CURRENCY"
     }
+  },
+  {
+    "name": "paid_reach",
+    "tables": [
+      "stats"
+    ],
+    "label": "Paid Reach",
+    "formula": "SUM(total_reach)-SUM(earned_reach)",
+    "dataType": "NUMBER",
+    "live": true,
+    "semantics": {
+      "conceptType": "METRIC",
+      "semanticGroup": "NUMERIC",
+      "semanticType": "NUMBER"
+    }
   }
 ]

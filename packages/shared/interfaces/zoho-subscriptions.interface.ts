@@ -31,7 +31,8 @@ export interface ZohoSubscriptionEvent {
   event_source: string;
   event_time: string;
   data: {
-    subscription: ZohoSubscription;
+    subscription?: ZohoSubscription;
+    payment?: ZohoPayment;
   };
 }
 
@@ -65,6 +66,44 @@ export interface ZohoSubscription {
     value: string;
   }>;
   coupon?: ZohoSubscriptionCoupon;
+}
+
+export interface ZohoPayment {
+  source: string;
+  status: string;
+  date: string;
+  payment_mode: string;
+  amount: number;
+  reference_number: string;
+  payment_id: string
+  customer_id: string;
+  customer_name: string;
+  autotransaction: ZohoPaymentTransaction;
+  invoices: ZohoPaymentInvoice[];
+}
+
+export interface ZohoPaymentTransaction {
+  payment_gateway: string;
+  gateway_error_code: string;
+  cp_error_code: string;
+  autotransaction_id: string;
+  gateway_error_message: string;
+  last_four_digits: string;
+  paypal_account_email: string;
+  gateway_transaction_id: string;
+}
+
+ export interface ZohoPaymentInvoice {
+  date: string;
+  subscription_ids: string[];
+  retry_count: number;
+  invoice_id: string;
+  transaction_type: string;
+  invoice_number: string;
+  invoice_amount: number;
+  amount_applied: number;
+  total: number;
+  balance_amount: number;
 }
 
 export interface ZohoInvoice {

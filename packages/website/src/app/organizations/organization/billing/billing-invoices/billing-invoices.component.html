@@ -55,7 +55,7 @@
 
         <ng-container *ngIf="transactions$ | async as transactions; else loadingInvoices">
           <ng-container *ngIf="transactions.list; else loadingInvoices">
-            
+
             <div *ngIf="transactions.isLoadingInvoice">
               <mat-progress-bar mode="indeterminate"></mat-progress-bar>
               <br/>
@@ -112,7 +112,8 @@
                   <mat-icon fontSet="material-icons-outlined" class="icon-action"
                             *ngIf="transaction.type != 'refund'"
                             [queryParams]="{transactionId: transaction.transaction_id, transactionType: transaction.type}"
-                            [routerLink]="">visibility</mat-icon>
+                            [routerLink]="">visibility
+                  </mat-icon>
                 </td>
               </ng-container>
 

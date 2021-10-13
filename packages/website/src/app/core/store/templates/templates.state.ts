@@ -1,6 +1,6 @@
 import {Injectable} from '@angular/core';
 import {TemplatesService} from '@core/services/templates/templates.service';
-import {Action, State, StateContext, Store} from '@ngxs/store';
+import {Action, State, StateContext} from '@ngxs/store';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {StreamTemplates} from './templates.actions';
 import {catchError, tap} from 'rxjs/operators';
@@ -37,7 +37,8 @@ export class TemplatesState {
       tap((templates: TemplateModel[]) => {
         patchState({
           isInitialized: true,
-          templates});
+          templates
+        });
       }),
       catchError(e => dispatch(new DisplayError(e)))
     );

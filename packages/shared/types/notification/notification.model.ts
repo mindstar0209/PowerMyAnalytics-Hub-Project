@@ -1,4 +1,4 @@
-import {SqlConnectionInvalidNotification, AccountTokenExpiredNotification, DataStudioTemplateErrorNotification, InvitationNotification, NotificationAction, RemovalNotification, GenericNotification, AnnouncementNotification} from './notification.interface';
+import {AccountTokenExpiredNotification, AnnouncementNotification, DataStudioTemplateErrorNotification, GenericNotification, InvitationNotification, NotificationAction, RemovalNotification, SqlConnectionInvalidNotification} from './notification.interface';
 import {BaseModel} from '../base';
 
 export type NotificationModel =
@@ -15,7 +15,7 @@ export interface GenericNotificationModel extends BaseNotificationModel, Generic
 
 export interface AnnouncementNotificationModel extends BaseNotificationModel, AnnouncementNotification {
 }
-  
+
 export interface InvitationNotificationModel extends BaseNotificationModel, InvitationNotification {
 }
 

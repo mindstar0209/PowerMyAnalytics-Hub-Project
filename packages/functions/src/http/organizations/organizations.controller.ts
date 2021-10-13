@@ -177,9 +177,9 @@ export class OrganizationsController {
   static async removeUsage(req: Request, res: Response) {
     // Escape usage keys
     const usageData = req.body.usage;
-    const usageDataEscaped = usageData.map((usageData: any)=> { 
+    const usageDataEscaped = usageData.map((usageData: any) => {
       return {
-        type: usageData.type, 
+        type: usageData.type,
         accountId: usageData.accountId,
         usageKey: escapeDBString(usageData.usageKey)
       };

@@ -1,9 +1,9 @@
-import {Component, EventEmitter, Input, OnInit, Output, ViewChild} from '@angular/core';
-import {Router, ActivatedRoute} from '@angular/router';
+import {Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {ActivatedRoute, Router} from '@angular/router';
 import {TranslocoService} from '@ngneat/transloco';
 import {Select, Store} from '@ngxs/store';
 import {Observable, of} from 'rxjs';
-import {catchError, filter, map, switchMap, takeUntil, tap} from 'rxjs/operators';
+import {catchError, filter, switchMap, takeUntil, tap} from 'rxjs/operators';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
 import {ConnectorUsage, OrganizationModel} from '@pma/shared/types/organization';
 import {OrganizationModelConnectionUsage} from '../../sources.component';

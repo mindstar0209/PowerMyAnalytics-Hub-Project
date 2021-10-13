@@ -31,7 +31,7 @@
 
               <!-- Notification Item -->
               <div *ngFor="let notification of notificationsState.collection" [class.new]="!notification.hasRead"
-                  class="notification-item">
+                   class="notification-item">
 
                 <!-- Notification type -->
                 <div class="type">{{ t(notification.type + '.title') }}</div>

@@ -127,7 +127,7 @@ export class OrganizationsService {
 
     console.log('Remove usage:', updateObj);
     const ref = this.organizationRef(id);
-    
+
     return Promise.all([
       this.update(id, updateObj),
       LogsService.log(ref, 'organization.usageRemoved', {usageKeysCount: usageData.length})

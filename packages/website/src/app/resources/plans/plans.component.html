@@ -1,464 +1,510 @@
 <ng-container *transloco="let t; read: 'organizations.organization.billing.plans'">
-  <app-page-title [title]="t('title')" [icon]="'credit_card'" *ngIf="!isBillingRoute && (isIframe$ | async) === false"></app-page-title>
+  <app-page-title [title]="t('title')" [icon]="'credit_card'"
+                  *ngIf="!isBillingRoute && (isIframe$ | async) === false"></app-page-title>
 
   <div class="container-vertical">
-      <!-- Individual plans navigation -->
-      <nav mat-tab-nav-bar>
-        <a mat-tab-link #rla="routerLinkActive"
-          *ngFor="let link of ['all', 'volume', 'business', 'pro', 'agency', 'enterprise']; index as i"
-          [class.tab-left]="i == 0"
-          [active]="link == plansFilter"
-          [routerLink]="(isBillingRoute && organization) ? ['/organizations', organization.id, 'billing', 'plans', link] : ['/resources', 'plans', link]"
-          routerLinkActive>
-          {{t('plans.' + link) }}
-        </a>
-      </nav>
+    <!-- Individual plans navigation -->
+    <nav mat-tab-nav-bar>
+      <a mat-tab-link #rla="routerLinkActive"
+         *ngFor="let link of ['all', 'volume', 'business', 'pro', 'agency', 'enterprise']; index as i"
+         [class.tab-left]="i == 0"
+         [active]="link == plansFilter"
+         [routerLink]="(isBillingRoute && organization) ? ['/organizations', organization.id, 'billing', 'plans', link] : ['/resources', 'plans', link]"
+         routerLinkActive>
+        {{t('plans.' + link) }}
+      </a>
+    </nav>
 
-      <!-- Plans -->
-      <mat-card *ngIf="(isIframe$ | async) === false" class="billing-card">
-        <mat-card-content>
-          <!-- Current plan (or individual plan)-->
+    <!-- Plans -->
+    <mat-card *ngIf="(isIframe$ | async) === false" class="billing-card">
+      <mat-card-content>
+        <!-- Current plan (or individual plan)-->
 
-          <ng-container *ngIf="plansFilter !== 'all' || (plansFilter === 'all' && organization)">
-            <ng-container *transloco="let t; read: 'organizations.organization.billing'">
-              <h2>
-                <span *ngIf="plansFilter === 'all' && organization">{{ t('planCurrent') }}:&nbsp;&nbsp;</span>
-                <span *ngIf="plansFilter !== 'all'">{{ t('plans.rows.planName') }}:&nbsp;&nbsp;</span>
+        <ng-container *ngIf="plansFilter !== 'all' || (plansFilter === 'all' && organization)">
+          <ng-container *transloco="let t; read: 'organizations.organization.billing'">
+            <h2>
+              <span *ngIf="plansFilter === 'all' && organization">{{ t('planCurrent') }}:&nbsp;&nbsp;</span>
+              <span *ngIf="plansFilter !== 'all'">{{ t('plans.rows.planName') }}:&nbsp;&nbsp;</span>
 
-                <span *ngIf="plansFilter !== 'all'" class="color-blue plan-title">{{t('planTitle', {plan: t("planCode." + getPlanCodeFromId(plansFilter))})}}</span>
-                <span *ngIf="plansFilter === 'all' && organization" class="color-blue plan-title">{{t('planTitle', {plan: t("planCode." + organization.billing.planCode)})}}</span>
-                <span *ngIf="plansFilter === 'all' && organization && planCurrent.isYearly" class="color-blue plan-title">&nbsp;&nbsp;({{t('yearly')}})</span>
-                <span *ngIf="plansFilter === 'all' && organization && !planCurrent.isYearly" class="color-blue plan-title">&nbsp;&nbsp;({{t('monthly')}})</span>
-              </h2>
-            </ng-container>
+              <span *ngIf="plansFilter !== 'all'"
+                    class="color-blue plan-title">{{t('planTitle', {plan: t("planCode." + getPlanCodeFromId(plansFilter))})}}</span>
+              <span *ngIf="plansFilter === 'all' && organization"
+                    class="color-blue plan-title">{{t('planTitle', {plan: t("planCode." + organization.billing.planCode)})}}</span>
+              <span *ngIf="plansFilter === 'all' && organization && planCurrent.isYearly" class="color-blue plan-title">&nbsp;&nbsp;({{t('yearly')}}
+                )</span>
+              <span *ngIf="plansFilter === 'all' && organization && !planCurrent.isYearly"
+                    class="color-blue plan-title">&nbsp;&nbsp;({{t('monthly')}})</span>
+            </h2>
           </ng-container>
+        </ng-container>
 
-          <!-- Toggle yearly/monthly pricing -->
+        <!-- Toggle yearly/monthly pricing -->
 
-          <div class="flex-row-between" id="toggle-period">
-            <div class="color-info">
-              {{t('plansMonthlyYearly')}}
-            </div>
-            <div>
-              {{t('showPricing')}}:&nbsp;&nbsp;&nbsp;
+        <div class="flex-row-between" id="toggle-period">
+          <div class="color-info">
+            {{t('plansMonthlyYearly')}}
+          </div>
+          <div>
+            {{t('showPricing')}}:&nbsp;&nbsp;&nbsp;
+            <strong>{{t('monthly') | titlecase}}&nbsp;&nbsp;</strong>
+            <mat-slide-toggle [(ngModel)]="isYearly" (change)="changeIsYearly()"></mat-slide-toggle>
+            <strong>&nbsp;&nbsp;{{t('yearly') | titlecase}}</strong>
+            &nbsp;&nbsp;({{t('showPricingSavings')}})
+          </div>
+        </div>
+
+        <!-- Plan features (all plans or an individual plan) -->
+
+        <br/>
+        <ng-container *ngIf="pricing$ | async as pricing">
+          <table>
+            <!-- Plans -->
+            <tr>
+              <td><strong>{{t('rows.planName')}}</strong></td>
+              <td></td>
+              <td *ngFor="let plan of plansFiltered"
+                  [class.color-blue]="planCurrent.codeMonthly == plan.monthlyCode"
+                  [class.plant-title]="planCurrent.codeMonthly == plan.monthlyCode"
+                  [class.plan-selected-top]="planCurrent.codeMonthly == plan.monthlyCode"
+                  [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                  class="td-align-center">
+                <strong>{{t('plans.' + plan.id)}}</strong>
+              </td>
+              <td *ngIf="plansFilter !== 'all'"></td>
+            </tr>
+            <!-- Pricing -->
+            <tr>
+              <td>
+                <strong>{{t('rows.pricing')}}</strong>
+                <!--<span class="color-info">&nbsp;({{t('rows.pricingPerMonth')}})</span>-->
+              </td>
+              <td></td>
+              <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                  class="td-align-center">
+                <span *ngIf="plan.id != 'custom'">${{getPeriodPrice(plan)}}</span>
+                <span *ngIf="plan.id == 'custom'">{{t('custom')}}</span>
+              </td>
+              <td *ngIf="plansFilter !== 'all'"></td>
+            </tr>
+            <!-- Number of Reports -->
+            <tr>
+              <td><strong>{{t('rows.reports')}}</strong></td>
+              <td></td>
+              <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                  class="td-align-center">{{t('unlimited')}}</td>
+              <td *ngIf="plansFilter !== 'all'"></td>
+            </tr>
+            <!-- Report range / backfills -->
+            <tr>
+              <td><strong>{{t('rows.reportRange')}}</strong></td>
+              <td>
+                <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                          [matTooltip]="t('rowsInfo.reportRange')"
+                          matTooltipPosition="right"
+                          [matTooltipClass]="'explanation-tooltip'">info
+                </mat-icon>
+              </td>
+              <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                  class="td-align-center">{{t('unlimited')}}</td>
+              <td *ngIf="plansFilter !== 'all'"></td>
+            </tr>
+            <!-- Import destinations -->
+            <tr class="tr-height-large">
+              <td>
+                <strong>{{t('rows.destinations')}}</strong>
+                <span class="color-info">&nbsp;({{t('rows.destinationsInclusive')}})</span>
+              </td>
+              <td></td>
+              <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                  class="td-align-center">
+                <div class="line-height-increase">Google Analytics&trade;</div>
+                <div class="line-height-increase">Google Data Studio&trade;</div>
+                <div class="line-height-increase">
+                  <span *ngIf="plansFilter == 'all' && (!plan.spreadsheets || plan.spreadsheets == 0)">(Spreadsheets&nbsp;+&nbsp;${{priceAddonSpreadsheet}}
+                    )</span>
+                  <span *ngIf="plan.spreadsheets > 0">Spreadsheets</span>
+                </div>
+                <div *ngIf="plan.id == 'agency' || plan.id == 'enterprise'" class="line-height-increase">API</div>
+                <div *ngIf="plan.id == 'enterprise'" class="line-height-increase">SQL Warehouse</div>
+                <!-- BigQuery / SQL -->
+              </td>
+              <td *ngIf="plansFilter !== 'all' && plansFiltered.length > 0">
+                <span
+                  *ngIf="!plansFiltered[0].spreadsheets || plansFiltered[0].spreadsheets == 0">+&nbsp;${{priceAddonSpreadsheet}}
+                  for Spreadsheets</span>
+              </td>
+            </tr>
+            <!-- Data Sources -->
+            <tr>
+              <td><strong>{{t('rows.dataSources')}}</strong></td>
+              <td>
+                <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                          [matTooltip]="t('rowsInfo.dataSources')"
+                          matTooltipPosition="right"
+                          [matTooltipClass]="'explanation-tooltip'">info
+                </mat-icon>
+              </td>
+              <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                  class="td-align-center">
+                {{plan.dataSources >= 0 ? plan.dataSources || 1 : t('unlimited')}}
+              </td>
+              <td *ngIf="plansFilter !== 'all'"></td>
+            </tr>
+            <!-- Data Sources (accounts) -->
+            <tr class="tr-background-white">
+              <td>
+                <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#&nbsp;{{t('rows.dataSourcesAccounts')}}</span>
+                <span class="color-info">&nbsp;({{t('rows.dataSourcesPer')}})</span>
+              </td>
+              <td>
+                <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                          [matTooltip]="t('rowsInfo.dataSourcesAccounts')"
+                          matTooltipPosition="right"
+                          [matTooltipClass]="'explanation-tooltip'">info
+                </mat-icon>
+              </td>
+              <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                  class="td-align-center">
+                <span class="color-info">{{plan.accounts >= 0 ? plan.accounts || 1 : t('unlimited')}}</span>
+              </td>
+              <td *ngIf="plansFilter !== 'all'">
+                <span class="color-info">${{priceAddonAccount.toFixed(2)}} {{t('rows.additionalAccounts')}}</span>
+              </td>
+            </tr>
+            <!-- Data Sources (locations) -->
+            <tr class="tr-background-white">
+              <td>
+                <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#&nbsp;{{t('rows.dataSourcesLocations')}}</span>
+                <span class="color-info">&nbsp;({{t('rows.dataSourcesPer')}})</span>
+              </td>
+              <td>
+                <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                          [matTooltip]="t('rowsInfo.dataSourcesLocations')"
+                          matTooltipPosition="right"
+                          [matTooltipClass]="'explanation-tooltip'">info
+                </mat-icon>
+              </td>
+              <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                  class="td-align-center">
+                <span
+                  class="color-info">{{plan.businessLocations >= 0 ? plan.businessLocations || 1 : t('unlimited')}}</span>
+              </td>
+              <td *ngIf="plansFilter !== 'all'">
+                <span class="color-info">${{priceAddonLocation.toFixed(2)}} {{t('rows.additionalLocation')}}</span>
+              </td>
+            </tr>
+            <!-- Users -->
+            <tr>
+              <td><strong>{{t('rows.users')}}</strong></td>
+              <td>
+                <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                          [matTooltip]="t('rowsInfo.users')"
+                          matTooltipPosition="right"
+                          [matTooltipClass]="'explanation-tooltip'">info
+                </mat-icon>
+              </td>
+              <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                  class="td-align-center">
+                <span class="color-info">{{plan.members >= 0 ? plan.members || 1 : t('unlimited')}}</span>
+              </td>
+              <td *ngIf="plansFilter !== 'all'">
+                <span class="color-info">${{priceAddonUser.toFixed(2)}} {{t('rows.additionalUser')}}</span>
+              </td>
+            </tr>
+            <!-- Access to report hub -->
+            <tr>
+              <td><strong>{{t('rows.accessHub')}}</strong></td>
+              <td>
+                <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                          [matTooltip]="t('rowsInfo.accessHub')"
+                          matTooltipPosition="right"
+                          [matTooltipClass]="'explanation-tooltip'">info
+                </mat-icon>
+              </td>
+              <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                  class="td-align-center">{{t('included')}}</td>
+              <td *ngIf="plansFilter !== 'all'"></td>
+            </tr>
+            <!-- Report outage protection -->
+            <tr>
+              <td><strong>{{t('rows.reportOutage')}}</strong></td>
+              <td>
+                <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                          [matTooltip]="t('rowsInfo.reportOutage')"
+                          matTooltipPosition="right"
+                          [matTooltipClass]="'explanation-tooltip'">info
+                </mat-icon>
+              </td>
+              <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                  class="td-align-center">{{t('included')}}</td>
+              <td *ngIf="plansFilter !== 'all'"></td>
+            </tr>
+            <!-- Access to PMA Pro-Metrics -->
+            <tr>
+              <td><strong>{{t('rows.accessProMetrics')}}</strong></td>
+              <td>
+                <mat-icon fontSet="material-icons-outlined" class="icon-action"
+                          [matTooltip]="t('rowsInfo.accessProMetrics')"
+                          matTooltipPosition="right"
+                          [matTooltipClass]="'explanation-tooltip'">info
+                </mat-icon>
+              </td>
+              <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                  class="td-align-center">{{t('included')}}</td>
+              <td *ngIf="plansFilter !== 'all'"></td>
+            </tr>
+            <!-- Support -->
+            <tr>
+              <td><strong>{{t('rows.support')}}</strong></td>
+              <td></td>
+              <td *ngFor="let plan of plansFiltered"
+                  [class.plan-selected-bottom]="planCurrent.codeMonthly == plan.monthlyCode"
+                  [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
+                  class="td-align-center">
+                <div>{{t('standard')}}</div>
+                <div *ngIf="plan.id != 'custom'" class="color-info">({{t('rows.supportEmailPhone')}})</div>
+                <div *ngIf="plan.id == 'custom'" class="color-info">({{t('rows.supportDedicated')}})</div>
+              </td>
+              <td *ngIf="plansFilter !== 'all'"></td>
+            </tr>
+            <!-- Actions -->
+            <tr class="tr-height-medium tr-background-white">
+              <td></td>
+              <td></td>
+              <td *ngFor="let plan of plansFiltered" class="td-align-center">
+                <ng-container *ngIf="canChangePlan()">
+                  <button mat-flat-button class="button-standard"
+                          (click)="changePlan(plan, t('changePlanConfirm'))"
+                          *ngIf="planCurrent.codeMonthly == plan.monthlyCode && planCurrent.code == plan.monthlyCode && isYearly">{{t('switchToYearly')}}</button>
+
+                  <button mat-flat-button class="button-standard"
+                          (click)="changePlan(plan, t('changePlanConfirm'))"
+                          *ngIf="planCurrent.codeMonthly == plan.monthlyCode && planCurrent.code == plan.yearlyCode && !isYearly">{{t('switchToMonthly')}}</button>
+
+                  <button mat-stroked-button class="button-standard-stroked"
+                          (click)="changePlan(plan, t('changePlanConfirm'))"
+                          *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level > plan.level">{{t('downgrade')}}</button>
+
+                  <button mat-flat-button class="button-standard"
+                          (click)="changePlan(plan, t('changePlanConfirm'))"
+                          *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level < 4">{{t('upgrade')}}</button>
+
+                  <button mat-flat-button class="button-standard"
+                          (click)="getQuote(t('getQuote'), t('telephoneFormatted'))"
+                          *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level == 4">{{t('quote')}}</button>
+                </ng-container>
+              </td>
+              <td *ngIf="plansFilter !== 'all'"></td>
+            </tr>
+          </table>
+        </ng-container>
+
+        <!-- Plan Enterprise -->
+        <br/>
+        <span>*&nbsp;{{t('noteEnterprise')}}&nbsp;&nbsp;</span>
+        <a
+          href="tel:{{ 'organizations.organization.billing.plans.telephone' | transloco }}">{{ 'organizations.organization.billing.plans.telephoneFormatted' | transloco }}</a>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Addons info, show when all plans are shown  -->
+    <mat-card *ngIf="plansFilter == 'all' && (isIframe$ | async) === false" class="billing-card card-margin-top">
+      <mat-card-content>
+        <h2>{{ t('addons') }}</h2>
+
+        <table>
+          <tr>
+            <td></td>
+            <td><strong>{{t('rowsAddons.columnDescription')}}</strong></td>
+            <td>
+              <strong>{{t('rowsAddons.columnPrice')}}</strong>
+              <span *ngIf="!isYearly" class="color-info">&nbsp;({{t('rows.pricingPerMonth')}})</span>
+              <span *ngIf="isYearly" class="color-info">&nbsp;({{t('rows.pricingPerMonthPrepaid')}})</span>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>{{t('rowsAddons.titleAccounts')}}</strong></td>
+            <td><span>{{t('rowsAddons.accounts')}}</span></td>
+            <td>
+              <span>${{priceAddonAccount.toFixed(2)}}</span>
+              <span class="color-info">&nbsp;({{t('rows.pricingPerAccount')}})</span>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>{{t('rowsAddons.titleUsers')}}</strong></td>
+            <td><span>{{t('rowsAddons.users')}}</span></td>
+            <td>
+              <span>${{priceAddonUser.toFixed(2)}}</span>
+              <span class="color-info">&nbsp;({{t('rows.pricingPerUser')}})</span>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>{{t('rowsAddons.titleLocations')}}</strong></td>
+            <td><span>{{t('rowsAddons.locations')}}</span></td>
+            <td>
+              <span>${{priceAddonLocation.toFixed(2)}}</span>
+              <span class="color-info">&nbsp;({{t('rows.pricingPerLocation')}})</span>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>{{t('rowsAddons.titleSpreadsheets')}}</strong></td>
+            <td><span>{{t('rowsAddons.spreadsheets')}}</span></td>
+            <td>
+              <span>${{priceAddonSpreadsheet.toFixed(2)}}</span>
+            </td>
+          </tr>
+        </table>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Cost estimator -->
+    <mat-card class="billing-card card-margin-top">
+      <mat-card-content>
+
+        <!-- Cost estimator header and toggle yearly/monthly -->
+        <ng-container *transloco="let t; read: 'organizations.organization.billing.explain'">
+          <div class="flex-row-between">
+            <h2>{{ t('estimator.title') }}</h2>
+
+            <div class="flex-row-between" id="toggle-period"
+                 *transloco="let t; read: 'organizations.organization.billing'">
               <strong>{{t('monthly') | titlecase}}&nbsp;&nbsp;</strong>
               <mat-slide-toggle [(ngModel)]="isYearly" (change)="changeIsYearly()"></mat-slide-toggle>
               <strong>&nbsp;&nbsp;{{t('yearly') | titlecase}}</strong>
-              &nbsp;&nbsp;({{t('showPricingSavings')}})
             </div>
           </div>
 
-          <!-- Plan features (all plans or an individual plan) -->
+          <!-- Cost estimator inputs -->
+          <div class="flex-row-start flex-row-align-start">
+            <div>
+              <div class="flex-row-start flex-row-align-center estimator-controls">
+                <span class="estimator-slider-label">{{ t('estimator.users') }}:</span>
+                <mat-slider class="estimator-slider"
+                            [max]="estimatorUsersMax" [min]="estimatorUsersMin"
+                            [step]="1" [thumbLabel]="false"
+                            [(ngModel)]="estimatorUsers" (change)="estimatorChange()"
+                            (input)="estimatorUsersDrag = $event.value">
+                </mat-slider>
+                <span class="estimator-slider-value">{{ estimatorUsersDrag }}</span>
+                <span>{{ t('estimator.users') }}</span>
+              </div>
 
-          <br/>
-          <ng-container *ngIf="pricing$ | async as pricing">
-            <table>
-              <!-- Plans -->
-              <tr>
-                <td><strong>{{t('rows.planName')}}</strong></td>
-                <td></td>
-                <td *ngFor="let plan of plansFiltered"
-                    [class.color-blue]="planCurrent.codeMonthly == plan.monthlyCode"
-                    [class.plant-title]="planCurrent.codeMonthly == plan.monthlyCode"
-                    [class.plan-selected-top]="planCurrent.codeMonthly == plan.monthlyCode"
-                    [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
-                    class="td-align-center">
-                  <strong>{{t('plans.' + plan.id)}}</strong>
-                </td>
-                <td *ngIf="plansFilter !== 'all'"></td>
-              </tr>
-              <!-- Pricing -->
-              <tr>
-                <td>
-                  <strong>{{t('rows.pricing')}}</strong>
-                  <!--<span class="color-info">&nbsp;({{t('rows.pricingPerMonth')}})</span>-->
-                </td>
-                <td></td>
-                <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">
-                  <span *ngIf="plan.id != 'custom'">${{getPeriodPrice(plan)}}</span>
-                  <span *ngIf="plan.id == 'custom'">{{t('custom')}}</span>
-                </td>
-                <td *ngIf="plansFilter !== 'all'"></td>
-              </tr>
-              <!-- Number of Reports -->
-              <tr>
-                <td><strong>{{t('rows.reports')}}</strong></td>
-                <td></td>
-                <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">{{t('unlimited')}}</td>
-                <td *ngIf="plansFilter !== 'all'"></td>
-              </tr>
-              <!-- Report range / backfills -->
-              <tr>
-                <td><strong>{{t('rows.reportRange')}}</strong></td>
-                <td>
-                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
-                            [matTooltip]="t('rowsInfo.reportRange')" 
-                            matTooltipPosition="right"
-                            [matTooltipClass]="'explanation-tooltip'">info</mat-icon>
-                </td>
-                <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">{{t('unlimited')}}</td>
-                <td *ngIf="plansFilter !== 'all'"></td>
-              </tr>
-              <!-- Import destinations -->
-              <tr class="tr-height-large">
-                <td>
-                  <strong>{{t('rows.destinations')}}</strong>
-                  <span class="color-info">&nbsp;({{t('rows.destinationsInclusive')}})</span>
-                </td>
-                <td></td>
-                <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">
-                  <div class="line-height-increase">Google Analytics&trade;</div>
-                  <div class="line-height-increase">Google Data Studio&trade;</div>
-                  <div class="line-height-increase">
-                    <span *ngIf="plansFilter == 'all' && (!plan.spreadsheets || plan.spreadsheets == 0)">(Spreadsheets&nbsp;+&nbsp;${{priceAddonSpreadsheet}})</span>
-                    <span *ngIf="plan.spreadsheets > 0">Spreadsheets</span>
-                  </div>
-                  <div *ngIf="plan.id == 'agency' || plan.id == 'enterprise'" class="line-height-increase">API</div>
-                  <div *ngIf="plan.id == 'enterprise'" class="line-height-increase">SQL Warehouse</div> <!-- BigQuery / SQL -->
-                </td>
-                <td *ngIf="plansFilter !== 'all' && plansFiltered.length > 0">
-                  <span *ngIf="!plansFiltered[0].spreadsheets || plansFiltered[0].spreadsheets == 0">+&nbsp;${{priceAddonSpreadsheet}} for Spreadsheets</span>
-                </td>
-              </tr>
-              <!-- Data Sources -->
-              <tr>
-                <td><strong>{{t('rows.dataSources')}}</strong></td>
-                <td>
-                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
-                            [matTooltip]="t('rowsInfo.dataSources')" 
-                            matTooltipPosition="right"
-                            [matTooltipClass]="'explanation-tooltip'">info</mat-icon>
-                </td>
-                <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">
-                  {{plan.dataSources >= 0 ? plan.dataSources || 1 : t('unlimited')}}
-                </td>
-                <td *ngIf="plansFilter !== 'all'"></td>
-              </tr>
-              <!-- Data Sources (accounts) -->
-              <tr class="tr-background-white">
-                <td>
-                  <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#&nbsp;{{t('rows.dataSourcesAccounts')}}</span>
-                  <span class="color-info">&nbsp;({{t('rows.dataSourcesPer')}})</span>
-                </td>
-                <td>
-                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
-                            [matTooltip]="t('rowsInfo.dataSourcesAccounts')" 
-                            matTooltipPosition="right"
-                            [matTooltipClass]="'explanation-tooltip'">info</mat-icon>
-                </td>
-                <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">
-                  <span class="color-info">{{plan.accounts >= 0 ? plan.accounts || 1 : t('unlimited')}}</span>
-                </td>
-                <td *ngIf="plansFilter !== 'all'">
-                  <span class="color-info">${{priceAddonAccount.toFixed(2)}} {{t('rows.additionalAccounts')}}</span>
-                </td>
-              </tr>
-              <!-- Data Sources (locations) -->
-              <tr class="tr-background-white">
-                <td>
-                  <span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#&nbsp;{{t('rows.dataSourcesLocations')}}</span>
-                  <span class="color-info">&nbsp;({{t('rows.dataSourcesPer')}})</span>
-                </td>
-                <td>
-                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
-                            [matTooltip]="t('rowsInfo.dataSourcesLocations')" 
-                            matTooltipPosition="right"
-                            [matTooltipClass]="'explanation-tooltip'">info</mat-icon>
-                </td>
-                <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">
-                  <span class="color-info">{{plan.businessLocations >= 0 ? plan.businessLocations || 1 : t('unlimited')}}</span>
-                </td>
-                <td *ngIf="plansFilter !== 'all'">
-                  <span class="color-info">${{priceAddonLocation.toFixed(2)}} {{t('rows.additionalLocation')}}</span>
-                </td>
-              </tr>
-              <!-- Users -->
-              <tr>
-                <td><strong>{{t('rows.users')}}</strong></td>
-                <td>
-                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
-                            [matTooltip]="t('rowsInfo.users')" 
-                            matTooltipPosition="right"
-                            [matTooltipClass]="'explanation-tooltip'">info</mat-icon>
-                </td>
-                <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">
-                    <span class="color-info">{{plan.members >= 0 ? plan.members || 1 : t('unlimited')}}</span>
-                </td>
-                <td *ngIf="plansFilter !== 'all'">
-                  <span class="color-info">${{priceAddonUser.toFixed(2)}} {{t('rows.additionalUser')}}</span>
-                </td>
-              </tr>
-              <!-- Access to report hub -->
-              <tr>
-                <td><strong>{{t('rows.accessHub')}}</strong></td>
-                <td>
-                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
-                            [matTooltip]="t('rowsInfo.accessHub')" 
-                            matTooltipPosition="right"
-                            [matTooltipClass]="'explanation-tooltip'">info</mat-icon>
-                </td>
-                <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">{{t('included')}}</td>
-                <td *ngIf="plansFilter !== 'all'"></td>
-              </tr>
-              <!-- Report outage protection -->
-              <tr>
-                <td><strong>{{t('rows.reportOutage')}}</strong></td>
-                <td>
-                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
-                            [matTooltip]="t('rowsInfo.reportOutage')" 
-                            matTooltipPosition="right"
-                            [matTooltipClass]="'explanation-tooltip'">info</mat-icon>
-                </td>
-                <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">{{t('included')}}</td>
-                <td *ngIf="plansFilter !== 'all'"></td>
-              </tr>
-              <!-- Access to PMA Pro-Metrics -->
-              <tr>
-                <td><strong>{{t('rows.accessProMetrics')}}</strong></td>
-                <td>
-                  <mat-icon fontSet="material-icons-outlined" class="icon-action"
-                            [matTooltip]="t('rowsInfo.accessProMetrics')" 
-                            matTooltipPosition="right"
-                            [matTooltipClass]="'explanation-tooltip'">info</mat-icon>
-                </td>
-                <td *ngFor="let plan of plansFiltered" [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode" class="td-align-center">{{t('included')}}</td>
-                <td *ngIf="plansFilter !== 'all'"></td>
-              </tr>
-              <!-- Support -->
-              <tr>
-                <td><strong>{{t('rows.support')}}</strong></td>
-                <td></td>
-                <td *ngFor="let plan of plansFiltered"
-                    [class.plan-selected-bottom]="planCurrent.codeMonthly == plan.monthlyCode"
-                    [class.plan-selected]="planCurrent.codeMonthly == plan.monthlyCode"
-                    class="td-align-center">
-                  <div>{{t('standard')}}</div>
-                  <div *ngIf="plan.id != 'custom'" class="color-info">({{t('rows.supportEmailPhone')}})</div>
-                  <div *ngIf="plan.id == 'custom'" class="color-info">({{t('rows.supportDedicated')}})</div>
-                </td>
-                <td *ngIf="plansFilter !== 'all'"></td>
-              </tr>
-              <!-- Actions -->
-              <tr class="tr-height-medium tr-background-white">
-                <td></td>
-                <td></td>
-                <td *ngFor="let plan of plansFiltered" class="td-align-center">
-                  <ng-container *ngIf="canChangePlan()">
-                    <button mat-flat-button class="button-standard"
-                            (click)="changePlan(plan, t('changePlanConfirm'))"
-                            *ngIf="planCurrent.codeMonthly == plan.monthlyCode && planCurrent.code == plan.monthlyCode && isYearly">{{t('switchToYearly')}}</button>
+              <div class="flex-row-start flex-row-align-center estimator-controls">
+                <span class="estimator-slider-label">{{ t('estimator.accounts') }}:</span>
+                <mat-slider class="estimator-slider"
+                            [max]="estimatorAccountsMax" [min]="estimatorAccountsMin"
+                            [step]="1" [thumbLabel]="false"
+                            [(ngModel)]="estimatorAccounts" (change)="estimatorChange()"
+                            (input)="estimatorAccountsDrag = $event.value">
+                </mat-slider>
+                <span class="estimator-slider-value">{{ estimatorAccountsDrag }}</span>
+                <span>{{ t('estimator.accountsShort') }}</span>
+              </div>
 
-                    <button mat-flat-button class="button-standard"
-                            (click)="changePlan(plan, t('changePlanConfirm'))"
-                            *ngIf="planCurrent.codeMonthly == plan.monthlyCode && planCurrent.code == plan.yearlyCode && !isYearly">{{t('switchToMonthly')}}</button>
+              <div class="flex-row-start flex-row-align-center estimator-controls">
+                <span class="estimator-slider-label">{{ t('estimator.locations') }}:</span>
+                <mat-slider class="estimator-slider"
+                            [max]="estimatorLocationsMax" [min]="estimatorLocationsMin"
+                            [step]="1" [thumbLabel]="false"
+                            [(ngModel)]="estimatorLocations" (change)="estimatorChange()"
+                            (input)="estimatorLocationsDrag = $event.value">
+                </mat-slider>
+                <span class="estimator-slider-value">{{ estimatorLocationsDrag }}</span>
+                <span>{{ t('estimator.locationsShort') }}</span>
+              </div>
+            </div>
 
-                    <button mat-stroked-button class="button-standard-stroked"
-                            (click)="changePlan(plan, t('changePlanConfirm'))"
-                            *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level > plan.level">{{t('downgrade')}}</button>
+            <div class="spacer"></div>
+            <div>
+              <h3>{{ t('estimator.integrations') }}:</h3>
 
-                    <button mat-flat-button class="button-standard"
-                            (click)="changePlan(plan, t('changePlanConfirm'))"
-                            *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level < 4">{{t('upgrade')}}</button>
+              <mat-checkbox class="estimator-checkbox"
+                            [(ngModel)]="isIntegrationSpreadsheets"
+                            (change)="estimatorChange()">Spreadsheets
+              </mat-checkbox>
+              <br/>
 
-                    <button mat-flat-button class="button-standard"
-                            (click)="getQuote(t('getQuote'), t('telephoneFormatted'))"
-                            *ngIf="planCurrent.codeMonthly != plan.monthlyCode && planCurrent.level < plan.level && plan.level == 4">{{t('quote')}}</button>
-                  </ng-container>
-                </td>
-                <td *ngIf="plansFilter !== 'all'"></td>
-              </tr>
-            </table>
-          </ng-container>
+              <!-- SQL is not an addon, it is included in Enterprise plan
+              <mat-checkbox class="estimator-checkbox" [disabled]="true"
+                [(ngModel)]="isIntegrationSql"
+                (change)="estimatorChange()">SQL</mat-checkbox>
+              -->
+            </div>
+          </div>
 
-          <!-- Plan Enterprise -->
-          <br/>
-          <span>*&nbsp;{{t('noteEnterprise')}}&nbsp;&nbsp;</span>
-          <a href="tel:{{ 'organizations.organization.billing.plans.telephone' | transloco }}">{{ 'organizations.organization.billing.plans.telephoneFormatted' | transloco }}</a>
-        </mat-card-content>
-      </mat-card>
-
-      <!-- Addons info, show when all plans are shown  -->
-      <mat-card *ngIf="plansFilter == 'all' && (isIframe$ | async) === false" class="billing-card card-margin-top">
-        <mat-card-content>
-          <h2>{{ t('addons') }}</h2>
-
-          <table>
-            <tr>
-              <td></td>
-              <td><strong>{{t('rowsAddons.columnDescription')}}</strong></td>
-              <td>
-                <strong>{{t('rowsAddons.columnPrice')}}</strong>
-                <span *ngIf="!isYearly" class="color-info">&nbsp;({{t('rows.pricingPerMonth')}})</span>
-                <span *ngIf="isYearly" class="color-info">&nbsp;({{t('rows.pricingPerMonthPrepaid')}})</span>
+          <!-- Cost estimator comparison table -->
+          <br/><br/>
+          <table mat-table *ngIf="estimateDataSource" [dataSource]="estimateDataSource" id="table-estimator">
+            <ng-container matColumnDef="rowLabel">]
+              <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost"
+                  [class.td-estimate-best-left]="data.isLeastCost" mat-cell>
+                <span [class.color-blue]="data.rowType !== 'header'">{{data.rowLabel}}</span>
+                <span *ngIf="data.rowType == 'header' && isYearly">&nbsp;&nbsp;({{ t('yearly') }})</span>
+                <span *ngIf="data.rowType == 'header' && !isYearly">&nbsp;&nbsp;({{ t('monthly') }})</span>
               </td>
-            </tr>
-            <tr>
-              <td><strong>{{t('rowsAddons.titleAccounts')}}</strong></td>
-              <td><span>{{t('rowsAddons.accounts')}}</span></td>
-              <td>
-                <span>${{priceAddonAccount.toFixed(2)}}</span>
-                <span class="color-info">&nbsp;({{t('rows.pricingPerAccount')}})</span>
+            </ng-container>
+
+            <ng-container matColumnDef="plan">
+              <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" mat-cell>
+                <span *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{data.plan.toFixed(2)}}</span>
+                <span *ngIf="data.rowType == 'header'" class="estimate-header">{{data.plan}}</span>
               </td>
-            </tr>
-            <tr>
-              <td><strong>{{t('rowsAddons.titleUsers')}}</strong></td>
-              <td><span>{{t('rowsAddons.users')}}</span></td>
-              <td>
-                <span>${{priceAddonUser.toFixed(2)}}</span>
-                <span class="color-info">&nbsp;({{t('rows.pricingPerUser')}})</span>
+            </ng-container>
+
+            <ng-container matColumnDef="accounts">]
+              <td *matCellDef="let data" class="td-border-left" [class.td-estimate-best]="data.isLeastCost" mat-cell>
+                <span
+                  *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{data.accounts.toFixed(2)}}</span>
+                <span *ngIf="data.rowType == 'total'"
+                      class="estimate-price-per">&nbsp;&nbsp;({{ 'currency.USD' | transloco}}{{data.addonAccountPrice.toFixed(2)}}
+                  each)</span>
+                <span *ngIf="data.rowType == 'header'">{{data.accounts}}</span>
               </td>
-            </tr>
-            <tr>
-              <td><strong>{{t('rowsAddons.titleLocations')}}</strong></td>
-              <td><span>{{t('rowsAddons.locations')}}</span></td>
-              <td>
-                <span>${{priceAddonLocation.toFixed(2)}}</span>
-                <span class="color-info">&nbsp;({{t('rows.pricingPerLocation')}})</span>
+            </ng-container>
+
+            <ng-container matColumnDef="locations">
+              <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" mat-cell>
+                <span
+                  *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{data.locations.toFixed(2)}}</span>
+                <span *ngIf="data.rowType == 'total'"
+                      class="estimate-price-per">&nbsp;&nbsp;({{ 'currency.USD' | transloco}}{{data.addonLocationPrice.toFixed(2)}}
+                  each)</span>
+                <span *ngIf="data.rowType == 'header'">{{data.locations}}</span>
               </td>
-            </tr>
-            <tr>
-              <td><strong>{{t('rowsAddons.titleSpreadsheets')}}</strong></td>
-              <td><span>{{t('rowsAddons.spreadsheets')}}</span></td>
-              <td>
-                <span>${{priceAddonSpreadsheet.toFixed(2)}}</span>
+            </ng-container>
+
+            <ng-container matColumnDef="users">
+              <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" mat-cell>
+                <span *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{data.users.toFixed(2)}}</span>
+                <span *ngIf="data.rowType == 'header'">{{data.users}}</span>
               </td>
-            </tr>
+            </ng-container>
+
+            <ng-container matColumnDef="spreadsheets">
+              <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" mat-cell>
+                <span
+                  *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{data.spreadsheets.toFixed(2)}}</span>
+                <span *ngIf="data.rowType == 'header'">{{data.spreadsheets}}</span>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="total">
+              <td *matCellDef="let data" class="td-border-left" [class.td-estimate-best]="data.isLeastCost"
+                  [class.td-estimate-best-right]="data.isLeastCost" mat-cell>
+                <div *ngIf="data.rowType == 'total'" class="estimate-total flex-row-start flex-row-align-center">
+                  <span>{{ 'currency.USD' | transloco }}{{data.total.toFixed(2)}}</span>
+                  <mat-icon fontSet="material-icons" class="color-success" *ngIf="data.isLeastCost">check_circle
+                  </mat-icon>
+                </div>
+                <span *ngIf="data.rowType == 'header'">{{data.total}}</span>
+              </td>
+            </ng-container>
+
+            <tr *matRowDef="let datum; columns: estimateColumns;" mat-row></tr>
           </table>
-        </mat-card-content>
-      </mat-card>
+        </ng-container>
 
-      <!-- Cost estimator -->
-      <mat-card class="billing-card card-margin-top">
-        <mat-card-content>
-
-          <!-- Cost estimator header and toggle yearly/monthly -->
-          <ng-container *transloco="let t; read: 'organizations.organization.billing.explain'">
-            <div class="flex-row-between">
-              <h2>{{ t('estimator.title') }}</h2>
-
-              <div class="flex-row-between" id="toggle-period" *transloco="let t; read: 'organizations.organization.billing'">
-                <strong>{{t('monthly') | titlecase}}&nbsp;&nbsp;</strong>
-                <mat-slide-toggle [(ngModel)]="isYearly" (change)="changeIsYearly()"></mat-slide-toggle>
-                <strong>&nbsp;&nbsp;{{t('yearly') | titlecase}}</strong>
-              </div>
-            </div>
-
-            <!-- Cost estimator inputs -->
-            <div class="flex-row-start flex-row-align-start">
-              <div>
-                <div class="flex-row-start flex-row-align-center estimator-controls">
-                  <span class="estimator-slider-label">{{ t('estimator.users') }}:</span>
-                  <mat-slider class="estimator-slider"
-                    [max]="estimatorUsersMax" [min]="estimatorUsersMin"
-                    [step]="1" [thumbLabel]="false"
-                    [(ngModel)]="estimatorUsers" (change)="estimatorChange()" (input)="estimatorUsersDrag = $event.value">
-                  </mat-slider>
-                  <span class="estimator-slider-value">{{ estimatorUsersDrag }}</span>
-                  <span>{{ t('estimator.users') }}</span>
-                </div>
-
-                <div class="flex-row-start flex-row-align-center estimator-controls">
-                  <span class="estimator-slider-label">{{ t('estimator.accounts') }}:</span>
-                  <mat-slider class="estimator-slider"
-                    [max]="estimatorAccountsMax"  [min]="estimatorAccountsMin"
-                    [step]="1" [thumbLabel]="false"
-                    [(ngModel)]="estimatorAccounts" (change)="estimatorChange()" (input)="estimatorAccountsDrag = $event.value">
-                  </mat-slider>
-                  <span class="estimator-slider-value">{{ estimatorAccountsDrag }}</span>
-                  <span>{{ t('estimator.accountsShort') }}</span>
-                </div>
-
-                <div class="flex-row-start flex-row-align-center estimator-controls">
-                  <span class="estimator-slider-label">{{ t('estimator.locations') }}:</span>
-                  <mat-slider class="estimator-slider"
-                    [max]="estimatorLocationsMax" [min]="estimatorLocationsMin"
-                    [step]="1" [thumbLabel]="false"
-                    [(ngModel)]="estimatorLocations" (change)="estimatorChange()" (input)="estimatorLocationsDrag = $event.value">
-                  </mat-slider>
-                  <span class="estimator-slider-value">{{ estimatorLocationsDrag }}</span>
-                  <span>{{ t('estimator.locationsShort') }}</span>
-                </div>
-              </div>
-
-              <div class="spacer"></div>
-              <div>
-                <h3>{{ t('estimator.integrations') }}:</h3>
-
-                <mat-checkbox class="estimator-checkbox"
-                  [(ngModel)]="isIntegrationSpreadsheets"
-                  (change)="estimatorChange()">Spreadsheets</mat-checkbox><br/>
-
-                <!-- SQL is not an addon, it is included in Enterprise plan 
-                <mat-checkbox class="estimator-checkbox" [disabled]="true"
-                  [(ngModel)]="isIntegrationSql"
-                  (change)="estimatorChange()">SQL</mat-checkbox>
-                -->
-              </div>
-            </div>
-
-            <!-- Cost estimator comparison table -->
-            <br/><br/>
-            <table mat-table *ngIf="estimateDataSource" [dataSource]="estimateDataSource" id="table-estimator">
-              <ng-container matColumnDef="rowLabel">]
-                <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" [class.td-estimate-best-left]="data.isLeastCost" mat-cell>
-                  <span [class.color-blue]="data.rowType !== 'header'">{{data.rowLabel}}</span>
-                  <span *ngIf="data.rowType == 'header' && isYearly">&nbsp;&nbsp;({{ t('yearly') }})</span>
-                  <span *ngIf="data.rowType == 'header' && !isYearly">&nbsp;&nbsp;({{ t('monthly') }})</span>
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="plan">
-                <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" mat-cell>
-                  <span *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{data.plan.toFixed(2)}}</span>
-                  <span *ngIf="data.rowType == 'header'" class="estimate-header">{{data.plan}}</span>
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="accounts">]
-                <td *matCellDef="let data" class="td-border-left" [class.td-estimate-best]="data.isLeastCost" mat-cell>
-                  <span *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{data.accounts.toFixed(2)}}</span>
-                  <span *ngIf="data.rowType == 'total'" class="estimate-price-per">&nbsp;&nbsp;({{ 'currency.USD' | transloco}}{{data.addonAccountPrice.toFixed(2)}} each)</span>
-                  <span *ngIf="data.rowType == 'header'">{{data.accounts}}</span>
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="locations">
-                <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" mat-cell>
-                  <span *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{data.locations.toFixed(2)}}</span>
-                  <span *ngIf="data.rowType == 'total'" class="estimate-price-per">&nbsp;&nbsp;({{ 'currency.USD' | transloco}}{{data.addonLocationPrice.toFixed(2)}} each)</span>
-                  <span *ngIf="data.rowType == 'header'">{{data.locations}}</span>
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="users">
-                <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" mat-cell>
-                  <span *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{data.users.toFixed(2)}}</span>
-                  <span *ngIf="data.rowType == 'header'">{{data.users}}</span>
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="spreadsheets">
-                <td *matCellDef="let data" [class.td-estimate-best]="data.isLeastCost" mat-cell>
-                  <span *ngIf="data.rowType == 'total'">{{ 'currency.USD' | transloco }}{{data.spreadsheets.toFixed(2)}}</span>
-                  <span *ngIf="data.rowType == 'header'">{{data.spreadsheets}}</span>
-                </td>
-              </ng-container>
-
-              <ng-container matColumnDef="total">
-                <td *matCellDef="let data" class="td-border-left" [class.td-estimate-best]="data.isLeastCost" [class.td-estimate-best-right]="data.isLeastCost" mat-cell>
-                  <div *ngIf="data.rowType == 'total'" class="estimate-total flex-row-start flex-row-align-center">
-                    <span>{{ 'currency.USD' | transloco }}{{data.total.toFixed(2)}}</span>
-                    <mat-icon fontSet="material-icons" class="color-success" *ngIf="data.isLeastCost">check_circle</mat-icon>
-                  </div>
-                  <span *ngIf="data.rowType == 'header'">{{data.total}}</span>
-                </td>
-              </ng-container>
-
-              <tr *matRowDef="let datum; columns: estimateColumns;" mat-row></tr>
-            </table>
-          </ng-container>
-
-        </mat-card-content>
-      </mat-card>
+      </mat-card-content>
+    </mat-card>
   </div>
 </ng-container>

@@ -1,7 +1,7 @@
-import {ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output} from '@angular/core';
+import {ChangeDetectionStrategy, Component, OnInit} from '@angular/core';
 import {Select, Store} from '@ngxs/store';
 import {combineLatest, Observable} from 'rxjs';
-import {filter, map, tap} from 'rxjs/operators';
+import {filter, tap} from 'rxjs/operators';
 import {flatten} from '@pma/shared/utils/flatten/flatten';
 import {Dictionary} from '@pma/shared/interfaces/dictionary.interface';
 import {Router} from '@angular/router';
@@ -99,9 +99,9 @@ export class BannerComponent implements OnInit {
   flatten(notification: NotificationModel): Dictionary {
     const flattened = flatten(notification);
 
-     // Truncate name when it is a string that is too long
+    // Truncate name when it is a string that is too long
     const maxLengthName = 30;
-    if (flattened.name && typeof(flattened.name) === 'string' && flattened.name.length > maxLengthName) {
+    if (flattened.name && typeof (flattened.name) === 'string' && flattened.name.length > maxLengthName) {
       flattened.name = flattened.name.substr(0, maxLengthName) + '...';
     }
 

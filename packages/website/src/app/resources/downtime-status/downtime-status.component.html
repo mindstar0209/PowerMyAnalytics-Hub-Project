@@ -37,7 +37,8 @@
                         [matTooltip]="log.createdAt | date: 'shortTime'"
                         [matTooltipClass]="'explanation-tooltip'"
                         [style.color]="logColor(log)"
-                        [style.left]="getLogOffset(log) + '%'">disabled_by_default</mat-icon>
+                        [style.left]="getLogOffset(log) + '%'">disabled_by_default
+              </mat-icon>
 
               <mat-menu #errorMenu>
                 <div class="error-menu">
@@ -59,10 +60,12 @@
               </mat-menu>
             </ng-container>
 
-            <div *ngIf="day === days[days.length-1] && connectors.templateStatus[connector.type]" class="current-status">
+            <div *ngIf="day === days[days.length-1] && connectors.templateStatus[connector.type]"
+                 class="current-status">
               <mat-icon fontSet="material-icons" class="color-success"
                         [matTooltip]="'resources.downtime-status.lastVerified' | transloco: {date: connectors.templateStatus[connector.type] | date: 'medium'}"
-                        [matTooltipClass]="'explanation-tooltip'">check_circle</mat-icon>
+                        [matTooltipClass]="'explanation-tooltip'">check_circle
+              </mat-icon>
             </div>
           </td>
         </tr>

@@ -20,18 +20,22 @@
         <div class="nav-group">
           <!-- Group title -->
           <div class="nav-group-title flex-row-start flex-row-align-center">
-            <mat-icon fontSet="material-icons-outlined" class="nav-icon-group color-blue-nav">{{menuGroup.groupIcon}}</mat-icon>
-            <span class="color-blue-nav">{{ 'organizations.organization.providers.account-added.' + menuGroup.groupTitleKey | transloco}}</span>
+            <mat-icon fontSet="material-icons-outlined"
+                      class="nav-icon-group color-blue-nav">{{menuGroup.groupIcon}}</mat-icon>
+            <span
+              class="color-blue-nav">{{ 'organizations.organization.providers.account-added.' + menuGroup.groupTitleKey | transloco}}</span>
           </div>
 
           <!-- Group children -->
           <ng-container *ngIf="menuGroup.groupRouteIsOrganization">
-            <div *ngFor="let groupItem of menuGroup.groupItems" class="nav-item-routed flex-row-start flex-row-align-center"
-                  [routerLink]="['organizations', organizationId, menuGroup.groupRoute, groupItem.route]"
-                  (click)="close()">
+            <div *ngFor="let groupItem of menuGroup.groupItems"
+                 class="nav-item-routed flex-row-start flex-row-align-center"
+                 [routerLink]="['organizations', organizationId, menuGroup.groupRoute, groupItem.route]"
+                 (click)="close()">
 
               <img *ngIf="groupItem.iconImage" class="nav-icon-image" [src]="'assets/icons/' + groupItem.iconImage"/>
-              <mat-icon *ngIf="groupItem.icon" fontSet="material-icons-outlined" class="nav-icon color-blue-nav">{{groupItem.icon}}</mat-icon>
+              <mat-icon *ngIf="groupItem.icon" fontSet="material-icons-outlined"
+                        class="nav-icon color-blue-nav">{{groupItem.icon}}</mat-icon>
               {{ t(groupItem.titleKey) }}
             </div>
           </ng-container>
@@ -39,10 +43,11 @@
           <!-- Group children (explicitly for "Connect Another Source") -->
           <ng-container *ngIf="menuGroup.groupTitleKey == 'sources'">
             <div class="nav-item-routed flex-row-start flex-row-align-center"
-                  [routerLink]="['organizations', organizationId, 'providers']"
-                  (click)="close()">
+                 [routerLink]="['organizations', organizationId, 'providers']"
+                 (click)="close()">
 
-              <mat-icon fontSet="material-icons-outlined" class="nav-icon color-blue-nav">{{menuGroup.groupIcon}}</mat-icon>
+              <mat-icon fontSet="material-icons-outlined"
+                        class="nav-icon color-blue-nav">{{menuGroup.groupIcon}}</mat-icon>
               {{ t(menuGroup.groupTitleKey) }}
             </div>
           </ng-container>

@@ -5,7 +5,7 @@ import {dayTime, mysqlDate, toShortISO} from '../../../../shared/utils/date/date
 import {chunkArray} from '../../utils/chunk-array/chunk-array';
 import {SystemLogsService} from '../system-logs/system-logs.service';
 import {wait} from '../../../../shared/utils/wait/wait';
-import {organizationsService, subscriptionService, emailsService, notificationsService} from '../index';
+import {emailsService, notificationsService, organizationsService, subscriptionService} from '../index';
 
 export async function billingCron() {
   const organizations = await organizationsService.listActive();
@@ -144,12 +144,12 @@ export async function handleBillingWarning(organizations: FirebaseFirestore.Quer
         if (hubNotification !== '') {
           await notificationsService.notifyGeneric(organizationsService.organizationRef(orgSnapshot.id), hubNotification);
         }
-        
+
         // Log when the warning was sent
         const body = {
-          'billing.warning':  {
+          'billing.warning': {
             isWarn: false,
-            lastWarned: new Date() 
+            lastWarned: new Date()
           }
         };
 

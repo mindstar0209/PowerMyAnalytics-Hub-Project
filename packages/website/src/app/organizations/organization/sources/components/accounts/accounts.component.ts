@@ -23,7 +23,7 @@ import {Router} from '@angular/router';
 export class AccountsComponent extends BaseComponent implements OnInit, AfterViewInit {
   @Select(state => state.connectors) connectors$: Observable<ConnectorsStateModel>;
 
-  displayedColumns: string[] = ['connector',  'lastUsed', 'empty', 'actions'];
+  displayedColumns: string[] = ['connector', 'lastUsed', 'empty', 'actions'];
   dataSource: MatTableDataSource<ConnectorUsage>;
 
   @ViewChild(MatPaginator, {static: false}) paginator: MatPaginator;

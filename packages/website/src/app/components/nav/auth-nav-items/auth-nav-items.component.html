@@ -20,7 +20,7 @@
       <!-- Notifications -->
       <app-notifications></app-notifications>
       <div class="nav-space"></div>
-      
+
       <!-- Hub menu trigger -->
       <button mat-button class="hubnav-button" [class.hubnav-open]="isHubnavOpen"
               [matMenuTriggerFor]="authDetails"
@@ -40,7 +40,8 @@
           <!-- Navigation to pages in organization route -->
           <ng-container *ngFor="let menuItem of menuItems; index as i">
             <div class="nav-item-org nav-item-group-routed"
-              [routerLink]="['organizations', organization.id, menuItem.route]" routerLinkActive="color-blue-nav-active">
+                 [routerLink]="['organizations', organization.id, menuItem.route]"
+                 routerLinkActive="color-blue-nav-active">
 
               <mat-icon fontSet="material-icons-outlined" class="nav-icon color-blue-nav">{{menuItem.icon}}</mat-icon>
               <span>{{ t(menuItem.titleKey) }}</span>
@@ -53,7 +54,7 @@
           <ng-container *ngIf="organizations.length > 1">
             <div class="nav-divider">{{ t('group.switchHub') }}</div>
             <button mat-menu-item class="nav-item-hub-switch" *ngFor="let organization of organizations"
-              (click)="switchOrganization(organization)">
+                    (click)="switchOrganization(organization)">
               {{ organization.name }}
             </button>
           </ng-container>
@@ -63,8 +64,8 @@
         <div class="nav-divider">{{ t('group.signedInAs') }}</div>
         <div class="nav-item-user">
           <img [src]="authState.user.photoURL" alt="avatar" class="auth-avatar borderless"
-              [matTooltip]="authState.user.displayName"
-              [matTooltipClass]="'explanation-tooltip'"/>
+               [matTooltip]="authState.user.displayName"
+               [matTooltipClass]="'explanation-tooltip'"/>
           <div>
             <h4>{{authState.user.displayName}}</h4>
             <h5>{{authState.user.email}}</h5>

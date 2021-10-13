@@ -14,7 +14,7 @@ import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-
 import {PromptDialogComponent} from '@shared/components/prompt-dialog/prompt-dialog.component';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
-import {ActivatedRoute, ParamMap, Router} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {calculateBillingEstimate} from '@pma/shared/utils/billing/billing';
 import {MatTableDataSource} from '@angular/material/table';
 
@@ -210,8 +210,8 @@ export class PlansComponent extends BaseComponent implements OnInit {
 
   canExtendTrial(): boolean {
     if (this.organization &&
-        this.organization.billing.status === 'trial_expired' &&
-        (!this.organization.billing.trialExtendedCount || this.organization.billing.trialExtendedCount < this.trialExtendedCountMax)) {
+      this.organization.billing.status === 'trial_expired' &&
+      (!this.organization.billing.trialExtendedCount || this.organization.billing.trialExtendedCount < this.trialExtendedCountMax)) {
       return true;
     }
 
@@ -264,7 +264,7 @@ export class PlansComponent extends BaseComponent implements OnInit {
     // Redirect to billing page
     dialogRef.afterClosed().pipe(
       tap(() => {
-        this.router.navigate( ['organizations', this.organization.id, 'billing']);
+        this.router.navigate(['organizations', this.organization.id, 'billing']);
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();

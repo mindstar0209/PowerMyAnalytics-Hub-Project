@@ -3,10 +3,9 @@ import {AngularFirestore} from '@angular/fire/firestore';
 import {CollectionReference} from '@angular/fire/firestore/interfaces';
 import {TemplatePipe} from '@shared/pipes/template/template.pipe';
 import {Observable} from 'rxjs';
-import {map, tap} from 'rxjs/operators';
+import {map} from 'rxjs/operators';
 import {WithId} from '@pma/shared/interfaces/with-id';
 import {TemplateDocument, TemplateModel} from '@pma/shared/types/template';
-import {orderBy} from 'lodash';
 
 @Injectable({
   providedIn: 'root'

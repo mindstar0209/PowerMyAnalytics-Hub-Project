@@ -70,7 +70,7 @@ export class DataConnectorTemplateTester {
     if (this.templateModel) {
       // Use template information from database
       templateTitle = this.templateModel.title;
-      templateUrl = (this.templateModel.platform === 'dataStudio' || this.templateModel.platform === 'sheetsDataStudio') ? 
+      templateUrl = (this.templateModel.platform === 'dataStudio' || this.templateModel.platform === 'sheetsDataStudio') ?
         this.linkDataStudio + this.templateModel.templateId :
         this.linkGoogleSheets + this.templateModel.spreadsheetId + this.linkGoogleSheetsSuffix;
     } else {
@@ -133,12 +133,12 @@ export class DataConnectorTemplateTester {
       // Navigate to tab directly via URL
       if (this.templateModel && this.templateModel.tabs && this.templateModel.tabs.length > i) {
         const url = this.linkGoogleSheets + this.templateModel.spreadsheetId + this.linkGoogleSheetsSuffixPage + this.templateModel.tabs[i];
-        await page.goto(url, { timeout: 60000 });
+        await page.goto(url, {timeout: 60000});
       } else {
         console.log('Page', i + 1, 'Skipped');
         return page.close();
       }
-      
+
       //await page.addStyleTag({content: this.style});
       await wait(5000);
     } else if (templatePlatform === 'dataStudio' || templatePlatform === 'sheetsDataStudio') {
@@ -251,7 +251,7 @@ export class DataConnectorTemplateTester {
     let pageIndexes: number[] = [];
     let pagesNames: string[] = [];
 
-    if (templatePlatform === 'dataStudio'|| templatePlatform === 'sheetsDataStudio') {
+    if (templatePlatform === 'dataStudio' || templatePlatform === 'sheetsDataStudio') {
       await wait(1000); // Wait for nav to exist
       navPages = await template.$$('.xap-nav-item-label');
       pagesNames = await Promise.all(navPages.map(async pageEl => this.getInnerText(pageEl)));

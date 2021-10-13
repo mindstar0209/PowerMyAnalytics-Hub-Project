@@ -12,7 +12,8 @@
   </div>
 
   <!-- Things to show below the page header area -->
-  <div class="integration-message-container" *ngIf="layout == 'below' && (integrationMessage !== '' || (isTrialPeriod && integrationStatus == 'trial'))">
+  <div class="integration-message-container"
+       *ngIf="layout == 'below' && (integrationMessage !== '' || (isTrialPeriod && integrationStatus == 'trial'))">
     <div class="flex-row-start flex-row-align-center">
       <mat-icon fontSet="material-icons-outlined" class="color-blue">lightbulb</mat-icon>
 
@@ -23,7 +24,7 @@
           <span>&nbsp;See pricing on my&nbsp;</span>
           <a [routerLink]="['/organizations', organizationId, 'billing', 'plans']">Billing Page</a>
         </ng-container>
-        
+
         <ng-container *ngIf="isTrialPeriod && integrationStatus == 'trial'">
           <span>{{ t('trialEnd') }}</span>
           <span>:&nbsp;&nbsp;{{ trialEndDate | date }}&nbsp;&nbsp;</span>

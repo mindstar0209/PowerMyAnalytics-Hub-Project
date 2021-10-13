@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {AccountsService} from '@core/services/accounts/accounts.service';
 import {Action, NgxsOnInit, Select, State, StateContext} from '@ngxs/store';
-import {BackfillGoogleAnalyticsImport, CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, RemoveGoogleAnalyticsImport, ResetGAImportForm, StreamGoogleAccounts, StreamGoogleAnalyticsImports, UpdateGoogleAnalyticsImport, SetImportFilter} from '@store/google-analytics/google-analytics.actions';
+import {BackfillGoogleAnalyticsImport, CreateGoogleAnalyticsImport, FetchGAAccounts, FetchGADataSources, FetchGAProfiles, FetchGAProperties, FilterGAProfiles, InitializeGAImport, InitializeGAImportConnectorConfig, RemoveGoogleAnalyticsImport, ResetGAImportForm, SetImportFilter, StreamGoogleAccounts, StreamGoogleAnalyticsImports, UpdateGoogleAnalyticsImport} from '@store/google-analytics/google-analytics.actions';
 import {OrganizationsState} from '@store/organizations/organizations.state';
 import {Observable, of} from 'rxjs';
 import {catchError, delay, distinctUntilChanged, filter, first, map, switchMap, tap} from 'rxjs/operators';
@@ -12,7 +12,7 @@ import {GAAccount, GAAccountProperty, GADataSource, GAProfile} from '@pma/shared
 import {GoogleAnalyticsService} from '@core/services/google-analytics/google-analytics.service';
 import {ConnectorsService} from '@core/services/connectors/connectors.service';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
-import {ConfigItem, SchemaItem} from '@pma/shared/types/connector';
+import {ConfigItem} from '@pma/shared/types/connector';
 import {GoogleAnalyticsImportModel} from '@pma/shared/types/import';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';

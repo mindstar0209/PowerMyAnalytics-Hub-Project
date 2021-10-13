@@ -7,7 +7,7 @@ import {AddProviderCredentialsAccount} from '@store/providers/providers.actions'
 import {Observable} from 'rxjs';
 import {ConfigItem} from '@pma/shared/types/connector';
 import {ProviderDialogData} from '../provider-dialog/provider-dialog.component';
-import {catchError, delay, takeUntil, tap} from 'rxjs/operators';
+import {takeUntil, tap} from 'rxjs/operators';
 
 @Component({
   selector: 'app-provider-credentials-dialog',

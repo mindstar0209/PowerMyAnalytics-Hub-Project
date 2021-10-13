@@ -1,5 +1,5 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AccountDetailComponent } from './account-detail.component';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {AccountDetailComponent} from './account-detail.component';
 
 describe('AccountDetailComponent', () => {
   let component: AccountDetailComponent;
@@ -7,9 +7,9 @@ describe('AccountDetailComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AccountDetailComponent ]
+      declarations: [AccountDetailComponent]
     })
-    .compileComponents();
+      .compileComponents();
   });
 
   beforeEach(() => {

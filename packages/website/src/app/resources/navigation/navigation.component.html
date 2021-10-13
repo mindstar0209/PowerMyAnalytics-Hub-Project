@@ -1,24 +1,26 @@
 <ng-container *transloco="let t; read: 'app.nav.side'">
-  <app-page-title *ngIf="navGroup" [title]="t(navGroup.groupTitleKey)" [icon]="navGroup.groupIcon" ></app-page-title>
-  
+  <app-page-title *ngIf="navGroup" [title]="t(navGroup.groupTitleKey)" [icon]="navGroup.groupIcon"></app-page-title>
+
   <div class="container-vertical">
     <div id="navigation-grid" *ngIf="navGroup">
 
       <ng-container *ngFor="let groupItem of navGroup.groupItems">
         <mat-card *ngIf="groupItem.route !== 'plans'" class="navigation-grid-item"
                   [routerLink]="navGroup.groupRouteIsOrganization ? ['/organizations', organizationId, navGroup.groupRoute, groupItem.route] : ['/' + navGroup.groupRoute, groupItem.route]">
-          
-          <mat-card-content >
+
+          <mat-card-content>
             <!-- Page -->
             <div class="nav-page flex-row-start flex-row-align-center">
               <img *ngIf="groupItem.iconImage" class="nav-icon-image" [src]="'assets/icons/' + groupItem.iconImage"/>
-              <mat-icon *ngIf="groupItem.icon" fontSet="material-icons-outlined" class="nav-icon color-blue-nav">{{groupItem.icon}}</mat-icon>
+              <mat-icon *ngIf="groupItem.icon" fontSet="material-icons-outlined"
+                        class="nav-icon color-blue-nav">{{groupItem.icon}}</mat-icon>
               {{ t(groupItem.titleKey) }}
             </div>
 
             <!-- Text
             <div class="nav-title color-nav">{{ 'app.page.header.' + groupItem.textKey + '.title' | transloco}}</div> -->
-            <div class="nav-description color-info">{{ 'app.page.header.' + groupItem.textKey  + '.description' | transloco}}</div>
+            <div
+              class="nav-description color-info">{{ 'app.page.header.' + groupItem.textKey + '.description' | transloco}}</div>
 
             <!-- Image -->
             <div class="flex-row-between">

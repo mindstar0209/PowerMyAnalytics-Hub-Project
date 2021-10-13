@@ -1,6 +1,6 @@
 import {OrganizationsStateModel} from '@store/organizations/organizations.state';
 import {UserRole} from '@pma/shared/types/user';
-import {OrganizationBillingDetails, OrganizationSQLDatabase, OrganizationBillingStatus} from '@pma/shared/types/organization';
+import {OrganizationBillingDetails, OrganizationBillingStatus, OrganizationSQLDatabase} from '@pma/shared/types/organization';
 
 export class StreamOrganizations {
   static readonly type = '[Organizations] Stream Organizations Data';

@@ -9,7 +9,7 @@ import {SnapchatAccount, SnapchatOAuthProvider} from './snapchat.oauth';
 import * as moment from 'moment-timezone';
 import * as url from 'url';
 import {BadRequestError, UnrecoverableError} from '../../utils/errors/errors';
-import {attributionWindows, conversionTypeOptions, snapchatAccountReportTypes, snapchatAttributionReportTypes, snapchatBreakdownDimensions, snapchatConversionMetrics, snapchatCoreMetrics, snapchatAdditionalMetrics, snapchatBreakdownMetrics, breakdownLevel} from './snapchat.config';
+import {attributionWindows, breakdownLevel, conversionTypeOptions, snapchatAccountReportTypes, snapchatAdditionalMetrics, snapchatAttributionReportTypes, snapchatBreakdownDimensions, snapchatBreakdownMetrics, snapchatConversionMetrics, snapchatCoreMetrics} from './snapchat.config';
 import {Request} from 'express';
 import {toShortISO} from '../../../../shared/utils/date/date';
 import {accountsService} from '../../services';
@@ -175,7 +175,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       organization_name: org.organization.name
     }));
 
-    const accounts: any = await Promise.all(reducedOrganizations.map(async(org: any) => {
+    const accounts: any = await Promise.all(reducedOrganizations.map(async (org: any) => {
       const adAccounts = await this.provider.requestSync(`organizations/${org.organization_id}/adaccounts`, token, 'adaccounts', {
         limit: 1000
       });

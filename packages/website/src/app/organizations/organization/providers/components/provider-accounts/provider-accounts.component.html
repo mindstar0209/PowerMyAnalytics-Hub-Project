@@ -9,8 +9,10 @@
         <div class="user-cell">
           <app-table-user-cell [userData]="account.data"></app-table-user-cell>
           <mat-icon fontSet="material-icons-outlined" class="error-icon"
-            *ngIf="account.data.isTokenValid === false"
-            [matTooltip]="t('actions.refresh')" [matTooltipPosition]="'right'" [matTooltipClass]="'explanation-tooltip'">warning</mat-icon>
+                    *ngIf="account.data.isTokenValid === false"
+                    [matTooltip]="t('actions.refresh')" [matTooltipPosition]="'right'"
+                    [matTooltipClass]="'explanation-tooltip'">warning
+          </mat-icon>
         </div>
       </td>
     </ng-container>
@@ -40,7 +42,7 @@
             </button>
 
             <button *ngIf="connectors.length > 1" [matMenuTriggerFor]="menu"
-                    [matTooltip]="t('actions.openDataStudio')" 
+                    [matTooltip]="t('actions.openDataStudio')"
                     [matTooltipClass]="'explanation-tooltip'"
                     mat-icon-button>
               <app-icon [name]="'google-data-studio'"></app-icon>
@@ -99,7 +101,7 @@
 
     <tr *matHeaderRowDef="displayedColumns; sticky: true" mat-header-row></tr>
     <tr *matRowDef="let row; columns: displayedColumns;" mat-row
-      [class.error-row]="row.data.isTokenValid === false">
+        [class.error-row]="row.data.isTokenValid === false">
     </tr>
   </table>
 </div>

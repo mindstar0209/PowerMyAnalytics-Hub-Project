@@ -1,8 +1,8 @@
 import {Component, OnInit} from '@angular/core';
 import {BaseComponent} from '@shared/components/base/base.component';
-import {Select, Store} from '@ngxs/store';
-import {Observable, of} from 'rxjs';
-import {distinctUntilChanged, filter, takeUntil, tap} from 'rxjs/operators';
+import {Select} from '@ngxs/store';
+import {Observable} from 'rxjs';
+import {distinctUntilChanged, filter, tap} from 'rxjs/operators';
 import {OrganizationsState} from '@core/store/organizations/organizations.state';
 import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
 import {ConnectorUsage, OrganizationModel} from '@pma/shared/types/organization';
@@ -153,11 +153,21 @@ export class OverviewComponent extends BaseComponent implements OnInit {
 
   navigate(navigateKey: string) {
     switch (navigateKey) {
-      case 'reports': this.router.navigate(['/resources', 'navigation', 'reports']); break;
-      case 'sources': this.router.navigate(['organizations', this.organizationId, 'sources']); break;
-      case 'members': this.router.navigate(['organizations', this.organizationId, 'members']); break;
-      case 'payment': this.router.navigate(['organizations', this.organizationId, 'billing']); break;
-      case 'billing': this.router.navigate(['organizations', this.organizationId, 'billing', 'explain']); break;
+      case 'reports':
+        this.router.navigate(['/resources', 'navigation', 'reports']);
+        break;
+      case 'sources':
+        this.router.navigate(['organizations', this.organizationId, 'sources']);
+        break;
+      case 'members':
+        this.router.navigate(['organizations', this.organizationId, 'members']);
+        break;
+      case 'payment':
+        this.router.navigate(['organizations', this.organizationId, 'billing']);
+        break;
+      case 'billing':
+        this.router.navigate(['organizations', this.organizationId, 'billing', 'explain']);
+        break;
     }
   }
 }

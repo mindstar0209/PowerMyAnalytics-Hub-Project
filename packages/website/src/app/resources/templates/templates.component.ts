@@ -1,4 +1,4 @@
-import {Component, OnInit, ViewChild} from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import {TranslocoService} from '@ngneat/transloco';
 import {Select, Store} from '@ngxs/store';
 import {Observable} from 'rxjs';
@@ -8,7 +8,7 @@ import {TemplatesStateModel} from '@core/store/templates/templates.state';
 import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
 import {ConnectorModel} from '@pma/shared/types/connector/connector.model';
 import {OrganizationModel} from '@pma/shared/types/organization';
-import {TemplateModel, TemplateImage} from '../../../../../shared/types/template';
+import {TemplateImage, TemplateModel} from '../../../../../shared/types/template';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {MatDialog} from '@angular/material/dialog';
 import {AngularFireStorage} from '@angular/fire/storage';
@@ -181,9 +181,15 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
     let url;
 
     switch (template.platform) {
-      case 'dataStudio': url = this.linkDataStudio + template.templateId; break;
-      case 'sheetsDataStudio': url = this.linkDataStudio + template.templateId; break;
-      case 'sheets': url = this.linkGoogleSheets; break; // It is not possible to link to a Sheets template
+      case 'dataStudio':
+        url = this.linkDataStudio + template.templateId;
+        break;
+      case 'sheetsDataStudio':
+        url = this.linkDataStudio + template.templateId;
+        break;
+      case 'sheets':
+        url = this.linkGoogleSheets;
+        break; // It is not possible to link to a Sheets template
     }
 
     if (url) {
@@ -194,7 +200,7 @@ export class TemplatesComponent extends BaseComponent implements OnInit {
   openTemplate(template: TemplateModel) {
     // Show template dialog
     const dialogRef = this.dialog.open(TemplateDialogComponent, {
-      data: { template },
+      data: {template},
       panelClass: ['template-dialog'],
       maxWidth: '100vw' // This must be applied directly, not via class template-dialog
     });

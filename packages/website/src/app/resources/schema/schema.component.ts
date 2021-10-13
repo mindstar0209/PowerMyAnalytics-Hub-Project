@@ -350,7 +350,9 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
     // Set fields selected
     const fieldsSelected = this.data.filter(d => d.isSelected);
-    if (isDebug) { console.log('Fields selected:', fieldsSelected); }
+    if (isDebug) {
+      console.log('Fields selected:', fieldsSelected);
+    }
 
     if (fieldsSelected.length === 0) {
       this.data.forEach(f => f.isAvailable = true);
@@ -377,7 +379,9 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         }
       });
 
-      if (isDebug) { console.log('Tables intersection for selected fields:', tables); }
+      if (isDebug) {
+        console.log('Tables intersection for selected fields:', tables);
+      }
 
       // Handle collections, capturing collection-prefix for first selected "collection" field
       for (const field of fieldsSelected) {
@@ -388,7 +392,9 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         }
       }
 
-      if (isDebug) { console.log('Collection:', isCollection, isCollectionPrefix); }
+      if (isDebug) {
+        console.log('Collection:', isCollection, isCollectionPrefix);
+      }
     }
 
     // Update available fields
@@ -415,7 +421,9 @@ export class SchemaComponent extends BaseComponent implements OnInit {
         }
 
         if (isExclude) {
-          if (isDebug) { console.log('Field excluded (collection):', isCollectionPrefix, f.name, f.semantics.conceptType, f.collection); }
+          if (isDebug) {
+            console.log('Field excluded (collection):', isCollectionPrefix, f.name, f.semantics.conceptType, f.collection);
+          }
           f.isAvailable = false;
           isCollectionExcluded = true;
         }
@@ -443,11 +451,14 @@ export class SchemaComponent extends BaseComponent implements OnInit {
 
           if (isIntersection) {
             f.isAvailable = true;
-            if (isDebug) { console.log('Field included:', f.name, tables, tablesJoins); }
-          }
-          else {
+            if (isDebug) {
+              console.log('Field included:', f.name, tables, tablesJoins);
+            }
+          } else {
             f.isAvailable = false;
-            if (isDebug) { console.log('Field excluded (tables/joins):', f.name, tables, tablesJoins); }
+            if (isDebug) {
+              console.log('Field excluded (tables/joins):', f.name, tables, tablesJoins);
+            }
           }
         }
       }

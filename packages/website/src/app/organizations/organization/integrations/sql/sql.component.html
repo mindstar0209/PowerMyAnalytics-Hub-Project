@@ -26,17 +26,20 @@
         <mat-icon fontSet="material-icons-outlined" class="color-blue">lightbulb</mat-icon>
         <span class="message">{{t('message.configureHost')}}</span>
       </div>
-      <div *ngIf="isPlanEnterprise && isConnectionDefined && !isConnectionConfigured" class="flex-row-between flex-row-align-center">
+      <div *ngIf="isPlanEnterprise && isConnectionDefined && !isConnectionConfigured"
+           class="flex-row-between flex-row-align-center">
         <mat-icon fontSet="material-icons-outlined" class="color-warn">warning</mat-icon>
         <span class="message sql-error">{{t('message.configureError')}}</span>
       </div>
-      <div *ngIf="isPlanEnterprise && isConnectionDefined && isConnectionConfigured" class="flex-row-between flex-row-align-center">
+      <div *ngIf="isPlanEnterprise && isConnectionDefined && isConnectionConfigured"
+           class="flex-row-between flex-row-align-center">
         <mat-icon fontSet="material-icons" class="color-success">check_circle</mat-icon>
         <span class="message">{{t('message.configureSuccess')}}</span>
       </div>
 
       <!-- Toggle connection settings -->
-      <button (click)="isConnectionEditing = !isConnectionEditing" class="action-button" mat-raised-button [disabled]="!isPlanEnterprise">
+      <button (click)="isConnectionEditing = !isConnectionEditing" class="action-button" mat-raised-button
+              [disabled]="!isPlanEnterprise">
         <mat-icon class="button-icon icon-settings">settings</mat-icon>
         {{t('button.configureConnection')}}
       </button>
@@ -52,10 +55,12 @@
               <mat-icon fontSet="material-icons-outlined" matSuffix class="color-info"
                         [matTooltipClass]="'explanation-tooltip'"
                         [matTooltipPosition]="'right'"
-                        [matTooltip]="'organizations.organization.integrations.sql.form.host.tooltip' | transloco">info</mat-icon>
+                        [matTooltip]="'organizations.organization.integrations.sql.form.host.tooltip' | transloco">info
+              </mat-icon>
 
               <input [placeholder]="t('form.host.placeholder')" formControlName="host" matInput>
-              <mat-error *ngIf="form.controls['host'].errors?.invalidHost">{{ 'forms.errors.sqlHost' | transloco }}</mat-error>
+              <mat-error
+                *ngIf="form.controls['host'].errors?.invalidHost">{{ 'forms.errors.sqlHost' | transloco }}</mat-error>
             </mat-form-field>
 
             <mat-form-field>
@@ -70,7 +75,7 @@
 
             <mat-form-field>
               <input [placeholder]="t('form.password.placeholder')" formControlName="password" type="password" matInput
-                    autocomplete="new-password">
+                     autocomplete="new-password">
               <mat-error *ngIf="form.controls['password'].invalid">{{ 'forms.errors.required' | transloco }}</mat-error>
             </mat-form-field>
 
@@ -105,7 +110,8 @@
               {{t('button.addAccounts')}}
             </button>
 
-            <button *ngIf="usageSelected.length > 0" (click)="removeUsageSelected()" class="action-button" mat-raised-button>
+            <button *ngIf="usageSelected.length > 0" (click)="removeUsageSelected()" class="action-button"
+                    mat-raised-button>
               <mat-icon>remove</mat-icon>
               {{t('button.removeUsage')}}
             </button>

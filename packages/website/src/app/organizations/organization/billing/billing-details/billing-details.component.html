@@ -28,7 +28,8 @@
 
             <mat-card class="billing-card" id="card-details">
               <mat-card-content>
-                <app-billing-status [organizationId]="organization.id" [billing]="billing" [isBillingRoute]="true"></app-billing-status>
+                <app-billing-status [organizationId]="organization.id" [billing]="billing"
+                                    [isBillingRoute]="true"></app-billing-status>
               </mat-card-content>
             </mat-card>
 
@@ -80,7 +81,9 @@
                     <mat-icon fontSet="material-icons-outlined" id="billing-icon-vat" matSuffix
                               [matTooltipClass]="'explanation-tooltip'"
                               [matTooltipPosition]="'right'"
-                              [matTooltip]="'organizations.organization.billing.details.fields.VAT.info' | transloco">info</mat-icon>
+                              [matTooltip]="'organizations.organization.billing.details.fields.VAT.info' | transloco">
+                      info
+                    </mat-icon>
                     <input formControlName="VAT" matInput/>
                   </mat-form-field>
                 </div>
@@ -97,22 +100,25 @@
 
                 <br/><br/>
                 <button mat-flat-button class="button-standard"
-                  (click)="save()" [disabled]="isDisabled(form.value, organization.details)">{{ t('save') }}</button>
+                        (click)="save()"
+                        [disabled]="isDisabled(form.value, organization.details)">{{ t('save') }}</button>
               </mat-card-content>
             </mat-card>
 
             <!-- Remove payment method -->
 
-            <ng-container *ngIf="(billing.isActive || isBillingExpired(billing) || isBillingUnpaid(billing)) && billing.paymentMethod">
+            <ng-container
+              *ngIf="(billing.isActive || isBillingExpired(billing) || isBillingUnpaid(billing)) && billing.paymentMethod">
               <br/>
               <mat-card class="billing-card">
                 <mat-card-content>
                   <div class="billing-title-container flex-row-start flex-row-align-center">
                     <mat-icon fontSet="material-icons" class="color-success">check_circle</mat-icon>
-                    <span class="billing-title">{{t('paymentMethodCurrent', {paymentMethod: billing.paymentMethod.type === 'creditCard' ? 'Credit Card' : 'PayPal'})}}</span>
+                    <span
+                      class="billing-title">{{t('paymentMethodCurrent', {paymentMethod: billing.paymentMethod.type === 'creditCard' ? 'Credit Card' : 'PayPal'})}}</span>
                   </div>
                   <button mat-flat-button class="button-standard"
-                    (click)="removePaymentMethod(t('paymentMethodChangeConfirm'), t('paymentMethodChangeWarning'))">{{t('paymentMethodChange')}}</button>
+                          (click)="removePaymentMethod(t('paymentMethodChangeConfirm'), t('paymentMethodChangeWarning'))">{{t('paymentMethodChange')}}</button>
                 </mat-card-content>
               </mat-card>
             </ng-container>
@@ -121,8 +127,8 @@
           <!-- Billing payment, show even for cancelled subscriptions to allow update of payment -->
 
           <div id="billing-iframe-container"
-            [class.billing-iframe-height-trial]="billing.status === 'trial'"
-            [class.billing-iframe-height-expired]="isBillingExpired(billing) || isBillingUnpaid(billing)">
+               [class.billing-iframe-height-trial]="billing.status === 'trial'"
+               [class.billing-iframe-height-expired]="isBillingExpired(billing) || isBillingUnpaid(billing)">
             <ng-container *ngIf="sanitizedBillingUrl$ | async as url; else loadingUrl">
               <iframe [src]="url"></iframe>
             </ng-container>

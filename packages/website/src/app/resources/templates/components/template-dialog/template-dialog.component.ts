@@ -1,11 +1,11 @@
-import {Component, Inject, Input} from '@angular/core';
+import {Component, Inject} from '@angular/core';
 import {TranslocoService} from '@ngneat/transloco';
-import {Store, Select} from '@ngxs/store';
+import {Select, Store} from '@ngxs/store';
 import {Observable} from 'rxjs';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {TemplateModel} from '@pma/shared/types/template';
 import {ConnectorsStateModel} from '@core/store/connectors/connectors.state';
-import {MatDialogRef, MAT_DIALOG_DATA} from '@angular/material/dialog';
+import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 
 export interface TemplateDialogData {
   template: TemplateModel;
@@ -44,9 +44,15 @@ export class TemplateDialogComponent extends BaseComponent {
     let url;
 
     switch (this.template.platform) {
-      case 'dataStudio': url = this.linkDataStudio + this.template.templateId; break;
-      case 'sheetsDataStudio': url = this.linkDataStudio + this.template.templateId; break;
-      case 'sheets': url = this.linkGoogleSheets + this.template.spreadsheetId; break; // It is not possible to link to a Sheets template
+      case 'dataStudio':
+        url = this.linkDataStudio + this.template.templateId;
+        break;
+      case 'sheetsDataStudio':
+        url = this.linkDataStudio + this.template.templateId;
+        break;
+      case 'sheets':
+        url = this.linkGoogleSheets + this.template.spreadsheetId;
+        break; // It is not possible to link to a Sheets template
     }
 
     if (url) {

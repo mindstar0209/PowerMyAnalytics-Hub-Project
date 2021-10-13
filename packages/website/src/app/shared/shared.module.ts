@@ -59,6 +59,7 @@ import {FaIconLibrary, FontAwesomeModule} from '@fortawesome/angular-fontawesome
 import {faFacebookF} from '@fortawesome/free-brands-svg-icons/faFacebookF';
 import {faLinkedinIn} from '@fortawesome/free-brands-svg-icons/faLinkedinIn';
 import {faTwitter} from '@fortawesome/free-brands-svg-icons/faTwitter';
+import {MatCheckboxModule} from '@angular/material/checkbox';
 /*
 import {faChevronDown as falChevronDown} from '@fortawesome/pro-light-svg-icons/faChevronDown';
 import {faChevronLeft as falChevronLeft} from '@fortawesome/pro-light-svg-icons/faChevronLeft';
@@ -88,8 +89,6 @@ import {faSyncAlt} from '@fortawesome/pro-solid-svg-icons/faSyncAlt';
 import {faTimesCircle} from '@fortawesome/pro-solid-svg-icons/faTimesCircle';
 import {faBolt} from '@fortawesome/pro-solid-svg-icons/faBolt';
 */
-
-import {MatCheckboxModule} from '@angular/material/checkbox';
 
 const sharedPipes = [
   UserPipe,

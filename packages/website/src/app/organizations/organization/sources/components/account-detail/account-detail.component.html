@@ -10,12 +10,12 @@
     <!-- Usage connector and name (subaccount or 'Main account') -->
     <div *ngIf="connectors$ | async as connectors" class="flex-row-start flex-row-align-center">
       <app-picture class="connector-logo"
-                  [alt]="connectors.entities[connectorUsage.connector]?.title"
-                  [formats]="['png']"
-                  [matTooltip]="connectors.entities[connectorUsage.connector]?.title"
-                  [matTooltipClass]="'explanation-tooltip'"
-                  [srcset]="connectors.entities[connectorUsage.connector]?.logoPath"
-                  [encapsulate]="'height'"></app-picture>
+                   [alt]="connectors.entities[connectorUsage.connector]?.title"
+                   [formats]="['png']"
+                   [matTooltip]="connectors.entities[connectorUsage.connector]?.title"
+                   [matTooltipClass]="'explanation-tooltip'"
+                   [srcset]="connectors.entities[connectorUsage.connector]?.logoPath"
+                   [encapsulate]="'height'"></app-picture>
 
       <span class="connector-title color-info">{{ connectors.entities[connectorUsage.connector].title }}</span>
       <span *ngIf="connectorUsage.usageName" class="usage-name">{{ connectorUsage.usageName }}</span>
@@ -35,14 +35,15 @@
                   *ngIf="connectorUsage.account.isTokenValid == false"
                   [matTooltip]="'organizations.organization.sources.actions.refresh' | transloco"
                   [matTooltipPosition]="'right'"
-                  [matTooltipClass]="'explanation-tooltip'">warning</mat-icon>
+                  [matTooltipClass]="'explanation-tooltip'">warning
+        </mat-icon>
 
         <!-- Usage details -->
         <div class="usage-property">
           <div class="usage-property-label">{{ t('data.lastUsed') }}:</div>
           <div class="usage-property-value">{{ connectorUsage.lastUsed | date }}</div>
         </div>
-        <!-- TODO: Include other properties 
+        <!-- TODO: Include other properties
         <div class="usage-property">
           <div class="usage-property-label">{{ t('data.warehousedMb') }}:</div>
           <div class="usage-property-value">125 Mb</div>
@@ -82,13 +83,14 @@
 
         <mat-menu #backfillMenu="matMenu" xPosition="before">
           <app-backfill-menu [accountId]="connectorUsage.accountId"
-                              [connector]="connectorUsage.connector"
-                              [usageKey]="backfillTarget == 'all' ? backfillAllKey : connectorUsage.usageKey"></app-backfill-menu>
+                             [connector]="connectorUsage.connector"
+                             [usageKey]="backfillTarget == 'all' ? backfillAllKey : connectorUsage.usageKey"></app-backfill-menu>
         </mat-menu>
       </ng-container>
 
       <!-- Stop using account -->
-      <button mat-stroked-button class="button-warn button-large" (click)="removeUsage(connectorUsage, t('actions.removeConfirm'))">
+      <button mat-stroked-button class="button-warn button-large"
+              (click)="removeUsage(connectorUsage, t('actions.removeConfirm'))">
         <mat-icon fontSet="material-icons-outlined" class="button-icon">link_off</mat-icon>
         {{ t('actions.remove') }}
       </button>
@@ -97,7 +99,7 @@
 
   <!-- Logs -->
   <div class="flex-row-start flex-row-align-center list-header">
-    <span class="list-title color-info">{{ t('logs') }}</span> 
+    <span class="list-title color-info">{{ t('logs') }}</span>
   </div>
 
   <mat-progress-bar *ngIf="!isLogsAvailable" mode="indeterminate"></mat-progress-bar>

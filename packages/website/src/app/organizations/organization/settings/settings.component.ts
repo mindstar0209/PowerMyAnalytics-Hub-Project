@@ -10,7 +10,7 @@ import {MatDialog} from '@angular/material/dialog';
 import {MatSnackBar} from '@angular/material/snack-bar';
 import {TranslocoService} from '@ngneat/transloco';
 import {ConfirmDialogComponent} from '@shared/components/confirm-dialog/confirm-dialog.component';
-import {CancelPlan, ReactivateSubscription, PauseTogglePlan, RemoveOrganizationMember, SetOrganizationName, RemoveSQLDatabase} from '@store/organizations/organizations.actions';
+import {CancelPlan, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemoveSQLDatabase, SetOrganizationName} from '@store/organizations/organizations.actions';
 import {FormControl, FormGroup, Validators} from '@angular/forms';
 import {toShortISO} from '@pma/shared/utils/date/date';
 import {Router} from '@angular/router';
@@ -22,7 +22,7 @@ interface SettingItem {
   itemType: 'radio' | 'slider';
   itemIsSubtitle: boolean;
   itemIsHubOwner: boolean;
-  itemOptions: { optionKey: string, optionValue: string}[];
+  itemOptions: { optionKey: string, optionValue: string }[];
   itemOptionValue: string | boolean;
 }
 
@@ -63,8 +63,8 @@ export class SettingsComponent extends BaseComponent implements OnInit {
           itemIsSubtitle: true,
           itemIsHubOwner: true,
           itemOptions: [
-            { optionKey: 'pma',  optionValue: 'pma'},
-            { optionKey: 'self',  optionValue: 'self'}
+            {optionKey: 'pma', optionValue: 'pma'},
+            {optionKey: 'self', optionValue: 'self'}
           ],
           itemOptionValue: 'pma'
         }
@@ -79,7 +79,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
           itemType: 'slider',
           itemIsSubtitle: false,
           itemIsHubOwner: true,
-          itemOptions: [ { optionKey: 'hub',  optionValue: ''} ],
+          itemOptions: [{optionKey: 'hub', optionValue: ''}],
           itemOptionValue: false
         },
         {
@@ -87,7 +87,7 @@ export class SettingsComponent extends BaseComponent implements OnInit {
           itemType: 'slider',
           itemIsSubtitle: false,
           itemIsHubOwner: false,
-          itemOptions: [ { optionKey: 'product',  optionValue: ''}],
+          itemOptions: [{optionKey: 'product', optionValue: ''}],
           itemOptionValue: false
         }
       ]
@@ -194,8 +194,8 @@ export class SettingsComponent extends BaseComponent implements OnInit {
 
   canCancel(organization: OrganizationModel, user: UserModel): boolean {
     if (this.isOwner(organization, user) &&
-        organization.billing.status !== 'cancelled' &&
-        organization.billing.status !== 'trial_expired') {
+      organization.billing.status !== 'cancelled' &&
+      organization.billing.status !== 'trial_expired') {
       return true;
     }
 

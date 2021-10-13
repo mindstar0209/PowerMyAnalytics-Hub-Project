@@ -175,7 +175,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
       organization_name: org.organization.name
     }));
 
-    const accounts: any = await Promise.all(reducedOrganizations.map(async (org: any) => {
+    const accounts: any = await Promise.all(reducedOrganizations.map(async(org: any) => {
       const adAccounts = await this.provider.requestSync(`organizations/${org.organization_id}/adaccounts`, token, 'adaccounts', {
         limit: 1000
       });
@@ -243,7 +243,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
     const report: any[] = [];
     const resByLevel = granularity === 'DAY' ? res.timeseries_stats[0].timeseries_stat.breakdown_stats[breakdown] : res.total_stats[0].total_stat.breakdown_stats[breakdown];
     resByLevel.forEach((objLevel: any) => {
-      const data = granularity === 'DAY' ? objLevel.timeseries : [objLevel] ;
+      const data = granularity === 'DAY' ? objLevel.timeseries : [objLevel];
       data.forEach((datum: any) => {
         const stats = datum.stats;
 
@@ -439,7 +439,7 @@ export class SnapchatConnector extends DataConnector<SnapchatAccount, SnapchatOA
         if (config.fields) {
           granularity = !(config.fields.includes('date')) ? 'TOTAL' : 'DAY';
           const accountLevel: boolean = config.fields.length === 1 && config.fields.includes('spend');
-          breakdown = accountLevel ? '' : this.requestLevel(config.fields) ;
+          breakdown = accountLevel ? '' : this.requestLevel(config.fields);
         }
 
         action_report_time = config.conversion_type ? config.conversion_type : 'conversion';

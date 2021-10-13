@@ -169,7 +169,7 @@ export class OnWriteAccount extends OnWriteDocument {
         if (emails.length > 0) {
           const emailSubstitutions = {
             'ORG-ID': organizationPrimary.id,
-            'ORG-NAME': organization.name,
+            'ORG-NAME': organization.name || 'Unnamed',
             'PROVIDER-NAME': providerName,
             'PROVIDER-TYPE': account.type,
             'ACCOUNT-NAME': account.name,

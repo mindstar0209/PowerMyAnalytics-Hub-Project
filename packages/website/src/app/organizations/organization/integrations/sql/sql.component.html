@@ -95,14 +95,25 @@
         <!-- Header -->
         <div class="flex-row-between flex-row-align-center">
           <h3>{{t('message.accounts')}}</h3>
-          <button (click)="addAccountDialog()" class="action-button" mat-raised-button>
-            <fa-icon [icon]="['fas', 'plus']" class="action-icon"></fa-icon>
-            {{t('button.addAccounts')}}
-          </button>
+
+          <div class="flex-row-start flex-row-align-center">
+            <button (click)="addAccountDialog()" class="action-button" mat-raised-button>
+              <fa-icon [icon]="['fas', 'plus']" class="action-icon"></fa-icon>
+              {{t('button.addAccounts')}}
+            </button>
+
+            <button *ngIf="usageSelected.length > 0" (click)="removeUsageSelected()" class="action-button" mat-raised-button>
+              <!--<mat-icon>remove</mat-icon>-->
+              {{t('button.removeUsage')}}
+            </button>
+          </div>
         </div>
 
         <!-- Usage table -->
-        <app-usage-table [usage]="usage$ | async" [isBackfillAllowed]="false"></app-usage-table>
+        <app-usage-table [usage]="usage$ | async"
+                        [isBackfillAllowed]="false"
+                        [isSelectionAllowed]="true"
+                        (selectUsage)="selectUsage($event)"></app-usage-table>
       </ng-container>
     </ng-container>
   </ng-container>

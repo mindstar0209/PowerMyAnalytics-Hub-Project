@@ -347,6 +347,24 @@ export class SubscriptionsService {
         };
         console.log('Updating organization for scheduled changes', organization.id, body);
         await this.organizationsService.update(organization.id, body);
+
+        // Notify organization if the next billing amount is significantly larger than the current billing amount
+        const warnAmountCurrentMinimum = 29.95;
+        const warnChangePercentMinimum = 1.0;
+        const isPlanChanged = billing.planCode !== scheduledChanges.plan.plan_code;
+
+        if (!isPlanChanged && billing.currentBilling && billing.currentBilling.amount !== 0) {
+          const amountCurrent = billing.currentBilling.amount;
+          const amountNext = scheduledChanges.amount;
+          const percentChange = (amountNext - amountCurrent) / amountCurrent;
+          let body = { 'billing.warning.isWarn': false };
+
+          if (amountCurrent >= warnAmountCurrentMinimum && percentChange >= warnChangePercentMinimum) { 
+            body = { 'billing.warning.isWarn': true };
+          }
+ 
+          await this.organizationsService.update(organization.id, body);
+        }
       } catch (e) {
       }
     }

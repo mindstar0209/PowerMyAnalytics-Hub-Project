@@ -1,29 +1,11 @@
 <footer *transloco="let t; read: 'app.footer'">
-  <div class="container">
-
-    <!-- Copyrights -->
-    <span id="copyrights">{{ t('copyrights') }}</span>
-
+  <div class="footer-content">
     <!-- Web App links -->
     <div id="links">
-      <a *ngFor="let link of links" [href]="link.href">{{ t('links.' + link.text) }}</a>
+      <a *ngFor="let link of links" [href]="link.href" [class.white-text]="isLoginRoute">{{ t('links.' + link.text) }}</a>
     </div>
 
-    <!-- Phone number -->
-    <div id="call">
-      <span>{{ t('call.text') }}</span>
-      <div>
-        <app-picture alt="us-flag" srcset="assets/images/us-flag"></app-picture>
-        <span>{{ t('call.phone') }}</span>
-      </div>
-    </div>
-
-    <!-- Socials -->
-    <div id="socials">
-      <a *ngFor="let link of socials" [href]="link.href" class="social {{ link.icon }}">
-        <fa-icon [icon]="['fab', link.icon]"></fa-icon>
-      </a>
-    </div>
-
+    <!-- Copyrights -->
+    <span id="copyrights" [class.white-text]="isLoginRoute">{{ t('copyrights') }}</span>
   </div>
 </footer>

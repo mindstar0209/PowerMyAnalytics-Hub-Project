@@ -64,7 +64,8 @@ export class SqlComponent extends BaseComponent implements OnInit {
 
   ngOnInit(): void {
     this.organization$.pipe(
-      distinctUntilChanged((x, y) => x.id === y.id && Boolean(x.sqlDatabase) === Boolean(y.sqlDatabase)),
+      filter(Boolean),
+      distinctUntilChanged((x: OrganizationModel, y: OrganizationModel) => x.id === y.id && Boolean(x.sqlDatabase) === Boolean(y.sqlDatabase)),
       tap(() => {
         // Initialize form
         this.form.reset({database: 'pma_warehouse'});
@@ -81,24 +82,29 @@ export class SqlComponent extends BaseComponent implements OnInit {
           user: sqlDatabase.user
         });
         this.form.controls.host.disable();
-        // console.log('Database exists, status:', sqlDatabase.status);
       }),
       takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
+    // Handle configuration state
     this.organization$.pipe(
-      map(org => org.sqlDatabase),
-      filter((x: OrganizationSQLDatabase) => Boolean(x) && Boolean(x.status)),
-      tap(sqlDatabase => {
-        this.isConnectionDefined = true;
+      filter(Boolean),
+      distinctUntilChanged((a: OrganizationModel, b: OrganizationModel) => a.id === b.id),
+      tap((organization: OrganizationModel) => {
+        this.isConnectionDefined = false;
         this.isConnectionConfigured = false;
+        this.isConnectionEditing = false;
+        const sqlDatabase = organization.sqlDatabase;
 
-        if (sqlDatabase.status.isValid) {
-          // When the database is succesfully configured, hide the form and show accounts
-          this.isConnectionConfigured = true;
-          this.isConnectionEditing = false;
+        if (sqlDatabase && sqlDatabase.status) {
+          this.isConnectionDefined = true;
+
+          if (sqlDatabase.status.isValid) {
+            this.isConnectionConfigured = true;
+          }
         }
       }),
+      takeUntil(this.ngUnsubscribe)
     ).subscribe();
 
     // Require Enterprise plan to configure SQL hosting
@@ -154,6 +160,7 @@ export class SqlComponent extends BaseComponent implements OnInit {
       catchError(() => of()),
       tap(() => {
         this.isConnectionConfigured = false;
+        this.isConnectionDefined = false;
         dialogRef.close();
 
         const messageNotify = this.transloco.translate('organizations.organization.integrations.sql.removeSqlDone');

@@ -6,7 +6,7 @@ import {pick} from 'lodash';
 import {ConfigItem} from '../../../../shared/types/connector';
 import {ReportFilters} from '../base/report/base.report';
 import {wooCommerceOrderStatuses} from './woocommerce.config';
-import {readableName} from '../../utils/snake-to-camel/readable-name';
+import {readableName} from '../../../../shared/utils/snake-to-camel/readable-name';
 
 type WooCommerceType = 'orders_line_items' | 'orders' | 'line_items' | 'customers' | 'inventory';
 

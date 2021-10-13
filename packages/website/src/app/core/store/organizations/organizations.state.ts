@@ -1,7 +1,7 @@
 import {Injectable} from '@angular/core';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 import {Action, NgxsOnInit, Select, Selector, State, StateContext, Store} from '@ngxs/store';
-import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, SetIntegrationStatus, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemovePaymentMethod, CollectInvoices, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails, RemoveSQLDatabase, UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage, RemoveSQLDatabaseUsage} from '@store/organizations/organizations.actions';
+import {CancelPlan, ChangeOrganizationBillingCode, ChangeOrganizationMemberRole, FetchOrganizationBillingUrl, SetIntegrationStatus, GetCustomerTransaction, GetOrganizationInvoice, InviteOrganizationMember, ListCustomerTransactions, ListOrganizationInvoices, ModifyAddonQuantity, PatchStreamedOrganizations, PauseTogglePlan, ReactivateSubscription, RemoveOrganizationMember, RemovePaymentMethod, CollectInvoices, SelectOrganization, SetOrganizationName, SetTrackerGAInitial, SetTrackerGALatest, StreamOrganizations, UpdateOrganizationBillingDetails, RemoveSQLDatabase, UpdateSQLDatabaseDetails, UpdateSQLDatabaseUsage, RemoveSQLDatabaseUsage, ChangePlanAndExtendTrial} from '@store/organizations/organizations.actions';
 import {keyBy} from 'lodash';
 import {Observable, of} from 'rxjs';
 import {catchError, distinctUntilChanged, filter, map, tap} from 'rxjs/operators';
@@ -11,6 +11,7 @@ import {RemoveProviderAccount} from '@store/providers/providers.actions';
 import {DisplayError, StartLoading, StopLoading} from '@store/app/app.actions';
 import {HttpErrorsService} from '@core/services/http-errors/http-errors.service';
 import {ZohoCustomerTransaction, ZohoInvoice} from '@pma/shared/interfaces/zoho-subscriptions.interface';
+import {getFirstKey} from '@pma/shared/utils';
 
 export interface OrganizationsInvoicesStateModel {
   list: ZohoInvoice[];
@@ -124,16 +125,25 @@ export class OrganizationsState implements NgxsOnInit {
   }
 
   /**
-   * Listen to authentication state and updates AuthState accordingly.
+   * Listen to authentication state and updates AuthState accordingly
    */
   @Action(StreamOrganizations)
-  stream({dispatch}: StateContext<OrganizationsStateModel>) {
+  stream({dispatch, getState}: StateContext<OrganizationsStateModel>) {
     return this.service.organizations$.pipe(
       map(organizations => keyBy(organizations, OrganizationsService.primaryKey)),
-      tap(entities => dispatch(new PatchStreamedOrganizations({
-        isInitialized: true,
-        entities,
-      }))),
+      tap(entities => {
+        dispatch(
+          new PatchStreamedOrganizations({
+            isInitialized: true,
+            entities
+          }));
+
+        // If no organization is selected then select the first organization immediately
+        const {selectedId} = getState();
+        if (!selectedId) {
+          dispatch(new SelectOrganization(getFirstKey(entities)));
+        }
+      }),
       catchError(e => dispatch(new DisplayError(e)))
     );
   }
@@ -251,6 +261,15 @@ export class OrganizationsState implements NgxsOnInit {
       const promise = await this.service.changeBillingCode(getState().selectedId, planCode);
       updatePrice();
       return promise;
+    } catch (e) {
+      dispatch(new DisplayError(e));
+    }
+  }
+
+  @Action(ChangePlanAndExtendTrial)
+  async changePlanAndExtendTrial({getState, dispatch}: StateContext<OrganizationsStateModel>, {planCode}: ChangePlanAndExtendTrial) {
+    try {
+      return await this.service.changePlanAndExtendTrial(getState().selectedId, planCode);
     } catch (e) {
       dispatch(new DisplayError(e));
     }

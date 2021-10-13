@@ -6,7 +6,6 @@ import {SharedModule} from '@shared/shared.module';
 import {EmailsRoutingModule} from './emails-routing.module';
 import {TranslocoModule} from '@ngneat/transloco';
 import {AngularFireStorageModule} from '@angular/fire/storage';
-import {MatTabsModule} from '@angular/material/tabs';
 import {MatTooltipModule} from '@angular/material/tooltip';
 import {MatButtonModule} from '@angular/material/button';
 import {MatMenuModule} from '@angular/material/menu';
@@ -30,7 +29,6 @@ import {FormsModule} from '@angular/forms';
     EmailsRoutingModule,
     TranslocoModule,
     AngularFireStorageModule,
-    MatTabsModule,
     MatTooltipModule,
     MatButtonModule,
     MatMenuModule,

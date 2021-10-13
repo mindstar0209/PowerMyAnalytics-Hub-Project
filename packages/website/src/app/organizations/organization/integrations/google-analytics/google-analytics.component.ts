@@ -10,6 +10,7 @@ import {GoogleAnalyticsStateModel} from '@store/google-analytics/google-analytic
 import {distinctUntilChanged, filter, first, map, takeUntil, tap} from 'rxjs/operators';
 import {ImportDialogComponent} from './components/import-dialog/import-dialog.component';
 import {OpenOAuthWindow} from '@store/providers/providers.actions';
+import {GoogleAnalyticsImportModel} from '@pma/shared/types/import';
 
 @Component({
   selector: 'app-google-analytics',
@@ -21,6 +22,10 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
   @Select(OrganizationsState.selected) organization$: Observable<OrganizationModel>;
   @Select(state => state.googleAnalytics) googleAnalytics$: Observable<GoogleAnalyticsStateModel>;
 
+  imports: GoogleAnalyticsImportModel[] = [];
+  importsFiltered: GoogleAnalyticsImportModel[] = [];
+  filterSearch = '';
+
   constructor(private router: Router,
               private route: ActivatedRoute,
               private dialog: MatDialog,
@@ -31,6 +36,28 @@ export class GoogleAnalyticsComponent extends BaseComponent implements OnInit {
   ngOnInit() {
     this.onQueryParams();
     this.onNoImports();
+
+    // Get imports for filtering
+    this.googleAnalytics$.pipe(
+      filter((state: GoogleAnalyticsStateModel) => state && state.isImportsInitialized),
+      tap((state: GoogleAnalyticsStateModel) => {
+        this.imports = state.imports;
+        this.filterImports();
+      }),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe();
+  }
+
+  filterImports() {
+    // Filter imports on search string
+    if (this.filterSearch === '') {
+      this.importsFiltered = this.imports;
+    } else {
+      const filterSearchClean = this.filterSearch.toLowerCase();
+
+      this.importsFiltered = this.imports.filter(imp =>
+        [imp.connector.type, imp.gaData.webPropertyName || '', imp.gaData.profileName || ''].some(s => s.toLowerCase().indexOf(filterSearchClean) > -1));
+    }
   }
 
   addGoogleAccount() {

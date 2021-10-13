@@ -9,7 +9,15 @@ const routes: Routes = [
     children: [
       {
         path: '',
-        redirectTo: 'providers'
+        redirectTo: 'sources'
+      },
+      {
+        path: 'overview',
+        loadChildren: () => import('./overview/overview.module').then(mod => mod.OverviewModule),
+      },
+      {
+        path: 'sources',
+        loadChildren: () => import('./sources/sources.module').then(mod => mod.SourcesModule),
       },
       {
         path: 'providers',
@@ -30,6 +38,14 @@ const routes: Routes = [
       {
         path: 'billing',
         loadChildren: () => import('./billing/billing.module').then(mod => mod.BillingModule),
+      },
+      {
+        path: 'settings',
+        loadChildren: () => import('./settings/settings.module').then(mod => mod.SettingsModule),
+      },
+      {
+        path: 'notifications',
+        loadChildren: () => import('./notifications-list/notifications-list.module').then(mod => mod.NotificationsListModule),
       },
     ]
   },

@@ -6,17 +6,14 @@ h3 {
 
 #card-beta {
   background-color: #fff6ed;
+  margin-bottom: 8px;
 }
 
 .action-button {
   margin: 20px 0px 20px 0px;
 }
 
-.action-icon {
-  margin-right: 6px;
-}
-
-#action-icon-settings {
+.icon-settings {
   color: mat-color($app-primary, 500) !important;
 }
 
@@ -40,8 +37,10 @@ mat-error {
 }
 
 .sql-error {
-  font-size: 18px;
   font-weight: 500;
   color:  mat-color($mat-red, 600) !important;
 }
 
+.message {
+  font-size: 16px;
+}

@@ -1,0 +1,43 @@
+<ng-container *transloco="let t; read: 'app.nav.side'">
+    <div class="nav-content">
+        <!-- Side nav menu -->
+        <div>
+        <ng-container *ngFor="let menuGroup of menuGroups; index as i">
+            <!-- Group -->
+            <div class="nav-item nav-item-group nav-item-group-routed"
+                    [routerLink]="menuGroup.groupRouteNav !== '' ? ['resources', 'navigation', menuGroup.groupRouteNav] : ['organizations', organizationId, menuGroup.groupRoute]"
+                    routerLinkActive="color-blue-nav-active">
+
+                <mat-icon fontSet="material-icons-outlined" class="nav-icon-group color-blue-nav">{{menuGroup.groupIcon}}</mat-icon>
+                <span class="nav-item-group-title color-blue-nav">{{ t(menuGroup.groupTitleKey) }}</span>
+            </div>
+
+            <!-- Group children -->
+            <ng-container *ngFor="let groupItem of menuGroup.groupItems">
+                <div *ngIf="!groupItem.isAdmin || (groupItem.isAdmin && isAdmin)" class="nav-item-routed"
+                        [routerLink]="menuGroup.groupRouteIsOrganization ? ['organizations', organizationId, menuGroup.groupRoute, groupItem.route] : [menuGroup.groupRoute, groupItem.route]"
+                        routerLinkActive="color-blue-nav-active">
+        
+                    <div class="nav-item nav-item-child">
+                        <img *ngIf="groupItem.iconImage" class="nav-icon-image" [src]="'assets/icons/' + groupItem.iconImage"/>
+                        <mat-icon *ngIf="groupItem.icon" fontSet="material-icons-outlined" class="nav-icon color-blue-nav">{{groupItem.icon}}</mat-icon>
+                        {{ t(groupItem.titleKey) }}
+                    </div>
+                </div>
+            </ng-container>
+
+            <!-- Group divider -->
+            <mat-divider *ngIf="i < menuGroups.length - 1 && (!menuGroup.groupRouteIsOrganization || (menuGroup.groupRouteIsOrganization && organizationId))"></mat-divider>
+        </ng-container>
+        </div>
+
+        <!-- Social media links -->
+        <div id="socials-container">
+            <div id="socials">
+                <a *ngFor="let link of socials" [href]="link.href" class="social {{ link.icon }}">
+                    <fa-icon [icon]="['fab', link.icon]"></fa-icon>
+                </a>
+            </div>
+        </div>
+    </div>
+</ng-container>

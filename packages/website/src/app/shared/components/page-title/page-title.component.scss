@@ -1,14 +1,31 @@
 @import "variables";
 
-:host {
-  background: #00537B url('../../../../assets/images/analytics-background.png') center center;
-  display: block;
-  padding: 0 16px 32px;
-}
-
 #page-title {
-  color: white;
   font-family: 'Product Sans', Roboto sans-serif;
   font-size: 32px;
-  padding-top: 128px;
+  padding: 24px 0 24px 32px;
+}
+
+.page-subtitle {
+  margin-left: 12px;
+}
+
+.page-icon-info {
+  font-size: 24px;
+  height: initial;
+  width: initial;
+  margin-left: 16px;
+}
+
+.page-icon {
+  font-size: 36px;
+  height: initial;
+  width: initial;
+  margin-right: 16px;
+}
+
+.page-icon-image {
+  width: 30px;
+  height: 30px;
+  margin-right: 16px;
 }

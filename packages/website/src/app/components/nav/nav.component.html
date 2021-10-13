@@ -1,56 +1,34 @@
-<ng-container *transloco="let t; read: 'app.nav.auth.notifications'">
+<ng-container *transloco="let t; read: 'app.nav'">
   <mat-toolbar>
     <mat-toolbar-row>
-      <div class="container">
-        <div class="edge">
+      <div class="toolbar-container">
+        <div class="toolbar-left">
+          <!-- Toggle sidenav button (only on small screen) -->
+          <button mat-icon-button class="sidenav-button"
+                  [class.sidenav-open]="isSidenavOpen"
+                  *ngIf="!isLoginRoute"
+                  (click)="toggleSidenav.emit()">
+            <mat-icon class="nav-button-offset" fontSet="material-icons">menu</mat-icon>
+          </button>
+
+          <!-- Logo -->
           <img [routerLink]="['/']" alt="Logo" id="logo" src="assets/images/logo-orange.png"/>
         </div>
-        <ul class="nav">
-          <app-static-nav-items></app-static-nav-items>
-          <app-auth-nav-items></app-auth-nav-items>
-        </ul>
+
+        <div class="toolbar-right">
+            <!-- Support -->
+            <a mat-icon-button href="https://support.powermyanalytics.com/portal/kb" target="_blank" class="nav-button">
+              <mat-icon class="nav-button-offset" fontSet="material-icons"
+                        [matTooltip]="t('support')"
+                        [matTooltipPosition]="'below'"
+                        [matTooltipClass]="'nav-tooltip'">help</mat-icon>
+            </a>
+            
+            <!-- Hub menu -->
+            <div class="nav-space"></div>
+            <app-auth-nav-items></app-auth-nav-items>
+        </div>
       </div>
     </mat-toolbar-row>
   </mat-toolbar>
-
-    <!-- Banner notifications -->
-    <ng-container *ngIf="banner$ | async as banner">
-      <div *ngIf="bannerNotification" class="banner">
-        <div class="container banner-height">
-
-          <div class="flex-row-between flex-row-align-center">
-
-            <div class="flex-row-start flex-row-align-center">
-              <!-- Notification title -->
-              <fa-icon [icon]="['fas', 'exclamation-triangle']" class="banner-icon"></fa-icon>
-              <div>{{ t(bannerNotification.type + '.title') }}</div>
-              <div class="banner-separator-right">:</div>
-
-              <!-- Notification content-->
-              <div>{{ t(bannerNotification.type + '.contents', flatten(bannerNotification)) }}</div>
-
-              <!-- Notification actions -->
-              <div *ngIf="bannerNotification.actions" class="flex-row-between">
-                <ng-container *ngFor="let action of bannerNotification.actions">
-                  <div class="banner-separator">-</div>
-                  <a class="banner-link" (click)="dispatch(bannerNotification, action.value)">
-                    {{ t(bannerNotification.type + '.link') }}
-                  </a>
-                </ng-container>
-              </div>
-            </div>
-          </div>
-
-          <div *ngIf="bannerNotifications.length > 1" class="flex-row-between flex-row-align-center">
-            <div *ngIf="bannerNotificationIndex == 0" class="banner-nav-placeholder"></div>
-            <fa-icon *ngIf="bannerNotificationIndex > 0" [icon]="['fal', 'chevron-left']" class="banner-separator banner-nav" (click)="bannerNavigate(false)"></fa-icon>
-            
-            {{bannerNotificationIndex + 1}} of {{bannerNotifications.length}} issues
-            
-            <fa-icon *ngIf="bannerNotificationIndex < bannerNotifications.length - 1" [icon]="['fal', 'chevron-right']" class="banner-separator banner-nav" (click)="bannerNavigate(true)"></fa-icon>
-            <div *ngIf="bannerNotificationIndex == bannerNotifications.length - 1" class="banner-nav-placeholder"></div>
-          </div>
-        </div>
-      </div>
-    </ng-container>
-  </ng-container>
+</ng-container>

@@ -1,0 +1,61 @@
+<ng-container *transloco="let t; read: 'app.page.header'">
+
+  <!-- Page-specfic extras (spreadsheet integration controls positioned in page title) -->
+  <div *ngIf="page == 'reportsGoogleSheets' || page == 'reportsExcel'" class="layout-title-container">
+    <div class="layout-title">
+      <app-integration *ngIf="page == 'reportsGoogleSheets'" type="sheets" layout="title"></app-integration>
+      <app-integration *ngIf="page == 'reportsExcel'" type="sheets" layout="title"></app-integration>
+    </div>
+  </div>
+
+  <!-- Page header -->
+  <div id="page-header" class="flex-row-between">
+    <!-- Image -->
+    <img class="header-image" [src]="'assets/images/' + image"/>
+
+    <!-- Text -->
+    <div class="header-text">
+      <div class="header-title color-nav">{{title}}</div>
+      <div class="header-description color-info">{{description}}</div>
+
+      <!-- Page-specfic extras (Google Sheets) -->
+      <div *ngIf="page == 'reportsGoogleSheets' && extras" class="header-description color-info">
+        <ng-container *transloco="let t; read: 'app.page.header.reportsGoogleSheets'">
+          <span>
+            {{ t('link1') }}
+            <a [href]="extras['linkAddon']" target="_blank">{{ t('link2') }}</a>
+            {{ t('link3') }}
+          </span>
+        </ng-container>
+      </div>
+
+      <!-- Page-specfic extras (Excel) -->
+      <div *ngIf="page == 'reportsExcel' && extras" class="header-description color-info">
+        <ng-container *transloco="let t; read: 'app.page.header.reportsExcel'">
+          <span>
+            {{ t('link1') }}
+            <a [href]="extras['linkAddon']" target="_blank">{{ t('link2') }}</a>
+            {{ t('link3') }}
+          </span>
+        </ng-container>
+      </div>
+
+      <!-- Page-specfic extras (API) -->
+      <div *ngIf="page == 'api' && extras" class="header-description color-info">
+        <ng-container *transloco="let t; read: 'app.page.header.api'">
+          <span>
+            {{ t('link1') }}
+            <a [href]="extras['linkAPI']" target="_blank">{{ t('link2') }}</a>
+          </span>
+        </ng-container>
+      </div>
+      
+    </div>
+  </div>
+
+  <!-- Page-specfic extras (spreadsheet integration message) -->
+  <ng-container *ngIf="page == 'reportsGoogleSheets' || page == 'reportsExcel'">
+    <app-integration *ngIf="page == 'reportsGoogleSheets'" type="sheets" layout="below"></app-integration>
+    <app-integration *ngIf="page == 'reportsExcel'" type="sheets" layout="below"></app-integration>
+  </ng-container>
+</ng-container>

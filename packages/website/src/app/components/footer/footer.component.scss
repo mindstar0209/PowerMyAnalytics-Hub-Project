@@ -1,48 +1,38 @@
+@use '../../../theme/mixins/constants';
 @import "breakpoints";
 @import "variables";
 
 footer {
-  background-color: mat-color($mat-blue-gray, 50);
+  padding: 16px;
 
-  > .container {
-    display: grid;
-    padding: 32px 32px 128px;
-    //padding: 32px 16px 128px;
+  .footer-content {
+    display: flex;
+    flex-flow: row;
+    justify-content: flex-end;
+    align-items: center;
 
-    @include media-breakpoint-only(xs) {;
-      grid-template-areas: 'copyrights' 'socials' 'call';
+    > * + * {
+      margin-inline-start: 16px;
     }
+  }
 
-    @include media-breakpoint-between(sm, md) {
-      grid-template-areas: 'copyrights' 'socials' 'call' 'links';
-    }
+  @media (max-width: constants.$extra-small-breakpoint-width) {
+    .footer-content {
+      flex-flow: row wrap;
+      justify-content: space-around;
 
-    @include media-breakpoint-up(lg) {
-      grid-template-areas: 'copyrights links' 'call socials';
+      > * + * {
+        margin-inline-start: 0px;
+      }
     }
   }
 
   #copyrights {
-    grid-area: copyrights;
     font-size: 14px;
     line-height: 24px;
-
-    @include media-breakpoint-only(xs) {
-      text-align: center
-    }
-
-    @include media-breakpoint-up(sm) {
-      font-size: 16px;
-    }
-
-    @include media-breakpoint-between(sm, md) {
-      text-align: center;
-    }
   }
 
   #links {
-    grid-area: links;
-    display: inline-flex;
     font-size: 14px;
     line-height: 24px;
 
@@ -51,26 +41,12 @@ footer {
     }
 
     > a {
-      color: rgba(0, 0, 0, 0.54);
-      text-decoration: none;;
+      color: $color-blue;
+      text-decoration: none;
     }
 
     > a:hover {
       color: rgba(0, 0, 0, 0.87);
-    }
-
-    @include media-breakpoint-only(xs) {
-      display: none;
-    }
-
-    @include media-breakpoint-between(sm, md) {
-      margin-top: 48px;
-      justify-content: center;
-    }
-
-    @include media-breakpoint-up(lg) {
-      font-size: 16px;
-      justify-content: flex-end;
     }
   }
 }
@@ -103,46 +79,6 @@ footer {
   }
 }
 
-#socials {
-  grid-area: socials;
-  margin-top: 32px;
-  display: flex;
-  justify-content: center;
-
-  @include media-breakpoint-up(lg) {
-    justify-content: flex-end;
-  }
-
-
-  > * + * {
-    margin-inline-start: 8px;
-  }
-}
-
-.social {
-  background-color: white;
-  border-radius: 100%;
-  line-height: 44px;
-  width: 44px;
-  text-align: center;
-  font-size: 18px;
-  transition: all 50ms ease;
-
-  &.linkedin-in {
-    color: #0E76A8;
-  }
-
-  &.twitter {
-    color: #00ACEE;
-  }
-
-  &.facebook-f {
-    color: #3B5998;
-  }
-
-  &:hover {
-    border-radius: 10%;
-    background-color: mat-color($app-primary);
-    color: #FFF;
-  }
+.white-text {
+  color: white !important;
 }

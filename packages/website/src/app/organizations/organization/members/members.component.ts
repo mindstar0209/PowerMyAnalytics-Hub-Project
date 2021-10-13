@@ -9,7 +9,7 @@ import {MatPaginator} from '@angular/material/paginator';
 import {MatSort} from '@angular/material/sort';
 import {MatDialog} from '@angular/material/dialog';
 import {InviteMemberDialogComponent} from './invite-member-dialog/invite-member-dialog.component';
-import {takeUntil, tap} from 'rxjs/operators';
+import {distinctUntilChanged, filter, takeUntil, tap} from 'rxjs/operators';
 import {BaseComponent} from '@shared/components/base/base.component';
 import {OrganizationsService} from '@core/services/organizations/organizations.service';
 
@@ -22,6 +22,7 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
 
   displayedColumns: string[] = ['displayName', 'role', 'billing', 'actions'];
   dataSource: MatTableDataSource<PublicUserData>;
+  filterSearch = '';
 
   organization: OrganizationModel;
   usersBilling: any = {};
@@ -34,28 +35,17 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
     super();
   }
 
-  /**
-   * TODO docs
-   */
   ngAfterViewInit() {
     this.updateDataOnChange();
   }
 
-  /**
-   * TODO docs
-   */
   addMemberDialog() {
-    this.dialog.open(InviteMemberDialogComponent, {
-      minWidth: 320,
-    });
+    this.dialog.open(InviteMemberDialogComponent, {minWidth: 500, minHeight: 200, panelClass: ['member-dialog']});
   }
 
-  /**
-   * TODO docs
-   * @param filterValue string
-   */
   applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.filterSearch = filterValue.trim().toLowerCase();
+    this.dataSource.filter = this.filterSearch;
     this.dataSource.paginator.firstPage();
   }
 
@@ -64,7 +54,7 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
   }
 
   setBillingUsers(user: PublicUserData, isBilling: boolean = true) {
-    // Update set of users which should receive billing notifications, when there is a chnange
+    // Update set of users which should receive billing notifications, when there is a change
 
     if (this.usersBilling[user.uid] !== isBilling) {
       this.usersBilling[user.uid] = isBilling;
@@ -74,19 +64,19 @@ export class MembersComponent extends BaseComponent implements AfterViewInit {
     }
   }
 
-  /**
-   * TODO docs
-   */
   private updateDataOnChange() {
     this.organization$.pipe(
-      tap(organization => {
+      filter(Boolean),
+      distinctUntilChanged(),
+      tap((organization: OrganizationModel) => {
         this.dataSource = new MatTableDataSource(organization.usersData);
         this.dataSource.paginator = this.paginator;
         this.dataSource.sort = this.sort;
         this.dataSource.sortingDataAccessor = this.getSortingDataAccessor(organization);
         this.dataSource.filterPredicate =
-          (user: PublicUserData, filter: string) =>
-            this.strContains(user.displayName, filter) || this.strContains(user.email, filter) || this.strContains(organization.users[user.uid], filter);
+          (user: PublicUserData, filterValue: string) =>
+            this.strContains(user.displayName, filterValue) || this.strContains(user.email, filterValue) || this.strContains(organization.users[user.uid], filterValue);
+        this.dataSource.filter = this.filterSearch;
 
         this.organization = organization;
         this.usersBilling = {};

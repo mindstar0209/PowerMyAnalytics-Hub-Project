@@ -7,7 +7,6 @@
   box-sizing: border-box;
   margin: auto;
   padding: 0 32px;
-  padding-top: 100px;
 }
 
 #header {
@@ -126,10 +125,6 @@ textarea {
 
 .action-edit {
   color: mat-color($app-primary, 700);
-}
-
-.action-delete {
-  color: black;
 }
 
 mat-form-field {

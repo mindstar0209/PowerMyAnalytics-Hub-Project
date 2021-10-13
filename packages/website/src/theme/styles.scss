@@ -31,6 +31,8 @@
 @import "variables";
 @import "shared/dialog";
 @import "shared/tooltip";
+@import "shared/nav";
+@import "shared/list";
 
 // Include theme styles for core and each component used in your app.
 // Alternatively, you can import and @include the theme mixins for each component
@@ -62,7 +64,6 @@ h6 {
 .container {
   display: flex;
   box-sizing: border-box;
-  max-width: 1200px;
   margin: auto;
   padding: 0 32px;
   width: 100%;
@@ -123,8 +124,42 @@ h6 {
   text-align: end;
 }
 
+.hidden {
+  display: none !important;
+}
+
+/* Colors */
+
+.color-blue {
+  color: $color-blue;
+}
+
+.color-blue-nav {
+  color: $color-blue-nav;
+}
+
+.color-blue-nav-active {
+  background-color: $color-blue-nav-active;
+}
+
+.color-nav {
+  color: $color-blue-nav !important;
+}
+
+.color-info {
+  color: $color-gray;
+}
+
+.color-success {
+  color: $color-success;
+}
+
+.color-warn {
+  color: $color-warn;
+}
+
 .danger-background {
-  background-color: mat-color($app-warn, 800);
+  background-color: $color-warn;
 }
 
 /* Billing 2.0 */
@@ -134,11 +169,19 @@ h6 {
   flex-flow: row wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
 }
 
 .flex-row-start {
   display: flex;
   flex-flow: row wrap;
+  justify-content: flex-start;
+  gap: 16px;
+}
+
+.flex-row-start-nowrap {
+  display: flex;
+  flex-flow: row;
   justify-content: flex-start;
 }
 
@@ -146,6 +189,7 @@ h6 {
   display: flex;
   flex-flow: row wrap;
   justify-content: flex-end;
+  gap: 16px;
 }
 
 .flex-row-align-center {
@@ -156,6 +200,10 @@ h6 {
   align-items: flex-start;
 }
 
+.flex-row-align-end {
+  align-items: flex-end;
+}
+
 .flex-row-align-baseline {
   align-items: baseline;
 }
@@ -164,17 +212,9 @@ h6 {
   width: 10px;
 }
 
-.color-info {
-  color: mat-color($mat-gray, 600);
-}
-
-.color-success {
-  color: mat-color($mat-green, 600);
-}
-
 .icon-action {
   margin: 6px;
-  color: #0180c2;
+  color: $color-blue;
   cursor: pointer;
   outline-width: 0px;
 }
@@ -185,35 +225,6 @@ h6 {
   h2 {
     font-weight: 400;
   }
-}
-
-.billing-card-warn {
-  border: 2px solid mat-color($app-warn, 800);
-}
-
-.billing-warn {
-  color: mat-color($app-warn, 800);
-}
-
-.billing-button-nav {
-  border: 1px solid #0180c2;
-  border-radius: 4px;
-  color: rgb(0, 0, 0, .5);
-  background-color: rgb(0, 0, 0, 0);
-  height: 30px;
-  line-height: 28px !important;
-  font-size: 12px !important;
-}
-
-.billing-button-action:not(.mat-button-disabled) {
-  color: rgb(0, 0, 0, .5) !important;
-  background-color: mat-color($app-primary, 200);
-}
-
-.billing-button-warn:not(.mat-button-disabled) {
-  border: 1px solid mat-color($app-warn, 800) !important;
-  color: mat-color($app-warn, 800);
-  background-color: rgb(0, 0, 0, 0);
 }
 
 .auth-avatar {
@@ -233,4 +244,39 @@ h6 {
     width: 72px;
     height: 72px;
   }
+
+  &.borderless {
+    border-style: none;
+  }
+}
+
+/* Buttons */
+
+.button-standard:not(.mat-button-disabled) {
+  color: white;
+  background-color: $color-blue;
+
+  &:hover {
+    background-color: $color-blue-nav;
+  }
+}
+
+.button-standard-stroked {
+  color: $color-blue;
+  border-color: $color-blue !important;
+}
+
+.button-warn:not(.mat-button-disabled) {
+  border: 1px solid mat-color($app-warn, 800) !important;
+  color: mat-color($app-warn, 800);
+  background-color: rgb(0, 0, 0, 0);
+}
+
+.button-icon {
+  font-size: 22px;
+  margin-right: 6px;
+}
+
+.button-large {
+  height: 50px;
 }

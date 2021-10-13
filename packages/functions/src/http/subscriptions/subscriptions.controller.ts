@@ -193,6 +193,10 @@ export class SubscriptionsController {
     res.status(201).send('');
   }
 
+  async extendTrialForPlan(req: express.Request, res: express.Response) {
+    await subscriptionService.extendTrialForPlan(req.organizationSnapshot, req.query.planCode as string);
+    res.status(201).send('');
+  }
 
   async cancel(req: express.Request, res: express.Response) {
     const subscriptionId = req.organizationSnapshot.get('billing').subscriptionId;
@@ -395,6 +399,17 @@ export class SubscriptionsController {
     return functions.https.onRequest(app);
   }
 
+  exportExtendTrial() {
+    const app = express();
+    app.use(cors({origin: true, credentials: true})); // Allow cross-origin requests
+    app.use(anyAuthMiddleware);
+    app.use(organizationMiddlewareNoSubscriptionCheck);
+    app.use(pageViewMiddleware('', 'zoho-extend-trial', 'Zoho Extend Trial For Plan')); // Track Page View
+    app.get('/', this.extendTrialForPlan.bind(this));
+    app.use(errorMiddleware); // Handle errors
+    return functions.https.onRequest(app);
+  }
+
   exports() {
     return {
       webhook: this.exportWebhook(),
@@ -402,7 +417,8 @@ export class SubscriptionsController {
       reactivate: this.exportReactivate(),
       pauseToggle: this.exportPauseToggle(),
       removePaymentMethod: this.exportRemovePaymentMethod(),
-      collectInvoices: this.exportCollectInvoices()
+      collectInvoices: this.exportCollectInvoices(),
+      extendTrial: this.exportExtendTrial()
     };
   }
 }

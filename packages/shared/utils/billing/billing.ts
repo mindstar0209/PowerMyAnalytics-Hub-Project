@@ -216,34 +216,7 @@ function calculateCostBreakdown(planCode: string, planIsYearly: boolean, plan: S
   const addonLocation = pricing.addons.find((a: any) => a.id === 'location');
   const addonUser = pricing.addons.find((a: any) => a.id === 'member');
   const addonSpreadsheet = pricing.addons.find((a: any) => a.id === 'spreadsheets');
-
-  let planAddonAccountId = '';
-  switch (planCurrentCodeBase) {
-    case 'CART':
-      planAddonAccountId = 'accountCart';
-      break;
-
-    case 'BIZ':
-      planAddonAccountId = 'accountBiz';
-      break;
-
-    case 'PRO':
-      planAddonAccountId = 'accountPro';
-      break;
-
-    case 'AGEN':
-      planAddonAccountId = 'accountAgency';
-      break;
-
-    case 'ENT':
-      planAddonAccountId = 'accountEnt';
-      break;
-
-    default:
-      throw new Error(`Unrecognized subscription plan code '${planCode}'`);
-  }
-  
-  const addonAccount = pricing.addons.find((a: any) => a.id === planAddonAccountId);
+  const addonAccount = pricing.addons.find((a: any) => a.id === plan.accountAddonId);
 
   // Addons pricing
   const addonAccountPrice = calculateAddonPrice(planAddons.accounts, addonAccount, planIsYearly);

@@ -1,0 +1,35 @@
+@import "breakpoints";
+@import "variables";
+
+#navigation-grid {
+  display: grid;
+  grid-gap: 16px;
+  grid-template-columns: repeat(1, 1fr);
+
+  @include media-breakpoint-up(md) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.navigation-grid-item:hover {
+  background-color: $color-orange-light;
+}
+
+.nav-page {
+  font-size: 18px;
+  font-weight: 500;
+  margin-bottom: 16px;
+}
+
+.nav-title {
+  margin-bottom: 8px;
+}
+
+.nav-description {
+  font-size: 16px;
+  margin-bottom: 16px;
+}
+
+.nav-image {
+  height: 150px;
+}

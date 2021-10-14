@@ -175,8 +175,9 @@
       <div *ngIf="dataSource.data.length == 0" class="account-list-empty color-nav">
         {{ t('noAccountsFound') }}
       </div>
-
-      <mat-paginator [pageSizeOptions]="[10, 20, 50]" [class.hidden]="dataSource.data.length == 0"></mat-paginator>
     </ng-container>
+
+    <!-- Paginator should remain on the page even when showing account detail so it retains its state -->
+    <mat-paginator [pageSizeOptions]="[10, 20, 50]" [class.hidden]="isShowingAccountDetail || dataSource.data.length == 0"></mat-paginator>
   </div>
 </ng-container>

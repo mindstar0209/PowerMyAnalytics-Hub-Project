@@ -34,7 +34,7 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
 
   // Backfill either single sub-account or all used sub-accounts
   isMainAccount = true;
-  backfillTarget = '';
+  backfillTarget = 'main';
   backfillAllKey = 'allUsage';
 
   // Logs
@@ -55,7 +55,7 @@ export class AccountDetailComponent extends BaseComponent implements OnInit {
 
   ngOnInit(): void {
     this.connectorUsage = this.account.usageDetail.find(u => u.usageKey === this.accountUsageKey);
-    // console.log('Detail usage:', this.accountUsageKey, this.connectorUsage);
+    // console.log('Detail usage:', this.accountUsageKey, this.connectorUsage, this.connectorUsage.usageName);
 
     // When this is NOT the "Main Account" then provide backfill target options
     if (this.connectorUsage.usageName) {
